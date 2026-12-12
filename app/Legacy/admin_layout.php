@@ -369,6 +369,12 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
                 <span class="nav-item-text">Offres d'emploi</span>
             </a>
             <?php endif; ?>
+            <?php if(adminCan('settings')): ?>
+            <a href="<?= BASE_PATH ?>/admin/api" class="nav-item <?= $activePage==='api'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                <span class="nav-item-text">API</span>
+            </a>
+            <?php endif; ?>
             <?php if(adminCan('payment-methods') || adminCan('payment-history') || adminCan('retrait') || adminCan('subscriptions')): ?>
             <div class="nav-section-label" style="margin-top:8px">Paiements</div>
             <?php endif; ?>

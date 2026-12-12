@@ -20,6 +20,15 @@
 
 ---
 
+## 13/12/2026 — Administration : page « API » (OpenRouter, SerpApi, moyens de paiement)
+
+- Nouvelle page `/admin/api` (super-admin, `app/Legacy/admin_api.php`), entrée « API » dans le menu. Onglets : OpenRouter (IA), SerpApi (offres d'emploi), Moyens de paiement (état des clés, gestion dans la page dédiée).
+- Table `api_keys` (schéma de la spécification du moteur d'offres) : clé chiffrée (`SecretVault`), 4 derniers caractères affichés, quota mensuel et plafond par jour. Service `App\Services\ApiKeyStore` (ajout, activer / désactiver, suppression, test sans consommer de recherche : SerpApi `account.json`, OpenRouter `/api/v1/key`).
+- La clé OpenRouter active saisie dans l'administration passe avant celle du `.env` (`AppServiceProvider::boot`).
+- Non vérifié sur le site local.
+
+---
+
 ## 12/12/2026 — Lettres : 3 onglets dans « Sélectionner un CV » (Mes CV, Importer, Prendre en photo) ; demandes bloquées débloquées
 
 - Les demandes #15 à #18 ne fusionnaient pas (conflit avec `main` après la fusion de #14) : `main` fusionnée dans la dernière branche, qui contient tout le travail.
