@@ -20,6 +20,22 @@
 
 ---
 
+## 12/12/2026 — Nettoyage : fichiers morts supprimés, images allégées
+
+- **Demande** : supprimer les fichiers inutilisés et alléger le site.
+- **Changements** :
+  - supprimés : modèles de portfolio `orange`, `rouge`, `sombre` (absents de la table `templates`, utilisés par aucun portfolio) ; script orphelin `app/Legacy/user_portfolio_preview.php` (P-14) ;
+  - `connexion2.png` et `connexion3.png` supprimés : fichiers **tronqués** (1536 Ko pile, illisibles, aussi dans l'ancien dossier `uploads/`) qui s'affichaient à moitié dans le carrousel de connexion ;
+  - allégés (même nom, même format, 1600 px de large) : `accueil1.jpeg`, `inscription1..3.jpeg` (≈ 2,3 Mo → 250 Ko chacune), `connexion1.png` (1,8 Mo → 400 Ko) ; originaux dans `storage/app/images-originales/` (poste local).
+  - Inventaire : les autres fichiers « non cités » sont appelés par leur nom construit (vignettes `img/cv-templates/<clé>.jpg`, carrousels `findCarouselImages`, modules du CV Studio) et restent.
+- **Fichiers** : supprimés `resources/views/portfolio/templates/{orange,rouge,sombre}.php`, `app/Legacy/user_portfolio_preview.php`, `public/uploads/connexion2.png`, `connexion3.png` ; modifié `public/uploads/connexion1.png`.
+  Hors Git (à déposer à la main) : `public/uploads/accueil1.jpeg`, `inscription1.jpeg`, `inscription2.jpeg`, `inscription3.jpeg`.
+- **Décisions** : aucune.
+- **Tests lancés** : `tools/dev/tests.ps1` ; image de connexion vérifiée dans le navigateur du site local.
+- **Documentation mise à jour** : ETAT_ACTUEL (P-14 résolu), ce journal.
+- **Reste à faire / points d'attention** : sur le serveur, supprimer aussi `public/uploads/connexion2.png`, `connexion3.png` et les 3 modèles ; fournir de nouvelles images de connexion si souhaité.
+  Fichiers orphelins des utilisateurs sur le serveur : non traités (outil de liste à faire, sur accord).
+
 ## 12/12/2026 — Site local : les e-mails apparaissent enfin dans le journal ; inscription vérifiée
 
 - **Demande** : vérifier sur le site local que l'inscription fonctionne et envoie son e-mail, avant la mise en ligne.
