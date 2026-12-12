@@ -393,3 +393,23 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-cvimp[hidden] { display: none; }
 /* Le corps de la fenêtre est une colonne flexible qui défile : onglets et volets gardent leur hauteur (sinon les onglets s'écrasent en un trait) */
 [data-cvpane] { flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+/* ── Repris de cv.fr (12/12/2026) : police système de l'interface, conseil IA, menu « Personnaliser avec l'IA » sur une sélection ── */
+.le { --ph-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.le-aimhint { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; padding: 10px 12px; border-radius: 6px; background: #eef1ff; color: #1f2433; font-size: 14px; line-height: 1.45; }
+.le-aimhint[hidden] { display: none; }
+.le-aimhint > svg { flex: 0 0 auto; color: #173dff; margin-top: 1px; }
+.le-aimhint > span { flex: 1 1 auto; }
+.le-aimhint-x { flex: 0 0 auto; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #4b5263; cursor: pointer; }
+.le-aimhint-x:hover { background: rgba(23, 61, 255, .1); }
+.le-aim { position: fixed; z-index: 3000; width: 300px; max-width: calc(100vw - 16px); padding: 8px 0; border-radius: 8px; background: #fff; box-shadow: 0 8px 28px rgba(16, 24, 40, .18), 0 0 0 1px rgba(16, 24, 40, .06); font-size: 14px; color: #1f2433; }
+.le-aim.is-busy { opacity: .6; pointer-events: none; cursor: progress; }
+.le-aim-h { padding: 6px 14px 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #1f2433; }
+.le-aim-g, .le-aim-o { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 14px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.le-aim-g:hover, .le-aim-o:hover, .le-aim-o:focus-visible, .le-aim-g:focus-visible { background: #f3f4f7; outline: none; }
+.le-aim-o { padding-left: 42px; }
+.le-aim-o:hover { background: #173dff; color: #fff; }
+.le-aim-ic { display: inline-grid; place-items: center; color: #4b5263; }
+.le-aim-chev { margin-left: auto; display: inline-grid; color: #4b5263; transition: transform .15s; }
+.le-aim-g[aria-expanded="true"] .le-aim-chev { transform: rotate(180deg); }
+.le-aim-sub[hidden] { display: none; }

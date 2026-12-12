@@ -20,6 +20,19 @@
 
 ---
 
+## 12/12/2026 — Lettre de motivation : aperçu lié au formulaire et menu « Personnaliser avec l'IA » (repris de cv.fr)
+
+- **Demande** : reprendre le fonctionnement de l'éditeur de lettre de cv.fr (inspecté dans le navigateur intégré) : un seul modèle d'abord, effets dans l'aperçu quand le curseur est dans un champ ou qu'un texte est sélectionné, même police.
+- **Changements** :
+  - Aperçu lié au formulaire : le champ qui a le curseur encadre en bleu le morceau correspondant de la lettre (paragraphe exact pour le texte, suivi du curseur) ; survol d'un morceau → cadre léger ; clic → le champ reçoit le curseur, rubrique dépliée, curseur au début du paragraphe cliqué (`PV_MAP`, `pvDecorate`, `pvHighlight` dans `letter-editor.js`).
+  - Sélection d'au moins une phrase dans le texte → menu « Personnaliser avec l'IA » : Définir le ton (5), Améliorer le contenu (4), Ajuster la longueur (2). Seul le passage choisi est réécrit (`LetterAiService::rewrite`, route `POST /api/utilisateur/lettres/ai/rewrite`, 30 / 10 min) ; « Revenir au texte précédent » annule. Conseil au-dessus du texte, masquable.
+  - Police : interface de l'éditeur de lettre en police système (`ui-sans-serif, system-ui`, comme cv.fr) ; lettre du modèle Chrono en Arial (cv.fr utilise Liberation Sans, mêmes dimensions qu'Arial).
+  - `el()` sait maintenant poser une icône SVG constante (analyse XML, sans insertion de HTML) : les icônes des suggestions IA et de la signature s'affichent.
+- **Fichiers** : `public/js/letter/letter-editor.js`, `public/css/letter-editor.css`, `resources/views/user/partials/letter-editor.php`, `resources/views/user/lettre-editor.php`, `app/Services/Letter/LetterAiService.php`, `app/Http/Controllers/User/LetterApiController.php`, `app/Support/Letter/LetterTemplates.php`, `routes/web.php`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1371 réussis / 0 échoué ; JS 10/10. Site local (navigateur intégré, 1280 px) : focus Prénom → nom encadré ; clic sur l'objet dans l'aperçu → champ Objet actif ; sélection d'un paragraphe → paragraphe encadré + menu IA et sous-menus ; appel de réécriture → 503 propre (pas de clé IA sur le site local), action inconnue → 422.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : réécriture réelle non essayée en local (pas de clé IA) : à vérifier en production ; les autres modèles restent proposés tels quels.
 ## 13/12/2026 — Offres d'emploi : moteur de recherche (base locale + SerpApi) et nouvelle page utilisateur
 
 - Page `/utilisateur/offres-emploi` refaite sur le modèle des moteurs d'offres (cv.fr/app/jobs inspecté) : « Emploi recherché », « Lieu », pays, filtres Publié / Type de poste / Lieu de travail, cartes (logo ou initiale, résumé, lieu, contrat, ancienneté, étoile), panneau de détail avec « Sauvegarder » et « Voir l'offre » (site d'origine), « Offres sauvegardées ».

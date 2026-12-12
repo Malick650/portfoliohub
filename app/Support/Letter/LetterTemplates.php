@@ -21,7 +21,7 @@ final class LetterTemplates
      * @var array<string,array{name:string,hint:string,accent:string,font:string}>
      */
     public const TEMPLATES = [
-        'chrono' => ['name' => 'Chrono', 'hint' => 'Bandeau gris, grand nom en couleur, photo ronde', 'accent' => '#173dff', 'font' => 'sans'],
+        'chrono' => ['name' => 'Chrono', 'hint' => 'Bandeau gris, grand nom en couleur, photo ronde', 'accent' => '#173dff', 'font' => 'arial'],
         'professionnel' => ['name' => 'Professionnel', 'hint' => 'Bande de couleur pleine, photo ronde à gauche', 'accent' => '#173dff', 'font' => 'sans'],
         'elegant' => ['name' => 'Élégant', 'hint' => 'Empattements, bande verticale, encadré teinté', 'accent' => '#1f3a8a', 'font' => 'serif'],
         'circulaire' => ['name' => 'Circulaire', 'hint' => 'Colonne arrondie à gauche, photo ronde', 'accent' => '#173dff', 'font' => 'sans'],

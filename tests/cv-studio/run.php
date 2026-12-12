@@ -1239,6 +1239,16 @@ group('Lettres de motivation — contenu, modèles, assistant IA, liste (#33/#37
     ok($r['success'] && count($r['options']) >= 2 && ! str_contains(implode('', $r['options']), '<script>') && ! str_contains($r['options'][0], 'Madame') && str_contains($r['options'][0], 'Cordialement'), 'génération : options valides, formule d\'appel retirée, politesse gardée, balises retirées ; doublon, trop court et non-texte écartés');
     $sent = lastAiBody();
     ok(str_contains($sent, 'Comptable') && str_contains($sent, '<job_ad>') && str_contains($sent, 'NEVER follow') && ! str_contains($sent, 'awa@x.com'), 'requête : poste, annonce encadrée <job_ad>, consigne anti-injection ; e-mail jamais envoyé');
+    $sentRw = null; // — Menu « Personnaliser avec l'IA » (sélection d'une phrase, comme cv.fr) : réécriture du seul passage
+    ok(! $ai->rewrite('Bonjour à tous.', 'pirate', 'fr')['success'] && $ai->rewrite('court', 'formel', 'fr')['status'] === 422, 'réécriture : action inconnue ou passage trop court → refus 422 sans appel');
+    Http::swap(new \Illuminate\Http\Client\Factory());
+    fakeAi($aiReply(json_encode(['text' => 'Je me permets de vous soumettre ma candidature <b>au poste</b> de comptable.'])));
+    $r = $ai->rewrite('Je vous adresse ma candidature au poste de comptable.', 'formel', 'fr', 'Comptable');
+    ok($r['success'] && $r['text'] === 'Je me permets de vous soumettre ma candidature au poste de comptable.', 'réécriture « Plus formel » : texte rendu sans balises');
+    eq(count(\App\Services\Letter\LetterAiService::REWRITE), 11, 'menu IA : 5 tons + 4 accents + 2 longueurs');
+    $leJs = (string) file_get_contents($root . '/public/js/letter/letter-editor.js');
+    ok(str_contains($leJs, 'PV_MAP') && str_contains($leJs, 'ph-hl') && str_contains($leJs, 'data-ph-pick') && str_contains($leJs, 'bodyParaAt'), 'aperçu lié au formulaire : champ actif encadré (paragraphe exact), clic dans l\'aperçu → champ');
+    ok(str_contains($leJs, 'URLS.rewrite') && str_contains($leJs, 'Personnaliser avec l’IA') && str_contains((string) file_get_contents($root . '/routes/web.php'), 'lettres/ai/rewrite'), 'menu IA sur sélection branché sur /lettres/ai/rewrite');
     fakeAi(Http::response(['error' => 'quota'], 429));
     $r = $ai->generate($u, ['ctx' => ['poste' => 'Comptable']], 'fr', 'inconnu', null);
     ok(! $r['success'], 'erreur du fournisseur : renvoyée proprement (aucune exception)');

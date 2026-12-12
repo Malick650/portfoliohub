@@ -53,6 +53,7 @@ $__boot = [
         'cv' => $__api . '/cv/{id}',
         'photo' => $__api . '/photo',
             'cvImport' => $__api . '/cv-import',
+            'rewrite' => $__api . '/ai/rewrite',
         'list' => $__base . '/utilisateur/lettres',
         'sample' => $__base . '/utilisateur/lettres/modele/',
     ],
