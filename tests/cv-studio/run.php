@@ -1896,7 +1896,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     if (! \Illuminate\Support\Facades\Schema::hasTable('job_user_actions')) {
         foreach (glob(dirname(__DIR__, 2) . '/database/migrations/*job_user_actions*') as $jm) { (require $jm)->up(); }
     }
-    foreach (['2026_12_13_000001_create_api_keys_table', '2026_12_13_000002_job_search_engine'] as $mig) {
+    foreach (['2026_12_13_000001_create_api_keys_table', '2026_12_13_000002_job_search_engine', '2026_12_13_000003_job_engine_synonyms'] as $mig) {
         (require dirname(__DIR__, 2) . '/database/migrations/' . $mig . '.php')->up();
     }
     ok(\Illuminate\Support\Facades\Schema::hasTable('api_keys') && \Illuminate\Support\Facades\Schema::hasTable('job_sites') && \Illuminate\Support\Facades\Schema::hasColumn('job_offers', 'pays'), 'tables api_keys, job_searches, job_sites, api_usage_daily et colonnes de job_offers créées');
@@ -1913,8 +1913,10 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok($add['success'] && $row->key_hint === 'WXYZ' && ! str_contains((string) $row->key_enc, 'aaaa'), 'clé enregistrée chiffrée, 4 derniers caractères seuls en clair');
     ok(! \App\Services\ApiKeyStore::add('serpapi', 'x', 'court')['success'], 'clé trop courte refusée');
 
-    // Collecte : Google Jobs (BJ) puis Google Search (découverte) ; offres enregistrées une fois, sites ajoutés au répertoire
+    // Collecte : synonymes demandés à l'IA (une fois), Google Jobs (BJ) puis Google Search sur les sites ; offres enregistrées une fois, sites ajoutés au répertoire
+    config(['portfoliohub.openrouter.key' => 'cle-de-test', 'portfoliohub.openrouter.url' => 'https://openrouter.test/jobs/chat']);
     \Illuminate\Support\Facades\Http::fake([
+        'openrouter.test/jobs/*' => \Illuminate\Support\Facades\Http::response(['choices' => [['message' => ['content' => json_encode(['synonyms' => ['Aide-comptable', 'Chargé de comptabilité', 'comptable', 'Gestionnaire comptable']])]]]]),
         'serpapi.com/search.json?*engine=google_jobs*' => \Illuminate\Support\Facades\Http::response(['jobs_results' => [
             ['title' => 'Comptable confirmé', 'company_name' => 'SOBEBRA', 'location' => 'Cotonou', 'description' => 'Tenue de la comptabilité.', 'job_id' => 'j1',
                 'detected_extensions' => ['posted_at' => 'il y a 2 jours', 'schedule_type' => 'À plein temps'], 'apply_options' => [['title' => 'emploi.bj', 'link' => 'https://www.emploi.bj/o/1']]],
@@ -1936,6 +1938,25 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     eq((int) \Illuminate\Support\Facades\DB::table('api_usage_daily')->value('calls'), 2, 'usage du jour compté (2 appels)');
     $c2 = $E::collect('comptable', 'Abidjan', 'CI');
     ok($c2['called'] === false, 'plafond de 2 appels par jour atteint : plus d\'appel');
+
+    // Étapes 1 à 4 du moteur (validées le 12/12/2026)
+    eq($E::synonyms('Comptable', 'BJ'), ['aide comptable', 'charge de comptabilite', 'gestionnaire comptable'], 'synonymes de l\'IA gardés en base pour le pays (sans doublon du mot tapé)');
+    $aiCalls = count(array_filter(\Illuminate\Support\Facades\Http::recorded()->all(), fn ($p) => str_contains((string) $p[0]->url(), 'openrouter.test')));
+    eq($aiCalls, 2, 'synonymes : un appel à l\'IA par pays (Bénin, Côte d\'Ivoire), aucun pour la recherche refaite');
+    ok(in_array('aide comptable', $E::variants('comptable', 'BJ'), true), 'recherche locale : les synonymes gardés élargissent la recherche');
+    $jobsReq = array_values(array_filter(\Illuminate\Support\Facades\Http::recorded()->all(), fn ($p) => str_contains((string) $p[0]->url(), 'google_jobs')));
+    ok($jobsReq && str_contains(urldecode((string) $jobsReq[0][0]->url()), 'Comptable OR aide comptable'), 'Google Jobs interrogé avec le mot tapé ET ses synonymes');
+    ok(\Illuminate\Support\Facades\DB::table('job_sites')->where(['domain' => 'anpe.bj', 'pays' => 'BJ'])->exists(), 'liste de départ : sites connus du Bénin ajoutés au premier passage');
+    eq($E::jobsPath('https://www.emploi.bj/offres-emploi/123'), '/offres-emploi', 'rubrique d\'offres retenue d\'après l\'adresse');
+    eq($E::jobsPath('https://exemple.com/blog/1'), '', 'chemin sans rapport avec l\'emploi : ignoré');
+    eq($E::country('all', true), 'ALL', '« Tous les pays » accepté pour la recherche');
+    eq($E::country('all'), 'BJ', 'mais jamais pour un pays d\'offre');
+    foreach (['CI' => 'Abidjan', 'SN' => 'Dakar'] as $cc => $city) {
+        \Illuminate\Support\Facades\DB::table('job_offers')->insert(['titre' => 'Caissier ' . $city, 'lieu' => $city, 'statut' => 'actif', 'empreinte' => sha1('t|' . $cc), 'pays' => $cc, 'origine' => 'test', 'date_publication' => date('Y-m-d', time() - 86400 * 5), 'created_at' => now(), 'updated_at' => now()]);
+    }
+    $mix = $E::search('', '', 'ALL');
+    ok(count(array_unique(array_column(array_slice($mix['offers'], 0, 3), 'pays'))) === 3, 'tous les pays : les 3 premières offres viennent de 3 pays différents');
+    eq($E::search('', '', 'BJ')['total'], 3, 'pays seul, sans mot-clé : toutes les offres du pays');
 
     $root = dirname(__DIR__, 2);
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');

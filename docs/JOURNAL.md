@@ -20,6 +20,21 @@
 
 ---
 
+## 13/12/2026 — Offres d'emploi : synonymes par l'IA, sites par pays, « Tous les pays » ; lettre enregistrée plus vite
+
+- **Demande** : moteur d'offres selon 3 scénarios (mot-clé + pays, pays seul, rien du tout) ; filtres affichés seulement quand l'information existe (comme cv.fr) ; enregistrement de la lettre sans attente.
+- **Changements** :
+  - Synonymes : à la première collecte d'un intitulé dans un pays, l'IA (OpenRouter) propose 6 à 8 intitulés équivalents, gardés dans `job_synonyms` pour tout le monde (aucun nouvel appel ensuite ; IA indisponible → rien de gardé, nouvel essai plus tard). Ils élargissent la recherche en base et les requêtes SerpApi (Google Jobs : mot + 2 synonymes ; Google Search : mot + 3 synonymes).
+  - Sites : la rubrique d'offres de chaque site est retenue (`job_sites.jobs_path`, ex. `/offres-emploi`) et interrogée directement (`site:domaine/rubrique`) ; liste de départ de sites connus pour 11 pays (`SEED_SITES`), mise en pause automatique au 3e passage vide.
+  - Pays seul (sans mot-clé) : offres du pays affichées tout de suite, collecte « emploi <pays> » en arrière-plan (Google Jobs + sites du pays).
+  - « Tous les pays » (choix par défaut) : 1re page alternée entre les pays ; collecte pour Bénin, Côte d'Ivoire, Sénégal ; pays affiché sur chaque carte.
+  - Filtres « Type de poste » / « Lieu de travail » masqués quand aucune offre affichée ne porte l'information ; champ de recherche vide par défaut (intitulé du CV en exemple).
+  - Lettre : enregistrement 0,4 s après la dernière frappe et au plus tard 1,2 s après la première modification (au lieu de 1,5 s de silence) ; aperçu 180 ms.
+- **Fichiers** : `app/Services/Jobs/JobSearchEngine.php`, `app/Http/Controllers/User/JobSearchController.php`, `app/Legacy/user_offres_emploi.php`, `database/migrations/2026_12_13_000003_job_engine_synonyms.php` (nouveau), `public/js/letter/letter-editor.js`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune fiche (plan validé par l'utilisateur dans la conversation).
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1382 réussis / 0 échoué ; JS 10/10. Site local : page sans recherche → offres affichées ; « Tous les pays » → Bénin et Côte d'Ivoire mélangés, pays sur les cartes ; « Lieu de travail » masqué (aucune offre en télétravail).
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : collecte réelle impossible sans clé SerpApi (à saisir dans Administration › API › SerpApi) ; domaines de la liste de départ à confirmer à l'usage (ceux qui ne rapportent rien passent en pause seuls) ; éditeur de CV en attente à la demande de l'utilisateur.
 ## 12/12/2026 — Lettre de motivation : aperçu lié au formulaire et menu « Personnaliser avec l'IA » (repris de cv.fr)
 
 - **Demande** : reprendre le fonctionnement de l'éditeur de lettre de cv.fr (inspecté dans le navigateur intégré) : un seul modèle d'abord, effets dans l'aperçu quand le curseur est dans un champ ou qu'un texte est sélectionné, même police.

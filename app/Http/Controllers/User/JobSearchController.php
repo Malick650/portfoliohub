@@ -18,7 +18,7 @@ class JobSearchController extends Controller
     private function args(Request $r): array
     {
         return [mb_substr(trim((string) $r->input('q', '')), 0, 120), mb_substr(trim((string) $r->input('lieu', '')), 0, 80),
-            JobSearchEngine::country((string) $r->input('pays', 'BJ'))];
+            JobSearchEngine::country((string) $r->input('pays', 'ALL'), true)];   // « ALL » = tous les pays
     }
 
     public function search(Request $request): JsonResponse

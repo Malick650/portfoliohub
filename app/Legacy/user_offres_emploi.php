@@ -15,7 +15,7 @@ $premium_plan_id   = null;
 $premium_plan_nom  = 'Premium';
 $nb_notifs_unread  = 0;
 $nb_support_unread = 0;
-$offers = []; $ojDefaultQ = ''; $ojDefaultPays = 'BJ';
+$offers = []; $ojDefaultQ = ''; $ojDefaultPays = 'ALL';
 $loadError = '';
 
 try {
@@ -450,7 +450,7 @@ body{margin:0}
 .js-go{height:44px;padding:0 34px;border:0;border-radius:6px;background:#1f4fff;color:#fff;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
 .js-go:hover{background:#1a43dd}
 .js-filters{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 14px}
-.js-chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border:0;background:none;font:inherit;font-size:.86rem;font-weight:600;color:#1f2430;cursor:pointer}
+.js-chip[hidden]{display:none!important}.js-chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border:0;background:none;font:inherit;font-size:.86rem;font-weight:600;color:#1f2430;cursor:pointer}
 .js-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .js-chip select{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2430' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right center/14px;padding:0 20px 0 0;font:inherit;font-weight:600;color:inherit;cursor:pointer;outline:none}
 .js-savedbtn{margin-left:auto}
@@ -544,7 +544,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <div class="content oj-content">
         <!-- Recherche d'offres (mise en page inspirée des moteurs d'offres : formulaire, filtres, liste de cartes, détail en panneau latéral) -->
         <form class="js-form" id="jsForm" role="search" autocomplete="off">
-            <label class="js-f"><span>Emploi recherché</span><input type="search" id="jsQ" maxlength="120" placeholder="Ex. comptable, développeur web, infirmier" value="<?= htmlspecialchars($ojDefaultQ) ?>"></label>
+            <label class="js-f"><span>Emploi recherché</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, développeur web, infirmier') ?>" value=""></label>
             <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
             <button type="submit" class="js-go">Rechercher</button>
         </form>
@@ -552,6 +552,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <label class="js-chip" title="Pays de la recherche">
                 <svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h11l-1.5 4L16 11H5"/></svg>
                 <select id="jsPays" aria-label="Pays">
+                    <option value="ALL"<?= $ojDefaultPays === 'ALL' ? ' selected' : '' ?>>Tous les pays</option>
                     <?php foreach (\App\Services\Jobs\JobSearchEngine::COUNTRIES as $code => $nom): ?>
                     <option value="<?= $code ?>"<?= $code === $ojDefaultPays ? ' selected' : '' ?>><?= htmlspecialchars($nom) ?></option>
                     <?php endforeach; ?>
@@ -685,10 +686,17 @@ function refreshNotifBadge(){
       + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>'
       + (o.resume ? '<p class="js-res">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
       + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
-      + (o.teletravail ? '<span>Télétravail</span>' : '') + '<span class="js-ago">' + CLOCK + esc(ago(o.publie)) + '</span></div></div>'
+      + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(ago(o.publie)) + '</span></div></div>'
       + '<button type="button" class="js-star' + (o.saved ? ' on' : '') + '" data-star aria-pressed="' + (o.saved ? 'true' : 'false') + '" aria-label="Sauvegarder l’offre">' + STAR + '</button></article>';
   }
+  /** Comme cv.fr : un filtre n'apparaît que si les offres affichées portent cette information (type de contrat, télétravail). */
+  function chips() {
+    var hasType = S.offers.some(function (o) { return !!o.contrat; }), hasRemote = S.offers.some(function (o) { return o.teletravail; });
+    typeIn.parentNode.hidden = !hasType; whereIn.parentNode.hidden = !hasRemote;
+    if (!hasType) { typeIn.value = ''; } if (!hasRemote) { whereIn.value = ''; }
+  }
   function render() {
+    chips();
     var shown = S.offers.filter(visible);
     list.innerHTML = shown.map(card).join('');
     if (!shown.length && !status.textContent) {
@@ -721,7 +729,7 @@ function refreshNotifBadge(){
   }
   function run() {
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
-    load(1, function (d) { if (d.stale && qIn.value.trim()) { collect(); } });
+    load(1, function (d) { if (d.stale) { collect(); } });   // même sans mot-clé : offres de tout métier du pays
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
   paysIn.addEventListener('change', run);

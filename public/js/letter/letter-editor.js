@@ -304,7 +304,7 @@
 
   /* ───────────────────────────── état d'enregistrement ───────────────────────────── */
   var statusEl = $('#leStatus'), statusT = statusEl ? $('.le-status-t', statusEl) : null, saveBtn = $('#leSave');
-  var dirty = false, saving = false, saveTimer = null, retryTimer = null, failed = 0;
+  var dirty = false, saving = false, saveTimer = null, retryTimer = null, failed = 0, dirtySince = 0;
   function setStatus(state, text) {
     if (!statusEl) { return; }
     statusEl.setAttribute('data-state', state); statusEl.setAttribute('title', text);
@@ -320,7 +320,7 @@
   function save(manual, keepalive) {
     clearTimeout(saveTimer); clearTimeout(retryTimer);
     if (RO || saving || (!dirty && !manual)) { return Promise.resolve(); }
-    saving = true; dirty = false;
+    saving = true; dirty = false; dirtySince = 0;
     setStatus('saving', 'Enregistrement…');
     if (saveBtn) { saveBtn.disabled = true; }
     return api('POST', URLS.save, collect(), { keepalive: !!keepalive }).then(function (r) {
@@ -348,8 +348,10 @@
   function markDirty() {
     dirty = true;
     if (!saving) { setStatus('dirty', 'Non enregistré'); }
+    // Comme cv.fr : envoi 400 ms après la dernière frappe, et au plus tard 1,2 s après la première modification même si l'on tape sans arrêt.
+    var now = Date.now(); if (!dirtySince) { dirtySince = now; }
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { save(false); }, 1500);
+    saveTimer = setTimeout(function () { save(false); }, Math.max(0, Math.min(400, 1200 - (now - dirtySince))));
   }
   if (saveBtn) { saveBtn.addEventListener('click', function () { save(true); }); }
   if (statusEl) { statusEl.addEventListener('click', function () { if (statusEl.getAttribute('data-state') === 'error') { save(true); } }); }
@@ -426,7 +428,7 @@
       if (seq === pvSeq && prevErr) { prevErr.hidden = false; }
     });
   }
-  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 350); }
+  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 180); }
 
   /* ───────────────────────────── annuler / rétablir ───────────────────────────── */
   var hist = [], hi = -1, recTimer = null, restoring = false, undoAll = $('#leUndoAll'), redoAll = $('#leRedoAll');
