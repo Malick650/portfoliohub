@@ -20,6 +20,15 @@
 
 ---
 
+## 12/12/2026 — Éditeurs de CV et de lettre : une seule police, gras léger, plus d'italique ; cases CV / offre et photo refaites
+
+- `public/css/ph-uniform.css` (chargé en dernier sur les deux éditeurs) : police de la barre latérale (Inter, `--ph-font`) partout, sauf aperçus de police / signature et texte saisi ;
+  plus d'italique dans l'interface ; titres et `b` / `strong` en 600. Graisses 700–900 ramenées à 600 et italiques retirés dans `letter-editor.css`, `signature-pad.css`, `cv-editor.php`.
+- Lettre : « Sélectionner un CV | une offre » en deux cases grises comme le formulaire du CV (icône, choix, croix) ; case photo identique à celle du CV.
+- Tests : PHP 1347 / 0, JS 10 / 10. Non vérifié sur le site local.
+
+---
+
 ## 12/12/2026 — Lettres : barre de l'aperçu copiée du CV, champ de texte et IA comme le CV, croix offre / CV, champs inutiles retirés
 
 - **Barre sous l'aperçu** : copie de celle du CV (`public/js/letter/letter-toolbar.js`, `public/css/letter-toolbar.css` généré depuis `cv-studio.css`) : Police (taille + liste, « Police d'origine du modèle »),
