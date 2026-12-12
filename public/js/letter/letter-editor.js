@@ -668,7 +668,9 @@
   var cvBtn = $('#leCvBtn'), cvBtnT = $('#leCvBtnT'), aiCv = $('#leAiCv'), cvNoneBtn = $('#leCvNoneBtn');
   function cvLabel(id) { var b = $('.le-cvc[data-cv="' + id + '"] .le-cvc-t b', doc); return b ? b.textContent : ''; }
   function paintCv() {
-    var lab = S.cvId > 0 ? cvLabel(S.cvId) : '';
+    var lab = S.cvId > 0 ? cvLabel(S.cvId) : '', imp = fv('ctx.cv_name').trim();
+    if (!lab && imp) { lab = 'CV importé : ' + imp; }
+    var ib = $('#leCvImp', doc), ibn = $('#leCvImpName', doc); if (ib) { ib.hidden = !imp; } if (ibn) { ibn.textContent = imp; }
     if (cvBtnT) { cvBtnT.textContent = lab || 'Sélectionner un CV'; }
     if (cvBtn) { cvBtn.setAttribute('data-set', lab ? '1' : '0'); }
     $$('.le-cvc', doc).forEach(function (b) { b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-cv'), 10) === S.cvId ? 'true' : 'false'); });
@@ -747,7 +749,41 @@
   // Croix : retirer l'offre ou le CV choisis (l'IA ne s'en sert plus)
   var offerX = $('#leOfferX'), cvX = $('#leCvX');
   if (offerX) { offerX.addEventListener('click', function () { ['ctx.offre', 'ctx.poste', 'ctx.entreprise', 'ctx.annonce'].forEach(function (k) { setField(k, ''); }); paintOffer(); changed(); }); }
-  if (cvX) { cvX.addEventListener('click', function () { S.cvId = 0; paintCv(); changed(); }); }
+  if (cvX) { cvX.addEventListener('click', function () { S.cvId = 0; setField('ctx.cv_name', ''); setField('ctx.cv_text', ''); paintCv(); changed(); }); }
+  /* Fenêtre du CV : onglets « Mes CV » / « Importer un CV ». L'import envoie le fichier au serveur, qui renvoie son texte (fichier non conservé). */
+  $$('.le-cvtab', doc).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-cvtab');
+      $$('.le-cvtab', doc).forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      $$('[data-cvpane]', doc).forEach(function (p) { p.hidden = p.getAttribute('data-cvpane') !== k; });
+    });
+  });
+  var cvFile = $('#leCvFile', doc), cvDrop = $('#leCvDrop', doc), cvErrEl = $('#leCvErr', doc);
+  function cvImport(file) {
+    if (!file || !URLS.cvImport) { return; }
+    if (cvErrEl) { cvErrEl.hidden = true; }
+    if (file.size > 5 * 1024 * 1024) { if (cvErrEl) { cvErrEl.textContent = 'Fichier trop lourd : 5 Mo au plus.'; cvErrEl.hidden = false; } return; }
+    var fd = new FormData(); fd.append('file', file);
+    cvDrop.classList.add('is-busy');
+    fetch(URLS.cvImport, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, data: d }; }, function () { return { ok: false, data: null }; });
+    }).then(function (r) {
+      if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && (r.data.error || r.data.message)) || 'Import impossible.'); }
+      setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
+      paintCv(); changed(); closeOv();
+      toast('CV importé : l’IA s’en servira pour proposer le texte.', 'success');
+    }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Import impossible.'; cvErrEl.hidden = false; } }).then(function () { cvDrop.classList.remove('is-busy'); });
+  }
+  if (cvDrop && cvFile) {
+    cvDrop.addEventListener('click', function () { cvFile.click(); });
+    cvDrop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cvFile.click(); } });
+    cvFile.addEventListener('change', function () { cvImport(cvFile.files && cvFile.files[0]); cvFile.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (n) { cvDrop.addEventListener(n, function (e) { e.preventDefault(); cvDrop.classList.add('is-over'); }); });
+    ['dragleave', 'drop'].forEach(function (n) { cvDrop.addEventListener(n, function (e) { e.preventDefault(); cvDrop.classList.remove('is-over'); }); });
+    cvDrop.addEventListener('drop', function (e) { cvImport(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+  }
+  var cvImpDel = $('#leCvImpDel', doc);
+  if (cvImpDel) { cvImpDel.addEventListener('click', function () { setField('ctx.cv_name', ''); setField('ctx.cv_text', ''); paintCv(); changed(); }); }
   function paintAll() { paintTpl(); paintDesign(); paintLang(); paintCv(); paintPhoto(); paintPoste(); paintOffer(); }
 
   /* — fenêtres de la barre */
@@ -1024,7 +1060,7 @@
   }
   function aiLoad() {
     var c = collect();
-    if (!c.content.ctx.poste.trim() && !c.cv_id && !c.content.objet.trim()) {
+    if (!c.content.ctx.poste.trim() && !c.cv_id && !String(c.content.ctx.cv_text || '').trim() && !c.content.objet.trim()) {
       aiNote('Choisissez une offre ou un CV en haut du formulaire (ou remplissez l’objet) : l’IA s’en sert pour proposer le texte.', 'warn');
       return;
     }

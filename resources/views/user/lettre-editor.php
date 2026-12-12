@@ -52,6 +52,7 @@ $__boot = [
         'offer' => $__api . '/offres/{id}',
         'cv' => $__api . '/cv/{id}',
         'photo' => $__api . '/photo',
+            'cvImport' => $__api . '/cv-import',
         'list' => $__base . '/utilisateur/lettres',
         'sample' => $__base . '/utilisateur/lettres/modele/',
     ],

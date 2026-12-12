@@ -20,6 +20,15 @@
 
 ---
 
+## 12/12/2026 — Lettres : onglet « Importer un CV » ; la formule de politesse termine le texte proposé par l'IA
+
+- Fenêtre du CV : onglets « Mes CV » / « Importer un CV » (PDF, DOCX, TXT, 5 Mo). `POST /api/utilisateur/lettres/cv-import` → `App\Support\Letter\CvFileText` : texte lu, fichier NON conservé.
+  Texte rangé dans `ctx.cv_text` (6 000 car.) + `ctx.cv_name`, transmis à l'IA dans `<cv_text>` comme donnée non fiable. La croix du sélecteur retire aussi le CV importé.
+- IA : chaque proposition se termine par une formule de politesse (le champ dédié a été retiré) ; `cleanBody` ne la supprime plus.
+- Tests : PHP 1347 / 0. Non vérifié sur le site local.
+
+---
+
 ## 12/12/2026 — Éditeurs de CV et de lettre : une seule police, gras léger, plus d'italique ; cases CV / offre et photo refaites
 
 - `public/css/ph-uniform.css` (chargé en dernier sur les deux éditeurs) : police de la barre latérale (Inter, `--ph-font`) partout, sauf aperçus de police / signature et texte saisi ;

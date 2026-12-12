@@ -155,8 +155,8 @@ $__langCode = strtoupper((string) $L['langue']);
                 <?php else: ?>
                     <div class="le-duo">
                         <span class="le-pickw"><button type="button" class="le-pick" id="leCvBtn" data-open="cv"<?= $cvChoices ? '' : ' data-empty="1"' ?>>
-                            <?= $__svg('cv', 22) ?><span class="le-pick-t" id="leCvBtnT"><?= $__e($cvSel ? $cvSel['label'] : 'Sélectionner un CV') ?></span>
-                        </button><button type="button" class="le-pick-x" id="leCvX" title="Ne plus utiliser ce CV" aria-label="Retirer le CV choisi"<?= $cvSel ? '' : ' hidden' ?>><?= $__svg('x', 16) ?></button></span>
+                            <?= $__svg('cv', 22) ?><span class="le-pick-t" id="leCvBtnT"><?= $__e($cvSel ? $cvSel['label'] : ($__v('ctx.cv_name') !== '' ? 'CV importé : ' . $__v('ctx.cv_name') : 'Sélectionner un CV')) ?></span>
+                        </button><button type="button" class="le-pick-x" id="leCvX" title="Ne plus utiliser ce CV" aria-label="Retirer le CV choisi"<?= $cvSel || $__v('ctx.cv_name') !== '' ? '' : ' hidden' ?>><?= $__svg('x', 16) ?></button></span>
                         <?php $offTitle = trim((string) ($C['ctx']['offre'] ?? '')); ?>
                         <span class="le-pickw"><button type="button" class="le-pick" id="leOfferBtn" data-open="offer"<?= $offTitle !== '' ? ' data-set="1"' : '' ?>>
                             <?= $__svg('job', 22) ?><span class="le-pick-t" id="leOfferBtnT"><?= $__e($offTitle !== '' ? $offTitle : 'Sélectionner une offre') ?></span>
@@ -256,6 +256,8 @@ $__langCode = strtoupper((string) $L['langue']);
                         <!-- Contexte de l'IA (rempli par « Sélectionner une offre ») : jamais affiché dans la lettre ; gardé pour l'enregistrement. -->
                         <input type="hidden" data-f="ctx.poste" id="lf-ctx-poste" value="<?= $__e($__v('ctx.poste')) ?>">
                         <input type="hidden" data-f="ctx.entreprise" id="lf-ctx-entreprise" value="<?= $__e($__v('ctx.entreprise')) ?>">
+                        <input type="hidden" data-f="ctx.cv_name" id="lf-ctx-cv_name" value="<?= $__e($__v('ctx.cv_name')) ?>">
+                        <textarea hidden data-f="ctx.cv_text" id="lf-ctx-cv_text"<?= $__ro ?>><?= $__e($__v('ctx.cv_text')) ?></textarea>
                         <textarea hidden data-f="ctx.annonce" id="lf-ctx-annonce" maxlength="<?= (int) $maxAnnonce ?>"<?= $__ro ?>><?= $__e($__v('ctx.annonce')) ?></textarea>
 
                         <!-- Signature : comme le CV — libellé + ⋮ (Modifier · Supprimer), cadre gris → fenêtre Dessiner / Taper / Importer (public/js/signature-pad.js) -->
@@ -341,6 +343,11 @@ $__langCode = strtoupper((string) $L['langue']);
     <div class="le-dlg" role="dialog" aria-modal="true" aria-labelledby="leOvCvT">
         <div class="le-dlg-h"><h2 id="leOvCvT">Sélectionner un CV</h2><button type="button" class="le-sq" data-close aria-label="Fermer"><?= $__svg('x', 18) ?></button></div>
         <div class="le-dlg-b">
+            <div class="le-cvtabs" role="tablist" aria-label="Origine du CV">
+                <button type="button" class="le-cvtab is-on" role="tab" aria-selected="true" data-cvtab="mine">Mes CV</button>
+                <button type="button" class="le-cvtab" role="tab" aria-selected="false" data-cvtab="import">Importer un CV</button>
+            </div>
+            <div data-cvpane="mine">
             <?php if ($cvChoices): ?>
                 <label class="le-search"><?= $__svg('search', 18) ?><input type="search" id="leCvQ" placeholder="Rechercher" autocomplete="off" maxlength="80" aria-label="Rechercher un CV"></label>
                 <ul class="le-cvs" id="leCvList">
@@ -356,6 +363,18 @@ $__langCode = strtoupper((string) $L['langue']);
             <?php else: ?>
                 <p class="le-empty">Vous n'avez pas encore de CV. Créez-en un : ses informations pourront ensuite être reprises dans vos lettres.</p>
             <?php endif; ?>
+            </div>
+            <!-- Onglet « Importer un CV » : PDF, Word ou texte ; le fichier est lu puis oublié, seul son texte est gardé pour l'IA -->
+            <div data-cvpane="import" hidden>
+                <input type="file" id="leCvFile" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+                <div class="le-cvdrop" id="leCvDrop" tabindex="0" role="button" aria-label="Importer un CV (PDF, Word ou texte)">
+                    <?= $__svg('cv', 32) ?>
+                    <p>Faites glisser votre CV ici ou cliquez pour le choisir.</p>
+                    <small>PDF, Word (.docx) ou texte (.txt) — 5 Mo au plus</small>
+                </div>
+                <p class="le-cvimp" id="leCvImp" hidden><?= $__svg('cv', 18) ?><span id="leCvImpName"></span><button type="button" class="le-link" id="leCvImpDel">Retirer</button></p>
+                <p class="le-hint">Le fichier n'est pas conservé : seul son texte est gardé pour que l'IA écrive une lettre qui vous ressemble.</p>
+            </div>
             <p class="le-err" id="leCvErr" role="alert" hidden></p>
         </div>
         <div class="le-dlg-f">

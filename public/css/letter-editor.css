@@ -376,3 +376,18 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-photo { position: relative; width: 128px; height: 124px; border-radius: 4px; background: #f1f1f1; overflow: hidden; }
 .le-photo-add { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; background: transparent; color: #8b8b95; cursor: pointer; transition: background-color .15s; }
 .le-photo-add:hover { background: #e9e9ee; }
+/* Fenêtre du CV : onglets « Mes CV » / « Importer un CV » (mêmes onglets que la fenêtre Signature du CV) et zone d'import */
+.le-cvtabs { display: flex; margin: 0 0 14px; border: 1px solid #d4d4d8; border-radius: 4px; overflow: hidden; }
+.le-cvtab { flex: 1 1 0; height: 42px; margin: 0; padding: 0 8px; border: 0; border-left: 1px solid #d4d4d8; background: #fff; font: inherit; font-size: .92rem; font-weight: 500; color: #111827; cursor: pointer; }
+.le-cvtab:first-child { border-left: 0; }
+.le-cvtab:hover:not(.is-on) { background: #f4f4f5; }
+.le-cvtab.is-on { background: var(--b); color: #fff; font-weight: 600; }
+[data-cvpane][hidden] { display: none !important; }
+.le-cvdrop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 200px; padding: 20px; border: 1px dashed var(--b); border-radius: 4px; background: #fbfbff; text-align: center; color: var(--b); cursor: pointer; }
+.le-cvdrop p { margin: 0; max-width: 280px; font-size: .9rem; font-weight: 600; line-height: 1.5; }
+.le-cvdrop small { color: #6b7280; font-size: .8rem; }
+.le-cvdrop.is-over, .le-cvdrop:focus-visible { background: #eef2ff; outline: none; }
+.le-cvdrop.is-busy { opacity: .6; pointer-events: none; cursor: progress; }
+.le-cvimp { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #f3f6ff; color: #111827; font-size: .9rem; }
+.le-cvimp span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.le-cvimp[hidden] { display: none; }
