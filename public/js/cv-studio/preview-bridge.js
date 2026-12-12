@@ -19,6 +19,23 @@
  */
 (function () {
   'use strict';
+  /**
+   * Option « Section dans la barre latérale » / « Emplacement » : la section [data-cvmv="clé"] prend la place du repère
+   * [data-cvmv-slot="clé"]. Fait ICI (et non par cv-section-move.js) : ce script-là n'est chargé que si un déplacement
+   * existait au premier rendu, alors que l'aperçu est ensuite mis à jour sur place sans recharger la page.
+   */
+  function moveSections() {
+    var movers = document.querySelectorAll('[data-cvmv]'), slots = document.querySelectorAll('[data-cvmv-slot]'), i, j;
+    for (i = 0; i < movers.length; i++) {
+      for (j = 0; j < slots.length; j++) {
+        if (movers[i].getAttribute('data-cvmv') === slots[j].getAttribute('data-cvmv-slot') && slots[j].parentNode) {
+          slots[j].parentNode.replaceChild(movers[i], slots[j]);
+          break;
+        }
+      }
+    }
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', moveSections); } else { moveSections(); }
 
   var LABELS = {
     identite: 'Informations personnelles', profil: 'Profil', experiences: 'Expériences professionnelles',
@@ -69,7 +86,37 @@
     return Math.ceil(h);
   }
 
-  function ready() { post({ type: 'cv-studio:ready', height: height() }); }
+  /* ───────── pages A4 dans l'aperçu (comme cv.fr) ─────────
+     À l'impression, « .cvx-break » (saut de page) fait commencer la suite sur une nouvelle feuille (break-before:page).
+     À l'écran, le document est continu : on donne donc à chaque saut la hauteur qui reste jusqu'au bas de la page en cours,
+     et l'on trace la limite de chaque page. Ce script n'existe que dans l'aperçu du studio : l'impression n'est pas touchée. */
+  function pageH() { return Math.round((document.documentElement.clientWidth || 980) * 297 / 210); }
+  function paginate() {
+    var p = pageH(), list = document.querySelectorAll('.cvx-break'), i;
+    for (i = 0; i < list.length; i++) { if (list[i].style.height) { list[i].style.height = ''; } }
+    for (i = 0; i < list.length; i++) {                      // dans l'ordre : chaque saut décale les suivants
+      var top = list[i].getBoundingClientRect().top + (window.pageYOffset || 0);
+      var rest = Math.round((p - (top % p)) % p);
+      if (rest > 0) { list[i].style.height = rest + 'px'; }
+    }
+  }
+  function paged(h) { var p = pageH(); return Math.max(p, Math.ceil((h - 2) / p) * p); }
+  function drawPages(h) {
+    var p = pageH(), n = Math.max(1, Math.round(h / p)), box = document.getElementById('cv-studio-pages');
+    if (!box) { box = document.createElement('div'); box.id = 'cv-studio-pages'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+    while (box.firstChild) { box.removeChild(box.firstChild); }
+    for (var k = 1; k < n; k++) {
+      var line = document.createElement('div');
+      line.className = 'cv-studio-pageline';
+      line.style.top = (k * p) + 'px';
+      line.setAttribute('data-page', 'Page ' + (k + 1));
+      box.appendChild(line);
+    }
+  }
+  /** Pagine, trace les limites et renvoie la hauteur totale (un nombre entier de pages). */
+  function layoutPages() { paginate(); var t = paged(natural()); drawPages(t); return t; }
+
+  function ready() { post({ type: 'cv-studio:ready', height: layoutPages() }); }
 
   var settled = false;
   function whenReady() {
@@ -84,8 +131,9 @@
   var lastH = 0;
   if (window.ResizeObserver) {
     new ResizeObserver(function () {
-      var h = natural();
-      if (settled && Math.abs(h - lastH) > 2) { lastH = h; post({ type: 'cv-studio:resize', height: h }); }
+      if (!settled) { return; }
+      var h = layoutPages();
+      if (Math.abs(h - lastH) > 2) { lastH = h; post({ type: 'cv-studio:resize', height: h }); }
     }).observe(document.documentElement);
   }
 
@@ -430,7 +478,7 @@
     for (var j = liveStyles.length - 1; j >= newStyles.length; j--) { liveStyles[j].parentNode.removeChild(liveStyles[j]); }
     syncAttrs(document.body, doc.body);
     morphKids(document.body, doc.body);
-    if (typeof window.cvSectionMoveRun === 'function') { window.cvSectionMoveRun(); }    // re-déplace les sections choisies
+    moveSections();    // re-déplace les sections choisies (barre latérale / emplacement)
     if (current && !document.body.contains(current)) { hide(); }
     if (photoEl) { hidePhoto(); }                              // la photo a pu changer ou disparaître
     return true;
@@ -521,7 +569,7 @@
     if (d.type === 'cv-studio:patch' && typeof d.html === 'string' && d.html.length <= MAX_HTML) {
       var ok = applyPatch(d);
       refreshSelection();
-      post({ type: 'cv-studio:patched', id: d.id, ok: ok, height: natural() });
+      post({ type: 'cv-studio:patched', id: d.id, ok: ok, height: layoutPages() });
     } else if (d.type === 'cv-studio:fit') {
       fitOn = d.on === true;
       rootEl.classList.remove('cvk-zoom-in', 'cvk-zoom-out');

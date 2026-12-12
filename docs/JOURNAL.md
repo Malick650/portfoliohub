@@ -20,6 +20,19 @@
 
 ---
 
+## 13/12/2026 — CV : aperçu en direct réparé (barre latérale, survol), pages A4 et saut de page comme cv.fr
+
+- **Demande** : vérifier dans l'éditeur de CV, comme sur cv.fr, les options au survol de l'aperçu, les options des sections, le saut de page (formulaire, aperçu, impression) et la police.
+- **Changements** :
+  - Cause principale : l'aperçu est un iframe isolé (origine « opaque ») ; la CSP `'self'` y bloquait `preview-bridge.js`, `cv-studio-preview.css` et `cv-section-move.js`. Le script de liaison et sa feuille sont maintenant intégrés à la page d'aperçu. Effet : le survol (cadre, poignée, ⋮) refonctionne, et « Section dans la barre latérale » déplace bien la section, au chargement et à chaque modification (déplacement fait par la liaison elle-même).
+  - Aperçu en pages A4 : au moins une feuille entière (au lieu d'une feuille réduite au contenu), un trait « Page N » à chaque limite, et un saut de page fait commencer la suite sur la page suivante (l'impression le faisait déjà par `break-before:page`).
+  - « Insérer un saut de page » : placé après la dernière entrée par défaut, comme cv.fr (les flèches le déplacent ensuite).
+  - Vérifié sans changement : les 13 polices sont celles de cv.fr ; le menu ⋮ a les mêmes styles et options que cv.fr, avec quelques options en plus.
+- **Fichiers** : `app/Support/Cv/CvRender.php`, `public/js/cv-studio/preview-bridge.js`, `public/js/cv-studio/studio.preview.js`, `public/js/cv-studio/studio.secopts.js`, `public/css/cv-studio-preview.css`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1386 réussis / 0 échoué, JS 10/10 ; nouveau groupe « Aperçu du CV » 7/0. Site local (CV de test) : barre latérale activée puis désactivée en direct, survol avec ⋮, saut de page → 2 pages avec la limite « Page 2 », puis données remises en l'état.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : formulaire à rapprocher de cv.fr (Prénom avant Nom, champs facultatifs en pastilles « + », plus de badges « OBLIGATOIRE ») ; avec le correctif « signes d'IA », à valider.
 ## 13/12/2026 — Offres d'emploi : synonymes par l'IA, sites par pays, « Tous les pays » ; lettre enregistrée plus vite
 
 - **Demande** : moteur d'offres selon 3 scénarios (mot-clé + pays, pays seul, rien du tout) ; filtres affichés seulement quand l'information existe (comme cv.fr) ; enregistrement de la lettre sans attente.

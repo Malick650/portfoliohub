@@ -952,6 +952,25 @@ group('Support — saisie façon Messenger (page utilisateur)', function () use 
     ok(str_contains($js, 'dragenter') && str_contains($js, "addEventListener('paste'"), 'glisser-déposer et coller une capture d\'écran');
 });
 
+group('Aperçu du CV — script de liaison intégré, barre latérale, pages A4 et saut de page', function () use ($root) {
+    $render = (string) file_get_contents($root . '/app/Support/Cv/CvRender.php');
+    $bridge = (string) file_get_contents($root . '/public/js/cv-studio/preview-bridge.js');
+    $prev = (string) file_get_contents($root . '/public/js/cv-studio/studio.preview.js');
+    $so = (string) file_get_contents($root . '/public/js/cv-studio/studio.secopts.js');
+    $pcss = (string) file_get_contents($root . '/public/css/cv-studio-preview.css');
+    // L'iframe isolée (origine opaque) refusait <script src> / <link> au titre de la CSP 'self' : plus de survol ni de déplacement.
+    ok(! str_contains($render, "preview-bridge.js?v=") && str_contains($render, 'id="cv-studio-bridge-js"') && str_contains($render, 'id="cv-studio-preview-css"'),
+        'mode studio : le script de liaison et sa feuille sont INTÉGRÉS à la page (pas de fichier externe bloqué par la CSP)');
+    ok(str_contains($render, "'</script', '<\\/script'"), 'le script intégré ne peut pas fermer la balise <script> prématurément');
+    ok(str_contains($bridge, 'function moveSections()') && str_contains($bridge, 'moveSections();    // re-déplace'),
+        '« Section dans la barre latérale » : la liaison déplace elle-même la section, au chargement et après chaque mise à jour');
+    ok(str_contains($bridge, 'function paginate()') && str_contains($bridge, ".cvx-break") && str_contains($bridge, "box.id = 'cv-studio-pages'"),
+        'aperçu paginé : un saut de page pousse la suite sur la page suivante et la limite de chaque page est tracée');
+    ok(str_contains($bridge, "height: layoutPages() }") && str_contains($pcss, '.cv-studio-pageline'), 'la hauteur renvoyée est un nombre entier de pages A4');
+    ok(str_contains($prev, 'var A4_H = Math.round(PAGE_WIDTH * 297 / 210)') && ! str_contains($prev, 'Math.max(400,'), 'l’aperçu montre toujours au moins une feuille A4 entière');
+    ok(str_contains($so, 'for (var i = n; i >= 0; i--)'), '« Insérer un saut de page » : placé après la dernière entrée par défaut, comme cv.fr');
+});
+
 group('Éditeur de CV — barre du haut et aperçu mobile (#40)', function () use ($root) {
     $v = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
     $css = (string) file_get_contents($root . '/public/css/cv-studio.css');

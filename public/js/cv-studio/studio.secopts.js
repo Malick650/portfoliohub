@@ -463,10 +463,11 @@ PHCvStudio.define('secopts', function (Studio) {
     if (CAT[base(key)].breakable || (isExtra(key) && CAT[base(key)].styles)) {
       out.push({ icon: ICON.page, label: 'Insérer un saut de page', run: function () {
         var n = entryCount(key);
-        if (n < 1) { U.toast('Ajoutez d’abord une entrée : le saut de page se place entre deux entrées.', 'error'); return; }
-        // Avant la dernière entrée par défaut ; les flèches de la ligne « Saut de page » le déplacent ensuite.
+        if (n < 1) { U.toast('Ajoutez d’abord une entrée : le saut de page se place après une entrée.', 'error'); return; }
+        // Comme cv.fr : APRÈS la dernière entrée par défaut (la suite du CV commence sur une nouvelle page) ;
+        // les flèches de la ligne « Saut de page » le déplacent ensuite entre les entrées.
         var free = -1;
-        for (var i = Math.max(0, n - 1); i >= 0; i--) { if (st.breaks[key] == null || st.breaks[key].indexOf(i) < 0) { free = i; break; } }
+        for (var i = n; i >= 0; i--) { if (st.breaks[key] == null || st.breaks[key].indexOf(i) < 0) { free = i; break; } }
         if (free < 0) { U.toast('Chaque position a déjà un saut de page.', 'error'); return; }
         addBreak(key, free);
         if (S && S.open) { S.open(key); }
