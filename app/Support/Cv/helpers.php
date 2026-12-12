@@ -51,12 +51,21 @@ if (! function_exists('cvRich')) {
 }
 
 if (! function_exists('cvBegin')) {
-    /** À appeler tout en haut d'un modèle : mémorise langue et format de date du CV — voir CvRender::begin(). */
-    function cvBegin($cv): void
+    /**
+     * À appeler tout en haut d'un modèle : mémorise langue et format de date du CV — voir CvRender::begin().
+     * Reçoit le CV par référence pour y ajouter le type d'expérience (« Stage »…) au poste, une seule fois pour tous les modèles.
+     */
+    function cvBegin(&$cv): void
     {
         $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]['file'] ?? '';
         \App\Support\Cv\CvSections::setTemplate((string) $caller);
-        CvRender::begin($cv);
+        CvRender::begin($cv); // langue d'abord : le libellé du type est traduit
+        if (is_array($cv) && isset($cv['experiences'])) {
+            $cv['experiences'] = CvRender::typedExperiences($cv['experiences']);
+        } elseif (is_object($cv) && isset($cv->experiences)) {
+            $cv->experiences = CvRender::typedExperiences($cv->experiences);
+        }
+        CvRender::begin($cv); // à nouveau : les sections partagées lisent ainsi les postes complétés
     }
 }
 

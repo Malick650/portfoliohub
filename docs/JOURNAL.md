@@ -20,6 +20,21 @@
 
 ---
 
+## 12/12/2026 — Lot E : type d'expérience (Stage…) et changement de colonne visible
+
+- **Demande** : fusionner « Stages » dans « Expériences » avec un champ Type ; rendre visible le déplacement d'une section vers l'autre colonne.
+- **Changements** :
+  - champ « Type » dans chaque expérience (Emploi par défaut, Stage, Alternance, Freelance, Bénévolat), enregistré dans `experiences[].type` ;
+    affiché « Poste · Stage » par tous les modèles via `cvBegin(&$cv)` → `CvRender::typedExperiences()` (aucun modèle modifié) ;
+  - « Stages » retiré du menu « + » des rubriques ; une rubrique Stages déjà créée reste affichée et modifiable ;
+  - **bug corrigé** : `cvsLayout` n'était pas accessible au module secopts (`window.cvsLayout` absent) → l'option « Section dans la barre latérale » du menu ⋮ n'apparaissait jamais ;
+  - bouton visible « Changer de colonne » dans l'en-tête des sections ouvertes (modèles à deux colonnes).
+- **Fichiers** : `app/Support/Cv/CvRender.php`, `app/Support/Cv/helpers.php`, `resources/views/user/cv-editor.php`, `public/js/cv-studio/studio.extras.js`, `studio.sections.js`, `public/css/cv-studio.css`, `tests/cv-studio/run.php`, `tests/cv-studio/js/secopts.test.cjs`.
+- **Décisions** : aucune.
+- **Tests lancés** : `tools/dev/tests.ps1` ; site local : type enregistré et affiché « Développeur web · Stage », section déplacée dans la barre latérale sur la page publique.
+- **Reste à faire / points d'attention** : dans l'**aperçu de l'éditeur** (iframe isolé), les scripts externes du modèle ne s'exécutent pas : la section déplacée n'y apparaît qu'après enregistrement, sur la page publique / le PDF.
+  Cause probable : politique de sécurité héritée par l'iframe à origine opaque ; un essai d'ajout de l'origine dans la CSP n'a pas suffi (annulé). À reprendre.
+
 ## 12/12/2026 — Nettoyage : fichiers morts supprimés, images allégées
 
 - **Demande** : supprimer les fichiers inutilisés et alléger le site.

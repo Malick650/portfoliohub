@@ -37,6 +37,34 @@ final class CvRender
         CvSectionRender::reset();
     }
 
+    /** Types d'expérience proposés dans l'éditeur (« emploi » = valeur par défaut, rien n'est affiché). */
+    public const EXPERIENCE_TYPES = ['stage' => 'Stage', 'alternance' => 'Alternance', 'freelance' => 'Freelance', 'benevolat' => 'Bénévolat'];
+
+    /**
+     * Ajoute le type au poste (« Développeur web · Stage ») : tous les modèles l'affichent sans être modifiés.
+     * Accepte la liste en JSON (comme en base) ou en tableau, et la rend sous la même forme.
+     */
+    public static function typedExperiences(mixed $experiences): mixed
+    {
+        $json = is_string($experiences);
+        $list = $json ? json_decode($experiences, true) : $experiences;
+        if (! is_array($list)) {
+            return $experiences;
+        }
+        foreach ($list as $i => $e) {
+            $label = is_array($e) ? (self::EXPERIENCE_TYPES[(string) ($e['type'] ?? '')] ?? null) : null;
+            if ($label === null || ! empty($e['_typed'])) {
+                continue;
+            }
+            $label = CvLabels::translate($label, self::$lang);
+            $poste = trim((string) ($e['poste'] ?? ''));
+            $list[$i]['poste'] = $poste !== '' ? $poste . ' · ' . $label : $label;
+            $list[$i]['_typed'] = true;
+        }
+
+        return $json ? (json_encode($list, CvContent::JSON_FLAGS) ?: $experiences) : $list;
+    }
+
     public static function language(): string
     {
         return self::$lang;

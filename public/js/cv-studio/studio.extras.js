@@ -53,7 +53,8 @@ PHCvStudio.define('extras', function (Studio) {
     pied: { type: 'rich', title: 'Bas de page', label: 'Contenu' },
   };
   var CUSTOM = { text: 'Description', entry: 'Entrées', skills: 'Compétences', list: 'Liste' };
-  var BAR = ['cours', 'stages', 'activites', 'qualites', 'realisations', 'signature', 'pied'];
+  // « Stages » n'est plus proposé : un stage se saisit dans Expériences (champ « Type »). Une rubrique Stages déjà créée reste affichée et modifiable.
+  var BAR = ['cours', 'activites', 'qualites', 'realisations', 'signature', 'pied'];
   var CUSTOM_RE = /^custom[1-9]$/;
 
   function defOf(key) {

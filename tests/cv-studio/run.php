@@ -1856,6 +1856,28 @@ group('Lot C — abonnement et limites en temps réel (12/12/2026)', function ()
     ok(filemtime($root . '/public/js/ph-react.js') >= filemtime($root . '/resources/js/react/index.jsx'), 'ph-react.js recompilé après la modification des sources');
 });
 
+group('Lot E — type d\'expérience et changement de colonne (12/12/2026)', function () {
+    $root = dirname(__DIR__, 2);
+    $R = \App\Support\Cv\CvRender::class;
+    $json = json_encode([['poste' => 'Développeur', 'type' => 'stage'], ['poste' => 'Chef', 'type' => ''], ['poste' => 'X', 'type' => 'inconnu'], ['poste' => '', 'type' => 'benevolat']]);
+    $out = json_decode($R::typedExperiences($json), true);
+    ok($out[0]['poste'] === 'Développeur · Stage' && $out[1]['poste'] === 'Chef' && $out[2]['poste'] === 'X' && $out[3]['poste'] === 'Bénévolat', 'type ajouté au poste (emploi et type inconnu : inchangés)');
+    $twice = json_decode($R::typedExperiences($R::typedExperiences($json)), true);
+    ok($twice[0]['poste'] === 'Développeur · Stage', 'appliqué deux fois : le type n\'est pas répété');
+    $arr = $R::typedExperiences([['poste' => 'Dev', 'type' => 'alternance']]);
+    ok(is_array($arr) && $arr[0]['poste'] === 'Dev · Alternance', 'liste en tableau : même traitement, rendue en tableau');
+    ok($R::typedExperiences('pas du json') === 'pas du json', 'donnée illisible : rendue telle quelle');
+    $cvv = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
+    ok(str_contains($cvv, 'data-key="type"><option value="">Emploi</option><option value="stage">Stage</option>') && str_contains($cvv, "type: data.type||''"), 'éditeur : champ « Type » dans chaque expérience');
+    $ext = (string) file_get_contents($root . '/public/js/cv-studio/studio.extras.js');
+    ok(str_contains($ext, "var BAR = ['cours', 'activites',") && str_contains($ext, "stages: { type: 'entry'"), '« Stages » retiré du menu d\'ajout (rubrique existante toujours gérée)');
+    $sec = (string) file_get_contents($root . '/public/js/cv-studio/studio.sections.js');
+    ok(str_contains($sec, "so.set(k, { side: toSide })") && str_contains($sec, 'function syncCol(g)'), 'bouton visible « Changer de colonne » dans l\'en-tête des sections');
+    $help = (string) file_get_contents($root . '/app/Support/Cv/helpers.php');
+    ok(str_contains($help, 'function cvBegin(&$cv)'), 'cvBegin reçoit le CV par référence (tous les modèles affichent le type)');
+    ok(str_contains($cvv, 'window.cvsLayout = cvsLayout;'), 'disposition du modèle exposée : option « barre latérale » et bouton de colonne disponibles');
+});
+
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";
 

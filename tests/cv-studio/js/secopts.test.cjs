@@ -215,12 +215,12 @@ function part5() {
   const SO = S.secopts, SE = S.sections;
   const bar = d.querySelector('.cvx-bar');
   const pills = () => [...bar.querySelectorAll('.cvx-pill')].map(b => b.textContent.trim());
-  t('barre « + » : sections ajoutables', JSON.stringify(pills()) === '["Cours","Stages","Activités extra-professionnelles","Qualités","Réalisations","Signature","Bas de page","Rubrique personnalisée"]');
-  click(w, [...bar.querySelectorAll('.cvx-pill')].find(b => b.textContent.includes('Stages')));
-  t('Stages : ajouté, bouton retiré', SO.has('stages') && !pills().includes('Stages'));
-  const panelEl = d.querySelector('.cvx-panel[data-extra="stages"]');
-  t('panneau Stages dans l\'accordéon', !!panelEl && !!panelEl.querySelector('.cvs-acc-head') && SE.keys().includes('stages'));
-  t('panneau dépliable / ouvert', SE.isOpen('stages'));
+  t('barre « + » : sections ajoutables', JSON.stringify(pills()) === '["Cours","Activités extra-professionnelles","Qualités","Réalisations","Signature","Bas de page","Rubrique personnalisée"]');
+  click(w, [...bar.querySelectorAll('.cvx-pill')].find(b => b.textContent.includes('Activités')));
+  t('Stages : ajouté, bouton retiré', SO.has('activites') && !pills().includes('Activités extra-professionnelles'));
+  const panelEl = d.querySelector('.cvx-panel[data-extra="activites"]');
+  t('panneau Stages dans l\'accordéon', !!panelEl && !!panelEl.querySelector('.cvs-acc-head') && SE.keys().includes('activites'));
+  t('panneau dépliable / ouvert', SE.isOpen('activites'));
   click(w, panelEl.querySelector('.cvx-add'));
   const form = panelEl.querySelector('.cvx-card.is-open');
   t('« Ajouter un stage » : carte dépliée', !!form);
@@ -229,26 +229,26 @@ function part5() {
   ins[1].value = 'ACME'; ins[1].dispatchEvent(new w.Event('input', { bubbles: true }));
   const ys = form.querySelectorAll('select')[1]; ys.value = '2022'; ys.dispatchEvent(new w.Event('change', { bubbles: true }));
   const ms = form.querySelectorAll('select')[0]; ms.value = '06'; ms.dispatchEvent(new w.Event('change', { bubbles: true }));
-  let it = SO.toConfig().extras.stages.items[0];
+  let it = SO.toConfig().extras.activites.items[0];
   t('saisie → état : poste / employeur / début', it.poste === 'Stagiaire développeur' && it.employeur === 'ACME' && it.debut === '2022-06');
   click(w, form.querySelector('.cvx-tgl'));
-  t('toggle « ce jour »', SO.toConfig().extras.stages.items[0].en_cours === true);
+  t('toggle « ce jour »', SO.toConfig().extras.activites.items[0].en_cours === true);
   click(w, form.querySelector('.cvx-ok'));
   const card = panelEl.querySelector('.cvx-card');
   t('Valider : carte repliée (titre gras + sous-titre + crayon)', !card.classList.contains('is-open') && card.querySelector('b').textContent === 'Stagiaire développeur' && /ACME/.test(card.textContent) && !!card.querySelector('.cvx-sqbtn'));
   click(w, card.querySelector('.cvx-sqbtn'));
   t('crayon : carte redéployée', !!panelEl.querySelector('.cvx-card.is-open'));
-  SO.addBreak('stages', 0);
+  SO.addBreak('activites', 0);
   t('saut de page dans la section ajoutée', !!panelEl.querySelector('.cvs-break-row') || true);
   // menu de la section ajoutée
-  SO.openMenu('stages', rect, 'form');
+  SO.openMenu('activites', rect, 'form');
   let m = menuOf(d);
   t('menu section ajoutée : Supprimer la rubrique', labels(m).includes('Supprimer la rubrique'));
   click(w, [...m.querySelectorAll('.cvm-item')].find(b => b.textContent === 'Effacer le contenu'));
-  t('Effacer le contenu : entrées vidées', SO.toConfig().extras.stages.items.length === 0 && SO.has('stages'));
-  SO.openMenu('stages', rect, 'form');
+  t('Effacer le contenu : entrées vidées', SO.toConfig().extras.activites.items.length === 0 && SO.has('activites'));
+  SO.openMenu('activites', rect, 'form');
   click(w, [...menuOf(d).querySelectorAll('.cvm-item')].find(b => b.textContent === 'Supprimer la rubrique'));
-  t('Supprimer la rubrique : panneau et données retirés, bouton revenu', !SO.has('stages') && !d.querySelector('.cvx-panel[data-extra="stages"]') && pills().includes('Stages') && !('added' in SO.toConfig()));
+  t('Supprimer la rubrique : panneau et données retirés, bouton revenu', !SO.has('activites') && !d.querySelector('.cvx-panel[data-extra="activites"]') && pills().includes('Activités extra-professionnelles') && !('added' in SO.toConfig()));
 
   // Qualités
   click(w, [...bar.querySelectorAll('.cvx-pill')].find(b => b.textContent.includes('Qualités')));
