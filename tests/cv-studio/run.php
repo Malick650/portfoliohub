@@ -1961,7 +1961,17 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $root = dirname(__DIR__, 2);
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
     ok(str_contains($page, 'id="jsPays"') && str_contains($page, "API + 'collecte'") && str_contains($page, 'id="jsDrVoir"'), 'page : choix du pays, collecte en arrière-plan, panneau de détail avec « Voir l\'offre »');
+    // Clé du .env copiée en base (chiffrée) à l'ouverture de la page API, seulement si le service n'a aucune clé
+    \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'serpapi')->delete();
+    putenv('SERPAPI_API_KEY=' . str_repeat('e', 60) . 'ENV9'); $_ENV['SERPAPI_API_KEY'] = str_repeat('e', 60) . 'ENV9';
+    $imp = \App\Services\ApiKeyStore::importEnv();
+    $envRow = \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'serpapi')->first();
+    ok(in_array('serpapi', $imp, true) && $envRow && $envRow->key_hint === 'ENV9' && ! str_contains((string) $envRow->key_enc, 'eeee'), 'clé SerpApi du .env enregistrée en base, chiffrée');
+    ok(! in_array('serpapi', \App\Services\ApiKeyStore::importEnv(), true), 'import du .env : jamais en double');
+    putenv('SERPAPI_API_KEY'); unset($_ENV['SERPAPI_API_KEY']);
     $admin = (string) file_get_contents($root . '/app/Legacy/admin_api.php');
+    ok(str_contains($admin, 'ApiKeyStore::importEnv()') && str_contains($admin, 'payment-methods?embed=1'), 'page API : import du .env ; onglet paiement = formulaire complet de la page Moyens de paiement');
+    ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_payment_methods.php'), '$phEmbed'), 'page Moyens de paiement affichable sans menu (onglet de la page API)');
     ok(str_contains($admin, "requireAdminPerm('settings')") && str_contains($admin, 'data-tab="serpapi"'), 'administration : page API réservée au super-admin, onglet SerpApi');
 });
 

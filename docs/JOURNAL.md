@@ -20,6 +20,15 @@
 
 ---
 
+## 13/12/2026 — Administration › API : clés du .env enregistrées en base, onglet « Moyens de paiement » complet
+
+- **Demande** : enregistrer en base les clés du fichier .env ; dans l'onglet « Moyens de paiement » de la page API, le formulaire complet de la page Moyens de paiement.
+- **Changements** : `ApiKeyStore::importEnv()` (appelé à l'ouverture de la page API) copie, chiffrée, la clé du .env de chaque service qui n'a encore aucune clé (`OPENROUTER_API_KEY` ; `SERPAPI_API_KEY`, `SERPAPI_KEY` ou `SERP_API_KEY`) ; plus de ligne « .env » en double ensuite. L'onglet paiement affiche la page Moyens de paiement elle-même (`?embed=1` : sans menu ni barre du haut) : ajout, modification, mode live / sandbox, activation, suppression, numéros de test.
+- **Fichiers** : `app/Services/ApiKeyStore.php`, `app/Legacy/admin_api.php`, `app/Legacy/admin_payment_methods.php`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1 -Php` → voir publication ; site local (compte administrateur de test) : onglet paiement avec numéros sandbox, liste des moyens et formulaire « Ajouter un moyen » ; clé .env copiée en base (une seule ligne).
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : le .env actuel ne contient AUCUNE clé SerpApi : rien à copier tant qu'elle n'y est pas ajoutée (ou saisie dans l'onglet SerpApi).
 ## 13/12/2026 — Offres d'emploi : synonymes par l'IA, sites par pays, « Tous les pays » ; lettre enregistrée plus vite
 
 - **Demande** : moteur d'offres selon 3 scénarios (mot-clé + pays, pays seul, rien du tout) ; filtres affichés seulement quand l'information existe (comme cv.fr) ; enregistrement de la lettre sans attente.

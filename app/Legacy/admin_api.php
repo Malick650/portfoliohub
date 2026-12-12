@@ -38,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ph_exit();
 }
 
+// Les clés du fichier .env (OpenRouter, SerpApi) sont copiées en base, chiffrées, à la première visite : elles se gèrent ensuite ici comme les autres.
+ApiKeyStore::importEnv();
 $keys = [];
 foreach (ApiKeyStore::PROVIDERS as $p => $label) {
     $keys[$p] = ApiKeyStore::list($p);
@@ -46,9 +48,11 @@ $envHints = [];
 foreach (array_keys(ApiKeyStore::PROVIDERS) as $p) {
     $ek = ApiKeyStore::envKey($p);
     $envHints[$p] = $ek !== '' ? substr($ek, -4) : '';
+    if ($envHints[$p] !== '' && in_array($envHints[$p], array_column($keys[$p], 'hint'), true)) {
+        $envHints[$p] = '';   // déjà copiée en base : une seule ligne affichée
+    }
 }
 $envOpenRouter = $envHints['openrouter'] !== '';
-$payments = (new \App\Services\KeyManager())->paymentRows();
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $help = [
     'openrouter' => ['Clé OpenRouter', 'Utilisée par l\'IA du site : suggestions des lettres, lecture des CV importés. La première clé active est utilisée ; à défaut, celle du fichier .env' . ($envOpenRouter ? ' (présente).' : ' (absente).'), 'https://openrouter.ai/settings/keys', 'sk-or-v1-…'],
@@ -70,6 +74,7 @@ $help = [
 .api-tab{padding:10px 18px;border-radius:10px;border:1.5px solid var(--border-card,#e5e7eb);background:var(--surface,#fff);font:inherit;font-weight:600;font-size:.88rem;color:var(--text,#111827);cursor:pointer}
 .api-tab.on{border-color:var(--accent,#4f46e5);background:var(--accent-soft,#eef2ff);color:var(--accent,#4f46e5)}
 .api-pane[hidden]{display:none}
+.api-payframe{display:block;width:100%;min-height:640px;border:0;background:transparent}
 .api-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:900px){.api-grid{grid-template-columns:minmax(0,1fr)}}
 .api-card{background:var(--surface,#fff);border:1px solid var(--border-card,#e5e7eb);border-radius:14px;padding:18px}
@@ -135,17 +140,8 @@ $help = [
     <?php endforeach; ?>
 
     <section class="api-pane" data-pane="payments" hidden>
-        <div class="api-card">
-            <h3>Clés des moyens de paiement</h3>
-            <p class="sub">État des clés enregistrées pour chaque moyen de paiement. Pour les modifier : <a href="<?= BASE_PATH ?>/admin/payment-methods">page Moyens de paiement</a>.</p>
-            <?php if (! $payments): ?><p class="api-empty">Aucun moyen de paiement configuré.</p><?php endif; ?>
-            <?php foreach ($payments as $m): ?>
-            <div class="api-row">
-                <div class="nm"><b><?= $e($m['nom']) ?></b><small>Mode <?= $e($m['mode']) ?> — clé live : <?= $e($m['live']) ?> — clé sandbox : <?= $e($m['sandbox']) ?></small></div>
-                <span class="api-badge<?= $m['active'] ? '' : ' off' ?>"><?= $m['active'] ? 'Actif' : 'Inactif' ?></span>
-            </div>
-            <?php endforeach; ?>
-        </div>
+        <!-- Même formulaire que la page « Moyens de paiement » (ajout, modification, mode live / sandbox, activation, suppression), affiché ici sans menu -->
+        <iframe class="api-payframe" id="apiPayFrame" title="Moyens de paiement" data-src="<?= BASE_PATH ?>/admin/payment-methods?embed=1" loading="lazy"></iframe>
     </section>
 </div>
 </div>
@@ -178,6 +174,14 @@ $help = [
       var t = b.getAttribute('data-tab');
       document.querySelectorAll('.api-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.api-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
+      var fr = document.getElementById('apiPayFrame');
+      if (t === 'payments' && fr && !fr.getAttribute('src')) {
+        fr.addEventListener('load', function () {   // hauteur suivant le contenu (même site) : pas de seconde barre de défilement
+          var fit = function () { try { fr.style.height = Math.max(640, fr.contentDocument.documentElement.scrollHeight) + 'px'; } catch (e) {} };
+          fit(); try { new ResizeObserver(fit).observe(fr.contentDocument.body); } catch (e) { setInterval(fit, 1000); }
+        });
+        fr.setAttribute('src', fr.getAttribute('data-src'));
+      }
     });
   });
 
