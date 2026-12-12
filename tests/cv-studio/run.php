@@ -611,7 +611,7 @@ group('CvSections — emplacement, saut de page avant, masquer, garder ensemble'
 group('CvSections — rendu sur les 9 modèles', function () {
     $root = dirname(__DIR__, 2);
     $render = function (string $tpl, ?array $cfg, string $mode = '') use ($root) {
-        return (string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_cfg.php') . ' ' . escapeshellarg($tpl) . ' ' . escapeshellarg(json_encode($cfg, JSON_UNESCAPED_UNICODE)) . ' ' . escapeshellarg($mode) . ' 2>&1');
+        return (string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_cfg.php') . ' ' . escapeshellarg($tpl) . ' ' . escapeshellarg('b64:' . base64_encode(json_encode($cfg, JSON_UNESCAPED_UNICODE))) . ' ' . escapeshellarg($mode) . ' 2>&1');
     };
     foreach (glob($root . '/resources/views/cv/templates/*.php') as $f) {
         $tpl = basename($f, '.php');
@@ -1523,10 +1523,10 @@ group('Alignement des rubriques ajoutées — gauche, centré, droite (#44 f)', 
         eq($with($k, ['align' => 'center'])['opts'][$k] ?? null, ['align' => 'center'], "rubrique « $k » : alignement permis");
     }
     ok(! isset($S::sanitize(['opts' => ['profil' => ['align' => 'center']]])['opts']), 'rubrique native (profil) : pas d\'alignement (le modèle décide)');
-    lacks((string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_cfg.php') . ' cvclassique ' . escapeshellarg(json_encode(['opts' => ['signature' => ['align' => 'center']]])) . ' "" 2>&1'), 'class="cvx-sec cvx-al-', 'alignement d\'une rubrique NON ajoutée : jamais rendu');
+    lacks((string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_cfg.php') . ' cvclassique ' . escapeshellarg('b64:' . base64_encode(json_encode(['opts' => ['signature' => ['align' => 'center']]]))) . ' "" 2>&1'), 'class="cvx-sec cvx-al-', 'alignement d\'une rubrique NON ajoutée : jamais rendu');
     eq($with('signature', ['align' => 'right', 'size' => 'l', 'hack' => 1])['opts']['signature'] ?? null, ['size' => 'l', 'align' => 'right'], 'alignement + taille : les deux sont conservés, rien d\'autre');
     // — Rendu sur les 9 modèles
-    $render = static fn (string $tpl, ?array $cfg): string => (string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_cfg.php') . ' ' . escapeshellarg($tpl) . ' ' . escapeshellarg(json_encode($cfg, JSON_UNESCAPED_UNICODE)) . ' ' . escapeshellarg('') . ' 2>&1');
+    $render = static fn (string $tpl, ?array $cfg): string => (string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_cfg.php') . ' ' . escapeshellarg($tpl) . ' ' . escapeshellarg('b64:' . base64_encode(json_encode($cfg, JSON_UNESCAPED_UNICODE))) . ' ' . escapeshellarg('') . ' 2>&1');
     foreach (glob($root . '/resources/views/cv/templates/*.php') as $f) {
         $tpl = basename($f, '.php');
         $cfg = static fn (?string $al): array => ['added' => ['signature', 'stages', 'qualites'], 'extras' => [

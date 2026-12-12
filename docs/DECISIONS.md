@@ -48,6 +48,7 @@
 | D-031 | Base de production en lecture et en écriture depuis le poste local, écritures dans un plan validé | méthode de travail | Active |
 | D-032 | Méthode de travail : 10 règles permanentes | méthode de travail | Active |
 | D-033 | Gestion de versions avec Git et publication sur GitHub | méthode de travail | Active |
+| D-034 | Outils de développement automatisés et poste aligné sur GitHub | méthode de travail | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 
@@ -280,6 +281,20 @@
   8. **Identité et accès** : commits signés du nom GitHub du propriétaire avec son adresse **masquée** GitHub (`…@users.noreply.github.com`) ;
      la connexion se fait par `gh auth login`, lancée par le propriétaire lui-même : Claude ne manipule jamais ses identifiants.
   9. Le dépôt n'est pas le paquet de déploiement (pas de `vendor/`) : voir `DEPLOIEMENT.md`.
+  10. Versions : `v1.0.0` = état initial (commit `a5f2c9e`, 12/12/2026), point de départ demandé par le propriétaire ; les suivantes accompagnent chaque mise en production.
+
+### D-034 — Outils de développement automatisés et poste aligné sur GitHub
+- **Statut** : Active · **Origine** : 12/12/2026, demande du propriétaire : environnement prêt, « tout en automatique », corrections qui consomment peu de tokens,
+  et une documentation qui permet à n'importe quelle session Claude (même un autre compte) de reprendre le travail.
+- **Décision** :
+  1. Une commande par opération, au résumé court : `tools/dev/tests.ps1`, `verifier.ps1`, `publier.ps1`, `fusionner.ps1`, `version.ps1`, `npm run test:js` (`tools/dev/README.md`).
+     Les instructions de `CLAUDE.md` passent par ces scripts plutôt que par des commandes longues.
+  2. Le poste donne **les mêmes résultats que la vérification GitHub** : fins de ligne LF partout (`.gitattributes` `eol=lf`, `core.autocrlf=false`),
+     `jsdom` figé en dépendance de développement (`package.json` / `package-lock.json`), même commande de tests JavaScript en local et sur GitHub (`npm ci` + `npm run test:js`),
+     `gd` actif, certificats valides (`C:\php\cacert.pem`).
+  3. `CLAUDE.md` est le point d'entrée de toute session : démarrage (documents à lire), méthode, cycle d'une correction, publication, retour arrière. Il reste court ;
+     le détail vit dans `docs/`.
+  4. Les tests lancés par Claude passent par `tests.ps1` (base isolée automatiquement) ; les sorties longues ne sont lues qu'en cas d'échec (`-Detail`).
 
 ---
 

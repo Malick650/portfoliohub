@@ -9,7 +9,10 @@ require $root . '/vendor/autoload.php';
 $app = require $root . '/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $tpl = $argv[1] ?? 'cvclassique';
-$cfg = json_decode($argv[2] ?? 'null', true);
+// Un JSON peut aussi arriver encodé en base64 et préfixé « b64: » : sous Windows, escapeshellarg() remplace les guillemets
+// par des espaces et abîmerait un JSON brut (docs/ETAT_ACTUEL.md, P-16). Le JSON brut reste accepté (banc navigateur).
+$arg = static fn (int $i): string => str_starts_with((string) ($argv[$i] ?? ''), 'b64:') ? (string) base64_decode(substr($argv[$i], 4)) : (string) ($argv[$i] ?? 'null');
+$cfg = json_decode($arg(2), true);
 $payload = [
     'nom' => 'Diallo', 'prenom' => 'Awa', 'titre_poste' => 'Cheffe de projet', 'email' => 'a@example.com', 'telephone' => '+229 01',
     'profil_resume' => '<p>Profil texte.</p>',
@@ -24,7 +27,7 @@ $payload = [
     'references_pro' => [['nom' => 'M. Koffi', 'poste' => 'DG', 'entreprise' => 'ACME', 'telephone' => '0102']],
 ];
 // 5e argument (facultatif) : valeurs saisies dans l'éditeur (JSON). Seules les clés connues du jeu d'essai sont reprises.
-$over = json_decode($argv[4] ?? 'null', true);
+$over = json_decode($arg(4), true);
 if (is_array($over)) {
     foreach (['nom', 'prenom', 'titre_poste', 'email', 'telephone', 'profil_resume'] as $k) {
         if (isset($over[$k]) && is_string($over[$k])) {

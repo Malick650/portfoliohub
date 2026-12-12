@@ -20,6 +20,72 @@
 
 ---
 
+## 12/12/2026 — Correction P-20 : tests JavaScript au vert (jsdom 31)
+
+- **Demande** : enquêter sur les 2 fichiers de tests JavaScript en échec, puis appliquer le plan validé (jsdom 31, Node à jour, fusion, dépôt public).
+- **Enquête** : essais isolés hors projet avec jsdom 24.1.3, 26.1.0, 29.1.1 et 31.2.0 (préchargement qui redirige `require('jsdom')`) :
+  `situation.test.cjs` échoue jusqu'à 26 (le *setter* redéfini sur un `<select>` n'est jamais appelé — démontré par un script minimal), passe dès 29 ;
+  `secopts.test.cjs` échoue jusqu'à 29, passe avec 31 ; avec 31.2.0 les 10 fichiers passent. Conclusion : limites de jsdom, aucun défaut du site.
+- **Changements** : `jsdom` 24.1.3 → **31.2.0** (`package.json`, `package-lock.json`) ; Node.js du poste 24.13.1 → **24.22.3** (`winget`, jsdom 31 exige 24.15+) ;
+  vérification GitHub sur Node 24 (`.github/workflows/tests.yml`).
+- **Fichiers** : `package.json`, `package-lock.json`, `.github/workflows/tests.yml`, `docs/ETAT_ACTUEL.md` (P-20 résolu, environnement), `docs/JOURNAL.md`. Aucun fichier du site modifié.
+- **Décisions** : aucune nouvelle (application de D-033, D-034).
+- **Tests lancés** : `.\tools\dev\tests.ps1` : **PHP 1301 réussis / 0 échoué ; JavaScript 10 fichiers sur 10 réussis**. `esbuild` vérifié fonctionnel malgré son script
+  d'installation bloqué par npm 11.
+- **Reste à faire / points d'attention** : fusion dans `main` et passage du dépôt en public après vérification GitHub verte ; P-21 (retirer `delete_repo`), P-17, P-18 à décider.
+
+## 12/12/2026 — Suppression des anciens dépôts GitHub
+
+- **Demande** : supprimer tous les anciens dépôts du compte GitHub (confirmé par le propriétaire après avoir été prévenu que 3 d'entre eux hébergeaient des sites en ligne).
+- **Changements** : droit `delete_repo` ajouté à la connexion GitHub CLI (autorisation donnée par le propriétaire sur github.com) ; suppression **définitive** de
+  `Check-Malick` (public, site GitHub Pages), `portfolio-malick` (public, site GitHub Pages), `Malick_Porfolio` (public, site GitHub Pages) et `agri` (privé).
+  Les trois sites `malick650.github.io/…` correspondants ne sont plus en ligne.
+- **Fichiers** : `docs/JOURNAL.md`, `docs/ETAT_ACTUEL.md`.
+- **Décisions** : aucune.
+- **Tests lancés** : liste des dépôts après suppression : seul `portfoliohub` (privé) reste.
+- **Reste à faire / points d'attention** : la connexion GitHub CLI garde le droit `delete_repo` tant qu'il n'est pas retiré (`gh auth refresh -h github.com --remove-scopes delete_repo`,
+  nouvelle autorisation par code) — recommandé.
+
+## 12/12/2026 — Environnement de développement et automatismes en place
+
+- **Demande** : vérifier le compte GitHub, rendre l'environnement entièrement opérationnel (certificat, PHP…), mettre en place des automatismes économes en tokens,
+  et une documentation qui permette à toute session Claude (même un autre compte) de lire la documentation, corriger, documenter et publier seule ; versions à partir de v1.0.0 ;
+  supprimer les anciens dépôts GitHub (en attente de confirmation : 3 d'entre eux hébergent des sites en ligne).
+- **Changements** :
+  - **Certificats (P-19)** : `C:\php\cacert.pem` créé (copie du paquet de certificats de Git) — la variable `SSL_CERT_FILE` devient valide ; `php.ini` : `openssl.cafile` et `curl.cainfo`
+    pointent dessus, la ligne d'exemple `openssl.cafile="C:\chemin\vers\cacert.pem"` est neutralisée (sauvegarde `C:\php\php.ini.bak-20261212`) ;
+  - **PHP (P-15)** : `extension=gd` activée ;
+  - **Fins de ligne** : LF partout (`.gitattributes` `eol=lf`, `core.autocrlf=false`), 471 fichiers du poste convertis (contenu inchangé pour Git) — `levels.test.cjs` échouait en local à cause des CRLF ;
+  - **Tests (P-10, P-16)** : `jsdom` 24.1.3 en dépendance de développement ; `npm run test:js` (`tools/dev/js-tests.mjs`) ; `run.php` passe la configuration à `render_cfg.php` en base64 ;
+    vérification GitHub alignée (`npm ci` + `npm run test:js`) ;
+  - **Automatismes** : `tools/dev/` (`tests.ps1`, `verifier.ps1`, `scan-secrets.php`, `publier.ps1`, `fusionner.ps1`, `version.ps1`, `README.md`) ;
+  - **`CLAUDE.md`** réécrit, plus court : démarrage de session, méthode, cycle d'une correction, publication, retour arrière, poste ;
+  - compte GitHub vérifié (lecture seule) : `Malick650`, nom « CHECK Malick », connexion `gh` active avec les droits `repo`, `workflow` ; 4 anciens dépôts listés.
+- **Fichiers** : créés `tools/dev/*` ; modifiés `.gitattributes`, `.github/workflows/tests.yml`, `package.json`, `package-lock.json`, `tests/cv-studio/run.php`, `tests/cv-studio/e2e/render_cfg.php`,
+  `CLAUDE.md`, `docs/DECISIONS.md` (D-033 point 10, D-034), `docs/ETAT_ACTUEL.md`, `docs/README.md`, `docs/JOURNAL.md`. Hors dépôt : `C:\php\php.ini`, `C:\php\cacert.pem`.
+- **Décisions** : D-034 créée ; D-033 complétée (v1.0.0 = commit `a5f2c9e`).
+- **Tests lancés** : `.\tools\dev\tests.ps1` sur le poste : **PHP 1301 réussis / 0 échoué** (126 s, identique à GitHub) ; **JavaScript 8 fichiers sur 10** (échecs P-20 inchangés) ;
+  https vérifié sans contournement (PHP flux, PHP curl, GitHub CLI) ; syntaxe des scripts PowerShell vérifiée.
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : P-20 (enquête validée, à mener) ; suppression des anciens dépôts (confirmation demandée) ; passage du dépôt en public après P-20 ; P-17, P-18 à décider.
+
+## 12/12/2026 — Dépôt GitHub créé (privé) et première vérification automatique
+
+- **Demande** : prendre en charge la publication ; le propriétaire se connecte quand c'est nécessaire.
+- **Changements** :
+  - connexion GitHub : `gh auth login` (flux par code) lancé dans le terminal du propriétaire, autorisation donnée par lui sur github.com (compte `Malick650`) ;
+    premier essai bloqué par P-19 (`SSL_CERT_FILE` pointe vers un fichier absent), contourné en neutralisant la variable pour la commande seulement ;
+  - Git configuré globalement : nom « CHECK Malick », adresse masquée `173900586+Malick650@users.noreply.github.com`, `gh auth setup-git` ;
+  - `README.md` : liens du badge complétés avec `Malick650` ;
+  - premier commit `a5f2c9e` « chore: première version publiée de PortfolioHub (Laravel 12) » (575 fichiers) ; dépôt **privé** `Malick650/portfoliohub` créé et `main` envoyée.
+- **Fichiers** : `README.md` ; documentation : `docs/ETAT_ACTUEL.md` (P-11, P-16, P-18, P-19, P-20, vérification automatique), `CLAUDE.md` (commandes git/gh sur ce poste), `docs/JOURNAL.md`.
+- **Décisions** : aucune nouvelle (application de D-033).
+- **Tests lancés** : avant le commit, contrôle des fichiers indexés (575, aucun fichier interdit) et des secrets (0 alerte). Vérification automatique GitHub n° 48970938148 :
+  **rouge** — tests PHP 1301 réussis / 0 échoué ; tests JavaScript : 8 fichiers sur 10 réussis, échecs dans `secopts.test.cjs` et `situation.test.cjs` (P-20).
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : le dépôt reste privé et sans étiquette `v1.0.0` tant que la vérification n'est pas verte (D-033) — décision du propriétaire demandée
+  (enquêter et corriger P-20, ou publier quand même) ; P-18 et P-19 à décider.
+
 ## 12/12/2026 — Préparation de la publication sur GitHub
 
 - **Demande** : publier automatiquement le projet sur GitHub, de façon professionnelle, pour pouvoir revenir à une version précédente et le présenter sur le portfolio
