@@ -22,12 +22,12 @@
     --text-3:#94a3b8;
     --accent:#667eea;
     --accent-2:#764ba2;
-    --grad:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-    --grad-soft:linear-gradient(135deg,rgba(102,126,234,.09) 0%,rgba(118,75,162,.09) 100%);
-    --grad-green:linear-gradient(135deg,#11998e,#38ef7d);
-    --grad-orange:linear-gradient(135deg,#f093fb,#f5576c);
-    --grad-blue:linear-gradient(135deg,#4facfe,#00f2fe);
-    --grad-pink:linear-gradient(135deg,#f472b6,#ec4899);
+    --grad:#667eea;
+    --grad-soft:rgba(102,126,234,.09);
+    --grad-green:#11998e;
+    --grad-orange:#f093fb;
+    --grad-blue:#4facfe;
+    --grad-pink:#f472b6;
     --border:rgba(102,126,234,.15);
     --border-card:rgba(0,0,0,.07);
     --shadow:0 4px 24px rgba(102,126,234,.12);
@@ -167,7 +167,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .modal-clear-actions{display:flex;gap:10px;justify-content:center}
 .btn-cancel-clear{padding:10px 22px;border-radius:50px;font-size:.82rem;font-weight:700;border:1px solid var(--border-card);background:transparent;color:var(--text-2);cursor:pointer;transition:var(--transition)}
 .btn-cancel-clear:hover{background:var(--bg)}
-.btn-confirm-clear{padding:10px 22px;border-radius:50px;font-size:.82rem;font-weight:700;border:none;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;cursor:pointer;transition:var(--transition);box-shadow:0 4px 12px rgba(239,68,68,.3)}
+.btn-confirm-clear{padding:10px 22px;border-radius:50px;font-size:.82rem;font-weight:700;border:none;background:#ef4444;color:#fff;cursor:pointer;transition:var(--transition);box-shadow:0 4px 12px rgba(239,68,68,.3)}
 .btn-confirm-clear:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(239,68,68,.4)}
 .btn-confirm-clear:disabled{opacity:.6;cursor:not-allowed;transform:none}
 
@@ -177,7 +177,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .notif-list{display:flex;flex-direction:column;gap:10px}
 .notif-item{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);transition:var(--transition);position:relative;cursor:pointer}
 .notif-item:hover{border-color:rgba(102,126,234,.2);box-shadow:0 4px 16px rgba(102,126,234,.08);transform:translateX(3px)}
-.notif-item.unread{border-color:rgba(102,126,234,.25);background:linear-gradient(135deg,rgba(102,126,234,.04),rgba(118,75,162,.02))}
+.notif-item.unread{border-color:rgba(102,126,234,.25);background:rgba(102,126,234,.04)}
 .notif-item.unread::before{content:'';position:absolute;left:0;top:20%;height:60%;width:3px;background:var(--grad);border-radius:0 3px 3px 0}
 .notif-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.12);position:relative}
 .notif-avatar img{width:100%;height:100%;object-fit:cover}
@@ -439,7 +439,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <div class="notif-item <?= in_array((int)$notif['id'], $unreadIdsBeforeVisit, true) ? 'unread' : '' ?>" onclick="this.classList.remove('unread')">
                     <?php if (in_array($notifType, ['payment','payment_cv','payment_subscription'])): ?>
                         <!-- Notification paiement -->
-                        <div class="notif-avatar" style="background:linear-gradient(135deg,#06d6a0,#059669)">
+                        <div class="notif-avatar" style="background:#06d6a0">
                             💳
                             <span class="notif-icon-badge" style="background:#06d6a0">✓</span>
                         </div>
@@ -465,7 +465,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             };
                             $pfNameV = trim(($notif['pf_prenom'] ?? '') . ' ' . ($notif['pf_nom'] ?? '')) ?: ($metaV['slug'] ?? 'votre portfolio');
                         ?>
-                        <div class="notif-avatar visit-av" style="background:linear-gradient(135deg,#4facfe,#00f2fe);display:flex;align-items:center;justify-content:center;position:relative;">
+                        <div class="notif-avatar visit-av" style="background:#4facfe;display:flex;align-items:center;justify-content:center;position:relative;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                             <span class="notif-icon-badge visit" style="font-size:.7rem;line-height:1"><?= $devIcoV ?></span>
                         </div>
@@ -490,7 +490,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             $cvSlugNotif = $metaCV['cv_slug'] ?? '';
                             $cvLieuNotif = trim(implode(', ', array_filter([$metaCV['ville'] ?? '', $metaCV['pays'] ?? ''])));
                         ?>
-                        <div class="notif-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;position:relative;">
+                        <div class="notif-avatar" style="background:#667eea;display:flex;align-items:center;justify-content:center;position:relative;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             <span class="notif-icon-badge visit" style="font-size:.7rem;line-height:1"><?= $devIcoCV ?></span>
                         </div>
@@ -666,7 +666,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     };
                 ?>
                 <div class="notif-item visit-detail-item">
-                    <div class="notif-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe);display:flex;align-items:center;justify-content:center;position:relative;">
+                    <div class="notif-avatar" style="background:#4facfe;display:flex;align-items:center;justify-content:center;position:relative;">
                         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                         <span class="notif-icon-badge visit" style="display:flex;align-items:center;justify-content:center;"><?= $deviceIconCv ?></span>
                     </div>
@@ -695,7 +695,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         <a href="<?= BASE_PATH ?>/cv/<?= urlencode($visit['cv_slug']) ?>" class="notif-link" target="_blank">Voir le CV →</a>
                         <?php endif; ?>
                     </div>
-                    <div class="notif-pf-thumb" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+                    <div class="notif-pf-thumb" style="background:#4facfe">
                         <?php if (!empty($visit['photo_path']) && file_exists(ph_public_file($visit['photo_path']))): ?>
                             <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($visit['photo_path']) ?>" alt="">
                         <?php else: ?>

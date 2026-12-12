@@ -143,7 +143,7 @@ body.ll-mode-rows .ll-tools { display: flex; align-items: center; gap: 2px; grid
 .ll-opt b { font-size: .9rem; font-weight: 750; line-height: 1.25; }
 .ll-opt small { font-size: .78rem; line-height: 1.35; color: #6b7280; }
 .ll-opt input:checked + span { border-color: #173dff; background: rgba(23, 61, 255, .07); }
-.ll-opt input:checked + span::before { border-color: #173dff; background: radial-gradient(circle, #173dff 0 4px, #fff 5px); }
+.ll-opt input:checked + span::before { border-color: #173dff; background: none; }
 .ll-opt input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
 
 .ll-field { display: block; margin: 0 0 12px; }

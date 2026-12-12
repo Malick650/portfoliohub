@@ -131,9 +131,9 @@ try {
 .notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
 .notif-item:last-child{border-bottom:none}
 .notif-item:hover{background:var(--bg)}
-.ni-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#3a0ca3);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden}
+.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden}
 .ni-av img{width:100%;height:100%;object-fit:cover}
-.ni-av.green{background:linear-gradient(135deg,var(--success),#059669)}
+.ni-av.green{background:var(--success)}
 .ni-info{flex:1;min-width:0}
 .ni-name{font-size:13px;font-weight:700;color:var(--text)}
 .ni-detail{font-size:12.5px;color:var(--text-2);margin-top:3px;line-height:1.5}
@@ -147,7 +147,7 @@ try {
 .ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
-.notif-new-badge{background:linear-gradient(135deg,var(--success),#059669);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;margin-left:6px}
+.notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;margin-left:6px}
 
 @media(max-width:600px){
     .notif-item{flex-wrap:wrap;gap:8px}

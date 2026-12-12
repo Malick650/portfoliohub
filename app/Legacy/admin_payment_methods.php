@@ -97,7 +97,7 @@ tr:hover td{background:rgba(67,97,238,.02)}
 .form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 
 /* Sandbox info box */
-.sandbox-info{background:linear-gradient(135deg,rgba(248,150,30,.07),rgba(248,150,30,.03));border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px}
+.sandbox-info{background:rgba(248,150,30,.07);border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px}
 .sandbox-info-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .sandbox-info-header svg{width:20px;height:20px;stroke:var(--warning);fill:none;stroke-width:2;flex-shrink:0}
 .sandbox-info-title{font-family:var(--font-display);font-size:14px;font-weight:800;color:var(--warning)}

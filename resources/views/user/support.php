@@ -47,8 +47,8 @@ $__chips = [
     --bg: #F4F3FF; --bg-card: #FFFFFF;
     --text: #1a1a2c; --text-2: #4a5568; --text-3: #7c8aa0;
     --accent: #667eea; --accent-2: #764ba2;
-    --grad: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-    --grad-soft: linear-gradient(135deg,rgba(102,126,234,.09) 0%,rgba(118,75,162,.09) 100%);
+    --grad: #667eea;
+    --grad-soft: rgba(102,126,234,.09);
     --border: rgba(102,126,234,.2); --border-card: rgba(15,23,42,.08);
     --sidebar-w: 256px; --header-h: 68px;
     --font-body: var(--ph-font, 'Inter', system-ui, sans-serif);

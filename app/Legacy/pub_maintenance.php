@@ -122,7 +122,7 @@ body {
 .brand-dot {
     width: 28px; height: 28px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: var(--accent);
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 12px var(--accent-glow);
 }
@@ -136,7 +136,7 @@ body {
 .icon-wrap {
     width: 88px; height: 88px;
     border-radius: 24px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: var(--accent);
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 32px;
     box-shadow: 0 16px 48px var(--accent-glow);
@@ -181,7 +181,7 @@ h1 {
 .progress-bar {
     height: 100%;
     border-radius: 50px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    background: var(--accent);
     animation: progAnim 3.2s ease-in-out infinite alternate;
     box-shadow: 0 0 12px var(--accent-glow);
 }
@@ -221,7 +221,7 @@ h1 {
     justify-content: center;
     gap: 10px;
     padding: 14px 32px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: var(--accent);
     color: #fff;
     border: none;
     border-radius: 50px;

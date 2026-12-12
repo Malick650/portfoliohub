@@ -13,12 +13,12 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --primary:#667eea;--primary-dark:#5a6fd8;--secondary:#764ba2;
-  --grad:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-  --grad-soft:linear-gradient(135deg,rgba(102,126,234,.09),rgba(118,75,162,.09));
-  --grad-green:linear-gradient(135deg,#11998e,#38ef7d);
-  --grad-orange:linear-gradient(135deg,#f093fb,#f5576c);
-  --grad-blue:linear-gradient(135deg,#4facfe,#00f2fe);
-  --grad-pink:linear-gradient(135deg,#f472b6,#ec4899);
+  --grad:#667eea;
+  --grad-soft:rgba(102,126,234,.09);
+  --grad-green:#11998e;
+  --grad-orange:#f093fb;
+  --grad-blue:#4facfe;
+  --grad-pink:#f472b6;
   --bg:#F4F3FF;--bg-card:#fff;--sidebar:#12112a;
   --text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;
   --border:rgba(102,126,234,.15);--border-card:rgba(0,0,0,.07);
@@ -475,13 +475,13 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <div id="loginModal" style="display:none;position:fixed;inset:0;background:rgba(10,9,30,.78);z-index:10003;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(10px)">
   <div style="background:#fff;border-radius:24px 24px 0 0;width:100%;padding:28px 20px 36px;text-align:center;box-shadow:0 -20px 60px rgba(10,9,30,.3);animation:smUp .4s cubic-bezier(.22,1,.36,1) both">
     <div style="width:40px;height:4px;background:rgba(0,0,0,.12);border-radius:2px;margin:0 auto 20px"></div>
-    <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 30px rgba(102,126,234,.35)">
+    <div style="width:64px;height:64px;border-radius:50%;background:#667eea;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 30px rgba(102,126,234,.35)">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" width="28" height="28"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
     </div>
     <div style="font-family:var(--font-display);font-size:1.2rem;color:var(--text);margin-bottom:8px">Connexion requise ✨</div>
     <div style="font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px">Pour liker un portfolio et soutenir ses créateurs,<br>créez un compte gratuit ou connectez-vous !</div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 6px 20px rgba(102,126,234,.35);text-decoration:none">
+      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#667eea;color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 6px 20px rgba(102,126,234,.35);text-decoration:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
         Créer un compte gratuit
       </a>
@@ -504,7 +504,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
         <a id="pfPreviewNewTab" href="#" target="_blank" rel="noopener"
-           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(102,126,234,.3);transition:all .25s;">
+           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:#667eea;color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(102,126,234,.3);transition:all .25s;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ouvrir dans un onglet
         </a>

@@ -54,7 +54,7 @@ if (!empty($abonnements)) {
         .plan-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
         .plan-icon {
             width: 46px; height: 46px; border-radius: 12px;
-            background: linear-gradient(135deg,#6D28D9,#7C3AED);
+            background: #6D28D9;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 6px 16px rgba(109,40,217,.3);
         }
@@ -202,7 +202,7 @@ if (!empty($abonnements)) {
         .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
         .btn-save {
             padding: 10px 24px; border-radius: var(--radius-sm); border: none;
-            background: linear-gradient(135deg, #6D28D9, #7C3AED); color: #fff;
+            background: #6D28D9; color: #fff;
             font-family: var(--font-body); font-size: 13px; font-weight: 700;
             cursor: pointer; transition: all .2s; box-shadow: 0 4px 14px rgba(109,40,217,.35);
             display: flex; align-items: center; gap: 7px;
@@ -336,7 +336,7 @@ if (!empty($abonnements)) {
 }
 .ppb-icon {
     width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
-    background: linear-gradient(135deg,#6D28D9,#7C3AED); display: flex; align-items: center; justify-content: center;
+    background: #6D28D9; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 14px rgba(109,40,217,.3);
 }
 .ppb-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
@@ -359,12 +359,12 @@ if (!empty($abonnements)) {
 }
 .btn-ppb-save {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 18px; background: linear-gradient(135deg,#6D28D9,#7C3AED); color: #fff;
+    padding: 9px 18px; background: #6D28D9; color: #fff;
     border: none; border-radius: var(--radius-sm); font-family: var(--font-body);
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
     white-space: nowrap; box-shadow: 0 4px 14px rgba(109,40,217,.35);
 }
-.btn-ppb-save:hover { background: linear-gradient(135deg,#5B21B6,#6D28D9); box-shadow: 0 6px 20px rgba(109,40,217,.45); }
+.btn-ppb-save:hover { background: #5B21B6; box-shadow: 0 6px 20px rgba(109,40,217,.45); }
 .btn-ppb-save:disabled { opacity: .6; pointer-events: none; }
 .btn-ppb-save svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
 @media(max-width:768px){
@@ -375,11 +375,11 @@ if (!empty($abonnements)) {
 @media(max-width:600px){.price-group{flex-direction:column} .plan-actions{flex-direction:column}}
 
 /* ── Overrides couleur violet pour cohérence avec dashboard ── */
-.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:linear-gradient(135deg,#6D28D9,#7C3AED) !important;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:#6D28D9 !important;box-shadow:0 6px 16px rgba(109,40,217,.3)}
 .stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text)}
 .plan-meta-item svg{stroke:var(--accent) !important}
 .plan-meta-item.portfolio-price strong{color:var(--accent) !important}
-.plan-free-badge{background:linear-gradient(135deg,rgba(109,40,217,.12),rgba(124,58,237,.08));color:#6D28D9;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;display:inline-block}
+.plan-free-badge{background:rgba(109,40,217,.12);color:#6D28D9;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;display:inline-block}
 </style>
 </head>
 <body>
@@ -392,7 +392,7 @@ if (!empty($abonnements)) {
         <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;font-style:italic;color:var(--text)">Abonnements</div>
         <div style="font-size:12px;color:var(--text-3);margin-top:3px">Gérez les plans d'abonnement et leurs tarifs</div>
     </div>
-    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
+    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#6D28D9;color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
         <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nouvel abonnement
     </button>
@@ -460,7 +460,7 @@ if (!empty($abonnements)) {
                         min="0" step="0.01" placeholder="500.00">
                     <span class="ppb-devise-badge"><?= htmlspecialchars($deviseGlobale) ?></span>
                 </div>
-                <button class="btn-ppb-save" id="cvPriceBtn" onclick="saveCvPrice()" style="background:linear-gradient(135deg,#6D28D9,#7C3AED)">
+                <button class="btn-ppb-save" id="cvPriceBtn" onclick="saveCvPrice()" style="background:#6D28D9">
                     <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Appliquer à tous
                 </button>

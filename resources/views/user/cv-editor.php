@@ -23,11 +23,11 @@
  --accent: #173dff;
  --accent-2: #173dff;
  --accent-glow: rgba(23,61,255,.22);
- --grad: linear-gradient(135deg,#3a5bff 0%,#173dff 100%);
- --grad-soft: linear-gradient(135deg,rgba(23,61,255,.09) 0%,rgba(23,61,255,.09) 100%);
- --grad-green: linear-gradient(135deg,#11998e,#38ef7d);
- --grad-orange: linear-gradient(135deg,#f093fb,#f5576c);
- --grad-blue: linear-gradient(135deg,#4facfe,#00f2fe);
+ --grad: #3a5bff;
+ --grad-soft: rgba(23,61,255,.09);
+ --grad-green: #11998e;
+ --grad-orange: #f093fb;
+ --grad-blue: #4facfe;
  --green: #059669;
  --orange: #d97706;
  --border: rgba(23,61,255,.15);
@@ -183,7 +183,7 @@ img { max-width: 100%; }
 .plan-alert svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--orange); }
 .plan-alert a { color: var(--orange); font-weight: 600; text-decoration: underline; margin-left: 2px; }
 
-.limit-hero{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,rgba(220,38,38,.08),rgba(240,147,251,.08));border:1px solid rgba(220,38,38,.22);border-radius:var(--radius,14px);padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
+.limit-hero{display:flex;gap:18px;align-items:flex-start;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.22);border-radius:var(--radius,14px);padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
 .limit-hero-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:rgba(220,38,38,.12);display:flex;align-items:center;justify-content:center;color:#dc2626}
 .limit-hero-icon svg{width:22px;height:22px}
 .limit-hero-body{min-width:0;flex:1}
@@ -196,7 +196,7 @@ img { max-width: 100%; }
 .limit-hero-actions .limit-hero-cta{margin-top:0}
 .limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
 .limit-hero-cta-outline:hover{background:rgba(220,38,38,.06)}
-.limit-hero.warn{background:linear-gradient(135deg,rgba(245,158,11,.09),rgba(245,158,11,.05));border-color:rgba(245,158,11,.28)}
+.limit-hero.warn{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.28)}
 .limit-hero.warn .limit-hero-icon{background:rgba(245,158,11,.15);color:#b45309}
 .limit-hero.warn .limit-hero-title{color:#92400e}
 .limit-hero.warn .limit-hero-text{color:#6b3d0a}
@@ -205,7 +205,7 @@ img { max-width: 100%; }
 
 .pub-banner {
  display: flex; align-items: center; gap: 12px;
- background: linear-gradient(135deg,rgba(17,153,142,.1),rgba(56,239,125,.1));
+ background: rgba(17,153,142,.1);
  border: 1.5px solid rgba(17,153,142,.2);
  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 22px;
 }
@@ -260,6 +260,12 @@ img { max-width: 100%; }
  FORM
  */
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; min-width: 0; }
+/* Champs facultatifs repliés en boutons « + Libellé » (comme cv.fr) : public/js/cv-optional-fields.js */
+[data-cvopt][hidden]{display:none!important}
+.form-row:not(:has(> .form-group:not([hidden]))){display:none}
+.cvopt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.cvopt-chips:empty{display:none}
+.cvopt-chip{border:1px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text-2,#374151);border-radius:6px;padding:6px 10px;font:500 .8rem/1.2 inherit;cursor:pointer}
+.cvopt-chip:hover{border-color:var(--primary,#2563eb);color:var(--primary,#2563eb)}
 .form-group { margin-bottom: 14px; min-width: 0; width: 100%; }
 .form-label { display: flex; align-items: center; gap: 6px; font-size: .77rem; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
 .form-label svg { width: 13px; height: 13px; color: var(--accent); }
@@ -393,7 +399,7 @@ img { max-width: 100%; }
 .template-item.locked .template-thumb::after { content: ''; position: absolute; inset: 0; background: rgba(10,9,30,.35); z-index: 1; }
 .tpl-plan-badge {
  position: absolute; top: 5px; left: 5px;
- background: linear-gradient(135deg,#f093fb,#f5576c); color: #fff;
+ background: #f093fb; color: #fff;
  font-size: .52rem; font-weight: 650; padding: 2px 6px; border-radius: 4px;
  z-index: 4; white-space: nowrap; line-height: 1.4; pointer-events: none;
  box-shadow: 0 2px 6px rgba(240,147,251,.4); max-width: 90%; overflow: hidden; text-overflow: ellipsis;
@@ -687,7 +693,7 @@ img { max-width: 100%; }
  border-bottom: 1px solid var(--border-card);
  flex-shrink: 0;
  gap: 10px;
- background: linear-gradient(135deg, rgba(23,61,255,.04), rgba(23,61,255,.04));
+ background: rgba(23,61,255,.04);
 }
 .cv-tpl-modal-title {
  font-family: var(--font-display);
@@ -891,7 +897,7 @@ img { max-width: 100%; }
 .tpl-modal-header {
  display: flex; align-items: center; justify-content: space-between; gap: 8px;
  padding: 12px 16px; border-bottom: 1px solid rgba(23,61,255,.1);
- flex-shrink: 0; background: linear-gradient(135deg,#f3f6ff,#f5f7ff);
+ flex-shrink: 0; background: #f3f6ff;
  min-height: 56px;
 }
 .tpl-modal-title {
@@ -916,7 +922,7 @@ img { max-width: 100%; }
  box-shadow: 0 4px 14px rgba(23,61,255,.35); touch-action: manipulation; white-space: nowrap;
 }
 .btn-tpl-select:hover, .btn-tpl-select:active { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(23,61,255,.45); }
-.btn-tpl-select.locked-plan { background: linear-gradient(135deg,#f093fb,#f5576c); box-shadow: 0 4px 14px rgba(240,147,251,.35); }
+.btn-tpl-select.locked-plan { background: #f093fb; box-shadow: 0 4px 14px rgba(240,147,251,.35); }
 .btn-tpl-select.locked-plan:hover { box-shadow: 0 8px 22px rgba(240,147,251,.45); }
 .tpl-device-wrap {
  display: flex; gap: 2px; background: var(--bg);
@@ -984,7 +990,7 @@ img { max-width: 100%; }
 .tpl-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 5px rgba(34,197,94,.7); flex-shrink: 0; }
 .tpl-bar-badge { background: rgba(23,61,255,.25); color: rgba(255,255,255,.6); font-size: .6rem; font-weight: 600; padding: 2px 7px; border-radius: 50px; border: 1px solid rgba(23,61,255,.3); }
 .tpl-locked-banner {
- background: linear-gradient(135deg,rgba(240,147,251,.12),rgba(245,87,108,.12));
+ background: rgba(240,147,251,.12);
  border: 1px solid rgba(240,147,251,.3); padding: 8px 16px;
  display: none; align-items: center; gap: 8px; font-size: .78rem; color: #c026d3; font-weight: 600; flex-shrink: 0;
 }
@@ -1009,7 +1015,7 @@ img { max-width: 100%; }
 .upgrade-tpl-modal::before { content: ''; display: block; width: 40px; height: 4px; background: rgba(0,0,0,.12); border-radius: 2px; margin: 0 auto 20px; }
 .upgrade-tpl-icon {
  width: 64px; height: 64px; border-radius: 50%;
- background: linear-gradient(135deg,#f093fb,#f5576c);
+ background: #f093fb;
  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
  box-shadow: 0 12px 30px rgba(240,147,251,.35);
 }
@@ -1018,14 +1024,14 @@ img { max-width: 100%; }
 .upgrade-tpl-sub { font-size: .85rem; color: var(--text-3); line-height: 1.6; margin-bottom: 20px; }
 .upgrade-tpl-plan-name {
  display: inline-flex; align-items: center; gap: 6px;
- background: linear-gradient(135deg,rgba(240,147,251,.1),rgba(245,87,108,.1));
+ background: rgba(240,147,251,.1);
  border: 1px solid rgba(240,147,251,.3); border-radius: 50px; padding: 6px 14px;
  font-size: .8rem; font-weight: 600; color: #c026d3; margin-bottom: 20px;
 }
 .upgrade-tpl-actions { display: flex; flex-direction: column; gap: 10px; }
 .btn-upgrade-now {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 14px 20px; border-radius: 50px; background: linear-gradient(135deg,#f093fb,#f5576c);
+ padding: 14px 20px; border-radius: 50px; background: #f093fb;
  color: #fff; font-weight: 600; font-size: .92rem; transition: var(--transition);
  box-shadow: 0 6px 20px rgba(240,147,251,.35); text-decoration: none; cursor: pointer; border: none;
 }
@@ -1079,7 +1085,7 @@ img { max-width: 100%; }
  color: #1a1a2c;
 }
 .cv-doc-header {
- background: var(--cv-grad, linear-gradient(135deg,#3a5bff 0%,#173dff 100%));
+ background: var(--cv-grad, #3a5bff);
  padding: 16px 14px 14px;
  display: flex;
  align-items: center;
@@ -1212,7 +1218,7 @@ img { max-width: 100%; }
 .btn-get-link:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(23,61,255,.45); }
 .btn-pay-link {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 14px 20px; border-radius: 50px; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff;
+ padding: 14px 20px; border-radius: 50px; background: #22c55e; color: #fff;
  font-weight: 600; font-size: .92rem; transition: var(--transition);
  box-shadow: 0 6px 20px rgba(34,197,94,.35); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
 }
@@ -1363,8 +1369,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
  --> <?php include resource_path('views/user/partials/cv-list.php'); ?>
 
 <div <?= $cvFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>>
-<!-- INFOS PERSONNELLES --> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Informations personnelles</div> <div class="panel-sub">Ces informations apparaîtront sur votre CV</div> </div> </div> <!-- Identité : colonne « Photo » (128 px) à gauche, Nom/Prénom et Titre/Slug à droite (même disposition que cv.fr). Le ⋮ de la photo est ajouté dans .cvf-lbl par studio.photo.js ; #photoPreview reste l'ancre des anciens scripts. --> <div class="cvp-id"> <div class="cvp-photo-col"> <div class="cvf-lbl" id="cvpPhotoLbl"><span class="form-label">Photo</span></div> <label class="photo-upload-area" for="photoInput" title="Photo du CV"> <div class="photo-preview" id="photoPreview"><?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""><?php else: ?><span class="cvp-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2l1.5-2H13"/><circle cx="12" cy="13" r="3.5"/><path d="M18 2.5v6M15 5.5h6"/></svg></span><?php endif; ?></div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </label> <template id="photoPlaceholderTpl"><span class="cvp-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2l1.5-2H13"/><circle cx="12" cy="13" r="3.5"/><path d="M18 2.5v6M15 5.5h6"/></svg></span></template> </div> <div class="cvp-id-fields"> <div class="form-row"> <div class="form-group"> <label class="form-label">Nom <span class="req">Obligatoire</span></label> <input type="text" class="form-input" placeholder="Ex: Dupont" id="inp-nom" value="<?= $pfNom ?>"> </div> <div class="form-group"> <label class="form-label">Prénom(s) <span class="req">Obligatoire</span></label> <input type="text" class="form-input" placeholder="Ex: Jean" id="inp-prenom" value="<?= $pfPrenom ?>"> </div> </div> <div class="form-row"> <div class="form-group" style="grid-column:1/-1"> <label class="form-label">Titre / Poste visé</label> <input type="text" class="form-input" placeholder="Ex: Développeur Full Stack Senior" id="inp-titre" value="<?= $pfTitre ?>"> </div> </div> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Date de naissance <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="date" class="form-input" id="inp-ddn" value="<?= $pfDdn ?>"> </div> <div class="form-group"> <label class="form-label">Lieu de naissance <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="text" class="form-input" placeholder="Ex: Bamako, Mali" id="inp-lieu-naissance" value="<?= $pfLieuNaissance ?>"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Nationalité <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="text" class="form-input" placeholder="Ex: Béninoise" id="inp-nationalite" value="<?= $pfNationalite ?>"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Genre <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <select class="form-select" id="inp-genre"> <option value="">— Non précisé —</option> <option value="homme" <?= ($pf['genre']??'')==='homme'?'selected':'' ?>>Homme</option> <option value="femme" <?= ($pf['genre']??'')==='femme'?'selected':'' ?>>Femme</option> <option value="autre" <?= ($pf['genre']??'')==='autre'?'selected':'' ?>>Autre</option> </select> </div> <div class="form-group"> <label class="form-label">Situation matrimoniale <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <?php $__smKnown = ['celibataire','celibataire_sans_enfant','celibataire_avec_enfant','marie','divorce','veuf','concubinage','pacse']; $__smCustom = ($pfSituationMatrimoniale !== '' && !in_array($pfSituationMatrimoniale, $__smKnown, true)); ?><select class="form-select" id="inp-situation-matrimoniale"> <option value="">— Non précisé —</option> <option value="celibataire" <?= $pfSituationMatrimoniale==='celibataire'?'selected':'' ?>>Célibataire</option> <option value="celibataire_sans_enfant" <?= $pfSituationMatrimoniale==='celibataire_sans_enfant'?'selected':'' ?>>Célibataire sans enfant</option> <option value="celibataire_avec_enfant" <?= $pfSituationMatrimoniale==='celibataire_avec_enfant'?'selected':'' ?>>Célibataire avec enfant</option> <option value="marie" <?= $pfSituationMatrimoniale==='marie'?'selected':'' ?>>Marié(e)</option> <option value="divorce" <?= $pfSituationMatrimoniale==='divorce'?'selected':'' ?>>Divorcé(e)</option> <option value="veuf" <?= $pfSituationMatrimoniale==='veuf'?'selected':'' ?>>Veuf / Veuve</option> <option value="concubinage" <?= $pfSituationMatrimoniale==='concubinage'?'selected':'' ?>>En concubinage</option> <option value="pacse" <?= $pfSituationMatrimoniale==='pacse'?'selected':'' ?>>Pacsé(e)</option> <option value="__autre" <?= $__smCustom?'selected':'' ?>>Autre (je précise)</option> </select> </div> </div> <div class="form-group sm-custom-wrap" id="smCustomWrap" <?= $__smCustom?'':'style="display:none"' ?>> <label class="form-label" for="inp-situation-matrimoniale-custom">Précisez votre situation</label> <input type="text" class="form-input" id="inp-situation-matrimoniale-custom" maxlength="30" autocomplete="off" placeholder="Ex : Union libre, Séparé(e)…" value="<?= $__smCustom ? $pfSituationMatrimoniale : '' ?>"> </div> <div class="form-group"> <label class="form-label">Localisation</label> <input type="text" class="form-input" placeholder="Cotonou, Bénin" id="inp-localisation" value="<?= $pfLocalisation ?>"> </div> <div class="panel-divider"></div> <!-- CONTACT --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Coordonnées
- </div> <div class="section-block-sub">Vos contacts professionnels</div> <div class="form-row"> <div class="form-group"> <label class="form-label">Email</label> <input type="email" class="form-input" placeholder="votre@email.com" id="inp-email" value="<?= $pfEmail ?>"> </div> <div class="form-group"> <label class="form-label">Téléphone</label> <input type="tel" class="form-input" placeholder="+229 XX XX XX" id="inp-telephone" value="<?= $pfTelephone ?>"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">WhatsApp <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="tel" class="form-input" placeholder="+229 XX XX XX" id="inp-whatsapp" value="<?= $pfWhatsapp ?>"> <div class="input-hint">Exemple : +229 90 00 00 00 (avec l'indicatif du pays)</div> </div> <div class="form-group"> <label class="form-label">LinkedIn <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="url" class="form-input" placeholder="https://linkedin.com/in/..." id="inp-linkedin" value="<?= $pfLinkedin ?>"> <div class="input-hint">Exemple : linkedin.com/in/jean-dupont</div> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">GitHub <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="url" class="form-input" placeholder="https://github.com/..." id="inp-github" value="<?= $pfGithub ?>"> <div class="input-hint">Exemple : github.com/jeandupont</div> </div> <div class="form-group"> <label class="form-label">Portfolio URL <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(facultatif)</span></label> <input type="url" class="form-input" placeholder="https://..." id="inp-portfolio-url" value="<?= $pfPortfolioUrl ?>"> <div class="input-hint">Exemple : jeandupont.dev (le lien s'ouvrira correctement même sans "https://")</div> </div> </div> <div class="panel-divider"></div> <!-- PROFIL --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Profil professionnel
+<!-- INFOS PERSONNELLES --> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Informations personnelles</div> <div class="panel-sub">Ces informations apparaîtront sur votre CV</div> </div> </div> <!-- Identité : colonne « Photo » (128 px) à gauche, Nom/Prénom et Titre/Slug à droite (même disposition que cv.fr). Le ⋮ de la photo est ajouté dans .cvf-lbl par studio.photo.js ; #photoPreview reste l'ancre des anciens scripts. --> <div class="cvp-id"> <div class="cvp-photo-col"> <div class="cvf-lbl" id="cvpPhotoLbl"><span class="form-label">Photo</span></div> <label class="photo-upload-area" for="photoInput" title="Photo du CV"> <div class="photo-preview" id="photoPreview"><?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""><?php else: ?><span class="cvp-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2l1.5-2H13"/><circle cx="12" cy="13" r="3.5"/><path d="M18 2.5v6M15 5.5h6"/></svg></span><?php endif; ?></div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </label> <template id="photoPlaceholderTpl"><span class="cvp-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2l1.5-2H13"/><circle cx="12" cy="13" r="3.5"/><path d="M18 2.5v6M15 5.5h6"/></svg></span></template> </div> <div class="cvp-id-fields"> <div class="form-row"> <div class="form-group"> <label class="form-label" for="inp-prenom">Prénom</label> <input type="text" class="form-input" placeholder="Ex: Jean" id="inp-prenom" value="<?= $pfPrenom ?>"> </div> <div class="form-group"> <label class="form-label" for="inp-nom">Nom de famille</label> <input type="text" class="form-input" placeholder="Ex: Dupont" id="inp-nom" value="<?= $pfNom ?>"> </div> </div> <div class="form-row"> <div class="form-group" style="grid-column:1/-1"> <label class="form-label">Titre / Poste visé</label> <input type="text" class="form-input" placeholder="Ex: Développeur Full Stack Senior" id="inp-titre" value="<?= $pfTitre ?>"> </div> </div> </div> </div> <div class="form-row"> <div class="form-group" data-cvopt="Date de naissance" data-cvopt-zone="perso"> <label class="form-label">Date de naissance</label> <input type="date" class="form-input" id="inp-ddn" value="<?= $pfDdn ?>"> </div> <div class="form-group" data-cvopt="Lieu de naissance" data-cvopt-zone="perso"> <label class="form-label">Lieu de naissance</label> <input type="text" class="form-input" placeholder="Ex: Bamako, Mali" id="inp-lieu-naissance" value="<?= $pfLieuNaissance ?>"> </div> </div> <div class="form-row"> <div class="form-group" data-cvopt="Nationalité" data-cvopt-zone="perso"> <label class="form-label">Nationalité</label> <input type="text" class="form-input" placeholder="Ex: Béninoise" id="inp-nationalite" value="<?= $pfNationalite ?>"> </div> </div> <div class="form-row"> <div class="form-group" data-cvopt="Genre" data-cvopt-zone="perso"> <label class="form-label">Genre</label> <select class="form-select" id="inp-genre"> <option value="">— Non précisé —</option> <option value="homme" <?= ($pf['genre']??'')==='homme'?'selected':'' ?>>Homme</option> <option value="femme" <?= ($pf['genre']??'')==='femme'?'selected':'' ?>>Femme</option> <option value="autre" <?= ($pf['genre']??'')==='autre'?'selected':'' ?>>Autre</option> </select> </div> <div class="form-group" data-cvopt="Situation matrimoniale" data-cvopt-zone="perso"> <label class="form-label">Situation matrimoniale</label> <?php $__smKnown = ['celibataire','celibataire_sans_enfant','celibataire_avec_enfant','marie','divorce','veuf','concubinage','pacse']; $__smCustom = ($pfSituationMatrimoniale !== '' && !in_array($pfSituationMatrimoniale, $__smKnown, true)); ?><select class="form-select" id="inp-situation-matrimoniale"> <option value="">— Non précisé —</option> <option value="celibataire" <?= $pfSituationMatrimoniale==='celibataire'?'selected':'' ?>>Célibataire</option> <option value="celibataire_sans_enfant" <?= $pfSituationMatrimoniale==='celibataire_sans_enfant'?'selected':'' ?>>Célibataire sans enfant</option> <option value="celibataire_avec_enfant" <?= $pfSituationMatrimoniale==='celibataire_avec_enfant'?'selected':'' ?>>Célibataire avec enfant</option> <option value="marie" <?= $pfSituationMatrimoniale==='marie'?'selected':'' ?>>Marié(e)</option> <option value="divorce" <?= $pfSituationMatrimoniale==='divorce'?'selected':'' ?>>Divorcé(e)</option> <option value="veuf" <?= $pfSituationMatrimoniale==='veuf'?'selected':'' ?>>Veuf / Veuve</option> <option value="concubinage" <?= $pfSituationMatrimoniale==='concubinage'?'selected':'' ?>>En concubinage</option> <option value="pacse" <?= $pfSituationMatrimoniale==='pacse'?'selected':'' ?>>Pacsé(e)</option> <option value="__autre" <?= $__smCustom?'selected':'' ?>>Autre (je précise)</option> </select> </div> </div> <div class="form-group sm-custom-wrap" id="smCustomWrap" <?= $__smCustom?'':'style="display:none"' ?>> <label class="form-label" for="inp-situation-matrimoniale-custom">Précisez votre situation</label> <input type="text" class="form-input" id="inp-situation-matrimoniale-custom" maxlength="30" autocomplete="off" placeholder="Ex : Union libre, Séparé(e)…" value="<?= $__smCustom ? $pfSituationMatrimoniale : '' ?>"> </div> <div class="form-group"> <label class="form-label">Localisation</label> <input type="text" class="form-input" placeholder="Cotonou, Bénin" id="inp-localisation" value="<?= $pfLocalisation ?>"> </div> <div class="cvopt-chips" data-cvopt-zone="perso" aria-label="Champs facultatifs"></div> <div class="panel-divider"></div> <!-- CONTACT --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Coordonnées
+ </div> <div class="section-block-sub">Vos contacts professionnels</div> <div class="form-row"> <div class="form-group"> <label class="form-label">Email</label> <input type="email" class="form-input" placeholder="votre@email.com" id="inp-email" value="<?= $pfEmail ?>"> </div> <div class="form-group"> <label class="form-label">Téléphone</label> <input type="tel" class="form-input" placeholder="+229 XX XX XX" id="inp-telephone" value="<?= $pfTelephone ?>"> </div> </div> <div class="form-row"> <div class="form-group" data-cvopt="WhatsApp" data-cvopt-zone="contact"> <label class="form-label">WhatsApp</label> <input type="tel" class="form-input" placeholder="+229 XX XX XX" id="inp-whatsapp" value="<?= $pfWhatsapp ?>"> <div class="input-hint">Exemple : +229 90 00 00 00 (avec l'indicatif du pays)</div> </div> <div class="form-group" data-cvopt="LinkedIn" data-cvopt-zone="contact"> <label class="form-label">LinkedIn</label> <input type="url" class="form-input" placeholder="https://linkedin.com/in/..." id="inp-linkedin" value="<?= $pfLinkedin ?>"> <div class="input-hint">Exemple : linkedin.com/in/jean-dupont</div> </div> </div> <div class="form-row"> <div class="form-group" data-cvopt="GitHub" data-cvopt-zone="contact"> <label class="form-label">GitHub</label> <input type="url" class="form-input" placeholder="https://github.com/..." id="inp-github" value="<?= $pfGithub ?>"> <div class="input-hint">Exemple : github.com/jeandupont</div> </div> <div class="form-group" data-cvopt="Site internet" data-cvopt-zone="contact"> <label class="form-label">Site internet</label> <input type="url" class="form-input" placeholder="https://..." id="inp-portfolio-url" value="<?= $pfPortfolioUrl ?>"> <div class="input-hint">Exemple : jeandupont.dev (le lien s'ouvrira correctement même sans "https://")</div> </div> </div> <div class="cvopt-chips" data-cvopt-zone="contact" aria-label="Liens facultatifs"></div> <div class="panel-divider"></div> <!-- PROFIL --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Profil professionnel
  </div> <div class="section-block-sub">Résumé et objectif de carrière</div> <div class="form-group"> <label class="form-label">Résumé professionnel</label> <textarea class="form-textarea" id="inp-profil" placeholder="Décrivez votre profil en quelques lignes..." style="min-height:110px"><?= $pfProfil ?></textarea> </div> <div class="form-group"> <label class="form-label">Objectif professionnel</label> <textarea class="form-textarea" id="inp-objectif" placeholder="Quel est votre objectif de carrière ?"><?= $pfObjectif ?></textarea> </div> </div> <!-- EXPÉRIENCES --> <div class="panel"> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg> Expériences professionnelles
  </div> <div class="section-block-sub">Vos postes et missions</div> <div class="dynamic-section" id="experienceSect"></div> <p class="dyn-sort-hint" id="experienceSect-hint">Glisser pour réordonner</p> <button type="button" class="btn-add-dyn" onclick="addExperience()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Ajouter une expérience
  </button> </div> <!-- FORMATIONS --> <div class="panel"> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Formations académiques
@@ -2582,7 +2588,7 @@ window.updateCvPreview = function updateCvPreview() {
 // Appliquer couleurs du template dans le preview CV
 window.applyCvTplColors = function applyCvTplColors(data) {
  const root = document.documentElement;
- root.style.setProperty('--cv-grad', data.heroBg || data.gradient || 'linear-gradient(135deg,#3a5bff 0%,#173dff 100%)');
+ root.style.setProperty('--cv-grad', data.heroBg || data.gradient || '#3a5bff');
  root.style.setProperty('--cv-primary', data.primary || '#173dff');
  root.style.setProperty('--cv-pill-bg', data.pillBg || 'rgba(23,61,255,.1)');
  const tplNameEl = document.getElementById('cvPrevTplName');
@@ -3972,6 +3978,7 @@ document.getElementById('inlinePreviewModal').addEventListener('click', function
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 
+<script src="<?= BASE_PATH ?>/js/cv-optional-fields.js?v=<?= (int) @filemtime(public_path('js/cv-optional-fields.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/share-modal.js?v=<?= (int) @filemtime(public_path('js/share-modal.js')) ?>"></script>
 <?php include resource_path('views/user/partials/cv-studio-assets.php'); ?>
 </body>

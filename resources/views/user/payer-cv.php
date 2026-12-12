@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-sidebar.css?v=<?= (int) @filemtime(public_path('css/ph-sidebar.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--primary:#667eea;--grad:linear-gradient(135deg,#667eea,#764ba2);--grad-green:linear-gradient(135deg,#11998e,#38ef7d);--bg:#F4F3FF;--surface:#fff;--sidebar-bg:#12112a;--text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;--border:rgba(0,0,0,.07);--success:#06d6a0;--danger:#ef233c;--radius:16px;--sidebar-w:270px;--header-h:60px;--font-display:'Instrument Serif',Georgia,serif;--font-body:'DM Sans',sans-serif}
+:root{--primary:#667eea;--grad:#667eea;--grad-green:#11998e;--bg:#F4F3FF;--surface:#fff;--sidebar-bg:#12112a;--text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;--border:rgba(0,0,0,.07);--success:#06d6a0;--danger:#ef233c;--radius:16px;--sidebar-w:270px;--header-h:60px;--font-display:'Instrument Serif',Georgia,serif;--font-body:'DM Sans',sans-serif}
 html{height:100%}body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
 a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;background:none;font-family:inherit}
 /* SIDEBAR */
@@ -71,7 +71,7 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 /* STATUS */
 .status-box{text-align:center;padding:30px 20px}
 .status-icon{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-.status-icon.success{background:linear-gradient(135deg,rgba(6,214,160,.15),rgba(56,239,125,.15))}
+.status-icon.success{background:rgba(6,214,160,.15)}
 .status-icon.pending{background:rgba(248,150,30,.12)}
 .status-icon.error{background:rgba(239,35,60,.1)}
 .status-icon svg{width:36px;height:36px;stroke-width:2}

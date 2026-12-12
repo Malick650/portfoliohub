@@ -296,7 +296,7 @@ if ($isSuperAdmin) {
 /* Admin cards */
 .admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
 .admin-card-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
-.al-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#3a0ca3);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:14px;color:#fff;flex-shrink:0;overflow:hidden}
+.al-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:14px;color:#fff;flex-shrink:0;overflow:hidden}
 .al-av img{width:100%;height:100%;object-fit:cover}
 .al-info{flex:1;min-width:0}
 .al-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -971,6 +971,22 @@ group('Aperçu du CV — script de liaison intégré, barre latérale, pages A4 
     ok(str_contains($so, 'for (var i = n; i >= 0; i--)'), '« Insérer un saut de page » : placé après la dernière entrée par défaut, comme cv.fr');
 });
 
+group('Formulaire CV comme cv.fr et sobriété de l’interface', function () use ($root) {
+    $v = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
+    $js = (string) file_get_contents($root . '/public/js/cv-optional-fields.js');
+    $ty = (string) file_get_contents($root . '/public/css/ph-typography.css');
+    ok(strpos($v, 'id="inp-prenom"') < strpos($v, 'id="inp-nom"') && str_contains($v, '>Nom de famille</label>'), 'Prénom avant Nom de famille');
+    ok(! str_contains($v, '<span class="req">Obligatoire</span>') && ! str_contains($v, '(facultatif)</span>'), 'plus de badge « Obligatoire » ni de mention « (facultatif) »');
+    ok(substr_count($v, 'data-cvopt="') === 9 && substr_count($v, 'class="cvopt-chips"') === 2, '9 champs facultatifs repliés en boutons « + », dans 2 zones');
+    ok(str_contains($v, '/js/cv-optional-fields.js') && str_contains($js, "'+ ' + g.getAttribute('data-cvopt')") && str_contains($js, 'filled(g)'), 'un champ vide devient « + Libellé », un champ rempli reste affiché');
+    ok(str_contains($ty, '── 4. Sobriété') && ! str_contains($ty, 'letter-spacing:-.02em'), 'interface : titres sans lettres serrées ni italique, étiquettes sans majuscules espacées');
+    $grad = 0;
+    foreach (['resources/views/user/dashboard.php', 'resources/views/user/cv-editor.php', 'app/Legacy/admin_dashboard.php'] as $f) {
+        $grad += preg_match_all('/linear-gradient\((?![^)]*transparent)/', (string) file_get_contents($root . '/' . $f));
+    }
+    eq($grad, 0, 'plus de fond en dégradé dans le tableau de bord, l’éditeur de CV et l’administration');
+});
+
 group('Éditeur de CV — barre du haut et aperçu mobile (#40)', function () use ($root) {
     $v = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
     $css = (string) file_get_contents($root . '/public/css/cv-studio.css');
