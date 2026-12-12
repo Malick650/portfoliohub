@@ -49,8 +49,11 @@
 | D-032 | Méthode de travail : 10 règles permanentes | méthode de travail | Active |
 | D-033 | Gestion de versions avec Git et publication sur GitHub | méthode de travail | Active |
 | D-034 | Outils de développement automatisés et poste aligné sur GitHub | méthode de travail | Active |
+| D-035 | Typographie sobre et couleur réservée aux boutons (éditeur de CV, Mes CV) | design | Active |
+| D-036 | Enregistrement automatique du CV ; contrôles d'abonnement au téléchargement | CV Studio | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
+| Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
 
 ---
 
@@ -299,6 +302,17 @@
      le détail vit dans `docs/`.
   4. Les tests lancés par Claude passent par `tests.ps1` (base isolée automatiquement) ; les sorties longues ne sont lues qu'en cas d'échec (`-Detail`).
 
+### D-035 — Typographie sobre et couleur réservée aux boutons (éditeur de CV, Mes CV)
+- **Statut** : Active · **Origine** : 12/12/2026, demande du propriétaire (textes « trop gros », titres « trop gras », fonds bleus « vilains »), lot A validé.
+- **Décision** : graisses plafonnées à 650 (titres 650, titres de section et libellés 600) ; tailles du téléphone ramenées à des proportions normales (champs à 16 px pour éviter le zoom iOS) ;
+  la couleur de la page sert aux **boutons et accents**, jamais aux grands fonds (bandeaux de cartes, panneaux). Détail : `DESIGN_SYSTEM.md` § « Graisses et tailles ».
+
+### D-036 — Enregistrement automatique du CV ; contrôles d'abonnement au téléchargement
+- **Statut** : Active (mise en œuvre au lot B) · **Origine** : 12/12/2026, demande du propriétaire : « à chaque fois que l'utilisateur tape les choses, ça s'enregistre en temps réel » ;
+  plus de bouton Enregistrer ni de fenêtre après téléchargement ; « les vérifications d'abonnement et tout, qui étaient derrière le bouton enregistrer, tu les mets sur le bouton télécharger ».
+- **Décision** : le CV s'enregistre automatiquement (rien n'est envoyé si rien n'a changé) ; l'enregistrement ne consomme plus de modification ; les contrôles d'abonnement et de limites
+  sont faits au **téléchargement** ; des recommandations (éléments importants manquants) sont proposées au téléchargement, et l'utilisateur peut les ignorer.
+
 ---
 
 ## Questions à trancher
@@ -310,3 +324,7 @@
 ### Q-002 — Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md`
 - **Statut** : À trancher · **Source** : 📄 `SUPPORT_PAGE.md` ; ✅ `DatabaseHealer::hasPendingMigrations()` applique déjà les migrations en attente automatiquement.
 - **Constat** : 🔎 la note semble périmée (contradiction avec D-002 / D-006). À confirmer puis corriger le document.
+
+### Q-003 — Pages CV : bleu `#173dff` ou violet du site ?
+- **Statut** : À trancher · **Source** : 📄 `CV_STUDIO.md` § 30 : « le formulaire du CV ... en bleu (#173dff, comme cv.fr). Le menu du site et les autres pages restent violets ». Le propriétaire souhaite être « fidèle aux couleurs du site » et accepte le bleu sur les boutons (12/12/2026).
+- **En attendant** : le bleu est conservé sur les boutons et accents des pages CV ; les grands fonds bleus ont été retirés (D-035).

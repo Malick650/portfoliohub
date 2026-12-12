@@ -40,9 +40,9 @@ Variables facultatives :
 - `$ph_nav_hide_mobile = true;` masque la barre du bas (éditeurs plein écran). Un `body.cv-editor-mode` la masque aussi.
 - `$ph_nav_fab = true;` affiche sur téléphone le bouton flottant « + » (tableau de bord) qui ouvre la feuille de création : Créer un CV, Créer un portfolio, Voir les offres d'emploi, Créer une lettre de motivation. Les actions sont dans `config/ph_nav.php` › `create`.
 
-## Barre du bas du téléphone (≤ 1024 px) — pilule de verre et arche qui glisse
+## Barre du bas du téléphone (≤ 1024 px) — barre opaque et arche qui glisse
 
-Barre flottante en verre clair (fond blanc translucide + flou, contour et ombre dans la teinte `#667eea`), à 10 px des bords. Une **bosse lumineuse**
+(Lot A, 12/12/2026) Barre **collée au bas de l'écran, pleine largeur, fond blanc opaque** (filet supérieur dans la teinte `#667eea`, coins hauts arrondis, zone de sécurité iPhone incluse) : le texte de la page ne se voit plus dessous ni autour. Hauteur réservée en bas de page : `--phs-bar-h: 72px`. Voile de la feuille « Plus » renforcé (`rgba(15,23,42,.62)` + léger flou). Auparavant : pilule de verre translucide à 10 px des bords. Une **bosse lumineuse**
 (dégradé `#667eea → #764ba2`, inspirée de la maquette « Glassy Navigation Tabs ») coiffe l'onglet actif : la ligne du bas monte en **courbe en S**, passe par un sommet doux
 au-dessus de l'icône, puis redescend en courbe et reprend sa route. Quand on change d'onglet, la bosse **glisse** jusqu'à lui, la ligne s'allongeant d'un côté et se
 raccourcissant de l'autre.

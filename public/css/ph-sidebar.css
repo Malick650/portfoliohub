@@ -157,8 +157,9 @@ html:root { --sidebar-w: var(--phs-w); }
 .phs-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 1024px) {
-  /* Hauteur réservée en bas de page = pilule (66) + marge sous la pilule (10) + 10 de respiration. Les pages (support, toasts, bouton « + ») s'y réfèrent. */
-  :root { --phs-bar-h: 86px; }
+  /* Hauteur réservée en bas de page = barre (66) + 6 de respiration. Les pages (support, toasts, bouton « + ») s'y réfèrent.
+     (Lot A, 12/12/2026) La barre est collée au bas de l'écran et opaque : plus de texte visible dessous ni autour. */
+  :root { --phs-bar-h: 72px; }
   .phs { display: none; }
   .mobile-toggle, .sidebar-overlay { display: none !important; }   /* plus de menu hamburger */
   html body { padding-bottom: calc(var(--phs-bar-h) + env(safe-area-inset-bottom, 0px)); }
@@ -178,14 +179,12 @@ html:root { --sidebar-w: var(--phs-w); }
     --phs-bump: 1.4;                                  /* largeur de la bosse = 1,4 onglet : les épaules débordent un peu sur les voisins, au ras du bas */
     --phs-pill-h: 66px;
     --phs-slide: .42s; --phs-slide-ease: cubic-bezier(.4, 1.1, .45, 1);   /* léger « rebond » à l'arrivée */
-    position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 300;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 300;
     display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    height: var(--phs-pill-h); padding: 0 var(--phs-pad); overflow: hidden;
-    border-radius: 24px; border: 1px solid rgba(102, 126, 234, .22);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .88), rgba(246, 245, 255, .76));
-    -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
-    box-shadow: 0 12px 32px rgba(31, 36, 48, .14), 0 2px 8px rgba(102, 126, 234, .14), inset 0 1px 0 rgba(255, 255, 255, .9);
+    height: calc(var(--phs-pill-h) + env(safe-area-inset-bottom, 0px)); padding: 0 var(--phs-pad) env(safe-area-inset-bottom, 0px); overflow: hidden;
+    border-radius: 18px 18px 0 0; border: 0; border-top: 1px solid rgba(102, 126, 234, .18);
+    background: #fff;
+    box-shadow: 0 -6px 24px rgba(31, 36, 48, .08);
     font-family: var(--ph-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
     transition: transform .22s var(--phs-ease);
   }
@@ -252,7 +251,8 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-dot { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-sizing: content-box; }
   .phs-dot[hidden] { display: none; }
 
-  .phs-scrim { display: block; position: fixed; inset: 0; z-index: 305; background: rgba(15, 23, 42, .45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  /* Voile plus couvrant (lot A) : le texte de la page ne se lit plus derrière la feuille « Plus ». */
+  .phs-scrim { display: block; position: fixed; inset: 0; z-index: 305; background: rgba(15, 23, 42, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
   .phs-scrim.is-open { opacity: 1; visibility: visible; }
   .phs-sheet {
     display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 310;
@@ -308,7 +308,7 @@ html:root { --sidebar-w: var(--phs-w); }
 }
 @media (max-width: 1024px) and (max-height: 520px) and (orientation: landscape) {
   :root { --phs-bar-h: 64px; }
-  .phs-bar { --phs-pill-h: 48px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); border-radius: 18px; }
+  .phs-bar { --phs-pill-h: 48px; bottom: 0; border-radius: 14px 14px 0 0; }
   .phs-arch { top: 2px; }
   .phs-tab { flex-direction: row; gap: 7px; }
   .phs-tab-ic { width: 26px; height: 26px; }

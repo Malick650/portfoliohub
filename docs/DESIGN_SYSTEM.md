@@ -7,6 +7,12 @@
 - Pour une nouvelle page : lier `ph-typography.css`, utiliser `font-family: Inter, system-ui, sans-serif`.
 - Exclus : les modèles de CV/portfolio et leurs aperçus (ils gardent leurs polices).
 
+## Graisses et tailles (lot A, 12/12/2026 — D-035)
+- Référence : la barre latérale (13 à 15 px, graisses 500 à 650). **Aucune graisse au-delà de 650** dans l'éditeur de CV et « Mes CV » (`cv-studio.css`, `cv-list.css`, styles de `cv-editor.php`) :
+  titres de page / de carte 650, titres de section et libellés de champs 600, texte courant 400-500. Un test PHP (« Lot A ») refuse le retour de 700 / 800.
+- Téléphone (≤ 1024 px) : titres de section 1rem, libellés .85rem, champs 46 px de haut **à 16 px** (en dessous, l'iPhone zoome à la saisie), boutons d'icône 34 à 38 px.
+- Couleurs : les pages CV gardent leur bleu (`#173dff`, voir Q-003) **sur les boutons et les accents seulement** ; jamais de grands fonds colorés (bandeaux, cartes).
+
 ## Boutons
 - Règles communes (`button`, `.btn`, `[class*="btn-"]`) : police héritée, graisse 600, `font-feature-settings` d'Inter. Les couleurs restent celles de chaque page.
 

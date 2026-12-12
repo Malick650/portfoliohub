@@ -20,6 +20,31 @@
 
 ---
 
+## 12/12/2026 — Lot A : lisibilité et finitions (éditeur de CV, Mes CV, menu du téléphone)
+
+- **Demande** : corrections d'expérience utilisateur validées par le propriétaire (lot A de la liste du 12/12/2026) : textes et titres moins gros et moins gras (ordinateur et téléphone),
+  fonds bleus des cartes retirés, compteur en double sur les entrées, boutons « Modèles » / « Voir le CV » rectangulaires sans icône aux deux bords, menu du téléphone qui couvre bien,
+  panneaux de modèles et de disposition qui se referment au choix.
+- **Constat préalable** (pages réelles affichées par le banc `tests/cv-studio/e2e/browser/server.cjs`, base isolée, navigateur intégré) : libellés en graisse 700, titres et boutons en 800 ;
+  bloc « Lisibilité » du téléphone qui grossissait titres (1,12 rem), libellés (0,92 rem) et icônes ; barre du bas translucide à 10 px du bord ; feuille Modèles du téléphone qui restait ouverte
+  (contrairement à `CV_STUDIO.md`) ; pages CV en bleu `#173dff` par choix documenté (« comme cv.fr ») — conservé sur les boutons (Q-003).
+- **Changements** :
+  - graisses : 800 → 650 et 700 → 600 dans `cv-studio.css` (46), `cv-list.css` (18), styles de `cv-editor.php` (53) ;
+  - téléphone : tailles normalisées (titres de section 1 rem, libellés 0,85 rem, champs 46 px à 16 px, icônes 16-18 px, boutons d'icône 34-38 px) ; grand titre 1,6 rem (ordinateur) / 1,3 rem (téléphone) ;
+  - boutons du bas : « Modèles » (blanc) à gauche, « Voir le CV » (bleu) à droite, rectangulaires, sans icône, sans débordement ;
+  - pastille numérotée des entrées masquée (« Expérience 2 » suffit) ;
+  - Mes CV : bandeau des cartes en fond neutre `#f4f5f9` ;
+  - panneaux « Modèles » et « Disposition » (ordinateur) et feuille « Modèles » (téléphone) refermés dès le choix ;
+  - barre du bas du téléphone collée au bord, pleine largeur, opaque ; voile de la feuille « Plus » renforcé.
+- **Fichiers** : `public/css/cv-studio.css`, `public/css/cv-list.css`, `public/css/ph-sidebar.css`, `resources/views/user/cv-editor.php` (styles seulement), `public/js/cv-studio/studio.toolbar.js`,
+  `public/js/cv-studio/studio.mobile.js`, `tests/cv-studio/run.php` (3 contrôles mis à jour, groupe « Lot A » ajouté) ; documentation : `docs/CV_STUDIO.md` (§ 23, 26, 30), `docs/SIDEBAR.md`,
+  `docs/DESIGN_SYSTEM.md`, `docs/DECISIONS.md` (D-035, D-036, Q-003), `docs/JOURNAL.md`.
+- **Décisions** : D-035 (typographie sobre, couleur réservée aux boutons) ; D-036 enregistrée pour le lot B (enregistrement automatique, contrôles au téléchargement) ; Q-003 ouverte.
+- **Tests lancés** : `.\tools\dev\tests.ps1` : PHP **1314 réussis / 0 échoué** (dont 13 contrôles « Lot A ») ; JavaScript **10 / 10** ; contrôle visuel sur le banc à 375 px et 1280 px.
+  Scénarios Chrome `tabbar.cjs` et `mobile-form.cjs` (positions de la barre, pastille numérotée) non relancés (puppeteer absent) : ils décrivent l'ancien rendu et seront à adapter.
+- **Reste à faire / points d'attention** : titre lu « Modifier mon Mes CV » par les lecteurs d'écran (les deux variantes sont dans le titre, une seule est affichée) — à corriger avec le lot H ;
+  Q-003 (bleu ou violet pour les pages CV).
+
 ## 12/12/2026 — Dépôt rendu public
 
 - **Demande** : fin du plan validé (fusion dans `main` après vérification verte, puis dépôt public).

@@ -161,7 +161,8 @@ PHCvStudio.define('mobile', function (Studio) {
   }
   window.addEventListener('popstate', function () { if (sheetOpen) { sheetPushed = false; hideModels(); } });
   modelsBtn.addEventListener('click', function () { if (sheetOpen) { closeModels(); } else { openModels(); } });
-  Studio.bus.on('template:changed', function () { if (sheet) { markSelected(); } });
+  // Modèle choisi : la carte se marque, puis la feuille se referme toute seule (lot A, 12/12/2026) — bref délai pour voir la sélection.
+  Studio.bus.on('template:changed', function () { if (sheet) { markSelected(); } if (sheetOpen) { setTimeout(closeModels, 220); } });
   if (mq && mq.addEventListener) { mq.addEventListener('change', function () { if (!mq.matches && sheetOpen) { sheetPushed = false; hideModels(); } }); }
 
   /* ─────────────────────────────── ouvrir / fermer ─────────────────────────────── */

@@ -63,7 +63,8 @@ PHCvStudio.define('toolbar', function (Studio) {
         U.el('span', { class: 'cv-model-name', text: t.name }),
       ]);
       card.addEventListener('click', function () {
-        if (!Studio.form.setTemplate(t.id)) { U.toast('Ce modèle n’est pas disponible.', 'error'); }
+        if (!Studio.form.setTemplate(t.id)) { U.toast('Ce modèle n’est pas disponible.', 'error'); return; }
+        close();   // choix fait : le panneau se referme tout seul (lot A)
       });
       cards[t.id] = card;
       list.appendChild(card);
@@ -157,8 +158,9 @@ PHCvStudio.define('toolbar', function (Studio) {
   function buildLayout() {
     var native = U.el('button', { type: 'button', class: 'cv-layoutcard', 'aria-label': 'Colonne latérale à gauche', html: '<i class="a"></i><i class="b"></i>' });
     var swapped = U.el('button', { type: 'button', class: 'cv-layoutcard is-swapped', 'aria-label': 'Colonne latérale à droite', html: '<i class="b"></i><i class="a"></i>' });
-    native.addEventListener('click', function () { D.set('columns', null); });
-    swapped.addEventListener('click', function () { D.set('columns', 'swap'); });
+    // Choix de la disposition : appliqué puis panneau refermé (lot A). Le motif de fond, lui, laisse le panneau ouvert pour comparer.
+    native.addEventListener('click', function () { D.set('columns', null); close(); });
+    swapped.addEventListener('click', function () { D.set('columns', 'swap'); close(); });
     var note = U.el('div', { class: 'cv-pop-note', text: 'Ce modèle n’a qu’une disposition.', hidden: true });
 
     var bgGrid = U.el('div', { class: 'cv-bggrid' });
