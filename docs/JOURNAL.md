@@ -20,6 +20,29 @@
 
 ---
 
+## 12/12/2026 — Lot B : enregistrement automatique, contrôles et recommandations au téléchargement
+
+- **Demande** : le CV s'enregistre en temps réel, sans bouton Enregistrer ni fenêtre après téléchargement ; les vérifications d'abonnement passent sur « Télécharger » ;
+  recommandations des éléments manquants (ignorables). Règles validées par le propriétaire (5 règles, D-036).
+- **Changements** :
+  - serveur : `CvService::save` ne compte plus de modification, ne bloque plus (limite, modèle, nombre de CV), n'annule plus de paiement au changement de modèle ; mémorise le modèle payé ;
+    nouveau `CvService::prepareDownload` + route `POST /api/utilisateur/cv/download` (30/min, 16 Ko) ; limite de l'enregistrement portée à 120/min ;
+  - migration additive `2026_12_12_000001_add_download_tracking_to_cv` (`cv.telecharge_le`, `cv.modele_paye_id`) ;
+  - page publique : modèle payé (`COALESCE(modele_paye_id, template_id)`) ; paiement d'un CV : mémorise le modèle, autorisé à nouveau si le modèle a changé ;
+  - éditeur : formulaire jamais gelé par une limite ; bandeaux de limite réécrits (« versions modifiées à télécharger ») ; `saveCV` silencieuse, sans contrôle d'abonnement ni fenêtre ;
+    boutons Enregistrer masqués ; nouveaux modules `studio.autosave.js` et `studio.download.js` ; « Dupliquer » enregistre d'abord ; « Mes CV » : plus de CV bloqué.
+- **Fichiers** : `app/Services/Portfolio/CvService.php`, `app/Http/Controllers/User/CvApiController.php`, `app/Http/Controllers/User/CvController.php`, `app/Http/Controllers/PublicCvController.php`,
+  `app/Services/Payment/PaymentService.php`, `app/Support/Cv/CvStudioBoot.php`, `routes/web.php`, `database/migrations/2026_12_12_000001_add_download_tracking_to_cv.php`,
+  `resources/views/user/cv-editor.php`, `resources/views/user/partials/cv-list.php`, `resources/views/user/partials/cv-studio-assets.php`, `public/js/cv-studio/studio.autosave.js` (nouveau),
+  `public/js/cv-studio/studio.download.js` (nouveau), `public/js/cv-studio/studio.topbar.js`, `public/css/cv-studio.css`, `tests/cv-studio/run.php` ;
+  documentation : `docs/CV_STUDIO.md` (§ 18 bis, § 18), `docs/DECISIONS.md` (D-036 en place), `docs/ETAT_ACTUEL.md` (migration à venir en production), `docs/JOURNAL.md`.
+- **Décisions** : D-036 (validée et en place).
+- **Tests lancés** : `php -l` / `node --check` sur les fichiers modifiés ; `.\tools\dev\tests.ps1` : PHP **1335 réussis / 0 échoué** (dont groupe « Lot B » : 14 scénarios d'abonnement sur SQLite
+  + 7 contrôles de code), JavaScript **10 / 10** ; banc navigateur : modules chargés, état « Enregistré », bouton Enregistrer masqué, fenêtre de recommandations affichée.
+  Non testés ici (exigent une vraie base et un vrai compte) : enregistrement réel par l'API, paiement Moneroo, impression de la page publique.
+- **Reste à faire / points d'attention** : la migration sera appliquée en production au premier chargement après le déploiement ; à vérifier en production après déploiement :
+  saisie → « Enregistré », téléchargement (formule gratuite payée / non payée, formule payante).
+
 ## 12/12/2026 — Lot A : lisibilité et finitions (éditeur de CV, Mes CV, menu du téléphone)
 
 - **Demande** : corrections d'expérience utilisateur validées par le propriétaire (lot A de la liste du 12/12/2026) : textes et titres moins gros et moins gras (ordinateur et téléphone),

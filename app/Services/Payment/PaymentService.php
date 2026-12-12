@@ -93,7 +93,7 @@ class PaymentService
         // Abonnement payant : publication incluse, rien à payer.
         if ($plan->price > 0) {
             if ($isOwner) {
-                $item->forceFill(['est_publie' => 1])->save();
+                $item->forceFill($isCv ? ['est_publie' => 1, 'modele_paye_id' => $item->template_id] : ['est_publie' => 1])->save();
 
                 return ['success' => true, 'plan_paid' => true, 'redirect_url' => ($isCv ? '/cv/' : '/portfolio/') . $slug,
                     'message' => ($isCv ? 'Votre CV' : 'Votre portfolio') . ' est publié grâce à votre abonnement.'];
@@ -105,7 +105,9 @@ class PaymentService
         $limit = $plan->modificationLimit;
         if ($isOwner) {
             $limitReached = $limit > 0 && (int) $item->nb_modifications >= $limit;
-            if ((int) $item->est_publie === 1 && ! $limitReached) {
+            // D-036 : un CV publié dont le modèle a changé depuis le paiement (modele_paye_id) se paie à nouveau pour être téléchargé.
+            $templateUnpaid = $isCv && $item->modele_paye_id !== null && (int) $item->modele_paye_id !== (int) $item->template_id;
+            if ((int) $item->est_publie === 1 && ! $limitReached && ! $templateUnpaid) {
                 return $this->fail($isCv ? "Ce CV est déjà publié et vous n'avez pas atteint votre limite de modifications." : "Ce portfolio est déjà publié et vous n'avez pas atteint votre limite de modifications.");
             }
         } else {
@@ -234,9 +236,10 @@ class PaymentService
                     DB::table('collaborateurs')->where(['item_type' => $kind, 'item_id' => $isCv ? $locked->cv_id : $locked->portfolio_id, 'user_id' => $locked->collab_user_id])
                         ->update(['nb_modifications' => 0]);
                 } else {
+                    // D-036 : pour un CV, le paiement couvre le modèle actuel (mémorisé dans modele_paye_id).
                     DB::table($isCv ? 'cv' : 'portfolios')
                         ->where(['id' => $isCv ? $locked->cv_id : $locked->portfolio_id, 'user_id' => $locked->user_id])
-                        ->update(['est_publie' => 1, 'nb_modifications' => 0, 'updated_at' => now()]);
+                        ->update(['est_publie' => 1, 'nb_modifications' => 0, 'updated_at' => now()] + ($isCv ? ['modele_paye_id' => DB::raw('template_id')] : []));
                 }
             }
 

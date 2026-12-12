@@ -1076,3 +1076,22 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
   body.cv-editor-mode #toast.show{transform:translateY(0)}
   body.cv-editor-mode.cv-mob-prev #toast,body.cv-editor-mode.cv-mps-open #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 }
+
+/* ── Lot B (D-036) : état de l'enregistrement automatique (à côté du nuage de la barre du haut) ── */
+.cv-as-label{margin-left:6px;font-size:.78rem;font-weight:500;color:var(--text-3,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.cv-tb-center.as-needs-name .cv-as-label,.cv-tb-center.as-invalid-email .cv-as-label{color:#b45309}
+.cv-tb-center.as-error .cv-as-label{color:#b91c1c}
+.cv-tb-center.as-saving svg{animation:cvAsPulse 1s ease-in-out infinite}
+@keyframes cvAsPulse{50%{opacity:.35}}
+@media (max-width:1024px){.cv-as-label{display:none}}   /* téléphone : la barre est pleine ; l'état reste lisible au toucher (title) et par la couleur du nuage */
+@media (prefers-reduced-motion:reduce){.cv-tb-center.as-saving svg{animation:none}}
+
+/* ── Lot B : fenêtres « Avant de télécharger » (recommandations) et blocages d'abonnement ── */
+.cvdl-intro{margin:0 0 14px;font-size:.92rem;line-height:1.5;color:var(--text-2,#374151)}
+.cvdl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cvdl-item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;padding:11px 13px;border:1px solid var(--border-card,#e5e7eb);border-radius:10px;background:#fff;text-align:left;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.cvdl-item:hover,.cvdl-item:focus-visible{border-color:var(--accent,#173dff);background:#f7f8ff;outline:none}
+.cvdl-item-t{font-size:.9rem;font-weight:600;color:var(--text,#111827)}
+.cvdl-item-w{grid-column:1;font-size:.8rem;color:var(--text-3,#6b7280);line-height:1.4}
+.cvdl-item-go{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:.82rem;font-weight:600;color:var(--accent,#173dff)}
+.cvdl-dlg .phb{text-decoration:none}

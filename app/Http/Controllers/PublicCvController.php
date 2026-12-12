@@ -16,7 +16,9 @@ class PublicCvController extends Controller
     public function show(Request $request, string $slug, VisitTracker $tracker)
     {
         $row = DB::table('cv as c')
-            ->join('cv_templates as t', 't.id', '=', 'c.template_id')
+            // D-036 : la page publique affiche le modèle PAYÉ (modele_paye_id) ; un autre modèle essayé dans l'éditeur se paie au téléchargement.
+            // NULL (CV d'avant le lot B, ou formule payante) = modèle actuel.
+            ->join('cv_templates as t', 't.id', '=', DB::raw('COALESCE(c.modele_paye_id, c.template_id)'))
             ->join('users as u', 'u.id', '=', 'c.user_id')
             ->where('c.slug', $slug)
             ->first(['c.id', 't.file_path as template_file', 't.slug as template_slug', 't.nom as template_nom', 'u.fullname as owner_name', 'u.avatar_url as owner_avatar']);

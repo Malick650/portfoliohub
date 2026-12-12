@@ -308,7 +308,7 @@
   la couleur de la page sert aux **boutons et accents**, jamais aux grands fonds (bandeaux de cartes, panneaux). Détail : `DESIGN_SYSTEM.md` § « Graisses et tailles ».
 
 ### D-036 — Enregistrement automatique du CV ; contrôles d'abonnement au téléchargement
-- **Statut** : Active (mise en œuvre au lot B) · **Origine** : 12/12/2026, demande du propriétaire : « à chaque fois que l'utilisateur tape les choses, ça s'enregistre en temps réel » ;
+- **Statut** : Active (en place depuis le lot B, 12/12/2026 ; détail : `CV_STUDIO.md` § 18 bis) · **Origine** : 12/12/2026, demande du propriétaire : « à chaque fois que l'utilisateur tape les choses, ça s'enregistre en temps réel » ;
   plus de bouton Enregistrer ni de fenêtre après téléchargement ; « les vérifications d'abonnement et tout, qui étaient derrière le bouton enregistrer, tu les mets sur le bouton télécharger ».
 - **Décision** : le CV s'enregistre automatiquement (rien n'est envoyé si rien n'a changé) ; l'enregistrement ne consomme plus de modification ; les contrôles d'abonnement et de limites
   sont faits au **téléchargement** ; des recommandations (éléments importants manquants) sont proposées au téléchargement, et l'utilisateur peut les ignorer.

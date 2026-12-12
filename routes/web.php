@@ -83,11 +83,13 @@ Route::middleware(['auth', 'throttle:api'])->group(function () {
 
     Route::get('/utilisateur/cv', [User\CvController::class, 'index'])->name('cv');
     Route::get('/utilisateur/cv/{id}/edit', [User\CvController::class, 'index'])->whereNumber('id')->name('cv.edit');
-    Route::post('/api/utilisateur/cv/save', [User\CvApiController::class, 'save'])->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/cv/save', [User\CvApiController::class, 'save'])->middleware('throttle:120,1');   // enregistrement automatique (D-036)
     // CV Studio (v54) : aperçu en direct du vrai modèle, renommer, dupliquer.
     Route::post('/api/utilisateur/cv/preview', [User\CvApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':1536']);
     Route::post('/api/utilisateur/cv/rename', [User\CvApiController::class, 'rename'])->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/cv/duplicate', [User\CvApiController::class, 'duplicate'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    // Lot B (D-036) : enregistrement automatique ; les contrôles d'abonnement ont lieu au téléchargement.
+    Route::post('/api/utilisateur/cv/download', [User\CvApiController::class, 'download'])->middleware(['throttle:30,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     // Assistant IA de l'éditeur : traduction du texte et suggestions de rédaction (limites strictes : appels payants côté fournisseur).
     Route::post('/api/utilisateur/cv/ai/translate', [User\CvAiController::class, 'translate'])->middleware(['throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
     Route::get('/api/utilisateur/cv/ui/{lang}', [User\CvAiController::class, 'ui'])->where('lang', '[a-z]{2}')->middleware('throttle:20,10');

@@ -62,4 +62,12 @@ class CvApiController extends Controller
 
         return response()->json($service->duplicate($request->user(), (int) ($data['cv_id'] ?? 0)));
     }
+
+    /** « Télécharger » (D-036) : contrôles d'abonnement, puis adresse d'impression de la page publique. */
+    public function download(Request $request, CvService $service)
+    {
+        $data = $request->json()->all();
+
+        return response()->json($service->prepareDownload($request->user(), (int) ($data['cv_id'] ?? 0)));
+    }
 }

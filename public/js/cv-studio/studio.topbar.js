@@ -112,14 +112,18 @@ PHCvStudio.define('topbar', function (Studio) {
 
   function share() {
     closeMenus();
-    if (!cvId()) { U.toast('Enregistrez d’abord votre CV pour le partager.', 'error'); return; }
+    if (!cvId()) { U.toast('Ajoutez votre nom et votre prénom : le CV s’enregistre alors tout seul, puis vous pourrez le partager.', 'error'); return; }
     if (typeof window.openCollabModal === 'function') { window.openCollabModal('cv', cvId(), title()); }
   }
 
   function duplicate() {
     closeMenus();
-    if (!cvId()) { U.toast('Enregistrez d’abord votre CV pour le dupliquer.', 'error'); return; }
-    if (Studio.form.isDirty()) { U.toast('Enregistrez vos modifications avant de dupliquer : la copie reprend la version enregistrée.', 'error'); return; }
+    // Lot B (D-036) : enregistrement automatique — on envoie d'abord les dernières modifications, puis on duplique.
+    if (Studio.form.isDirty() && Studio.autosave && Studio.autosave.flush) {
+      Studio.autosave.flush().then(function (ok) { if (ok) { duplicate(); } else { U.toast('Votre CV n’a pas pu être enregistré : réessayez dans un instant.', 'error'); } });
+      return;
+    }
+    if (!cvId()) { U.toast('Ajoutez votre nom et votre prénom : le CV s’enregistre alors tout seul, puis vous pourrez le dupliquer.', 'error'); return; }
     U.postJson(urls.duplicate, { cv_id: cvId() }).then(function (r) {
       if (!r || !r.success) { throw new Error((r && r.message) || 'Échec'); }
       U.toast('CV dupliqué. Ouverture de la copie…', 'success');
@@ -128,6 +132,9 @@ PHCvStudio.define('topbar', function (Studio) {
   }
 
   function download() {
+    // Lot B (D-036) : recommandations, enregistrement des dernières modifications et contrôles d'abonnement → studio.download.js.
+    if (Studio.download && Studio.download.start) { closeMenus(); Studio.download.start(); return; }
+    // Repli (module absent) : ancien comportement.
     // Le lien public est généré par le serveur (CvSlug) ; il est connu dès que le CV est enregistré.
     var slug = (boot.cv && boot.cv.slug) || (window.CvEditorState && window.CvEditorState.slug) || '';
     if (!cvId() || !slug) { U.toast('Enregistrez d’abord votre CV pour le télécharger.', 'error'); return; }

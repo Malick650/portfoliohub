@@ -100,7 +100,7 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
       $__nm = $__name($__r);
       $__ph = $__photo($__r);
       $__slug = (string) ($__r['slug'] ?? '');
-      $__blocked = $__limit > 0 && (int) ($__r['nb_modifications'] ?? 0) >= $__limit;
+      $__blocked = false;   // D-036 (lot B) : la modification est toujours permise (enregistrement automatique) ; la limite s'applique au téléchargement.
       $__edit = $__b . '/utilisateur/cv/' . $__id . '/edit';
       $__view = ($__pub && $__slug !== '') ? $__b . '/cv/' . rawurlencode($__slug) : $__b . '/utilisateur/cv/' . $__id . '/preview';
       $__dt = $__date($__r);
@@ -153,7 +153,7 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
       $__access = (string) ($__r['access_level'] ?? 'view');
       $__canEdit = $__access === 'edit';
       /* Quota de modification du COLLABORATEUR (son propre abonnement), pas celui du propriétaire */
-      $__blocked = $__canEdit && $__limit > 0 && (int) ($__r['collab_nb_modifications'] ?? 0) >= $__limit;
+      $__blocked = false;   // D-036 (lot B) : idem pour un CV partagé avec droit de modification.
       $__edit = $__b . '/utilisateur/cv/' . $__id . '/edit';
       $__view = $__slug !== '' ? $__b . '/cv/' . rawurlencode($__slug) : '';
       $__dt = $__date($__r);
