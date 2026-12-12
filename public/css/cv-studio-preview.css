@@ -59,3 +59,9 @@ html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-t
 #cv-studio-photo .cvh-btn:hover, #cv-studio-photo .cvh-btn.is-open { border-color: #173dff; color: #173dff; }
 #cv-studio-photo.is-small .cvh-btn { right: calc(4px * var(--cvk)); top: calc(4px * var(--cvk)); width: calc(26px * var(--cvk)); height: calc(26px * var(--cvk)); }
 @media print { #cv-studio-hover, #cv-studio-photo { display: none !important; } }
+
+/* Limites des pages A4 dans l'aperçu (tracées par preview-bridge.js) : trait discret + numéro, comme les feuilles séparées de cv.fr.
+   Rien de cela n'est imprimé (le script n'existe que dans l'aperçu du studio). */
+#cv-studio-pages{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2147483000}
+.cv-studio-pageline{position:absolute;left:0;right:0;height:0;border-top:calc(2px * var(--cvk,1)) dashed #b8bfcc}
+.cv-studio-pageline::after{content:attr(data-page);position:absolute;right:calc(8px * var(--cvk,1));top:calc(4px * var(--cvk,1));font:600 calc(11px * var(--cvk,1))/1.2 system-ui,sans-serif;color:#7b8394;background:#fff;padding:0 calc(4px * var(--cvk,1))}

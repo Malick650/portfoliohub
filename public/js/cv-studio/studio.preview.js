@@ -63,6 +63,7 @@ PHCvStudio.define('preview', function (Studio) {
   var seq = 0;                      // numéro du rendu le plus récent (les réponses périmées sont ignorées)
   var state = 'idle';
   var contentHeight = 1400;         // hauteur du document, en px logiques
+  var A4_H = Math.round(PAGE_WIDTH * 297 / 210);   // une page A4 entière au minimum (proportions 210 × 297), comme une feuille réelle, même si le CV est court
   var swapTimer = null;
   var curScale = 1;                 // échelle d'affichage courante de l'aperçu
   var fitMode = false;              // vrai : tout le document est visible d'un coup (clic dans le vide)
@@ -237,7 +238,7 @@ PHCvStudio.define('preview', function (Studio) {
     var html = f._patchHtml, mine = f._patchMine, sig = f._sig;
     f._patchId = 0; f._patchHtml = null;
     if (!d.ok) { fullLoad(html, mine, sig); return; }            // mise à jour impossible (en-tête différent) : rechargement complet
-    if (d.height) { contentHeight = Math.max(400, +d.height); }
+    if (d.height) { contentHeight = Math.max(A4_H, +d.height); }
     layout();
     settled();
     Studio.bus.emit('preview:rendered', { height: contentHeight });
@@ -251,7 +252,7 @@ PHCvStudio.define('preview', function (Studio) {
       if (done) { return; }
       done = true;
       clearTimeout(swapTimer);
-      if (height) { contentHeight = Math.max(400, height); }
+      if (height) { contentHeight = Math.max(A4_H, height); }
       layout();
       frames[front].classList.remove('is-front');
       back.classList.add('is-front');
@@ -399,7 +400,7 @@ PHCvStudio.define('preview', function (Studio) {
     } else if (d.type === 'cv-studio:blank' && idx === front) {
       fit();
     } else if (d.type === 'cv-studio:resize' && idx === front && d.height) {
-      contentHeight = Math.max(400, +d.height); layout();
+      contentHeight = Math.max(A4_H, +d.height); layout();
     }
   });
 

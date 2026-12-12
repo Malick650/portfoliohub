@@ -156,10 +156,18 @@ final class CvRender
             $html .= '<script src="' . $b . '/js/cv-section-move.js?v=' . (string) @filemtime(public_path('js/cv-section-move.js')) . '" defer></script>' . "\n";
         }
         if (self::$studio) {
-            $base = defined('BASE_PATH') ? rtrim((string) BASE_PATH, '/') : '';
-            $v = static fn (string $f): string => (string) @filemtime(public_path($f));
-            $html .= '<link rel="stylesheet" href="' . $base . '/css/cv-studio-preview.css?v=' . $v('css/cv-studio-preview.css') . '">' . "\n"
-                . '<script src="' . $base . '/js/cv-studio/preview-bridge.js?v=' . $v('js/cv-studio/preview-bridge.js') . '" defer></script>' . "\n";
+            // INTÉGRÉS dans la page, pas en <link>/<script src> : l'aperçu est un iframe isolé (sandbox sans allow-same-origin),
+            // d'origine « opaque » ; la règle CSP 'self' n'y reconnaît plus le site et bloquait la feuille et le script de liaison
+            // (plus de survol, de menu ⋮ dans l'aperçu ni de section déplacée vers la barre latérale). Le CSS / JS en ligne reste autorisé.
+            $read = static function (string $f): string {
+                static $cache = [];
+
+                return $cache[$f] ??= (string) @file_get_contents(public_path($f));
+            };
+            $html .= '<style id="cv-studio-preview-css">' . str_ireplace('</style', '<\/style', $read('css/cv-studio-preview.css')) . '</style>' . "\n"
+                // lancé une fois le document lu (équivalent de l'ancien « defer ») : le script de liaison a besoin de <body>
+                . '<script id="cv-studio-bridge-js">document.addEventListener(\'DOMContentLoaded\',function(){' . "\n"
+                . str_ireplace('</script', '<\/script', $read('js/cv-studio/preview-bridge.js')) . "\n});</script>\n";
         }
 
         return $html;
