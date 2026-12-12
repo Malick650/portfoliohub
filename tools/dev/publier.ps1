@@ -1,4 +1,4 @@
-﻿# Publie le travail en cours sur GitHub (DECISIONS.md D-033) : branche, contrôle, commit, envoi, demande de fusion.
+﻿# Publie le travail en cours sur GitHub (DECISIONS.md D-033) : branche, contrôle, commit, envoi, demande de fusion, fusion automatique.
 #   .\tools\dev\publier.ps1 -Branche fix/sauts-de-page -Message <fichier du message de commit> -Titre "fix: …" [-Corps <fichier .md>]
 # - jamais sur main ; crée la branche depuis l'état courant si elle n'existe pas ;
 # - refuse si un fichier interdit ou un secret est indexé ;
@@ -7,7 +7,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^(feat|fix|docs|test|refactor|chore)/[a-z0-9._-]+$')][string]$Branche,
     [Parameter(Mandatory)][string]$Message,
     [Parameter(Mandatory)][string]$Titre,
-    [string]$Corps = ''
+    [string]$Corps = '',
+    [switch]$SansFusionAuto   # par défaut, GitHub fusionnera seul dès que la vérification est verte (main est protégée)
 )
 . "$PSScriptRoot\_env.ps1"
 if (-not (Test-Path $Message)) { Write-Host "Fichier de message introuvable : $Message" -ForegroundColor Red; exit 1 }
@@ -35,3 +36,7 @@ if (-not $url) {
     Stop-SiErreur 'création de la demande de fusion'
 }
 Write-Host "Demande de fusion : $url"
+if (-not $SansFusionAuto) {
+    gh pr merge $Branche --auto --squash --delete-branch 2>$null; Stop-SiErreur 'activation de la fusion automatique'
+    Write-Host 'Fusion automatique activée : GitHub fusionnera dans main dès que les tests seront verts (rien à surveiller).'
+}

@@ -282,6 +282,9 @@
      la connexion se fait par `gh auth login`, lancée par le propriétaire lui-même : Claude ne manipule jamais ses identifiants.
   9. Le dépôt n'est pas le paquet de déploiement (pas de `vendor/`) : voir `DEPLOIEMENT.md`.
   10. Versions : `v1.0.0` = état initial (commit `a5f2c9e`, 12/12/2026), point de départ demandé par le propriétaire ; les suivantes accompagnent chaque mise en production.
+  11. **`main` protégée** (12/12/2026) : fusion uniquement par demande de fusion, vérifications « Tests PHP » et « Tests JavaScript (jsdom) » obligatoires, historique linéaire
+      (fusion « squash »), ni réécriture ni suppression de `main`, branches supprimées après fusion. **Fusion automatique** activée par `publier.ps1` : GitHub fusionne
+      dès que les tests sont verts — aucune surveillance en boucle. Protections GitHub actives : détection de secrets à l'envoi, alertes de dépendances.
 
 ### D-034 — Outils de développement automatisés et poste aligné sur GitHub
 - **Statut** : Active · **Origine** : 12/12/2026, demande du propriétaire : environnement prêt, « tout en automatique », corrections qui consomment peu de tokens,
