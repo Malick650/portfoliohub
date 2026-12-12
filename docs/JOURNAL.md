@@ -20,6 +20,20 @@
 
 ---
 
+## 12/12/2026 — Correction P-20 : tests JavaScript au vert (jsdom 31)
+
+- **Demande** : enquêter sur les 2 fichiers de tests JavaScript en échec, puis appliquer le plan validé (jsdom 31, Node à jour, fusion, dépôt public).
+- **Enquête** : essais isolés hors projet avec jsdom 24.1.3, 26.1.0, 29.1.1 et 31.2.0 (préchargement qui redirige `require('jsdom')`) :
+  `situation.test.cjs` échoue jusqu'à 26 (le *setter* redéfini sur un `<select>` n'est jamais appelé — démontré par un script minimal), passe dès 29 ;
+  `secopts.test.cjs` échoue jusqu'à 29, passe avec 31 ; avec 31.2.0 les 10 fichiers passent. Conclusion : limites de jsdom, aucun défaut du site.
+- **Changements** : `jsdom` 24.1.3 → **31.2.0** (`package.json`, `package-lock.json`) ; Node.js du poste 24.13.1 → **24.22.3** (`winget`, jsdom 31 exige 24.15+) ;
+  vérification GitHub sur Node 24 (`.github/workflows/tests.yml`).
+- **Fichiers** : `package.json`, `package-lock.json`, `.github/workflows/tests.yml`, `docs/ETAT_ACTUEL.md` (P-20 résolu, environnement), `docs/JOURNAL.md`. Aucun fichier du site modifié.
+- **Décisions** : aucune nouvelle (application de D-033, D-034).
+- **Tests lancés** : `.\tools\dev\tests.ps1` : **PHP 1301 réussis / 0 échoué ; JavaScript 10 fichiers sur 10 réussis**. `esbuild` vérifié fonctionnel malgré son script
+  d'installation bloqué par npm 11.
+- **Reste à faire / points d'attention** : fusion dans `main` et passage du dépôt en public après vérification GitHub verte ; P-21 (retirer `delete_repo`), P-17, P-18 à décider.
+
 ## 12/12/2026 — Suppression des anciens dépôts GitHub
 
 - **Demande** : supprimer tous les anciens dépôts du compte GitHub (confirmé par le propriétaire après avoir été prévenu que 3 d'entre eux hébergeaient des sites en ligne).
