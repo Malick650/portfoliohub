@@ -346,6 +346,7 @@ $__langCode = strtoupper((string) $L['langue']);
             <div class="le-cvtabs" role="tablist" aria-label="Origine du CV">
                 <button type="button" class="le-cvtab is-on" role="tab" aria-selected="true" data-cvtab="mine">Mes CV</button>
                 <button type="button" class="le-cvtab" role="tab" aria-selected="false" data-cvtab="import">Importer un CV</button>
+                <button type="button" class="le-cvtab" role="tab" aria-selected="false" data-cvtab="photo">Prendre en photo</button>
             </div>
             <div data-cvpane="mine">
             <?php if ($cvChoices): ?>
@@ -374,6 +375,16 @@ $__langCode = strtoupper((string) $L['langue']);
                 </div>
                 <p class="le-cvimp" id="leCvImp" hidden><?= $__svg('cv', 18) ?><span id="leCvImpName"></span><button type="button" class="le-link" id="leCvImpDel">Retirer</button></p>
                 <p class="le-hint">Le fichier n'est pas conservé : seul son texte est gardé pour que l'IA écrive une lettre qui vous ressemble.</p>
+            </div>
+            <!-- Onglet « Prendre en photo » : photos d'un CV papier (appareil photo du téléphone) lues par l'IA ; les images ne sont pas conservées -->
+            <div data-cvpane="photo" hidden>
+                <input type="file" id="leCvCam" accept="image/*" capture="environment" multiple hidden>
+                <div class="le-cvdrop" id="leCvCamBtn" tabindex="0" role="button" aria-label="Prendre en photo un CV papier">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <p>Prenez votre CV papier en photo (une photo par page) ou choisissez des images.</p>
+                    <small>JPEG, PNG ou WebP — 4 pages au plus</small>
+                </div>
+                <p class="le-hint" id="leCvCamMsg" role="status" aria-live="polite">Les photos ne sont pas conservées : l'IA en lit le texte pour écrire votre lettre.</p>
             </div>
             <p class="le-err" id="leCvErr" role="alert" hidden></p>
         </div>

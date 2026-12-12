@@ -20,6 +20,15 @@
 
 ---
 
+## 12/12/2026 — Lettres : 3 onglets dans « Sélectionner un CV » (Mes CV, Importer, Prendre en photo) ; demandes bloquées débloquées
+
+- Les demandes #15 à #18 ne fusionnaient pas (conflit avec `main` après la fusion de #14) : `main` fusionnée dans la dernière branche, qui contient tout le travail.
+- Onglets écrasés en un trait (corps de fenêtre en colonne flexible) : `flex: 0 0 auto` sur les onglets et les volets.
+- Onglet « Prendre en photo » : photos du CV papier (appareil photo, 4 pages) envoyées à `/api/ai/extract` ; le texte lu va dans `ctx.cv_text`, images non conservées.
+- Tests : PHP 1347 / 0, JS 10 / 10.
+
+---
+
 ## 12/12/2026 — Téléphone : barre du bas sans courbe, moins haute
 
 - `ph-sidebar.css` : la courbe lumineuse au-dessus de l'onglet actif et la ligne du bas sont retirées ; barre de 66 à 58 px (espace réservé 72 → 64 px). Décalages du CV Studio alignés (`cv-studio.css`).

@@ -782,7 +782,41 @@
     ['dragleave', 'drop'].forEach(function (n) { cvDrop.addEventListener(n, function (e) { e.preventDefault(); cvDrop.classList.remove('is-over'); }); });
     cvDrop.addEventListener('drop', function (e) { cvImport(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
   }
-  var cvImpDel = $('#leCvImpDel', doc);
+  /* « Prendre en photo » : les photos du CV papier partent vers l'extraction IA existante (/api/ai/extract, comme l'import du CV) ;
+     les informations lues reviennent en JSON, rangées en texte dans ctx.cv_text. Les images ne sont pas conservées. */
+  var cam = $('#leCvCam', doc), camBtn = $('#leCvCamBtn', doc), camMsg = $('#leCvCamMsg', doc);
+  function camText(d, depth) {
+    if (depth > 4 || d === null || d === undefined) { return ''; }
+    if (typeof d !== 'object') { return String(d); }
+    var out = [];
+    Object.keys(d).forEach(function (k) { var v = camText(d[k], depth + 1).trim(); if (v) { out.push(Array.isArray(d) ? v : k + ' : ' + v); } });
+    return out.join('\n');
+  }
+  if (cam && camBtn) {
+    camBtn.addEventListener('click', function () { cam.click(); });
+    camBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cam.click(); } });
+    cam.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(cam.files || [], 0, 4).filter(function (f) { return /^image\//.test(f.type); });
+      cam.value = '';
+      if (!files.length) { return; }
+      var fd = new FormData(); fd.append('form_type', 'cv');
+      files.forEach(function (f) { fd.append('files[]', f); });
+      if (cvErrEl) { cvErrEl.hidden = true; }
+      camBtn.classList.add('is-busy'); if (camMsg) { camMsg.textContent = 'Lecture des photos par l’IA… (quelques secondes)'; }
+      fetch((BASE || '') + '/api/ai/extract', { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, data: d }; }, function () { return { ok: false, data: null }; });
+      }).then(function (r) {
+        if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && (r.data.error || r.data.message)) || 'Lecture impossible.'); }
+        var txt = camText(r.data.data, 0).slice(0, 6000);
+        if (txt.trim().length < 40) { throw new Error('Rien de lisible sur ces photos. Reprenez-les bien à plat et éclairées.'); }
+        setField('ctx.cv_name', 'photo du CV'); setField('ctx.cv_text', txt);
+        paintCv(); changed(); closeOv();
+        toast('CV lu : l’IA s’en servira pour proposer le texte.', 'success');
+      }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
+        camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
+      });
+    });
+  }  var cvImpDel = $('#leCvImpDel', doc);
   if (cvImpDel) { cvImpDel.addEventListener('click', function () { setField('ctx.cv_name', ''); setField('ctx.cv_text', ''); paintCv(); changed(); }); }
   function paintAll() { paintTpl(); paintDesign(); paintLang(); paintCv(); paintPhoto(); paintPoste(); paintOffer(); }
 
