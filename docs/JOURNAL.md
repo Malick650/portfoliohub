@@ -20,6 +20,18 @@
 
 ---
 
+## 12/12/2026 — Suppression des anciens dépôts GitHub
+
+- **Demande** : supprimer tous les anciens dépôts du compte GitHub (confirmé par le propriétaire après avoir été prévenu que 3 d'entre eux hébergeaient des sites en ligne).
+- **Changements** : droit `delete_repo` ajouté à la connexion GitHub CLI (autorisation donnée par le propriétaire sur github.com) ; suppression **définitive** de
+  `Check-Malick` (public, site GitHub Pages), `portfolio-malick` (public, site GitHub Pages), `Malick_Porfolio` (public, site GitHub Pages) et `agri` (privé).
+  Les trois sites `malick650.github.io/…` correspondants ne sont plus en ligne.
+- **Fichiers** : `docs/JOURNAL.md`, `docs/ETAT_ACTUEL.md`.
+- **Décisions** : aucune.
+- **Tests lancés** : liste des dépôts après suppression : seul `portfoliohub` (privé) reste.
+- **Reste à faire / points d'attention** : la connexion GitHub CLI garde le droit `delete_repo` tant qu'il n'est pas retiré (`gh auth refresh -h github.com --remove-scopes delete_repo`,
+  nouvelle autorisation par code) — recommandé.
+
 ## 12/12/2026 — Environnement de développement et automatismes en place
 
 - **Demande** : vérifier le compte GitHub, rendre l'environnement entièrement opérationnel (certificat, PHP…), mettre en place des automatismes économes en tokens,
