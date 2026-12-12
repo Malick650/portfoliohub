@@ -45,7 +45,7 @@
 | le support | `SUPPORT_PAGE.md` |
 | le style d'une page | `DESIGN_SYSTEM.md` · `DECISIONS.md` D-020, D-021 |
 | les paiements, les clés, les secrets | `ARCHITECTURE.md` § 7.4, 10 · `SECURITY.md` · `DECISIONS.md` D-007 |
-| les tests | `ETAT_ACTUEL.md` § Tests · `DECISIONS.md` D-027, D-028 |
+| les tests, les outils de développement | `ETAT_ACTUEL.md` § 4 · `tools/dev/README.md` · `DECISIONS.md` D-027, D-028, D-034 |
 | la façon de travailler (besoins, plan, validation, documentation) | `CLAUDE.md` « Méthode de travail » · `DECISIONS.md` D-032 |
 | Git, GitHub, versions, retour arrière, mise en ligne | `CLAUDE.md` « Git et GitHub » · `DECISIONS.md` D-033 · `DEPLOIEMENT.md` |
 

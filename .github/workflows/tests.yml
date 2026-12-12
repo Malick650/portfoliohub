@@ -58,18 +58,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
 
-      - name: Installer jsdom (hors du projet)
-        run: npm install --no-save --prefix /tmp/jt jsdom@24.1.3
+      - name: Dépendances npm (versions figées par package-lock.json, dont jsdom)
+        run: npm ci --no-audit --no-fund
 
-      - name: Tests JavaScript
-        env:
-          NODE_PATH: /tmp/jt/node_modules
-        run: |
-          status=0
-          for f in tests/cv-studio/js/*.test.cjs; do
-            echo "::group::$f"
-            node "$f" || status=1
-            echo "::endgroup::"
-          done
-          exit $status
+      - name: Tests JavaScript (même commande qu'en local)
+        run: npm run test:js

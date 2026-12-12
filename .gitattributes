@@ -1,5 +1,8 @@
-# Fins de ligne normalisées dans le dépôt (LF), converties selon le poste à l'extraction
-* text=auto
+# Fins de ligne : LF partout, y compris sur le poste Windows (les tests découpent le code entre des repères :
+# le poste et la vérification GitHub doivent voir exactement les mêmes fichiers).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
 
 # Fichiers binaires : jamais modifiés par Git
 *.png binary

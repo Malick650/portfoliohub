@@ -20,6 +20,29 @@
 
 ---
 
+## 12/12/2026 — Environnement de développement et automatismes en place
+
+- **Demande** : vérifier le compte GitHub, rendre l'environnement entièrement opérationnel (certificat, PHP…), mettre en place des automatismes économes en tokens,
+  et une documentation qui permette à toute session Claude (même un autre compte) de lire la documentation, corriger, documenter et publier seule ; versions à partir de v1.0.0 ;
+  supprimer les anciens dépôts GitHub (en attente de confirmation : 3 d'entre eux hébergent des sites en ligne).
+- **Changements** :
+  - **Certificats (P-19)** : `C:\php\cacert.pem` créé (copie du paquet de certificats de Git) — la variable `SSL_CERT_FILE` devient valide ; `php.ini` : `openssl.cafile` et `curl.cainfo`
+    pointent dessus, la ligne d'exemple `openssl.cafile="C:\chemin\vers\cacert.pem"` est neutralisée (sauvegarde `C:\php\php.ini.bak-20261212`) ;
+  - **PHP (P-15)** : `extension=gd` activée ;
+  - **Fins de ligne** : LF partout (`.gitattributes` `eol=lf`, `core.autocrlf=false`), 471 fichiers du poste convertis (contenu inchangé pour Git) — `levels.test.cjs` échouait en local à cause des CRLF ;
+  - **Tests (P-10, P-16)** : `jsdom` 24.1.3 en dépendance de développement ; `npm run test:js` (`tools/dev/js-tests.mjs`) ; `run.php` passe la configuration à `render_cfg.php` en base64 ;
+    vérification GitHub alignée (`npm ci` + `npm run test:js`) ;
+  - **Automatismes** : `tools/dev/` (`tests.ps1`, `verifier.ps1`, `scan-secrets.php`, `publier.ps1`, `fusionner.ps1`, `version.ps1`, `README.md`) ;
+  - **`CLAUDE.md`** réécrit, plus court : démarrage de session, méthode, cycle d'une correction, publication, retour arrière, poste ;
+  - compte GitHub vérifié (lecture seule) : `Malick650`, nom « CHECK Malick », connexion `gh` active avec les droits `repo`, `workflow` ; 4 anciens dépôts listés.
+- **Fichiers** : créés `tools/dev/*` ; modifiés `.gitattributes`, `.github/workflows/tests.yml`, `package.json`, `package-lock.json`, `tests/cv-studio/run.php`, `tests/cv-studio/e2e/render_cfg.php`,
+  `CLAUDE.md`, `docs/DECISIONS.md` (D-033 point 10, D-034), `docs/ETAT_ACTUEL.md`, `docs/README.md`, `docs/JOURNAL.md`. Hors dépôt : `C:\php\php.ini`, `C:\php\cacert.pem`.
+- **Décisions** : D-034 créée ; D-033 complétée (v1.0.0 = commit `a5f2c9e`).
+- **Tests lancés** : `.\tools\dev\tests.ps1` sur le poste : **PHP 1301 réussis / 0 échoué** (126 s, identique à GitHub) ; **JavaScript 8 fichiers sur 10** (échecs P-20 inchangés) ;
+  https vérifié sans contournement (PHP flux, PHP curl, GitHub CLI) ; syntaxe des scripts PowerShell vérifiée.
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : P-20 (enquête validée, à mener) ; suppression des anciens dépôts (confirmation demandée) ; passage du dépôt en public après P-20 ; P-17, P-18 à décider.
+
 ## 12/12/2026 — Dépôt GitHub créé (privé) et première vérification automatique
 
 - **Demande** : prendre en charge la publication ; le propriétaire se connecte quand c'est nécessaire.
