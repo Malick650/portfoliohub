@@ -141,7 +141,6 @@ $__langCode = strtoupper((string) $L['langue']);
             <?php endif; ?>
             <button type="button" class="le-btn le-ico" id="leMore" data-menu="top" aria-haspopup="menu" aria-expanded="false" title="Plus d’actions" aria-label="Plus d’actions"><?= $__svg('more', 18) ?></button>
             <?php if (! $ro): ?>
-                <button type="button" class="le-btn le-save" id="leSave" title="Enregistrer maintenant (Ctrl + S)"><?= $__svg('save', 18) ?><span>Enregistrer</span></button>
             <?php endif; ?>
             <a class="le-btn le-dl" id="lePrint" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print" target="_blank" rel="noopener" title="Ouvre la lettre prête à imprimer : choisissez « Enregistrer au format PDF »"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
         </div>
@@ -155,13 +154,13 @@ $__langCode = strtoupper((string) $L['langue']);
                     <p class="le-note" role="note">Vous consultez cette lettre en lecture seule : le propriétaire ne vous a pas donné le droit de la modifier. Vous pouvez l'imprimer ou l'enregistrer en PDF.</p>
                 <?php else: ?>
                     <div class="le-duo">
-                        <button type="button" class="le-pick" id="leCvBtn" data-open="cv"<?= $cvChoices ? '' : ' data-empty="1"' ?>>
+                        <span class="le-pickw"><button type="button" class="le-pick" id="leCvBtn" data-open="cv"<?= $cvChoices ? '' : ' data-empty="1"' ?>>
                             <?= $__svg('cv', 22) ?><span class="le-pick-t" id="leCvBtnT"><?= $__e($cvSel ? $cvSel['label'] : 'Sélectionner un CV') ?></span>
-                        </button>
+                        </button><button type="button" class="le-pick-x" id="leCvX" title="Ne plus utiliser ce CV" aria-label="Retirer le CV choisi"<?= $cvSel ? '' : ' hidden' ?>><?= $__svg('x', 16) ?></button></span>
                         <?php $offTitle = trim((string) ($C['ctx']['offre'] ?? '')); ?>
-                        <button type="button" class="le-pick" id="leOfferBtn" data-open="offer"<?= $offTitle !== '' ? ' data-set="1"' : '' ?>>
+                        <span class="le-pickw"><button type="button" class="le-pick" id="leOfferBtn" data-open="offer"<?= $offTitle !== '' ? ' data-set="1"' : '' ?>>
                             <?= $__svg('job', 22) ?><span class="le-pick-t" id="leOfferBtnT"><?= $__e($offTitle !== '' ? $offTitle : 'Sélectionner une offre') ?></span>
-                        </button>
+                        </button><button type="button" class="le-pick-x" id="leOfferX" title="Ne plus utiliser cette offre" aria-label="Retirer l'offre choisie"<?= $offTitle !== '' ? '' : ' hidden' ?>><?= $__svg('x', 16) ?></button></span>
                         <input type="hidden" id="lf-ctx-offre" data-f="ctx.offre" value="<?= $__e($offTitle) ?>">
                     </div>
                 <?php endif; ?>
@@ -227,19 +226,28 @@ $__langCode = strtoupper((string) $L['langue']);
                             <?= $__in('objet', 'Objet', 200, ['wide' => true, 'placeholder' => 'Candidature au poste de …']) ?>
                             <?= $__in('salutation', 'Formule d\'appel', 120, ['wide' => true]) ?>
                         </div>
-                        <label class="le-f" for="lf-body"><span class="le-l">Texte de la lettre</span>
-                            <textarea class="le-in le-ta" id="lf-body" data-f="body" rows="12" maxlength="<?= (int) $maxBody ?>" placeholder="Pourquoi ce poste, pourquoi cette entreprise, ce que vous apportez. Laissez une ligne vide entre deux paragraphes."<?= $__ro ?>><?= $__e($__v('body')) ?></textarea>
-                        </label>
-                        <?php if (! $ro): ?>
-                            <div class="le-fmt" role="toolbar" aria-label="Mise en forme du texte">
-                                <button type="button" class="le-fmt-b" data-fmt="b" title="Gras (Ctrl + B) : sélectionnez des mots puis cliquez" aria-label="Gras"><?= $__svg('bold', 16) ?></button>
-                                <button type="button" class="le-fmt-b" data-fmt="i" title="Italique (Ctrl + I) : sélectionnez des mots puis cliquez" aria-label="Italique"><?= $__svg('italic', 16) ?></button>
-                                <button type="button" class="le-fmt-b" data-fmt="h" title="Titre : une ligne en gras mise en avant" aria-label="Titre"><?= $__svg('heading', 16) ?></button>
-                                <button type="button" class="le-fmt-b" data-fmt="ul" title="Liste à puces : une puce par ligne" aria-label="Liste à puces"><?= $__svg('list', 16) ?></button>
-                                <button type="button" class="le-fmt-b" data-fmt="ol" title="Liste numérotée : un numéro par ligne" aria-label="Liste numérotée"><?= $__svg('listnum', 16) ?></button>
-                                <button type="button" class="le-fmt-ai" id="leAiBtn" title="Proposer un texte à partir de l'offre et du CV choisis en haut"><?= $__svg('spark', 16) ?><span>Suggestions de l'IA</span></button>
+                        <!-- Texte de la lettre : même champ que le formulaire du CV — zone grise, barre d'outils dans le cadre, « Suggestions de l'IA » à droite -->
+                        <div class="le-f"><label class="le-l" for="lf-body">Texte de la lettre</label>
+                            <div class="le-rte" id="leRte">
+                                <textarea class="le-rte-ta" id="lf-body" data-f="body" rows="12" maxlength="<?= (int) $maxBody ?>" placeholder="Pourquoi ce poste, pourquoi cette entreprise, ce que vous apportez. Laissez une ligne vide entre deux paragraphes."<?= $__ro ?>><?= $__e($__v('body')) ?></textarea>
+                                <?php if (! $ro): ?>
+                                    <div class="le-fmt" role="toolbar" aria-label="Mise en forme du texte">
+                                        <button type="button" class="le-fmt-b" data-fmt="b" title="Gras (Ctrl + B) : sélectionnez des mots puis cliquez" aria-label="Gras"><?= $__svg('bold', 16) ?></button>
+                                        <button type="button" class="le-fmt-b" data-fmt="i" title="Italique (Ctrl + I) : sélectionnez des mots puis cliquez" aria-label="Italique"><?= $__svg('italic', 16) ?></button>
+                                        <button type="button" class="le-fmt-b" data-fmt="h" title="Titre : une ligne en gras mise en avant" aria-label="Titre"><?= $__svg('heading', 16) ?></button>
+                                        <span class="le-fmt-sep" aria-hidden="true"></span>
+                                        <button type="button" class="le-fmt-b" data-fmt="ul" title="Liste à puces : une puce par ligne" aria-label="Liste à puces"><?= $__svg('list', 16) ?></button>
+                                        <button type="button" class="le-fmt-b" data-fmt="ol" title="Liste numérotée : un numéro par ligne" aria-label="Liste numérotée"><?= $__svg('listnum', 16) ?></button>
+                                        <span class="le-rte-extra">
+                                            <span class="le-aigroup" id="leAiGroup">
+                                                <button type="button" class="le-ai-act" id="leAiBtn" title="Proposer un texte à partir de l'offre et du CV choisis en haut"><?= $__svg('spark', 16) ?><span>Suggestions de l'IA</span></button>
+                                                <button type="button" class="le-ai-act le-ai-sec" id="leAiAgain" title="Nouvelles suggestions" aria-label="Nouvelles suggestions"><?= $__svg('undo', 16) ?></button>
+                                            </span>
+                                        </span>
+                                    </div>
+                                <?php endif; ?>
                             </div>
-                        <?php endif; ?>
+                        </div>
                         <div class="le-meta">
                             <span class="le-count" id="leBodyCount" aria-live="off"><span id="leBodyN"><?= (int) mb_strlen($__v('body')) ?></span> / <?= number_format((int) $maxBody, 0, ',', ' ') ?></span>
                             <?php if (! $ro): ?><button type="button" class="le-link" id="leUndo" hidden><?= $__svg('undo', 14) ?><span>Revenir au texte précédent</span></button><?php endif; ?>
@@ -249,10 +257,6 @@ $__langCode = strtoupper((string) $L['langue']);
                         <input type="hidden" data-f="ctx.poste" id="lf-ctx-poste" value="<?= $__e($__v('ctx.poste')) ?>">
                         <input type="hidden" data-f="ctx.entreprise" id="lf-ctx-entreprise" value="<?= $__e($__v('ctx.entreprise')) ?>">
                         <textarea hidden data-f="ctx.annonce" id="lf-ctx-annonce" maxlength="<?= (int) $maxAnnonce ?>"<?= $__ro ?>><?= $__e($__v('ctx.annonce')) ?></textarea>
-
-                        <div class="le-grid2">
-                            <?= $__in('closing', 'Formule de politesse', 240, ['wide' => true]) ?>
-                        </div>
 
                         <!-- Signature : comme le CV — libellé + ⋮ (Modifier · Supprimer), cadre gris → fenêtre Dessiner / Taper / Importer (public/js/signature-pad.js) -->
                         <div class="le-sigblock" id="leSigBlock" data-mode="<?= $__e($sigMode) ?>">
@@ -264,9 +268,6 @@ $__langCode = strtoupper((string) $L['langue']);
                             <button type="button" class="le-sigbox" id="leSigBox" aria-label="<?= $sigImage !== '' ? 'Modifier la signature' : 'Ajouter une signature' ?>"<?= $__dis ?>>
                                 <?php if ($sigImage !== ''): ?><img alt="Signature" src="<?= $__e($sigImage) ?>"><?php else: ?><?= $__svg('pen', 24) ?><?php endif; ?>
                             </button>
-                        </div>
-                        <div class="le-grid2">
-                            <?= $__in('pj', 'Pièce jointe annoncée', 80, ['wide' => true, 'placeholder' => 'CV']) ?>
                         </div>
                     </div>
                 </section>
@@ -289,14 +290,26 @@ $__langCode = strtoupper((string) $L['langue']);
             </div>
 
             <!-- Barre flottante : modèle · police · espacement · mise en page · couleur · plein écran -->
-            <div class="le-tb" id="leTb" role="toolbar" aria-label="Mise en forme de la lettre">
-                <button type="button" class="le-tbb" data-pop="tpl" aria-haspopup="dialog" aria-expanded="false" title="Modèle" aria-label="Modèle"<?= $__dis ?>><?= $__svg('tpl', 20) ?><?= $__svg('chev', 14) ?></button>
-                <button type="button" class="le-tbb le-tbb--aa" data-pop="font" aria-haspopup="dialog" aria-expanded="false" title="Police" aria-label="Police"<?= $__dis ?>><b>Aa</b><?= $__svg('chev', 14) ?></button>
-                <button type="button" class="le-tbb" data-pop="space" aria-haspopup="dialog" aria-expanded="false" title="Hauteur de ligne et marges" aria-label="Hauteur de ligne et marges"<?= $__dis ?>><?= $__svg('lh', 20) ?><?= $__svg('chev', 14) ?></button>
-                <button type="button" class="le-tbb" data-pop="layout" aria-haspopup="dialog" aria-expanded="false" title="Mise en page" aria-label="Mise en page"<?= $__dis ?>><?= $__svg('layout', 20) ?><?= $__svg('chev', 14) ?></button>
-                <button type="button" class="le-tbb" data-pop="color" aria-haspopup="dialog" aria-expanded="false" title="Couleur" aria-label="Couleur"<?= $__dis ?>><?= $__svg('paint', 20) ?><span class="le-dot" id="leDot" style="--c:<?= $__e($accent) ?>"></span><?= $__svg('chev', 14) ?></button>
-                <button type="button" class="le-tbb le-tbb--full" id="leFull" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><?= $__svg('full', 20) ?></button>
+            <!-- Barre sous l'aperçu : copie de celle du CV (studio.toolbar.js → public/js/letter/letter-toolbar.js) ; seuls les modèles sont ceux des lettres -->
+            <div class="cv-prev-toolbar le-cvbar" id="leTb" role="toolbar" aria-label="Mise en forme de la lettre">
+                <button type="button" class="cv-pt-btn" data-pop="tpl" aria-haspopup="dialog" aria-expanded="false" title="Modèles"<?= $__dis ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Modèles</span><svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <span class="cv-pt-spacer"></span>
+                <button type="button" class="cv-pt-btn" data-ltb="font" title="Police"<?= $__dis ?>><b class="cv-pt-aa">Aa</b><span id="leFontName"><?= $__e($letterFonts[$fontKey]['name'] ?? 'Police') ?></span><svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button type="button" class="cv-pt-btn" data-ltb="spacing" title="Espacement"<?= $__dis ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 4 11 8 15"/><path d="M4 11h4"/><line x1="12" y1="6" x2="21" y2="6"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="12" y1="18" x2="21" y2="18"/></svg><span>Espacement</span><svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button type="button" class="cv-pt-btn" data-ltb="layout" title="Mise en page"<?= $__dis ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="12" y2="12"/></svg><span>Mise en page</span><svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button type="button" class="cv-pt-btn" data-ltb="colors" title="Couleurs"<?= $__dis ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M21 15s2 2.2 2 3.5a2 2 0 01-4 0c0-1.3 2-3.5 2-3.5z"/></svg><span>Couleurs</span><svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <span class="cv-pt-spacer"></span>
+                <button type="button" class="cv-pt-btn cv-pt-full" id="leFull" title="Plein écran de l'aperçu" aria-label="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
             </div>
+            <?php
+            $__tbBg = [];
+            foreach (\App\Support\Cv\CvStudioConfig::backgrounds() as $__id => $__bgd) { $__tbBg[] = ['id' => $__id, 'label' => $__bgd['label'], 'thumb' => 'data:image/svg+xml,' . rawurlencode(\App\Support\Cv\CvBackgrounds::svg($__id, '#475569') ?? '')]; }
+            $__tbFonts = [];
+            foreach ($letterFonts as $__k => $__f) { $__tbFonts[] = ['key' => $__k, 'label' => $__f['name'], 'stack' => $__f['stack'], 'google' => $__f['google'] ?? null]; }
+            $__tbCfg = ['fonts' => $__tbFonts, 'fontSizes' => array_keys(\App\Support\Cv\CvStudioConfig::fontSizes()), 'spacing' => ['paragraph' => array_keys(\App\Support\Cv\CvStudioConfig::spacing()['paragraph']), 'section' => array_keys(\App\Support\Cv\CvStudioConfig::spacing()['section']), 'margins' => array_keys(LT::MARGINS)],
+                'lineHeight' => \App\Support\Cv\CvStudioConfig::lineHeight(), 'palettes' => \App\Support\Cv\CvStudioConfig::palettes(), 'backgrounds' => $__tbBg, 'aligns' => LT::ALIGNS, 'pages' => LT::PAGES];
+            ?>
+            <script type="application/json" id="leTbCfg"><?= json_encode($__tbCfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
         </aside>
     </div>
 
@@ -312,57 +325,6 @@ $__langCode = strtoupper((string) $L['langue']);
                     </button>
                 <?php endforeach; ?>
             </div>
-        </div>
-        <div class="le-pop le-pop--font" data-popbox="font" role="dialog" aria-label="Choisir une police" hidden>
-            <label class="le-rng"><span class="le-rng-h"><b>TAILLE DE POLICE (pt)</b><output id="leSizeOut"><?= $__e(number_format((float) ($D['size'] ?? 0), 1, '.', '')) ?></output></span>
-                <input type="range" id="leSize" data-dz="size" data-dzfmt="1" min="9" max="13" step="0.5" value="<?= $__e(number_format((float) ($D['size'] ?? 0), 1, '.', '')) ?>"></label>
-            <div class="le-fonts" role="radiogroup" aria-label="Police">
-                <?php foreach ($letterFonts as $k => $f): ?>
-                    <button type="button" class="le-fontb" role="radio" data-font="<?= $__e($k) ?>" aria-checked="<?= $k === $fontKey ? 'true' : 'false' ?>" style="font-family:<?= $__e($f['stack']) ?>"><span><?= $__e($f['name']) ?></span><small>Candidature au poste de…</small></button>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <div class="le-pop le-pop--space" data-popbox="space" role="dialog" aria-label="Hauteur de ligne et marges" hidden>
-            <label class="le-rng"><span class="le-rng-h"><b>HAUTEUR DE LIGNE</b><output id="leLhOut"><?= $__e(number_format($lh, 2, '.', '')) ?></output></span>
-                <input type="range" id="leLh" min="<?= LT::LH_MIN ?>" max="<?= LT::LH_MAX ?>" step="0.05" value="<?= $__e(number_format($lh, 2, '.', '')) ?>"></label>
-            <label class="le-rng"><span class="le-rng-h"><b>ESPACEMENT ENTRE LES PARAGRAPHES (mm)</b><output id="leParaOut"><?= $__e(number_format((float) ($D['para'] ?? 0), 1, '.', '')) ?></output></span>
-                <input type="range" id="lePara" data-dz="para" data-dzfmt="1" min="0" max="8" step="0.2" value="<?= $__e(number_format((float) ($D['para'] ?? 0), 1, '.', '')) ?>"></label>
-            <label class="le-rng"><span class="le-rng-h"><b>ESPACEMENT ENTRE LES BLOCS</b><output id="leSectOut"><?= $__e(number_format((float) ($D['sect'] ?? 0), 1, '.', '')) ?></output></span>
-                <input type="range" id="leSect" data-dz="sect" data-dzfmt="1" min="0.5" max="1.6" step="0.1" value="<?= $__e(number_format((float) ($D['sect'] ?? 0), 1, '.', '')) ?>"></label>
-            <div class="le-rng"><span class="le-rng-h"><b>MARGES DE PAGE</b></span>
-                <div class="le-segs" role="radiogroup" aria-label="Marges de page">
-                    <?php foreach (LT::MARGINS as $k => $n): ?><button type="button" class="le-segb" role="radio" data-margin="<?= $__e($k) ?>" aria-checked="<?= $k === $marginKey ? 'true' : 'false' ?>"><?= $__e($n) ?></button><?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <div class="le-pop le-pop--layout" data-popbox="layout" role="dialog" aria-label="Mise en page" hidden>
-            <div class="le-rng"><span class="le-rng-h"><b>ALIGNEMENT DU TEXTE</b></span>
-                <div class="le-segs" role="radiogroup" aria-label="Alignement du texte">
-                    <?php foreach (LT::ALIGNS as $k => $n): ?><button type="button" class="le-segb" role="radio" data-align="<?= $__e($k) ?>" aria-checked="<?= $k === $alignKey ? 'true' : 'false' ?>"><?= $__e($n) ?></button><?php endforeach; ?>
-                </div>
-            </div>
-            <div class="le-rng"><span class="le-rng-h"><b>FORMAT DE PAGE</b></span>
-                <div class="le-segs" role="radiogroup" aria-label="Format de page">
-                    <?php foreach (LT::PAGES as $k => $n): ?><button type="button" class="le-segb" role="radio" data-page="<?= $__e($k) ?>" aria-checked="<?= $k === $pageKey ? 'true' : 'false' ?>"><?= $__e($n) ?></button><?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <div class="le-pop le-pop--color" data-popbox="color" role="dialog" aria-label="Couleur de la lettre" hidden>
-            <div class="le-sws" role="group" aria-label="Couleur">
-                <?php foreach ($letterAccents as $hex): ?>
-                    <button type="button" class="le-swc" data-accent="<?= $__e($hex) ?>" style="--c:<?= $__e($hex) ?>" aria-label="Couleur <?= $__e($hex) ?>" aria-pressed="<?= $hex === $accent ? 'true' : 'false' ?>"></button>
-                <?php endforeach; ?>
-                <label class="le-swc le-swc--custom" title="Autre couleur">
-                    <input type="color" id="leAccentCustom" value="<?= $__e($accent) ?>" aria-label="Choisir une autre couleur">
-                    <span aria-hidden="true">+</span>
-                </label>
-            </div>
-            <div class="le-rng"><span class="le-rng-h"><b>COULEUR DU TEXTE</b></span><div class="le-sws" role="group" aria-label="Couleur du texte">
-                <?php foreach (['#1f2430', '#111827', '#334155', '#0f172a', '#000000'] as $hex): ?><button type="button" class="le-swc" data-dzc="ink" data-hex="<?= $hex ?>" style="--c:<?= $hex ?>" aria-label="Texte <?= $hex ?>" aria-pressed="false"></button><?php endforeach; ?>
-                <label class="le-swc le-swc--custom" title="Autre couleur"><input type="color" data-dzi="ink" value="<?= $__e((string) ($D['ink'] ?? '#1f2430')) ?>" aria-label="Autre couleur de texte"><span aria-hidden="true">+</span></label></div></div>
-            <div class="le-rng"><span class="le-rng-h"><b>COULEUR DE FOND</b></span><div class="le-sws" role="group" aria-label="Couleur de fond">
-                <?php foreach (['#ffffff', '#fffdf5', '#f8fafc', '#faf7f1', '#f1f5f9'] as $hex): ?><button type="button" class="le-swc" data-dzc="paper" data-hex="<?= $hex ?>" style="--c:<?= $hex ?>" aria-label="Fond <?= $hex ?>" aria-pressed="false"></button><?php endforeach; ?>
-                <label class="le-swc le-swc--custom" title="Autre couleur"><input type="color" data-dzi="paper" value="<?= $__e((string) ($D['paper'] ?? '#ffffff')) ?>" aria-label="Autre couleur de fond"><span aria-hidden="true">+</span></label></div></div>
         </div>
     </div>
 

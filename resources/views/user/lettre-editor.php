@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="<?= $__base ?>/css/cv-list.css?v=<?= $__ver('css/cv-list.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/letter-editor.css?v=<?= $__ver('css/letter-editor.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/signature-pad.css?v=<?= $__ver('css/signature-pad.css') ?>">
+<link rel="stylesheet" href="<?= $__base ?>/css/letter-toolbar.css?v=<?= $__ver('css/letter-toolbar.css') ?>">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="<?= $__base ?>/fonts/signature/dancing-script.woff2">
 <style>
 @font-face{font-family:'Dancing Script';font-weight:100 900;font-display:swap;src:url(<?= $__base ?>/fonts/signature/dancing-script.woff2) format('woff2')}
@@ -75,6 +76,7 @@ $__boot = [
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
 
 <script>window.PH_LETTER = <?= json_encode($__boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
+<script src="<?= $__base ?>/js/letter/letter-toolbar.js?v=<?= $__ver('js/letter/letter-toolbar.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-toast.js?v=<?= $__ver('js/ph-toast.js') ?>"></script>
 <?php if (($letterAccess ?? 'owner') === 'owner'): ?><script src="<?= $__base ?>/js/share-modal.js?v=<?= $__ver('js/share-modal.js') ?>"></script><?php endif; ?>
 <script>

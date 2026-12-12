@@ -20,6 +20,17 @@
 
 ---
 
+## 12/12/2026 — Lettres : barre de l'aperçu copiée du CV, champ de texte et IA comme le CV, croix offre / CV, champs inutiles retirés
+
+- **Barre sous l'aperçu** : copie de celle du CV (`public/js/letter/letter-toolbar.js`, `public/css/letter-toolbar.css` généré depuis `cv-studio.css`) : Police (taille + liste, « Police d'origine du modèle »),
+  Espacement (hauteur de ligne en %, paragraphes, sections, marges, « Tout réinitialiser »), Mise en page (disposition, **motif de fond**, alignement, format), Couleurs (principale / texte / fond, code, contraste), plein écran.
+  Seuls les modèles restent ceux des lettres. Design : clés `fs`, `gp`, `gs` (niveaux du CV), `bg` (motif, `CvBackgrounds`), `ink`, `paper` ; hauteur de ligne jusqu'à 2,1.
+- **Texte de la lettre** : même champ que le CV (zone grise, barre intégrée, « Suggestions de l'IA » à droite avec ⟳, panneau de cartes collé au champ, « Ajouter à la suite / Remplacer »).
+- **Offre et CV choisis** : une croix pour les retirer. **Retirés** : bouton « Enregistrer » (enregistrement automatique), champs « Formule de politesse » et « Pièce jointe » (plus affichés sur la lettre).
+- Tests : PHP 1347 / 0. Non vérifié sur le site local (l'utilisateur teste lui-même).
+
+---
+
 ## 12/12/2026 — Lettres : un seul modèle proposé, barre d'aperçu complétée comme celle du CV
 
 - **Modèle** : le sélecteur ne propose plus que « chrono » (`LetterTemplates::OFFERED` / `offered()`) ; les 8 autres fichiers restent pour les lettres qui les utilisent déjà (le modèle de la lettre ouverte reste affiché).
