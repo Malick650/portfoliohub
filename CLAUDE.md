@@ -29,6 +29,8 @@ Livraison « sans commande » : `vendor/` et `public/js/ph-react.js` (compilé) 
 
 1. Branche : `.\tools\dev\demarrer.ps1 -Branche <type>/<nom-court>` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`).
 2. Corriger. Tester : `.\tools\dev\tests.ps1` (ou `-Php` / `-Js` / `-Filtre <mot>`). Le poste donne les mêmes résultats que GitHub.
+   Puis vérifier **de bout en bout sur le site local** (D-037) : `.\tools\dev\site-local.ps1` (http://127.0.0.1:8000, base locale, comptes de test dans `docs/prive/COMPTES_TEST.md`),
+   navigateur intégré ; les modifications directes de données de test se font dans `portfoliohub_local` uniquement.
 3. Documenter dans les mêmes commits : entrée en tête de `docs/JOURNAL.md` (modèle en haut du fichier) ; `docs/ETAT_ACTUEL.md` si un problème, un test ou une fonctionnalité change ;
    `docs/DECISIONS.md` si une décision est prise ; `docs/ARCHITECTURE.md` ou le document du module si la structure change.
 4. Publier : écrire le message de commit dans un fichier (format « type: description » en français, terminé par la ligne `Co-Authored-By`), puis

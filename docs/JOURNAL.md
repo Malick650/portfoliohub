@@ -20,6 +20,25 @@
 
 ---
 
+## 12/12/2026 — Site local de test (vrai site, copie de la base) et vérification des lots A, B, C
+
+- **Demande** : pouvoir voir et tester le site pour vérifier les corrections ; le propriétaire a fourni un export de la base de production.
+- **Changements** :
+  - MariaDB 11.5.2 de WAMP (déjà présente ; service non démarrable sans droits administrateur) lancée comme programme, **sur 127.0.0.1:3307 uniquement** ; base `portfoliohub_local` + utilisateur dédié `ph_local` ;
+  - outils : `tools/dev/site-local.ps1` (site sur http://127.0.0.1:8000, contrôle bloquant de la configuration via `site-local-check.php`, e-mails en journal, IA factice, délai 120 s),
+    `site-local-import.ps1` (remplace la base locale par un export), `site-local-comptes.php` (comptes de test + clés de paiement neutralisées) ;
+  - import de l'export fourni dans la base locale (37 tables, 88 utilisateurs, 47 CV) ; clés Moneroo de la copie neutralisées ; 3 comptes de test créés ;
+  - constat : la reprise automatique des anciens fichiers (`UploadsMigrator`) a reconnu `D:\KALA` comme un ancien site et copié des médias dans `public/uploads` (local, exclu de Git).
+- **Fichiers** : créés `tools/dev/site-local.ps1`, `tools/dev/site-local-check.php`, `tools/dev/site-local-import.ps1`, `tools/dev/site-local-comptes.php` ; modifiés `tools/dev/README.md`, `CLAUDE.md`,
+  `docs/DECISIONS.md` (D-037), `docs/DEPLOIEMENT.md` (§ 2 bis), `docs/ETAT_ACTUEL.md`, `docs/JOURNAL.md`. Locaux, non publiés : `docs/prive/.site-local-db`, `.site-local-admin`, `COMPTES_TEST.md`.
+- **Décisions** : D-037.
+- **Tests lancés (site local, navigateur intégré)** : migration du lot B appliquée automatiquement (37 migrations, aucune donnée modifiée) ; enregistrement automatique (CV créé, « Enregistré ») ;
+  téléchargement en formule gratuite → recommandations puis « Débloquer le téléchargement » ; bandeau de limite disparu sans rechargement après passage en Premium ;
+  téléchargement en Premium autorisé (`est_publie=1`, `modele_paye_id`, `telecharge_le`, rien compté) ; page publique OK. Le blocage de l'onglet par le navigateur intégré (clic automatisé)
+  a confirmé la fenêtre de secours « Votre CV est prêt ».
+- **Reste à faire / points d'attention** : l'export de la base (données personnelles) est dans le dossier Téléchargements du propriétaire — à supprimer s'il n'est plus utile ;
+  MariaDB locale et site local s'arrêtent en fermant leurs onglets du terminal.
+
 ## 12/12/2026 — Lot C : abonnement et limites en temps réel dans les éditeurs
 
 - **Demande** : quand un abonnement change (par exemple dans un autre navigateur), le badge de limite doit disparaître tout seul, sans actualiser la page.

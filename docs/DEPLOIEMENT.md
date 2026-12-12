@@ -36,6 +36,17 @@ Valeurs reprises de l'ancien site : serveur et nom de la base, identifiants Goog
 Les secrets (mot de passe de la base, `APP_SECRET`, secrets Google / Facebook, mot de passe SMTP, clé OpenRouter) ne sont jamais dans les archives :
 ils viennent de `config/secrets.local.php` de l'ancien site ou du `.env`. Les adresses de retour Google / Facebook sont identiques à l'ancien site.
 
+## 2 bis. Site local de test (avant toute mise en ligne, D-037)
+
+| Étape | Commande |
+|---|---|
+| Lancer le site local (démarre aussi la base MariaDB locale de WAMP sur 127.0.0.1:3307) | `.\tools\dev\site-local.ps1` → http://127.0.0.1:8000 |
+| Rafraîchir la base locale depuis un export de la production (phpMyAdmin / alwaysdata) | `.\tools\dev\site-local-import.ps1 -Fichier "C:\…\export.sql"` |
+| Recréer les comptes de test et neutraliser les clés de paiement | `php tools/dev/site-local-comptes.php` (lancé aussi par l'import) |
+
+Comptes de test : `docs/prive/COMPTES_TEST.md` (local, non publié). E-mails : `storage/logs/` (aucun n'est envoyé). Arrêt : Ctrl+C dans l'onglet du site.
+L'import rejoue les migrations en attente au premier chargement : si le site local démarre sans erreur, le déploiement de la même version se passera de la même façon.
+
 ## 3. Mise à jour (après des corrections)
 
 1. Vérifier sur GitHub que la vérification automatique est verte pour la version à déployer.

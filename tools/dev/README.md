@@ -14,5 +14,8 @@ Une commande par opération courante, avec un résumé court. Prérequis une foi
 `main` est protégée sur GitHub : fusion seulement par demande de fusion, avec les vérifications « Tests PHP » et « Tests JavaScript (jsdom) » vertes ;
 ni réécriture d'historique ni suppression de `main`.
 | `.\tools\dev\version.ps1 -Version vX.Y.Z -Notes <fichier.md> [-Commit <sha>]` | étiquette + publication de version sur GitHub |
+| `.\tools\dev\site-local.ps1 [-Port 8000]` | **vrai site local** (base MariaDB locale 127.0.0.1:3307, refuse de démarrer hors base locale) — D-037 |
+| `.\tools\dev\site-local-import.ps1 -Fichier <export.sql>` | remplace la base locale par un export de la production, puis recrée les comptes de test |
+| `php tools/dev/site-local-comptes.php` | comptes de test (gratuit, premium, admin) + clés de paiement neutralisées dans la copie locale |
 
 Règles : `docs/DECISIONS.md` D-033 (Git, GitHub, versions) et D-034 (outils et poste de développement).
