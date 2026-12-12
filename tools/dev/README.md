@@ -4,11 +4,15 @@ Une commande par opération courante, avec un résumé court. Prérequis une foi
 
 | Commande | Rôle |
 |---|---|
+| `.\tools\dev\demarrer.ps1 [-Branche <type>/<nom>]` | revient sur `main` à jour (fusions faites par GitHub) et crée la branche de travail |
 | `.\tools\dev\tests.ps1` | tests PHP + JavaScript, base isolée (SQLite en mémoire) ; `-Php`, `-Js`, `-Filtre <mot>`, `-Detail` |
 | `npm run test:js [-- <mot>]` | tests JavaScript seuls (aussi utilisé par la vérification GitHub) |
 | `.\tools\dev\verifier.ps1` | fichiers indexés : aucun fichier interdit, aucun secret (`scan-secrets.php`) |
-| `.\tools\dev\publier.ps1 -Branche <type>/<nom> -Message <fichier> -Titre "<type>: …" [-Corps <fichier.md>]` | branche, contrôle, commit, envoi, demande de fusion |
-| `.\tools\dev\fusionner.ps1 -Branche <type>/<nom>` | fusion dans `main` seulement si la vérification GitHub est verte |
+| `.\tools\dev\publier.ps1 -Branche <type>/<nom> -Message <fichier> -Titre "<type>: …" [-Corps <fichier.md>] [-SansFusionAuto]` | contrôle, commit, envoi, demande de fusion, **fusion automatique** par GitHub dès que les tests sont verts |
+| `.\tools\dev\fusionner.ps1 -Branche <type>/<nom>` | fusion manuelle immédiate, seulement si la vérification est déjà verte (cas d'une demande publiée avec `-SansFusionAuto`) |
+
+`main` est protégée sur GitHub : fusion seulement par demande de fusion, avec les vérifications « Tests PHP » et « Tests JavaScript (jsdom) » vertes ;
+ni réécriture d'historique ni suppression de `main`.
 | `.\tools\dev\version.ps1 -Version vX.Y.Z -Notes <fichier.md> [-Commit <sha>]` | étiquette + publication de version sur GitHub |
 
 Règles : `docs/DECISIONS.md` D-033 (Git, GitHub, versions) et D-034 (outils et poste de développement).
