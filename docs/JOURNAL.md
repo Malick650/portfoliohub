@@ -20,6 +20,17 @@
 
 ---
 
+## 12/12/2026 — Dépôt rendu public
+
+- **Demande** : fin du plan validé (fusion dans `main` après vérification verte, puis dépôt public).
+- **Changements** : demande de fusion n° 1 fusionnée dans `main` (`6bd4287`, fusion « squash », branche supprimée) après vérification verte (`fusionner.ps1`) ;
+  contrôle complet avant publication (`scan-secrets.php --all` : 584 fichiers, 0 alerte ; aucun fichier interdit suivi) ; dépôt passé **public** ;
+  mots-clés : laravel, php, saas, portfolio, cv-builder, react, mariadb, francais ; détection de secrets à l'envoi et alertes de dépendances activées.
+- **Fichiers** : `docs/ETAT_ACTUEL.md` (P-11, vérification automatique), `docs/JOURNAL.md`.
+- **Décisions** : aucune.
+- **Tests lancés** : vérification GitHub sur `main` `6bd4287` : **verte** (PHP 1301 / 0, JavaScript 10 / 10) — badge du README au vert.
+- **Reste à faire / points d'attention** : P-21 (retirer `delete_repo`), P-17, P-18 à décider. Pas de nouvelle version : le code du site n'a pas changé depuis `v1.0.0`.
+
 ## 12/12/2026 — Correction P-20 : tests JavaScript au vert (jsdom 31)
 
 - **Demande** : enquêter sur les 2 fichiers de tests JavaScript en échec, puis appliquer le plan validé (jsdom 31, Node à jour, fusion, dépôt public).
