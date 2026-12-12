@@ -41,11 +41,14 @@ function PlanPage() {
   return null;
 }
 
-/* ── Éditeurs : cartes « Mes portfolios » / « Mes CV » ── */
+/* ── Éditeurs : cartes « Mes portfolios » / « Mes CV » + bandeaux de limite ──
+   Lot C (12/12/2026) : un changement d'abonnement (fait dans un autre navigateur ou appareil) met aussi à jour les zones data-live
+   de l'éditeur — dont les bandeaux de limite (cvLimitZone, pfLimitZone) — sans recharger la page. */
 function Carousels() {
   const refresh = () => { if (window.PH_LIVE) window.PH_LIVE.refresh(); };
   useTopic('portfolios', refresh);
   useTopic('cv', refresh);
+  useTopic('plan', refresh);
   return null;
 }
 

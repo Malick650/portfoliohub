@@ -885,7 +885,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  <strong><?= $jours_restants ?> jour<?= $jours_restants > 1 ? 's' : '' ?></strong>.
  <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Renouveler maintenant →</a> </div> <?php endif; ?> <?php if ($portfolioId > 0 && $nb_portfolios_max > 0 && $nb_portfolios >= $nb_portfolios_max): ?> <div class="plan-alert" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2);color:#7f1d1d;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#dc2626;flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Vous avez atteint la limite de <strong><?= $nb_portfolios_max ?> portfolio<?= $nb_portfolios_max > 1 ? 's' : '' ?></strong> pour votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>. Vous pouvez continuer à modifier ce portfolio, mais vous ne pourrez pas en créer de nouveau tant que vous n'aurez pas mis à niveau votre plan.
  <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:#dc2626">Améliorez votre abonnement pour en créer davantage →</a> </span> </div> <?php elseif ($nb_portfolios_max > 0 && ($nb_portfolios_max - $nb_portfolios) <= 1 && !$pfCreationLimitReached): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Attention : il vous reste <strong><?= $nb_portfolios_max - $nb_portfolios ?> portfolio<?= ($nb_portfolios_max - $nb_portfolios) > 1 ? 's' : '' ?> à créer</strong> sur votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>.
- <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Améliorez votre abonnement →</a> </span> </div> <?php endif; ?> <div id="pfModifAlertZone"><?php if ($portfolioId > 0 && $modif_limit_reached_pf): ?>
+ <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Améliorez votre abonnement →</a> </span> </div> <?php endif; ?> <div id="pfModifAlertZone" data-live="pfLimitZone"><?php if ($portfolioId > 0 && $modif_limit_reached_pf): ?>
 <div class="limit-hero">
   <div class="limit-hero-icon">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -1237,6 +1237,13 @@ const NB_PORTFOLIOS_CURRENT = <?= (int)$nb_portfolios ?>;
 const NB_TENTATIVES_MAX = <?= (int)$nb_tentatives_modification ?>;
 let NB_MODIFS_RESTANTES = <?= (int)$modifs_restantes_pf ?>;
 let MODIF_LIMIT_REACHED = <?= $modif_limit_reached_pf ? 'true' : 'false' ?>;
+// Lot C (12/12/2026) : la zone des bandeaux se met à jour en direct (abonnement ou paiement faits ailleurs) ; l'état de blocage suit,
+// sans recharger la page (bandeau « verrouillé » = .limit-hero sans .warn). Le serveur reste juge à l'enregistrement.
+document.addEventListener('live:updated', function (e) {
+ if (!e.detail || e.detail.id !== 'pfLimitZone') return;
+ var z = document.getElementById('pfModifAlertZone');
+ MODIF_LIMIT_REACHED = !!(z && z.querySelector('.limit-hero:not(.warn)'));
+});
 const USER_TEMPLATE_IDS = <?= json_encode(array_values($userTemplateIds)) ?: '[]' ?>;
 const PRIX_CREATION_PF_JS = <?= (float)($prix_creation_portfolio ?? 0) ?>;
 const DEVISE_PF_JS = '<?= addslashes($devise_pf ?? 'XOF') ?>';

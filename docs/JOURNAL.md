@@ -20,6 +20,21 @@
 
 ---
 
+## 12/12/2026 — Lot C : abonnement et limites en temps réel dans les éditeurs
+
+- **Demande** : quand un abonnement change (par exemple dans un autre navigateur), le badge de limite doit disparaître tout seul, sans actualiser la page.
+- **Constat** : la boucle temps réel (`ph-react.js`, résumé toutes les 8 s) ne réagissait au changement d'abonnement que sur la page Abonnement ; dans les éditeurs, les bandeaux
+  de limite étaient écrits une seule fois au chargement ; l'éditeur de portfolio bloquait l'enregistrement d'après une variable figée au chargement.
+- **Changements** : zones `data-live` `cvLimitZone` et `pfLimitZone` autour des bandeaux ; `index.jsx` : les éditeurs rafraîchissent leurs zones au changement d'abonnement ;
+  `LiveController` : empreintes « cv » (+ `nb_modifications`, `modele_paye_id`) et « portfolios » (+ `nb_modifications`) ; portfolio : `MODIF_LIMIT_REACHED` recalculé à `live:updated` ;
+  bundle `public/js/ph-react.js` recompilé (`npm run build:react`).
+- **Fichiers** : `resources/js/react/index.jsx`, `public/js/ph-react.js`, `app/Http/Controllers/User/LiveController.php`, `resources/views/user/cv-editor.php`, `resources/views/user/portfolio-editor.php`,
+  `tests/cv-studio/run.php` (groupe « Lot C ») ; documentation : `docs/ARCHITECTURE.md` (§ 9.2), `docs/JOURNAL.md`.
+- **Décisions** : aucune nouvelle (D-009 : aucune action ne recharge la page).
+- **Tests lancés** : `.\tools\dev\tests.ps1` : PHP **1340 réussis / 0 échoué** (groupe « Lot C » : 5 contrôles), JavaScript **10 / 10**.
+  Non testé de bout en bout (exige un vrai compte et deux navigateurs) : changement d'abonnement réel — à vérifier sur un site de test ou après mise en ligne.
+- **Reste à faire** : mettre en place un site local complet (base de test, comptes de test) pour tester ces scénarios de bout en bout.
+
 ## 12/12/2026 — Lot B : enregistrement automatique, contrôles et recommandations au téléchargement
 
 - **Demande** : le CV s'enregistre en temps réel, sans bouton Enregistrer ni fenêtre après téléchargement ; les vérifications d'abonnement passent sur « Télécharger » ;
