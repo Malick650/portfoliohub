@@ -1664,12 +1664,13 @@ group('Barre du bas du téléphone — pilule de verre, arche qui glisse (#56)',
     ok(substr_count($side, 'M0 59C24 59 25 2 50 2H90C115 2 116 59 140 59') === 2, 'bosse arrondie : mêmes courbes pour le remplissage et le trait');
     ok(str_contains($side, 'vector-effect="non-scaling-stroke"') && str_contains($side, 'preserveAspectRatio="none"'), 'bosse étirée à la largeur d\'un onglet sans épaissir ni déformer le trait');
     ok(! preg_match('/\.phs-tab\.is-active \.phs-tab-ic\s*\{[^}]*background/', $css), 'plus de fond « pilule » derrière l\'icône active');
-    ok(preg_match('/\.phs-bar\s*\{[^}]*left: calc\(10px[^}]*right: calc\(10px/', $css) === 1, 'pilule sur toute la largeur, gouttières de 10 px seulement');
+    // Lot A (12/12/2026) : barre collée au bas de l'écran, pleine largeur, fond opaque (le texte de la page ne passe plus dessous).
+    ok(preg_match('/\.phs-bar\s*\{[^}]*left: 0; right: 0; bottom: 0;[^}]*background: #fff;/', $css) === 1, 'barre du bas collée au bord, pleine largeur, fond opaque');
     ok(str_contains($css, '.phs-bar.is-pending') && str_contains($css, '@keyframes phs-bar-show'), 'barre masquée jusqu\'au script de départ, révélée seule sans JavaScript');
     ok(str_contains($css, '.phs-bar, .phs-bar *, .phs-sheet'), 'mouvement réduit : plus aucune animation de la barre');
     ok(str_contains($css, 'translateY(calc(100% + 24px + env(safe-area-inset-bottom'), 'clavier ouvert : la pilule flottante sort entièrement de l\'écran');
     ok(! preg_match('/#(00ff|0f0|10b981|22c55e|0b0f|111827|0f172a)\w*/i', substr($css, (int) strpos($css, 'Barre du bas = pilule'), 6000)), 'aucune couleur étrangère au site (ni vert, ni fond sombre) dans la nouvelle barre');
-    ok(preg_match('/--phs-bar-h: 86px/', $css) === 1 && substr_count($css, 'var(--phs-bar-h)') >= 4, 'hauteur réservée en bas de page recalculée (toasts, bouton « + », page Support)');
+    ok(preg_match('/--phs-bar-h: 72px/', $css) === 1 && substr_count($css, 'var(--phs-bar-h)') >= 4, 'hauteur réservée en bas de page recalculée (toasts, bouton « + », page Support)');
     // — Script : glissement au toucher, mémoire de position, feuille « Plus », retour arrière, mouvement réduit
     ok(str_contains($js, "window.addEventListener('pagehide'") && str_contains($js, "window.addEventListener('pageshow'") && str_contains($js, 'e.persisted'), 'script : position mémorisée en quittant la page, remise à sa place au retour arrière');
     ok(str_contains($js, 'prefers-reduced-motion') && str_contains($js, 'isPlainNav'), 'script : pas de délai en mouvement réduit ; les clics avec Ctrl / Maj / nouvel onglet ne sont jamais détournés');
@@ -1710,7 +1711,10 @@ group('CV sur téléphone : accordéon + ⋮, titres fixes, « Voir le CV » + �
         ok(str_contains($mob, $needle), 'module mobile (modèles) : ' . $needle);
     }
     ok(preg_match('/\.cv-mps-list\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/', $css) === 1, 'les modèles défilent à l\'HORIZONTALE (une rangée, pas de grille)');
-    ok(preg_match('/\.cv-mp-models\{[^}]*color:#fff/', $css) === 1 && str_contains($css, 'var(--grad)'), 'bouton « Modèles » : fond bleu, écriture blanche');
+    // Lot A (12/12/2026) : « Modèles » à gauche (secondaire, fond blanc) et « Voir le CV » à droite (bleu), rectangulaires, sans icône.
+    ok(preg_match('/\.cv-mp-dock\{[^}]*left:12px;right:12px;[^}]*justify-content:space-between/', $css) === 1, 'boutons du bas aux deux bords (gauche / droite)');
+    ok(preg_match('/\.cv-mp-models\{[^}]*border-radius:10px;background:#fff/', $css) === 1 && preg_match('/\.cv-mp-fab\{[^}]*border-radius:10px;background:var\(--grad\)/', $css) === 1, 'boutons rectangulaires : « Modèles » blanc, « Voir le CV » bleu');
+    ok(str_contains($css, '.cv-mp-models svg{display:none}') && str_contains($css, '.cv-mp-fab-ico{display:none}'), 'boutons du bas sans icône');
     ok(! preg_match('/innerHTML\s*=/', $mob), 'module mobile : aucun innerHTML direct');
     // le toast ne recouvre plus les boutons du bas
     ok(preg_match('/body\.cv-editor-mode #toast\{bottom:calc\(86px[^}]*pointer-events:none/', $css) === 1, 'notification : posée au-dessus des boutons du bas et non cliquable');
@@ -1732,6 +1736,27 @@ group('CV sur téléphone : accordéon + ⋮, titres fixes, « Voir le CV » + �
     // page publique : en-tête blanc, boutons bleus
     ok(preg_match('/\.cvp-top \{[^}]*background: #fff/', $pcss) === 1 && ! preg_match('/\.cvp-top::after\s*\{[^}]*linear-gradient/', $pcss), 'page publique : en-tête blanc, sans dégradé');
     ok(str_contains($pub, 'phb phb--primary phb--sm') , 'page publique : bouton « Commencer gratuitement » du pied de page en bleu (thème)');
+});
+
+group('Lot A — lisibilité et finitions (12/12/2026)', function () {
+    $root = dirname(__DIR__, 2);
+    $studio = (string) file_get_contents($root . '/public/css/cv-studio.css');
+    $list = (string) file_get_contents($root . '/public/css/cv-list.css');
+    $view = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
+    $side = (string) file_get_contents($root . '/public/css/ph-sidebar.css');
+    $tb = (string) file_get_contents($root . '/public/js/cv-studio/studio.toolbar.js');
+    $mob = (string) file_get_contents($root . '/public/js/cv-studio/studio.mobile.js');
+    foreach (['cv-studio.css' => $studio, 'cv-list.css' => $list, 'cv-editor.php' => $view] as $name => $src) {
+        ok(! preg_match('/font-weight:\s*(700|750|800|900)\b/', $src), "$name : graisses plafonnées (plus de 700 / 800, comme la barre latérale)");
+    }
+    ok(preg_match('/\.form-label\s*\{[^}]*font-weight:\s*600/', $view) === 1, 'libellés des champs en graisse 600');
+    ok(str_contains($studio, 'body.cv-editor-mode .section-block-title{font-size:1rem}') && str_contains($studio, 'body.cv-editor-mode .form-label{font-size:.85rem'), 'téléphone : titres de section et libellés ramenés à une taille normale');
+    ok(str_contains($studio, 'body.cv-editor-mode .form-input,body.cv-editor-mode .form-select{min-height:46px;padding:11px 13px;font-size:1rem}'), 'téléphone : champs à 16 px (pas de zoom iOS), moins hauts');
+    ok(preg_match('/\.dyn-item-num\s*\{\s*display:\s*none/', $view) === 1, 'pastille numérotée bleue masquée (le titre « Expérience 2 » suffit)');
+    ok(preg_match('/\.cvl-sheet-band \{[^}]*background: #f4f5f9/', $list) === 1 && ! preg_match('/\.cvl-sheet-band \{[^}]*var\(--cvl-grad\)/', $list), 'Mes CV : bandeau des cartes neutre (plus de fond bleu)');
+    ok(str_contains($tb, "close();   // choix fait") && preg_match("/D\.set\('columns', 'swap'\); close\(\);/", $tb) === 1, 'panneaux Modèles et Disposition : refermés dès le choix');
+    ok(str_contains($mob, 'if (sheetOpen) { setTimeout(closeModels, 220); }'), 'téléphone : la feuille Modèles se referme après le choix');
+    ok(preg_match('/\.phs-scrim \{[^}]*rgba\(15, 23, 42, \.62\)/', $side) === 1, 'feuille « Plus » : voile couvrant (le texte ne se lit plus derrière)');
 });
 
 $t = $GLOBALS['__t'];

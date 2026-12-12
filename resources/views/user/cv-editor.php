@@ -133,12 +133,12 @@ img { max-width: 100%; }
 }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color: var(--accent); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .btn-save-topbar {
  display: inline-flex; align-items: center; gap: 7px;
  padding: 10px 20px; border-radius: 50px;
  background: var(--grad); color: #fff;
- font-weight: 700; font-size: .85rem;
+ font-weight: 600; font-size: .85rem;
  transition: var(--transition); box-shadow: 0 4px 14px rgba(23,61,255,.3);
  text-decoration: none; white-space: nowrap; cursor: pointer; border: none; touch-action: manipulation;
 }
@@ -164,7 +164,7 @@ img { max-width: 100%; }
  display: flex; align-items: center; justify-content: space-between;
  flex-wrap: wrap; gap: 14px; margin-bottom: 26px;
 }
-.dash-welcome-text h1 { font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; color: var(--text); line-height: 1.1; }
+.dash-welcome-text h1 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; color: var(--text); line-height: 1.1; }
 .dash-welcome-text h1 span { color: var(--accent); }
 .dash-welcome-text p { font-size: .9rem; color: var(--text-3); margin-top: 5px; }
 
@@ -179,20 +179,20 @@ img { max-width: 100%; }
  font-size: .875rem; color: #92400e;
 }
 .plan-alert svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--orange); }
-.plan-alert a { color: var(--orange); font-weight: 700; text-decoration: underline; margin-left: 2px; }
+.plan-alert a { color: var(--orange); font-weight: 600; text-decoration: underline; margin-left: 2px; }
 
 .limit-hero{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,rgba(220,38,38,.08),rgba(240,147,251,.08));border:1px solid rgba(220,38,38,.22);border-radius:var(--radius,14px);padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
 .limit-hero-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:rgba(220,38,38,.12);display:flex;align-items:center;justify-content:center;color:#dc2626}
 .limit-hero-icon svg{width:22px;height:22px}
 .limit-hero-body{min-width:0;flex:1}
-.limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#7f1d1d}
+.limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:650;color:#7f1d1d}
 .limit-hero-text{margin:0 0 8px;font-size:.85rem;line-height:1.5;color:#4a1414;word-break:break-word}
 .limit-hero-sub{color:#7f1d1d;opacity:.85}
-.limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;box-shadow:0 4px 14px rgba(220,38,38,.3)}
+.limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;box-shadow:0 4px 14px rgba(220,38,38,.3)}
 .limit-hero-cta:hover{box-shadow:0 6px 18px rgba(220,38,38,.4)}
 .limit-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 .limit-hero-actions .limit-hero-cta{margin-top:0}
-.limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
+.limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
 .limit-hero-cta-outline:hover{background:rgba(220,38,38,.06)}
 .limit-hero.warn{background:linear-gradient(135deg,rgba(245,158,11,.09),rgba(245,158,11,.05));border-color:rgba(245,158,11,.28)}
 .limit-hero.warn .limit-hero-icon{background:rgba(245,158,11,.15);color:#b45309}
@@ -221,7 +221,7 @@ img { max-width: 100%; }
 .btn-sm {
  display: inline-flex; align-items: center; gap: 6px;
  padding: 8px 16px; border-radius: 50px;
- font-size: .8rem; font-weight: 700;
+ font-size: .8rem; font-weight: 600;
  transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap;
 }
 .btn-sm.primary { background: var(--grad); color: #fff; box-shadow: 0 3px 10px rgba(23,61,255,.3); }
@@ -244,12 +244,12 @@ img { max-width: 100%; }
  max-width: 100%; overflow-x: hidden; box-sizing: border-box; width: 100%;
 }
 .panel-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
-.panel-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.panel-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
 .panel-sub { font-size: .78rem; color: var(--text-3); }
 .panel-divider { height: 1px; background: var(--border-card); margin: 20px 0; }
 .section-block-title {
  display: flex; align-items: center; gap: 8px;
- font-family: var(--font-display); font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: 4px;
+ font-family: var(--font-display); font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 4px;
 }
 .section-block-title svg { width: 18px; height: 18px; color: var(--accent); flex-shrink: 0; }
 .section-block-sub { font-size: .75rem; color: var(--text-3); margin-bottom: 16px; }
@@ -259,10 +259,10 @@ img { max-width: 100%; }
  */
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; min-width: 0; }
 .form-group { margin-bottom: 14px; min-width: 0; width: 100%; }
-.form-label { display: flex; align-items: center; gap: 6px; font-size: .77rem; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+.form-label { display: flex; align-items: center; gap: 6px; font-size: .77rem; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
 .form-label svg { width: 13px; height: 13px; color: var(--accent); }
 .req {
-  color: #b91c1c; margin-left: 6px; font-size: .62rem; font-weight: 700;
+  color: #b91c1c; margin-left: 6px; font-size: .62rem; font-weight: 600;
   text-transform: uppercase; letter-spacing: .04em;
   background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.3);
   border-radius: 4px; padding: 1px 6px; vertical-align: middle;
@@ -293,12 +293,9 @@ img { max-width: 100%; }
 }
 .dyn-item:hover { border-color: rgba(23,61,255,.2); background: #fefefe; }
 .dyn-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.dyn-item-title { font-size: .82rem; font-weight: 700; color: var(--text-2); display: flex; align-items: center; gap: 7px; }
-.dyn-item-num {
- width: 22px; height: 22px; border-radius: 50%; background: var(--grad);
- color: #fff; font-size: .65rem; font-weight: 800;
- display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
+.dyn-item-title { font-size: .82rem; font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 7px; }
+/* Pastille numérotée masquée (lot A, 12/12/2026) : le titre « Expérience 2 » porte déjà le numéro, la pastille le répétait. */
+.dyn-item-num { display: none !important; }
 .btn-dyn-remove {
  width: 34px; height: 34px; flex: 0 0 auto; border-radius: 9px; background: rgba(239,68,68,.08);
  display: flex; align-items: center; justify-content: center; color: #dc2626;
@@ -311,7 +308,7 @@ img { max-width: 100%; }
 .btn-add-dyn {
  display: flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 50px;
  border: 2px dashed rgba(23,61,255,.3); color: var(--accent);
- font-size: .8rem; font-weight: 700; background: transparent; transition: var(--transition);
+ font-size: .8rem; font-weight: 600; background: transparent; transition: var(--transition);
  width: 100%; justify-content: center; margin-top: 6px; cursor: pointer;
  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
@@ -332,7 +329,7 @@ img { max-width: 100%; }
 .dyn-item.dyn-dragging{opacity:.3;transform:scale(.98);border-style:dashed;border-color:var(--primary)!important;background:rgba(23,61,255,.04)!important;transition:none}
 .dyn-item.dyn-drag-over-above{border-top:3px solid var(--primary)!important}
 .dyn-item.dyn-drag-over-below{border-bottom:3px solid var(--primary)!important}
-.dyn-drop-placeholder{height:52px;border:2px dashed rgba(23,61,255,.55);border-radius:var(--radius);background:rgba(23,61,255,.07);margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:.75rem;font-weight:700;pointer-events:none}
+.dyn-drop-placeholder{height:52px;border:2px dashed rgba(23,61,255,.55);border-radius:var(--radius);background:rgba(23,61,255,.07);margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:.75rem;font-weight:600;pointer-events:none}
 .dyn-sort-hint{font-size:.65rem;color:var(--text-3);text-align:center;padding:6px 0 2px;letter-spacing:.06em;display:none}
 .dyn-sect-has-items .dyn-sort-hint{display:block}
 
@@ -342,7 +339,7 @@ img { max-width: 100%; }
    .level-btn.active restent le « contrat » lu par la collecte des données (voir collectDynItem). */
 .level-group { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .level-btn {
- padding: 4px 11px; border-radius: 50px; font-size: .72rem; font-weight: 700;
+ padding: 4px 11px; border-radius: 50px; font-size: .72rem; font-weight: 600;
  border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2);
  cursor: pointer; transition: var(--transition);
 }
@@ -350,7 +347,7 @@ img { max-width: 100%; }
 .lvl { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 2px; }
 .lvl .level-group.lvl-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 .lvl-track .level-btn {
- height: 42px; padding: 0; border-radius: 10px; font-size: .92rem; font-weight: 800; line-height: 1;
+ height: 42px; padding: 0; border-radius: 10px; font-size: .92rem; font-weight: 650; line-height: 1;
  display: flex; align-items: center; justify-content: center; color: var(--text-3);
  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
@@ -359,11 +356,11 @@ img { max-width: 100%; }
 .lvl-track .level-btn.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(23,61,255,.35); }
 .lvl-track .level-btn:focus-visible, .lvl-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lvl-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--text-2); min-height: 1.2em; }
-.lvl-word { font-weight: 800; color: var(--text); }
-.lvl-num { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lvl-word { font-weight: 650; color: var(--text); }
+.lvl-num { font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lvl-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 .lvl-chip {
- flex: 1 1 auto; min-height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 700;
+ flex: 1 1 auto; min-height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600;
  border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2); cursor: pointer; transition: var(--transition);
  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
@@ -388,21 +385,21 @@ img { max-width: 100%; }
  content: ''; position: absolute; top: 5px; right: 5px;
  width: 18px; height: 18px; border-radius: 50%; background: var(--grad); color: #fff;
  display: flex; align-items: center; justify-content: center;
- font-size: .6rem; font-weight: 800; line-height: 18px; text-align: center; z-index: 3;
+ font-size: .6rem; font-weight: 650; line-height: 18px; text-align: center; z-index: 3;
 }
 .template-item.locked { opacity: .85; }
 .template-item.locked .template-thumb::after { content: ''; position: absolute; inset: 0; background: rgba(10,9,30,.35); z-index: 1; }
 .tpl-plan-badge {
  position: absolute; top: 5px; left: 5px;
  background: linear-gradient(135deg,#f093fb,#f5576c); color: #fff;
- font-size: .52rem; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+ font-size: .52rem; font-weight: 650; padding: 2px 6px; border-radius: 4px;
  z-index: 4; white-space: nowrap; line-height: 1.4; pointer-events: none;
  box-shadow: 0 2px 6px rgba(240,147,251,.4); max-width: 90%; overflow: hidden; text-overflow: ellipsis;
 }
 .tpl-lock-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-60%); z-index: 2; pointer-events: none; }
 .tpl-lock-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 .template-thumb { height: 82px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 8px; }
-.template-label { font-size: .65rem; font-weight: 700; color: var(--text-2); text-align: center; padding: 6px 4px; background: #fff; border-top: 1px solid var(--border-card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.template-label { font-size: .65rem; font-weight: 600; color: var(--text-2); text-align: center; padding: 6px 4px; background: #fff; border-top: 1px solid var(--border-card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .template-item.selected .template-label { color: var(--accent); }
 .template-item.locked .template-label { color: var(--text-3); }
 .tpl-lines { width: 100%; }
@@ -525,7 +522,7 @@ img { max-width: 100%; }
  padding: 2px 8px;
  border-radius: 50px;
  font-size: .58rem;
- font-weight: 800;
+ font-weight: 650;
  backdrop-filter: blur(8px);
  white-space: nowrap;
 }
@@ -559,7 +556,7 @@ img { max-width: 100%; }
  padding: 6px 12px;
  border-radius: 50px;
  font-size: .72rem;
- font-weight: 700;
+ font-weight: 600;
  border: none;
  cursor: pointer;
  transition: var(--transition);
@@ -579,7 +576,7 @@ img { max-width: 100%; }
 .cv-tpl-preview-btn svg, .cv-tpl-select-btn svg { width: 11px; height: 11px; stroke: currentColor; fill: none; }
 .cv-tpl-hover-hint {
  display: flex; align-items: center; gap: 6px; color: #fff;
- font-size: .8rem; font-weight: 700; background: rgba(23,61,255,.85);
+ font-size: .8rem; font-weight: 600; background: rgba(23,61,255,.85);
  padding: 8px 16px; border-radius: 50px; backdrop-filter: blur(4px);
  pointer-events: none;
 }
@@ -614,7 +611,7 @@ img { max-width: 100%; }
 }
 .cv-tpl-name {
  font-size: .68rem;
- font-weight: 700;
+ font-weight: 600;
  color: var(--text-2);
  white-space: nowrap;
  overflow: hidden;
@@ -624,7 +621,7 @@ img { max-width: 100%; }
 .cv-tpl-card.cv-tpl-selected .cv-tpl-name { color: var(--accent); }
 .cv-tpl-chosen-tag {
  font-size: .58rem;
- font-weight: 800;
+ font-weight: 650;
  color: var(--accent);
  background: rgba(23,61,255,.12);
  padding: 2px 7px;
@@ -693,7 +690,7 @@ img { max-width: 100%; }
 .cv-tpl-modal-title {
  font-family: var(--font-display);
  font-size: .95rem;
- font-weight: 700;
+ font-weight: 600;
  color: var(--text);
  display: flex;
  align-items: center;
@@ -747,7 +744,7 @@ img { max-width: 100%; }
  border-radius: 50px;
  background: var(--grad);
  color: #fff;
- font-weight: 700;
+ font-weight: 600;
  font-size: .82rem;
  border: none;
  cursor: pointer;
@@ -805,14 +802,14 @@ img { max-width: 100%; }
  padding-top: max(10px, env(safe-area-inset-top, 10px));
 }
 .inline-preview-title {
- font-family: var(--font-display); font-size: .92rem; font-weight: 700;
+ font-family: var(--font-display); font-size: .92rem; font-weight: 600;
  color: var(--text); display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
 }
 .inline-preview-title svg { width: 15px; height: 15px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; }
 .inline-preview-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .btn-inline-newtab {
  display: flex; align-items: center; gap: 6px; padding: 8px 14px;
- border-radius: 50px; background: var(--grad); color: #fff; font-weight: 700;
+ border-radius: 50px; background: var(--grad); color: #fff; font-weight: 600;
  font-size: .8rem; border: none; cursor: pointer; text-decoration: none;
  transition: var(--transition); font-family: var(--font-body); white-space: nowrap;
 }
@@ -857,7 +854,7 @@ img { max-width: 100%; }
 .form-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 .btn-save {
  padding: 12px 24px; border-radius: 50px; background: var(--grad); color: #fff;
- font-weight: 700; font-size: .88rem; display: inline-flex; align-items: center; gap: 8px;
+ font-weight: 600; font-size: .88rem; display: inline-flex; align-items: center; gap: 8px;
  transition: var(--transition); box-shadow: 0 4px 14px rgba(23,61,255,.3); cursor: pointer; border: none; touch-action: manipulation;
 }
 .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(23,61,255,.4); }
@@ -896,7 +893,7 @@ img { max-width: 100%; }
  min-height: 56px;
 }
 .tpl-modal-title {
- font-family: var(--font-display); font-size: .95rem; font-weight: 700; color: var(--text);
+ font-family: var(--font-display); font-size: .95rem; font-weight: 600; color: var(--text);
  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow: hidden;
 }
 .tpl-modal-title svg { flex-shrink: 0; }
@@ -905,14 +902,14 @@ img { max-width: 100%; }
 .btn-tpl-close {
  width: 34px; height: 34px; border-radius: 10px; background: var(--bg);
  border: 1px solid var(--border-card); display: flex; align-items: center; justify-content: center;
- color: var(--text-2); font-size: 1rem; font-weight: 700; transition: var(--transition);
+ color: var(--text-2); font-size: 1rem; font-weight: 600; transition: var(--transition);
  cursor: pointer; flex-shrink: 0; touch-action: manipulation;
 }
 .btn-tpl-close:hover, .btn-tpl-close:active { background: #fee2e2; color: #ef4444; border-color: #fca5a5; }
 .btn-tpl-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
 .btn-tpl-select {
  padding: 8px 16px; border-radius: 50px; background: var(--grad); color: #fff;
- font-weight: 700; font-size: .8rem; transition: var(--transition); border: none;
+ font-weight: 600; font-size: .8rem; transition: var(--transition); border: none;
  cursor: pointer; display: flex; align-items: center; gap: 5px;
  box-shadow: 0 4px 14px rgba(23,61,255,.35); touch-action: manipulation; white-space: nowrap;
 }
@@ -983,7 +980,7 @@ img { max-width: 100%; }
 .tpl-modal-bar svg { width: 11px; height: 11px; color: var(--accent); flex-shrink: 0; }
 .tpl-modal-bar strong { color: rgba(255,255,255,.7); }
 .tpl-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 5px rgba(34,197,94,.7); flex-shrink: 0; }
-.tpl-bar-badge { background: rgba(23,61,255,.25); color: rgba(255,255,255,.6); font-size: .6rem; font-weight: 700; padding: 2px 7px; border-radius: 50px; border: 1px solid rgba(23,61,255,.3); }
+.tpl-bar-badge { background: rgba(23,61,255,.25); color: rgba(255,255,255,.6); font-size: .6rem; font-weight: 600; padding: 2px 7px; border-radius: 50px; border: 1px solid rgba(23,61,255,.3); }
 .tpl-locked-banner {
  background: linear-gradient(135deg,rgba(240,147,251,.12),rgba(245,87,108,.12));
  border: 1px solid rgba(240,147,251,.3); padding: 8px 16px;
@@ -1021,13 +1018,13 @@ img { max-width: 100%; }
  display: inline-flex; align-items: center; gap: 6px;
  background: linear-gradient(135deg,rgba(240,147,251,.1),rgba(245,87,108,.1));
  border: 1px solid rgba(240,147,251,.3); border-radius: 50px; padding: 6px 14px;
- font-size: .8rem; font-weight: 700; color: #c026d3; margin-bottom: 20px;
+ font-size: .8rem; font-weight: 600; color: #c026d3; margin-bottom: 20px;
 }
 .upgrade-tpl-actions { display: flex; flex-direction: column; gap: 10px; }
 .btn-upgrade-now {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
  padding: 14px 20px; border-radius: 50px; background: linear-gradient(135deg,#f093fb,#f5576c);
- color: #fff; font-weight: 700; font-size: .92rem; transition: var(--transition);
+ color: #fff; font-weight: 600; font-size: .92rem; transition: var(--transition);
  box-shadow: 0 6px 20px rgba(240,147,251,.35); text-decoration: none; cursor: pointer; border: none;
 }
 .btn-upgrade-now:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(240,147,251,.45); }
@@ -1035,7 +1032,7 @@ img { max-width: 100%; }
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
  padding: 12px 20px; border-radius: 50px; background: var(--bg);
  border: 1.5px solid rgba(23,61,255,.2); color: var(--accent);
- font-weight: 700; font-size: .85rem; transition: var(--transition); cursor: pointer; font-family: var(--font-body);
+ font-weight: 600; font-size: .85rem; transition: var(--transition); cursor: pointer; font-family: var(--font-body);
 }
 /* 
  CV FORM GRID + LIVE PREVIEW PANEL
@@ -1096,7 +1093,7 @@ img { max-width: 100%; }
  display: flex;
  align-items: center;
  justify-content: center;
- font-weight: 800;
+ font-weight: 650;
  font-size: 13px;
  color: #fff;
  overflow: hidden;
@@ -1138,7 +1135,7 @@ img { max-width: 100%; }
 .cv-doc-section { margin-bottom: 10px; }
 .cv-doc-sec-title {
  font-size: 8px;
- font-weight: 800;
+ font-weight: 650;
  letter-spacing: .1em;
  text-transform: uppercase;
  color: var(--cv-primary, #173dff);
@@ -1157,7 +1154,7 @@ img { max-width: 100%; }
  border-bottom: 1px solid rgba(0,0,0,.05);
 }
 .cv-doc-item:last-child { border-bottom: none; }
-.cv-doc-item-title { font-size: 9.5px; font-weight: 700; color: #1a1a2c; }
+.cv-doc-item-title { font-size: 9.5px; font-weight: 600; color: #1a1a2c; }
 .cv-doc-item-sub { font-size: 8.5px; color: var(--cv-primary, #173dff); margin-top: 1px; transition: color .4s; }
 .cv-doc-item-date { font-size: 8px; color: #94a3b8; margin-top: 1px; }
 .cv-doc-skills {
@@ -1169,7 +1166,7 @@ img { max-width: 100%; }
  background: var(--cv-pill-bg, rgba(23,61,255,.1));
  color: var(--cv-primary, #173dff);
  font-size: 8px;
- font-weight: 700;
+ font-weight: 600;
  padding: 2px 7px;
  border-radius: 50px;
  border: 1px solid rgba(23,61,255,.12);
@@ -1207,14 +1204,14 @@ img { max-width: 100%; }
 .btn-get-link {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
  padding: 14px 20px; border-radius: 50px; background: var(--grad); color: #fff;
- font-weight: 700; font-size: .92rem; transition: var(--transition);
+ font-weight: 600; font-size: .92rem; transition: var(--transition);
  box-shadow: 0 6px 20px rgba(23,61,255,.35); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
 }
 .btn-get-link:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(23,61,255,.45); }
 .btn-pay-link {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
  padding: 14px 20px; border-radius: 50px; background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff;
- font-weight: 700; font-size: .92rem; transition: var(--transition);
+ font-weight: 600; font-size: .92rem; transition: var(--transition);
  box-shadow: 0 6px 20px rgba(34,197,94,.35); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
 }
 .btn-pay-link:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(34,197,94,.45); }
@@ -1223,7 +1220,7 @@ img { max-width: 100%; }
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
  padding: 12px 20px; border-radius: 50px; background: var(--bg);
  border: 1.5px solid rgba(23,61,255,.2); color: var(--accent);
- font-weight: 700; font-size: .85rem; transition: var(--transition); text-decoration: none; touch-action: manipulation;
+ font-weight: 600; font-size: .85rem; transition: var(--transition); text-decoration: none; touch-action: manipulation;
 }
 .btn-preview-link:hover { background: var(--grad-soft); border-color: var(--accent); }
 .btn-preview-link svg { width: 16px; height: 16px; }
@@ -1238,7 +1235,7 @@ img { max-width: 100%; }
 @keyframes popUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
 .modal-icon { width: 60px; height: 60px; border-radius: 18px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
 .modal-icon svg { width: 26px; height: 26px; stroke: #dc2626; fill: none; }
-.modal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.modal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
 .modal-sub { font-size: .88rem; color: var(--text-3); line-height: 1.65; margin-bottom: 24px; }
 .modal-actions { display: flex; gap: 10px; }
 .modal-actions .btn-sm { flex: 1; justify-content: center; }
@@ -1271,7 +1268,7 @@ img { max-width: 100%; }
  */
 @media(max-width:1024px){.topbar{left:0;right:0;}.main{margin-left:0;}.content{padding:16px;}.topbar{padding:0 14px;}}
 
-@media(max-width:768px){.form-row{grid-template-columns:1fr;}.dash-welcome-text h1{font-size:1.65rem;}.topbar{height:56px;}.template-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:8px!important;padding-bottom:8px;grid-template-columns:unset!important;touch-action:pan-x;}.template-item{flex:0 0 calc(25% - 6px)!important;min-width:calc(25% - 6px)!important;scroll-snap-align:start;touch-action:manipulation!important;}.btn-save-topbar span{display:none;}.btn-save-topbar{padding:10px 14px;font-size:.8rem;gap:5px;}.form-actions{flex-direction:column;}.form-actions .btn-save,.form-actions .btn-secondary{width:100%;justify-content:center;}.btn-inline-newtab span{display:none;}.btn-inline-newtab{padding:8px 12px;}.inline-preview-topbar{padding:8px 12px;gap:8px;}}
+@media(max-width:768px){.form-row{grid-template-columns:1fr;}.dash-welcome-text h1{font-size:1.3rem;}.topbar{height:56px;}.template-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:8px!important;padding-bottom:8px;grid-template-columns:unset!important;touch-action:pan-x;}.template-item{flex:0 0 calc(25% - 6px)!important;min-width:calc(25% - 6px)!important;scroll-snap-align:start;touch-action:manipulation!important;}.btn-save-topbar span{display:none;}.btn-save-topbar{padding:10px 14px;font-size:.8rem;gap:5px;}.form-actions{flex-direction:column;}.form-actions .btn-save,.form-actions .btn-secondary{width:100%;justify-content:center;}.btn-inline-newtab span{display:none;}.btn-inline-newtab{padding:8px 12px;}.inline-preview-topbar{padding:8px 12px;gap:8px;}}
 
 @media(max-width:600px){:root{--header-h:56px;}.content{padding:12px 10px;max-width:100%;box-sizing:border-box;overflow-x:hidden;}.topbar{padding:0 10px;gap:6px;}.topbar-left{gap:8px;flex:1;min-width:0;}.topbar-title{font-size:.9rem;}.topbar-breadcrumb{display:none;}.btn-save-topbar{display:none;}.btn-save-topbar-icon{display:flex;}.panel{padding:16px 12px;max-width:100%;box-sizing:border-box;}.form-row{grid-template-columns:1fr;}.template-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:8px!important;padding-bottom:10px;grid-template-columns:unset!important;touch-action:pan-x;}.template-item{flex:0 0 calc(25% - 6px)!important;min-width:calc(25% - 6px)!important;scroll-snap-align:start;touch-action:manipulation!important;}.template-thumb{height:72px;}.modal-box{padding:24px 16px 32px;}
 /* tpl-modal responsive */
@@ -1383,12 +1380,12 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
  </div> <div class="dynamic-section" id="refSect"></div> <p class="dyn-sort-hint" id="refSect-hint">Glisser pour réordonner</p> <button type="button" class="btn-add-dyn" onclick="addReference()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Ajouter une référence
  </button> </div> <!-- SECTIONS DU CV (titres + ordre) --> <div class="panel cv-panel-sections" id="cvSectionsPanel"> <style>
  .cvs-note{font-size:.76rem;color:var(--text-3);margin:2px 0 12px}
- .cvs-group{font-size:.78rem;font-weight:800;margin:14px 0 8px;color:var(--text-2,var(--text))}
+ .cvs-group{font-size:.78rem;font-weight:650;margin:14px 0 8px;color:var(--text-2,var(--text))}
  .cvs-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
  .cvs-row .form-input{flex:1;min-width:0}
  .cvs-mv{border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:inherit;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:.8rem;line-height:1;flex-shrink:0}
  .cvs-mv:disabled{opacity:.35;cursor:default}
- .cvs-reset{background:none;border:1.5px dashed var(--accent,#173dff);color:var(--accent,#173dff);border-radius:10px;padding:7px 12px;font-size:.78rem;font-weight:700;cursor:pointer;margin-top:6px}
+ .cvs-reset{background:none;border:1.5px dashed var(--accent,#173dff);color:var(--accent,#173dff);border-radius:10px;padding:7px 12px;font-size:.78rem;font-weight:600;cursor:pointer;margin-top:6px}
  </style> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> Sections du CV </div> <div class="section-block-sub">Renommez les sections et changez leur ordre d'affichage</div> <div class="cvs-note">La liste dépend du modèle choisi. Une section sans contenu n'apparaît pas sur le CV. Si vous effacez un titre, le titre d'origine du modèle est utilisé.</div> <?php
  $cvsTplMap = [];
  foreach ($cvTemplates as $cvsT) { $cvsTplMap[(int)$cvsT['id']] = cvLayoutKey(($cvsT['file_path'] ?? '') ?: ($cvsT['slug'] ?? '')); }
@@ -1441,12 +1438,12 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
    echo htmlspecialchars($__defTplName);
  ?></strong></span>
  </div> <div class="form-actions" style="margin-top:24px"> <button type="button" class="btn-save" onclick="saveCV()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Enregistrer le CV
- </button> <a href="<?= BASE_PATH ?>/utilisateur/cv" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div><!-- /freeze-wrap --> </div><!-- /.cv-form-col --> <!-- COLONNE APERÇU LIVE --> <div class="cv-preview-panel"><div class="cv-prev-toolbar"> <button type="button" class="cv-pt-btn" data-studio="models" title="Modèles"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg> <span>Modèles</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn" data-studio="font" title="Police"> <b class="cv-pt-aa">Aa</b> <span>Arial</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="spacing" title="Espacement"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 4 11 8 15"/><path d="M4 11h4"/><line x1="12" y1="6" x2="21" y2="6"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="12" y1="18" x2="21" y2="18"/></svg> <span>Espacement</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="layout" title="Mise en page"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="12" y2="12"/></svg> <span>Mise en page</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="colors" title="Couleurs"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M21 15s2 2.2 2 3.5a2 2 0 01-4 0c0-1.3 2-3.5 2-3.5z"/></svg> <span>Couleurs</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn cv-pt-full" data-studio="full" title="Plein écran de l'aperçu"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> </button> </div>  <div class="cv-prev-header"> <span id="cvPrevTplName" style="font-size:.66rem;background:rgba(23,61,255,.1);color:var(--accent);padding:2px 9px;border-radius:50px;font-weight:700;border:1px solid rgba(23,61,255,.2)">Format document</span> </div> <div class="cv-prev-body" id="cvPrevBody"> <div class="cv-prev-scroll" id="cvPrevScroll"> <div class="cv-doc" id="cvDoc"> <!-- HEADER / HERO --> <div class="cv-doc-header" id="cvDocHeader"> <div class="cv-doc-avatar" id="cvDocAvatar"><?= htmlspecialchars($user_initials) ?></div> <div class="cv-doc-head-info"> <div class="cv-doc-name" id="cvDocName"><?= $pfNom ? htmlspecialchars($pfNom.' '.$pfPrenom) : 'Votre nom complet' ?></div> <div class="cv-doc-poste" id="cvDocPoste"><?= $pfTitre ?: 'Votre titre / poste' ?></div> <div class="cv-doc-contacts" id="cvDocContacts"> <?php if ($pfEmail): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><?= htmlspecialchars($pfEmail) ?></div><?php endif; ?> <?php if ($pfLocalisation): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><?= htmlspecialchars($pfLocalisation) ?></div><?php endif; ?> </div> </div> </div> <!-- CORPS --> <div class="cv-doc-body"> <!-- Profil --> <div class="cv-doc-section" id="cvDocProfilSect" style="<?= $pfProfil ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Profil</div> <div class="cv-doc-profil" id="cvDocProfil"><?= htmlspecialchars(mb_substr($pfProfil,0,200)) ?></div> </div> <!-- Expériences --> <div class="cv-doc-section" id="cvDocExpSect" style="<?= !empty($pf['experiences']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Expériences</div> <div id="cvDocExpList"> <?php foreach (($pf['experiences'] ?? []) as $exp): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($exp['poste'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($exp['entreprise'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars(($exp['date_debut'] ?? '') . ($exp['date_fin'] ? ' – '.$exp['date_fin'] : '')) ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Formations --> <div class="cv-doc-section" id="cvDocFormSect" style="<?= !empty($pf['formations']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Formation</div> <div id="cvDocFormList"> <?php foreach (($pf['formations'] ?? []) as $form): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($form['diplome'] ?? $form['filiere'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($form['ecole'] ?? $form['etablissement'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars($form['annee'] ?? '') ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Compétences --> <div class="cv-doc-section"> <div class="cv-doc-sec-title">Compétences</div> <div class="cv-doc-skills" id="cvDocSkills"> <?php if (!empty($pf['competences'])): foreach ($pf['competences'] as $sk): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($sk) ? ($sk['nom'] ?? '') : (string)$sk) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Vos compétences...</span><?php endif; ?> </div> </div> <!-- Langues --> <div class="cv-doc-section" id="cvDocLangSect"> <div class="cv-doc-sec-title">Langues</div> <div class="cv-doc-skills" id="cvDocLangs"> <?php if (!empty($pf['langues'])): foreach ($pf['langues'] as $lg): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($lg) ? ($lg['langue'] ?? '') : (string)$lg) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Langues parlées...</span><?php endif; ?> </div> </div> </div> </div> </div><!-- /.cv-prev-scroll --> </div> <div class="cv-prev-url"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/cv/<span id="cvPrevSlug"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div><!-- /.cv-preview-panel --> </div><!-- /.cv-form-grid --> </div><!-- /.content -->
+ </button> <a href="<?= BASE_PATH ?>/utilisateur/cv" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div><!-- /freeze-wrap --> </div><!-- /.cv-form-col --> <!-- COLONNE APERÇU LIVE --> <div class="cv-preview-panel"><div class="cv-prev-toolbar"> <button type="button" class="cv-pt-btn" data-studio="models" title="Modèles"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg> <span>Modèles</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn" data-studio="font" title="Police"> <b class="cv-pt-aa">Aa</b> <span>Arial</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="spacing" title="Espacement"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 4 11 8 15"/><path d="M4 11h4"/><line x1="12" y1="6" x2="21" y2="6"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="12" y1="18" x2="21" y2="18"/></svg> <span>Espacement</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="layout" title="Mise en page"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="12" y2="12"/></svg> <span>Mise en page</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="colors" title="Couleurs"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M21 15s2 2.2 2 3.5a2 2 0 01-4 0c0-1.3 2-3.5 2-3.5z"/></svg> <span>Couleurs</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn cv-pt-full" data-studio="full" title="Plein écran de l'aperçu"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> </button> </div>  <div class="cv-prev-header"> <span id="cvPrevTplName" style="font-size:.66rem;background:rgba(23,61,255,.1);color:var(--accent);padding:2px 9px;border-radius:50px;font-weight:600;border:1px solid rgba(23,61,255,.2)">Format document</span> </div> <div class="cv-prev-body" id="cvPrevBody"> <div class="cv-prev-scroll" id="cvPrevScroll"> <div class="cv-doc" id="cvDoc"> <!-- HEADER / HERO --> <div class="cv-doc-header" id="cvDocHeader"> <div class="cv-doc-avatar" id="cvDocAvatar"><?= htmlspecialchars($user_initials) ?></div> <div class="cv-doc-head-info"> <div class="cv-doc-name" id="cvDocName"><?= $pfNom ? htmlspecialchars($pfNom.' '.$pfPrenom) : 'Votre nom complet' ?></div> <div class="cv-doc-poste" id="cvDocPoste"><?= $pfTitre ?: 'Votre titre / poste' ?></div> <div class="cv-doc-contacts" id="cvDocContacts"> <?php if ($pfEmail): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><?= htmlspecialchars($pfEmail) ?></div><?php endif; ?> <?php if ($pfLocalisation): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><?= htmlspecialchars($pfLocalisation) ?></div><?php endif; ?> </div> </div> </div> <!-- CORPS --> <div class="cv-doc-body"> <!-- Profil --> <div class="cv-doc-section" id="cvDocProfilSect" style="<?= $pfProfil ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Profil</div> <div class="cv-doc-profil" id="cvDocProfil"><?= htmlspecialchars(mb_substr($pfProfil,0,200)) ?></div> </div> <!-- Expériences --> <div class="cv-doc-section" id="cvDocExpSect" style="<?= !empty($pf['experiences']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Expériences</div> <div id="cvDocExpList"> <?php foreach (($pf['experiences'] ?? []) as $exp): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($exp['poste'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($exp['entreprise'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars(($exp['date_debut'] ?? '') . ($exp['date_fin'] ? ' – '.$exp['date_fin'] : '')) ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Formations --> <div class="cv-doc-section" id="cvDocFormSect" style="<?= !empty($pf['formations']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Formation</div> <div id="cvDocFormList"> <?php foreach (($pf['formations'] ?? []) as $form): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($form['diplome'] ?? $form['filiere'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($form['ecole'] ?? $form['etablissement'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars($form['annee'] ?? '') ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Compétences --> <div class="cv-doc-section"> <div class="cv-doc-sec-title">Compétences</div> <div class="cv-doc-skills" id="cvDocSkills"> <?php if (!empty($pf['competences'])): foreach ($pf['competences'] as $sk): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($sk) ? ($sk['nom'] ?? '') : (string)$sk) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Vos compétences...</span><?php endif; ?> </div> </div> <!-- Langues --> <div class="cv-doc-section" id="cvDocLangSect"> <div class="cv-doc-sec-title">Langues</div> <div class="cv-doc-skills" id="cvDocLangs"> <?php if (!empty($pf['langues'])): foreach ($pf['langues'] as $lg): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($lg) ? ($lg['langue'] ?? '') : (string)$lg) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Langues parlées...</span><?php endif; ?> </div> </div> </div> </div> </div><!-- /.cv-prev-scroll --> </div> <div class="cv-prev-url"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/cv/<span id="cvPrevSlug"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div><!-- /.cv-preview-panel --> </div><!-- /.cv-form-grid --> </div><!-- /.content -->
 </div><!-- /.main --> <!-- MODAL APERÇU MODÈLE CV (cards style portfolio) -->
 <div class="cv-tpl-modal-overlay" id="cvTplPreviewModal" onclick="if(event.target===this)closeCvTplPreview()"> <div class="cv-tpl-modal"> <div class="cv-tpl-modal-handle"></div> <div class="cv-tpl-modal-header"> <div class="cv-tpl-modal-title"> <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span id="cvTplPreviewName">Aperçu du modèle</span> </div> <div class="cv-tpl-modal-actions"> <button type="button" class="btn-cv-tpl-select" id="btnSelectFromPreview" onclick="confirmSelectFromPreview()"> <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span class="cv-select-label">Choisir ce modèle</span> </button> <button type="button" class="btn-cv-tpl-close" onclick="closeCvTplPreview()"> <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button> </div> </div> <div class="cv-tpl-modal-body"> <div class="cv-tpl-modal-loading" id="cvTplModalLoading"> <div class="cv-tpl-modal-spinner"></div> Chargement de l'aperçu…
  </div> <iframe class="cv-tpl-modal-iframe" id="cvTplPreviewIframe" src="" title="Aperçu du modèle CV" onload="window.onCvTplIframeLoad && onCvTplIframeLoad()"></iframe> </div> </div>
 </div> <!-- MODAL TEMPLATE CV (identique portfolio) -->
-<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-handle-bar"></div> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button type="button" class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button type="button" class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#c026d3;font-weight:700;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> </div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>/cv/apercu</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" src="" title="Aperçu du modèle CV" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong>Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
+<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-handle-bar"></div> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button type="button" class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button type="button" class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#c026d3;font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> </div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>/cv/apercu</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" src="" title="Aperçu du modèle CV" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong>Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
 </div> <!-- MODAL UPGRADE TEMPLATE -->
 <div class="upgrade-tpl-overlay" id="upgradeTplModal" role="dialog" aria-modal="true"> <div class="upgrade-tpl-modal"> <div class="upgrade-tpl-icon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> </div> <div class="upgrade-tpl-title">Modèle non disponible </div> <div class="upgrade-tpl-sub"> Le modèle <strong id="upgradeTplName">sélectionné</strong> n'est pas inclus dans votre abonnement actuel.<br> Passez à un abonnement supérieur pour l'utiliser.
  </div> <div class="upgrade-tpl-plan-name"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Plan requis : <strong id="upgradeTplPlanName">Premium</strong> </div> <div class="upgrade-tpl-actions"> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="btn-upgrade-now"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Améliorer mon abonnement
@@ -1485,7 +1482,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 @keyframes cconfirmPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
 .cconfirm-icon{width:52px;height:52px;border-radius:50%;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 .cconfirm-icon svg{width:26px;height:26px}
-.cconfirm-title{font-size:1.05rem;font-weight:700;color:#111827;margin-bottom:8px}
+.cconfirm-title{font-size:1.05rem;font-weight:600;color:#111827;margin-bottom:8px}
 .cconfirm-msg{font-size:.9rem;color:#6b7280;line-height:1.55;margin-bottom:22px;white-space:pre-line}
 .cconfirm-actions{display:flex;gap:10px;justify-content:center}
 .cconfirm-btn{flex:1;padding:11px 18px;border-radius:10px;font-size:.88rem;font-weight:600;border:none;cursor:pointer;transition:.15s}
