@@ -228,6 +228,7 @@ $__langCode = strtoupper((string) $L['langue']);
                         </div>
                         <!-- Texte de la lettre : même champ que le formulaire du CV — zone grise, barre d'outils dans le cadre, « Suggestions de l'IA » à droite -->
                         <div class="le-f"><label class="le-l" for="lf-body">Texte de la lettre</label>
+                            <?php if (! $ro): ?><div class="le-aimhint" id="leAimHint"><?= $__svg('spark', 18) ?><span>Sélectionnez une phrase pour changer le ton, reformuler ou développer à l'aide de l'IA.</span><button type="button" class="le-aimhint-x" id="leAimHintX" aria-label="Masquer ce conseil"><?= $__svg('x', 16) ?></button></div><?php endif; ?>
                             <div class="le-rte" id="leRte">
                                 <textarea class="le-rte-ta" id="lf-body" data-f="body" rows="12" maxlength="<?= (int) $maxBody ?>" placeholder="Pourquoi ce poste, pourquoi cette entreprise, ce que vous apportez. Laissez une ligne vide entre deux paragraphes."<?= $__ro ?>><?= $__e($__v('body')) ?></textarea>
                                 <?php if (! $ro): ?>

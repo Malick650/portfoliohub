@@ -88,8 +88,17 @@ class LetterApiController extends Controller
         return response()->json($r, $r['success'] ? 200 : (int) $r['status']);
     }
 
+    /** POST /api/utilisateur/lettres/ai/rewrite  { text, action, langue, poste? } → { success, text } (menu « Personnaliser avec l'IA ») */
+    public function rewrite(Request $request, LetterAiService $ai): JsonResponse
+    {
+        $d = (array) $request->json()->all();
+        $r = $ai->rewrite((string) ($d['text'] ?? ''), (string) ($d['action'] ?? ''), (string) ($d['langue'] ?? 'fr'), (string) ($d['poste'] ?? ''));
+
+        return response()->json($r, $r['success'] ? 200 : (int) $r['status']);
+    }
+
     /**
-     * POST /api/utilisateur/lettres/cv-import  (multipart, champ « file » : PDF, DOCX ou TXT, 5 Mo) → { success, name, text }
+     * POST /api/utilisateur/lettres/cv-import (multipart, champ « file » : PDF, DOCX ou TXT, 5 Mo) → { success, name, text }
      * Onglet « Importer un CV » : le fichier est lu puis oublié (rien n'est enregistré sur le disque) ; le texte revient à l'éditeur.
      */
     public function cvImport(Request $request): JsonResponse

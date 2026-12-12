@@ -59,6 +59,8 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     // AJOUT MANUEL (hors table générée) : pièces jointes de la conversation Support — voir App\Support\Chat\SupportAttachments.
     Route::get('/admin/support/fichier/{id}/{index}', [\App\Http\Controllers\Admin\SupportFileController::class, 'show'])->where(['id' => '[0-9]+', 'index' => '[0-9]+'])->middleware('can.admin:support')->name('admin.support.file');
     Route::match(['GET'], '/api/admin/support/messages', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_support_messages')->middleware('can.admin:support');
+    // Page « API » : clés OpenRouter, SerpApi, état des clés de paiement (super-admin)
+    Route::match(['GET', 'POST'], '/admin/api', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_api')->middleware(['can.admin:settings', 'throttle:30,1']);
     Route::match(['GET'], '/admin/settings', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_settings')->middleware('can.admin:settings');
     Route::match(['POST'], '/admin/settings', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_settings')->middleware('can.admin:settings');
     Route::match(['GET'], '/admin/diffusion', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_diffusion')->middleware('can.admin:diffusion');

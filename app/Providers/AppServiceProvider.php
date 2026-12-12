@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
         }
         foreach ([
             'APP_ENV' => (string) config('app.env'),
-            'OPENROUTER_API_KEY' => (string) config('portfoliohub.openrouter.key'), 'OPENROUTER_API_URL' => (string) config('portfoliohub.openrouter.url'),
+            'OPENROUTER_API_URL' => (string) config('portfoliohub.openrouter.url'),
             'OPENROUTER_MODEL' => (string) config('portfoliohub.openrouter.model'), 'OPENROUTER_FREE_MODELS' => serialize([(string) config('portfoliohub.openrouter.model')]),
             'MAIL_HOST' => '', 'MAIL_PORT' => 587, 'MAIL_USERNAME' => '', 'MAIL_PASSWORD' => '', // réglages SMTP : lus par Laravel (.env), jamais exposés
             'MAIL_FROM' => (string) config('mail.from.address'),
@@ -35,6 +35,19 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Clé OpenRouter : celle saisie dans l'administration (page « API », table api_keys) passe avant celle du .env.
+        try {
+            $enc = \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->value('key_enc');
+            $k = $enc ? \App\Support\SecretVault::decrypt($enc) : null;
+            if (is_string($k) && $k !== '') {
+                config(['portfoliohub.openrouter.key' => $k]);
+            }
+        } catch (\Throwable) {
+            // table absente ou base indisponible : clé du .env
+        }
+        if (! defined('OPENROUTER_API_KEY')) {
+            define('OPENROUTER_API_KEY', (string) config('portfoliohub.openrouter.key'));
+        }
         // Nom de la plateforme : celui des paramètres admin (table `settings`, clé app_name), jamais une valeur écrite en dur.
         // Défini ici (et non dans register()) car la base n'est pas encore utilisable à l'enregistrement.
         if (! defined('APP_NAME')) {

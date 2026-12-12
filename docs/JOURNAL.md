@@ -20,6 +20,56 @@
 
 ---
 
+## 13/12/2026 — Offres d'emploi : synonymes par l'IA, sites par pays, « Tous les pays » ; lettre enregistrée plus vite
+
+- **Demande** : moteur d'offres selon 3 scénarios (mot-clé + pays, pays seul, rien du tout) ; filtres affichés seulement quand l'information existe (comme cv.fr) ; enregistrement de la lettre sans attente.
+- **Changements** :
+  - Synonymes : à la première collecte d'un intitulé dans un pays, l'IA (OpenRouter) propose 6 à 8 intitulés équivalents, gardés dans `job_synonyms` pour tout le monde (aucun nouvel appel ensuite ; IA indisponible → rien de gardé, nouvel essai plus tard). Ils élargissent la recherche en base et les requêtes SerpApi (Google Jobs : mot + 2 synonymes ; Google Search : mot + 3 synonymes).
+  - Sites : la rubrique d'offres de chaque site est retenue (`job_sites.jobs_path`, ex. `/offres-emploi`) et interrogée directement (`site:domaine/rubrique`) ; liste de départ de sites connus pour 11 pays (`SEED_SITES`), mise en pause automatique au 3e passage vide.
+  - Pays seul (sans mot-clé) : offres du pays affichées tout de suite, collecte « emploi <pays> » en arrière-plan (Google Jobs + sites du pays).
+  - « Tous les pays » (choix par défaut) : 1re page alternée entre les pays ; collecte pour Bénin, Côte d'Ivoire, Sénégal ; pays affiché sur chaque carte.
+  - Filtres « Type de poste » / « Lieu de travail » masqués quand aucune offre affichée ne porte l'information ; champ de recherche vide par défaut (intitulé du CV en exemple).
+  - Lettre : enregistrement 0,4 s après la dernière frappe et au plus tard 1,2 s après la première modification (au lieu de 1,5 s de silence) ; aperçu 180 ms.
+- **Fichiers** : `app/Services/Jobs/JobSearchEngine.php`, `app/Http/Controllers/User/JobSearchController.php`, `app/Legacy/user_offres_emploi.php`, `database/migrations/2026_12_13_000003_job_engine_synonyms.php` (nouveau), `public/js/letter/letter-editor.js`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune fiche (plan validé par l'utilisateur dans la conversation).
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1382 réussis / 0 échoué ; JS 10/10. Site local : page sans recherche → offres affichées ; « Tous les pays » → Bénin et Côte d'Ivoire mélangés, pays sur les cartes ; « Lieu de travail » masqué (aucune offre en télétravail).
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : collecte réelle impossible sans clé SerpApi (à saisir dans Administration › API › SerpApi) ; domaines de la liste de départ à confirmer à l'usage (ceux qui ne rapportent rien passent en pause seuls) ; éditeur de CV en attente à la demande de l'utilisateur.
+## 12/12/2026 — Lettre de motivation : aperçu lié au formulaire et menu « Personnaliser avec l'IA » (repris de cv.fr)
+
+- **Demande** : reprendre le fonctionnement de l'éditeur de lettre de cv.fr (inspecté dans le navigateur intégré) : un seul modèle d'abord, effets dans l'aperçu quand le curseur est dans un champ ou qu'un texte est sélectionné, même police.
+- **Changements** :
+  - Aperçu lié au formulaire : le champ qui a le curseur encadre en bleu le morceau correspondant de la lettre (paragraphe exact pour le texte, suivi du curseur) ; survol d'un morceau → cadre léger ; clic → le champ reçoit le curseur, rubrique dépliée, curseur au début du paragraphe cliqué (`PV_MAP`, `pvDecorate`, `pvHighlight` dans `letter-editor.js`).
+  - Sélection d'au moins une phrase dans le texte → menu « Personnaliser avec l'IA » : Définir le ton (5), Améliorer le contenu (4), Ajuster la longueur (2). Seul le passage choisi est réécrit (`LetterAiService::rewrite`, route `POST /api/utilisateur/lettres/ai/rewrite`, 30 / 10 min) ; « Revenir au texte précédent » annule. Conseil au-dessus du texte, masquable.
+  - Police : interface de l'éditeur de lettre en police système (`ui-sans-serif, system-ui`, comme cv.fr) ; lettre du modèle Chrono en Arial (cv.fr utilise Liberation Sans, mêmes dimensions qu'Arial).
+  - `el()` sait maintenant poser une icône SVG constante (analyse XML, sans insertion de HTML) : les icônes des suggestions IA et de la signature s'affichent.
+- **Fichiers** : `public/js/letter/letter-editor.js`, `public/css/letter-editor.css`, `resources/views/user/partials/letter-editor.php`, `resources/views/user/lettre-editor.php`, `app/Services/Letter/LetterAiService.php`, `app/Http/Controllers/User/LetterApiController.php`, `app/Support/Letter/LetterTemplates.php`, `routes/web.php`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1371 réussis / 0 échoué ; JS 10/10. Site local (navigateur intégré, 1280 px) : focus Prénom → nom encadré ; clic sur l'objet dans l'aperçu → champ Objet actif ; sélection d'un paragraphe → paragraphe encadré + menu IA et sous-menus ; appel de réécriture → 503 propre (pas de clé IA sur le site local), action inconnue → 422.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : réécriture réelle non essayée en local (pas de clé IA) : à vérifier en production ; les autres modèles restent proposés tels quels.
+## 13/12/2026 — Offres d'emploi : moteur de recherche (base locale + SerpApi) et nouvelle page utilisateur
+
+- Page `/utilisateur/offres-emploi` refaite sur le modèle des moteurs d'offres (cv.fr/app/jobs inspecté) : « Emploi recherché », « Lieu », pays, filtres Publié / Type de poste / Lieu de travail, cartes (logo ou initiale, résumé, lieu, contrat, ancienneté, étoile), panneau de détail avec « Sauvegarder » et « Voir l'offre » (site d'origine), « Offres sauvegardées ».
+- `App\Services\Jobs\JobSearchEngine` (spécification du moteur d'offres, phase 1) : la base locale répond tout de suite (mots + métiers de la même famille), puis la collecte SerpApi tourne en arrière-plan et complète la liste sans recharger.
+  Google Jobs (`gl` = pays) puis Google Search sur le répertoire de sites du pays : 4 passages sur 5 `site:` sur les sites actifs, 1 sur 5 en découverte (`-site:` des sites connus). Domaine avec 2 offres → actif ; 3 passages vides → pause.
+  Cache de 12 h par recherche (mots + pays + lieu) ; une recherche refaite repart de la page suivante (`next_page_token`) ; plafond par jour de chaque clé ; clé refusée → suivante ; sans clé saisie : `SERPAPI_API_KEY` du `.env`.
+- Migration `2026_12_13_000002` : `job_offers` (pays, logo, origine, external_id), `job_searches`, `job_sites`, `api_usage_daily`. Routes `GET /api/utilisateur/offres/recherche`, `POST …/collecte` (6/min), `GET …/enregistrees`.
+- Page API : la clé du `.env` (OpenRouter ; SerpApi si `SERPAPI_API_KEY`) s'affiche et se teste, utilisée tant qu'aucune clé n'est saisie.
+- Vérifié sur le site local (offres de test, base locale) : recherche, Bénin → Côte d'Ivoire, panneau de détail, étoile, offres sauvegardées, téléphone. Collecte SerpApi réelle non testée (aucune clé SerpApi en local) ; couverte par des tests avec réponses simulées. Tests : voir publication.
+- Pas encore fait : variantes de métiers par l'IA (OpenRouter), collecte planifiée (cron), WhatsApp Business.
+
+---
+
+## 13/12/2026 — Administration : page « API » (OpenRouter, SerpApi, moyens de paiement)
+
+- Nouvelle page `/admin/api` (super-admin, `app/Legacy/admin_api.php`), entrée « API » dans le menu. Onglets : OpenRouter (IA), SerpApi (offres d'emploi), Moyens de paiement (état des clés, gestion dans la page dédiée).
+- Table `api_keys` (schéma de la spécification du moteur d'offres) : clé chiffrée (`SecretVault`), 4 derniers caractères affichés, quota mensuel et plafond par jour. Service `App\Services\ApiKeyStore` (ajout, activer / désactiver, suppression, test sans consommer de recherche : SerpApi `account.json`, OpenRouter `/api/v1/key`).
+- La clé OpenRouter active saisie dans l'administration passe avant celle du `.env` (`AppServiceProvider::boot`).
+- Non vérifié sur le site local.
+
+---
+
 ## 12/12/2026 — Lettres : 3 onglets dans « Sélectionner un CV » (Mes CV, Importer, Prendre en photo) ; demandes bloquées débloquées
 
 - Les demandes #15 à #18 ne fusionnaient pas (conflit avec `main` après la fusion de #14) : `main` fusionnée dans la dernière branche, qui contient tout le travail.

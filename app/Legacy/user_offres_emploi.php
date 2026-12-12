@@ -15,7 +15,7 @@ $premium_plan_id   = null;
 $premium_plan_nom  = 'Premium';
 $nb_notifs_unread  = 0;
 $nb_support_unread = 0;
-$offers = []; $advice = []; $sources = []; $profile = null; $hasProfile = false;
+$offers = []; $ojDefaultQ = ''; $ojDefaultPays = 'ALL';
 $loadError = '';
 
 try {
@@ -55,15 +55,10 @@ try {
         $nb_support_unread = (int)$stmtSup->fetchColumn();
     } catch (Exception $e) {}
 
-    // ── Offres + correspondance + conseils ──
-    jobsEnsureTables($pdo);
-    $res        = jobsRankForUser($pdo, $user_id);
-    $profile    = $res['profile'];
-    $offers     = $res['offers'];
-    $hasProfile = $res['has_profile'];
-    $advice     = jobsAdvice($pdo, $profile, $offers);
-
-    $sources = $pdo->query("SELECT nom, url FROM job_sources WHERE actif = 1 ORDER BY nom ASC")->fetchAll(PDO::FETCH_ASSOC);
+    // ── Recherche d'offres : intitulé du dernier CV comme recherche de départ ──
+    $stQ = $pdo->prepare("SELECT titre_poste FROM cv WHERE user_id = ? AND titre_poste <> '' ORDER BY updated_at DESC LIMIT 1");
+    $stQ->execute([$user_id]);
+    $ojDefaultQ = (string) ($stQ->fetchColumn() ?: '');
 } catch (Exception $e) {
     $loadError = 'Impossible de charger les offres pour le moment.';
     if (!isset($dynamicAppName)) $dynamicAppName = APP_NAME;
@@ -82,23 +77,6 @@ function ojDaysLeft(?string $d): ?int {
     return $t ? (int)floor(($t - time()) / 86400) : null;
 }
 
-// Répartition par onglet
-$cnt = ['reco' => 0, 'toutes' => 0, 'enregistrees' => 0, 'masquees' => 0];
-foreach ($offers as &$o) {
-    $act = $o['action'];
-    $o['_tabs'] = [];
-    if ($act === 'ignore') { $o['_tabs'][] = 'masquees'; $cnt['masquees']++; }
-    else {
-        $o['_tabs'][] = 'toutes'; $cnt['toutes']++;
-        if ($act === 'enregistre') { $o['_tabs'][] = 'enregistrees'; $cnt['enregistrees']++; }
-        if ($hasProfile && !$o['eliminated'] && $o['score'] >= JOBS_MIN_SCORE_RECO) { $o['_tabs'][] = 'reco'; $cnt['reco']++; }
-    }
-}
-unset($o);
-$defaultTab = $hasProfile ? 'reco' : 'toutes';
-if ($hasProfile && $cnt['reco'] === 0) $defaultTab = 'toutes';
-
-$critLabels = ['poste' => 'Intitulé du poste', 'competences' => 'Compétences', 'preuves' => 'Preuves (projets, expériences)', 'lieu' => 'Lieu', 'etudes' => 'Études', 'experience' => 'Expérience', 'langues' => 'Langues'];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -462,6 +440,80 @@ body{margin:0}
   .oj-bar{grid-column:1;order:0}
 }
 </style>
+<style>
+/* ── Recherche d'offres ── */
+.oj-content{max-width:1080px}
+.js-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:14px;align-items:end;margin:0 0 14px}
+.js-f{display:flex;flex-direction:column;gap:7px;font-size:.84rem;font-weight:600;color:var(--text,#1f2430)}
+.js-f input{height:44px;padding:0 13px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-size:.92rem;font-weight:400;color:#1f2430;outline:none}
+.js-f input:focus{border-color:#1f4fff;box-shadow:0 0 0 3px rgba(31,79,255,.12)}
+.js-go{height:44px;padding:0 34px;border:0;border-radius:6px;background:#1f4fff;color:#fff;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
+.js-go:hover{background:#1a43dd}
+.js-filters{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 14px}
+.js-chip[hidden]{display:none!important}.js-chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border:0;background:none;font:inherit;font-size:.86rem;font-weight:600;color:#1f2430;cursor:pointer}
+.js-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.js-chip select{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2430' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right center/14px;padding:0 20px 0 0;font:inherit;font-weight:600;color:inherit;cursor:pointer;outline:none}
+.js-savedbtn{margin-left:auto}
+.js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
+.js-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.84rem;color:#6b7280;min-height:1px}
+.js-status:empty{display:none}
+.js-spin{width:14px;height:14px;border:2px solid #c7d2fe;border-top-color:#1f4fff;border-radius:50%;animation:jsspin .8s linear infinite}
+@keyframes jsspin{to{transform:rotate(360deg)}}
+.js-list{background:#fff;border:1px solid #e9e9ef;border-radius:6px;overflow:hidden}
+.js-list:empty{display:none}
+.js-card{position:relative;display:flex;gap:18px;padding:22px 22px 18px;border-top:1px solid #ececf2;cursor:pointer;outline:none;transition:background .15s}
+.js-card:first-child{border-top:0}
+.js-card:hover,.js-card:focus-visible{background:#fafaff}
+.js-logo{flex:0 0 46px;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:#fff}
+.js-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.js-logo--l{color:#fff;font-weight:600;font-size:1.25rem}
+.js-c{flex:1 1 auto;min-width:0;padding-right:28px}
+.js-c h3{margin:0 0 4px;font-size:.98rem;font-weight:600;color:#1f2430;line-height:1.35}
+.js-emp{margin:0 0 10px;font-size:.9rem;color:#1f2430}
+.js-res{margin:0 0 12px;font-size:.9rem;line-height:1.6;color:#6b7280;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.js-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;font-size:.86rem;color:#4b5563}
+.js-meta span{display:inline-flex;align-items:center;gap:6px}
+.js-meta svg,.js-dr-meta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.js-ago{margin-left:auto}
+.js-star{position:absolute;top:18px;right:18px;width:30px;height:30px;display:grid;place-items:center;border:0;background:none;color:#9ca3af;cursor:pointer;border-radius:6px}
+.js-star svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.js-star:hover{color:#1f4fff;background:#eef2ff}
+.js-star.on{color:#f5a623}.js-star.on svg{fill:currentColor}
+.js-empty{padding:40px 24px;text-align:center;color:#6b7280;font-size:.92rem;background:#fff}
+.js-skel{height:128px;border-top:1px solid #ececf2;background:linear-gradient(90deg,#f6f6fa 25%,#eeeef5 37%,#f6f6fa 63%);background-size:400% 100%;animation:jssk 1.3s ease infinite}
+@keyframes jssk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.js-more[hidden]{display:none}
+.js-more{display:block;margin:16px auto 0;padding:11px 26px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.88rem;color:#1f2430;cursor:pointer}
+.js-ov{position:fixed;inset:0;z-index:1200;background:rgba(17,17,30,0);transition:background .2s}
+.js-ov.open{background:rgba(17,17,30,.45)}
+.js-dr{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);display:flex;flex-direction:column;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .22s ease}
+.js-ov.open .js-dr{transform:none}
+.js-dr-h{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px 0 20px;background:#1f2430;color:#fff;font-weight:600;font-size:.9rem}
+.js-dr-h span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js-x{width:32px;height:32px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:none;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.js-dr-b{flex:1;overflow-y:auto;padding:22px 26px}
+.js-dr-top{display:flex;gap:16px;align-items:center;margin:0 0 16px}
+.js-dr-top h2{margin:0 0 4px;font-size:1.12rem;font-weight:600;color:#1f2430}
+.js-dr-top .js-emp{margin:0}
+.js-dr-meta{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:#4b5563}
+.js-dr-meta li{display:flex;align-items:center;gap:8px}
+.js-desc{white-space:pre-line;font-size:.92rem;line-height:1.65;color:#1f2430}
+.js-dr-f{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid #ececf2}
+.js-save2{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.86rem;color:#1f2430;cursor:pointer}
+.js-save2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.js-save2.on{color:#f5a623;border-color:#fde3b0}.js-save2.on svg{fill:currentColor}
+.js-voir{display:inline-flex;align-items:center;padding:10px 22px;border-radius:6px;background:#1f4fff;color:#fff;font-weight:600;font-size:.88rem;text-decoration:none}
+.js-voir[hidden]{display:none}
+@media (max-width:760px){
+  .js-form{grid-template-columns:minmax(0,1fr)}
+  .js-go{width:100%}
+  .js-savedbtn{margin-left:0}
+  .js-card{gap:12px;padding:16px 14px 14px}
+  .js-logo{flex-basis:40px;width:40px;height:40px}
+  .js-ago{margin-left:0}
+  .js-dr-b{padding:18px}
+}
+</style>
 </head>
 <body>
 
@@ -490,163 +542,48 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     </header>
 
     <div class="content oj-content">
-        <div class="page-header">
-            <h1>Offres <span>d'emploi</span></h1>
-            <p>Des offres choisies d'après ton CV et tes portfolios, avec ce qui correspond et ce qui te manque.</p>
+        <!-- Recherche d'offres (mise en page inspirée des moteurs d'offres : formulaire, filtres, liste de cartes, détail en panneau latéral) -->
+        <form class="js-form" id="jsForm" role="search" autocomplete="off">
+            <label class="js-f"><span>Emploi recherché</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, développeur web, infirmier') ?>" value=""></label>
+            <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
+            <button type="submit" class="js-go">Rechercher</button>
+        </form>
+        <div class="js-filters">
+            <label class="js-chip" title="Pays de la recherche">
+                <svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h11l-1.5 4L16 11H5"/></svg>
+                <select id="jsPays" aria-label="Pays">
+                    <option value="ALL"<?= $ojDefaultPays === 'ALL' ? ' selected' : '' ?>>Tous les pays</option>
+                    <?php foreach (\App\Services\Jobs\JobSearchEngine::COUNTRIES as $code => $nom): ?>
+                    <option value="<?= $code ?>"<?= $code === $ojDefaultPays ? ' selected' : '' ?>><?= htmlspecialchars($nom) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="js-chip" title="Date de publication">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <select id="jsDate" aria-label="Publié"><option value="0">Publié : toutes dates</option><option value="1">Dernières 24 h</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
+            </label>
+            <label class="js-chip" title="Type de poste">
+                <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                <select id="jsType" aria-label="Type de poste"><option value="">Type de poste</option><option value="plein">Temps plein</option><option value="partiel">Temps partiel</option><option value="stage">Stage</option><option value="cdd">Contrat / CDD</option></select>
+            </label>
+            <label class="js-chip" title="Lieu de travail">
+                <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6"/></svg>
+                <select id="jsWhere" aria-label="Lieu de travail"><option value="">Lieu de travail</option><option value="site">Sur site</option><option value="remote">Télétravail</option></select>
+            </label>
+            <button type="button" class="js-chip js-savedbtn" id="jsSavedBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Offres sauvegardées</button>
         </div>
+        <p class="js-status" id="jsStatus" role="status" aria-live="polite"></p>
+        <div class="js-list" id="jsList"></div>
+        <button type="button" class="js-more" id="jsMore" hidden>Voir plus d'offres</button>
+    </div>
 
-        <?php if ($loadError): ?>
-            <div class="oj-alert err"><?= htmlspecialchars($loadError) ?></div>
-        <?php endif; ?>
-
-        <?php if (!$hasProfile && !$loadError): ?>
-        <div class="oj-banner">
-            <div>
-                <strong>Crée ton CV ou ton portfolio pour voir tes offres recommandées.</strong>
-                <div class="oj-banner-sub">En attendant, voici les dernières offres publiées. Le pourcentage de correspondance apparaît dès que ton profil est rempli.</div>
-            </div>
-            <div class="oj-banner-actions">
-                <a href="<?= BASE_PATH ?>/utilisateur/cv?nouveau=1" class="btn-sm primary">Créer un CV</a>
-                <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-sm outline">Créer un portfolio</a>
-            </div>
-        </div>
-        <?php elseif ($hasProfile): ?>
-        <div class="oj-summary">
-            <span class="oj-pill">Calculé à partir de <?= (int)$profile['nb_cv'] ?> CV et <?= (int)$profile['nb_pf'] ?> portfolio<?= $profile['nb_pf'] > 1 ? 's' : '' ?></span>
-            <?php if (!empty($advice)): ?><a href="#oj-conseils" class="oj-pill link">Conseils pour améliorer mon profil (<?= count($advice) ?>)</a><?php endif; ?>
-        </div>
-        <?php endif; ?>
-
-        <div class="oj-tabs" id="ojTabs">
-            <?php if ($hasProfile): ?><button type="button" class="oj-tab" data-tab="reco" onclick="ojTab('reco')">Pour moi <b data-live="cnt-reco"><?= $cnt['reco'] ?></b></button><?php endif; ?>
-            <button type="button" class="oj-tab" data-tab="toutes" onclick="ojTab('toutes')">Toutes <b data-live="cnt-toutes"><?= $cnt['toutes'] ?></b></button>
-            <button type="button" class="oj-tab" data-tab="enregistrees" onclick="ojTab('enregistrees')">Enregistrées <b id="cnt-enregistrees" data-live="cnt-enregistrees"><?= $cnt['enregistrees'] ?></b></button>
-            <button type="button" class="oj-tab" data-tab="masquees" onclick="ojTab('masquees')">Masquées <b id="cnt-masquees" data-live="cnt-masquees"><?= $cnt['masquees'] ?></b></button>
-        </div>
-
-        <div class="oj-toolbar">
-            <input type="text" id="ojSearch" placeholder="Rechercher un poste, un employeur, une ville…" oninput="ojFilter()">
-            <select id="ojContrat" onchange="ojFilter()">
-                <option value="">Tous les contrats</option>
-                <?php foreach (JOBS_CONTRATS as $c): ?><option value="<?= htmlspecialchars($c) ?>"><?= htmlspecialchars($c) ?></option><?php endforeach; ?>
-            </select>
-        </div>
-
-        <div id="ojList" data-live="ojList">
-        <?php foreach ($offers as $o):
-            $url   = ojSafeUrl($o['lien_source']);
-            $score = $o['score'];
-            $m     = $o['match'];
-            $left  = ojDaysLeft($o['date_limite']);
-            $niv   = $o['niveau_etudes'] !== null ? (JOBS_NIVEAUX[(int)$o['niveau_etudes']] ?? '') : '';
-            $ringCls = $score === null ? '' : ($o['eliminated'] ? 'low' : ($score >= JOBS_GOOD_SCORE ? 'good' : ($score >= 50 ? 'mid' : 'low')));
-            $search = jobsNorm(($o['titre'] ?? '') . ' ' . ($o['employeur'] ?? '') . ' ' . ($o['lieu'] ?? '') . ' ' . ($o['domaine'] ?? ''));
-            $isReco = $hasProfile && !$o['eliminated'] && $score !== null && $score >= JOBS_MIN_SCORE_RECO;
-        ?>
-        <article class="oj-card<?= $o['eliminated'] ? ' elim' : '' ?>" id="oj-<?= (int)$o['id'] ?>"
-                 data-id="<?= (int)$o['id'] ?>" data-tabs="<?= htmlspecialchars(implode(' ', $o['_tabs'])) ?>"
-                 data-contrat="<?= htmlspecialchars((string)$o['type_contrat']) ?>" data-search="<?= htmlspecialchars($search) ?>"
-                 data-lien="<?= htmlspecialchars($url) ?>" data-reco="<?= $isReco ? 1 : 0 ?>" data-action="<?= htmlspecialchars((string)$o['action']) ?>">
-            <?php if ($score !== null): ?>
-            <div class="oj-ring <?= $ringCls ?>" style="--p:<?= (int)$score ?>"><span><?= (int)$score ?>%</span></div>
-            <?php else: ?>
-            <div class="oj-ring none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div>
-            <?php endif; ?>
-
-            <div class="oj-body">
-                <h3 class="oj-title"><?= htmlspecialchars($o['titre']) ?></h3>
-                <div class="oj-meta">
-                    <?php if ($o['employeur']): ?><span><?= htmlspecialchars($o['employeur']) ?></span><?php endif; ?>
-                    <?php if ($o['lieu']): ?><span>📍 <?= htmlspecialchars($o['lieu']) ?></span><?php endif; ?>
-                    <?php if ($o['teletravail']): ?><span class="oj-chip">Télétravail</span><?php endif; ?>
-                    <?php if ($o['type_contrat']): ?><span class="oj-chip grey"><?= htmlspecialchars($o['type_contrat']) ?></span><?php endif; ?>
-                    <?php if ($niv && (int)$o['niveau_etudes'] > 0): ?><span class="oj-chip grey"><?= htmlspecialchars($niv) ?></span><?php endif; ?>
-                    <?php if ($left !== null): ?>
-                        <span class="oj-chip <?= $left <= 3 ? 'orange' : 'grey' ?>"><?= $left <= 0 ? 'Dernier jour' : ($left . ' jour' . ($left > 1 ? 's' : '') . ' restant' . ($left > 1 ? 's' : '')) ?></span>
-                    <?php endif; ?>
-                    <?php if ($o['source_nom']): ?><span class="oj-src">Source : <?= htmlspecialchars($o['source_nom']) ?></span><?php endif; ?>
-                </div>
-
-                <?php if ($o['eliminated'] && $m): ?>
-                    <div class="oj-why"><span class="oj-chip red">Non compatible</span> <span class="oj-note"><?= htmlspecialchars($m['raison_elim']) ?></span></div>
-                <?php elseif ($m): ?>
-                    <?php if ($m['raisons'] || $m['manquantes']): ?>
-                    <div class="oj-why">
-                        <?php foreach (array_slice($m['raisons'], 0, 3) as $r): ?><span class="oj-chip green">✓ <?= htmlspecialchars($r) ?></span><?php endforeach; ?>
-                        <?php foreach (array_slice($m['manquantes'], 0, 3) as $r): ?><span class="oj-chip orange">À renforcer : <?= htmlspecialchars($r) ?></span><?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-
-                <?php if (!empty($o['description'])):
-                    $snip = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$o['description']))); ?>
-                <p class="oj-snippet"><?= htmlspecialchars(mb_substr($snip, 0, 260)) . (mb_strlen($snip) > 260 ? '…' : '') ?></p>
-                <?php endif; ?>
-
-                <?php if ($o['description'] || $m): ?>
-                <details class="oj-more">
-                    <summary>Voir tous les détails<?= $m ? ' et le calcul' : '' ?></summary>
-                    <?php if ($o['description']): ?><p class="oj-desc"><?= nl2br(htmlspecialchars($o['description'])) ?></p><?php endif; ?>
-                    <?php if ($m): ?>
-                    <div class="oj-crit">
-                        <?php foreach ($critLabels as $k => $lab): $c = $m['criteres'][$k]; ?>
-                        <div class="oj-crit-row">
-                            <span><?= $lab ?></span>
-                            <?php if ($c['dispo']): ?>
-                                <span class="oj-bar"><i style="width:<?= $c['max'] > 0 ? (int)round($c['pts'] / $c['max'] * 100) : 0 ?>%"></i></span>
-                                <span class="oj-pts"><?= rtrim(rtrim(number_format($c['pts'], 1, ',', ''), '0'), ',') ?>/<?= (int)$c['max'] ?></span>
-                            <?php else: ?>
-                                <span class="oj-na">non comparé (information absente)</span>
-                            <?php endif; ?>
-                        </div>
-                        <?php endforeach; ?>
-                        <div class="oj-note">Fiabilité du calcul : <?= htmlspecialchars($m['confiance']) ?>. Les critères sans information ne font pas baisser le score.</div>
-                    </div>
-                    <?php endif; ?>
-                </details>
-                <?php endif; ?>
-
-                <div class="oj-actions">
-                    <?php if ($url): ?><button type="button" class="btn-sm primary" onclick="ojApply(<?= (int)$o['id'] ?>)">Postuler sur le site d'origine ↗</button><?php endif; ?>
-                    <button type="button" class="btn-sm outline" id="save-<?= (int)$o['id'] ?>" onclick="ojAct(<?= (int)$o['id'] ?>,'save')"><?= $o['action'] === 'enregistre' ? '★ Enregistrée' : '☆ Enregistrer' ?></button>
-                    <button type="button" class="btn-sm ghost" id="ign-<?= (int)$o['id'] ?>" onclick="ojAct(<?= (int)$o['id'] ?>,'ignore')"><?= $o['action'] === 'ignore' ? 'Remettre dans ma liste' : 'Masquer' ?></button>
-                </div>
-            </div>
-        </article>
-        <?php endforeach; ?>
-        </div>
-
-        <div class="oj-empty" id="ojEmpty" style="display:none"></div>
-
-        <?php if ($hasProfile && !empty($advice)): ?>
-        <section class="oj-section" id="oj-conseils">
-            <h2>Pour améliorer ton profil</h2>
-            <p class="oj-section-sub">Ces conseils viennent de ton CV, de tes portfolios et des offres actuellement disponibles.</p>
-            <div class="oj-advice">
-                <?php foreach ($advice as $a): ?>
-                <div class="oj-adv <?= $a['type'] === 'competence' ? 'skill' : '' ?>">
-                    <div>
-                        <div class="oj-adv-title"><?= htmlspecialchars($a['titre']) ?></div>
-                        <div class="oj-adv-text"><?= htmlspecialchars($a['texte']) ?></div>
-                    </div>
-                    <?php if (!empty($a['lien'])): ?><a class="btn-sm outline" href="<?= BASE_PATH . htmlspecialchars($a['lien']) ?>"><?= $a['lien'] === '/utilisateur/portfolios' ? 'Modifier mon portfolio' : 'Modifier mon CV' ?></a><?php endif; ?>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        </section>
-        <?php endif; ?>
-
-        <?php if (!empty($sources)): ?>
-        <section class="oj-section">
-            <h2>Sites à consulter</h2>
-            <p class="oj-section-sub">Sources d'offres suivies par la plateforme. Chaque lien s'ouvre sur le site d'origine.</p>
-            <div class="oj-sources">
-                <?php foreach ($sources as $s): $su = ojSafeUrl($s['url']); if (!$su) continue; ?>
-                <a class="oj-source" href="<?= htmlspecialchars($su) ?>" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($s['nom']) ?> ↗</a>
-                <?php endforeach; ?>
-            </div>
-        </section>
-        <?php endif; ?>
+    <!-- Détail d'une offre : panneau latéral -->
+    <div class="js-ov" id="jsOv" hidden>
+        <aside class="js-dr" role="dialog" aria-modal="true" aria-labelledby="jsDrT">
+            <div class="js-dr-h"><span id="jsDrT"></span><button type="button" class="js-x" data-close aria-label="Fermer">&times;</button></div>
+            <div class="js-dr-b" id="jsDrB"></div>
+            <div class="js-dr-f"><button type="button" class="js-save2" id="jsDrSave"></button><a class="js-voir" id="jsDrVoir" href="#" target="_blank" rel="noopener noreferrer nofollow">Voir l'offre</a></div>
+        </aside>
     </div>
 
 </div>
@@ -696,93 +633,153 @@ function refreshNotifBadge(){
 
 
 
-// ── OFFRES D'EMPLOI ──
-const OJ_API = BASE + '/api/utilisateur/offres-emploi/';
-const OJ_DEFAULT_TAB = '<?= $defaultTab ?>';
-const OJ_HAS_PROFILE = <?= $hasProfile ? 'true' : 'false' ?>;
-let ojCurrentTab = OJ_DEFAULT_TAB;
-// Actualisation automatique : nouvelles offres sans recharger la page
-if (window.PH_LIVE) {
-  PH_LIVE.watch({url: BASE + '/api/offres-emploi/live', every: 8, importEvery: 60});
-  document.addEventListener('live:updated', function(){ if (typeof ojFilter === 'function') ojFilter(); });
-}
+// ── OFFRES D'EMPLOI : moteur de recherche ──
+// 1) la base locale répond tout de suite ; 2) si la recherche n'a pas été faite récemment, la collecte (SerpApi) tourne
+// en arrière-plan et la liste se complète sans recharger la page (D-009).
+(function () {
+  var API = BASE + '/api/utilisateur/offres/', SAVE = BASE + '/api/utilisateur/offres-emploi/save';
+  var form = document.getElementById('jsForm'), qIn = document.getElementById('jsQ'), lieuIn = document.getElementById('jsLieu');
+  var paysIn = document.getElementById('jsPays'), dateIn = document.getElementById('jsDate'), typeIn = document.getElementById('jsType'), whereIn = document.getElementById('jsWhere');
+  var list = document.getElementById('jsList'), status = document.getElementById('jsStatus'), more = document.getElementById('jsMore'), savedBtn = document.getElementById('jsSavedBtn');
+  var ov = document.getElementById('jsOv'), drT = document.getElementById('jsDrT'), drB = document.getElementById('jsDrB'), drSave = document.getElementById('jsDrSave'), drVoir = document.getElementById('jsDrVoir');
+  var S = { offers: [], total: 0, page: 1, seq: 0, savedMode: false, current: null };
+  try { var lp = localStorage.getItem('ph_jobs_pays'); if (lp && paysIn.querySelector('option[value="' + lp + '"]')) { paysIn.value = lp; } } catch (e) {}
 
-function ojNorm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-
-function ojTab(t){
-  ojCurrentTab = t;
-  document.querySelectorAll('.oj-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === t); });
-  ojFilter();
-}
-
-function ojFilter(){
-  const q = ojNorm(document.getElementById('ojSearch').value.trim());
-  const c = document.getElementById('ojContrat').value;
-  let shown = 0;
-  document.querySelectorAll('#ojList .oj-card').forEach(function(card){
-    const tabs = (card.dataset.tabs || '').split(' ');
-    const ok = tabs.indexOf(ojCurrentTab) !== -1
-      && (!q || (card.dataset.search || '').indexOf(q) !== -1)
-      && (!c || card.dataset.contrat === c);
-    card.style.display = ok ? '' : 'none';
-    if (ok) shown++;
-  });
-  const empty = document.getElementById('ojEmpty');
-  if (shown === 0) {
-    let msg = 'Aucune offre ne correspond à ta recherche.';
-    if (!q && !c) {
-      if (ojCurrentTab === 'reco') msg = 'Aucune offre ne correspond encore assez à ton profil. Consulte l\'onglet « Toutes » ou complète ton CV et ton portfolio avec les conseils ci-dessous.';
-      else if (ojCurrentTab === 'enregistrees') msg = 'Tu n\'as enregistré aucune offre pour l\'instant.';
-      else if (ojCurrentTab === 'masquees') msg = 'Aucune offre masquée.';
-      else msg = 'Aucune offre disponible pour le moment. Reviens bientôt.';
-    }
-    empty.textContent = msg; empty.style.display = 'block';
-  } else empty.style.display = 'none';
-}
-
-async function ojPost(action, id){
-  const fd = new FormData(); fd.append('offer_id', id);
-  const r = await fetch(OJ_API + action, { method:'POST', body: fd, credentials:'same-origin', headers:{'X-Requested-With':'XMLHttpRequest'} });
-  try { return await r.json(); } catch(e){ return {success:false, message:'Réponse invalide.'}; }
-}
-
-function ojApply(id){
-  const card = document.getElementById('oj-' + id);
-  const url = card ? card.dataset.lien : '';
-  if (!url) return;
-  window.open(url, '_blank', 'noopener');      // ouverture immédiate (évite le blocage des pop-ups)
-  ojPost('click', id);                          // comptage du clic, sans attendre
-}
-
-function ojUpdateCounts(){
-  ['enregistrees','masquees'].forEach(function(t){
-    const n = document.querySelectorAll('#ojList .oj-card[data-tabs~="' + t + '"]').length;
-    const el = document.getElementById('cnt-' + t); if (el) el.textContent = n;
-  });
-}
-
-async function ojAct(id, action){
-  const j = await ojPost(action, id);
-  if (!j.success) { alert(j.message || 'Action impossible.'); return; }
-  const card = document.getElementById('oj-' + id);
-  const st = j.statut || '';
-  card.dataset.action = st;
-  const tabs = new Set((card.dataset.tabs || '').split(' ').filter(Boolean));
-  tabs.delete('enregistrees'); tabs.delete('masquees');
-  if (st === 'ignore') { tabs.delete('toutes'); tabs.delete('reco'); tabs.add('masquees'); }
-  else {
-    tabs.add('toutes');
-    if (st === 'enregistre') tabs.add('enregistrees');
-    if (card.dataset.reco === '1') tabs.add('reco');
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function ago(d) {
+    if (!d) { return ''; }
+    var days = Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
+    if (days <= 0) { return 'aujourd’hui'; } if (days === 1) { return 'il y a un jour'; } if (days < 30) { return 'il y a ' + days + ' jours'; }
+    var m = Math.floor(days / 30); return m <= 1 ? 'il y a un mois' : 'il y a ' + m + ' mois';
   }
-  card.dataset.tabs = Array.from(tabs).join(' ');
-  document.getElementById('save-' + id).textContent = st === 'enregistre' ? '★ Enregistrée' : '☆ Enregistrer';
-  document.getElementById('ign-' + id).textContent = st === 'ignore' ? 'Remettre dans ma liste' : 'Masquer';
-  ojUpdateCounts();
-  ojFilter();
-}
+  function params(extra) {
+    var p = 'q=' + encodeURIComponent(qIn.value.trim()) + '&lieu=' + encodeURIComponent(lieuIn.value.trim()) + '&pays=' + encodeURIComponent(paysIn.value);
+    return extra ? p + '&' + extra : p;
+  }
+  function visible(o) {
+    var days = +dateIn.value, t = typeIn.value, w = whereIn.value, c = norm(o.contrat);
+    if (days && o.publie && (Date.now() - new Date(o.publie + 'T00:00:00').getTime()) / 864e5 > days) { return false; }
+    if (t === 'plein' && c.indexOf('plein') < 0 && c.indexOf('full') < 0) { return false; }
+    if (t === 'partiel' && c.indexOf('partiel') < 0 && c.indexOf('part') < 0) { return false; }
+    if (t === 'stage' && c.indexOf('stage') < 0 && c.indexOf('intern') < 0) { return false; }
+    if (t === 'cdd' && c.indexOf('cdd') < 0 && c.indexOf('contrat') < 0) { return false; }
+    if (w === 'remote' && !o.teletravail) { return false; }
+    if (w === 'site' && o.teletravail) { return false; }
+    return true;
+  }
+  var COLORS = ['#8bc34a', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#ef4444', '#0ea5e9', '#a855f7'];
+  function logo(o) {
+    var name = (o.employeur || o.titre || '?').trim(), col = COLORS[(name.charCodeAt(0) || 0) % COLORS.length];
+    var ch = esc(name.charAt(0).toUpperCase());
+    if (!o.logo) { return '<span class="js-logo js-logo--l" style="background:' + col + '">' + ch + '</span>'; }
+    // logo introuvable : la pastille de couleur avec l'initiale le remplace
+    return '<span class="js-logo" data-l="' + ch + '" data-c="' + col + '"><img src="' + esc(o.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer"'
+      + ' onerror="var p=this.parentNode;p.className=\'js-logo js-logo--l\';p.style.background=p.getAttribute(\'data-c\');p.textContent=p.getAttribute(\'data-l\')"></span>';
+  }
+  var STAR = '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  var PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  var DOC = '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';
+  var CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function card(o) {
+    return '<article class="js-card" data-id="' + o.id + '" tabindex="0">' + logo(o)
+      + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>'
+      + (o.resume ? '<p class="js-res">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
+      + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
+      + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(ago(o.publie)) + '</span></div></div>'
+      + '<button type="button" class="js-star' + (o.saved ? ' on' : '') + '" data-star aria-pressed="' + (o.saved ? 'true' : 'false') + '" aria-label="Sauvegarder l’offre">' + STAR + '</button></article>';
+  }
+  /** Comme cv.fr : un filtre n'apparaît que si les offres affichées portent cette information (type de contrat, télétravail). */
+  function chips() {
+    var hasType = S.offers.some(function (o) { return !!o.contrat; }), hasRemote = S.offers.some(function (o) { return o.teletravail; });
+    typeIn.parentNode.hidden = !hasType; whereIn.parentNode.hidden = !hasRemote;
+    if (!hasType) { typeIn.value = ''; } if (!hasRemote) { whereIn.value = ''; }
+  }
+  function render() {
+    chips();
+    var shown = S.offers.filter(visible);
+    list.innerHTML = shown.map(card).join('');
+    if (!shown.length && !status.textContent) {
+      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>';
+    }
+    more.hidden = S.savedMode || S.offers.length >= S.total;
+  }
+  function load(page, then) {
+    var my = ++S.seq;
+    S.savedMode = false; savedBtn.setAttribute('aria-pressed', 'false'); savedBtn.classList.remove('on');
+    if (page === 1) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div><div class="js-skel"></div>'; }
+    return fetch(API + 'recherche?' + params('page=' + page), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (my !== S.seq) { return; }
+      S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []);
+      status.textContent = '';
+      render();
+      if (then) { then(d); }
+    }).catch(function () { if (my === S.seq) { list.innerHTML = '<div class="js-empty">Impossible de charger les offres. Vérifiez votre connexion.</div>'; } });
+  }
+  function collect() {
+    var my = S.seq;
+    status.innerHTML = '<span class="js-spin"></span> Recherche d’offres supplémentaires sur Internet…';
+    fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ q: qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (my !== S.seq) { return; }
+        status.textContent = '';
+        if (d && d.offers) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; render(); }
+      }).catch(function () { if (my === S.seq) { status.textContent = ''; render(); } });
+  }
+  function run() {
+    try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
+    load(1, function (d) { if (d.stale) { collect(); } });   // même sans mot-clé : offres de tout métier du pays
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  paysIn.addEventListener('change', run);
+  [dateIn, typeIn, whereIn].forEach(function (el) { el.addEventListener('change', render); });
+  more.addEventListener('click', function () { load(S.page + 1); });
+  savedBtn.addEventListener('click', function () {
+    if (S.savedMode) { run(); return; }
+    var my = ++S.seq; S.savedMode = true; savedBtn.setAttribute('aria-pressed', 'true'); savedBtn.classList.add('on'); status.textContent = '';
+    fetch(API + 'enregistrees', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (my !== S.seq) { return; } S.offers = d.offers || []; S.total = S.offers.length; render();
+    });
+  });
 
-ojTab(OJ_DEFAULT_TAB);
+  function find(id) { for (var i = 0; i < S.offers.length; i++) { if (S.offers[i].id === id) { return S.offers[i]; } } return null; }
+  function toggleSave(o) {
+    var fd = new FormData(); fd.append('offer_id', o.id);
+    return fetch(SAVE, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.success) { o.saved = d.statut === 'enregistre'; render(); paintDrawer(); }
+    });
+  }
+  function paintDrawer() {
+    var o = S.current; if (!o) { return; }
+    drSave.innerHTML = STAR + (o.saved ? 'Sauvegardée' : 'Sauvegarder'); drSave.classList.toggle('on', o.saved);
+  }
+  function openDrawer(o) {
+    S.current = o;
+    drT.textContent = o.titre;
+    drB.innerHTML = '<div class="js-dr-top">' + logo(o) + '<div><h2>' + esc(o.titre) + '</h2><p class="js-emp">' + esc(o.employeur) + '</p></div></div>'
+      + '<ul class="js-dr-meta">' + (o.lieu ? '<li>' + PIN + esc(o.lieu) + '</li>' : '') + (o.contrat ? '<li>' + DOC + esc(o.contrat) + '</li>' : '') + '<li>' + CLOCK + esc(ago(o.publie)) + '</li></ul>'
+      + '<div class="js-desc">' + esc(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>';
+    if (o.lien) { drVoir.href = o.lien; drVoir.hidden = false; } else { drVoir.hidden = true; }
+    paintDrawer();
+    ov.hidden = false; document.body.style.overflow = 'hidden';
+    setTimeout(function () { ov.classList.add('open'); }, 10);
+  }
+  function closeDrawer() { ov.classList.remove('open'); document.body.style.overflow = ''; setTimeout(function () { ov.hidden = true; }, 200); S.current = null; }
+  list.addEventListener('click', function (e) {
+    var c = e.target.closest('.js-card'); if (!c) { return; }
+    var o = find(+c.getAttribute('data-id')); if (!o) { return; }
+    if (e.target.closest('[data-star]')) { toggleSave(o); return; }
+    openDrawer(o);
+  });
+  list.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList.contains('js-card')) { var o = find(+e.target.getAttribute('data-id')); if (o) { openDrawer(o); } } });
+  drSave.addEventListener('click', function () { if (S.current) { toggleSave(S.current); } });
+  drVoir.addEventListener('click', function () { if (S.current) { var fd = new FormData(); fd.append('offer_id', S.current.id); fetch(BASE + '/api/utilisateur/offres-emploi/click', { method: 'POST', body: fd }); } });
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-close]')) { closeDrawer(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) { closeDrawer(); } });
+
+  run();
+})();
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 </body>

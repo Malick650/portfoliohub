@@ -108,6 +108,11 @@ Route::middleware(['auth', 'throttle:api'])->group(function () {
     Route::get('/utilisateur/lettres/{id}/print', [User\LetterController::class, 'print'])->whereNumber('id')->name('lettres.print');
     Route::post('/api/utilisateur/lettres/create', [User\LetterApiController::class, 'create'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
+    // Moteur de recherche d'offres (base locale immédiate, puis collecte SerpApi limitée par utilisateur)
+    Route::get('/api/utilisateur/offres/recherche', [User\JobSearchController::class, 'search'])->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware('throttle:6,1');
+    Route::get('/api/utilisateur/offres/enregistrees', [User\JobSearchController::class, 'saved'])->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/lettres/ai/rewrite', [User\LetterApiController::class, 'rewrite'])->middleware(['throttle:30,10', \App\Http\Middleware\LimitRequestSize::class.':32']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
     Route::post('/api/utilisateur/lettres/cv-import', [User\LetterApiController::class, 'cvImport'])->middleware(['throttle:10,1', \App\Http\Middleware\LimitRequestSize::class.':6144']);
 Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 'photo'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':1024']);

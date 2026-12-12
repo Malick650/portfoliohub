@@ -38,11 +38,16 @@
   /* ───────────────────────────── utilitaires ───────────────────────────── */
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+  /** Icône SVG constante du fichier (jamais de texte saisi) : analysée en XML puis importée, sans insertion de HTML. */
+  function svgInto(n, s) {
+    if (String(s).indexOf('xmlns=') < 0) { s = String(s).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); }
+    try { var d = new window.DOMParser().parseFromString(s, 'image/svg+xml').documentElement; if (d && d.nodeName.toLowerCase() === 'svg') { n.appendChild(doc.importNode(d, true)); } } catch (e) { /* icône omise */ }
+  }
   function el(tag, attrs, kids) {
     var n = doc.createElement(tag), k;
     for (k in (attrs || {})) {
       if (!Object.prototype.hasOwnProperty.call(attrs, k)) { continue; }
-      if (k === 'text') { n.textContent = attrs[k]; } else if (attrs[k] === true) { n.setAttribute(k, ''); } else if (attrs[k] !== false && attrs[k] != null) { n.setAttribute(k, attrs[k]); }
+      if (k === 'text') { n.textContent = attrs[k]; } else if (k === 'html') { svgInto(n, attrs[k]); } else if (attrs[k] === true) { n.setAttribute(k, ''); } else if (attrs[k] !== false && attrs[k] != null) { n.setAttribute(k, attrs[k]); }
     }
     (kids || []).forEach(function (c) { if (c) { n.appendChild(c); } });
     return n;
@@ -299,7 +304,7 @@
 
   /* ───────────────────────────── état d'enregistrement ───────────────────────────── */
   var statusEl = $('#leStatus'), statusT = statusEl ? $('.le-status-t', statusEl) : null, saveBtn = $('#leSave');
-  var dirty = false, saving = false, saveTimer = null, retryTimer = null, failed = 0;
+  var dirty = false, saving = false, saveTimer = null, retryTimer = null, failed = 0, dirtySince = 0;
   function setStatus(state, text) {
     if (!statusEl) { return; }
     statusEl.setAttribute('data-state', state); statusEl.setAttribute('title', text);
@@ -315,7 +320,7 @@
   function save(manual, keepalive) {
     clearTimeout(saveTimer); clearTimeout(retryTimer);
     if (RO || saving || (!dirty && !manual)) { return Promise.resolve(); }
-    saving = true; dirty = false;
+    saving = true; dirty = false; dirtySince = 0;
     setStatus('saving', 'Enregistrement…');
     if (saveBtn) { saveBtn.disabled = true; }
     return api('POST', URLS.save, collect(), { keepalive: !!keepalive }).then(function (r) {
@@ -343,8 +348,10 @@
   function markDirty() {
     dirty = true;
     if (!saving) { setStatus('dirty', 'Non enregistré'); }
+    // Comme cv.fr : envoi 400 ms après la dernière frappe, et au plus tard 1,2 s après la première modification même si l'on tape sans arrêt.
+    var now = Date.now(); if (!dirtySince) { dirtySince = now; }
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { save(false); }, 1500);
+    saveTimer = setTimeout(function () { save(false); }, Math.max(0, Math.min(400, 1200 - (now - dirtySince))));
   }
   if (saveBtn) { saveBtn.addEventListener('click', function () { save(true); }); }
   if (statusEl) { statusEl.addEventListener('click', function () { if (statusEl.getAttribute('data-state') === 'error') { save(true); } }); }
@@ -396,6 +403,7 @@
     nb.onload = function () {
       nb.onload = null;
       try { nb.contentWindow.scrollTo(0, y); } catch (e) { /* ignoré */ }
+      try { pvDecorate(nb.contentDocument); } catch (e) { /* aperçu sans liaison : rien de grave */ }
       nb.classList.add('is-front'); nb.removeAttribute('aria-hidden'); nb.removeAttribute('tabindex');
       old.classList.remove('is-front'); old.setAttribute('aria-hidden', 'true'); old.setAttribute('tabindex', '-1');
       front = nb; back = old;
@@ -420,7 +428,7 @@
       if (seq === pvSeq && prevErr) { prevErr.hidden = false; }
     });
   }
-  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 350); }
+  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 180); }
 
   /* ───────────────────────────── annuler / rétablir ───────────────────────────── */
   var hist = [], hi = -1, recTimer = null, restoring = false, undoAll = $('#leUndoAll'), redoAll = $('#leRedoAll');
@@ -1150,6 +1158,153 @@
   }
   // Un champ qui reçoit le focus dans une rubrique repliée (ex. l'assistant) la déplie
   root.addEventListener('focusin', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-f')) { openSecOf(e.target); } });
+
+  /* ───────────── liaison formulaire ⇄ aperçu (comme cv.fr) ─────────────
+     Champ qui a le curseur → le morceau de lettre correspondant est encadré dans l'aperçu (paragraphe exact pour le texte).
+     Survol d'un morceau de l'aperçu → cadre léger ; clic → le champ correspondant reçoit le curseur (rubrique dépliée). */
+  var PV_MAP = [
+    ['.lt-name', ['sender.prenom', 'sender.nom']], ['.lt-jobtitle', ['sender.poste']], ['.lt-photo', ['sender.photo']],
+    ['.lt-contact', ['sender.email', 'sender.telephone', 'sender.adresse', 'sender.cp', 'sender.ville']],
+    ['.lt-recipient', ['recipient.entreprise', 'recipient.nom', 'recipient.fonction', 'recipient.adresse', 'recipient.cp', 'recipient.ville']],
+    ['.lt-place', ['lieu', 'date']], ['.lt-subject', ['objet']], ['.lt-salut', ['salutation']], ['.lt-body', ['body']], ['.lt-sign', ['signature.image']]
+  ];
+  var pvFocus = '';
+  function pvDoc() { try { return front.contentDocument; } catch (e) { return null; } }
+  function pvSelFor(path) { for (var i = 0; i < PV_MAP.length; i++) { if (PV_MAP[i][1].indexOf(path) >= 0) { return PV_MAP[i][0]; } } return ''; }
+  /** Index du paragraphe (séparés par une ligne vide) où se trouve le curseur du texte. */
+  function bodyParaAt(pos) { var before = (fields.body ? fields.body.value : '').slice(0, pos); return (before.match(/\n{2,}/g) || []).length; }
+  function pvHighlight() {
+    var d = pvDoc(); if (!d) { return; }
+    Array.prototype.forEach.call(d.querySelectorAll('.ph-hl'), function (n) { n.classList.remove('ph-hl'); });
+    var sel = pvFocus ? pvSelFor(pvFocus) : ''; if (!sel) { return; }
+    var t = d.querySelector(sel); if (!t) { return; }
+    if (pvFocus === 'body' && fields.body) { var kids = t.children, k = kids[Math.min(bodyParaAt(fields.body.selectionStart || 0), kids.length - 1)]; if (k) { t = k; } }
+    t.classList.add('ph-hl');
+    try { var r = t.getBoundingClientRect(), wh = d.defaultView.innerHeight; if (r.top < 0 || r.bottom > wh) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e) { /* ignoré */ }
+  }
+  function pvDecorate(d) {
+    if (!d || !d.body || d.getElementById('phPvLink')) { pvHighlight(); return; }
+    var st = d.createElement('style'); st.id = 'phPvLink';
+    st.textContent = '[data-ph-pick]{cursor:pointer;border-radius:3px;transition:box-shadow .12s,background-color .12s}'
+      + '[data-ph-pick]:hover{box-shadow:0 0 0 1.5px rgba(23,61,255,.45);background-color:rgba(23,61,255,.04)}'
+      + '.ph-hl{box-shadow:0 0 0 1.5px #173dff!important;background-color:rgba(23,61,255,.06)!important;border-radius:3px}'
+      + '@media print{[data-ph-pick]{box-shadow:none!important;background:none!important}}';
+    d.head.appendChild(st);
+    PV_MAP.forEach(function (m) { Array.prototype.forEach.call(d.querySelectorAll(m[0]), function (n) { n.setAttribute('data-ph-pick', m[1][0]); }); });
+    d.addEventListener('click', function (e) {
+      var n = e.target, pick = null, para = -1;
+      while (n && n.nodeType === 1) {
+        if (n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('lt-body')) { para = Array.prototype.indexOf.call(n.parentNode.children, n); }
+        if (n.getAttribute('data-ph-pick')) { pick = n.getAttribute('data-ph-pick'); break; }
+        n = n.parentNode;
+      }
+      if (!pick) { return; }
+      e.preventDefault();
+      if (pick === 'sender.photo') { var pa = $('#lePhotoAdd'); if (pa) { openSecOf(pa); pa.focus(); } return; }
+      if (pick === 'signature.image') { var sb = $('#leSigBox'); if (sb) { openSecOf(sb); sb.scrollIntoView({ block: 'center' }); sb.focus(); } return; }
+      var f = fields[pick]; if (!f) { return; }
+      openSecOf(f);
+      try { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { f.scrollIntoView(); }
+      f.focus();
+      if (pick === 'body' && para >= 0) {   // curseur au début du paragraphe cliqué
+        var parts = f.value.split(/(\n{2,})/), pos = 0, i;
+        for (i = 0; i < parts.length && i < para * 2; i++) { pos += parts[i].length; }
+        try { f.setSelectionRange(pos, pos); } catch (x) { /* ignoré */ }
+      }
+      pvFocus = pick; pvHighlight();
+    });
+    pvHighlight();
+  }
+  // Premier aperçu chargé par la page elle-même (avant tout échange d'iframes)
+  [frameA, frameB].forEach(function (fr) {
+    if (!fr) { return; }
+    fr.addEventListener('load', function () { try { pvDecorate(fr.contentDocument); } catch (e) { /* ignoré */ } });
+    try { if (fr.contentDocument && fr.contentDocument.readyState === 'complete') { pvDecorate(fr.contentDocument); } } catch (e) { /* ignoré */ }
+  });
+  root.addEventListener('focusin', function (e) { var p = e.target && e.target.getAttribute && e.target.getAttribute('data-f'); if (p && pvSelFor(p)) { pvFocus = p; pvHighlight(); } });
+  root.addEventListener('focusout', function () { setTimeout(function () { var a = doc.activeElement, p = a && a.getAttribute && a.getAttribute('data-f'); if (!p || !pvSelFor(p)) { pvFocus = ''; pvHighlight(); } }, 0); });
+  if (fields.body) { ['keyup', 'click', 'select'].forEach(function (ev) { fields.body.addEventListener(ev, function () { if (pvFocus === 'body') { pvHighlight(); } }); }); }
+
+  /* ───────────── « Personnaliser avec l'IA » sur une phrase sélectionnée (comme cv.fr) ───────────── */
+  var AIM = [
+    ['Définir le ton', 'tone', [['formel', 'Plus formel'], ['amical', 'Plus amical'], ['enthousiasme', 'Ajouter de l’enthousiasme'], ['confiant', 'Paraître plus confiant(e)'], ['simple', 'Utiliser un langage plus simple']]],
+    ['Améliorer le contenu', 'spark', [['etudes', 'Mettre l’accent sur le parcours éducatif'], ['experience', 'Mettre l’accent sur l’expérience professionnelle'], ['competences', 'Mettre l’accent sur les compétences et les réalisations'], ['valeurs', 'Mettre l’accent sur les valeurs personnelles']]],
+    ['Ajuster la longueur', 'ruler', [['court', 'Raccourcir'], ['long', 'Ajouter plus de détails']]]
+  ];
+  var AIM_IC = {
+    tone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+    ruler: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="8" width="19" height="8" rx="1"/><path d="M6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>'
+  };
+  var aim = null, aimSel = null, aimBusy = false;
+  function aimClose() { if (aim) { aim.parentNode.removeChild(aim); aim = null; } }
+  function aimOpen(x, y) {
+    aimClose();
+    aim = el('div', { class: 'le-aim', role: 'menu', 'aria-label': 'Personnaliser avec l’IA' }, [el('div', { class: 'le-aim-h', text: 'Personnaliser avec l’IA' })]);
+    AIM.forEach(function (g) {
+      var sub = el('div', { class: 'le-aim-sub', hidden: 'hidden' });
+      var head = el('button', { type: 'button', class: 'le-aim-g', 'aria-expanded': 'false' }, [el('span', { class: 'le-aim-ic', html: AIM_IC[g[1]] }), el('span', { text: g[0] }), el('span', { class: 'le-aim-chev', html: AIM_IC.chev })]);
+      head.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      head.addEventListener('click', function () {
+        var open = sub.hidden;
+        Array.prototype.forEach.call(aim.querySelectorAll('.le-aim-sub'), function (s) { s.hidden = true; });
+        Array.prototype.forEach.call(aim.querySelectorAll('.le-aim-g'), function (b) { b.setAttribute('aria-expanded', 'false'); });
+        sub.hidden = !open; head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        aimPlace(x, y);
+      });
+      g[2].forEach(function (o) {
+        var b = el('button', { type: 'button', class: 'le-aim-o', role: 'menuitem', 'data-aim': o[0], text: o[1] });
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function () { aimRun(o[0]); });
+        sub.appendChild(b);
+      });
+      aim.appendChild(head); aim.appendChild(sub);
+    });
+    doc.body.appendChild(aim); aimPlace(x, y);
+  }
+  function aimPlace(x, y) {
+    if (!aim) { return; }
+    var w = aim.offsetWidth, h = aim.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    aim.style.left = clamp(x, 8, vw - w - 8) + 'px';
+    aim.style.top = (y + h + 12 > vh ? Math.max(8, y - h - 12) : y + 12) + 'px';
+  }
+  function aimRun(action) {
+    var f = fields.body; if (!f || !aimSel || aimBusy || !URLS.rewrite) { return; }
+    var s = aimSel, text = f.value.slice(s[0], s[1]);
+    aimBusy = true; if (aim) { aim.classList.add('is-busy'); }
+    api('POST', URLS.rewrite, { text: text, action: action, langue: S.langue, poste: fv('sender.poste') || fv('ctx.poste') }).then(function (r) {
+      aimBusy = false; aimClose();
+      if (!(r.ok && r.data && r.data.success && r.data.text)) {
+        toast(r.status === 429 ? 'Trop de demandes en peu de temps. Réessayez dans quelques minutes.' : ((r.data && (r.data.error || r.data.message)) || 'L’IA n’a pas pu répondre. Réessayez.'), 'error'); return;
+      }
+      if (f.value.slice(s[0], s[1]) !== text) { toast('Le texte a changé entre-temps : sélectionnez de nouveau la phrase.', 'error'); return; }
+      var next = f.value.slice(0, s[0]) + r.data.text + f.value.slice(s[1]);
+      if (next.length > MAXB) { toast('Le texte dépasserait ' + MAXB + ' caractères.', 'error'); return; }
+      undoBody = f.value; f.value = next; updateCount(); if (undoBtn) { undoBtn.hidden = false; }
+      changed();
+      try { f.focus(); f.setSelectionRange(s[0], s[0] + r.data.text.length); } catch (x) { /* ignoré */ }
+      toast('Passage réécrit. « Revenir au texte précédent » pour annuler.', 'success');
+    }, function () { aimBusy = false; aimClose(); toast('Connexion perdue. Réessayez.', 'error'); });
+  }
+  if (fields.body) {
+    var aimCheck = function (e) {
+      var f = fields.body, a = f.selectionStart, b = f.selectionEnd;
+      if (b - a < 8 || !f.value.slice(a, b).trim()) { aimSel = null; if (!aimBusy) { aimClose(); } return; }
+      if (aimSel && aimSel[0] === a && aimSel[1] === b && aim) { return; }
+      aimSel = [a, b];
+      var r = f.getBoundingClientRect(), x = e && e.clientX ? e.clientX : r.left + 24, y = e && e.clientY ? e.clientY : r.top + 40;
+      aimOpen(x, y);
+    };
+    fields.body.addEventListener('mouseup', function (e) { setTimeout(function () { aimCheck(e); }, 0); });
+    fields.body.addEventListener('keyup', function (e) { if (e.shiftKey || e.key === 'Shift') { aimCheck(null); } });
+    doc.addEventListener('mousedown', function (e) { if (aim && !aim.contains(e.target) && e.target !== fields.body) { aimClose(); } });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aim) { aimClose(); } });
+    window.addEventListener('scroll', function () { if (aim && !aimBusy) { aimClose(); } }, true);
+    var hint = $('#leAimHint'), hintX = $('#leAimHintX');
+    try { if (hint && window.localStorage.getItem('ph_le_aimhint') === '0') { hint.hidden = true; } } catch (e) { /* ignoré */ }
+    if (hintX) { hintX.addEventListener('click', function () { hint.hidden = true; try { window.localStorage.setItem('ph_le_aimhint', '0'); } catch (e) { /* ignoré */ } }); }
+  }
 
   // Pont pour la barre d'outils copiée du CV (letter-toolbar.js)
   window.PHLetter = {
