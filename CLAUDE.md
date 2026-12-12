@@ -60,7 +60,10 @@ aucun secret (valeur du `.env`, clé, mot de passe) ni donnée personnelle de la
   et qu'aucune valeur secrète du `.env` n'apparaît dans les fichiers ajoutés (comparaison sans affichage).
 - La documentation mise à jour va dans les mêmes commits que le code. Fusion dans `main` seulement si la vérification automatique (`.github/workflows/tests.yml`) est verte.
 - Étiquette `vX.Y.Z` à chaque mise en production. Retour arrière par `git revert` ou redéploiement d'une étiquette ; jamais de `push --force` sur `main` sans accord.
-- Ne jamais demander ni manipuler les identifiants GitHub : la connexion se fait par `gh auth login`, lancée par l'utilisateur.
+- Ne jamais demander ni manipuler les identifiants GitHub : la connexion se fait par `gh auth login`, lancée par l'utilisateur (compte `Malick650`, déjà connecté le 12/12/2026).
+- Sur ce poste, avant toute commande `git` / `gh` : recharger le PATH et neutraliser `SSL_CERT_FILE` (variable invalide, P-19) :
+  `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); $env:SSL_CERT_FILE = $null`.
+  Messages de commit : passer par un fichier (`git commit -F <fichier>`), un here-string PowerShell n'est pas transmis.
 
 ## Base de production et poste local (D-031) — à lire avant de lancer une commande
 

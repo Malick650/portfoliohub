@@ -20,6 +20,23 @@
 
 ---
 
+## 12/12/2026 — Dépôt GitHub créé (privé) et première vérification automatique
+
+- **Demande** : prendre en charge la publication ; le propriétaire se connecte quand c'est nécessaire.
+- **Changements** :
+  - connexion GitHub : `gh auth login` (flux par code) lancé dans le terminal du propriétaire, autorisation donnée par lui sur github.com (compte `Malick650`) ;
+    premier essai bloqué par P-19 (`SSL_CERT_FILE` pointe vers un fichier absent), contourné en neutralisant la variable pour la commande seulement ;
+  - Git configuré globalement : nom « CHECK Malick », adresse masquée `173900586+Malick650@users.noreply.github.com`, `gh auth setup-git` ;
+  - `README.md` : liens du badge complétés avec `Malick650` ;
+  - premier commit `a5f2c9e` « chore: première version publiée de PortfolioHub (Laravel 12) » (575 fichiers) ; dépôt **privé** `Malick650/portfoliohub` créé et `main` envoyée.
+- **Fichiers** : `README.md` ; documentation : `docs/ETAT_ACTUEL.md` (P-11, P-16, P-18, P-19, P-20, vérification automatique), `CLAUDE.md` (commandes git/gh sur ce poste), `docs/JOURNAL.md`.
+- **Décisions** : aucune nouvelle (application de D-033).
+- **Tests lancés** : avant le commit, contrôle des fichiers indexés (575, aucun fichier interdit) et des secrets (0 alerte). Vérification automatique GitHub n° 48970938148 :
+  **rouge** — tests PHP 1301 réussis / 0 échoué ; tests JavaScript : 8 fichiers sur 10 réussis, échecs dans `secopts.test.cjs` et `situation.test.cjs` (P-20).
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : le dépôt reste privé et sans étiquette `v1.0.0` tant que la vérification n'est pas verte (D-033) — décision du propriétaire demandée
+  (enquêter et corriger P-20, ou publier quand même) ; P-18 et P-19 à décider.
+
 ## 12/12/2026 — Préparation de la publication sur GitHub
 
 - **Demande** : publier automatiquement le projet sur GitHub, de façon professionnelle, pour pouvoir revenir à une version précédente et le présenter sur le portfolio
