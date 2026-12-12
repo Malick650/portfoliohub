@@ -164,11 +164,13 @@ tr:hover td{background:rgba(67,97,238,.02)}
     .abtn svg{width:14px!important;height:14px!important}
 }
 </style>
+<?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
+<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}</style><?php endif; ?>
 </head>
-<body>
-<?php adminSidebar($activePage,$navItems ?? [],$adminInitials,$adminAvatar,$adminName,$adminEmail,$adminId,$totalNotifs); ?>
+<body<?= $phEmbed ? ' class="ph-embed"' : '' ?>>
+<?php if (! $phEmbed) { adminSidebar($activePage,$navItems ?? [],$adminInitials,$adminAvatar,$adminName,$adminEmail,$adminId,$totalNotifs); } ?>
 <div class="main">
-<?php adminTopbar('Moyens de paiement','Administration &rsaquo; Moyens de paiement',$totalNotifs,$adminInitials,$adminAvatar,$adminName); ?>
+<?php if (! $phEmbed) { adminTopbar('Moyens de paiement','Administration &rsaquo; Moyens de paiement',$totalNotifs,$adminInitials,$adminAvatar,$adminName); } ?>
 <div class="content">
 
     <!-- Sandbox test numbers — visible seulement si au moins un moyen est en mode Sandbox -->
