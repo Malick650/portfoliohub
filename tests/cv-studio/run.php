@@ -1671,7 +1671,7 @@ group('Barre du bas du téléphone — pilule de verre, arche qui glisse (#56)',
     ok(str_contains($css, '.phs-bar, .phs-bar *, .phs-sheet'), 'mouvement réduit : plus aucune animation de la barre');
     ok(str_contains($css, 'translateY(calc(100% + 24px + env(safe-area-inset-bottom'), 'clavier ouvert : la pilule flottante sort entièrement de l\'écran');
     ok(! preg_match('/#(00ff|0f0|10b981|22c55e|0b0f|111827|0f172a)\w*/i', substr($css, (int) strpos($css, 'Barre du bas = pilule'), 6000)), 'aucune couleur étrangère au site (ni vert, ni fond sombre) dans la nouvelle barre');
-    ok(preg_match('/--phs-bar-h: 72px/', $css) === 1 && substr_count($css, 'var(--phs-bar-h)') >= 4, 'hauteur réservée en bas de page recalculée (toasts, bouton « + », page Support)');
+    ok(preg_match('/:root \{ --phs-bar-h: 64px; \}/', $css) === 1 && substr_count($css, 'var(--phs-bar-h)') >= 4, 'hauteur réservée en bas de page recalculée (toasts, bouton « + », page Support)');
     // — Script : glissement au toucher, mémoire de position, feuille « Plus », retour arrière, mouvement réduit
     ok(str_contains($js, "window.addEventListener('pagehide'") && str_contains($js, "window.addEventListener('pageshow'") && str_contains($js, 'e.persisted'), 'script : position mémorisée en quittant la page, remise à sa place au retour arrière');
     ok(str_contains($js, 'prefers-reduced-motion') && str_contains($js, 'isPlainNav'), 'script : pas de délai en mouvement réduit ; les clics avec Ctrl / Maj / nouvel onglet ne sont jamais détournés');
