@@ -13,6 +13,11 @@ param(
 . "$PSScriptRoot\_env.ps1"
 if (-not (Test-Path $Message)) { Write-Host "Fichier de message introuvable : $Message" -ForegroundColor Red; exit 1 }
 
+# Une branche dont la demande a déjà été fusionnée ne se réutilise pas (la fusion « squash » créerait un conflit) : en démarrer une nouvelle.
+if (gh pr list --head $Branche --state merged --json number --jq '.[0].number') {
+    Write-Host "La branche $Branche a déjà été fusionnée : lancer .\tools\dev\demarrer.ps1 -Branche <nouvelle-branche> (le travail en cours est conservé si on crée la branche avant)." -ForegroundColor Red
+    exit 1
+}
 $actuelle = git branch --show-current
 if ($actuelle -ne $Branche) {
     git show-ref --verify --quiet "refs/heads/$Branche"
