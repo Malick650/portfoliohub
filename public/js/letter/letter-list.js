@@ -337,129 +337,20 @@
   }
 
   /* ───────────────────────────── création ───────────────────────────── */
-  var cr = null, crForm = null, crErr = null, crOk = null, crCv = null, crLang = null, crSearch = null, crOffers = null, crTimer = 0, crSeq = 0, crOfferId = 0;
-
-  function crSource() { var c = $('input[name="llSrc"]:checked', cr); return c ? c.value : 'blank'; }
-
-  function buildCreate() {
-    var cvs = CFG.cvs || [], langs = CFG.langs || { fr: 'Français' };
-    var opts = [['blank', 'Partir de zéro', 'Une lettre vide : vous écrivez tout, ou l’assistant la rédige.'],
-                ['cv', 'À partir d’un de mes CV', 'Vos coordonnées et le poste visé sont repris du CV.'],
-                ['offre', 'Pour une offre d’emploi', 'Entreprise, poste et annonce repris d’une offre publiée.']];
-    var srcWrap = el('div', { class: 'll-src', role: 'radiogroup', 'aria-label': 'Point de départ' });
-    opts.forEach(function (o, i) {
-      var inp = el('input', { type: 'radio', name: 'llSrc', value: o[0] }); if (i === 0) { inp.checked = true; }
-      srcWrap.appendChild(el('label', { class: 'll-opt' }, [inp, el('span', {}, [el('b', { text: o[1] }), el('small', { text: o[2] })])]));
-    });
-
-    crCv = el('select', { id: 'llCv' });
-    var cvPanel = el('div', { class: 'll-panel', 'data-p': 'cv', hidden: true }, [
-      el('label', { class: 'll-field' }, [el('span', { text: cvs.length ? 'Votre CV' : 'Aucun CV' }), crCv])
-    ]);
-    if (!cvs.length) {
-      cvPanel.appendChild(el('p', { class: 'll-hint', text: 'Vous n’avez pas encore de CV : créez-en un, ou choisissez une autre façon de commencer.' }));
-    }
-    cvs.forEach(function (c) { var o = el('option', { value: String(c.id), text: c.label }); crCv.appendChild(o); });
-
-    crSearch = el('input', { type: 'search', id: 'llSearch', placeholder: 'Titre du poste ou entreprise', autocomplete: 'off', maxlength: '80' });
-    crOffers = el('div', { class: 'll-offers', role: 'radiogroup', 'aria-label': 'Offres d’emploi' });
-    var offPanel = el('div', { class: 'll-panel', 'data-p': 'offre', hidden: true }, [
-      el('label', { class: 'll-field' }, [el('span', { text: 'Rechercher une offre' }), crSearch]), crOffers
-    ]);
-
-    crLang = el('select', { id: 'llLang' });
-    Object.keys(langs).forEach(function (k) { crLang.appendChild(el('option', { value: k, text: langs[k] })); });
-    crErr = el('div', { class: 'll-err', role: 'alert' });
-    crOk = el('button', { type: 'submit', class: 'phb phb--primary', text: 'Créer la lettre' });
-    var cancel = el('button', { type: 'button', class: 'phb phb--line', text: 'Annuler' });
-    var x = el('button', { type: 'button', class: 'shr-x', 'aria-label': 'Fermer', html: svg(ICON.x) });
-
-    crForm = el('form', { class: 'll-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'llCrTtl', novalidate: true }, [
-      el('div', { class: 'll-dlg-head' }, [
-        el('div', {}, [el('h2', { id: 'llCrTtl', text: 'Nouvelle lettre de motivation' }), el('p', { text: 'Choisissez comment la commencer. Vous pourrez tout modifier ensuite.' })]), x
-      ]),
-      el('div', { class: 'll-dlg-body' }, [
-        srcWrap, cvPanel, offPanel,
-        el('label', { class: 'll-field' }, [el('span', { text: 'Langue de la lettre' }), crLang]),
-        crErr
-      ]),
-      el('div', { class: 'll-dlg-foot' }, [cancel, crOk])
-    ]);
-    cr = el('div', { class: 'll-ov', hidden: true }, [crForm]);
-    doc.body.appendChild(cr);
-
-    cancel.addEventListener('click', closeCreate);
-    x.addEventListener('click', closeCreate);
-    cr.addEventListener('mousedown', function (e) { if (e.target === cr) { closeCreate(); } });
-    crForm.addEventListener('submit', function (e) { e.preventDefault(); submitCreate(); });
-    srcWrap.addEventListener('change', syncSource);
-    crSearch.addEventListener('input', function () { clearTimeout(crTimer); crTimer = setTimeout(function () { loadOffers(crSearch.value); }, 280); });
-    crOffers.addEventListener('change', function (e) { if (e.target && e.target.name === 'llOffer') { crOfferId = parseInt(e.target.value, 10) || 0; crErr.textContent = ''; } });
-  }
-
-  function syncSource() {
-    var s = crSource();
-    $$('.ll-panel', cr).forEach(function (p) {
-      var k = p.getAttribute('data-p');
-      p.hidden = !(s === k);
-    });
-    crErr.textContent = '';
-    if (s === 'offre' && !crOffers.children.length) { loadOffers(''); }
-  }
-
-  function loadOffers(q) {
-    var seq = ++crSeq;
-    crOffers.textContent = '';
-    crOffers.appendChild(el('div', { class: 'll-offers-empty', text: 'Recherche…' }));
-    api('GET', URLS.offers + '?q=' + encodeURIComponent(q || '')).then(function (r) {
-      if (seq !== crSeq) { return; }   // une recherche plus récente a pris le relais
-      crOffers.textContent = '';
-      var list = (r && r.success && r.offres) || [];
-      if (!list.length) { crOffers.appendChild(el('div', { class: 'll-offers-empty', text: 'Aucune offre trouvée.' })); return; }
-      list.forEach(function (o) {
-        var inp = el('input', { type: 'radio', name: 'llOffer', value: String(o.id) });
-        if (o.id === crOfferId) { inp.checked = true; }
-        crOffers.appendChild(el('label', { class: 'll-offer' }, [inp, el('span', {}, [el('b', { text: o.titre }), el('small', { text: [o.employeur, o.lieu].filter(Boolean).join(' · ') })])]));
-      });
-    }).catch(function () { if (seq === crSeq) { crOffers.textContent = ''; crOffers.appendChild(el('div', { class: 'll-offers-empty', text: 'Impossible de charger les offres.' })); } });
-  }
-
+  /* Création : « Créer » ouvre directement le formulaire d'une lettre vide (plus de fenêtre de choix). Le CV et l'offre se choisissent
+     ensuite dans l'éditeur (« Sélectionner un CV | Sélectionner une offre »). */
+  var creating = false;
   function openCreate() {
-    if (!cr) { buildCreate(); }
-    crErr.textContent = '';
-    crOk.disabled = false;
-    cr._back = doc.activeElement;
-    var first = $('input[name="llSrc"][value="blank"]', cr); if (first) { first.checked = true; }
-    crOfferId = 0;
-    syncSource();
-    cr.hidden = false;
-    doc.body.style.overflow = 'hidden';
-    var f = $('input[name="llSrc"]:checked', cr); if (f && !isTouch()) { f.focus(); }
-  }
-  function closeCreate() {
-    if (!cr || cr.hidden) { return; }
-    cr.hidden = true;
-    doc.body.style.overflow = '';
-    if (cr._back && doc.body.contains(cr._back)) { try { cr._back.focus(); } catch (e) { /* remplacé */ } }
-  }
-  function submitCreate() {
-    if (crOk.disabled) { return; }
-    var s = crSource(), body = { source: s, lang: crLang.value };
-    if (s === 'cv') {
-      if (!crCv.value) { crErr.textContent = 'Choisissez un de vos CV.'; return; }
-      body.cv_id = parseInt(crCv.value, 10);
-    } else if (s === 'offre') {
-      if (!crOfferId) { crErr.textContent = 'Choisissez une offre dans la liste.'; return; }
-      body.offre_id = crOfferId;
-      if (crCv.value && (CFG.cvs || []).length) { body.cv_id = parseInt(crCv.value, 10); }
-    }
-    crOk.disabled = true;
-    api('POST', URLS.create, body).then(function (r) {
+    if (creating) { return; }
+    creating = true;
+    api('POST', URLS.create, { source: 'blank' }).then(function (r) {
       if (!r || !r.success) { throw new Error((r && r.message) || 'Échec'); }
       window.location.href = (CFG.base || '') + r.edit_url;
-    }).catch(function (e) { crErr.textContent = e.message || 'Échec'; crOk.disabled = false; });
+    }).catch(function (e) {
+      creating = false;
+      toast(e.message || 'Impossible de créer la lettre.', 'error');
+    });
   }
-
   /* ───────────────────────────── écouteurs (délégués) ───────────────────────────── */
   doc.addEventListener('click', function (e) {
     // Menu ⋮ ouvert sur ordinateur : un clic ailleurs le referme (sur téléphone, c'est le fond assombri).
@@ -481,7 +372,6 @@
   doc.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
     if (dlgOv && !dlgOv.hidden) { closeDlg(); return; }
-    if (cr && !cr.hidden) { closeCreate(); return; }
     if (prev && !prev.hidden) { closePreview(); return; }
     if (menu && !menu.hidden) { closeMenu(); }
   });

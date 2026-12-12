@@ -1,0 +1,58 @@
+/* Fenêtre « Signature » autonome (public/js/signature-pad.js) : même aspect que celle de l'éditeur de CV
+   (.cvfr-dlg de cv-studio.css) — 512 px, onglets Dessiner / Taper / Importer, zone grise, 3 couleurs, polices manuscrites. */
+.sgp-ov{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,24,39,.55)}
+.sgp-dlg{position:relative;width:min(512px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;border-radius:8px;background:#fff;color:#111827;font-family:inherit;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.sgp-dlg [hidden]{display:none!important}
+.sgp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;margin:0 0 20px}
+.sgp-head h2{margin:0;font-size:1.25rem;font-weight:600;line-height:1.2}
+.sgp-x{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid #a1a1aa;border-radius:4px;background:#fff;color:#374151;cursor:pointer}
+.sgp-x:hover{background:#f4f4f5}
+.sgp-x svg{width:18px;height:18px}
+.sgp-seg{display:flex;margin:13px 0 16px;border:1px solid #d4d4d8;border-radius:4px;background:#fff;overflow:hidden}
+.sgp-seg-btn{flex:1 1 0;min-width:0;height:44px;padding:0 8px;border:0;border-left:1px solid #d4d4d8;background:#fff;font-family:inherit;font-weight:500;font-size:.92rem;color:#111827;cursor:pointer}
+.sgp-seg-btn:first-child{border-left:0}
+.sgp-seg-btn:hover:not(.is-on){background:#f4f4f5}
+.sgp-seg-btn:focus-visible{outline:2px solid #173dff;outline-offset:-3px}
+.sgp-seg-btn.is-on{background:#173dff;border-left-color:#173dff;color:#fff;font-weight:600}
+.sgp-canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:4px;background:#f1f1f1;touch-action:none;cursor:crosshair}
+.sgp-typearea{display:flex;align-items:center;justify-content:center;aspect-ratio:2/1;border-radius:4px;background:#f1f1f1;overflow:hidden}
+.sgp-text{width:100%;height:100%;padding:0 16px;border:0;background:transparent;text-align:center;font-size:56px;line-height:1.2;outline:none}
+.sgp-text::placeholder{color:#a1a1aa;font-family:inherit;font-size:1rem}
+.sgp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:236px;padding:20px;box-sizing:border-box;border:1px dashed #173dff;border-radius:2px;background:#fbfbff;text-align:center;cursor:pointer}
+.sgp-drop p{margin:0;max-width:270px;font-size:.875rem;font-weight:600;line-height:1.5;color:#173dff}
+.sgp-drop.is-over,.sgp-drop:focus-visible{background:#eef2ff;outline:none}
+.sgp-drop.has-img .sgp-dropico,.sgp-drop.has-img p{display:none}
+.sgp-dropico{display:inline-flex;color:#9ca3af}
+.sgp-dropico svg{width:36px;height:36px}
+.sgp-imp{max-width:100%;max-height:140px;object-fit:contain}
+.sgp-fake{pointer-events:none}
+.sgp-err{margin:12px 0 0;padding:10px 12px;border-radius:6px;background:#fef2f2;color:#b91c1c;font-size:.86rem}
+.sgp-actions{display:flex;align-items:center;gap:10px;margin:30px 0 0;flex-wrap:nowrap}
+.sgp-colors{display:flex;gap:8px;margin-right:auto}
+.sgp-color{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:2px solid transparent;border-radius:50%;color:#fff;cursor:pointer;box-shadow:0 0 0 1px #d4d4d8}
+.sgp-color svg{width:14px;height:14px;opacity:0}
+.sgp-color.is-on svg{opacity:1}
+.sgp-color:focus-visible{outline:2px solid #173dff;outline-offset:2px}
+.sgp-btn,.sgp-fontbtn{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 15px;border:1px solid #d4d4d8;border-radius:4px;background:#fff;color:#111827;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.sgp-btn:hover,.sgp-fontbtn:hover{background:#f4f4f5}
+.sgp-btn svg{width:16px;height:16px}
+.sgp-ok{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 15px;border:0;border-radius:4px;background:#173dff;color:#fff;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.sgp-ok:hover{filter:brightness(1.08)}
+.sgp-ok:disabled{opacity:.35;cursor:not-allowed}
+.sgp-fontwrap{position:relative}
+.sgp-aa{font-family:Georgia,serif;font-weight:700}
+.sgp-chev{display:inline-flex}
+.sgp-chev svg{width:14px;height:14px;transform:rotate(180deg)}
+.sgp-fontlist{position:absolute;bottom:calc(100% + 6px);left:0;z-index:3;min-width:240px;margin:0;padding:6px 0;list-style:none;border:1px solid #e5e7eb;border-radius:6px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.15)}
+.sgp-fontopt{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer}
+.sgp-fontopt:hover,.sgp-fontopt:focus{background:#f4f4f5;outline:none}
+.sgp-tick{display:inline-flex;width:16px;color:#173dff}
+.sgp-tick svg{width:16px;height:16px}
+.sgp-sample{font-size:1.5rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+@media(max-width:640px){
+  .sgp-ov{padding:0;align-items:flex-end}
+  .sgp-dlg{width:100%;max-height:92vh;border-radius:16px 16px 0 0;padding:18px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .sgp-actions{flex-wrap:wrap}
+  .sgp-ok{flex:1 1 100%}
+  .sgp-seg-btn{font-size:.8rem;padding:0 4px}
+}

@@ -91,6 +91,10 @@ $partBody = static function () use ($paras, $e, $preview): string {
 $partClosing = static fn (): string => $c['closing'] !== '' ? '<p class="lt-close">' . $e($c['closing']) . '</p>' : '';
 $partSign = static function () use ($c, $sigName, $e, $preview): string {
     if ($c['signature']['mode'] === 'aucune') { return ''; }
+    // Signature dessinée / tapée / importée (fenêtre identique à celle du CV) : PNG validé par LetterContent::normalize.
+    if ($c['signature']['mode'] === 'image' && $c['signature']['image'] !== '') {
+        return '<div class="lt-sign"><img class="lt-sigimg" alt="Signature" src="' . $e($c['signature']['image']) . '"></div>';
+    }
 
     return '<div class="lt-sign">' . ($sigName !== '' ? '<span class="lt-sig">' . $e($sigName) . '</span>' : ($preview ? '<span class="lt-ph">Signature</span>' : '')) . '</div>';
 };
@@ -110,6 +114,8 @@ include $tplFile;     // → $tplCss (feuille de style du modèle) et $tplBody (
 <html lang="<?= $e($lang) ?>"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $e($title) ?></title>
+<?php if (! empty($fontGoogle) && preg_match('/^[A-Za-z0-9+:;@,.]+$/', (string) $fontGoogle) === 1): ?><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=<?= $e($fontGoogle) ?>&amp;display=swap">
+<?php endif; ?>
 <style>
 @font-face{font-family:'Dancing Script';font-weight:100 900;font-display:swap;src:url(<?= $e($base) ?>/fonts/signature/dancing-script.woff2) format('woff2')}
 @font-face{font-family:'Great Vibes';font-weight:100 900;font-display:swap;src:url(<?= $e($base) ?>/fonts/signature/great-vibes.woff2) format('woff2')}
@@ -140,6 +146,7 @@ p{margin:0}
 .lt-close{margin-top:7mm}
 .lt-sign{margin-top:9mm;min-height:16mm}
 .lt-sig{font-family:'<?= $e($sigFont) ?>',cursive;font-size:25pt;line-height:1.1;color:var(--accent)}
+.lt-sigimg{display:block;max-width:64mm;max-height:24mm;object-fit:contain}
 .lt-pj{margin-top:9mm;font-size:9pt;color:#5b6272}
 .lt-ph{color:#9aa1b2;font-style:italic;font-weight:400}
 @media print{.lt-ph{display:none}.sheet{margin:0;box-shadow:none}}

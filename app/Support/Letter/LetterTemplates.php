@@ -41,7 +41,28 @@ final class LetterTemplates
         'humanist' => ['name' => 'Humaniste', 'stack' => "'Trebuchet MS','Segoe UI',Verdana,sans-serif"],
     ];
 
-    public const ACCENTS = ['#173dff', '#0f766e', '#be185d', '#b45309', '#374151', '#1f3a8a', '#7c3aed', '#9a7b2f'];
+    /**
+     * Polices proposées : les trois d'origine (lettres existantes, valeurs par défaut des modèles) puis celles des CV
+     * (config/cv_studio.php « fonts » : même liste que l'éditeur de CV). `google` = famille à charger chez Google Fonts.
+     *
+     * @return array<string,array{name:string,stack:string,google:?string}>
+     */
+    public static function fonts(): array
+    {
+        $out = [];
+        foreach (self::FONTS as $k => $f) {
+            $out[$k] = $f + ['google' => null];
+        }
+        foreach (\App\Support\Cv\CvStudioConfig::fonts() as $k => $f) {
+            if (! isset($out[$k]) && preg_match('/^[a-z0-9\-]{2,20}$/', (string) $k) === 1) {
+                $out[$k] = ['name' => (string) $f['label'], 'stack' => (string) $f['stack'], 'google' => $f['google'] ?? null];
+            }
+        }
+
+        return $out;
+    }
+
+    public const ACCENTS =['#173dff', '#0f766e', '#be185d', '#b45309', '#374151', '#1f3a8a', '#7c3aed', '#9a7b2f'];
 
     /** Hauteur de ligne (curseur « Hauteur de ligne »), marges de page, alignement du texte, format de page. */
     public const LH_MIN = 1.2;
@@ -77,7 +98,7 @@ final class LetterTemplates
 
         return [
             'accent' => preg_match('/^#[0-9a-f]{6}$/', $accent) === 1 ? $accent : $tpl['accent'],
-            'font' => isset(self::FONTS[$font]) ? $font : $tpl['font'],
+            'font' => isset(self::fonts()[$font]) ? $font : $tpl['font'],
             'lh' => round(min(self::LH_MAX, max(self::LH_MIN, $lh)) * 20) / 20,
             'margin' => isset(self::MARGINS[$margin]) ? $margin : 'm',
             'align' => isset(self::ALIGNS[$align]) ? $align : ($template === 'classique' || $template === 'elegant' ? 'justify' : 'left'),
@@ -101,7 +122,7 @@ final class LetterTemplates
         $c['date'] = '2026-01-15';
         $c['objet'] = $t['apply'] . 'chargée de projet';
         $c['body'] = "Votre annonce a retenu toute mon attention : elle correspond à mon parcours et à mes envies.\n\nPendant cinq ans, j'ai coordonné des équipes et mené à bien des projets variés, dans le respect des délais et des budgets.\n\nJe serais ravie de vous rencontrer pour vous présenter ma motivation.";
-        $c['signature']['text'] = 'Camille Laurent';
+        $c['signature'] = ['mode' => 'texte', 'image' => '', 'text' => 'Camille Laurent', 'font' => 'dancing'];
 
         return $c;
     }
@@ -141,7 +162,8 @@ final class LetterTemplates
         $title = LetterContent::line($opts['title'] ?? 'Lettre de motivation', 120);
         $base = rtrim((string) ($opts['base'] ?? (defined('BASE_PATH') ? BASE_PATH : '')), '/');
         $T = LetterContent::texts($lang);
-        $fontStack = self::FONTS[$dz['font']]['stack'];
+        $fontStack = self::fonts()[$dz['font']]['stack'];
+        $fontGoogle = self::fonts()[$dz['font']]['google'];
         $accent = $dz['accent'];
         $tint = self::shade($accent, 0.9);
         $dark = self::shade($accent, -0.35);
