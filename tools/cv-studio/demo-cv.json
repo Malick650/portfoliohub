@@ -1,0 +1,169 @@
+{
+  "prenom": "Awa",
+  "nom": "Diallo",
+  "titre_poste": "Cheffe de projet digital",
+  "email": "awa.diallo@example.com",
+  "telephone": "+229 01 96 00 00 00",
+  "whatsapp": "+229 01 96 00 00 00",
+  "localisation": "Cotonou, Bénin",
+  "nationalite": "Béninoise",
+  "date_naissance": "1994-07-08",
+  "lieu_naissance": "Parakou",
+  "genre": "femme",
+  "situation_matrimoniale": "celibataire",
+  "profil_resume": "Cheffe de projet digital avec 8 ans d'expérience dans la conduite de produits web et mobiles. Habituée à piloter des équipes pluridisciplinaires, à cadrer le besoin et à livrer dans les délais.\n\nPassionnée par l'amélioration continue, l'accessibilité et la mesure de l'impact.",
+  "objectif_professionnel": "Rejoindre une structure ambitieuse pour piloter des projets à fort impact en Afrique de l'Ouest.",
+  "linkedin": "linkedin.com/in/awadiallo",
+  "github": "github.com/awadiallo",
+  "site_web": "awadiallo.com",
+  "portfolio_url": "portfoliohub.test/portfolio/awa",
+  "competences": [
+    {
+      "nom": "Gestion de projet agile",
+      "niveau": "5"
+    },
+    {
+      "nom": "Analyse du besoin",
+      "niveau": "4"
+    },
+    {
+      "nom": "Pilotage budgétaire",
+      "niveau": "4"
+    },
+    {
+      "nom": "UX / UI",
+      "niveau": "3"
+    },
+    {
+      "nom": "SQL et analyse de données",
+      "niveau": "3"
+    }
+  ],
+  "langues": [
+    {
+      "langue": "Français",
+      "niveau": "natif"
+    },
+    {
+      "langue": "Anglais",
+      "niveau": "avance"
+    },
+    {
+      "langue": "Fon",
+      "niveau": "bilingue"
+    }
+  ],
+  "formations": [
+    {
+      "diplome": "Master en management des systèmes d'information",
+      "etablissement": "Université d'Abomey-Calavi",
+      "ville": "Cotonou",
+      "pays": "Bénin",
+      "annee_debut": "2014",
+      "annee_fin": "2016",
+      "description": "Mention très bien — mémoire sur la transformation digitale des PME."
+    },
+    {
+      "diplome": "Licence en informatique de gestion",
+      "etablissement": "IFRI-UAC",
+      "ville": "Cotonou",
+      "pays": "Bénin",
+      "annee_debut": "2011",
+      "annee_fin": "2014",
+      "description": ""
+    }
+  ],
+  "experiences": [
+    {
+      "poste": "Cheffe de projet digital senior",
+      "entreprise": "Orange Digital Center",
+      "ville": "Cotonou",
+      "pays": "Bénin",
+      "date_debut": "Jan 2021",
+      "date_fin": "",
+      "en_cours": true,
+      "description": "Pilotage de 6 projets web et mobiles (budget 120 M FCFA).\nMise en place d'un cadre agile pour 4 équipes.\nRéduction de 30 % des délais de livraison."
+    },
+    {
+      "poste": "Chargée de projet web",
+      "entreprise": "Agence Kiwi",
+      "ville": "Cotonou",
+      "pays": "Bénin",
+      "date_debut": "Mar 2017",
+      "date_fin": "Déc 2020",
+      "en_cours": false,
+      "description": "Conduite de sites e-commerce et d'applications métier.\nRelation client et recette fonctionnelle."
+    },
+    {
+      "poste": "Stagiaire chef de projet",
+      "entreprise": "MTN Bénin",
+      "ville": "Cotonou",
+      "pays": "Bénin",
+      "date_debut": "Sep 2016",
+      "date_fin": "Fév 2017",
+      "en_cours": false,
+      "description": "Suivi du déploiement d'une application de paiement mobile."
+    }
+  ],
+  "projets": [
+    {
+      "nom": "Figma",
+      "description": "",
+      "technologies": []
+    },
+    {
+      "nom": "Jira",
+      "description": "",
+      "technologies": []
+    },
+    {
+      "nom": "Notion",
+      "description": "",
+      "technologies": []
+    }
+  ],
+  "certifications": [
+    {
+      "nom": "PMP — Project Management Professional",
+      "organisme": "PMI",
+      "date": "2022",
+      "url": "pmi.org/certification"
+    },
+    {
+      "nom": "Scrum Master PSM I",
+      "organisme": "Scrum.org",
+      "date": "2020",
+      "url": ""
+    }
+  ],
+  "centres_interet": [
+    {
+      "interet": "Lecture"
+    },
+    {
+      "interet": "Photographie"
+    },
+    {
+      "interet": "Bénévolat"
+    },
+    {
+      "interet": "Randonnée"
+    }
+  ],
+  "references_pro": [
+    {
+      "nom": "Koffi Mensah",
+      "poste": "Directeur du digital",
+      "entreprise": "Orange Digital Center",
+      "email": "k.mensah@example.com",
+      "telephone": "+229 97 00 00 00"
+    },
+    {
+      "nom": "Aïcha Bello",
+      "poste": "Directrice générale",
+      "entreprise": "Agence Kiwi",
+      "email": "a.bello@example.com",
+      "telephone": "+229 96 11 11 11"
+    }
+  ]
+}

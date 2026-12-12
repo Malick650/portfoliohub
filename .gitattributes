@@ -1,0 +1,15 @@
+# Fins de ligne normalisées dans le dépôt (LF), converties selon le poste à l'extraction
+* text=auto
+
+# Fichiers binaires : jamais modifiés par Git
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary

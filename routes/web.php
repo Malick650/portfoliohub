@@ -1,0 +1,182 @@
+<?php
+
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\OAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PublicFormsController;
+use App\Http\Controllers\PublicPagesController;
+use App\Http\Controllers\MonerooWebhookController;
+use App\Http\Controllers\PublicCvController;
+use App\Http\Controllers\PublicPortfolioController;
+use App\Http\Controllers\User;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('throttle:global')->group(function () {
+    Route::get('/', [PublicPagesController::class, 'page'])->defaults('script', 'pub_accueil')->name('home');
+    Route::get('/bloque', [PublicPagesController::class, 'page'])->defaults('script', 'pub_bloque')->name('blocked');
+    Route::get('/cgu', [PublicPagesController::class, 'page'])->defaults('script', 'pub_cgu');
+    Route::get('/confidentialite', [PublicPagesController::class, 'page'])->defaults('script', 'pub_confidentialite');
+    Route::get('/mentions-legales', [PublicPagesController::class, 'page'])->defaults('script', 'pub_mentions_legales');
+    Route::get('/support', fn () => redirect('/utilisateur/support'));
+    Route::get('/template/{template}', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->where('template', '[0-9A-Za-z%_\\-]+');
+    Route::get('/template/{template}/demo', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('demo', '1')->where('template', '[0-9A-Za-z%_\\-]+');
+    Route::get('/modeles/cv/apercu/{slug}', [PublicPagesController::class, 'page'])->defaults('script', 'pub_cv_template_public_preview')->where('slug', '[0-9A-Za-z%_\\-]+');
+});
+
+// ── Pages publiques des portfolios ─────────────────────────────────────────────────────────────
+Route::middleware('throttle:global')->group(function () {
+    Route::get('/portfolio/{slug}', [PublicPortfolioController::class, 'show'])->where('slug', '[A-Za-z0-9_\-]+')->name('portfolio.public');
+    Route::get('/cv/{slug}', [PublicCvController::class, 'show'])->where('slug', '[A-Za-z0-9_\-]+')->name('cv.public');
+    Route::get('/portfolio-preview/{slug}', [PublicPortfolioController::class, 'show'])->where('slug', '[A-Za-z0-9_\-]+');
+});
+
+// Mise à jour en direct des liens publics (CV / portfolio) : ouverte aux visiteurs, limite de débit à part
+// (le « throttle:global » des pages ne doit pas être consommé par la surveillance toutes les quelques secondes).
+Route::get('/api/live/version', [PublicPagesController::class, 'api'])->defaults('script', 'pub_api_live_version')->middleware('throttle:240,1');
+
+// Formulaires publics des portfolios (pas de session visiteur : pas de CSRF, mais limitation de débit stricte)
+Route::post('/api/portfolio/contact', [PublicFormsController::class, 'contact'])->middleware('throttle:public-forms');
+Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newsletter'])->middleware('throttle:public-forms');
+
+// Webhook Moneroo (signature HMAC vérifiée, pas de CSRF)
+Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware('throttle:120,1')->name('webhooks.moneroo');
+
+// ── Invités ────────────────────────────────────────────────────────────────────────────────────
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.store');
+    Route::get('/verify-email', [RegisterController::class, 'verifyForm'])->name('register.verify');
+    Route::post('/verify-email', [RegisterController::class, 'verify'])->middleware('throttle:otp')->name('register.verify.store');
+    Route::post('/verify-email/resend', [RegisterController::class, 'resend'])->middleware('throttle:forgot')->name('register.resend');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'forgotForm'])->name('password.forgot');
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:forgot')->name('password.forgot.store');
+    Route::get('/verify-reset', [PasswordResetController::class, 'verifyForm'])->name('password.verify');
+    Route::post('/verify-reset', [PasswordResetController::class, 'verify'])->middleware('throttle:otp')->name('password.verify.store');
+    Route::get('/reset-password', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:otp')->name('password.reset.store');
+
+    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->name('oauth.redirect');
+    Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->where('provider', 'google|facebook')->name('oauth.callback');
+});
+
+// La déconnexion est en POST + CSRF (l'ancien GET /logout permettait de déconnecter quelqu'un via une simple image).
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+// Un lien ou un favori « /logout » (GET) ne déconnecte pas (protection CSRF) mais n'affiche plus d'erreur 405.
+Route::get('/logout', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
+
+// ── Espace utilisateur ─────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'throttle:api'])->group(function () {
+    Route::get('/utilisateur/dashboard', User\DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', fn () => redirect()->route('dashboard'));
+
+    Route::get('/utilisateur/portfolios', [User\PortfolioController::class, 'index'])->name('portfolios');
+    Route::get('/utilisateur/portfolios/{id}/edit', [User\PortfolioController::class, 'index'])->whereNumber('id')->name('portfolios.edit');
+    Route::post('/api/utilisateur/portfolio/save', [User\PortfolioApiController::class, 'save'])->middleware('throttle:60,1');
+    Route::get('/api/utilisateur/portfolio/check-slug', [User\PortfolioApiController::class, 'checkSlug']);
+    Route::post('/api/utilisateur/portfolio/upload-media', [User\PortfolioApiController::class, 'uploadMedia'])->middleware('throttle:uploads');
+
+    Route::get('/utilisateur/cv', [User\CvController::class, 'index'])->name('cv');
+    Route::get('/utilisateur/cv/{id}/edit', [User\CvController::class, 'index'])->whereNumber('id')->name('cv.edit');
+    Route::post('/api/utilisateur/cv/save', [User\CvApiController::class, 'save'])->middleware('throttle:60,1');
+    // CV Studio (v54) : aperçu en direct du vrai modèle, renommer, dupliquer.
+    Route::post('/api/utilisateur/cv/preview', [User\CvApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':1536']);
+    Route::post('/api/utilisateur/cv/rename', [User\CvApiController::class, 'rename'])->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/cv/duplicate', [User\CvApiController::class, 'duplicate'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    // Assistant IA de l'éditeur : traduction du texte et suggestions de rédaction (limites strictes : appels payants côté fournisseur).
+    Route::post('/api/utilisateur/cv/ai/translate', [User\CvAiController::class, 'translate'])->middleware(['throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
+    Route::get('/api/utilisateur/cv/ui/{lang}', [User\CvAiController::class, 'ui'])->where('lang', '[a-z]{2}')->middleware('throttle:20,10');
+    Route::post('/api/utilisateur/cv/ai/suggest', [User\CvAiController::class, 'suggest'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
+
+    Route::post('/api/utilisateur/collaborateurs/add', [User\CollaboratorController::class, 'add'])->middleware('throttle:30,1');
+    Route::get('/api/utilisateur/collaborateurs/list', [User\CollaboratorController::class, 'list']);
+    Route::post('/api/utilisateur/collaborateurs/remove', [User\CollaboratorController::class, 'remove']);
+    Route::post('/api/utilisateur/collaborateurs/update', [User\CollaboratorController::class, 'update']);
+
+    // Lettres de motivation : pages, enregistrement, aperçu en direct, assistant IA (docs/LETTRES.md).
+    Route::get('/utilisateur/lettres', [User\LetterController::class, 'index'])->name('lettres');
+    Route::get('/utilisateur/lettres/modele/{key}', [User\LetterController::class, 'template'])->where('key', '[a-z]+')->middleware('throttle:120,1')->name('lettres.modele');
+    Route::get('/utilisateur/lettres/{id}/edit', [User\LetterController::class, 'edit'])->whereNumber('id')->name('lettres.edit');
+    Route::get('/utilisateur/lettres/{id}/preview', [User\LetterController::class, 'preview'])->whereNumber('id')->name('lettres.preview');
+    Route::get('/utilisateur/lettres/{id}/print', [User\LetterController::class, 'print'])->whereNumber('id')->name('lettres.print');
+    Route::post('/api/utilisateur/lettres/create', [User\LetterApiController::class, 'create'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':128']);
+    Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
+    Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 'photo'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':1024']);
+    Route::get('/api/utilisateur/lettres/offres', [User\LetterApiController::class, 'offers'])->middleware('throttle:60,1');
+    Route::get('/api/utilisateur/lettres/offres/{id}', [User\LetterApiController::class, 'offer'])->whereNumber('id')->middleware('throttle:60,1');
+    Route::get('/api/utilisateur/lettres/cv/{id}', [User\LetterApiController::class, 'cv'])->whereNumber('id')->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/lettres/{id}/save', [User\LetterApiController::class, 'save'])->whereNumber('id')->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':128']);
+    Route::post('/api/utilisateur/lettres/{id}/rename', [User\LetterApiController::class, 'rename'])->whereNumber('id')->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/lettres/{id}/duplicate', [User\LetterApiController::class, 'duplicate'])->whereNumber('id')->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/lettres/{id}/delete', [User\LetterApiController::class, 'destroy'])->whereNumber('id')->middleware(['throttle:30,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+
+    Route::middleware('throttle:payments')->group(function () {
+        Route::post('/utilisateur/paiement/init', [User\PaymentController::class, 'initSubscription']);
+        Route::post('/utilisateur/paiement/verify', [User\PaymentController::class, 'verifySubscription']);
+        Route::post('/api/utilisateur/payer/init', [User\PaymentController::class, 'initPortfolio']);
+        Route::post('/api/utilisateur/payer/verify', [User\PaymentController::class, 'verifyPortfolio']);
+        Route::post('/api/utilisateur/payer_cv/init', [User\PaymentController::class, 'initCv']);
+        Route::post('/api/utilisateur/payer_cv/verify', [User\PaymentController::class, 'verifyCv']);
+    });
+
+
+    // Paramètres du compte, offres d'emploi, aperçus et impression des CV (logique portée de l'ancien site)
+    Route::get('/utilisateur/parametres', [PublicPagesController::class, 'page'])->defaults('script', 'user_parametres')->name('settings');
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::post('/api/utilisateur/parametres/update-profile', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_update_profile');
+        Route::post('/api/utilisateur/parametres/update-password', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_update_password');
+        Route::post('/api/utilisateur/parametres/upload-avatar', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_upload_avatar');
+        Route::post('/api/utilisateur/parametres/remove-avatar', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_remove_avatar');
+        Route::post('/api/utilisateur/parametres/delete-account', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_delete_account');
+    });
+    Route::get('/utilisateur/offres-emploi', [PublicPagesController::class, 'page'])->defaults('script', 'user_offres_emploi')->name('offres');
+    Route::post('/api/utilisateur/offres-emploi/{action}', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_offres')->where('action', '[a-z\\-_]+')->middleware('throttle:60,1');
+    Route::get('/utilisateur/cv/{cv_id}/preview', [PublicPagesController::class, 'page'])->defaults('script', 'user_cv_preview')->whereNumber('cv_id');
+    Route::get('/utilisateur/cv/{cv_id}/print', [PublicPagesController::class, 'page'])->defaults('script', 'user_cv_print')->whereNumber('cv_id');
+    Route::get('/utilisateur/cv/preview-template/{slug}', [PublicPagesController::class, 'page'])->defaults('script', 'user_cv_template_preview')->where('slug', '[0-9A-Za-z%_\\-]+');
+
+    Route::get('/utilisateur/abonnement', [User\BillingPagesController::class, 'subscription'])->name('subscription');
+    Route::get('/utilisateur/transactions', [User\BillingPagesController::class, 'transactions'])->name('transactions');
+
+    Route::get('/utilisateur/paiement', [User\PaymentPagesController::class, 'subscription']);
+    Route::post('/utilisateur/paiement', [User\PaymentPagesController::class, 'activateFree']);
+    Route::get('/utilisateur/paiement/retour', [User\PaymentPagesController::class, 'subscription'])->name('subscription.retour');
+    Route::get('/utilisateur/paiement/{id}', [User\PaymentPagesController::class, 'subscription'])->whereNumber('id');
+    Route::get('/utilisateur/payer/{slug}', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer');
+    Route::get('/utilisateur/payer/{slug}/retour', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer.retour');
+    Route::get('/utilisateur/payer_cv/{slug}', [User\PaymentPagesController::class, 'cv'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer_cv');
+    Route::get('/utilisateur/payer_cv/{slug}/retour', [User\PaymentPagesController::class, 'cv'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer_cv.retour');
+
+    Route::get('/utilisateur/notifications', [User\NotificationController::class, 'index'])->name('notifications');
+    Route::get('/api/utilisateur/live/summary', [User\LiveController::class, 'summary']);
+    Route::get('/api/utilisateur/notifications/count', [User\NotificationController::class, 'count']);
+    Route::post('/api/utilisateur/notifications/mark-read', [User\NotificationController::class, 'markRead']);
+    Route::post('/api/utilisateur/notifications/clear-history', [User\NotificationController::class, 'clearHistory']);
+    Route::get('/utilisateur/support', [User\SupportController::class, 'index'])->name('support');
+    Route::get('/api/utilisateur/support/messages', [User\SupportController::class, 'messages']);
+    Route::post('/api/utilisateur/support/send', [User\SupportController::class, 'send'])->middleware('throttle:20,1');
+    Route::get('/utilisateur/support/fichier/{id}/{index}', [User\SupportController::class, 'file'])->where(['id' => '[0-9]+', 'index' => '[0-9]+'])->middleware('throttle:120,1')->name('support.file');
+
+    Route::match(['GET', 'POST'], '/utilisateur/stats', [User\StatsController::class, 'page'])->name('stats');
+    Route::get('/utilisateur/stats-chart-data', [User\StatsController::class, 'chartData']);
+    Route::get('/utilisateur/stats-ajax', [User\StatsController::class, 'ajax']);
+    Route::get('/api/utilisateur/dashboard-stats', [User\StatsController::class, 'dashboardStats']);
+    Route::get('/utilisateur/social', [User\StatsController::class, 'social'])->name('social');
+    Route::post('/api/utilisateur/portfolio/like', [User\StatsController::class, 'like'])->middleware('throttle:60,1');
+
+    Route::get('/template/{template}/preview/{portfolio_id}', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('preview', '1')->where('template', '[0-9A-Za-z%_\\-]+')->whereNumber('portfolio_id');
+    Route::post('/template/{template}/live', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('live', '1')->where('template', '[0-9A-Za-z%_\\-]+')->middleware('throttle:60,1');
+    Route::get('/api/offres-emploi/live', [PublicPagesController::class, 'api'])->defaults('script', 'pub_api_offres_live');
+    Route::post('/api/ai/extract', [PublicPagesController::class, 'api'])->defaults('script', 'pub_api_ai_extract')->middleware('throttle:10,10');
+    Route::get('/api/ai/extract/progress', [User\AiProgressController::class, 'show'])->middleware('throttle:120,1');
+
+});
+
+// ── Administration (portée depuis l'ancien site) ───────────────────────────────────────────────
+require __DIR__ . '/admin_legacy.php';

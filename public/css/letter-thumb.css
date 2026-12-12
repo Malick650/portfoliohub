@@ -1,0 +1,45 @@
+/*
+ * ───────────────────────────────────────────────────────────────────────────
+ *  MINIATURE DE LETTRE — feuille A4 stylisée, une structure par modèle
+ * ───────────────────────────────────────────────────────────────────────────
+ *  Utilisée par la liste « Mes lettres » (mode Grille) et par le choix du modèle dans l'éditeur : on reconnaît le modèle sans ouvrir la lettre.
+ *  Markup : <span class="lts" data-tpl="classique|moderne|elegant|minimal|bandeau" style="--lt-accent:#667eea">
+ *             <span class="lts-doc"><span class="lts-head"><i></i><i></i></span><span class="lts-to"><i></i><i></i></span>
+ *             <span class="lts-txt"><i></i>×7</span><span class="lts-sig"><i></i></span></span></span>
+ *  L'élément .lts doit être positionné (position: relative / absolute), avoir une taille et masquer ce qui dépasse (overflow: hidden) ; la couleur vient de --lt-accent (déjà validée côté serveur).
+ *  Chargée par : user/lettres.php, user/lettre-editor.php. Doc : docs/LETTRES.md
+ */
+.lts-doc { display: flex; flex-direction: column; position: absolute; inset: 0; padding: 12% 10% 8%; }
+.lts-doc i { display: block; height: 5px; border-radius: 3px; background: #e6e8f1; }
+.lts-head, .lts-to, .lts-txt { display: flex; flex-direction: column; gap: 4px; }
+.lts-head i:nth-child(1) { width: 46%; height: 7px; background: var(--lt-accent); }
+.lts-head i:nth-child(2) { width: 62%; background: #d9dcee; }
+.lts-to { align-items: flex-end; margin-top: 8%; }
+.lts-to i:nth-child(1) { width: 38%; background: #d9dcee; }
+.lts-to i:nth-child(2) { width: 30%; }
+.lts-txt { gap: 5px; margin-top: 8%; }
+.lts-txt i:nth-child(1) { width: 58%; background: #cfd3e8; }
+.lts-txt i:nth-child(2) { width: 26%; margin-bottom: 3px; }
+.lts-txt i:nth-child(3) { width: 100%; }
+.lts-txt i:nth-child(4) { width: 94%; }
+.lts-txt i:nth-child(5) { width: 100%; }
+.lts-txt i:nth-child(6) { width: 88%; }
+.lts-txt i:nth-child(7) { width: 52%; }
+.lts-sig { margin-top: 9%; }
+.lts-sig i { width: 30%; height: 6px; background: var(--lt-accent); opacity: .75; }
+
+/* Une structure par modèle */
+.lts[data-tpl="classique"] .lts-head { padding-bottom: 6px; border-bottom: 2px solid var(--lt-accent); }
+.lts[data-tpl="moderne"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6%; background: var(--lt-accent); }
+.lts[data-tpl="moderne"] .lts-doc { padding-left: 16%; }
+.lts[data-tpl="moderne"] .lts-head i:nth-child(1) { width: 58%; height: 9px; }
+.lts[data-tpl="elegant"] .lts-head { align-items: center; padding-bottom: 6px; border-bottom: 1px solid #d9dcee; }
+.lts[data-tpl="elegant"] .lts-head i:nth-child(1) { width: 40%; }
+.lts[data-tpl="elegant"] .lts-head i:nth-child(2) { width: 55%; }
+.lts[data-tpl="minimal"] .lts-doc { padding: 14% 14% 8%; }
+.lts[data-tpl="minimal"] .lts-head i:nth-child(1) { width: 38%; height: 6px; background: #2b3040; }
+.lts[data-tpl="bandeau"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 20%; background: var(--lt-accent); }
+.lts[data-tpl="bandeau"] .lts-head { position: absolute; left: 10%; right: 10%; top: 6%; }
+.lts[data-tpl="bandeau"] .lts-head i:nth-child(1) { background: rgba(255, 255, 255, .95); }
+.lts[data-tpl="bandeau"] .lts-head i:nth-child(2) { background: rgba(255, 255, 255, .7); }
+.lts[data-tpl="bandeau"] .lts-doc { padding-top: 28%; }

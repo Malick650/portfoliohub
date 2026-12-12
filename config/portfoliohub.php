@@ -1,0 +1,56 @@
+<?php
+
+/*
+ |--------------------------------------------------------------------------
+ | Configuration propre à PortfolioHub
+ |--------------------------------------------------------------------------
+ | Aucun secret n'est écrit ici : tout vient du fichier .env (jamais versionné).
+ */
+return [
+    'name' => env('PH_NAME', 'PortfolioHub'),
+    'tagline' => env('PH_TAGLINE', 'Votre portfolio professionnel en quelques minutes'),
+
+    // Ancien APP_SECRET du site PHP : sert UNIQUEMENT à relire les valeurs « enc:v1: »
+    // déjà présentes en base (clés Moneroo, etc.). Les nouvelles valeurs utilisent la clé Laravel.
+    'legacy_app_secret' => env('LEGACY_APP_SECRET') ?: \App\Support\LegacyBridge::get('APP_SECRET'),
+
+    // Compte administrateur créé automatiquement si AUCUN admin n'existe (base vide / recréée).
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+        'fullname' => env('ADMIN_FULLNAME', 'Administrateur'),
+    ],
+
+    // Clés API de paiement injectées (chiffrées) dans moyens_paiements si la table est vide.
+    'moneroo' => [
+        'base_url' => env('MONEROO_BASE_URL', 'https://api.moneroo.io/v1'),
+        'mode' => env('MONEROO_MODE', 'Live'),
+        'live_key' => env('MONEROO_LIVE_KEY'),
+        'sandbox_key' => env('MONEROO_SANDBOX_KEY'),
+        'webhook_secret' => env('MONEROO_WEBHOOK_SECRET'),
+    ],
+
+    'oauth' => [
+        'google' => [
+            'client_id' => env('GOOGLE_CLIENT_ID'),
+            'client_secret' => env('GOOGLE_CLIENT_SECRET') ?: \App\Support\LegacyBridge::get('GOOGLE_CLIENT_SECRET'),
+        ],
+        'facebook' => [
+            'client_id' => env('FACEBOOK_APP_ID'),
+            'client_secret' => env('FACEBOOK_APP_SECRET') ?: \App\Support\LegacyBridge::get('FACEBOOK_APP_SECRET'),
+        ],
+    ],
+
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY') ?: \App\Support\LegacyBridge::get('OPENROUTER_API_KEY'),
+        'url' => 'https://openrouter.ai/api/v1/chat/completions',
+        'model' => env('OPENROUTER_MODEL', 'openrouter/free'),
+    ],
+
+    // Géolocalisation des visiteurs (service tiers ip-api.com, en HTTP) : désactivée par défaut (vie privée).
+    'geoip' => (bool) env('PH_GEOIP', false),
+
+    // Vérification automatique du schéma à l'exécution (voir App\Services\DatabaseHealer).
+    'auto_heal' => (bool) env('PH_AUTO_HEAL', true),
+    'heal_check_ttl' => (int) env('PH_HEAL_CHECK_TTL', 60),
+];

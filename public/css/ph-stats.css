@@ -1,0 +1,80 @@
+/*
+ * PORTFOLIOHUB — page « Statistiques » : habillage modernisé (couleurs et variables de la page conservées)
+ * ─────────────────────────────────────────────────
+ * Chargé APRÈS le CSS de la page. Cartes d'indicateurs (KPI) à la place des pilules, période en contrôle segmenté,
+ * graphiques plus aérés, liste des portfolios plus lisible, pastille « En direct » (voir public/js/ph-stats-live.js).
+ */
+
+/* ── En-tête du détail + indicateurs ─────────────────────────────────── */
+.detail-header{border-radius:20px;padding:22px 24px;gap:18px;box-shadow:var(--shadow)}
+.detail-name{font-weight:700;font-size:1.3rem;letter-spacing:-.02em}
+.detail-avatar{border-radius:16px;width:60px;height:60px;box-shadow:0 8px 20px rgba(102,126,234,.28)}
+.detail-header-right{display:grid;grid-template-columns:repeat(3,minmax(104px,1fr));gap:10px;width:auto}
+.stat-pill{flex-direction:column;align-items:flex-start;gap:10px;border-radius:16px;padding:14px 16px;background:var(--bg-card);border:1px solid var(--border-card);
+  position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.stat-pill:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--border)}
+.stat-pill::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--grad-soft);pointer-events:none}
+.stat-pill-icon{width:34px;height:34px;border-radius:11px;position:relative;z-index:1}
+.stat-pill-icon svg{width:15px;height:15px}
+.stat-pill > div:last-child{position:relative;z-index:1}
+.stat-pill-val{font-weight:800;font-size:1.55rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.stat-pill-lbl{font-size:.7rem;letter-spacing:.02em;margin-top:4px}
+.stat-pill-val.is-bump{animation:phbump .6s ease}
+@keyframes phbump{0%{transform:scale(1)}35%{transform:scale(1.12);color:var(--accent)}100%{transform:scale(1)}}
+
+/* ── Période : contrôle segmenté ─────────────────────────────────────── */
+.date-filter-bar{border-radius:16px;padding:12px 16px;gap:10px 14px}
+.preset-btns{background:var(--bg);padding:4px;border-radius:12px;gap:2px;border:1px solid var(--border-card)}
+.preset-btn{border-radius:9px;border:none;background:transparent;padding:7px 13px;font-weight:600}
+.preset-btn:hover{background:var(--bg-card);border:none}
+.preset-btn.active{background:var(--bg-card);color:var(--accent);box-shadow:0 2px 8px rgba(102,126,234,.2)}
+.date-input{border-radius:10px;font-weight:500;font-variant-numeric:tabular-nums}
+.btn-apply{border-radius:10px;padding:9px 16px;font-weight:600}
+
+/* ── Graphique ───────────────────────────────────────────────────────── */
+.chart-card{border-radius:20px;padding:22px 24px 18px}
+.chart-title{font-weight:700;letter-spacing:-.02em;font-size:1.02rem}
+.chart-summary{gap:10px}
+.chart-wrap{height:240px}
+.chart-card .chart-summary > *{background:var(--bg);border-radius:12px;padding:8px 14px;border:1px solid var(--border-card)}
+
+/* ── Répartitions (pays, appareils, sources…) ────────────────────────── */
+.bar-wrap{height:8px}
+.bar-fill{transition:width .8s var(--ease)}
+.bar-count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text-2)}
+
+/* ── Liste des portfolios / CV ───────────────────────────────────────── */
+.pf-list-card{border-radius:16px;position:relative;border-width:1px}
+.pf-list-card:hover{transform:none;border-color:var(--border);box-shadow:var(--shadow)}
+.pf-list-card.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.pf-list-card.selected::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--grad)}
+.pf-list-name{font-weight:700;letter-spacing:-.01em}
+.pf-stat{font-variant-numeric:tabular-nums;font-weight:600}
+.rank-num,.rank-score-val{font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ── Pastille « En direct » ──────────────────────────────────────────── */
+.ph-live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:50px;background:var(--success-soft,rgba(6,214,160,.12));
+  color:#047857;font-size:.72rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ph-live i{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:phlive 1.8s infinite}
+.ph-live.is-paused{background:rgba(148,163,184,.15);color:#64748b}
+.ph-live.is-paused i{background:#94a3b8;animation:none}
+.ph-live.is-error{background:var(--danger-soft,rgba(239,35,60,.1));color:#b91c1c}
+.ph-live.is-error i{background:#ef4444;animation:none}
+@keyframes phlive{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.ph-live-row{display:flex;justify-content:flex-end;margin:0 0 10px}
+
+@media (max-width:900px){
+  .stats-layout{grid-template-columns:1fr}
+  .detail-header-right{grid-template-columns:repeat(3,1fr);width:100%}
+}
+@media (max-width:520px){
+  .detail-header{padding:16px}
+  .detail-header-right{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat-pill{padding:12px}
+  .stat-pill-val{font-size:1.25rem}
+  .preset-btns{width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .preset-btn{white-space:nowrap}
+  .chart-wrap{height:200px}
+  .ph-live-row{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.ph-live i,.stat-pill-val.is-bump{animation:none}.bar-fill{transition:none}}

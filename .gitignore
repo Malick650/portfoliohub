@@ -1,0 +1,42 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.env.*.local
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# ── Données des utilisateurs : jamais publiées (DECISIONS.md D-008, D-033) ──
+# Ancien dossier « uploads » de l'ancien site (source de la reprise des médias sur le serveur)
+/uploads/
+# Fichiers envoyés par les utilisateurs ; seuls la protection et les images de démonstration du site sont versionnées
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/demo/
+!/public/uploads/connexion*.png
+
+# Notes d'exploitation sensibles (accès à la production) : locales uniquement
+/docs/prive/
+
+# ── Fichiers locaux de Claude Code et sauvegardes ──
+/.claude/settings.local.json
+*.bak
+*.zip

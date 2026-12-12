@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Services\Payment\PaymentService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+class PaymentController extends Controller
+{
+    private const GENERIC = 'Une erreur est survenue. Veuillez réessayer ou contacter le support si le problème persiste.';
+
+    public function __construct(private PaymentService $payments)
+    {
+    }
+
+    public function initSubscription(Request $request)
+    {
+        $planId = (int) $request->json('plan_id', 0);
+        if ($planId <= 0) {
+            return response()->json(['success' => false, 'message' => 'plan_id manquant.']);
+        }
+
+        return $this->run(fn () => $this->payments->initSubscription($request->user(), $planId));
+    }
+
+    public function verifySubscription(Request $request)
+    {
+        return $this->verifyKind($request, 'abonnement');
+    }
+
+    public function initPortfolio(Request $request)
+    {
+        return $this->initItem($request, 'portfolio', (int) $request->json('portfolio_id', 0), (string) $request->json('portfolio_slug', ''));
+    }
+
+    public function verifyPortfolio(Request $request)
+    {
+        return $this->verifyKind($request, 'portfolio');
+    }
+
+    public function initCv(Request $request)
+    {
+        return $this->initItem($request, 'cv', (int) $request->json('cv_id', 0), (string) $request->json('cv_slug', ''));
+    }
+
+    public function verifyCv(Request $request)
+    {
+        return $this->verifyKind($request, 'cv');
+    }
+
+    private function initItem(Request $request, string $kind, int $id, string $slug)
+    {
+        $slug = trim($slug);
+        if ($id <= 0 || ! preg_match('/^[A-Za-z0-9_\-]{1,120}$/', $slug)) {
+            return response()->json(['success' => false, 'message' => 'Paramètres manquants.']);
+        }
+
+        return $this->run(fn () => $this->payments->initItem($request->user(), $kind, $id, $slug, (string) $request->ip()));
+    }
+
+    private function verifyKind(Request $request, string $kind)
+    {
+        $ref = trim((string) $request->json('transaction_ref', ''));
+        if ($ref === '') {
+            return response()->json(['success' => false, 'message' => 'Paramètres manquants.']);
+        }
+
+        return $this->run(fn () => $this->payments->verify($kind, $ref, $request->user()->id));
+    }
+
+    private function run(callable $fn)
+    {
+        try {
+            return response()->json($fn());
+        } catch (Throwable $e) {
+            Log::error('[paiement] ' . $e->getMessage());
+
+            return response()->json(['success' => false, 'message' => self::GENERIC], 500);
+        }
+    }
+}

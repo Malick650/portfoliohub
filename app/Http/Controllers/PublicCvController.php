@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cv;
+use App\Services\Portfolio\TemplateResolver;
+use App\Services\VisitTracker;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PublicCvController extends Controller
+{
+    private const JSON_FIELDS = ['competences', 'langues', 'formations', 'experiences', 'projets', 'certifications', 'centres_interet', 'references_pro'];
+
+    public function show(Request $request, string $slug, VisitTracker $tracker)
+    {
+        $row = DB::table('cv as c')
+            ->join('cv_templates as t', 't.id', '=', 'c.template_id')
+            ->join('users as u', 'u.id', '=', 'c.user_id')
+            ->where('c.slug', $slug)
+            ->first(['c.id', 't.file_path as template_file', 't.slug as template_slug', 't.nom as template_nom', 'u.fullname as owner_name', 'u.avatar_url as owner_avatar']);
+
+        abort_if(! $row, 404);
+
+        $cv = Cv::findOrFail($row->id);
+        $viewer = $request->user();
+        $isOwner = $viewer && (int) $viewer->id === (int) $cv->user_id;
+        $isAdminViewer = (bool) $viewer?->isAdmin();
+        $isAdminDisabled = (int) $cv->desactive_admin === 1;
+        $isPaid = (int) $cv->est_publie === 1;
+
+        if ($isAdminDisabled && ! $isAdminViewer) {
+            return response()->view('portfolio.unavailable', ['reason' => 'admin', 'label' => 'CV'], 403);
+        }
+
+        $templateView = TemplateResolver::cvView($row->template_file, $row->template_slug);
+        abort_if($templateView === null, 404);
+
+        if (! $isAdminViewer && ! $request->headers->has('X-PH-Live')) {
+            $tracker->trackCv($request, $cv, (bool) $isOwner);
+        }
+
+        $cvRow = array_merge($cv->getAttributes(), (array) $row);
+        foreach (self::JSON_FIELDS as $f) {
+            if (isset($cvRow[$f]) && is_string($cvRow[$f])) {
+                $cvRow[$f] = json_decode($cvRow[$f], true) ?: [];
+            }
+        }
+
+        // Filigrane « interdit d'utiliser » tant que le CV n'est pas publié (payé).
+        $wmDataUri = '';
+        if (! $isPaid) {
+            $text = e('OBTENTION ILLÉGALE DE CE CV   •   INTERDIT D’UTILISER   •   ' . now()->format('d/m/Y'));
+            $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240"><g transform="rotate(-28 280 120)">'
+                . '<text x="-60" y="70" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="rgba(20,20,50,0.10)">' . $text . '</text>'
+                . '<text x="220" y="190" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="rgba(20,20,50,0.10)">' . $text . '</text></g></svg>';
+            $wmDataUri = 'data:image/svg+xml;base64,' . base64_encode($svg);
+        }
+
+        $photo = ! empty($cvRow['photo_path']) ? url('/' . ltrim($cvRow['photo_path'], '/')) : '';
+
+        return response()->view('cv.public', [
+            'cvRow' => $cvRow,
+            'templateView' => $templateView,
+            'slug' => $slug,
+            'isOwner' => (bool) $isOwner,
+            'isPaid' => $isPaid,
+            'isAdminViewer' => $isAdminViewer,
+            'isAdminDisabled' => $isAdminDisabled,
+            'autoPrint' => $request->query('print') === '1' && $isPaid,
+            'appDisplayName' => Setting::platformName(),
+            'appTagline' => trim((string) Setting::value('app_tagline', (string) config('portfoliohub.tagline'))),
+            'metaTitle' => e(trim(($cvRow['prenom'] ?? '') . ' ' . ($cvRow['nom'] ?? '')) . ' – CV en ligne'),
+            'metaDescription' => e(mb_substr((string) ($cvRow['profil_resume'] ?? ($cvRow['titre_poste'] ?? 'Consultez mon CV en ligne')), 0, 160)),
+            'metaUrl' => e(url('/cv/' . $slug)),
+            'cvPhotoFull' => $photo,
+            'wmDataUri' => $wmDataUri,
+        ])->header('X-Robots-Tag', $isPaid ? 'index, follow' : 'noindex, nofollow');
+    }
+}

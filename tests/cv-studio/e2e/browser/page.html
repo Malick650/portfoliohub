@@ -1,0 +1,152 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>harness</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="x">
+<style>
+:root{--accent:#4f46e5;--text:#111827;--text-2:#4b5563;--text-3:#6b7280;--border-card:#e5e7eb;--bg-card:#fff;--radius-lg:14px;--grad:linear-gradient(135deg,#667eea,#764ba2);--font-display:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:#f6f6f9}button{font-family:inherit;cursor:pointer;border:0;background:none;padding:0}
+.main{height:100vh;display:flex;flex-direction:column}.topbar{height:58px;background:#1c1c1f;color:#fff;display:flex;align-items:center;padding:0 14px;font-weight:800}
+.content{flex:1;min-height:0;display:flex;flex-direction:column}
+.cv-form-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:700px){.cv-form-grid{grid-template-columns:minmax(0,1fr)}}                 /* téléphone : le formulaire prend toute la largeur (comme cv-editor.php sous 1280 px) */
+.panel{background:var(--bg-card);border:1px solid var(--border-card);border-radius:14px;padding:24px;margin-bottom:20px}
+.panel-header{display:flex;justify-content:space-between;margin-bottom:20px}.panel-title{font-weight:700;font-size:1.05rem}
+.section-block-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;margin-bottom:4px}.section-block-title svg{width:18px;height:18px;color:var(--accent)}
+.section-block-sub{font-size:.75rem;color:var(--text-3);margin-bottom:16px}.panel-divider{height:1px;background:var(--border-card);margin:20px 0}
+.form-input,.form-select,.form-textarea{width:100%;height:44px;padding:0 12px;border:1px solid var(--border-card);border-radius:10px;background:#f4f4f5;font:inherit}.form-textarea{height:auto;min-height:90px;padding:10px 12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-group{margin-bottom:14px}.form-label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px}
+.btn-add-dyn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--border-card);border-radius:9px;background:#fff;font-weight:600}.btn-add-dyn svg{width:16px;height:16px}
+.dyn-sort-hint{display:none}.dynamic-section{margin-bottom:10px}
+#toast{position:fixed;right:20px;top:74px;background:#111;color:#fff;padding:10px 14px;border-radius:8px;display:none}
+</style>
+<link rel="stylesheet" href="/css/cv-studio.css"></head>
+<body class="cv-editor-mode"><div class="main"><div class="topbar">harness</div><div class="content"><div class="cv-form-grid">
+<div class="cv-form-col">
+ <div class="panel"><div class="panel-header"><div><div class="panel-title">Informations personnelles</div></div></div>
+  <div class="form-row"><div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="inp-nom" value="Diallo"></div><div class="form-group"><label class="form-label">Prénom</label><input class="form-input" id="inp-prenom" value="Awa"></div></div>
+  <div class="form-row"><div class="form-group"><label class="form-label">Titre du CV</label><input class="form-input" id="inp-titre" value=""></div></div>
+  <div class="panel-divider"></div><div class="section-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/></svg> Profil professionnel</div><div class="section-block-sub">Résumé</div>
+  <div class="form-group"><textarea class="form-textarea" id="inp-profil">Profil texte.</textarea></div></div>
+ <div class="panel"><div class="section-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/></svg> Expériences professionnelles</div><div class="section-block-sub">Vos postes</div><div class="dynamic-section" id="experienceSect"></div><p class="dyn-sort-hint"></p><button type="button" class="btn-add-dyn">Ajouter une expérience</button></div>
+ <div class="panel"><div class="section-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6"/></svg> Formations académiques</div><div class="section-block-sub">Diplômes</div><div class="dynamic-section" id="formationSect"></div><p class="dyn-sort-hint"></p><button type="button" class="btn-add-dyn">Ajouter une formation</button></div>
+ <div class="panel"><div class="section-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Compétences</div><div class="section-block-sub">Savoir-faire</div><div class="dynamic-section" id="competenceSect"></div><p class="dyn-sort-hint"></p><button type="button" class="btn-add-dyn">Ajouter une compétence</button></div>
+ <div class="panel"><div class="section-block-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/></svg> Références professionnelles</div><div class="dynamic-section" id="refSect"></div><p class="dyn-sort-hint"></p><button type="button" class="btn-add-dyn">Ajouter une référence</button></div>
+ <div id="cvsBody"></div>
+</div>
+<div class="cv-preview-panel"><div class="cv-prev-body" id="cvPrevBody"></div></div>
+</div></div></div></div><div id="toast"></div>
+<script>
+const TPL = new URLSearchParams(location.search).get('tpl') || 'cvclassique';
+const LAYOUTS = {
+ cvclassique:[['profil','Profil professionnel','main'],['experiences','Expériences professionnelles','main'],['formations','Formations académiques','main'],['certifications','Certifications','main'],['competences','Compétences','side'],['logiciels','Logiciels','side'],['langues','Langues','side'],['interets','Centres d\'intérêt','side'],['references','Références professionnelles','side']]
+};
+const lay = (LAYOUTS[TPL]||LAYOUTS.cvclassique).map(a=>({key:a[0],label:a[1],col:a[2]}));
+window.cvsLayout = () => lay;
+window.cvsExtSaved = {};
+const cvsState = {titles:{},order:[]};
+window.cvsApi = {
+ info:k=>{const i=lay.findIndex(s=>s.key===k);return i<0?null:{title:cvsState.titles[k]||lay[i].label,def:lay[i].label,canUp:i>0,canDown:i<lay.length-1}},
+ rename:(k,v)=>{const d=lay.find(s=>s.key===k).label; if(v&&v!==d)cvsState.titles[k]=v;else delete cvsState.titles[k]; document.dispatchEvent(new Event('x-changed'))},
+ order:()=>lay.map(s=>s.key),
+ move:(k,dir)=>{const i=lay.findIndex(s=>s.key===k),j=i+dir;if(j<0||j>=lay.length)return;const t=lay[i];lay[i]=lay[j];lay[j]=t;cvsState.order=lay.map(s=>s.key);document.dispatchEvent(new Event('x-changed'))}
+};
+window.collectCvSectionConfig = () => { const c={titles:{...cvsState.titles},order:cvsState.order.slice()}; const s=window.PHCvStudio&&PHCvStudio.secopts; if(s)Object.assign(c,s.toConfig()); return c; };
+window.showToast = (m)=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)};
+window.CV_STUDIO_BOOT = {urls:{preview:'/api/utilisateur/cv/preview?tpl='+TPL}};
+</script>
+<script src="/js/cv-studio/studio.core.js"></script>
+<script>
+// Pont minimal avec le « vrai » éditeur (non disponible ici : pas de base de données)
+PHCvStudio.define('form',function(S){
+ const v=id=>{const e=document.getElementById(id);return e?e.value:''};
+ return{isDirty:function(){return !!window.__dirty},markSaved:function(){window.__dirty=false;S.bus.emit('form:saved')},collect:function(){return{nom:v('inp-nom'),prenom:v('inp-prenom'),titre_poste:v('inp-titre'),competences:[...document.querySelectorAll('#competenceSect [data-key=nom]')].map(i=>({nom:i.value})),section_config:window.collectCvSectionConfig()}},
+  photoDataUrl:function(){return window.CvEditorState?window.CvEditorState.photoDataUrl:null},getTemplateId:function(){return window.__tpl||TPL}}});
+if (new URLSearchParams(location.search).get('tb') !== '1' && new URLSearchParams(location.search).get('mob') !== '1') { PHCvStudio.define('design',function(S){return{toPayload:function(){return{}},value:function(k){return k==='lang'?(window.__lang||null):null}}}); }
+document.addEventListener('x-changed',()=>PHCvStudio.bus.emit('form:changed',{source:'test'}));
+// la saisie dans le formulaire déclenche le rafraîchissement (comme studio.form.js)
+document.querySelector('.cv-form-col').addEventListener('input',()=>PHCvStudio.bus.emit('form:changed',{source:'input'}),true);
+</script>
+<script src="/js/cv-studio/studio.dialog.js"></script>
+<script src="/js/cv-studio/studio.savedialog.js"></script>
+<script src="/js/cv-studio/studio.preview.js"></script>
+<script src="/js/cv-studio/studio.secopts.js"></script>
+<script src="/js/cv-studio/studio.sections.js"></script>
+<script src="/js/cv-studio/studio.placement.js"></script>
+<script src="/js/cv-studio/studio.sectionmenu.js"></script>
+<script src="/js/cv-studio/studio.richtext.js"></script>
+<script>
+// Mode « ?ai=1 » : assistant IA actif (point d'accès simulé par server.cjs) ; le module « ai » se charge AVANT « extras », comme dans cv-studio-assets.php
+if (new URLSearchParams(location.search).get('ai') === '1') {
+  window.CV_STUDIO_BOOT.ai = { enabled: true }; window.CV_STUDIO_BOOT.urls.aiSuggest = '/api/utilisateur/cv/ai/suggest';
+  window.addCompetence = function (d) { var s = document.getElementById('competenceSect'), x = document.createElement('div'); x.className = 'dyn-item'; x.innerHTML = '<input data-key="nom"><input data-key="niveau">'; x.querySelector('[data-key=nom]').value = d.nom || ''; s.appendChild(x); window.__added = (window.__added || []).concat(d.nom); };
+  document.write('<scr' + 'ipt src="/js/cv-studio/studio.ai.js"></scr' + 'ipt>');
+}
+</script>
+<script src="/js/cv-studio/studio.extras.js"></script>
+<script>
+// Mode « ?tb=1 » : barre d'outils réelle (modèles exclus) + vrai module design, pour tester l'ouverture / fermeture des volets
+if (new URLSearchParams(location.search).get('tb') === '1') {
+  var pp = document.querySelector('.cv-preview-panel');
+  pp.insertAdjacentHTML('afterbegin', '<div class="cv-prev-toolbar">' +
+    ['models:Modèles', 'font:Police', 'spacing:Espacement', 'layout:Mise en page', 'colors:Couleurs', 'full:Plein écran'].map(function (x) { var a = x.split(':'); return '<button type="button" class="cv-pt-btn" data-studio="' + a[0] + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>');
+  window.CV_STUDIO_BOOT.templates = [{ id: 'cvclassique', name: 'Classique', locked: false }];
+  var xo = new XMLHttpRequest(); xo.open('GET', '/__boot_options', false); xo.send(); window.CV_STUDIO_BOOT.options = JSON.parse(xo.responseText || '{}');
+  ['design', 'toolbar'].forEach(function (m) { document.write('<scr' + 'ipt src="/js/cv-studio/studio.' + m + '.js"></scr' + 'ipt>'); });
+}
+</script>
+<script>
+// Mode « ?imp=1 » : barre d'import + fenêtre Photo (modules dialog, importer, photo) et leurs ponts avec l'éditeur (simulés ici)
+if (new URLSearchParams(location.search).get('imp') === '1') {
+  document.querySelector('.cv-form-col').insertAdjacentHTML('afterbegin',
+    '<div class="panel"><div class="cvp-id"><div class="cvp-photo-col"><div class="cvf-lbl" id="cvpPhotoLbl"><span class="form-label">Photo</span></div>' +
+    '<label class="photo-upload-area" for="photoInput"><div class="photo-preview" id="photoPreview"><span class="cvp-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2l1.5-2H13"/><circle cx="12" cy="13" r="3.5"/><path d="M18 2.5v6M15 5.5h6"/></svg></span></div>' +
+    '<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="window.__legacyUpload=1"></label>' +
+    '<template id="photoPlaceholderTpl"><span class="cvp-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2l1.5-2H13"/><circle cx="12" cy="13" r="3.5"/><path d="M18 2.5v6M15 5.5h6"/></svg></span></template></div>' +
+    '<div class="cvp-id-fields"><div class="form-row"><div class="form-group" style="grid-column:1/-1"><label class="form-label">Titre</label><input class="form-input" value="Dev"></div></div></div></div></div>' +
+    '<div id="cvDocAvatar">AD</div>');
+  var ph = null, rm = false;
+  window.paintPhotoBox = function (src) {                                    // même contrat que cv-editor.php
+    var box = document.getElementById('photoPreview'); box.textContent = '';
+    if (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; box.appendChild(im); } else { box.appendChild(document.getElementById('photoPlaceholderTpl').content.cloneNode(true)); }
+    document.dispatchEvent(new CustomEvent('cv:photo-painted', { detail: { has: !!src } }));
+  };
+  window.CvEditorState = {
+    get photoDataUrl() { return ph; }, get existingPhotoPath() { return null; }, get photoRemoved() { return rm; },
+    setPhoto: function (d) { ph = d || null; rm = !d; paintPhotoBox(ph); return true; }
+  };
+  window.__filled = []; window.fillCvForm = function (d) { window.__filled.push(d); document.getElementById('inp-nom').value = d.nom || ''; };
+  // Contrat avec cv-editor.php : la liste des portfolios et le remplissage viennent de l'éditeur (plus de <select> caché dans la page).
+  window.__prefill = 0; window.__prefillId = null;
+  window.cvPortfolioChoices = function () { return [{ id: 7, label: 'Mon portfolio (mon-portfolio)' }]; };
+  window.prefillFromPortfolio = function (id) { window.__prefill++; window.__prefillId = id; };
+  window.CV_STUDIO_BOOT.urls.aiExtract = '/api/ai/extract'; window.CV_STUDIO_BOOT.urls.aiProgress = '/api/ai/extract/progress'; window.CV_STUDIO_BOOT.profilePhoto = '/__avatar.png';
+  ['importer', 'photo'].forEach(function (m) { document.write('<scr' + 'ipt src="/js/cv-studio/studio.' + m + '.js"></scr' + 'ipt>'); });
+}
+</script>
+<script>
+// Mode « ?mob=1 » : ÉDITEUR MOBILE — balisage RÉEL de la barre du haut et de la barre d'outils (extrait de cv-editor.php par /__editor_chrome),
+// vrais modules design / toolbar / topbar / mobile ; historique et pont « form » minimaux (isDirty / markSaved simulés par window.__dirty).
+if (new URLSearchParams(location.search).get('mob') === '1') {
+  document.head.insertAdjacentHTML('beforeend', '<style>@media(max-width:1280px){.cv-preview-panel{display:none}}</style>');   // comme cv-editor.php : pas d\'aperçu à côté du formulaire sur écran étroit
+  var xc = new XMLHttpRequest(); xc.open('GET', '/__editor_chrome', false); xc.send();
+  var chrome = JSON.parse(xc.responseText || '{}');
+  document.head.insertAdjacentHTML('beforeend', '<style>' + chrome.css + '</style>');
+  document.querySelector('.topbar').outerHTML = chrome.topbar;
+  document.querySelector('.cv-preview-panel').insertAdjacentHTML('afterbegin', chrome.toolbar);
+  window.CV_STUDIO_BOOT.templates = [{ id: 'cvclassique', name: 'Classique', locked: false }, { id: 'cvmoderne', name: 'Moderne', locked: false }];
+  var xm = new XMLHttpRequest(); xm.open('GET', '/__boot_options', false); xm.send(); window.CV_STUDIO_BOOT.options = JSON.parse(xm.responseText || '{}');
+  window.CV_STUDIO_BOOT.urls = Object.assign(window.CV_STUDIO_BOOT.urls, { rename: '/x/rename', duplicate: '/x/dup', edit: '/e/{id}', publicCv: '/cv/{slug}' });
+  window.CV_STUDIO_BOOT.cv = { id: 0, slug: 'awa-diallo' };
+  window.__dirty = false; window.__undo = 0;
+  PHCvStudio.define('history', function () { return { canUndo: function () { return window.__undo > 0; }, canRedo: function () { return false; }, undo: function () { window.__undo--; PHCvStudio.bus.emit('history:changed'); }, redo: function () {} }; });
+  document.write('<scr' + 'ipt src="/js/cv-studio/studio.design.js"></scr' + 'ipt>');
+  ['design', 'toolbar', 'topbar', 'mobile'].forEach(function (m) { if (m !== 'design') { document.write('<scr' + 'ipt src="/js/cv-studio/studio.' + m + '.js"></scr' + 'ipt>'); } });
+}
+</script>
+<script>
+// Mode « ?i18n=1 » : module « i18n » réel avec le VRAI dictionnaire du serveur (/__ui/{lang}) ; la langue se change par PHCvStudio.i18n.apply('ru')
+if (new URLSearchParams(location.search).get('i18n') === '1') {
+  window.CV_STUDIO_BOOT.urls.ui = '/__ui/{lang}'; window.CV_STUDIO_BOOT.options = window.CV_STUDIO_BOOT.options || { defaultLanguage: 'fr' };
+  document.write('<scr' + 'ipt src="/js/cv-studio/studio.i18n.js"></scr' + 'ipt>');
+}
+</script>
+</body></html>

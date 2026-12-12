@@ -1,0 +1,61 @@
+/*
+ * CV STUDIO — feuille de style chargée DANS l'iframe de l'aperçu (mode studio uniquement).
+ * Voir public/js/cv-studio/preview-bridge.js. Aucun effet sur la page publique ni sur l'impression.
+ */
+html { -webkit-text-size-adjust: 100%; }
+body { cursor: default; }
+/* Éléments cliquables : sections repérées et leur contenu. */
+[data-cv-section], [data-cv-section] * { cursor: pointer; }
+/* ── Contrôles posés par preview-bridge.js ────────────────────────────────────────────────────────────────
+   Toutes les mesures sont écrites « N px × --cvk » : --cvk = 1 / échelle d'affichage de l'aperçu (fixée par le pont, voir
+   preview-bridge.js). Ainsi, à l'écran, un bouton de « 34px » mesure bien 34 px quelle que soit la réduction de la page. */
+:root { --cvk: 1; }
+/* Curseur loupe sur les zones vides de la page (le pont pose la classe) : clic = vue « page entière », re-clic = retour. */
+html.cvk-zoom-in, html.cvk-zoom-in * { cursor: zoom-in !important; }
+html.cvk-zoom-out, html.cvk-zoom-out * { cursor: zoom-out !important; }
+/* Aperçu non sélectionnable : un clic désigne un champ du formulaire, il ne doit pas surligner le texte (double-clic compris). */
+body { -webkit-user-select: none; user-select: none; }
+/* Cadre de survol d'une section : ne capte jamais la souris (sauf la barre ⠿ ⋮). Mesures cv.fr : filet de 1,5 px, angles de 4 px. */
+#cv-studio-hover {
+  position: absolute; z-index: 2147483000; pointer-events: none; box-sizing: border-box;
+  border: calc(1.5px * var(--cvk)) solid #173dff; border-radius: calc(4px * var(--cvk)); background: rgba(23,61,255, .06);
+  transition: left .08s, top .08s, width .08s, height .08s;
+}
+/* Étiquette du nom de la section, au-dessus du cadre. */
+#cv-studio-hover > span {
+  position: absolute; left: calc(-1.5px * var(--cvk)); bottom: 100%; margin-bottom: calc(1px * var(--cvk)); max-width: calc(300px * var(--cvk));
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: calc(4px * var(--cvk)) calc(10px * var(--cvk)); border-radius: calc(6px * var(--cvk)) calc(6px * var(--cvk)) calc(6px * var(--cvk)) 0;
+  background: #173dff; color: #fff;
+  font: 600 calc(13px * var(--cvk)) / 1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; text-transform: none;
+}
+/* Mode tactile (aperçu plein écran du mobile) : l'étiquette devient un bouton « ✎ Modifier » qui renvoie vers le formulaire. */
+html.cvk-touch #cv-studio-hover { transition: none; }
+html.cvk-touch #cv-studio-hover > span { pointer-events: auto; cursor: pointer; background: #173dff; box-shadow: 0 calc(1px * var(--cvk)) calc(6px * var(--cvk)) rgba(17, 24, 39, .28); }
+html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-tap-highlight-color: transparent; }
+/* Barre d'actions (⠿ déplacer, ⋮ options) en haut à droite : 34 × 32 px, 6 px d'écart, 10 px du bord (mesures cv.fr). */
+#cv-studio-hover .cvh-bar { position: absolute; right: calc(10px * var(--cvk)); top: calc(10px * var(--cvk)); display: flex; gap: calc(6px * var(--cvk)); pointer-events: auto; }
+#cv-studio-hover .cvh-btn {
+  width: calc(34px * var(--cvk)); height: calc(32px * var(--cvk)); padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: calc(1px * var(--cvk)) solid transparent; border-radius: calc(4px * var(--cvk)); background: #fff; color: #27272a; cursor: pointer;
+  box-shadow: 0 calc(1px * var(--cvk)) calc(6px * var(--cvk)) rgba(17, 24, 39, .22);
+}
+#cv-studio-hover .cvh-btn svg, #cv-studio-photo .cvh-btn svg { width: calc(18px * var(--cvk)); height: calc(18px * var(--cvk)); }
+#cv-studio-hover .cvh-btn:hover, #cv-studio-hover .cvh-btn.is-open { border-color: #173dff; color: #173dff; }
+#cv-studio-hover .cvh-grip { cursor: grab; touch-action: none; }
+/* Photo du CV : cadre au survol et ⋮ (posé par preview-bridge.js ; le cadre ne capte pas la souris, seul le ⋮ le fait).
+   Mesures de cv.fr : cadre arrondi à 6 px autour de la photo (marge posée par le pont), voile clair, filet d'accent d'1 px ;
+   ⋮ blanc de 34 × 32 px à 10 px du coin haut-droit, bordure d'accent tant que son menu est ouvert. */
+#cv-studio-photo {
+  position: absolute; z-index: 2147483001; pointer-events: none; box-sizing: border-box;
+  border: calc(1px * var(--cvk)) solid #173dff; border-radius: calc(6px * var(--cvk)); background: rgba(255, 255, 255, .22);
+}
+#cv-studio-photo .cvh-btn {
+  position: absolute; right: calc(10px * var(--cvk)); top: calc(10px * var(--cvk)); width: calc(34px * var(--cvk)); height: calc(32px * var(--cvk));
+  padding: 0; pointer-events: auto; display: inline-flex; align-items: center; justify-content: center;
+  border: calc(1px * var(--cvk)) solid transparent; border-radius: calc(4px * var(--cvk)); background: #fff; color: #27272a; cursor: pointer;
+  box-shadow: 0 calc(1px * var(--cvk)) calc(6px * var(--cvk)) rgba(17, 24, 39, .22);
+}
+#cv-studio-photo .cvh-btn:hover, #cv-studio-photo .cvh-btn.is-open { border-color: #173dff; color: #173dff; }
+#cv-studio-photo.is-small .cvh-btn { right: calc(4px * var(--cvk)); top: calc(4px * var(--cvk)); width: calc(26px * var(--cvk)); height: calc(26px * var(--cvk)); }
+@media print { #cv-studio-hover, #cv-studio-photo { display: none !important; } }

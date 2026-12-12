@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\Concerns\BuildsShell;
+use App\Services\Letter\LetterService;
+use App\Support\Letter\LetterContent;
+use App\Support\Letter\LetterTemplates;
+use Illuminate\Http\Request;
+
+/**
+ * Pages « Lettres de motivation » de l'espace utilisateur :
+ *   GET /utilisateur/lettres               liste (cartes / grille / lignes) + création
+ *   GET /utilisateur/lettres/{id}/edit     éditeur (formulaire à gauche, feuille A4 à droite ; vue user/lettre-editor.php + partials/letter-editor.php)
+ *   GET /utilisateur/lettres/{id}/preview  la lettre seule (aperçu plein écran, fenêtre « Aperçu » de la liste)
+ *   GET /utilisateur/lettres/{id}/print    la lettre seule + ouverture de la boîte d'impression (« Télécharger » → Enregistrer en PDF)
+ *   GET /utilisateur/lettres/{id}/preview?thumb=1   vignette de la liste (la vraie lettre, sans repères grisés)
+ *   GET /utilisateur/lettres/modele/{clé}  vignette d'un modèle avec une lettre d'exemple (sélecteur de modèle de l'éditeur ; ?accent=#rrggbb)
+ * Les actions (créer, enregistrer, renommer…) sont dans LetterApiController. Droits : propriétaire, ou collaborateur (lecture / modification).
+ */
+class LetterController extends Controller
+{
+    use BuildsShell;
+
+    public function __construct(private readonly LetterService $letters)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        return response()->view('user.lettres', $this->shell($user) + [
+            'userLetters' => $this->letters->listOwn($user),
+            'sharedLetters' => $this->letters->listShared($user),
+            'letterMax' => LetterService::MAX_PER_USER,
+            'cvChoices' => $this->letters->cvChoices($user),
+            'letterTemplates' => LetterTemplates::TEMPLATES,
+            'letterLangs' => LetterContent::LANGS,
+            'limitReached' => count($this->letters->listOwn($user)) >= LetterService::MAX_PER_USER,
+        ]);
+    }
+
+    public function edit(Request $request, int $id)
+    {
+        $user = $request->user();
+        $acc = $this->letters->access($user, $id);
+        if (! $acc) {
+            return redirect('/utilisateur/lettres');
+        }
+        $lettre = $acc['lettre'];
+        $letter = [
+            'id' => (int) $lettre->id,
+            'doc_name' => $this->letters->summary($lettre)['doc_name'],
+            'template' => LetterTemplates::key($lettre->template),
+            'langue' => LetterContent::lang($lettre->langue),
+            'cv_id' => (int) $lettre->cv_id,
+            'content' => $this->letters->content($lettre),
+            'design' => LetterTemplates::design($this->letters->design($lettre), (string) $lettre->template),
+        ];
+
+        return response()->view('user.lettre-editor', $this->shell($user) + [
+            'letter' => $letter,
+            // Premier aperçu rendu côté serveur : la feuille est visible dès l'ouverture, sans attendre le JavaScript.
+            'previewHtml' => LetterTemplates::render($letter['content'], $letter['template'], $letter['design'], $letter['langue'], ['preview' => true]),
+            'letterTexts' => array_map(static fn (string $code) => LetterContent::texts($code), array_combine(array_keys(LetterContent::LANGS), array_keys(LetterContent::LANGS))),
+            'letterAccess' => $acc['access'],
+            'readOnly' => ! $this->letters->canEdit($acc),
+            'cvChoices' => $this->letters->cvChoices($user),
+            'letterTemplates' => LetterTemplates::TEMPLATES,
+            'letterFonts' => LetterTemplates::FONTS,
+            'letterAccents' => LetterTemplates::ACCENTS,
+            'letterLangs' => LetterContent::LANGS,
+            'signatureFonts' => LetterContent::SIGNATURE_FONTS,
+            'maxBody' => LetterContent::MAX_BODY,
+            'maxAnnonce' => LetterContent::MAX_ANNONCE,
+        ]);
+    }
+
+    public function preview(Request $request, int $id)
+    {
+        return $this->page($request, $id, false, $request->boolean('thumb'));
+    }
+
+    /** Vignette d'un modèle (lettre d'exemple fictive) : ne lit ni ne montre aucune donnée de l'utilisateur. */
+    public function template(Request $request, string $key)
+    {
+        if (! isset(LetterTemplates::TEMPLATES[$key])) {
+            abort(404);
+        }
+        $design = [];
+        $accent = (string) $request->query('accent', '');
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', $accent) === 1) {
+            $design['accent'] = $accent;
+        }
+        $html = LetterTemplates::render(LetterTemplates::sample('fr'), $key, $design, 'fr', ['thumb' => true, 'title' => LetterTemplates::TEMPLATES[$key]['name']]);
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=utf-8',
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
+    public function print(Request $request, int $id)
+    {
+        return $this->page($request, $id, true);
+    }
+
+    private function page(Request $request, int $id, bool $print, bool $thumb = false)
+    {
+        $acc = $this->letters->access($request->user(), $id);
+        if (! $acc) {
+            abort(404);
+        }
+        $l = $acc['lettre'];
+        $html = LetterTemplates::render($this->letters->content($l), (string) $l->template, $this->letters->design($l), (string) $l->langue, [
+            'print' => $print,
+            'thumb' => $thumb,
+            'title' => $this->letters->summary($l)['doc_name'],
+        ]);
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=utf-8',
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'no-store, private',
+        ]);
+    }
+}

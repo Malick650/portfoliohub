@@ -1,0 +1,351 @@
+# PortfolioHub — Architecture (Laravel 12)
+
+> Document de référence permanent. Dernière revue complète : **12/12/2026** (lecture du code source).
+> À mettre à jour dès qu'une intervention change la structure décrite ici (voir `docs/README.md`).
+>
+> Repères utilisés dans ce document :
+> - ✅ **Vérifié** : constaté directement dans le code ou par exécution (date indiquée quand elle compte) ;
+> - 🔎 **Déduit** : conclusion tirée de la lecture du code, non confirmée par exécution ;
+> - ❓ **À vérifier** : point incertain ou contradictoire.
+>
+> Les modules ont leur propre documentation détaillée : `CV_STUDIO.md` (éditeur de CV), `LETTRES.md` (lettres de motivation),
+> `SIDEBAR.md` (menu utilisateur), `SUPPORT_PAGE.md` (support), `DESIGN_SYSTEM.md` (typographie, boutons), `SECURITY.md` (failles corrigées).
+
+---
+
+## 1. Vue d'ensemble
+
+PortfolioHub est une plateforme de portfolios, CV et lettres de motivation, **reconstruite sous Laravel 12** à partir d'un ancien site PHP
+(versions v45 → v49 de l'ancien site, puis v50 → v59 sous Laravel ; historique dans `MIGRATION_STATUS.md` et `JOURNAL.md`).
+
+| Élément | Valeur | Statut |
+|---|---|---|
+| Framework | Laravel `12.71.0` (`vendor/laravel/framework`) | ✅ |
+| PHP exigé | `^8.2` (`composer.json`) ; PHP 8.4.8 installé sur le poste local | ✅ |
+| Base de données | MariaDB / MySQL (`DB_CONNECTION=mariadb`), hébergée chez alwaysdata | ✅ (`.env`) |
+| Sessions / cache / files d'attente | fichiers / fichiers / `sync` | ✅ (`.env`) |
+| Hébergement | alwaysdata, racine web = `public/` (sinon `.htaccess` racine qui redirige vers `public/`) | ✅ (`LISEZMOI.txt`) |
+| Langue | interface, commentaires et documentation en français | ✅ |
+| Dépendances front | aucune chaîne de compilation en production ; seul le bundle React est compilé à l'avance (`public/js/ph-react.js`) | ✅ |
+
+Chiffres au 12/12/2026 (✅) : 31 modèles Eloquent, 36 migrations, 91 scripts hérités dans `app/Legacy/`,
+environ 116 déclarations de routes dans `routes/web.php` et 63 dans `routes/admin_legacy.php`, 9 modèles de CV, 13 fichiers de vues de portfolio.
+
+### Arborescence utile
+
+```
+app/
+  Console/Commands/      ph:heal, ph:keys, ph:cron-cv-relance, ph:cron-portfolio-relance, ph:cron-job-import
+  Http/Controllers/
+    Auth/                connexion, inscription (OTP), mot de passe oublié, OAuth Google / Facebook
+    User/                espace utilisateur « natif » (CV, portfolio, lettres, paiements, stats, support, live…)
+    Admin/               LegacyAdminController (toute l'administration) + SupportFileController
+    Public*Controller    pages publiques, formulaires publics, portfolio / CV publics
+    MonerooWebhookController
+  Http/Middleware/       voir § 5
+  Legacy/                91 scripts de l'ancien site (pages et API), exécutés par Runtime
+  Mail/                  OtpMail, PortfolioVisitorMail, SupportMail
+  Models/                31 modèles (un par table existante, noms de tables hérités en français)
+  Services/              DatabaseHealer, KeyManager, MediaStore, UploadsMigrator, VisitTracker,
+                         Ai/, Billing/, Letter/, Payment/ (Moneroo), Portfolio/ (CV, portfolio, rendu, modèles)
+  Support/               LegacyBridge, SecretVault, Otp, Chat/, Cv/ (CV Studio), Letter/, Ui/ (menu), Legacy/ (Runtime, shims, aides globales)
+bootstrap/app.php        routes, middlewares, gestion des exceptions
+config/                  portfoliohub.php (métier), cv_studio*.php, ph_nav.php (menu), + configs Laravel
+database/migrations/     36 migrations idempotentes
+database/seeders/        EssentialDataSeeder (données indispensables, insérées seulement si absentes)
+public/                  seule racine web : index.php, js/, css/, fonts/, img/, uploads/ (fichiers des utilisateurs)
+resources/views/         vues .php (majorité) et .blade.php
+resources/cv-i18n/       traductions livrées du CV Studio
+resources/js/react/      sources du bundle React (compilé dans public/js/ph-react.js)
+routes/                  web.php, admin_legacy.php (généré), console.php (tâches planifiées)
+tests/                   cv-studio/ (PHP, jsdom, Chrome), ui/ (jsdom contre un serveur)
+tools/cv-studio/         outils de « tokenisation » des modèles de CV et miniatures
+uploads/                 copie de l'ancien dossier « uploads » de l'ancien site (source de la reprise des médias)
+vendor/                  dépendances Composer livrées avec le paquet
+```
+
+---
+
+## 2. Cycle d'une requête
+
+```
+navigateur ─► public/index.php ─► bootstrap/app.php
+                 │
+                 ├─ groupe « web » : ForceHttps → EnsureDatabaseHealthy → (session, CSRF…) → contrôleur
+                 │                    → InjectLiveScript → SecurityHeaders → EnsureAccountActive → MaintenanceMode
+                 │
+                 └─ routes/web.php
+                       ├─ contrôleur Laravel « natif » (Auth, User, Public…) ──► services ──► vue .php / .blade.php
+                       └─ route « héritée » : ->defaults('script', 'nom')
+                              └─ PublicPagesController / LegacyAdminController ──► Runtime ──► app/Legacy/nom.php
+```
+
+✅ Les middlewares d'entrée et de sortie sont déclarés dans `bootstrap/app.php` (`web(prepend: …)` et `web(append: …)`).
+🔎 L'ordre réel d'exécution des middlewares « append » sur la réponse suit la pile Laravel (le dernier ajouté s'exécute au plus près du contrôleur
+à l'aller, en dernier au retour) : ne pas supposer un ordre sans le vérifier si une évolution en dépend.
+
+---
+
+## 3. Routes
+
+### 3.1 Fichiers
+
+| Fichier | Contenu | Statut |
+|---|---|---|
+| `routes/web.php` | pages publiques, portfolio / CV publics, webhooks, invités (auth), espace utilisateur, API utilisateur ; inclut `admin_legacy.php` à la fin | ✅ |
+| `routes/admin_legacy.php` | **généré** depuis la table de routes de l'ancien site ; toutes les pages et API d'administration | ✅ (commentaire en tête du fichier) |
+| `routes/console.php` | tâches planifiées (3 tâches horaires) | ✅ |
+| Route santé | `/up` (déclarée dans `bootstrap/app.php`) | ✅ |
+
+✅ Toutes les URLs de l'ancien site (155 routes de l'ancien `index.php`) sont reprises avec les mêmes adresses (affirmation de `MIGRATION_STATUS.md`,
+cohérente avec la structure des routes ; non recomptée une à une).
+
+### 3.2 Groupes et protections
+
+| Zone | Middlewares | Exemples |
+|---|---|---|
+| Pages publiques | `throttle:global` (240/min/IP) | `/`, `/cgu`, `/template/{template}`, `/portfolio/{slug}`, `/cv/{slug}` |
+| Version « live » des liens publics | `throttle:240,1` (hors `global`) | `GET /api/live/version` |
+| Formulaires publics des portfolios | `throttle:public-forms` (5 / 10 min / IP), **sans CSRF** | `POST /api/portfolio/contact`, `/newsletter` |
+| Webhook Moneroo | `throttle:120,1`, **sans CSRF** (signature HMAC) | `POST /webhooks/moneroo` |
+| Invités | `guest` + limiteurs `login`, `register`, `otp`, `forgot` | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/auth/{google|facebook}` |
+| Déconnexion | `POST /logout` (CSRF) ; `GET /logout` ne déconnecte pas, redirige | |
+| Espace utilisateur | `auth` + `throttle:api` (120/min) ; certaines routes ajoutent un limiteur propre et `LimitRequestSize:<Ko>` | `/utilisateur/*`, `/api/utilisateur/*` |
+| Paiements | `throttle:payments` (10/min) | `/utilisateur/paiement/init`, `/api/utilisateur/payer/init`… |
+| Administration | `auth` + `admin` + `throttle:api` + `can.admin:<rubrique>` sur chaque route | `/admin/*`, `/api/admin/*` |
+
+✅ Les limiteurs nommés sont définis dans `AppServiceProvider::boot()` : `login` (20/min/IP + 5/15 min/e-mail), `register` (6/h), `otp` (10/15 min),
+`forgot` (6/h), `api` (120/min), `uploads` (30/min), `payments` (10/min), `public-forms` (5/10 min), `global` (240/min).
+
+✅ Exceptions au CSRF : `webhooks/*` et `api/portfolio/*` (`bootstrap/app.php`).
+
+### 3.3 Deux styles de routes
+
+1. **Route native** : `Route::get('/utilisateur/cv', [User\CvController::class, 'index'])`.
+2. **Route héritée** : `Route::get('/cgu', [PublicPagesController::class, 'page'])->defaults('script', 'pub_cgu')`.
+   - `page` → réponse HTML ; `api` → réponse JSON par défaut (si le script ne fixe pas `Content-Type`).
+   - `PublicPagesController` transmet au script **les valeurs par défaut de la route (sauf `script`) + les paramètres d'URL** ;
+     `LegacyAdminController` transmet **seulement les paramètres d'URL**. ✅
+
+---
+
+## 4. Scripts PHP historiques et `Runtime.php`
+
+### 4.1 Les scripts (`app/Legacy/*.php`)
+
+✅ 91 fichiers, nommés par préfixe :
+
+| Préfixe | Rôle | Appelé par |
+|---|---|---|
+| `pub_*` | pages et petites API publiques (accueil, pages légales, aperçus de modèles, 404, maintenance, version live, import IA) | `PublicPagesController`, gestion des exceptions, `MaintenanceMode` |
+| `user_*` | paramètres du compte, offres d'emploi, aperçus / impression de CV | `PublicPagesController` (sous `auth`) |
+| `admin_*` | pages d'administration (HTML complet, pas de vue séparée : `resources/views/admin/` est vide) | `LegacyAdminController` |
+| `admin_api_*` | API JSON de l'administration | `LegacyAdminController` |
+| `cron_*` | tâches planifiées | commandes `ph:cron-*` via `Runtime::cli()` |
+| autres (`stats*`, `social`, `dashboard_stats`, `portfolio_like`) | statistiques, page sociale | contrôleurs `User\StatsController`… 🔎 |
+
+Ils utilisent **PDO avec requêtes préparées**, `$_GET`, `$_SESSION`, `header()`, `exit`, comme l'ancien site.
+
+### 4.2 Le moteur `App\Support\Legacy\Runtime`
+
+✅ Ce qu'il fait (lecture de `app/Support/Legacy/Runtime.php`) :
+
+1. Remet à zéro son état statique (`$headers`, `$status`, `$exited`, `$output`).
+2. Construit un `$_SESSION` minimal depuis l'utilisateur Laravel : `user_id`, `user_name`, `user_email`, `is_blocked`, `role`.
+3. Récupère la connexion PDO **de Laravel**, active `ATTR_EMULATE_PREPARES` et retire `ONLY_FULL_GROUP_BY`, `STRICT_TRANS_TABLES`,
+   `STRICT_ALL_TABLES` du `sql_mode` de la session SQL — **le temps du script seulement**, puis restaure les valeurs d'origine (y compris en cas d'erreur).
+4. Copie les paramètres de route dans `$_GET` et les expose aussi comme variables locales (`extract(..., EXTR_SKIP)`).
+5. Exécute le script dans une fonction anonyme statique, avec tampon de sortie (`ob_start`).
+6. Interprète la fin du script :
+   - `LegacyExit` (remplace `exit`) → la sortie tamponnée devient la réponse ;
+   - `LegacyRedirect` (remplace `header('Location: …'); exit`) → relancée, transformée en `redirect()` par le contrôleur ;
+   - toute autre exception → tampon vidé, état SQL restauré, exception relancée.
+7. `endpoint()` construit la `Response` avec le statut et les en-têtes collectés ; `page()` renvoie les variables retournées par le script ;
+   `cli()` exécute un script de tâche planifiée avec le même environnement SQL et une sortie directe.
+
+✅ Les scripts n'appellent pas `header()` / `exit` natifs : ils ont été réécrits pour appeler les fonctions de `app/Support/Legacy/shims.php`
+(chargé par Composer) — `ph_header('Location: …')` (lance `LegacyRedirect`), `ph_exit()` (lance `LegacyExit`), `ph_status($code)` —
+environ 445 appels dans `app/Legacy/`. `shims.php` fournit aussi les anciennes aides : `getDB()` (renvoie le PDO de Laravel), `csrfToken()`, `requireCsrfToken()`,
+`decryptSecret()` / `encryptSecret()`, `getClientIp()`, `requireAdmin()`, `requireLogin()`, `isAdmin()`, limitation de débit (`recordFailedAttempt`, `isRateLimited`…),
+et neutralise les anciennes fonctions qui créaient des tables à l'exécution (`ensure…Table()` renvoient `true`).
+✅ Depuis le 12/12/2026, plus aucun `exit()` / `die()` natif dans `app/Legacy/` (les 3 derniers ont été retirés, voir `ETAT_ACTUEL.md` P-13).
+`LegacyExit` et `LegacyRedirect` héritent de `\Error` : un `catch (Exception $e)` d'un script ne les intercepte pas.
+⚠️ En revanche `abort(404)` lance une `HttpException`, qui **est** une `Exception` : un `catch (Exception $e)` qui l'entoure doit la relancer
+(`if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) throw $e;`), sinon le 404 devient une erreur 500.
+
+### 4.3 Aides globales chargées par Composer
+
+✅ `composer.json` → `autoload.files` : `portfolio_custom.php`, `editor_helpers.php`, `shims.php`, `jobs.php`, `PHPMailerShim.php`, `cv_custom.php`
+(tous dans `app/Support/Legacy/`). Ce sont des **fonctions globales** disponibles partout.
+✅ `AppServiceProvider` définit aussi des **constantes globales** attendues par le code hérité : `BASE_PATH` (vide), `APP_ENV`, `APP_URL`,
+`OPENROUTER_*`, `MAIL_*` (valeurs SMTP volontairement vides), puis au démarrage `APP_NAME` (réglage `app_name` en base), `APP_TAGLINE`, `MAIL_FROM_NAME`.
+
+---
+
+## 5. Middlewares
+
+| Middleware | Où | Rôle | Statut |
+|---|---|---|---|
+| `ForceHttps` | web, en tête | en production, redirige http → https : **301** pour GET/HEAD, **308** pour les autres méthodes (conserve le POST) ; ignore `localhost`/`127.0.0.1` | ✅ |
+| `EnsureDatabaseHealthy` | web, en tête | auto-réparation de la base (§ 7) ; en cas de problème de connexion, page `errors.setup` (503) sans secret affiché | ✅ |
+| `InjectLiveScript` | web, en fin | sur les réponses HTML GET (hors `api/`, `uploads/`, `webhooks/`) : `Cache-Control: no-store`, injection de `window.__PH_AUTH` + `ph_live.js` avant `</body>` ; ajoute `ph-react.js` sur `/utilisateur/*` (hors aperçus et impressions) | ✅ |
+| `SecurityHeaders` | web, en fin | CSP (liste blanche des CDN et services utilisés, `unsafe-inline` conservé), `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy camera=(self)`, HSTS en https, `no-store, private` si connecté | ✅ |
+| `EnsureAccountActive` | web, en fin + alias `active` | déconnecte un compte inactif ou bloqué (→ `/bloque` ou `/login`) | ✅ |
+| `MaintenanceMode` | web, en fin | si `settings.maintenance_mode = '1'` : page `pub_maintenance` (503) sauf admins, connexion, déconnexion, webhooks | ✅ |
+| `EnsureAdmin` | alias `admin` | réservé à `users.role = 0` ; **404** pour les autres ; expiration d'inactivité admin (`ADMIN_IDLE_SECONDS`, 7200 s) | ✅ |
+| `EnsureAdminPermission` | alias `can.admin:<rubrique>` | table `admin_permissions` : un admin **sans aucune ligne a tous les droits**, sinon il faut la rubrique ; 403 sinon | ✅ |
+| `LimitRequestSize` | par route (`:<Ko>`) | 413 si `Content-Length` ou la taille réelle du corps dépasse la limite, avant décodage JSON | ✅ |
+
+✅ Gestion des exceptions (`bootstrap/app.php`) : jeton CSRF expiré → JSON 419 pour les API, sinon retour au formulaire avec message (et déconnexion
+forcée si c'était `/logout`) ; 404 HTML → rendu du script hérité `pub_404`.
+
+---
+
+## 6. Vues
+
+✅ La majorité des vues sont des **fichiers `.php` purs, pas Blade** : `resources/views/user/*.php` (éditeurs de CV, de portfolio, de lettres, tableau de bord…),
+`resources/views/auth/*.php`, `resources/views/cv/`, `resources/views/letter/`, `resources/views/portfolio/templates/`.
+Les fichiers `.blade.php` se limitent aux layouts (`layouts/app`, `layouts/auth`), e-mails, pages d'erreur et quelques pages (`pages/home`, `pages/blocked`, `paiement-confirm`, `portfolio/unavailable`).
+
+| Dossier | Contenu |
+|---|---|
+| `views/user/` | pages de l'espace utilisateur ; `partials/` : `sidebar.php`, `cv-list.php`, `cv-studio-assets.php` (ordre de chargement des modules JS du CV Studio), `letter-*.php`, `share-modal.php`, `cv-published-banner.php` |
+| `views/cv/templates/` | 9 modèles de CV : `cvclassique`, `cvgray`, `cvgreen`, `cvmoderne`, `cvnavy`, `cvorange`, `cvrouge`, `cvteal`, `cvtwocol` |
+| `views/portfolio/templates/` | modèles de portfolio (rendus par `PortfolioRenderer` / `TemplateResolver::portfolioView`) |
+| `views/letter/` | `page.php` (coquille commune) + `templates/<clé>.php` |
+| `views/admin/` | **vide** : l'administration est entièrement rendue par les scripts `app/Legacy/admin_*.php` |
+
+⚠️ ✅ Des tests (jsdom et navigateur) **découpent des fonctions et du balisage directement dans** `resources/views/user/cv-editor.php`
+et `portfolio-editor.php`, entre des repères textuels stables (ex. `tests/cv-studio/js/levels.test.cjs`). Déplacer ou renommer ce code peut casser ces tests.
+
+🔎 `tests/cv-studio/e2e/README.md` signale que `cvgreen` et `cvteal` déclarent la même fonction PHP : on ne peut pas les inclure dans le même processus.
+
+---
+
+## 7. Base de données
+
+### 7.1 Schéma
+
+✅ Tables héritées de l'ancien site, noms en français (`users`, `abonnements`, `cv`, `cv_templates`, `templates`, `portfolios`, `portfolio_medias`,
+`paiement`, `paiements`, `paiement_cv`, `moyens_paiements`, `retraits`, `collaborateurs`, `lettres`, `support_messages`, `settings`, `job_*`…).
+Un modèle Eloquent par table dans `app/Models/`. Les réglages de l'application sont dans la table `settings` (lue via `Setting::value()`, cache 60 s).
+
+### 7.2 Migrations idempotentes
+
+✅ Chaque migration vérifie avant d'agir : `if (! Schema::hasTable(...))` pour créer, `if (! Schema::hasColumn(...))` pour ajouter ;
+`down()` est vide. Exemples : `2026_11_07_000009_create_cv_table.php`, `2026_11_16_000001_add_section_config_to_cv.php`.
+`2026_11_08_000001_harden_schema.php` ajoute ce qui est propre à Laravel (`remember_token`, tables `sessions`, `cache`, `cache_locks`…).
+
+### 7.3 Auto-réparation (`EnsureDatabaseHealthy` → `App\Services\DatabaseHealer`)
+
+✅ À chaque requête web (si `PH_AUTO_HEAL=true`, valeur actuelle du `.env`) :
+
+1. Si le cache `ph.db.healthy` est vrai → rien (durée `PH_HEAL_CHECK_TTL`, 60 s).
+2. Sinon, vérifie 12 tables critiques (`CORE_TABLES` : `users`, `settings`, `abonnements`, `moyens_paiements`, `templates`, `cv_templates`, `portfolios`,
+   `cv`, `paiement`, `paiements`, `paiement_cv`, `security_rate_limit`) **et l'absence de migration en attente**.
+3. Si quelque chose manque → `heal()` sous verrou (120 s) : `CREATE DATABASE IF NOT EXISTS` si la base n'existe plus (et si le compte le permet),
+   `php artisan migrate --force`, puis `EssentialDataSeeder` (n'insère que l'absent : réglages, plans BASIC/STANDARD/PREMIUM, modèles de portfolio et de CV,
+   moyen de paiement Moneroo avec clés du `.env` chiffrées, administrateur si aucun admin n'existe).
+4. Puis reprise progressive des fichiers de l'ancien site (§ 8.3).
+
+**Conséquence importante** : 🔎 toute nouvelle migration déposée sur le serveur est **appliquée automatiquement à la base de production** à la première requête.
+Commande manuelle équivalente : `php artisan ph:heal` (ou `--check` pour vérifier sans modifier).
+
+### 7.4 Connexion et secrets
+
+✅ `config/database.php` prend chaque champ dans le `.env`, **à défaut** dans l'ancien `config/secrets.local.php` (via `App\Support\LegacyBridge::db()`),
+à défaut une valeur par défaut. `LegacyBridge` cherche ce fichier dans `LEGACY_SECRETS_FILE`, `LEGACY_SITE_PATH`, le dossier du projet, ses parents,
+les dossiers frères et des dossiers habituels du compte (`~/www`, `~/saas`, `~/portfoliohub`…). Même mécanisme pour `MAIL_PASSWORD`, `APP_SECRET`,
+les secrets OAuth et la clé OpenRouter.
+
+✅ Clés API en base (Moneroo, etc.) : chiffrées par `App\Support\SecretVault` au format `lv1:` (Laravel Crypt, dépend de `APP_KEY`) ;
+les anciennes valeurs `enc:v1:` sont relues grâce à `LEGACY_APP_SECRET`. Commande de contrôle et de conversion : `php artisan ph:keys` (`--migrate`, `--apply`, `--force`).
+
+---
+
+## 8. Fichiers envoyés (uploads)
+
+### 8.1 Emplacement
+
+✅ Fichiers des utilisateurs dans `public/uploads/` (sous-dossiers `avatars/`, `cv/`, `demo/`…). Son `.htaccess` coupe le moteur PHP, retire les gestionnaires
+`.php`/`.phtml`/`.phar`…, refuse `php|phtml|phar|pl|py|cgi|sh|htaccess`, désactive l'index et les CGI, et envoie `nosniff` + une CSP `sandbox` sur les fichiers servis.
+La base enregistre des chemins de la forme `uploads/…`.
+Pièces jointes du support : disque séparé, **hors de `public/`** (`App\Support\Chat\SupportAttachments`, servies par une route authentifiée). ✅ (test PHP qui le vérifie)
+
+### 8.2 Règles de `App\Services\MediaStore`
+
+✅ (lecture du code) :
+- **type déterminé par le contenu** (jamais par le nom ni le type annoncé) ; images ≤ 10 Mo, vidéos ≤ 50 Mo ; noms aléatoires ;
+- `normalize()` ramène toutes les formes d'un chemin (`/uploads/x.jpg`, `https://…/uploads/x.jpg?t=1`, `uploads/mon%20fichier.jpg`…) à `uploads/…` ; refuse `..`, caractères de contrôle, `data:` ;
+- `isOwnedPath()` : un chemin appartient à l'utilisateur s'il est sous `uploads/{portfolios|cv}/{id}/…` ;
+- `keepExisting()` : un chemin renvoyé par le navigateur est conservé s'il appartient à l'utilisateur **ou** s'il est déjà enregistré dans l'élément modifié (`knownPaths()`) —
+  c'est le cas de tous les fichiers de l'ancien site, rangés sans dossier par utilisateur ;
+- suppression (`deleteOwned`) **uniquement** dans le dossier de l'utilisateur ; les anciens fichiers ne sont jamais effacés.
+
+### 8.3 Reprise des fichiers de l'ancien site (`App\Services\UploadsMigrator`)
+
+✅ Lancée par `DatabaseHealer::ensureHealthy()` après la vérification de la base : copie par petites passes (8 par requête) depuis l'ancien dossier `uploads/`
+(retrouvé via `LegacyBridge::legacyRoots()` ou `LEGACY_UPLOADS_PATH`) vers `public/uploads/`, **sans jamais écraser**, médias uniquement.
+Si aucun ancien dossier n'est trouvé, nouvel essai dans 10 minutes. ✅ Un dossier `uploads/` existe à la racine du projet (avatars, cv, demo, diffusion, portfolios, images d'accueil…).
+
+---
+
+## 9. Mécanismes JavaScript
+
+### 9.1 PH_LIVE — mises à jour sans rechargement (`app/Support/Legacy/ph_live.js`)
+
+✅ Injecté dans toutes les pages HTML par `InjectLiveScript`. API décrite dans `MIGRATION_STATUS.md` : `PH_LIVE.swap` (rafraîchit des zones),
+`PH_LIVE.softNav` (navigation douce, réexécution des graphiques), formulaires `data-ph-ajax`, `PH_LIVE.refresh()` (rejoue les demandes en attente),
+synchronisation entre onglets. 🔎 Le code de `ph_live.js` n'a pas été relu en détail lors de cette revue.
+
+### 9.2 Couche React « temps réel »
+
+✅ Sources `resources/js/react/` (`index.jsx`, `live.js`, `build.mjs`), compilées par esbuild (`npm run build:react`) dans `public/js/ph-react.js`,
+**fichier compilé livré** (aucune compilation sur le serveur). Chargé sur `/utilisateur/*` (hors aperçus / impressions).
+Interroge `GET /api/utilisateur/live/summary` (`User\LiveController`) : tableau de bord, pastilles, nom / plan du menu, notifications, transactions, abonnement,
+cartes portfolio / CV ; mise à jour après chaque POST réussi, sur signal d'un autre onglet, sinon toutes les 8 s (onglet visible) — d'après `MIGRATION_STATUS.md` (v50).
+
+### 9.3 Liens publics en direct
+
+✅ `/portfolio/{slug}` et `/cv/{slug}` interrogent `GET /api/live/version` (public, 240/min) qui renvoie une empreinte du contenu ;
+rechargement automatique si la page devient indisponible ou redevient disponible ; rythme 3 s → 6 s → 15 s (d'après `MIGRATION_STATUS.md`, v52).
+
+### 9.4 Scripts par page (`public/js/`)
+
+✅ `cv-studio/studio.*.js` + `preview-bridge.js` (CV Studio, ordre de chargement fixé dans `views/user/partials/cv-studio-assets.php`, voir `CV_STUDIO.md` § 3),
+`letter/letter-editor.js`, `letter/letter-list.js`, `cv-section-move.js`, `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
+`ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
+
+---
+
+## 10. Services externes
+
+| Service | Usage | Configuration | Statut |
+|---|---|---|---|
+| Moneroo | paiements (abonnement, portfolio, CV), retraits ; webhook signé HMAC-SHA256 | clés **chiffrées en base** (`moyens_paiements`), `MONEROO_*` dans `.env` | ✅ code ; ❓ jamais testé avec le vrai service |
+| OpenRouter | IA : import de CV, suggestions, traductions, lettres | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | ✅ code ; ❓ non testé réellement |
+| Google / Facebook | connexion OAuth (avec `state`) | `GOOGLE_*`, `FACEBOOK_*` | ❓ non testé réellement |
+| SMTP alwaysdata | OTP, support, notifications visiteurs, diffusion | `MAIL_*` | ❓ non testé réellement |
+| CDN (jsDelivr, cdnjs, unpkg, Lordicon, LottieFiles, Google Fonts) | graphiques, icônes, animations, PDF | liste blanche CSP dans `SecurityHeaders` | ✅ |
+| ip-api.com | géolocalisation des visiteurs | `PH_GEOIP=false` (désactivée) | ✅ |
+
+✅ Le webhook Moneroo répond **503 « Webhook non configuré »** tant que `MONEROO_WEBHOOK_SECRET` est vide (c'est le cas dans le `.env` actuel) ;
+la confirmation des paiements repose alors sur la vérification au retour du client (routes `…/verify`). 🔎
+
+---
+
+## 11. Tâches planifiées
+
+✅ `routes/console.php` : `ph:cron-cv-relance`, `ph:cron-portfolio-relance`, `ph:cron-job-import`, chacune **toutes les heures**, `withoutOverlapping()->onOneServer()`.
+Une seule entrée cron sur le serveur : `php /chemin/artisan schedule:run` chaque minute (`LISEZMOI.txt`). ❓ Activation réelle de cette tâche sur alwaysdata non vérifiable depuis le code.
+
+---
+
+## 12. Sécurité appliquée (rappel)
+
+Voir `SECURITY.md` pour le détail des failles corrigées. Points structurants (✅ code lu) : CSRF sur toute écriture (sauf webhooks signés et formulaires publics limités),
+déconnexion en POST, mots de passe 10 caractères + lettres + chiffres et bcrypt remis à niveau à la connexion, OTP hachés, sessions chiffrées et cookies `Secure`,
+espace admin invisible (404) avec permissions par rubrique, envois de fichiers contrôlés par le contenu, en-têtes de sécurité, aucun `eval()` (affirmation de `SECURITY.md` v57).
+
+❓ L'ancienne version de ce document affirmait « pas de SQL brut (Eloquent / Query Builder) » : c'est vrai pour le code natif, **pas pour les scripts hérités**,
+qui utilisent des requêtes PDO préparées (`SECURITY.md` v57 : « toutes préparées ; fragments dynamiques en liste blanche ou entiers »).

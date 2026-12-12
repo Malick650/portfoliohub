@@ -1,0 +1,93 @@
+/*
+ * PORTFOLIOHUB — boutons communs (une seule « forme » de bouton pour tout le site)
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Pourquoi : les boutons de l'éditeur de CV (Télécharger, Annuler, Importer…) ont été redessinés pour être nets et sobres ;
+ * le reste du site gardait d'anciennes formes (pilules, dégradés, couleurs variées). Ce fichier est la référence : on y décrit
+ * la forme (angles de 10 px, hauteur 40 px, graisse 650), les 5 variantes, et on l'applique page par page.
+ *
+ * Utilisation
+ *   <a class="phb phb--primary">Créer</a>        action principale (dégradé de la marque, une seule par zone)
+ *   <button class="phb phb--soft">…</button>      action secondaire (fond teinté de la couleur de la marque)
+ *   <button class="phb phb--line">…</button>      contour neutre, sur fond clair
+ *   <button class="phb phb--glass">…</button>     sur fond SOMBRE (en-têtes, bandeaux) : verre dépoli, texte blanc
+ *   <button class="phb phb--danger">…</button>    action destructive
+ *   modificateurs : phb--sm (34 px) · phb--lg (46 px) · phb--block (pleine largeur) · phb--icon (carré, icône seule)
+ *
+ * Règles d'accessibilité : zone tactile ≥ 40 px (36 px en --sm sur écran tactile : voir la media query), focus visible,
+ * état désactivé explicite, jamais la couleur seule pour porter l'information.
+ * Couleurs : uniquement celles de la marque (#667eea → #764ba2) + neutres ; rouge réservé à « danger ».
+ */
+:root {
+  --phb-accent: #667eea;
+  --phb-accent-2: #764ba2;
+  --phb-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --phb-ink: #1a1a2e;
+  --phb-line: rgba(102, 126, 234, .22);
+  --phb-radius: 10px;
+}
+
+.phb {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px; margin: 0;
+  border: 1px solid transparent; border-radius: var(--phb-radius);
+  font-family: inherit; font-size: .875rem; font-weight: 650; line-height: 1; letter-spacing: -.005em; white-space: nowrap;
+  text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease, filter .15s ease;
+}
+.phb svg { width: 17px; height: 17px; flex: 0 0 auto; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.phb:focus-visible { outline: 2px solid var(--phb-accent); outline-offset: 2px; }
+.phb:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px); }
+.phb:disabled, .phb[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
+
+/* Principal : dégradé de la marque */
+.phb--primary { background: var(--phb-grad); color: #fff; box-shadow: 0 6px 18px rgba(102, 126, 234, .34); }
+.phb--primary:hover { filter: brightness(1.07); box-shadow: 0 8px 22px rgba(102, 126, 234, .44); }
+
+/* Secondaire : teinte de la marque */
+.phb--soft { background: rgba(102, 126, 234, .1); border-color: rgba(102, 126, 234, .22); color: #4c5bd4; }
+.phb--soft:hover { background: rgba(102, 126, 234, .17); border-color: rgba(102, 126, 234, .4); }
+
+/* Contour neutre (fond clair) */
+.phb--line { background: #fff; border-color: #e3e5f0; color: var(--phb-ink); }
+.phb--line:hover { background: #f6f7fd; border-color: var(--phb-accent); color: #4c5bd4; }
+
+/* Sur fond sombre : verre dépoli */
+.phb--glass { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.phb--glass:hover { background: rgba(255, 255, 255, .15); border-color: rgba(255, 255, 255, .34); }
+
+/* Destructif */
+.phb--danger { background: #fff; border-color: #fecaca; color: #b91c1c; }
+.phb--danger:hover { background: #fef2f2; border-color: #f87171; }
+
+/* Tailles et formes */
+.phb--sm { height: 34px; padding: 0 12px; font-size: .8125rem; gap: 6px; }
+.phb--sm svg { width: 15px; height: 15px; }
+.phb--lg { height: 46px; padding: 0 22px; font-size: .95rem; }
+.phb--block { display: flex; width: 100%; }
+.phb--icon { width: 40px; padding: 0; }
+.phb--icon.phb--sm { width: 34px; }
+.phb--icon.phb--lg { width: 46px; }
+
+/* ── Thème « bleu » (facultatif) ─────────────────────────────────────────────────────────────────────
+ * Les pages du CV (éditeur, liste, page publique) sont en bleu #173dff (comme l'application de référence) et non en violet :
+ * elles posent data-phb-theme="blue" sur <body>. Aucune autre page n'est touchée (le thème par défaut reste celui de la marque).
+ * Seuls les boutons « phb » de la page changent : couleurs d'accent, dégradé, ombres et survols.
+ */
+[data-phb-theme="blue"] {
+  --phb-accent: #173dff;
+  --phb-accent-2: #1230d6;
+  --phb-grad: linear-gradient(135deg, #3a5bff 0%, #173dff 100%);
+  --phb-line: rgba(23, 61, 255, .22);
+}
+[data-phb-theme="blue"] .phb--primary { box-shadow: 0 6px 18px rgba(23, 61, 255, .34); }
+[data-phb-theme="blue"] .phb--primary:hover { box-shadow: 0 8px 22px rgba(23, 61, 255, .44); }
+[data-phb-theme="blue"] .phb--soft { background: rgba(23, 61, 255, .08); border-color: rgba(23, 61, 255, .22); color: #173dff; }
+[data-phb-theme="blue"] .phb--soft:hover { background: rgba(23, 61, 255, .14); border-color: rgba(23, 61, 255, .4); }
+[data-phb-theme="blue"] .phb--line:hover { background: #f3f6ff; border-color: #173dff; color: #173dff; }
+
+@media (hover: none) and (pointer: coarse) {
+  .phb--sm { height: 38px; }                 /* doigt : jamais sous 38 px de haut */
+  .phb--icon.phb--sm { width: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .phb { transition: none; } }
+@media print { .phb { display: none !important; } }

@@ -1,0 +1,65 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "portfoliohub/app",
+    "type": "project",
+    "description": "PortfolioHub — plateforme de portfolios et CV (Laravel 12)",
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
+    "license": "proprietary",
+    "require": {
+        "laravel/framework": "^12.0",
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        },
+        "files": [
+            "app/Support/Legacy/portfolio_custom.php",
+            "app/Support/Legacy/editor_helpers.php",
+            "app/Support/Legacy/shims.php",
+            "app/Support/Legacy/jobs.php",
+            "app/Support/Legacy/PHPMailerShim.php",
+            "app/Support/Legacy/cv_custom.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform-check": false,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "suggest": {
+        "ext-curl": "requis",
+        "ext-zip": "import de CV (IA)",
+        "ext-pdo_mysql": "requis",
+        "ext-mbstring": "requis",
+        "ext-fileinfo": "requis",
+        "ext-openssl": "requis"
+    }
+}

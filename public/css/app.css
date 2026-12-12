@@ -1,0 +1,20 @@
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14213d;--muted:#64748b;--brand:#0f766e;--brand-d:#115e59;--danger:#b91c1c;--ok:#15803d;--line:#e2e8f0;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2e;--ink:#e6edf7;--muted:#94a3b8;--line:#1e2a44}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}
+.wrap{width:100%;max-width:none;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;width:100%}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px}
+.auth .card{max-width:460px}
+@media (max-width:640px){.auth{padding:0;align-items:stretch}.auth .card{max-width:none;border-radius:0;border:0}}
+h1{font-size:1.5rem;margin:.2em 0 .6em}label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit}
+input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 18px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--brand-d)}.btn.block{width:100%;margin-top:18px}.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}.btn.danger{background:var(--danger)}
+.err{color:var(--danger);font-size:.9rem;margin-top:6px}.ok{color:var(--ok);margin:10px 0}.muted{color:var(--muted);font-size:.9rem}
+.nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.nav .sp{flex:1}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat b{display:block;font-size:1.8rem}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:.92rem}
+.scroll{overflow-x:auto}.sep{display:flex;align-items:center;gap:10px;color:var(--muted);margin:16px 0}.sep:before,.sep:after{content:"";flex:1;border-top:1px solid var(--line)}

@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Réservé aux administrateurs (users.role = 0). Réponse 404 pour ne pas révéler l'existence de l'espace admin. */
+class EnsureAdmin
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->isAdmin()) {
+            abort(404);
+        }
+
+        // Session admin plus courte : 2 h d'inactivité (réglable).
+        $last = (int) $request->session()->get('admin_last_activity', time());
+        if (time() - $last > (int) env('ADMIN_IDLE_SECONDS', 7200)) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors(['email' => 'Session administrateur expirée.']);
+        }
+        $request->session()->put('admin_last_activity', time());
+
+        return $next($request);
+    }
+}

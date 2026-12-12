@@ -1,0 +1,557 @@
+<?php
+
+$pageTitle  = 'Templates';
+$activePage = 'templates';
+require_once app_path('Legacy/admin_layout.php');
+requireAdminPerm('templates');
+
+$activeTab = (($_GET['tab'] ?? 'portfolio') === 'cv') ? 'cv' : 'portfolio';
+
+try {
+    $pdo = getDB();
+    $abonnements = $pdo->query("SELECT id, nom, prix, devise FROM abonnements ORDER BY prix ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $colCheck = $pdo->query("SHOW COLUMNS FROM templates LIKE 'is_active'")->fetchAll();
+    $hasPfIsActive = !empty($colCheck);
+    $isActiveSelect = $hasPfIsActive ? 't.is_active,' : '1 AS is_active,';
+    $stmtT = $pdo->query("SELECT t.id, t.nom, t.nb_utilisations, t.created_at, $isActiveSelect a.id AS abo_id, a.nom AS abo_nom, a.prix AS abo_prix, a.devise AS abo_devise FROM templates t LEFT JOIN abonnements a ON a.id = t.abonnement_id ORDER BY t.created_at DESC");
+    $pfTemplates = $stmtT->fetchAll(PDO::FETCH_ASSOC);
+    $pfTotal = count($pfTemplates);
+    $pfActive = count(array_filter($pfTemplates, fn($t) => $t['is_active']));
+    $pfPremium = count(array_filter($pfTemplates, fn($t) => !empty($t['abo_id'])));
+    $pfUsages = array_sum(array_column($pfTemplates, 'nb_utilisations'));
+    $hasAboCol = !empty($pdo->query("SHOW COLUMNS FROM cv_templates LIKE 'abonnement_id'")->fetchAll());
+    $cvQ = $hasAboCol
+        ? "SELECT ct.id,ct.nom,ct.slug,ct.file_path,ct.preview_img,ct.description,ct.is_active,ct.created_at, a.id AS abo_id,a.nom AS abo_nom,a.prix AS abo_prix,a.devise AS abo_devise, (SELECT COUNT(*) FROM cv c WHERE c.template_id=ct.id) AS nb_utilisations FROM cv_templates ct LEFT JOIN abonnements a ON a.id=ct.abonnement_id ORDER BY nb_utilisations DESC,ct.id ASC"
+        : "SELECT ct.id,ct.nom,ct.slug,ct.file_path,ct.preview_img,ct.description,ct.is_active,ct.created_at, NULL AS abo_id,NULL AS abo_nom,NULL AS abo_prix,NULL AS abo_devise, (SELECT COUNT(*) FROM cv c WHERE c.template_id=ct.id) AS nb_utilisations FROM cv_templates ct ORDER BY nb_utilisations DESC,ct.id ASC";
+    $cvTemplates = $pdo->query($cvQ)->fetchAll(PDO::FETCH_ASSOC);
+    $cvTotal = count($cvTemplates);
+    $cvActive = count(array_filter($cvTemplates, fn($t) => $t['is_active']));
+    $cvPremium = count(array_filter($cvTemplates, fn($t) => !empty($t['abo_id'])));
+    $cvUsages = array_sum(array_column($cvTemplates, 'nb_utilisations'));
+    $deviseGlobale = !empty($abonnements) ? $abonnements[0]['devise'] : 'XOF';
+} catch (Exception $e) {
+    $error = $e->getMessage();
+    $abonnements = []; $pfTemplates = []; $cvTemplates = [];
+    $pfTotal=$pfActive=$pfPremium=$pfUsages=0;
+    $cvTotal=$cvActive=$cvPremium=$cvUsages=0;
+    $hasPfIsActive = false; $deviseGlobale = 'XOF';
+}
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="csrf-token" content="<?= csrf_token() ?>">
+<script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Templates — <?= APP_NAME ?></title>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
+<?php adminCSS(); ?>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f8;--surface:#fff;--border:#e4e8f0;
+  --accent:#7b2fff;--accent-soft:rgba(123,47,255,.10);
+  --success:#06d6a0;--danger:#ef476f;--danger-soft:rgba(239,71,111,.10);
+  --warning:#ffd166;--purple:#7b2fff;
+  --text-1:#1e2d50;--text-2:#5e6e8c;--text-3:#9aa5bb;
+  --radius:14px;--radius-sm:10px;--radius-xs:6px;
+  --shadow:0 2px 12px rgba(30,45,80,.08);--shadow-md:0 8px 32px rgba(30,45,80,.12);
+  --sidebar-w:260px;
+  --font-ui:'Nunito',sans-serif;--font-display:'Instrument Serif',Georgia,serif;--font-display-alt:'Syne',sans-serif;
+  --transition:all .2s ease;
+}
+html,body{height:100%;font-family:var(--font-ui);background:var(--bg);color:var(--text-1)}
+a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,select,textarea{font-family:inherit}
+.main{margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));min-height:100vh;display:flex;flex-direction:column}
+.content{flex:1;padding:24px 28px}
+
+/* TABS */
+.tabs-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px;margin-bottom:24px;width:fit-content;box-shadow:var(--shadow)}
+.tab-btn{display:flex;align-items:center;gap:8px;padding:9px 20px;border-radius:8px;font-size:.82rem;font-weight:700;color:var(--text-2);transition:var(--transition);white-space:nowrap;cursor:pointer;border:none;background:none;font-family:inherit}
+.tab-btn:hover{background:rgba(123,47,255,.06);color:var(--purple)}
+.tab-btn.active{background:var(--purple);color:#fff;box-shadow:0 4px 12px rgba(123,47,255,.3)}
+.tab-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.tab-count{background:rgba(255,255,255,.3);border-radius:50px;padding:1px 7px;font-size:.65rem;font-weight:800;min-width:20px;text-align:center}
+.tab-btn:not(.active) .tab-count{background:rgba(123,47,255,.1);color:var(--purple)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.stat-icon{width:42px;height:42px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(123,47,255,.1)}
+.stat-icon svg{width:18px;height:18px;fill:none;stroke-width:2;stroke:var(--purple)}
+.stat-value{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text-1);line-height:1}
+.stat-lbl{font-size:.7rem;color:var(--text-3);font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* TOOLBAR */
+.tpl-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.toolbar-search{position:relative;flex:1;min-width:180px;max-width:320px}
+.toolbar-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--text-3);fill:none;stroke-width:2;pointer-events:none}
+.toolbar-search input{width:100%;padding:8px 12px 8px 34px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.82rem;color:var(--text-1);background:var(--surface);outline:none;transition:var(--transition)}
+.toolbar-search input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(123,47,255,.08)}
+.toolbar-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filter-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:50px;font-size:.74rem;font-weight:700;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.filter-btn:hover{border-color:var(--purple);color:var(--purple)}
+.filter-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.filter-btn.f-actif.active{background:#06d6a0;border-color:#06d6a0}
+.filter-btn.f-inactif.active{background:#ef476f;border-color:#ef476f}
+.filter-btn.f-gratuit.active{background:#0ea5e9;border-color:#0ea5e9}
+.filter-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5}
+.filter-sep{width:1px;height:20px;background:var(--border);margin:0 2px}
+.btn-new{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--purple),#4361ee);color:#fff;padding:8px 16px;border-radius:var(--radius-xs);font-size:.8rem;font-weight:700;transition:var(--transition);white-space:nowrap;margin-left:auto}
+.btn-new:hover{opacity:.88;transform:translateY(-1px)}
+.btn-new svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.5}
+.no-results{text-align:center;padding:40px 20px;color:var(--text-3);font-size:.9rem;display:none}
+.no-results svg{width:44px;height:44px;stroke:var(--text-3);fill:none;stroke-width:1.5;opacity:.35;display:block;margin:0 auto 12px}
+
+/* TPL GRID */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tpl-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--transition);display:flex;flex-direction:column}
+.tpl-card:hover{border-color:var(--purple);box-shadow:var(--shadow-md)}
+.tpl-card.inactive{opacity:.65}
+.tpl-thumb{height:170px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.tpl-thumb-img{width:100%;height:100%;object-fit:cover}
+.tpl-thumb-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tpl-thumb-placeholder svg{width:40px;height:40px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:1.5}
+.tpl-thumb-placeholder span{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.04em;text-align:center;padding:0 12px}
+
+/* Overlay Apercu+Modifier */
+.tpl-overlay{position:absolute;inset:0;background:rgba(10,8,30,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .22s ease;pointer-events:none;z-index:4}
+.tpl-card:hover .tpl-overlay{opacity:1;pointer-events:auto}
+.tpl-overlay-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;font-size:.74rem;font-weight:700;border:none;cursor:pointer;transition:all .18s;font-family:inherit}
+.tpl-overlay-btn.preview{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.tpl-overlay-btn.preview:hover{background:rgba(255,255,255,.32)}
+.tpl-overlay-btn.edit{background:linear-gradient(135deg,var(--purple),#4361ee);color:#fff;box-shadow:0 4px 14px rgba(123,47,255,.35)}
+.tpl-overlay-btn.edit:hover{opacity:.88;transform:translateY(-1px)}
+.tpl-overlay-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0}
+
+.tpl-usage-badge{position:absolute;top:10px;right:10px;background:rgba(6,214,160,.22);color:#06d6a0;border:1px solid rgba(6,214,160,.35);border-radius:50px;font-size:.62rem;font-weight:800;padding:3px 9px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:4px;z-index:3}
+.tpl-usage-badge svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5}
+.tpl-status-bar{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}
+.tpl-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:50px;font-size:.64rem;font-weight:700;backdrop-filter:blur(10px)}
+.tpl-badge.active{background:rgba(6,214,160,.2);color:#06d6a0;border:1px solid rgba(6,214,160,.3)}
+.tpl-badge.inactive{background:rgba(239,71,111,.2);color:#ef476f;border:1px solid rgba(239,71,111,.3)}
+.tpl-badge.free{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.tpl-badge.premium{background:rgba(255,209,102,.25);color:#ffd166;border:1px solid rgba(255,209,102,.3)}
+.tpl-badge svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5}
+
+.tpl-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:6px}
+.tpl-name{font-family:var(--font-display-alt);font-size:.92rem;font-weight:700;color:var(--purple)}
+.tpl-slug-txt{font-size:.7rem;color:var(--text-3);font-family:monospace}
+.tpl-desc-txt{font-size:.77rem;color:var(--text-2);line-height:1.5;flex:1}
+.tpl-meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tpl-meta-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:50px;font-size:.7rem;font-weight:700;border:1px solid var(--border)}
+.tpl-meta-pill.abo-pill{background:rgba(123,47,255,.08);color:var(--purple);border-color:rgba(123,47,255,.2)}
+.tpl-meta-pill.free-pill{background:rgba(6,214,160,.08);color:var(--success);border-color:rgba(6,214,160,.2)}
+.tpl-meta-pill svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.5}
+
+/* Actions */
+.tpl-actions-row{display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--border);background:rgba(240,242,248,.5)}
+.action-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;border-radius:var(--radius-xs);font-size:.74rem;font-weight:700;transition:var(--transition);white-space:nowrap;flex-shrink:0;cursor:pointer;border:none;font-family:inherit}
+.action-btn.toggle-on{background:rgba(6,214,160,.1);color:var(--success)}.action-btn.toggle-on:hover{background:var(--success);color:#fff}
+.action-btn.toggle-off{background:rgba(239,71,111,.08);color:#d9506d}.action-btn.toggle-off:hover{background:#d9506d;color:#fff}
+.action-btn.del{background:#ef476f;color:#fff;margin-left:auto}.action-btn.del:hover{background:#c9294f}
+.action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0}
+.action-btn .btn-lbl{display:inline}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-3)}
+.empty-state svg{width:52px;height:52px;stroke:var(--text-3);fill:none;stroke-width:1.5;margin-bottom:16px;opacity:.4;display:block;margin-left:auto;margin-right:auto}
+
+/* MODALS — noms de classes préfixés "tm-" (Template Modal) pour éviter
+   toute collision avec les classes globales .modal-overlay/.modal-title-txt
+   définies dans _layout.php (utilisées par la modale de déconnexion).
+   Cette collision de noms faisait que l'une des deux définitions écrasait
+   l'autre selon l'ordre de chargement CSS, ce qui empêchait le fond sombre
+   de la popup de couvrir correctement toute l'étendue de l'écran. */
+.tm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;background:rgba(18,22,40,.55);backdrop-filter:blur(6px);z-index:5000;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.tm-overlay.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(18,22,40,.25);animation:popUp .25s ease}
+@keyframes popUp{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:none}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.tm-title{font-family:var(--font-display-alt);font-size:1rem;font-weight:700;color:var(--purple)}
+.modal-close{width:30px;height:30px;border-radius:8px;background:rgba(94,110,140,.08);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);cursor:pointer;border:none}
+.modal-close:hover{background:var(--danger-soft);color:var(--danger)}
+.modal-close svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.mfg{display:flex;flex-direction:column;gap:6px}
+.mfl{font-size:.78rem;font-weight:700;color:var(--purple)}
+.mfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mfhint{font-size:.72rem;color:var(--text-3);line-height:1.5}
+.form-control{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.85rem;color:var(--text-1);background:var(--surface);transition:var(--transition);outline:none}
+.form-control:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(123,47,255,.08)}
+textarea.form-control{resize:vertical;min-height:60px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--border)}
+.btn-cancel{padding:8px 18px;border-radius:var(--radius-xs);font-size:.82rem;font-weight:700;color:var(--text-2);background:rgba(94,110,140,.08);cursor:pointer;border:none;font-family:inherit}
+.btn-cancel:hover{background:rgba(94,110,140,.15)}
+.btn-save{display:flex;align-items:center;gap:7px;padding:8px 18px;border-radius:var(--radius-xs);font-size:.82rem;font-weight:700;background:var(--purple);color:#fff;cursor:pointer;border:none;font-family:inherit}
+.btn-save:hover{opacity:.88}.btn-save:disabled{opacity:.5;pointer-events:none}
+.btn-save svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.5}
+
+/* PREVIEW — plein écran sur toutes les tailles (desktop, tablette, mobile),
+   même comportement que l'aperçu du panneau utilisateur (.inline-preview-overlay
+   dans pages/utilisateur/portfolios.php) : aucune boîte centrée limitée, la
+   modale occupe systématiquement 100% de l'écran. */
+.preview-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;background:rgba(18,22,40,.7);backdrop-filter:blur(8px);z-index:5100;flex-direction:column;box-sizing:border-box;overflow:hidden}
+.preview-overlay.open{display:flex;animation:fadeIn .2s ease}
+.preview-box{background:var(--surface);width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;display:flex;flex-direction:column;box-shadow:none;overflow:hidden}
+.preview-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:max(14px,env(safe-area-inset-top,14px));border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;background:var(--surface);}
+.preview-title{display:flex;align-items:center;gap:8px;font-family:var(--font-display-alt);font-size:.95rem;font-weight:700;color:var(--purple)}
+.preview-title svg{width:16px;height:16px;stroke:var(--purple);fill:none;stroke-width:2}
+.preview-header-actions{display:flex;align-items:center;gap:8px}
+.btn-preview-open{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-xs);background:var(--purple);color:#fff;font-size:.78rem;font-weight:700;transition:var(--transition)}
+.btn-preview-open:hover{opacity:.85}
+.btn-preview-open svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
+.btn-preview-close{width:32px;height:32px;border-radius:8px;background:rgba(94,110,140,.08);display:flex;align-items:center;justify-content:center;transition:var(--transition);color:var(--text-2);cursor:pointer;border:none}
+.btn-preview-close:hover{background:var(--danger-soft);color:var(--danger)}
+.btn-preview-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.preview-body{flex:1;position:relative;overflow:hidden;min-height:0}
+.preview-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text-3);font-size:.85rem;font-weight:600;background:var(--bg)}
+.preview-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.preview-iframe{width:100%;height:100%;border:none;display:block}
+@media(max-width:768px){
+  .btn-preview-open span{display:none}
+}
+
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;background:rgba(18,22,40,.55);backdrop-filter:blur(6px);z-index:5200;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--surface);border-radius:var(--radius);padding:28px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 80px rgba(18,22,40,.25)}
+.confirm-icon{width:52px;height:52px;border-radius:16px;background:var(--danger-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.confirm-icon svg{width:24px;height:24px;stroke:var(--danger);fill:none;stroke-width:2}
+.confirm-title{font-family:var(--font-display-alt);font-size:1.1rem;font-weight:700;color:var(--purple);margin-bottom:8px}
+.confirm-sub{font-size:.83rem;color:var(--text-2);line-height:1.6;margin-bottom:24px}
+.confirm-actions{display:flex;gap:10px;justify-content:center}
+.btn-confirm-cancel{padding:9px 20px;border-radius:var(--radius-xs);font-size:.82rem;font-weight:700;color:var(--text-2);background:rgba(94,110,140,.08);cursor:pointer;border:none}
+.btn-confirm-cancel:hover{background:rgba(94,110,140,.15)}
+.btn-confirm-del{padding:9px 20px;border-radius:var(--radius-xs);font-size:.82rem;font-weight:700;background:var(--danger);color:#fff;cursor:pointer;border:none}
+.btn-confirm-del:hover{opacity:.85}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(60px);background:#1e2d50;color:#fff;padding:10px 18px;border-radius:var(--radius-sm);font-size:.82rem;font-weight:600;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.success svg{stroke:#06d6a0}#toast.error svg{stroke:#ef476f}
+#toast svg{width:16px;height:16px;fill:none;stroke-width:2.5;flex-shrink:0}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.main{margin-left:0!important;width:100%!important}}
+@media(max-width:900px){.mfrow{grid-template-columns:1fr}.tpl-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+@media(max-width:768px){
+  .content{padding:14px!important}
+  .tpl-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .tpl-thumb{height:140px}
+  /* Mobile: overlay toujours visible */
+  .tpl-overlay{opacity:1;pointer-events:auto;background:rgba(10,8,30,.45)}
+  .tpl-overlay-btn{padding:6px 10px;font-size:.7rem}
+  .tpl-actions-row{gap:5px;padding:8px 10px}
+  .action-btn{padding:7px 10px;font-size:.72rem}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .stat-value{font-size:1.6rem}
+  .tabs-bar{width:100%}
+  .tab-btn{flex:1;justify-content:center;padding:9px 10px;font-size:.78rem}
+  .tpl-toolbar{gap:8px}
+  .toolbar-search{max-width:100%;flex:1 1 140px}
+  .btn-new{padding:7px 12px;font-size:.76rem}
+}
+@media(max-width:520px){
+  .content{padding:10px!important}
+  .tpl-grid{grid-template-columns:1fr}
+  .tpl-thumb{height:155px}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .tpl-toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-filter{justify-content:flex-start}
+  .btn-new{width:100%;justify-content:center;margin-left:0}
+  .action-btn .btn-lbl{display:none}
+}
+</style>
+</head>
+<body>
+<?php adminSidebar($activePage,$navItems ?? [],$adminInitials,$adminAvatar,$adminName,$adminEmail,$adminId,$totalNotifs); ?>
+<div class="main">
+<?php adminTopbar('<span>Templates</span>','Administration &rsaquo; Templates',$totalNotifs,$adminInitials,$adminAvatar,$adminName); ?>
+<div class="content">
+<?php if (isset($error)): ?>
+<div style="background:rgba(239,71,111,.08);border:1px solid rgba(239,71,111,.2);border-radius:10px;padding:14px 18px;color:var(--danger);font-size:.85rem;margin-bottom:20px">&#9888; <?= htmlspecialchars($error) ?></div>
+<?php endif; ?>
+
+<div class="tabs-bar">
+  <button class="tab-btn <?= $activeTab==='portfolio'?'active':'' ?>" onclick="switchTab('portfolio',this)">
+    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    Portfolios<span class="tab-count"><?= $pfTotal ?></span>
+  </button>
+  <button class="tab-btn <?= $activeTab==='cv'?'active':'' ?>" onclick="switchTab('cv',this)">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+    Templates CV<span class="tab-count"><?= $cvTotal ?></span>
+  </button>
+</div>
+
+<!-- PORTFOLIO TAB -->
+<div class="tab-panel <?= $activeTab==='portfolio'?'active':'' ?>" id="tab-portfolio">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div><div class="stat-value"><?= $pfTotal ?></div><div class="stat-lbl">Total</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="stat-value"><?= $pfActive ?></div><div class="stat-lbl">Actifs</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div><div class="stat-value"><?= $pfPremium ?></div><div class="stat-lbl">Premium</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="stat-value"><?= $pfUsages ?></div><div class="stat-lbl">Utilisations</div></div></div>
+  </div>
+  <div class="tpl-toolbar">
+    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="pfSearch" placeholder="Rechercher un template..." oninput="pfFilter()"></div>
+    <div class="toolbar-filter">
+      <button class="filter-btn active" id="pfF-all" onclick="pfSetFilter('all',this)">Tous</button>
+      <button class="filter-btn f-actif" id="pfF-actif" onclick="pfSetFilter('actif',this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Actifs</button>
+      <button class="filter-btn f-inactif" id="pfF-inactif" onclick="pfSetFilter('inactif',this)"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Inactifs</button>
+      <div class="filter-sep"></div>
+      <button class="filter-btn f-gratuit" id="pfF-gratuit" onclick="pfSetFilter('gratuit',this)">Gratuit</button>
+      <button class="filter-btn" id="pfF-premium" onclick="pfSetFilter('premium',this)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Premium</button>
+    </div>
+    <button class="btn-new" onclick="pfOpenCreate()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouveau template</button>
+  </div>
+  <?php if(empty($pfTemplates)): ?>
+  <div class="empty-state"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>Aucun template portfolio.</p></div>
+  <?php else: ?>
+  <div class="tpl-grid" id="pfGrid">
+  <?php
+    $pfG=['ocean'=>'linear-gradient(135deg,#0ea5e9,#2563eb)','pro'=>'linear-gradient(135deg,#334155,#1e293b)','creative'=>'linear-gradient(135deg,#8b5cf6,#ec4899)','minimal'=>'linear-gradient(135deg,#64748b,#475569)','elegant'=>'linear-gradient(135deg,#a16207,#ca8a04)','dark'=>'linear-gradient(135deg,#1e1b4b,#312e81)','fresh'=>'linear-gradient(135deg,#059669,#10b981)','bold'=>'linear-gradient(135deg,#dc2626,#ea580c)','marron'=>'linear-gradient(135deg,#0ea5e9,#2563eb)','clair'=>'linear-gradient(135deg,#1e1b4b,#334155)','side'=>'linear-gradient(135deg,#8b5cf6,#ec4899)'];
+  $pfGList=array_values($pfG);
+  // Fonction de slugification ASCII (supprime les accents, garde lettres/chiffres/tirets)
+  function pfToUrlSlug($str) {
+      $str = mb_strtolower(trim($str), 'UTF-8');
+      $str = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $str);
+      $str = preg_replace('/[^a-z0-9]+/', '-', $str);
+      return trim($str, '-');
+  }
+  foreach($pfTemplates as $idx=>$tpl):
+    $sk=strtolower(str_replace([' ','-','_'],'',$tpl['nom']));
+    $g='linear-gradient(135deg,#7b2fff,#4361ee)';
+    foreach($pfG as $k=>$v){if(stripos($sk,$k)!==false){$g=$v;break;}}
+    if($g==='linear-gradient(135deg,#7b2fff,#4361ee)')$g=$pfGList[$idx%count($pfGList)];
+    $ia=(int)($tpl['is_active']??1);$hp=!empty($tpl['abo_id']);
+    $pu=BASE_PATH.'/template/'.pfToUrlSlug($tpl['slug']??$tpl['nom']).'/demo';
+    $pfJd=htmlspecialchars(json_encode(['id'=>$tpl['id'],'nom'=>$tpl['nom'],'abo_id'=>$tpl['abo_id']??null,'is_active'=>$ia],JSON_UNESCAPED_UNICODE),ENT_QUOTES);
+    $nbUtil=(int)($tpl['nb_utilisations']??0);
+  ?>
+  <div class="tpl-card <?= !$ia?'inactive':'' ?>" id="pfcard-<?= $tpl['id'] ?>"
+       data-nom="<?= htmlspecialchars(strtolower($tpl['nom'])) ?>"
+       data-actif="<?= $ia?'actif':'inactif' ?>"
+       data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>">
+    <div class="tpl-thumb" style="background:<?= $g ?>">
+      <div class="tpl-thumb-placeholder"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><?= htmlspecialchars($tpl['nom']) ?></span></div>
+      <div class="tpl-status-bar">
+        <span class="tpl-badge <?= $ia?'active':'inactive' ?>"><svg viewBox="0 0 24 24"><?= $ia?'<polyline points="20 6 9 17 4 12"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' ?></svg><?= $ia?'Actif':'Inactif' ?></span>
+        <?php if($hp): ?><span class="tpl-badge premium"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?></span><?php else: ?><span class="tpl-badge free">Gratuit</span><?php endif; ?>
+      </div>
+      <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format($nbUtil) ?> utilisation<?= $nbUtil>1?'s':'' ?></span>
+      <div class="tpl-overlay">
+        <button class="tpl-overlay-btn preview" onclick="openPreview('<?= $pu ?>','<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
+        <button class="tpl-overlay-btn edit" onclick="pfOuvrirModif(<?= $pfJd ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button>
+      </div>
+    </div>
+    <div class="tpl-body">
+      <div class="tpl-name"><?= htmlspecialchars($tpl['nom']) ?></div>
+      <div class="tpl-meta-row">
+        <?php if($hp): ?><span class="tpl-meta-pill abo-pill"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?> &#8212; <?= number_format((float)$tpl['abo_prix'],0,',',' ') ?> <?= htmlspecialchars($tpl['abo_devise']??'XOF') ?></span>
+        <?php else: ?><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Accessible à tous</span><?php endif; ?>
+      </div>
+    </div>
+    <div class="tpl-actions-row">
+      <?php if($ia): ?><button class="action-btn toggle-off" onclick="pfToggle(<?= $tpl['id'] ?>,0,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg><span class="btn-lbl">Désactiver</span></button>
+      <?php else: ?><button class="action-btn toggle-on" onclick="pfToggle(<?= $tpl['id'] ?>,1,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span class="btn-lbl">Activer</span></button><?php endif; ?>
+      <button class="action-btn del" onclick="pfSupprimer(<?= $tpl['id'] ?>,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg><span class="btn-lbl">Supprimer</span></button>
+    </div>
+  </div>
+  <?php endforeach; ?>
+  </div>
+  <div class="no-results" id="pfNoResults"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Aucun template ne correspond</div>
+  <?php endif; ?>
+</div>
+
+<!-- CV TAB -->
+<div class="tab-panel <?= $activeTab==='cv'?'active':'' ?>" id="tab-cv">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="stat-value"><?= $cvTotal ?></div><div class="stat-lbl">Total</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="stat-value"><?= $cvActive ?></div><div class="stat-lbl">Actifs</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div><div class="stat-value"><?= $cvPremium ?></div><div class="stat-lbl">Premium</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div><div><div class="stat-value"><?= $cvUsages ?></div><div class="stat-lbl">CV crées</div></div></div>
+  </div>
+  <div class="tpl-toolbar">
+    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="cvSearch" placeholder="Rechercher un template CV..." oninput="cvFilter()"></div>
+    <div class="toolbar-filter">
+      <button class="filter-btn active" id="cvF-all" onclick="cvSetFilter('all',this)">Tous</button>
+      <button class="filter-btn f-actif" id="cvF-actif" onclick="cvSetFilter('actif',this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Actifs</button>
+      <button class="filter-btn f-inactif" id="cvF-inactif" onclick="cvSetFilter('inactif',this)"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Inactifs</button>
+      <div class="filter-sep"></div>
+      <button class="filter-btn f-gratuit" id="cvF-gratuit" onclick="cvSetFilter('gratuit',this)">Gratuit</button>
+      <button class="filter-btn" id="cvF-premium" onclick="cvSetFilter('premium',this)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Premium</button>
+    </div>
+    <button class="btn-new" onclick="cvOpenCreate()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouveau template CV</button>
+  </div>
+  <?php if(empty($cvTemplates)): ?>
+  <div class="empty-state"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Aucun template CV.</p></div>
+  <?php else: ?>
+  <div class="tpl-grid" id="cvGrid">
+  <?php
+  $cvG=['cvmoderne'=>'linear-gradient(135deg,#667eea,#764ba2)','cvclassique'=>'linear-gradient(135deg,#1a1f36,#2563eb)','cvteal'=>'linear-gradient(135deg,#0d9488,#0891b2)','cvnavy'=>'linear-gradient(135deg,#1e3a5f,#1e40af)','cvgray'=>'linear-gradient(135deg,#374151,#6b7280)','cvgris'=>'linear-gradient(135deg,#374151,#6b7280)','cvorange'=>'linear-gradient(135deg,#ea580c,#f59e0b)','cvrouge'=>'linear-gradient(135deg,#be123c,#e11d48)','cvgreen'=>'linear-gradient(135deg,#15803d,#16a34a)','cvvert'=>'linear-gradient(135deg,#15803d,#16a34a)','cvtwocol'=>'linear-gradient(135deg,#0f766e,#0d9488)'];
+  foreach($cvTemplates as $tpl):
+    $sk=str_replace('-','',strtolower($tpl['slug']));
+    $g=$cvG[$sk]??'linear-gradient(135deg,#667eea,#764ba2)';
+    $ia=(int)$tpl['is_active'];$hp=!empty($tpl['abo_id']);
+    $pu=BASE_PATH.'/admin/cv_templates/preview/'.htmlspecialchars($tpl['slug']);
+    $jd=htmlspecialchars(json_encode(['id'=>$tpl['id'],'nom'=>$tpl['nom'],'slug'=>$tpl['slug'],'file_path'=>$tpl['file_path'],'description'=>$tpl['description']??'','is_active'=>$ia,'abonnement_id'=>$tpl['abo_id'],'preview_img'=>$tpl['preview_img']??''],JSON_UNESCAPED_UNICODE),ENT_QUOTES);
+  ?>
+  <div class="tpl-card <?= !$ia?'inactive':'' ?>" id="cvcard-<?= $tpl['id'] ?>"
+       data-nom="<?= htmlspecialchars(strtolower($tpl['nom'])) ?>"
+       data-actif="<?= $ia?'actif':'inactif' ?>"
+       data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>">
+    <div class="tpl-thumb" style="background:<?= $g ?>">
+      <?php if(!empty($tpl['preview_img'])): ?><img src="<?= htmlspecialchars($tpl['preview_img']) ?>" class="tpl-thumb-img" alt="">
+      <?php else: ?><div class="tpl-thumb-placeholder"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span><?= htmlspecialchars($tpl['nom']) ?></span></div><?php endif; ?>
+      <div class="tpl-status-bar">
+        <span class="tpl-badge <?= $ia?'active':'inactive' ?>"><svg viewBox="0 0 24 24"><?= $ia?'<polyline points="20 6 9 17 4 12"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' ?></svg><?= $ia?'Actif':'Inactif' ?></span>
+        <?php if($hp): ?><span class="tpl-badge premium"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?></span><?php else: ?><span class="tpl-badge free">Gratuit</span><?php endif; ?>
+      </div>
+      <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format((int)($tpl['nb_utilisations']??0)) ?> CV</span>
+      <div class="tpl-overlay">
+        <button class="tpl-overlay-btn preview" onclick="openPreview('<?= $pu ?>','<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
+        <button class="tpl-overlay-btn edit" onclick="cvEditTemplate(<?= $jd ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button>
+      </div>
+    </div>
+    <div class="tpl-body">
+      <div class="tpl-name"><?= htmlspecialchars($tpl['nom']) ?></div>
+      <div class="tpl-slug-txt">slug: <?= htmlspecialchars($tpl['slug']) ?></div>
+      <?php if(!empty($tpl['description'])): ?><div class="tpl-desc-txt"><?= htmlspecialchars($tpl['description']) ?></div><?php endif; ?>
+      <div class="tpl-meta-row">
+        <?php if($hp): ?><span class="tpl-meta-pill abo-pill"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?> &#8212; <?= number_format((float)$tpl['abo_prix'],0,',',' ') ?> <?= htmlspecialchars($tpl['abo_devise']??'XOF') ?></span>
+        <?php else: ?><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gratuit</span><?php endif; ?>
+      </div>
+    </div>
+    <div class="tpl-actions-row">
+      <?php if($ia): ?><button class="action-btn toggle-off" onclick="cvToggle(<?= $tpl['id'] ?>,0,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg><span class="btn-lbl">Désactiver</span></button>
+      <?php else: ?><button class="action-btn toggle-on" onclick="cvToggle(<?= $tpl['id'] ?>,1,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span class="btn-lbl">Activer</span></button><?php endif; ?>
+      <button class="action-btn del" onclick="cvConfirmDelete(<?= $tpl['id'] ?>,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg><span class="btn-lbl">Supprimer</span></button>
+    </div>
+  </div>
+  <?php endforeach; ?>
+  </div>
+  <div class="no-results" id="cvNoResults"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Aucun template ne correspond</div>
+  <?php endif; ?>
+</div>
+</div></div>
+<!-- APERCU -->
+<div class="preview-overlay" id="previewOverlay" onclick="if(event.target===this)closePreview()">
+  <div class="preview-box">
+    <div class="preview-header">
+      <div class="preview-title"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="previewTitle">Aperçu</span></div>
+      <div class="preview-header-actions">
+        <a href="#" id="previewOpenLink" target="_blank" class="btn-preview-open"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Ouvrir dans un onglet</a>
+        <button class="btn-preview-close" onclick="closePreview()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+    </div>
+    <div class="preview-body">
+      <div class="preview-loading" id="previewLoading"><div class="preview-spinner"></div>Chargement&hellip;</div>
+      <iframe class="preview-iframe" id="previewIframe" src="" onload="document.getElementById('previewLoading').style.display='none'"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PORTFOLIO -->
+<div class="tm-overlay" id="pfModal" onclick="if(event.target===this)pfCloseModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="tm-title" id="pfModalTitle">Nouveau template Portfolio</div><button class="modal-close" onclick="pfCloseModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="pf-mid">
+      <div class="mfg"><label class="mfl">Nom du template <span style="color:var(--danger)">*</span></label><input type="text" id="pf-mnom" class="form-control" maxlength="150" placeholder="ex : Portfolio Ocean, Portfolio Pro..."></div>
+      <div class="mfg"><label class="mfl">Abonnement requis</label><select id="pf-mabo" class="form-control"><option value="">— Tous les plans (gratuit) —</option><?php foreach($abonnements as $a): ?><option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['nom']) ?> — <?= number_format($a['prix'],0) ?> <?= htmlspecialchars($a['devise']) ?></option><?php endforeach; ?></select></div>
+      <?php if($hasPfIsActive): ?><div id="pf-status-field" style="display:none"><div class="mfg"><label class="mfl">Statut</label><select id="pf-mact" class="form-control"><option value="1">✅ Actif</option><option value="0">❌ Inactif</option></select></div></div><?php endif; ?>
+    </div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="pfCloseModal()">Annuler</button><button class="btn-save" id="pfBtnSave" onclick="pfSave()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="pfBtnTxt">Créer</span></button></div>
+  </div>
+</div>
+
+<!-- MODAL CV -->
+<div class="tm-overlay" id="cvModal" onclick="if(event.target===this)cvCloseModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="tm-title" id="cvModalTitle">Nouveau template CV</div><button class="modal-close" onclick="cvCloseModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cv-mid"><input type="hidden" id="cv-mslug"><input type="hidden" id="cv-mfp"><input type="hidden" id="cv-mact" value="1">
+      <div class="mfg"><label class="mfl">Nom du template <span style="color:var(--danger)">*</span></label><input type="text" class="form-control" id="cv-mnom" placeholder="ex : CV Moderne"></div>
+      <div class="mfg"><label class="mfl">Abonnement requis</label><select class="form-control" id="cv-mabo"><option value="">&#8212; Tous les plans (gratuit) &#8212;</option><?php foreach($abonnements as $abo): ?><option value="<?= $abo['id'] ?>"><?= htmlspecialchars($abo['nom']) ?> &#8212; <?= number_format((float)$abo['prix'],0,',',' ') ?> <?= htmlspecialchars($abo['devise']) ?></option><?php endforeach; ?></select></div>
+      <!-- Statut : visible uniquement en mode modification -->
+      <div id="cv-status-field" style="display:none">
+        <div class="mfg"><label class="mfl">Statut</label><select class="form-control" id="cv-mact-vis"><option value="1">✅ Actif</option><option value="0">❌ Inactif</option></select></div>
+      </div>
+      <!-- Champs avancés cachés (slug, fichier, description, image) — jamais affichés dans le formulaire -->
+      <div id="cv-extra-fields" style="display:none;flex-direction:column;gap:14px">
+        <div class="mfg"><label class="mfl">Slug</label><input type="text" class="form-control" id="cv-mslug-vis" placeholder="cv-moderne"><div class="mfhint">Minuscules et tirets</div></div>
+        <div class="mfg"><label class="mfl">Fichier (file_path)</label><input type="text" class="form-control" id="cv-mfp-vis" placeholder="pages/utilisateur/cvtemplates/cvmoderne.php"><div class="mfhint" style="color:#f59e0b;margin-top:4px">⚠ Dossier correct : <strong>cvtemplates/</strong> (ex: cvmoderne.php, cvclassique.php) — PAS <strong>templates/</strong></div></div>
+        <div class="mfg"><label class="mfl">Description</label><textarea class="form-control" id="cv-mdesc" rows="2" placeholder="Design épuré..."></textarea></div>
+        <div class="mfg"><label class="mfl">Image de prévisualisation (URL)</label><input type="text" class="form-control" id="cv-mpi" placeholder="https://..."></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="cvCloseModal()">Annuler</button><button class="btn-save" id="cvBtnSave" onclick="cvSubmit()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="cvBtnTxt">Créer</span></button></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmModal">
+  <div class="confirm-box">
+    <div class="confirm-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>
+    <div class="confirm-title">Supprimer le template ?</div>
+    <div class="confirm-sub" id="confirmSub">Cette action est irréversible.</div>
+    <div class="confirm-actions"><button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button><button class="btn-confirm-del" id="btnConfirmDel">Supprimer</button></div>
+  </div>
+</div>
+<div id="toast"><svg viewBox="0 0 24 24" id="toastIcon"><polyline points="20 6 9 17 4 12"/></svg><span id="toastMsg">OK</span></div>
+
+<script>
+const BASE = '<?= BASE_PATH ?>';
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  history.replaceState(null,'',location.pathname+'?tab='+tab);
+}
+function openPreview(url,name){const o=document.getElementById('previewOverlay'),i=document.getElementById('previewIframe'),l=document.getElementById('previewLoading'),t=document.getElementById('previewTitle'),a=document.getElementById('previewOpenLink');t.textContent=name?'Aperçu — '+name:'Aperçu';l.style.display='flex';i.src='';a.href=url;o.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{i.src=url;},80);}
+function closePreview(){document.getElementById('previewOverlay').classList.remove('open');document.getElementById('previewIframe').src='';document.body.style.overflow='';}
+
+/* === FILTRES PF === */
+let pfFV='all';
+function pfSetFilter(v,btn){pfFV=v;document.querySelectorAll('#tab-portfolio .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pfFilter();}
+function pfFilter(){const q=document.getElementById('pfSearch').value.toLowerCase().trim();let n=0;document.querySelectorAll('#pfGrid .tpl-card').forEach(c=>{const ok=(!q||c.dataset.nom.includes(q))&&(pfFV==='all'||(pfFV==='actif'&&c.dataset.actif==='actif')||(pfFV==='inactif'&&c.dataset.actif==='inactif')||(pfFV==='gratuit'&&c.dataset.abo==='gratuit')||(pfFV==='premium'&&c.dataset.abo==='premium'));c.style.display=ok?'':'none';if(ok)n++;});const nr=document.getElementById('pfNoResults');if(nr)nr.style.display=n===0?'block':'none';}
+
+/* === FILTRES CV === */
+let cvFV='all';
+function cvSetFilter(v,btn){cvFV=v;document.querySelectorAll('#tab-cv .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');cvFilter();}
+function cvFilter(){const q=document.getElementById('cvSearch').value.toLowerCase().trim();let n=0;document.querySelectorAll('#cvGrid .tpl-card').forEach(c=>{const ok=(!q||c.dataset.nom.includes(q))&&(cvFV==='all'||(cvFV==='actif'&&c.dataset.actif==='actif')||(cvFV==='inactif'&&c.dataset.actif==='inactif')||(cvFV==='gratuit'&&c.dataset.abo==='gratuit')||(cvFV==='premium'&&c.dataset.abo==='premium'));c.style.display=ok?'':'none';if(ok)n++;});const nr=document.getElementById('cvNoResults');if(nr)nr.style.display=n===0?'block':'none';}
+
+/* === CRUD PF === */
+function pfOpenCreate(){document.getElementById('pf-mid').value='';document.getElementById('pf-mnom').value='';document.getElementById('pf-mabo').value='';const sa=document.getElementById('pf-mact');if(sa)sa.value='1';const sf=document.getElementById('pf-status-field');if(sf)sf.style.display='none';document.getElementById('pfModalTitle').textContent='Nouveau template Portfolio';document.getElementById('pfBtnTxt').textContent='Créer le template';document.getElementById('pfModal').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('pf-mnom').focus(),50);}
+function pfOuvrirModif(t){document.getElementById('pf-mid').value=t.id;document.getElementById('pf-mnom').value=t.nom||'';document.getElementById('pf-mabo').value=t.abo_id||'';const sa=document.getElementById('pf-mact');if(sa){sa.value=t.is_active?'1':'0';const sf=document.getElementById('pf-status-field');if(sf)sf.style.display='block';}document.getElementById('pfModalTitle').textContent='Modifier — '+t.nom;document.getElementById('pfBtnTxt').textContent='Enregistrer';document.getElementById('pfModal').classList.add('open');document.body.style.overflow='hidden';}
+function pfCloseModal(){document.getElementById('pfModal').classList.remove('open');document.body.style.overflow='';}
+async function pfSave(){const id=document.getElementById('pf-mid').value,nom=document.getElementById('pf-mnom').value.trim(),abo=document.getElementById('pf-mabo').value;const sA=document.getElementById('pf-mact');if(!nom){showToast('Nom requis','error');return;}const btn=document.getElementById('pfBtnSave');btn.disabled=true;const p={nom,abonnement_id:abo||null};if(id)p.id=id;if(sA)p.is_active=parseInt(sA.value);const ep=id?'/api/admin/templates/update':'/api/admin/templates/create';const r=await apiFetch(ep,p);if(r.success){showToast(id?'Modifié !':'Template créé !','success');pfCloseModal();phLiveSwap(['#tab-portfolio','#tab-cv','.tab-count']);}else showToast(r.message||'Erreur','error');btn.disabled=false;}
+async function pfToggle(id,act,name){const r=await apiFetch('/api/admin/templates/update',{id,is_active:act});if(r.success){showToast((act?'Activé':'Désactivé')+' : '+name,'success');phLiveSwap(['#tab-portfolio','#tab-cv','.tab-count']);}else showToast(r.message||'Erreur','error');}
+function pfSupprimer(id,nom){document.getElementById('confirmSub').textContent='Supprimer "'+nom+'" ?';document.getElementById('btnConfirmDel').onclick=()=>pfDoDelete(id);document.getElementById('confirmModal').classList.add('open');document.body.style.overflow='hidden';}
+async function pfDoDelete(id){closeConfirm();const r=await apiFetch('/api/admin/templates/delete',{id});if(r.success){showToast('Supprimé','success');rm('pfcard-'+id);}else showToast(r.message||'Erreur','error');}
+
+/* === CRUD CV === */
+function cvOpenCreate(){document.getElementById('cv-mid').value='';document.getElementById('cv-mnom').value='';document.getElementById('cv-mslug').value='';document.getElementById('cv-mfp').value='';document.getElementById('cv-mact').value='1';document.getElementById('cv-mabo').value='';document.getElementById('cv-extra-fields').style.display='none';document.getElementById('cv-status-field').style.display='none';document.getElementById('cvModalTitle').textContent='Nouveau template CV';document.getElementById('cvBtnTxt').textContent='Créer le template';document.getElementById('cvModal').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('cv-mnom').focus(),50);}
+function cvEditTemplate(t){document.getElementById('cv-mid').value=t.id||'';document.getElementById('cv-mnom').value=t.nom||'';document.getElementById('cv-mslug').value=t.slug||'';document.getElementById('cv-mfp').value=t.file_path||'';document.getElementById('cv-mact').value=t.is_active?'1':'0';document.getElementById('cv-mabo').value=t.abonnement_id||'';/* Pré-remplir les champs cachés avancés sans les afficher */document.getElementById('cv-mslug-vis').value=t.slug||'';document.getElementById('cv-mfp-vis').value=t.file_path||'';document.getElementById('cv-mdesc').value=t.description||'';document.getElementById('cv-mpi').value=t.preview_img||'';/* N'afficher que le champ statut */document.getElementById('cv-extra-fields').style.display='none';document.getElementById('cv-status-field').style.display='block';document.getElementById('cv-mact-vis').value=t.is_active?'1':'0';document.getElementById('cvModalTitle').textContent='Modifier — '+t.nom;document.getElementById('cvBtnTxt').textContent='Enregistrer';document.getElementById('cvModal').classList.add('open');document.body.style.overflow='hidden';}
+function cvCloseModal(){document.getElementById('cvModal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('cv-mslug-vis').addEventListener('input',function(){document.getElementById('cv-mslug').value=this.value;});
+async function cvSubmit(){const id=document.getElementById('cv-mid').value,nom=document.getElementById('cv-mnom').value.trim(),abo=document.getElementById('cv-mabo').value||null;if(!nom){showToast('Le nom est obligatoire','error');return;}let slug,fp,desc='',pi='',act=1;if(id){slug=document.getElementById('cv-mslug-vis').value.trim()||document.getElementById('cv-mslug').value.trim();fp=document.getElementById('cv-mfp-vis').value.trim()||document.getElementById('cv-mfp').value.trim();desc=document.getElementById('cv-mdesc').value.trim();pi=document.getElementById('cv-mpi').value.trim();act=parseInt(document.getElementById('cv-mact-vis').value);document.getElementById('cv-mslug').value=slug;document.getElementById('cv-mfp').value=fp;document.getElementById('cv-mact').value=act;}else{slug=nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');fp='pages/utilisateur/cvtemplates/cv'+slug.replace(/^cv-?/,'')+'.php';act=1;}if(!slug||!fp){showToast('Slug et fichier sont requis','error');return;}const btn=document.getElementById('cvBtnSave');btn.disabled=true;const url=id?BASE+'/api/admin/cv_templates/'+id:BASE+'/api/admin/cv-templates';try{const r=await fetch(url,{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom,slug,file_path:fp,description:desc,preview_img:pi,abonnement_id:abo,is_active:act})});const d=await r.json();if(d.success){showToast(id?'Mis à jour !':'Créé !','success');cvCloseModal();phLiveSwap(['#tab-portfolio','#tab-cv','.tab-count']);}else showToast(d.message||'Erreur','error');}catch(e){showToast('Erreur réseau','error');}finally{btn.disabled=false;}}
+async function cvToggle(id,act,name){try{const r=await fetch(BASE+'/api/admin/cv_templates/'+id+'/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({is_active:act})});const d=await r.json();if(d.success){showToast((act?'Activé':'Désactivé')+' : '+name,'success');phLiveSwap(['#tab-portfolio','#tab-cv','.tab-count']);}else showToast(d.message||'Erreur','error');}catch(e){showToast('Erreur réseau','error');}}
+function cvConfirmDelete(id,name){document.getElementById('confirmSub').textContent='Supprimer "'+name+'" ?';document.getElementById('btnConfirmDel').onclick=()=>cvDoDelete(id);document.getElementById('confirmModal').classList.add('open');document.body.style.overflow='hidden';}
+async function cvDoDelete(id){closeConfirm();try{const r=await fetch(BASE+'/api/admin/cv_templates/'+id,{method:'DELETE'});const d=await r.json();if(d.success){showToast('Supprimé','success');rm('cvcard-'+id);}else showToast(d.message||'Erreur','error');}catch(e){showToast('Erreur réseau','error');}}
+
+/* === UTILS === */
+function closeConfirm(){document.getElementById('confirmModal').classList.remove('open');document.body.style.overflow='';}
+function rm(id){const c=document.getElementById(id);if(c){c.style.transition='all .3s';c.style.opacity='0';c.style.transform='scale(.95)';setTimeout(()=>c.remove(),300);}}
+async function apiFetch(ep,data){try{const r=await fetch(BASE+ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return await r.json();}catch(e){return{success:false,message:'Erreur réseau'};}}
+let _tt;function showToast(msg,type='success'){const t=document.getElementById('toast'),ic=document.getElementById('toastIcon');document.getElementById('toastMsg').textContent=msg;t.className=type;ic.innerHTML=type==='success'?'<polyline points="20 6 9 17 4 12"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3500);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pfCloseModal();cvCloseModal();closeConfirm();closePreview();}});
+</script>
+<?php adminFooterScripts(); ?>
+<form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+</body>
+</html>

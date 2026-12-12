@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Services\Ai;
+
+use Illuminate\Support\Facades\Http;
+use Throwable;
+
+/**
+ * Appel d'un modèle de texte via OpenRouter (configuration : config/portfoliohub.php → « openrouter »).
+ *
+ * Volontairement minimal : un message système, un message utilisateur, un texte en retour. Les erreurs sont
+ * renvoyées sous forme de tableau (jamais d'exception vers le contrôleur) avec un message prêt à afficher.
+ * Utilise le client HTTP de Laravel, donc entièrement testable avec Http::fake().
+ */
+class AiTextService
+{
+    public function isConfigured(): bool
+    {
+        $key = (string) config('portfoliohub.openrouter.key');
+
+        return $key !== '' && $key !== 'VOTRE_CLE_OPENROUTER_ICI';
+    }
+
+    /**
+     * @return array{success:true,text:string}|array{success:false,error:string,status:int}
+     */
+    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3): array
+    {
+        if (! $this->isConfigured()) {
+            return ['success' => false, 'status' => 503, 'error' => "L'assistant IA n'est pas configuré sur ce site."];
+        }
+
+        try {
+            $response = Http::withToken((string) config('portfoliohub.openrouter.key'))
+                ->withHeaders(['HTTP-Referer' => (string) config('app.url'), 'X-Title' => (string) config('app.name', 'PortfolioHub')])
+                ->connectTimeout(8)
+                ->timeout(40)
+                ->acceptJson()
+                ->post((string) config('portfoliohub.openrouter.url'), [
+                    'model' => (string) config('portfoliohub.openrouter.model'),
+                    'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
+                    'temperature' => $temperature,
+                    'max_tokens' => $maxTokens,
+                ]);
+        } catch (Throwable $e) {
+            return ['success' => false, 'status' => 502, 'error' => "L'assistant IA est injoignable pour le moment. Réessayez dans un instant."];
+        }
+
+        if ($response->status() === 429) {
+            return ['success' => false, 'status' => 429, 'error' => 'Quota momentanément dépassé. Réessayez dans quelques secondes.'];
+        }
+        if (in_array($response->status(), [401, 403], true)) {
+            return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est mal configuré sur ce site."];
+        }
+        if (! $response->successful()) {
+            return ['success' => false, 'status' => 502, 'error' => "L'assistant IA n'a pas pu répondre. Réessayez dans un instant."];
+        }
+
+        $text = trim((string) $response->json('choices.0.message.content', ''));
+
+        return $text === ''
+            ? ['success' => false, 'status' => 502, 'error' => "L'assistant IA a renvoyé une réponse vide. Réessayez."]
+            : ['success' => true, 'text' => $text];
+    }
+
+    /** Extrait un objet JSON d'une réponse de modèle (avec ou sans bloc ```json … ```). */
+    public static function extractJson(string $text): ?array
+    {
+        $text = trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', trim($text)) ?? $text);
+        $data = json_decode($text, true);
+        if (is_array($data)) {
+            return $data;
+        }
+        $a = strpos($text, '{');
+        $b = strrpos($text, '}');
+        if ($a === false || $b === false || $b <= $a) {
+            return null;
+        }
+        $data = json_decode(substr($text, $a, $b - $a + 1), true);
+
+        return is_array($data) ? $data : null;
+    }
+}

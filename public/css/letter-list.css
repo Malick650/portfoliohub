@@ -1,0 +1,190 @@
+/*
+ * ───────────────────────────────────────────────────────────────────────────
+ *  PAGE « LETTRES DE MOTIVATION » — liste (grille / liste) + fenêtres
+ * ───────────────────────────────────────────────────────────────────────────
+ *  Markup : resources/views/user/partials/letter-list.php · Comportement : public/js/letter/letter-list.js · Doc : docs/LETTRES.md
+ *  Le menu ⋮, les fenêtres « Renommer / Supprimer » et la fenêtre « Partager » sont ceux de public/css/cv-list.css (communs avec « Mes CV »).
+ *  Bleu de la marque des CV : #173dff (comme cv.fr) ; rouge réservé à « Supprimer ». Préfixe : .ll-
+ *
+ *    1. Page grise + commutateur (grille / liste)
+ *    2. Carte « Créer une nouvelle lettre de motivation » (pointillée)
+ *    3. Présentation GRILLE : vignette de la vraie lettre + ⋮ + titre + date
+ *    4. Présentation LISTE : une ligne par lettre (aperçu · partager · télécharger · ⋮)
+ *    5. Menu ⋮ : entrée « Supprimer »
+ *    6. Fenêtre « Nouvelle lettre »
+ *    7. Fenêtre « Aperçu »
+ *    8. Fenêtre de confirmation
+ */
+
+/* ═══════════════ 1. PAGE GRISE + COMMUTATEUR ═══════════════ */
+body.lt-list-page { --bg: #f3f2ef; background: #f3f2ef; }
+body.lt-list-page .topbar { background: rgba(243, 242, 239, .94); border-bottom-color: rgba(26, 26, 46, .08); }
+.lt-content { flex: 1; width: 100%; min-width: 0; padding: 24px 32px 56px; }
+@media (max-width: 1024px) { .lt-content { padding: 18px 16px 36px; } }
+@media (max-width: 600px) { .lt-content { padding: 14px 12px 28px; } }
+
+.ll { --ll-blue: #173dff; --ll-blue-d: #1230d6; --ll-ink: #1a1a2e; --ll-mute: #6b7280; --ll-line: #dedcd7; width: 100%; max-width: 100%; min-width: 0; margin: 0 0 28px; color: var(--ll-ink); }
+.ll-bar { display: flex; align-items: center; justify-content: flex-end; margin: 0 0 18px; }
+.ll-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--ll-line); border-radius: 10px; background: #fff; }
+.ll-switch button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #4b5563; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s; }
+.ll-switch button:hover { background: rgba(23, 61, 255, .08); color: var(--ll-blue-d); }
+.ll-switch button[aria-pressed="true"] { background: var(--ll-blue); color: #fff; }
+.ll-switch button:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; }
+.ll-sub { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 1rem; font-weight: 800; color: var(--ll-ink); }
+.ll-sub svg { color: var(--ll-blue); }
+.ll-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 8px; border-radius: 999px; background: rgba(23, 61, 255, .1); color: var(--ll-blue-d); font-size: .75rem; font-weight: 800; }
+
+.ll-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px 24px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); align-items: start; }
+.ll-item { position: relative; min-width: 0; }
+.ll-empty { grid-column: 1 / -1; padding: 8px 2px; font-size: .92rem; color: var(--ll-mute); }
+.ll-ic, .ll-more, .ll-switch button, .ll-new { font-family: inherit; }
+
+/* ═══════════════ 2. CARTE « CRÉER UNE NOUVELLE LETTRE » ═══════════════ */
+.ll-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; aspect-ratio: 210 / 297; margin: 0; padding: 18px 14px; border: 2px dashed #c9c7c0; border-radius: 10px; background: rgba(255, 255, 255, .55); color: #8b8a85; font-size: 1rem; font-weight: 500; line-height: 1.35; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, color .15s, background-color .15s; }
+.ll-new:hover { border-color: var(--ll-blue); color: var(--ll-blue-d); background: #fff; }
+.ll-new:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 3px; }
+.ll-new-txt { max-width: 11em; }
+.ll-new-plus { display: inline-flex; }
+
+/* ═══════════════ 3. GRILLE : VIGNETTE DE LA VRAIE LETTRE ═══════════════ */
+.ll-media { position: relative; width: 100%; aspect-ratio: 210 / 297; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(26, 26, 46, .07), 0 2px 8px rgba(26, 26, 46, .08); transition: box-shadow .18s ease, transform .18s ease; }
+.ll-item:hover .ll-media { box-shadow: 0 0 0 1px rgba(23, 61, 255, .45), 0 10px 26px rgba(26, 26, 46, .16); transform: translateY(-2px); }
+.ll-open { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 10px; }
+.ll-open:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; }
+/* Cadre de la vraie lettre : taille réelle de la feuille (data-pw × data-ph), réduite par letter-list.js (transform: scale) pour remplir la carte */
+.ll-sheet { position: absolute; left: 0; top: 0; display: block; width: 794px; height: 1123px; overflow: hidden; transform-origin: 0 0; background: #fff; pointer-events: none; }
+.ll-sheet[data-pw="816"] { width: 816px; height: 1056px; }
+.ll-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; pointer-events: none; }
+/* Sans JavaScript : la feuille reste invisible plutôt que géante */
+html:not(.ll-js) .ll-sheet { visibility: hidden; }
+
+.ll-more { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid rgba(26, 26, 46, .1); border-radius: 50%; background: rgba(255, 255, 255, .96); color: #374151; box-shadow: 0 2px 8px rgba(26, 26, 46, .16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ll-more:hover, .ll-more[aria-expanded="true"] { background: #fff; color: var(--ll-blue-d); border-color: rgba(23, 61, 255, .45); }
+.ll-more:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; }
+
+.ll-body { min-width: 0; padding: 12px 2px 0; }
+.ll-name { margin: 0; font-size: .95rem; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ll-name a { color: var(--ll-blue); text-decoration: none; }
+.ll-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ll-name a:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; border-radius: 3px; }
+.ll-date { margin: 3px 0 0; font-size: .8rem; line-height: 1.35; color: #9a9893; overflow-wrap: anywhere; }
+.ll-tools { display: none; }
+
+@media (max-width: 1024px) { .ll-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 18px; } }
+@media (max-width: 640px) {
+  .ll-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .ll-new { font-size: .9rem; padding: 12px 8px; gap: 10px; }
+  .ll-more { right: 6px; bottom: 6px; width: 34px; height: 34px; }
+  .ll-name { font-size: .88rem; }
+  .ll-date { font-size: .76rem; }
+}
+@media (hover: none) { .ll-item:hover .ll-media { transform: none; box-shadow: 0 0 0 1px rgba(26, 26, 46, .07), 0 2px 8px rgba(26, 26, 46, .08); } }
+
+/* ═══════════════ 4. LISTE : UNE LIGNE PAR LETTRE ═══════════════ */
+body.ll-mode-rows .ll-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+body.ll-mode-rows .ll-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; column-gap: 14px; padding: 10px 12px; border: 1px solid var(--ll-line); border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+body.ll-mode-rows .ll-item:hover { border-color: rgba(23, 61, 255, .45); box-shadow: 0 6px 18px rgba(26, 26, 46, .08); }
+body.ll-mode-rows .ll-item--new { display: block; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body.ll-mode-rows .ll-new { flex-direction: row; justify-content: space-between; gap: 12px; aspect-ratio: auto; min-height: 52px; padding: 10px 16px; border-radius: 12px; font-size: .95rem; text-align: left; }
+body.ll-mode-rows .ll-new-txt { max-width: none; }
+body.ll-mode-rows .ll-media { width: 44px; height: 62px; border-radius: 4px; aspect-ratio: auto; box-shadow: 0 0 0 1px rgba(26, 26, 46, .1); }
+body.ll-mode-rows .ll-item:hover .ll-media { transform: none; box-shadow: 0 0 0 1px rgba(26, 26, 46, .1); }
+body.ll-mode-rows .ll-open { border-radius: 4px; }
+body.ll-mode-rows .ll-more { display: none; }
+body.ll-mode-rows .ll-body { padding: 0; }
+body.ll-mode-rows .ll-name { font-size: .95rem; }
+body.ll-mode-rows .ll-name a { color: var(--ll-ink); }
+body.ll-mode-rows .ll-date { margin-top: 2px; }
+body.ll-mode-rows .ll-tools { display: flex; align-items: center; gap: 2px; grid-column: 3 / 5; }
+.ll-ic { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #4b5563; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ll-ic:hover, .ll-ic[aria-expanded="true"] { background: rgba(23, 61, 255, .09); color: var(--ll-blue-d); }
+.ll-ic:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 1px; }
+/* Ordinateur : la date forme sa propre colonne à droite du titre */
+@media (min-width: 900px) {
+  body.ll-mode-rows .ll-item { grid-template-columns: 44px minmax(0, 1fr) 220px auto; }
+  body.ll-mode-rows .ll-body { display: contents; }
+  body.ll-mode-rows .ll-name { grid-column: 2; }
+  body.ll-mode-rows .ll-date { grid-column: 3; margin: 0; text-align: right; }
+  body.ll-mode-rows .ll-item--shared .ll-date { text-align: left; }
+  body.ll-mode-rows .ll-tools { grid-column: 4; }
+}
+@media (max-width: 640px) {
+  body.ll-mode-rows .ll-item { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 9px 4px 9px 10px; }
+  body.ll-mode-rows .ll-media { width: 40px; height: 56px; }
+  body.ll-mode-rows .ll-tools { grid-column: 3; }
+  body.ll-mode-rows .ll-tools .ll-ic:not(.ll-ic--more) { display: none; }   /* téléphone : tout est dans ⋮ ; toute la ligne ouvre la lettre */
+  body.ll-mode-rows .ll-new { min-height: 56px; }
+}
+
+/* ═══════════════ 5. MENU ⋮ ═══════════════ */
+.cvl-mi--danger { color: #b91c1c; }
+.cvl-mi--danger svg { color: #dc2626; }
+.cvl-mi--danger:hover, .cvl-mi--danger:focus-visible { background: #fef2f2; color: #b91c1c; }
+
+/* ═══════════════ 6. FENÊTRE « NOUVELLE LETTRE » ═══════════════ */
+.ll-ov { position: fixed; inset: 0; z-index: 10060; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 17, 42, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.ll-ov[hidden] { display: none; }
+.ll-dlg { display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(26, 26, 46, .3); font-family: inherit; color: #1a1a2e; overflow: hidden; }
+.ll-dlg-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 12px; }
+.ll-dlg-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; }
+.ll-dlg-head p { margin: 3px 0 0; font-size: .86rem; color: #6b7280; }
+.ll-dlg-head .shr-x { margin-left: auto; }
+.ll-dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 20px 8px; }
+.ll-dlg-foot { display: flex; gap: 10px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #eceef5; background: #fff; }
+.ll-dlg-foot .phb { flex: 1 1 0; }
+.ll-err { min-height: 18px; margin: 8px 2px 0; font-size: .82rem; color: #b91c1c; }
+.ll-err:empty { min-height: 0; margin: 0; }
+
+.ll-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.ll-opt { position: relative; display: block; cursor: pointer; }
+.ll-opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.ll-opt > span { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px 12px 12px 40px; position: relative; border: 1.5px solid #e3e5f0; border-radius: 12px; background: #fff; transition: border-color .15s, background .15s; }
+.ll-opt > span::before { content: ""; position: absolute; left: 13px; top: 15px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c9cde3; background: #fff; }
+.ll-opt b { font-size: .9rem; font-weight: 750; line-height: 1.25; }
+.ll-opt small { font-size: .78rem; line-height: 1.35; color: #6b7280; }
+.ll-opt input:checked + span { border-color: #173dff; background: rgba(23, 61, 255, .07); }
+.ll-opt input:checked + span::before { border-color: #173dff; background: radial-gradient(circle, #173dff 0 4px, #fff 5px); }
+.ll-opt input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
+
+.ll-field { display: block; margin: 0 0 12px; }
+.ll-field > span { display: block; margin: 0 0 6px; font-size: .84rem; font-weight: 700; color: #1a1a2e; }
+.ll-field select, .ll-field input[type="search"], .ll-field input[type="text"] { display: block; width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid #e3e5f0; border-radius: 10px; background: #fff; color: #1a1a2e; font: inherit; font-size: 1rem; }
+.ll-field select:focus, .ll-field input:focus { outline: none; border-color: #173dff; box-shadow: 0 0 0 3px rgba(23, 61, 255, .18); }
+.ll-hint { margin: -6px 0 12px; font-size: .78rem; color: #6b7280; }
+.ll-panel[hidden] { display: none; }
+.ll-offers { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin: 0 0 12px; padding: 2px; }
+.ll-offer { display: block; position: relative; cursor: pointer; }
+.ll-offer input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.ll-offer > span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid #e3e5f0; border-radius: 10px; background: #fff; }
+.ll-offer b { font-size: .88rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.ll-offer small { font-size: .78rem; color: #6b7280; overflow-wrap: anywhere; }
+.ll-offer input:checked + span { border-color: #173dff; background: rgba(23, 61, 255, .07); }
+.ll-offer input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
+.ll-offers-empty { padding: 12px 4px; font-size: .86rem; color: #6b7280; }
+
+@media (max-width: 640px) {
+  .ll-ov { align-items: flex-end; padding: 0; }
+  .ll-dlg { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; animation: cvlUp .22s ease-out; }
+  .ll-src { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ll-opt > span { padding: 12px 12px 12px 42px; }
+  .ll-field select, .ll-field input { font-size: 16px; }   /* 16 px : pas de zoom automatique sur iPhone */
+}
+
+/* ═══════════════ 7. FENÊTRE « APERÇU » ═══════════════ */
+.ll-prev { position: fixed; inset: 0; z-index: 10070; display: flex; flex-direction: column; background: #e9ebf3; }
+.ll-prev[hidden] { display: none; }
+.ll-prev-bar { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-height: 56px; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e3e5f0; }
+.ll-prev-ttl { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1rem; font-weight: 800; color: #1a1a2e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ll-prev-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #e9ebf3; }
+@media (max-width: 520px) { .ll-prev-bar .phb span { display: none; } .ll-prev-bar .phb { flex: 0 0 40px; width: 40px; min-width: 40px; padding: 0; } }
+
+/* ═══════════════ 8. CONFIRMATION (supprimer) ═══════════════ */
+.ll-confirm-txt { margin: 0 0 14px; font-size: .9rem; line-height: 1.5; color: #4a5568; overflow-wrap: anywhere; }
+.cvl-dlg-actions .phb--danger-solid { background: #dc2626; border-color: #dc2626; color: #fff; }
+.cvl-dlg-actions .phb--danger-solid:hover { background: #b91c1c; border-color: #b91c1c; }
+
+/* Liste : toute la ligne ouvre la lettre (le titre étire sa zone cliquable) ; les icônes restent au-dessus */
+body.ll-mode-rows .ll-item:not(.ll-item--new) .ll-name a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
+body.ll-mode-rows .ll-open { z-index: 2; }
+body.ll-mode-rows .ll-tools { position: relative; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .ll-media, .ll-new, .ll-item, .ll-switch button { transition: none !important; } .ll-item:hover .ll-media { transform: none; } }

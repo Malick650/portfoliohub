@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Support\Letter;
+
+/**
+ * Modèles de lettre et rendu HTML (aperçu, impression / PDF, miniatures).
+ *
+ * Un modèle = une clé + un nom + une couleur et une police par défaut + SA PAGE (resources/views/letter/templates/<clé>.php : feuille de style et balisage).
+ * La coquille commune (police, feuille A4 ou Lettre, morceaux réutilisables, impression) est resources/views/letter/page.php.
+ * Ajouter un modèle : une entrée dans TEMPLATES + un fichier dans letter/templates/.
+ *
+ * Le rendu ne touche jamais la base : il reçoit le contenu (déjà normalisé par LetterContent::normalize) et renvoie une page A4 complète.
+ * Chaque valeur est échappée à l'affichage ; la couleur et la police viennent de listes blanches (jamais de CSS libre).
+ */
+final class LetterTemplates
+{
+    /**
+     * Modèles. Chacun a SA PAGE : resources/views/letter/templates/<clé>.php (feuille de style + balisage complets).
+     * Les clés `classique`, `moderne`, `elegant`, `minimal`, `bandeau` existaient déjà : les lettres enregistrées gardent leur modèle.
+     *
+     * @var array<string,array{name:string,hint:string,accent:string,font:string}>
+     */
+    public const TEMPLATES = [
+        'chrono' => ['name' => 'Chrono', 'hint' => 'Bandeau gris, grand nom en couleur, photo ronde', 'accent' => '#173dff', 'font' => 'sans'],
+        'professionnel' => ['name' => 'Professionnel', 'hint' => 'Bande de couleur pleine, photo ronde à gauche', 'accent' => '#173dff', 'font' => 'sans'],
+        'elegant' => ['name' => 'Élégant', 'hint' => 'Empattements, bande verticale, encadré teinté', 'accent' => '#1f3a8a', 'font' => 'serif'],
+        'circulaire' => ['name' => 'Circulaire', 'hint' => 'Colonne arrondie à gauche, photo ronde', 'accent' => '#173dff', 'font' => 'sans'],
+        'moderne' => ['name' => 'Moderne', 'hint' => 'Barre de couleur à gauche, très grand nom', 'accent' => '#173dff', 'font' => 'sans'],
+        'luxe' => ['name' => 'Luxe', 'hint' => 'En-tête centré, doubles filets, empattements', 'accent' => '#9a7b2f', 'font' => 'serif'],
+        'classique' => ['name' => 'Classique', 'hint' => 'Sobre et lisible, filet de couleur', 'accent' => '#173dff', 'font' => 'sans'],
+        'minimal' => ['name' => 'Minimal', 'hint' => "Beaucoup d'espace, très épuré", 'accent' => '#173dff', 'font' => 'sans'],
+        'bandeau' => ['name' => 'Bandeau', 'hint' => 'En-tête plein format en couleur', 'accent' => '#0f2fcc', 'font' => 'humanist'],
+    ];
+
+    /** Modèle des nouvelles lettres. */
+    public const DEFAULT_TEMPLATE = 'chrono';
+
+    public const FONTS = [
+        'sans' => ['name' => 'Moderne', 'stack' => "'Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"],
+        'serif' => ['name' => 'Classique (empattements)', 'stack' => "Georgia,'Times New Roman',Times,serif"],
+        'humanist' => ['name' => 'Humaniste', 'stack' => "'Trebuchet MS','Segoe UI',Verdana,sans-serif"],
+    ];
+
+    public const ACCENTS = ['#173dff', '#0f766e', '#be185d', '#b45309', '#374151', '#1f3a8a', '#7c3aed', '#9a7b2f'];
+
+    /** Hauteur de ligne (curseur « Hauteur de ligne »), marges de page, alignement du texte, format de page. */
+    public const LH_MIN = 1.2;
+
+    public const LH_MAX = 1.9;
+
+    public const MARGINS = ['s' => 'S', 'm' => 'M', 'l' => 'L'];
+
+    public const ALIGNS = ['left' => 'Aligné à gauche', 'justify' => 'Justifié'];
+
+    public const PAGES = ['a4' => 'A4', 'letter' => 'Lettre (US)'];
+
+    public static function key(mixed $k): string
+    {
+        return isset(self::TEMPLATES[(string) $k]) ? (string) $k : self::DEFAULT_TEMPLATE;
+    }
+
+    /**
+     * Réglages de design valides pour le modèle (valeur inconnue → valeur par défaut) : couleur (#rrggbb), police, hauteur de ligne, marges, alignement, format.
+     *
+     * @return array{accent:string,font:string,lh:float,margin:string,align:string,page:string}
+     */
+    public static function design(mixed $in, string $template): array
+    {
+        $tpl = self::TEMPLATES[self::key($template)];
+        $in = is_array($in) ? $in : [];
+        $accent = strtolower((string) ($in['accent'] ?? ''));
+        $font = (string) ($in['font'] ?? '');
+        $lh = is_numeric($in['lh'] ?? null) ? (float) $in['lh'] : 1.5;
+        $margin = (string) ($in['margin'] ?? 'm');
+        $align = (string) ($in['align'] ?? '');
+        $page = (string) ($in['page'] ?? '');
+
+        return [
+            'accent' => preg_match('/^#[0-9a-f]{6}$/', $accent) === 1 ? $accent : $tpl['accent'],
+            'font' => isset(self::FONTS[$font]) ? $font : $tpl['font'],
+            'lh' => round(min(self::LH_MAX, max(self::LH_MIN, $lh)) * 20) / 20,
+            'margin' => isset(self::MARGINS[$margin]) ? $margin : 'm',
+            'align' => isset(self::ALIGNS[$align]) ? $align : ($template === 'classique' || $template === 'elegant' ? 'justify' : 'left'),
+            'page' => isset(self::PAGES[$page]) ? $page : 'a4',
+        ];
+    }
+
+    /**
+     * Lettre d'exemple (identité fictive) pour les vignettes du sélecteur de modèle : aucune donnée de l'utilisateur, aucune photo.
+     *
+     * @return array<string,mixed>
+     */
+    public static function sample(string $lang = 'fr'): array
+    {
+        $lang = LetterContent::lang($lang);
+        $t = LetterContent::texts($lang);
+        $c = LetterContent::defaults($lang);
+        $c['sender'] = ['prenom' => 'Camille', 'nom' => 'Laurent', 'poste' => 'Chargée de projet', 'poste_titre' => '1', 'photo' => '', 'adresse' => '12 rue des Lilas', 'cp' => '75011', 'ville' => 'Paris', 'email' => 'camille.laurent@exemple.com', 'telephone' => '06 12 34 56 78'];
+        $c['recipient'] = ['entreprise' => 'Atelier Horizon', 'nom' => 'Mme Martin', 'fonction' => '', 'adresse' => '8 avenue du Parc', 'cp' => '69002', 'ville' => 'Lyon'];
+        $c['lieu'] = 'Paris';
+        $c['date'] = '2026-01-15';
+        $c['objet'] = $t['apply'] . 'chargée de projet';
+        $c['body'] = "Votre annonce a retenu toute mon attention : elle correspond à mon parcours et à mes envies.\n\nPendant cinq ans, j'ai coordonné des équipes et mené à bien des projets variés, dans le respect des délais et des budgets.\n\nJe serais ravie de vous rencontrer pour vous présenter ma motivation.";
+        $c['signature']['text'] = 'Camille Laurent';
+
+        return $c;
+    }
+
+    /** Mélange une couleur #rrggbb avec du blanc (`$t` > 0 : 0.9 = très clair) ou du noir (`$t` < 0 : -0.35 = plus foncé). */
+    public static function shade(string $hex, float $t): string
+    {
+        if (preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $hex, $m) !== 1) {
+            return '#173dff';
+        }
+        $out = '#';
+        for ($i = 1; $i <= 3; $i++) {
+            $v = hexdec($m[$i]);
+            $v = $t >= 0 ? $v + (255 - $v) * $t : $v * (1 + $t);
+            $out .= str_pad(dechex((int) round(max(0, min(255, $v)))), 2, '0', STR_PAD_LEFT);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Page HTML complète d'une lettre.
+     *
+     * @param array $content  contenu normalisé (LetterContent::normalize)
+     * @param array $opts     preview (bool : indications grisées pour les champs vides, jamais imprimées) · print (bool : lance l'impression à l'ouverture)
+     *                        thumb (bool : vignette de la liste, sans repères grisés ni ajustement à l'écran) · title (titre de l'onglet) · base (préfixe d'URL du site, pour les polices)
+     */
+    public static function render(array $content, string $template, mixed $design, string $lang, array $opts = []): string
+    {
+        $template = self::key($template);
+        $lang = LetterContent::lang($lang);
+        $c = LetterContent::normalize($content, $lang);
+        $dz = self::design($design, $template);
+        $preview = ! empty($opts['preview']) && empty($opts['thumb']);
+        $print = ! empty($opts['print']);
+        $thumb = ! empty($opts['thumb']);
+        $title = LetterContent::line($opts['title'] ?? 'Lettre de motivation', 120);
+        $base = rtrim((string) ($opts['base'] ?? (defined('BASE_PATH') ? BASE_PATH : '')), '/');
+        $T = LetterContent::texts($lang);
+        $fontStack = self::FONTS[$dz['font']]['stack'];
+        $accent = $dz['accent'];
+        $tint = self::shade($accent, 0.9);
+        $dark = self::shade($accent, -0.35);
+        $sigFont = LetterContent::SIGNATURE_FONTS[$c['signature']['font']];
+        $dateText = LetterContent::formatDate($c['date'], $lang);
+
+        ob_start();
+        include resource_path('views/letter/page.php');
+
+        return (string) ob_get_clean();
+    }
+}

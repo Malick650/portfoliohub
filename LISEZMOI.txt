@@ -1,0 +1,31 @@
+PORTFOLIOHUB — VERSION LARAVEL (prête à mettre en ligne)
+=========================================================
+
+AUCUNE commande à lancer, rien à installer sur votre ordinateur.
+
+1) Dézippez ce dossier sur votre hébergement (alwaysdata), de préférence À CÔTÉ de l'ancien site
+   (exemple : ~/portfoliohub-laravel à côté de ~/www ou ~/portfoliohub_v45).
+2) Dans l'administration alwaysdata > Web > Sites : mettez comme « Racine » le sous-dossier  public  du projet
+   (exemple : /portfoliohub-laravel/public), type PHP 8.2 ou plus.
+   (Si vous ne pouvez pas choisir « public », ce n'est pas bloquant : le fichier .htaccess à la racine redirige tout vers public/.)
+3) Ouvrez le site dans le navigateur. Au premier chargement, il fait TOUT seul :
+     • se connecte à votre base existante (identifiants retrouvés dans l'ancien config/secrets.local.php) ;
+     • met la base à jour sans toucher à vos données (migrations automatiques) ;
+     • copie les images/fichiers de vos utilisateurs depuis l'ancien dossier « uploads » vers public/uploads ;
+     • relit vos clés Moneroo (déjà chiffrées dans la base) grâce à l'ancien APP_SECRET.
+4) Si une page « Configuration à finaliser » apparaît : ouvrez le fichier .env et remplissez les lignes marquées
+   « À REMPLIR » (DB_USERNAME et DB_PASSWORD le plus souvent), puis rechargez la page.
+   CLÉS (paiement Moneroo, Google, Facebook, SMTP, IA) — commande de contrôle, n'affiche jamais une clé entière :
+     php artisan ph:keys                 (état de chaque clé)
+     php artisan ph:keys --migrate       (clés de paiement de la base : ancien format -> format Laravel ; exige LEGACY_APP_SECRET)
+     php artisan ph:keys --apply         (écrit MONEROO_LIVE_KEY / MONEROO_SANDBOX_KEY du .env dans la base si vides ou illisibles ;
+                                          --force pour remplacer aussi une clé qui fonctionne)
+   Les clés de paiement ne sont PAS dans l'ancien zip : elles sont dans la base, chiffrées avec l'APP_SECRET de l'ancien
+   config/secrets.local.php (fichier volontairement non livré). Sans cet APP_SECRET, saisissez les clés Moneroo dans .env ou dans l'admin.
+5) Une fois par minute, planifiez cette tâche (administration alwaysdata > Tâches planifiées) pour les relances et l'import d'offres :
+     php /chemin/complet/portfoliohub-laravel/artisan schedule:run
+6) (Recommandé) Dans le tableau de bord Moneroo, ajoutez le webhook  https://VOTRE-DOMAINE/webhooks/moneroo
+   et collez son secret dans MONEROO_WEBHOOK_SECRET du fichier .env.
+
+Google / Facebook : les adresses de retour sont identiques à l'ancien site (rien à changer dans leurs consoles).
+Détails techniques : docs/DEPLOIEMENT.md, docs/ARCHITECTURE.md, docs/SECURITY.md, docs/README.md (sommaire de la documentation).

@@ -1,0 +1,127 @@
+# Journal des évolutions
+
+> Document permanent : une entrée par intervention qui modifie au moins un fichier, **la plus récente en haut**.
+> L'historique antérieur au 12/12/2026 (reconstruction v45 → v58) est dans `MIGRATION_STATUS.md` (archive gelée).
+> Ne jamais réécrire une entrée passée : ajouter une correction dans une nouvelle entrée si nécessaire.
+
+## Modèle d'entrée
+
+```markdown
+## JJ/MM/AAAA — Titre court
+
+- **Demande** : ce que l'utilisateur a demandé (une ou deux phrases).
+- **Changements** : ce qui a été fait, et pourquoi.
+- **Fichiers** : fichiers créés / modifiés / supprimés.
+- **Décisions** : fiches D-xxx créées ou modifiées (ou « aucune »).
+- **Tests lancés** : commande exacte et résultat réel ; « aucun » si rien n'a été exécuté (dire pourquoi).
+- **Documentation mise à jour** : ARCHITECTURE / DECISIONS / ETAT_ACTUEL / document de module.
+- **Reste à faire / points d'attention** : ce qui n'est pas terminé ou pas vérifié.
+```
+
+---
+
+## 12/12/2026 — Préparation de la publication sur GitHub
+
+- **Demande** : publier automatiquement le projet sur GitHub, de façon professionnelle, pour pouvoir revenir à une version précédente et le présenter sur le portfolio
+  du propriétaire. Plan proposé puis validé (« ta recommandation » : dépôt public, licence « Tous droits réservés », nom `portfoliohub`, branches + fusion, adresse e-mail masquée).
+- **Changements** :
+  - installation de Git 2.56.1 et GitHub CLI 2.106.1 (`winget`, sources officielles, empreintes vérifiées par l'installateur) ;
+  - `.gitignore` complété : ancien dossier `uploads/`, fichiers des utilisateurs de `public/uploads/` (seuls `.htaccess`, `demo/`, `connexion*.png` gardés), `docs/prive/`,
+    `.claude/settings.local.json`, sauvegardes ; ajout de `.gitattributes` (fins de ligne, fichiers binaires) ;
+  - documentation rendue publiable : nom de base, de compte et chemins du serveur retirés de `DECISIONS.md`, `ETAT_ACTUEL.md`, `JOURNAL.md` (deux passages d'entrées
+    précédentes rendus génériques, pour la sécurité) et `CLAUDE.md` ; détails déplacés dans la note locale non publiée `docs/prive/PRODUCTION.md` ;
+  - vitrine : nouveau `README.md` (présentation, fonctionnalités, aperçus, technologies, architecture, sécurité, tests, installation, licence) ; l'ancien contenu
+    orienté déploiement est repris et complété dans `docs/DEPLOIEMENT.md` ; `LICENSE` « Tous droits réservés » ; `composer.json` : licence `proprietary` ;
+    `LISEZMOI.txt` : renvoi vers `docs/DEPLOIEMENT.md` ;
+  - vérification automatique : `.github/workflows/tests.yml` (tests PHP et JavaScript sous Linux) ;
+  - dépôt Git local initialisé (branche `main`, `core.quotepath=off`), aucun commit encore (identité de commit = adresse masquée GitHub, connue après connexion).
+- **Fichiers** : créés `.gitattributes`, `.github/workflows/tests.yml`, `LICENSE`, `docs/DEPLOIEMENT.md`, `docs/prive/PRODUCTION.md` (non publié) ;
+  modifiés `.gitignore`, `README.md`, `composer.json` (licence), `LISEZMOI.txt`, `CLAUDE.md`, `docs/DECISIONS.md`, `docs/ETAT_ACTUEL.md`, `docs/README.md`, `docs/JOURNAL.md`.
+- **Décisions** : D-033 créée ; `CLAUDE.md` : règle 11 (publication automatique) et section « Git et GitHub ».
+- **Tests lancés** :
+  - liste des fichiers à publier (`git ls-files --others --exclude-standard`) : 575 fichiers, aucun fichier interdit (`.env`, `vendor/`, `uploads/`, photos d'utilisateurs, `docs/prive/`, journaux) ;
+  - contrôle des secrets (script temporaire hors projet `scan_secrets.php`, valeurs jamais affichées) : 8 valeurs secrètes du `.env` + 5 motifs de clés recherchés
+    dans les 575 fichiers : **0 alerte** ;
+  - images `public/uploads/connexion*.png` regardées : visuels promotionnels du site, sans donnée personnelle ;
+  - vérification automatique GitHub : pas encore exécutée (dépôt non publié).
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : connexion GitHub par le propriétaire, premier commit, création du dépôt (d'abord privé le temps de vérifier la vérification
+  automatique, puis public), étiquette `v1.0.0` ; P-18 (`composer.lock` absent) à décider.
+
+## 12/12/2026 — Règles de travail permanentes et écriture en production depuis le poste local
+
+- **Demande** : intégrer les 10 règles de travail du propriétaire pour toutes les futures sessions (documentation tenue à jour sans demande manuelle) ;
+  l'accès à la base de production doit fonctionner en écriture comme en lecture (par exemple pour appliquer des migrations), sinon travailler en local et déployer à la fin.
+- **Changements** :
+  - vérification sans écriture des droits du compte (`SHOW GRANTS`) : `ALL PRIVILEGES` sur la base → écriture et migrations possibles depuis le poste local, repli inutile ;
+  - D-031 (lecture libre ; écriture lorsque l'opération figure dans un plan validé, avec contrôle préalable, sauvegarde des tables touchées si des données changent,
+    confirmation juste avant toute opération destructive) remplace D-030 ; D-032 enregistre les 10 règles de travail ;
+  - `CLAUDE.md` réorganisé : section « Méthode de travail — règles permanentes », documentation, base de production, commandes avec / sans écriture ;
+  - en-tête de `DECISIONS.md` : seules les décisions validées y entrent, les idées deviennent des questions « À trancher » (règle 8) ;
+  - nouveau problème P-17 : compte de base accessible depuis n'importe quelle adresse avec tous les droits.
+- **Fichiers** : modifiés `CLAUDE.md`, `docs/DECISIONS.md`, `docs/ETAT_ACTUEL.md`, `docs/README.md`, `docs/JOURNAL.md`. Aucun fichier du code source modifié.
+- **Décisions** : D-031 et D-032 créées ; D-030 passe à « Remplacée par D-031 ».
+- **Tests lancés** : `SHOW GRANTS FOR CURRENT_USER()` en session lecture seule (script temporaire hors projet `prod_grants_check.php`) : droits d'écriture et de modification du schéma confirmés (détail dans `docs/prive/PRODUCTION.md`). *[Passage rendu générique le 12/12/2026 avant publication sur GitHub.]*
+  Relecture du code de `ph:keys` : sans option, la commande ne fait que lire (écritures seulement avec `--migrate` / `--apply`). Aucune écriture en production.
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : P-17 à décider (mot de passe, restriction d'accès).
+
+## 12/12/2026 — Accès local à la base de production (lecture seule par défaut)
+
+- **Demande** : le propriétaire autorise l'utilisation des coordonnées alwaysdata pour se connecter depuis le poste local à la base en ligne, en vue de mises en production après corrections.
+- **Changements** : nouvelle décision D-030 (lecture autorisée avec `PH_AUTO_HEAL=false` et session SQL en lecture seule ; écriture uniquement sur accord explicite par opération ;
+  tests toujours isolés) qui remplace D-028 ; contrôle en lecture seule de la base de production.
+- **Fichiers** : modifiés `docs/DECISIONS.md` (D-028 remplacée, D-030 créée), `CLAUDE.md` (section sécurité du poste local), `docs/ETAT_ACTUEL.md` (§ 1 « Base de production », P-01, § 6), `docs/JOURNAL.md`. Aucun fichier du code source modifié.
+- **Décisions** : D-030 créée ; D-028 passe à « Remplacée par D-030 » (sa procédure d'isolement reste celle des tests).
+- **Tests lancés** : script temporaire hors du projet (`prod_readonly_check.php`), `PH_AUTO_HEAL=false`, session `READ ONLY` confirmée par le serveur ; aucune donnée personnelle lue
+  (version, liste des tables, table `migrations`, présence de colonnes). Résultat : connexion OK, MariaDB 11.4.14, 37 tables, 36 migrations exécutées = 36 fichiers locaux, aucune en attente.
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : cohérence des fichiers déployés non vérifiable depuis la base (P-06, P-07) ; état des clés Moneroo (P-04) vérifiable par `php artisan ph:keys`, non lancé.
+
+## 12/12/2026 — Correction P-13 : plus d'`exit()` natif dans les scripts hérités
+
+- **Demande** : corriger le problème P-13 repéré lors de la mise en place de la documentation.
+- **Changements** : dans les 3 scripts concernés, le bloc `catch (Exception $e)` qui faisait `exit('Erreur : ' . $e->getMessage())` :
+  - relance désormais les exceptions HTTP (`HttpExceptionInterface`) : le `abort(404)` placé dans le `try` (CV ou portfolio introuvable / d'un autre utilisateur)
+    donne de nouveau une **vraie page 404** au lieu d'une erreur 500 « Erreur : » — **changement de comportement visible**, conforme à l'intention du code ;
+  - pour toute autre erreur : `Log::error('[nom_du_script] …')` avec l'exception, statut 500, message générique en français, fin par `ph_exit()` (la réponse repasse par Laravel :
+    en-têtes de sécurité, session).
+- **Fichiers** : modifiés `app/Legacy/user_cv_preview.php`, `app/Legacy/user_cv_print.php`, `app/Legacy/user_portfolio_preview.php` (bloc `catch` final uniquement) ;
+  `docs/ETAT_ACTUEL.md`, `docs/ARCHITECTURE.md` (§ 4.2), `docs/DECISIONS.md` (D-004 précisée), `docs/JOURNAL.md`.
+- **Décisions** : D-004 précisée (règles `ph_exit` / relance des exceptions HTTP / journalisation dans les `catch`). Aucune nouvelle décision.
+- **Tests lancés** :
+  - `php -l` sur les 3 fichiers : aucune erreur de syntaxe ;
+  - script de vérification temporaire **hors du projet** (`verif_p13.php`, dossier de travail de la session), base SQLite en mémoire (D-028), journal redirigé vers un fichier temporaire :
+    il exécute chaque script comme `Runtime` (session, `$_GET`, tampon, `LegacyExit`). Cas 1, tables absentes (erreur SQL) : fin par `ph_exit()`, statut 500, message générique,
+    aucun `SQLSTATE` affiché, détail écrit dans le journal. Cas 2, tables vides : `NotFoundHttpException` 404 relancée, rien affiché, rien journalisé.
+    **Résultat : 24 réussis, 0 échoué.**
+  - Limite : `Runtime::endpoint()` lui-même n'a pas été exécuté (il lance `SELECT @@SESSION.sql_mode`, propre à MySQL, impossible sur SQLite) ; le passage par une vraie requête HTTP n'a pas été testé.
+  - `tests/cv-studio/run.php` non relancé : aucun de ses tests ne vise ces 3 scripts (vérifié par recherche dans `tests/`).
+- **Documentation mise à jour** : voir Fichiers.
+- **Reste à faire / points d'attention** : `user_portfolio_preview.php` reste orphelin (P-14), corrigé par cohérence. Les fichiers modifiés doivent être déposés sur le serveur pour prendre effet.
+
+## 12/12/2026 — Mise en place de la documentation permanente
+
+- **Demande** : créer une documentation de référence (architecture, décisions, état actuel, suivi des évolutions) et des règles dans `CLAUDE.md`
+  pour la consulter et la tenir à jour, sans modifier le code source ni toucher à la base de production. Organisation proposée puis validée par le propriétaire.
+- **Changements** :
+  - analyse du code source (routes, `Runtime`, middlewares, auto-réparation, `LegacyBridge`, `MediaStore`, migrations, vues, JavaScript), des documents existants,
+    du `.env` (valeurs secrètes masquées) et des journaux `storage/logs/` ;
+  - `ARCHITECTURE.md` réécrit et complété en conservant le contenu de l'ancienne version (auto-réparation, sécurité, règle des médias) ;
+    correction de l'affirmation « pas de SQL brut » (fausse pour les scripts hérités) ;
+  - création du registre des décisions (29 décisions reconstituées depuis l'existant + 2 questions à trancher), de l'état actuel, de ce journal et du sommaire ;
+  - `MIGRATION_STATUS.md` gelé (note d'archive en tête, contenu inchangé) ;
+  - `CLAUDE.md` réécrit en français, avec les règles de consultation / mise à jour de la documentation et la procédure d'isolement de la base.
+- **Fichiers** : créés `docs/README.md`, `docs/DECISIONS.md`, `docs/ETAT_ACTUEL.md`, `docs/JOURNAL.md` ; modifiés `docs/ARCHITECTURE.md`, `docs/MIGRATION_STATUS.md` (en-tête seulement), `CLAUDE.md`.
+  Aucun fichier du code source modifié.
+- **Décisions** : D-001 à D-029, Q-001, Q-002 (D-028 et D-029 sont nouvelles ; les autres décrivent l'existant).
+- **Tests lancés** :
+  - vérification de l'isolement de la base (script temporaire hors du projet qui affiche la configuration chargée) : d'abord MariaDB factice `127.0.0.1:1`
+    (isolé mais démarrage de plus de 60 s, chaque connexion refusée coûtant environ 3,1 s), puis SQLite en mémoire (`default=sqlite`, `auto_heal=false`, démarrage en 5,6 s) — retenu dans D-028 ;
+  - premier lancement de `php tests/cv-studio/run.php` avec la base MariaDB factice : arrêté par moi après blocage (processus en attente des connexions refusées) ; aucun résultat retenu ;
+  - `php tests/cv-studio/run.php` avec SQLite en mémoire : **1075 réussis, 163 échoués**, 161 s. Les 163 échecs ont deux causes liées au poste :
+    extension `gd` absente (2 exceptions) et configuration JSON abîmée par `escapeshellarg()` sous Windows pour les rendus `render_cfg.php` (161 vérifications) — voir `ETAT_ACTUEL.md` P-15, P-16 ;
+  - tests jsdom, scénarios Chrome, `tests/ui/ui.js`, tokeniseur : **non lancés** (jsdom / puppeteer absents du poste, `bash` absent, `ui.js` exige un serveur et une base).
+- **Documentation mise à jour** : toutes (voir Fichiers).
+- **Reste à faire / points d'attention** : voir `ETAT_ACTUEL.md` § 5 (problèmes P-01 à P-16) et `DECISIONS.md` Q-001, Q-002.
+  Fichiers temporaires de vérification créés **hors du projet** (dossier de travail de la session) : `check_env.php`, `pdo_time.php`. Aucun fichier du projet créé par les tests n'a été laissé (le lanceur nettoie ses fichiers temporaires).

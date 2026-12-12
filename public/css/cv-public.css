@@ -1,0 +1,69 @@
+/*
+ * PORTFOLIOHUB — page publique d'un CV (resources/views/cv/public.php) : en-tête, plan de travail, pied de page
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Le CV lui-même est dessiné par son modèle (resources/views/cv/templates/*) ; ce fichier ne style QUE l'habillage de la page.
+ * Boutons : classes communes de public/css/ph-buttons.css (« phb »). Police : Inter (public/css/ph-typography.css).
+ * Toutes les classes de l'habillage commencent par « cvp- ». Le nom de la plateforme affiché ici vient de la base
+ * (paramètres admin › nom de la plateforme) : voir App\Models\Setting::platformName().
+ *
+ * Mise en page
+ *   Ordinateur : en-tête BLANC 64 px (marque + boutons bleus) · CV centré sur un plan de travail gris clair · pied de page bleu marine.
+ *   Téléphone  : en-tête 56 px, le nom de la plateforme reste visible (tronqué si trop long), Partager et Télécharger passent
+ *                en icônes ; le CV occupe toute la largeur et le plan de travail suit exactement sa hauteur (aucun vide).
+ */
+
+/* ── En-tête ─────────────────────────────────────────────────────────── */
+.cvp-top {
+  position: sticky; top: 0; z-index: 100; flex: 0 0 auto;
+  background: #fff; color: #1a1a2e;
+  border-bottom: 1px solid #e6e8f0; box-shadow: 0 4px 18px rgba(15, 23, 42, .06);
+}
+.cvp-top-in { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 64px; padding: 0 28px; max-width: 1320px; margin: 0 auto; }
+
+.cvp-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; color: #1a1a2e; text-decoration: none; }
+.cvp-logo { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg, #3a5bff, #173dff); box-shadow: 0 6px 16px rgba(23, 61, 255, .32), inset 0 1px 0 rgba(255, 255, 255, .28); }
+.cvp-logo svg { width: 19px; height: 19px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.cvp-brand-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.cvp-brand-name { display: block; min-width: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvp-brand-tag { display: block; margin-top: 3px; min-width: 0; font-size: .72rem; font-weight: 500; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvp-brand:hover .cvp-brand-name { color: #173dff; }
+
+.cvp-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+/* Boutons de l'en-tête (fond blanc) : bleus. Principal = bleu plein ; secondaires (classe « glass », pensée pour fond sombre) = teinte bleue avec filet bleu. */
+.cvp-top .phb--glass { background: #eef2ff; border-color: rgba(23, 61, 255, .3); color: #173dff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.cvp-top .phb--glass:hover { background: #e1e8ff; border-color: #173dff; }
+
+/* ── Plan de travail et CV ───────────────────────────────────────────── */
+.cvp-desk { background: #eceef4; flex: 0 0 auto; }
+.cvp-sheet { transform-origin: top left; width: 960px; position: relative; background: #fff; box-shadow: 0 10px 44px rgba(15, 23, 42, .16); }
+
+/* ── Pied de page ────────────────────────────────────────────────────── */
+.cvp-foot { margin-top: auto; flex: 0 0 auto; background: linear-gradient(135deg, #0a1235, #0f1f5c); color: rgba(255, 255, 255, .62); font-size: .82rem; }
+.cvp-foot-in { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; padding: 20px 24px; text-align: center; }
+.cvp-foot a:not(.phb) { color: #a9bcff; text-decoration: none; font-weight: 600; }
+.cvp-foot a:not(.phb):hover { color: #fff; text-decoration: underline; }
+.cvp-foot-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, .22); }
+
+/* ── Téléphone ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .cvp-top-in { height: 58px; padding: 0 14px; gap: 10px; }
+  .cvp-logo { width: 34px; height: 34px; border-radius: 10px; }
+  .cvp-brand { gap: 10px; }
+  .cvp-brand-name { font-size: .98rem; }
+  .cvp-brand-tag { display: none; }
+}
+@media (max-width: 560px) {
+  .cvp-top-in { height: 56px; padding: 0 10px; }
+  .cvp-actions { gap: 6px; }
+  .cvp-actions .phb { height: 38px; padding: 0 12px; }
+  .cvp-actions .phb--icon { width: 38px; padding: 0; }
+  .cvp-actions .phb .cvp-lbl-hide { display: none; }
+  .cvp-foot-sep { display: none; }
+  .cvp-foot-in { flex-direction: column; gap: 8px; padding: 18px 16px; }
+}
+@media (max-width: 340px) {
+  .cvp-brand-name { font-size: .88rem; }
+  .cvp-actions .phb--primary .cvp-lbl-hide { display: none; }
+  .cvp-actions .phb--primary { width: 38px; padding: 0; }
+}
+@media print { .cvp-top, .cvp-foot { display: none !important; } .cvp-sheet { box-shadow: none; } }

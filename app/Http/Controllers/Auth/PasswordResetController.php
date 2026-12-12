@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Mail\OtpMail;
+use App\Models\User;
+use App\Support\Otp;
+use App\Support\OtpInput;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rules\Password;
+
+/** Réinitialisation par code à 6 chiffres (même parcours que l'ancien site). */
+class PasswordResetController extends Controller
+{
+    private const TTL = 900;
+
+    public function forgotForm()
+    {
+        return view('auth.forgot');
+    }
+
+    public function forgot(Request $request)
+    {
+        $data = $request->validate(['email' => ['required', 'email:rfc', 'max:191']]);
+        $email = strtolower($data['email']);
+        $user = User::where('email', $email)->where('is_active', 1)->first();
+
+        if ($user && $user->password) {
+            $otp = Otp::generate();
+            $user->forceFill([
+                'reset_token' => Otp::hash($otp),
+                'reset_token_expires_at' => now()->addSeconds(self::TTL),
+            ])->save();
+            try { Mail::to($user->email)->send(new OtpMail($otp, 'reset', self::TTL / 60)); } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::error('Envoi du code de réinitialisation impossible : ' . $e->getMessage()); }
+        }
+
+        // Même réponse que le compte existe ou non (aucune énumération d'emails).
+        $request->session()->put('pending_reset', ['email' => $email, 'attempts' => 0, 'verified' => false]);
+
+        return redirect()->route('password.verify');
+    }
+
+    public function verifyForm(Request $request)
+    {
+        $p = $request->session()->get('pending_reset');
+        abort_unless($p, 404);
+
+        if ($request->query('resend')) {
+            $k = 'resend:' . $request->ip();
+            abort_if(RateLimiter::tooManyAttempts($k, 5), 429);
+            RateLimiter::hit($k, 3600);
+            $user = User::where('email', $p['email'])->where('is_active', 1)->first();
+            if ($user && $user->password) {
+                $otp = Otp::generate();
+                $user->forceFill(['reset_token' => Otp::hash($otp), 'reset_token_expires_at' => now()->addSeconds(self::TTL)])->save();
+                try { Mail::to($user->email)->send(new OtpMail($otp, 'reset', self::TTL / 60)); } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::error('Envoi du code de réinitialisation impossible : ' . $e->getMessage()); }
+            }
+            $request->session()->put('pending_reset.attempts', 0);
+
+            return redirect()->route('password.verify')->with('status', 'Un nouveau code vous a été envoyé.');
+        }
+
+        return view('auth.verify-reset', ['phase' => 'otp', 'maskedEmail' => OtpInput::maskEmail($p['email']), 'expiresIn' => self::TTL]);
+    }
+
+    public function verify(Request $request)
+    {
+        $pending = $request->session()->get('pending_reset');
+        abort_unless($pending, 404);
+        $code = OtpInput::code($request);
+        if (strlen($code) !== 6) {
+            return back()->withErrors(['code' => 'Saisissez les 6 chiffres du code.']);
+        }
+
+        $user = User::where('email', $pending['email'])->first();
+        $valid = $user && $pending['attempts'] < 5
+            && $user->reset_token_expires_at?->isFuture()
+            && Otp::check($code, $user->reset_token);
+
+        if (! $valid) {
+            $request->session()->put('pending_reset.attempts', $pending['attempts'] + 1);
+
+            return back()->withErrors(['code' => 'Code invalide ou expiré.']);
+        }
+
+        $request->session()->put('pending_reset.verified', true);
+
+        return redirect()->route('password.reset');
+    }
+
+    public function resetForm(Request $request)
+    {
+        abort_unless($request->session()->get('pending_reset.verified') === true, 404);
+
+        return view('auth.verify-reset', ['phase' => 'password', 'maskedEmail' => OtpInput::maskEmail((string) $request->session()->get('pending_reset.email')), 'expiresIn' => self::TTL]);
+    }
+
+    public function reset(Request $request)
+    {
+        abort_unless($request->session()->get('pending_reset.verified') === true, 404);
+        $data = $request->validate(['password' => ['required', 'string', 'max:255', Password::defaults(), 'confirmed']]);
+
+        $user = User::where('email', $request->session()->get('pending_reset.email'))->firstOrFail();
+        $user->forceFill([
+            'password' => $data['password'],
+            'reset_token' => null,
+            'reset_token_expires_at' => null,
+            'admin_temp_password' => null,
+        ])->save();
+
+        $request->session()->forget('pending_reset');
+
+        return redirect()->route('login')->with('status', 'Mot de passe modifié. Connectez-vous.');
+    }
+}

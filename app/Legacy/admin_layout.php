@@ -1,0 +1,621 @@
+<?php
+/**
+ * pages/admin/_layout.php
+ * Layout unifié admin — identique au dashboard
+ */
+
+if (!defined('APP_NAME')) {
+
+}
+if (!function_exists('getDB')) {
+
+}
+
+// ── Admin info ────────────────────────────────────────────────
+$adminName    = $_SESSION['user_name']  ?? 'Admin';
+$adminEmail   = $_SESSION['user_email'] ?? '';
+$adminId      = (int)($_SESSION['user_id'] ?? 0);
+$adminInitials = strtoupper(
+    substr($adminName, 0, 1) .
+    (strpos($adminName,' ')!==false ? substr(strrchr($adminName,' '),1,1) : '')
+);
+$adminAvatar = null;
+
+try {
+    if (!isset($pdo)) $pdo = getDB();
+    $r = $pdo->prepare("SELECT fullname, email, avatar_url FROM users WHERE id=? LIMIT 1");
+    $r->execute([$adminId]);
+    $dbA = $r->fetch(PDO::FETCH_ASSOC);
+    if ($dbA) {
+        $adminName    = $dbA['fullname']   ?? $adminName;
+        $adminEmail   = $dbA['email']      ?? $adminEmail;
+        $adminAvatar  = $dbA['avatar_url'] ?? null;
+        $adminInitials = strtoupper(
+            substr($adminName,0,1) .
+            (strpos($adminName,' ')!==false ? substr(strrchr($adminName,' '),1,1) : '')
+        );
+    }
+} catch(Exception $e){}
+
+// ── Chargement dynamique du nom de l'application ──────────────
+$dynamicAppName = APP_NAME;
+try {
+    if (!isset($pdo)) $pdo = getDB();
+    $nameRow = $pdo->query("SELECT setting_value FROM settings WHERE setting_key='app_name' LIMIT 1")->fetch();
+    if ($nameRow && !empty($nameRow['setting_value'])) {
+        $dynamicAppName = $nameRow['setting_value'];
+    }
+} catch(Exception $e) {}
+
+// ── Permissions de l'admin connecté ───────────────────────────
+// Si aucune permission définie → super-admin (accès total)
+$GLOBALS['adminPermissions'] = [];
+$GLOBALS['adminHasAllPerms'] = true;
+try {
+    if (!isset($pdo)) $pdo = getDB();
+    $permStmt = $pdo->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
+    $permStmt->execute([$adminId]);
+    $permRows = $permStmt->fetchAll(PDO::FETCH_COLUMN);
+    if (!empty($permRows)) {
+        $GLOBALS['adminHasAllPerms'] = false;
+        $GLOBALS['adminPermissions'] = $permRows;
+    }
+} catch(Exception $e) {}
+
+if (!function_exists('adminCan')) {
+    function adminCan(string $perm): bool {
+        if ($GLOBALS['adminHasAllPerms'] ?? true) return true;
+        return in_array($perm, $GLOBALS['adminPermissions'] ?? [], true);
+    }
+}
+
+if (!function_exists('requireAdminPerm')) {
+    function requireAdminPerm(string $perm): void {
+        if (adminCan($perm)) return;
+        $isAjax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+               || (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
+        if ($isAjax || (defined('ADMIN_API_PAGE') && ADMIN_API_PAGE)) {
+            ph_header('Content-Type: application/json');
+            ph_status(403);
+            echo json_encode(['error' => 'Acces refuse. Permission insuffisante.', 'code' => 403]);
+            ph_exit();
+        }
+        $redirectMap = [
+            'dashboard'       => '/admin/dashboard',
+            'users'           => '/admin/users',
+            'portfolios'      => '/admin/portfolios',
+            'templates'       => '/admin/templates',
+            'cv-templates'    => '/admin/cv-templates',
+            'payment-methods' => '/admin/payment-methods',
+            'payment-history' => '/admin/payment-history',
+            'retrait'         => '/admin/retrait',
+            'subscriptions'   => '/admin/subscriptions',
+            'diffusion'       => '/admin/diffusion',
+            'offres-emploi'   => '/admin/offres-emploi',
+            'support'         => '/admin/support',
+            'settings'        => '/admin/settings',
+        ];
+        foreach ($redirectMap as $p => $path) {
+            if ($p !== $perm && adminCan($p)) {
+                ph_header('Location: ' . BASE_PATH . $path . '?error=access_denied');
+                ph_exit();
+            }
+        }
+        ph_header('Location: ' . BASE_PATH . '/admin/settings?error=access_denied');
+        ph_exit();
+    }
+}
+
+// ── Support count (badge dans la sidebar) ────────────────────
+$nb_unread_support = 0;
+$nb_notifs_payments = 0;
+$totalNotifs = 0;
+$navItems = []; // Variable requise par adminSidebar() — toujours initialisée ici
+try {
+    if (!isset($pdo)) $pdo = getDB();
+    $nb_unread_support = (int)$pdo->query("SELECT COUNT(*) FROM support_messages WHERE sender='user' AND is_read=0")->fetchColumn();
+    // Paiements non vus via la nouvelle table dédiée
+    $nb_notifs_payments = 0;
+    try {
+        /* DDL gere par les migrations */
+        $nb_notifs_payments = (int)$pdo->query("SELECT COUNT(*) FROM admin_payment_notifications WHERE is_read=0")->fetchColumn();
+    } catch(Exception $e){}
+    $totalNotifs = $nb_unread_support + $nb_notifs_payments;
+} catch(Exception $e){}
+
+// ── CSS global identique au dashboard ────────────────────────
+function adminCSS() { ?>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+    --bg:#F0F2F8;--bg-card:#FFFFFF;
+    --sidebar:#1a1f36;--sidebar-2:#252d4a;--sidebar-active:#2e3a5e;
+    --text:#1a1f36;--text-2:#5a6282;--text-3:#9ba3bf;
+    --accent:#4361ee;--accent-2:#3a0ca3;
+    --grad:linear-gradient(135deg,#4361ee 0%,#3a0ca3 100%);
+    --grad-soft:linear-gradient(135deg,rgba(67,97,238,.09) 0%,rgba(58,12,163,.09) 100%);
+    --grad-green:linear-gradient(135deg,#06d6a0,#059669);
+    --grad-orange:linear-gradient(135deg,#f8961e,#f3722c);
+    --grad-blue:linear-gradient(135deg,#4cc9f0,#4361ee);
+    --grad-red:linear-gradient(135deg,#ef233c,#c9202e);
+    --success:#06d6a0;--success-soft:rgba(6,214,160,.10);
+    --warning:#f8961e;--warning-soft:rgba(248,150,30,.10);
+    --danger:#ef233c;--danger-soft:rgba(239,35,60,.10);
+    --info:#4cc9f0;--info-soft:rgba(76,201,240,.10);
+    --border:rgba(67,97,238,.15);--border-card:rgba(0,0,0,.07);
+    --accent-soft:rgba(67,97,238,.10);
+    --shadow:0 4px 24px rgba(67,97,238,.12);
+    --shadow-lg:0 20px 60px rgba(67,97,238,.18);
+    --shadow-sm:0 2px 8px rgba(26,31,54,.07);
+    --shadow-md:0 8px 24px rgba(26,31,54,.10);
+    --radius:16px;--radius-sm:10px;--radius-lg:22px;
+    --sidebar-w:260px;--topbar-h:68px;
+    --surface:#fff;
+    --font-display:'Instrument Serif',Georgia,serif;
+    --font-display-alt:'Syne',sans-serif;
+    --font-body:'Nunito',sans-serif;
+    --ease:cubic-bezier(.4,0,.2,1);
+    --transition:all .25s var(--ease);
+}
+html{height:100%}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;width:100%}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(67,97,238,.2);border-radius:10px}
+
+/* ── SIDEBAR ─────────────────────────────────── */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--sidebar);height:100vh;height:100dvh;position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:200;transition:transform .3s ease;border-right:1px solid rgba(255,255,255,.04);overflow:hidden}
+.sidebar::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad)}
+.sidebar-header{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.sidebar-logo{display:flex;align-items:center;gap:11px;font-family:var(--font-display);font-weight:800;font-size:1.05rem;color:#fff;text-decoration:none}
+.logo-box{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 20px rgba(67,97,238,.45)}
+.logo-box svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.5}
+.logo-tagline{font-size:.6rem;font-weight:400;opacity:.38;display:block;margin-top:1px;font-family:var(--font-body)}
+.logo-badge{display:inline-block;background:rgba(67,97,238,.3);color:#4cc9f0;font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-top:3px}
+.sidebar-user{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.s-user-avatar{width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.84rem;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(67,97,238,.4);border:2px solid rgba(255,255,255,.12)}
+.s-user-avatar img{width:100%;height:100%;object-fit:cover}
+.s-user-info{flex:1;min-width:0}
+.s-user-name{font-size:.84rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.s-user-email{font-size:.68rem;color:rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.admin-badge-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(67,97,238,.22);color:rgba(255,255,255,.65);font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:50px;border:1px solid rgba(67,97,238,.3);margin-top:4px}
+.s-online{width:9px;height:9px;border-radius:50%;background:#22c55e;flex-shrink:0;box-shadow:0 0 8px rgba(34,197,94,.7)}
+.sidebar-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:none;min-height:0}
+.sidebar-scroll::-webkit-scrollbar{display:none}
+.sidebar-nav{padding:14px 12px 8px}
+.nav-section-label{font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.2);padding:10px 10px 5px;display:block}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);font-size:.84rem;font-weight:600;color:rgba(255,255,255,.45);transition:var(--transition);margin-bottom:2px;cursor:pointer;position:relative;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+.nav-item.active{background:linear-gradient(135deg,rgba(67,97,238,.25),rgba(58,12,163,.15));color:#fff}
+.nav-item.active::before{content:'';position:absolute;left:0;top:18%;height:64%;width:3px;background:var(--grad);border-radius:0 4px 4px 0}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;stroke-width:1.8;fill:none;stroke:currentColor}
+.nav-item-text{flex:1}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:50px;min-width:20px;text-align:center}
+.nav-badge.blue{background:var(--grad-blue)}
+.nav-item.danger:hover{background:rgba(239,35,60,.1);color:#f87171}
+.sidebar-footer{padding:10px 12px 14px;border-top:1px solid rgba(255,255,255,.05);flex-shrink:0;background:var(--sidebar)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.6);z-index:199}
+.sidebar-overlay.show{display:block}
+
+/* ── MAIN ─────────────────────────────────────── */
+.main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));overflow-x:hidden;padding-top:var(--topbar-h)}
+
+/* ── TOPBAR ──────────────────────────────────── */
+.topbar{height:var(--topbar-h);background:rgba(240,242,248,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(67,97,238,.1);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;transition:left .3s ease}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar-title{font-family:var(--font-display);font-size:1.15rem;font-weight:800;color:var(--text);line-height:1}
+.topbar-breadcrumb{font-size:.7rem;color:var(--text-3);margin-top:3px}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(67,97,238,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;cursor:pointer;flex-shrink:0}
+.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent)}
+.topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-count{position:absolute;top:5px;right:5px;min-width:16px;height:16px;background:#ef4444;color:#fff;font-size:.52rem;font-weight:700;border-radius:50px;padding:0 3px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1}
+.admin-chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:50px;background:var(--bg-card);border:1px solid var(--border-card);cursor:default}
+.chip-avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:11px;color:#fff;overflow:hidden;flex-shrink:0;position:relative}
+.chip-avatar img{width:100%;height:100%;object-fit:cover}
+.chip-avatar::after{content:'';position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid var(--bg-card)}
+.chip-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.2}
+.chip-role{font-size:10px;color:var(--text-3);margin-top:1px}
+.mobile-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border-card);color:var(--text-2);cursor:pointer;flex-shrink:0}
+.mobile-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ── CONTENT ─────────────────────────────────── */
+.content{padding:28px;flex:1;width:100%;max-width:100%;overflow-x:hidden}
+
+/* ── MODAL LOGOUT ────────────────────────────── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex;animation:fadeInM .2s ease}
+@keyframes fadeInM{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--bg-card);border-radius:20px;padding:36px 28px;max-width:400px;width:calc(100% - 32px);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.3);animation:popUpM .25s ease}
+@keyframes popUpM{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{width:58px;height:58px;border-radius:16px;background:rgba(239,35,60,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.modal-icon svg{width:26px;height:26px;stroke:#ef4444;fill:none;stroke-width:2}
+.modal-title-txt{font-family:var(--font-display);font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:8px}
+.modal-sub{font-size:.86rem;color:var(--text-3);line-height:1.65;margin-bottom:22px}
+.modal-acts{display:flex;gap:10px}
+.modal-acts .btn-sm{flex:1;padding:11px;border-radius:10px;font-family:var(--font-body);font-size:.87rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);text-decoration:none;border:none}
+.modal-acts .btn-sm.outline{background:transparent;border:1.5px solid var(--border-card);color:var(--text)}
+.modal-acts .btn-sm.outline:hover{background:var(--bg)}
+.modal-acts .btn-sm.danger{background:#ef4444;color:#fff}
+.modal-acts .btn-sm.danger:hover{background:#dc2626}
+
+/* ── STATS MINI ICONS ───────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.stat-mini{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-mini-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-mini-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat-mini-icon.blue{background:linear-gradient(135deg,#4361ee,#3a0ca3)}
+.stat-mini-icon.green{background:linear-gradient(135deg,#06d6a0,#059669)}
+.stat-mini-icon.orange{background:linear-gradient(135deg,#f8961e,#f3722c)}
+.stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text);line-height:1}
+.stat-mini-label{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-top:3px}
+
+/* ── NOTIFICATION BELL ───────────────────────── */
+.topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(67,97,238,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;cursor:pointer;flex-shrink:0}
+.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent)}
+.topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ── TOAST ───────────────────────────────────── */
+.toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--text);color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9999;transform:translateY(20px);opacity:0;transition:all .3s ease;max-width:340px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#0f9b6e}
+.toast.error{background:#c92335}
+.toast-icon{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+
+/* ── RESPONSIVE ──────────────────────────────── */
+@media(max-width:1024px){
+    .sidebar{transform:translateX(-260px)}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0;width:100%}
+    .topbar{left:0;right:0}
+    .mobile-toggle{display:flex}
+    .content{padding:20px 18px}
+    .topbar{padding:0 18px}
+}
+@media(max-width:768px){
+    .content{padding:16px}
+    .topbar{padding:0 16px}
+    .stats-row,.stats-grid{grid-template-columns:repeat(2,1fr)!important}
+    .forms-row,.two-col{grid-template-columns:1fr!important}
+    .pm-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:520px){
+    .content{padding:12px}
+    .topbar{padding:0 12px}
+    .topbar-title{font-size:.95rem}
+    .chip-name,.chip-role{display:none}
+    .admin-chip{padding:5px 7px}
+    .topbar-breadcrumb{display:none}
+}
+/* Interrupteur Sandbox / Live — en-tête (partagé entre Tableau de bord et Historique paiements) */
+.topbar-mode-switch{display:flex;align-items:center;gap:2px;padding:3px;border-radius:50px;background:var(--bg);border:1.5px solid var(--border-card);margin-right:8px}
+.topbar-mode-btn{padding:6px 13px;border-radius:50px;font-size:.72rem;font-weight:800;cursor:pointer;border:none;background:transparent;color:var(--text-3);transition:all .18s;font-family:var(--font-body,inherit);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.topbar-mode-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.topbar-mode-btn.active.sandbox{background:rgba(248,150,30,.14);color:#c2670a}
+.topbar-mode-btn.active.live{background:rgba(6,214,160,.14);color:#059669}
+@media(max-width:640px){.topbar-mode-btn span.txt{display:none}.topbar-mode-btn{padding:6px 9px}}
+</style>
+<?php }
+
+// ── adminSidebar ──────────────────────────────────────────────
+function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvatar=null, $adminName='Admin', $adminEmail='', $adminId=0, $totalNotifs=0) {
+    global $nb_unread_support, $dynamicAppName;
+    $nb_support = $nb_unread_support ?? 0;
+    $appName    = $dynamicAppName ?? APP_NAME;
+    ?>
+<!-- LOGOUT MODAL -->
+<div class="modal-overlay" id="logoutModal">
+    <div class="modal-box">
+        <div class="modal-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+        <div class="modal-title-txt">Se déconnecter ?</div>
+        <div class="modal-sub">Vous allez quitter l'administration. Toutes les modifications ont été sauvegardées.</div>
+        <div class="modal-acts">
+            <button class="btn-sm outline" onclick="closeLogoutModal()">Annuler</button>
+            <form id="ph-logout-form-admin" method="POST" action="<?= BASE_PATH ?>/logout" style="display:none"><?= csrf_field() ?></form>
+            <a href="#" onclick="document.getElementById('ph-logout-form-admin').submit();return false" class="btn-sm danger">Se déconnecter</a>
+        </div>
+    </div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <a href="<?= BASE_PATH ?>/admin/dashboard" class="sidebar-logo">
+            <div class="logo-box"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+            <div><?= htmlspecialchars($appName) ?><span class="logo-tagline">Espace Administration</span><span class="logo-badge">Admin</span></div>
+        </a>
+    </div>
+    <div class="sidebar-user">
+        <div class="s-user-avatar">
+            <?php if($adminAvatar): ?><img src="<?= htmlspecialchars($adminAvatar) ?>" alt="" onerror="this.style.display='none'"><?php else: ?><?= htmlspecialchars($adminInitials) ?><?php endif; ?>
+        </div>
+        <div class="s-user-info">
+            <div class="s-user-name"><?= htmlspecialchars($adminName) ?></div>
+            <div class="s-user-email"><?= htmlspecialchars($adminEmail) ?></div>
+            <div class="admin-badge-pill">🛡️ Administrateur</div>
+        </div>
+        <div class="s-online" title="En ligne"></div>
+    </div>
+    <div class="sidebar-scroll">
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Principal</div>
+            <?php if(adminCan('dashboard')): ?>
+            <a href="<?= BASE_PATH ?>/admin/dashboard" class="nav-item <?= $activePage==='dashboard'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="nav-item-text">Tableau de bord</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('users')): ?>
+            <div class="nav-section-label" style="margin-top:8px">Gestion</div>
+            <?php endif; ?>
+            <?php if(adminCan('users')): ?>
+            <a href="<?= BASE_PATH ?>/admin/users" class="nav-item <?= $activePage==='users'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                <span class="nav-item-text">Utilisateurs</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('portfolios')): ?>
+            <a href="<?= BASE_PATH ?>/admin/ocean-portfolio" class="nav-item <?= $activePage==='ocean-portfolio'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M8 21h8M12 17v4"/></svg>
+                <span class="nav-item-text">CV & Portfolios</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('offres-emploi')): ?>
+            <a href="<?= BASE_PATH ?>/admin/offres-emploi" class="nav-item <?= $activePage==='offres-emploi'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+                <span class="nav-item-text">Offres d'emploi</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('payment-methods') || adminCan('payment-history') || adminCan('retrait') || adminCan('subscriptions')): ?>
+            <div class="nav-section-label" style="margin-top:8px">Paiements</div>
+            <?php endif; ?>
+            <?php if(adminCan('payment-methods')): ?>
+            <a href="<?= BASE_PATH ?>/admin/payment-methods" class="nav-item <?= $activePage==='payment-methods'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                <span class="nav-item-text">Moyens de paiement</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('payment-history')): ?>
+            <a href="<?= BASE_PATH ?>/admin/payment-history" class="nav-item <?= $activePage==='payment-history'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span class="nav-item-text">Historique paiements</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('retrait')): ?>
+            <a href="<?= BASE_PATH ?>/admin/retrait" class="nav-item <?= $activePage==='retrait'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+                <span class="nav-item-text">Retrait</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('subscriptions')): ?>
+            <a href="<?= BASE_PATH ?>/admin/subscriptions" class="nav-item <?= $activePage==='subscriptions'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span class="nav-item-text">Abonnements</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('templates')): ?>
+            <div class="nav-section-label" style="margin-top:8px">Contenu</div>
+            <a href="<?= BASE_PATH ?>/admin/templates" class="nav-item <?= ($activePage==='templates'||$activePage==='cv-templates')?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                <span class="nav-item-text">Templates</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('diffusion') || adminCan('support') || adminCan('settings')): ?>
+            <div class="nav-section-label" style="margin-top:8px">Système</div>
+            <?php endif; ?>
+            <?php if(adminCan('diffusion')): ?>
+            <a href="<?= BASE_PATH ?>/admin/diffusion" class="nav-item <?= $activePage==='diffusion'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.64a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .85h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0120 16h2.92z"/></svg>
+                <span class="nav-item-text">Diffusion</span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('support')): ?>
+            <a href="<?= BASE_PATH ?>/admin/support" class="nav-item <?= $activePage==='support'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                <span class="nav-item-text">Support</span>
+                <span class="nav-badge" id="sidebarSupportBadge" style="display:<?= $nb_support>0?'inline-block':'none' ?>"><?= $nb_support>99?'99+':$nb_support ?></span>
+            </a>
+            <?php endif; ?>
+            <?php if(adminCan('settings')): ?>
+            <a href="<?= BASE_PATH ?>/admin/settings" class="nav-item <?= $activePage==='settings'?'active':'' ?>">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <span class="nav-item-text">Paramètres</span>
+            </a>
+            <?php endif; ?>
+        </nav>
+    </div>
+    <div class="sidebar-footer">
+        <button class="nav-item danger" onclick="openLogoutModal()" style="width:100%;text-align:left;">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="nav-item-text">Déconnexion</span>
+        </button>
+    </div>
+</aside>
+<?php }
+
+// ── adminTopbar ───────────────────────────────────────────────
+function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adminAvatar, $adminName, $showRevModeSwitch = false) {
+    global $nb_unread_support, $nb_notifs_payments, $dynamicAppName;
+    // Use totalNotifs param which includes both support + payment notifs
+    // If $totalNotifs passed is 0 but there are support messages, use global
+    $total = max((int)($totalNotifs ?? 0), (int)($nb_unread_support ?? 0) + (int)($nb_notifs_payments ?? 0));
+    ?>
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()">
+            <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+            <div class="topbar-title"><?= $pageTitle ?></div>
+            <div class="topbar-breadcrumb"><?= $breadcrumb ?></div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <?php if ($showRevModeSwitch): ?>
+        <div class="topbar-mode-switch" id="revModeSwitch" title="Afficher les paiements en mode Sandbox ou Live">
+            <button type="button" class="topbar-mode-btn sandbox" data-mode="sandbox" onclick="setRevMode('sandbox')"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 18a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3"/></svg><span class="txt">Sandbox</span></button>
+            <button type="button" class="topbar-mode-btn live" data-mode="live" onclick="setRevMode('live')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg><span class="txt">Live</span></button>
+        </div>
+        <?php endif; ?>
+        <a href="<?= BASE_PATH ?>/admin/notifications" class="topbar-btn" id="adminNotifBtn" title="Notifications" onclick="markNotifSeen()">
+            <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <?php if($total > 0): ?><span class="notif-badge" id="adminNotifCount"><?= $total > 99 ? '99+' : $total ?></span><?php endif; ?>
+        </a>
+        <div class="admin-chip">
+            <div class="chip-avatar">
+                <?php if($adminAvatar): ?><img src="<?= htmlspecialchars($adminAvatar) ?>" alt=""><?php else: ?><?= htmlspecialchars($adminInitials) ?><?php endif; ?>
+            </div>
+            <div>
+                <div class="chip-name"><?= htmlspecialchars($adminName) ?></div>
+                <div class="chip-role">Administrateur</div>
+            </div>
+        </div>
+    </div>
+</header>
+<?php }
+
+// ── adminFooterScripts ────────────────────────────────────────
+function adminFooterScripts() { ?>
+<div id="adminToast" class="toast">
+    <svg class="toast-icon" id="adminToastIcon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="adminToastMsg"></span>
+</div>
+<!-- ── Popup de confirmation personnalisée (remplace confirm()) ── -->
+<style>
+.cconfirm-overlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,14,36,.65);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+.cconfirm-overlay.active{display:flex;animation:cconfirmFade .18s ease}
+@keyframes cconfirmFade{from{opacity:0}to{opacity:1}}
+.cconfirm-box{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;animation:cconfirmPop .2s ease}
+@keyframes cconfirmPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.cconfirm-icon{width:52px;height:52px;border-radius:50%;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.cconfirm-icon svg{width:26px;height:26px}
+.cconfirm-title{font-size:1.05rem;font-weight:700;color:#111827;margin-bottom:8px}
+.cconfirm-msg{font-size:.9rem;color:#6b7280;line-height:1.55;margin-bottom:22px;white-space:pre-line}
+.cconfirm-actions{display:flex;gap:10px;justify-content:center}
+.cconfirm-btn{flex:1;padding:11px 18px;border-radius:10px;font-size:.88rem;font-weight:600;border:none;cursor:pointer;transition:.15s}
+.cconfirm-btn.cancel{background:#f3f4f6;color:#374151}
+.cconfirm-btn.cancel:hover{background:#e5e7eb}
+.cconfirm-btn.ok{background:#dc2626;color:#fff}
+.cconfirm-btn.ok:hover{background:#b91c1c}
+.cconfirm-btn.ok.safe{background:#2563eb}
+.cconfirm-btn.ok.safe:hover{background:#1d4ed8}
+</style>
+<div class="cconfirm-overlay" id="cconfirmOverlay">
+    <div class="cconfirm-box">
+        <div class="cconfirm-icon" id="cconfirmIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div>
+        <div class="cconfirm-title" id="cconfirmTitle">Confirmation</div>
+        <div class="cconfirm-msg" id="cconfirmMsg"></div>
+        <div class="cconfirm-actions">
+            <button type="button" class="cconfirm-btn cancel" id="cconfirmCancelBtn">Annuler</button>
+            <button type="button" class="cconfirm-btn ok" id="cconfirmOkBtn">Confirmer</button>
+        </div>
+    </div>
+</div>
+<script>
+function customConfirm(message, opts = {}) {
+    return new Promise(resolve => {
+        const overlay = document.getElementById('cconfirmOverlay');
+        const titleEl = document.getElementById('cconfirmTitle');
+        const msgEl = document.getElementById('cconfirmMsg');
+        const okBtn = document.getElementById('cconfirmOkBtn');
+        const cancelBtn = document.getElementById('cconfirmCancelBtn');
+
+        titleEl.textContent = opts.title || 'Confirmation';
+        msgEl.textContent = message || '';
+        okBtn.textContent = opts.okText || 'Confirmer';
+        cancelBtn.textContent = opts.cancelText || 'Annuler';
+        okBtn.className = 'cconfirm-btn ok' + (opts.danger === false ? ' safe' : '');
+
+        overlay.classList.add('active');
+
+        function cleanup(result) {
+            overlay.classList.remove('active');
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            overlay.removeEventListener('click', onOverlay);
+            document.removeEventListener('keydown', onKey);
+            resolve(result);
+        }
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+        function onOverlay(e) { if (e.target === overlay) cleanup(false); }
+        function onKey(e) { if (e.key === 'Escape') cleanup(false); }
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        overlay.addEventListener('click', onOverlay);
+        document.addEventListener('keydown', onKey);
+    });
+}
+</script>
+<script>
+function toggleSidebar(){
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+function openLogoutModal(){document.getElementById('logoutModal').classList.add('open')}
+function closeLogoutModal(){document.getElementById('logoutModal').classList.remove('open')}
+document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLogoutModal()});
+
+// Notification + Support badge polling (toutes les 10 s, onglet visible)
+function markNotifSeen(){}
+(function pollAdminNotifs(){
+    async function check(){
+        try{
+            const r=await fetch(BASE_PATH+'/api/admin/notifications/count',{cache:'no-store'});
+            if(!r.ok)return;
+            const d=await r.json();
+            // Topbar badge
+            const btn=document.getElementById('adminNotifBtn');
+            if(btn){
+                let badge=document.getElementById('adminNotifCount');
+                if(d.total>0){
+                    if(!badge){badge=document.createElement('span');badge.id='adminNotifCount';badge.className='notif-badge';btn.appendChild(badge);}
+                    badge.textContent=d.total>99?'99+':d.total;
+                } else { if(badge)badge.remove(); }
+            }
+            // Sidebar Support badge
+            const sb=document.getElementById('sidebarSupportBadge');
+            if(sb){
+                if(d.support>0){sb.textContent=d.support>99?'99+':d.support;sb.style.display='inline-block';}
+                else{sb.style.display='none';}
+            }
+        }catch(e){}
+    }
+    check();
+    // 10 s quand l'onglet est visible (et tout de suite au retour) : 1 requête par seconde chargeait le serveur pour rien.
+    setInterval(function(){ if(!document.hidden) check(); },10000);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+})();
+
+// BASE_PATH for JS
+const BASE_PATH = '<?= BASE_PATH ?>';
+
+function showToast(msg,type='success'){
+    const t=document.getElementById('adminToast');
+    const icon=document.getElementById('adminToastIcon');
+    document.getElementById('adminToastMsg').textContent=msg;
+    t.className='toast '+type;
+    icon.innerHTML=type==='success'?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>';
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// Afficher une notification si accès refusé
+(function(){
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('error') === 'access_denied') {
+        showToast('Accès refusé — vous n\'avez pas la permission d\'accéder à cette page.', 'error');
+        // Nettoyer l'URL sans recharger
+        const url = new URL(window.location.href);
+        url.searchParams.delete('error');
+        history.replaceState(null, '', url.toString());
+    }
+})();
+
+</script>
+<?php }

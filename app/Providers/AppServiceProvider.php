@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Les modèles hérités construisent leurs URLs avec BASE_PATH (le site est servi à la racine du domaine).
+        if (! defined('BASE_PATH')) {
+            define('BASE_PATH', '');
+        }
+        foreach ([
+            'APP_ENV' => (string) config('app.env'),
+            'OPENROUTER_API_KEY' => (string) config('portfoliohub.openrouter.key'), 'OPENROUTER_API_URL' => (string) config('portfoliohub.openrouter.url'),
+            'OPENROUTER_MODEL' => (string) config('portfoliohub.openrouter.model'), 'OPENROUTER_FREE_MODELS' => serialize([(string) config('portfoliohub.openrouter.model')]),
+            'MAIL_HOST' => '', 'MAIL_PORT' => 587, 'MAIL_USERNAME' => '', 'MAIL_PASSWORD' => '', // réglages SMTP : lus par Laravel (.env), jamais exposés
+            'MAIL_FROM' => (string) config('mail.from.address'),
+        ] as $name => $value) {
+            if (! defined($name)) {
+                define($name, $value);
+            }
+        }
+        if (! defined('APP_URL')) {
+            define('APP_URL', ! app()->runningInConsole() && request()->getHost() !== '' ? request()->getSchemeAndHttpHost() : rtrim((string) config('app.url'), '/'));
+        }
+    }
+
+    public function boot(): void
+    {
+        // Nom de la plateforme : celui des paramètres admin (table `settings`, clé app_name), jamais une valeur écrite en dur.
+        // Défini ici (et non dans register()) car la base n'est pas encore utilisable à l'enregistrement.
+        if (! defined('APP_NAME')) {
+            define('APP_NAME', \App\Models\Setting::platformName());
+        }
+        // Slogan : réglage `app_tagline` des paramètres admin, à défaut celui de la configuration.
+        if (! defined('APP_TAGLINE')) {
+            $tagline = '';
+            try {
+                $tagline = trim((string) \App\Models\Setting::value('app_tagline', ''));
+            } catch (\Throwable) {
+                // base indisponible : slogan de la configuration
+            }
+            define('APP_TAGLINE', $tagline !== '' ? $tagline : (string) config('portfoliohub.tagline'));
+        }
+        // Nom d'expéditeur des e-mails : celui de la plateforme, sauf si MAIL_FROM_NAME a été fixé explicitement dans .env.
+        if (config('mail.from.name') === config('app.name')) {
+            config(['mail.from.name' => APP_NAME]);
+        }
+        if (! defined('MAIL_FROM_NAME')) {
+            define('MAIL_FROM_NAME', (string) config('mail.from.name'));
+        }
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
+        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+
+        // ── Limitation de débit (anti brute-force / anti-flood) ───────────────────────────────
+        RateLimiter::for('login', fn (Request $r) => [
+            Limit::perMinute(20)->by('ip:' . $r->ip()),
+            Limit::perMinutes(15, 5)->by('email:' . strtolower((string) $r->input('email'))),
+        ]);
+        RateLimiter::for('register', fn (Request $r) => Limit::perHour(6)->by($r->ip()));
+        RateLimiter::for('otp', fn (Request $r) => Limit::perMinutes(15, 10)->by($r->ip() . '|' . $r->session()->getId()));
+        RateLimiter::for('forgot', fn (Request $r) => Limit::perHour(6)->by($r->ip()));
+        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('uploads', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('payments', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('public-forms', fn (Request $r) => Limit::perMinutes(10, 5)->by($r->ip()));
+        RateLimiter::for('global', fn (Request $r) => Limit::perMinute(240)->by($r->ip()));
+    }
+}

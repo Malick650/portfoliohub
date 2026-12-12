@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * Fonctions globales utilisées par les modèles de CV (resources/views/cv/templates/*.php).
+ * Elles ne font que déléguer aux classes App\Support\Cv\* : la logique n'est jamais ici.
+ * Chargé par app/Support/Legacy/cv_custom.php (autoload Composer « files »).
+ */
+
+use App\Support\Cv\CvLabels;
+use App\Support\Cv\CvRender;
+use App\Support\Cv\CvRichText;
+
+if (! function_exists('cvSec')) {
+    /** Enveloppe le HTML d'une section (repère de l'aperçu en direct) — voir CvRender::section(). */
+    function cvSec(string $key, string $html): string
+    {
+        return CvRender::section($key, $html);
+    }
+}
+
+if (! function_exists('cvMark')) {
+    /** Attribut de repère d'un élément fixe (en-tête…) — voir CvRender::mark(). */
+    function cvMark(string $key): string
+    {
+        return CvRender::mark($key);
+    }
+}
+
+if (! function_exists('cvHead')) {
+    /** À placer juste avant </head> : design + texte enrichi + liaison éditeur — voir CvRender::head(). */
+    function cvHead($cv, ?string $templateKey = null): string
+    {
+        return CvRender::head($cv, $templateKey);
+    }
+}
+
+if (! function_exists('cvPhoto')) {
+    /** URL de la photo du CV, ou null — voir CvRender::photoUrl(). */
+    function cvPhoto($cv): ?string
+    {
+        return CvRender::photoUrl($cv);
+    }
+}
+
+if (! function_exists('cvRich')) {
+    /** Texte (brut ou enrichi) prêt à être affiché dans un modèle — voir CvRichText::render(). */
+    function cvRich($text): string
+    {
+        return CvRichText::render(is_string($text) ? $text : (string) ($text ?? ''));
+    }
+}
+
+if (! function_exists('cvBegin')) {
+    /** À appeler tout en haut d'un modèle : mémorise langue et format de date du CV — voir CvRender::begin(). */
+    function cvBegin($cv): void
+    {
+        $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]['file'] ?? '';
+        \App\Support\Cv\CvSections::setTemplate((string) $caller);
+        CvRender::begin($cv);
+    }
+}
+
+if (! function_exists('cvExtra')) {
+    /** HTML d'une section AJOUTÉE (Stages, Signature…) ou '' pour une clé inconnue — voir CvSectionRender::extra(). */
+    function cvExtra($key): string
+    {
+        return is_string($key) ? \App\Support\Cv\CvSectionRender::extra($key) : '';
+    }
+}
+
+if (! function_exists('cvLang')) {
+    /** Code de la langue du CV en cours de rendu (« fr » par défaut). */
+    function cvLang(): string
+    {
+        return CvRender::language();
+    }
+}
+
+if (! function_exists('cvT')) {
+    /** Traduit un libellé FIXE français du modèle dans la langue du CV (inchangé en français) — voir CvLabels::translate(). */
+    function cvT(string $fr): string
+    {
+        return CvLabels::translate($fr, CvRender::language());
+    }
+}
+
+if (! function_exists('cvDate')) {
+    /** Date de période saisie librement (« Jan 2022 ») dans le format choisi ; inchangée sinon — voir CvLabels::periodDate(). */
+    function cvDate($text): string
+    {
+        return CvLabels::periodDate((string) $text, CvRender::language(), CvRender::dateFormat());
+    }
+}
+
+if (! function_exists('cvBirthDate')) {
+    /** Date de naissance : « 08/07/1994 » comme avant, ou « 8 juil. 1994 » si ce format est choisi — voir CvLabels::birthDate(). */
+    function cvBirthDate($value): string
+    {
+        return CvLabels::birthDate($value ? (string) $value : null, CvRender::language(), CvRender::dateFormat());
+    }
+}

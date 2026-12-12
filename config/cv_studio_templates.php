@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  CV STUDIO — modèles branchés au studio
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Une entrée par fichier de modèle (resources/views/cv/templates/<clé>.php).
+ *  La clé est le nom du fichier SANS « .php ».
+ *
+ *  Pour chaque modèle :
+ *    label     nom affiché dans l'éditeur
+ *    defaults  couleurs d'ORIGINE du modèle (celles qu'affiche le sélecteur de couleurs tant que
+ *              l'utilisateur n'a rien choisi) — doivent refléter les valeurs de repli des jetons
+ *              « var(--cv-accent, #…) » écrites dans le fichier du modèle.
+ *    pattern   sélecteur CSS de la zone de contenu qui reçoit le motif de fond
+ *    swap      CSS qui INVERSE les deux colonnes (null = le modèle ne le permet pas : l'option est grisée)
+ *
+ *  Les valeurs d'espacement et de typographie, elles, vivent dans les modèles eux-mêmes
+ *  (tokenisation : tools/cv-studio/tokenize-templates.mjs). Procédure complète : docs/CV_STUDIO.md §5.
+ */
+
+return [
+
+    'cvclassique' => [
+        'label'    => 'Classique',
+        'defaults' => ['accent' => '#1a3a6c', 'ink' => '#1a202c', 'paper' => '#ffffff'],
+        'pattern'  => '.main-col',
+        'swap'     => '.body{grid-template-columns:270px 1fr}.main-col{order:2;border-right:0;border-left:1px solid var(--bd)}.side-col{order:1}',
+    ],
+
+    'cvgray' => [
+        'label'    => 'Gris',
+        'defaults' => ['accent' => '#2ec4c6', 'ink' => '#1a202c', 'paper' => '#ffffff'],
+        'pattern'  => '.mn',
+        'swap'     => '.body{grid-template-columns:1fr 250px}.sd{order:2;border-right:0;border-left:1px solid var(--bd)}.mn{order:1}',
+    ],
+
+    'cvgreen' => [
+        'label'    => 'Vert',
+        'defaults' => ['accent' => '#a6693c', 'ink' => '#201d19', 'paper' => '#faf7f1'],
+        'pattern'  => '.col-r',
+        'swap'     => '.bd{grid-template-columns:1fr 250px}.col-l{order:2;border-right:0;padding-right:0;border-left:2px solid var(--line);padding-left:24px}.col-r{order:1}',
+    ],
+
+    'cvmoderne' => [
+        'label'    => 'Moderne',
+        'defaults' => ['accent' => '#2563eb', 'ink' => '#0f172a', 'paper' => '#ffffff'],
+        'pattern'  => '.mn',
+        'swap'     => '.cv{grid-template-columns:1fr 270px}.sd{order:2}.mn{order:1}',
+    ],
+
+    'cvnavy' => [
+        'label'    => 'Marine',
+        'defaults' => ['accent' => '#1d6f72', 'ink' => '#1f2d2d', 'paper' => '#ffffff'],
+        'pattern'  => '.mn',
+        'swap'     => '.cv{grid-template-columns:1fr 255px}.sd{order:2}.mn{order:1}',
+    ],
+
+    'cvorange' => [
+        'label'    => 'Orange',
+        'defaults' => ['accent' => '#e07b2a', 'ink' => '#1b2a3b', 'paper' => '#ffffff'],
+        'pattern'  => '.mn-body',
+        'swap'     => '.cv{grid-template-columns:1fr 230px}.sd{order:2}.mn{order:1}',
+    ],
+
+    'cvrouge' => [
+        'label'    => 'Rouge',
+        'defaults' => ['accent' => '#2d3e54', 'ink' => '#1c2a3a', 'paper' => '#ffffff'],
+        'pattern'  => '.mn',
+        'swap'     => '.cv-body{grid-template-columns:1fr 220px}.sd{order:2;border-right:0;border-left:1px solid var(--bd)}.mn{order:1}',
+    ],
+
+    'cvteal' => [
+        'label'    => 'Sarcelle',
+        'defaults' => ['accent' => '#4a8fa3', 'ink' => '#1e2c39', 'paper' => '#ffffff'],
+        'pattern'  => '.mn-body',
+        'swap'     => '.cv{grid-template-columns:1fr 255px}.sd{order:2}.mn{order:1}',
+    ],
+
+    'cvtwocol' => [
+        'label'    => 'Deux colonnes',
+        'defaults' => ['accent' => '#0f766e', 'ink' => '#134e4a', 'paper' => '#ffffff'],
+        'pattern'  => '.mc',
+        'swap'     => '.body{grid-template-columns:260px 1fr}.mc{order:2;border-right:0;border-left:1px solid var(--bd)}.sc{order:1}',
+    ],
+
+];

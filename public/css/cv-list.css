@@ -1,0 +1,319 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  PAGE « MES CV » — liste (3 présentations), menu ⋮, renommage et fenêtre de partage
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Markup : resources/views/user/partials/cv-list.php      Comportement : public/js/cv-studio/studio.list.js
+ *  Boutons : public/css/ph-buttons.css (classes .phb)       Couleurs : le BLEU #173dff du CV (accent) + neutres ; ph-buttons.css est surchargé pour les pages CV (voir cv-studio.css § 21).
+ *
+ *  Organisation
+ *    1. Page « liste » : seule la liste est visible, à toute largeur (ordinateur ET téléphone)
+ *    2. En-tête et sélecteur de présentation
+ *    3. Présentation « Cartes »  (par défaut)
+ *    4. Présentation « Grille »  (fond gris, feuille A4 miniature, carte pointillée — façon cv.fr)
+ *    5. Présentation « Liste »   (une ligne par CV)
+ *    6. Menu ⋮ (menu flottant sur ordinateur, feuille du bas sur téléphone) et fenêtre « Renommer »
+ *    7. Fenêtre « Partager »
+ *
+ *  Règles de conception : aucun contenu centré avec du vide sur les côtés (la liste occupe toute la largeur), zones de toucher ≥ 38 px,
+ *  focus visible, aucune information portée par la seule couleur, animations coupées si « réduire les animations ».
+ */
+
+/* ═══════════════ 1. PAGE « LISTE » ═══════════════ */
+/* Titre « Mes CV » (et non « Créer un CV ») + pas de bouton Enregistrer : il n'y a pas de formulaire sur cette page. */
+body.cv-list-mode .t-edit { display: none; }
+body.cv-list-mode .t-list { display: inline; }
+/* Le titre « Mes CV » est dans la barre du haut : on ne le répète pas en grand au-dessus de la liste (ni sa phrase d'accroche). */
+body.cv-list-mode .dash-welcome { display: none; }
+body.cv-list-mode .btn-save-topbar,
+body.cv-list-mode .btn-save-topbar-icon { display: none !important; }
+/* Le formulaire et l'aperçu appartiennent à l'éditeur (/utilisateur/cv/{id}/edit ou ?nouveau=1). */
+body.cv-list-mode .cv-form-col > :not(.cvl) { display: none !important; }
+body.cv-list-mode .cv-preview-panel { display: none !important; }
+body.cv-list-mode .cv-form-grid { grid-template-columns: minmax(0, 1fr); }
+/* Et dans l'éditeur, la liste est masquée (retour par la flèche « ← CV » de la barre du haut). */
+body.cv-editor-mode .cv-form-col > .cvl { display: none; }
+
+/* ═══════════════ 2. COMPOSANT : en-tête et sélecteur ═══════════════ */
+.cvl {
+  --cvl-accent: #173dff; --cvl-accent-2: #173dff; --cvl-grad: linear-gradient(135deg,#3a5bff 0%,#173dff 100%);
+  --cvl-ink: #1a1a2e; --cvl-mute: #6b7280; --cvl-line: #e3e5f0; --cvl-soft: rgba(23,61,255, .1); --cvl-link: #1230d6;
+  width: 100%; max-width: 100%; min-width: 0; margin: 0 0 28px; color: var(--cvl-ink);
+}
+.cvl, .cvl *, .cvl *::before, .cvl *::after { box-sizing: border-box; }
+.cvl--shared { margin-top: 4px; }
+
+.cvl-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; margin: 0 0 16px; }
+.cvl-head-txt { min-width: 0; }
+.cvl-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.2; color: var(--cvl-ink); }
+.cvl-title svg { color: var(--cvl-accent); flex: 0 0 auto; }
+.cvl-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--cvl-soft); color: var(--cvl-link); font-size: .75rem; font-weight: 800; }
+.cvl-sub { margin: 4px 0 0; font-size: .84rem; color: var(--cvl-mute); }
+.cvl-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+.cvl-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--cvl-line); border-radius: 12px; background: #fff; }
+.cvl-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 12px; margin: 0; border: 0; border-radius: 9px; background: transparent; color: var(--cvl-mute); font: inherit; font-size: .82rem; font-weight: 650; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s; }
+.cvl-switch button:hover { background: var(--cvl-soft); color: var(--cvl-link); }
+.cvl-switch button[aria-pressed="true"] { background: var(--cvl-grad); color: #fff; box-shadow: 0 4px 12px rgba(23,61,255, .32); }
+.cvl-switch button:focus-visible { outline: 2px solid var(--cvl-accent); outline-offset: 2px; }
+.cvl-switch svg { flex: 0 0 auto; }
+
+/* Pas de contenu coupé ni de vide sur téléphone : en-tête sur toute la largeur, boutons côte à côte */
+@media (max-width: 640px) {
+  .cvl-head { gap: 10px; }
+  .cvl-head-txt { flex: 1 1 100%; }
+  .cvl-tools { flex: 1 1 100%; margin-left: 0; }
+  .cvl-switch { flex: 1 1 auto; }
+  .cvl-switch button { flex: 1 1 0; height: 38px; padding: 0 6px; }
+}
+@media (max-width: 480px) { .cvl-switch button span { display: none; } }
+@media (max-width: 359px) { .cvl-head-new span { display: none; } .cvl-head-new { width: 38px; padding: 0; } }
+
+/* ═══════════════ 3. PRÉSENTATION « CARTES » (par défaut) ═══════════════ */
+.cvl-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); align-items: stretch; }
+.cvl-item { position: relative; min-width: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--cvl-line); border-radius: 16px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.cvl-item:hover { border-color: rgba(23,61,255, .55); box-shadow: 0 10px 26px rgba(23,61,255, .15); transform: translateY(-2px); }
+
+.cvl-media { position: relative; height: 96px; flex: 0 0 auto; }
+.cvl-sheet { display: block; position: absolute; inset: 0; }
+.cvl-sheet-band { position: absolute; inset: 0; overflow: hidden; border-radius: 15px 15px 0 0; background: var(--cvl-grad); }
+.cvl-sheet-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+.cvl-avatar { position: absolute; left: 16px; bottom: -28px; z-index: 1; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: var(--cvl-grad); color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 12px rgba(26, 26, 46, .18); }
+.cvl-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cvl-sheet-lines { display: none; }
+.cvl-pill { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--cvl-link); font-size: .72rem; font-weight: 750; line-height: 1.2; }
+.cvl-pill.is-draft { color: #4b5563; }
+
+.cvl-body { padding: 36px 16px 4px; min-width: 0; }
+.cvl-name { margin: 0; font-size: 1.02rem; font-weight: 800; line-height: 1.25; color: var(--cvl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvl-name a, .cvl-name span { color: inherit; text-decoration: none; }
+.cvl-name a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }   /* toute la carte ouvre le CV */
+.cvl-name a:focus-visible { outline: none; }
+.cvl-name a:focus-visible::after { outline: 2px solid var(--cvl-accent); outline-offset: 2px; }
+.cvl-job { margin: 3px 0 0; font-size: .86rem; color: var(--cvl-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 0; font-size: .78rem; color: var(--cvl-mute); }
+.cvl-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--cvl-soft); color: var(--cvl-link); font-size: .74rem; font-weight: 750; line-height: 1.2; }
+.cvl-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.cvl-status.is-draft { background: #f1f2f6; color: #4b5563; }
+.cvl-status.is-draft::before { background: transparent; border: 1.5px solid currentColor; }
+.cvl-item .cvl-status { display: none; }   /* cartes : l'état est sur le bandeau (.cvl-pill) */
+
+.cvl-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 14px 16px 16px; }
+.cvl-act-edit { flex: 1 1 auto; }
+/* Boutons carrés (Partager, ⋮) : ils ne rétrécissent jamais, même sur un écran de 320 px — c'est Modifier / Voir qui absorbent le manque de place. */
+.cvl-act-share, .cvl-act-more { flex: 0 0 auto; }
+.cvl-act-edit, .cvl-act-view { min-width: 0; }
+.cvl-pay { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-top: 1px solid rgba(23,61,255, .22); border-radius: 0 0 15px 15px; background: var(--cvl-soft); color: var(--cvl-link); font-size: .82rem; font-weight: 700; text-decoration: none; }
+.cvl-pay:hover { background: rgba(23,61,255, .16); }
+
+.cvl-empty { grid-column: 1 / -1; padding: 6px 2px; font-size: .9rem; color: var(--cvl-mute); }
+
+/* Carte pointillée « Créer un nouveau CV » */
+.cvl-item--new { background: transparent; border: 2px dashed rgba(23,61,255, .38); box-shadow: none; transform: none; min-height: 100%; }
+.cvl-item--new:hover { border-color: var(--cvl-accent); background: var(--cvl-soft); box-shadow: none; transform: none; }
+.cvl-new { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 200px; padding: 22px 16px; border-radius: inherit; color: var(--cvl-link); text-align: center; text-decoration: none; }
+.cvl-new:focus-visible { outline: 2px solid var(--cvl-accent); outline-offset: 2px; }
+.cvl-new-ico { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 1.5px solid rgba(23,61,255, .4); color: var(--cvl-accent); }
+.cvl-new-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cvl-new-txt strong { font-size: 1rem; font-weight: 800; color: var(--cvl-ink); }
+.cvl-new-txt small { font-size: .82rem; color: var(--cvl-mute); }
+
+/* Téléphone : une carte par ligne, sur toute la largeur ; « nouveau » devient une ligne (icône à gauche, texte à droite) */
+@media (max-width: 640px) {
+  .cvl-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  body:not(.cvl-mode-tiles) .cvl-new { flex-direction: row; justify-content: flex-start; min-height: 76px; padding: 14px 16px; gap: 14px; text-align: left; }
+  body:not(.cvl-mode-tiles) .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
+}
+
+/* ═══════════════ 4. PRÉSENTATION « GRILLE » (fond gris façon cv.fr) ═══════════════ */
+body.cvl-mode-tiles .cvl-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 24px 20px; padding: 22px; border-radius: 18px; background: #eceef5; align-items: start; }
+body.cvl-mode-tiles .cvl-item { display: grid; grid-template-columns: minmax(0, 1fr); background: transparent; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+body.cvl-mode-tiles .cvl-item:hover { border: 0; box-shadow: none; transform: none; }
+body.cvl-mode-tiles .cvl-media { grid-area: paper; height: auto; aspect-ratio: 210 / 297; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(26, 26, 46, .08), 0 8px 22px rgba(26, 26, 46, .1); transition: transform .18s ease, box-shadow .18s ease; }
+body.cvl-mode-tiles .cvl-item:hover .cvl-media { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(26, 26, 46, .1), 0 16px 34px rgba(26, 26, 46, .16); }
+body.cvl-mode-tiles .cvl-sheet { overflow: hidden; border-radius: 6px; }
+body.cvl-mode-tiles .cvl-sheet-band { inset: 0 0 auto 0; height: 26%; border-radius: 0; }
+body.cvl-mode-tiles .cvl-avatar { left: 12px; top: calc(26% - 22px); bottom: auto; width: 44px; height: 44px; border-width: 2px; font-size: .85rem; }
+body.cvl-mode-tiles .cvl-sheet-lines { display: flex; flex-direction: column; gap: 7px; position: absolute; left: 12px; right: 12px; top: calc(26% + 30px); }
+body.cvl-mode-tiles .cvl-sheet-lines i { display: block; height: 5px; border-radius: 3px; background: #e6e8f1; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(1) { width: 58%; background: #d9dcee; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(2) { width: 100%; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(3) { width: 90%; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(4) { width: 96%; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(5) { width: 40%; margin-top: 8px; background: #d9dcee; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(6) { width: 100%; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(7) { width: 84%; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(8) { width: 94%; }
+body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(9) { width: 66%; }
+body.cvl-mode-tiles .cvl-pill { display: none; }
+body.cvl-mode-tiles .cvl-body { grid-area: info; padding: 10px 2px 0; }
+body.cvl-mode-tiles .cvl-name { font-size: .92rem; font-weight: 750; }
+body.cvl-mode-tiles .cvl-job { margin-top: 2px; font-size: .78rem; }
+body.cvl-mode-tiles .cvl-meta { margin-top: 6px; gap: 4px 8px; font-size: .74rem; }
+body.cvl-mode-tiles .cvl-item .cvl-status { display: inline-flex; padding: 2px 8px; font-size: .7rem; }
+body.cvl-mode-tiles .cvl-name a::after { inset: 0 0 auto 0; height: auto; bottom: 0; }
+
+/* Boutons posés SUR la feuille : ⋮ toujours visible, Modifier / Voir au survol (ordinateur) */
+body.cvl-mode-tiles .cvl-actions { grid-area: paper; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 16px; border-radius: 6px; background: transparent; opacity: 1; transition: background-color .15s ease; pointer-events: none; }
+body.cvl-mode-tiles .cvl-actions > * { pointer-events: auto; }
+body.cvl-mode-tiles .cvl-act-edit, body.cvl-mode-tiles .cvl-act-view { width: 100%; max-width: 150px; opacity: 0; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease; }
+body.cvl-mode-tiles .cvl-act-share { display: none; }
+body.cvl-mode-tiles .cvl-act-more { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; background: rgba(255, 255, 255, .94); border-color: rgba(26, 26, 46, .1); box-shadow: 0 2px 8px rgba(26, 26, 46, .14); }
+body.cvl-mode-tiles .cvl-item:hover .cvl-actions, body.cvl-mode-tiles .cvl-item:focus-within .cvl-actions { background: rgba(26, 26, 46, .38); }
+body.cvl-mode-tiles .cvl-item:hover .cvl-act-edit, body.cvl-mode-tiles .cvl-item:hover .cvl-act-view,
+body.cvl-mode-tiles .cvl-item:focus-within .cvl-act-edit, body.cvl-mode-tiles .cvl-item:focus-within .cvl-act-view { opacity: 1; transform: none; }
+body.cvl-mode-tiles .cvl-act-view { background: rgba(255, 255, 255, .95); }
+body.cvl-mode-tiles .cvl-item { grid-template-areas: "paper" "info" "pay"; }
+body.cvl-mode-tiles .cvl-pay { grid-area: pay; margin-top: 8px; padding: 9px 10px; border: 1px solid rgba(23,61,255, .22); border-radius: 10px; font-size: .78rem; text-align: center; }
+
+/* Carte pointillée de la grille : même format que la feuille */
+body.cvl-mode-tiles .cvl-item--new { display: block; min-height: 0; border: 2px dashed rgba(23,61,255, .45); border-radius: 6px; background: rgba(255, 255, 255, .5); }
+body.cvl-mode-tiles .cvl-item--new:hover { background: #fff; border-color: var(--cvl-accent); }
+body.cvl-mode-tiles .cvl-new { aspect-ratio: 210 / 297; min-height: 0; padding: 14px 10px; }
+body.cvl-mode-tiles .cvl-new-ico { width: 48px; height: 48px; }
+body.cvl-mode-tiles .cvl-new-txt strong { font-size: .92rem; }
+body.cvl-mode-tiles .cvl-new-txt small { display: none; }
+
+/* Écrans tactiles : pas de survol → on ouvre le CV en touchant la feuille ; le reste est dans ⋮ */
+@media (hover: none) {
+  body.cvl-mode-tiles .cvl-act-edit, body.cvl-mode-tiles .cvl-act-view { display: none; }
+  body.cvl-mode-tiles .cvl-item:hover .cvl-actions { background: transparent; }
+  body.cvl-mode-tiles .cvl-item:hover .cvl-media { transform: none; }
+}
+@media (max-width: 640px) {
+  body.cvl-mode-tiles .cvl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; padding: 14px; border-radius: 16px; }
+  body.cvl-mode-tiles .cvl-new { flex-direction: column; justify-content: center; text-align: center; padding: 10px 8px; gap: 10px; }
+  body.cvl-mode-tiles .cvl-new-ico { width: 44px; height: 44px; }
+}
+
+/* ═══════════════ 5. PRÉSENTATION « LISTE » (une ligne par CV) ═══════════════ */
+body.cvl-mode-rows .cvl-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body.cvl-mode-rows .cvl-item { display: grid; align-items: center; column-gap: 14px; row-gap: 0; padding: 10px 14px; border-radius: 14px;
+  grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-areas: "media name actions" "media job actions" "media meta actions"; }
+body.cvl-mode-rows .cvl-item:hover { transform: none; box-shadow: 0 6px 18px rgba(23,61,255, .12); }
+body.cvl-mode-rows .cvl-media { grid-area: media; width: 48px; height: 48px; }
+body.cvl-mode-rows .cvl-sheet-band, body.cvl-mode-rows .cvl-sheet-lines, body.cvl-mode-rows .cvl-pill { display: none; }
+body.cvl-mode-rows .cvl-avatar { inset: 0; width: 48px; height: 48px; border: 0; border-radius: 14px; box-shadow: none; font-size: .95rem; }
+body.cvl-mode-rows .cvl-body { display: contents; }
+body.cvl-mode-rows .cvl-name { grid-area: name; align-self: end; font-size: .98rem; }
+body.cvl-mode-rows .cvl-job { grid-area: job; align-self: start; margin-top: 1px; font-size: .84rem; }
+body.cvl-mode-rows .cvl-meta { grid-area: meta; margin-top: 5px; font-size: .76rem; }
+body.cvl-mode-rows .cvl-item .cvl-status { display: inline-flex; }
+body.cvl-mode-rows .cvl-actions { grid-area: actions; margin: 0; padding: 0; }
+body.cvl-mode-rows .cvl-act-edit { flex: 0 0 auto; }
+body.cvl-mode-rows .cvl-pay { grid-column: 1 / -1; margin: 10px -14px -10px; border-radius: 0 0 13px 13px; }
+
+body.cvl-mode-rows .cvl-item--new { display: block; padding: 0; min-height: 0; border-radius: 14px; }
+body.cvl-mode-rows .cvl-new { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 68px; padding: 10px 14px; text-align: left; }
+body.cvl-mode-rows .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
+
+/* Ordinateur large : l'état et la date forment leur propre colonne */
+@media (min-width: 900px) {
+  body.cvl-mode-rows .cvl-item { grid-template-columns: 48px minmax(0, 1fr) 230px 280px; grid-template-areas: "media name meta actions" "media job meta actions"; }
+  body.cvl-mode-rows .cvl-meta { margin-top: 0; justify-content: flex-start; align-self: center; }
+  body.cvl-mode-rows .cvl-actions { justify-content: flex-end; }
+}
+/* Téléphone : toute la ligne ouvre le CV ; Modifier / Voir / Partager sont dans ⋮ */
+@media (max-width: 640px) {
+  body.cvl-mode-rows .cvl-item { column-gap: 12px; padding: 10px 10px 10px 12px; }
+  body.cvl-mode-rows .cvl-act-edit, body.cvl-mode-rows .cvl-act-view, body.cvl-mode-rows .cvl-act-share { display: none; }
+  body.cvl-mode-rows .cvl-pay { margin: 10px -10px -10px -12px; }
+}
+
+/* ═══════════════ 6. MENU ⋮ et fenêtre « Renommer » ═══════════════ */
+.cvl-scrim { position: fixed; inset: 0; z-index: 10040; background: rgba(18, 17, 42, .45); }
+.cvl-scrim[hidden], .cvl-menu[hidden], .cvl-dlg-ov[hidden] { display: none; }
+.cvl-menu { position: fixed; z-index: 10050; min-width: 220px; max-width: calc(100vw - 16px); padding: 6px; border: 1px solid var(--cvl-line, #e3e5f0); border-radius: 14px; background: #fff; box-shadow: 0 18px 44px rgba(26, 26, 46, .22); font-family: inherit; }
+.cvl-menu-head { display: none; }
+.cvl-mi { display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #1a1a2e; font: inherit; font-size: .9rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cvl-mi svg { flex: 0 0 auto; color: #173dff; }
+.cvl-mi:hover, .cvl-mi:focus-visible { outline: none; background: rgba(23,61,255, .1); color: #1230d6; }
+.cvl-mi[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.cvl-menu-sep { height: 1px; margin: 4px 6px; background: #eceef5; }
+
+@media (max-width: 640px) {
+  .cvl-menu { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 78vh; max-height: 78dvh; overflow: auto; padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 20px 20px 0 0; animation: cvlUp .22s ease-out; }
+  .cvl-menu-head { display: block; padding: 6px 8px 10px; }
+  .cvl-menu-head::before { content: ""; display: block; width: 40px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: #d4d7e6; }
+  .cvl-menu-head strong { display: block; font-size: 1rem; font-weight: 800; color: #1a1a2e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cvl-mi { height: 52px; padding: 0 12px; font-size: 1rem; }
+}
+@keyframes cvlUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.cvl-dlg-ov { position: fixed; inset: 0; z-index: 10060; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 17, 42, .55); }
+.cvl-dlg { width: 100%; max-width: 440px; padding: 20px; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px rgba(26, 26, 46, .3); font-family: inherit; }
+.cvl-dlg h2 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 800; color: #1a1a2e; }
+.cvl-dlg p { margin: 0 0 14px; font-size: .86rem; color: #6b7280; }
+.cvl-dlg input { display: block; width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid #e3e5f0; border-radius: 10px; background: #fff; color: #1a1a2e; font: inherit; font-size: 1rem; }
+.cvl-dlg input:focus { outline: none; border-color: #173dff; box-shadow: 0 0 0 3px rgba(23,61,255, .18); }
+.cvl-dlg-err { min-height: 18px; margin: 6px 2px 0; font-size: .8rem; color: #b91c1c; }
+.cvl-dlg-actions { display: flex; gap: 10px; margin-top: 10px; }
+.cvl-dlg-actions .phb { flex: 1 1 0; }
+@media (max-width: 640px) {
+  .cvl-dlg-ov { align-items: flex-end; padding: 0; }
+  .cvl-dlg { max-width: none; padding: 20px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; animation: cvlUp .22s ease-out; }
+}
+
+/* ═══════════════ 7. FENÊTRE « PARTAGER » ═══════════════ */
+.shr-ov { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 17, 42, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.shr-ov.open { display: flex; }
+.shr { display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 90vh; max-height: 90dvh; border-radius: 20px; background: #fff; box-shadow: 0 28px 70px rgba(26, 26, 46, .35); font-family: inherit; color: #1a1a2e; overflow: hidden; }
+.shr, .shr * , .shr *::before, .shr *::after { box-sizing: border-box; }
+.shr-head { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid #eceef5; }
+.shr-ico { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#3a5bff 0%,#173dff 100%); color: #fff; }
+.shr-ttl { flex: 1 1 auto; min-width: 0; }
+.shr-ttl h2 { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.2; color: #1a1a2e; }
+.shr-ttl p { margin: 2px 0 0; font-size: .84rem; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shr-x { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: #f3f4fa; color: #4b5563; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shr-x:hover { background: #e8eafa; color: #1a1a2e; }
+.shr-x:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
+.shr-body { flex: 1 1 auto; min-height: 0; padding: 16px 18px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.shr-label { display: block; margin: 0 0 6px; font-size: .84rem; font-weight: 700; color: #1a1a2e; }
+.shr-body textarea { display: block; width: 100%; min-height: 76px; padding: 12px 14px; border: 1.5px solid #e3e5f0; border-radius: 12px; background: #fff; color: #1a1a2e; font: inherit; font-size: 1rem; line-height: 1.4; resize: vertical; }
+.shr-body textarea:focus { outline: none; border-color: #173dff; box-shadow: 0 0 0 3px rgba(23,61,255, .18); }
+.shr-rights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.shr-right { position: relative; display: block; cursor: pointer; }
+.shr-right input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.shr-right span { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 11px 12px 11px 40px; border: 1.5px solid #e3e5f0; border-radius: 12px; background: #fff; transition: border-color .15s, background-color .15s; }
+.shr-right span::before { content: ""; position: absolute; left: 13px; top: 14px; width: 16px; height: 16px; border: 2px solid #c9cde0; border-radius: 50%; background: #fff; }
+.shr-right b { font-size: .88rem; font-weight: 750; color: #1a1a2e; }
+.shr-right small { font-size: .76rem; line-height: 1.3; color: #6b7280; }
+.shr-right input:checked + span { border-color: #173dff; background: rgba(23,61,255, .07); }
+.shr-right input:checked + span::before { border-color: #173dff; background: radial-gradient(circle, #173dff 0 4px, #fff 4.5px); }
+.shr-right input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
+.collab-errors { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+.collab-errors:empty { display: none; }
+.collab-error-item { padding: 8px 12px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: .82rem; }
+.shr-add { width: 100%; }
+.shr-sub { display: flex; align-items: center; gap: 8px; margin: 22px 0 6px; font-size: .84rem; font-weight: 800; color: #1a1a2e; }
+.shr-sub span { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; background: rgba(23,61,255, .1); color: #1230d6; font-size: .72rem; font-weight: 800; }
+.collab-empty { padding: 18px 4px; font-size: .88rem; color: #6b7280; }
+.collab-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eceef5; }
+.collab-item:last-child { border-bottom: 0; }
+.collab-av { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: rgba(23,61,255, .12); color: #1230d6; font-size: .85rem; font-weight: 800; }
+.collab-av img { width: 100%; height: 100%; object-fit: cover; }
+.collab-info { flex: 1 1 auto; min-width: 0; }
+.collab-name { font-size: .92rem; font-weight: 700; color: #1a1a2e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.collab-email { font-size: .78rem; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.collab-access { flex: 0 0 auto; height: 38px; max-width: 150px; padding: 0 30px 0 12px; border: 1.5px solid #e3e5f0; border-radius: 10px; background: #fff; color: #1a1a2e; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+.collab-access:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
+.collab-remove { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 0; padding: 0; border: 1px solid #fecaca; border-radius: 10px; background: #fff; color: #b91c1c; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.collab-remove:hover { background: #fef2f2; border-color: #f87171; }
+.collab-remove:focus-visible { outline: 2px solid #b91c1c; outline-offset: 2px; }
+
+/* Téléphone : feuille du bas, sur toute la largeur */
+@media (max-width: 640px) {
+  .shr-ov { align-items: flex-end; padding: 0; }
+  .shr { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 22px 22px 0 0; animation: cvlUp .24s ease-out; }
+  .shr-head { padding: 16px 14px 12px; }
+  .shr-body { padding: 14px 14px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .shr-rights { grid-template-columns: minmax(0, 1fr); }
+  .collab-item { flex-wrap: wrap; row-gap: 8px; }
+  .collab-info { flex: 1 1 calc(100% - 100px); }
+  .collab-access { flex: 1 1 0; max-width: none; height: 42px; }
+  .collab-remove { width: 42px; height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvl-item, .cvl-media, .cvl-act-edit, .cvl-act-view, .cvl-actions, .shr, .cvl-menu, .cvl-dlg { transition: none; animation: none; }
+  .cvl-item:hover { transform: none; }
+}

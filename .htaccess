@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Secours : si le dossier racine du site pointe sur CE dossier (et non sur public/),
+#  toutes les requêtes sont envoyées vers public/ et les dossiers sensibles sont interdits.
+#  (Idéal : régler la racine du site sur « public » — voir LISEZMOI.txt.)
+# ─────────────────────────────────────────────────────────────────────────────
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Dossiers et fichiers internes : jamais accessibles depuis le web
+    RewriteRule ^(\.env.*|artisan|composer\..*|app|bootstrap|config|database|docs|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^\.(git|svn) - [F,L]
+    # (v49) Fichiers cachés (sauf .well-known), sauvegardes, bases SQL, journaux, archives : jamais servis
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+    RewriteRule \.(sql|log|bak|old|zip|md|lock)$ - [F,L,NC]
+
+    # Tout le reste est servi par public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^(\.env|composer\.(json|lock)|artisan)">
+    Require all denied
+</FilesMatch>
+
+# (v50) Compression des réponses texte : l'aperçu en direct du CV renvoie le HTML complet du modèle à chaque mise à jour ;
+# compressé, il est 5 à 8 fois plus léger (gain net sur connexion mobile). Sans effet si le module n'est pas disponible.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json image/svg+xml
+</IfModule>

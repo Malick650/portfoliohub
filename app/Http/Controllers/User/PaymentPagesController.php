@@ -1,0 +1,216 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\Concerns\BuildsShell;
+use App\Models\Cv;
+use App\Models\MoyenPaiement;
+use App\Models\Portfolio;
+use App\Models\Setting;
+use App\Services\Billing\PlanService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/** Écrans de paiement : abonnement, publication d'un portfolio, publication d'un CV (+ pages de retour Moneroo). */
+class PaymentPagesController extends Controller
+{
+    use BuildsShell;
+
+    // ───────────── Abonnement ─────────────
+
+    public function subscription(Request $request, ?int $id = null)
+    {
+        $user = $request->user();
+        $planId = $id ?? (int) $request->query('plan_id', 0);
+        $plan = $planId ? DB::table('abonnements')->where('id', $planId)->first() : null;
+        if (! $plan) {
+            return redirect('/utilisateur/abonnement');
+        }
+        $plan = (array) $plan;
+        $isFree = (float) $plan['prix'] === 0.0;
+
+        // Plan gratuit : l'activation modifie le compte => confirmation par formulaire POST protégé (CSRF),
+        // jamais par un simple lien (l'ancien site pouvait être « rétrogradé » via une image ou un lien piégé).
+        if ($isFree) {
+            return response()->view('user.paiement-confirm', ['plan' => $plan]);
+        }
+
+        return $this->render($request, 'user.paiement', [
+            'planId' => $planId, 'plan' => $plan, 'planPrix' => (float) $plan['prix'], 'isFree' => false,
+            'currentPlan' => $this->currentPlan($user->id),
+            'activeMoyen' => MoyenPaiement::where('active', 1)->first()?->only(['id', 'nom', 'mode']),
+            'activationError' => null,
+        ]);
+    }
+
+    public function activateFree(Request $request)
+    {
+        $user = $request->user();
+        $plan = DB::table('abonnements')->where('id', (int) $request->input('plan_id'))->first();
+        if (! $plan || (float) $plan->prix !== 0.0) {
+            return redirect('/utilisateur/abonnement');
+        }
+
+        DB::transaction(function () use ($user, $plan) {
+            $end = ! empty($plan->duree_jours) ? now()->addDays((int) $plan->duree_jours) : null;
+            DB::table('users')->where('id', $user->id)->update(['plan' => $plan->id, 'plan_end_date' => $end, 'updated_at' => now()]);
+
+            $tpl = DB::table('templates')->where('abonnement_id', $plan->id)->orderBy('nb_utilisations')->first();
+            if (! $tpl) {
+                return;
+            }
+            $has = DB::table('portfolios')->where('user_id', $user->id)->exists();
+            $flag = (int) DB::table('users')->where('id', $user->id)->value('portfolio_deja_cree');
+            [$first, $last] = array_pad(explode(' ', trim((string) $user->fullname), 2), 2, '');
+
+            if ($has) {
+                DB::table('portfolios')->where('user_id', $user->id)->update(['template_id' => $tpl->id, 'updated_at' => now()]);
+                DB::table('templates')->where('id', $tpl->id)->increment('nb_utilisations');
+            } elseif (! $flag) {
+                DB::table('portfolios')->insert([
+                    'user_id' => $user->id, 'template_id' => $tpl->id, 'slug' => 'portfolio-' . $user->id . '-' . time(),
+                    'prenom' => mb_substr($first, 0, 100), 'nom' => mb_substr($last, 0, 30), 'titre' => '', 'est_publie' => 0,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                DB::table('templates')->where('id', $tpl->id)->increment('nb_utilisations');
+            }
+            DB::table('users')->where('id', $user->id)->update(['portfolio_deja_cree' => 1]);
+        });
+
+        return redirect('/utilisateur/dashboard?activated=1&plan=' . urlencode($plan->nom));
+    }
+
+    // ───────────── Portfolio / CV ─────────────
+
+    public function portfolio(Request $request, string $slug)
+    {
+        return $this->itemPage($request, 'portfolio', rawurldecode($slug));
+    }
+
+    public function cv(Request $request, string $slug)
+    {
+        return $this->itemPage($request, 'cv', rawurldecode($slug));
+    }
+
+    private function itemPage(Request $request, string $kind, string $slug)
+    {
+        $isCv = $kind === 'cv';
+        $user = $request->user();
+        $item = ($isCv ? Cv::where('slug', $slug) : Portfolio::where('slug', $slug))->first();
+        $listUrl = $isCv ? '/utilisateur/cv' : '/utilisateur/portfolios';
+        if (! $item) {
+            return redirect($listUrl);
+        }
+
+        $isOwner = (int) $item->user_id === $user->id;
+        $collabMods = 0;
+        if (! $isOwner) {
+            $collab = DB::table('collaborateurs')->where(['item_type' => $kind, 'item_id' => $item->id, 'user_id' => $user->id, 'access_level' => 'edit'])->first();
+            if (! $collab) {
+                return redirect($listUrl);
+            }
+            $collabMods = (int) $collab->nb_modifications;
+        }
+
+        $plan = app(PlanService::class)->forUser($user);
+        $publicUrl = ($isCv ? '/cv/' : '/portfolio/') . $slug;
+        $editUrl = $isCv ? '/utilisateur/cv/' . $item->id . '/edit' : '/utilisateur/portfolios?portfolio_id=' . $item->id;
+
+        // Actions « automatiques » (publication incluse dans l'abonnement / premier élément gratuit) :
+        // jamais déclenchées par un lien venant d'un autre site (anti-CSRF).
+        if ($this->navigationIsSafe($request)) {
+            if ($plan->price > 0) {
+                if ($isOwner) {
+                    $item->forceFill(['est_publie' => 1])->save();
+
+                    return redirect($publicUrl);
+                }
+
+                return redirect($editUrl);
+            }
+            if ($isOwner) {
+                $count = ($isCv ? Cv::class : Portfolio::class)::where('user_id', $user->id)->count();
+                $usedFlag = $isCv ? 'cv_gratuit_utilise' : 'portfolio_gratuit_utilise';
+                if ($count <= 1 && (int) $item->est_publie === 0 && ! (int) $user->$usedFlag
+                    && Setting::value($isCv ? 'premier_cv_gratuit' : 'premier_portfolio_gratuit') === '1') {
+                    $item->forceFill(['est_publie' => 1])->save();
+                    $user->forceFill([$usedFlag => 1])->save();
+
+                    return redirect($publicUrl);
+                }
+            }
+        }
+
+        $limit = $plan->modificationLimit;
+        if ($isOwner) {
+            $limitReached = $limit > 0 && (int) $item->nb_modifications >= $limit;
+            $alreadyPaid = (int) $item->est_publie === 1 && ! $limitReached;
+        } else {
+            $alreadyPaid = ! ($limit > 0 && $collabMods >= $limit);
+        }
+
+        $price = $isCv ? $plan->cvCreationPrice : $plan->portfolioCreationPrice;
+        $devise = $plan->currency;
+        if ($price <= 0) {
+            $col = $isCv ? 'prix_creation_cv' : 'prix_creation_portfolio';
+            $d = DB::table('abonnements')->where($col, '>', 0)->orderBy($col)->first();
+            $price = (float) ($d->$col ?? ($isCv ? 500 : 5000));
+            $devise = $d->devise ?? 'XOF';
+        }
+
+        $vars = [
+            'slug' => $slug, 'alreadyPaid' => $alreadyPaid, 'devise' => $devise,
+            'currentPlan' => $this->currentPlan($user->id),
+            'activeMoyen' => MoyenPaiement::where('active', 1)->first()?->only(['id', 'nom', 'mode']),
+        ];
+        if ($isCv) {
+            $vars += ['cvId' => $item->id, 'cvNom' => trim($item->prenom . ' ' . $item->nom), 'cvTitre' => $item->titre_poste, 'isOwnerCv' => $isOwner, 'prixCv' => $price];
+        } else {
+            $vars += ['portfolio' => $item->getAttributes(), 'portfolioId' => $item->id, 'isOwnerPf' => $isOwner, 'prixPortfolio' => $price];
+        }
+
+        return $this->render($request, $isCv ? 'user.payer-cv' : 'user.payer', $vars);
+    }
+
+    // ───────────── Communs ─────────────
+
+    private function render(Request $request, string $view, array $vars)
+    {
+        $user = $request->user();
+        $shell = $this->shell($user);
+        [$first, $last] = array_pad(explode(' ', trim((string) $user->fullname), 2), 2, '');
+        $initials = strtoupper(mb_substr($first, 0, 1) . ($last !== '' ? mb_substr($last, 0, 1) : mb_substr($first, 1, 1))) ?: strtoupper(mb_substr((string) $user->fullname, 0, 2));
+
+        $ref = trim((string) ($request->query('monerooPaymentId') ?? $request->query('paymentId') ?? $request->query('payment_id') ?? ''));
+        $paymentReturn = $request->query('payment_return') === '1' || $request->routeIs('*.retour') || $ref !== '';
+
+        return response()->view($view, $vars + [
+            'fullName' => (string) $user->fullname, 'firstName' => $first, 'lastName' => $last, 'email' => $user->email,
+            'phone' => (string) $user->phone, 'country' => (string) $user->country, 'avatar' => (string) $user->avatar_url, 'initials' => $initials,
+            'nb_notifs_unread' => $shell['nb_notifs_unread'], 'nb_support_unread' => $shell['nb_support_unread'],
+            'total_notif' => $shell['nb_notifs_unread'] + $shell['nb_support_unread'],
+            'paymentReturn' => $paymentReturn, 'transactionRef' => preg_replace('/[^A-Za-z0-9_\-]/', '', $ref),
+            'directPaymentStatus' => (string) ($request->query('paymentStatus') ?? $request->query('payment_status') ?? ''),
+        ]);
+    }
+
+    private function currentPlan(int $userId): ?array
+    {
+        $r = DB::table('users as u')->leftJoin('abonnements as a', 'a.id', '=', 'u.plan')->where('u.id', $userId)->first(['u.plan', 'u.plan_end_date', 'a.nom']);
+
+        return $r ? (array) $r : null;
+    }
+
+    /** Navigation légitime : directe, ou depuis notre propre site (en-têtes Fetch Metadata / Referer). */
+    private function navigationIsSafe(Request $request): bool
+    {
+        $site = $request->headers->get('Sec-Fetch-Site');
+        if ($site !== null) {
+            return in_array($site, ['same-origin', 'same-site', 'none'], true);
+        }
+        $ref = $request->headers->get('referer');
+
+        return $ref === null || $ref === '' || parse_url($ref, PHP_URL_HOST) === $request->getHost();
+    }
+}

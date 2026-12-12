@@ -1,0 +1,294 @@
+# Registre des décisions techniques et fonctionnelles
+
+> Document permanent. Chaque décision est une **règle à respecter** pour ne pas casser l'existant.
+> Avant toute intervention : relire les décisions de la zone touchée. Si une demande contredit une décision **active**,
+> le signaler avant d'agir ; si la décision change, ne pas la supprimer : passer son statut à « Remplacée par D-xxx » et créer la nouvelle fiche.
+>
+> **Format d'une fiche** : statut · origine (date ou version) · source (où la règle est constatée) · décision · pourquoi · à respecter.
+> **Statuts** : `Active` · `Remplacée par D-xxx` · `Abandonnée` · `À trancher`.
+> **Ce qui entre ici** (D-032, règle 8) : seulement une décision **validée par le propriétaire** ou constatée dans l'existant. Une idée évoquée en discussion n'est pas
+> une décision : elle reste dans la discussion ou, si elle mérite d'être gardée, dans la section « Questions à trancher » (Q-xxx) avec le statut `À trancher`.
+> **Origine des fiches D-001 à D-029** : reconstituées le 12/12/2026 à partir du code et des documents existants. Elles décrivent des choix
+> **déjà en place** ; la colonne « source » indique où chacun a été constaté (✅ vérifié dans le code, 📄 affirmé par un document du dossier `docs/`).
+
+## Sommaire
+
+| N° | Décision | Zone | Statut |
+|---|---|---|---|
+| D-001 | Tout est rédigé en français | général | Active |
+| D-002 | Livraison « sans commande » sur le serveur | déploiement | Active |
+| D-003 | Mêmes URLs que l'ancien site | routes | Active |
+| D-004 | Scripts hérités exécutés par `Runtime`, réécriture progressive | architecture | Active |
+| D-005 | Migrations idempotentes, aucune donnée modifiée ni supprimée | base de données | Active |
+| D-006 | Auto-réparation de la base à l'exécution | base de données | Active |
+| D-007 | Secrets : `.env` prioritaire, clés API chiffrées en base | sécurité | Active |
+| D-008 | Règles des médias (`MediaStore`) et dossier `public/uploads` intouchable | fichiers | Active |
+| D-009 | Mises à jour sans rechargement de page | interface | Active |
+| D-010 | CSRF partout, déconnexion en POST, redirection https en 308 | sécurité | Active |
+| D-011 | Administration invisible et permissions par rubrique | administration | Active |
+| D-012 | CSP en liste blanche, `unsafe-inline` conservé pour l'instant | sécurité | Active |
+| D-013 | Aucun `eval()`, aucun texte utilisateur inséré comme HTML | sécurité / JS | Active |
+| D-014 | Limites de débit et de taille sur les points d'entrée coûteux | sécurité / IA | Active |
+| D-015 | CV Studio : principes de rendu | CV Studio | Active |
+| D-016 | CV Studio : architecture des modules JavaScript | CV Studio | Active |
+| D-017 | Nouvelle variante de CV = jeton ou option, jamais un modèle dupliqué | CV Studio | Active |
+| D-018 | Mobile / tablette (< 1025 px) : affichage d'origine conservé | interface | Active |
+| D-019 | Traductions livrées dans le code, l'IA ne reçoit que des textes fixes | i18n / IA | Active |
+| D-020 | Nom de la plateforme jamais écrit en dur | interface | Active |
+| D-021 | Design system : Inter, une seule famille de couleurs, boutons `.phb` | design | Active |
+| D-022 | Photo de CV : `null` = inchangé, suppression explicite | CV / fichiers | Active |
+| D-023 | Lettres : téléchargement = impression du navigateur, dernière écriture gagnante | lettres | Active |
+| D-024 | Lien public du CV généré par le serveur | CV | Active |
+| D-025 | Import LinkedIn abandonné | CV Studio | Abandonnée |
+| D-026 | Géolocalisation des visiteurs désactivée par défaut | vie privée | Active |
+| D-027 | Pas de PHPUnit : lanceurs de tests maison | tests | Active |
+| D-028 | Aucune commande contre la base de production depuis la copie locale | méthode de travail | Remplacée par D-030 |
+| D-029 | Organisation de la documentation permanente | documentation | Active |
+| D-030 | Base de production accessible depuis le poste local : lecture seule par défaut, écriture sur accord explicite | méthode de travail | Remplacée par D-031 |
+| D-031 | Base de production en lecture et en écriture depuis le poste local, écritures dans un plan validé | méthode de travail | Active |
+| D-032 | Méthode de travail : 10 règles permanentes | méthode de travail | Active |
+| D-033 | Gestion de versions avec Git et publication sur GitHub | méthode de travail | Active |
+| Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
+| Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
+
+---
+
+## Général et déploiement
+
+### D-001 — Tout est rédigé en français
+- **Statut** : Active · **Origine** : dès la reconstruction · **Source** : ✅ code, commentaires, vues, `docs/`.
+- **Décision** : interface, messages, commentaires du code et documentation sont en français.
+- **Pourquoi** : public et propriétaire francophones ; cohérence avec l'existant.
+- **À respecter** : écrire tout nouveau texte, commentaire et document en français.
+
+### D-002 — Livraison « sans commande » sur le serveur
+- **Statut** : Active · **Origine** : paquet Laravel initial · **Source** : 📄 `LISEZMOI.txt`, `README.md` ; ✅ `vendor/` présent, `public/js/ph-react.js` livré compilé.
+- **Décision** : le paquet se dépose tel quel sur alwaysdata ; aucune commande (`composer`, `npm`, `artisan migrate`) n'est exigée. Les dépendances Composer et le bundle React compilé sont livrés.
+- **Pourquoi** : le propriétaire ne lance pas de commandes sur l'hébergement.
+- **À respecter** : ne jamais introduire une étape de compilation ou une commande obligatoire côté serveur. Une modification de `resources/js/react/` impose de **recompiler et livrer** `public/js/ph-react.js`.
+  Les seules commandes documentées pour le propriétaire sont facultatives (`ph:keys`) ou la tâche cron `schedule:run`.
+
+### D-003 — Mêmes URLs que l'ancien site
+- **Statut** : Active · **Origine** : reconstruction · **Source** : 📄 `MIGRATION_STATUS.md` ; ✅ `routes/web.php`, `routes/admin_legacy.php`.
+- **Décision** : toutes les adresses de l'ancien site sont conservées (pages, API, retours OAuth).
+- **Pourquoi** : liens publics partagés, retours OAuth Google / Facebook déjà déclarés, favoris des utilisateurs.
+- **À respecter** : ne pas renommer une URL existante ; ajouter une redirection si un changement est indispensable.
+
+## Architecture et base de données
+
+### D-004 — Scripts hérités exécutés par `Runtime`, réécriture progressive
+- **Statut** : Active · **Source** : ✅ `app/Support/Legacy/Runtime.php`, `PublicPagesController`, `LegacyAdminController` ; 📄 `MIGRATION_STATUS.md` (« réécriture progressive possible, page par page »).
+- **Décision** : les scripts de l'ancien site (`app/Legacy/`) tournent sous le contrôle de Laravel (session, utilisateur, connexion, en-têtes de sécurité) au lieu d'être réécrits d'un coup.
+- **Pourquoi** : reprendre 155 routes rapidement sans changer l'interface.
+- **À respecter** : dans un script hérité, jamais de `exit` / `die` / `header()` natifs : utiliser `ph_exit()`, `ph_header()`, `ph_status()` (`LegacyExit` / `LegacyRedirect`) ;
+  dans un `catch (Exception $e)`, relancer les exceptions HTTP (`HttpExceptionInterface`, lancées par `abort()`), journaliser l'erreur (`Log::error`) et n'afficher qu'un message générique
+  (règle précisée le 12/12/2026 lors de la correction de P-13) ; ne pas y ouvrir une autre connexion PDO ;
+  ne pas supposer `STRICT_TRANS_TABLES` ou `ONLY_FULL_GROUP_BY` (désactivés le temps du script). Une réécriture en contrôleur natif se fait **page par page, à interface identique**, et se consigne dans `JOURNAL.md`.
+
+### D-005 — Migrations idempotentes, aucune donnée modifiée ni supprimée
+- **Statut** : Active · **Source** : ✅ toutes les migrations lues (`hasTable` / `hasColumn`, `down()` vide) ; 📄 `ARCHITECTURE.md`.
+- **Décision** : une migration crée une table seulement si elle manque, ajoute seulement les colonnes manquantes, ne renomme rien, ne supprime rien, ne transforme pas les données.
+- **Pourquoi** : elles s'exécutent sur la base de production existante (D-006).
+- **À respecter** : toute nouvelle migration suit ce modèle (`if (! Schema::hasColumn(...))`). Une transformation de données ou une suppression exige une décision explicite du propriétaire et une sauvegarde.
+
+### D-006 — Auto-réparation de la base à l'exécution
+- **Statut** : Active · **Source** : ✅ `EnsureDatabaseHealthy`, `DatabaseHealer`, `EssentialDataSeeder` ; `.env` : `PH_AUTO_HEAL=true`.
+- **Décision** : à la première requête web, les migrations en attente sont appliquées (`migrate --force`) et les données essentielles absentes sont recréées.
+- **Pourquoi** : livraison sans commande (D-002), résistance à une table supprimée.
+- **À respecter** : **déposer une migration sur le serveur = la lancer en production**. La tester avant sur une copie de la base. Le seeder ne doit insérer que ce qui manque.
+
+### D-007 — Secrets : `.env` prioritaire, clés API chiffrées en base
+- **Statut** : Active · **Source** : ✅ `config/database.php`, `config/portfoliohub.php`, `config/mail.php`, `LegacyBridge`, `SecretVault`, `KeyManager`.
+- **Décision** : chaque secret vient du `.env`, à défaut de l'ancien `config/secrets.local.php`. Les clés API stockées en base sont chiffrées (`lv1:`), les anciennes (`enc:v1:`) relues via `LEGACY_APP_SECRET`. Une clé n'est jamais réaffichée en entier.
+- **À respecter** : aucun secret dans le code, la documentation, les journaux ou les réponses. Changer `APP_KEY` rend illisibles les clés `lv1:` (🔎 déduit du fonctionnement de Laravel Crypt).
+
+### D-008 — Règles des médias et dossier `public/uploads` intouchable
+- **Statut** : Active · **Source** : ✅ `App\Services\MediaStore` ; 📄 `ARCHITECTURE.md` (version précédente), `SECURITY.md` n° 8.
+- **Décision** : type vérifié par le contenu, noms aléatoires, chemins normalisés en `uploads/…` ; un chemin est gardé s'il est dans le dossier de l'utilisateur ou déjà enregistré dans l'élément ; suppression uniquement dans le dossier de l'utilisateur.
+- **Pourquoi** : les fichiers de l'ancien site n'ont pas de dossier par utilisateur ; une photo jugée « inconnue » disparaissait.
+- **À respecter** : passer par `MediaStore` pour tout envoi ou conservation de fichier ; ne jamais remplacer ni vider `public/uploads` (il contient les fichiers des utilisateurs) ; pièces jointes du support hors de `public/`.
+
+## Interface et sécurité
+
+### D-009 — Mises à jour sans rechargement de page
+- **Statut** : Active · **Source** : ✅ `InjectLiveScript`, `ph_live.js`, `LiveController`, `ph-react.js` ; 📄 `MIGRATION_STATUS.md` (v50, v52).
+- **Décision** : ajout, modification, suppression se reflètent sur place (PH_LIVE, couche React, empreinte des liens publics). Restent volontairement de vraies navigations : liens de menu, connexion / déconnexion, retour de paiement Moneroo, suppression du compte.
+- **À respecter** : une nouvelle action doit mettre la page à jour sans `location.reload()` ; utiliser `PH_LIVE.swap` / `data-ph-ajax` ou l'API live existante.
+
+### D-010 — CSRF partout, déconnexion en POST, redirection https en 308
+- **Statut** : Active · **Source** : ✅ `bootstrap/app.php`, `routes/web.php`, `ForceHttps` ; 📄 `SECURITY.md` n° 3.
+- **Décision** : jeton CSRF sur toute écriture, sauf `webhooks/*` (signature HMAC) et `api/portfolio/*` (formulaires publics fortement limités). Déconnexion en POST. Redirection https en 308 pour ne pas transformer un POST en GET.
+- **À respecter** : aucune action qui modifie des données en GET ; toute nouvelle exception CSRF doit avoir une autre protection (signature, limite stricte).
+
+### D-011 — Administration invisible et permissions par rubrique
+- **Statut** : Active · **Source** : ✅ `EnsureAdmin`, `EnsureAdminPermission`, `routes/admin_legacy.php`.
+- **Décision** : l'espace admin répond 404 aux non-admins (`users.role = 0` = admin) ; chaque route (page **et** API) porte `can.admin:<rubrique>` ; un admin **sans aucune permission enregistrée a tous les droits** (règle héritée de l'ancien site) ; inactivité admin limitée à `ADMIN_IDLE_SECONDS`.
+- **À respecter** : toute nouvelle route d'administration ajoute `admin` + `can.admin:<rubrique>`.
+
+### D-012 — CSP en liste blanche, `unsafe-inline` conservé pour l'instant
+- **Statut** : Active · **Source** : ✅ `SecurityHeaders` ; 📄 `SECURITY.md` (pistes de durcissement).
+- **Décision** : seuls les services externes réellement utilisés sont autorisés ; `unsafe-inline` reste nécessaire tant que les modèles de portfolio / CV contiennent du JS / CSS en ligne.
+- **À respecter** : un nouveau CDN ou service externe doit être ajouté à la CSP (sinon il est bloqué) ; préférer l'auto-hébergement.
+
+### D-013 — Aucun `eval()`, aucun texte utilisateur inséré comme HTML
+- **Statut** : Active · **Source** : 📄 `SECURITY.md` (v57, v58, v59), `CV_STUDIO.md` § 21 ; ✅ vérifié par des tests PHP qui recherchent `innerHTML` / `eval(` dans certains scripts.
+- **Décision** : texte utilisateur, nom de fichier ou message serveur affichés en texte brut (`textContent`, `nodeValue`) ; textes composés via `U.tr('… {0}', [valeur])` ; texte enrichi assaini côté serveur (`CvRichText`) ; iframe d'aperçu en `sandbox` sans `allow-same-origin`.
+
+### D-014 — Limites de débit et de taille sur les points d'entrée coûteux
+- **Statut** : Active · **Source** : ✅ `AppServiceProvider` (limiteurs), `routes/web.php`, `LimitRequestSize`.
+- **Décision** : chaque route d'écriture ou d'IA a un limiteur ; les routes qui décodent un gros JSON ont `LimitRequestSize:<Ko>` ; les appels IA (payants) ont des limites strictes (ex. 6 / 10 min pour la traduction).
+- **À respecter** : toute nouvelle route d'API reprend ce modèle (`auth`, `throttle`, `LimitRequestSize` si corps JSON).
+
+## CV Studio, lettres et contenus
+
+### D-015 — CV Studio : principes de rendu
+- **Statut** : Active · **Source** : 📄 `CV_STUDIO.md` § 2.
+- **Décision** : (1) un CV sans réglage (`design_config = NULL`) s'affiche exactement comme avant ; on ne stocke que les écarts. (2) Le serveur produit HTML et CSS, le JavaScript ne refait pas le rendu. (3) Aperçu et enregistrement partagent le même nettoyage (`CvContent`) et le même modèle. (4) Rien de l'utilisateur n'atteint le CSS (listes blanches `CvDesign::sanitize`). (5) La configuration est de la donnée (`config/cv_studio*.php`).
+
+### D-016 — CV Studio : architecture des modules JavaScript
+- **Statut** : Active · **Source** : 📄 `CV_STUDIO.md` § 3 et § 21 ; ✅ `views/user/partials/cv-studio-assets.php`.
+- **Décision** : ordre de chargement fixe (`core → … → i18n`, `i18n` en dernier) ; un module = une responsabilité ; communication par le bus ou l'API d'un module, jamais par le DOM d'un autre ; `studio.form.js` est le seul à connaître l'éditeur d'origine ; toute fenêtre passe par `Studio.dialog.open` ; chaque module commence par un en-tête à jour.
+
+### D-017 — Nouvelle variante de CV = jeton ou option, jamais un modèle dupliqué
+- **Statut** : Active · **Source** : 📄 `CV_STUDIO.md` § 4, § 5, § 11.
+- **Décision** : une variante de rendu s'ajoute comme jeton CSS `--cv-*` / option de `CvDesign` ou de `CvSections` ; un nouveau modèle suit la procédure du § 5 (fichier, `token-maps.json`, tokeniseur, `config/cv_studio_templates.php`).
+
+### D-018 — Mobile / tablette (< 1025 px) : affichage d'origine conservé
+- **Statut** : Active · **Source** : 📄 `CV_STUDIO.md` § 1 et § 23, `MIGRATION_STATUS.md` (v53).
+- **Décision** : les refontes ordinateur ne changent pas l'affichage mobile d'origine, sauf travail explicitement prévu pour le mobile (`studio.mobile.js`, barre du bas `SIDEBAR.md`).
+
+### D-019 — Traductions livrées dans le code, l'IA ne reçoit que des textes fixes
+- **Statut** : Active · **Source** : 📄 `CV_STUDIO.md` § 16, `SECURITY.md` (v57, v59) ; ✅ `resources/cv-i18n/`.
+- **Décision** : 24 langues livrées dans `resources/cv-i18n/` ; génération IA seulement en secours, mise en cache dans `storage/app/cv-i18n` ; code de langue validé par liste blanche ; aucun appel IA au rendu d'un CV.
+
+### D-020 — Nom de la plateforme jamais écrit en dur
+- **Statut** : Active · **Source** : ✅ `AppServiceProvider` (`APP_NAME` = `Setting::platformName()`) ; 📄 `DESIGN_SYSTEM.md`.
+- **Décision** : le nom affiché vient du réglage `app_name` (administration › Paramètres), à défaut `config('portfoliohub.name')`.
+
+### D-021 — Design system : Inter, une seule famille de couleurs, boutons `.phb`
+- **Statut** : Active · **Source** : 📄 `DESIGN_SYSTEM.md`.
+- **Décision** : police Inter auto-hébergée (anciens noms en alias) ; couleurs de la marque #667eea → #764ba2 + neutres ; rouge réservé aux erreurs et à « Supprimer » ; boutons communs `.phb` à généraliser page par page. Les modèles de CV / portfolio gardent leurs polices.
+
+### D-022 — Photo de CV : `null` = inchangé, suppression explicite
+- **Statut** : Active · **Source** : 📄 `MIGRATION_STATUS.md` (v51, v52), `SECURITY.md` (v58).
+- **Décision** : à l'enregistrement, `photo_data = null` ou vide ne touche pas la photo ; seule `remove_photo: true` la retire (Laravel convertit `''` en `null`).
+
+### D-023 — Lettres : téléchargement = impression du navigateur, dernière écriture gagnante
+- **Statut** : Active (provisoire) · **Source** : 📄 `LETTRES.md` § 6 et § 9.
+- **Décision** : pas de PDF produit par le serveur ; deux onglets sur la même lettre : la dernière écriture l'emporte. Améliorations listées comme « à faire ».
+
+### D-024 — Lien public du CV généré par le serveur
+- **Statut** : Active · **Source** : 📄 `CV_STUDIO.md` § 24.
+- **Décision** : plus de champ « Slug » saisi par l'utilisateur ; le serveur génère le lien (`CvSlug`).
+
+### D-025 — Import LinkedIn abandonné
+- **Statut** : Abandonnée · **Source** : 📄 `MIGRATION_STATUS.md` (v58), `CV_STUDIO.md` § 14.
+
+### D-026 — Géolocalisation des visiteurs désactivée par défaut
+- **Statut** : Active · **Source** : ✅ `config/portfoliohub.php` (`PH_GEOIP=false`) ; 📄 `SECURITY.md` n° 11.
+- **Pourquoi** : service tiers en HTTP non chiffré ; vie privée.
+
+## Méthode de travail
+
+### D-027 — Pas de PHPUnit : lanceurs de tests maison
+- **Statut** : Active · **Source** : ✅ `tests/cv-studio/run.php` (commentaire d'en-tête), `composer.json` (aucune dépendance de test).
+- **Décision** : tests PHP par `php tests/cv-studio/run.php [filtre]`, tests jsdom autonomes (`*.test.cjs`), scénarios Chrome sur un banc sans base (`e2e/browser/`).
+- **À respecter** : ajouter les nouveaux tests dans ces lanceurs ; ne déclarer un test réussi qu'après l'avoir exécuté (voir `ETAT_ACTUEL.md`).
+
+### D-028 — Aucune commande contre la base de production depuis la copie locale
+- **Statut** : **Remplacée par D-030** (12/12/2026) — la procédure d'isolement ci-dessous reste la règle pour les **tests** · **Origine** : 12/12/2026, consigne du propriétaire (« ne lance aucune commande susceptible de modifier la base de données ou les fichiers de production »).
+- **Constat** : ✅ le `.env` de cette copie locale pointe vers la **base de production** alwaysdata, avec `APP_ENV=production` et `PH_AUTO_HEAL=true`.
+  Toute commande qui démarre Laravel ici (`php artisan …`, `php artisan serve`, `run.php`) peut donc se connecter à la production, et une requête web peut y lancer des migrations.
+- **Décision** : en local, toujours remplacer la base par une base SQLite **en mémoire** et couper l'auto-réparation, par variables d'environnement (elles sont prioritaires sur le `.env`) :
+  ```powershell
+  $env:DB_CONNECTION='sqlite'; $env:DB_DATABASE=':memory:'; $env:DB_HOST='127.0.0.1'; $env:DB_PORT='1'; $env:DB_USERNAME='test'; $env:DB_PASSWORD='test'; $env:PH_AUTO_HEAL='false'; $env:CACHE_STORE='array'; $env:MAIL_MAILER='array'; $env:OPENROUTER_API_KEY='cle-factice-hors-ligne'
+  ```
+  Vérifié le 12/12/2026 : la configuration chargée affiche `default=sqlite`, `database=:memory:`, `auto_heal=false` ; démarrage en 5,6 s.
+  Les variables `DB_HOST`/`DB_PORT` factices restent en filet de sécurité si un code vise explicitement la connexion `mariadb`.
+  Variante écartée : une base MariaDB factice (`127.0.0.1:1`) isole aussi, mais chaque tentative de connexion refusée coûte environ 3 s sur ce poste,
+  ce qui rend le démarrage (plus de 60 s) et les tests extrêmement lents.
+- **Interdit sans accord explicite** : `php artisan migrate`, `ph:heal` (sans `--check`), `ph:keys --apply` / `--migrate`, `schedule:run`, `php artisan serve` avec le `.env` tel quel.
+
+### D-029 — Organisation de la documentation permanente
+- **Statut** : Active · **Origine** : 12/12/2026, organisation validée par le propriétaire.
+- **Décision** : `docs/README.md` (sommaire), `ARCHITECTURE.md`, `DECISIONS.md` (ce registre), `ETAT_ACTUEL.md`, `JOURNAL.md` (suivi des évolutions) ; documents par module conservés ;
+  `MIGRATION_STATUS.md` gelé comme archive (v45 → v58, plus l'état de décembre 2026). Règles de consultation et de mise à jour dans `CLAUDE.md`.
+
+### D-030 — Base de production accessible depuis le poste local : lecture seule par défaut, écriture sur accord explicite
+- **Statut** : **Remplacée par D-031** (12/12/2026) · **Origine** : 12/12/2026, autorisation du propriétaire : utiliser les coordonnées alwaysdata du `.env` pour se connecter depuis le poste local
+  à la base en ligne, en vue de mises en production après corrections. Remplace D-028.
+- **Constat** : ✅ connexion depuis le poste local vérifiée le 12/12/2026 (MariaDB 11.4, session passée en lecture seule et confirmée par le serveur ; détails d'accès dans la note privée `docs/prive/PRODUCTION.md`, non publiée).
+- **Décision** :
+  1. **Lecture** autorisée pour vérifier le schéma, les migrations, la configuration et l'état avant une mise en production. Lire **le minimum** de données personnelles
+     (préférer les comptages, la structure, les réglages) ; ne jamais en recopier dans la documentation, les journaux ou les réponses.
+  2. Toute connexion de contrôle se fait avec `PH_AUTO_HEAL=false` (sinon une requête web pourrait lancer des migrations) et, quand c'est possible,
+     une session SQL en lecture seule (`SET SESSION TRANSACTION READ ONLY`, vérifier `@@SESSION.tx_read_only = 1`).
+  3. **Écriture** (migration, `ph:heal` sans `--check`, `ph:keys --apply` / `--migrate`, modification ou suppression de données, `schedule:run`) :
+     **uniquement après accord explicite du propriétaire pour cette opération précise**, en annonçant avant ce qui sera modifié et si c'est réversible.
+  4. Les **tests** ne visent jamais la production : ils gardent la base SQLite en mémoire de D-028.
+  5. `php artisan serve` avec le `.env` tel quel reste exclu : l'auto-réparation tournerait contre la production.
+
+### D-031 — Base de production en lecture et en écriture depuis le poste local, écritures dans un plan validé
+- **Statut** : Active · **Origine** : 12/12/2026, demande du propriétaire : l'accès doit fonctionner « en écriture comme en lecture, par exemple pour appliquer des migrations ;
+  si ce n'est pas possible, on travaille en local et à la fin on déploie en ligne ». Remplace D-030.
+- **Constat** : ✅ 12/12/2026, `SHOW GRANTS` (sans écriture) : le compte de l'application peut écrire et modifier le schéma de la base → l'écriture et les migrations
+  depuis le poste local sont **possibles** ; la solution de repli n'est pas nécessaire pour l'instant.
+- **Décision** :
+  1. **Lecture** : libre pour l'analyse et la préparation, avec le minimum de données personnelles, jamais recopiées (documentation, journaux, réponses).
+  2. **Écriture** (migrations, `ph:heal`, `ph:keys --apply` / `--migrate`, ajout ou modification de données) : autorisée **lorsque l'opération figure dans un plan validé
+     par le propriétaire** (D-032, règle 5). Le plan nomme chaque opération en production, son effet et sa réversibilité.
+  3. Avant d'écrire : contrôle en lecture (migrations en attente, `php artisan migrate --pretend` pour montrer le SQL), et **sauvegarde des tables touchées**
+     quand l'opération modifie ou supprime des données existantes.
+  4. Opérations **destructives ou irréversibles** (suppression, transformation de données existantes, `DROP`, `TRUNCATE`, changement de `APP_KEY`) :
+     en plus du plan, **confirmation juste avant l'exécution**.
+  5. Ordre de mise en production : une migration **additive** et idempotente (D-005) peut être appliquée avant le dépôt du code ; une migration dont l'ancien code
+     ne supporterait pas le résultat se fait au moment du dépôt. Rappel : au dépôt, l'auto-réparation applique de toute façon les migrations en attente (D-006).
+  6. Repli : si l'écriture devient impossible (droits retirés, réseau, accès distant fermé), on travaille en local (tests isolés D-028) et la base est mise à jour
+     au déploiement par l'auto-réparation.
+  7. Les **tests** ne visent jamais la production (isolement D-028). `php artisan serve` avec le `.env` tel quel reste exclu hors plan validé
+     (l'auto-réparation écrirait sans contrôle).
+  8. Toute écriture en production est consignée dans `JOURNAL.md` (commande, effet constaté, sauvegarde éventuelle).
+
+### D-032 — Méthode de travail : 10 règles permanentes
+- **Statut** : Active · **Origine** : 12/12/2026, règles fixées par le propriétaire pour toutes les futures sessions (« je ne veux pas avoir à te demander manuellement
+  de maintenir la documentation à jour »). Texte de référence : `CLAUDE.md`, section « Méthode de travail ».
+- **Décision** : (1) consulter la documentation pertinente avant chaque tâche ; (2) vérifier les fonctionnalités existantes avant de proposer une modification ;
+  (3) discuter des besoins jusqu'à ce qu'ils soient clairement définis ; (4) préparer un plan avant toute modification importante du code ; (5) attendre la validation
+  avant d'implémenter ; (6) après chaque modification réalisée et validée, mettre à jour automatiquement les documents concernés ; (7) enregistrer les nouvelles décisions
+  techniques et fonctionnelles ; (8) ne pas enregistrer comme décision définitive une simple idée évoquée en discussion ; (9) exécuter les tests pertinents et présenter
+  les résultats ; (10) terminer en indiquant les fichiers du projet et les documents modifiés.
+
+### D-033 — Gestion de versions avec Git et publication sur GitHub
+- **Statut** : Active · **Origine** : 12/12/2026, plan validé par le propriétaire (« ta recommandation ») : pouvoir revenir à une version précédente et présenter
+  le projet sur son portfolio de façon professionnelle, sans avoir à maîtriser GitHub.
+- **Décision** :
+  1. **Dépôt GitHub public** `portfoliohub`, présenté par un `README.md` vitrine ; licence **« Tous droits réservés »** (`LICENSE`, `composer.json` : `proprietary`) :
+     le code est consultable, pas réutilisable.
+  2. **Jamais publiés** (`.gitignore`) : `.env` et tout secret, `vendor/`, `node_modules/`, journaux, ancien dossier `uploads/`, fichiers des utilisateurs de `public/uploads/`
+     (seuls `.htaccess`, `demo/` et les images de connexion du site sont versionnés), notes privées `docs/prive/`. Avant chaque envoi : contrôle qu'aucun secret
+     (comparaison avec les valeurs du `.env`, sans les afficher) ni donnée d'utilisateur n'est inclus.
+  3. **Branches** : `main` = version stable. Chaque tâche validée se fait sur une branche `feat/…`, `fix/…`, `docs/…`, `test/…` ou `chore/…`, avec des messages
+     de commit en français au format « type: description » (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`), puis demande de fusion (pull request) et fusion
+     dans `main` une fois les tests passés. La documentation mise à jour fait partie des mêmes commits que le code.
+  4. **Automatique** : après chaque modification réalisée et validée, Claude crée les commits, envoie la branche, ouvre et fusionne la demande de fusion,
+     sans qu'on le lui demande (extension de D-032, règle 6).
+  5. **Vérification automatique** (GitHub Actions, `.github/workflows/tests.yml`) : tests PHP et JavaScript sous Linux à chaque envoi ; badge dans le `README.md`.
+     On ne fusionne pas et on ne déploie pas une version dont la vérification est rouge, sauf accord explicite.
+  6. **Versions** : étiquette `vMAJEUR.MINEUR.CORRECTIF` à chaque mise en production (`v1.0.0` = état initial publié) ; correctif → +0.0.1, fonctionnalité → +0.1.0.
+  7. **Retour arrière** : `git revert` (conserve l'historique) ou redéploiement d'une étiquette précédente ; jamais de réécriture de l'historique publié (`push --force`)
+     sans accord explicite.
+  8. **Identité et accès** : commits signés du nom GitHub du propriétaire avec son adresse **masquée** GitHub (`…@users.noreply.github.com`) ;
+     la connexion se fait par `gh auth login`, lancée par le propriétaire lui-même : Claude ne manipule jamais ses identifiants.
+  9. Le dépôt n'est pas le paquet de déploiement (pas de `vendor/`) : voir `DEPLOIEMENT.md`.
+
+---
+
+## Questions à trancher
+
+### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
+- **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
+- **Décision attendue** : du propriétaire.
+
+### Q-002 — Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md`
+- **Statut** : À trancher · **Source** : 📄 `SUPPORT_PAGE.md` ; ✅ `DatabaseHealer::hasPendingMigrations()` applique déjà les migrations en attente automatiquement.
+- **Constat** : 🔎 la note semble périmée (contradiction avec D-002 / D-006). À confirmer puis corriger le document.

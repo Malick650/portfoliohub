@@ -1,0 +1,84 @@
+/*
+ * PORTFOLIOHUB — tunnel de paiement (pages « payer » portfolio, « payer » CV, abonnement)
+ * ─────────────────────────────────────────────────
+ * Chargé APRÈS le CSS propre à chaque page : il affine l'existant (récapitulatif façon reçu, bouton de paiement,
+ * fenêtres d'attente / résultat, indicateur d'étapes) sans changer les couleurs, qui restent celles de la page
+ * (variables --primary, --grad, --success…). Le comportement (JavaScript de paiement) n'est pas touché.
+ * L'indicateur d'étapes est ajouté par public/js/ph-checkout.js.
+ */
+
+/* ── Indicateur d'étapes ─────────────────────────────────────────────── */
+.ph-steps{display:flex;align-items:center;gap:0;margin:0 0 22px;padding:0;list-style:none;counter-reset:phs}
+.ph-steps li{flex:1;display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:600;color:var(--text-3,#94a3b8);position:relative;min-width:0}
+.ph-steps li::before{counter-increment:phs;content:counter(phs);flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-size:.78rem;font-weight:700;background:var(--surface,#fff);border:1.5px solid var(--border,rgba(0,0,0,.12));color:var(--text-3,#94a3b8);transition:all .25s}
+.ph-steps li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-steps li:not(:last-child)::after{content:"";flex:1;height:2px;margin:0 10px;border-radius:2px;background:var(--border,rgba(0,0,0,.1));transition:background .25s}
+.ph-steps li.is-done{color:var(--text-2,#4a5568)}
+.ph-steps li.is-done::before{content:"✓";background:var(--success,#06d6a0);border-color:transparent;color:#fff}
+.ph-steps li.is-done::after{background:var(--success,#06d6a0)}
+.ph-steps li.is-current{color:var(--text,#1a1a2c)}
+.ph-steps li.is-current::before{background:var(--grad,var(--primary,#667eea));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(102,126,234,.35)}
+
+/* ── Récapitulatif de la commande : carte de l'élément ───────────────── */
+.portfolio-card,.plan-recap-card{border-radius:var(--radius,18px)}
+.pf-name,.plan-recap-name{letter-spacing:-.02em;font-weight:700}
+.pf-price{letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+/* ── Récapitulatif façon reçu : libellé à gauche, montant à droite ───── */
+.price-summary{position:relative;background:var(--surface,#fff);border:1.5px dashed rgba(102,126,234,.35);border-radius:var(--radius-sm,12px);padding:18px 22px}
+.price-summary-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3,#94a3b8)}
+.price-summary-amount{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:1.75rem;line-height:1.1}
+.price-summary-amount small{font-weight:600;letter-spacing:0;margin-left:2px}
+
+/* Informations de facturation : étiquettes lisibles, valeurs en chiffres alignés */
+.user-info-label{letter-spacing:.07em}
+.user-info-value{font-variant-numeric:tabular-nums}
+
+/* Bandeau passerelle : sobre */
+.info-banner.purple{align-items:center;font-size:.82rem}
+
+/* ── Bouton de paiement ──────────────────────────────────────────────── */
+.btn-pay{width:100%;max-width:440px;min-height:54px;padding:14px 28px;border-radius:14px;font-size:1rem;font-weight:700;letter-spacing:-.01em;
+  box-shadow:0 8px 22px rgba(102,126,234,.35);transition:transform .18s,box-shadow .18s,filter .18s}
+.btn-pay:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(102,126,234,.45);filter:brightness(1.03)}
+.btn-pay:active{transform:translateY(0);box-shadow:0 5px 14px rgba(102,126,234,.35)}
+.btn-pay:focus-visible{outline:3px solid rgba(102,126,234,.45);outline-offset:3px}
+.btn-pay:disabled{filter:grayscale(.2)}
+.btn-pay[disabled]::after{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:phspin .7s linear infinite}
+@keyframes phspin{to{transform:rotate(360deg)}}
+
+/* Pastilles de confiance sous le bouton */
+.ph-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px;font-size:.72rem;color:var(--text-3,#94a3b8)}
+.ph-trust span{display:inline-flex;align-items:center;gap:5px}
+.ph-trust svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.status-msg{font-size:.8rem;font-weight:500}
+
+/* ── Fenêtre d'attente du paiement ───────────────────────────────────── */
+.modal-frame{border-radius:20px}
+.pay-wait{padding:36px 28px 30px}
+.pay-wait-title{font-size:1.1rem;letter-spacing:-.02em}
+.pay-wait-sub{font-size:.88rem;line-height:1.6}
+.pay-wait-actions{width:100%}
+.pay-wait-actions .btn-sm{flex:1 1 150px;min-height:44px;border-radius:12px;font-weight:600;transition:all .18s}
+.pay-wait-actions .btn-sm:hover{border-color:var(--primary,#667eea);color:var(--primary,#667eea)}
+.pay-wait-actions .btn-sm.primary{box-shadow:0 6px 16px rgba(102,126,234,.3)}
+.pay-wait-actions .btn-sm.primary:hover{color:#fff;filter:brightness(1.05)}
+
+/* ── Fenêtre de résultat ─────────────────────────────────────────────── */
+.result-box{border-radius:22px}
+.result-box h2,.result-box .result-title{letter-spacing:-.02em;font-weight:700}
+
+/* ── Téléphone : plein écran de largeur, bouton collé au bas du contenu ─ */
+@media (max-width:640px){
+  .content{padding:18px 14px}
+  .page-inner{max-width:none}
+  .ph-steps li span{display:none}
+  .ph-steps li.is-current span{display:inline}
+  .portfolio-card,.plan-recap-card{padding:18px 16px}
+  .pay-box{padding:20px 16px}
+  .btn-pay{max-width:none}
+  .price-summary{padding:16px}
+  .price-summary-amount{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){.btn-pay,.ph-steps li::before,.ph-steps li::after{transition:none}.btn-pay[disabled]::after{animation:none}}

@@ -1,0 +1,77 @@
+{
+  "_doc": "Carte de tokenisation des modèles de CV. Lue par tokenize-templates.mjs. Voir docs/CV_STUDIO.md §5. Rôles d'espacement : gm = marges de page, gs = espace entre sections, gp = espace entre entrées/paragraphes. Jetons de couleur : accent[-lNN|-dNN|-rgb], ink[-lNN], paper[-dNN] (lNN = mélangé NN % avec du blanc, dNN = NN % avec du noir).",
+
+  "cvclassique": {
+    "vars":     { "--ac": "accent", "--ac2": "accent-l25", "--lt": "accent-l94", "--ink": "ink", "--mu": "ink-l35", "--wh": "paper" },
+    "literals": { "#dbeafe": "accent-l88", "#bfdbfe": "accent-l75", "#f0f4f8": "paper-d04" },
+    "gm": [[".hd","padding"],[".civil-strip","padding"],[".main-col","padding"],[".side-col","padding"]],
+    "gs": [[".sec-t","margin-top"],[".sec-t","margin-bottom"],[".s-sec-t","margin"]],
+    "gp": [[".tl","margin-bottom"],[".tl-desc","margin-top"],[".lg-item","margin-bottom"],[".proj","margin-bottom"],[".ref","margin-bottom"]]
+  },
+
+  "cvgray": {
+    "vars":     { "--teal": "accent", "--teal-dk": "accent-d20", "--teal-deep": "accent-d32", "--lt": "accent-l94", "--ink": "ink", "--mu": "ink-l35", "--wh": "paper" },
+    "literals": { "#d6f3f3": "accent-l88", "#eef2f3": "paper-d04", "#2ec4c6": "accent", "#21a3a5": "accent-d10" },
+    "rgba":     { "46,196,198": "accent-rgb" },
+    "gm": [[".hd","padding"],[".sd","padding"],[".mn","padding"]],
+    "gs": [[".mn","gap"],[".m-pill-wrap","margin-bottom"]],
+    "gp": [[".tl","margin-bottom"],[".sk-it","margin-bottom"],[".lg-it","margin-bottom"],[".ct","margin-bottom"],[".s-row","margin-bottom"]]
+  },
+
+  "cvgreen": {
+    "vars":     { "--accent": "accent", "--accent-dk": "accent-d20", "--mono": "accent-l88", "--paper": "paper", "--ink": "ink", "--mu": "ink-l35", "--mu-soft": "ink-l55" },
+    "literals": { "#e9e4da": "paper-d08" },
+    "gm": [[".cv","padding"]],
+    "gs": [[".sec","margin-bottom"],[".sec-full","margin-bottom"],[".sec-full","padding-bottom"]],
+    "gp": [[".ed-it","margin-bottom"],[".rf-it","margin-bottom"],[".ex-it","margin-bottom"],[".lg-row","margin-bottom"],[".pj-it,.cert-it","margin-bottom"],[".ct-row","margin-bottom"],[".ex-list li","margin-bottom"],[".sk-list li","margin-bottom"]]
+  },
+
+  "cvmoderne": {
+    "vars":     { "--p": "accent", "--p2": "accent-d10", "--faint": "accent-l94", "--ink": "ink", "--mu": "ink-l35", "--wh": "paper" },
+    "literals": { "#2563eb": "accent", "#dbeafe": "accent-l88", "#fafbff": "accent-l94", "#e8edf5": "paper-d04" },
+    "gm": [[".sd-hero","padding"],[".sd-body","padding"],[".mn","padding"]],
+    "gs": [[".mn","gap"],[".s-lbl","margin"],[".m-t","margin-bottom"]],
+    "gp": [[".tl","margin-bottom"],[".tl-desc","margin-top"],[".s-row","margin-bottom"]]
+  },
+
+  "cvnavy": {
+    "vars":     { "--teal": "accent", "--teal-mid": "accent-l10", "--teal-light": "accent-l25", "--teal-dark": "accent-d45", "--ink": "ink", "--mu": "ink-l35", "--paper": "paper", "--bg-page": "paper-d04" },
+    "literals": { "#e6f1f1": "accent-l88" },
+    "gm": [[".sd-top","padding"],[".sd-body","padding"],[".mn","padding"]],
+    "gs": [[".mn","gap"],[".sd-body","gap"],[".sec","margin-bottom"]],
+    "gp": [[".entry","margin-bottom"],[".ct-row","margin-bottom"],[".lang-row","margin-bottom"]]
+  },
+
+  "cvorange": {
+    "vars":     { "--accent": "accent", "--aclt": "accent-l25", "--acbg": "accent-l94", "--ink": "ink", "--mu": "ink-l35", "--mu2": "ink-l55", "--white": "paper", "--bg": "paper-d04" },
+    "rgba":     { "224,123,42": "accent-rgb" },
+    "gm": [[".sd-hero","padding"],[".s-blk","padding"],[".mn-hd","padding"],[".mn-body","padding"]],
+    "gs": [[".mn-body","gap"],[".s-blk + .s-blk","margin-top"],[".sec-ttl","margin-bottom"]],
+    "gp": [[".exp-item","margin-bottom"],[".sk-it","margin-bottom"],[".ct-row","margin-bottom"],[".ci-row","margin-bottom"]]
+  },
+
+  "cvrouge": {
+    "vars":     { "--navy": "accent", "--acc": "accent", "--dot": "accent", "--navy2": "accent-d20", "--light": "accent-l94", "--ink": "ink", "--mu": "ink-l35", "--wh": "paper" },
+    "literals": { "#e8ecf0": "accent-l88" },
+    "gm": [[".cv-header","padding"],[".sd","padding"],[".mn","padding"],[".profile-full","padding"]],
+    "gs": [[".mn","gap"],[".sd","gap"]],
+    "gp": [[".tl-it","margin-bottom"],[".edu-it","margin-bottom"],[".s-row","margin-bottom"],[".int-it","margin-bottom"],[".lg-it","margin-bottom"],[".info-it","margin-bottom"]]
+  },
+
+  "cvteal": {
+    "vars":     { "--teal": "accent", "--teal-mid": "accent-d10", "--teal-dark": "accent-d20", "--teal-deep": "accent-d32", "--teal-night": "accent-d45", "--light": "accent-l94", "--ink": "ink", "--mu": "ink-l35", "--wh": "paper" },
+    "literals": { "#d8eef4": "accent-l88" },
+    "gm": [[".sd-photo","padding"],[".mn-head","padding"],[".mn-body","padding"]],
+    "gs": [[".mn-body","gap"],[".sd-sec","padding"],[".sec-wrap","margin"]],
+    "gp": [[".ed-entry","margin-bottom"],[".ed-entry","padding-bottom"],[".ex-entry","margin-bottom"],[".ex-entry","padding-bottom"],[".c-row","margin-bottom"],[".lg-row","margin-bottom"],[".cert-it","margin-bottom"]]
+  },
+
+  "cvtwocol": {
+    "vars":     { "--c1": "accent", "--c2": "accent-l10", "--ac": "accent-l25", "--lt": "accent-l94", "--bd": "accent-l88", "--ink": "ink", "--mu2": "ink-l35", "--wh": "paper" },
+    "literals": { "#0f766e": "accent", "#0d9488": "accent-l10", "#ccfbf1": "accent-l88", "#99f6e4": "accent-l75", "#f0fdfa": "accent-l94", "#f8fffd": "accent-l94", "#5eead4": "accent-l50" },
+    "rgba":     { "15,118,110": "accent-rgb" },
+    "gm": [[".hd","padding"],[".mc","padding"],[".sc","padding"],[".civil","padding"]],
+    "gs": [[".s-lbl","margin"],[".sec-t","margin-bottom"]],
+    "gp": [[".tl","margin-bottom"],[".tl-desc","margin-top"],[".lg-it","margin-bottom"],[".rfs","margin-bottom"]]
+  }
+}

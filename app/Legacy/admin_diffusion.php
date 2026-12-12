@@ -1,0 +1,730 @@
+<?php
+
+$pageTitle  = 'Diffusion';
+$activePage = 'diffusion';
+require_once app_path('Legacy/admin_layout.php');
+
+// ── Vérification accès ──────────────────────────────────────
+requireAdminPerm('diffusion');
+
+$pdo = getDB();
+
+// ── Création des tables si nécessaire ────────────────────────
+try {
+    /* DDL gere par les migrations */
+    /* DDL gere par les migrations */
+} catch(Exception $e) {}
+
+// ── Créer le dossier uploads/diffusion ──────────────────────
+$uploadDir = public_path('uploads/diffusion') . '/';
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0755, true);
+}
+
+// ── Charger tous les utilisateurs (non-admin) ────────────────
+$allUsers = [];
+try {
+    $allUsers = $pdo->query("SELECT id, fullname, email FROM users WHERE role=1 AND is_active=1 ORDER BY fullname ASC")->fetchAll(PDO::FETCH_ASSOC);
+} catch(Exception $e) {}
+
+// ── Charger la liste des diffusions envoyées ─────────────────
+$broadcasts = [];
+try {
+    $broadcasts = $pdo->query("
+        SELECT b.*, u.fullname AS author_name,
+               (SELECT COUNT(*) FROM broadcast_recipients br WHERE br.broadcast_id=b.id) AS recipient_count
+        FROM broadcasts b
+        LEFT JOIN users u ON u.id=b.created_by
+        ORDER BY b.created_at DESC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch(Exception $e) {}
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="csrf-token" content="<?= csrf_token() ?>">
+<script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diffusion &mdash; <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
+<?php adminCSS(); ?>
+<style>
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.card-icon.blue{background:var(--accent-soft);color:var(--accent)}
+.card-icon.green{background:var(--success-soft);color:var(--success)}
+.card-title{font-family:var(--font-display);font-size:16px;font-weight:400;font-style:italic;color:var(--text)}
+.card-sub{font-size:12px;color:var(--text-3);margin-top:1px}
+.card-body{padding:22px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:7px}
+.form-group input[type=text],.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13.5px;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s;resize:vertical}
+.form-group input[type=text]:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{min-height:140px;line-height:1.65}
+.form-hint{font-size:11.5px;color:var(--text-3);margin-top:5px}
+.file-upload-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.file-upload-zone:hover,.file-upload-zone.drag{border-color:var(--accent);background:var(--accent-soft)}
+.file-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-upload-zone svg{width:28px;height:28px;stroke:var(--text-3);fill:none;stroke-width:1.5;margin-bottom:8px}
+.file-upload-zone .fuz-label{font-size:13px;color:var(--text-2);font-weight:600}
+.file-upload-zone .fuz-sub{font-size:11.5px;color:var(--text-3);margin-top:3px}
+#filePreview{margin-top:10px;display:none}
+#filePreview img{max-width:100%;max-height:160px;border-radius:var(--radius-sm);object-fit:contain}
+/* Recipient selection */
+.recipient-toggle{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.rt-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--text-2);transition:all .18s}
+.rt-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.rt-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.user-select-wrap{display:none}
+.user-select-wrap.show{display:block}
+.user-search{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);outline:none;margin-bottom:10px;transition:border-color .18s}
+.user-search:focus{border-color:var(--accent)}
+.user-list{max-height:260px;overflow-y:auto;border:1.5px solid var(--border);border-radius:var(--radius-sm)}
+.user-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;user-select:none}
+.user-item:last-child{border-bottom:none}
+.user-item:hover{background:var(--bg)}
+.user-item.selected{background:var(--accent-soft)}
+.user-item input[type=checkbox]{display:none}
+.ui-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;font-family:var(--font-display-alt)}
+.ui-info{flex:1;min-width:0}
+.ui-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-email{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ui-check{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s}
+.user-item.selected .ui-check{background:var(--accent);border-color:var(--accent)}
+.ui-check svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:3;opacity:0}
+.user-item.selected .ui-check svg{opacity:1}
+.select-counter{font-size:12px;color:var(--text-3);margin-top:8px;font-weight:600}
+/* Send button */
+.btn-send{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 6px 20px rgba(67,97,238,.3)}
+.btn-send:hover{background:#3250d4;transform:translateY(-1px);box-shadow:0 8px 24px rgba(67,97,238,.4)}
+.btn-send:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-send svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
+/* Broadcast list */
+.broadcast-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px 18px;margin-bottom:12px;display:flex;align-items:flex-start;gap:14px;transition:box-shadow .18s;overflow:hidden;max-width:100%}
+.broadcast-item:hover{box-shadow:0 4px 16px rgba(67,97,238,.1)}
+.bi-icon{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.bi-icon svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:2}
+.bi-body{flex:1;min-width:0;overflow:hidden}
+.bi-title{font-family:var(--font-display);font-size:15px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi-msg{font-size:12.5px;color:var(--text-3);line-height:1.55;margin-bottom:8px;word-break:break-word;overflow-wrap:break-word;white-space:pre-wrap}
+.bi-msg.collapsed{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bi-expand{font-size:11.5px;color:var(--accent);cursor:pointer;background:none;border:none;padding:0;margin-bottom:8px;font-family:var(--font-body);display:none}
+.bi-expand.visible{display:inline-block}
+.bi-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bi-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--text-3)}
+.bi-badge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.bi-img{width:60px;height:60px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
+.bi-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;align-items:flex-start;margin-top:2px}
+.ba-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;font-family:var(--font-body);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .18s}
+.ba-btn.view{border-color:var(--border);color:var(--text-2);background:var(--bg)}.ba-btn.view:hover{border-color:var(--accent);color:var(--accent)}
+.ba-btn.resend{border-color:rgba(6,214,160,.3);color:var(--success);background:var(--success-soft)}.ba-btn.resend:hover{background:rgba(6,214,160,.2)}
+.ba-btn.delete{border-color:rgba(239,35,60,.25);color:var(--danger);background:var(--danger-soft)}.ba-btn.delete:hover{background:rgba(239,35,60,.18)}
+.ba-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.no-data{text-align:center;padding:40px 20px;color:var(--text-3)}
+.no-data svg{width:44px;height:44px;stroke:var(--border);fill:none;stroke-width:1.5;margin:0 auto 12px;display:block}
+.no-data p{font-size:14px;font-weight:600}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.55);backdrop-filter:blur(4px);z-index:5000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border-radius:var(--radius);padding:28px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.modal-title{font-family:var(--font-display);font-size:18px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--text-3);margin-bottom:20px;line-height:1.55}
+.modal-acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.mbtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;border:none;display:flex;align-items:center;justify-content:center;gap:7px}
+.mbtn.outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}.mbtn.outline:hover{background:var(--bg)}
+.mbtn.primary{background:var(--accent);color:#fff}.mbtn.primary:hover{background:#3250d4}
+.mbtn.danger{background:var(--danger);color:#fff}.mbtn.danger:hover{background:#c92335}
+.mbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.modal-option{display:flex;align-items:flex-start;gap:12px;padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;margin-bottom:10px;transition:all .18s}
+.modal-option:hover,.modal-option.selected{border-color:var(--accent);background:var(--accent-soft)}
+.modal-option-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-option-icon svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2}
+.modal-option-info .mo-title{font-size:13px;font-weight:700;color:var(--text)}
+.modal-option-info .mo-desc{font-size:12px;color:var(--text-3);margin-top:3px}
+/* Recipients modal */
+.recip-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.recip-item:last-child{border-bottom:none}
+.ri-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.ri-info{flex:1;min-width:0}
+.ri-name{font-size:13px;font-weight:600;color:var(--text)}
+.ri-email{font-size:11.5px;color:var(--text-3)}
+.ri-date{font-size:11px;color:var(--text-3);white-space:nowrap;flex-shrink:0}
+.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.alert svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.alert.success{background:var(--success-soft);color:var(--success);border:1px solid rgba(6,214,160,.3)}
+.alert.error{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,35,60,.3)}
+/* ── TOAST (comme page abonnements) ── */
+.toast-notif{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.15);font-size:13.5px;font-weight:600;transform:translateY(80px);opacity:0;transition:all .3s ease;max-width:360px;font-family:var(--font-body)}
+.toast-notif.show{transform:translateY(0);opacity:1}
+.toast-notif.success{border-color:var(--success)}
+.toast-notif.success .toast-notif-icon{color:var(--success)}
+.toast-notif.error{border-color:var(--danger)}
+.toast-notif.error .toast-notif-icon{color:var(--danger)}
+.toast-notif-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;display:block}
+
+/* ── RESPONSIVE MOBILE ── */
+@media(max-width:1024px){
+    .card-body{padding:18px}
+}
+@media(max-width:768px){
+    /* Broadcast items: stack vertically */
+    .broadcast-item{flex-direction:column;gap:12px;padding:14px}
+    .bi-actions{width:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:0}
+    .ba-btn{flex:1;justify-content:center;min-width:80px;padding:9px 10px}
+    .bi-img{width:100%;height:160px;object-fit:cover;border-radius:var(--radius-sm)}
+    .bi-icon{display:none}
+    /* Recipient toggle buttons: full width on mobile */
+    .recipient-toggle{flex-direction:column;gap:8px}
+    .rt-btn{width:100%;justify-content:center}
+    /* Send button: full width */
+    .btn-send{width:100%;justify-content:center}
+    /* Card header */
+    .card-header{padding:14px 16px}
+    .card-body{padding:14px}
+    /* Modal */
+    .modal-box{padding:20px 16px;border-radius:var(--radius)}
+    .modal-acts{flex-direction:column}
+    .mbtn{width:100%}
+    /* Toast: full width at bottom */
+    .toast-notif{left:12px;right:12px;bottom:16px;max-width:none}
+}
+@media(max-width:520px){
+    .card{border-radius:var(--radius-sm);margin-bottom:16px}
+    .card-title{font-size:14px}
+    .card-sub{font-size:11px}
+    /* Broadcast list: compact */
+    .bi-title{font-size:13px;white-space:normal;word-break:break-word}
+    .bi-msg{font-size:12px;word-break:break-word;overflow-wrap:break-word}
+    .bi-meta{gap:8px;flex-wrap:wrap}
+    .bi-badge{font-size:11px}
+    .ba-btn{font-size:11.5px;padding:8px 8px}
+    /* Form */
+    .form-group label{font-size:12px}
+    .form-group input[type=text],.form-group textarea{font-size:13px;padding:9px 12px;width:100%;max-width:100%}
+    .form-group textarea{min-height:110px}
+    /* File upload */
+    .file-upload-zone{padding:16px}
+    .file-upload-zone svg{width:22px;height:22px}
+    .file-upload-zone .fuz-label{font-size:12px}
+    /* User list */
+    .user-list{max-height:200px}
+    .ui-name{font-size:12.5px;word-break:break-word}
+    .ui-email{font-size:11px;word-break:break-word}
+    /* Modals */
+    .modal-title{font-size:15px}
+    .modal-sub{font-size:12px}
+    .modal-option{padding:11px}
+    .modal-option-info .mo-title{font-size:12.5px}
+    .modal-option-info .mo-desc{font-size:11.5px}
+    /* Recipients list in modal */
+    .ri-date{display:none}
+    .ri-email{font-size:11px}
+    /* Card: full width, pas de débordement */
+    .card{overflow:hidden;max-width:100%}
+    .bi-body{max-width:100%;overflow:hidden}
+}
+</style>
+</head>
+<body>
+<?php adminSidebar($activePage, $navItems ?? [], $adminInitials, $adminAvatar, $adminName, $adminEmail, $adminId, $totalNotifs); ?>
+<div class="main">
+<?php adminTopbar('Diffusion', 'Administration &rsaquo; Diffusion', $totalNotifs, $adminInitials, $adminAvatar, $adminName); ?>
+<div class="content">
+
+<div id="pageAlert" style="display:none;visibility:hidden;height:0;margin:0;padding:0;overflow:hidden"></div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- FORMULAIRE DE DIFFUSION                    -->
+<!-- ══════════════════════════════════════════ -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-icon blue">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.64a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .85h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0120 16h2.92z"/></svg>
+        </div>
+        <div>
+            <div class="card-title">Nouveau message de diffusion</div>
+            <div class="card-sub">Redigez et envoyez un message par email a vos utilisateurs</div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="form-group">
+            <label>Titre du message *</label>
+            <input type="text" id="msgTitle" placeholder="Ex: Mise a jour importante, Nouvelle fonctionnalite...">
+        </div>
+        <div class="form-group">
+            <label>Contenu du message *</label>
+            <textarea id="msgBody" placeholder="Redigez votre message ici...&#10;&#10;Vous pouvez utiliser du texte simple ou HTML."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Image en piece jointe <span style="font-weight:400;color:var(--text-3)">(optionnel)</span></label>
+            <div class="file-upload-zone" id="dropZone">
+                <input type="file" id="msgImage" accept="image/*" onchange="previewImage(this)">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <div class="fuz-label">Cliquez ou glissez une image ici</div>
+                <div class="fuz-sub">PNG, JPG, WEBP &mdash; max 5 Mo</div>
+            </div>
+            <div id="filePreview">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                    <span style="font-size:12px;font-weight:700;color:var(--text-2)" id="fileName"></span>
+                    <button type="button" onclick="removeImage()" style="font-size:12px;color:var(--danger);background:none;border:none;cursor:pointer;font-weight:700">Supprimer</button>
+                </div>
+                <img id="imgPreviewEl" src="" alt="">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Destinataires *</label>
+            <div class="recipient-toggle">
+                <button type="button" class="rt-btn active" id="btnAll" onclick="setMode('all')">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                    Tous les utilisateurs (<?= count($allUsers) ?>)
+                </button>
+                <button type="button" class="rt-btn" id="btnSelect" onclick="setMode('select')">
+                    <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    Selectionner des utilisateurs
+                </button>
+            </div>
+            <div class="user-select-wrap" id="userSelectWrap">
+                <input type="text" class="user-search" placeholder="Rechercher un utilisateur..." oninput="filterUsers(this.value)">
+                <div class="user-list" id="userList">
+                    <?php foreach ($allUsers as $u): ?>
+                    <div class="user-item" data-id="<?= $u['id'] ?>" data-name="<?= htmlspecialchars(strtolower($u['fullname'])) ?>" data-email="<?= htmlspecialchars(strtolower($u['email'])) ?>" onclick="toggleUser(this)">
+                        <input type="checkbox" value="<?= $u['id'] ?>">
+                        <div class="ui-av"><?= strtoupper(substr($u['fullname']?:$u['email'],0,1)) ?></div>
+                        <div class="ui-info">
+                            <div class="ui-name"><?= htmlspecialchars($u['fullname']?:'—') ?></div>
+                            <div class="ui-email"><?= htmlspecialchars($u['email']) ?></div>
+                        </div>
+                        <div class="ui-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    </div>
+                    <?php endforeach; ?>
+                    <?php if (empty($allUsers)): ?>
+                    <div style="text-align:center;padding:20px;color:var(--text-3);font-size:13px">Aucun utilisateur disponible</div>
+                    <?php endif; ?>
+                </div>
+                <div class="select-counter" id="selectCounter">0 utilisateur(s) selectionne(s)</div>
+            </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn-send" id="btnSend" onclick="sendBroadcast()">
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Envoyer le message
+            </button>
+            <span id="sendStatus" style="font-size:13px;color:var(--text-3)"></span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- LISTE DES DIFFUSIONS ENVOYEES              -->
+<!-- ══════════════════════════════════════════ -->
+<div class="card" id="bcHistory">
+    <div class="card-header">
+        <div class="card-icon green">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div>
+            <div class="card-title">Historique des diffusions</div>
+            <div class="card-sub"><?= count($broadcasts) ?> message(s) envoye(s)</div>
+        </div>
+    </div>
+    <div class="card-body" style="padding:16px">
+        <?php if (empty($broadcasts)): ?>
+        <div class="no-data">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <p>Aucun message de diffusion envoye pour l'instant</p>
+        </div>
+        <?php else: ?>
+        <div id="broadcastList">
+        <?php foreach ($broadcasts as $b): ?>
+        <div class="broadcast-item" id="bc-<?= $b['id'] ?>">
+            <div class="bi-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.64a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .85h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0120 16h2.92z"/></svg></div>
+            <div class="bi-body">
+                <div class="bi-title"><?= htmlspecialchars($b['title']) ?></div>
+                <div class="bi-msg collapsed" id="bimsg-<?= $b['id'] ?>"><?= htmlspecialchars($b['message']) ?></div>
+                <button class="bi-expand" id="biexp-<?= $b['id'] ?>" onclick="toggleBiMsg(<?= $b['id'] ?>)">Voir plus ▾</button>
+                <div class="bi-meta">
+                    <span class="bi-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= (int)$b['recipient_count'] ?> destinataire(s)</span>
+                    <span class="bi-badge"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><?= date('d/m/Y H:i', strtotime($b['created_at'])) ?></span>
+                    <?php if ($b['author_name']): ?><span class="bi-badge">Par <?= htmlspecialchars($b['author_name']) ?></span><?php endif; ?>
+                </div>
+            </div>
+            <?php if ($b['image_path'] && file_exists(ph_public_file($b['image_path']))): ?>
+            <img class="bi-img" src="<?= BASE_PATH ?>/<?= htmlspecialchars($b['image_path']) ?>" alt="">
+            <?php endif; ?>
+            <div class="bi-actions">
+                <button class="ba-btn view" onclick="viewRecipients(<?= $b['id'] ?>, '<?= htmlspecialchars(addslashes($b['title'])) ?>')">
+                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    Voir
+                </button>
+                <button class="ba-btn resend" onclick="openResendModal(<?= $b['id'] ?>, '<?= htmlspecialchars(addslashes($b['title'])) ?>')">
+                    <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+                    Renvoyer
+                </button>
+                <button class="ba-btn delete" onclick="confirmDelete(<?= $b['id'] ?>, '<?= htmlspecialchars(addslashes($b['title'])) ?>')">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                    Supprimer
+                </button>
+            </div>
+        </div>
+        <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+</div><!-- .content -->
+</div><!-- .main -->
+
+<!-- ── MODAL RENVOYER ── -->
+<div class="modal-overlay" id="resendModal">
+    <div class="modal-box">
+        <div class="modal-title" id="resendModalTitle">Renvoyer le message</div>
+        <div class="modal-sub">Comment souhaitez-vous renvoyer ce message de diffusion ?</div>
+        <div class="modal-option selected" id="optSame" onclick="selectResendOption('same')">
+            <div class="modal-option-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <div class="modal-option-info">
+                <div class="mo-title">Memes destinataires</div>
+                <div class="mo-desc">Renvoyer aux memes personnes sans creer un nouveau message en base</div>
+            </div>
+        </div>
+        <div class="modal-option" id="optNew" onclick="selectResendOption('new')">
+            <div class="modal-option-icon"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <div class="modal-option-info">
+                <div class="mo-title">Redefinir les destinataires</div>
+                <div class="mo-desc">Choisir de nouveaux destinataires &mdash; un nouveau message sera cree</div>
+            </div>
+        </div>
+        <!-- Selection de nouveaux destinataires -->
+        <div id="newRecipientsWrap" style="display:none;margin-top:14px">
+            <div style="font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:8px">Selectionner les destinataires</div>
+            <div class="recipient-toggle" style="margin-bottom:10px">
+                <button type="button" class="rt-btn active" id="rResendBtnAll" onclick="setResendMode('all')">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    Tous (<?= count($allUsers) ?>)
+                </button>
+                <button type="button" class="rt-btn" id="rResendBtnSelect" onclick="setResendMode('select')">
+                    <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    Selectionner
+                </button>
+            </div>
+            <div id="resendUserListWrap" style="display:none">
+                <input type="text" class="user-search" placeholder="Rechercher..." oninput="filterResendUsers(this.value)" style="margin-bottom:8px">
+                <div class="user-list" id="resendUserList">
+                    <?php foreach ($allUsers as $u): ?>
+                    <div class="user-item" data-id="<?= $u['id'] ?>" data-name="<?= htmlspecialchars(strtolower($u['fullname'])) ?>" data-email="<?= htmlspecialchars(strtolower($u['email'])) ?>" onclick="toggleResendUser(this)">
+                        <div class="ui-av"><?= strtoupper(substr($u['fullname']?:$u['email'],0,1)) ?></div>
+                        <div class="ui-info"><div class="ui-name"><?= htmlspecialchars($u['fullname']?:'—') ?></div><div class="ui-email"><?= htmlspecialchars($u['email']) ?></div></div>
+                        <div class="ui-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <div class="select-counter" id="resendCounter">0 selectionne(s)</div>
+            </div>
+        </div>
+        <div class="modal-acts">
+            <button class="mbtn outline" onclick="closeModal('resendModal')">Annuler</button>
+            <button class="mbtn primary" onclick="doResend()">
+                <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+                Renvoyer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MODAL DESTINATAIRES ── -->
+<div class="modal-overlay" id="recipientsModal">
+    <div class="modal-box">
+        <div class="modal-title" id="recipientsModalTitle">Destinataires</div>
+        <div class="modal-sub" id="recipientsModalSub"></div>
+        <div id="recipientsList" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 14px">
+            <div style="text-align:center;padding:20px;color:var(--text-3)">Chargement...</div>
+        </div>
+        <div class="modal-acts">
+            <button class="mbtn outline" onclick="closeModal('recipientsModal')">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MODAL SUPPRESSION ── -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-box">
+        <div style="text-align:center;margin-bottom:18px">
+            <div style="width:52px;height:52px;border-radius:14px;background:var(--danger-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+                <svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:var(--danger);fill:none;stroke-width:2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </div>
+            <div class="modal-title" id="deleteModalTitle">Supprimer ce message ?</div>
+            <div class="modal-sub">Cette action est irreversible. Le message et la liste de ses destinataires seront definitivement supprimes.</div>
+        </div>
+        <div class="modal-acts">
+            <button class="mbtn outline" onclick="closeModal('deleteModal')">Annuler</button>
+            <button class="mbtn danger" onclick="doDelete()">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+
+<?php adminFooterScripts(); ?>
+<script>
+// ── État global ────────────────────────────────────────────────
+let recipientMode = 'all';   // 'all' | 'select'
+
+// ── Expand/collapse message de diffusion ──────────────────────
+function toggleBiMsg(id) {
+    const el  = document.getElementById('bimsg-' + id);
+    const btn = document.getElementById('biexp-' + id);
+    if (!el || !btn) return;
+    const collapsed = el.classList.contains('collapsed');
+    el.classList.toggle('collapsed', !collapsed);
+    btn.textContent = collapsed ? 'Voir moins ▴' : 'Voir plus ▾';
+}
+
+// Initialiser les boutons "Voir plus" uniquement si le texte est tronqué
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.bi-msg.collapsed').forEach(function(el) {
+        // scrollHeight > clientHeight = texte tronqué
+        if (el.scrollHeight > el.clientHeight + 4) {
+            const id = el.id.replace('bimsg-', '');
+            const btn = document.getElementById('biexp-' + id);
+            if (btn) btn.classList.add('visible');
+        }
+    });
+});
+let resendMode    = 'all';
+let currentResendId  = null;
+let currentDeleteId  = null;
+let resendOption  = 'same';  // 'same' | 'new'
+
+// ── Mode destinataires (formulaire principal) ──────────────────
+function setMode(mode) {
+    recipientMode = mode;
+    document.getElementById('btnAll').classList.toggle('active', mode==='all');
+    document.getElementById('btnSelect').classList.toggle('active', mode==='select');
+    document.getElementById('userSelectWrap').classList.toggle('show', mode==='select');
+}
+
+function toggleUser(el) {
+    el.classList.toggle('selected');
+    const cb = el.querySelector('input');
+    if (cb) cb.checked = el.classList.contains('selected');
+    updateCounter();
+}
+
+function updateCounter() {
+    const n = document.querySelectorAll('#userList .user-item.selected').length;
+    document.getElementById('selectCounter').textContent = n + ' utilisateur(s) selectionne(s)';
+}
+
+function filterUsers(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('#userList .user-item').forEach(el => {
+        const match = el.dataset.name.includes(q) || el.dataset.email.includes(q);
+        el.style.display = match ? '' : 'none';
+    });
+}
+
+// ── Aperçu image ──────────────────────────────────────────────
+function previewImage(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    document.getElementById('fileName').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('imgPreviewEl').src = e.target.result;
+        document.getElementById('filePreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImage() {
+    document.getElementById('msgImage').value = '';
+    document.getElementById('filePreview').style.display = 'none';
+    document.getElementById('imgPreviewEl').src = '';
+}
+
+// ── Envoi ─────────────────────────────────────────────────────
+async function sendBroadcast() {
+    const title = document.getElementById('msgTitle').value.trim();
+    const body  = document.getElementById('msgBody').value.trim();
+    if (!title || !body) { showAlert('Veuillez remplir le titre et le message.','error'); return; }
+
+    let userIds = [];
+    if (recipientMode === 'all') {
+        userIds = <?= json_encode(array_column($allUsers,'id')) ?>;
+    } else {
+        document.querySelectorAll('#userList .user-item.selected').forEach(el => userIds.push(parseInt(el.dataset.id)));
+        if (userIds.length === 0) { showAlert('Veuillez selectionner au moins un destinataire.','error'); return; }
+    }
+
+    const btn = document.getElementById('btnSend');
+    btn.disabled = true;
+    document.getElementById('sendStatus').textContent = 'Envoi en cours...';
+
+    const fd = new FormData();
+    fd.append('title', title);
+    fd.append('message', body);
+    fd.append('user_ids', JSON.stringify(userIds));
+    const imgFile = document.getElementById('msgImage').files[0];
+    if (imgFile) fd.append('image', imgFile);
+
+    try {
+        const r = await fetch(BASE_PATH+'/api/admin/diffusion/send', {method:'POST', body:fd});
+        const d = await r.json();
+        if (d.success) {
+            showAlert(d.message || 'Message envoye avec succes.','success');
+            document.getElementById('msgTitle').value = '';
+            document.getElementById('msgBody').value = '';
+            removeImage();
+            phLiveSwap(['#bcHistory']);
+        } else {
+            showAlert(d.message || 'Erreur lors de l\'envoi.','error');
+        }
+    } catch(e) { showAlert('Erreur reseau.','error'); }
+
+    btn.disabled = false;
+    document.getElementById('sendStatus').textContent = '';
+}
+
+// ── Voir les destinataires ────────────────────────────────────
+async function viewRecipients(id, title) {
+    document.getElementById('recipientsModalTitle').textContent = 'Destinataires : ' + title;
+    document.getElementById('recipientsList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-3)">Chargement...</div>';
+    document.getElementById('recipientsModal').classList.add('open');
+    try {
+        const r = await fetch(BASE_PATH+'/api/admin/diffusion/recipients?id='+id);
+        const d = await r.json();
+        const list = document.getElementById('recipientsList');
+        if (!d.recipients || d.recipients.length===0) {
+            list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-3);font-size:13px">Aucun destinataire enregistre</div>';
+            document.getElementById('recipientsModalSub').textContent = '0 destinataire';
+            return;
+        }
+        document.getElementById('recipientsModalSub').textContent = d.recipients.length + ' destinataire(s)';
+        list.innerHTML = d.recipients.map(r2 => `
+            <div class="recip-item">
+                <div class="ri-av">${r2.initial}</div>
+                <div class="ri-info"><div class="ri-name">${r2.fullname||'—'}</div><div class="ri-email">${r2.email}</div></div>
+                <div class="ri-date">${r2.sent_at}</div>
+            </div>
+        `).join('');
+    } catch(e) { document.getElementById('recipientsList').innerHTML = '<div style="padding:20px;color:var(--danger)">Erreur de chargement</div>'; }
+}
+
+// ── Renvoyer ─────────────────────────────────────────────────
+function openResendModal(id, title) {
+    currentResendId = id;
+    document.getElementById('resendModalTitle').textContent = 'Renvoyer : ' + title;
+    selectResendOption('same');
+    setResendMode('all');
+    document.querySelectorAll('#resendUserList .user-item').forEach(el=>el.classList.remove('selected'));
+    document.getElementById('resendModal').classList.add('open');
+}
+
+function selectResendOption(opt) {
+    resendOption = opt;
+    document.getElementById('optSame').classList.toggle('selected', opt==='same');
+    document.getElementById('optNew').classList.toggle('selected', opt==='new');
+    document.getElementById('newRecipientsWrap').style.display = opt==='new' ? 'block' : 'none';
+}
+
+function setResendMode(mode) {
+    resendMode = mode;
+    document.getElementById('rResendBtnAll').classList.toggle('active', mode==='all');
+    document.getElementById('rResendBtnSelect').classList.toggle('active', mode==='select');
+    document.getElementById('resendUserListWrap').style.display = mode==='select' ? 'block' : 'none';
+}
+
+function toggleResendUser(el) {
+    el.classList.toggle('selected');
+    const n = document.querySelectorAll('#resendUserList .user-item.selected').length;
+    document.getElementById('resendCounter').textContent = n + ' selectionne(s)';
+}
+
+function filterResendUsers(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('#resendUserList .user-item').forEach(el => {
+        el.style.display = (el.dataset.name.includes(q)||el.dataset.email.includes(q)) ? '' : 'none';
+    });
+}
+
+async function doResend() {
+    let userIds = null;
+    if (resendOption === 'new') {
+        if (resendMode === 'all') {
+            userIds = <?= json_encode(array_column($allUsers,'id')) ?>;
+        } else {
+            userIds = [];
+            document.querySelectorAll('#resendUserList .user-item.selected').forEach(el=>userIds.push(parseInt(el.dataset.id)));
+            if (userIds.length===0) { showAlert('Selectionnez au moins un destinataire.','error'); return; }
+        }
+    }
+    const fd = new FormData();
+    fd.append('broadcast_id', currentResendId);
+    fd.append('option', resendOption);
+    if (userIds !== null) fd.append('user_ids', JSON.stringify(userIds));
+
+    closeModal('resendModal');
+    document.getElementById('sendStatus').textContent = 'Renvoi en cours...';
+    try {
+        const r = await fetch(BASE_PATH+'/api/admin/diffusion/resend', {method:'POST',body:fd});
+        const d = await r.json();
+        showAlert(d.message || (d.success?'Renvoye avec succes.':'Erreur.'),'success');
+        phLiveSwap(['#bcHistory']);
+    } catch(e) { showAlert('Erreur reseau.','error'); }
+    document.getElementById('sendStatus').textContent = '';
+}
+
+// ── Supprimer ─────────────────────────────────────────────────
+function confirmDelete(id, title) {
+    currentDeleteId = id;
+    document.getElementById('deleteModalTitle').textContent = 'Supprimer "' + title + '" ?';
+    document.getElementById('deleteModal').classList.add('open');
+}
+
+async function doDelete() {
+    closeModal('deleteModal');
+    try {
+        const fd = new FormData(); fd.append('broadcast_id', currentDeleteId);
+        const r = await fetch(BASE_PATH+'/api/admin/diffusion/delete', {method:'POST',body:fd});
+        const d = await r.json();
+        if (d.success) {
+            const el = document.getElementById('bc-'+currentDeleteId);
+            if (el) el.remove();
+            showAlert('Message supprime avec succes.','success');
+        } else { showAlert(d.message||'Erreur.','error'); }
+    } catch(e) { showAlert('Erreur reseau.','error'); }
+}
+
+// ── Utilitaires ───────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showAlert(msg, type) {
+    const t = document.getElementById('diffusion-toast');
+    const icon = document.getElementById('diffusion-toast-icon');
+    document.getElementById('diffusion-toast-msg').textContent = msg;
+    t.className = 'toast-notif ' + type;
+    icon.innerHTML = type === 'success'
+        ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+// Fermer les modals en cliquant en dehors
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+});
+</script>
+
+<!-- Toast notification (bas-droite, comme page abonnements) -->
+<div class="toast-notif" id="diffusion-toast">
+    <div class="toast-notif-icon" id="diffusion-toast-icon"></div>
+    <span id="diffusion-toast-msg"></span>
+</div>
+<form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+</body>
+</html>

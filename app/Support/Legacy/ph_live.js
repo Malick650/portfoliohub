@@ -1,0 +1,297 @@
+(function(){
+  if (window.PH_LIVE) return;
+  var busy = false, pending = false, listeners = [];
+
+  /* ───────── 1) Zones data-live : mise à jour sans recharger ───────── */
+  function refresh(){
+    var regs = document.querySelectorAll('[data-live]');
+    if (!regs.length) return Promise.resolve(false);
+    // Une mise à jour demandée pendant une autre n'est plus perdue : elle est rejouée juste après.
+    if (busy) { pending = true; return Promise.resolve(false); }
+    busy = true;
+    return fetch(location.pathname + location.search, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest','X-PH-Live':'1','Accept':'text/html'}})
+      .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+      .then(function(html){
+        var doc = new DOMParser().parseFromString(html, 'text/html'), changed = false;
+        regs.forEach(function(el){
+          var id = el.getAttribute('data-live'), nu = doc.querySelector('[data-live="'+id+'"]');
+          if (!nu || nu.innerHTML === el.innerHTML) return;
+          var a = document.activeElement;
+          if (a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+          el.innerHTML = nu.innerHTML; changed = true;
+          el.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{id:id}}));
+        });
+        return changed;
+      })
+      .catch(function(){ return false; })
+      .then(function(v){ busy = false; if (pending) { pending = false; setTimeout(refresh, 50); } return v; });
+  }
+
+  /* ───────── 2) Canal entre onglets (instantané, même navigateur) ───────── */
+  var chan = null;
+  try { chan = new BroadcastChannel('ph-live'); } catch(e){}
+  function dispatchMsg(m){ listeners.forEach(function(f){ try{ f(m||{}); }catch(e){} }); }
+  if (chan) chan.onmessage = function(e){ dispatchMsg(e.data); };
+  window.addEventListener('storage', function(e){
+    if (e.key === 'ph-live-msg' && e.newValue) { try { dispatchMsg(JSON.parse(e.newValue)); } catch(x){} }
+  });
+  function broadcast(m){
+    m = m || {}; m.t = Date.now();
+    try { if (chan) chan.postMessage(m); } catch(e){}
+    try { localStorage.setItem('ph-live-msg', JSON.stringify(m)); } catch(e){}
+  }
+  function onMessage(f){ listeners.push(f); }
+  onMessage(function(m){ if (m.kind === 'offres' || m.kind === 'portfolio' || m.kind === 'cv' || m.kind === 'lettre') refresh(); });
+
+  /* ───────── 3) Surveillance d'une zone (offres d'emploi) ───────── */
+  function watch(o){
+    var last = null, n = 0, every = o.every || 10, impEvery = o.importEvery || 60;
+    var perImp = Math.max(1, Math.round(impEvery / every));
+    function tick(){
+      if (document.hidden) return;
+      var sep = o.url.indexOf('?') > -1 ? '&' : '?';
+      var url = o.url + (n++ % perImp === 0 ? sep + 'imp=1' : '');
+      fetch(url, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest'}})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (!d || !d.success) return;
+          var ch = (last !== null && d.v !== last) || d.nouvelles > 0;
+          last = d.v; if (ch) refresh();
+        }).catch(function(){});
+    }
+    tick(); setInterval(tick, every * 1000);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) tick(); });
+    onMessage(function(m){ if (m.kind === 'offres') tick(); });
+  }
+
+  /* ───────── 4) Page ouverte dans un autre onglet (portfolio / CV / aperçu) ───────── */
+  var SKIP = {SCRIPT:1, NOSCRIPT:1, LINK:1, META:1, TITLE:1, TEMPLATE:1};
+  function kids(n){
+    return Array.prototype.filter.call(n.childNodes, function(c){
+      return c.nodeType === 1 || (c.nodeType === 3 && c.data.trim() !== '');
+    });
+  }
+  function classMerge(b, n, l){
+    var bs = (b.getAttribute('class')||'').split(/\s+/).filter(Boolean), ns = (n.getAttribute('class')||'').split(/\s+/).filter(Boolean);
+    var cur = (l.getAttribute('class')||'').split(/\s+/).filter(Boolean);
+    bs.forEach(function(c){ if (ns.indexOf(c) < 0) { var i = cur.indexOf(c); if (i > -1) cur.splice(i, 1); } });   // retirées côté serveur
+    ns.forEach(function(c){ if (bs.indexOf(c) < 0 && cur.indexOf(c) < 0) cur.push(c); });                           // ajoutées côté serveur
+    var v = cur.join(' '); if (v !== (l.getAttribute('class')||'')) { if (v) l.setAttribute('class', v); else l.removeAttribute('class'); }
+    // les classes ajoutées par le JavaScript de la page (animations…) sont conservées
+  }
+  function attrs(b, n, l){
+    var seen = {};
+    Array.prototype.forEach.call(n.attributes, function(a){
+      seen[a.name] = 1;
+      if (a.name === 'class') return classMerge(b, n, l);
+      if (b.getAttribute(a.name) !== a.value && l.getAttribute(a.name) !== a.value) l.setAttribute(a.name, a.value);
+    });
+    Array.prototype.forEach.call(b.attributes, function(a){
+      if (!seen[a.name] && a.name !== 'class' && l.hasAttribute(a.name)) l.removeAttribute(a.name);
+    });
+    if (!n.hasAttribute('class') && b.hasAttribute('class')) classMerge(b, n, l);
+  }
+  /* Fusion à trois : b = version serveur précédente, n = nouvelle version serveur, l = page affichée */
+  function patch(b, n, l){
+    if (!l) return;
+    if (b.nodeType !== n.nodeType || (b.nodeType === 1 && b.tagName !== n.tagName) || (l.nodeType !== n.nodeType)) {
+      if (l.parentNode && !(n.nodeType === 1 && SKIP[n.tagName])) l.parentNode.replaceChild(document.importNode(n, true), l);
+      return;
+    }
+    if (n.nodeType === 3) { if (b.data !== n.data) l.data = n.data; return; }
+    if (n.nodeType !== 1 || SKIP[n.tagName]) return;
+    if (n.tagName === 'STYLE') { if (b.textContent !== n.textContent) l.textContent = n.textContent; return; }
+    attrs(b, n, l);
+    var bk = kids(b), nk = kids(n), lk = kids(l);
+    if (bk.length === nk.length && lk.length === bk.length) {
+      for (var i = 0; i < nk.length; i++) patch(bk[i], nk[i], lk[i]);
+    } else if (b.innerHTML !== n.innerHTML) {
+      var keep = Array.prototype.filter.call(l.childNodes, function(c){ return c.nodeType === 1 && c.tagName === 'SCRIPT'; });
+      while (l.firstChild) l.removeChild(l.firstChild);
+      Array.prototype.forEach.call(n.childNodes, function(c){ if (!(c.nodeType === 1 && c.tagName === 'SCRIPT')) l.appendChild(document.importNode(c, true)); });
+      keep.forEach(function(s){ l.appendChild(s); });
+    }
+  }
+  function patchDocument(base, nd){
+    var y = window.scrollY;
+    // styles du <head> (couleurs, modèle…)
+    var bs = base.head.querySelectorAll('style'), ns = nd.head.querySelectorAll('style'), ls = document.head.querySelectorAll('style');
+    if (bs.length === ns.length && ls.length >= ns.length) {
+      var off = ls.length - ns.length;   // styles ajoutés par des scripts : on aligne par la fin
+      for (var i = 0; i < ns.length; i++) if (bs[i].textContent !== ns[i].textContent) ls[off + i].textContent = ns[i].textContent;
+    }
+    if (nd.title && nd.title !== document.title) document.title = nd.title;
+    attrs(base.documentElement, nd.documentElement, document.documentElement);
+    attrs(base.body, nd.body, document.body);
+    var bk = kids(base.body), nk = kids(nd.body), lk = kids(document.body);
+    if (bk.length === nk.length && lk.length >= bk.length) {
+      // le JavaScript de la page peut avoir ajouté des éléments : on repère les nôtres par leur position d'origine
+      var map = [], j = 0;
+      lk.forEach(function(el){ if (j < bk.length && el.tagName === bk[j].tagName) { map.push(el); j++; } });
+      if (map.length === bk.length) { for (var k = 0; k < nk.length; k++) patch(bk[k], nk[k], map[k]); }
+    }
+    window.scrollTo(0, y);
+    document.dispatchEvent(new CustomEvent('ph:livepatched'));
+  }
+  function initDoc(){
+    var p = location.pathname, m = p.match(/^(.*)\/(portfolio|portfolio-preview|cv)\/([^\/?#]+)\/?$/), im = p.match(/^(.*)\/utilisateur\/cv\/(\d+)\/preview\/?$/);
+    if (!m && !im) return;
+    // Lien public (portfolio / CV) : actif pour TOUS les visiteurs ; l'aperçu par identifiant exige une session.
+    if (im && !window.__PH_AUTH) return;
+    var basePath = m ? m[1] : im[1], kind = m ? (m[2] === 'cv' ? 'cv' : 'portfolio') : 'cv';
+    var slug = m ? decodeURIComponent(m[3]) : '', id = im ? im[2] : '';
+    var lastV = null, base = null, busy = false, started = false, timer = null, lastChange = Date.now();
+    function vurl(){ return basePath + '/api/live/version?k=' + kind + (slug ? '&s=' + encodeURIComponent(slug) : '&i=' + id); }
+    function getV(){ return fetch(vurl(), {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }); }
+    function getDoc(){
+      return fetch(location.href, {credentials:'same-origin', cache:'no-store', headers:{'X-PH-Live':'1','Accept':'text/html'}})
+        .then(function(r){ return r.text().then(function(h){ return {ok: r.ok, status: r.status, doc: new DOMParser().parseFromString(h, 'text/html')}; }); });
+    }
+    /* Rythme : 3 s juste après un changement, puis 6 s, puis 15 s si rien ne bouge (ménage le serveur avec beaucoup de visiteurs). */
+    function delay(){ var idle = Date.now() - lastChange; return idle < 60000 ? 3000 : (idle < 300000 ? 6000 : 15000); }
+    function schedule(){ clearTimeout(timer); timer = setTimeout(check, delay()); }
+    function wake(){ lastChange = Date.now(); setTimeout(check, 150); }
+    function check(){
+      if (!started || busy || lastV === null || document.hidden) { schedule(); return; }
+      busy = true;
+      getV().then(function(d){
+        if (!d || !d.success || d.v === lastV) { busy = false; schedule(); return; }
+        return getDoc().then(function(r){
+          lastV = d.v; lastChange = Date.now();
+          // La page est devenue indisponible (bloquée, dépubliée, supprimée) ou vient de redevenir disponible :
+          // la mise en page est entièrement différente, on recharge une seule fois.
+          if (!r.ok || base === null) { busy = false; location.reload(); return; }
+          try { patchDocument(base, r.doc); } catch(e){ if (window.console) console.warn('live patch', e); }
+          base = r.doc; busy = false; schedule();
+        });
+      }).catch(function(){ busy = false; schedule(); });
+    }
+    Promise.all([getV(), getDoc()]).then(function(r){
+      if (r[0] && r[0].success) lastV = r[0].v;
+      base = r[1].ok ? r[1].doc : null;   // page « indisponible » : pas de fusion possible, on rechargera dès qu'elle change
+      started = true; schedule();
+    }).catch(function(){});
+    onMessage(function(msg){
+      if (msg.kind !== kind) return;
+      // le lien public a changé (nom modifié) : on suit le nouveau lien sans recharger
+      if (slug && msg.old && msg.slug && msg.old === slug && msg.slug !== msg.old) {
+        slug = msg.slug;
+        try { history.replaceState(null, '', p.replace(/[^\/]+\/?$/, encodeURIComponent(slug))); } catch(e){}
+      }
+      wake();
+    });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) wake(); });
+    window.addEventListener('focus', wake);
+    window.addEventListener('online', wake);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDoc); else initDoc();
+
+
+  /* ───────── 5) Rafraîchissement ciblé (ajouté à la migration Laravel) ─────────
+     PH_LIVE.swap(['#liste', '.stats'], {url}) : récupère la page (ou l'URL donnée), remplace le contenu des zones
+     indiquées, sans recharger la page ni perdre l'état du JavaScript. Retourne {changed, doc, html}. */
+  function swap(selectors, opt){
+    opt = opt || {};
+    var url = opt.url || (location.pathname + location.search);
+    return fetch(url, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest','X-PH-Live':'1','Accept':'text/html'}})
+      .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+      .then(function(html){
+        var doc = new DOMParser().parseFromString(html, 'text/html'), changed = false;
+        (selectors || []).forEach(function(sel){
+          var olds = document.querySelectorAll(sel), news = doc.querySelectorAll(sel);
+          olds.forEach(function(el, i){
+            var nu = news[i]; if (!nu || nu.innerHTML === el.innerHTML) return;
+            var a = document.activeElement;
+            if (!opt.force && a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+            el.innerHTML = nu.innerHTML; changed = true;
+            el.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{selector:sel}}));
+          });
+        });
+        return {changed: changed, doc: doc, html: html};
+      });
+  }
+
+
+  /* ───────── 6) Formulaires envoyés sur place (ajouté à la migration Laravel) ─────────
+     <form method="POST" data-ph-ajax data-ph-regions=".content">  : le formulaire est envoyé en arrière-plan,
+     la réponse remplace seulement les zones indiquées (onglet actif conservé) ; aucun rechargement de page. */
+  function tabState(root){
+    var st = {panels: [], tabs: []};
+    root.querySelectorAll('.tab-panel').forEach(function(el, i){ if (el.classList.contains('active')) st.panels.push(i); });
+    root.querySelectorAll('.stab, .tab-btn, .tab').forEach(function(el, i){ if (el.classList.contains('active')) st.tabs.push(i); });
+    return st;
+  }
+  function restoreTabs(root, st){
+    var panels = root.querySelectorAll('.tab-panel'), tabs = root.querySelectorAll('.stab, .tab-btn, .tab');
+    if (st.panels.length) { panels.forEach(function(el, i){ el.classList.toggle('active', st.panels.indexOf(i) > -1); }); }
+    if (st.tabs.length) { tabs.forEach(function(el, i){ el.classList.toggle('active', st.tabs.indexOf(i) > -1); }); }
+  }
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if (!f || !f.matches || !f.matches('form[data-ph-ajax]')) return;
+    e.preventDefault();
+    var fd = new FormData(f);
+    if (e.submitter && e.submitter.name) fd.append(e.submitter.name, e.submitter.value);
+    var btn = e.submitter || f.querySelector('button[type=submit],button:not([type])');
+    if (btn) btn.disabled = true;
+    fetch(f.getAttribute('action') || (location.pathname + location.search), {method:'POST', body:fd, credentials:'same-origin', headers:{'X-Requested-With':'XMLHttpRequest','X-PH-Live':'1','Accept':'text/html'}})
+      .then(function(r){ return r.text(); })
+      .then(function(html){
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        (f.getAttribute('data-ph-regions') || '.content').split(',').forEach(function(sel){
+          sel = sel.trim();
+          var o = document.querySelector(sel), n = doc.querySelector(sel);
+          if (!o || !n) return;
+          var st = tabState(o);
+          o.innerHTML = n.innerHTML;
+          restoreTabs(o, st);
+          if (f.hasAttribute('data-ph-scripts')) o.querySelectorAll('script').forEach(runScript);
+          o.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{selector:sel}}));
+        });
+        if (f.hasAttribute('data-ph-scripts')) doc.querySelectorAll('script[data-ph-rerun]').forEach(function(old){ var sc = document.createElement('script'); sc.textContent = old.textContent; document.body.appendChild(sc); document.body.removeChild(sc); });
+        if (typeof window.phAfterAjax === 'function') window.phAfterAjax(f);
+      })
+      .catch(function(){ f.removeAttribute('data-ph-ajax'); f.submit(); })
+      .then(function(){ if (btn && document.contains(btn)) btn.disabled = false; });
+  });
+
+
+  /* ───────── 7) Navigation douce (ajouté à la migration Laravel) ─────────
+     PH_LIVE.softNav(url, {regions:['.content']}) : charge la page demandée en arrière-plan, remplace les zones indiquées,
+     ré-exécute leurs scripts (graphiques…) et ceux marqués data-ph-rerun, met à jour l'adresse (pushState) — sans rechargement. */
+  function runScript(old){
+    var s = document.createElement('script');
+    if (old.src) s.src = old.src; else s.textContent = old.textContent;
+    (old.parentNode || document.body).replaceChild(s, old);
+  }
+  function applyDoc(doc, regions, exec){
+    regions.forEach(function(sel){
+      var o = document.querySelector(sel), n = doc.querySelector(sel);
+      if (!o || !n) throw new Error('zone ' + sel);
+      var st = tabState(o);
+      o.innerHTML = n.innerHTML;
+      restoreTabs(o, st);
+      if (exec) o.querySelectorAll('script').forEach(runScript);
+      o.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{selector:sel}}));
+    });
+    if (exec) doc.querySelectorAll('script[data-ph-rerun]').forEach(function(old){
+      var s = document.createElement('script'); s.textContent = old.textContent; document.body.appendChild(s); document.body.removeChild(s);
+    });
+    if (doc.title) document.title = doc.title;
+  }
+  function softNav(url, opt){
+    opt = opt || {};
+    return fetch(url, {credentials:'same-origin', cache:'no-store', headers:{'X-Requested-With':'XMLHttpRequest','X-PH-Live':'1','Accept':'text/html'}})
+      .then(function(r){ if (!r.ok) throw new Error('http'); return r.text(); })
+      .then(function(html){
+        applyDoc(new DOMParser().parseFromString(html, 'text/html'), opt.regions || ['.content'], opt.scripts !== false);
+        if (opt.push !== false) history.pushState({phSoft:1}, '', url);
+      })
+      .catch(function(){ location.href = url; });
+  }
+
+  window.addEventListener('pageshow', function(e){ if (e.persisted) location.reload(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+  window.phLiveSwap = function(sels, opt){ var o = {force: true}; for (var k in (opt||{})) o[k] = opt[k]; return swap(sels, o).catch(function(){ location.reload(); }); };
+  window.PH_LIVE = {softNav: softNav, applyDoc: applyDoc, swap: swap, refresh: refresh, watch: watch, broadcast: broadcast, onMessage: onMessage, _patchDocument: patchDocument};
+})();
