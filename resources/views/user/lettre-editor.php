@@ -15,6 +15,13 @@
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-toast.css?v=<?= $__ver('css/ph-toast.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/cv-list.css?v=<?= $__ver('css/cv-list.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/letter-editor.css?v=<?= $__ver('css/letter-editor.css') ?>">
+<link rel="stylesheet" href="<?= $__base ?>/css/signature-pad.css?v=<?= $__ver('css/signature-pad.css') ?>">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="<?= $__base ?>/fonts/signature/dancing-script.woff2">
+<style>
+@font-face{font-family:'Dancing Script';font-weight:100 900;font-display:swap;src:url(<?= $__base ?>/fonts/signature/dancing-script.woff2) format('woff2')}
+@font-face{font-family:'Great Vibes';font-weight:100 900;font-display:swap;src:url(<?= $__base ?>/fonts/signature/great-vibes.woff2) format('woff2')}
+@font-face{font-family:'Kaushan Script';font-weight:100 900;font-display:swap;src:url(<?= $__base ?>/fonts/signature/kaushan-script.woff2) format('woff2')}
+</style>
 </head>
 <body class="cv-page lt-editor-page">
 <?php
@@ -96,6 +103,7 @@ $__boot = [
   }, 2500);
 })();
 </script>
+<script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-editor.js?v=<?= $__ver('js/letter/letter-editor.js') ?>"></script>
 </body>
 </html>

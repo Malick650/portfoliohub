@@ -1178,7 +1178,7 @@ group('Lettres de motivation — contenu, modèles, assistant IA, liste (#33/#37
     eq(mb_strlen($x['objet']), 200, 'objet borné à 200 caractères');
     eq($x['body'], "Bonjour\n\nSuite", 'corps : balises et script retirés, 3 sauts de ligne de suite ramenés à 2');
     ok(str_contains($C::normalize(['body' => '&lt;i&gt; reste du texte'])['body'], '<i>'), 'corps : une balise écrite en toutes lettres reste du TEXTE (échappée à l\'affichage)');
-    eq($x['signature'], ['mode' => 'texte', 'text' => 'A', 'font' => 'dancing'], 'signature : mode et police inconnus → valeurs par défaut');
+    eq($x['signature'], ['mode' => 'texte', 'image' => '', 'text' => 'A', 'font' => 'dancing'], 'signature : mode et police inconnus → valeurs par défaut');
     eq(mb_strlen($x['ctx']['annonce']), $C::MAX_ANNONCE, 'annonce bornée à ' . $C::MAX_ANNONCE . ' caractères');
     eq(mb_strlen($C::normalize(['body' => str_repeat('b', 9000)])['body']), $C::MAX_BODY, 'corps borné à ' . $C::MAX_BODY . ' caractères');
     eq($C::lang('EN-us'), 'en', 'langue : « EN-us » → en');
@@ -1459,7 +1459,7 @@ group('Éditeur de lettre — formulaire, aperçu en direct, droits, sécurité 
     ok(str_contains($n, 'id="leDockTpl"') && str_contains($n, 'id="leDockPrev"') && str_contains($n, 'Voir la lettre') && str_contains($n, 'Modèles'), 'éditeur : « Modèles » et « Voir la lettre » pour le téléphone');
     ok(str_contains($n, 'id="leUndoAll"') && str_contains($n, 'id="leRedoAll"') && str_contains($n, 'id="leLangBtn"') && str_contains($n, 'id="leMore"'), 'éditeur : annuler / rétablir, langue et ⋮ dans la barre du haut');
     ok(str_contains($n, 'id="lePrevErr"') && str_contains($n, 'id="leOvCv"') && str_contains($n, 'id="leOvOffer"') && str_contains($n, 'id="leOvName"') && str_contains($n, 'id="leOvConfirm"') && str_contains($n, 'id="leCfYes"'), 'éditeur : fenêtres CV, offre, renommer et confirmation (vider une rubrique) + message d\'erreur d\'aperçu');
-    foreach (['sender.prenom', 'sender.poste', 'sender.photo', 'sender.cp', 'sender.nom', 'sender.email', 'sender.telephone', 'sender.ville', 'sender.adresse', 'recipient.nom', 'recipient.fonction', 'recipient.entreprise', 'recipient.adresse', 'recipient.ville', 'lieu', 'date', 'objet', 'salutation', 'body', 'closing', 'signature.text', 'pj', 'ctx.poste', 'ctx.entreprise', 'ctx.annonce'] as $path) {
+    foreach (['sender.prenom', 'sender.poste', 'sender.photo', 'sender.cp', 'sender.nom', 'sender.email', 'sender.telephone', 'sender.ville', 'sender.adresse', 'recipient.nom', 'recipient.fonction', 'recipient.entreprise', 'recipient.adresse', 'recipient.ville', 'lieu', 'date', 'objet', 'salutation', 'body', 'closing', 'signature.image', 'pj', 'ctx.poste', 'ctx.entreprise', 'ctx.annonce'] as $path) {
         ok(str_contains($n, 'data-f="' . $path . '"'), "éditeur : champ « $path » présent");
     }
     ok(str_contains($n, 'Awa Koné') && str_contains($n, 'srcdoc="') && str_contains($n, 'id="lePrevA"') && str_contains($n, 'id="lePrevB"'), 'éditeur : feuille déjà rendue par le serveur dans l\'iframe (visible sans attendre le script)');

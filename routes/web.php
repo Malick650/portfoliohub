@@ -107,13 +107,13 @@ Route::middleware(['auth', 'throttle:api'])->group(function () {
     Route::get('/utilisateur/lettres/{id}/preview', [User\LetterController::class, 'preview'])->whereNumber('id')->name('lettres.preview');
     Route::get('/utilisateur/lettres/{id}/print', [User\LetterController::class, 'print'])->whereNumber('id')->name('lettres.print');
     Route::post('/api/utilisateur/lettres/create', [User\LetterApiController::class, 'create'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
-    Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':128']);
+    Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
     Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 'photo'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':1024']);
     Route::get('/api/utilisateur/lettres/offres', [User\LetterApiController::class, 'offers'])->middleware('throttle:60,1');
     Route::get('/api/utilisateur/lettres/offres/{id}', [User\LetterApiController::class, 'offer'])->whereNumber('id')->middleware('throttle:60,1');
     Route::get('/api/utilisateur/lettres/cv/{id}', [User\LetterApiController::class, 'cv'])->whereNumber('id')->middleware('throttle:60,1');
-    Route::post('/api/utilisateur/lettres/{id}/save', [User\LetterApiController::class, 'save'])->whereNumber('id')->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':128']);
+    Route::post('/api/utilisateur/lettres/{id}/save', [User\LetterApiController::class, 'save'])->whereNumber('id')->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
     Route::post('/api/utilisateur/lettres/{id}/rename', [User\LetterApiController::class, 'rename'])->whereNumber('id')->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/lettres/{id}/duplicate', [User\LetterApiController::class, 'duplicate'])->whereNumber('id')->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/lettres/{id}/delete', [User\LetterApiController::class, 'destroy'])->whereNumber('id')->middleware(['throttle:30,1', \App\Http\Middleware\LimitRequestSize::class.':16']);

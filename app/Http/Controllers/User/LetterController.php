@@ -69,7 +69,7 @@ class LetterController extends Controller
             'readOnly' => ! $this->letters->canEdit($acc),
             'cvChoices' => $this->letters->cvChoices($user),
             'letterTemplates' => LetterTemplates::TEMPLATES,
-            'letterFonts' => LetterTemplates::FONTS,
+            'letterFonts' => LetterTemplates::fonts(),
             'letterAccents' => LetterTemplates::ACCENTS,
             'letterLangs' => LetterContent::LANGS,
             'signatureFonts' => LetterContent::SIGNATURE_FONTS,

@@ -36,7 +36,8 @@ $lh = max(LT::LH_MIN, min(LT::LH_MAX, (float) ($D['lh'] ?? 1.5)));
 $marginKey = isset(LT::MARGINS[$D['margin'] ?? '']) ? (string) $D['margin'] : 'm';
 $alignKey = isset(LT::ALIGNS[$D['align'] ?? '']) ? (string) $D['align'] : 'left';
 $pageKey = isset(LT::PAGES[$D['page'] ?? '']) ? (string) $D['page'] : 'a4';
-$sigMode = ($C['signature']['mode'] ?? 'texte') === 'aucune' ? 'aucune' : 'texte';
+$sigMode = in_array($C['signature']['mode'] ?? 'texte', ['aucune', 'image'], true) ? $C['signature']['mode'] : 'texte';
+$sigImage = $sigMode === 'image' ? (string) ($C['signature']['image'] ?? '') : '';
 $cvId = (int) ($L['cv_id'] ?? 0);
 $cvSel = null;
 foreach ((array) $cvChoices as $cv) {
@@ -57,6 +58,7 @@ $__i = [
     'cv' => '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>',
     'job' => '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>',
     'chev' => '<polyline points="6 9 12 15 18 9"/>',
+    'pen' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     'more' => '<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>',
     'cloud' => '<path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>',
     'tpl' => '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>',
@@ -219,9 +221,6 @@ $__langCode = strtoupper((string) $L['langue']);
                 <section class="le-sec" data-sec="contenu" aria-labelledby="leH-contenu">
                     <?= $__head('contenu', 'Contenu', 'Objet, texte, formule de politesse et signature', false) ?>
                     <div class="le-sec-b" id="leB-contenu" hidden>
-                        <?php if (! $ro): ?>
-                            <p class="le-hint-ai" id="leHintAi"><?= $__svg('spark', 18) ?><span>Écrivez votre texte vous-même, ou laissez l'assistant proposer deux versions à partir du poste, de l'entreprise et de votre CV.</span><button type="button" class="le-x" id="leHintX" aria-label="Masquer ce conseil"><?= $__svg('x', 16) ?></button></p>
-                        <?php endif; ?>
                         <div class="le-grid2">
                             <?= $__in('lieu', 'Lieu', 100, ['placeholder' => 'Cotonou']) ?>
                             <?= $__in('date', 'Date', 10, ['type' => 'date']) ?>
@@ -238,7 +237,7 @@ $__langCode = strtoupper((string) $L['langue']);
                                 <button type="button" class="le-fmt-b" data-fmt="h" title="Titre : une ligne en gras mise en avant" aria-label="Titre"><?= $__svg('heading', 16) ?></button>
                                 <button type="button" class="le-fmt-b" data-fmt="ul" title="Liste à puces : une puce par ligne" aria-label="Liste à puces"><?= $__svg('list', 16) ?></button>
                                 <button type="button" class="le-fmt-b" data-fmt="ol" title="Liste numérotée : un numéro par ligne" aria-label="Liste numérotée"><?= $__svg('listnum', 16) ?></button>
-                                <span class="le-fmt-t">Sélectionnez du texte (mots ou lignes), puis choisissez la mise en forme</span>
+                                <button type="button" class="le-fmt-ai" id="leAiBtn" title="Proposer un texte à partir de l'offre et du CV choisis en haut"><?= $__svg('spark', 16) ?><span>Suggestions de l'IA</span></button>
                             </div>
                         <?php endif; ?>
                         <div class="le-meta">
@@ -246,50 +245,25 @@ $__langCode = strtoupper((string) $L['langue']);
                             <?php if (! $ro): ?><button type="button" class="le-link" id="leUndo" hidden><?= $__svg('undo', 14) ?><span>Revenir au texte précédent</span></button><?php endif; ?>
                         </div>
 
-                        <?php if (! $ro): ?>
-                            <details class="le-ai" id="leAi"<?= $__v('body') === '' ? ' open' : '' ?>>
-                                <summary class="le-ai-h"><?= $__svg('spark', 18) ?><span><b>Assistant de rédaction</b><small>Propose 2 versions du texte à partir du poste, de l'entreprise et de votre CV</small></span><?= $__svg('chev', 18) ?></summary>
-                                <div class="le-ai-b">
-                                    <div class="le-grid2">
-                                        <?= $__in('ctx.poste', 'Poste visé', 160, ['placeholder' => 'Développeuse web']) ?>
-                                        <?= $__in('ctx.entreprise', 'Entreprise', 140) ?>
-                                    </div>
-                                    <label class="le-f" for="lf-ctx-annonce"><span class="le-l">Annonce (facultatif)</span>
-                                        <textarea class="le-in le-ta le-ta--sm" id="lf-ctx-annonce" data-f="ctx.annonce" rows="4" maxlength="<?= (int) $maxAnnonce ?>" placeholder="Collez ici le texte de l'offre : l'assistant s'en inspire. Il n'est jamais affiché dans votre lettre."><?= $__e($__v('ctx.annonce')) ?></textarea>
-                                    </label>
-                                    <p class="le-hint" id="leAiCv">CV utilisé : aucun. Choisissez-en un avec « Sélectionner un CV » pour une lettre qui vous ressemble.</p>
-                                    <div class="le-tones" role="radiogroup" aria-label="Ton de la lettre">
-                                        <?php foreach (['professionnel' => 'Professionnel', 'dynamique' => 'Dynamique', 'chaleureux' => 'Chaleureux', 'concis' => 'Concis'] as $k => $n): ?>
-                                            <label class="le-tone"><input type="radio" name="leTone" value="<?= $k ?>" class="le-sr"<?= $k === 'professionnel' ? ' checked' : '' ?>><span><?= $__e($n) ?></span></label>
-                                        <?php endforeach; ?>
-                                    </div>
-                                    <button type="button" class="le-cta" id="leAiGo"><?= $__svg('spark', 18) ?><span>Rédiger avec l'assistant</span></button>
-                                    <p class="le-ai-err" id="leAiErr" role="alert" hidden></p>
-                                    <div class="le-ai-out" id="leAiOut" hidden></div>
-                                </div>
-                            </details>
-                        <?php endif; ?>
+                        <!-- Contexte de l'IA (rempli par « Sélectionner une offre ») : jamais affiché dans la lettre ; gardé pour l'enregistrement. -->
+                        <input type="hidden" data-f="ctx.poste" id="lf-ctx-poste" value="<?= $__e($__v('ctx.poste')) ?>">
+                        <input type="hidden" data-f="ctx.entreprise" id="lf-ctx-entreprise" value="<?= $__e($__v('ctx.entreprise')) ?>">
+                        <textarea hidden data-f="ctx.annonce" id="lf-ctx-annonce" maxlength="<?= (int) $maxAnnonce ?>"<?= $__ro ?>><?= $__e($__v('ctx.annonce')) ?></textarea>
 
                         <div class="le-grid2">
                             <?= $__in('closing', 'Formule de politesse', 240, ['wide' => true]) ?>
                         </div>
 
-                        <!-- Signature : aperçu + menu ⋮ (Modifier · Supprimer) -->
+                        <!-- Signature : comme le CV — libellé + ⋮ (Modifier · Supprimer), cadre gris → fenêtre Dessiner / Taper / Importer (public/js/signature-pad.js) -->
                         <div class="le-sigblock" id="leSigBlock" data-mode="<?= $__e($sigMode) ?>">
                             <div class="le-sig-h">
                                 <span class="le-l">Signature</span>
-                                <?php if (! $ro): ?><button type="button" class="le-sq" id="leSigMore" data-menu="sig" aria-haspopup="menu" aria-expanded="false" title="Plus d’actions" aria-label="Plus d’actions : signature"><?= $__svg('more', 18) ?></button><?php endif; ?>
+                                <?php if (! $ro): ?><button type="button" class="le-sq" id="leSigMore" data-menu="sig" aria-haspopup="menu" aria-expanded="false" title="Options de la signature" aria-label="Options de la signature"<?= $sigMode === 'aucune' ? ' hidden' : '' ?>><?= $__svg('more', 18) ?></button><?php endif; ?>
                             </div>
-                            <div class="le-sig-prev" id="leSigPrev"><span class="le-sigs" id="leSigSample"><?= $__e($__sigText !== '' ? $__sigText : 'Votre nom') ?></span></div>
-                            <p class="le-sig-none" id="leSigNone"><span>Aucune signature</span><?php if (! $ro): ?><button type="button" class="le-link" id="leSigAdd"><?= $__svg('plus', 14) ?><span>Ajouter une signature</span></button><?php endif; ?></p>
-                            <div class="le-sig-edit" id="leSigEdit" hidden>
-                                <?= $__in('signature.text', 'Nom signé', 80, ['placeholder' => 'Par défaut : votre nom']) ?>
-                                <div class="le-sigfonts" role="radiogroup" aria-label="Style de signature">
-                                    <?php foreach ($signatureFonts as $k => $name): ?>
-                                        <label class="le-sigf"><input type="radio" name="leSigFont" value="<?= $__e($k) ?>" class="le-sr"<?= ($C['signature']['font'] ?? 'dancing') === $k ? ' checked' : '' ?><?= $__dis ?>><span class="le-sigs" data-sigfont="<?= $__e($k) ?>" style="font-family:'<?= $__e($name) ?>',cursive"><?= $__e($__sigText !== '' ? $__sigText : 'Votre nom') ?></span></label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
+                            <input type="hidden" data-f="signature.image" id="lf-signature-image" value="<?= $__e($sigImage) ?>">
+                            <button type="button" class="le-sigbox" id="leSigBox" aria-label="<?= $sigImage !== '' ? 'Modifier la signature' : 'Ajouter une signature' ?>"<?= $__dis ?>>
+                                <?php if ($sigImage !== ''): ?><img alt="Signature" src="<?= $__e($sigImage) ?>"><?php else: ?><?= $__svg('pen', 24) ?><?php endif; ?>
+                            </button>
                         </div>
                         <div class="le-grid2">
                             <?= $__in('pj', 'Pièce jointe annoncée', 80, ['wide' => true, 'placeholder' => 'CV']) ?>

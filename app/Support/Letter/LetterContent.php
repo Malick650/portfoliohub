@@ -15,7 +15,7 @@ namespace App\Support\Letter;
  *   recipient { entreprise, nom (personne à contacter), fonction, adresse, cp, ville }  destinataire
  *   lieu, date (AAAA-MM-JJ)                                  « Cotonou, le 7 décembre 2026 »
  *   objet, salutation, body (paragraphes séparés par une ligne vide ; **gras**, *italique*, listes « - » / « 1. » et titres « ## » admis), closing
- *   signature { mode: 'texte'|'aucune', text, font: 'dancing'|'vibes'|'kaushan' }
+ *   signature { mode: 'image'|'texte'|'aucune', image (PNG data-URI), text, font: 'dancing'|'vibes'|'kaushan' }
  *   pj        pièce jointe annoncée (ex. « CV ») ; '' = aucune
  *   ctx       { poste, entreprise, annonce, offre }          contexte donné à l'assistant IA (jamais affiché dans la lettre) ;
  *             `offre` = intitulé de l'offre choisie dans « Sélectionner une offre » (sert à réafficher le bouton au rechargement)
@@ -74,7 +74,7 @@ final class LetterContent
             'salutation' => $t['salutation'],
             'body' => '',
             'closing' => $t['closing'],
-            'signature' => ['mode' => 'texte', 'text' => '', 'font' => 'dancing'],
+            'signature' => ['mode' => 'aucune', 'image' => '', 'text' => '', 'font' => 'dancing'],
             'pj' => '',
             'ctx' => ['poste' => '', 'entreprise' => '', 'annonce' => '', 'offre' => ''],
         ];
@@ -112,11 +112,7 @@ final class LetterContent
             'salutation' => $s($in['salutation'] ?? $d['salutation'], 120),
             'body' => self::paragraphs($in['body'] ?? '', self::MAX_BODY),
             'closing' => $s($in['closing'] ?? $d['closing'], 240),
-            'signature' => [
-                'mode' => ($sig['mode'] ?? '') === 'aucune' ? 'aucune' : 'texte',
-                'text' => $s($sig['text'] ?? '', 80),
-                'font' => isset(self::SIGNATURE_FONTS[$sig['font'] ?? '']) ? $sig['font'] : 'dancing',
-            ],
+            'signature' => self::signature($sig, $s),
             'pj' => $s($in['pj'] ?? '', 80),
             'ctx' => [
                 'poste' => $s(is_array($in['ctx'] ?? null) ? ($in['ctx']['poste'] ?? '') : '', 160),
@@ -127,6 +123,25 @@ final class LetterContent
         ];
 
         return $out;
+    }
+
+    /**
+     * Signature : `image` = PNG dessiné / tapé / importé dans la fenêtre « Signature » (même contrôle que pour les CV :
+     * PNG réellement décodable, 1200 × 600 px et 150 Ko au plus) ; `texte` = nom écrit dans une police manuscrite (anciennes lettres) ; `aucune`.
+     */
+    private static function signature(array $sig, callable $s): array
+    {
+        $image = \App\Support\Cv\CvSections::cleanSignature($sig['image'] ?? null) ?? '';
+        $mode = (string) ($sig['mode'] ?? '');
+        // « image » sans image valide → aucune signature ; « texte » reste lu pour les lettres créées avant la fenêtre « Signature ».
+        $mode = $mode === 'image' ? ($image !== '' ? 'image' : 'aucune') : ($mode === 'aucune' ? 'aucune' : 'texte');
+
+        return [
+            'mode' => $mode,
+            'image' => $mode === 'image' ? $image : '',
+            'text' => $s($sig['text'] ?? '', 80),
+            'font' => isset(self::SIGNATURE_FONTS[$sig['font'] ?? '']) ? $sig['font'] : 'dancing',
+        ];
     }
 
     /** Nom complet de l'expéditeur : « Prénom Nom » (ou le seul `nom` d'une ancienne lettre). */

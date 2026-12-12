@@ -20,6 +20,18 @@
 
 ---
 
+## 12/12/2026 — Lettres : création directe, polices des CV, signature comme le CV, bouton « Suggestions de l'IA »
+
+- **Créer** (liste des lettres) ouvre directement le formulaire d'une lettre vide : plus de fenêtre de choix (`public/js/letter/letter-list.js`).
+- **Polices** : `LetterTemplates::fonts()` = les 3 polices d'origine + la liste des CV (`config/cv_studio.php`) ; la page de la lettre charge la police Google si besoin.
+- **Signature** : même fenêtre que le CV (Dessiner / Taper / Importer, 3 couleurs, 3 polices) dans un module autonome `public/js/signature-pad.js` + `public/css/signature-pad.css` ;
+  cadre gris 256 × 128 + ⋮ (Modifier / Supprimer). Donnée `signature {mode:image, image}` validée par `CvSections::cleanSignature` ; les anciennes signatures « texte » restent lues.
+  Nouvelles lettres : aucune signature par défaut. Taille max. des requêtes enregistrer / aperçu portée à 384 Ko.
+- **IA** : le bloc « Assistant de rédaction » est retiré ; un bouton « Suggestions de l'IA » à droite de la barre de mise en forme utilise l'offre et / ou le CV choisis en haut (2 propositions, remplacer ou ajouter, retour arrière).
+- Tests : PHP 1349 / 0, JS 10 / 10. Non vérifié sur le site local (l'utilisateur teste lui-même).
+
+---
+
 ## 12/12/2026 — Lot E : type d'expérience (Stage…) et changement de colonne visible
 
 - **Demande** : fusionner « Stages » dans « Expériences » avec un champ Type ; rendre visible le déplacement d'une section vers l'autre colonne.
