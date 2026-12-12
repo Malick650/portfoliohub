@@ -159,7 +159,7 @@ html:root { --sidebar-w: var(--phs-w); }
 @media (max-width: 1024px) {
   /* Hauteur réservée en bas de page = barre (66) + 6 de respiration. Les pages (support, toasts, bouton « + ») s'y réfèrent.
      (Lot A, 12/12/2026) La barre est collée au bas de l'écran et opaque : plus de texte visible dessous ni autour. */
-  :root { --phs-bar-h: 72px; }
+  :root { --phs-bar-h: 64px; }
   .phs { display: none; }
   .mobile-toggle, .sidebar-overlay { display: none !important; }   /* plus de menu hamburger */
   html body { padding-bottom: calc(var(--phs-bar-h) + env(safe-area-inset-bottom, 0px)); }
@@ -177,7 +177,7 @@ html:root { --sidebar-w: var(--phs-w); }
     --phs-pad: clamp(18px, 5.6vw, 44px);              /* marge intérieure gauche/droite : ~20 % d'un onglet + le rayon du coin, pour que la bosse du 1er / dernier onglet tienne dans la pilule */
     --cell: calc((100% - 2 * var(--phs-pad)) / var(--n));   /* largeur d'un onglet (en % de la pilule : à n'utiliser que dans left / width / right des enfants positionnés) */
     --phs-bump: 1.4;                                  /* largeur de la bosse = 1,4 onglet : les épaules débordent un peu sur les voisins, au ras du bas */
-    --phs-pill-h: 66px;
+    --phs-pill-h: 58px;
     --phs-slide: .42s; --phs-slide-ease: cubic-bezier(.4, 1.1, .45, 1);   /* léger « rebond » à l'arrivée */
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 300;
     display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
@@ -232,6 +232,8 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-bar.is-none .phs-arch { opacity: 0; }
   .phs-bar.is-none .phs-line--l { width: 100%; }
   .phs-bar.is-none .phs-line--r { left: 100%; }
+  /* Plus de courbe au-dessus de l'onglet actif ni de ligne lumineuse : elles prenaient trop de hauteur (demande de l'utilisateur). */
+  .phs-arch, .phs-lines { display: none !important; }
 
   .phs-tab {
     position: relative; z-index: 1;

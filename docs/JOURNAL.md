@@ -20,6 +20,12 @@
 
 ---
 
+## 12/12/2026 — Téléphone : barre du bas sans courbe, moins haute
+
+- `ph-sidebar.css` : la courbe lumineuse au-dessus de l'onglet actif et la ligne du bas sont retirées ; barre de 66 à 58 px (espace réservé 72 → 64 px). Décalages du CV Studio alignés (`cv-studio.css`).
+
+---
+
 ## 12/12/2026 — Lettres : onglet « Importer un CV » ; la formule de politesse termine le texte proposé par l'IA
 
 - Fenêtre du CV : onglets « Mes CV » / « Importer un CV » (PDF, DOCX, TXT, 5 Mo). `POST /api/utilisateur/lettres/cv-import` → `App\Support\Letter\CvFileText` : texte lu, fichier NON conservé.
