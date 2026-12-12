@@ -54,6 +54,7 @@ PHCvStudio.define('sections', function (Studio) {
   var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 
   var MORE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+  var COLS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13 12h5m-2-2 2 2-2 2"/></svg>';
   var GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
 
   var byKey = {};
@@ -144,7 +145,20 @@ PHCvStudio.define('sections', function (Studio) {
     g.grip = U.el('span', { class: 'cvs-acc-grip', title: 'Glisser pour déplacer la section', 'aria-hidden': 'true', html: GRIP });
     g.more = U.el('button', { type: 'button', class: 'cvs-acc-more', 'aria-label': U.tr('Options de {0}', [U.tr(g.def.label)]), 'aria-haspopup': 'menu', 'aria-expanded': 'false', html: MORE });
     g.btn = U.el('button', { type: 'button', class: 'cvs-acc-btn', 'aria-label': U.tr('Déplier {0}', [U.tr(g.def.label)]), 'aria-expanded': 'false' });
-    g.tools = U.el('span', { class: 'cvs-acc-tools' }, [g.more, g.btn]);
+    // Bouton visible « Changer de colonne » (même effet que l'option du menu ⋮) : seulement si le modèle a deux colonnes.
+    g.col = U.el('button', { type: 'button', class: 'cvs-acc-col', html: COLS });
+    g.col.appendChild(U.el('span', { text: U.tr('Changer de colonne') }));
+    g.col.hidden = true;
+    g.col.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var so = Studio.secopts, k = menuKey(g);
+      if (!so || !so.canSide(k)) { return; }
+      var toSide = !so.isSide(k);
+      so.set(k, { side: toSide });
+      syncCol(g);
+      if (U.toast) { U.toast(U.tr(toSide ? 'Section placée dans la barre latérale' : 'Section placée dans la colonne principale')); }
+    });
+    g.tools = U.el('span', { class: 'cvs-acc-tools' }, [g.col, g.more, g.btn]);
     // Pastille « Masquée » (option « Masquer la section » du menu ⋮) : la ligne reste modifiable, mais n'apparaît pas dans le CV.
     g.badge = U.el('span', { class: 'cvs-badge', text: 'Masquée', title: 'Cette section n’apparaît pas dans le CV' });
     g.badge.hidden = true;
@@ -165,6 +179,16 @@ PHCvStudio.define('sections', function (Studio) {
     g.grip.addEventListener('pointerdown', function (e) { startDrag(g, e); });
     syncTitle(g);
     syncBadge(g);
+  }
+
+  /** Montre le bouton « Changer de colonne » si le modèle le permet, avec une bulle qui dit où ira la section. */
+  function syncCol(g) {
+    if (!g.col) { return; }
+    var so = Studio.secopts, k = menuKey(g), ok = false, side = false;
+    try { ok = !!(so && so.canSide(k)); side = ok && so.isSide(k); } catch (e) { ok = false; }
+    g.col.hidden = !ok;
+    var tip = U.tr(side ? 'Mettre dans la colonne principale' : 'Mettre dans la barre latérale');
+    g.col.title = tip; g.col.setAttribute('aria-label', tip);
   }
 
   /** Montre / cache la pastille « Masquée » d'après l'état du module « secopts ». */
@@ -402,7 +426,8 @@ PHCvStudio.define('sections', function (Studio) {
   // Mise à jour du « + » quand on ajoute / supprime des éléments.
   Studio.bus.on('form:changed', function () { built.forEach(refreshButton); built.forEach(syncBadge); });
   Studio.bus.on('i18n:changed', function () { built.forEach(refreshButton); });   // aria-label composés (« Déplier {0} »…) dans la nouvelle langue
-  Studio.bus.on('secopts:restored', function () { built.forEach(syncBadge); });
+  Studio.bus.on('secopts:restored', function () { built.forEach(syncBadge); built.forEach(syncCol); });
+  ['preview:rendered', 'template:changed', 'secopts:changed'].forEach(function (ev) { Studio.bus.on(ev, function () { built.forEach(syncCol); }); });
 
   /**
    * Efface le contenu d'une section (liste : toutes les entrées ; profil : le texte). Renvoie false si la section

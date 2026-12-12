@@ -227,6 +227,12 @@ body.cv-editor-mode .cvs-acc-btn svg{width:16px;height:16px;transition:transform
 body.cv-editor-mode .cvs-acc-head.is-open .cvs-acc-btn svg{transform:rotate(180deg)}
 body.cv-editor-mode .cvs-acc-head.is-empty{opacity:.55}
 body.cv-editor-mode .cvs-acc-head:not(.is-open) .cvs-acc-more{display:none}
+/* Bouton « Changer de colonne » (modèles à deux colonnes) : visible quand la section est ouverte */
+body.cv-editor-mode .cvs-acc-col{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--border-card);border-radius:9px;background:#fff;color:var(--text);font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s}
+body.cv-editor-mode .cvs-acc-col svg{width:16px;height:16px;flex:none}
+body.cv-editor-mode .cvs-acc-col:hover{border-color:var(--accent,#2563eb);background:#f5f8ff}
+body.cv-editor-mode .cvs-acc-col[hidden],body.cv-editor-mode .cvs-acc-head:not(.is-open) .cvs-acc-col{display:none}
+@media (max-width:480px){body.cv-editor-mode .cvs-acc-col span{display:none}body.cv-editor-mode .cvs-acc-col{width:36px;padding:0;justify-content:center}}
 body.cv-editor-mode .cvs-acc-more.is-open{border-color:var(--accent,#2563eb);box-shadow:0 0 0 1px var(--accent,#2563eb)}
 body.cv-editor-mode .cvs-acc-rename{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid var(--accent,#2563eb);border-radius:8px;background:#fff;font-family:inherit;font-weight:600;font-size:1rem;color:var(--text)}
 body.cv-editor-mode .cvs-acc-title{min-width:0}
