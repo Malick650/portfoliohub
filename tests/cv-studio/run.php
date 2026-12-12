@@ -1878,6 +1878,62 @@ group('Lot E — type d\'expérience et changement de colonne (12/12/2026)', fun
     ok(str_contains($cvv, 'window.cvsLayout = cvsLayout;'), 'disposition du modèle exposée : option « barre latérale » et bouton de colonne disponibles');
 });
 
+group('Moteur d\'offres et page API (13/12/2026)', function () {
+    $E = \App\Services\Jobs\JobSearchEngine::class;
+    if (! \Illuminate\Support\Facades\Schema::hasTable('job_offers')) {
+        (require dirname(__DIR__, 2) . '/database/migrations/2026_11_07_000013_create_job_offers_table.php')->up();
+    }
+    if (! \Illuminate\Support\Facades\Schema::hasTable('job_user_actions')) {
+        foreach (glob(dirname(__DIR__, 2) . '/database/migrations/*job_user_actions*') as $jm) { (require $jm)->up(); }
+    }
+    foreach (['2026_12_13_000001_create_api_keys_table', '2026_12_13_000002_job_search_engine'] as $mig) {
+        (require dirname(__DIR__, 2) . '/database/migrations/' . $mig . '.php')->up();
+    }
+    ok(\Illuminate\Support\Facades\Schema::hasTable('api_keys') && \Illuminate\Support\Facades\Schema::hasTable('job_sites') && \Illuminate\Support\Facades\Schema::hasColumn('job_offers', 'pays'), 'tables api_keys, job_searches, job_sites, api_usage_daily et colonnes de job_offers créées');
+    eq($E::country('ci'), 'CI', 'pays : code reconnu');
+    eq($E::country('xx'), 'BJ', 'pays inconnu : Bénin par défaut');
+    eq($E::postedDate('il y a 3 jours'), date('Y-m-d', time() - 3 * 86400), 'date de publication : « il y a 3 jours »');
+    eq($E::postedDate('2 weeks ago'), date('Y-m-d', time() - 14 * 86400), 'date de publication : anglais, semaines');
+    eq($E::domain('https://www.emploi.bj/offre/12'), 'emploi.bj', 'domaine du site d\'origine (sans www)');
+    ok(in_array('technicien reseau', $E::variants('administrateur réseau'), true), 'variantes : « administrateur réseau » → « technicien réseau »');
+
+    // Clé SerpApi : chiffrée, fin seule affichée
+    $add = \App\Services\ApiKeyStore::add('serpapi', 'Test', str_repeat('a', 60) . 'WXYZ', 250, 2);
+    $row = \Illuminate\Support\Facades\DB::table('api_keys')->first();
+    ok($add['success'] && $row->key_hint === 'WXYZ' && ! str_contains((string) $row->key_enc, 'aaaa'), 'clé enregistrée chiffrée, 4 derniers caractères seuls en clair');
+    ok(! \App\Services\ApiKeyStore::add('serpapi', 'x', 'court')['success'], 'clé trop courte refusée');
+
+    // Collecte : Google Jobs (BJ) puis Google Search (découverte) ; offres enregistrées une fois, sites ajoutés au répertoire
+    \Illuminate\Support\Facades\Http::fake([
+        'serpapi.com/search.json?*engine=google_jobs*' => \Illuminate\Support\Facades\Http::response(['jobs_results' => [
+            ['title' => 'Comptable confirmé', 'company_name' => 'SOBEBRA', 'location' => 'Cotonou', 'description' => 'Tenue de la comptabilité.', 'job_id' => 'j1',
+                'detected_extensions' => ['posted_at' => 'il y a 2 jours', 'schedule_type' => 'À plein temps'], 'apply_options' => [['title' => 'emploi.bj', 'link' => 'https://www.emploi.bj/o/1']]],
+            ['title' => 'Assistant comptable', 'company_name' => 'Ecobank', 'location' => 'Cotonou', 'job_id' => 'j2', 'apply_options' => [['link' => 'https://emploi.bj/o/2']]],
+        ], 'serpapi_pagination' => ['next_page_token' => 'TOKEN2']]),
+        'serpapi.com/search.json?*engine=google*' => \Illuminate\Support\Facades\Http::response(['organic_results' => [
+            ['title' => 'Recrutement d\'un comptable - Novojob', 'link' => 'https://www.novojob.com/benin/offre/9', 'snippet' => 'Cabinet recrute un comptable à Cotonou.'],
+        ]]),
+    ]);
+    $c = $E::collect('Comptable', '', 'BJ');
+    $s = \Illuminate\Support\Facades\DB::table('job_searches')->first();
+    ok($c['called'] && $c['added'] === 3 && $s->next_token === 'TOKEN2', 'collecte : 2 offres Google Jobs + 1 offre Google Search, jeton de page suivante gardé');
+    ok(\Illuminate\Support\Facades\DB::table('job_sites')->where(['domain' => 'emploi.bj', 'pays' => 'BJ', 'statut' => 'actif'])->exists(), 'répertoire : emploi.bj (2 offres) devient « actif » pour le Bénin');
+    ok(! $E::collect('comptable', '', 'BJ')['called'], 'même recherche moins de 12 h après : aucun appel payant (cache)');
+    $r = $E::search('comptable', '', 'BJ');
+    ok($r['total'] === 3 && $r['offers'][0]['lien'] !== '' && ! $r['stale'], 'recherche locale immédiate : 3 offres avec lien vers le site d\'origine');
+    eq($E::search('comptable', '', 'CI')['total'], 0, 'autre pays (Côte d\'Ivoire) : les offres du Bénin ne s\'affichent pas');
+    ok($E::search('comptable', '', 'CI')['stale'], 'autre pays : collecte proposée pour ce pays');
+    eq((int) \Illuminate\Support\Facades\DB::table('api_usage_daily')->value('calls'), 2, 'usage du jour compté (2 appels)');
+    $c2 = $E::collect('comptable', 'Abidjan', 'CI');
+    ok($c2['called'] === false, 'plafond de 2 appels par jour atteint : plus d\'appel');
+
+    $root = dirname(__DIR__, 2);
+    $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
+    ok(str_contains($page, 'id="jsPays"') && str_contains($page, "API + 'collecte'") && str_contains($page, 'id="jsDrVoir"'), 'page : choix du pays, collecte en arrière-plan, panneau de détail avec « Voir l\'offre »');
+    $admin = (string) file_get_contents($root . '/app/Legacy/admin_api.php');
+    ok(str_contains($admin, "requireAdminPerm('settings')") && str_contains($admin, 'data-tab="serpapi"'), 'administration : page API réservée au super-admin, onglet SerpApi');
+});
+
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";
 

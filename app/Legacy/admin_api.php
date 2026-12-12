@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             isset($in['quota']) ? (int) $in['quota'] : null, isset($in['cap']) ? (int) $in['cap'] : null),
         'toggle' => ['success' => ApiKeyStore::toggle($id), 'message' => 'Statut modifié.'],
         'delete' => ['success' => ApiKeyStore::delete($id), 'message' => 'Clé supprimée.'],
-        'test' => ApiKeyStore::test($id),
+        'test' => ApiKeyStore::test($id, (string) ($in['provider'] ?? '')),
         default => ['success' => false, 'message' => 'Action inconnue.'],
     };
     if ($out['success'] && in_array($act, ['add', 'toggle', 'delete'], true)) {
@@ -42,7 +42,12 @@ $keys = [];
 foreach (ApiKeyStore::PROVIDERS as $p => $label) {
     $keys[$p] = ApiKeyStore::list($p);
 }
-$envOpenRouter = (string) env('OPENROUTER_API_KEY', '') !== '';
+$envHints = [];
+foreach (array_keys(ApiKeyStore::PROVIDERS) as $p) {
+    $ek = ApiKeyStore::envKey($p);
+    $envHints[$p] = $ek !== '' ? substr($ek, -4) : '';
+}
+$envOpenRouter = $envHints['openrouter'] !== '';
 $payments = (new \App\Services\KeyManager())->paymentRows();
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $help = [
@@ -147,6 +152,7 @@ $help = [
 <script>
 (function () {
   var KEYS = <?= json_encode($keys, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var ENV = <?= json_encode($envHints, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function post(body) {
     return fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
@@ -154,8 +160,9 @@ $help = [
   }
   function render(p) {
     var box = document.querySelector('[data-list="' + p + '"]'), list = KEYS[p] || [];
-    if (!list.length) { box.innerHTML = '<p class="api-empty">Aucune clé enregistrée.</p>'; return; }
-    box.innerHTML = list.map(function (k) {
+    var envRow = ENV[p] ? '<div class="api-row" data-id="0"><div class="nm"><b>Clé du fichier .env</b><small>…' + esc(ENV[p]) + (list.some(function (k) { return k.active; }) ? ' · non utilisée (une clé ci-dessous est active)' : ' · utilisée tant qu’aucune clé n’est ajoutée ici') + '</small></div><button type="button" class="api-btn" data-act="test">Tester</button><p class="api-msg"></p></div>' : '';
+    if (!list.length) { box.innerHTML = envRow || '<p class="api-empty">Aucune clé enregistrée.</p>'; return; }
+    box.innerHTML = envRow + list.map(function (k) {
       var meta = '…' + esc(k.hint) + (k.monthly_quota ? ' · ' + k.monthly_quota + ' recherches/mois' : '') + (k.daily_cap ? ' · ' + k.daily_cap + '/jour' : '');
       return '<div class="api-row" data-id="' + k.id + '"><div class="nm"><b>' + esc(k.label) + '</b><small>' + meta + '</small></div>'
         + '<span class="api-badge' + (k.active ? '' : ' off') + '">' + (k.active ? 'Active' : 'Désactivée') + '</span>'

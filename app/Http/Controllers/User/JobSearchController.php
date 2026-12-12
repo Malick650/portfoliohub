@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Services\Jobs\JobSearchEngine;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Recherche d'offres de la page « Offres d'emploi » :
+ *  GET  /api/utilisateur/offres/recherche?q=&lieu=&pays=&page=  → base locale, réponse immédiate (+ stale : collecte utile)
+ *  POST /api/utilisateur/offres/collecte  { q, lieu, pays }      → SerpApi (Google Jobs + répertoire de sites), puis base locale à jour
+ *  GET  /api/utilisateur/offres/enregistrees                     → offres marquées d'une étoile
+ */
+class JobSearchController extends Controller
+{
+    private function args(Request $r): array
+    {
+        return [mb_substr(trim((string) $r->input('q', '')), 0, 120), mb_substr(trim((string) $r->input('lieu', '')), 0, 80),
+            JobSearchEngine::country((string) $r->input('pays', 'BJ'))];
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        [$q, $lieu, $pays] = $this->args($request);
+        $page = max(1, min(50, (int) $request->input('page', 1)));
+
+        return response()->json(['success' => true] + JobSearchEngine::search($q, $lieu, $pays, $page, (int) $request->user()->id));
+    }
+
+    public function collect(Request $request): JsonResponse
+    {
+        [$q, $lieu, $pays] = $this->args($request);
+        $c = JobSearchEngine::collect($q, $lieu, $pays);
+
+        return response()->json(['success' => true, 'collect' => $c] + JobSearchEngine::search($q, $lieu, $pays, 1, (int) $request->user()->id));
+    }
+
+    public function saved(Request $request): JsonResponse
+    {
+        return response()->json(['success' => true, 'offers' => JobSearchEngine::saved((int) $request->user()->id)]);
+    }
+}

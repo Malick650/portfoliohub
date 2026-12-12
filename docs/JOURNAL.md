@@ -20,6 +20,19 @@
 
 ---
 
+## 13/12/2026 — Offres d'emploi : moteur de recherche (base locale + SerpApi) et nouvelle page utilisateur
+
+- Page `/utilisateur/offres-emploi` refaite sur le modèle des moteurs d'offres (cv.fr/app/jobs inspecté) : « Emploi recherché », « Lieu », pays, filtres Publié / Type de poste / Lieu de travail, cartes (logo ou initiale, résumé, lieu, contrat, ancienneté, étoile), panneau de détail avec « Sauvegarder » et « Voir l'offre » (site d'origine), « Offres sauvegardées ».
+- `App\Services\Jobs\JobSearchEngine` (spécification du moteur d'offres, phase 1) : la base locale répond tout de suite (mots + métiers de la même famille), puis la collecte SerpApi tourne en arrière-plan et complète la liste sans recharger.
+  Google Jobs (`gl` = pays) puis Google Search sur le répertoire de sites du pays : 4 passages sur 5 `site:` sur les sites actifs, 1 sur 5 en découverte (`-site:` des sites connus). Domaine avec 2 offres → actif ; 3 passages vides → pause.
+  Cache de 12 h par recherche (mots + pays + lieu) ; une recherche refaite repart de la page suivante (`next_page_token`) ; plafond par jour de chaque clé ; clé refusée → suivante ; sans clé saisie : `SERPAPI_API_KEY` du `.env`.
+- Migration `2026_12_13_000002` : `job_offers` (pays, logo, origine, external_id), `job_searches`, `job_sites`, `api_usage_daily`. Routes `GET /api/utilisateur/offres/recherche`, `POST …/collecte` (6/min), `GET …/enregistrees`.
+- Page API : la clé du `.env` (OpenRouter ; SerpApi si `SERPAPI_API_KEY`) s'affiche et se teste, utilisée tant qu'aucune clé n'est saisie.
+- Vérifié sur le site local (offres de test, base locale) : recherche, Bénin → Côte d'Ivoire, panneau de détail, étoile, offres sauvegardées, téléphone. Collecte SerpApi réelle non testée (aucune clé SerpApi en local) ; couverte par des tests avec réponses simulées. Tests : voir publication.
+- Pas encore fait : variantes de métiers par l'IA (OpenRouter), collecte planifiée (cron), WhatsApp Business.
+
+---
+
 ## 13/12/2026 — Administration : page « API » (OpenRouter, SerpApi, moyens de paiement)
 
 - Nouvelle page `/admin/api` (super-admin, `app/Legacy/admin_api.php`), entrée « API » dans le menu. Onglets : OpenRouter (IA), SerpApi (offres d'emploi), Moyens de paiement (état des clés, gestion dans la page dédiée).

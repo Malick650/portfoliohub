@@ -83,6 +83,17 @@ class ApiKeyStore
         return $row ? SecretVault::decrypt($row->key_enc) : null;
     }
 
+    /** Clé du fichier .env pour ce service (OPENROUTER_API_KEY, SERPAPI_API_KEY) : utilisée tant qu'aucune clé n'est saisie dans l'administration. */
+    public static function envKey(string $provider): string
+    {
+        $v = match ($provider) {
+            'openrouter' => env('OPENROUTER_API_KEY') ?: \App\Support\LegacyBridge::get('OPENROUTER_API_KEY'),
+            'serpapi' => env('SERPAPI_API_KEY'),
+            default => '',
+        };
+
+        return is_string($v) ? trim($v) : '';
+    }
     /** Première clé active et lisible du service, ou null. */
     public static function active(string $provider): ?string
     {
@@ -104,15 +115,23 @@ class ApiKeyStore
      *
      * @return array{success:bool,message:string}
      */
-    public static function test(int $id): array
+    public static function test(int $id, string $provider = ''): array
     {
-        if (! self::ready()) {
-            return ['success' => false, 'message' => 'Table absente.'];
-        }
-        $row = DB::table('api_keys')->where('id', $id)->first();
-        $key = $row ? SecretVault::decrypt($row->key_enc) : null;
-        if (! $row || ! $key) {
-            return ['success' => false, 'message' => 'Clé illisible ou introuvable.'];
+        if ($id === 0) {   // clé du fichier .env
+            $row = (object) ['provider' => $provider];
+            $key = self::envKey($provider);
+            if ($key === '') {
+                return ['success' => false, 'message' => 'Aucune clé dans le fichier .env.'];
+            }
+        } else {
+            if (! self::ready()) {
+                return ['success' => false, 'message' => 'Table absente.'];
+            }
+            $row = DB::table('api_keys')->where('id', $id)->first();
+            $key = $row ? SecretVault::decrypt($row->key_enc) : null;
+            if (! $row || ! $key) {
+                return ['success' => false, 'message' => 'Clé illisible ou introuvable.'];
+            }
         }
         try {
             if ($row->provider === 'serpapi') {
