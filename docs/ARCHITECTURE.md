@@ -304,6 +304,7 @@ synchronisation entre onglets. 🔎 Le code de `ph_live.js` n'a pas été relu e
 **fichier compilé livré** (aucune compilation sur le serveur). Chargé sur `/utilisateur/*` (hors aperçus / impressions).
 Interroge `GET /api/utilisateur/live/summary` (`User\LiveController`) : tableau de bord, pastilles, nom / plan du menu, notifications, transactions, abonnement,
 cartes portfolio / CV ; mise à jour après chaque POST réussi, sur signal d'un autre onglet, sinon toutes les 8 s (onglet visible) — d'après `MIGRATION_STATUS.md` (v50).
+✅ Lot C (12/12/2026) : sur les éditeurs de CV et de portfolio, un changement d'**abonnement** (empreinte « plan », même fait dans un autre navigateur) déclenche aussi `PH_LIVE.refresh()` ; les bandeaux de limite sont des zones `data-live` (`cvLimitZone`, `pfLimitZone`) et disparaissent / changent sans rechargement ; les empreintes « cv » et « portfolios » incluent le compteur de modifications (et le modèle payé pour les CV) ; l'éditeur de portfolio recalcule son état de blocage à l'événement `live:updated`.
 
 ### 9.3 Liens publics en direct
 

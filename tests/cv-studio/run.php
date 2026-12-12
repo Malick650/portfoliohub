@@ -1842,6 +1842,20 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     ok(str_contains($dl, "window.open('', '_blank')") && str_contains($dl, 'urls.download') && ! preg_match('/innerHTML\s*=/', $dl), 'téléchargement : onglet ouvert au clic, contrôles serveur, aucun HTML injecté');
 });
 
+group('Lot C — abonnement et limites en temps réel (12/12/2026)', function () {
+    $root = dirname(__DIR__, 2);
+    $cvv = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
+    $pfv = (string) file_get_contents($root . '/resources/views/user/portfolio-editor.php');
+    $jsx = (string) file_get_contents($root . '/resources/js/react/index.jsx');
+    $live = (string) file_get_contents($root . '/app/Http/Controllers/User/LiveController.php');
+    ok(str_contains($cvv, '<div id="cvModifAlertZone" data-live="cvLimitZone">') && str_contains($pfv, '<div id="pfModifAlertZone" data-live="pfLimitZone">'), 'bandeaux de limite des deux éditeurs : zones mises à jour en direct');
+    $car = substr($jsx, (int) strpos($jsx, 'function Carousels()'), 400);
+    ok(str_contains($car, "useTopic('cv', refresh);") && str_contains($car, "useTopic('plan', refresh);"), 'éditeurs : un changement d\'abonnement rafraîchit les zones (sans recharger)');
+    ok(str_contains($live, "'nb_modifications', 'modele_paye_id', 'updated_at'") && str_contains($live, "'template_id', 'nb_modifications', 'updated_at'"), 'empreintes « cv » et « portfolios » : compteur (et modèle payé) inclus');
+    ok(str_contains($pfv, "e.detail.id !== 'pfLimitZone'") && str_contains($pfv, "MODIF_LIMIT_REACHED = !!(z && z.querySelector('.limit-hero:not(.warn)'))"), 'portfolio : l\'état de blocage suit la zone mise à jour');
+    ok(filemtime($root . '/public/js/ph-react.js') >= filemtime($root . '/resources/js/react/index.jsx'), 'ph-react.js recompilé après la modification des sources');
+});
+
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";
 

@@ -52,12 +52,14 @@ class LiveController extends Controller
                     break;
                 case 'portfolios':
                     $out['v']['portfolios'] = md5(json_encode(
-                        DB::table('portfolios')->where('user_id', $uid)->orderBy('id')->get(['id', 'slug', 'est_publie', 'template_id', 'updated_at'])->all()
+                        // Lot C : nb_modifications inclus (un paiement fait ailleurs remet le compteur à zéro → bandeaux à jour).
+                        DB::table('portfolios')->where('user_id', $uid)->orderBy('id')->get(['id', 'slug', 'est_publie', 'template_id', 'nb_modifications', 'updated_at'])->all()
                     ));
                     break;
                 case 'cv':
                     $out['v']['cv'] = md5(json_encode(
-                        DB::table('cv')->where('user_id', $uid)->orderBy('id')->get(['id', 'slug', 'est_publie', 'template_id', 'updated_at'])->all()
+                        // Lot C : compteur et modèle payé inclus (paiement ou téléchargement faits ailleurs → bandeaux à jour).
+                        DB::table('cv')->where('user_id', $uid)->orderBy('id')->get(['id', 'slug', 'est_publie', 'template_id', 'nb_modifications', 'modele_paye_id', 'updated_at'])->all()
                     ));
                     break;
                 case 'plan':
