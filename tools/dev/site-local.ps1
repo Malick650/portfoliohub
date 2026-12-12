@@ -1,0 +1,49 @@
+﻿# Site local de test : le VRAI site, sur ce poste, avec une base MariaDB locale et des comptes de test (DECISIONS.md D-037).
+#   .\tools\dev\site-local.ps1            démarre la base locale (si besoin) puis le site sur http://127.0.0.1:8000
+#   .\tools\dev\site-local.ps1 -Port 8001
+# Garanties : jamais la base de production (contrôle avant démarrage), aucun e-mail réel (MAIL_MAILER=log → storage/logs),
+# aucun appel à l'IA payante, aucune clé de paiement réelle. Mots de passe locaux : docs/prive/ (jamais publié).
+param([int]$Port = 8000)
+. "$PSScriptRoot\_env.ps1"
+
+$prive = Join-Path $Racine 'docs\prive'
+$mysqld = 'C:\wamp64\bin\mariadb\mariadb11.5.2\bin\mysqld.exe'
+$myini = 'C:\wamp64\bin\mariadb\mariadb11.5.2\my.ini'
+$dbPw = Join-Path $prive '.site-local-db'
+$adminPw = Join-Path $prive '.site-local-admin'
+if (-not (Test-Path $dbPw)) { Write-Host 'Base locale non initialisée (docs/prive/.site-local-db absent) : voir docs/DEPLOIEMENT.md § Site local.' -ForegroundColor Red; exit 1 }
+if (-not (Test-Path $adminPw)) {
+    $p = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 16 | ForEach-Object { [char]$_ })
+    [System.IO.File]::WriteAllText($adminPw, $p, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# 1. Base locale MariaDB (WAMP), uniquement sur 127.0.0.1:3307
+function Test-Port3307 { try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 3307); $c.Close(); return $true } catch { return $false } }
+if (-not (Test-Port3307)) {
+    Write-Host 'Démarrage de la base locale MariaDB (127.0.0.1:3307)…'
+    Start-Process -FilePath $mysqld -ArgumentList "--defaults-file=`"$myini`"", '--bind-address=127.0.0.1' -WindowStyle Hidden
+    for ($i = 0; $i -lt 30 -and -not (Test-Port3307); $i++) { Start-Sleep -Milliseconds 500 }
+    if (-not (Test-Port3307)) { Write-Host 'La base locale ne répond pas sur 127.0.0.1:3307.' -ForegroundColor Red; exit 1 }
+}
+
+# 2. Configuration locale (variables d'environnement : prioritaires sur le .env de production, qui n'est pas modifié)
+$env:APP_ENV = 'local'; $env:APP_DEBUG = 'true'; $env:APP_URL = "http://127.0.0.1:$Port"
+$env:DB_CONNECTION = 'mariadb'; $env:DB_HOST = '127.0.0.1'; $env:DB_PORT = '3307'; $env:DB_DATABASE = 'portfoliohub_local'
+$env:DB_USERNAME = 'ph_local'; $env:DB_PASSWORD = [System.IO.File]::ReadAllText($dbPw).Trim()
+$env:SESSION_SECURE_COOKIE = 'false'; $env:SESSION_DRIVER = 'file'; $env:CACHE_STORE = 'file'
+$env:MAIL_MAILER = 'log'; $env:OPENROUTER_API_KEY = 'cle-factice-hors-ligne'
+$env:MONEROO_MODE = 'Sandbox'; $env:MONEROO_LIVE_KEY = 'aucune'; $env:MONEROO_SANDBOX_KEY = 'aucune'; $env:MONEROO_WEBHOOK_SECRET = 'webhook-local'
+$env:GOOGLE_CLIENT_SECRET = 'aucun'; $env:FACEBOOK_APP_SECRET = 'aucun'; $env:LEGACY_APP_SECRET = 'aucun'
+$env:PH_AUTO_HEAL = 'true'; $env:ADMIN_EMAIL = 'admin@portfoliohub.test'; $env:ADMIN_PASSWORD = [System.IO.File]::ReadAllText($adminPw).Trim(); $env:ADMIN_FULLNAME = 'Admin Test'
+
+# 3. Contrôle : la configuration chargée par Laravel pointe bien vers la base locale
+$check = (& php tools/dev/site-local-check.php 2>$null | Out-String).Trim()
+if ($check -ne '127.0.0.1|portfoliohub_local|log') { Write-Host "ARRÊT : configuration inattendue ($check). Le site local ne démarre pas." -ForegroundColor Red; exit 1 }
+Write-Host "Contrôle OK : base locale portfoliohub_local, e-mails en journal."
+
+# 4. Site : serveur PHP intégré (les variables ci-dessus sont transmises telles quelles)
+Write-Host "Site local : http://127.0.0.1:$Port   (Ctrl+C pour arrêter)"
+# Le routeur de Laravel sert le dossier courant : on se place dans public/ (comme « php artisan serve »).
+Set-Location (Join-Path $Racine 'public')
+# Délai porté à 120 s : le premier chargement peut appliquer des migrations et reprendre des fichiers (UploadsMigrator).
+& php -d max_execution_time=120 -S "127.0.0.1:$Port" (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')

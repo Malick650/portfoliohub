@@ -51,6 +51,7 @@
 | D-034 | Outils de développement automatisés et poste aligné sur GitHub | méthode de travail | Active |
 | D-035 | Typographie sobre et couleur réservée aux boutons (éditeur de CV, Mes CV) | design | Active |
 | D-036 | Enregistrement automatique du CV ; contrôles d'abonnement au téléchargement | CV Studio | Active |
+| D-037 | Site local de test (vrai site, base MariaDB locale, comptes de test) | méthode de travail | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -312,6 +313,19 @@
   plus de bouton Enregistrer ni de fenêtre après téléchargement ; « les vérifications d'abonnement et tout, qui étaient derrière le bouton enregistrer, tu les mets sur le bouton télécharger ».
 - **Décision** : le CV s'enregistre automatiquement (rien n'est envoyé si rien n'a changé) ; l'enregistrement ne consomme plus de modification ; les contrôles d'abonnement et de limites
   sont faits au **téléchargement** ; des recommandations (éléments importants manquants) sont proposées au téléchargement, et l'utilisateur peut les ignorer.
+
+### D-037 — Site local de test (vrai site, base MariaDB locale, comptes de test)
+- **Statut** : Active · **Origine** : 12/12/2026, demande du propriétaire (« comment tu peux voir le site pour tester ? » → « installe-le ») ; export de la base de production fourni par lui.
+- **Décision** :
+  1. Le vrai site tourne sur le poste : `.\tools\dev\site-local.ps1` → `http://127.0.0.1:8000`, avec la MariaDB 11.5 de WAMP lancée **sur 127.0.0.1:3307 uniquement**,
+     base `portfoliohub_local`, utilisateur dédié `ph_local` (mot de passe aléatoire dans `docs/prive/`, jamais publié).
+  2. La configuration locale passe par des variables d'environnement (le `.env` de production n'est pas modifié) ; **le site refuse de démarrer** si la configuration chargée
+     n'est pas exactement la base locale (`tools/dev/site-local-check.php`). E-mails écrits dans le journal (`MAIL_MAILER=log`), IA factice, clés de paiement neutralisées.
+  3. Données : copie de la production importée par `.\tools\dev\site-local-import.ps1 -Fichier <export.sql>` (base locale uniquement ; l'export n'entre jamais dans le projet) ;
+     comptes de test séparés `gratuit@`, `premium@`, `admin@portfoliohub.test` (`tools/dev/site-local-comptes.php`, mots de passe dans `docs/prive/COMPTES_TEST.md`) —
+     on ne se connecte pas aux comptes des vrais utilisateurs.
+  4. Chaque correction qui touche une page est **vérifiée de bout en bout** sur ce site local (en plus des tests automatiques) avant publication.
+     Chaque import rejoue aussi les migrations non encore appliquées : c'est une répétition du déploiement.
 
 ---
 
