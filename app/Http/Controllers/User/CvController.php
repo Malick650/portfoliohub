@@ -113,7 +113,8 @@ class CvController extends Controller
             'prix_creation_cv' => $plan->cvCreationPrice, 'devise_cv' => $plan->currency,
             'nombre_cv_max' => $plan->cvMax, 'cv_count' => $count, 'cv_limit_reached' => $plan->cvMax > 0 && $count >= $plan->cvMax,
             'modif_limit_reached' => $limitReached, 'modifs_restantes' => $limit > 0 ? max(0, $limit - $done) : -1,
-            'cvIsReadOnly' => $readOnly, 'cvFormFrozen' => $readOnly || $creationLimitReached || ($cvId > 0 && $limitReached),
+            // D-036 : le formulaire n'est plus jamais gelé par une limite (l'enregistrement est libre) ; seuls les partages en lecture seule le sont.
+            'cvIsReadOnly' => $readOnly, 'cvFormFrozen' => $readOnly,
             'cvAccessLevel' => $access,
             'pfPrenom' => $h($pf['prenom'] ?? ''), 'pfNom' => $h($pf['nom'] ?? ''), 'pfTitre' => $h($pf['titre_poste'] ?? ''),
             'pfEmail' => $h($pf['email'] ?? $user->email), 'pfTelephone' => $h($pf['telephone'] ?? ''), 'pfWhatsapp' => $h($pf['whatsapp'] ?? ''),

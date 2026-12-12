@@ -11,7 +11,7 @@
 $__studioBoot = \App\Support\Cv\CvStudioBoot::build((int) $cvId, (array) ($pf ?? []), (array) $cvTemplates, (array) $userCvTemplateIds, defined('BASE_PATH') ? (string) BASE_PATH : '');
 // Photo de profil du compte (onglet « Profil » de la fenêtre Photo) : simple adresse, vérifiée côté navigateur (même origine).
 $__studioBoot['profilePhoto'] = isset($user_avatar_url) && is_string($user_avatar_url) ? $user_avatar_url : '';
-$__modules = ['core', 'list', 'form', 'design', 'dialog', 'preview', 'secopts', 'sections', 'placement', 'target', 'sectionmenu', 'richtext', 'ai', 'extras', 'importer', 'photo', 'savedialog', 'history', 'toolbar', 'topbar', 'mobile', 'i18n'];
+$__modules = ['core', 'list', 'form', 'design', 'dialog', 'preview', 'secopts', 'sections', 'placement', 'target', 'sectionmenu', 'richtext', 'ai', 'extras', 'importer', 'photo', 'savedialog', 'history', 'autosave', 'download', 'toolbar', 'topbar', 'mobile', 'i18n'];   // autosave + download : lot B (D-036)
 $__v = static fn (string $f): string => (string) @filemtime(public_path($f));
 $__base = defined('BASE_PATH') ? rtrim((string) BASE_PATH, '/') : '';
 ?>

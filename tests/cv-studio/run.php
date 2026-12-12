@@ -1078,7 +1078,8 @@ group('Liste « Mes CV » — 3 présentations, menu ⋮, partage (#42 A10)', fu
     ok(substr_count($normal, 'class="cvl-item cvl-item--new"') === 1, 'carte « Nouveau CV » présente une seule fois');
     ok(str_contains($normal, 'data-view="cards"') && str_contains($normal, 'data-view="tiles"') && str_contains($normal, 'data-view="rows"'), 'sélecteur : cartes, grille, liste');
     ok(str_contains($normal, 'data-edit="/utilisateur/cv/1/edit"') && str_contains($normal, 'data-edit=""'), 'CV bloqué par le quota : aucune adresse de modification exposée');
-    ok(str_contains($normal, '/utilisateur/payer_cv/fatou-sow') && str_contains($normal, 'Payer pour continuer à modifier'), 'CV bloqué : lien de paiement');
+    // Lot B (D-036) : un CV « au quota » reste modifiable (enregistrement automatique) ; la limite s'applique au téléchargement.
+    ok(! str_contains($normal, 'Payer pour continuer à modifier') && ! str_contains($normal, 'aria-disabled="true" title="Limite de modifications'), 'CV au quota : toujours modifiable, aucun blocage dans la liste');
     ok(str_contains($normal, 'Candidature chef de projet') && str_contains($normal, 'Awa Koné'), 'nom du document (doc_name) affiché à la place de « Prénom Nom »');
     ok(substr_count($normal, 'aria-hidden="true">') >= 4, 'pastilles décoratives masquées aux lecteurs d\'écran');
     $vide = $render('vide');
@@ -1757,6 +1758,88 @@ group('Lot A — lisibilité et finitions (12/12/2026)', function () {
     ok(str_contains($tb, "close();   // choix fait") && preg_match("/D\.set\('columns', 'swap'\); close\(\);/", $tb) === 1, 'panneaux Modèles et Disposition : refermés dès le choix');
     ok(str_contains($mob, 'if (sheetOpen) { setTimeout(closeModels, 220); }'), 'téléphone : la feuille Modèles se referme après le choix');
     ok(preg_match('/\.phs-scrim \{[^}]*rgba\(15, 23, 42, \.62\)/', $side) === 1, 'feuille « Plus » : voile couvrant (le texte ne se lit plus derrière)');
+});
+
+group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function () {
+    $oldDb = config('database.default');
+    config(['database.connections.dltest' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false], 'database.default' => 'dltest']);
+    DB::purge('dltest');
+    try {
+        Schema::create('abonnements', function ($t) { $t->increments('id'); $t->string('nom'); $t->decimal('prix', 10, 2)->default(0); $t->integer('duree_jours')->default(0); $t->integer('nombre_portfolios_max')->default(0); $t->integer('nombre_cv_max')->default(0); $t->integer('nb_tentatives_modification')->default(0); $t->decimal('prix_creation_portfolio', 10, 2)->default(0); $t->decimal('prix_creation_cv', 10, 2)->default(0); $t->string('devise')->default('XOF'); });
+        Schema::create('cv_templates', function ($t) { $t->increments('id'); $t->string('nom'); $t->string('slug')->nullable(); $t->string('file_path')->nullable(); $t->unsignedInteger('abonnement_id')->nullable(); $t->boolean('is_active')->default(true); });
+        Schema::create('cv', function ($t) { $t->increments('id'); $t->unsignedInteger('user_id'); $t->unsignedInteger('template_id')->nullable(); $t->string('slug'); $t->boolean('est_publie')->default(false); $t->integer('nb_modifications')->default(0); $t->dateTime('telecharge_le')->nullable(); $t->unsignedInteger('modele_paye_id')->nullable(); $t->timestamps(); });
+        Schema::create('collaborateurs', function ($t) { $t->increments('id'); $t->string('item_type'); $t->unsignedInteger('item_id'); $t->unsignedInteger('user_id'); $t->string('access_level')->default('view'); $t->integer('nb_modifications')->default(0); });
+        DB::table('abonnements')->insert([
+            ['id' => 1, 'nom' => 'Gratuit', 'prix' => 0, 'nombre_cv_max' => 2, 'nb_tentatives_modification' => 2, 'prix_creation_cv' => 500],
+            ['id' => 2, 'nom' => 'Premium', 'prix' => 5000, 'nombre_cv_max' => 0, 'nb_tentatives_modification' => 0, 'prix_creation_cv' => 0],
+        ]);
+        DB::table('cv_templates')->insert([
+            ['id' => 1, 'nom' => 'Classique', 'abonnement_id' => 1], ['id' => 2, 'nom' => 'Navy', 'abonnement_id' => 2], ['id' => 3, 'nom' => 'Gris', 'abonnement_id' => 1],
+        ]);
+        $user = static function (int $id, int $plan) { $u = new App\Models\User(); $u->forceFill(['id' => $id, 'plan' => $plan, 'plan_end_date' => null]); $u->exists = true; return $u; };
+        $free = $user(1, 1); $pro = $user(2, 2); $stranger = $user(3, 1);
+        $past = now()->subHours(2); $old = now()->subDay();
+        $mk = static function (array $a) use ($old) { return DB::table('cv')->insertGetId($a + ['slug' => 'cv-' . uniqid(), 'created_at' => $old, 'updated_at' => $old]); };
+        $svc = app(CvService::class);
+        $row = static fn (int $id) => DB::table('cv')->where('id', $id)->first();
+        $touch = static function (int $id) { DB::table('cv')->where('id', $id)->update(['updated_at' => now()->addMinute()]); };
+
+        $a = $mk(['user_id' => 1, 'template_id' => 1, 'est_publie' => 0]);
+        $r = $svc->prepareDownload($free, $a);
+        eq([$r['success'], $r['reason'] ?? ''], [false, 'payment'], 'formule gratuite, CV jamais payé : paiement demandé');
+        ok(str_starts_with((string) ($r['action_url'] ?? ''), '/utilisateur/payer_cv/'), 'bouton qui mène au paiement du CV');
+
+        $b = $mk(['user_id' => 1, 'template_id' => 1, 'est_publie' => 1]);
+        $r = $svc->prepareDownload($free, $b);
+        ok($r['success'] && $r['counted'] === false && str_starts_with($r['url'], '/cv/') && str_ends_with($r['url'], '?print=1'), 'CV payé : premier téléchargement autorisé et gratuit');
+        ok((int) $row($b)->modele_paye_id === 1 && $row($b)->telecharge_le !== null, 'modèle payé et date de téléchargement mémorisés');
+        $r = $svc->prepareDownload($free, $b);
+        ok($r['success'] && $r['counted'] === false, 'même version re-téléchargée : gratuit');
+        $touch($b); $r = $svc->prepareDownload($free, $b);
+        ok($r['success'] && $r['counted'] === true && $r['remaining'] === 1 && (int) $row($b)->nb_modifications === 1, 'CV modifié : une version comptée (reste 1)');
+        $touch($b); $r = $svc->prepareDownload($free, $b);
+        ok($r['success'] && $r['remaining'] === 0, 'deuxième version : reste 0');
+        $touch($b); $r = $svc->prepareDownload($free, $b);
+        eq([$r['success'], $r['reason'] ?? ''], [false, 'limit'], 'limite de versions atteinte : téléchargement à débloquer');
+        ok((int) $row($b)->nb_modifications === 2, 'un refus ne compte rien');
+
+        DB::table('cv')->where('id', $b)->update(['template_id' => 3, 'nb_modifications' => 0]);
+        $r = $svc->prepareDownload($free, $b);
+        ok(! $r['success'] && $r['reason'] === 'payment' && str_contains($r['message'], 'changé de modèle'), 'modèle changé depuis le paiement : nouveau paiement au téléchargement');
+
+        DB::table('cv')->where('id', $b)->update(['template_id' => 2]);
+        $r = $svc->prepareDownload($free, $b);
+        eq([$r['success'], $r['reason'] ?? ''], [false, 'template'], 'modèle d\'une formule supérieure : refusé, avec proposition de changer de formule');
+
+        $c = $mk(['user_id' => 1, 'template_id' => 1, 'est_publie' => 1]);   // 3e CV d'une formule limitée à 2
+        $r = $svc->prepareDownload($free, $c);
+        eq([$r['success'], $r['reason'] ?? ''], [false, 'cv_limit'], 'au-delà du nombre de CV de la formule : refusé');
+
+        $d = $mk(['user_id' => 2, 'template_id' => 2, 'est_publie' => 0]);
+        $r = $svc->prepareDownload($pro, $d);
+        ok($r['success'] && (int) $row($d)->est_publie === 1 && (int) $row($d)->modele_paye_id === 2, 'formule payante : publication incluse, modèle couvert');
+
+        $r = $svc->prepareDownload($stranger, $d);
+        eq([$r['success'], $r['reason'] ?? ''], [false, 'forbidden'], 'ni propriétaire ni collaborateur : refusé');
+    } finally {
+        config(['database.default' => $oldDb]);
+        DB::purge('dltest');
+    }
+    // Règles d'enregistrement et de page publique (lecture du code)
+    $root = dirname(__DIR__, 2);
+    $svcSrc = (string) file_get_contents($root . '/app/Services/Portfolio/CvService.php');
+    $saveSrc = substr($svcSrc, (int) strpos($svcSrc, 'public function save('), (int) strpos($svcSrc, 'public function prepareDownload(') - (int) strpos($svcSrc, 'public function save('));
+    ok(! str_contains($saveSrc, "increment('nb_modifications')") && ! str_contains($saveSrc, "'invalidated'") && ! str_contains($saveSrc, 'limit_reached'), 'enregistrement : ne compte rien, n\'annule aucun paiement, ne bloque pas sur la limite');
+    ok(str_contains((string) file_get_contents($root . '/app/Http/Controllers/PublicCvController.php'), "COALESCE(c.modele_paye_id, c.template_id)"), 'page publique : modèle payé affiché');
+    $view = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
+    ok(str_contains($view, '#btnSaveTop, #btnSaveTopIcon, .form-actions .btn-save { display: none !important; }'), 'plus de bouton « Enregistrer »');
+    ok(! str_contains($view, 'showSaveModal(data.slug'), 'plus de fenêtre après l\'enregistrement');
+    $assets = (string) file_get_contents($root . '/resources/views/user/partials/cv-studio-assets.php');
+    ok(str_contains($assets, "'history', 'autosave', 'download', 'toolbar'"), 'modules autosave et download chargés avant la barre d\'outils');
+    $as = (string) file_get_contents($root . '/public/js/cv-studio/studio.autosave.js');
+    ok(str_contains($as, 'DELAY = 1500') && str_contains($as, "saveCV(false, { silent: true") && str_contains($as, "'pagehide'"), 'enregistrement automatique : 1,5 s, silencieux, envoi au départ de la page');
+    $dl = (string) file_get_contents($root . '/public/js/cv-studio/studio.download.js');
+    ok(str_contains($dl, "window.open('', '_blank')") && str_contains($dl, 'urls.download') && ! preg_match('/innerHTML\s*=/', $dl), 'téléchargement : onglet ouvert au clic, contrôles serveur, aucun HTML injecté');
 });
 
 $t = $GLOBALS['__t'];

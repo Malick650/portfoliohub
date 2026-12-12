@@ -38,11 +38,7 @@ class CvService
                 if (! $collab || $collab->access_level !== 'edit') {
                     return ['success' => false, 'message' => "Vous n'avez pas la permission de modifier ce CV."];
                 }
-                $lim = $this->plans->forUser($actor)->modificationLimit;
-                if ($lim > 0 && (int) $collab->nb_modifications >= $lim) {
-                    return ['success' => false, 'limit_reached' => true,
-                        'message' => "Vous avez atteint la limite de {$lim} modification(s) autorisée(s) par votre abonnement pour les éléments partagés avec vous."];
-                }
+                // D-036 : la limite de modifications n'est plus contrôlée ici (enregistrement automatique) mais au téléchargement (prepareDownload).
                 $ownerId = (int) $existingOwner;
             } elseif ($existingOwner === null) {
                 $cvId = 0;
@@ -69,14 +65,6 @@ class CvService
         $owner = $ownerId === $actor->id ? $actor : User::findOrFail($ownerId);
         $plan = $this->plans->forUser($owner);
 
-        if (! $collab && $plan->modificationLimit > 0 && $cvId > 0) {
-            $done = (int) Cv::where(['id' => $cvId, 'user_id' => $ownerId])->value('nb_modifications');
-            if ($done >= $plan->modificationLimit) {
-                return ['success' => false, 'limit_reached' => true,
-                    'message' => "Vous avez atteint la limite de {$plan->modificationLimit} modification(s) autorisée(s) pour votre abonnement. Passez à un autre plan."];
-            }
-        }
-
         $isCreation = $cvId === 0;
         $current = $isCreation ? null : Cv::where(['id' => $cvId, 'user_id' => $ownerId])->first();
         if (! $isCreation && ! $current) {
@@ -89,29 +77,28 @@ class CvService
         $slugBase = CvSlug::base((string) ($data['prenom'] ?? ''), (string) ($data['nom'] ?? ''));
         $slug = $isCreation ? $this->newSlug($slugBase) : (string) $current->slug;
 
-        // Un modèle réservé à un abonnement supérieur ne peut être choisi qu'avec ce plan (contrôle côté serveur).
-        if ($isCreation || $templateChanged) {
-            $tplPrice = (float) DB::table('abonnements')->where('id', $template->abonnement_id)->value('prix');
-            if ($tplPrice > $plan->price) {
-                return ['success' => false, 'template_mismatch' => true, 'template_name' => $template->nom,
-                    'required_plan' => DB::table('abonnements')->where('id', $template->abonnement_id)->value('nom') ?? 'Premium',
-                    'message' => 'Ce modèle nécessite un abonnement supérieur.'];
-            }
-        }
+        // D-036 (lot B) : l'enregistrement est automatique et n'est plus bloqué par l'abonnement. Modèle réservé à une formule supérieure,
+        // nombre de CV, paiement et limite de modifications sont contrôlés au TÉLÉCHARGEMENT (prepareDownload). Essayer un modèle ne coûte
+        // donc plus rien et n'annule plus aucun paiement : la page publique continue d'afficher le modèle payé (modele_paye_id).
+        $tplPrice = (float) DB::table('abonnements')->where('id', $template->abonnement_id)->value('prix');
+        $templateAllowed = $tplPrice <= $plan->price;
 
         $count = $isCreation ? Cv::where('user_id', $ownerId)->count() : 0;
-        if ($isCreation && $plan->cvMax > 0 && $count >= $plan->cvMax) {
-            return ['success' => false, 'message' => "Vous avez atteint la limite de {$plan->cvMax} CV pour votre abonnement. Améliorez votre plan pour en créer davantage."];
+        $firstFree = $isCreation && $count === 0 && ! (int) $owner->cv_gratuit_utilise && Setting::value('premier_cv_gratuit') === '1' && $templateAllowed;
+
+        if ($isCreation) {
+            $estPublie = ($plan->price > 0 || $firstFree) && $templateAllowed ? 1 : 0;
+        } else {
+            $estPublie = $plan->price > 0 ? 1 : (int) $current->est_publie;
         }
 
-        $firstFree = $isCreation && $count === 0 && ! (int) $owner->cv_gratuit_utilise && Setting::value('premier_cv_gratuit') === '1';
-
-        if ($plan->price > 0 || $firstFree) {
-            $estPublie = 1;
-        } elseif ($isCreation || $templateChanged) {
-            $estPublie = 0;
-        } else {
-            $estPublie = (int) $current->est_publie;
+        // Modèle couvert par la publication. CV publiés avant le lot B (NULL) : leur modèle d'alors était payé / autorisé.
+        $modelePaye = null;
+        if (! $isCreation) {
+            $modelePaye = $current->modele_paye_id !== null ? (int) $current->modele_paye_id : ((int) $current->est_publie === 1 ? (int) $current->template_id : null);
+        }
+        if ($estPublie === 1 && $templateAllowed && ($isCreation || $plan->price > 0)) {
+            $modelePaye = $templateId;   // formule payante (ou premier CV offert) : le modèle choisi est couvert
         }
 
         // Photo : nouvelle image (data URI) ou chemin existant appartenant au propriétaire (dossier de l'utilisateur,
@@ -157,6 +144,7 @@ class CvService
             'template_id' => $templateId, 'slug' => $slug,
             'portfolio_id' => ! empty($data['portfolio_id']) ? (int) $data['portfolio_id'] : null,
             'est_publie' => $estPublie,
+            'modele_paye_id' => $modelePaye,
         ] + CvContent::attributes($data, $projets);
         // Photo : mise à jour si nouvelle image ; retirée seulement avec remove_photo.
         // null / vide / chemin non reconnu = « inchangé » (sinon une photo était effacée à l'enregistrement).
@@ -191,20 +179,9 @@ class CvService
                     $owner->forceFill(['cv_gratuit_utilise' => 1])->save();
                 }
             } else {
-                $wasPublished = (int) $current->est_publie === 1;
+                // D-036 : plus d'annulation de paiement au changement de modèle ni de modification comptée à l'enregistrement
+                // (tout est évalué au téléchargement). Rien n'est écrit si rien n'a changé (Eloquent ne met à jour que les champs modifiés).
                 $current->update($attributes);
-                if ($templateChanged && $wasPublished) {
-                    PaiementCv::where(['cv_id' => $cvId, 'statut' => 'success'])->update(['statut' => 'invalidated']);
-                }
-                if ($collab) {
-                    if ($plan->modificationLimit > 0) {
-                        $collab->increment('nb_modifications');
-                        $remaining = max(0, $plan->modificationLimit - (int) $collab->fresh()->nb_modifications);
-                    }
-                } elseif ($plan->modificationLimit > 0) {
-                    $current->increment('nb_modifications');
-                    $remaining = max(0, $plan->modificationLimit - (int) $current->fresh()->nb_modifications);
-                }
             }
 
             return ['success' => true, 'slug' => $slug, 'cv_id' => $cvId, 'plan_paid' => (bool) $estPublie,
@@ -224,6 +201,88 @@ class CvService
                 $attributes['slug'] = $slug;
             }
         }
+    }
+
+    /**
+     * Téléchargement d'un CV (D-036, lot B) : tous les contrôles d'abonnement, dans l'ordre, puis l'adresse d'impression.
+     *  1. droits : propriétaire ou collaborateur ;
+     *  2. nombre de CV de la formule du propriétaire (seuls ses N premiers CV se téléchargent sans formule supérieure) ;
+     *  3. modèle réservé à une formule supérieure ;
+     *  4. publication : formule payante = incluse ; sinon le modèle actuel doit être celui payé (modele_paye_id) ;
+     *  5. limite de modifications : un téléchargement compte une modification seulement si le CV a changé depuis le précédent
+     *     (le premier téléchargement et le re-téléchargement de la même version sont gratuits).
+     * Échec : ['success' => false, 'reason' => forbidden|cv_limit|template|payment|limit, 'message', 'action_url', 'action_label'].
+     */
+    public function prepareDownload(User $actor, int $cvId): array
+    {
+        $cv = Cv::find($cvId);
+        if (! $cv) {
+            return ['success' => false, 'reason' => 'forbidden', 'message' => 'CV introuvable.'];
+        }
+        $isOwner = (int) $cv->user_id === $actor->id;
+        $collab = $isOwner ? null : Collaborateur::where(['item_type' => 'cv', 'item_id' => $cvId, 'user_id' => $actor->id])->first();
+        if (! $isOwner && ! $collab) {
+            return ['success' => false, 'reason' => 'forbidden', 'message' => "Vous n'avez pas accès à ce CV."];
+        }
+        $owner = $isOwner ? $actor : User::find($cv->user_id);
+        if (! $owner) {
+            return ['success' => false, 'reason' => 'forbidden', 'message' => 'CV introuvable.'];
+        }
+        $plan = $this->plans->forUser($owner);
+        $upgrade = ['action_url' => '/utilisateur/abonnement', 'action_label' => 'Voir les formules'];
+
+        if ($plan->cvMax > 0) {
+            $rank = Cv::where('user_id', $owner->id)->where('id', '<=', $cv->id)->count();
+            if ($rank > $plan->cvMax) {
+                return ['success' => false, 'reason' => 'cv_limit',
+                    'message' => "Votre formule permet de télécharger {$plan->cvMax} CV. Passez à une formule supérieure pour télécharger celui-ci."] + $upgrade;
+            }
+        }
+
+        $tpl = CvTemplate::find($cv->template_id);
+        $tplPlan = $tpl ? DB::table('abonnements')->where('id', $tpl->abonnement_id)->first(['nom', 'prix']) : null;
+        if ($tplPlan && (float) $tplPlan->prix > $plan->price) {
+            return ['success' => false, 'reason' => 'template',
+                'message' => 'Le modèle « ' . ($tpl->nom ?? '') . ' » fait partie de la formule ' . ($tplPlan->nom ?: 'Premium') . '. Choisissez un autre modèle ou changez de formule.'] + $upgrade;
+        }
+
+        if ($plan->price > 0) {
+            $publish = ['est_publie' => 1, 'modele_paye_id' => $cv->template_id];
+        } else {
+            $paidTpl = $cv->modele_paye_id !== null ? (int) $cv->modele_paye_id : ((int) $cv->est_publie === 1 ? (int) $cv->template_id : null);
+            if ((int) $cv->est_publie !== 1 || $paidTpl !== (int) $cv->template_id) {
+                $changed = (int) $cv->est_publie === 1;
+                return ['success' => false, 'reason' => 'payment',
+                    'message' => $changed
+                        ? 'Vous avez changé de modèle : le téléchargement dans ce nouveau modèle se débloque par un paiement unique.'
+                        : 'Le téléchargement de ce CV se débloque par un paiement unique, ou avec une formule payante.',
+                    'action_url' => '/utilisateur/payer_cv/' . rawurlencode((string) $cv->slug), 'action_label' => 'Débloquer le téléchargement'];
+            }
+            $publish = ['modele_paye_id' => $paidTpl];
+        }
+
+        $limit = $plan->modificationLimit;
+        $changedSinceLast = $cv->telecharge_le !== null && $cv->updated_at !== null && strtotime((string) $cv->updated_at) > strtotime((string) $cv->telecharge_le);
+        $remaining = null;
+        if ($limit > 0 && $changedSinceLast) {
+            $done = $collab ? (int) $collab->nb_modifications : (int) $cv->nb_modifications;
+            if ($done >= $limit) {
+                return ['success' => false, 'reason' => 'limit',
+                    'message' => "Votre formule permet de télécharger {$limit} version(s) modifiée(s) de ce CV, et vous les avez utilisées. Votre CV reste enregistré : passez à une formule payante pour télécharger cette nouvelle version.",
+                    'action_url' => '/utilisateur/payer_cv/' . rawurlencode((string) $cv->slug), 'action_label' => 'Débloquer le téléchargement'];
+            }
+            // Compteurs mis à jour sans toucher à updated_at (sinon le CV paraîtrait « modifié » à nouveau).
+            if ($collab) {
+                DB::table('collaborateurs')->where('id', $collab->id)->increment('nb_modifications');
+            } else {
+                DB::table('cv')->where('id', $cv->id)->increment('nb_modifications');
+            }
+            $remaining = max(0, $limit - $done - 1);
+        }
+
+        DB::table('cv')->where('id', $cv->id)->update($publish + ['telecharge_le' => now()]);
+
+        return ['success' => true, 'url' => '/cv/' . rawurlencode((string) $cv->slug) . '?print=1', 'counted' => $remaining !== null, 'remaining' => $remaining];
     }
 
     /** Premier lien « prénom-nom », « prénom-nom-2 »… qui n'est pas encore pris (une seule requête). */

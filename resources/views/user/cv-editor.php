@@ -144,6 +144,8 @@ img { max-width: 100%; }
 }
 .btn-save-topbar:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(23,61,255,.4); }
 .btn-save-topbar svg { width: 14px; height: 14px; }
+/* Lot B (D-036) : le CV s'enregistre tout seul : plus de bouton « Enregistrer » (barre du haut, téléphone, bas du formulaire). */
+#btnSaveTop, #btnSaveTopIcon, .form-actions .btn-save { display: none !important; }
 .btn-save-topbar-icon {
  display: none; width: 40px; height: 40px; border-radius: 50%;
  background: var(--grad); color: #fff;
@@ -1328,15 +1330,15 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
   </div>
   <div class="limit-hero-body">
-    <h2 class="limit-hero-title">Modifications de ce CV verrouillées</h2>
+    <h2 class="limit-hero-title">Nouvelles versions de ce CV : téléchargement à débloquer</h2>
     <p class="limit-hero-text">
-      Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> autorise <strong><?= $nb_tentatives_modification ?> modification(s)</strong> par CV, et vous les avez toutes utilisées sur celui-ci. C'est pour ça que le formulaire ci-dessous est en lecture seule : vous pouvez toujours consulter ce CV, mais plus l'enregistrer.
+      Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> autorise <strong><?= $nb_tentatives_modification ?> modification(s)</strong> par CV, et vous les avez toutes téléchargées. Vous pouvez continuer à modifier ce CV : tout est enregistré automatiquement. Pour télécharger la nouvelle version, débloquez-la.
     </p>
     <p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p>
     <div class="limit-hero-actions">
       <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
       <?php if (!empty($pfSlug)): ?>
-      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= $pfSlug ?>" class="limit-hero-cta-outline">Payer <?= number_format($prix_creation_cv,0,',',' ') ?> <?= htmlspecialchars($devise_cv) ?> pour réinitialiser ce CV →</a>
+      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= $pfSlug ?>" class="limit-hero-cta-outline">Débloquer pour <?= number_format($prix_creation_cv,0,',',' ') ?> <?= htmlspecialchars($devise_cv) ?> →</a>
       <?php endif; ?>
     </div>
   </div>
@@ -1347,8 +1349,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
   </div>
   <div class="limit-hero-body">
-    <h2 class="limit-hero-title">Il vous reste <?= $modifs_restantes ?> modification(s) sur ce CV</h2>
-    <p class="limit-hero-text">Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> limite le nombre de modifications par CV. Une fois ce quota épuisé, le formulaire passera en lecture seule.</p>
+    <h2 class="limit-hero-title">Il vous reste <?= $modifs_restantes ?> version(s) modifiée(s) à télécharger</h2>
+    <p class="limit-hero-text">Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> limite le nombre de versions modifiées que vous pouvez télécharger. Vos modifications, elles, sont toujours enregistrées.</p>
     <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
   </div>
 </div>
@@ -1602,9 +1604,9 @@ function updateCvModifAlertZone(nbRestantes) {
  const lockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>';
  const warnIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
  if (MODIF_LIMIT_REACHED) {
- zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Modifications de ce CV verrouillées</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_CV_JS}</strong> autorise <strong>${NB_TENTATIVES_MAX} modification(s)</strong> par CV, et vous les avez toutes utilisées sur celui-ci. C'est pour ça que le formulaire ci-dessous est en lecture seule : vous pouvez toujours consulter ce CV, mais plus l'enregistrer.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a>${CV_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${prixFmt} ${DEVISE_CV_JS} pour réinitialiser ce CV →</a>` : ''}</div></div></div>`;
+ zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Nouvelles versions de ce CV : téléchargement à débloquer</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_CV_JS}</strong> autorise <strong>${NB_TENTATIVES_MAX} modification(s)</strong> par CV, et vous les avez toutes téléchargées. Vous pouvez continuer à modifier ce CV : tout est enregistré automatiquement. Pour télécharger la nouvelle version, débloquez-la.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a>${CV_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${prixFmt} ${DEVISE_CV_JS} pour réinitialiser ce CV →</a>` : ''}</div></div></div>`;
  } else if (nbRestantes <= 2) {
- zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce CV</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_CV_JS}</strong> limite le nombre de modifications par CV. Une fois ce quota épuisé, le formulaire passera en lecture seule.</p><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a></div></div>`;
+ zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce CV</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_CV_JS}</strong> limite le nombre de versions modifiées que vous pouvez télécharger. Vos modifications, elles, sont toujours enregistrées.</p><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a></div></div>`;
  } else {
  zone.innerHTML = '';
  }
@@ -2858,32 +2860,26 @@ window.collectCvSectionConfig = function collectCvSectionConfig() {
 document.addEventListener('change', function(e) { if (e.target && e.target.id === 'selectedTemplateId') cvsRebuild(); });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cvsRebuild); else cvsRebuild();
 
-window.saveCV = async function saveCV(previewAfter) {
+/* Enregistrement du CV. Lot B (D-036) : appelée AUTOMATIQUEMENT par studio.autosave.js (opts.silent = pas de message à l'écran,
+   l'état s'affiche dans la barre du haut). Plus aucun contrôle d'abonnement ici (modèle, nombre de CV, limite de modifications) :
+   ils ont lieu au téléchargement (studio.download.js → /api/utilisateur/cv/download). Renvoie true si le CV est enregistré.
+   window.cvSaveIssue : '' | 'needs-name' | 'invalid-email' | 'error' (raison du dernier échec, lue par studio.autosave.js). */
+window.saveCV = async function saveCV(previewAfter, opts) {
+ opts = opts || {};
+ const silent = !!opts.silent;
  const prenom = document.getElementById('inp-prenom').value.trim();
  const nom = document.getElementById('inp-nom').value.trim();
 
- if (!nom || !prenom) { showToast(' Nom et Prénom sont obligatoires !', 'error'); return; }
+ if (!nom || !prenom) { window.cvSaveIssue = 'needs-name'; if (!silent) showToast(' Ajoutez votre nom et votre prénom : le CV s\'enregistrera alors tout seul.', 'error'); return false; }
 
  // Seuls le nom et le prénom sont obligatoires ; tout le reste est facultatif.
  // L'email, s'il est renseigné, doit cependant être valide.
  const emailVal = (document.getElementById('inp-email') || {value:''}).value.trim();
- if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { showToast(' Adresse email invalide', 'error'); document.getElementById('inp-email').focus(); return; }
+ if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { window.cvSaveIssue = 'invalid-email'; if (!silent) { showToast(' Adresse email invalide', 'error'); document.getElementById('inp-email').focus(); } return false; }
 
  const tplId = parseInt(document.getElementById('selectedTemplateId').value);
- if (!tplId) { showToast(' Veuillez choisir un modèle de CV !', 'error'); return; }
-
- if (!USER_CV_TPL_IDS.includes(tplId)) {
- const selBtn = document.getElementById('cv-tpl-btn-' + tplId);
- const tplData = selBtn ? JSON.parse(selBtn.dataset.tpl) : null;
- document.getElementById('upgradeTplName').textContent = tplData ? '"' + tplData.name + '"' : 'sélectionné';
- document.getElementById('upgradeTplPlanName').textContent = tplData?.planName || 'Premium';
- document.getElementById('upgradeTplModal').classList.add('show');
- document.body.style.overflow = 'hidden';
- return;
- }
-
- if (!CV_ID && CV_LIMIT_REACHED) { showToast(' Limite de CV atteinte. Améliorez votre abonnement.', 'error'); return; }
- if (CV_ID && MODIF_LIMIT_REACHED) { showToast(' Limite de modifications atteinte pour votre abonnement. Changez de plan ou réinitialisez votre quota pour continuer.', 'error'); return; }
+ if (!tplId) { window.cvSaveIssue = 'error'; if (!silent) showToast(' Veuillez choisir un modèle de CV !', 'error'); return false; }
+ window.cvSaveIssue = '';
 
  const savingIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="animation:tplSpin .75s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>`;
  ['btnSaveTop','btnSaveTopIcon'].forEach(id => {
@@ -2993,7 +2989,9 @@ window.saveCV = async function saveCV(previewAfter) {
  });
 
  try {
- const res = await fetch(BASE_PATH + '/api/utilisateur/cv/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+ const body = JSON.stringify(payload);
+ // keepalive (fermeture de l'onglet) : limité à ~64 Ko par les navigateurs, donc seulement pour un envoi léger (sans nouvelle photo).
+ const res = await fetch(BASE_PATH + '/api/utilisateur/cv/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: !!opts.keepalive && body.length < 60000 });
  cvDebug.info('Réponse HTTP reçue : status=' + res.status);
  const rawText = await res.text();
  cvDebug.data('Réponse brute du serveur', rawText.substring(0, 500));
@@ -3027,17 +3025,8 @@ window.saveCV = async function saveCV(previewAfter) {
   if (window.PHCvStudio && PHCvStudio.form) { PHCvStudio.form.markSaved(); }
  // Met à jour, sans rechargement : la liste ici ET la page publique / aperçu ouverts dans d'autres onglets
  if (window.PH_LIVE) { PH_LIVE.refresh(); PH_LIVE.broadcast({kind:'cv', slug: data.slug, id: data.cv_id}); }
- // Si plan gratuit avec limite de tentatives, alerter des modifications restantes
- // et mettre à jour immédiatement le bandeau + l'état de blocage (sans reload)
- if (data.nb_modifs_restantes !== null && data.nb_modifs_restantes !== undefined) {
- updateCvModifAlertZone(data.nb_modifs_restantes);
- if (data.nb_modifs_restantes === 0) {
- showToast(' Vous avez utilisé toutes vos tentatives de modification. Passez à un plan payant.', 'error');
- } else if (data.nb_modifs_restantes <= 2) {
- showToast(' Il vous reste ' + data.nb_modifs_restantes + ' modification(s) sur votre plan gratuit.', 'error');
- }
- }
- if (data.slug) CV_SLUG_JS = data.slug;
+ // D-036 : l'enregistrement ne consomme plus de modification (comptées au téléchargement) : plus d'alerte ici.
+ if (data.slug) CV_SLUG_JS = data.slug;   // lu par CvEditorState.slug (accesseur)
  if (previewAfter) {
  let previewUrl;
  const freshSlug = data.slug || CV_SLUG_JS;
@@ -3049,9 +3038,9 @@ window.saveCV = async function saveCV(previewAfter) {
  previewUrl = BASE_PATH + '/utilisateur/cv/' + data.cv_id + '/preview?_=' + Date.now();
  }
  openInlinePreview(previewUrl, 'Voir mon CV');
- } else {
- showSaveModal(data.slug || CV_SLUG_JS, data.cv_id, data.plan_paid, data.template_changed || false);
  }
+ // D-036 : plus de fenêtre « CV enregistré » : l'enregistrement est automatique et silencieux (état dans la barre du haut).
+ return true;
  } else if (data.limit_reached) {
  cvDebug.warn('Limite atteinte : ' + data.message);
  showToast(' ' + data.message, 'error');
@@ -3068,11 +3057,15 @@ window.saveCV = async function saveCV(previewAfter) {
  document.body.style.overflow = 'hidden';
  } else {
  cvDebug.error('Erreur serveur lors de la sauvegarde : ' + (data.message || '(pas de message)'), data);
- showToast(' ' + (data.message || 'Erreur lors de la sauvegarde'), 'error');
+ window.cvSaveIssue = 'error';
+ if (!silent) showToast(' ' + (data.message || 'Erreur lors de la sauvegarde'), 'error');
  }
+ return false;
  } catch (err) {
  cvDebug.error('Exception lors de la sauvegarde : ' + err.message, { stack: err.stack });
- showToast(' Erreur réseau ou JS. Voir panneau Debug.', 'error');
+ window.cvSaveIssue = 'error';
+ if (!silent) showToast(' Erreur réseau ou JS. Voir panneau Debug.', 'error');
+ return false;
  } finally {
  const svgSave = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
  const btnTop = document.getElementById('btnSaveTop');

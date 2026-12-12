@@ -284,7 +284,26 @@ existantes) pour `ui/`, `labels/` et `months.php`. Le test « toutes les langues
 * **Ajouter une option de section** : (1) clé dans la liste blanche de `CvSections` + son rendu, (2) clé dans `secopts` (`get/set/toConfig/hydrate`) et son entrée dans le menu, (3) texte français → § 16,
   (4) test dans `tests/cv-studio/js/secopts.test.cjs` et `run.php` (groupe « CvSections »), (5) test navigateur si elle change l'aperçu.
 
+## 18 bis. Enregistrement automatique et téléchargement (lot B, 12/12/2026, D-036)
+* **Plus de bouton « Enregistrer »** (barre du haut, téléphone, bas du formulaire : masqués par le style) ni de fenêtre après l'enregistrement. `studio.autosave.js` appelle
+  `saveCV(false, { silent: true })` 1,5 s après la dernière modification (bus `form:changed`, `template:changed`, `design:changed`, `secopts:changed`, `history:changed` + saisies du formulaire),
+  un envoi à la fois, rien si rien n'a changé ; au départ de la page (`pagehide`, onglet masqué) envoi `keepalive` ; `beforeunload` prévient s'il reste des modifications.
+  État à côté du nuage : « Enregistrement… », « Enregistré », « Ajoutez votre nom et prénom pour enregistrer », « E-mail à corriger », « Pas de connexion, nouvel essai… » (nouvel essai 8 s).
+* **L'enregistrement ne contrôle plus l'abonnement** (`CvService::save`) : ni limite de modifications, ni modèle d'une formule supérieure, ni nombre de CV ; il ne compte plus rien
+  et n'annule plus aucun paiement quand on change de modèle. Il garde les droits (collaborateur en lecture seule refusé), prénom + nom + e-mail valide, et la publication automatique des formules payantes.
+  Le formulaire n'est plus jamais gelé par une limite ; « Mes CV » n'affiche plus de CV « bloqué ».
+* **Télécharger** (`studio.download.js`, appelé par `studio.topbar.js`) : 1) recommandations si des éléments importants manquent (titre, coordonnées, profil, expérience, formation,
+  compétences, langues) — « Compléter » ou « Télécharger quand même » (ignorées une fois par session et par CV) ; 2) `Studio.autosave.flush()` ; 3) `POST /api/utilisateur/cv/download`
+  (`CvService::prepareDownload`) : droits → nombre de CV de la formule (seuls les N premiers) → modèle de la formule → publication (formule payante incluse ; sinon modèle actuel = modèle payé)
+  → limite de versions (comptée seulement si le CV a changé depuis le dernier téléchargement ; premier téléchargement et re-téléchargement gratuits) ; 4) l'onglet, ouvert au clic, va vers
+  `/cv/{slug}?print=1`. Blocage : fenêtre claire (raison `payment`, `template`, `cv_limit`, `limit`, `forbidden`) + bouton qui débloque (paiement du CV ou formules).
+* **Modèle payé** : colonnes `cv.modele_paye_id` (modèle couvert par la publication / le paiement) et `cv.telecharge_le` (migration `2026_12_12_000001`). La page publique affiche
+  `COALESCE(modele_paye_id, template_id)` : un modèle essayé n'apparaît en ligne qu'une fois payé (ou couvert par la formule). Paiement réussi (`PaymentService`) : `modele_paye_id = template_id` ;
+  un CV publié dont le modèle a changé peut être payé à nouveau.
+* Tests : groupe PHP « Lot B — téléchargement » (14 scénarios sur SQLite en mémoire + lecture du code).
+
 ## 18. Fenêtre « CV enregistré / publié » (`savedialog`)
+> Lot B (12/12/2026) : n'est plus ouverte après l'enregistrement (automatique). Le module reste chargé (code d'origine) mais n'est plus appelé par `saveCV`.
 `Studio.savedialog.show({ url, payUrl, published, templateChanged })` remplace l'ancienne grande fenêtre : même habillage que Photo et Signature (`.cvfr-dlg`, 560 px, titre 20 px, boutons 42 px à angles de 4 px,
 panneau du bas sur téléphone). Trois états : publié (« Voir mon CV en ligne »), modèle changé en plan gratuit (« Payer pour republier »), enregistré non publié (« Payer pour publier »). Les adresses sont filtrées
 (`http(s)` ou chemin du site) ; le bouton « Copier le lien » n'écrit que l'adresse publique. Test : `save-dialog.cjs`.

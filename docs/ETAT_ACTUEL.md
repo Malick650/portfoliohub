@@ -32,7 +32,7 @@
 | Colonnes récentes | `cv.section_config`, `cv.design_config`, `cv.doc_name`, `support_messages.attachments`, `users.remember_token` présentes | ✅ |
 
 🔎 Le **schéma** de production correspond à cette copie ; cela ne prouve pas que les **fichiers PHP** déployés sont identiques (P-06, P-07).
-🔎 Une mise en production de cette copie ne déclenchera aucune migration (aucune en attente au 12/12/2026), tant qu'aucune nouvelle migration n'est ajoutée.
+⚠️ Depuis le lot B (12/12/2026), une 37e migration existe : `2026_12_12_000001_add_download_tracking_to_cv` (colonnes `cv.telecharge_le` et `cv.modele_paye_id`, additives, NULL par défaut). Elle sera appliquée **automatiquement en production au premier chargement après le déploiement** (D-006). Vérification possible avant : `php artisan migrate --pretend` (D-031).
 
 ---
 
