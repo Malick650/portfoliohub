@@ -20,6 +20,18 @@
 
 ---
 
+## 12/12/2026 — Site local : les e-mails apparaissent enfin dans le journal ; inscription vérifiée
+
+- **Demande** : vérifier sur le site local que l'inscription fonctionne et envoie son e-mail, avant la mise en ligne.
+- **Changements** : le site local reprenait le `LOG_LEVEL=warning` de la production ; les e-mails « envoyés » par le transport `log` sont écrits au niveau debug et disparaissaient.
+  `site-local.ps1` impose `LOG_LEVEL=debug` (site local seulement).
+- **Fichiers** : modifié `tools/dev/site-local.ps1`.
+- **Décisions** : aucune.
+- **Tests lancés (site local)** : inscription d'un compte de test → page « Vérifiez votre email » ; e-mail « Votre code de vérification » trouvé dans `storage/logs` ; code saisi → tableau de bord, formule Basic.
+  Constat : un code saisi d'un seul coup (outil d'automatisation) ne remplit que la première case ; avec un vrai clavier chaque chiffre passe à la case suivante (non vérifié à la main).
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : la connexion Google / Facebook et l'envoi réel des e-mails ne se vérifient qu'en ligne.
+
 ## 12/12/2026 — Site local de test (vrai site, copie de la base) et vérification des lots A, B, C
 
 - **Demande** : pouvoir voir et tester le site pour vérifier les corrections ; le propriétaire a fourni un export de la base de production.

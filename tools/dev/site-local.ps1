@@ -32,6 +32,8 @@ $env:DB_CONNECTION = 'mariadb'; $env:DB_HOST = '127.0.0.1'; $env:DB_PORT = '3307
 $env:DB_USERNAME = 'ph_local'; $env:DB_PASSWORD = [System.IO.File]::ReadAllText($dbPw).Trim()
 $env:SESSION_SECURE_COOKIE = 'false'; $env:SESSION_DRIVER = 'file'; $env:CACHE_STORE = 'file'
 $env:MAIL_MAILER = 'log'; $env:OPENROUTER_API_KEY = 'cle-factice-hors-ligne'
+# Les e-mails « envoyés » sont écrits au niveau debug : sans ceci, le LOG_LEVEL de la production (warning) les ferait disparaître.
+$env:LOG_LEVEL = 'debug'
 $env:MONEROO_MODE = 'Sandbox'; $env:MONEROO_LIVE_KEY = 'aucune'; $env:MONEROO_SANDBOX_KEY = 'aucune'; $env:MONEROO_WEBHOOK_SECRET = 'webhook-local'
 $env:GOOGLE_CLIENT_SECRET = 'aucun'; $env:FACEBOOK_APP_SECRET = 'aucun'; $env:LEGACY_APP_SECRET = 'aucun'
 $env:PH_AUTO_HEAL = 'true'; $env:ADMIN_EMAIL = 'admin@portfoliohub.test'; $env:ADMIN_PASSWORD = [System.IO.File]::ReadAllText($adminPw).Trim(); $env:ADMIN_FULLNAME = 'Admin Test'
