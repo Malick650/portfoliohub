@@ -11,7 +11,8 @@ Livraison « sans commande » : `vendor/` et `public/js/ph-react.js` (compilé) 
 ## Démarrage de chaque session (sans qu'on le demande)
 
 1. Lire `docs/README.md` (sommaire), le sommaire de `docs/DECISIONS.md`, les 2 dernières entrées de `docs/JOURNAL.md`, la section § 5 « Problèmes repérés » de `docs/ETAT_ACTUEL.md`.
-2. `git status` et `git log --oneline -5` : savoir sur quelle branche on est et ce qui n'est pas publié.
+2. `git status` et `git log --oneline -5` : savoir sur quelle branche on est et ce qui n'est pas publié. Pour une nouvelle tâche : `.\tools\dev\demarrer.ps1 -Branche <type>/<nom>`
+   (revient sur `main` à jour, avec les fusions faites entre-temps par GitHub, puis crée la branche).
 3. Pour la tâche : lire seulement les documents de la zone touchée (tableau « quel document » de `docs/README.md` ; `docs/CV_STUDIO.md` obligatoire avant de toucher au CV).
 
 ## Méthode de travail (règles permanentes D-032, D-033)
@@ -26,13 +27,14 @@ Livraison « sans commande » : `vendor/` et `public/js/ph-react.js` (compilé) 
 
 ## Cycle d'une correction (une commande par étape, résumés courts)
 
-1. Branche : `<type>/<nom-court>` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`), créée depuis `main` à jour.
+1. Branche : `.\tools\dev\demarrer.ps1 -Branche <type>/<nom-court>` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`).
 2. Corriger. Tester : `.\tools\dev\tests.ps1` (ou `-Php` / `-Js` / `-Filtre <mot>`). Le poste donne les mêmes résultats que GitHub.
 3. Documenter dans les mêmes commits : entrée en tête de `docs/JOURNAL.md` (modèle en haut du fichier) ; `docs/ETAT_ACTUEL.md` si un problème, un test ou une fonctionnalité change ;
    `docs/DECISIONS.md` si une décision est prise ; `docs/ARCHITECTURE.md` ou le document du module si la structure change.
 4. Publier : écrire le message de commit dans un fichier (format « type: description » en français, terminé par la ligne `Co-Authored-By`), puis
    `.\tools\dev\publier.ps1 -Branche <branche> -Message <fichier> -Titre "<type>: …" [-Corps <fichier.md>]` (contrôle des fichiers interdits et des secrets inclus).
-5. Fusionner quand la vérification GitHub est verte : `.\tools\dev\fusionner.ps1 -Branche <branche>` (refuse si rouge ou en cours).
+5. Fusion : **automatique**. `publier.ps1` active la fusion automatique ; `main` est protégée et GitHub fusionne seul dès que « Tests PHP » et « Tests JavaScript (jsdom) »
+   sont verts. Ne pas surveiller la vérification en boucle. Si elle échoue, la demande reste ouverte : corriger sur la même branche et republier.
 6. Mise en production : déposer le code (voir `docs/DEPLOIEMENT.md`), puis `.\tools\dev\version.ps1 -Version vX.Y.Z -Notes <fichier.md>` (correctif +0.0.1, fonctionnalité +0.1.0).
 7. Revenir en arrière : `git revert <commit>` publié par le même cycle, ou redéploiement d'une étiquette précédente. Jamais de `push --force` sur `main`.
 

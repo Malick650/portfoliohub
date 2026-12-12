@@ -25,9 +25,12 @@
 - **Demande** : fin du plan validé (fusion dans `main` après vérification verte, puis dépôt public).
 - **Changements** : demande de fusion n° 1 fusionnée dans `main` (`6bd4287`, fusion « squash », branche supprimée) après vérification verte (`fusionner.ps1`) ;
   contrôle complet avant publication (`scan-secrets.php --all` : 584 fichiers, 0 alerte ; aucun fichier interdit suivi) ; dépôt passé **public** ;
-  mots-clés : laravel, php, saas, portfolio, cv-builder, react, mariadb, francais ; détection de secrets à l'envoi et alertes de dépendances activées.
-- **Fichiers** : `docs/ETAT_ACTUEL.md` (P-11, vérification automatique), `docs/JOURNAL.md`.
-- **Décisions** : aucune.
+  mots-clés : laravel, php, saas, portfolio, cv-builder, react, mariadb, francais ; détection de secrets à l'envoi et alertes de dépendances activées ;
+  **`main` protégée** (vérifications PHP et JavaScript obligatoires, historique linéaire, ni réécriture ni suppression) et **fusion automatique** activée sur le dépôt ;
+  `publier.ps1` active la fusion automatique de chaque demande ; nouveau `demarrer.ps1` (retour sur `main` à jour + création de la branche).
+- **Fichiers** : `docs/ETAT_ACTUEL.md` (P-11, vérification automatique), `docs/DECISIONS.md` (D-033 point 11), `CLAUDE.md` (démarrage, cycle : fusion automatique),
+  `tools/dev/publier.ps1`, `tools/dev/demarrer.ps1`, `tools/dev/README.md`, `docs/JOURNAL.md`.
+- **Décisions** : D-033 complétée (point 11 : protection de `main`, fusion automatique).
 - **Tests lancés** : vérification GitHub sur `main` `6bd4287` : **verte** (PHP 1301 / 0, JavaScript 10 / 10) — badge du README au vert.
 - **Reste à faire / points d'attention** : P-21 (retirer `delete_repo`), P-17, P-18 à décider. Pas de nouvelle version : le code du site n'a pas changé depuis `v1.0.0`.
 
