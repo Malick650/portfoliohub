@@ -75,6 +75,20 @@ final class LetterTemplates
 
     public const PAGES = ['a4' => 'A4', 'letter' => 'Lettre (US)'];
 
+    /** Modèles proposés dans le sélecteur (un seul pour l'instant) ; les autres fichiers restent pour les lettres qui les utilisent déjà. */
+    public const OFFERED = ['chrono'];
+
+    /** @return array<string,array> modèles affichés dans « Modèle » (+ celui de la lettre ouverte, s'il n'en fait pas partie) */
+    public static function offered(?string $current = null): array
+    {
+        $keys = self::OFFERED;
+        if ($current !== null && isset(self::TEMPLATES[$current]) && ! in_array($current, $keys, true)) {
+            $keys[] = $current;
+        }
+
+        return array_intersect_key(self::TEMPLATES, array_flip($keys));
+    }
+
     public static function key(mixed $k): string
     {
         return isset(self::TEMPLATES[(string) $k]) ? (string) $k : self::DEFAULT_TEMPLATE;
@@ -103,7 +117,23 @@ final class LetterTemplates
             'margin' => isset(self::MARGINS[$margin]) ? $margin : 'm',
             'align' => isset(self::ALIGNS[$align]) ? $align : ($template === 'classique' || $template === 'elegant' ? 'justify' : 'left'),
             'page' => isset(self::PAGES[$page]) ? $page : 'a4',
+            // Comme la barre du CV : taille de police (pt), espacement des paragraphes (mm), des blocs (coefficient), couleur du texte et du fond.
+            'size' => self::num($in['size'] ?? null, 9, 13, 10.5, 2),
+            'para' => self::num($in['para'] ?? null, 0, 8, 3.2, 5),
+            'sect' => self::num($in['sect'] ?? null, 0.5, 1.6, 1.0, 10),
+            'ink' => preg_match('/^#[0-9a-f]{6}$/', strtolower((string) ($in['ink'] ?? ''))) === 1 ? strtolower((string) $in['ink']) : '#1f2430',
+            'paper' => preg_match('/^#[0-9a-f]{6}$/', strtolower((string) ($in['paper'] ?? ''))) === 1 ? strtolower((string) $in['paper']) : '#ffffff',
         ];
+    }
+
+    /** Nombre borné et arrondi au pas 1/`$steps` (valeur absente ou invalide → `$def`). */
+    private static function num(mixed $v, float $min, float $max, float $def, int $steps): float
+    {
+        if (! is_numeric($v)) {
+            return $def;
+        }
+
+        return round(min($max, max($min, (float) $v)) * $steps) / $steps;
     }
 
     /**

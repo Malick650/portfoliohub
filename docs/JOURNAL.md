@@ -20,6 +20,15 @@
 
 ---
 
+## 12/12/2026 — Lettres : un seul modèle proposé, barre d'aperçu complétée comme celle du CV
+
+- **Modèle** : le sélecteur ne propose plus que « chrono » (`LetterTemplates::OFFERED` / `offered()`) ; les 8 autres fichiers restent pour les lettres qui les utilisent déjà (le modèle de la lettre ouverte reste affiché).
+- **Barre de l'aperçu** : ajout de la taille de police (Police), des espacements entre paragraphes et entre blocs (Espacement), des couleurs du texte et du fond (Couleur).
+  Nouvelles clés de design `size`, `para`, `sect`, `ink`, `paper`, bornées par `LetterTemplates::design()` et appliquées dans `letter/page.php`. Les fonds d'image des CV ne sont pas repris.
+- Tests : PHP 1349 / 0. Non vérifié sur le site local (l'utilisateur teste lui-même).
+
+---
+
 ## 12/12/2026 — Lettres : création directe, polices des CV, signature comme le CV, bouton « Suggestions de l'IA »
 
 - **Créer** (liste des lettres) ouvre directement le formulaire d'une lettre vide : plus de fenêtre de choix (`public/js/letter/letter-list.js`).

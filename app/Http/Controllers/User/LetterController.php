@@ -36,7 +36,7 @@ class LetterController extends Controller
             'sharedLetters' => $this->letters->listShared($user),
             'letterMax' => LetterService::MAX_PER_USER,
             'cvChoices' => $this->letters->cvChoices($user),
-            'letterTemplates' => LetterTemplates::TEMPLATES,
+            'letterTemplates' => LetterTemplates::offered(),
             'letterLangs' => LetterContent::LANGS,
             'limitReached' => count($this->letters->listOwn($user)) >= LetterService::MAX_PER_USER,
         ]);
@@ -68,7 +68,7 @@ class LetterController extends Controller
             'letterAccess' => $acc['access'],
             'readOnly' => ! $this->letters->canEdit($acc),
             'cvChoices' => $this->letters->cvChoices($user),
-            'letterTemplates' => LetterTemplates::TEMPLATES,
+            'letterTemplates' => LetterTemplates::offered($letter['template']),
             'letterFonts' => LetterTemplates::fonts(),
             'letterAccents' => LetterTemplates::ACCENTS,
             'letterLangs' => LetterContent::LANGS,
