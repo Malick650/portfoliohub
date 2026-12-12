@@ -13,11 +13,11 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
  --primary:#667eea;--primary-dark:#5a6fd8;--secondary:#764ba2;
- --grad:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
- --grad-soft:linear-gradient(135deg,rgba(102,126,234,.09) 0%,rgba(118,75,162,.09) 100%);
- --grad-green:linear-gradient(135deg,#11998e,#38ef7d);
- --grad-orange:linear-gradient(135deg,#f093fb,#f5576c);
- --grad-blue:linear-gradient(135deg,#4facfe,#00f2fe);
+ --grad:#667eea;
+ --grad-soft:rgba(102,126,234,.09);
+ --grad-green:#11998e;
+ --grad-orange:#f093fb;
+ --grad-blue:#4facfe;
  --bg:#F4F3FF;--bg-card:#FFFFFF;--sidebar:#12112a;--sidebar-2:#1c1b38;
  --text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;
  --border:rgba(102,126,234,.15);--border-card:rgba(0,0,0,.07);
@@ -27,7 +27,7 @@
  --font-display:'Instrument Serif',Georgia,serif;--font-body:'Nunito',sans-serif;
  --ease:cubic-bezier(.4,0,.2,1);--transition:all .25s var(--ease);
  --tpl-primary:#667eea;--tpl-secondary:#764ba2;
- --tpl-hero-bg:linear-gradient(135deg,#667eea,#764ba2);
+ --tpl-hero-bg:#667eea;
  --tpl-text:#1a1a2c;--tpl-bg:#f4f3ff;--tpl-card:#ffffff;
  --tpl-pill-bg:rgba(102,126,234,.1);--tpl-pill-color:#667eea;
 }
@@ -118,7 +118,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .plan-alert{display:flex;align-items:center;gap:12px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius);padding:12px 16px;margin-bottom:18px;font-size:.85rem;color:#92400e;flex-wrap:wrap;max-width:100%;overflow:hidden;word-break:break-word}
 .plan-alert svg{width:18px;height:18px;flex-shrink:0;color:#d97706}
 .plan-alert a{color:#d97706;font-weight:700;text-decoration:underline;margin-left:2px}
-.limit-hero{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,rgba(220,38,38,.08),rgba(240,147,251,.08));border:1px solid rgba(220,38,38,.22);border-radius:var(--radius,14px);padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
+.limit-hero{display:flex;gap:18px;align-items:flex-start;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.22);border-radius:var(--radius,14px);padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
 .limit-hero-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:rgba(220,38,38,.12);display:flex;align-items:center;justify-content:center;color:#dc2626}
 .limit-hero-icon svg{width:22px;height:22px}
 .limit-hero-body{min-width:0;flex:1}
@@ -131,7 +131,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .limit-hero-actions .limit-hero-cta{margin-top:0}
 .limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
 .limit-hero-cta-outline:hover{background:rgba(220,38,38,.06)}
-.limit-hero.warn{background:linear-gradient(135deg,rgba(245,158,11,.09),rgba(245,158,11,.05));border-color:rgba(245,158,11,.28)}
+.limit-hero.warn{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.28)}
 .limit-hero.warn .limit-hero-icon{background:rgba(245,158,11,.15);color:#b45309}
 .limit-hero.warn .limit-hero-title{color:#92400e}
 .limit-hero.warn .limit-hero-text{color:#6b3d0a}
@@ -230,15 +230,15 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .dyn-item.dyn-drag-over{border-color:var(--primary)!important;background:rgba(102,126,234,.07)!important;box-shadow:0 0 0 2px rgba(102,126,234,.25);transform:translateY(-2px)}
 .dyn-item.dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 12px 0 rgba(102,126,234,.3),0 16px 30px rgba(102,126,234,.18)!important;background:rgba(102,126,234,.06)!important;z-index:2;position:relative}
 .dyn-item.dyn-drag-over-above{border-top:5px solid var(--primary)!important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 -12px 0 rgba(102,126,234,.3),0 -16px 30px rgba(102,126,234,.18)!important;background:rgba(102,126,234,.06)!important;z-index:2;position:relative}
-.dyn-drop-placeholder{height:72px;border:2.5px dashed var(--primary);border-radius:var(--radius);background:linear-gradient(135deg,rgba(102,126,234,.1),rgba(118,75,162,.08));margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--primary);font-size:.85rem;font-weight:800;pointer-events:none;animation:placeholder-pulse .55s ease-in-out infinite alternate;box-shadow:0 0 0 5px rgba(102,126,234,.12),0 8px 24px rgba(102,126,234,.15);letter-spacing:.04em;transition:none}
+.dyn-drop-placeholder{height:72px;border:2.5px dashed var(--primary);border-radius:var(--radius);background:rgba(102,126,234,.1);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--primary);font-size:.85rem;font-weight:800;pointer-events:none;animation:placeholder-pulse .55s ease-in-out infinite alternate;box-shadow:0 0 0 5px rgba(102,126,234,.12),0 8px 24px rgba(102,126,234,.15);letter-spacing:.04em;transition:none}
 .dyn-drag-over-above{border-top:5px solid var(--primary)!important;box-shadow:0 -8px 0 0 rgba(102,126,234,.4)!important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 .dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;box-shadow:0 8px 0 0 rgba(102,126,234,.4)!important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 @keyframes swapHighlight{0%{background:rgba(102,126,234,.08)}50%{background:rgba(102,126,234,.22)}100%{background:rgba(102,126,234,.08)}}
 .dyn-item{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 .dyn-drop-placeholder::before{content:"";display:none}
-@keyframes placeholder-pulse{from{background:linear-gradient(135deg,rgba(102,126,234,.08),rgba(118,75,162,.05));box-shadow:0 0 0 3px rgba(102,126,234,.1)}to{background:linear-gradient(135deg,rgba(102,126,234,.16),rgba(118,75,162,.12));box-shadow:0 0 0 6px rgba(102,126,234,.18),0 8px 28px rgba(102,126,234,.18)}}
+@keyframes placeholder-pulse{from{background:rgba(102,126,234,.08);box-shadow:0 0 0 3px rgba(102,126,234,.1)}to{background:rgba(102,126,234,.16);box-shadow:0 0 0 6px rgba(102,126,234,.18),0 8px 28px rgba(102,126,234,.18)}}
 @keyframes placeholder-pulse{from{background:rgba(102,126,234,.06)}to{background:rgba(102,126,234,.13)}}
-#dyn-drag-ghost .dyn-item-header{background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.08))}
+#dyn-drag-ghost .dyn-item-header{background:rgba(102,126,234,.12)}
 #dyn-drag-ghost .dyn-drag-handle{background:rgba(102,126,234,.2);color:var(--primary)}
 @keyframes placeholder-pulse{from{background:rgba(102,126,234,.05);border-color:rgba(102,126,234,.4)}to{background:rgba(102,126,234,.13);border-color:rgba(102,126,234,.75)}}
 .dyn-sort-hint{font-size:.65rem;color:var(--text-3);text-align:center;padding:6px 0 2px;letter-spacing:.06em;display:none}
@@ -268,12 +268,12 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .media-upload-progress{position:absolute;inset:0;background:rgba(10,9,30,.66);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:6;border-radius:inherit;padding:6px}
 .media-upload-progress-pct{color:#fff;font-size:.82rem;font-weight:800;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .media-upload-progress-track{width:78%;height:5px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden}
-.media-upload-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#818cf8,#a78bfa);border-radius:99px;transition:width .12s linear}
+.media-upload-progress-fill{height:100%;width:0%;background:#818cf8;border-radius:99px;transition:width .12s linear}
 .vp-upload-progress{position:absolute;inset:0;background:rgba(10,9,30,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:11;border-radius:inherit}
 .vp-upload-progress-label{color:rgba(255,255,255,.8);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .vp-upload-progress-pct{color:#fff;font-size:1.05rem;font-weight:800}
 .vp-upload-progress-track{width:70%;height:6px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden}
-.vp-upload-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#818cf8,#a78bfa);border-radius:99px;transition:width .12s linear}
+.vp-upload-progress-fill{height:100%;width:0%;background:#818cf8;border-radius:99px;transition:width .12s linear}
 
 /* Video player */
 .video-player-wrap{position:relative;border-radius:12px;overflow:hidden;background:#0d0c20;margin-top:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06)}
@@ -475,7 +475,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .inline-preview-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .btn-inline-newtab {
  display: flex; align-items: center; gap: 6px; padding: 8px 14px;
- border-radius: 50px; background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; font-weight: 700;
+ border-radius: 50px; background: #667eea; color: #fff; font-weight: 700;
  font-size: .8rem; border: none; cursor: pointer; text-decoration: none;
  transition: all .2s; white-space: nowrap;
 }
@@ -561,13 +561,13 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .upgrade-tpl-overlay.show{display:flex;animation:smFadeIn .3s ease both}
 .upgrade-tpl-modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:100%;padding:28px 20px 36px;text-align:center;box-shadow:0 -20px 60px rgba(10,9,30,.3);animation:smUp .4s cubic-bezier(.22,1,.36,1) both;max-height:92vh;overflow-y:auto}
 .upgrade-tpl-modal::before{content:'';display:block;width:40px;height:4px;background:rgba(0,0,0,.12);border-radius:2px;margin:0 auto 20px}
-.upgrade-tpl-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f093fb,#f5576c);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 30px rgba(240,147,251,.35)}
+.upgrade-tpl-icon{width:64px;height:64px;border-radius:50%;background:#f093fb;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 30px rgba(240,147,251,.35)}
 .upgrade-tpl-icon svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.5}
 .upgrade-tpl-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .upgrade-tpl-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
-.upgrade-tpl-plan-name{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(240,147,251,.1),rgba(245,87,108,.1));border:1px solid rgba(240,147,251,.3);border-radius:50px;padding:6px 14px;font-size:.8rem;font-weight:700;color:#c026d3;margin-bottom:20px}
+.upgrade-tpl-plan-name{display:inline-flex;align-items:center;gap:6px;background:rgba(240,147,251,.1);border:1px solid rgba(240,147,251,.3);border-radius:50px;padding:6px 14px;font-size:.8rem;font-weight:700;color:#c026d3;margin-bottom:20px}
 .upgrade-tpl-actions{display:flex;flex-direction:column;gap:10px}
-.btn-upgrade-now{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(240,147,251,.35);text-decoration:none;cursor:pointer;border:none}
+.btn-upgrade-now{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#f093fb;color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(240,147,251,.35);text-decoration:none;cursor:pointer;border:none}
 .btn-upgrade-now:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(240,147,251,.45)}
 .btn-choose-other{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:50px;background:var(--bg);border:1.5px solid rgba(102,126,234,.2);color:var(--primary);font-weight:700;font-size:.85rem;transition:var(--transition);cursor:pointer;border:none}
 .btn-choose-other:hover{background:var(--grad-soft);border-color:var(--primary)}
@@ -589,7 +589,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-tpl-close:hover,.btn-tpl-close:active{background:#fee2e2;color:#ef4444;border-color:#fca5a5}
 .btn-tpl-select{padding:8px 16px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.8rem;transition:var(--transition);border:none;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(102,126,234,.35);touch-action:manipulation;white-space:nowrap}
 .btn-tpl-select:hover,.btn-tpl-select:active{transform:translateY(-1px);box-shadow:0 8px 22px rgba(102,126,234,.45)}
-.btn-tpl-select.locked-plan{background:linear-gradient(135deg,#f093fb,#f5576c);box-shadow:0 4px 14px rgba(240,147,251,.35)}
+.btn-tpl-select.locked-plan{background:#f093fb;box-shadow:0 4px 14px rgba(240,147,251,.35)}
 .btn-tpl-select.locked-plan:hover{box-shadow:0 8px 22px rgba(240,147,251,.45)}
 .tpl-device-wrap{display:flex;gap:2px;background:var(--bg);border:1px solid rgba(102,126,234,.18);border-radius:10px;padding:3px}
 .tpl-dev-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text-3);background:none;border:none;cursor:pointer;transition:var(--transition);touch-action:manipulation}
@@ -626,7 +626,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .tpl-modal-bar strong{color:rgba(255,255,255,.7)}
 .tpl-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.7);flex-shrink:0}
 .tpl-bar-badge{background:rgba(102,126,234,.25);color:rgba(255,255,255,.6);font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:50px;border:1px solid rgba(102,126,234,.3)}
-.tpl-locked-banner{background:linear-gradient(135deg,rgba(240,147,251,.12),rgba(245,87,108,.12));border:1px solid rgba(240,147,251,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:#c026d3;font-weight:600;flex-shrink:0}
+.tpl-locked-banner{background:rgba(240,147,251,.12);border:1px solid rgba(240,147,251,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:#c026d3;font-weight:600;flex-shrink:0}
 .tpl-locked-banner.visible{display:flex}
 .tpl-locked-banner svg{width:14px;height:14px;flex-shrink:0}
 
@@ -638,9 +638,9 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 @keyframes smUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
 .save-modal::before{content:'';display:block;width:40px;height:4px;background:rgba(0,0,0,.12);border-radius:2px;margin:0 auto 20px;flex-shrink:0}
 .save-modal-icon{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-.save-modal-icon.success{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 12px 30px rgba(34,197,94,.35)}
-.save-modal-icon.paid{background:linear-gradient(135deg,#667eea,#764ba2);box-shadow:0 12px 30px rgba(102,126,234,.35)}
-.save-modal-icon.warning{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 12px 30px rgba(245,158,11,.35)}
+.save-modal-icon.success{background:#22c55e;box-shadow:0 12px 30px rgba(34,197,94,.35)}
+.save-modal-icon.paid{background:#667eea;box-shadow:0 12px 30px rgba(102,126,234,.35)}
+.save-modal-icon.warning{background:#f59e0b;box-shadow:0 12px 30px rgba(245,158,11,.35)}
 .save-modal-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.5}
 .save-modal-title{font-family:var(--font-display);font-size:1.25rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .save-modal-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
@@ -649,7 +649,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-get-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(102,126,234,.35);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
 .btn-get-link:hover,.btn-get-link:active{transform:translateY(-1px);box-shadow:0 10px 28px rgba(102,126,234,.45)}
 .btn-get-link svg{width:18px;height:18px}
-.btn-pay-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(34,197,94,.35);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
+.btn-pay-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#22c55e;color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(34,197,94,.35);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
 .btn-pay-link:hover,.btn-pay-link:active{transform:translateY(-1px);box-shadow:0 10px 28px rgba(34,197,94,.45)}
 .btn-pay-link svg{width:18px;height:18px}
 .btn-preview-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:50px;background:var(--bg);border:1.5px solid rgba(102,126,234,.2);color:var(--primary);font-weight:700;font-size:.85rem;transition:var(--transition);text-decoration:none;touch-action:manipulation}
@@ -694,7 +694,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .pf-card-mini-status.publie{background:rgba(34,197,94,.1);color:#16a34a}
 .pf-card-mini-status.brouillon{background:rgba(245,158,11,.1);color:#92400e}
 .pf-card-mini-actions{display:flex;gap:5px;margin-top:8px}
-.pf-card-mini-payband{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 8px;background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;font-size:.66rem;font-weight:800;text-align:center;text-decoration:none;letter-spacing:.01em;transition:filter .2s}
+.pf-card-mini-payband{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 8px;background:#f87171;color:#fff;font-size:.66rem;font-weight:800;text-align:center;text-decoration:none;letter-spacing:.01em;transition:filter .2s}
 .pf-card-mini-payband:hover{filter:brightness(1.08)}
 .btn-mini{flex:1;padding:5px 8px;border-radius:50px;font-size:.62rem;font-weight:700;text-align:center;transition:var(--transition);text-decoration:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap;overflow:hidden}
 .btn-mini.share{flex:0 0 auto;width:26px;padding:5px;}
@@ -1008,14 +1008,14 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 </div>
 <?php endif; ?>
 
-<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(102,126,234,.35);background:linear-gradient(135deg,rgba(102,126,234,.05) 0%,rgba(139,92,246,.04) 100%);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#667eea;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#667eea;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border-card);padding-bottom:12px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
+<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(102,126,234,.35);background:rgba(102,126,234,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#667eea;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#667eea;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#667eea;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border-card);padding-bottom:12px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
  </button> <button type="button" class="btn-ai-tab" id="tab-btn-text" onclick="switchAiTab('text')"> Coller du texte
  </button> </div> <!-- Onglet fichier --> <div id="ai-tab-file"> <div id="ai-drop-zone" style="border:2px dashed rgba(102,126,234,.4);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(102,126,234,.03);"
  onclick="document.getElementById('ai-file-input').click()"
  ondragover="event.preventDefault();this.style.borderColor='#667eea';this.style.background='rgba(102,126,234,.08)'"
  ondragleave="this.style.borderColor='rgba(102,126,234,.4)';this.style.background='rgba(102,126,234,.03)'"
- ondrop="handleAiDrop(event)"> <div style="font-size:2.2rem;margin-bottom:8px;"></div> <div style="font-weight:700;color:var(--text);margin-bottom:4px;font-size:.95rem;">Glissez vos fichiers ici</div> <div style="font-size:.8rem;color:var(--text-3);">ou cliquez pour parcourir</div> <div style="font-size:.72rem;color:var(--text-3);margin-top:8px;line-height:1.5;"> PDF &nbsp;·&nbsp; DOCX &nbsp;·&nbsp; Images JPG/PNG (plusieurs acceptées) &nbsp;·&nbsp; TXT<br> <span style="color:rgba(102,126,234,.7);font-weight:600;">Vous pouvez envoyer plusieurs images à la fois</span> </div> </div> <input type="file" id="ai-file-input" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.txt,.md" multiple style="display:none" onchange="handleAiFileSelect(this)"> <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;"> <button type="button" onclick="document.getElementById('ai-camera-input').click()" style="display:flex;align-items:center;gap:7px;background:white;border:1.5px solid rgba(102,126,234,.4);color:#667eea;padding:9px 16px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;transition:.2s;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Prendre une photo </button> <span style="font-size:.72rem;color:var(--text-3);line-height:1.4;"> Pas de fichier sous la main ? Prenez en photo vos documents (CV papier, diplômes, attestations...) — vous pouvez appuyer plusieurs fois pour ajouter plusieurs photos, puis lancez l'analyse. </span> </div> <input type="file" id="ai-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleAiFileSelect(this)"> <div id="ai-file-list" style="display:none;margin-top:10px;" onclick="event.stopPropagation()"></div> </div> <!-- Onglet texte --> <div id="ai-tab-text" style="display:none;"> <textarea id="ai-text-input" class="form-textarea" placeholder="Collez ici votre CV, biographie, profil LinkedIn, liste de projets... Nous nous chargeons d'extraire et structurer toutes vos informations." style="min-height:160px;resize:vertical;font-size:.9rem;"></textarea> </div> <!-- Bouton lancer --> <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;"> <button type="button" id="btn-ai-extract" onclick="launchAiExtraction('portfolio')" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:12px 26px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 4px 14px rgba(102,126,234,.3);"> <span id="ai-btn-icon"></span> <span id="ai-btn-text">Analyser & Pré-remplir automatiquement</span> </button> <span style="font-size:.75rem;color:var(--text-3);"> Analyse sécurisée · Données non stockées</span> </div> <!-- Zone de résultat --> <div id="ai-result-box" style="display:none;margin-top:14px;padding:14px;border-radius:10px;font-size:.85rem;"></div> </div> </div> <style> .btn-ai-tab{background:none;border:1px solid rgba(102,126,234,.3);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text-2);transition:.2s;}
- .btn-ai-tab.active{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-color:transparent;}
+ ondrop="handleAiDrop(event)"> <div style="font-size:2.2rem;margin-bottom:8px;"></div> <div style="font-weight:700;color:var(--text);margin-bottom:4px;font-size:.95rem;">Glissez vos fichiers ici</div> <div style="font-size:.8rem;color:var(--text-3);">ou cliquez pour parcourir</div> <div style="font-size:.72rem;color:var(--text-3);margin-top:8px;line-height:1.5;"> PDF &nbsp;·&nbsp; DOCX &nbsp;·&nbsp; Images JPG/PNG (plusieurs acceptées) &nbsp;·&nbsp; TXT<br> <span style="color:rgba(102,126,234,.7);font-weight:600;">Vous pouvez envoyer plusieurs images à la fois</span> </div> </div> <input type="file" id="ai-file-input" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.txt,.md" multiple style="display:none" onchange="handleAiFileSelect(this)"> <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;"> <button type="button" onclick="document.getElementById('ai-camera-input').click()" style="display:flex;align-items:center;gap:7px;background:white;border:1.5px solid rgba(102,126,234,.4);color:#667eea;padding:9px 16px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;transition:.2s;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Prendre une photo </button> <span style="font-size:.72rem;color:var(--text-3);line-height:1.4;"> Pas de fichier sous la main ? Prenez en photo vos documents (CV papier, diplômes, attestations...) — vous pouvez appuyer plusieurs fois pour ajouter plusieurs photos, puis lancez l'analyse. </span> </div> <input type="file" id="ai-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleAiFileSelect(this)"> <div id="ai-file-list" style="display:none;margin-top:10px;" onclick="event.stopPropagation()"></div> </div> <!-- Onglet texte --> <div id="ai-tab-text" style="display:none;"> <textarea id="ai-text-input" class="form-textarea" placeholder="Collez ici votre CV, biographie, profil LinkedIn, liste de projets... Nous nous chargeons d'extraire et structurer toutes vos informations." style="min-height:160px;resize:vertical;font-size:.9rem;"></textarea> </div> <!-- Bouton lancer --> <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;"> <button type="button" id="btn-ai-extract" onclick="launchAiExtraction('portfolio')" style="background:#667eea;color:white;border:none;padding:12px 26px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 4px 14px rgba(102,126,234,.3);"> <span id="ai-btn-icon"></span> <span id="ai-btn-text">Analyser & Pré-remplir automatiquement</span> </button> <span style="font-size:.75rem;color:var(--text-3);"> Analyse sécurisée · Données non stockées</span> </div> <!-- Zone de résultat --> <div id="ai-result-box" style="display:none;margin-top:14px;padding:14px;border-radius:10px;font-size:.85rem;"></div> </div> </div> <style> .btn-ai-tab{background:none;border:1px solid rgba(102,126,234,.3);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text-2);transition:.2s;}
+ .btn-ai-tab.active{background:#667eea;color:white;border-color:transparent;}
  .btn-ai-tab:hover:not(.active){background:rgba(102,126,234,.08);}
  #btn-ai-extract:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(102,126,234,.45);}
  #btn-ai-extract:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none;}
@@ -1062,15 +1062,15 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  <div class="panel-divider"></div>
 <?php else: ?>
  <!-- Aperçu verrouillé témoignages & FAQ -->
- <div style="background:linear-gradient(135deg,rgba(240,147,251,.06),rgba(245,87,108,.06));border:2px dashed rgba(240,147,251,.35);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-   <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f093fb,#f5576c);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+ <div style="background:rgba(240,147,251,.06);border:2px dashed rgba(240,147,251,.35);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+   <div style="width:44px;height:44px;border-radius:50%;background:#f093fb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" width="20" height="20"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
    </div>
    <div style="flex:1;min-width:200px;">
      <div style="font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:3px;">Témoignages clients & FAQ</div>
      <div style="font-size:.78rem;color:var(--text-3);line-height:1.5;">Ces sections sont réservées au plan <strong style="color:#c026d3"><?= htmlspecialchars($premium_plan_nom) ?></strong>. Passez à ce plan pour ajouter des avis clients et une FAQ à votre portfolio.</div>
    </div>
-   <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;padding:9px 18px;border-radius:50px;font-size:.78rem;font-weight:700;text-decoration:none;flex-shrink:0;">
+   <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="display:inline-flex;align-items:center;gap:6px;background:#f093fb;color:#fff;padding:9px 18px;border-radius:50px;font-size:.78rem;font-weight:700;text-decoration:none;flex-shrink:0;">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
      Passer au <?= htmlspecialchars($premium_plan_nom) ?>
    </a>

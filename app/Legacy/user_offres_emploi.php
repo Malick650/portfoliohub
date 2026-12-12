@@ -94,8 +94,8 @@ function ojDaysLeft(?string $d): ?int {
     --bg:#F4F3FF; --bg-card:#FFFFFF; --sidebar:#12112a; --sidebar-border:rgba(255,255,255,.04);
     --text:#1a1a2c; --text-2:#4a5568; --text-3:#94a3b8;
     --accent:#667eea; --accent-2:#764ba2;
-    --grad:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-    --grad-soft:linear-gradient(135deg,rgba(102,126,234,.09) 0%,rgba(118,75,162,.09) 100%);
+    --grad:#667eea;
+    --grad-soft:rgba(102,126,234,.09);
     --border:rgba(102,126,234,.15); --border-card:rgba(0,0,0,.07);
     --shadow:0 4px 24px rgba(102,126,234,.12); --shadow-lg:0 20px 60px rgba(102,126,234,.2);
     --radius:16px; --radius-sm:10px; --radius-lg:24px;
@@ -193,10 +193,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .scard-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
 /* Couleurs distinctes par carte */
 .scard-icon.ic-total{background:var(--grad);box-shadow:0 6px 16px rgba(102,126,234,.3)}
-.scard-icon.ic-success{background:linear-gradient(135deg,#059669,#16a34a);box-shadow:0 6px 16px rgba(5,150,105,.3)}
-.scard-icon.ic-pending{background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 6px 16px rgba(217,119,6,.3)}
-.scard-icon.ic-failed{background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 6px 16px rgba(220,38,38,.3)}
-.scard-icon.ic-money{background:linear-gradient(135deg,#0891b2,#0ea5e9);box-shadow:0 6px 16px rgba(8,145,178,.3)}
+.scard-icon.ic-success{background:#059669;box-shadow:0 6px 16px rgba(5,150,105,.3)}
+.scard-icon.ic-pending{background:#d97706;box-shadow:0 6px 16px rgba(217,119,6,.3)}
+.scard-icon.ic-failed{background:#dc2626;box-shadow:0 6px 16px rgba(220,38,38,.3)}
+.scard-icon.ic-money{background:#0891b2;box-shadow:0 6px 16px rgba(8,145,178,.3)}
 .scard-content{flex:1;min-width:0}
 .scard-val{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text);line-height:1}
 .scard-lbl{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;margin-top:5px}
@@ -480,7 +480,7 @@ body{margin:0}
 .js-star:hover{color:#1f4fff;background:#eef2ff}
 .js-star.on{color:#f5a623}.js-star.on svg{fill:currentColor}
 .js-empty{padding:40px 24px;text-align:center;color:#6b7280;font-size:.92rem;background:#fff}
-.js-skel{height:128px;border-top:1px solid #ececf2;background:linear-gradient(90deg,#f6f6fa 25%,#eeeef5 37%,#f6f6fa 63%);background-size:400% 100%;animation:jssk 1.3s ease infinite}
+.js-skel{height:128px;border-top:1px solid #ececf2;background:#f6f6fa;background-size:400% 100%;animation:jssk 1.3s ease infinite}
 @keyframes jssk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .js-more[hidden]{display:none}
 .js-more{display:block;margin:16px auto 0;padding:11px 26px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.88rem;color:#1f2430;cursor:pointer}

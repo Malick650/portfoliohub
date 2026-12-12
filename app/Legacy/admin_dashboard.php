@@ -225,12 +225,12 @@ $perms        = $GLOBALS['adminPermissions'] ?? [];
     --sidebar-border:rgba(255,255,255,.05);
     --text:#1a1f36;--text-2:#5a6282;--text-3:#9ba3bf;
     --accent:#4361ee;--accent-2:#3a0ca3;
-    --grad:linear-gradient(135deg,#4361ee 0%,#3a0ca3 100%);
-    --grad-soft:linear-gradient(135deg,rgba(67,97,238,.09) 0%,rgba(58,12,163,.09) 100%);
-    --grad-green:linear-gradient(135deg,#06d6a0,#059669);
-    --grad-orange:linear-gradient(135deg,#f8961e,#f3722c);
-    --grad-blue:linear-gradient(135deg,#4cc9f0,#4361ee);
-    --grad-red:linear-gradient(135deg,#ef233c,#c9202e);
+    --grad:#4361ee;
+    --grad-soft:rgba(67,97,238,.09);
+    --grad-green:#06d6a0;
+    --grad-orange:#f8961e;
+    --grad-blue:#4cc9f0;
+    --grad-red:#ef233c;
     --success:#06d6a0;--warning:#f8961e;--danger:#ef233c;
     --border:rgba(67,97,238,.15);--border-card:rgba(0,0,0,.07);
     --shadow:0 4px 24px rgba(67,97,238,.12);--shadow-lg:0 20px 60px rgba(67,97,238,.18);
@@ -271,7 +271,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .nav-section-label{font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.2);padding:10px 10px 5px;display:block}
 .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);font-size:.84rem;font-weight:600;color:rgba(255,255,255,.45);transition:var(--transition);margin-bottom:2px;cursor:pointer;position:relative;text-decoration:none}
 .nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
-.nav-item.active{background:linear-gradient(135deg,rgba(67,97,238,.25),rgba(58,12,163,.15));color:#fff}
+.nav-item.active{background:rgba(67,97,238,.25);color:#fff}
 .nav-item.active::before{content:'';position:absolute;left:0;top:18%;height:64%;width:3px;background:var(--grad);border-radius:0 4px 4px 0}
 .nav-item svg{width:15px;height:15px;flex-shrink:0;stroke-width:1.8;fill:none;stroke:currentColor}
 .nav-item-text{flex:1}
@@ -323,7 +323,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .stat-card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:20px;transition:var(--transition);overflow:hidden;cursor:default}
 .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .stat-card-inner{display:flex;align-items:flex-start;gap:14px}
-.stat-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:linear-gradient(135deg,#6D28D9,#7C3AED);box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.stat-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
 .stat-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
 .stat-content{flex:1;min-width:0}
 .stat-value{font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);line-height:1}
@@ -331,7 +331,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .stat-trend{display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:50px;margin-top:6px}
 .stat-trend.up{background:rgba(6,214,160,.12);color:#059669}
 .stat-bar{height:3px;background:var(--bg);border-radius:2px;margin-top:16px;overflow:hidden}
-.stat-bar-fill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);width:0;background:linear-gradient(135deg,#6D28D9,#7C3AED)}
+.stat-bar-fill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);width:0;background:#6D28D9}
 
 /* Interrupteur Sandbox / Live — en-tête (partagé avec l'historique des paiements) */
 .topbar-mode-switch{display:flex;align-items:center;gap:2px;padding:3px;border-radius:50px;background:var(--bg);border:1.5px solid var(--border-card);margin-right:8px}
@@ -617,7 +617,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
         <div class="dash-welcome">
             <div class="dash-welcome-text">
                 <h1>Bonjour, <span><?= htmlspecialchars($admin_prenom) ?></span>
-                    <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:linear-gradient(135deg,#6D28D9,#7C3AED);border-radius:10px;margin-left:8px;vertical-align:middle;box-shadow:0 4px 12px rgba(109,40,217,.3);">
+                    <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#6D28D9;border-radius:10px;margin-left:8px;vertical-align:middle;box-shadow:0 4px 12px rgba(109,40,217,.3);">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0V14.76a4.5 4.5 0 105 0z"/></svg>
                     </span>
                 </h1>

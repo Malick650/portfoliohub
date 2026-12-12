@@ -106,10 +106,10 @@ $nbEchec   = count(array_filter($retraits, fn($r) => $r['statut']==='failed'));
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
 .scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px}
 .scard-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.scard-icon.ic-revenue{background:linear-gradient(135deg,#0891b2,#0ea5e9);box-shadow:0 6px 16px rgba(8,145,178,.3)}
-.scard-icon.ic-retire{background:linear-gradient(135deg,#6D28D9,#7C3AED);box-shadow:0 6px 16px rgba(109,40,217,.3)}
-.scard-icon.ic-solde{background:linear-gradient(135deg,#059669,#16a34a);box-shadow:0 6px 16px rgba(5,150,105,.3)}
-.scard-icon.ic-pending{background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 6px 16px rgba(217,119,6,.3)}
+.scard-icon.ic-revenue{background:#0891b2;box-shadow:0 6px 16px rgba(8,145,178,.3)}
+.scard-icon.ic-retire{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.scard-icon.ic-solde{background:#059669;box-shadow:0 6px 16px rgba(5,150,105,.3)}
+.scard-icon.ic-pending{background:#d97706;box-shadow:0 6px 16px rgba(217,119,6,.3)}
 .scard-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
 .scard-content{flex:1;min-width:0}
 .scard-val{font-family:var(--font-display);font-size:1.35rem;font-weight:400;color:var(--text);line-height:1;white-space:nowrap}

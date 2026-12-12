@@ -35,7 +35,7 @@ body.cv-editor-mode .cv-form-col > .cvl { display: none; }
 
 /* ═══════════════ 2. COMPOSANT : en-tête et sélecteur ═══════════════ */
 .cvl {
-  --cvl-accent: #173dff; --cvl-accent-2: #173dff; --cvl-grad: linear-gradient(135deg,#3a5bff 0%,#173dff 100%);
+  --cvl-accent: #173dff; --cvl-accent-2: #173dff; --cvl-grad: #3a5bff;
   --cvl-ink: #1a1a2e; --cvl-mute: #6b7280; --cvl-line: #e3e5f0; --cvl-soft: rgba(23,61,255, .1); --cvl-link: #1230d6;
   width: 100%; max-width: 100%; min-width: 0; margin: 0 0 28px; color: var(--cvl-ink);
 }
@@ -259,7 +259,7 @@ body.cvl-mode-rows .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
 .shr { display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: 90vh; max-height: 90dvh; border-radius: 20px; background: #fff; box-shadow: 0 28px 70px rgba(26, 26, 46, .35); font-family: inherit; color: #1a1a2e; overflow: hidden; }
 .shr, .shr * , .shr *::before, .shr *::after { box-sizing: border-box; }
 .shr-head { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid #eceef5; }
-.shr-ico { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg,#3a5bff 0%,#173dff 100%); color: #fff; }
+.shr-ico { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px; background: #3a5bff; color: #fff; }
 .shr-ttl { flex: 1 1 auto; min-width: 0; }
 .shr-ttl h2 { margin: 0; font-size: 1.1rem; font-weight: 650; line-height: 1.2; color: #1a1a2e; }
 .shr-ttl p { margin: 2px 0 0; font-size: .84rem; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -278,7 +278,7 @@ body.cvl-mode-rows .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
 .shr-right b { font-size: .88rem; font-weight: 650; color: #1a1a2e; }
 .shr-right small { font-size: .76rem; line-height: 1.3; color: #6b7280; }
 .shr-right input:checked + span { border-color: #173dff; background: rgba(23,61,255, .07); }
-.shr-right input:checked + span::before { border-color: #173dff; background: radial-gradient(circle, #173dff 0 4px, #fff 4.5px); }
+.shr-right input:checked + span::before { border-color: #173dff; background: none; }
 .shr-right input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
 .collab-errors { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
 .collab-errors:empty { display: none; }

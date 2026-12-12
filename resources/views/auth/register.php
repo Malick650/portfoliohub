@@ -53,7 +53,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             position: sticky;
             top: 0; left: 0; right: 0;
             min-height: var(--announce-h);
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            background: var(--accent);
             color: #fff;
             z-index: 1001;
             display: flex;
@@ -778,7 +778,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </div>
 
             <?php if ($selectedPlan): ?>
-            <div style="margin-bottom:20px;padding:14px 16px;background:linear-gradient(135deg,rgba(109,40,217,.08),rgba(124,58,237,.08));border:1px solid rgba(109,40,217,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="margin-bottom:20px;padding:14px 16px;background:rgba(109,40,217,.08);border:1px solid rgba(109,40,217,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
                     <div style="font-size:.68rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Plan sélectionné</div>
                     <div style="font-size:.95rem;font-weight:700;color:var(--text)"><?= htmlspecialchars($selectedPlan['nom']) ?></div>
@@ -894,10 +894,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <p class="login-link">Déjà un compte ? <a href="<?= BASE_PATH ?>/login">Se connecter →</a></p>
 
-            <div style="margin-top:20px;padding:14px 16px;background:linear-gradient(135deg,rgba(109,40,217,.07),rgba(124,58,237,.07));border:1px solid rgba(109,40,217,.15);border-radius:14px;text-align:center">
+            <div style="margin-top:20px;padding:14px 16px;background:rgba(109,40,217,.07);border:1px solid rgba(109,40,217,.15);border-radius:14px;text-align:center">
               <div style="font-size:.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir avant de créer un compte</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Des centaines de portfolios professionnels vous attendent. Explorez la communauté — c'est gratuit et sans inscription !</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(102,126,234,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#667eea;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(102,126,234,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Explorer le Réseau Social
               </a>

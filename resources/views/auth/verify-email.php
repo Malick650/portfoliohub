@@ -50,7 +50,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .card-icon {
             width: 64px; height: 64px;
-            background: linear-gradient(135deg, #F5F3FF, #EDE9FE);
+            background: #F5F3FF;
             border-radius: 18px;
             display: flex; align-items: center; justify-content: center;
             margin: 0 auto 24px;
@@ -98,7 +98,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .timer-text { font-size: .8rem; color: var(--text-light); margin-bottom: 8px; }
         .timer-text span { font-weight: 700; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-        .timer-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 2px; transition: width .5s linear; }
+        .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
 
         /* ALERT */
         .alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 20px; text-align: left; }
@@ -109,7 +109,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* SUBMIT BTN */
         .btn-submit {
             width: 100%; padding: 14px; border-radius: 50px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            background: var(--accent);
             color: #fff; font-size: 1rem; font-weight: 700;
             border: none; cursor: pointer; transition: var(--transition);
             box-shadow: 0 4px 20px rgba(109,40,217,.3);

@@ -250,7 +250,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-quote-author { display: flex; align-items: center; gap: 10px; }
         .quote-avatar {
             width: 34px; height: 34px;
-            background: linear-gradient(135deg, var(--accent), #DB2777);
+            background: var(--accent);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: .7rem; font-weight: 700; color: #fff;

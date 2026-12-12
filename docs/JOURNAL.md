@@ -20,6 +20,25 @@
 
 ---
 
+## 13/12/2026 — Formulaire CV comme cv.fr ; interface plus sobre (« signes d'IA » retirés)
+
+- **Demande** : corriger les signes qui trahissent un site fait par une IA ; formulaire CV aligné sur cv.fr.
+- **Changements** :
+  - Formulaire CV : « Prénom » avant « Nom de famille » ; plus de badges « Obligatoire » ni de « (facultatif) » ; date et lieu de naissance, nationalité, genre, situation matrimoniale, WhatsApp, LinkedIn, GitHub, site internet repliés en boutons « + Libellé » tant qu'ils sont vides (`public/js/cv-optional-fields.js`). Un champ rempli reste affiché, y compris s'il est rempli par un import. Les identifiants des champs sont inchangés.
+  - Dégradés : 284 fonds `linear-gradient` remplacés par leur couleur principale et 3 halos radiaux supprimés, dans l'interface (vues utilisateur, connexion, administration, accueil public, feuilles communes). 31 fondus utiles (avec `transparent`) sont gardés. Exclus : modèles de CV et de portfolio, e-mails, aperçus de modèles.
+  - `ph-typography.css` § 4 :
+    - titres sans lettres serrées ni italique ;
+    - petites étiquettes au-dessus des titres et sous-titres sans majuscules espacées ;
+    - badges, pastilles et puces à coins de 6 px.
+  - Instrument Serif était déjà remplacée par Inter dans l'interface (alias).
+- **Fichiers** : `resources/views/user/cv-editor.php`, `public/js/cv-optional-fields.js` (nouveau), `public/css/ph-typography.css`, 38 vues ou feuilles (dégradés), `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 0 échec, JS 10/10 ; groupe « sobriété » 6/0. Site local : formulaire CV (pastilles « + », clic → champ affiché), tableau de bord et accueil vérifiés.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** :
+  - pages peu visitées non revues une par une ;
+  - dégradés dessinés en JavaScript non traités ;
+  - les modèles de portfolio gardent leurs effets (choix de l'utilisateur).
 ## 13/12/2026 — CV : aperçu en direct réparé (barre latérale, survol), pages A4 et saut de page comme cv.fr
 
 - **Demande** : vérifier dans l'éditeur de CV, comme sur cv.fr, les options au survol de l'aperçu, les options des sections, le saut de page (formulaire, aperçu, impression) et la police.

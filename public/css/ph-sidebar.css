@@ -26,7 +26,7 @@
   --phs-active-bg: rgba(102, 126, 234, .14);
   --phs-active-ink: #2f3a8c;
   --phs-accent: #667eea;
-  --phs-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --phs-grad: #667eea;
   --phs-danger: #dc2626;
   --phs-item-h: 32px;
   --phs-ease: cubic-bezier(.32, .72, 0, 1);

@@ -194,11 +194,11 @@ $txJson = json_encode(array_map(fn($t) => [
 .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
 .scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px}
 .scard-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.scard-icon.ic-total{background:linear-gradient(135deg,#6D28D9,#7C3AED);box-shadow:0 6px 16px rgba(109,40,217,.3)}
-.scard-icon.ic-success{background:linear-gradient(135deg,#059669,#16a34a);box-shadow:0 6px 16px rgba(5,150,105,.3)}
-.scard-icon.ic-pending{background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 6px 16px rgba(217,119,6,.3)}
-.scard-icon.ic-failed{background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 6px 16px rgba(220,38,38,.3)}
-.scard-icon.ic-money{background:linear-gradient(135deg,#0891b2,#0ea5e9);box-shadow:0 6px 16px rgba(8,145,178,.3)}
+.scard-icon.ic-total{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.scard-icon.ic-success{background:#059669;box-shadow:0 6px 16px rgba(5,150,105,.3)}
+.scard-icon.ic-pending{background:#d97706;box-shadow:0 6px 16px rgba(217,119,6,.3)}
+.scard-icon.ic-failed{background:#dc2626;box-shadow:0 6px 16px rgba(220,38,38,.3)}
+.scard-icon.ic-money{background:#0891b2;box-shadow:0 6px 16px rgba(8,145,178,.3)}
 .scard-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
 .scard-content{flex:1;min-width:0}
 .scard-val{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text);line-height:1}
@@ -223,7 +223,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .tx-table tr:last-child td{border-bottom:none}
 .tx-table tr:hover td{background:rgba(67,97,238,.02)}
 .user-cell{display:flex;align-items:center;gap:9px}
-.mini-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6D28D9,#7C3AED);display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:800;font-size:11px;color:#fff;flex-shrink:0;overflow:hidden}
+.mini-av{width:32px;height:32px;border-radius:50%;background:#6D28D9;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:800;font-size:11px;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
 .uname{font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
 .uemail{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
@@ -280,13 +280,13 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 
 /* User hero in modal */
 .detail-user-hero{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg);border-radius:var(--radius);margin-bottom:16px}
-.detail-hero-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#6D28D9,#7C3AED);display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:800;font-size:16px;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 4px 14px rgba(109,40,217,.3)}
+.detail-hero-av{width:52px;height:52px;border-radius:50%;background:#6D28D9;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);font-weight:800;font-size:16px;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 4px 14px rgba(109,40,217,.3)}
 .detail-hero-av img{width:100%;height:100%;object-fit:cover}
 .detail-hero-name{font-family:var(--font-display);font-weight:400;font-size:16px;color:var(--text)}
 .detail-hero-email{font-size:12px;color:var(--text-3);margin-top:2px}
 
 /* Amount hero */
-.detail-amount-hero{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:linear-gradient(135deg,rgba(67,97,238,.07),rgba(58,12,163,.05));border:1px solid rgba(67,97,238,.15);border-radius:var(--radius);margin-bottom:16px}
+.detail-amount-hero{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(67,97,238,.07);border:1px solid rgba(67,97,238,.15);border-radius:var(--radius);margin-bottom:16px}
 .detail-amount-val{font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);line-height:1}
 .detail-amount-devise{font-size:13px;color:var(--text-3);font-weight:600;margin-top:4px}
 

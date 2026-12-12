@@ -59,13 +59,23 @@ body{
 /* Les contrôles de formulaire n'héritent pas de la police par défaut du navigateur. */
 button,input,select,textarea,optgroup{font-family:inherit;font-feature-settings:inherit}
 /* Titres : serrés et lisibles (Inter est plus large que l'ancienne police d'affichage). */
-h1,h2,h3,h4{letter-spacing:-.02em;font-weight:700;line-height:1.2}
-h5,h6{letter-spacing:-.01em}
+h1,h2,h3,h4{font-weight:700;line-height:1.2}
 /* Boutons : texte net, poids semi-gras, sans soulignement. */
 button,[type=button],[type=submit],[type=reset],a[class*="btn"],.btn,[class*="btn-"]{
-  font-weight:600;letter-spacing:-.005em;
+  font-weight:600;
 }
 /* Chiffres alignés dans les tableaux et statistiques. */
 table,.stat,[class*="stat-"],[class*="kpi"],[class*="price"],[class*="amount"]{font-variant-numeric:tabular-nums}
 /* Code : police à chasse fixe conservée. */
 code,kbd,pre,samp{font-family:'DM Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ── 4. Sobriété (« signes d'un site fait par une IA », 13/12/2026) ──────────
+   Appliqué à toute l'interface (pas aux modèles de CV / portfolio, qui ne chargent pas ce fichier) :
+   titres aux lettres normales, sans italique décoratif ; petites étiquettes au-dessus des titres et sous-titres sans majuscules
+   espacées ; badges / pastilles à coins modérés au lieu de « gélules ». */
+h1,h2,h3,h4,h5,h6,[class*="title"],[class*="heading"],[class*="headline"]{letter-spacing:normal!important}
+button,[type=button],[type=submit],[type=reset],a[class*="btn"],.btn,[class*="btn-"]{letter-spacing:normal}
+h1,h2,h3,h4,[class*="title"],[class*="heading"],:is(h1,h2,h3,h4,[class*="title"],[class*="hero"],[class*="heading"]) :is(em,i){font-style:normal!important}
+:is([class*="eyebrow"],[class*="kicker"],[class*="overline"],[class*="subtitle"],[class*="section-label"],[class*="sec-label"],[class*="group-label"],[class*="nav-label"]){
+  text-transform:none!important;letter-spacing:normal!important;font-style:normal!important}
+:is([class*="badge"],[class*="pill"],[class*="chip"]){border-radius:6px!important}

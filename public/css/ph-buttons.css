@@ -20,7 +20,7 @@
 :root {
   --phb-accent: #667eea;
   --phb-accent-2: #764ba2;
-  --phb-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --phb-grad: #667eea;
   --phb-ink: #1a1a2e;
   --phb-line: rgba(102, 126, 234, .22);
   --phb-radius: 10px;
@@ -76,7 +76,7 @@
 [data-phb-theme="blue"] {
   --phb-accent: #173dff;
   --phb-accent-2: #1230d6;
-  --phb-grad: linear-gradient(135deg, #3a5bff 0%, #173dff 100%);
+  --phb-grad: #3a5bff;
   --phb-line: rgba(23, 61, 255, .22);
 }
 [data-phb-theme="blue"] .phb--primary { box-shadow: 0 6px 18px rgba(23, 61, 255, .34); }

@@ -46,11 +46,11 @@ try {
 .pstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;display:flex;align-items:center;gap:11px;flex:1;min-width:140px}
 .pstat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pstat-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-.pstat-icon.blue{background:linear-gradient(135deg,#6D28D9,#7C3AED);box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.pstat-icon.blue{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
 .pstat-icon.blue svg{stroke:#fff}
-.pstat-icon.green{background:linear-gradient(135deg,#6D28D9,#7C3AED);box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.pstat-icon.green{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
 .pstat-icon.green svg{stroke:#fff}
-.pstat-icon.red{background:linear-gradient(135deg,#6D28D9,#7C3AED);box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.pstat-icon.red{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
 .pstat-icon.red svg{stroke:#fff}
 .pstat-val{font-family:var(--font-display,'Instrument Serif',Georgia,serif);font-size:1.6rem;font-weight:400;color:var(--text)}
 .pstat-lbl{font-size:11px;color:var(--text-3);font-weight:600}
@@ -71,7 +71,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:
 tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(67,97,238,.03)}
 .user-cell{display:flex;align-items:center;gap:10px}
-.mini-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#3a0ca3);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
+.mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
 .u-name{font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 .u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
@@ -119,7 +119,7 @@ tr:hover td{background:rgba(67,97,238,.03)}
 .umodal-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
 .umodal-body{padding:20px 24px}
 .ud-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
-.ud-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#3a0ca3);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:20px;color:#fff;flex-shrink:0;overflow:hidden}
+.ud-avatar{width:60px;height:60px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:20px;color:#fff;flex-shrink:0;overflow:hidden}
 .ud-avatar img{width:100%;height:100%;object-fit:cover}
 .ud-name{font-family:var(--font-display-alt);font-size:18px;font-weight:800;color:var(--text)}
 .ud-email{font-size:13px;color:var(--text-3);margin-top:2px}

@@ -14,11 +14,11 @@
 
         :root {
             --primary: #667eea;
-            --grad: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-            --grad-soft: linear-gradient(135deg,rgba(102,126,234,.08),rgba(118,75,162,.08));
-            --grad-green: linear-gradient(135deg,#11998e,#38ef7d);
-            --grad-orange: linear-gradient(135deg,#f093fb,#f5576c);
-            --grad-blue: linear-gradient(135deg,#4facfe,#00f2fe);
+            --grad: #667eea;
+            --grad-soft: rgba(102,126,234,.08);
+            --grad-green: #11998e;
+            --grad-orange: #f093fb;
+            --grad-blue: #4facfe;
             --bg: #F4F3FF;
             --surface: #ffffff;
             --sidebar-bg: #12112a;

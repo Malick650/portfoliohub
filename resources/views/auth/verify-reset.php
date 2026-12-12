@@ -51,9 +51,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* CARD */
         .card { background: var(--bg-card); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 16px 64px rgba(0,0,0,.08); padding: 44px; width: 100%; max-width: 480px; text-align: center; }
         .card-icon { width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
-        .card-icon-otp { background: linear-gradient(135deg,#FFF7ED,#FFEDD5); border: 1px solid #FED7AA; }
+        .card-icon-otp { background: #FFF7ED; border: 1px solid #FED7AA; }
         .card-icon-otp svg { width: 28px; height: 28px; stroke: #9A3412; fill: none; stroke-width: 2; }
-        .card-icon-pw { background: linear-gradient(135deg,#F0FDF4,#DCFCE7); border: 1px solid #A7F3D0; }
+        .card-icon-pw { background: #F0FDF4; border: 1px solid #A7F3D0; }
         .card-icon-pw svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; }
         .card h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
         .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 28px; }
@@ -69,14 +69,14 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .timer-text { font-size: .8rem; color: var(--text-light); margin-bottom: 6px; }
         .timer-text span { font-weight: 700; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-        .timer-fill { height: 100%; background: linear-gradient(90deg,#F97316,#EF4444); border-radius: 2px; transition: width .5s linear; }
+        .timer-fill { height: 100%; background: #F97316; border-radius: 2px; transition: width .5s linear; }
 
         .alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 18px; text-align: left; }
         .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
         .alert-success { background: #F0FDF4; border: 1px solid #A7F3D0; color: #047857; }
         .alert svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-        .btn-submit { width: 100%; padding: 14px; border-radius: 50px; background: linear-gradient(135deg,var(--accent),var(--accent-2)); color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: var(--transition); box-shadow: 0 4px 20px rgba(109,40,217,.3); margin-bottom: 16px; }
+        .btn-submit { width: 100%; padding: 14px; border-radius: 50px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: var(--transition); box-shadow: 0 4px 20px rgba(109,40,217,.3); margin-bottom: 16px; }
         .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(109,40,217,.4); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 

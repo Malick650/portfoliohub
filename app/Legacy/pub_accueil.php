@@ -74,25 +74,25 @@ try {
 // pages/utilisateur/cv.php afin d'avoir un rendu identique).
 function homeCvPalette(string $slug): array {
     $palettes = [
-        'moderne'   => ['heroBg' => 'linear-gradient(135deg,#667eea,#764ba2)', 'primary' => '#667eea'],
-        'classique' => ['heroBg' => 'linear-gradient(135deg,#1a1f36,#2563eb)', 'primary' => '#2563eb'],
-        'creative'  => ['heroBg' => 'linear-gradient(135deg,#f093fb,#f5576c)', 'primary' => '#f5576c'],
-        'minimal'   => ['heroBg' => 'linear-gradient(135deg,#0f2027,#203a43,#2c5364)', 'primary' => '#203a43'],
-        'elegant'   => ['heroBg' => 'linear-gradient(135deg,#b79891,#94716b)', 'primary' => '#94716b'],
-        'teal'      => ['heroBg' => 'linear-gradient(135deg,#0d9488,#0891b2)', 'primary' => '#0d9488'],
-        'navy'      => ['heroBg' => 'linear-gradient(135deg,#1e3a5f,#1e40af)', 'primary' => '#1e3a5f'],
-        'gray'      => ['heroBg' => 'linear-gradient(135deg,#374151,#6b7280)', 'primary' => '#374151'],
-        'orange'    => ['heroBg' => 'linear-gradient(135deg,#2c3e5a,#1e2d42)', 'primary' => '#2c3e5a'],
-        'rouge'     => ['heroBg' => 'linear-gradient(135deg,#2d3e54,#1c2a3a)', 'primary' => '#2d3e54'],
-        'green'     => ['heroBg' => 'linear-gradient(135deg,#1a2744,#101c36)', 'primary' => '#1a2744'],
-        'twocol'    => ['heroBg' => 'linear-gradient(135deg,#0f766e,#0d9488)', 'primary' => '#0f766e'],
-        'gris'      => ['heroBg' => 'linear-gradient(135deg,#374151,#6b7280)', 'primary' => '#374151'],
-        'vert'      => ['heroBg' => 'linear-gradient(135deg,#15803d,#16a34a)', 'primary' => '#15803d'],
+        'moderne'   => ['heroBg' => '#667eea', 'primary' => '#667eea'],
+        'classique' => ['heroBg' => '#1a1f36', 'primary' => '#2563eb'],
+        'creative'  => ['heroBg' => '#f093fb', 'primary' => '#f5576c'],
+        'minimal'   => ['heroBg' => '#0f2027', 'primary' => '#203a43'],
+        'elegant'   => ['heroBg' => '#b79891', 'primary' => '#94716b'],
+        'teal'      => ['heroBg' => '#0d9488', 'primary' => '#0d9488'],
+        'navy'      => ['heroBg' => '#1e3a5f', 'primary' => '#1e3a5f'],
+        'gray'      => ['heroBg' => '#374151', 'primary' => '#374151'],
+        'orange'    => ['heroBg' => '#2c3e5a', 'primary' => '#2c3e5a'],
+        'rouge'     => ['heroBg' => '#2d3e54', 'primary' => '#2d3e54'],
+        'green'     => ['heroBg' => '#1a2744', 'primary' => '#1a2744'],
+        'twocol'    => ['heroBg' => '#0f766e', 'primary' => '#0f766e'],
+        'gris'      => ['heroBg' => '#374151', 'primary' => '#374151'],
+        'vert'      => ['heroBg' => '#15803d', 'primary' => '#15803d'],
     ];
     foreach ($palettes as $key => $p) {
         if (stripos($slug, $key) !== false) return $p;
     }
-    return ['heroBg' => 'linear-gradient(135deg,#667eea,#764ba2)', 'primary' => '#667eea'];
+    return ['heroBg' => '#667eea', 'primary' => '#667eea'];
 }
 
 // Palette de couleurs pour les vignettes des modèles de portfolio (mêmes
@@ -100,19 +100,19 @@ function homeCvPalette(string $slug): array {
 function homePfPalette(string $filePath): array {
     $slug = basename($filePath, '.php');
     $palettes = [
-        'orange' => ['primary' => '#f97316', 'heroBg' => 'linear-gradient(135deg,#f97316,#ea580c)'],
-        'rouge'  => ['primary' => '#ef4444', 'heroBg' => 'linear-gradient(135deg,#ef4444,#b91c1c)'],
-        'marron' => ['primary' => '#92400e', 'heroBg' => 'linear-gradient(135deg,#92400e,#b45309)'],
-        'sombre' => ['primary' => '#a78bfa', 'heroBg' => 'linear-gradient(135deg,#1a1a2e,#16213e)'],
-        'ras'    => ['primary' => '#0ea5e9', 'heroBg' => 'linear-gradient(135deg,#0ea5e9,#0284c7)'],
-        'side'   => ['primary' => '#6b3fa0', 'heroBg' => 'linear-gradient(90deg,#6b3fa0,#a97de0)'],
-        'solo'   => ['primary' => '#c9a84c', 'heroBg' => 'linear-gradient(135deg,#0a0908,#141210)'],
-        'clair'  => ['primary' => '#c9a84c', 'heroBg' => 'linear-gradient(135deg,#0a0908,#141210)'],
-        'doree'  => ['primary' => '#b8902a', 'heroBg' => 'linear-gradient(160deg,#1a1209 0%,#2e1f0a 45%,#3d2c10 70%,#1f1508 100%)'],
-        'lima'   => ['primary' => '#16a34a', 'heroBg' => 'linear-gradient(135deg,#16a34a,#15803d)'],
-        'nova'   => ['primary' => '#4338ca', 'heroBg' => 'linear-gradient(135deg,#4338ca,#3730a3)'],
+        'orange' => ['primary' => '#f97316', 'heroBg' => '#f97316'],
+        'rouge'  => ['primary' => '#ef4444', 'heroBg' => '#ef4444'],
+        'marron' => ['primary' => '#92400e', 'heroBg' => '#92400e'],
+        'sombre' => ['primary' => '#a78bfa', 'heroBg' => '#1a1a2e'],
+        'ras'    => ['primary' => '#0ea5e9', 'heroBg' => '#0ea5e9'],
+        'side'   => ['primary' => '#6b3fa0', 'heroBg' => '#6b3fa0'],
+        'solo'   => ['primary' => '#c9a84c', 'heroBg' => '#0a0908'],
+        'clair'  => ['primary' => '#c9a84c', 'heroBg' => '#0a0908'],
+        'doree'  => ['primary' => '#b8902a', 'heroBg' => '#1a1209'],
+        'lima'   => ['primary' => '#16a34a', 'heroBg' => '#16a34a'],
+        'nova'   => ['primary' => '#4338ca', 'heroBg' => '#4338ca'],
     ];
-    return $palettes[$slug] ?? ['primary' => '#667eea', 'heroBg' => 'linear-gradient(135deg,#667eea,#764ba2)'];
+    return $palettes[$slug] ?? ['primary' => '#667eea', 'heroBg' => '#667eea'];
 }
 
 // ── Portfolios réels publiés par des membres (carrousel "Ils ont déjà créé
@@ -397,7 +397,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             position: sticky;
             top: 0; left: 0; right: 0;
             min-height: var(--announce-h);
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            background: var(--accent);
             color: #fff;
             z-index: 1001;
             display: flex;
@@ -990,7 +990,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .formation-card-wow .btn { margin:0 28px 28px; display:block; text-align:center; }
         .formation-card-wow .price-name { font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:4px; }
         .fade-up.formation-card-wow { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
-        .price-card.popular { border-color: var(--accent); background: linear-gradient(180deg, rgba(109, 40, 217, .04) 0%, var(--bg-card) 100%); box-shadow: 0 0 0 4px rgba(109, 40, 217, .08); }
+        .price-card.popular { border-color: var(--accent); background: rgba(109, 40, 217, .04); box-shadow: 0 0 0 4px rgba(109, 40, 217, .08); }
         .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .7rem; font-weight: 600; padding: 4px 14px; border-radius: 50px; white-space: nowrap; letter-spacing: .04em; }
         .price-name { font-size: .85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: .08em; }
         .price-value { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
@@ -1805,7 +1805,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 
       <!-- Mobile -->
       <div class="fade-up" style="background:#fff;border:1.5px solid rgba(109,40,217,.18);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#6D28D9,#a78bfa);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#6D28D9;"></div>
         <div style="width:48px;height:48px;background:rgba(109,40,217,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2" width="24" height="24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </div>
@@ -1821,7 +1821,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 
       <!-- Zéro hébergement -->
       <div class="fade-up" style="background:#fff;border:1.5px solid rgba(5,150,105,.18);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;transition-delay:.1s;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#059669,#34d399);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#059669;"></div>
         <div style="width:48px;height:48px;background:rgba(5,150,105,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
@@ -1837,7 +1837,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 
       <!-- Site + CV en un seul endroit -->
       <div class="fade-up" style="background:#fff;border:1.5px solid rgba(234,88,12,.18);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;transition-delay:.2s;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#EA580C,#fb923c);"></div>
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#EA580C;"></div>
         <div style="width:48px;height:48px;background:rgba(234,88,12,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" width="24" height="24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         </div>
@@ -1868,7 +1868,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 
     <!-- Bloc problème immersif -->
     <div class="fade-up" style="background:#fff;border:1.5px solid rgba(239,68,68,.15);border-radius:var(--radius-lg);padding:40px;margin-bottom:48px;position:relative;overflow:hidden;">
-      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ef4444,#f97316);"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#ef4444;"></div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:50px;padding:5px 14px;margin-bottom:20px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         <span style="font-size:.72rem;font-weight:700;color:#ef4444;letter-spacing:.05em;">LE PROBLÈME RÉEL</span>
@@ -1901,8 +1901,8 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 
     <!-- La solution PortfolioHub -->
     <div class="fade-up tunnel-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;margin-bottom:64px;">
-      <div style="background:linear-gradient(135deg,rgba(109,40,217,.06),rgba(109,40,217,.02));border:1.5px solid rgba(109,40,217,.25);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#6D28D9,#a78bfa);"></div>
+      <div style="background:rgba(109,40,217,.06);border:1.5px solid rgba(109,40,217,.25);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#6D28D9;"></div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.12);border:1px solid rgba(109,40,217,.25);border-radius:50px;padding:5px 14px;margin-bottom:16px;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
           <span style="font-size:.72rem;font-weight:700;color:#6D28D9;letter-spacing:.05em;">VOTRE SITE EN 5 MINUTES</span>
@@ -1915,8 +1915,8 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
           <?php endforeach; ?>
         </ul>
       </div>
-      <div style="background:linear-gradient(135deg,rgba(109,40,217,.06),rgba(109,40,217,.02));border:1.5px solid rgba(109,40,217,.25);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#6D28D9,#a78bfa);"></div>
+      <div style="background:rgba(109,40,217,.06);border:1.5px solid rgba(109,40,217,.25);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#6D28D9;"></div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.12);border:1px solid rgba(109,40,217,.25);border-radius:50px;padding:5px 14px;margin-bottom:16px;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
           <span style="font-size:.72rem;font-weight:700;color:#6D28D9;letter-spacing:.05em;">IA INTÉGRÉE</span>
@@ -2046,7 +2046,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 ============================================================ -->
 <section style="padding:40px 0 10px">
   <div class="container">
-    <div class="fade-up" style="background:linear-gradient(135deg,#12112a 0%,#1c1b38 60%,#2a1a4a 100%);border-radius:24px;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;overflow:hidden">
+    <div class="fade-up" style="background:#12112a;border-radius:24px;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;overflow:hidden">
       <!-- Déco arrière-plan -->
       <div style="position:absolute;top:-60px;right:-60px;width:260px;height:260px;background:radial-gradient(circle,rgba(109,40,217,.35) 0%,transparent 70%);pointer-events:none"></div>
       <div style="position:absolute;bottom:-40px;left:20%;width:180px;height:180px;background:radial-gradient(circle,rgba(124,58,237,.2) 0%,transparent 70%);pointer-events:none"></div>
@@ -2058,7 +2058,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.6rem;font-weight:400;color:#fff;margin-bottom:8px;line-height:1.25">Une communauté de professionnels <em>à découvrir et à contacter</em></h2>
         <p style="font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.65;max-width:520px">Chaque portfolio créé sur la plateforme rejoint une communauté ouverte à tous. Vous cherchez un CV bien rédigé, un portfolio soigné, ou simplement quelqu'un d'actif et compétent dans un domaine précis ? Parcourez les profils, repérez la bonne personne et contactez-la directement — sans même créer de compte.</p>
         <div class="social-cta-row" style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
-          <a href="<?= BASE_PATH ?>/utilisateur/social" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(109,40,217,.4);transition:all .25s">
+          <a href="<?= BASE_PATH ?>/utilisateur/social" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#6D28D9;color:#fff;padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(109,40,217,.4);transition:all .25s">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
             Explorer le réseau social
           </a>
