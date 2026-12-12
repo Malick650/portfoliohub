@@ -121,7 +121,7 @@ img { max-width: 100%; }
  z-index: 100;
 }
 .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.topbar-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; font-style: italic; color: var(--text); line-height: 1; }
+.topbar-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; font-style: normal; color: var(--text); line-height: 1; }
 .topbar-breadcrumb { font-size: .72rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
@@ -1177,7 +1177,7 @@ img { max-width: 100%; }
 .cv-doc-empty {
  font-size: 8.5px;
  color: #94a3b8;
- font-style: italic;
+ font-style: normal;
 }
 .cv-prev-url {
  padding: 6px 14px;
@@ -1291,6 +1291,7 @@ img { max-width: 100%; }
 
 </style>
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/cv-studio.css?v=<?= @filemtime(public_path('css/cv-studio.css')) ?>">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-uniform.css?v=<?= @filemtime(public_path('css/ph-uniform.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= @filemtime(public_path('css/ph-buttons.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/cv-list.css?v=<?= @filemtime(public_path('css/cv-list.css')) ?>">
 </head>
@@ -1544,9 +1545,9 @@ function customConfirm(message, opts = {}) {
 }
 </script>
 <!-- PANNEAU DE DÉBOGAGE -->
-<div id="cv-debug-panel" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#1e1e2e;color:#cdd6f4;font-family:monospace;font-size:12px;max-height:50vh;overflow-y:auto;border-top:3px solid #f38ba8;box-shadow:0 -4px 24px rgba(0,0,0,0.5);"> <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#181825;border-bottom:1px solid #313244;position:sticky;top:0;z-index:1;"> <span style="color:#f38ba8;font-weight:bold;font-size:13px;"> Panneau de Débogage CV</span> <div style="display:flex;gap:8px;"> <button onclick="document.getElementById('cv-debug-log').innerHTML=''" style="background:#313244;color:#cdd6f4;border:none;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:11px;">Vider</button> <button onclick="document.getElementById('cv-debug-panel').style.display='none'" style="background:#f38ba8;color:#1e1e2e;border:none;padding:3px 10px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:11px;"> Fermer</button> </div> </div> <div id="cv-debug-log" style="padding:10px 14px;line-height:1.7;"></div>
+<div id="cv-debug-panel" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#1e1e2e;color:#cdd6f4;font-family:monospace;font-size:12px;max-height:50vh;overflow-y:auto;border-top:3px solid #f38ba8;box-shadow:0 -4px 24px rgba(0,0,0,0.5);"> <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#181825;border-bottom:1px solid #313244;position:sticky;top:0;z-index:1;"> <span style="color:#f38ba8;font-weight:600;font-size:13px;"> Panneau de Débogage CV</span> <div style="display:flex;gap:8px;"> <button onclick="document.getElementById('cv-debug-log').innerHTML=''" style="background:#313244;color:#cdd6f4;border:none;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:11px;">Vider</button> <button onclick="document.getElementById('cv-debug-panel').style.display='none'" style="background:#f38ba8;color:#1e1e2e;border:none;padding:3px 10px;border-radius:4px;cursor:pointer;font-weight:600;font-size:11px;"> Fermer</button> </div> </div> <div id="cv-debug-log" style="padding:10px 14px;line-height:1.7;"></div>
 </div>
-<button id="cv-debug-toggle" onclick="var p=document.getElementById('cv-debug-panel');p.style.display=p.style.display==='none'?'block':'none';" style="position:fixed;bottom:14px;right:14px;z-index:99998;background:#f38ba8;color:#1e1e2e;border:none;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:bold;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:none;"> Debug</button> <script id="cv-php-data" type="application/json">
+<button id="cv-debug-toggle" onclick="var p=document.getElementById('cv-debug-panel');p.style.display=p.style.display==='none'?'block':'none';" style="position:fixed;bottom:14px;right:14px;z-index:99998;background:#f38ba8;color:#1e1e2e;border:none;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:600;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:none;"> Debug</button> <script id="cv-php-data" type="application/json">
 <?php
 $_cvInitData = [
  'portfolios' => $userPortfolios,
@@ -2508,7 +2509,7 @@ window.updateCvPreview = function updateCvPreview() {
  if (email) html += `<div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>${email}</div>`;
  if (tel) html += `<div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81A19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>${tel}</div>`;
  if (loc) html += `<div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${loc}</div>`;
- contacts.innerHTML = html || '<div class="cv-doc-contact" style="opacity:.5;font-style:italic">Vos coordonnées...</div>';
+ contacts.innerHTML = html || '<div class="cv-doc-contact" style="opacity:.5;font-style:normal">Vos coordonnées...</div>';
  }
 
  // Profil 
@@ -3125,7 +3126,7 @@ document.addEventListener('DOMContentLoaded', function() {
  // Afficher un message d'erreur inline dans la section
  var sect = document.getElementById(name + 'Sect');
  if (sect) {
- sect.innerHTML = '<div style="background:#f38ba8;color:#1e1e2e;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:bold;margin:8px 0;"> Erreur lors du chargement de cette section : ' + e.message + '<br><small style="font-weight:normal">Voir le panneau Debug en bas à droite pour plus de détails.</small></div>';
+ sect.innerHTML = '<div style="background:#f38ba8;color:#1e1e2e;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin:8px 0;"> Erreur lors du chargement de cette section : ' + e.message + '<br><small style="font-weight:normal">Voir le panneau Debug en bas à droite pour plus de détails.</small></div>';
  }
  console.error('[CV] render' + name + ':', e);
  }

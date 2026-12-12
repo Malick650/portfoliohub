@@ -40,7 +40,7 @@
 .sgp-ok:hover{filter:brightness(1.08)}
 .sgp-ok:disabled{opacity:.35;cursor:not-allowed}
 .sgp-fontwrap{position:relative}
-.sgp-aa{font-family:Georgia,serif;font-weight:700}
+.sgp-aa{font-family:Georgia,serif;font-weight:600}
 .sgp-chev{display:inline-flex}
 .sgp-chev svg{width:14px;height:14px;transform:rotate(180deg)}
 .sgp-fontlist{position:absolute;bottom:calc(100% + 6px);left:0;z-index:3;min-width:240px;margin:0;padding:6px 0;list-style:none;border:1px solid #e5e7eb;border-radius:6px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.15)}

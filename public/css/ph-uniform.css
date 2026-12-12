@@ -1,0 +1,9 @@
+/* Une seule police sur les éditeurs de CV et de lettre : celle de la barre latérale (Inter, --ph-font), du haut de la page jusqu'à la barre
+   sous l'aperçu. Pas d'italique dans l'interface ; titres et parties en gras : gras léger (600).
+   Exceptions : aperçus de police ou de signature (style font-family en ligne : liste des polices, signatures manuscrites), code,
+   texte saisi par l'utilisateur dans un champ riche (son gras / italique reste visible). L'aperçu du document (iframe) n'est pas concerné. */
+:is(body.cv-editor-mode, .le) :where(*:not(svg, svg *, code, pre, kbd, [style*="font-family"], [style*="font-family"] *, .cv-rte *, .sgp-text, .sgp-sample)) {
+  font-family: var(--ph-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif) !important;
+}
+:is(body.cv-editor-mode, .le) :where(*:not(.cv-rte *, .cv-rte, em, i, textarea)) { font-style: normal !important; }
+:is(body.cv-editor-mode, .le) :is(h1, h2, h3, h4, h5, h6, b, strong, th, legend) { font-weight: 600; }

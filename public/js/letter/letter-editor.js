@@ -110,7 +110,7 @@
     design: {
       accent: /^#[0-9a-f]{6}$/i.test(D0.accent || '') ? String(D0.accent).toLowerCase() : '#173dff',
       font: D0.font || 'sans', lh: isFinite(parseFloat(D0.lh)) ? parseFloat(D0.lh) : 1.5, margin: D0.margin || 'm', align: D0.align || 'left', page: D0.page || 'a4',
-      size: parseFloat(D0.size) || 10.5, para: isFinite(parseFloat(D0.para)) ? parseFloat(D0.para) : 3.2, sect: parseFloat(D0.sect) || 1, ink: D0.ink || '#1f2430', paper: D0.paper || '#ffffff'
+      fs: D0.fs || 'm', gp: D0.gp || 'm', gs: D0.gs || 'm', bg: D0.bg || '', ink: D0.ink || '#1f2430', paper: D0.paper || '#ffffff'
     }
   };
   function defaultAlign(tpl) { return tpl === 'classique' || tpl === 'elegant' ? 'justify' : 'left'; }
@@ -127,7 +127,7 @@
     Object.keys(fields).forEach(function (p) { setPath(c, p, fields[p].value); });
     c.signature.mode = sigMode();
     var d = S.design;
-    return { content: c, template: S.tpl, design: { accent: d.accent, font: d.font, lh: d.lh, margin: d.margin, align: d.align, page: d.page, size: d.size, para: d.para, sect: d.sect, ink: d.ink, paper: d.paper }, langue: S.langue, cv_id: S.cvId };
+    return { content: c, template: S.tpl, design: { accent: d.accent, font: d.font, lh: d.lh, margin: d.margin, align: d.align, page: d.page, fs: d.fs, gp: d.gp, gs: d.gs, bg: d.bg, ink: d.ink, paper: d.paper }, langue: S.langue, cv_id: S.cvId };
   }
 
   /* ───────────────────────────── volets (téléphone), rubriques, plein écran ───────────────────────────── */
@@ -452,8 +452,8 @@
     S.cvId = parseInt(c.cv_id, 10) || 0;
     var d = c.design || {};
     S.design.accent = /^#[0-9a-f]{6}$/i.test(d.accent || '') ? d.accent.toLowerCase() : S.design.accent;
-    ['font', 'margin', 'align', 'page', 'ink', 'paper'].forEach(function (k) { if (d[k]) { S.design[k] = d[k]; } });
-    ['size', 'para', 'sect'].forEach(function (k) { if (isFinite(parseFloat(d[k]))) { S.design[k] = parseFloat(d[k]); } });
+    ['font', 'margin', 'align', 'page', 'ink', 'paper', 'fs', 'gp', 'gs'].forEach(function (k) { if (d[k]) { S.design[k] = d[k]; } });
+    S.design.bg = typeof d.bg === 'string' ? d.bg : '';
     if (isFinite(parseFloat(d.lh))) { S.design.lh = parseFloat(d.lh); }
     paintAll(); updateCount(); updateSigSamples();
     restoring = false; markDirty(); schedulePreview();
@@ -648,6 +648,7 @@
     if (customColor) { customColor.value = a; if (customColor.parentNode) { customColor.parentNode.classList.toggle('is-on', !on); } }
     if (dot) { dot.style.setProperty('--c', a); }
   }
+  var designListeners = [];
   function paintDesign() {
     var d = S.design;
     setChecked($$('.le-fontb', doc), 'data-font', d.font);
@@ -660,18 +661,22 @@
     $$('.le-swc[data-dzc]', doc).forEach(function (s) { s.setAttribute('aria-pressed', s.getAttribute('data-hex') === d[s.getAttribute('data-dzc')] ? 'true' : 'false'); });
     $$('input[data-dzi]', doc).forEach(function (i) { i.value = d[i.getAttribute('data-dzi')]; });
     paintAccent();
+    designListeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignoré */ } });
   }
   var langCode = $('#leLangCode');
   function paintLang() { if (langCode) { langCode.textContent = S.langue.toUpperCase(); } }
   var cvBtn = $('#leCvBtn'), cvBtnT = $('#leCvBtnT'), aiCv = $('#leAiCv'), cvNoneBtn = $('#leCvNoneBtn');
   function cvLabel(id) { var b = $('.le-cvc[data-cv="' + id + '"] .le-cvc-t b', doc); return b ? b.textContent : ''; }
   function paintCv() {
-    var lab = S.cvId > 0 ? cvLabel(S.cvId) : '';
+    var lab = S.cvId > 0 ? cvLabel(S.cvId) : '', imp = fv('ctx.cv_name').trim();
+    if (!lab && imp) { lab = 'CV importé : ' + imp; }
+    var ib = $('#leCvImp', doc), ibn = $('#leCvImpName', doc); if (ib) { ib.hidden = !imp; } if (ibn) { ibn.textContent = imp; }
     if (cvBtnT) { cvBtnT.textContent = lab || 'Sélectionner un CV'; }
     if (cvBtn) { cvBtn.setAttribute('data-set', lab ? '1' : '0'); }
     $$('.le-cvc', doc).forEach(function (b) { b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-cv'), 10) === S.cvId ? 'true' : 'false'); });
     if (aiCv) { aiCv.textContent = lab ? 'CV utilisé par l’assistant : ' + lab + '.' : 'CV utilisé : aucun. Choisissez-en un avec « Sélectionner un CV » pour une lettre qui vous ressemble.'; }
     if (cvNoneBtn) { cvNoneBtn.hidden = S.cvId < 1; }
+    var x = $('#leCvX'); if (x) { x.hidden = !lab; }
   }
   /* Gras / italique : « **mot** » et « *mot* » autour de la sélection (bouton ou Ctrl/⌘ + B / I) ; un second appui retire la mise en forme. */
   function wrapBody(mark) {
@@ -739,7 +744,80 @@
     var b = $('#leOfferBtn'), bt = $('#leOfferBtnT'), v = fv('ctx.offre').trim();
     if (bt) { bt.textContent = v || 'Sélectionner une offre'; }
     if (b) { b.setAttribute('data-set', v ? '1' : '0'); }
+    var x = $('#leOfferX'); if (x) { x.hidden = !v; }
   }
+  // Croix : retirer l'offre ou le CV choisis (l'IA ne s'en sert plus)
+  var offerX = $('#leOfferX'), cvX = $('#leCvX');
+  if (offerX) { offerX.addEventListener('click', function () { ['ctx.offre', 'ctx.poste', 'ctx.entreprise', 'ctx.annonce'].forEach(function (k) { setField(k, ''); }); paintOffer(); changed(); }); }
+  if (cvX) { cvX.addEventListener('click', function () { S.cvId = 0; setField('ctx.cv_name', ''); setField('ctx.cv_text', ''); paintCv(); changed(); }); }
+  /* Fenêtre du CV : onglets « Mes CV » / « Importer un CV ». L'import envoie le fichier au serveur, qui renvoie son texte (fichier non conservé). */
+  $$('.le-cvtab', doc).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-cvtab');
+      $$('.le-cvtab', doc).forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      $$('[data-cvpane]', doc).forEach(function (p) { p.hidden = p.getAttribute('data-cvpane') !== k; });
+    });
+  });
+  var cvFile = $('#leCvFile', doc), cvDrop = $('#leCvDrop', doc), cvErrEl = $('#leCvErr', doc);
+  function cvImport(file) {
+    if (!file || !URLS.cvImport) { return; }
+    if (cvErrEl) { cvErrEl.hidden = true; }
+    if (file.size > 5 * 1024 * 1024) { if (cvErrEl) { cvErrEl.textContent = 'Fichier trop lourd : 5 Mo au plus.'; cvErrEl.hidden = false; } return; }
+    var fd = new FormData(); fd.append('file', file);
+    cvDrop.classList.add('is-busy');
+    fetch(URLS.cvImport, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, data: d }; }, function () { return { ok: false, data: null }; });
+    }).then(function (r) {
+      if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && (r.data.error || r.data.message)) || 'Import impossible.'); }
+      setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
+      paintCv(); changed(); closeOv();
+      toast('CV importé : l’IA s’en servira pour proposer le texte.', 'success');
+    }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Import impossible.'; cvErrEl.hidden = false; } }).then(function () { cvDrop.classList.remove('is-busy'); });
+  }
+  if (cvDrop && cvFile) {
+    cvDrop.addEventListener('click', function () { cvFile.click(); });
+    cvDrop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cvFile.click(); } });
+    cvFile.addEventListener('change', function () { cvImport(cvFile.files && cvFile.files[0]); cvFile.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (n) { cvDrop.addEventListener(n, function (e) { e.preventDefault(); cvDrop.classList.add('is-over'); }); });
+    ['dragleave', 'drop'].forEach(function (n) { cvDrop.addEventListener(n, function (e) { e.preventDefault(); cvDrop.classList.remove('is-over'); }); });
+    cvDrop.addEventListener('drop', function (e) { cvImport(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+  }
+  /* « Prendre en photo » : les photos du CV papier partent vers l'extraction IA existante (/api/ai/extract, comme l'import du CV) ;
+     les informations lues reviennent en JSON, rangées en texte dans ctx.cv_text. Les images ne sont pas conservées. */
+  var cam = $('#leCvCam', doc), camBtn = $('#leCvCamBtn', doc), camMsg = $('#leCvCamMsg', doc);
+  function camText(d, depth) {
+    if (depth > 4 || d === null || d === undefined) { return ''; }
+    if (typeof d !== 'object') { return String(d); }
+    var out = [];
+    Object.keys(d).forEach(function (k) { var v = camText(d[k], depth + 1).trim(); if (v) { out.push(Array.isArray(d) ? v : k + ' : ' + v); } });
+    return out.join('\n');
+  }
+  if (cam && camBtn) {
+    camBtn.addEventListener('click', function () { cam.click(); });
+    camBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cam.click(); } });
+    cam.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(cam.files || [], 0, 4).filter(function (f) { return /^image\//.test(f.type); });
+      cam.value = '';
+      if (!files.length) { return; }
+      var fd = new FormData(); fd.append('form_type', 'cv');
+      files.forEach(function (f) { fd.append('files[]', f); });
+      if (cvErrEl) { cvErrEl.hidden = true; }
+      camBtn.classList.add('is-busy'); if (camMsg) { camMsg.textContent = 'Lecture des photos par l’IA… (quelques secondes)'; }
+      fetch((BASE || '') + '/api/ai/extract', { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, data: d }; }, function () { return { ok: false, data: null }; });
+      }).then(function (r) {
+        if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && (r.data.error || r.data.message)) || 'Lecture impossible.'); }
+        var txt = camText(r.data.data, 0).slice(0, 6000);
+        if (txt.trim().length < 40) { throw new Error('Rien de lisible sur ces photos. Reprenez-les bien à plat et éclairées.'); }
+        setField('ctx.cv_name', 'photo du CV'); setField('ctx.cv_text', txt);
+        paintCv(); changed(); closeOv();
+        toast('CV lu : l’IA s’en servira pour proposer le texte.', 'success');
+      }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
+        camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
+      });
+    });
+  }  var cvImpDel = $('#leCvImpDel', doc);
+  if (cvImpDel) { cvImpDel.addEventListener('click', function () { setField('ctx.cv_name', ''); setField('ctx.cv_text', ''); paintCv(); changed(); }); }
   function paintAll() { paintTpl(); paintDesign(); paintLang(); paintCv(); paintPhoto(); paintPoste(); paintOffer(); }
 
   /* — fenêtres de la barre */
@@ -972,72 +1050,79 @@
     });
   }
 
-  /* ───────────────────────────── « Suggestions de l'IA » (bouton de la barre de mise en forme, comme pour les CV) ─────────────────────────────
-     Utilise ce qui est choisi en haut : l'offre (poste, entreprise, annonce) et / ou le CV. Deux propositions s'affichent sous la barre. */
-  var aiBtn = $('#leAiBtn'), aiOut = null, aiErr = null;
-  function aiBoxes() {
-    if (aiOut || !aiBtn) { return; }
-    var bar = closest(aiBtn, '.le-fmt');
-    aiErr = el('p', { class: 'le-ai-err', role: 'alert', hidden: '' });
-    aiOut = el('div', { class: 'le-ai-out', hidden: '' });
-    bar.parentNode.insertBefore(aiOut, bar.nextSibling); bar.parentNode.insertBefore(aiErr, bar.nextSibling);
-    aiOut.addEventListener('click', function (e) {
-      var b = closest(e.target, 'button[data-mode]');
-      if (!b) { return; }
-      if (b.getAttribute('data-mode') === 'close') { aiOut.hidden = true; aiOut.textContent = ''; return; }
-      var box = closest(b, '.le-opt');
-      if (box && box._text) { applyBody(box._text, b.getAttribute('data-mode')); aiOut.hidden = true; aiOut.textContent = ''; }
-    });
+  /* ───────────────────────────── « Suggestions de l'IA » : même fonctionnement que le champ de texte du CV (studio.ai.js) ─────────────────────────────
+     Bouton à droite de la barre d'outils du champ ; panneau collé au champ (entre le texte et la barre), pointe vers le bouton ;
+     une carte par proposition (clic = insérer ; champ déjà rempli → « Ajouter à la suite » ou « Remplacer ») ; ⟳ « Nouvelles suggestions »
+     apparaît après la première demande. Utilise l'offre (poste, entreprise, annonce) et / ou le CV choisis en haut du formulaire. */
+  var aiBtn = $('#leAiBtn'), aiAgain = $('#leAiAgain'), aiGroup = $('#leAiGroup'), rte = $('#leRte'), aiPanel = null;
+  var IC_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+  var IC_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>';
+  function aiClose() { if (aiPanel && aiPanel.parentNode) { aiPanel.parentNode.removeChild(aiPanel); } aiPanel = null; }
+  function aiCaret() {
+    if (!aiPanel || !aiBtn) { return; }
+    var pr = aiPanel.getBoundingClientRect(), tr = aiBtn.getBoundingClientRect();
+    aiPanel.style.setProperty('--caret-x', Math.max(18, Math.min(pr.width - 18, tr.left + tr.width / 2 - pr.left)) + 'px');
   }
-  function aiError(msg) { aiBoxes(); if (aiErr) { aiErr.textContent = msg; aiErr.hidden = !msg; } }
+  function aiList() {
+    if (!aiPanel) {
+      aiPanel = el('div', { class: 'le-aipanel' }, [el('div', { class: 'le-aisugs', 'aria-live': 'polite' })]);
+      rte.insertBefore(aiPanel, $('.le-fmt', rte));
+    }
+    var l = aiPanel.firstChild; l.textContent = ''; return l;
+  }
+  function aiNote(msg, kind) {
+    var l = aiList();
+    l.appendChild(el('div', { class: 'le-ainote is-' + (kind || 'warn'), role: 'alert' }, [el('span', { class: 'le-ainote-ico', html: IC_WARN }), el('span', { text: msg })]));
+    aiCaret();
+  }
   function applyBody(text, mode) {
     var cur = body.value, next = (mode === 'append' && cur.trim() !== '') ? cur.replace(/\s+$/, '') + '\n\n' + text : text;
     if (next.length > MAXB) { toast('Le texte dépasserait ' + MAXB + ' caractères : raccourcissez-le d’abord.', 'error'); return; }
     undoBody = cur; body.value = next; updateCount();
     if (undoBtn) { undoBtn.hidden = false; }
-    changed();
+    changed(); aiClose();
     try { body.focus(); } catch (e) { /* ignoré */ }
-    toast(mode === 'append' ? 'Proposition ajoutée à la suite. Vous pouvez revenir en arrière.' : 'Texte mis en place. Vous pouvez revenir en arrière.', 'success');
+    toast(mode === 'append' ? 'Suggestion ajoutée à la suite. Vous pouvez la modifier ou revenir en arrière.' : (cur.trim() ? 'Texte remplacé par la suggestion. Vous pouvez revenir en arrière.' : 'Suggestion insérée. Vous pouvez la modifier.'), 'success');
   }
-  function renderOptions(options) {
-    aiBoxes(); aiOut.textContent = '';
-    var empty = body.value.trim() === '';
-    options.forEach(function (text, i) {
-      var acts = el('div', { class: 'le-opt-act' });
-      if (empty) {
-        acts.appendChild(el('button', { type: 'button', class: 'phb phb--primary phb--sm', 'data-mode': 'replace', text: 'Utiliser ce texte' }));
-      } else {
-        acts.appendChild(el('button', { type: 'button', class: 'phb phb--soft phb--sm', 'data-mode': 'replace', text: 'Remplacer le texte' }));
-        acts.appendChild(el('button', { type: 'button', class: 'phb phb--line phb--sm', 'data-mode': 'append', text: 'Ajouter à la suite' }));
-      }
-      var box = el('div', { class: 'le-opt' }, [el('h4', { text: 'Proposition ' + (i + 1) }), el('div', { class: 'le-opt-t', text: text }), acts]);
-      box._text = text;
-      aiOut.appendChild(box);
-    });
-    aiOut.appendChild(el('button', { type: 'button', class: 'le-link le-ai-close', 'data-mode': 'close', text: 'Fermer les propositions' }));
-    aiOut.hidden = false;
+  function askHow(text) {
+    var l = aiList();
+    var ap = el('button', { type: 'button', class: 'le-aichoice is-primary' }, [el('b', { text: 'Ajouter à la suite' }), el('small', { text: 'Votre texte reste en place, la suggestion vient après.' })]);
+    var rp = el('button', { type: 'button', class: 'le-aichoice' }, [el('b', { text: 'Remplacer le texte' }), el('small', { text: 'Votre texte actuel est remplacé (retour arrière possible).' })]);
+    ap.addEventListener('click', function () { applyBody(text, 'append'); });
+    rp.addEventListener('click', function () { applyBody(text, 'replace'); });
+    l.appendChild(ap); l.appendChild(rp); aiCaret();
   }
-  if (aiBtn) {
-    aiBtn.addEventListener('click', function () {
-      var c = collect();
-      if (!c.content.ctx.poste.trim() && !c.cv_id && !c.content.objet.trim()) {
-        aiError('Choisissez une offre ou un CV en haut du formulaire (ou remplissez l’objet) : l’IA s’en sert pour proposer le texte.');
-        return;
+  function aiLoad() {
+    var c = collect();
+    if (!c.content.ctx.poste.trim() && !c.cv_id && !String(c.content.ctx.cv_text || '').trim() && !c.content.objet.trim()) {
+      aiNote('Choisissez une offre ou un CV en haut du formulaire (ou remplissez l’objet) : l’IA s’en sert pour proposer le texte.', 'warn');
+      return;
+    }
+    if (!c.content.ctx.poste.trim()) { c.content.ctx.poste = c.content.sender.poste || c.content.objet.trim() || ''; }
+    var l = aiList(); l.appendChild(el('div', { class: 'le-ailoading' }, [el('span'), el('span'), el('span')])); aiCaret();
+    if (aiGroup) { aiGroup.classList.add('is-used'); }
+    aiBtn.disabled = true;
+    api('POST', URLS.generate, { content: c.content, langue: c.langue, tone: 'professionnel', cv_id: c.cv_id }).then(function (r) {
+      if (!aiPanel) { return; }
+      if (r.ok && r.data && r.data.success && r.data.options && r.data.options.length) {
+        var list = aiList();
+        r.data.options.forEach(function (text) {
+          var card = el('button', { type: 'button', class: 'le-aicard', title: 'Ajouter cette suggestion' }, [el('span', { class: 'le-aiplus', html: IC_PLUS }), el('span', { class: 'le-aitext', text: text })]);
+          card.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          card.addEventListener('click', function () { if (body.value.trim() === '') { applyBody(text, 'replace'); } else { askHow(text); } });
+          list.appendChild(card);
+        });
+        aiCaret(); return;
       }
-      if (!c.content.ctx.poste.trim()) { c.content.ctx.poste = c.content.sender.poste || c.content.objet.trim() || ''; }
-      aiError(''); aiBoxes(); aiOut.hidden = true; aiOut.textContent = '';
-      var label = $('span', aiBtn);
-      aiBtn.disabled = true; aiBtn.classList.add('is-busy'); label.textContent = 'Rédaction…';
-      api('POST', URLS.generate, { content: c.content, langue: c.langue, tone: 'professionnel', cv_id: c.cv_id }).then(function (r) {
-        if (r.ok && r.data && r.data.success && r.data.options && r.data.options.length) { renderOptions(r.data.options); return; }
-        var msg = r.status === 429 ? 'Trop de demandes en peu de temps. Réessayez dans quelques minutes.'
-          : r.status === 419 ? 'Votre session a expiré. Rechargez la page puis réessayez.'
-          : ((r.data && (r.data.error || r.data.message)) || 'L’IA n’a pas pu répondre. Réessayez dans un instant.');
-        aiError(msg);
-      }).catch(function () { aiError('Connexion impossible. Vérifiez votre réseau puis réessayez.'); }).then(function () {
-        aiBtn.disabled = false; aiBtn.classList.remove('is-busy'); label.textContent = 'Suggestions de l’IA';
-      });
-    });
+      aiNote(r.status === 429 ? 'Trop de demandes en peu de temps. Réessayez dans quelques minutes.'
+        : r.status === 419 ? 'Votre session a expiré. Rechargez la page puis réessayez.'
+        : ((r.data && (r.data.error || r.data.message)) || 'L’IA n’a pas pu répondre. Réessayez dans un instant.'), 'error');
+    }).catch(function () { if (aiPanel) { aiNote('Connexion impossible. Vérifiez votre réseau puis réessayez.', 'error'); } }).then(function () { aiBtn.disabled = false; });
+  }
+  if (aiBtn && rte) {
+    aiBtn.addEventListener('click', function () { if (aiPanel) { aiClose(); return; } aiLoad(); });     // second clic : referme
+    if (aiAgain) { aiAgain.addEventListener('click', aiLoad); }
+    window.addEventListener('resize', aiCaret);
   }
 
   /* ───────────────────────────── signature (fenêtre Dessiner / Taper / Importer, identique au CV) ───────────────────────────── */
@@ -1065,6 +1150,15 @@
   }
   // Un champ qui reçoit le focus dans une rubrique repliée (ex. l'assistant) la déplie
   root.addEventListener('focusin', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-f')) { openSecOf(e.target); } });
+
+  // Pont pour la barre d'outils copiée du CV (letter-toolbar.js)
+  window.PHLetter = {
+    d: function () { return S.design; },
+    set: function (k, v) { S.design[k] = v; paintDesign(); changed(); },
+    tpl: function () { return TPL[S.tpl] || {}; },
+    on: function (fn) { designListeners.push(fn); },
+    closePops: function () { if (openPop) { closePops(); } }
+  };
 
   /* ───────────────────────────── démarrage ───────────────────────────── */
   paintAll(); updateCount(); updateSigSamples(); paintSig();

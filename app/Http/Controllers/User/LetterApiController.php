@@ -89,7 +89,18 @@ class LetterApiController extends Controller
     }
 
     /**
-     * POST /api/utilisateur/lettres/photo  { image: "data:image/jpeg;base64,…" } → { success, path }
+     * POST /api/utilisateur/lettres/cv-import  (multipart, champ « file » : PDF, DOCX ou TXT, 5 Mo) → { success, name, text }
+     * Onglet « Importer un CV » : le fichier est lu puis oublié (rien n'est enregistré sur le disque) ; le texte revient à l'éditeur.
+     */
+    public function cvImport(Request $request): JsonResponse
+    {
+        $r = \App\Support\Letter\CvFileText::extract($request->file('file'));
+
+        return response()->json($r, $r['success'] ? 200 : 422);
+    }
+
+    /**
+     * POST /api/utilisateur/lettres/photo { image: "data:image/jpeg;base64,…" } → { success, path }
      * Photo de la lettre téléversée depuis l'éditeur. L'image est décodée puis RÉENCODÉE en JPEG carré (≤ 640 px) : un fichier
      * qui n'est pas une vraie image est refusé, et rien d'autre que des pixels n'est conservé (pas de code caché, pas d'EXIF).
      * Rangée dans uploads/cv/{id}/ : le dossier de l'utilisateur, le seul que MediaStore::isOwnedPath() reconnaît comme sien.

@@ -67,7 +67,7 @@ final class LetterTemplates
     /** Hauteur de ligne (curseur « Hauteur de ligne »), marges de page, alignement du texte, format de page. */
     public const LH_MIN = 1.2;
 
-    public const LH_MAX = 1.9;
+    public const LH_MAX = 2.1;
 
     public const MARGINS = ['s' => 'S', 'm' => 'M', 'l' => 'L'];
 
@@ -113,27 +113,24 @@ final class LetterTemplates
         return [
             'accent' => preg_match('/^#[0-9a-f]{6}$/', $accent) === 1 ? $accent : $tpl['accent'],
             'font' => isset(self::fonts()[$font]) ? $font : $tpl['font'],
-            'lh' => round(min(self::LH_MAX, max(self::LH_MIN, $lh)) * 20) / 20,
+            'lh' => round(min(self::LH_MAX, max(self::LH_MIN, $lh)) * 100) / 100,
             'margin' => isset(self::MARGINS[$margin]) ? $margin : 'm',
             'align' => isset(self::ALIGNS[$align]) ? $align : ($template === 'classique' || $template === 'elegant' ? 'justify' : 'left'),
             'page' => isset(self::PAGES[$page]) ? $page : 'a4',
             // Comme la barre du CV : taille de police (pt), espacement des paragraphes (mm), des blocs (coefficient), couleur du texte et du fond.
-            'size' => self::num($in['size'] ?? null, 9, 13, 10.5, 2),
-            'para' => self::num($in['para'] ?? null, 0, 8, 3.2, 5),
-            'sect' => self::num($in['sect'] ?? null, 0.5, 1.6, 1.0, 10),
+            'fs' => self::level($in['fs'] ?? null, \App\Support\Cv\CvStudioConfig::fontSizes()),
+            'gp' => self::level($in['gp'] ?? null, \App\Support\Cv\CvStudioConfig::spacing()['paragraph']),
+            'gs' => self::level($in['gs'] ?? null, \App\Support\Cv\CvStudioConfig::spacing()['section']),
+            'bg' => is_string($in['bg'] ?? null) && \App\Support\Cv\CvBackgrounds::exists($in['bg']) ? $in['bg'] : '',
             'ink' => preg_match('/^#[0-9a-f]{6}$/', strtolower((string) ($in['ink'] ?? ''))) === 1 ? strtolower((string) $in['ink']) : '#1f2430',
             'paper' => preg_match('/^#[0-9a-f]{6}$/', strtolower((string) ($in['paper'] ?? ''))) === 1 ? strtolower((string) $in['paper']) : '#ffffff',
         ];
     }
 
-    /** Nombre borné et arrondi au pas 1/`$steps` (valeur absente ou invalide → `$def`). */
-    private static function num(mixed $v, float $min, float $max, float $def, int $steps): float
+    /** Niveau de la barre du CV (xs…xl ; s, m, l) : clé connue, sinon « m » (valeur d'origine). */
+    private static function level(mixed $v, array $levels): string
     {
-        if (! is_numeric($v)) {
-            return $def;
-        }
-
-        return round(min($max, max($min, (float) $v)) * $steps) / $steps;
+        return is_string($v) && isset($levels[$v]) ? $v : 'm';
     }
 
     /**

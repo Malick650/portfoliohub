@@ -17,7 +17,7 @@ namespace App\Support\Letter;
  *   objet, salutation, body (paragraphes séparés par une ligne vide ; **gras**, *italique*, listes « - » / « 1. » et titres « ## » admis), closing
  *   signature { mode: 'image'|'texte'|'aucune', image (PNG data-URI), text, font: 'dancing'|'vibes'|'kaushan' }
  *   pj        pièce jointe annoncée (ex. « CV ») ; '' = aucune
- *   ctx       { poste, entreprise, annonce, offre }          contexte donné à l'assistant IA (jamais affiché dans la lettre) ;
+ *   ctx       { poste, entreprise, annonce, offre, cv_name, cv_text }          contexte donné à l'assistant IA (jamais affiché dans la lettre) ;
  *             `offre` = intitulé de l'offre choisie dans « Sélectionner une offre » (sert à réafficher le bouton au rechargement)
  */
 final class LetterContent
@@ -76,7 +76,7 @@ final class LetterContent
             'closing' => $t['closing'],
             'signature' => ['mode' => 'aucune', 'image' => '', 'text' => '', 'font' => 'dancing'],
             'pj' => '',
-            'ctx' => ['poste' => '', 'entreprise' => '', 'annonce' => '', 'offre' => ''],
+            'ctx' => ['poste' => '', 'entreprise' => '', 'annonce' => '', 'offre' => '', 'cv_name' => '', 'cv_text' => ''],
         ];
     }
 
@@ -119,6 +119,9 @@ final class LetterContent
                 'entreprise' => $s(is_array($in['ctx'] ?? null) ? ($in['ctx']['entreprise'] ?? '') : '', 140),
                 'offre' => $s(is_array($in['ctx'] ?? null) ? ($in['ctx']['offre'] ?? '') : '', 160),
                 'annonce' => self::paragraphs(is_array($in['ctx'] ?? null) ? ($in['ctx']['annonce'] ?? '') : '', self::MAX_ANNONCE),
+                // CV importé (onglet « Importer un CV ») : nom du fichier et texte lu, donnés à l'IA comme données, jamais affichés dans la lettre
+                'cv_name' => $s(is_array($in['ctx'] ?? null) ? ($in['ctx']['cv_name'] ?? '') : '', 80),
+                'cv_text' => self::paragraphs(is_array($in['ctx'] ?? null) ? ($in['ctx']['cv_text'] ?? '') : '', CvFileText::MAX),
             ],
         ];
 

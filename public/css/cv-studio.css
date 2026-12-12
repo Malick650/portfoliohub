@@ -884,7 +884,7 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
   body.cv-editor-mode .cv-mp-fab svg{display:none}
   body.cv-editor-mode .cv-mp-fab:active{transform:scale(.96)}
   body.cv-editor-mode.cv-mob-prev .cv-mp-fab,html.phs-typing body.cv-editor-mode .cv-mp-fab{display:none}   /* masqué à l'écran « Aperçu » et pendant la saisie (clavier ouvert) */
-  body.cv-editor-mode .cv-mp-tip{display:block;position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:901;max-width:220px;padding:10px 13px;border-radius:12px;background:#1f2937;color:#fff;font-size:.8rem;font-weight:600;line-height:1.35;box-shadow:0 10px 30px rgba(15,23,42,.35)}
+  body.cv-editor-mode .cv-mp-tip{display:block;position:fixed;right:12px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:901;max-width:220px;padding:10px 13px;border-radius:12px;background:#1f2937;color:#fff;font-size:.8rem;font-weight:600;line-height:1.35;box-shadow:0 10px 30px rgba(15,23,42,.35)}
   body.cv-editor-mode .cv-mp-tip::after{content:"";position:absolute;right:26px;bottom:-6px;width:12px;height:12px;background:#1f2937;transform:rotate(45deg)}
   body.cv-editor-mode.cv-mob-prev .cv-mp-tip,html.phs-typing body.cv-editor-mode .cv-mp-tip{display:none}
 
@@ -914,7 +914,7 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
   body.cv-editor-mode.cv-mob-prev .cv-pt-btn.is-open svg{color:var(--accent)}
 
   /* Panneaux (Modèles, Police, Espacement, Mise en page, Couleurs) : feuille qui monte depuis la barre du bas. */
-  body.cv-editor-mode.cv-mob-prev .cv-pop:not([hidden]){position:fixed;left:0 !important;right:0 !important;bottom:calc(66px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:58vh;max-height:58dvh;padding:14px 16px 18px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(15,23,42,.24);z-index:30;-webkit-overflow-scrolling:touch}
+  body.cv-editor-mode.cv-mob-prev .cv-pop:not([hidden]){position:fixed;left:0 !important;right:0 !important;bottom:calc(58px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:58vh;max-height:58dvh;padding:14px 16px 18px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(15,23,42,.24);z-index:30;-webkit-overflow-scrolling:touch}
   body.cv-editor-mode.cv-mob-prev .cv-pop.is-wide:not([hidden]){padding:12px 12px 16px}
   body.cv-editor-mode.cv-mob-prev .cv-models-nav{display:none}
   body.cv-editor-mode.cv-mob-prev .cv-models-head{flex-wrap:wrap;gap:2px 10px}

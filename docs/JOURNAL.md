@@ -20,6 +20,50 @@
 
 ---
 
+## 12/12/2026 — Lettres : 3 onglets dans « Sélectionner un CV » (Mes CV, Importer, Prendre en photo) ; demandes bloquées débloquées
+
+- Les demandes #15 à #18 ne fusionnaient pas (conflit avec `main` après la fusion de #14) : `main` fusionnée dans la dernière branche, qui contient tout le travail.
+- Onglets écrasés en un trait (corps de fenêtre en colonne flexible) : `flex: 0 0 auto` sur les onglets et les volets.
+- Onglet « Prendre en photo » : photos du CV papier (appareil photo, 4 pages) envoyées à `/api/ai/extract` ; le texte lu va dans `ctx.cv_text`, images non conservées.
+- Tests : PHP 1347 / 0, JS 10 / 10.
+
+---
+
+## 12/12/2026 — Téléphone : barre du bas sans courbe, moins haute
+
+- `ph-sidebar.css` : la courbe lumineuse au-dessus de l'onglet actif et la ligne du bas sont retirées ; barre de 66 à 58 px (espace réservé 72 → 64 px). Décalages du CV Studio alignés (`cv-studio.css`).
+
+---
+
+## 12/12/2026 — Lettres : onglet « Importer un CV » ; la formule de politesse termine le texte proposé par l'IA
+
+- Fenêtre du CV : onglets « Mes CV » / « Importer un CV » (PDF, DOCX, TXT, 5 Mo). `POST /api/utilisateur/lettres/cv-import` → `App\Support\Letter\CvFileText` : texte lu, fichier NON conservé.
+  Texte rangé dans `ctx.cv_text` (6 000 car.) + `ctx.cv_name`, transmis à l'IA dans `<cv_text>` comme donnée non fiable. La croix du sélecteur retire aussi le CV importé.
+- IA : chaque proposition se termine par une formule de politesse (le champ dédié a été retiré) ; `cleanBody` ne la supprime plus.
+- Tests : PHP 1347 / 0. Non vérifié sur le site local.
+
+---
+
+## 12/12/2026 — Éditeurs de CV et de lettre : une seule police, gras léger, plus d'italique ; cases CV / offre et photo refaites
+
+- `public/css/ph-uniform.css` (chargé en dernier sur les deux éditeurs) : police de la barre latérale (Inter, `--ph-font`) partout, sauf aperçus de police / signature et texte saisi ;
+  plus d'italique dans l'interface ; titres et `b` / `strong` en 600. Graisses 700–900 ramenées à 600 et italiques retirés dans `letter-editor.css`, `signature-pad.css`, `cv-editor.php`.
+- Lettre : « Sélectionner un CV | une offre » en deux cases grises comme le formulaire du CV (icône, choix, croix) ; case photo identique à celle du CV.
+- Tests : PHP 1347 / 0, JS 10 / 10. Non vérifié sur le site local.
+
+---
+
+## 12/12/2026 — Lettres : barre de l'aperçu copiée du CV, champ de texte et IA comme le CV, croix offre / CV, champs inutiles retirés
+
+- **Barre sous l'aperçu** : copie de celle du CV (`public/js/letter/letter-toolbar.js`, `public/css/letter-toolbar.css` généré depuis `cv-studio.css`) : Police (taille + liste, « Police d'origine du modèle »),
+  Espacement (hauteur de ligne en %, paragraphes, sections, marges, « Tout réinitialiser »), Mise en page (disposition, **motif de fond**, alignement, format), Couleurs (principale / texte / fond, code, contraste), plein écran.
+  Seuls les modèles restent ceux des lettres. Design : clés `fs`, `gp`, `gs` (niveaux du CV), `bg` (motif, `CvBackgrounds`), `ink`, `paper` ; hauteur de ligne jusqu'à 2,1.
+- **Texte de la lettre** : même champ que le CV (zone grise, barre intégrée, « Suggestions de l'IA » à droite avec ⟳, panneau de cartes collé au champ, « Ajouter à la suite / Remplacer »).
+- **Offre et CV choisis** : une croix pour les retirer. **Retirés** : bouton « Enregistrer » (enregistrement automatique), champs « Formule de politesse » et « Pièce jointe » (plus affichés sur la lettre).
+- Tests : PHP 1347 / 0. Non vérifié sur le site local (l'utilisateur teste lui-même).
+
+---
+
 ## 12/12/2026 — Lettres : un seul modèle proposé, barre d'aperçu complétée comme celle du CV
 
 - **Modèle** : le sélecteur ne propose plus que « chrono » (`LetterTemplates::OFFERED` / `offered()`) ; les 8 autres fichiers restent pour les lettres qui les utilisent déjà (le modèle de la lettre ouverte reste affiché).

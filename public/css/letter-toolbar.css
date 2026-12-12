@@ -1,0 +1,91 @@
+/* Barre sous l'aperçu de la LETTRE : copie des règles du CV (cv-studio.css § 1 « .cv-prev-toolbar » et § 3 « barre d'outils et panneaux »).
+   Généré à partir de cv-studio.css ; variables du CV redéfinies sur l'aperçu de la lettre. */
+.le-preview{--text:#111827;--text-2:#4b5563;--accent:#173dff;--border-card:#e5e7eb}
+.le-preview .cv-prev-toolbar{display:flex;align-items:center;gap:4px;position:absolute;left:16px;right:16px;bottom:36px;padding:6px 10px;background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:5}
+.cv-pt-spacer{flex:1}
+.cv-pt-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;color:var(--text);font-size:.85rem;font-weight:600;font-family:inherit;transition:background .2s}
+.cv-pt-btn:hover{background:#edf1ff}
+.cv-pt-btn{white-space:nowrap;flex-shrink:0}
+.le-preview:not(.is-full) .le-cvbar .cv-pt-btn span{display:none}
+.cv-pt-btn svg{width:18px;height:18px;flex-shrink:0;color:var(--text-2)}
+.cv-pt-btn .cv-pt-chev{width:14px;height:14px;flex-shrink:0;margin-left:2px}
+.cv-pt-aa{font-weight:600;font-size:.95rem;color:var(--text-2)}
+.cv-pop{display:none}
+.cv-pt-btn.is-open{background:#e8edff}
+.cv-pt-btn:disabled{opacity:.4;cursor:not-allowed}
+.cv-pop:not([hidden]){display:block;position:absolute;bottom:96px;z-index:30;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 140px);overflow:auto;padding:16px;background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.22)}
+.cv-pop.is-wide:not([hidden]){left:16px;right:16px;width:auto;max-width:none;padding:14px 56px 16px}
+.cv-pop-title{font-size:.72rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--text);margin:2px 0 10px}
+.cv-pop-sep{height:1px;background:var(--border-card);margin:14px 0}
+.cv-pop-row{margin-bottom:16px}
+.cv-pop-rowhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cv-pop-label{font-size:.72rem;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+.cv-pop-reset,.cv-pop-resetall{font-size:.78rem;font-weight:600;color:var(--accent);padding:4px 0}
+.cv-pop-reset:hover,.cv-pop-resetall:hover{text-decoration:underline}
+.cv-pop-note{font-size:.8rem;color:var(--text-2);margin-top:8px}
+.cv-pop-warn{margin-top:12px;padding:9px 12px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:.8rem;font-weight:600}
+.cv-pop-warn[hidden]{display:none}
+/* curseurs */
+.cv-range-row{display:flex;align-items:center;gap:14px}
+.cv-range{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:5px;background:#e5e7eb;outline:none}
+.cv-range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}
+.cv-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}
+.cv-range-out{min-width:44px;text-align:right;font-size:.82rem;font-weight:600;color:var(--text-2)}
+/* Modèles : panneau plein largeur, défilement horizontal */
+.cv-models{position:relative}
+.cv-models-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.cv-models-head .cv-pop-title{margin:0}
+.cv-models-hint{font-size:.78rem;color:var(--text-2)}
+.cv-models-list{display:flex;gap:16px;overflow-x:auto;padding:6px 4px 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.cv-model{flex:0 0 auto;width:128px;display:flex;flex-direction:column;align-items:center;gap:8px;scroll-snap-align:start;text-align:center;border-radius:10px;padding:0 0 2px}
+.cv-model-thumb{position:relative;display:block;width:128px;aspect-ratio:1/1.3;border-radius:6px;overflow:hidden;background:#f1f5f9;border:2px solid transparent;box-shadow:0 2px 10px rgba(15,23,42,.14);transition:transform .15s,box-shadow .15s}
+.cv-model-thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cv-model-mock{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#fff}
+.cv-model-mock b{font-size:2rem}
+.cv-model:hover .cv-model-thumb{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,23,42,.22)}
+.cv-model.is-selected .cv-model-thumb{border-color:var(--accent);box-shadow:0 0 0 3px rgba(23,61,255,.28)}
+.cv-model-name{font-size:.85rem;font-weight:600;color:var(--text-2)}
+.cv-model.is-selected .cv-model-name{color:var(--text);font-weight:650}
+.cv-model-badge{position:absolute;right:5px;top:5px;padding:2px 7px;border-radius:20px;background:#111827;color:#fff;font-size:.62rem;font-weight:600}
+.cv-models-nav{position:absolute;top:50%;width:34px;height:34px;margin-top:-8px;border-radius:50%;background:#fff;border:1px solid var(--border-card);box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;color:var(--text);z-index:2}
+.cv-models-nav svg{width:16px;height:16px}
+.cv-models-nav.is-prev{left:-44px}.cv-models-nav.is-next{right:-44px}
+/* Police */
+.cv-fontlist{max-height:250px;overflow:auto;margin:0 -8px}
+.cv-fontitem{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:8px;text-align:left;font-size:.95rem;color:var(--text)}
+.cv-fontitem:hover{background:#eef2ff}
+.cv-check{width:16px;height:16px;flex-shrink:0;display:inline-flex;color:var(--accent);visibility:hidden}
+.cv-check svg{width:16px;height:16px}
+.cv-fontitem.is-on .cv-check,.cv-langopt.is-on .cv-check{visibility:visible}
+/* Mise en page */
+.cv-layoutrow{display:flex;gap:12px}
+.cv-layoutcard{flex:0 0 74px;height:92px;display:flex;gap:6px;padding:10px;border-radius:9px;background:#fff;border:2px solid var(--border-card)}
+.cv-layoutcard i{display:block;border-radius:3px;background:#d1d5db}
+.cv-layoutcard i.a{flex:0 0 30%}.cv-layoutcard i.b{flex:1;background:#e5e7eb}
+.cv-layoutcard.is-on{border-color:var(--accent)}
+.cv-layoutcard:disabled{opacity:.4;cursor:not-allowed}
+.cv-bggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cv-bgitem{aspect-ratio:1/1.3;border-radius:7px;background:#fff;border:2px solid var(--border-card);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:var(--text-2)}
+.cv-bgitem img{width:100%;height:100%;object-fit:cover}
+.cv-bgitem.is-on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(23,61,255,.25)}
+/* Couleurs */
+.cv-tabs{display:flex;border:1px solid var(--border-card);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.cv-tab{flex:1;padding:9px 6px;font-size:.78rem;font-weight:600;color:var(--text-2);background:#fff}
+.cv-tab.is-on{background:var(--accent);color:#fff}
+.cv-swatches{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.cv-swatch{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.cv-swatch.is-on{box-shadow:0 0 0 2px var(--accent)}
+.cv-colorrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cv-colorinput{width:44px;height:38px;padding:0;border:1px solid var(--border-card);border-radius:8px;background:none;cursor:pointer}
+.cv-colorchip{width:38px;height:38px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+.cv-hexinput{flex:1;height:38px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:#f4f4f5;font:600 .9rem ui-monospace,Consolas,monospace;text-transform:lowercase}
+.cv-hexinput.is-invalid{border-color:#dc2626;background:#fef2f2}
+.le-preview .cv-pop .cv-tabs + .cv-pop-title{margin-top:12px}
+.le-cvbar button{border:0;background:none;cursor:pointer;font-family:inherit}
+.cv-pop button{font-family:inherit;cursor:pointer}
+.cv-pop .cv-fontitem,.cv-pop .cv-tab,.cv-pop .cv-pop-reset,.cv-pop .cv-pop-resetall{border:0;background:none}
+.cv-pop .cv-tab.is-on{background:var(--accent)}
+.le-preview .cv-prev-scroll-pad{}
+/* l'aperçu laisse la place à la barre flottante */
+.le-preview .le-cvbar{margin:0}
+@media(max-width:760px){.le-preview .cv-prev-toolbar{left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.le-preview .cv-pt-btn{padding:9px 8px}}

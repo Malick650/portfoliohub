@@ -88,7 +88,8 @@ $partBody = static function () use ($paras, $e, $preview): string {
 
     return $h . '</div>';
 };
-$partClosing = static fn (): string => $c['closing'] !== '' ? '<p class="lt-close">' . $e($c['closing']) . '</p>' : '';
+// Plus de champ « Formule de politesse » : la formule fait partie du texte de la lettre (proposé par l'IA).
+$partClosing = static fn (): string => '';
 $partSign = static function () use ($c, $sigName, $e, $preview): string {
     if ($c['signature']['mode'] === 'aucune') { return ''; }
     // Signature dessinée / tapée / importée (fenêtre identique à celle du CV) : PNG validé par LetterContent::normalize.
@@ -98,7 +99,8 @@ $partSign = static function () use ($c, $sigName, $e, $preview): string {
 
     return '<div class="lt-sign">' . ($sigName !== '' ? '<span class="lt-sig">' . $e($sigName) . '</span>' : ($preview ? '<span class="lt-ph">Signature</span>' : '')) . '</div>';
 };
-$partPj = static fn (): string => $pjText !== '' ? '<p class="lt-pj">' . $e($pjText) . '</p>' : '';
+// Plus de ligne « Pièce jointe » en bas de la lettre (retirée à la demande de l'utilisateur).
+$partPj = static fn (): string => '';
 /** Tout le texte de la lettre, dans l'ordre : destinataire, lieu et date, objet, appel, corps, politesse, signature, pièce jointe. */
 $partMain = static fn (): string => $partRecipient() . $partPlace() . $partSubject() . $partSalut() . $partBody() . $partClosing() . $partSign() . $partPj();
 
@@ -123,9 +125,9 @@ include $tplFile;     // → $tplCss (feuille de style du modèle) et $tplBody (
 @page{size:<?= $page['size'] ?>;margin:0}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:<?= $e($dz['paper']) ?>}
-body{--accent:<?= $e($accent) ?>;--tint:<?= $e($tint) ?>;--dark:<?= $e($dark) ?>;--mx:<?= $mx ?>;--my:<?= $my ?>;--pw:<?= $page['w'] ?>;--ph:<?= $page['h'] ?>;--lh:<?= number_format($dz['lh'], 2, '.', '') ?>;--sect:<?= number_format($dz['sect'], 2, '.', '') ?>;
- font-family:<?= $fontStack ?>;font-size:<?= number_format($dz['size'], 1, '.', '') ?>pt;line-height:var(--lh);color:<?= $e($dz['ink']) ?>;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{position:relative;width:var(--pw);min-height:var(--ph);margin:0 auto;background:<?= $e($dz['paper']) ?>;overflow-wrap:anywhere}
+body{--accent:<?= $e($accent) ?>;--tint:<?= $e($tint) ?>;--dark:<?= $e($dark) ?>;--mx:<?= $mx ?>;--my:<?= $my ?>;--pw:<?= $page['w'] ?>;--ph:<?= $page['h'] ?>;--lh:<?= number_format($dz['lh'], 2, '.', '') ?>;--sect:<?= number_format(\App\Support\Cv\CvStudioConfig::spacing()['section'][$dz['gs']], 2, '.', '') ?>;
+ font-family:<?= $fontStack ?>;font-size:<?= number_format(10.5 * \App\Support\Cv\CvStudioConfig::fontSizes()[$dz['fs']], 2, '.', '') ?>pt;line-height:var(--lh);color:<?= $e($dz['ink']) ?>;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{position:relative;width:var(--pw);min-height:var(--ph);margin:0 auto;background-color:<?= $e($dz['paper']) ?>;<?php if ($dz['bg'] !== '' && ($__bgUrl = \App\Support\Cv\CvBackgrounds::cssUrl($dz['bg'], $accent)) !== null): ?>background-image:<?= $__bgUrl ?>;background-repeat:repeat;<?php endif; ?>overflow-wrap:anywhere}
 p{margin:0}
 .lt-i{flex:0 0 auto;vertical-align:-1.5px}
 .lt-ci{display:inline-flex;align-items:center;gap:1.6mm;margin-right:5mm;white-space:nowrap}
@@ -137,7 +139,7 @@ p{margin:0}
 .lt-subject{margin-top:calc(8mm * var(--sect));font-weight:600}
 .lt-salut{margin-top:calc(8mm * var(--sect))}
 .lt-body{margin-top:calc(5mm * var(--sect));text-align:<?= $dz['align'] === 'justify' ? 'justify' : 'left' ?>}
-.lt-body>*+*{margin-top:<?= number_format($dz['para'], 1, '.', '') ?>mm}
+.lt-body>*+*{margin-top:<?= number_format(3.2 * \App\Support\Cv\CvStudioConfig::spacing()['paragraph'][$dz['gp']], 2, '.', '') ?>mm}
 .lt-body ul,.lt-body ol{margin:0;padding-left:6mm}
 .lt-body li{margin:0 0 .8mm}
 .lt-body .lt-h{margin:0;font-size:1.06em;font-weight:700;color:var(--dark)}
