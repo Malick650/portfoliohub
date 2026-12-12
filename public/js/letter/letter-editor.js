@@ -109,7 +109,8 @@
     cvId: parseInt(INIT.cv_id, 10) || 0,
     design: {
       accent: /^#[0-9a-f]{6}$/i.test(D0.accent || '') ? String(D0.accent).toLowerCase() : '#173dff',
-      font: D0.font || 'sans', lh: isFinite(parseFloat(D0.lh)) ? parseFloat(D0.lh) : 1.5, margin: D0.margin || 'm', align: D0.align || 'left', page: D0.page || 'a4'
+      font: D0.font || 'sans', lh: isFinite(parseFloat(D0.lh)) ? parseFloat(D0.lh) : 1.5, margin: D0.margin || 'm', align: D0.align || 'left', page: D0.page || 'a4',
+      size: parseFloat(D0.size) || 10.5, para: isFinite(parseFloat(D0.para)) ? parseFloat(D0.para) : 3.2, sect: parseFloat(D0.sect) || 1, ink: D0.ink || '#1f2430', paper: D0.paper || '#ffffff'
     }
   };
   function defaultAlign(tpl) { return tpl === 'classique' || tpl === 'elegant' ? 'justify' : 'left'; }
@@ -126,7 +127,7 @@
     Object.keys(fields).forEach(function (p) { setPath(c, p, fields[p].value); });
     c.signature.mode = sigMode();
     var d = S.design;
-    return { content: c, template: S.tpl, design: { accent: d.accent, font: d.font, lh: d.lh, margin: d.margin, align: d.align, page: d.page }, langue: S.langue, cv_id: S.cvId };
+    return { content: c, template: S.tpl, design: { accent: d.accent, font: d.font, lh: d.lh, margin: d.margin, align: d.align, page: d.page, size: d.size, para: d.para, sect: d.sect, ink: d.ink, paper: d.paper }, langue: S.langue, cv_id: S.cvId };
   }
 
   /* ───────────────────────────── volets (téléphone), rubriques, plein écran ───────────────────────────── */
@@ -451,7 +452,8 @@
     S.cvId = parseInt(c.cv_id, 10) || 0;
     var d = c.design || {};
     S.design.accent = /^#[0-9a-f]{6}$/i.test(d.accent || '') ? d.accent.toLowerCase() : S.design.accent;
-    ['font', 'margin', 'align', 'page'].forEach(function (k) { if (d[k]) { S.design[k] = d[k]; } });
+    ['font', 'margin', 'align', 'page', 'ink', 'paper'].forEach(function (k) { if (d[k]) { S.design[k] = d[k]; } });
+    ['size', 'para', 'sect'].forEach(function (k) { if (isFinite(parseFloat(d[k]))) { S.design[k] = parseFloat(d[k]); } });
     if (isFinite(parseFloat(d.lh))) { S.design.lh = parseFloat(d.lh); }
     paintAll(); updateCount(); updateSigSamples();
     restoring = false; markDirty(); schedulePreview();
@@ -654,6 +656,9 @@
     setChecked($$('.le-segb[data-page]', doc), 'data-page', d.page);
     if (lhIn) { lhIn.value = d.lh.toFixed(2); }
     if (lhOut) { lhOut.textContent = d.lh.toFixed(2); }
+    $$('input[data-dz]', doc).forEach(function (r) { var k = r.getAttribute('data-dz'), n = +r.getAttribute('data-dzfmt'), o = $('#' + r.id + 'Out'); r.value = d[k].toFixed(n); if (o) { o.textContent = d[k].toFixed(n); } });
+    $$('.le-swc[data-dzc]', doc).forEach(function (s) { s.setAttribute('aria-pressed', s.getAttribute('data-hex') === d[s.getAttribute('data-dzc')] ? 'true' : 'false'); });
+    $$('input[data-dzi]', doc).forEach(function (i) { i.value = d[i.getAttribute('data-dzi')]; });
     paintAccent();
   }
   var langCode = $('#leLangCode');
@@ -829,6 +834,14 @@
     else if ((b = closest(t, '.le-segb[data-align]'))) { S.design.align = b.getAttribute('data-align'); paintDesign(); changed(); }
     else if ((b = closest(t, '.le-segb[data-page]'))) { S.design.page = b.getAttribute('data-page'); paintDesign(); changed(); }
     else if ((b = closest(t, '.le-swc[data-accent]'))) { setAccent(b.getAttribute('data-accent')); }
+    else if ((b = closest(t, '.le-swc[data-dzc]'))) { S.design[b.getAttribute('data-dzc')] = b.getAttribute('data-hex'); paintDesign(); changed(); }
+  });
+  // Taille de police, espacements (curseurs) et couleurs libres du texte / du fond : mêmes réglages que la barre du CV
+  doc.addEventListener('input', function (e) {
+    var t = e.target, k;
+    if (!t || !t.getAttribute) { return; }
+    if ((k = t.getAttribute('data-dz'))) { var v = parseFloat(t.value), n = +t.getAttribute('data-dzfmt'), o = $('#' + t.id + 'Out'); if (!isFinite(v)) { return; } S.design[k] = v; if (o) { o.textContent = v.toFixed(n); } changed(); }
+    else if ((k = t.getAttribute('data-dzi')) && /^#[0-9a-f]{6}$/i.test(t.value)) { S.design[k] = t.value.toLowerCase(); paintDesign(); changed(); }
   });
   function setAccent(hex) {
     if (!/^#[0-9a-f]{6}$/i.test(hex)) { return; }

@@ -122,32 +122,32 @@ include $tplFile;     // → $tplCss (feuille de style du modèle) et $tplBody (
 @font-face{font-family:'Kaushan Script';font-weight:100 900;font-display:swap;src:url(<?= $e($base) ?>/fonts/signature/kaushan-script.woff2) format('woff2')}
 @page{size:<?= $page['size'] ?>;margin:0}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#fff}
-body{--accent:<?= $e($accent) ?>;--tint:<?= $e($tint) ?>;--dark:<?= $e($dark) ?>;--mx:<?= $mx ?>;--my:<?= $my ?>;--pw:<?= $page['w'] ?>;--ph:<?= $page['h'] ?>;--lh:<?= number_format($dz['lh'], 2, '.', '') ?>;
- font-family:<?= $fontStack ?>;font-size:10.5pt;line-height:var(--lh);color:#1f2430;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{position:relative;width:var(--pw);min-height:var(--ph);margin:0 auto;background:#fff;overflow-wrap:anywhere}
+html,body{margin:0;padding:0;background:<?= $e($dz['paper']) ?>}
+body{--accent:<?= $e($accent) ?>;--tint:<?= $e($tint) ?>;--dark:<?= $e($dark) ?>;--mx:<?= $mx ?>;--my:<?= $my ?>;--pw:<?= $page['w'] ?>;--ph:<?= $page['h'] ?>;--lh:<?= number_format($dz['lh'], 2, '.', '') ?>;--sect:<?= number_format($dz['sect'], 2, '.', '') ?>;
+ font-family:<?= $fontStack ?>;font-size:<?= number_format($dz['size'], 1, '.', '') ?>pt;line-height:var(--lh);color:<?= $e($dz['ink']) ?>;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{position:relative;width:var(--pw);min-height:var(--ph);margin:0 auto;background:<?= $e($dz['paper']) ?>;overflow-wrap:anywhere}
 p{margin:0}
 .lt-i{flex:0 0 auto;vertical-align:-1.5px}
 .lt-ci{display:inline-flex;align-items:center;gap:1.6mm;margin-right:5mm;white-space:nowrap}
 .lt-photo{display:block;overflow:hidden;border-radius:50%;background:#e5e7eb}
 .lt-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .lt-jobtitle{font-weight:600}
-.lt-recipient{margin-top:12mm}
-.lt-place{margin-top:8mm}
-.lt-subject{margin-top:8mm;font-weight:600}
-.lt-salut{margin-top:8mm}
-.lt-body{margin-top:5mm;text-align:<?= $dz['align'] === 'justify' ? 'justify' : 'left' ?>}
-.lt-body>*+*{margin-top:3.2mm}
+.lt-recipient{margin-top:calc(12mm * var(--sect))}
+.lt-place{margin-top:calc(8mm * var(--sect))}
+.lt-subject{margin-top:calc(8mm * var(--sect));font-weight:600}
+.lt-salut{margin-top:calc(8mm * var(--sect))}
+.lt-body{margin-top:calc(5mm * var(--sect));text-align:<?= $dz['align'] === 'justify' ? 'justify' : 'left' ?>}
+.lt-body>*+*{margin-top:<?= number_format($dz['para'], 1, '.', '') ?>mm}
 .lt-body ul,.lt-body ol{margin:0;padding-left:6mm}
 .lt-body li{margin:0 0 .8mm}
 .lt-body .lt-h{margin:0;font-size:1.06em;font-weight:700;color:var(--dark)}
 .lt-body strong{font-weight:700}
 .lt-body em{font-style:italic}
-.lt-close{margin-top:7mm}
-.lt-sign{margin-top:9mm;min-height:16mm}
+.lt-close{margin-top:calc(7mm * var(--sect))}
+.lt-sign{margin-top:calc(9mm * var(--sect));min-height:16mm}
 .lt-sig{font-family:'<?= $e($sigFont) ?>',cursive;font-size:25pt;line-height:1.1;color:var(--accent)}
 .lt-sigimg{display:block;max-width:64mm;max-height:24mm;object-fit:contain}
-.lt-pj{margin-top:9mm;font-size:9pt;color:#5b6272}
+.lt-pj{margin-top:calc(9mm * var(--sect));font-size:9pt;color:#5b6272}
 .lt-ph{color:#9aa1b2;font-style:italic;font-weight:400}
 @media print{.lt-ph{display:none}.sheet{margin:0;box-shadow:none}}
 <?php if (! $print && ! $thumb): ?>

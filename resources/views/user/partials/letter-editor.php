@@ -314,6 +314,8 @@ $__langCode = strtoupper((string) $L['langue']);
             </div>
         </div>
         <div class="le-pop le-pop--font" data-popbox="font" role="dialog" aria-label="Choisir une police" hidden>
+            <label class="le-rng"><span class="le-rng-h"><b>TAILLE DE POLICE (pt)</b><output id="leSizeOut"><?= $__e(number_format((float) ($D['size'] ?? 0), 1, '.', '')) ?></output></span>
+                <input type="range" id="leSize" data-dz="size" data-dzfmt="1" min="9" max="13" step="0.5" value="<?= $__e(number_format((float) ($D['size'] ?? 0), 1, '.', '')) ?>"></label>
             <div class="le-fonts" role="radiogroup" aria-label="Police">
                 <?php foreach ($letterFonts as $k => $f): ?>
                     <button type="button" class="le-fontb" role="radio" data-font="<?= $__e($k) ?>" aria-checked="<?= $k === $fontKey ? 'true' : 'false' ?>" style="font-family:<?= $__e($f['stack']) ?>"><span><?= $__e($f['name']) ?></span><small>Candidature au poste de…</small></button>
@@ -323,6 +325,10 @@ $__langCode = strtoupper((string) $L['langue']);
         <div class="le-pop le-pop--space" data-popbox="space" role="dialog" aria-label="Hauteur de ligne et marges" hidden>
             <label class="le-rng"><span class="le-rng-h"><b>HAUTEUR DE LIGNE</b><output id="leLhOut"><?= $__e(number_format($lh, 2, '.', '')) ?></output></span>
                 <input type="range" id="leLh" min="<?= LT::LH_MIN ?>" max="<?= LT::LH_MAX ?>" step="0.05" value="<?= $__e(number_format($lh, 2, '.', '')) ?>"></label>
+            <label class="le-rng"><span class="le-rng-h"><b>ESPACEMENT ENTRE LES PARAGRAPHES (mm)</b><output id="leParaOut"><?= $__e(number_format((float) ($D['para'] ?? 0), 1, '.', '')) ?></output></span>
+                <input type="range" id="lePara" data-dz="para" data-dzfmt="1" min="0" max="8" step="0.2" value="<?= $__e(number_format((float) ($D['para'] ?? 0), 1, '.', '')) ?>"></label>
+            <label class="le-rng"><span class="le-rng-h"><b>ESPACEMENT ENTRE LES BLOCS</b><output id="leSectOut"><?= $__e(number_format((float) ($D['sect'] ?? 0), 1, '.', '')) ?></output></span>
+                <input type="range" id="leSect" data-dz="sect" data-dzfmt="1" min="0.5" max="1.6" step="0.1" value="<?= $__e(number_format((float) ($D['sect'] ?? 0), 1, '.', '')) ?>"></label>
             <div class="le-rng"><span class="le-rng-h"><b>MARGES DE PAGE</b></span>
                 <div class="le-segs" role="radiogroup" aria-label="Marges de page">
                     <?php foreach (LT::MARGINS as $k => $n): ?><button type="button" class="le-segb" role="radio" data-margin="<?= $__e($k) ?>" aria-checked="<?= $k === $marginKey ? 'true' : 'false' ?>"><?= $__e($n) ?></button><?php endforeach; ?>
@@ -351,6 +357,12 @@ $__langCode = strtoupper((string) $L['langue']);
                     <span aria-hidden="true">+</span>
                 </label>
             </div>
+            <div class="le-rng"><span class="le-rng-h"><b>COULEUR DU TEXTE</b></span><div class="le-sws" role="group" aria-label="Couleur du texte">
+                <?php foreach (['#1f2430', '#111827', '#334155', '#0f172a', '#000000'] as $hex): ?><button type="button" class="le-swc" data-dzc="ink" data-hex="<?= $hex ?>" style="--c:<?= $hex ?>" aria-label="Texte <?= $hex ?>" aria-pressed="false"></button><?php endforeach; ?>
+                <label class="le-swc le-swc--custom" title="Autre couleur"><input type="color" data-dzi="ink" value="<?= $__e((string) ($D['ink'] ?? '#1f2430')) ?>" aria-label="Autre couleur de texte"><span aria-hidden="true">+</span></label></div></div>
+            <div class="le-rng"><span class="le-rng-h"><b>COULEUR DE FOND</b></span><div class="le-sws" role="group" aria-label="Couleur de fond">
+                <?php foreach (['#ffffff', '#fffdf5', '#f8fafc', '#faf7f1', '#f1f5f9'] as $hex): ?><button type="button" class="le-swc" data-dzc="paper" data-hex="<?= $hex ?>" style="--c:<?= $hex ?>" aria-label="Fond <?= $hex ?>" aria-pressed="false"></button><?php endforeach; ?>
+                <label class="le-swc le-swc--custom" title="Autre couleur"><input type="color" data-dzi="paper" value="<?= $__e((string) ($D['paper'] ?? '#ffffff')) ?>" aria-label="Autre couleur de fond"><span aria-hidden="true">+</span></label></div></div>
         </div>
     </div>
 
