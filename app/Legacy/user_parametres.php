@@ -610,8 +610,19 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 </form>
             </div>
 
-        </div><!-- /#tab-profile -->
+            <!-- Thème (Système par défaut ; s'applique aussi au panneau d'administration) -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                        Thème
+                    </div>
+                    <div class="card-sub">Apparence de votre espace. « Système » suit le réglage clair ou sombre de votre appareil.</div>
+                </div>
+                <?= \App\Support\Ui\Theme::picker() ?>
+            </div>
 
+        </div><!-- /#tab-profile -->
         <!-- ══════════════════════════
              TAB: SÉCURITÉ
         ══════════════════════════ -->

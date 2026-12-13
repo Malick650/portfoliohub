@@ -124,7 +124,7 @@ try {
 } catch(Exception $e){}
 
 // ── CSS global identique au dashboard ────────────────────────
-function adminCSS() { ?>
+function adminCSS() { echo \App\Support\Ui\Theme::head(); ?>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -303,9 +303,41 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 // ── adminSidebar ──────────────────────────────────────────────
 function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvatar=null, $adminName='Admin', $adminEmail='', $adminId=0, $totalNotifs=0) {
     global $nb_unread_support, $dynamicAppName;
+    $isSuperAdmin = ! empty($GLOBALS['adminHasAllPerms']);
     $nb_support = $nb_unread_support ?? 0;
     $appName    = $dynamicAppName ?? APP_NAME;
+    echo \App\Support\Ui\Theme::head();
     ?>
+<style>
+/* Menu de l'administration : mêmes couleurs, police et tailles que le menu de l'espace utilisateur (public/css/ph-sidebar.css, variables --phs-*).
+   Placé ici (après les styles de la page) pour s'appliquer à toutes les pages, Tableau de bord compris ; le thème sombre change les variables. */
+.sidebar{background:var(--phs-bg,#f4f7fa);border-right:1px solid var(--phs-border,#dbdee2);font-family:var(--ph-font,'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif);font-size:14px;color:var(--phs-text,#1f2430)}
+.sidebar::after{display:none}
+.sidebar-header{padding:16px 16px 14px;border-bottom:1px solid var(--phs-border,#dbdee2)}
+.sidebar-logo{font-family:inherit;font-weight:600;font-size:14px;color:var(--phs-text,#1f2430)}
+.sidebar .logo-box{width:32px;height:32px;border-radius:9px;background:var(--phs-accent,#667eea);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.sidebar .logo-box svg{width:16px;height:16px;stroke-width:2.2}
+.sidebar .logo-tagline{opacity:1;color:var(--phs-muted,#6b7280);font-size:11.5px;font-family:inherit}
+.sidebar .logo-badge{background:var(--phs-active-bg,rgba(102,126,234,.14));color:var(--phs-active-ink,#2f3a8c);letter-spacing:0;text-transform:none;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px}
+.sidebar-user{padding:12px 16px;border-bottom:1px solid var(--phs-border,#dbdee2)}
+.sidebar .s-user-avatar{width:36px;height:36px;background:var(--phs-accent,#667eea);box-shadow:none;border:0;font-size:.8rem}
+.sidebar .s-user-name{color:var(--phs-text,#1f2430);font-weight:600;font-size:14px}
+.sidebar .s-user-email{color:var(--phs-muted,#6b7280);font-size:11.5px}
+.sidebar .admin-badge-pill{background:var(--phs-active-bg,rgba(102,126,234,.14));color:var(--phs-active-ink,#2f3a8c);border:0;border-radius:6px;font-size:11px;font-weight:600}
+.sidebar .s-online{box-shadow:none}
+.sidebar-nav{padding:10px 8px 8px}
+.sidebar .nav-section-label{color:var(--phs-muted,#6b7280);text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;padding:12px 10px 4px}
+.sidebar .nav-item{min-height:var(--phs-item-h,32px);padding:6px 10px;border-radius:8px;font-size:14px;font-weight:500;color:var(--phs-text-2,#2b3040);margin-bottom:1px}
+.sidebar .nav-item:hover{background:var(--phs-hover,rgba(15,23,42,.05));color:var(--phs-text,#1f2430)}
+.sidebar .nav-item.active{background:var(--phs-active-bg,rgba(102,126,234,.14));color:var(--phs-active-ink,#2f3a8c);font-weight:600}
+.sidebar .nav-item.active::before{display:none}
+.sidebar .nav-item svg{width:16px;height:16px;stroke-width:1.75}
+.sidebar .nav-badge{border-radius:6px}
+.sidebar .nav-item.danger{color:var(--phs-danger,#dc2626)}
+.sidebar .nav-item.danger:hover{background:rgba(220,38,38,.08);color:var(--phs-danger,#dc2626)}
+.sidebar-footer{background:var(--phs-bg,#f4f7fa);border-top:1px solid var(--phs-border,#dbdee2);padding:8px 8px 12px}
+</style>
+
 <!-- LOGOUT MODAL -->
 <div class="modal-overlay" id="logoutModal">
     <div class="modal-box">
@@ -325,7 +357,7 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
     <div class="sidebar-header">
         <a href="<?= BASE_PATH ?>/admin/dashboard" class="sidebar-logo">
             <div class="logo-box"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
-            <div><?= htmlspecialchars($appName) ?><span class="logo-tagline">Espace Administration</span><span class="logo-badge">Admin</span></div>
+            <div><?= htmlspecialchars($appName) ?><span class="logo-tagline">Espace Administration</span><span class="logo-badge"><?= ! empty($isSuperAdmin) ? 'Super Admin' : 'Admin' ?></span></div>
         </a>
     </div>
     <div class="sidebar-user">
@@ -335,7 +367,7 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
         <div class="s-user-info">
             <div class="s-user-name"><?= htmlspecialchars($adminName) ?></div>
             <div class="s-user-email"><?= htmlspecialchars($adminEmail) ?></div>
-            <div class="admin-badge-pill">🛡️ Administrateur</div>
+            <div class="admin-badge-pill"><?= ! empty($isSuperAdmin) ? 'Super-administrateur' : 'Administrateur' ?></div>
         </div>
         <div class="s-online" title="En ligne"></div>
     </div>

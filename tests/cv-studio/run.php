@@ -2103,6 +2103,18 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     $pm = (string) file_get_contents($root . '/app/Legacy/admin_payment_methods.php');
     ok(str_contains($admin, 'class="ak-card"') && str_contains($admin, 'data-act="toggle"') && str_contains($admin, 'data-eye') && str_contains($admin, "i.type = show ? 'text' : 'password'"), 'page API : présentation de la page Moyens de paiement (cartes, tableau, interrupteur), œil afficher / masquer sur la clé');
     ok(str_contains($pm, 'pm-eye') && str_contains($pm, 'MutationObserver'), 'Moyens de paiement : œil afficher / masquer sur les champs de clé (ajout et modification)');
+    // Thème Système / Clair / Sombre et menu de l'administration aligné sur celui de l'utilisateur
+    $layout = (string) file_get_contents($root . '/app/Legacy/admin_layout.php');
+    $dash = (string) file_get_contents($root . '/app/Legacy/admin_dashboard.php');
+    $theme = (string) file_get_contents($root . '/app/Support/Ui/Theme.php');
+    $tcss = (string) file_get_contents($root . '/public/css/ph-theme.css');
+    ok(str_contains($dash, "adminSidebar('dashboard'") && ! str_contains($dash, '<aside class="sidebar"'), 'Tableau de bord admin : menu commun (plus de copie sans « API »)');
+    ok(str_contains($layout, 'var(--phs-bg,#f4f7fa)') && str_contains($layout, 'Theme::head()'), 'menu admin : couleurs du menu utilisateur (variables --phs-*), thème chargé');
+    ok(str_contains((string) file_get_contents($root . '/resources/views/user/partials/sidebar.php'), 'Theme::head()'), 'espace utilisateur : thème chargé par le menu');
+    ok(str_contains($theme, 'return c?c[1]:"system"') && str_contains($theme, 'prefers-color-scheme: dark'), 'thème : « Système » par défaut, suit l\'appareil');
+    ok(str_contains($tcss, 'html[data-theme="dark"]') && str_contains($tcss, '--bg: #09090b'), 'thème sombre : noir profond');
+    ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');
+    ok(str_contains($admin, 'adminFooterScripts()') && str_contains($admin, "toast('Clé supprimée', true)"), 'page API : notifications comme Moyens de paiement');
     $css = substr($admin, (int) strpos($admin, '<style>'), (int) strpos($admin, '</style>') - (int) strpos($admin, '<style>'));
     ok(! preg_match('/text-transform\s*:\s*uppercase|border-radius\s*:\s*50px|translateY\(-\d+px|linear-gradient/', $css), 'page API sobre : ni majuscules forcées, ni pastilles arrondies, ni soulèvement, ni dégradé');
 });

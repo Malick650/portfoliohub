@@ -391,7 +391,7 @@ if ($isSuperAdmin) {
     <?php endif; ?>
     <button class="stab <?= !$isSuperAdmin ? 'active' : '' ?>" onclick="switchTab('password',this)">
         <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-        <span>Mot de passe</span>
+        <span>Mon compte</span>
     </button>
 </div>
 
@@ -638,6 +638,14 @@ if ($isSuperAdmin) {
     <p>En tant qu'administrateur avec accès restreint, vous pouvez uniquement modifier votre mot de passe depuis cette page. Pour toute autre configuration, contactez le super-administrateur.</p>
 </div>
 <?php endif; ?>
+<div class="card" style="max-width:480px;margin-bottom:20px">
+    <div class="card-header">
+        <div class="card-icon blue"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></div>
+        <div><div class="card-title">Thème</div><div class="card-sub">Apparence des panneaux. « Système » suit le réglage clair ou sombre de votre appareil.</div></div>
+    </div>
+    <div class="card-body"><?= \App\Support\Ui\Theme::picker() ?></div>
+</div>
+
 <div class="card" style="max-width:480px;margin-bottom:20px">
     <div class="card-header">
         <div class="card-icon blue"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
