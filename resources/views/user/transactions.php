@@ -88,7 +88,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .topbar-btn{position:relative;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);color:var(--text-2);transition:var(--transition);text-decoration:none;cursor:pointer}
 .topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent)}
 .topbar-btn svg{width:18px;height:18px;stroke-width:2;fill:none;stroke:currentColor}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
 .content{flex:1;padding:28px;max-width:1160px;width:100%;box-sizing:border-box;overflow-x:hidden}
 .page-header{margin-bottom:24px}
@@ -99,11 +99,11 @@ html,body{max-width:100%;overflow-x:hidden}
 /* ── TABS ────────────────────────────────────── */
 .tabs-wrap{display:flex;align-items:center;gap:5px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:5px;margin-bottom:20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tabs-wrap::-webkit-scrollbar{display:none}
-.tab-btn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.82rem;font-weight:700;color:var(--text-3);transition:all .2s;cursor:pointer;white-space:nowrap;background:transparent;flex-shrink:0;border:none}
+.tab-btn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.82rem;font-weight:600;color:var(--text-3);transition:all .2s;cursor:pointer;white-space:nowrap;background:transparent;flex-shrink:0;border:none}
 .tab-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .tab-btn:hover{color:var(--text-2);background:var(--bg)}
 .tab-btn.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.tab-count{display:inline-flex;background:rgba(255,255,255,.25);color:inherit;font-size:.64rem;font-weight:700;padding:1px 6px;border-radius:50px;margin-left:1px}
+.tab-count{display:inline-flex;background:rgba(255,255,255,.25);color:inherit;font-size:.64rem;font-weight:600;padding:1px 6px;border-radius:50px;margin-left:1px}
 .tab-btn:not(.active) .tab-count{background:rgba(23,61,255,.1);color:var(--accent)}
 
 /* ── STATS ───────────────────────────────────── */
@@ -119,7 +119,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .scard-icon.ic-money{background:#0891b2;box-shadow:0 6px 16px rgba(8,145,178,.3)}
 .scard-content{flex:1;min-width:0}
 .scard-val{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text);line-height:1}
-.scard-lbl{font-size:10px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;margin-top:5px}
+.scard-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-top:5px}
 
 /* ── TOOLBAR ─────────────────────────────────── */
 .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
@@ -134,24 +134,24 @@ html,body{max-width:100%;overflow-x:hidden}
 .table-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
-.tx-table th{padding:10px 14px;text-align:left;font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.tx-table th{padding:10px 14px;text-align:left;font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
 .tx-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle}
 .tx-table tr:last-child td{border-bottom:none}
 .tx-table tr:hover td{background:rgba(23,61,255,.02)}
 .amount{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--text);white-space:nowrap}
 /* Pills de statut avec couleurs distinctes */
-.statut-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px}
+.statut-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px}
 .statut-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .statut-pill.success{background:var(--success-soft);color:var(--success)}
 .statut-pill.pending{background:var(--warning-soft);color:var(--warning)}
 .statut-pill.failed,.statut-pill.cancelled{background:var(--danger-soft);color:var(--danger)}
 /* Badges de type */
-.type-badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.type-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:8px;white-space:nowrap}
 .type-badge.cv{background:rgba(8,145,178,.1);color:#0891b2}
 .type-badge.portfolio{background:rgba(23,61,255,.1);color:var(--accent)}
 .type-badge.abonnement{background:rgba(5,150,105,.1);color:#059669}
 .empty-tx{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
-.btn-detail{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-detail{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
 .btn-detail:hover{border-color:var(--accent);color:var(--accent);background:rgba(23,61,255,.08)}
 .btn-detail svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
@@ -161,13 +161,13 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .m-card:active{transform:scale(.99)}
 .m-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .m-card-info{flex:1;min-width:0}
-.m-card-type{font-weight:700;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-card-type{font-weight:600;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-card-ref{font-size:11px;color:var(--text-3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .m-card-mid{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .m-card-amount{font-family:var(--font-display);font-size:1.4rem;font-weight:400;color:var(--text)}
 .m-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
 .m-card-date{font-size:11px;color:var(--text-3);font-weight:600}
-.m-card-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:700;cursor:pointer;transition:all .18s}
+.m-card-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s}
 .m-card-btn:hover{border-color:var(--accent);color:var(--accent)}
 .m-card-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 
@@ -194,8 +194,8 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .detail-item{background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px}
 .detail-item.full{grid-column:1/-1}
-.detail-lbl{font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:5px}
-.detail-val{font-size:13px;font-weight:700;color:var(--text);word-break:break-all}
+.detail-lbl{font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:5px}
+.detail-val{font-size:13px;font-weight:600;color:var(--text);word-break:break-all}
 .detail-val.mono{font-family:'Courier New',monospace;font-size:11.5px;color:var(--text-2);word-break:break-all}
 .detail-val.muted{color:var(--text-3);font-weight:600}
 
@@ -207,11 +207,11 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 @keyframes popUpLM{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
 .modal-icon{width:60px;height:60px;border-radius:18px;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
 .modal-icon svg{width:26px;height:26px;stroke:#dc2626;fill:none}
-.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:8px}
+.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:8px}
 .modal-sub{font-size:.88rem;color:var(--text-3);line-height:1.65;margin-bottom:24px}
 .modal-actions{display:flex;gap:10px}
 .modal-actions .btn-sm{flex:1;justify-content:center}
-.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.8rem;font-weight:700;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.8rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap}
 .btn-sm.outline{background:var(--bg-card);border:1.5px solid var(--border-card);color:var(--text-2)}
 .btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--accent)}
 .btn-sm.danger{background:#dc2626;color:#fff}
@@ -546,7 +546,7 @@ function openDetail(idx){
     document.getElementById('detailBody').innerHTML =
         // En-tête utilisateur
         '<div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:var(--radius);margin-bottom:14px">'
-        +'<div style="width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(23,61,255,.3)">'+avatarHtml+'</div>'
+        +'<div style="width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(23,61,255,.3)">'+avatarHtml+'</div>'
         +'<div><div style="font-family:var(--font-display);font-size:15px;color:var(--text)">'+escHtml(USER_NAME||'Moi')+'</div>'
         +'<div style="font-size:12px;color:var(--text-3);margin-top:2px">'+escHtml(USER_EMAIL||'—')+'</div></div>'
         +'</div>'
@@ -555,17 +555,17 @@ function openDetail(idx){
         +'<div><div style="font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);line-height:1">'+Number(tx.montant).toLocaleString('fr-FR')+'</div>'
         +'<div style="font-size:12px;color:var(--text-3);font-weight:600;margin-top:3px">'+escHtml(tx.devise||'XOF')+'</div></div>'
         +'<div style="text-align:right">'
-        +'<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:50px;background:'+sc.bg+';color:'+sc.color+';font-weight:700;font-size:12px;border:1px solid '+sc.border+'">'+sc.label+'</span>'
-        +'<div style="margin-top:8px"><span style="padding:3px 12px;border-radius:50px;font-size:11px;font-weight:700;background:rgba(0,0,0,.05);color:'+tc+'">'+escHtml(tx.type_label)+'</span></div>'
+        +'<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:50px;background:'+sc.bg+';color:'+sc.color+';font-weight:600;font-size:12px;border:1px solid '+sc.border+'">'+sc.label+'</span>'
+        +'<div style="margin-top:8px"><span style="padding:3px 12px;border-radius:50px;font-size:11px;font-weight:600;background:rgba(0,0,0,.05);color:'+tc+'">'+escHtml(tx.type_label)+'</span></div>'
         +'</div></div>'
         // Grille de détails
         +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
-        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Date</div><div style="font-size:13px;font-weight:700;color:var(--text)">'+escHtml(tx.date_fmt||'—')+'</div></div>'
-        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Type</div><div style="font-size:13px;font-weight:700;color:'+tc+'">'+escHtml(tx.type_label||'—')+'</div></div>'
-        +(tx.reference?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Référence</div><div style="font-size:12px;font-weight:700;color:var(--text-2);font-family:monospace;word-break:break-all">'+escHtml(tx.reference)+'</div></div>':'')
-        +(tx.item_nom?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">'+(tx.type_label==='Abonnement'?'Plan':'Objet')+'</div><div style="font-size:13px;font-weight:700;color:var(--text)">'+escHtml(tx.item_nom)+'</div></div>':'')
-        +(tx.payment_gateway_id?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ID Gateway</div><div style="font-size:11.5px;font-weight:700;color:var(--text-2);font-family:monospace;word-break:break-all">'+escHtml(tx.payment_gateway_id)+'</div></div>':'')
-        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ID Transaction</div><div style="font-size:13px;font-weight:700;color:var(--text-3)">#'+escHtml(String(tx.id))+'</div></div>'
+        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Date</div><div style="font-size:13px;font-weight:600;color:var(--text)">'+escHtml(tx.date_fmt||'—')+'</div></div>'
+        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Type</div><div style="font-size:13px;font-weight:600;color:'+tc+'">'+escHtml(tx.type_label||'—')+'</div></div>'
+        +(tx.reference?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Référence</div><div style="font-size:12px;font-weight:600;color:var(--text-2);font-family:monospace;word-break:break-all">'+escHtml(tx.reference)+'</div></div>':'')
+        +(tx.item_nom?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">'+(tx.type_label==='Abonnement'?'Plan':'Objet')+'</div><div style="font-size:13px;font-weight:600;color:var(--text)">'+escHtml(tx.item_nom)+'</div></div>':'')
+        +(tx.payment_gateway_id?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ID Gateway</div><div style="font-size:11.5px;font-weight:600;color:var(--text-2);font-family:monospace;word-break:break-all">'+escHtml(tx.payment_gateway_id)+'</div></div>':'')
+        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ID Transaction</div><div style="font-size:13px;font-weight:600;color:var(--text-3)">#'+escHtml(String(tx.id))+'</div></div>'
         +'</div>';
 
     document.getElementById('detailOverlay').classList.add('open');

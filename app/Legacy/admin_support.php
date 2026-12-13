@@ -82,7 +82,7 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
     </p>
     {$msgHtml}
     <div style=\"margin-top:24px;text-align:center\">
-      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:#173dff;color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px\">
+      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:#173dff;color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:600;font-size:14px\">
         Voir et répondre →
       </a>
     </div>
@@ -195,7 +195,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .conv-pane{width:340px;min-width:340px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--surface)}
 .conv-header{padding:16px;border-bottom:1px solid var(--border);flex-shrink:0}
 .conv-header-title{font-family:var(--font-display);font-size:17px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.unread-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.unread-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px}
 .conv-search-wrap{position:relative}
 .conv-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--text-3);fill:none;stroke-width:2}
 .conv-search{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:12.5px;color:var(--text);outline:none;transition:border-color .18s;background:var(--bg)}
@@ -205,14 +205,14 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .conv-item:hover{background:var(--bg)}
 .conv-item.active{background:var(--accent-soft)}
 .conv-item.active .conv-name{color:var(--accent)}
-.conv-av{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:16px;color:#fff;flex-shrink:0;overflow:hidden;position:relative}
+.conv-av{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:16px;color:#fff;flex-shrink:0;overflow:hidden;position:relative}
 .conv-av img{width:100%;height:100%;object-fit:cover}
 .conv-body{flex:1;min-width:0}
 .conv-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
-.conv-name{font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.conv-name{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .conv-time{font-size:10.5px;color:var(--text-3);flex-shrink:0;margin-left:6px}
 .conv-preview{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conv-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;min-width:18px;text-align:center;flex-shrink:0;margin-left:4px}
+.conv-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;min-width:18px;text-align:center;flex-shrink:0;margin-left:4px}
 .conv-empty{text-align:center;padding:40px 20px;color:var(--text-3);font-size:13px}
 
 /* Chat pane */
@@ -221,7 +221,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .back-btn{display:none;width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .18s;flex-shrink:0}
 .back-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .back-btn:hover{background:var(--accent-soft);color:var(--accent)}
-.chat-header-av{width:42px;height:42px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:15px;color:#fff;flex-shrink:0;overflow:hidden}
+.chat-header-av{width:42px;height:42px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:15px;color:#fff;flex-shrink:0;overflow:hidden}
 .chat-header-av img{width:100%;height:100%;object-fit:cover}
 .chat-header-info{flex:1;min-width:0}
 .chat-header-name{font-family:var(--font-display);font-size:16px;font-weight:400;font-style:italic;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -231,7 +231,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .msg-row{display:flex;gap:8px;max-width:80%;animation:msgIn .18s ease}
 .msg-row.from-admin{flex-direction:row-reverse;align-self:flex-end}
 @keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.msg-av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:12px;color:#fff;flex-shrink:0;background:var(--accent);margin-top:auto;overflow:hidden}
+.msg-av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:12px;color:#fff;flex-shrink:0;background:var(--accent);margin-top:auto;overflow:hidden}
 .msg-av.admin-av{background:var(--success)}
 .msg-content{min-width:0}
 .msg-bubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;word-break:break-word}
@@ -247,19 +247,19 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .att-file:hover{border-color:var(--accent);color:var(--accent)}
 .att-file svg{flex-shrink:0}
 .att-file span{min-width:0;display:flex;flex-direction:column}
-.att-file b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-file b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .att-file i{font-style:normal;font-size:11px;color:var(--text-3)}
 .msg-time{font-size:10px;color:var(--text-3);margin-top:4px;padding:0 4px;display:flex;align-items:center;gap:4px}
 .from-admin .msg-time{justify-content:flex-end}
-.msg-sender-name{font-size:10.5px;font-weight:700;color:var(--text-3);padding:0 4px;margin-bottom:3px}
+.msg-sender-name{font-size:10.5px;font-weight:600;color:var(--text-3);padding:0 4px;margin-bottom:3px}
 .from-admin .msg-sender-name{text-align:right}
-.msg-date-sep{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0}
+.msg-date-sep{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0}
 .msg-date-sep::before,.msg-date-sep::after{content:'';flex:1;height:1px;background:var(--border)}
 .msg-date-sep span{flex-shrink:0;background:var(--bg);padding:0 8px;border-radius:20px;border:1px solid var(--border)}
 .chat-footer{padding:12px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;align-items:flex-end}
 .reply-input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);outline:none;resize:none;min-height:42px;max-height:120px;transition:border-color .18s;background:var(--bg);line-height:1.5}
 .reply-input:focus{border-color:var(--accent)}
-.send-btn{padding:0 18px;height:42px;min-height:42px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .18s;flex-shrink:0;align-self:flex-end;white-space:nowrap}
+.send-btn{padding:0 18px;height:42px;min-height:42px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .18s;flex-shrink:0;align-self:flex-end;white-space:nowrap}
 .send-btn:hover{background:#3250d4}
 .send-btn:disabled{opacity:.6;pointer-events:none}
 .send-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
@@ -343,7 +343,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 <div class="main">
 <?php
 $titleHtml = '<span>Support</span>';
-if($totalUnread>0) $titleHtml .= ' <span style="background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;margin-left:6px">'.$totalUnread.' non lu'.($totalUnread>1?'s':'').'</span>';
+if($totalUnread>0) $titleHtml .= ' <span style="background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:50px;margin-left:6px">'.$totalUnread.' non lu'.($totalUnread>1?'s':'').'</span>';
 adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInitials,$adminAvatar,$adminName);
 ?>
 

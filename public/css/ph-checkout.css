@@ -11,7 +11,7 @@
 .ph-steps{display:flex;align-items:center;gap:0;margin:0 0 22px;padding:0;list-style:none;counter-reset:phs}
 .ph-steps li{flex:1;display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:600;color:var(--text-3,#94a3b8);position:relative;min-width:0}
 .ph-steps li::before{counter-increment:phs;content:counter(phs);flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
-  font-size:.78rem;font-weight:700;background:var(--surface,#fff);border:1.5px solid var(--border,rgba(0,0,0,.12));color:var(--text-3,#94a3b8);transition:all .25s}
+  font-size:.78rem;font-weight:600;background:var(--surface,#fff);border:1.5px solid var(--border,rgba(0,0,0,.12));color:var(--text-3,#94a3b8);transition:all .25s}
 .ph-steps li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-steps li:not(:last-child)::after{content:"";flex:1;height:2px;margin:0 10px;border-radius:2px;background:var(--border,rgba(0,0,0,.1));transition:background .25s}
 .ph-steps li.is-done{color:var(--text-2,#4a5568)}
@@ -22,13 +22,13 @@
 
 /* ── Récapitulatif de la commande : carte de l'élément ───────────────── */
 .portfolio-card,.plan-recap-card{border-radius:var(--radius,18px)}
-.pf-name,.plan-recap-name{letter-spacing:-.02em;font-weight:700}
+.pf-name,.plan-recap-name{letter-spacing:-.02em;font-weight:600}
 .pf-price{letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 
 /* ── Récapitulatif façon reçu : libellé à gauche, montant à droite ───── */
 .price-summary{position:relative;background:var(--surface,#fff);border:1.5px dashed rgba(23,61,255,.35);border-radius:var(--radius-sm,12px);padding:18px 22px}
-.price-summary-label{font-size:.78rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--text-3,#94a3b8)}
-.price-summary-amount{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:1.75rem;line-height:1.1}
+.price-summary-label{font-size:.78rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-3,#94a3b8)}
+.price-summary-amount{font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:1.75rem;line-height:1.1}
 .price-summary-amount small{font-weight:600;letter-spacing:0;margin-left:2px}
 
 /* Informations de facturation : étiquettes lisibles, valeurs en chiffres alignés */
@@ -39,7 +39,7 @@
 .info-banner.purple{align-items:center;font-size:.82rem}
 
 /* ── Bouton de paiement ──────────────────────────────────────────────── */
-.btn-pay{width:100%;max-width:440px;min-height:54px;padding:14px 28px;border-radius:14px;font-size:1rem;font-weight:700;letter-spacing:-.01em;
+.btn-pay{width:100%;max-width:440px;min-height:54px;padding:14px 28px;border-radius:14px;font-size:1rem;font-weight:600;letter-spacing:-.01em;
   box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .18s,box-shadow .18s,filter .18s}
 .btn-pay:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08);filter:brightness(1.03)}
 .btn-pay:active{transform:translateY(0);box-shadow:0 1px 2px rgba(16,24,40,.08)}
@@ -67,7 +67,7 @@
 
 /* ── Fenêtre de résultat ─────────────────────────────────────────────── */
 .result-box{border-radius:22px}
-.result-box h2,.result-box .result-title{letter-spacing:-.02em;font-weight:700}
+.result-box h2,.result-box .result-title{letter-spacing:-.02em;font-weight:600}
 
 /* ── Téléphone : plein écran de largeur, bouton collé au bas du contenu ─ */
 @media (max-width:640px){

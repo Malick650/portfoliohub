@@ -416,7 +416,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             text-align: center;
         }
         .top-announce-text { font-size: .82rem; font-weight: 500; line-height: 1.3; }
-        .top-announce-text strong { font-weight: 800; }
+        .top-announce-text strong { font-weight: 600; }
 
         .nav {
             position: fixed;
@@ -482,7 +482,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             white-space: nowrap;
         }
         .nav-links a:hover { color: var(--text); background: var(--bg-card); }
-        .nav-links a.active { color: var(--accent); background: var(--bg-card); font-weight: 700; }
+        .nav-links a.active { color: var(--accent); background: var(--bg-card); font-weight: 600; }
 
         /* Sections ciblées par les ancres du menu : ne pas les cacher sous la nav flottante + le bandeau */
         section[id] { scroll-margin-top: calc(var(--nav-h) + var(--announce-h) + 32px); }
@@ -544,7 +544,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             font-size: .95rem;
         }
         .mobile-menu a:hover { background: var(--bg); color: var(--text); }
-        .mobile-menu a.active { background: rgba(109,40,217,.08); color: var(--accent); font-weight: 700; }
+        .mobile-menu a.active { background: rgba(109,40,217,.08); color: var(--accent); font-weight: 600; }
 
         /* Boutons CTA dans le menu mobile */
         .mobile-menu-actions {
@@ -576,7 +576,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .mobile-menu-actions .btn-primary {
             background: var(--accent);
             color: #fff !important;
-            font-weight: 700;
+            font-weight: 600;
         }
 
         /* ============================================================
@@ -669,12 +669,12 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .cv-showcase-head { text-align: center; max-width: 620px; margin: 0 auto 32px; }
         .cv-showcase-eyebrow {
             display: inline-flex; align-items: center; gap: 7px;
-            font-size: .72rem; font-weight: 700; text-transform:none; letter-spacing:0;
+            font-size: .72rem; font-weight: 600; text-transform:none; letter-spacing:0;
             color: var(--accent); background: rgba(109, 40, 217, .08);
             border: 1px solid rgba(109, 40, 217, .18); border-radius:8px;
             padding: 6px 14px; margin-bottom: 14px;
         }
-        .cv-showcase-title { font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: 10px; }
+        .cv-showcase-title { font-size: 1.7rem; font-weight: 600; letter-spacing: -.01em; margin-bottom: 10px; }
         .cv-showcase-sub { font-size: .92rem; color: var(--text-muted); line-height: 1.6; }
 
         /* Grille de cartes de modèles réels */
@@ -716,13 +716,13 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             padding: 8px 10px; border-radius:8px;
             background: rgba(17, 12, 34, .72); backdrop-filter: blur(4px);
             display: flex; align-items: center; justify-content: center; gap: 6px;
-            color: #fff; font-size: .72rem; font-weight: 700; white-space: nowrap;
+            color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap;
             box-shadow: 0 2px 10px rgba(0,0,0,.2); transition: var(--transition); z-index: 2;
         }
         .tpl-card-zoom svg { width: 14px; height: 14px; flex-shrink: 0; }
         .tpl-card:hover .tpl-card-zoom { background: var(--accent); transform:none; }
         .tpl-card-footer {
-            padding: 10px 14px; font-size: .78rem; font-weight: 700; color: var(--text);
+            padding: 10px 14px; font-size: .78rem; font-weight: 600; color: var(--text);
             border-top: 1px solid var(--border); background: var(--bg-card);
         }
         @media (max-width: 768px) {
@@ -760,11 +760,11 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
             padding: 14px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0;
         }
-        .home-tpl-modal-title { font-size: .95rem; font-weight: 700; color: var(--text); }
+        .home-tpl-modal-title { font-size: .95rem; font-weight: 600; color: var(--text); }
         .home-tpl-modal-actions { display: flex; align-items: center; gap: 8px; }
         .home-tpl-modal-actions a, .home-tpl-modal-actions button {
             display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-            border-radius:8px; font-size: .78rem; font-weight: 700; cursor: pointer;
+            border-radius:8px; font-size: .78rem; font-weight: 600; cursor: pointer;
             border: 1px solid var(--border); background: transparent; color: var(--text);
             text-decoration: none; transition: var(--transition); font-family: inherit;
         }
@@ -788,7 +788,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         }
         .home-tpl-modal-foot a {
             display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px;
-            border-radius:8px; background: var(--accent); color: #fff; font-weight: 700;
+            border-radius:8px; background: var(--accent); color: #fff; font-weight: 600;
             font-size: .85rem; text-decoration: none; transition: var(--transition);
         }
         .home-tpl-modal-foot a:hover { opacity: .9; transform:none; }
@@ -819,17 +819,17 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
             border: 3px solid rgba(255,255,255,.8);
             display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 1rem; color: #fff; background: rgba(255,255,255,.18);
+            font-weight: 600; font-size: 1rem; color: #fff; background: rgba(255,255,255,.18);
         }
         .pf-real-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .pf-real-body { padding: 14px 14px 16px; }
-        .pf-real-name { font-size: .87rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pf-real-name { font-size: .87rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pf-real-titre { font-size: .74rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pf-real-loc { font-size: .68rem; color: var(--text-light); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
         .pf-real-loc svg { width: 11px; height: 11px; flex-shrink: 0; }
         .pf-real-btn {
             margin-top: 12px; width: 100%; padding: 9px; border-radius:8px; border: 1px solid var(--border);
-            background: transparent; color: var(--text); font-size: .74rem; font-weight: 700; cursor: pointer;
+            background: transparent; color: var(--text); font-size: .74rem; font-weight: 600; cursor: pointer;
             display: flex; align-items: center; justify-content: center; gap: 6px; transition: var(--transition);
             font-family: inherit;
         }
@@ -962,7 +962,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .testi-card:hover { box-shadow: var(--shadow); transform:none; }
         .testi-quote { font-size: .9rem; line-height: 1.7; color: var(--text); margin-bottom: 20px; }
         .testi-author { display: flex; align-items: center; gap: 12px; }
-        .testi-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .testi-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .testi-name { font-size: .85rem; font-weight: 600; }
         .testi-role { font-size: .75rem; color: var(--text-muted); }
 
@@ -992,7 +992,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .fade-up.formation-card-wow { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
         .price-card.popular { border-color: var(--accent); background: rgba(109, 40, 217, .04); box-shadow: 0 0 0 4px rgba(109, 40, 217, .08); }
         .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .7rem; font-weight: 600; padding: 4px 14px; border-radius:8px; white-space: nowrap; letter-spacing: .04em; }
-        .price-name { font-size: .85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 14px; text-transform:none; letter-spacing:0; }
+        .price-name { font-size: .85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform:none; letter-spacing:0; }
         .price-value { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
         .price-currency { font-size: 1.1rem; font-weight: 500; }
         .price-amount { font-family: var(--font-display); font-size: 2.8rem; line-height: 1; }
@@ -1014,12 +1014,12 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             width: 100%;
         }
         .price-creation-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
-        .price-creation-badge strong { font-weight: 700; }
+        .price-creation-badge strong { font-weight: 600; }
 
         .price-divider { height: 1px; background: var(--border); margin-bottom: 20px; }
         .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
         .price-features li { display: flex; align-items: flex-start; gap: 10px; font-size: .88rem; line-height: 1.5; }
-        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(109, 40, 217, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 700; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
+        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(109, 40, 217, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 600; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
         .price-features li strong { font-weight: 600; color: var(--text); }
         .price-card .btn { width: 100%; }
         .pricing-empty { text-align: center; color: var(--text-muted); padding: 60px 0; font-size: .95rem; }
@@ -1195,9 +1195,9 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .home-jobs-head p { color: var(--text-muted); font-size: .95rem; max-width: 560px; }
         .home-jobs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
         .home-job { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
-        .home-job h3 { font-size: 1.02rem; font-weight: 700; line-height: 1.35; word-break: break-word; }
+        .home-job h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.35; word-break: break-word; }
         .home-job-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: .84rem; color: var(--text-muted); }
-        .home-job-chip { display: inline-flex; padding: 2px 10px; border-radius:8px; font-size: .72rem; font-weight: 700; background: var(--accent-glow); color: var(--accent); }
+        .home-job-chip { display: inline-flex; padding: 2px 10px; border-radius:8px; font-size: .72rem; font-weight: 600; background: var(--accent-glow); color: var(--accent); }
         .home-job .btn { margin-top: auto; justify-content: center; }
         .home-job-modal-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(13,12,10,.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; }
         .home-job-modal-overlay.open { display: flex; }
@@ -1250,7 +1250,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             <li><a href="#comment">Comment ça marche</a></li>
             <li><a href="#tarifs">Tarifs</a></li>
             <li><a href="#temoignages">Témoignages</a></li>
-            <li><a href="<?= BASE_PATH ?>/utilisateur/social" style="color:var(--accent);font-weight:700;display:flex;align-items:center;gap:5px">
+            <li><a href="<?= BASE_PATH ?>/utilisateur/social" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:5px">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
               Réseau Social</a></li>
         </ul>
@@ -1280,7 +1280,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         <li><a href="#comment"         onclick="toggleMenu()">Comment ça marche</a></li>
         <li><a href="#tarifs"          onclick="toggleMenu()">Tarifs</a></li>
         <li><a href="#temoignages"     onclick="toggleMenu()">Témoignages</a></li>
-        <li><a href="<?= BASE_PATH ?>/utilisateur/social" onclick="toggleMenu()" style="color:var(--accent);font-weight:700;display:flex;align-items:center;gap:6px">
+        <li><a href="<?= BASE_PATH ?>/utilisateur/social" onclick="toggleMenu()" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:6px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
           Réseau Social</a></li>
     </ul>
@@ -1647,11 +1647,11 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
 
             <!-- Cas 1 : besoin ponctuel -->
             <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:28px 26px;">
-              <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.08);color:var(--accent);border-radius:50px;padding:5px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;">
+              <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.08);color:var(--accent);border-radius:50px;padding:5px 14px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
                 Besoin ponctuel
               </div>
-              <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:14px;">Vous voulez juste votre portfolio ou votre CV</h4>
+              <h4 style="font-size:1.05rem;font-weight:600;margin-bottom:14px;">Vous voulez juste votre portfolio ou votre CV</h4>
               <p style="font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">Vous venez une fois pour créer votre vitrine ou votre CV. Vous payez une seule fois les frais de création, et c'est à vous pour toujours :</p>
               <ol style="font-size:.85rem;color:var(--text);line-height:2;padding-left:20px;margin:0;">
                 <li>Vous créez votre compte</li>
@@ -1667,11 +1667,11 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
             <div style="background:var(--dark);border-radius:var(--radius-lg);padding:28px 26px;position:relative;overflow:hidden;">
               <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(109,40,217,.3) 0%,transparent 70%);pointer-events:none;"></div>
               <div style="position:relative;z-index:1;">
-                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#a78bfa;border-radius:50px;padding:5px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#a78bfa;border-radius:50px;padding:5px 14px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                   Vous êtes freelance
                 </div>
-                <h4 style="font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:14px;">Vous créez des portfolios ou CV pour d'autres personnes</h4>
+                <h4 style="font-size:1.05rem;font-weight:600;color:#fff;margin-bottom:14px;">Vous créez des portfolios ou CV pour d'autres personnes</h4>
                 <p style="font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:18px;">Si vous travaillez pour plusieurs clients, payer à chaque nouvelle création revient cher à la longue. C'est pour ça qu'on a créé <strong style="color:#fff;">5 formules d'abonnement</strong> :</p>
                 <ul style="font-size:.85rem;color:rgba(255,255,255,.85);line-height:2;padding-left:20px;margin:0 0 16px;">
                   <li>Vous choisissez une formule et vous payez une seule fois, à la période choisie</li>
@@ -1810,7 +1810,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         <div style="width:48px;height:48px;background:rgba(109,40,217,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2" width="24" height="24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </div>
-        <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:10px;">Créez depuis votre téléphone</h3>
+        <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:10px;">Créez depuis votre téléphone</h3>
         <p style="font-size:.87rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">Pas d'ordinateur ? Pas de problème. Notre plateforme est entièrement optimisée pour mobile. Créez votre site professionnel et votre CV directement depuis votre smartphone — en quelques minutes, n'importe où.</p>
         <div style="background:rgba(109,40,217,.06);border-radius:10px;padding:12px 16px;border:1px solid rgba(109,40,217,.12);">
           <p style="font-size:.78rem;color:#1230d6;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;">
@@ -1826,7 +1826,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         <div style="width:48px;height:48px;background:rgba(5,150,105,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
-        <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:10px;">Zéro abonnement d'hébergement</h3>
+        <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:10px;">Zéro abonnement d'hébergement</h3>
         <p style="font-size:.87rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">Avec les autres outils, vous payez chaque année un abonnement d'hébergement — même quand votre site ne vous rapporte rien encore. C'est de l'argent perdu, surtout quand vous débutez. Chez nous : votre site est hébergé, sécurisé et en ligne sans frais cachés.</p>
         <div style="background:rgba(5,150,105,.06);border-radius:10px;padding:12px 16px;border:1px solid rgba(5,150,105,.12);">
           <p style="font-size:.78rem;color:#059669;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;">
@@ -1842,7 +1842,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         <div style="width:48px;height:48px;background:rgba(234,88,12,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" width="24" height="24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         </div>
-        <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:10px;">Site pro + CV en un seul outil</h3>
+        <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:10px;">Site pro + CV en un seul outil</h3>
         <p style="font-size:.87rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">Créez votre site vitrine pour attirer des clients ET votre CV professionnel téléchargeable en PDF — depuis la même plateforme. Un lien unique à partager, une seule interface à maîtriser. Deux outils puissants, zéro complexité.</p>
         <div style="background:rgba(234,88,12,.06);border-radius:10px;padding:12px 16px;border:1px solid rgba(234,88,12,.12);">
           <p style="font-size:.78rem;color:#EA580C;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;">
@@ -1872,9 +1872,9 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
       <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#ef4444;"></div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:50px;padding:5px 14px;margin-bottom:20px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span style="font-size:.72rem;font-weight:700;color:#ef4444;letter-spacing:.05em;">LE PROBLÈME RÉEL</span>
+        <span style="font-size:.72rem;font-weight:600;color:#ef4444;letter-spacing:.05em;">LE PROBLÈME RÉEL</span>
       </div>
-      <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:20px;line-height:1.35;max-width:700px;">Vous êtes coach, copywriter, trader, e-commerçant…<br>Mais <span style="color:#ef4444;">vos prospects ne savent même pas ce que vous vendez</span></h3>
+      <h3 style="font-size:1.3rem;font-weight:600;margin-bottom:20px;line-height:1.35;max-width:700px;">Vous êtes coach, copywriter, trader, e-commerçant…<br>Mais <span style="color:#ef4444;">vos prospects ne savent même pas ce que vous vendez</span></h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
         <div style="background:rgba(254,242,242,.6);border-radius:12px;padding:20px;border:1px solid rgba(239,68,68,.1);">
           <div style="width:36px;height:36px;background:rgba(239,68,68,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="18" height="18"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
@@ -1894,7 +1894,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         </div>
       </div>
       <div style="margin-top:24px;padding:18px 24px;background:rgba(239,68,68,.06);border-radius:12px;border-left:4px solid #ef4444;">
-        <p style="font-size:.95rem;font-weight:700;color:#991b1b;line-height:1.6;display:flex;align-items:flex-start;gap:10px;">
+        <p style="font-size:.95rem;font-weight:600;color:#991b1b;line-height:1.6;display:flex;align-items:flex-start;gap:10px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" width="18" height="18" style="flex-shrink:0;margin-top:2px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           Sans vitrine professionnelle, chaque jour vous perdez des prospects qualifiés qui repartent chez vos concurrents — ceux qui ont eu la bonne idée de créer leur site.</p>
       </div>
@@ -1906,9 +1906,9 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#1230d6;"></div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.12);border:1px solid rgba(109,40,217,.25);border-radius:50px;padding:5px 14px;margin-bottom:16px;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          <span style="font-size:.72rem;font-weight:700;color:#1230d6;letter-spacing:.05em;">VOTRE SITE EN 5 MINUTES</span>
+          <span style="font-size:.72rem;font-weight:600;color:#1230d6;letter-spacing:.05em;">VOTRE SITE EN 5 MINUTES</span>
         </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:14px;line-height:1.35;">Mettez votre lien en description de vos réseaux. C'est tout.</h3>
+        <h3 style="font-size:1.15rem;font-weight:600;margin-bottom:14px;line-height:1.35;">Mettez votre lien en description de vos réseaux. C'est tout.</h3>
         <p style="font-size:.88rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">Créez votre site sur <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> : services, formations, réalisations, témoignages, réservation d'appel, chat direct. <strong>Votre site est déjà en ligne dès la création</strong> — pas d'hébergement à configurer, jamais.</p>
         <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
           <?php foreach(['Épinglez votre lien sur tous vos réseaux', 'Fini d\'envoyer votre catalogue à la main', 'Vos clients réservent un appel directement', 'Vous suivez les visites en temps réel', 'Modifiez votre contenu en 2 clics'] as $item): ?>
@@ -1920,15 +1920,15 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
         <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#1230d6;"></div>
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.12);border:1px solid rgba(109,40,217,.25);border-radius:50px;padding:5px 14px;margin-bottom:16px;">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          <span style="font-size:.72rem;font-weight:700;color:#1230d6;letter-spacing:.05em;">IA INTÉGRÉE</span>
+          <span style="font-size:.72rem;font-weight:600;color:#1230d6;letter-spacing:.05em;">IA INTÉGRÉE</span>
         </div>
-        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:14px;line-height:1.35;">Importez votre CV ou portfolio en PDF — l'IA remplit tout à votre place</h3>
+        <h3 style="font-size:1.15rem;font-weight:600;margin-bottom:14px;line-height:1.35;">Importez votre CV ou portfolio en PDF — l'IA remplit tout à votre place</h3>
         <p style="font-size:.88rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">Vous avez déjà un CV, un portfolio, des documents texte ou des images ? <strong>Uploadez-les.</strong> Notre système intelligent extrait automatiquement toutes vos informations et remplit le formulaire. Vous n'avez plus qu'à vérifier et publier.</p>
         <div style="background:rgba(109,40,217,.08);border-radius:12px;padding:16px;border:1px dashed rgba(109,40,217,.3);">
           <p style="font-size:.82rem;color:var(--accent);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg> Formats acceptés par l'IA :</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <?php foreach(['PDF','Images','Docs texte','Copier-coller'] as $fmt): ?>
-            <span style="background:rgba(109,40,217,.12);color:#1230d6;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:50px;"><?= $fmt ?></span>
+            <span style="background:rgba(109,40,217,.12);color:#1230d6;font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:50px;"><?= $fmt ?></span>
             <?php endforeach; ?>
           </div>
         </div>
@@ -1938,7 +1938,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
     <!-- Grand différenciateur — dark block -->
     <div class="fade-up" style="background:var(--dark);border-radius:var(--radius-lg);padding:48px 40px;text-align:center;position:relative;overflow:hidden;">
       <div style="position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(109,40,217,.25) 0%,transparent 70%);pointer-events:none;"></div>
-      <p style="font-size:.72rem;font-weight:700;color:rgba(167,139,250,.8);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;position:relative;z-index:1;">Ce qui nous rend uniques</p>
+      <p style="font-size:.72rem;font-weight:600;color:rgba(167,139,250,.8);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;position:relative;z-index:1;">Ce qui nous rend uniques</p>
       <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(1.5rem,3.5vw,2.6rem);color:#fff;line-height:1.2;margin-bottom:20px;position:relative;z-index:1;">D'autres solutions existent.<br><em style="color:#a78bfa;">Alors pourquoi choisir <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> ?</em></h2>
       <p style="color:rgba(255,255,255,.55);max-width:680px;margin:0 auto 36px;font-size:.95rem;line-height:1.75;position:relative;z-index:1;">La majorité des outils existants demandent un vrai <strong style="color:#fff;">sens du design</strong> : choisir les couleurs, créer des dégradés, disposer les éléments pour que ça paraisse professionnel. Ce n'est pas donné à tout le monde. Avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>, <strong style="color:#a78bfa;">les modèles de design sont déjà là</strong>. Vous remplissez un formulaire — ou vous importez votre contenu par IA — et le rendu professionnel, c'est nous qui nous en occupons. Vous êtes le roi, pas l'esclave de votre outil.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:720px;margin:0 auto;position:relative;z-index:1;">
@@ -2054,17 +2054,17 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
       <div style="position:relative;z-index:1;flex:1;min-width:220px">
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:50px;padding:5px 14px;margin-bottom:14px">
           <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 8px rgba(167,139,250,.8);display:inline-block"></span>
-          <span style="font-size:.7rem;font-weight:700;color:#a78bfa;letter-spacing:.05em">NOUVEAU — RÉSEAU SOCIAL</span>
+          <span style="font-size:.7rem;font-weight:600;color:#a78bfa;letter-spacing:.05em">NOUVEAU — RÉSEAU SOCIAL</span>
         </div>
         <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.6rem;font-weight:400;color:#fff;margin-bottom:8px;line-height:1.25">Une communauté de professionnels <em>à découvrir et à contacter</em></h2>
         <p style="font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.65;max-width:520px">Chaque portfolio créé sur la plateforme rejoint une communauté ouverte à tous. Vous cherchez un CV bien rédigé, un portfolio soigné, ou simplement quelqu'un d'actif et compétent dans un domaine précis ? Parcourez les profils, repérez la bonne personne et contactez-la directement — sans même créer de compte.</p>
         <div class="social-cta-row" style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
-          <a href="<?= BASE_PATH ?>/utilisateur/social" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1230d6;color:#fff;padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(109,40,217,.4);transition:all .25s">
+          <a href="<?= BASE_PATH ?>/utilisateur/social" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1230d6;color:#fff;padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(109,40,217,.4);transition:all .25s">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
             Explorer le réseau social
           </a>
           <?php if (!$isLoggedIn): ?>
-          <a href="<?= BASE_PATH ?>/register" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.2);transition:all .25s">
+          <a href="<?= BASE_PATH ?>/register" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.2);transition:all .25s">
             Créer mon compte
           </a>
           <?php endif; ?>
@@ -2076,19 +2076,19 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeH
           <div style="width:44px;height:44px;background:rgba(167,139,250,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" width="20" height="20"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Rechercher un profil</div>
+          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;letter-spacing:.07em;">Rechercher un profil</div>
         </div>
         <div style="text-align:center;">
           <div style="width:44px;height:44px;background:rgba(167,139,250,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" width="20" height="20"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
           </div>
-          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Contacter direct</div>
+          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;letter-spacing:.07em;">Contacter direct</div>
         </div>
         <div style="text-align:center;">
           <div style="width:44px;height:44px;background:rgba(167,139,250,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" width="20" height="20"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
           </div>
-          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">S'inspirer</div>
+          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;letter-spacing:.07em;">S'inspirer</div>
         </div>
       </div>
     </div>

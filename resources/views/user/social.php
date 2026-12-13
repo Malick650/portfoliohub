@@ -84,10 +84,10 @@ img{max-width:100%}
 @keyframes popUp{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 .modal-icon{width:60px;height:60px;border-radius:18px;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
 .modal-icon svg{width:26px;height:26px;stroke:#dc2626;fill:none}
-.modal-title{font-size:1.35rem;font-weight:700;color:var(--text);margin-bottom:8px}
+.modal-title{font-size:1.35rem;font-weight:600;color:var(--text);margin-bottom:8px}
 .modal-sub{font-size:.86rem;color:var(--text-3);line-height:1.65;margin-bottom:24px}
 .modal-actions{display:flex;gap:10px;flex-direction:row}
-.btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:8px;font-size:.86rem;font-weight:700;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;flex:1}
+.btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:8px;font-size:.86rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;flex:1}
 .btn-sm.outline{background:var(--bg);border:1.5px solid var(--border-card);color:var(--text-2)}
 .btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--primary)}
 .btn-sm.danger{background:#dc2626;color:#fff}
@@ -103,14 +103,14 @@ img{max-width:100%}
 .topbar-btn{width:38px;height:38px;border-radius:11px;background:var(--bg);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;flex-shrink:0}
 .topbar-btn:hover{background:var(--grad-soft);color:var(--primary)}
 .topbar-btn svg{width:18px;height:18px}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
 .content{padding:24px 28px;flex:1;min-width:0}
 
 /* ── PLAN ALERT ── */
 .plan-alert{display:flex;align-items:center;gap:12px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius);padding:12px 16px;margin-bottom:18px;font-size:.85rem;color:#92400e;flex-wrap:wrap}
 .plan-alert svg{width:18px;height:18px;flex-shrink:0;color:#d97706}
-.plan-alert a{color:#d97706;font-weight:700;text-decoration:underline;margin-left:2px}
+.plan-alert a{color:#d97706;font-weight:600;text-decoration:underline;margin-left:2px}
 
 /* ── HERO ── */
 .social-hero{background:var(--sidebar);border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
@@ -123,7 +123,7 @@ img{max-width:100%}
 .hero-stats{display:flex;gap:20px;position:relative;z-index:1;flex-shrink:0}
 .hero-stat{text-align:center}
 .hero-stat-val{font-family:var(--font-display);font-size:1.7rem;font-weight:400;color:#fff;line-height:1}
-.hero-stat-lbl{font-size:.65rem;color:rgba(255,255,255,.38);font-weight:700;text-transform:none;letter-spacing:0;margin-top:4px}
+.hero-stat-lbl{font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:none;letter-spacing:0;margin-top:4px}
 
 /* ── SEARCH ── */
 .search-wrap{margin-bottom:20px}
@@ -190,22 +190,22 @@ img{max-width:100%}
 
 .pf-card-body{padding:14px 16px 18px;text-align:center;flex:1;display:flex;flex-direction:column;align-items:center}
 .pf-card-name{font-family:var(--font-display);font-size:.93rem;font-weight:400;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-.pf-card-titre{font-size:.72rem;font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.pf-card-titre{font-size:.72rem;font-weight:600;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
 .pf-card-loc{font-size:.67rem;color:var(--text-3);display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:12px}
 .pf-card-loc svg{width:10px;height:10px;flex-shrink:0}
 
 .pf-card-skills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;min-height:22px;width:100%}
-.sk-pill{font-size:.6rem;font-weight:700;padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.sk-more{font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card)}
+.sk-pill{font-size:.6rem;font-weight:600;padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.sk-more{font-size:.6rem;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card)}
 
 .pf-card-stats{display:flex;justify-content:center;width:100%;border-top:1px solid var(--border-card);border-bottom:1px solid var(--border-card);margin-bottom:14px}
 .pf-stat{flex:1;padding:9px 4px;text-align:center;border-right:1px solid var(--border-card)}
 .pf-stat:last-child{border-right:none}
 .pf-stat-val{font-family:var(--font-display);font-size:.9rem;font-weight:400;color:var(--text);line-height:1}
-.pf-stat-lbl{font-size:.55rem;color:var(--text-3);font-weight:700;text-transform:none;letter-spacing:0;margin-top:3px}
+.pf-stat-lbl{font-size:.55rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px}
 
 .pf-card-actions{display:flex;align-items:center;width:100%;margin-top:auto}
-.btn-visit{flex:1;padding:10px 14px;border-radius:8px;color:#fff;font-weight:700;font-size:.78rem;text-align:center;transition:var(--transition);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;white-space:nowrap}
+.btn-visit{flex:1;padding:10px 14px;border-radius:8px;color:#fff;font-weight:600;font-size:.78rem;text-align:center;transition:var(--transition);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;white-space:nowrap}
 .btn-visit:hover{filter:brightness(1.1);transform:none}
 .btn-visit svg{width:12px;height:12px;flex-shrink:0}
 
@@ -217,7 +217,7 @@ img{max-width:100%}
 
 /* ── PAGINATION ── */
 .pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-.page-btn{min-width:38px;height:38px;padding:0 10px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:var(--text-2);background:var(--bg-card);border:1px solid var(--border-card);transition:var(--transition);text-decoration:none;cursor:pointer}
+.page-btn{min-width:38px;height:38px;padding:0 10px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:600;color:var(--text-2);background:var(--bg-card);border:1px solid var(--border-card);transition:var(--transition);text-decoration:none;cursor:pointer}
 .page-btn:hover:not(.disabled){border-color:var(--primary);color:var(--primary);background:var(--grad-soft)}
 .page-btn.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .page-btn.disabled{opacity:.38;pointer-events:none}
@@ -343,11 +343,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <?php endif; ?>
       </a>
       <?php else: ?>
-      <a href="<?= BASE_PATH ?>/login" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.2);color:var(--primary);font-size:.78rem;font-weight:700;text-decoration:none;transition:all .25s">
+      <a href="<?= BASE_PATH ?>/login" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.2);color:var(--primary);font-size:.78rem;font-weight:600;text-decoration:none;transition:all .25s">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         Connexion
       </a>
-      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:var(--grad);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(23,61,255,.3);transition:all .25s">
+      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:var(--grad);color:#fff;font-size:.78rem;font-weight:600;text-decoration:none;box-shadow:0 4px 12px rgba(23,61,255,.3);transition:all .25s">
         Inscription
       </a>
       <?php endif; ?>
@@ -481,11 +481,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <div style="font-family:var(--font-display);font-size:1.2rem;color:var(--text);margin-bottom:8px">Connexion requise ✨</div>
     <div style="font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px">Pour liker un portfolio et soutenir ses créateurs,<br>créez un compte gratuit ou connectez-vous !</div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#173dff;color:#fff;font-weight:700;font-size:.92rem;box-shadow:0 6px 20px rgba(23,61,255,.35);text-decoration:none">
+      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#173dff;color:#fff;font-weight:600;font-size:.92rem;box-shadow:0 6px 20px rgba(23,61,255,.35);text-decoration:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
         Créer un compte gratuit
       </a>
-      <a href="<?= BASE_PATH ?>/login" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:50px;background:#f4f3ff;border:1.5px solid rgba(23,61,255,.2);color:#173dff;font-weight:700;font-size:.85rem;text-decoration:none">
+      <a href="<?= BASE_PATH ?>/login" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:50px;background:#f4f3ff;border:1.5px solid rgba(23,61,255,.2);color:#173dff;font-weight:600;font-size:.85rem;text-decoration:none">
         J'ai déjà un compte — Me connecter
       </a>
       <button onclick="closeLoginModal()" style="background:none;border:none;color:#94a3b8;font-size:.82rem;margin-top:4px;cursor:pointer;text-decoration:underline;padding:8px;font-family:inherit">Continuer sans compte</button>
@@ -498,13 +498,13 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   <div style="background:#fff;border-radius:20px;width:100%;max-width:1200px;height:92vh;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 40px 100px rgba(0,0,0,.45);overflow:hidden;animation:pfPopUp .25s ease;">
     <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(0,0,0,.07);flex-shrink:0;gap:12px;background:#fafafa;">
-      <div style="display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700;color:#1a1a2c;min-width:0;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:#1a1a2c;min-width:0;">
         <svg viewBox="0 0 24 24" fill="none" stroke="#173dff" stroke-width="2" style="width:16px;height:16px;flex-shrink:0"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         <span id="pfPreviewTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Portfolio</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
         <a id="pfPreviewNewTab" href="#" target="_blank" rel="noopener"
-           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:#173dff;color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;box-shadow:0 3px 10px rgba(23,61,255,.3);transition:all .25s;">
+           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:#173dff;color:#fff;font-size:.78rem;font-weight:600;text-decoration:none;box-shadow:0 3px 10px rgba(23,61,255,.3);transition:all .25s;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ouvrir dans un onglet
         </a>

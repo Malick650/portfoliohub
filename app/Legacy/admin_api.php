@@ -112,7 +112,7 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
 .ak-ico{width:34px;height:34px;border-radius:var(--radius-sm,8px);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-soft,#eef2ff);color:var(--accent,#173dff)}
 .ak-ico.green{background:var(--success-soft,#dcfce7);color:var(--success,#16a34a)}
 .ak-ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
-.ak-title{font-size:14px;font-weight:700;color:var(--text,#111827)}
+.ak-title{font-size:14px;font-weight:600;color:var(--text,#111827)}
 .ak-sub{font-size:12px;color:var(--text-3,#6b7280);margin-top:1px}
 .ak-head .ak-link{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent,#173dff);text-decoration:none;white-space:nowrap}
 .ak-head .ak-link:hover{text-decoration:underline}

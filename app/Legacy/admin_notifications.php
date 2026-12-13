@@ -116,38 +116,38 @@ try {
 <?php adminCSS(); ?>
 <style>
 .notif-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-.ntab{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .18s;white-space:nowrap;flex-shrink:0}
+.ntab{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .18s;white-space:nowrap;flex-shrink:0}
 .ntab:hover{border-color:var(--accent);color:var(--accent)}
 .ntab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.ntab-badge{background:rgba(255,255,255,.3);padding:1px 7px;border-radius:8px;font-size:11px;font-weight:800}
+.ntab-badge{background:rgba(255,255,255,.3);padding:1px 7px;border-radius:8px;font-size:11px;font-weight:600}
 .ntab.active .ntab-badge{background:rgba(255,255,255,.25)}
 .ntab:not(.active) .ntab-badge{background:var(--danger);color:#fff}
 
 .notif-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
 .ns-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ns-title{font-family:var(--font-display-alt);font-size:14px;font-weight:800;color:var(--text)}
-.ns-count{background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;padding:2px 8px;border-radius:50px}
+.ns-title{font-family:var(--font-display-alt);font-size:14px;font-weight:600;color:var(--text)}
+.ns-count{background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:600;padding:2px 8px;border-radius:50px}
 
 .notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
 .notif-item:last-child{border-bottom:none}
 .notif-item:hover{background:var(--bg)}
-.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden}
+.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden}
 .ni-av img{width:100%;height:100%;object-fit:cover}
 .ni-av.green{background:var(--success)}
 .ni-info{flex:1;min-width:0}
-.ni-name{font-size:13px;font-weight:700;color:var(--text)}
+.ni-name{font-size:13px;font-weight:600;color:var(--text)}
 .ni-detail{font-size:12.5px;color:var(--text-2);margin-top:3px;line-height:1.5}
 .ni-time{font-size:11px;color:var(--text-3);margin-top:4px}
 .ni-amount{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
 .ni-amount-devise{font-size:11px;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
-.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);margin-top:4px}
+.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);margin-top:4px}
 .empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
-.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
+.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
 .ni-link:hover{background:var(--accent);color:#fff}
 .ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
-.notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px}
+.notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:6px}
 
 @media(max-width:600px){
     .notif-item{flex-wrap:wrap;gap:8px}
@@ -181,7 +181,7 @@ try {
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" width="18" height="18"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                 <div class="ns-title">Tous les paiements réussis</div>
                 <span class="ns-count"><?= count($payments) ?></span>
-                <a href="<?= BASE_PATH ?>/admin/payment-history" style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:700;text-decoration:none">Voir tout →</a>
+                <a href="<?= BASE_PATH ?>/admin/payment-history" style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600;text-decoration:none">Voir tout →</a>
             </div>
             <?php if(empty($payments)): ?>
                 <div class="empty-notif">
@@ -214,7 +214,7 @@ try {
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" width="18" height="18"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
                 <div class="ns-title">Messages support sans réponse</div>
                 <span class="ns-count"><?= count($unreadMessages) ?></span>
-                <a href="<?= BASE_PATH ?>/admin/support" style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:700;text-decoration:none">Répondre →</a>
+                <a href="<?= BASE_PATH ?>/admin/support" style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600;text-decoration:none">Répondre →</a>
             </div>
             <?php if(empty($unreadMessages)): ?>
                 <div class="empty-notif">

@@ -224,7 +224,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border: 1px solid rgba(109, 40, 217, .35);
             color: var(--accent);
             font-size: .75rem;
-            font-weight: 700;
+            font-weight: 600;
             display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
@@ -253,7 +253,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: var(--accent);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-size: .7rem; font-weight: 700; color: #fff;
+            font-size: .7rem; font-weight: 600; color: #fff;
             flex-shrink: 0;
         }
         .quote-name { font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.85); }

@@ -184,7 +184,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .topbar-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.12); display: flex; align-items: center; justify-content: center; color: var(--text-2); transition: var(--transition); position: relative; text-decoration: none; cursor: pointer; }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color: var(--accent); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
 
 /* ═══════════════ CONTENT ═══════════════ */
@@ -196,7 +196,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 /* Tabs */
 .settings-tabs { display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius); padding: 5px; margin-bottom: 24px; width: fit-content; }
-.tab-btn { padding: 9px 20px; border-radius: var(--radius-sm); font-size: .84rem; font-weight: 700; color: var(--text-3); transition: var(--transition); cursor: pointer; border: none; background: none; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.tab-btn { padding: 9px 20px; border-radius: var(--radius-sm); font-size: .84rem; font-weight: 600; color: var(--text-3); transition: var(--transition); cursor: pointer; border: none; background: none; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .tab-btn svg { width: 15px; height: 15px; }
 .tab-btn:hover { color: var(--accent); background: rgba(23,61,255,.06); }
 .tab-btn.active { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
@@ -208,13 +208,13 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 /* Cards */
 .settings-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px; }
 .card-header { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border-card); }
-.card-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.card-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
 .card-title svg { width: 18px; height: 18px; color: var(--accent); }
 .card-sub { font-size: .8rem; color: var(--text-3); line-height: 1.55; }
 
 /* Avatar upload */
 .avatar-section { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
-.avatar-preview { width: 90px; height: 90px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.6rem; color: #fff; flex-shrink: 0; overflow: hidden; box-shadow:0 1px 2px rgba(16,24,40,.08); border: 3px solid rgba(255,255,255,.8); position: relative; }
+.avatar-preview { width: 90px; height: 90px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.6rem; color: #fff; flex-shrink: 0; overflow: hidden; box-shadow:0 1px 2px rgba(16,24,40,.08); border: 3px solid rgba(255,255,255,.8); position: relative; }
 .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
 .avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); cursor: pointer; }
 .avatar-preview:hover .avatar-overlay { opacity: 1; }
@@ -228,7 +228,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .form-group { display: flex; flex-direction: column; gap: 7px; }
 .form-group.full { grid-column: 1 / -1; }
-.form-label { font-size: .82rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.form-label { font-size: .82rem; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
 .form-label .badge-oauth { font-size: .65rem; font-weight: 600; background: rgba(23,61,255,.1); color: var(--accent); padding: 2px 7px; border-radius:8px; border: 1px solid rgba(23,61,255,.2); }
 .input-wrap { position: relative; }
 .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
@@ -255,7 +255,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pw-toggle svg { width: 15px; height: 15px; }
 
 /* Buttons */
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius:8px; font-family: var(--font-body); font-size: .875rem; font-weight: 700; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius:8px; font-family: var(--font-body); font-size: .875rem; font-weight: 600; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
 .btn-primary { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-primary:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-primary:disabled { opacity: .6; transform: none; cursor: not-allowed; }
@@ -286,7 +286,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .account-meta { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border-card); margin-bottom: 22px; }
 .account-meta-item { display: flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--text-2); }
 .account-meta-item svg { width: 13px; height: 13px; color: var(--accent); flex-shrink: 0; }
-.account-meta-item strong { font-weight: 700; color: var(--text); }
+.account-meta-item strong { font-weight: 600; color: var(--text); }
 .account-meta-sep { width: 1px; height: 18px; background: var(--border-card); flex-shrink: 0; }
 
 /* Danger zone */
@@ -303,13 +303,13 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 @keyframes popUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
 .modal-icon { width: 60px; height: 60px; border-radius: 18px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
 .modal-icon svg { width: 26px; height: 26px; stroke: #dc2626; fill: none; }
-.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius:8px; font-size: .8rem; font-weight: 700; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
+.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius:8px; font-size: .8rem; font-weight: 600; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
 .btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
 .btn-sm.danger { background: #dc2626; color: #fff; }
 .btn-sm.danger:hover { background: #b91c1c; transform:none; }
 .btn-sm svg { width: 13px; height: 13px; }
-.modal-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.modal-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
 .modal-sub { font-size: .875rem; color: var(--text-3); line-height: 1.65; margin-bottom: 24px; }
 .modal-actions { display: flex; gap: 10px; }
 .modal-actions .btn { flex: 1; justify-content: center; }
