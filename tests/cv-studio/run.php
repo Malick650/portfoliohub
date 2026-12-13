@@ -1910,6 +1910,8 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     ok(! str_contains($dl, "window.open(") && str_contains($dl, 'Studio.savedialog.show({ url: pub, published: true, printUrl: printUrl })') && str_contains($dl, 'urls.download') && ! preg_match('/innerHTML\s*=/', $dl), 'téléchargement : aucun nouvel onglet, fenêtre « CV publié ! » + PDF imprimé dans la page, contrôles serveur, aucun HTML injecté');
     $sd = (string) file_get_contents($root . '/public/js/cv-studio/studio.savedialog.js');
     ok(str_contains($sd, 'function printInPage(u)') && str_contains($sd, "'Télécharger en PDF'"), 'fenêtre : bouton « Télécharger en PDF » qui imprime dans un cadre caché');
+    $scss = (string) file_get_contents($root . '/public/css/cv-studio.css');
+    ok(str_contains($sd, "primary.label = 'Voir mon CV'") && str_contains($sd, 'ph-pulse') && str_contains($scss, '.cvfr-dlg.cvsv-dlg.cvsv-dl .cvd-actions{flex-wrap:nowrap}') && str_contains($scss, '@keyframes phPulse') && str_contains($scss, 'prefers-reduced-motion'), 'fenêtre de téléchargement : 3 boutons sur une ligne (ordinateur), « Voir mon CV », onde légère sur le bouton principal');
     $le = (string) file_get_contents($root . '/public/js/letter/letter-editor.js');
     ok(! str_contains($le, "window.open('', '_blank')") && str_contains($le, 'function readyDialog(href)') && str_contains($le, 'function printInPage(href)'), 'lettre : « Télécharger » sans nouvel onglet (fenêtre + impression dans la page)');
 });

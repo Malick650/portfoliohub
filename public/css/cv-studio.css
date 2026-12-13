@@ -1101,3 +1101,12 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
 .cvdl-item-w{grid-column:1;font-size:.8rem;color:var(--text-3,#6b7280);line-height:1.4}
 .cvdl-item-go{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:.82rem;font-weight:600;color:var(--accent,#173dff)}
 .cvdl-dlg .phb{text-decoration:none}
+/* Fenêtre du bouton « Télécharger » : [Fermer et continuer à éditer] [Voir mon CV] [Télécharger en PDF] sur UNE ligne sur ordinateur,
+   empilés sur téléphone (règle générale). Onde légère autour du bouton principal pour indiquer où cliquer (désactivée si l'utilisateur
+   a demandé moins d'animations). */
+.cvd-dialog.cvfr-dlg.cvsv-dlg.cvsv-dl{width:min(680px,100%)}
+@media (min-width:641px){.cvfr-dlg.cvsv-dlg.cvsv-dl .cvd-actions{flex-wrap:nowrap}.cvfr-dlg.cvsv-dlg.cvsv-dl .cvd-actions .cvai-btn{white-space:nowrap}}
+.ph-pulse{position:relative;overflow:visible}
+.ph-pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:phPulse 1.8s ease-out infinite}
+@keyframes phPulse{0%{box-shadow:0 0 0 0 rgba(23,61,255,.45)}70%{box-shadow:0 0 0 10px rgba(23,61,255,0)}100%{box-shadow:0 0 0 0 rgba(23,61,255,0)}}
+@media (prefers-reduced-motion:reduce){.ph-pulse::after{animation:none}}

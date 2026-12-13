@@ -76,8 +76,8 @@ PHCvStudio.define('savedialog', function (Studio) {
     var state, title, text, primary;
 
     if (opts.published) {
-      state = 'live'; title = 'CV publié !';
-      text = 'Votre CV est en ligne. Partagez votre lien dès maintenant !';
+      state = 'live'; title = 'CV enregistré !';                   // libellé voulu par l'utilisateur (13/12/2026), même si le CV est en ligne
+      text = 'Votre CV est enregistré. Partagez votre lien dès maintenant !';
       primary = { label: 'Voir mon CV en ligne', icon: ICON.eye, view: true };
     } else if (opts.templateChanged) {
       state = 'warn'; title = 'Modèle changé — Paiement requis';
@@ -89,7 +89,9 @@ PHCvStudio.define('savedialog', function (Studio) {
       primary = { label: 'Payer pour publier mon CV', icon: ICON.card, href: payUrl };
     }
 
-    var d = Studio.dialog.open({ title: title, label: title, cls: 'cvfr-dlg cvsv-dlg' });
+    var dl = !!(opts.printUrl && safeUrl(opts.printUrl));            // fenêtre du bouton « Télécharger »
+    if (dl && primary.view) { primary.label = 'Voir mon CV'; }
+    var d = Studio.dialog.open({ title: title, label: title, cls: 'cvfr-dlg cvsv-dlg' + (dl ? ' cvsv-dl' : '') });
 
     /* Message : pastille d'état + phrase */
     d.body.appendChild(U.el('div', { class: 'cvsv-state' }, [
@@ -137,10 +139,10 @@ PHCvStudio.define('savedialog', function (Studio) {
       main = U.el('a', { class: 'cvai-btn cvai-primary', href: primary.href, html: primary.icon + '<span></span>' });
       main.lastChild.textContent = primary.label;
     }
-    if (main && opts.printUrl && safeUrl(opts.printUrl)) {        // « Télécharger » : voir en ligne (secondaire) + PDF (principal)
+    if (main && dl) {        // « Télécharger » : voir en ligne (secondaire) + PDF (principal)
       main.className = 'cvai-btn';
       d.actions.appendChild(main);
-      main = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary' }, [U.el('span', { text: 'Télécharger en PDF' })]);
+      main = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary ph-pulse' }, [U.el('span', { text: 'Télécharger en PDF' })]);   // onde légère : « cliquez ici »
       main.addEventListener('click', function () { d.close(); printInPage(opts.printUrl); });
     }
     if (main) { d.actions.appendChild(main); }

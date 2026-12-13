@@ -62,7 +62,7 @@ const measure = () => {
   await p.evaluate(() => { window.__clip = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__clip = t; return Promise.resolve(); } } }); window.__opened = []; window.openInlinePreview = (u, t) => window.__opened.push([u, t]); });
   await p.evaluate(OPEN({ url: 'https://exemple.test/cv/awa', payUrl: '/utilisateur/payer_cv/awa', published: true, templateChanged: false })); await sleep(200);
   m = await p.evaluate(measure);
-  ok(m.title === 'CV publié !' && /is-live/.test(m.ico) && /Partagez votre lien/.test(m.text), 'état « publié »');
+  ok(m.title === 'CV enregistré !' && /is-live/.test(m.ico) && /Partagez votre lien/.test(m.text), 'état « publié »');
   const view = m.btns.find(x => /Voir mon CV en ligne/.test(x.label));
   ok(view && view.tag === 'BUTTON', 'bouton « Voir mon CV en ligne »');
   ok(m.copy && m.copy.h === 32 && m.copy.w >= 100 && m.copy.fs >= 13, 'bouton « Copier le lien » de 32 px', m.copy);
