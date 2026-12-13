@@ -2353,6 +2353,11 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains($llp, 'class="ll-edit"') && str_contains($llp, 'Modifier la lettre') && str_contains($llp, 'Lire la lettre'), 'liste des lettres : bouton « Modifier la lettre » visible (« Lire la lettre » si partagée en lecture)');
     $cvs = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($cvs, 'body.cv-editor-mode .cv-mp-models{background:var(--grad'), 'formulaire du CV sur téléphone : « Modèles » en bleu comme « Voir le CV »');
+    $imp = (string) file_get_contents($root . '/public/js/cv-studio/studio.importer.js');
+    ok(str_contains($imp, "class: 'cvi-cta'") && str_contains($imp, 'Importer mon CV') && str_contains($cvs, '.cvi-one{position:relative;border:1.5px dashed') && str_contains($cvs, '@keyframes cviRipple') && str_contains($cvs, 'prefers-reduced-motion:reduce){.cvi-one::after{animation:none}'),
+        'import du CV : zone visiblement cliquable sans survol (pointillés bleus, bouton « Importer mon CV », onde légère coupée si animations réduites)');
+    ok(str_contains($cvs, 'body.cv-editor-mode .form-input:hover') && str_contains($tcss, 'html[data-theme="dark"] input.form-input:hover') && str_contains($tcss, '.cvi-btn:not(.cvi-one)'),
+        'champs du CV : bordure lisible et bleue au survol, en clair comme en sombre');
     $tpl = static fn (string $k): string => (string) file_get_contents($root . "/resources/views/cv/templates/$k.php");
     ok(str_contains($tpl('cvgray'), 'Révolutionnaire') && str_contains($tpl('cvorange'), 'Émeraude Pro') && str_contains($tpl('cvgreen'), 'Canadien Standard'), 'modèles Gris, Orange et Vert refaits (Révolutionnaire, Émeraude Pro, Canadien Standard)');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');

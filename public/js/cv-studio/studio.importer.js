@@ -77,6 +77,8 @@ PHCvStudio.define('importer', function (Studio) {
       U.el('span', { class: 'cvi-lbl', text: 'Importez votre ancien CV, prenez-le en photo ou collez ses informations' }),
       U.el('span', { class: 'cvi-sub', text: 'Si vous avez les informations de votre CV, collez-les ici.' }),
     ]),
+    // appel à l'action visible sans survol : la zone entière reste cliquable, ce bouton dit quoi faire (13/12/2026)
+    U.el('span', { class: 'cvi-cta', 'aria-hidden': 'true', html: I.upload + '<span>Importer mon CV</span>' }),
   ]);
   bar.appendChild(bImport);
   col.insertBefore(bar, col.firstChild);

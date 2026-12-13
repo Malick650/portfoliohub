@@ -1121,3 +1121,32 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
 .cvs-break-row .cvs-break-del::after{content:"Supprimer";font-size:.78rem;font-weight:600}
 .cvs-break-row .cvs-break-del:hover{background:#fef2f2;border-color:#e59a9a}
 .cvs-break-row .cvs-break-btn svg{width:15px;height:15px}
+
+/* ── Champs du formulaire : on voit qu'ils se modifient (13/12/2026) ──
+   Bordure lisible au repos, bordure bleue + curseur texte au survol, anneau bleu à la saisie ; l'exemple (placeholder)
+   est en italique et plus pâle pour ne pas passer pour une valeur déjà saisie (ex. « Cotonou, Bénin » dans Localisation). */
+body.cv-editor-mode .form-input,body.cv-editor-mode .form-select,body.cv-editor-mode textarea.form-input{border-color:#cfd4dc;cursor:text;transition:border-color .12s,box-shadow .12s,background-color .12s}
+body.cv-editor-mode .form-select{cursor:pointer}
+body.cv-editor-mode .form-input:hover,body.cv-editor-mode .form-select:hover{border-color:rgba(23,61,255,.6);background-color:#fafbff}
+body.cv-editor-mode .form-input:focus,body.cv-editor-mode .form-select:focus{border-color:#173dff;box-shadow:0 0 0 3px rgba(23,61,255,.14);outline:none}
+body.cv-editor-mode .form-input::placeholder{color:#9aa1ad;font-style:italic;opacity:1}
+html[data-theme="dark"] body.cv-editor-mode .form-input,html[data-theme="dark"] body.cv-editor-mode .form-select{border-color:rgba(255,255,255,.24)}
+html[data-theme="dark"] body.cv-editor-mode .form-input:hover,html[data-theme="dark"] body.cv-editor-mode .form-select:hover{border-color:rgba(125,147,255,.75);background-color:rgba(23,61,255,.06)}
+html[data-theme="dark"] body.cv-editor-mode .form-input:focus,html[data-theme="dark"] body.cv-editor-mode .form-select:focus{border-color:#7d93ff;box-shadow:0 0 0 3px rgba(125,147,255,.2)}
+html[data-theme="dark"] body.cv-editor-mode .form-input::placeholder{color:#6b7280}
+
+/* ── « Importez votre ancien CV » : une zone qui se voit cliquable SANS survol (13/12/2026) ──
+   État « survol » affiché en permanence (bordure bleue en pointillés, fond bleu pâle), vrai bouton « Importer mon CV »
+   à droite, et une onde légère autour de la zone pendant les premières secondes (désactivée si l'utilisateur réduit les animations). */
+.cvi-one{position:relative;border:1.5px dashed rgba(23,61,255,.55);background:#f5f7ff}
+.cvi-one:hover{border-style:solid;border-color:#173dff;background:#eef2ff}
+.cvi-one .cvi-ico{background:#173dff;color:#fff}
+.cvi-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:8px;background:#173dff;color:#fff;font-size:.86rem;font-weight:650;white-space:nowrap}
+.cvi-cta svg{width:16px;height:16px}
+.cvi-one:hover .cvi-cta{background:#1230d6}
+.cvi-one::after{content:'';position:absolute;inset:-2px;border-radius:13px;pointer-events:none;box-shadow:0 0 0 0 rgba(23,61,255,.35);animation:cviRipple 2s ease-out .8s 4}
+@keyframes cviRipple{0%{box-shadow:0 0 0 0 rgba(23,61,255,.35)}70%{box-shadow:0 0 0 10px rgba(23,61,255,0)}100%{box-shadow:0 0 0 0 rgba(23,61,255,0)}}
+@media (prefers-reduced-motion:reduce){.cvi-one::after{animation:none}}
+@media (max-width:560px){.cvi-one{flex-wrap:wrap}.cvi-cta{width:100%;justify-content:center}}
+html[data-theme="dark"] .cvi-one{border-color:rgba(125,147,255,.6);background:rgba(23,61,255,.08)}
+html[data-theme="dark"] .cvi-one:hover{border-color:#7d93ff;background:rgba(23,61,255,.14)}
