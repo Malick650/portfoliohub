@@ -2,18 +2,18 @@
  * PORTFOLIOHUB : thème sombre des panneaux utilisateur et administration.
  * Activé par html[data-theme="dark"], posé par App\Support\Ui\Theme::head() selon le choix Système / Clair / Sombre (cookie « ph_theme »).
  * « html[data-theme] » est plus spécifique que le « :root » de chaque page : ces valeurs remplacent celles des pages sans les réécrire.
- * Noir profond (fond #09090b, cartes #141417, texte #f4f4f5) pour un bon contraste, pas de dégradé ni d'ombre colorée. Les modèles de CV / portfolio (iframes, aperçus) ne sont pas touchés.
+ * Noir pur (fond #000, cartes #0a0a0a délimitées par une bordure, texte #f4f4f5), aucun dégradé pour un bon contraste, pas de dégradé ni d'ombre colorée. Les modèles de CV / portfolio (iframes, aperçus) ne sont pas touchés.
  */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #09090b;
-  --bg-card: #141417;
-  --surface: #141417;
+  --bg: #000000;
+  --bg-card: #0a0a0a;
+  --surface: #0a0a0a;
   --text: #f4f4f5;
   --text-2: #c4c4cc;
   --text-3: #8e8e99;
   --border: rgba(255, 255, 255, .10);
-  --border-card: rgba(255, 255, 255, .08);
+  --border-card: rgba(255, 255, 255, .12);
   --grad-soft: rgba(102, 126, 234, .16);
   --accent-soft: rgba(102, 126, 234, .18);
   --success-soft: rgba(16, 185, 129, .14);
@@ -25,8 +25,8 @@ html[data-theme="dark"] {
   --shadow-md: 0 4px 12px rgba(0, 0, 0, .45);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
   /* menu (utilisateur et administration) */
-  --phs-bg: #0e0e11;
-  --phs-border: #222228;
+  --phs-bg: #000000;
+  --phs-border: #1f1f1f;
   --phs-text: #f4f4f5;
   --phs-text-2: #d4d4d8;
   --phs-muted: #8e8e99;
@@ -40,13 +40,13 @@ html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
 /* Champs de formulaire */
 html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
 html[data-theme="dark"] select,
-html[data-theme="dark"] textarea { background-color: #0c0c0e; color: var(--text); border-color: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] textarea { background-color: #000000; color: var(--text); border-color: rgba(255, 255, 255, .14); }
 html[data-theme="dark"] ::placeholder { color: #6f7787; }
 
 /* Barres du haut (administration et utilisateur) */
 html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .header,
-html[data-theme="dark"] .page-header-bar { background: rgba(9, 9, 11, .94); border-bottom-color: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .page-header-bar { background: rgba(0, 0, 0, .94); border-bottom-color: rgba(255, 255, 255, .08); }
 
 /* Cartes et fenêtres aux fonds blancs écrits en dur dans les pages */
 html[data-theme="dark"] .card,
@@ -67,8 +67,8 @@ html[data-theme="dark"] .tabs,
 html[data-theme="dark"] .stabs,
 html[data-theme="dark"] .tab-nav { background-color: var(--surface); color: var(--text); border-color: var(--border-card); }
 html[data-theme="dark"] .cconfirm-title { color: var(--text); }
-html[data-theme="dark"] .cconfirm-btn.cancel { background: #232328; color: var(--text); }
-html[data-theme="dark"] table th { background-color: #111114; color: var(--text-3); border-color: var(--border-card); }
+html[data-theme="dark"] .cconfirm-btn.cancel { background: #1a1a1a; color: var(--text); }
+html[data-theme="dark"] table th { background-color: #050505; color: var(--text-3); border-color: var(--border-card); }
 html[data-theme="dark"] table td { border-color: var(--border-card); }
 html[data-theme="dark"] tr:hover td { background-color: rgba(255, 255, 255, .02); }
 html[data-theme="dark"] [style*="background:#fff"],
@@ -121,6 +121,154 @@ html[data-theme="dark"] .cvi-btn,
 html[data-theme="dark"] .photo-upload-area,
 html[data-theme="dark"] .cvx-pill,
 html[data-theme="dark"] .cv-prev-toolbar { background-color: var(--surface) !important; color: var(--text); border-color: rgba(255, 255, 255, .14) !important; }
-html[data-theme="dark"] input.form-input, html[data-theme="dark"] textarea.form-textarea, html[data-theme="dark"] select.form-select { background-color: #0c0c0e !important; color: var(--text) !important; border-color: rgba(255, 255, 255, .14) !important; }
-html[data-theme="dark"] .cv-preview-panel, html[data-theme="dark"] .cv-live-stage { background-color: #050506 !important; }
+html[data-theme="dark"] input.form-input, html[data-theme="dark"] textarea.form-textarea, html[data-theme="dark"] select.form-select { background-color: #000000 !important; color: var(--text) !important; border-color: rgba(255, 255, 255, .14) !important; }
+html[data-theme="dark"] .cv-preview-panel, html[data-theme="dark"] .cv-live-stage { background-color: #000000 !important; }
 html[data-theme="dark"] .cvs-acc-more, html[data-theme="dark"] .cvs-acc-btn { background-color: transparent !important; color: var(--text); }
+
+/* ── Survols, éléments actifs et champs en cours de saisie ──
+   Les pages écrivent souvent un fond blanc ou très clair au survol : en sombre il devient un léger voile (gris, bleu, vert ou rouge selon l'action).
+   Liste établie en parcourant les feuilles de style de toutes les pages des deux panneaux. */
+html[data-theme="dark"] .activity-item:hover,
+html[data-theme="dark"] .skill-tag button:hover,
+html[data-theme="dark"] .lang-tag button:hover,
+html[data-theme="dark"] .dyn-item:hover,
+html[data-theme="dark"] .cconfirm-btn.cancel:hover,
+html[data-theme="dark"] body.cv-editor-mode .cvs-acc-col:hover,
+html[data-theme="dark"] .cvai-choice:hover, html[data-theme="dark"] .cvai-choice:focus-visible,
+html[data-theme="dark"] .cvai-card:hover, html[data-theme="dark"] .cvai-card:focus-visible,
+html[data-theme="dark"] .cvai-listrow > .btn-add-dyn:hover,
+html[data-theme="dark"] .cvai-chip:hover, html[data-theme="dark"] .cvai-chip:focus-visible,
+html[data-theme="dark"] .cvm-item:hover:not(:disabled), html[data-theme="dark"] .cvm-item:focus-visible,
+html[data-theme="dark"] body.cv-editor-mode .cvs-acc-more:hover, html[data-theme="dark"] body.cv-editor-mode .cvs-acc-btn:hover,
+html[data-theme="dark"] .cvs-break-btn:hover:not(:disabled),
+html[data-theme="dark"] .cvx-pill:hover, html[data-theme="dark"] .cvx-sqbtn:hover, html[data-theme="dark"] .cvx-chip-x:hover,
+html[data-theme="dark"] .cvd-seg-btn:hover:not(.is-on), html[data-theme="dark"] .cvi-file-rm:hover,
+html[data-theme="dark"] .cvp-id .photo-upload-area:hover, html[data-theme="dark"] .cvx-sigbox:hover, html[data-theme="dark"] .cvx-segbtn:hover,
+html[data-theme="dark"] .cvx-fontopt:hover, html[data-theme="dark"] .cvx-fontopt:focus,
+html[data-theme="dark"] .cvsv-copy:hover, html[data-theme="dark"] .cvpl-opt:hover,
+html[data-theme="dark"] .cvdl-item:hover, html[data-theme="dark"] .cvdl-item:focus-visible,
+html[data-theme="dark"] .phb--line:hover,
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-item--new:hover,
+html[data-theme="dark"] .js-card:hover, html[data-theme="dark"] .js-card:focus-visible,
+html[data-theme="dark"] .ll-new:hover, html[data-theme="dark"] .ll-more:hover, html[data-theme="dark"] .ll-more[aria-expanded="true"],
+html[data-theme="dark"] .pf-card-like-btn:hover:not(:disabled),
+html[data-theme="dark"] .sp-row.is-user .sp-file:hover,
+html[data-theme="dark"] .sp-emoji-grid button:hover, html[data-theme="dark"] .sp-emoji-grid button:focus-visible,
+html[data-theme="dark"] .alert-banner a:hover { background-color: rgba(255, 255, 255, .08) !important; color: var(--text); }
+
+html[data-theme="dark"] body.cv-editor-mode .cv-tb-back:hover,
+html[data-theme="dark"] .cv-tb-ico:hover:not(:disabled), html[data-theme="dark"] .cv-tb-lang:hover,
+html[data-theme="dark"] .cv-tb-menu button:hover, html[data-theme="dark"] .cv-pt-btn:hover,
+html[data-theme="dark"] .cv-fontitem:hover, html[data-theme="dark"] .cv-langopt:hover,
+html[data-theme="dark"] .cv-rte-btn:hover, html[data-theme="dark"] .cv-rte-action:hover,
+html[data-theme="dark"] .cvai-btn:hover:not(:disabled),
+html[data-theme="dark"] .cvd-drop.is-over, html[data-theme="dark"] .cvd-drop:focus-visible,
+html[data-theme="dark"] body.cv-editor-mode .cv-tb-pop .cv-tb-x:hover, html[data-theme="dark"] body.cv-editor-mode .cv-tb-menu .cv-tb-x:hover,
+html[data-theme="dark"] [data-phb-theme="blue"] .phb--line:hover,
+html[data-theme="dark"] .shr-x:hover, html[data-theme="dark"] .js-star:hover,
+html[data-theme="dark"] .vtable tr:hover td, html[data-theme="dark"] .sp-file:hover { background-color: rgba(102, 126, 234, .20) !important; color: var(--text); }
+
+html[data-theme="dark"] .btn-tpl-close:hover, html[data-theme="dark"] .btn-tpl-close:active,
+html[data-theme="dark"] .phb--danger:hover, html[data-theme="dark"] .collab-remove:hover,
+html[data-theme="dark"] .cvs-break-row .cvs-break-del:hover,
+html[data-theme="dark"] .cvl-mi[data-mi="delete"]:hover, html[data-theme="dark"] .cvl-mi[data-mi="delete"]:focus-visible,
+html[data-theme="dark"] .cvl-mi--danger:hover, html[data-theme="dark"] .cvl-mi--danger:focus-visible { background-color: rgba(239, 68, 68, .16) !important; color: #f87171 !important; }
+
+html[data-theme="dark"] .form-input:focus, html[data-theme="dark"] .form-textarea:focus, html[data-theme="dark"] .form-select:focus,
+html[data-theme="dark"] .skills-input-wrap:focus-within, html[data-theme="dark"] .cv-rte-wrap:focus-within,
+html[data-theme="dark"] .sp-pill:focus-within, html[data-theme="dark"] .ppb-input:focus { background-color: #000000 !important; color: var(--text); border-color: var(--accent, #667eea) !important; }
+
+/* ── Aucun dégradé en sombre : couleur pleine à la place ── */
+html[data-theme="dark"] .vp-controls, html[data-theme="dark"] .social-hero::before, html[data-theme="dark"] .social-hero::after,
+html[data-theme="dark"] .pf-card-hero::after, html[data-theme="dark"] .cvip-fill::after { background-image: none !important; background-color: transparent !important; }
+html[data-theme="dark"] .u-av, html[data-theme="dark"] .pf-photo-placeholder,
+html[data-theme="dark"] .btn-new, html[data-theme="dark"] .tpl-overlay-btn.edit { background-image: none !important; background-color: var(--accent, #667eea) !important; }/* Anneau de score des offres (indicateur, pas une décoration) : seule la piste passe en sombre */
+html[data-theme="dark"] .oj-ring { background: conic-gradient(var(--c) calc(var(--p) * 1%), #1f1f1f 0) !important; }
+html[data-theme="dark"] .plan-free-badge, html[data-theme="dark"] .tpl-meta-pill { color: var(--text-2) !important; background-color: rgba(255, 255, 255, .08) !important; }
+html[data-theme="dark"] .tpl-thumb { background-image: none !important; background-color: #000000 !important; }
+
+/* ── Menus, fenêtres et boutons qui n'apparaissent qu'à l'usage (relevés page par page) ── */
+html[data-theme="dark"] .phs-menu,
+html[data-theme="dark"] .phs-dlg,
+html[data-theme="dark"] .phs-btn,
+html[data-theme="dark"] .inline-preview-topbar,
+html[data-theme="dark"] .upgrade-tpl-modal,
+html[data-theme="dark"] .tpl-modal,
+html[data-theme="dark"] .tpl-modal-header,
+html[data-theme="dark"] .tpl-modal-urlbar,
+html[data-theme="dark"] .tpl-urlbar-inner,
+html[data-theme="dark"] .tpl-modal-loading,
+html[data-theme="dark"] .save-modal,
+html[data-theme="dark"] .preview-header,
+html[data-theme="dark"] #toast,
+html[data-theme="dark"] .cv-prev-header,
+html[data-theme="dark"] .cv-tb-menu,
+html[data-theme="dark"] .cv-live-status,
+html[data-theme="dark"] .cv-rte-wrap,
+html[data-theme="dark"] .cv-rte-menu,
+html[data-theme="dark"] .cv-rte-action,
+html[data-theme="dark"] .cvai-listrow > .btn-add-dyn,
+html[data-theme="dark"] .cvs-badge,
+html[data-theme="dark"] .phb--line,
+html[data-theme="dark"] .cvl-pill,
+html[data-theme="dark"] .cvl-status.is-draft,
+html[data-theme="dark"] .shr,
+html[data-theme="dark"] .shr-x,
+html[data-theme="dark"] .shr-right span,
+html[data-theme="dark"] .js-dr,
+html[data-theme="dark"] .js-save2,
+html[data-theme="dark"] .ll-switch,
+html[data-theme="dark"] .preview-modal-box,
+html[data-theme="dark"] .preview-modal-header,
+html[data-theme="dark"] .preview-modal-urlbar,
+html[data-theme="dark"] .preview-modal-url,
+html[data-theme="dark"] .preview-modal-loading,
+html[data-theme="dark"] .sp-head-btn,
+html[data-theme="dark"] .sp-down,
+html[data-theme="dark"] .sp-drop,
+html[data-theme="dark"] .sp-drop-in,
+html[data-theme="dark"] .sp-emoji,
+html[data-theme="dark"] body.cv-editor-mode .cvs-acc-col { background-color: var(--surface) !important; color: var(--text); border-color: var(--border-card) !important; }
+html[data-theme="dark"] body.lt-list-page { background-color: var(--bg) !important; }
+html[data-theme="dark"] .cconfirm-icon, html[data-theme="dark"] .limit-hero-icon { background-color: rgba(239, 68, 68, .16) !important; }
+html[data-theme="dark"] .dm-chip.is-on { background-color: rgba(16, 185, 129, .16) !important; color: #34d399 !important; }
+html[data-theme="dark"] .cv-rte-btn.is-on, html[data-theme="dark"] .cvpl-opt:has(input:checked) { background-color: rgba(102, 126, 234, .22) !important; color: var(--text); }
+
+/* Textes foncés fixes dans les fenêtres et menus */
+html[data-theme="dark"] .shr-ttl h2,
+html[data-theme="dark"] .shr-right b,
+html[data-theme="dark"] .shr-label,
+html[data-theme="dark"] .shr-sub,
+html[data-theme="dark"] .cv-tb-lang b,
+html[data-theme="dark"] .preview-modal-title span,
+html[data-theme="dark"] .btn-add-dyn,
+html[data-theme="dark"] .cvs-reset,
+html[data-theme="dark"] .cv-tpl-name,
+html[data-theme="dark"] .cv-tpl-chosen-tag,
+html[data-theme="dark"] .btn-choose-other,
+html[data-theme="dark"] .lvl-tick,
+html[data-theme="dark"] .js-chip,
+html[data-theme="dark"] .js-emp { color: var(--text) !important; }
+/* Bleu foncé illisible sur noir : bleu éclairci */
+html[data-theme="dark"] .section-block-sub strong,
+html[data-theme="dark"] .cv-prev-header span,
+html[data-theme="dark"] .dash-welcome-text span { color: #8fa0ff !important; }
+html[data-theme="dark"] .alert > div, html[data-theme="dark"] .alert > strong { color: #fbbf24; }
+html[data-theme="dark"] .tpl-locked-banner > *, html[data-theme="dark"] .upgrade-tpl-plan-name > strong, html[data-theme="dark"] .panel > strong { color: #e879f9; }
+
+/* Détail d'une offre (panneau latéral rempli à l'ouverture) */
+html[data-theme="dark"] .js-dr h2, html[data-theme="dark"] .js-desc { color: var(--text) !important; }
+html[data-theme="dark"] .js-dr li { color: var(--text-2) !important; }
+/* Filet de sécurité : titres lisibles partout, sauf dans les aperçus de documents */
+html[data-theme="dark"] :is(h1, h2, h3, h4):not(:is(.cv-tpl-mockup, .tpl-mockup, .cv-doc, .cvl-sheet-band, .ll-media, .tpl-device-frame) *) { color: var(--text); }
+/* Boutons communs (ph-buttons.css) en sombre */
+html[data-theme="dark"] .phb--line, html[data-theme="dark"] .phb--line > span { color: var(--text) !important; }
+html[data-theme="dark"] .phb--line { background-color: var(--surface) !important; border-color: rgba(255, 255, 255, .16) !important; }
+html[data-theme="dark"] .phb--soft, html[data-theme="dark"] .phb--soft > span { color: #a5b4fc !important; }
+html[data-theme="dark"] .phb--soft { background-color: rgba(102, 126, 234, .16) !important; border-color: rgba(102, 126, 234, .35) !important; }
+html[data-theme="dark"] .phb--danger, html[data-theme="dark"] .phb--danger > span { color: #f87171 !important; }
+html[data-theme="dark"] .phb--danger { background-color: transparent !important; border-color: rgba(239, 68, 68, .40) !important; }
+html[data-theme="dark"] .phb--primary { box-shadow: none !important; }
+html[data-theme="dark"] .ll-name a, html[data-theme="dark"] .cvl-name a { color: var(--text) !important; }html[data-theme="dark"] .pf-card-avatar, html[data-theme="dark"] .btn-visit { background-image: none !important; background-color: var(--accent, #667eea) !important; }
+html[data-theme="dark"] .pf-card-hero { background-image: none !important; background-color: #111111 !important; }
+/* Les vignettes de modèles (.template-thumb, .cv-tpl-thumb, .prev-hero) gardent leurs couleurs : elles montrent le rendu du modèle. */
