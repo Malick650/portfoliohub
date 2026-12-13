@@ -68,9 +68,20 @@ $envOpenRouter = $envHints['openrouter'] !== '';
 $aiData = ['mode' => AiModels::mode(), 'free' => AiModels::freeModel(), 'services' => AiModels::overview()];
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $help = [
-    'openrouter' => ['Clé OpenRouter', 'Utilisée par l\'IA du site : suggestions des lettres, lecture des CV importés. La première clé active est utilisée ; à défaut, celle du fichier .env' . ($envOpenRouter ? ' (présente).' : ' (absente).'), 'https://openrouter.ai/settings/keys', 'sk-or-v1-…'],
-    'serpapi' => ['Clés SerpApi', 'Recherche d\'offres sur Google Jobs et Google Search. Plusieurs clés possibles : quand une clé n\'a plus de recherches, la suivante prend le relais. Le test ne consomme aucune recherche.', 'https://serpapi.com/manage-api-key', 'clé de 64 caractères'],
+    'openrouter' => ['title' => 'Clés OpenRouter', 'sub' => 'Intelligence artificielle du site', 'icon' => 'cpu',
+        'text' => 'Lettres, rédaction et import des CV, offres d\'emploi. La première clé active est utilisée' . ($envOpenRouter ? ' ; à défaut, celle du fichier .env.' : '.'),
+        'link' => 'https://openrouter.ai/settings/keys', 'ph' => 'sk-or-v1-…'],
+    'serpapi' => ['title' => 'Clés SerpApi', 'sub' => 'Recherche d\'offres d\'emploi', 'icon' => 'search',
+        'text' => 'Google Jobs et Google Search. Quand une clé n\'a plus de recherches, la suivante prend le relais. Le test ne consomme aucune recherche.',
+        'link' => 'https://serpapi.com/manage-api-key', 'ph' => 'Clé de 64 caractères'],
 ];
+$icons = [
+    'cpu' => '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+    'search' => '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    'plus' => '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    'layers' => '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+];
+$eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la clé" title="Afficher / masquer"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -83,48 +94,85 @@ $help = [
 <link rel="stylesheet" href="<?= rtrim((string) BASE_PATH, '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
 <style>
-.api-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
-.api-tab{padding:10px 18px;border-radius:10px;border:1.5px solid var(--border-card,#e5e7eb);background:var(--surface,#fff);font:inherit;font-weight:600;font-size:.88rem;color:var(--text,#111827);cursor:pointer}
-.api-tab.on{border-color:var(--accent,#4f46e5);background:var(--accent-soft,#eef2ff);color:var(--accent,#4f46e5)}
+/* Même présentation que la page « Moyens de paiement » (cartes à en-tête, tableau, interrupteur, boutons à icône), en version sobre :
+   pas de majuscules, pas de pastilles arrondies, pas d'ombre colorée ni d'effet de soulèvement. */
+.api-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;border-bottom:1px solid var(--border,#e5e7eb)}
+.api-tab{padding:10px 14px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;font:inherit;font-weight:600;font-size:13.5px;color:var(--text-2,#4b5563);cursor:pointer}
+.api-tab:hover{color:var(--text,#111827)}
+.api-tab.on{border-bottom-color:var(--accent,#4361ee);color:var(--accent,#4361ee)}
 .api-pane[hidden]{display:none}
 .api-payframe{display:block;width:100%;min-height:640px;border:0;background:transparent}
-.api-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
-@media (max-width:900px){.api-grid{grid-template-columns:minmax(0,1fr)}}
-.api-card{background:var(--surface,#fff);border:1px solid var(--border-card,#e5e7eb);border-radius:14px;padding:18px}
-.api-card h3{margin:0 0 4px;font-size:1rem;font-weight:600}
-.api-card p.sub{margin:0 0 14px;color:var(--text-muted,#6b7280);font-size:.85rem;line-height:1.5}
-.api-card p.sub a{color:var(--accent,#4f46e5)}
-.api-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--border-card,#eef0f3);flex-wrap:wrap}
-.api-row:first-of-type{border-top:0}
-.api-row .nm{flex:1 1 160px;min-width:0}
-.api-row .nm b{display:block;font-weight:600;font-size:.92rem}
-.api-row .nm small{color:var(--text-muted,#6b7280);font-size:.78rem}
-.api-badge{font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#166534}
-.api-badge.off{background:#f3f4f6;color:#6b7280}
-.api-btn{padding:7px 12px;border-radius:8px;border:1.5px solid var(--border-card,#e5e7eb);background:transparent;font:inherit;font-size:.8rem;font-weight:600;color:var(--text,#111827);cursor:pointer}
-.api-btn:hover{background:var(--bg,#f9fafb)}
-.api-btn.danger{color:#dc2626;border-color:#fecaca}
-.api-btn.primary{background:var(--accent,#4f46e5);border-color:var(--accent,#4f46e5);color:#fff;width:100%;padding:11px}
-.api-btn[disabled]{opacity:.6;cursor:progress}
-.api-msg{flex-basis:100%;font-size:.8rem;margin:0;color:var(--text-muted,#6b7280)}
-.api-msg.ok{color:#166534}.api-msg.err{color:#dc2626}
-.api-f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.api-f label{font-size:.8rem;font-weight:600}
-.api-f input{padding:10px 12px;border:1.5px solid var(--border-card,#e5e7eb);border-radius:9px;font:inherit;font-size:.88rem;background:var(--surface,#fff);color:var(--text,#111827)}
-.api-f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.api-empty{color:var(--text-muted,#6b7280);font-size:.88rem;padding:8px 0}
-.api-f select,.api-sel{padding:9px 10px;border:1.5px solid var(--border-card,#e5e7eb);border-radius:9px;font:inherit;font-size:.85rem;background:var(--surface,#fff);color:var(--text,#111827)}
-.api-sel{padding:6px 8px;font-size:.8rem}
-.api-ai{margin-top:18px}
-.api-ai table{width:100%;border-collapse:collapse;font-size:.85rem}
-.api-ai th,.api-ai td{text-align:left;padding:10px 8px;border-top:1px solid var(--border-card,#eef0f3);vertical-align:top}
-.api-ai th{font-size:.75rem;color:var(--text-muted,#6b7280);font-weight:600;border-top:0}
-.api-ai td small{display:block;color:var(--text-muted,#6b7280);font-size:.76rem;margin-top:2px}
-.api-ai code{font-size:.8rem;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px}
-.api-ai .md{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.api-ai .md input{min-width:230px;padding:6px 8px;border:1.5px solid var(--border-card,#e5e7eb);border-radius:7px;font:inherit;font-size:.8rem}
-.api-mode{font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:6px;background:#eef2ff;color:#3730a3}
-@media (max-width:640px){.api-ai .md input{min-width:0;width:100%}.api-ai th:nth-child(2),.api-ai td:nth-child(2){display:none}}
+.ak-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-bottom:20px;align-items:start}
+.ak-card{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:var(--radius,10px);overflow:hidden}
+.ak-head{padding:16px 20px;border-bottom:1px solid var(--border,#e5e7eb);display:flex;align-items:center;gap:10px}
+.ak-ico{width:34px;height:34px;border-radius:var(--radius-sm,8px);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-soft,#eef2ff);color:var(--accent,#4361ee)}
+.ak-ico.green{background:var(--success-soft,#dcfce7);color:var(--success,#16a34a)}
+.ak-ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.ak-title{font-size:14px;font-weight:700;color:var(--text,#111827)}
+.ak-sub{font-size:12px;color:var(--text-3,#6b7280);margin-top:1px}
+.ak-head .ak-link{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent,#4361ee);text-decoration:none;white-space:nowrap}
+.ak-head .ak-link:hover{text-decoration:underline}
+.ak-body{padding:16px 20px}
+.ak-note{font-size:12.5px;color:var(--text-3,#6b7280);line-height:1.5;margin:0;padding:12px 20px;border-bottom:1px solid var(--border,#e5e7eb);background:var(--bg,#f9fafb)}
+.ak-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ak-table{width:100%;border-collapse:collapse}
+.ak-table th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--text-3,#6b7280);background:var(--bg,#f9fafb);border-bottom:1px solid var(--border,#e5e7eb);white-space:nowrap}
+.ak-table td{padding:11px 14px;border-bottom:1px solid var(--border,#e5e7eb);font-size:13px;vertical-align:middle}
+.ak-table tr:last-child td{border-bottom:0}
+.ak-name{font-weight:600;color:var(--text,#111827)}
+.ak-hint{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-3,#6b7280);margin-top:2px}
+.ak-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--bg,#f3f4f6);color:var(--text-2,#4b5563);white-space:nowrap}
+.ak-badge.env{background:var(--warning-soft,#fef3c7);color:#92400e}
+.ak-sel{padding:6px 8px;border:1.5px solid var(--border,#e5e7eb);border-radius:var(--radius-sm,8px);font:inherit;font-size:12.5px;background:var(--surface,#fff);color:var(--text,#111827);cursor:pointer}
+.ak-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ak-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:var(--radius-sm,8px);font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text-2,#4b5563);cursor:pointer;white-space:nowrap}
+.ak-btn:hover{border-color:var(--accent,#4361ee);color:var(--accent,#4361ee)}
+.ak-btn.danger:hover{border-color:var(--danger,#dc2626);color:var(--danger,#dc2626)}
+.ak-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.ak-btn[disabled]{opacity:.55;cursor:progress}
+.ak-msg{font-size:12px;margin:6px 0 0;color:var(--text-3,#6b7280)}
+.ak-msg:empty{display:none}
+.ak-msg.ok{color:var(--success,#16a34a)}.ak-msg.err{color:var(--danger,#dc2626)}
+.ak-empty{text-align:center;padding:30px 20px;color:var(--text-3,#6b7280);font-size:13px}
+/* interrupteur Actif (même rendu que la page Moyens de paiement) */
+.ak-toggle{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0;vertical-align:middle}
+.ak-toggle input{opacity:0;width:0;height:0;position:absolute}
+.ak-toggle span{position:absolute;inset:0;background:var(--border,#d1d5db);border-radius:22px;cursor:pointer;transition:background .2s}
+.ak-toggle span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 2px rgba(16,24,40,.2)}
+.ak-toggle input:checked+span{background:var(--accent,#4361ee)}
+.ak-toggle input:checked+span::before{transform:translateX(16px)}
+.ak-toggle input:focus-visible+span{outline:2px solid var(--accent,#4361ee);outline-offset:2px}
+/* formulaire */
+.ak-f{margin-bottom:16px}
+.ak-f label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2,#4b5563);margin-bottom:6px}
+.ak-f input,.ak-f select{width:100%;padding:9px 12px;border:1.5px solid var(--border,#e5e7eb);border-radius:var(--radius-sm,8px);font:inherit;font-size:13px;color:var(--text,#111827);background:var(--surface,#fff);outline:none}
+.ak-f input:focus,.ak-f select:focus{border-color:var(--accent,#4361ee)}
+.ak-f small{display:block;font-size:11.5px;color:var(--text-3,#6b7280);margin-top:5px;line-height:1.4}
+.ak-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ak-secret{position:relative}
+.ak-secret input{padding-right:42px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ak-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3,#6b7280);cursor:pointer}
+.ak-eye:hover{color:var(--accent,#4361ee);background:var(--bg,#f3f4f6)}
+.ak-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.ak-eye.on svg{color:var(--accent,#4361ee)}
+.ak-submit{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 18px;background:var(--accent,#4361ee);color:#fff;border:0;border-radius:var(--radius-sm,8px);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ak-submit:hover{filter:brightness(.95)}
+.ak-submit svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
+.ak-submit[disabled]{opacity:.6;cursor:progress}
+/* modèles par service */
+.ak-ai td code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px;color:var(--text,#111827)}
+.ak-ai td small{display:block;color:var(--text-3,#6b7280);font-size:11.5px;margin-top:4px;line-height:1.45}
+.ak-ai .ak-need{color:var(--text-2,#4b5563);font-size:12.5px}
+.ak-ai .ak-md{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ak-ai .ak-md input{flex:1 1 200px;min-width:0;padding:6px 9px;border:1.5px solid var(--border,#e5e7eb);border-radius:var(--radius-sm,8px);font:inherit;font-size:12.5px}
+@media (max-width:900px){.ak-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+    .ak-row{grid-template-columns:1fr}
+    .ak-table th,.ak-table td{padding:9px 10px}
+    .ak-btn span{display:none}
+    .ak-ai .ak-need{display:none}
+    .ak-head{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -138,42 +186,56 @@ $help = [
         <button type="button" class="api-tab" role="tab" data-tab="payments">Moyens de paiement</button>
     </div>
 
-    <?php foreach ($help as $p => [$title, $sub, $link, $ph]): ?>
+    <?php foreach ($help as $p => $h): ?>
     <section class="api-pane" data-pane="<?= $p ?>"<?= $p === 'openrouter' ? '' : ' hidden' ?>>
-        <div class="api-grid">
-            <div class="api-card">
-                <h3><?= $e($title) ?></h3>
-                <p class="sub"><?= $e($sub) ?> <a href="<?= $e($link) ?>" target="_blank" rel="noopener noreferrer">Obtenir une clé</a></p>
-                <div class="api-list" data-list="<?= $p ?>"></div>
-            </div>
-            <form class="api-card api-add" data-provider="<?= $p ?>" autocomplete="off">
-                <h3>Ajouter une clé</h3>
-                <p class="sub">La clé est chiffrée dès l'enregistrement ; elle ne sera plus jamais affichée en entier.</p>
-                <div class="api-f"><label>Nom</label><input name="label" maxlength="80" placeholder="ex. Compte principal"></div>
-                <div class="api-f"><label>Clé *</label><input name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($ph) ?>" spellcheck="false"></div>
-                <?php if ($p === 'openrouter'): ?>
-                <div class="api-f"><label>Mode</label><select name="mode">
-                    <option value="free">Gratuit : modèle gratuit (<?= $e($aiData['free']) ?>) pour tous les services</option>
-                    <option value="optimized">Optimisé : pour chaque service, le modèle payant le moins cher qui fait bien le travail</option>
-                </select></div>
-                <?php endif; ?>
-                <?php if ($p === 'serpapi'): ?>
-                <div class="api-f2">
-                    <div class="api-f"><label>Recherches / mois</label><input name="quota" type="number" min="1" placeholder="250"></div>
-                    <div class="api-f"><label>Plafond / jour</label><input name="cap" type="number" min="1" placeholder="facultatif"></div>
+        <div class="ak-grid">
+            <div class="ak-card">
+                <div class="ak-head">
+                    <div class="ak-ico"><svg viewBox="0 0 24 24"><?= $icons[$h['icon']] ?></svg></div>
+                    <div><div class="ak-title"><?= $e($h['title']) ?></div><div class="ak-sub" data-count="<?= $p ?>"></div></div>
+                    <a class="ak-link" href="<?= $e($h['link']) ?>" target="_blank" rel="noopener noreferrer">Obtenir une clé</a>
                 </div>
-                <?php endif; ?>
-                <button type="submit" class="api-btn primary">Enregistrer la clé</button>
-                <p class="api-msg" role="status"></p>
-            </form>
+                <p class="ak-note"><?= $e($h['text']) ?></p>
+                <div class="ak-table-wrap" data-list="<?= $p ?>"></div>
+            </div>
+
+            <div class="ak-card">
+                <div class="ak-head">
+                    <div class="ak-ico green"><svg viewBox="0 0 24 24"><?= $icons['plus'] ?></svg></div>
+                    <div><div class="ak-title">Ajouter une clé</div><div class="ak-sub">Chiffrée dès l'enregistrement</div></div>
+                </div>
+                <form class="ak-body api-add" data-provider="<?= $p ?>" autocomplete="off">
+                    <div class="ak-f"><label for="ak-label-<?= $p ?>">Nom</label><input id="ak-label-<?= $p ?>" name="label" maxlength="80" placeholder="ex. Compte principal"></div>
+                    <div class="ak-f"><label for="ak-key-<?= $p ?>">Clé *</label>
+                        <div class="ak-secret"><input id="ak-key-<?= $p ?>" name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($h['ph']) ?>" spellcheck="false" autocomplete="new-password"><?= $eye ?></div>
+                        <small>Après l'enregistrement, seuls les 4 derniers caractères restent visibles.</small></div>
+                    <?php if ($p === 'openrouter'): ?>
+                    <div class="ak-f"><label for="ak-mode">Mode</label><select id="ak-mode" name="mode">
+                        <option value="free">Gratuit</option>
+                        <option value="optimized">Optimisé</option>
+                    </select><small>Gratuit : le modèle gratuit (<?= $e($aiData['free']) ?>) pour tous les services. Optimisé : pour chaque service, le modèle payant le moins cher qui fait bien le travail.</small></div>
+                    <?php endif; ?>
+                    <?php if ($p === 'serpapi'): ?>
+                    <div class="ak-row">
+                        <div class="ak-f"><label for="ak-quota">Recherches / mois</label><input id="ak-quota" name="quota" type="number" min="1" placeholder="250"></div>
+                        <div class="ak-f"><label for="ak-cap">Plafond / jour</label><input id="ak-cap" name="cap" type="number" min="1" placeholder="Facultatif"></div>
+                    </div>
+                    <?php endif; ?>
+                    <button type="submit" class="ak-submit"><svg viewBox="0 0 24 24"><?= $icons['plus'] ?></svg>Enregistrer la clé</button>
+                    <p class="ak-msg" role="status"></p>
+                </form>
+            </div>
         </div>
+
         <?php if ($p === 'openrouter'): ?>
-        <div class="api-card api-ai" id="apiAi">
-            <h3>Modèle utilisé par chaque service <span class="api-mode" id="apiAiMode"></span></h3>
-            <p class="sub">Le mode se règle sur la clé active (liste ci-dessus). En mode <b>Optimisé</b>, le site retient pour chaque service le modèle le moins cher
-               parmi ceux qui font bien ce travail (prix lus en direct sur OpenRouter) ; si ce modèle ne répond pas, il essaie le suivant, puis le modèle gratuit.
-               Vous pouvez imposer un modèle (format <code>fournisseur/modèle</code>) ; laissez vide pour le choix automatique.</p>
-            <div style="overflow-x:auto"><table><thead><tr><th>Service</th><th>Ce qu'il fait</th><th>Modèle utilisé</th></tr></thead><tbody id="apiAiRows"></tbody></table></div>
+        <div class="ak-card ak-ai" id="apiAi">
+            <div class="ak-head">
+                <div class="ak-ico"><svg viewBox="0 0 24 24"><?= $icons['layers'] ?></svg></div>
+                <div><div class="ak-title">Modèle utilisé par chaque service</div><div class="ak-sub" id="apiAiMode"></div></div>
+            </div>
+            <p class="ak-note">Le mode se règle sur la clé active. En mode Optimisé, le site retient pour chaque service le modèle le moins cher parmi ceux qui font bien ce travail
+               (prix lus sur OpenRouter) ; si ce modèle ne répond pas, il essaie le suivant, puis le modèle gratuit. Pour imposer un modèle, écrivez-le au format fournisseur/modèle ; laissez vide pour le choix automatique.</p>
+            <div class="ak-table-wrap"><table class="ak-table"><thead><tr><th>Service</th><th class="ak-need">Ce qu'il fait</th><th>Modèle utilisé</th></tr></thead><tbody id="apiAiRows"></tbody></table></div>
         </div>
         <?php endif; ?>
     </section>
@@ -190,52 +252,83 @@ $help = [
   var KEYS = <?= json_encode($keys, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   var ENV = <?= json_encode($envHints, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   var AI = <?= json_encode($aiData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var SVG = {
+    test: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    del: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>',
+    save: '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>'
+  };
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function post(body) {
     return fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { success: false, message: 'Réponse invalide.' }; }); });
   }
+
+  /* Œil : afficher / masquer la clé saisie */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-eye]'); if (!b) { return; }
+    var i = b.parentNode.querySelector('input'); if (!i) { return; }
+    var show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    b.classList.toggle('on', show);
+    b.setAttribute('aria-label', show ? 'Masquer la clé' : 'Afficher la clé');
+    i.focus();
+  });
+
   function render(p) {
     var box = document.querySelector('[data-list="' + p + '"]'), list = KEYS[p] || [];
-    var envRow = ENV[p] ? '<div class="api-row" data-id="0"><div class="nm"><b>Clé du fichier .env</b><small>…' + esc(ENV[p]) + (list.some(function (k) { return k.active; }) ? ' · non utilisée (une clé ci-dessous est active)' : ' · utilisée tant qu’aucune clé n’est ajoutée ici') + '</small></div><button type="button" class="api-btn" data-act="test">Tester</button><p class="api-msg"></p></div>' : '';
-    if (!list.length) { box.innerHTML = envRow || '<p class="api-empty">Aucune clé enregistrée.</p>'; return; }
-    box.innerHTML = envRow + list.map(function (k) {
-      var meta = '…' + esc(k.hint) + (k.monthly_quota ? ' · ' + k.monthly_quota + ' recherches/mois' : '') + (k.daily_cap ? ' · ' + k.daily_cap + '/jour' : '');
-      return '<div class="api-row" data-id="' + k.id + '"><div class="nm"><b>' + esc(k.label) + '</b><small>' + meta + '</small></div>'
-        + '<span class="api-badge' + (k.active ? '' : ' off') + '">' + (k.active ? 'Active' : 'Désactivée') + '</span>'
-        + (p === 'openrouter' ? '<select class="api-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>' : '')
-        + '<button type="button" class="api-btn" data-act="test">Tester</button>'
-        + '<button type="button" class="api-btn" data-act="toggle">' + (k.active ? 'Désactiver' : 'Activer') + '</button>'
-        + '<button type="button" class="api-btn danger" data-act="delete">Supprimer</button><p class="api-msg"></p></div>';
+    var count = document.querySelector('[data-count="' + p + '"]');
+    var on = list.filter(function (k) { return k.active; }).length;
+    if (count) { count.textContent = list.length ? list.length + ' clé' + (list.length > 1 ? 's' : '') + ' · ' + on + ' active' + (on > 1 ? 's' : '') : 'Aucune clé enregistrée'; }
+    var col3 = p === 'openrouter' ? 'Mode' : 'Quota';
+    var rows = '';
+    if (ENV[p]) {
+      rows += '<tr data-id="0"><td><span class="ak-name">Fichier .env</span><span class="ak-hint">…' + esc(ENV[p]) + '</span></td>'
+        + '<td><span class="ak-badge env">' + (on ? 'Non utilisée' : 'Utilisée') + '</span></td><td></td>'
+        + '<td><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button></div><p class="ak-msg"></p></td></tr>';
+    }
+    rows += list.map(function (k) {
+      var c3 = p === 'openrouter'
+        ? '<select class="ak-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>'
+        : '<span class="ak-badge">' + (k.monthly_quota ? k.monthly_quota + ' / mois' : 'Non défini') + (k.daily_cap ? ' · ' + k.daily_cap + ' / jour' : '') + '</span>';
+      return '<tr data-id="' + k.id + '"><td><span class="ak-name">' + esc(k.label) + '</span><span class="ak-hint">…' + esc(k.hint) + '</span></td>'
+        + '<td>' + c3 + '</td>'
+        + '<td><label class="ak-toggle" title="' + (k.active ? 'Active' : 'Désactivée') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label></td>'
+        + '<td><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button>'
+        + '<button type="button" class="ak-btn danger" data-act="delete" title="Supprimer" aria-label="Supprimer">' + SVG.del + '</button></div><p class="ak-msg"></p></td></tr>';
     }).join('');
+    box.innerHTML = rows
+      ? '<table class="ak-table"><thead><tr><th>Nom</th><th>' + col3 + '</th><th>Active</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      : '<div class="ak-empty">Aucune clé enregistrée. Ajoutez-en une avec le formulaire.</div>';
   }
   Object.keys(KEYS).forEach(render);
 
   function renderAi() {
     var rows = document.getElementById('apiAiRows'); if (!rows) { return; }
     var opt = AI.mode === 'optimized';
-    document.getElementById('apiAiMode').textContent = opt ? 'Mode Optimisé' : 'Mode Gratuit';
+    document.getElementById('apiAiMode').textContent = opt ? 'Mode Optimisé : un modèle adapté à chaque service' : 'Mode Gratuit : le même modèle gratuit pour tout';
     rows.innerHTML = AI.services.map(function (s) {
       var c = s.candidates.map(function (x) { return esc(x.id) + (x.per1000 != null ? ' (' + x.per1000 + ' $ / 1 000 appels)' : ''); }).join(' · ');
-      return '<tr data-svc="' + esc(s.key) + '"><td><b>' + esc(s.label) + '</b></td><td>' + esc(s.need) + '</td><td>'
+      return '<tr data-svc="' + esc(s.key) + '"><td><span class="ak-name">' + esc(s.label) + '</span></td><td class="ak-need">' + esc(s.need) + '</td><td>'
         + (opt ? '<code>' + esc(s.model) + '</code><small>Du moins cher au plus cher : ' + c + '</small>'
-               + '<div class="md"><input list="apiAiList_' + esc(s.key) + '" value="' + esc(s.forced) + '" placeholder="Choix automatique" aria-label="Modèle imposé">'
+               + '<div class="ak-md"><input list="apiAiList_' + esc(s.key) + '" value="' + esc(s.forced) + '" placeholder="Choix automatique" aria-label="Modèle imposé">'
                + '<datalist id="apiAiList_' + esc(s.key) + '">' + s.candidates.map(function (x) { return '<option value="' + esc(x.id) + '">'; }).join('') + '</datalist>'
-               + '<button type="button" class="api-btn" data-act="model">Enregistrer</button></div><p class="api-msg"></p>'
-               : '<code>' + esc(AI.free) + '</code><small>Mode Gratuit : même modèle gratuit pour tous les services.</small>')
+               + '<button type="button" class="ak-btn" data-act="model">' + SVG.save + '<span>Enregistrer</span></button></div><p class="ak-msg"></p>'
+               : '<code>' + esc(AI.free) + '</code>')
         + '</td></tr>';
     }).join('');
   }
   renderAi();
+  function takeAi(r) { if (r && r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); } }
+
   var aiRows = document.getElementById('apiAiRows');
   if (aiRows) {
     aiRows.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-act=model]'); if (!btn) { return; }
-      var tr = btn.closest('tr'), msg = tr.querySelector('.api-msg'), inp = tr.querySelector('input');
+      var tr = btn.closest('tr'), msg = tr.querySelector('.ak-msg'), inp = tr.querySelector('input');
       btn.disabled = true;
       post({ action: 'model', provider: 'openrouter', service: tr.getAttribute('data-svc'), model: inp.value.trim() }).then(function (r) {
-        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); return; }
-        msg.className = 'api-msg err'; msg.textContent = r.message || '';
+        if (r.ai) { takeAi(r); return; }
+        msg.className = 'ak-msg err'; msg.textContent = r.message || '';
       }).then(function () { btn.disabled = false; });
     });
   }
@@ -258,42 +351,48 @@ $help = [
 
   document.querySelectorAll('[data-list]').forEach(function (box) {
     var p = box.getAttribute('data-list');
-    box.addEventListener('change', function (e) {   // mode Gratuit / Optimisé d'une clé OpenRouter
-      var sel = e.target.closest('select[data-act=mode]'); if (!sel) { return; }
-      var row = sel.closest('[data-id]'), msg = row.querySelector('.api-msg');
-      sel.disabled = true;
-      post({ action: 'mode', id: +row.getAttribute('data-id'), mode: sel.value, provider: p }).then(function (r) {
-        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); }
+    function rowOf(el) { var row = el.closest('[data-id]'); return { row: row, id: +row.getAttribute('data-id'), msg: row.querySelector('.ak-msg') }; }
+    box.addEventListener('change', function (e) {
+      var el = e.target.closest('[data-act=mode], [data-act=toggle]'); if (!el) { return; }
+      var r0 = rowOf(el), act = el.getAttribute('data-act');
+      el.disabled = true;
+      post(act === 'mode' ? { action: 'mode', id: r0.id, mode: el.value, provider: p } : { action: 'toggle', id: r0.id, provider: p }).then(function (r) {
+        takeAi(r);
         if (r.keys) { KEYS[p] = r.keys; render(p); return; }
-        msg.className = 'api-msg err'; msg.textContent = r.message || '';
-      }).then(function () { sel.disabled = false; });
+        el.disabled = false; r0.msg.className = 'ak-msg err'; r0.msg.textContent = r.message || 'Échec.';
+      });
     });
     box.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-act]'); if (!btn || btn.tagName === 'SELECT') { return; }
-      var row = btn.closest('[data-id]'), id = +row.getAttribute('data-id'), act = btn.getAttribute('data-act'), msg = row.querySelector('.api-msg');
+      var btn = e.target.closest('button[data-act]'); if (!btn) { return; }
+      var r0 = rowOf(btn), act = btn.getAttribute('data-act');
       if (act === 'delete' && !confirm('Supprimer cette clé ? Cette action est définitive.')) { return; }
-      btn.disabled = true; if (act === 'test') { msg.className = 'api-msg'; msg.textContent = 'Vérification…'; }
-      post({ action: act, id: id, provider: p }).then(function (r) {
-        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); }
+      btn.disabled = true; if (act === 'test') { r0.msg.className = 'ak-msg'; r0.msg.textContent = 'Vérification…'; }
+      post({ action: act, id: r0.id, provider: p }).then(function (r) {
+        takeAi(r);
         if (r.keys) { KEYS[p] = r.keys; render(p); return; }
-        msg.className = 'api-msg ' + (r.success ? 'ok' : 'err'); msg.textContent = r.message || '';
-      }).then(function () { btn.disabled = false; });
+        r0.msg.className = 'ak-msg ' + (r.success ? 'ok' : 'err'); r0.msg.textContent = r.message || '';
+        btn.disabled = false;
+      });
     });
   });
 
   document.querySelectorAll('.api-add').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var p = f.getAttribute('data-provider'), msg = f.querySelector('.api-msg'), btn = f.querySelector('button[type=submit]');
+      var p = f.getAttribute('data-provider'), msg = f.querySelector('.ak-msg'), btn = f.querySelector('button[type=submit]');
       var body = { action: 'add', provider: p, label: f.label.value, key: f.key.value };
       if (f.mode) { body.mode = f.mode.value; }
       if (f.quota && f.quota.value) { body.quota = +f.quota.value; }
       if (f.cap && f.cap.value) { body.cap = +f.cap.value; }
       btn.disabled = true;
       post(body).then(function (r) {
-        msg.className = 'api-msg ' + (r.success ? 'ok' : 'err'); msg.textContent = r.message || '';
-        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); }
-        if (r.success) { f.reset(); KEYS[p] = r.keys || []; render(p); }
+        msg.className = 'ak-msg ' + (r.success ? 'ok' : 'err'); msg.textContent = r.message || '';
+        takeAi(r);
+        if (r.success) {
+          f.reset(); f.key.type = 'password';
+          var eb = f.querySelector('[data-eye]'); if (eb) { eb.classList.remove('on'); eb.setAttribute('aria-label', 'Afficher la clé'); }
+          KEYS[p] = r.keys || []; render(p);
+        }
       }).then(function () { btn.disabled = false; });
     });
   });

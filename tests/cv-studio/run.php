@@ -2100,6 +2100,11 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     $admin = (string) file_get_contents($root . '/app/Legacy/admin_api.php');
     ok(str_contains($admin, '<option value="optimized">Optimisé') && str_contains($admin, 'data-act="mode"') && str_contains($admin, 'id="apiAiRows"') && ! str_contains($admin, 'data-tab="siteconfig"') && ! str_contains((string) file_get_contents($root . '/app/Providers/AppServiceProvider.php'), 'SiteConfig::boot'), 'page API : mode à l\'ajout et sur chaque clé, modèle par service ; paramètres du site laissés dans le .env');
     ok(str_contains((string) file_get_contents($root . '/routes/web.php'), "Route::get('/admin', function ()"), '« /admin » mène au tableau de bord (ou à la connexion)');
+    $pm = (string) file_get_contents($root . '/app/Legacy/admin_payment_methods.php');
+    ok(str_contains($admin, 'class="ak-card"') && str_contains($admin, 'data-act="toggle"') && str_contains($admin, 'data-eye') && str_contains($admin, "i.type = show ? 'text' : 'password'"), 'page API : présentation de la page Moyens de paiement (cartes, tableau, interrupteur), œil afficher / masquer sur la clé');
+    ok(str_contains($pm, 'pm-eye') && str_contains($pm, 'MutationObserver'), 'Moyens de paiement : œil afficher / masquer sur les champs de clé (ajout et modification)');
+    $css = substr($admin, (int) strpos($admin, '<style>'), (int) strpos($admin, '</style>') - (int) strpos($admin, '<style>'));
+    ok(! preg_match('/text-transform\s*:\s*uppercase|border-radius\s*:\s*50px|translateY\(-\d+px|linear-gradient/', $css), 'page API sobre : ni majuscules forcées, ni pastilles arrondies, ni soulèvement, ni dégradé');
 });
 
 $t = $GLOBALS['__t'];

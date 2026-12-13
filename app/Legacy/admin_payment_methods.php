@@ -80,6 +80,13 @@ tr:hover td{background:rgba(67,97,238,.02)}
 .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);transition:border-color .18s;outline:none}
 .form-group input:focus,.form-group select:focus{border-color:var(--accent)}
 .form-group input[type=password]{font-family:monospace}
+/* Œil afficher / masquer sur les champs de clé (ajouté automatiquement, formulaires d'ajout et de modification) */
+.pm-secret{position:relative}
+.pm-secret input{padding-right:42px!important;font-family:monospace}
+.pm-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3);cursor:pointer}
+.pm-eye:hover{color:var(--accent);background:var(--bg)}
+.pm-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.pm-eye.on{color:var(--accent)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toggle-wrap{display:flex;align-items:center;gap:10px}
 .toggle{position:relative;width:42px;height:24px;flex-shrink:0}
@@ -541,5 +548,27 @@ document.getElementById('addFormModal').addEventListener('submit', async e => {
 });
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
-</body>
+<script>
+/* Champs de clé : bouton œil pour afficher / masquer la valeur saisie (y compris dans la fenêtre de modification, créée à la volée). */
+(function () {
+  var EYE = '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  function enhance(root) {
+    (root || document).querySelectorAll('input[name="cle_api"], input[name="cle_secret"]').forEach(function (i) {
+      if (i.parentNode.classList.contains('pm-secret')) { return; }
+      var w = document.createElement('div'); w.className = 'pm-secret';
+      i.parentNode.insertBefore(w, i); w.appendChild(i);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pm-eye'; b.setAttribute('aria-label', 'Afficher la clé'); b.title = 'Afficher / masquer'; b.innerHTML = EYE;
+      w.appendChild(b);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.pm-eye'); if (!b) { return; }
+    var i = b.parentNode.querySelector('input'), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.setAttribute('aria-label', show ? 'Masquer la clé' : 'Afficher la clé'); i.focus();
+  });
+  document.addEventListener('reset', function (e) { e.target.querySelectorAll('.pm-secret input').forEach(function (i) { i.type = 'password'; }); e.target.querySelectorAll('.pm-eye').forEach(function (b) { b.classList.remove('on'); }); });
+  enhance();
+  new MutationObserver(function () { enhance(); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script></body>
 </html>

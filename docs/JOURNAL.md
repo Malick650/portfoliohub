@@ -20,6 +20,18 @@
 
 ---
 
+## 13/12/2026 — Administration › API : présentation de la page Moyens de paiement, œil afficher / masquer sur les clés
+
+- **Demande** : donner aux onglets OpenRouter et SerpApi la présentation de la page Moyens de paiement, en respectant les règles anti-IA, et ajouter un bouton pour afficher ou masquer les clés dans le formulaire.
+- **Changements** :
+  - `admin_api.php` : cartes à en-tête et icône, nombre de clés, tableau Nom / Mode ou Quota / Active / Actions, interrupteur « Active », boutons Tester et Supprimer, formulaire d'ajout avec aide sous chaque champ. Le tableau « Modèle utilisé par chaque service » reprend la même présentation, et les onglets sont soulignés.
+  - Version sobre : pas de majuscules forcées, pas de pastilles arrondies, pas d'ombre colorée ni de soulèvement.
+  - Œil afficher / masquer sur le champ de clé (OpenRouter, SerpApi) et sur les champs « Clé publique » et « Clé secrète » de la page Moyens de paiement, fenêtre de modification comprise. Le reste de cette page est inchangé.
+- **Fichiers** : `app/Legacy/admin_api.php`, `app/Legacy/admin_payment_methods.php`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1434 / 0, JS 10/10. Site local à 1280 px et 375 px : œil, interrupteur (désactiver puis réactiver), onglet SerpApi, 4 yeux dans l'onglet paiement, aucun défilement horizontal.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : aucun.
 ## 13/12/2026 — CV : curseur de niveau à paliers nommés, nom du logiciel sur toute la largeur
 
 - **Demande** : remplacer les boutons 1 à 5 par un curseur dont chaque palier est nommé (pour les langues, normé : B1, intermédiaire…), et donner au champ du nom du logiciel la largeur de la section.
