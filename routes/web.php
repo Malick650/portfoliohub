@@ -122,6 +122,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function () {
     Route::get('/api/utilisateur/offres/recherche', [User\JobSearchController::class, 'search'])->middleware('throttle:60,1');
     Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware('throttle:6,1');
     Route::get('/api/utilisateur/offres/enregistrees', [User\JobSearchController::class, 'saved'])->middleware('throttle:60,1');
+    Route::get('/api/utilisateur/offres/recommandees', [User\JobSearchController::class, 'recommended'])->middleware('throttle:30,1');
     Route::get('/api/utilisateur/offres/detail/{id}', [User\JobSearchController::class, 'detail'])->whereNumber('id')->middleware('throttle:30,1');
     Route::post('/api/utilisateur/lettres/ai/rewrite', [User\LetterApiController::class, 'rewrite'])->middleware(['throttle:30,10', \App\Http\Middleware\LimitRequestSize::class.':32']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);

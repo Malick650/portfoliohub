@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
  *  GET  /api/utilisateur/offres/recherche?q=&lieu=&pays=&page=  → base locale, réponse immédiate (+ stale : collecte utile)
  *  POST /api/utilisateur/offres/collecte  { q, lieu, pays }      → SerpApi (Google Jobs + répertoire de sites), puis base locale à jour
  *  GET  /api/utilisateur/offres/enregistrees                     → offres marquées d'une étoile
+ *  GET  /api/utilisateur/offres/recommandees?pays=               → offres qui correspondent aux métiers des CV de l'utilisateur
  */
 class JobSearchController extends Controller
 {
@@ -43,6 +44,12 @@ class JobSearchController extends Controller
         $o = JobSearchEngine::detail($id, (int) $request->user()->id);
 
         return $o ? response()->json(['success' => true, 'offer' => $o]) : response()->json(['success' => false], 404);
+    }
+
+    /** « Recommandées pour vous » : métiers (titre du poste) et ville des CV de l'utilisateur. */
+    public function recommended(Request $request): JsonResponse
+    {
+        return response()->json(['success' => true] + JobSearchEngine::recommended((int) $request->user()->id, JobSearchEngine::country((string) $request->input('pays', 'ALL'), true)));
     }
 
     public function saved(Request $request): JsonResponse

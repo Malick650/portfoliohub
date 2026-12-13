@@ -453,6 +453,11 @@ body{margin:0}
 .js-chip[hidden]{display:none!important}.js-chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border:0;background:none;font:inherit;font-size:.86rem;font-weight:600;color:#1f2430;cursor:pointer}
 .js-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .js-chip select{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2430' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right center/14px;padding:0 20px 0 0;font:inherit;font-weight:600;color:inherit;cursor:pointer;outline:none}
+.js-paystxt{width:11.5em;min-width:0;border:0;border-bottom:1px dashed currentColor;background:transparent;padding:1px 0;font:inherit;font-weight:600;color:inherit;outline:none;cursor:text}
+.js-paystxt:focus{border-bottom-style:solid;border-bottom-color:#1f4fff}.js-paystxt.is-bad{border-bottom-color:#dc2626;color:#dc2626}
+.js-tabs{display:flex;gap:6px;margin:0 0 12px}.js-tabs button{padding:7px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:999px;background:transparent;font:inherit;font-size:.86rem;font-weight:600;color:inherit;cursor:pointer}
+.js-tabs button.on{background:#1f4fff;border-color:#1f4fff;color:#fff}
+.js-match{margin:3px 0 0;font-size:.8rem;font-weight:600;color:#1f4fff}html[data-theme="dark"] .js-match{color:#8ea2ff}
 .js-savedbtn{margin-left:auto}
 .js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
 .js-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.84rem;color:#6b7280;min-height:1px}
@@ -551,15 +556,26 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
             <button type="submit" class="js-go">Rechercher</button>
         </form>
+        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Recommandées pour vous</button></div>
         <div class="js-filters">
             <label class="js-chip" title="Pays de la recherche">
                 <svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h11l-1.5 4L16 11H5"/></svg>
-                <select id="jsPays" aria-label="Pays">
-                    <option value="ALL"<?= $ojDefaultPays === 'ALL' ? ' selected' : '' ?>>Tous les pays</option>
-                    <?php foreach (\App\Services\Jobs\JobSearchEngine::COUNTRIES as $code => $nom): ?>
-                    <option value="<?= $code ?>"<?= $code === $ojDefaultPays ? ' selected' : '' ?>><?= htmlspecialchars($nom) ?></option>
-                    <?php endforeach; ?>
-                </select>
+                <?php
+                // Pays : liste proposée (Afrique francophone d'abord) + TOUS les pays du monde ; l'utilisateur peut aussi taper le sien (13/12/2026).
+                $ojPaysNoms = ['ALL' => 'Tous les pays'];
+                foreach (\App\Services\Jobs\JobSearchEngine::COUNTRIES as $code => $nom) { $ojPaysNoms[$code] = $nom; }
+                $ojMonde = \App\Services\Jobs\JobSearchEngine::world();
+                uasort($ojMonde, fn ($a, $b) => strcmp(\App\Services\Jobs\JobSearchEngine::norm($a[0]), \App\Services\Jobs\JobSearchEngine::norm($b[0])));
+                foreach ($ojMonde as $code => $n) { $ojPaysNoms[$code] ??= $n[0]; }
+                $ojPaysEn = array_map(fn ($n) => $n[1], \App\Services\Jobs\JobSearchEngine::world());
+                ?>
+                <input type="hidden" id="jsPays" value="<?= htmlspecialchars($ojDefaultPays) ?>">
+                <input type="text" id="jsPaysTxt" class="js-paystxt" list="jsPaysList" aria-label="Pays (choisir ou taper)" autocomplete="off" spellcheck="false"
+                       placeholder="Tapez un pays" value="<?= htmlspecialchars($ojPaysNoms[$ojDefaultPays] ?? 'Tous les pays') ?>">
+                <datalist id="jsPaysList">
+                    <?php foreach ($ojPaysNoms as $code => $nom): ?><option value="<?= htmlspecialchars($nom) ?>"></option><?php endforeach; ?>
+                </datalist>
+                <script>window.PH_JOBS_PAYS = <?= json_encode(['fr' => $ojPaysNoms, 'en' => $ojPaysEn], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP) ?>;</script>
             </label>
             <label class="js-chip" title="Date de publication">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -572,6 +588,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <label class="js-chip" title="Lieu de travail">
                 <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6"/></svg>
                 <select id="jsWhere" aria-label="Lieu de travail"><option value="">Lieu de travail</option><option value="site">Sur site</option><option value="remote">Télétravail</option></select>
+            </label>
+            <label class="js-chip" title="Domaine d'activité" hidden>
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                <select id="jsDom" aria-label="Domaine"><option value="">Tous les domaines</option></select>
             </label>
             <button type="button" class="js-chip js-savedbtn" id="jsSavedBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Offres sauvegardées</button>
         </div>
@@ -642,14 +662,27 @@ function refreshNotifBadge(){
 (function () {
   var API = BASE + '/api/utilisateur/offres/', SAVE = BASE + '/api/utilisateur/offres-emploi/save';
   var form = document.getElementById('jsForm'), qIn = document.getElementById('jsQ'), lieuIn = document.getElementById('jsLieu');
-  var paysIn = document.getElementById('jsPays'), dateIn = document.getElementById('jsDate'), typeIn = document.getElementById('jsType'), whereIn = document.getElementById('jsWhere');
+  var paysIn = document.getElementById('jsPays'), dateIn = document.getElementById('jsDate'), typeIn = document.getElementById('jsType'), whereIn = document.getElementById('jsWhere'), domIn = document.getElementById('jsDom');
   var list = document.getElementById('jsList'), status = document.getElementById('jsStatus'), more = document.getElementById('jsMore'), savedBtn = document.getElementById('jsSavedBtn');
   var ov = document.getElementById('jsOv'), drT = document.getElementById('jsDrT'), drB = document.getElementById('jsDrB'), drSave = document.getElementById('jsDrSave'), drVoir = document.getElementById('jsDrVoir');
   var S = { offers: [], total: 0, page: 1, seq: 0, savedMode: false, current: null };
-  try { var lp = localStorage.getItem('ph_jobs_pays'); if (lp && paysIn.querySelector('option[value="' + lp + '"]')) { paysIn.value = lp; } } catch (e) {}
+  var paysTxt = document.getElementById('jsPaysTxt'), PAYS = window.PH_JOBS_PAYS || { fr: {}, en: {} };
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  /** Pays tapé → code (nom français ou anglais, code à 2 lettres, début de nom sans ambiguïté). Le serveur refait la même résolution. */
+  function paysCode(txt) {
+    var k = norm(txt).replace(/[^a-z0-9]/g, ''), hits = {}, code;
+    if (!k) { return null; }
+    if (k === 'touslespays' || k === 'tous' || k === 'all') { return 'ALL'; }
+    if (k.length === 2 && PAYS.fr[k.toUpperCase()]) { return k.toUpperCase(); }
+    var keys = function (c) { return [PAYS.fr[c], PAYS.en[c]].filter(Boolean).map(function (n) { return norm(n).replace(/[^a-z0-9]/g, ''); }); };
+    for (code in PAYS.fr) { if (keys(code).indexOf(k) >= 0) { return code; } }
+    if (k.length >= 4) { for (code in PAYS.fr) { if (keys(code).some(function (n) { return n.indexOf(k) === 0; })) { hits[code] = 1; } } }
+    var h = Object.keys(hits); return h.length === 1 ? h[0] : null;
+  }
+  function setPays(code) { paysIn.value = code; paysTxt.value = PAYS.fr[code] || code; paysTxt.classList.remove('is-bad'); paysTxt.title = ''; }
+  try { var lp = localStorage.getItem('ph_jobs_pays'); if (lp && PAYS.fr[lp]) { setPays(lp); } } catch (e) {}
   function ago(d) {
     if (!d) { return ''; }
     var days = Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
@@ -669,6 +702,7 @@ function refreshNotifBadge(){
     if (t === 'cdd' && c.indexOf('cdd') < 0 && c.indexOf('contrat') < 0) { return false; }
     if (w === 'remote' && !o.teletravail) { return false; }
     if (w === 'site' && o.teletravail) { return false; }
+    if (domIn.value && o.domaine !== domIn.value) { return false; }
     return true;
   }
   var COLORS = ['#8bc34a', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#ef4444', '#0ea5e9', '#a855f7'];
@@ -686,7 +720,7 @@ function refreshNotifBadge(){
   var CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   function card(o) {
     return '<article class="js-card" data-id="' + o.id + '" tabindex="0">' + logo(o)
-      + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>'
+      + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + esc(o.match) + '</p>' : '')
       + (o.resume ? '<p class="js-res">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
       + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
       + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(ago(o.publie)) + '</span></div></div>'
@@ -697,6 +731,11 @@ function refreshNotifBadge(){
     var hasType = S.offers.some(function (o) { return !!o.contrat; }), hasRemote = S.offers.some(function (o) { return o.teletravail; });
     typeIn.parentNode.hidden = !hasType; whereIn.parentNode.hidden = !hasRemote;
     if (!hasType) { typeIn.value = ''; } if (!hasRemote) { whereIn.value = ''; }
+    // domaines : seulement ceux des offres affichées (modèle simoon-cv)
+    var doms = {}; S.offers.forEach(function (o) { if (o.domaine) { doms[o.domaine] = (doms[o.domaine] || 0) + 1; } });
+    var keys = Object.keys(doms).sort(function (a, b) { return a === 'Autres' ? 1 : b === 'Autres' ? -1 : a.localeCompare(b, 'fr'); }), cur = domIn.value;
+    domIn.innerHTML = '<option value="">Tous les domaines</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + doms[k] + ')</option>'; }).join('');
+    domIn.value = doms[cur] ? cur : ''; domIn.parentNode.hidden = keys.length < 2;
   }
   function render() {
     chips();
@@ -736,11 +775,41 @@ function refreshNotifBadge(){
     load(1, function (d) { if (d.stale) { collect(); } });   // même sans mot-clé : offres de tout métier du pays
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
-  paysIn.addEventListener('change', run);
-  [dateIn, typeIn, whereIn].forEach(function (el) { el.addEventListener('change', render); });
+  // pays : choisi dans la liste OU tapé (n'importe quel pays) ; validé au choix, à Entrée ou en quittant le champ
+  function paysPick(strict) {
+    var c = paysCode(paysTxt.value);
+    if (!c) { if (strict) { paysTxt.classList.add('is-bad'); paysTxt.title = 'Pays non reconnu : choisissez-le dans la liste.'; } return; }
+    var changed = c !== paysIn.value; setPays(c); if (changed) { if (S.recoMode) { reco(false); } else { run(); } }
+  }
+  paysTxt.addEventListener('input', function () { paysTxt.classList.remove('is-bad'); if (PAYS.fr[paysCode(paysTxt.value)] === paysTxt.value) { paysPick(false); } });
+  paysTxt.addEventListener('change', function () { paysPick(true); });
+  paysTxt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); paysPick(true); } });
+  paysTxt.addEventListener('focus', function () { paysTxt.select(); });
+  [dateIn, typeIn, whereIn, domIn].forEach(function (el) { el.addEventListener('change', render); });
   more.addEventListener('click', function () { load(S.page + 1); });
+  // « Recommandées pour vous » (modèle simoon-cv) : offres qui correspondent aux métiers et à la ville de vos CV
+  var tabAll = document.getElementById('jsTabAll'), tabReco = document.getElementById('jsTabReco');
+  function tabs(reco) { S.recoMode = reco; tabAll.classList.toggle('on', !reco); tabReco.classList.toggle('on', reco); tabAll.setAttribute('aria-selected', String(!reco)); tabReco.setAttribute('aria-selected', String(reco)); form.hidden = reco; form.style.display = reco ? 'none' : ''; }
+  function reco(collected) {
+    var my = ++S.seq; tabs(true); S.savedMode = false; savedBtn.classList.remove('on'); savedBtn.setAttribute('aria-pressed', 'false');
+    if (!collected) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div>'; }
+    return fetch(API + 'recommandees?pays=' + encodeURIComponent(paysIn.value), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (my !== S.seq) { return; }
+      S.offers = d.offers || []; S.total = S.offers.length; status.textContent = '';
+      if (!(d.titres || []).length) { list.innerHTML = '<div class="js-empty">Indiquez le poste recherché (« Titre du poste ») dans l’un de vos CV : les offres qui correspondent à votre métier et à votre ville apparaîtront ici.</div>'; more.hidden = true; return; }
+      render();
+      if (!collected && (d.stale || []).length) {   // métier jamais cherché récemment : collecte en arrière-plan, puis mise à jour
+        S.collecting = true; if (!S.offers.length) { render(); }
+        status.innerHTML = '<span class="js-spin"></span> Recherche d’offres pour « ' + esc(d.stale[0]) + ' » sur Internet…';
+        fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: d.stale[0], lieu: '', pays: paysIn.value }) })
+          .then(function () { S.collecting = false; if (my === S.seq) { reco(true); } }, function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
+      }
+    }).catch(function () { if (my === S.seq) { list.innerHTML = '<div class="js-empty">Impossible de charger les offres. Vérifiez votre connexion.</div>'; } });
+  }
+  tabReco.addEventListener('click', function () { reco(false); });
+  tabAll.addEventListener('click', function () { tabs(false); run(); });
   savedBtn.addEventListener('click', function () {
-    if (S.savedMode) { run(); return; }
+    if (S.savedMode) { if (S.recoMode) { reco(false); } else { run(); } return; }
     var my = ++S.seq; S.savedMode = true; savedBtn.setAttribute('aria-pressed', 'true'); savedBtn.classList.add('on'); status.textContent = '';
     fetch(API + 'enregistrees', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       if (my !== S.seq) { return; } S.offers = d.offers || []; S.total = S.offers.length; render();
