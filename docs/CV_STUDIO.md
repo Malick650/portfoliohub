@@ -121,6 +121,13 @@ Jetons de couleur émis par `CvDesign::tokens()` : `--cv-accent` (+ `-l10 -l25 -
 5. Régénérer les vignettes : `node tools/cv-studio/make-thumbnails.mjs` (voir l'en-tête du fichier).
 6. Vérifier : sans réglage, le rendu doit être identique à l'original (§8).
 
+Depuis le 13/12/2026, trois modèles ont un nouveau dessin :
+- `cvgray` : « Révolutionnaire », colonnes side / main ;
+- `cvorange` : « Émeraude Pro », colonnes side / main ;
+- `cvgreen` : « Canadien Standard », **une seule colonne** `main`, sans photo ni inversion ; l'option « barre latérale » y laisse la section à sa place.
+
+Vignettes sans puppeteer : rendre le CV de démonstration en HTML (même principe que `tests/cv-studio/e2e/render_sm.php`), le capturer avec Chrome en mode sans fenêtre à 980 × 1386, puis le réduire à 304 × 430.
+
 ## 6. Ajouter une police, un motif, une langue
 
 * **Police** : `config/cv_studio.php` → `fonts` (clé, libellé, pile CSS, famille Google éventuelle). Ne jamais renommer une clé existante.
