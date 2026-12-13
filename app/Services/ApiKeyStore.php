@@ -88,11 +88,31 @@ class ApiKeyStore
     {
         $v = match ($provider) {
             'openrouter' => env('OPENROUTER_API_KEY') ?: \App\Support\LegacyBridge::get('OPENROUTER_API_KEY'),
-            'serpapi' => env('SERPAPI_API_KEY'),
+            'serpapi' => env('SERPAPI_API_KEY') ?: (env('SERPAPI_KEY') ?: env('SERP_API_KEY')),
             default => '',
         };
 
         return is_string($v) ? trim($v) : '';
+    }
+
+    /**
+     * Copie en base (chiffrée) la clé du fichier .env de chaque service qui n'a encore aucune clé enregistrée.
+     * Appelée à l'ouverture de la page Administration › API. @return list<string> services importés
+     */
+    public static function importEnv(): array
+    {
+        $done = [];
+        if (! self::ready()) {
+            return $done;
+        }
+        foreach (array_keys(self::PROVIDERS) as $p) {
+            $k = self::envKey($p);
+            if ($k !== '' && ! DB::table('api_keys')->where('provider', $p)->exists() && self::add($p, 'Clé du fichier .env', $k)['success']) {
+                $done[] = $p;
+            }
+        }
+
+        return $done;
     }
     /** Première clé active et lisible du service, ou null. */
     public static function active(string $provider): ?string
