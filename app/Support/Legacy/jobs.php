@@ -1180,6 +1180,8 @@ function jobsItemsFromLinks(string $html, string $base, bool $relaxed = false): 
         $bad = false;
         for ($n = $a->parentNode; $n instanceof DOMElement; $n = $n->parentNode) {
             $tag = strtolower($n->tagName);
+            // body/html décrivent la page entière (Drupal : « one-sidebar sidebar-second ») : ce n'est pas une zone de menu (13/12/2026)
+            if ($tag === 'body' || $tag === 'html') break;
             $cls = strtolower($n->getAttribute('class') . ' ' . $n->getAttribute('id'));
             if (in_array($tag, ['nav', 'footer'], true) || (!$relaxed && $tag === 'aside')) { $bad = true; break; }
             if (!$relaxed && $tag === 'header' && !$inArticle) { $bad = true; break; }

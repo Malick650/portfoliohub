@@ -20,6 +20,51 @@
 
 ---
 
+## 13/12/2026 — Offres : profil CV/portfolio à l'arrivée, pays du visiteur, suggestions, listes des sites locaux lues directement
+
+- **Demandes** :
+  - Analyser cv.fr (compte de l'utilisateur dans Chrome) et d'autres sites, y compris les sources locales.
+  - Recherche sans résultat : suggérer d'autres mots, des synonymes.
+  - Champ vide à l'arrivée : offres d'après les mots-clés de TOUS les CV et portfolios (postes, compétences).
+  - Pays par défaut : celui d'où l'utilisateur visite le site.
+  - Sans profil : offres générales.
+- **Analyse** :
+  - **cv.fr** (`/app/jobs`, API `/api/jobs?countryCode=…&jobsPosition=…&jobsLocation=…&jobsRadius=100`) :
+    - il s'appuie aussi sur SerpApi / Google Jobs ;
+    - poste et ville sont pré-remplis depuis le profil ;
+    - le choix du pays se fait dans une liste avec recherche ;
+    - les résultats ont un `score` de correspondance et un salaire ;
+    - les offres sont verrouillées sans abonnement ;
+    - Niger sans mot-clé : 0 offre (le nôtre en trouvait 16).
+  - **Sources locales**, lues avec NOS extracteurs : emploibenin 25, emploisenegal 25, tanitjobs 20, emploiguinee 19, emploiburkina 19, mediacongo 19, minajobs 24, emploitic 10, rekrute 7.
+  - **Bogue trouvé** : sur les sites Drupal, le `<body>` porte la classe « one-sidebar sidebar-second ». Elle faisait passer tous les liens de la page pour une barre latérale, donc 0 offre.
+- **Changements** :
+  - `jobs.php` : l'analyse des zones s'arrête à `body`.
+  - `crawlListing()` :
+    - un lien d'offre est aussi reconnu à son numéro d'annonce ;
+    - « appel d'offres », « candidature spontanée » et autres textes de ce genre sont écartés.
+  - `LISTING_URLS` + `crawlDirect()` : listes des sites locaux lues directement au début de chaque collecte (12 s au plus). C'est gratuit et fonctionne même sans clé SerpApi. Pendant les tests, aucun appel réseau n'est fait (`JOBS_NO_NETWORK`).
+  - `profile()` : postes visés, compétences les plus citées, villes et pays, tirés de tous les CV et portfolios.
+  - `recommended()` utilise les postes puis les compétences et ajoute un `score` (ville, mots du profil retrouvés). La page s'ouvre sur l'onglet « Pour vous » quand un profil existe ; sinon, elle montre toutes les offres du pays.
+  - `suggestions()` : quand une recherche ne donne rien, la page propose des recherches cliquables (mot principal, synonymes).
+  - Pays par défaut, dans l'ordre :
+    1. pays du profil ;
+    2. pays du visiteur, avec `visitorCountry()` : en-tête CDN, sinon géolocalisation IP via `VisitTracker::geo(…, true)`, avec cache de 24 h ;
+    3. région de la langue du navigateur ;
+    4. « Tous les pays ».
+  - Affichage : les anciennes pages de listes ou de catégories ne sont plus montrées (`listingTitle()`), et les doublons sont réunis.
+- **Fichiers** : `app/Services/Jobs/JobSearchEngine.php`, `app/Support/Legacy/jobs.php`, `app/Services/VisitTracker.php`, `app/Legacy/user_offres_emploi.php`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** :
+  - `.\tools\dev\tests.ps1` : PHP 1486 réussis, 0 échoué ; JS 10/10.
+  - Site local :
+    - arrivée → onglet « Pour vous » ouvert, avec des scores ;
+    - « souffleur de verre artisanal » → aucune offre, avec la suggestion « souffleur » ;
+    - collecte au Bénin → 23 offres lues directement sur emploibenin.com.
+- **Reste à faire / points d'attention** :
+  - La géolocalisation IP envoie l'adresse IP du visiteur à ip-api.com, comme le suivi des visites quand `PH_GEOIP=true`, mais ici sans ce réglage. Une seule fois par adresse et par 24 h.
+  - La liste `LISTING_URLS` est à surveiller : un site qui change sa page renvoie simplement 0 offre, et les autres sources prennent le relais.
+
 ## 13/12/2026 — Offres : pays tapé librement, « Recommandées pour vous », domaines (modèle simoon-cv) ; studio de CV en mode sombre complet
 
 - **Demandes** :

@@ -61,6 +61,45 @@ class JobSearchEngine
         'MA' => 'Morocco', 'TN' => 'Tunisia', 'DZ' => 'Algeria', 'MG' => 'Madagascar', 'FR' => 'France', 'BE' => 'Belgium', 'CH' => 'Switzerland', 'CA' => 'Canada',
     ];
 
+    /**
+     * Pages de LISTES d'offres des sites locaux, lues directement à chaque collecte (sans Google ni SerpApi).
+     * Vérifiées le 13/12/2026 avec nos propres extracteurs (nombre d'offres lues sur la page ce jour-là).
+     */
+    public const LISTING_URLS = [
+        'BJ' => ['https://www.emploibenin.com/recherche-jobs-benin'],        // 25
+        'SN' => ['https://www.emploisenegal.com/recherche-jobs-senegal'],   // 25
+        'TN' => ['https://www.tanitjobs.com/jobs/'],                        // 20
+        'GN' => ['https://www.emploiguinee.com/'],                          // 19
+        'BF' => ['https://www.emploiburkina.com/'],                         // 19
+        'CD' => ['https://www.mediacongo.net/emplois.html'],                // 19
+        'CM' => ['https://www.minajobs.net/'],                              // 24
+        'DZ' => ['https://www.emploitic.com/offres-d-emploi'],              // 10 (JobPosting)
+        'MA' => ['https://www.rekrute.com/offres.html'],                    // 7
+    ];
+
+    /** Lit les listes directes du pays (12 s au plus, 30 offres par page au plus). */
+    private static function crawlDirect(string $q, string $lieu, string $pays): int
+    {
+        $urls = self::LISTING_URLS[$pays] ?? [];
+        if (! empty($GLOBALS['JOBS_NO_NETWORK']) && empty($GLOBALS['JOBS_HTTP_STUB'])) {
+            return 0;   // tests : jamais d'appel réseau réel
+        }
+        $deadline = microtime(true) + 12;
+        $n = 0;
+        foreach ($urls as $u) {
+            if (microtime(true) > $deadline - 2) {
+                break;
+            }
+            try {
+                $n += self::crawlListing($u, $pays, $q, $lieu, $deadline, 30);
+            } catch (\Throwable) {
+                // site injoignable ou page changée : les autres sources prennent le relais
+            }
+        }
+
+        return $n;
+    }
+
     /** Durée maximale (secondes) passée à fouiller les pages de listes d'offres pendant une collecte. */
     public const CRAWL_BUDGET = 10;
 
@@ -81,6 +120,32 @@ class JobSearchEngine
         }
 
         return $w;
+    }
+
+    /**
+     * Pays d'où l'utilisateur visite le site (13/12/2026) : en-tête pays de l'hébergeur ou du CDN s'il existe
+     * (CF-IPCountry…), sinon géolocalisation de l'adresse IP (VisitTracker::geo, cache 24 h, délai 2 s, PH_GEOIP=true).
+     * null si inconnu : la page essaie alors la langue du navigateur.
+     */
+    public static function visitorCountry(?\Illuminate\Http\Request $request): ?string
+    {
+        if (! $request) {
+            return null;
+        }
+        foreach (['CF-IPCountry', 'X-Country-Code', 'X-Geo-Country', 'CloudFront-Viewer-Country'] as $h) {
+            $v = strtoupper(trim((string) $request->header($h, '')));
+            if (strlen($v) === 2 && $v !== 'XX' && (isset(self::COUNTRIES[$v]) || isset(self::world()[$v]))) {
+                return $v;
+            }
+        }
+        try {
+            $g = app(\App\Services\VisitTracker::class)->geo((string) $request->ip(), true);
+        } catch (\Throwable) {
+            $g = [];
+        }
+        $cc = strtoupper((string) ($g['countryCode'] ?? ''));
+
+        return $cc !== '' && (isset(self::COUNTRIES[$cc]) || isset(self::world()[$cc])) ? $cc : null;
     }
 
     /** Nom français du pays (COUNTRIES d'abord, puis la liste du monde). */
@@ -288,9 +353,13 @@ class JobSearchEngine
             $saved = DB::table('job_user_actions')->where('user_id', $userId)->where('statut', 'enregistre')
                 ->whereIn('offer_id', $rows->pluck('id'))->pluck('offer_id')->flip()->all();
         }
+        // pages de listes / catégories et articles enregistrés avant les filtres du 13/12/2026 : jamais affichés
+        $rows = $rows->reject(fn ($r) => self::listingTitle((string) $r->titre) || self::notAnOffer((string) $r->titre))
+            ->unique(fn ($r) => self::norm($r->titre . ' | ' . $r->employeur))->values();   // même offre enregistrée deux fois : une seule carte
         $offers = $rows->map(fn ($r) => self::present($r, isset($saved[$r->id])))->all();
 
-        return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays)];
+        return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays),
+            'suggestions' => $total === 0 ? self::suggestions($q, $pays) : []];
     }
 
     /**
@@ -343,64 +412,148 @@ class JobSearchEngine
     }
 
     /**
-     * « Recommandées pour vous » (modèle simoon-cv, 13/12/2026) : offres qui correspondent aux métiers des CV de l'utilisateur
-     * (titre du poste) et, d'abord, à sa ville (localisation du CV). Chaque offre dit pourquoi elle est proposée.
+     * Profil de recherche de l'utilisateur, tiré de TOUS ses CV et portfolios (13/12/2026) :
+     *  - titres : postes visés (titre du poste du CV, titre du portfolio), 4 au plus ;
+     *  - competences : compétences citées le plus souvent, 8 au plus ;
+     *  - villes : villes indiquées (« Cotonou, Bénin » → Cotonou) ;
+     *  - pays : pays de la localisation la plus récente, s'il est reconnu.
      *
-     * @return array{offers:array<int,array<string,mixed>>,titres:array<int,string>,stale:array<int,string>}
+     * @return array{titres:array<string,string>,competences:array<string,string>,villes:array<string,string>,pays:?string}
+     */
+    public static function profile(int $userId): array
+    {
+        require_once app_path('Support/Legacy/jobs.php');
+        $rows = collect();
+        if (Schema::hasTable('cv') && Schema::hasColumn('cv', 'titre_poste')) {
+            $cols = array_values(array_filter(['titre_poste', 'localisation', 'competences'], fn ($c) => Schema::hasColumn('cv', $c)));
+            $rows = $rows->concat(DB::table('cv')->where('user_id', $userId)->orderByDesc('updated_at')->limit(12)->get($cols));
+        }
+        if (Schema::hasTable('portfolios') && Schema::hasColumn('portfolios', 'titre')) {
+            $cols = array_values(array_filter(['localisation', 'competences'], fn ($c) => Schema::hasColumn('portfolios', $c)));
+            $rows = $rows->concat(DB::table('portfolios')->where('user_id', $userId)->orderByDesc('updated_at')->limit(4)->get(array_merge(['titre as titre_poste'], $cols)));
+        }
+        $titres = [];
+        $comp = [];
+        $villes = [];
+        $pays = null;
+        foreach ($rows as $r) {
+            $t = trim(preg_replace('/\s+/', ' ', (string) ($r->titre_poste ?? '')) ?? '');
+            if ($t !== '' && mb_strlen($t) <= 80 && ! isset($titres[self::norm($t)]) && count($titres) < 4) {
+                $titres[self::norm($t)] = $t;
+            }
+            $loc = array_map('trim', explode(',', (string) ($r->localisation ?? '')));
+            if (($loc[0] ?? '') !== '') {
+                $villes[self::norm($loc[0])] = $loc[0];
+            }
+            if ($pays === null && ($loc[0] ?? '') !== '') {
+                $pays = self::resolveCountry((string) end($loc)) ?? (count($loc) > 1 ? self::resolveCountry($loc[0]) : null);
+            }
+            $list = json_decode((string) ($r->competences ?? ''), true);
+            if (! is_array($list)) {
+                $list = preg_split('/[,;\n]+/', (string) ($r->competences ?? '')) ?: [];
+            }
+            foreach ($list as $it) {
+                $l = trim(jobsLabelOf($it));
+                $n = self::norm($l);
+                if ($l !== '' && mb_strlen($l) <= 40 && strlen($n) >= 3 && ! (is_array($it) && ($it['type'] ?? '') === 'titre')) {
+                    $comp[$n] = ($comp[$n] ?? ['l' => $l, 'n' => 0]);
+                    $comp[$n]['n']++;
+                }
+            }
+        }
+        uasort($comp, fn ($a, $b) => $b['n'] <=> $a['n']);
+        $competences = array_map(fn ($x) => $x['l'], array_slice($comp, 0, 8, true));
+
+        return ['titres' => $titres, 'competences' => $competences, 'villes' => $villes, 'pays' => $pays];
+    }
+
+    /**
+     * « Pour vous » (modèle simoon-cv + cv.fr, 13/12/2026) : quand l'utilisateur n'a rien tapé, les offres sont choisies
+     * d'après TOUS ses CV et portfolios — postes visés d'abord, puis compétences — et classées par correspondance :
+     * ville du CV, nombre de mots du profil retrouvés dans l'offre, date. Chaque offre dit pourquoi elle est proposée.
+     *
+     * @return array{offers:array<int,array<string,mixed>>,titres:array<int,string>,competences:array<int,string>,stale:array<int,string>}
      */
     public static function recommended(int $userId, string $pays): array
     {
-        if (! Schema::hasTable('cv') || ! Schema::hasColumn('cv', 'titre_poste')) {
-            return ['offers' => [], 'titres' => [], 'stale' => []];
-        }
-        $cvs = DB::table('cv')->where('user_id', $userId)->whereNotNull('titre_poste')->where('titre_poste', '<>', '')
-            ->orderByDesc('updated_at')->limit(12)->get(Schema::hasColumn('cv', 'localisation') ? ['titre_poste', 'localisation'] : ['titre_poste']);
-        // le portfolio complète : son titre (métier) et sa ville
-        if (Schema::hasTable('portfolios') && Schema::hasColumn('portfolios', 'titre')) {
-            $pf = DB::table('portfolios')->where('user_id', $userId)->whereNotNull('titre')->where('titre', '<>', '')->orderByDesc('updated_at')->limit(2)
-                ->get(Schema::hasColumn('portfolios', 'localisation') ? ['titre as titre_poste', 'localisation'] : ['titre as titre_poste']);
-            $cvs = $cvs->concat($pf);
-        }
-        $titres = [];
-        $villes = [];
-        foreach ($cvs as $cv) {
-            $t = trim(preg_replace('/\s+/', ' ', (string) $cv->titre_poste) ?? '');
-            if ($t !== '' && ! isset($titres[self::norm($t)]) && count($titres) < 4) {
-                $titres[self::norm($t)] = $t;
-            }
-            $v = trim(explode(',', (string) ($cv->localisation ?? ''))[0]);
-            if ($v !== '') {
-                $villes[self::norm($v)] = $v;
-            }
+        $pr = self::profile($userId);
+        $titres = $pr['titres'];
+        $competences = $pr['competences'];
+        if (! $titres && ! $competences) {
+            return ['offers' => [], 'titres' => [], 'competences' => [], 'stale' => []];
         }
         $byId = [];
         $stale = [];
+        $add = function (array $offers, string $why) use (&$byId) {
+            foreach ($offers as $o) {
+                $byId[$o['id']] ??= $o + ['_why' => $why];
+            }
+        };
         foreach ($titres as $t) {
             $res = self::search($t, '', $pays, 1, $userId);
             if ($res['stale']) {
                 $stale[] = $t;
             }
-            foreach ($res['offers'] as $o) {
-                if (isset($byId[$o['id']])) {
-                    continue;
-                }
-                $ville = '';
-                foreach ($villes as $vn => $v) {
-                    if ($vn !== '' && str_contains(self::norm($o['lieu']), $vn)) {
-                        $ville = $v;
-                        break;
-                    }
-                }
-                $o['match'] = 'Correspond à votre métier : ' . $t . ($ville !== '' ? ' · À ' . $ville : '');
-                $o['_rang'] = ($ville !== '' ? 0 : 1);
-                $byId[$o['id']] = $o;
+            $add($res['offers'], 'Correspond à votre métier : ' . $t);
+        }
+        // compétences : complètent quand les postes visés ramènent peu d'offres
+        if (count($byId) < 20) {
+            foreach (array_slice($competences, 0, 6) as $c) {
+                $add(self::search($c, '', $pays, 1, $userId)['offers'], 'Correspond à votre compétence : ' . $c);
             }
         }
-        $offers = array_values($byId);
-        usort($offers, fn ($a, $b) => [$a['_rang'], $b['publie']] <=> [$b['_rang'], $a['publie']]);
-        $offers = array_map(function ($o) { unset($o['_rang']); return $o; }, array_slice($offers, 0, 60));
+        $keys = [];
+        foreach (array_merge(array_keys($titres), array_keys($competences)) as $k) {
+            foreach (explode(' ', $k) as $w) {
+                if (strlen($w) >= 4) {
+                    $keys[$w] = true;
+                }
+            }
+        }
+        $offers = [];
+        foreach ($byId as $o) {
+            $txt = self::norm($o['titre'] . ' ' . $o['resume']);
+            $hits = count(array_filter(array_keys($keys), fn ($w) => str_contains($txt, $w)));
+            $ville = '';
+            foreach ($pr['villes'] as $vn => $v) {
+                if ($vn !== '' && str_contains(self::norm($o['lieu']), $vn)) {
+                    $ville = $v;
+                    break;
+                }
+            }
+            $o['match'] = $o['_why'] . ($ville !== '' ? ' · À ' . $ville : '');
+            $o['score'] = min(99, 40 + 15 * $hits + ($ville !== '' ? 15 : 0) + (str_starts_with($o['_why'], 'Correspond à votre métier') ? 10 : 0));
+            unset($o['_why']);
+            $offers[] = $o;
+        }
+        usort($offers, fn ($a, $b) => [$b['score'], $b['publie']] <=> [$a['score'], $a['publie']]);
 
-        return ['offers' => $offers, 'titres' => array_values($titres), 'stale' => $stale];
+        return ['offers' => array_slice($offers, 0, 60), 'titres' => array_values($titres), 'competences' => array_values($competences), 'stale' => array_slice($stale, 0, 2)];
+    }
+
+    /**
+     * Recherche sans résultat : autres recherches à proposer (synonymes du métier, mot principal seul, sans le lieu).
+     *
+     * @return array<int,string>
+     */
+    public static function suggestions(string $q, string $pays): array
+    {
+        $qn = self::norm($q);
+        if ($qn === '') {
+            return [];
+        }
+        $out = [];
+        $words = array_values(array_filter(explode(' ', $qn), fn ($w) => strlen($w) >= 4));
+        if (count($words) > 1) {
+            $out[$words[0]] = $words[0];   // « plombier chauffagiste » → « plombier » d'abord
+        }
+        foreach (self::variants($q, $pays === self::ALL ? 'BJ' : $pays) as $v) {
+            if ($v !== $qn) {
+                $out[$v] = $v;
+            }
+        }
+
+        return array_slice(array_values($out), 0, 6);
     }
 
     /** Offres enregistrées (étoile) de l'utilisateur. */
@@ -617,6 +770,8 @@ class JobSearchEngine
             return ['called' => false, 'added' => 0, 'message' => 'Résultats récents déjà en base.'];
         }
         $row = DB::table('job_searches')->where(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln])->first();
+        // 0) Listes d'offres des sites locaux du pays, lues DIRECTEMENT : gratuit (aucun appel SerpApi), offres fraîches (13/12/2026)
+        $added = self::crawlDirect($q, $lieu, $p);
         // sans mot-clé : « emploi <ville ou pays> » ramène les offres récentes de tout métier
         $qEff = $qn !== '' ? trim($q) : 'emploi';
         $syn = $qn !== '' ? self::synonyms($q, $p, true) : [];   // 1er passage : l'IA propose les synonymes, gardés pour les suivants
@@ -637,11 +792,15 @@ class JobSearchEngine
             unset($params['location']);          // pays inconnu de Google : recherche sans lieu imposé
             [$data, $msg] = self::serp($params);
         }
-        if ($data === null && ! str_starts_with($msg, 'SerpApi')) {
-            return ['called' => false, 'added' => 0, 'message' => $msg];   // aucune clé utilisable : rien d'autre ne peut marcher
+        if ($data === null && ! str_starts_with($msg, 'SerpApi')) {   // aucune clé utilisable : seules les listes directes ont pu servir
+            if ($added > 0) {
+                DB::table('job_searches')->updateOrInsert(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln],
+                    ['runs' => (int) ($row->runs ?? 0), 'results' => (int) ($row->results ?? 0) + $added, 'last_run' => now()]);
+            }
+
+            return ['called' => $added > 0, 'added' => $added, 'message' => $added > 0 ? $added . ' nouvelle(s) offre(s) (sites du pays).' : $msg];
         }
 
-        $added = 0;
         foreach ((array) ($data['jobs_results'] ?? []) as $j) {
             $added += self::store((array) $j, $p) ? 1 : 0;
         }
@@ -790,6 +949,20 @@ class JobSearchEngine
         return $path === '' || (! preg_match('/\d/', $last) && substr_count($last, '-') < 3 && ! str_contains((string) parse_url($url, PHP_URL_QUERY), 'id='));
     }
 
+    /**
+     * Intitulé d'une page de liste ou de catégorie et non d'une offre (« Offres d'emploi Comptable », « 120 emplois »,
+     * « Comptabilité, gestion, ressources humaines »). Sert aussi à masquer ces pages enregistrées avant le 13/12/2026.
+     */
+    public static function listingTitle(string $title): bool
+    {
+        if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+(offres|emplois|jobs|annonces|postes)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', self::norm($title))) {
+            return true;
+        }
+
+        // liste de domaines séparés par des virgules, sans signe d'offre
+        return substr_count($title, ',') >= 2 && ! preg_match('/\b(h ?\/ ?f|recrute|cdi|cdd|stage)\b/i', $title) && str_word_count(\Illuminate\Support\Str::ascii($title)) <= 8;
+    }
+
     /** Article, fiche métier ou guide (« un métier d'avenir », « salaire d'un… », « comment devenir… ») : pas une offre. */
     public static function notAnOffer(string $title): bool
     {
@@ -798,7 +971,8 @@ class JobSearchEngine
             return false;
         }
 
-        return (bool) preg_match('/\b(metier d avenir|fiche metier|fiches metiers|salaire|salaires|comment devenir|devenir|formation|formations|guide|conseils|definition|qu est ce|missions et competences|etudes pour)\b/', $t);
+        return (bool) preg_match('/\b(metier d avenir|fiche metier|fiches metiers|salaire|salaires|comment devenir|devenir|formation|formations|guide|conseils|definition|qu est ce|missions et competences|etudes pour'
+            . '|appels? d offres?|candidature spontanee|candidatures spontanees|vivier|foire|liste des|les entreprises qui|voir les)\b/', $t);
     }
 
     /** Enregistre un résultat de recherche Google (titre, lien, extrait) comme offre, une seule fois. */
@@ -829,7 +1003,7 @@ class JobSearchEngine
      * Fouille une page de liste d'offres d'un site : offres structurées (JobPosting) sinon liens d'offres de la page.
      * Avec un mot-clé, seules les offres dont l'intitulé le contient (ou un synonyme) sont gardées. 15 offres au plus par page.
      */
-    public static function crawlListing(string $url, string $pays, string $q, string $lieu, float $deadline): int
+    public static function crawlListing(string $url, string $pays, string $q, string $lieu, float $deadline, int $max = 15): int
     {
         require_once app_path('Support/Legacy/jobs.php');
         $left = (int) floor($deadline - microtime(true));
@@ -849,8 +1023,10 @@ class JobSearchEngine
         $html = jobsToUtf8($body);
         $items = jobsItemsFromJsonLd($html, $url);
         if (! $items) {
+            // lien d'offre : intitulé de poste reconnu OU adresse qui se termine par un numéro d'annonce (« …/televendeur-zogbo-518699 »)
             $items = array_values(array_filter(jobsItemsFromLinks(jobsStripCharsetMeta($html), $url),
-                fn ($i) => ! empty($i['sameHost']) && jobsLooksLikeJobText(jobsNorm((string) $i['titre'])) && str_word_count(jobsAscii((string) $i['titre'])) >= 2));
+                fn ($i) => ! empty($i['sameHost']) && str_word_count(jobsAscii((string) $i['titre'])) >= 2 && ! self::notAnOffer((string) $i['titre'])
+                    && (jobsLooksLikeJobText(jobsNorm((string) $i['titre'])) || preg_match('#[/-]\d{4,}(\.html?)?/?$#', (string) parse_url((string) $i['lien'], PHP_URL_PATH)))));
         }
         $words = [];
         foreach (in_array(self::norm($q), ['', 'emploi'], true) ? [] : array_slice(self::variants($q, $pays), 0, 8) as $v) {
@@ -865,7 +1041,7 @@ class JobSearchEngine
         foreach ($items as $it) {
             $title = trim((string) ($it['titre'] ?? ''));
             $link = (string) ($it['lien'] ?? '');
-            if ($title === '' || $link === '' || $n >= 15 || self::isListingPage($title, $link) && $link !== $url) {
+            if ($title === '' || $link === '' || $n >= $max || self::isListingPage($title, $link) && $link !== $url) {
                 continue;
             }
             $tn = self::norm($title);

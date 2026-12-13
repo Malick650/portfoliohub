@@ -1973,6 +1973,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
         (require dirname(__DIR__, 2) . '/database/migrations/' . $mig . '.php')->up();
     }
     ok(\Illuminate\Support\Facades\Schema::hasTable('api_keys') && \Illuminate\Support\Facades\Schema::hasTable('job_sites') && \Illuminate\Support\Facades\Schema::hasColumn('job_offers', 'pays'), 'tables api_keys, job_searches, job_sites, api_usage_daily et colonnes de job_offers créées');
+    $GLOBALS['JOBS_NO_NETWORK'] = true;   // le moteur ne lit jamais un vrai site pendant les tests
     eq($E::country('ci'), 'CI', 'pays : code reconnu');
     eq($E::country('xx'), 'BJ', 'pays inconnu : Bénin par défaut');
     // pays tapé librement (13/12/2026) : n'importe quel pays du monde, nom français ou anglais, avec ou sans accents
@@ -2065,6 +2066,52 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok($rec['titres'] === ['Comptable'] && $recT && $recT[0] === 'Aide comptable' && in_array('Comptable général', $recT, true) && ! in_array('Chauffeur', $recT, true)
         && str_contains($rec['offers'][0]['match'], 'Correspond à votre métier : Comptable · À Lagos'), 'recommandées : métier du CV, offres de la ville du CV en premier, raison affichée (« Correspond à votre métier… · À Lagos »)');
     eq($E::recommended(78, 'NG')['titres'], [], 'recommandées : sans titre de poste dans un CV, rien (la page invite à le renseigner)');
+    ok(($rec['offers'][0]['score'] ?? 0) > ($rec['offers'][1]['score'] ?? 0), 'recommandées : score de correspondance (ville du CV + mots du profil), meilleure offre en premier');
+
+    // Profil tiré de TOUS les CV / portfolios (13/12/2026) : postes, compétences, pays
+    if (! $S::hasColumn('cv', 'competences')) { $S::table('cv', function ($t) { $t->longText('competences')->nullable(); }); }
+    \Illuminate\Support\Facades\DB::table('cv')->insert([
+        ['user_id' => 79, 'slug' => 'cv-p1', 'titre_poste' => '', 'localisation' => 'Cotonou, Bénin', 'competences' => json_encode([['nom' => 'Logistique'], ['nom' => 'Excel'], 'Gestion de stock']), 'created_at' => now(), 'updated_at' => now()],
+        ['user_id' => 79, 'slug' => 'cv-p2', 'titre_poste' => '', 'localisation' => '', 'competences' => json_encode(['Logistique', 'Transport']), 'created_at' => now(), 'updated_at' => now()],
+    ]);
+    $pr = $E::profile(79);
+    ok($pr['titres'] === [] && array_values($pr['competences'])[0] === 'Logistique' && in_array('Gestion de stock', $pr['competences'], true) && $pr['pays'] === 'BJ' && isset($pr['villes']['cotonou']),
+        'profil : compétences de tous les CV (la plus citée d\'abord), ville et pays (« Cotonou, Bénin » → BJ)');
+    \Illuminate\Support\Facades\DB::table('job_offers')->insert(['titre' => 'Responsable logistique', 'employeur' => 'Société L', 'lieu' => 'Cotonou', 'pays' => 'BJ', 'statut' => 'actif', 'empreinte' => sha1('lg1'), 'date_publication' => date('Y-m-d'), 'created_at' => now(), 'updated_at' => now()]);
+    $rp = $E::recommended(79, 'BJ');
+    ok(($rp['offers'][0]['titre'] ?? '') === 'Responsable logistique' && str_contains($rp['offers'][0]['match'], 'Correspond à votre compétence : Logistique · À Cotonou'),
+        'sans poste visé : les compétences du CV suffisent pour proposer des offres (« Correspond à votre compétence : Logistique · À Cotonou »)');
+
+    // Recherche sans résultat : suggestions (synonymes, mot principal)
+    $sg = $E::search('plombier chauffagiste', '', 'BJ');
+    ok($sg['total'] === 0 && in_array('plombier', $sg['suggestions'], true), 'recherche sans résultat : recherches proposées (« plombier » pour « plombier chauffagiste »)');
+    eq($E::search('', '', 'BJ')['suggestions'], [], 'pas de suggestion quand des offres s\'affichent');
+
+    // Pays du visiteur : en-tête pays de l'hébergeur / CDN
+    $rq = \Illuminate\Http\Request::create('/utilisateur/offres-emploi', 'GET', [], [], [], ['HTTP_CF_IPCOUNTRY' => 'SN', 'REMOTE_ADDR' => '10.0.0.1']);
+    eq([$E::visitorCountry($rq), $E::visitorCountry(\Illuminate\Http\Request::create('/', 'GET', [], [], [], ['REMOTE_ADDR' => '127.0.0.1']))], ['SN', null], 'pays du visiteur : en-tête CF-IPCountry ; adresse locale → inconnu');
+
+    // Listes directes des sites locaux (sans SerpApi) : site Drupal dont le <body> porte « one-sidebar sidebar-second »
+    $drupal = '<html><body class="html one-sidebar sidebar-second"><main><div class="page-search-jobs">'
+        . '<div class="card card-job"><div class="card-job-detail"><h3><a href="/offre-emploi-benin/televendeur-en-energie-zogbo-518699">Télévendeur en Energie - Zogbo</a></h3></div></div>'
+        . '<div class="card card-job"><div class="card-job-detail"><h3><a href="/offre-emploi-benin/gerant-hf-cotonou-517999">Gérant (H/F) - Cotonou</a></h3></div></div>'
+        . '<div class="card card-job"><div class="card-job-detail"><h3><a href="/offre-emploi-benin/appel-offres-fournitures-517000">Appel d\'offres fournitures</a></h3></div></div>'
+        . '</div></main></body></html>';
+    require_once $root . '/app/Support/Legacy/jobs.php';
+    eq(count(jobsItemsFromLinks($drupal, 'https://www.emploibenin.com/recherche-jobs-benin')), 3, 'liens d\'offres : la classe « sidebar » du <body> ne masque plus toute la page (sites Drupal : emploibenin, emploisenegal…)');
+    $GLOBALS['JOBS_HTTP_STUB'] = fn ($u) => ['body' => str_contains($u, 'emploibenin.com') ? $drupal : '', 'final_url' => $u, 'error' => ''];
+    $cd = new \ReflectionMethod($E, 'crawlDirect'); $cd->setAccessible(true);
+    $nb = $cd->invoke(null, '', '', 'BJ');
+    unset($GLOBALS['JOBS_HTTP_STUB']);
+    $tz = \Illuminate\Support\Facades\DB::table('job_offers')->where('lien_source', 'like', 'https://www.emploibenin.com/offre-emploi-benin/%')->pluck('titre')->all();
+    ok($nb === 2 && in_array('Télévendeur en Energie - Zogbo', $tz, true) && ! in_array('Appel d\'offres fournitures', $tz, true),
+        'listes directes : emploibenin.com lu sans SerpApi, offres reconnues à leur numéro d\'annonce, « appel d\'offres » écarté');
+    eq($cd->invoke(null, '', '', 'BJ'), 0, 'listes directes : aucun appel réseau réel pendant les tests');
+    eq([$E::listingTitle("Offres d'emploi Comptable"), $E::listingTitle('Comptabilité, gestion, ressources humaines'), $E::listingTitle('Comptable (H/F) - Cotonou'), $E::listingTitle('Assistant, comptable, caissier H/F')],
+        [true, true, false, false], 'pages de listes ou de catégories (anciennes données comprises) jamais affichées comme offres');
+    ok(str_contains($page, 'window.PH_JOBS_PROFIL') && str_contains($page, 'if (window.PH_JOBS_PROFIL) { reco(false); } else { run(); }') && str_contains($page, 'data-sugg')
+        && str_contains($page, 'JobSearchEngine::visitorCountry(request())') && str_contains($page, 'navigator.languages'),
+        'page : profil connu → « Pour vous » à l\'arrivée ; suggestions cliquables ; pays du profil, puis du visiteur, puis de la langue du navigateur');
     ok(str_contains($page, 'id="jsTabReco"') && str_contains($page, "API + 'recommandees?pays='") && str_contains($page, 'id="jsDom"') && str_contains($page, 'o.domaine !== domIn.value')
         && str_contains((string) file_get_contents($root . '/routes/web.php'), "offres/recommandees'"), 'page : onglet « Recommandées pour vous », filtre « Tous les domaines », route déclarée');
     // Clé du .env copiée en base (chiffrée) à l'ouverture de la page API, seulement si le service n'a aucune clé
