@@ -73,6 +73,17 @@ t('niveau invalide (80) : affichage sûr (3/5), une seule pastille active', odd.
 ev(`addCompetence({ nom: 'Vide' })`);
 t('niveau absent : 3/5 par défaut (comme avant)', d.querySelectorAll('#competenceSect .dyn-item')[2].querySelector('.lvl-num').textContent === '3/5');
 
+/* ---------- curseur à paliers nommés (13/12/2026) ---------- */
+{
+  const it = d.querySelector('#competenceSect .dyn-item');
+  const r = it.querySelector('.lvl-range');
+  t('curseur : présent (1 à 5, pas de 1) et à la valeur du niveau', r && r.min === '1' && r.max === '5' && r.step === '1' && r.value === it.querySelector('.level-btn.active').dataset.val);
+  t('curseur : 5 paliers nommés (Notions → Expert)', [...it.querySelectorAll('.lvl-tick')].map(x => x.textContent).join('|') === 'Notions|Débutant|Intermédiaire|Avancé|Expert');
+  r.value = '4'; r.dispatchEvent(new w.Event('input', { bubbles: true }));
+  t('curseur déplacé sur 4 : donnée « 4 », bouton actif, palier « Avancé » surligné', ev('competences[0].niveau') === '4' && it.querySelector('.level-btn.active').dataset.val === '4' && it.querySelector('.lvl-tick.on').textContent === 'Avancé' && r.getAttribute('aria-valuetext') === 'Avancé');
+  it.querySelector('.lvl-tick[data-val="2"]').click();
+  t('clic sur le palier « Débutant » : niveau 2, curseur suit', ev('competences[0].niveau') === '2' && r.value === '2');
+}
 /* ---------- logiciels ---------- */
 ev(`addProjet({ nom: 'Photoshop', niveau: '4' })`);
 const pj = d.querySelector('#projetSect .dyn-item');
@@ -115,6 +126,20 @@ sd.window.PHCvStudio.form.notify('level');
 setTimeout(() => {
   t('notify() émet form:changed (source « level »), appels rapprochés regroupés en un seul', evts.length === 1 && evts[0] === 'level');
   t('la page appelle notify() après un clic sur un segment (compétences et logiciels)', (view.match(/phNotifyStudio\('level'\)/g) || []).length === 2 && /PHCvStudio\.form\.notify\(source\)/.test(view));
+{
+  ev(`addLangue({ langue: 'Anglais', niveau: 'intermediaire' })`);
+  const li = [...d.querySelectorAll('#langueSect .dyn-item')].pop();
+  const r = li.querySelector('.lvl-range');
+  t('langue : curseur normé sur le Cadre européen (A1-A2, B1-B2, C1-C2, Bilingue, Natif)', [...li.querySelectorAll('.lvl-tick')].map(x => x.textContent).join('|') === 'A1-A2|B1-B2|C1-C2|Bilingue|Natif' && r.value === '2');
+  t('langue : légende « Intermédiaire (B1-B2) »', li.querySelector('.lvl-word').textContent === 'Intermédiaire (B1-B2)');
+  r.value = '3'; r.dispatchEvent(new w.Event('input', { bubbles: true }));
+  t('langue : curseur sur C1-C2 → valeur « avance » (même valeur qu\'avant pour les modèles)', li.querySelector('select[data-key="niveau"]').value === 'avance' && li.querySelector('.lvl-word').textContent === 'Avancé (C1-C2)');
+  li.querySelector('.lvl-chip[data-lang-level="personnalise"]').click();
+  t('langue : « Autre : je l\'écris » grise le curseur et ouvre le texte libre', li.querySelector('.lvl--lang').classList.contains('lvl--custom') && li.querySelector('select[data-key="niveau"]').value === 'personnalise');
+  li.querySelector('.lvl-tick[data-val="5"]').click();
+  t('langue : retour sur un palier (Natif) → texte libre quitté', li.querySelector('select[data-key="niveau"]').value === 'natif' && !li.querySelector('.lvl--lang').classList.contains('lvl--custom'));
+}
+
   console.log(`\n${ok} réussis, ${ko} échoués`);
   process.exit(ko ? 1 : 0);
 }, 250);

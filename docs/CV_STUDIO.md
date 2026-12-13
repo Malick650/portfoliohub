@@ -366,10 +366,10 @@ L'utilisateur ne saisit plus jamais le lien de son CV. `App\Support\Cv\CvSlug` l
 Tests : groupe « Lien public du CV » de `tests/cv-studio/run.php` (génération, unicité sur SQLite en mémoire, absence du champ).
 
 ## 25. Sélecteurs de niveau (compétences, logiciels, langues)
-* **Compétences et logiciels** : jauge de 5 segments (`phLevelHtml` / `phLevelPaint` dans `cv-editor.php`). Un clic sur *n* allume 1…*n* ; le mot (Notions · Débutant · Intermédiaire · Avancé · Expert) et la note (*n*/5) s'affichent dessous.
-  Contrat conservé pour la collecte des données : `.level-btn[data-val]` et `.level-btn.active`. Flèches du clavier ← → ; rôles `radiogroup` / `radio` ; segments de 46 px sur téléphone.
-* **Langues** : pastilles Débutant · Intermédiaire · Avancé · Bilingue · Natif · *Autre : je l'écris* (ce dernier affiche le champ texte libre). Le `<select data-key="niveau">` d'origine reste dans le DOM (masqué) : c'est lui qui porte la valeur.
-* Tests : `tests/cv-studio/js/levels.test.cjs` (jsdom, vrai code extrait de la vue), `tests/cv-studio/e2e/browser/levels.cjs` (Chrome 320/390/1280 px), groupe PHP « Sélecteurs de niveau ».
+* **Curseur à paliers nommés** (13/12/2026, à la place des boutons 1 à 5) : `<input type="range" class="lvl-range">` de 1 à 5, avec les noms des paliers dessous (`.lvl-tick`, cliquables).
+* **Compétences et logiciels** : Notions · Débutant · Intermédiaire · Avancé · Expert (`phLevelHtml` / `phLevelPaint` / `phLevelSlide` dans `cv-editor.php`). Les 5 `.level-btn[data-val]` restent dans le DOM, masqués : c'est le contrat lu par la collecte des données. Le curseur clique le bouton du niveau choisi. Sur un écran de moins de 420 px, seul le palier actif est nommé.
+* **Langues** : paliers normés sur le Cadre européen, A1-A2 · B1-B2 · C1-C2 · Bilingue · Natif, avec la légende « Intermédiaire (B1-B2) »… Les valeurs n'ont pas changé (`debutant` … `natif`) et les modèles de CV les affichent déjà ainsi. « Autre : je l'écris » reste une pastille : elle grise le curseur et affiche le texte libre. Le `<select data-key="niveau">` d'origine (masqué) porte la valeur (`phLangSlide` → `setLangLevel`).
+* **Logiciels** : le champ « Nom du logiciel » prend toute la largeur de la section.* Tests : `tests/cv-studio/js/levels.test.cjs` (jsdom, vrai code extrait de la vue), `tests/cv-studio/e2e/browser/levels.cjs` (Chrome 320/390/1280 px), groupe PHP « Sélecteurs de niveau ».
 
 ## 26. Page « Mes CV » : liste en 3 présentations, menu ⋮, partage
 **Fichiers** — balisage : `resources/views/user/partials/cv-list.php` (inclus par `cv-editor.php`) · styles : `public/css/cv-list.css` · comportement : `public/js/cv-studio/studio.list.js` · fenêtre « Partager » : composant partagé avec les lettres de motivation — balisage `resources/views/user/partials/share-modal.php`, comportement `public/js/share-modal.js` (`openCollabModal(type, id, nom)`), styles `.shr-*` / `.collab-*` dans `cv-list.css` § 7.
