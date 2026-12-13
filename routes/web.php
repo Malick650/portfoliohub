@@ -80,7 +80,9 @@ Route::get('/admin', function () {
 });
 
 // ── Espace utilisateur ─────────────────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'throttle:api'])->group(function () {
+// « visiteur » : sans compte, les pages CV / portfolio / lettres / offres ouvrent un compte visiteur (D-040) ;
+// « visiteur.limites » : un compte visiteur n'a accès qu'à App\Support\Visiteur::ALLOWED, le reste demande un vrai compte.
+Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->group(function () {
     Route::get('/utilisateur/dashboard', User\DashboardController::class)->name('dashboard');
     Route::get('/dashboard', fn () => redirect()->route('dashboard'));
 

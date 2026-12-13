@@ -8,6 +8,7 @@ use App\Models\Abonnement;
 use App\Models\User;
 use App\Support\Otp;
 use App\Support\OtpInput;
+use App\Support\Visiteur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Auth;
@@ -105,6 +106,25 @@ class RegisterController extends Controller
             return redirect()->route('login');
         }
 
+        $planId = (int) ($pending['plan'] ?? 0);
+
+        // Compte visiteur (D-040) : il DEVIENT le vrai compte (même identifiant) : CV, portfolios et lettres déjà créés restent en place.
+        $visitor = $request->user();
+        if (Visiteur::is($visitor)) {
+            Visiteur::upgrade($visitor, [
+                'fullname' => $pending['fullname'], 'email' => $pending['email'],
+                'username' => $this->uniqueUsername($pending['email']), 'password_hash' => $pending['password'],
+            ]);
+            $request->session()->forget('pending_register');
+            Auth::login($visitor, true);
+            $request->session()->regenerate();
+            if ($planId > 0 && (float) Abonnement::whereKey($planId)->value('prix') > 0) {
+                return redirect('/utilisateur/paiement/' . $planId);
+            }
+
+            return redirect()->intended(route('dashboard'));
+        }
+
         $plan = Abonnement::orderBy('prix')->first();
 
         $user = new User([
@@ -122,7 +142,6 @@ class RegisterController extends Controller
         $user->is_blocked = false;
         $user->save();
 
-        $planId = (int) ($pending['plan'] ?? 0);
         $request->session()->forget('pending_register');
         Auth::login($user);
         $request->session()->regenerate();
@@ -132,7 +151,7 @@ class RegisterController extends Controller
             return redirect('/utilisateur/paiement/' . $planId);
         }
 
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard'));
     }
 
     public function resend(Request $request)

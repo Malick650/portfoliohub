@@ -110,9 +110,9 @@ cohérente avec la structure des routes ; non recomptée une à une).
 | Version « live » des liens publics | `throttle:240,1` (hors `global`) | `GET /api/live/version` |
 | Formulaires publics des portfolios | `throttle:public-forms` (5 / 10 min / IP), **sans CSRF** | `POST /api/portfolio/contact`, `/newsletter` |
 | Webhook Moneroo | `throttle:120,1`, **sans CSRF** (signature HMAC) | `POST /webhooks/moneroo` |
-| Invités | `guest` + limiteurs `login`, `register`, `otp`, `forgot` | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/auth/{google|facebook}` |
+| Invités | `guest` (= `RedirectIfRealUser` : un compte visiteur peut s'inscrire ou se connecter, D-040) + limiteurs `login`, `register`, `otp`, `forgot` | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/auth/{google|facebook}` |
 | Déconnexion | `POST /logout` (CSRF) ; `GET /logout` ne déconnecte pas, redirige | |
-| Espace utilisateur | `auth` + `throttle:api` (120/min) ; certaines routes ajoutent un limiteur propre et `LimitRequestSize:<Ko>` | `/utilisateur/*`, `/api/utilisateur/*` |
+| Espace utilisateur | `visiteur` + `auth` + `visiteur.limites` + `throttle:api` (120/min) — sans compte, CV / portfolio / lettres / offres ouvrent un compte visiteur (D-040) ; certaines routes ajoutent un limiteur propre et `LimitRequestSize:<Ko>` | `/utilisateur/*`, `/api/utilisateur/*` |
 | Paiements | `throttle:payments` (10/min) | `/utilisateur/paiement/init`, `/api/utilisateur/payer/init`… |
 | Administration | `auth` + `admin` + `throttle:api` + `can.admin:<rubrique>` sur chaque route | `/admin/*`, `/api/admin/*` |
 
@@ -196,6 +196,9 @@ et neutralise les anciennes fonctions qui créaient des tables à l'exécution (
 | `MaintenanceMode` | web, en fin | si `settings.maintenance_mode = '1'` : page `pub_maintenance` (503) sauf admins, connexion, déconnexion, webhooks | ✅ |
 | `EnsureAdmin` | alias `admin` | réservé à `users.role = 0` ; **404** pour les autres ; expiration d'inactivité admin (`ADMIN_IDLE_SECONDS`, 7200 s) | ✅ |
 | `EnsureAdminPermission` | alias `can.admin:<rubrique>` | table `admin_permissions` : un admin **sans aucune ligne a tous les droits**, sinon il faut la rubrique ; 403 sinon | ✅ |
+| `StartVisitor` | alias `visiteur`, espace utilisateur (priorité : juste avant `auth`) | sans compte, en GET sur CV / portfolios / lettres / offres, navigateur ordinaire, ≤ 20 / h / IP : ouvre un compte visiteur (D-040) | ✅ |
+| `VisitorLimits` | alias `visiteur.limites`, espace utilisateur | compte visiteur : seules les actions de `Visiteur::ALLOWED` passent ; sinon 401 JSON `need_account` ou redirection vers l'inscription | ✅ |
+| `RedirectIfRealUser` | alias `guest` (remplace celui de Laravel) | renvoie un vrai compte connecté vers son espace, laisse un compte visiteur s'inscrire / se connecter ; `?next=` = retour après | ✅ |
 | `LimitRequestSize` | par route (`:<Ko>`) | 413 si `Content-Length` ou la taille réelle du corps dépasse la limite, avant décodage JSON | ✅ |
 
 ✅ Gestion des exceptions (`bootstrap/app.php`) : jeton CSRF expiré → JSON 419 pour les API, sinon retour au formulaire avec message (et déconnexion

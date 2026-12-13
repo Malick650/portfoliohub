@@ -29,10 +29,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'can.admin' => EnsureAdminPermission::class,
             'active' => EnsureAccountActive::class,
+            // Comptes visiteurs (D-040) : ouverture sans inscription, limites, pages de connexion ouvertes aux visiteurs
+            'visiteur' => \App\Http\Middleware\StartVisitor::class,
+            'visiteur.limites' => \App\Http\Middleware\VisitorLimits::class,
+            'guest' => \App\Http\Middleware\RedirectIfRealUser::class,
         ]);
 
         // Webhooks de paiement : authentifiés par signature HMAC, pas par jeton CSRF.
         $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*']);
+
+        // Laravel range « auth » avant les middlewares sans priorité : « visiteur » doit passer juste avant lui (D-040).
+        $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\StartVisitor::class);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

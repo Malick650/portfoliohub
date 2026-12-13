@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Abonnement;
 use App\Models\User;
+use App\Support\Visiteur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -123,8 +124,10 @@ class OAuthController extends Controller
             return redirect()->route('blocked');
         }
 
+        $visitor = Auth::user();   // compte visiteur en cours (D-040) : son travail passe sur ce compte
         Auth::login($user);
         $request->session()->regenerate();
+        Visiteur::adopt(Visiteur::is($visitor) ? $visitor : null, $user);
 
         return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('dashboard'));
     }

@@ -14,6 +14,7 @@ try {
                a.nom AS plan_nom
         FROM users u
         LEFT JOIN abonnements a ON a.id = u.plan
+        WHERE COALESCE(u.is_guest, 0) = 0   -- comptes visiteurs (D-040) : pas des utilisateurs inscrits
         ORDER BY u.created_at DESC LIMIT 200
     ");
     $users = $stmt->fetchAll(PDO::FETCH_ASSOC);

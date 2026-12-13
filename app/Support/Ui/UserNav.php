@@ -99,6 +99,7 @@ final class UserNav
 
         return [
             'base' => $base,
+            'guest' => \App\Support\Visiteur::enabled() && \App\Support\Visiteur::is(function_exists('auth') ? auth()->user() : null),   // compte visiteur (D-040)
             'appName' => self::firstString($vars, ['dynamicAppName']) ?: (defined('APP_NAME') ? (string) APP_NAME : 'PortfolioHub'),
             'active' => $active,
             'user' => ['name' => $name, 'email' => $email, 'initials' => $initials, 'avatar' => self::avatarUrl(self::firstString($vars, ['user_avatar_url', 'avatar']), $base)],
