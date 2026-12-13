@@ -947,7 +947,7 @@ function jobsGuessLieu(string $text): ?string
 }
 
 /** Téléchargement d'une URL (flux ou page). Retourne ['body'=>?string,'final_url'=>string,'error'=>string]. */
-function jobsHttpGet(string $url): array
+function jobsHttpGet(string $url, int $timeout = 25): array
 {
     if (!empty($GLOBALS['JOBS_HTTP_STUB']) && is_callable($GLOBALS['JOBS_HTTP_STUB'])) {
         return ($GLOBALS['JOBS_HTTP_STUB'])($url);
@@ -956,7 +956,7 @@ function jobsHttpGet(string $url): array
     if (!preg_match('#^https?://#i', $url)) { $out['error'] = 'URL invalide.'; return $out; }
     require_once app_path('Support/Legacy/video_embed.php'); // fournit pf_safe_fetch (IP publiques uniquement, redirections revalidées)
     $accept = 'text/html,application/xhtml+xml,application/rss+xml,application/atom+xml,application/xml;q=0.9,*/*;q=0.8';
-    $r = pf_safe_fetch($url, 25, 3000000, 'PortfolioHub-JobFeed/1.0', ['Accept: ' . $accept, 'Accept-Language: fr,en;q=0.8'], 4);
+    $r = pf_safe_fetch($url, $timeout, 3000000, 'PortfolioHub-JobFeed/1.0', ['Accept: ' . $accept, 'Accept-Language: fr,en;q=0.8'], 4);
     if ($r['url'] !== '') $out['final_url'] = $r['url'];
     if ($r['body'] === '' || $r['body'] === null) { $out['error'] = 'Téléchargement impossible (adresse refusée ou site injoignable).'; }
     else $out['body'] = $r['body'];

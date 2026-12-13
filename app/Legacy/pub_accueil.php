@@ -1205,6 +1205,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .home-job-modal h3 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; margin-bottom: 8px; }
         .home-job-modal p { color: var(--text-muted); font-size: .92rem; line-height: 1.6; margin-bottom: 18px; }
         .home-job-modal-actions { display: flex; flex-direction: column; gap: 10px; }
+        @media (min-width: 641px) { .home-job-modal-actions { flex-direction: row; } .home-job-modal-actions .btn { flex: 1 1 0; justify-content: center; white-space: nowrap; } }
         .home-job-modal-close { background: none; border: none; color: var(--text-light); font-size: .85rem; margin-top: 12px; cursor: pointer; }
         @media (max-width: 900px) { .home-jobs-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 600px) { .home-jobs-grid { grid-template-columns: 1fr; } .home-jobs-head .btn { width: 100%; justify-content: center; } }

@@ -1052,6 +1052,9 @@ img { max-width: 100%; }
  font-size: .8rem; font-weight: 600; color: #c026d3; margin-bottom: 20px;
 }
 .upgrade-tpl-actions { display: flex; flex-direction: column; gap: 10px; }
+/* Ordinateur (13/12/2026) : fenêtre centrée et boutons sur une seule ligne, au lieu d'une feuille pleine largeur aux boutons empilés */
+@media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px;border-radius:16px;margin:auto;padding:30px 28px}.upgrade-tpl-modal::before,.save-modal::before{display:none}.upgrade-tpl-actions,.save-modal-actions{flex-direction:row;flex-wrap:nowrap;align-items:center}.upgrade-tpl-modal .upgrade-tpl-actions>*,.save-modal .save-modal-actions>*{flex:1 1 auto;width:auto;min-width:0;white-space:nowrap;margin:0!important}}
+
 .btn-upgrade-now {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
  padding: 14px 20px; border-radius:6px; background: #f093fb;
