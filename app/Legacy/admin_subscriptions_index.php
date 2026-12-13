@@ -44,7 +44,7 @@ if (!empty($abonnements)) {
             border-radius: var(--radius); overflow: hidden;
             transition: transform .2s, box-shadow .2s; position: relative;
         }
-        .plan-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .plan-card:hover { transform:none; box-shadow: var(--shadow-md); }
 
         .plan-card-top {
             padding: 22px 22px 18px;
@@ -54,9 +54,9 @@ if (!empty($abonnements)) {
         .plan-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
         .plan-icon {
             width: 46px; height: 46px; border-radius: 12px;
-            background: #6D28D9;
+            background: #1230d6;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 6px 16px rgba(109,40,217,.3);
+            box-shadow:0 1px 2px rgba(16,24,40,.08);
         }
         .plan-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .plan-actions { display: flex; gap: 6px; }
@@ -82,7 +82,7 @@ if (!empty($abonnements)) {
         .plan-free-badge {
             display: inline-flex; align-items: center; gap: 5px;
             background: var(--success-soft); color: var(--success);
-            font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 50px;
+            font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius:8px;
         }
 
         .plan-card-bottom { padding: 16px 22px; }
@@ -155,8 +155,8 @@ if (!empty($abonnements)) {
             margin: 6px 0 18px;
         }
         .form-section-title {
-            font-size: 10.5px; font-weight: 800; letter-spacing: 1.5px;
-            text-transform: uppercase; color: var(--text-3);
+            font-size: 10.5px; font-weight: 800; letter-spacing:0;
+            text-transform:none; color: var(--text-3);
             margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
         }
         .form-section-title svg { width: 13px; height: 13px; stroke: var(--warning); fill: none; stroke-width: 2.5; }
@@ -166,7 +166,7 @@ if (!empty($abonnements)) {
         .form-group.full { grid-column: 1 / -1; }
         .form-label {
             display: block; font-size: 12px; font-weight: 700;
-            color: var(--text-2); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 7px;
+            color: var(--text-2); text-transform:none; letter-spacing:0; margin-bottom: 7px;
         }
         .form-label span { color: var(--danger); margin-left: 2px; }
         .form-control {
@@ -175,7 +175,7 @@ if (!empty($abonnements)) {
             font-family: var(--font-body); font-size: 14px; color: var(--text);
             background: var(--bg); transition: all .18s; outline: none;
         }
-        .form-control:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
+        .form-control:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(23,61,255,.12); }
         .form-control.warning-focus:focus { border-color: var(--warning); box-shadow: 0 0 0 3px rgba(248,150,30,.12); }
         textarea.form-control { resize: vertical; min-height: 80px; }
         .form-hint { font-size: 11px; color: var(--text-3); margin-top: 5px; }
@@ -202,12 +202,12 @@ if (!empty($abonnements)) {
         .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
         .btn-save {
             padding: 10px 24px; border-radius: var(--radius-sm); border: none;
-            background: #6D28D9; color: #fff;
+            background: #1230d6; color: #fff;
             font-family: var(--font-body); font-size: 13px; font-weight: 700;
-            cursor: pointer; transition: all .2s; box-shadow: 0 4px 14px rgba(109,40,217,.35);
+            cursor: pointer; transition: all .2s; box-shadow:0 1px 2px rgba(16,24,40,.08);
             display: flex; align-items: center; gap: 7px;
         }
-        .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(109,40,217,.45); }
+        .btn-save:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
         .btn-save:disabled { opacity: .6; cursor: not-allowed; transform: none; }
         .btn-save svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
 
@@ -336,8 +336,8 @@ if (!empty($abonnements)) {
 }
 .ppb-icon {
     width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
-    background: #6D28D9; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 14px rgba(109,40,217,.3);
+    background: #1230d6; display: flex; align-items: center; justify-content: center;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 .ppb-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
 .ppb-info { flex: 1; min-width: 180px; }
@@ -359,12 +359,12 @@ if (!empty($abonnements)) {
 }
 .btn-ppb-save {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 18px; background: #6D28D9; color: #fff;
+    padding: 9px 18px; background: #1230d6; color: #fff;
     border: none; border-radius: var(--radius-sm); font-family: var(--font-body);
     font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
-    white-space: nowrap; box-shadow: 0 4px 14px rgba(109,40,217,.35);
+    white-space: nowrap; box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
-.btn-ppb-save:hover { background: #5B21B6; box-shadow: 0 6px 20px rgba(109,40,217,.45); }
+.btn-ppb-save:hover { background: #5B21B6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-ppb-save:disabled { opacity: .6; pointer-events: none; }
 .btn-ppb-save svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
 @media(max-width:768px){
@@ -375,11 +375,11 @@ if (!empty($abonnements)) {
 @media(max-width:600px){.price-group{flex-direction:column} .plan-actions{flex-direction:column}}
 
 /* ── Overrides couleur violet pour cohérence avec dashboard ── */
-.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:#6D28D9 !important;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:#1230d6 !important;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text)}
 .plan-meta-item svg{stroke:var(--accent) !important}
 .plan-meta-item.portfolio-price strong{color:var(--accent) !important}
-.plan-free-badge{background:rgba(109,40,217,.12);color:#6D28D9;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;display:inline-block}
+.plan-free-badge{background:rgba(109,40,217,.12);color:#1230d6;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:8px;font-size:13px;font-weight:700;display:inline-block}
 </style>
 </head>
 <body>
@@ -392,7 +392,7 @@ if (!empty($abonnements)) {
         <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;font-style:italic;color:var(--text)">Abonnements</div>
         <div style="font-size:12px;color:var(--text-3);margin-top:3px">Gérez les plans d'abonnement et leurs tarifs</div>
     </div>
-    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#6D28D9;color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
+    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#1230d6;color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
         <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nouvel abonnement
     </button>
@@ -460,7 +460,7 @@ if (!empty($abonnements)) {
                         min="0" step="0.01" placeholder="500.00">
                     <span class="ppb-devise-badge"><?= htmlspecialchars($deviseGlobale) ?></span>
                 </div>
-                <button class="btn-ppb-save" id="cvPriceBtn" onclick="saveCvPrice()" style="background:#6D28D9">
+                <button class="btn-ppb-save" id="cvPriceBtn" onclick="saveCvPrice()" style="background:#1230d6">
                     <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Appliquer à tous
                 </button>

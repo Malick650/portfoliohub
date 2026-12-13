@@ -520,12 +520,12 @@ class JobSearchEngine
             if ($res['stale']) {
                 $stale[] = $t;
             }
-            $add($res['offers'], 'Correspond à votre métier : ' . $t);
+            $add($res['offers'], 'Correspond au métier de ' . $t);
         }
         // compétences : complètent quand les postes visés ramènent peu d'offres
         if (count($byId) < 20) {
             foreach (array_slice($competences, 0, 6) as $c) {
-                $add(self::search($c, '', $pays, 1, $userId)['offers'], 'Correspond à votre compétence : ' . $c);
+                $add(self::search($c, '', $pays, 1, $userId)['offers'], 'Correspond à la compétence ' . $c);
             }
         }
         $keys = [];
@@ -548,7 +548,7 @@ class JobSearchEngine
                 }
             }
             $o['match'] = $o['_why'] . ($ville !== '' ? ' · À ' . $ville : '');
-            $o['score'] = min(99, 40 + 15 * $hits + ($ville !== '' ? 15 : 0) + (str_starts_with($o['_why'], 'Correspond à votre métier') ? 10 : 0));
+            $o['score'] = min(99, 40 + 15 * $hits + ($ville !== '' ? 15 : 0) + (str_starts_with($o['_why'], 'Correspond au métier de') ? 10 : 0));
             unset($o['_why']);
             $offers[] = $o;
         }
@@ -764,6 +764,13 @@ class JobSearchEngine
         if (self::isErrorPage($desc)) {
             $r->description = $desc = '';
         }
+        $net = (string) ($r->employeur ?? '');
+        if (in_array($net, ['LinkedIn', 'Facebook'], true)) {   // offres réseaux enregistrées avant le 13/12/2026 : auteur / lieu relus dans l'intitulé
+            [$t2, $e2, $l2] = self::socialFields(['title' => (string) $r->titre, 'link' => $link], $net);
+            $r->titre = $t2 !== '' ? $t2 : $r->titre;
+            $r->employeur = $e2;
+            $r->lieu = ($r->lieu ?? '') !== '' ? $r->lieu : $l2;
+        }
 
         return [
             'id' => (int) $r->id, 'titre' => (string) $r->titre, 'employeur' => (string) ($r->employeur ?? ''),
@@ -774,6 +781,9 @@ class JobSearchEngine
             'publie' => (string) ($r->date_publication ?: substr((string) $r->created_at, 0, 10)), 'saved' => $saved,
             'pays' => ($r->pays ?? '') !== '' ? self::countryName((string) $r->pays) : '',
             'domaine' => self::domainOf((string) $r->titre, $desc),
+            'infos' => self::facts((string) $r->titre . ' ' . $desc),
+            'reseau' => in_array((string) ($r->origine ?? ''), ['linkedin', 'facebook'], true) || self::isSocialLink($link)
+                ? (str_contains($link, 'facebook.com') ? 'Facebook' : 'LinkedIn') : '',
         ];
     }
 
@@ -1039,6 +1049,10 @@ class JobSearchEngine
     {
         $link = (string) ($res['link'] ?? '');
         $title = trim(preg_replace('/\s*[|\-–]\s*[^|\-–]{2,40}$/u', '', (string) ($res['title'] ?? '')) ?? '');
+        if (in_array($origine, ['linkedin', 'facebook'], true)) {
+            [$title, $employeur, $lieu2, $res['snippet']] = self::socialFields($res, $employeur);
+            $lieu = $lieu2 !== '' ? $lieu2 : $lieu;
+        }
         if ($title === '' || ! preg_match('#^https?://#i', $link) || self::notAnOffer($title)) {
             return false;
         }
@@ -1056,6 +1070,87 @@ class JobSearchEngine
         ]);
 
         return true;
+    }
+
+    /**
+     * Publication LinkedIn / Facebook trouvée par Google : on en tire le plus possible (13/12/2026), car la page elle-même
+     * n'est pas lisible sans connexion. Intitulé, auteur ou entreprise, lieu, puis texte enrichi : extrait complet,
+     * extraits supplémentaires (rich snippet, liens annexes), date de publication.
+     *
+     * @return array{0:string,1:string,2:string,3:string} titre, employeur, lieu, description
+     */
+    public static function socialFields(array $res, string $net): array
+    {
+        $raw = trim((string) ($res['title'] ?? ''));
+        $raw = trim((string) preg_replace('/\s*[|·]\s*(LinkedIn|Facebook)\s*$/i', '', $raw));
+        $link = (string) ($res['link'] ?? '');
+        $titre = $raw;
+        $emp = '';
+        $lieu = '';
+        if (preg_match('/^(.{2,80}?)\s+(?:is\s+)?(?:hiring|recrute(?:\s+(?:un|une|des))?)\s*:?\s+(.{3,120}?)(?:\s+(?:in|à|a)\s+(.{2,80}))?$/iu', $raw, $m)) {
+            [$emp, $titre, $lieu] = [trim($m[1]), trim($m[2]), trim($m[3] ?? '')];   // « Acme hiring Comptable in Cotonou »
+        } elseif (preg_match('/^(.{2,80}?)\s+(?:on|sur)\s+LinkedIn\s*:\s*(.+)$/iu', $raw, $m)) {
+            [$emp, $titre] = [trim($m[1]), trim($m[2], " \"«»")];   // « Awa K. on LinkedIn: Nous recrutons… »
+        } elseif (preg_match('/^(.{3,120}?)\s+[-–]\s+(.{2,80}?)\s+[-–]\s+(.{2,80})$/u', $raw, $m)) {
+            [$titre, $emp, $lieu] = [trim($m[1]), trim($m[2]), trim($m[3])];   // « Comptable - Acme - Cotonou »
+        }
+        if ($emp === '' && preg_match('#linkedin\.com/posts/([a-z0-9\-]+?)_#i', $link, $m)) {
+            $emp = ucwords(str_replace('-', ' ', preg_replace('/-[a-z0-9]{6,}$/i', '', $m[1])));
+        }
+        if ($emp === '' && preg_match('#facebook\.com/(?:groups/)?([A-Za-z0-9.\-]{3,60})#', $link, $m) && ! preg_match('/^(groups|permalink|story|photo|watch|share|p|events|profile)/i', $m[1])) {
+            $emp = ucwords(str_replace(['.', '-'], ' ', $m[1]));
+        }
+        $titre = mb_substr(trim($titre, " .:-–|\"«»"), 0, 200);
+        $titre = mb_strtoupper(mb_substr($titre, 0, 1)) . mb_substr($titre, 1);
+        $parts = [];
+        $snip = trim((string) ($res['snippet'] ?? ''));
+        if ($snip !== '') {
+            $parts[] = $snip;
+        }
+        foreach ((array) ($res['rich_snippet']['top']['extensions'] ?? []) as $x) {
+            if (is_string($x) && $x !== '' && ! str_contains($snip, $x)) {
+                $parts[] = $x;
+            }
+        }
+        foreach ((array) ($res['sitelinks']['inline'] ?? []) as $s) {
+            if (! empty($s['title']) && ! str_contains($snip, (string) $s['title'])) {
+                $parts[] = (string) $s['title'];
+            }
+        }
+        $txt = implode("\n\n", array_unique($parts));
+
+        return [$titre !== '' ? $titre : $raw, $emp !== '' ? mb_substr($emp, 0, 120) : $net, $lieu, $txt];
+    }
+
+    /**
+     * Informations utiles repérées dans le texte d'une offre (toutes sources) : contrat, date limite, e-mails, téléphones,
+     * salaire. Affichées en fiche en tête de la fenêtre de l'offre.
+     *
+     * @return array<string,string|list<string>>
+     */
+    public static function facts(string $text): array
+    {
+        $f = [];
+        if (preg_match('/\b(CDI|CDD|stage|alternance|freelance|intérim|interim|temps partiel|temps plein|full[- ]time|part[- ]time|internship|consultance|bénévolat)\b/iu', $text, $m)) {
+            $f['contrat'] = in_array(mb_strtoupper($m[1]), ['CDI', 'CDD'], true) ? mb_strtoupper($m[1]) : ucfirst(mb_strtolower($m[1]));
+        }
+        if (preg_match('/(?:date\s+limite|deadline|avant\s+le|au\s+plus\s+tard\s+le|clôture)\s*(?:de\s+dépôt|des\s+candidatures)?\s*:?\s*((?:\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})|(?:\d{1,2}(?:er)?\s+[a-zéû]+\s+\d{4}))/iu', $text, $m)) {
+            $f['limite'] = $m[1];
+        }
+        if (preg_match('/(\d[\d\s.,]{2,}\s?(?:FCFA|F\s?CFA|XOF|XAF|€|EUR|\$|USD|MAD|DH|DZD|TND|GNF|CDF)(?:\s*(?:\/|par)\s*(?:mois|an|month|year))?)/iu', $text, $m)) {
+            $f['salaire'] = trim($m[1]);
+        }
+        if (preg_match_all('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', $text, $m)) {
+            $f['emails'] = array_values(array_unique(array_map('strtolower', $m[0])));
+        }
+        if (preg_match_all('/(?<![\d])(\+?\d{3}[\s.]?)?(?:\d{2}[\s.]?){3,4}\d{2}(?![\d])/', $text, $m)) {
+            $f['tels'] = array_values(array_unique(array_filter(array_map(fn ($t) => trim($t), $m[0]), fn ($t) => strlen(preg_replace('/\D/', '', $t)) >= 8 && ! preg_match('/^\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4}$/', $t))));
+            if (! $f['tels']) {
+                unset($f['tels']);
+            }
+        }
+
+        return $f;
     }
 
     /**

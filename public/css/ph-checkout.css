@@ -18,7 +18,7 @@
 .ph-steps li.is-done::before{content:"✓";background:var(--success,#06d6a0);border-color:transparent;color:#fff}
 .ph-steps li.is-done::after{background:var(--success,#06d6a0)}
 .ph-steps li.is-current{color:var(--text,#1a1a2c)}
-.ph-steps li.is-current::before{background:var(--grad,var(--primary,#667eea));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(102,126,234,.35)}
+.ph-steps li.is-current::before{background:var(--grad,var(--primary,#173dff));border-color:transparent;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 
 /* ── Récapitulatif de la commande : carte de l'élément ───────────────── */
 .portfolio-card,.plan-recap-card{border-radius:var(--radius,18px)}
@@ -26,8 +26,8 @@
 .pf-price{letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 
 /* ── Récapitulatif façon reçu : libellé à gauche, montant à droite ───── */
-.price-summary{position:relative;background:var(--surface,#fff);border:1.5px dashed rgba(102,126,234,.35);border-radius:var(--radius-sm,12px);padding:18px 22px}
-.price-summary-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3,#94a3b8)}
+.price-summary{position:relative;background:var(--surface,#fff);border:1.5px dashed rgba(23,61,255,.35);border-radius:var(--radius-sm,12px);padding:18px 22px}
+.price-summary-label{font-size:.78rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--text-3,#94a3b8)}
 .price-summary-amount{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:1.75rem;line-height:1.1}
 .price-summary-amount small{font-weight:600;letter-spacing:0;margin-left:2px}
 
@@ -40,10 +40,10 @@
 
 /* ── Bouton de paiement ──────────────────────────────────────────────── */
 .btn-pay{width:100%;max-width:440px;min-height:54px;padding:14px 28px;border-radius:14px;font-size:1rem;font-weight:700;letter-spacing:-.01em;
-  box-shadow:0 8px 22px rgba(102,126,234,.35);transition:transform .18s,box-shadow .18s,filter .18s}
-.btn-pay:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(102,126,234,.45);filter:brightness(1.03)}
-.btn-pay:active{transform:translateY(0);box-shadow:0 5px 14px rgba(102,126,234,.35)}
-.btn-pay:focus-visible{outline:3px solid rgba(102,126,234,.45);outline-offset:3px}
+  box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .18s,box-shadow .18s,filter .18s}
+.btn-pay:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08);filter:brightness(1.03)}
+.btn-pay:active{transform:translateY(0);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-pay:focus-visible{outline:3px solid rgba(23,61,255,.45);outline-offset:3px}
 .btn-pay:disabled{filter:grayscale(.2)}
 .btn-pay[disabled]::after{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:phspin .7s linear infinite}
 @keyframes phspin{to{transform:rotate(360deg)}}
@@ -61,8 +61,8 @@
 .pay-wait-sub{font-size:.88rem;line-height:1.6}
 .pay-wait-actions{width:100%}
 .pay-wait-actions .btn-sm{flex:1 1 150px;min-height:44px;border-radius:12px;font-weight:600;transition:all .18s}
-.pay-wait-actions .btn-sm:hover{border-color:var(--primary,#667eea);color:var(--primary,#667eea)}
-.pay-wait-actions .btn-sm.primary{box-shadow:0 6px 16px rgba(102,126,234,.3)}
+.pay-wait-actions .btn-sm:hover{border-color:var(--primary,#173dff);color:var(--primary,#173dff)}
+.pay-wait-actions .btn-sm.primary{box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .pay-wait-actions .btn-sm.primary:hover{color:#fff;filter:brightness(1.05)}
 
 /* ── Fenêtre de résultat ─────────────────────────────────────────────── */

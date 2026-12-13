@@ -18,8 +18,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --text: #1A1916;
             --text-muted: #6B6860;
             --text-light: #9E9C98;
-            --accent: #6D28D9;
-            --accent-2: #7C3AED;
+            --accent: #1230d6;
+            --accent-2: #173dff;
             --accent-glow: rgba(109, 40, 217, .2);
             --border: rgba(0, 0, 0, .08);
             --error: #DC2626;
@@ -136,7 +136,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             justify-content: center;
             gap: 8px;
             padding: 9px 18px;
-            border-radius: 50px;
+            border-radius:8px;
             font-family: var(--font-body);
             font-weight: 500;
             font-size: .85rem;
@@ -151,7 +151,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .btn-primary:hover {
             background: var(--accent-2);
-            transform: translateY(-1px);
+            transform:none;
             box-shadow: 0 8px 24px var(--accent-glow);
         }
         .btn-outline {
@@ -271,8 +271,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-tagline p {
             font-size: .78rem;
             font-weight: 600;
-            letter-spacing: .1em;
-            text-transform: uppercase;
+            letter-spacing:0;
+            text-transform:none;
             color: rgba(180, 147, 255, .7);
             margin-bottom: 12px;
         }
@@ -402,7 +402,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .card-line.accent { background: rgba(109, 40, 217, .5); width: 60%; }
         .card-line.w-80 { width: 80%; } .card-line.w-50 { width: 50%; } .card-line.w-70 { width: 70%; }
         .card-tags { display: flex; gap: 6px; margin-top: 12px; }
-        .card-tag { padding: 3px 10px; border-radius: 50px; font-size: .63rem; font-weight: 600; background: rgba(109, 40, 217, .3); color: rgba(180, 147, 255, 1); border: 1px solid rgba(109, 40, 217, .4); }
+        .card-tag { padding: 3px 10px; border-radius:8px; font-size: .63rem; font-weight: 600; background: rgba(109, 40, 217, .3); color: rgba(180, 147, 255, 1); border: 1px solid rgba(109, 40, 217, .4); }
 
         /* Quote */
         .panel-quote { position: relative; z-index: 1; }
@@ -428,7 +428,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-container { width: 100%; max-width: 420px; }
 
         .form-header { margin-bottom: 32px; }
-        .form-eyebrow { font-size: .73rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+        .form-eyebrow { font-size: .73rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
         .form-title { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
         .form-title em { font-style: italic; color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); line-height: 1.6; }
@@ -494,7 +494,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: var(--accent);
             color: #fff;
             border: none;
-            border-radius: 50px;
+            border-radius:8px;
             font-family: var(--font-body);
             font-size: .95rem;
             font-weight: 600;
@@ -503,7 +503,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             transition: var(--transition);
             position: relative; overflow: hidden;
         }
-        .btn-submit:hover { background: var(--accent-2); transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-glow); }
+        .btn-submit:hover { background: var(--accent-2); transform:none; box-shadow: 0 8px 24px var(--accent-glow); }
         .btn-submit:active { transform: translateY(0); }
         .btn-submit.loading .btn-text { opacity: 0; }
         .btn-submit .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
@@ -527,7 +527,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: var(--text); cursor: pointer;
             transition: var(--transition);
         }
-        .btn-social:hover { border-color: rgba(109,40,217,.3); background: #fff; transform: translateY(-1px); }
+        .btn-social:hover { border-color: rgba(109,40,217,.3); background: #fff; transform:none; }
 
         .register-link { text-align: center; margin-top: 24px; font-size: .83rem; color: var(--text-muted); }
         .register-link a { color: var(--accent); font-weight: 600; }
@@ -750,7 +750,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <div class="preview-area">
             <div class="preview-stack">
                 <div class="preview-card">
-                    <div class="card-avatar" style="background:#6D28D9;"></div>
+                    <div class="card-avatar" style="background:#1230d6;"></div>
                     <div class="card-line accent"></div>
                     <div class="card-line w-80"></div>
                     <div class="card-line w-50"></div>
@@ -837,7 +837,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <div class="mpb-inner">
                     <div class="mpb-cards">
                         <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#6D28D9;"></div>
+                            <div class="mpb-dot" style="background:#1230d6;"></div>
                             <div class="mpb-line a"></div>
                             <div class="mpb-line b"></div>
                             <div class="mpb-line c"></div>
@@ -964,10 +964,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <a href="<?= BASE_PATH ?>/register">Créer un compte gratuit →</a>
             </p>
 
-            <div style="margin-top:20px;padding:14px 16px;background:rgba(102,126,234,.07);border:1px solid rgba(102,126,234,.15);border-radius:14px;text-align:center">
+            <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
               <div style="font-size:.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir la communauté</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Des centaines de portfolios professionnels vous attendent. Likez, inspirez-vous, rejoignez la communauté !</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#667eea;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(102,126,234,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Explorer le Réseau Social
               </a>

@@ -103,8 +103,8 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
     <?php /* Bosse lumineuse (viewBox 140 × 60 étirée à 1,4 onglet) : épaules en S arrondies de 50 unités (tangentes horizontales aux deux bouts), sommet doux de 40, trait de 2 px constant. Se lit : pied gauche → montée → sommet → descente → pied droit. */ ?>
     <span class="phs-arch" aria-hidden="true"><svg viewBox="0 0 140 60" preserveAspectRatio="none" focusable="false">
         <defs>
-            <linearGradient id="phsArchStroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="140" y2="0"><stop offset="0" stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient>
-            <linearGradient id="phsArchFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#667eea" stop-opacity=".16"/><stop offset="1" stop-color="#764ba2" stop-opacity="0"/></linearGradient>
+            <linearGradient id="phsArchStroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="140" y2="0"><stop offset="0" stop-color="#173dff"/><stop offset="1" stop-color="#1230d6"/></linearGradient>
+            <linearGradient id="phsArchFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173dff" stop-opacity=".16"/><stop offset="1" stop-color="#1230d6" stop-opacity="0"/></linearGradient>
         </defs>
         <path d="M0 59C24 59 25 2 50 2H90C115 2 116 59 140 59Z" fill="url(#phsArchFill)"/>
         <path d="M0 59C24 59 25 2 50 2H90C115 2 116 59 140 59" fill="none" stroke="url(#phsArchStroke)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>

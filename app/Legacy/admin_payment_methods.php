@@ -55,16 +55,16 @@ $hasSandbox = !empty(array_filter($paymentMethods, fn($m) => strtolower($m['mode
 /* Methods table */
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:400px}
-th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
 td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(67,97,238,.02)}
+tr:hover td{background:rgba(23,61,255,.02)}
 .method-name{font-weight:700;color:var(--text)}
-.mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:50px}
+.mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:8px}
 .mode-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .mode-badge.sandbox{background:var(--warning-soft);color:var(--warning)}
 .mode-badge.live{background:var(--success-soft);color:var(--success)}
-.status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:50px}
+.status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px}
 .status-badge.active{background:var(--success-soft);color:var(--success)}
 .status-badge.inactive{background:var(--danger-soft);color:var(--danger)}
 .action-btns{display:flex;gap:6px}
@@ -111,12 +111,12 @@ tr:hover td{background:rgba(67,97,238,.02)}
 .sandbox-info-sub{font-size:12px;color:var(--text-3);margin-top:1px}
 .sandbox-numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .sandbox-number-card{background:var(--surface);border:1px solid rgba(248,150,30,.2);border-radius:var(--radius);padding:20px;transition:all .25s}
-.sandbox-number-card:hover{transform:translateY(-2px);box-shadow:0 4px 24px rgba(248,150,30,.15)}
-.sn-provider{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin-bottom:7px}
+.sandbox-number-card:hover{transform:none;box-shadow:0 4px 24px rgba(248,150,30,.15)}
+.sn-provider{font-size:.72rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--text-3);margin-bottom:7px}
 .sn-number{font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);letter-spacing:1px;margin-bottom:4px;cursor:pointer;transition:color .18s;line-height:1}
 .sn-number:hover{color:var(--warning)}
 .sn-desc{font-size:11.5px;color:var(--text-3)}
-.sn-copy{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:50px;background:var(--warning-soft);color:var(--warning);cursor:pointer;border:none;margin-top:8px;font-family:var(--font-body);transition:all .18s}
+.sn-copy{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--warning-soft);color:var(--warning);cursor:pointer;border:none;margin-top:8px;font-family:var(--font-body);transition:all .18s}
 .sn-copy:hover{background:var(--warning);color:#fff}
 
 /* Edit modal */
@@ -132,7 +132,7 @@ tr:hover td{background:rgba(67,97,238,.02)}
 .emodal-body{padding:18px 22px}
 
 /* Bouton Ajouter flottant pour mobile */
-.fab-add{display:none;position:fixed;bottom:24px;right:24px;z-index:9000;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;box-shadow:0 6px 20px rgba(67,97,238,.45);cursor:pointer;align-items:center;justify-content:center;transition:transform .18s}
+.fab-add{display:none;position:fixed;bottom:24px;right:24px;z-index:9000;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;box-shadow:0 1px 2px rgba(16,24,40,.08);cursor:pointer;align-items:center;justify-content:center;transition:transform .18s}
 .fab-add:hover{transform:scale(1.08)}
 .fab-add svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.5}
 /* Add modal */

@@ -3,7 +3,7 @@
  *  MINIATURE DE LETTRE — feuille A4 stylisée, une structure par modèle
  * ───────────────────────────────────────────────────────────────────────────
  *  Utilisée par la liste « Mes lettres » (mode Grille) et par le choix du modèle dans l'éditeur : on reconnaît le modèle sans ouvrir la lettre.
- *  Markup : <span class="lts" data-tpl="classique|moderne|elegant|minimal|bandeau" style="--lt-accent:#667eea">
+ *  Markup : <span class="lts" data-tpl="classique|moderne|elegant|minimal|bandeau" style="--lt-accent:#173dff">
  *             <span class="lts-doc"><span class="lts-head"><i></i><i></i></span><span class="lts-to"><i></i><i></i></span>
  *             <span class="lts-txt"><i></i>×7</span><span class="lts-sig"><i></i></span></span></span>
  *  L'élément .lts doit être positionné (position: relative / absolute), avoir une taille et masquer ce qui dépasse (overflow: hidden) ; la couleur vient de --lt-accent (déjà validée côté serveur).

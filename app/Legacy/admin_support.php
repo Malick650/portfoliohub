@@ -62,16 +62,16 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
         $supportUrl = $appUrl . $basePath . '/utilisateur/support';
 
         $time = date('d/m/Y à H:i');
-        $msgHtml = '<div style="background:#f4f3ff;border-left:4px solid #667eea;padding:12px 16px;margin:8px 0;border-radius:4px">'
-                 . '<div style="font-size:11px;color:#667eea;margin-bottom:6px">Support · ' . $time . '</div>'
+        $msgHtml = '<div style="background:#f4f3ff;border-left:4px solid #173dff;padding:12px 16px;margin:8px 0;border-radius:4px">'
+                 . '<div style="font-size:11px;color:#173dff;margin-bottom:6px">Support · ' . $time . '</div>'
                  . '<div style="color:#1a1a2c;font-size:14px">' . nl2br(htmlspecialchars($message)) . '</div>'
                  . '</div>';
 
         $subject = "[{$appName}] Le support vous a répondu";
         $body = "
 <html><body style=\"font-family:Arial,sans-serif;background:#f4f3ff;margin:0;padding:20px\">
-<div style=\"max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(102,126,234,.15)\">
-  <div style=\"background:#667eea;padding:24px 28px\">
+<div style=\"max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(23,61,255,.15)\">
+  <div style=\"background:#173dff;padding:24px 28px\">
     <h2 style=\"color:#fff;margin:0;font-size:18px\">{$appName} — Support</h2>
     <p style=\"color:rgba(255,255,255,.75);margin:6px 0 0;font-size:13px\">Vous avez un nouveau message de notre équipe</p>
   </div>
@@ -82,7 +82,7 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
     </p>
     {$msgHtml}
     <div style=\"margin-top:24px;text-align:center\">
-      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:#667eea;color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px\">
+      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:#173dff;color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px\">
         Voir et répondre →
       </a>
     </div>
@@ -195,7 +195,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .conv-pane{width:340px;min-width:340px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--surface)}
 .conv-header{padding:16px;border-bottom:1px solid var(--border);flex-shrink:0}
 .conv-header-title{font-family:var(--font-display);font-size:17px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.unread-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:50px}
+.unread-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
 .conv-search-wrap{position:relative}
 .conv-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--text-3);fill:none;stroke-width:2}
 .conv-search{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:12.5px;color:var(--text);outline:none;transition:border-color .18s;background:var(--bg)}
@@ -212,7 +212,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .conv-name{font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .conv-time{font-size:10.5px;color:var(--text-3);flex-shrink:0;margin-left:6px}
 .conv-preview{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conv-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:50px;min-width:18px;text-align:center;flex-shrink:0;margin-left:4px}
+.conv-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;min-width:18px;text-align:center;flex-shrink:0;margin-left:4px}
 .conv-empty{text-align:center;padding:40px 20px;color:var(--text-3);font-size:13px}
 
 /* Chat pane */
@@ -253,7 +253,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .from-admin .msg-time{justify-content:flex-end}
 .msg-sender-name{font-size:10.5px;font-weight:700;color:var(--text-3);padding:0 4px;margin-bottom:3px}
 .from-admin .msg-sender-name{text-align:right}
-.msg-date-sep{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+.msg-date-sep{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0}
 .msg-date-sep::before,.msg-date-sep::after{content:'';flex:1;height:1px;background:var(--border)}
 .msg-date-sep span{flex-shrink:0;background:var(--bg);padding:0 8px;border-radius:20px;border:1px solid var(--border)}
 .chat-footer{padding:12px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;align-items:flex-end}

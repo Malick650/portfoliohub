@@ -98,13 +98,13 @@ try {
 .user-item.selected .ui-check svg{opacity:1}
 .select-counter{font-size:12px;color:var(--text-3);margin-top:8px;font-weight:600}
 /* Send button */
-.btn-send{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 6px 20px rgba(67,97,238,.3)}
-.btn-send:hover{background:#3250d4;transform:translateY(-1px);box-shadow:0 8px 24px rgba(67,97,238,.4)}
+.btn-send{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-send:hover{background:#3250d4;transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-send:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn-send svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
 /* Broadcast list */
 .broadcast-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px 18px;margin-bottom:12px;display:flex;align-items:flex-start;gap:14px;transition:box-shadow .18s;overflow:hidden;max-width:100%}
-.broadcast-item:hover{box-shadow:0 4px 16px rgba(67,97,238,.1)}
+.broadcast-item:hover{box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .bi-icon{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
 .bi-icon svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:2}
 .bi-body{flex:1;min-width:0;overflow:hidden}

@@ -46,11 +46,11 @@ try {
 .pstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;display:flex;align-items:center;gap:11px;flex:1;min-width:140px}
 .pstat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pstat-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-.pstat-icon.blue{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.pstat-icon.blue{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .pstat-icon.blue svg{stroke:#fff}
-.pstat-icon.green{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.pstat-icon.green{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .pstat-icon.green svg{stroke:#fff}
-.pstat-icon.red{background:#6D28D9;box-shadow:0 6px 16px rgba(109,40,217,.3)}
+.pstat-icon.red{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .pstat-icon.red svg{stroke:#fff}
 .pstat-val{font-family:var(--font-display,'Instrument Serif',Georgia,serif);font-size:1.6rem;font-weight:400;color:var(--text)}
 .pstat-lbl{font-size:11px;color:var(--text-3);font-weight:600}
@@ -66,20 +66,20 @@ select.filter-sel:focus{border-color:var(--accent)}
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:600px}
-th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
 td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(67,97,238,.03)}
+tr:hover td{background:rgba(23,61,255,.03)}
 .user-cell{display:flex;align-items:center;gap:10px}
 .mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
 .u-name{font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 .u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:50px;text-transform:capitalize}
+.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;text-transform:capitalize}
 .method-badge.email{background:var(--accent-soft);color:var(--accent)}
 .method-badge.google{background:var(--danger-soft);color:var(--danger)}
 .method-badge.facebook{background:rgba(24,119,242,.1);color:#1877f2}
-.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px}
 .status-pill.active{background:var(--success-soft);color:var(--success)}
 .status-pill.inactive{background:var(--warning-soft);color:var(--warning)}
 .status-pill.blocked{background:var(--danger-soft);color:var(--danger)}
@@ -125,7 +125,7 @@ tr:hover td{background:rgba(67,97,238,.03)}
 .ud-email{font-size:13px;color:var(--text-3);margin-top:2px}
 .ud-plan{font-size:12px;font-weight:700;color:var(--accent);margin-top:4px}
 .ud-section{margin-bottom:16px}
-.ud-section-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.ud-section-label{font-size:10px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
 .ud-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px}
 .ud-field-label{color:var(--text-3);font-size:12px}
 .ud-field-val{font-weight:700;color:var(--text);text-align:right;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -707,7 +707,7 @@ async function deleteUser(userId, label) {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.ucp-preview-title svg { width:16px;height:16px;stroke:var(--primary,#4361ee);fill:none;stroke-width:2;flex-shrink:0; }
+.ucp-preview-title svg { width:16px;height:16px;stroke:var(--primary,#173dff);fill:none;stroke-width:2;flex-shrink:0; }
 .ucp-preview-newtab {
     display: inline-flex;
     align-items: center;
@@ -724,7 +724,7 @@ async function deleteUser(userId, label) {
     transition: all .18s;
     flex-shrink: 0;
 }
-.ucp-preview-newtab:hover { border-color: var(--primary,#4361ee); color: var(--primary,#4361ee); }
+.ucp-preview-newtab:hover { border-color: var(--primary,#173dff); color: var(--primary,#173dff); }
 .ucp-preview-newtab svg { width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5; }
 .ucp-preview-close {
     display: inline-flex;
@@ -753,7 +753,7 @@ async function deleteUser(userId, label) {
     background: var(--bg, #f8fafc);
     z-index: 2;
 }
-.ucp-preview-spinner { width:40px;height:40px;border:3px solid var(--border,#e2e8f0);border-top-color:var(--primary,#4361ee);border-radius:50%;animation:spinPM .7s linear infinite; }
+.ucp-preview-spinner { width:40px;height:40px;border:3px solid var(--border,#e2e8f0);border-top-color:var(--primary,#173dff);border-radius:50%;animation:spinPM .7s linear infinite; }
 .ucp-preview-loader p { font-size:13px;color:var(--text-3,#94a3b8);margin:0; }
 .ucp-preview-iframe { flex:1;width:100%;border:none;display:block; }
 @keyframes fadeInPM { from{opacity:0} to{opacity:1} }

@@ -22,20 +22,20 @@
     --text: #1a1a2c;
     --text-2: #4a5568;
     --text-3: #94a3b8;
-    --accent: #667eea;
-    --accent-2: #764ba2;
-    --accent-glow: rgba(102,126,234,.22);
-    --grad: #667eea;
-    --grad-soft: rgba(102,126,234,.09);
+    --accent: #173dff;
+    --accent-2: #1230d6;
+    --accent-glow: rgba(23,61,255,.22);
+    --grad: #173dff;
+    --grad-soft: rgba(23,61,255,.09);
     --grad-green: #11998e;
-    --grad-orange: #f093fb;
+    --grad-orange: #173dff;
     --grad-blue: #4facfe;
     --green: #059669;
     --orange: #d97706;
-    --border: rgba(102,126,234,.15);
+    --border: rgba(23,61,255,.15);
     --border-card: rgba(0,0,0,.07);
-    --shadow: 0 4px 24px rgba(102,126,234,.12);
-    --shadow-lg: 0 20px 60px rgba(102,126,234,.2);
+    --shadow: 0 4px 24px rgba(23,61,255,.12);
+    --shadow-lg: 0 20px 60px rgba(23,61,255,.2);
     --radius: 16px;
     --radius-sm: 10px;
     --radius-lg: 24px;
@@ -60,7 +60,7 @@ body {
 a { text-decoration: none; color: inherit; }
 button { cursor: pointer; border: none; background: none; font-family: var(--font-body); }
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-thumb { background: rgba(102,126,234,.2); border-radius:10px; }
+::-webkit-scrollbar-thumb { background: rgba(23,61,255,.2); border-radius:10px; }
 
 /* ═══════════════════════════════════════════
    SIDEBAR
@@ -128,7 +128,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     background: rgba(244,243,255,.94);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(102,126,234,.1);
+    border-bottom: 1px solid rgba(23,61,255,.1);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -142,7 +142,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
     width: 40px; height: 40px; border-radius:11px;
-    background: var(--bg-card); border: 1px solid rgba(102,126,234,.12);
+    background: var(--bg-card); border: 1px solid rgba(23,61,255,.12);
     display: flex; align-items: center; justify-content: center;
     color: var(--text-2); transition: var(--transition);
     position: relative; text-decoration: none; cursor: pointer;
@@ -213,7 +213,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .stat-card:hover { transform:none; box-shadow: var(--shadow); }
 .stat-card-inner { display: flex; align-items: flex-start; gap: 16px; }
-.stat-icon { width: 50px; height: 50px; border-radius:8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #6D28D9; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.stat-icon { width: 50px; height: 50px; border-radius:8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .stat-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
 .stat-content { flex: 1; }
 .stat-value { font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; color: var(--text); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -225,12 +225,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .stat-card.purple .stat-icon,
 .stat-card.blue   .stat-icon,
 .stat-card.green  .stat-icon,
-.stat-card.orange .stat-icon { background: #6D28D9; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.stat-card.orange .stat-icon { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .stat-card.teal   .stat-icon  { background: #0d9488; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .stat-card.purple .stat-bar-fill,
 .stat-card.blue   .stat-bar-fill,
 .stat-card.green  .stat-bar-fill,
-.stat-card.orange .stat-bar-fill { background: #6D28D9; }
+.stat-card.orange .stat-bar-fill { background: #1230d6; }
 .stat-card.teal   .stat-bar-fill  { background: #0d9488; }
 
 .create-cta-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 26px; }
@@ -238,7 +238,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .create-cta-card:hover { transform:none; box-shadow: var(--shadow); }
 .create-cta-icon { width: 42px; height: 42px; border-radius:8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
 .create-cta-icon svg { width: 19px; height: 19px; }
-.create-cta-card.purple .create-cta-icon { background: #6D28D9; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.create-cta-card.purple .create-cta-icon { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .create-cta-card.orange .create-cta-icon { background: #f59e0b; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .create-cta-card.outline { background: var(--bg); }
 .create-cta-card.outline .create-cta-icon { background: var(--grad-soft); color: var(--accent); }
@@ -270,7 +270,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .btn-sm.primary { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-sm.primary:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
-.btn-sm.outline:hover { border-color: rgba(102,126,234,.3); color: var(--accent); }
+.btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
 .btn-sm.danger  { background: #dc2626; color: #fff; }
 .btn-sm.danger:hover { background: #b91c1c; transform:none; }
 .btn-sm svg { width: 13px; height: 13px; }
@@ -351,7 +351,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 
 .carousel-btn:hover {
-    border-color: rgba(102,126,234,.3);
+    border-color: rgba(23,61,255,.3);
     color: var(--accent);
     background: var(--grad-soft);
 }
@@ -377,7 +377,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     width: 8px;
     height: 8px;
     border-radius:50%;
-    background: rgba(102,126,234,.2);
+    background: rgba(23,61,255,.2);
     cursor: pointer;
     transition: all .3s ease;
     padding: 0;
@@ -406,7 +406,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 
 .cv-card:hover {
-    border-color: rgba(102,126,234,.2);
+    border-color: rgba(23,61,255,.2);
     box-shadow: var(--shadow);
     transform:none;
 }
@@ -605,7 +605,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 
 .pf-card:hover {
-    border-color: rgba(102,126,234,.2);
+    border-color: rgba(23,61,255,.2);
     box-shadow: var(--shadow);
     transform:none;
 }
@@ -699,10 +699,10 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     font-size: .65rem;
     color: var(--accent);
     font-weight: 600;
-    background: rgba(102,126,234,.07);
+    background: rgba(23,61,255,.07);
     padding: 3px 9px;
     border-radius:6px;
-    border: 1px solid rgba(102,126,234,.14);
+    border: 1px solid rgba(23,61,255,.14);
     margin-top: 8px;
     word-break: break-all;
 }
@@ -721,7 +721,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     font-size: .75rem;
     font-weight: 700;
     color: var(--accent);
-    background: rgba(102,126,234,.07);
+    background: rgba(23,61,255,.07);
     padding: 5px 12px;
     border-radius:6px;
 }
@@ -820,12 +820,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .pf-btn.outline {
     background: var(--bg);
-    border: 1.5px solid rgba(102,126,234,.18);
+    border: 1.5px solid rgba(23,61,255,.18);
     color: var(--accent);
 }
 
 .pf-btn.outline:hover {
-    background: rgba(102,126,234,.06);
+    background: rgba(23,61,255,.06);
 }
 
 .pf-btn.success {
@@ -845,7 +845,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .pf-empty {
     background: var(--bg-card);
-    border: 2px dashed rgba(102,126,234,.18);
+    border: 2px dashed rgba(23,61,255,.18);
     border-radius:var(--radius-lg);
     padding: 48px 28px;
     text-align: center;
@@ -855,7 +855,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     width: 68px;
     height: 68px;
     border-radius:8px;
-    background: rgba(102,126,234,.07);
+    background: rgba(23,61,255,.07);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -886,8 +886,8 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .activity-list { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .activity-item { display: flex; align-items: center; gap: 12px; padding: 11px 13px; background: var(--bg); border-radius:var(--radius-sm); border: 1px solid var(--border-card); transition: var(--transition); min-width: 0; overflow: hidden; }
-.activity-item:hover { border-color: rgba(102,126,234,.15); background: #fff; }
-.activity-icon { width: 36px; height: 36px; border-radius:10px; background: rgba(102,126,234,.07); display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; }
+.activity-item:hover { border-color: rgba(23,61,255,.15); background: #fff; }
+.activity-icon { width: 36px; height: 36px; border-radius:10px; background: rgba(23,61,255,.07); display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; }
 .activity-icon svg { width: 15px; height: 15px; }
 .activity-content { flex: 1; min-width: 0; overflow: hidden; }
 .activity-content h4 { font-size: .83rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1209,7 +1209,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .preview-modal-spinner {
     width: 40px;
     height: 40px;
-    border: 3px solid rgba(102,126,234,.15);
+    border: 3px solid rgba(23,61,255,.15);
     border-top-color: var(--accent);
     border-radius:50%;
     animation: spin 0.8s linear infinite;

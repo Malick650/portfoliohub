@@ -7,7 +7,7 @@
   background: #fff; color: #1a1916; border: 1.5px solid rgba(0, 0, 0, .08); border-radius: 12px; box-shadow: 0 8px 24px rgba(26, 31, 54, .14); z-index: 10090;
   font-size: .87rem; font-weight: 600; opacity: 0; pointer-events: none; transform: translateY(70px); transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .3s; }
 #toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
-#toast.success { border-color: #667eea; }
+#toast.success { border-color: #173dff; }
 #toast.error { border-color: #ef4444; }
 #toastMsg { min-width: 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

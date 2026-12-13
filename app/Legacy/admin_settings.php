@@ -301,13 +301,13 @@ if ($isSuperAdmin) {
 .al-info{flex:1;min-width:0}
 .al-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-meta{font-size:11.5px;color:var(--text-3);margin-top:2px}
-.al-badge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:50px;flex-shrink:0}
+.al-badge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:8px;flex-shrink:0}
 .al-badge.you{background:var(--accent-soft);color:var(--accent)}
 .al-badge.super{background:rgba(138,43,226,.1);color:#8a2be2}
 
 /* Credentials reveal */
-.cred-section{padding:12px 18px;background:rgba(67,97,238,.03);border-top:1px solid var(--border)}
-.cred-title{font-size:11px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.cred-section{padding:12px 18px;background:rgba(23,61,255,.03);border-top:1px solid var(--border)}
+.cred-title{font-size:11px;font-weight:800;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .cred-title svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .cred-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .cred-label{font-size:11.5px;font-weight:700;color:var(--text-2);width:72px;flex-shrink:0}

@@ -116,10 +116,10 @@ try {
 <?php adminCSS(); ?>
 <style>
 .notif-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-.ntab{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:50px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .18s;white-space:nowrap;flex-shrink:0}
+.ntab{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .18s;white-space:nowrap;flex-shrink:0}
 .ntab:hover{border-color:var(--accent);color:var(--accent)}
 .ntab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.ntab-badge{background:rgba(255,255,255,.3);padding:1px 7px;border-radius:50px;font-size:11px;font-weight:800}
+.ntab-badge{background:rgba(255,255,255,.3);padding:1px 7px;border-radius:8px;font-size:11px;font-weight:800}
 .ntab.active .ntab-badge{background:rgba(255,255,255,.25)}
 .ntab:not(.active) .ntab-badge{background:var(--danger);color:#fff}
 
@@ -140,14 +140,14 @@ try {
 .ni-time{font-size:11px;color:var(--text-3);margin-top:4px}
 .ni-amount{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
 .ni-amount-devise{font-size:11px;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
-.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:50px;background:var(--accent-soft);color:var(--accent);margin-top:4px}
+.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);margin-top:4px}
 .empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
-.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(67,97,238,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
+.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
 .ni-link:hover{background:var(--accent);color:#fff}
 .ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
-.notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;margin-left:6px}
+.notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px}
 
 @media(max-width:600px){
     .notif-item{flex-wrap:wrap;gap:8px}

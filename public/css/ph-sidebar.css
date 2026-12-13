@@ -8,7 +8,7 @@
  *   • Fond gris très clair #f4f7fa, filet #dbdee2, police Inter (ph-typography.css), 14 px, éléments de 32 px.
  *   • TOUS les éléments visibles sans défilement : la hauteur est calculée (11 entrées + 3 titres + marque + plan + compte
  *     ≈ 640 px) et des paliers de HAUTEUR d'écran (≤ 720, ≤ 640, ≤ 560) resserrent l'espacement sur petits portables.
- *   • Élément actif : teinte de l'accent de la marque (#667eea) à 14 %, texte indigo foncé (contraste AA).
+ *   • Élément actif : teinte de l'accent de la marque (#173dff) à 14 %, texte indigo foncé (contraste AA).
  *   • ≤ 1024 px : la barre latérale disparaît ; une barre fixe en bas (CV · Portfolio · Offres · Lettre · Plus) la remplace,
  *     « Plus » ouvre une feuille avec les autres entrées. Plus de menu hamburger.
  */
@@ -23,10 +23,10 @@
   --phs-text-2: #2b3040;
   --phs-muted: #6b7280;
   --phs-hover: rgba(15, 23, 42, .05);
-  --phs-active-bg: rgba(102, 126, 234, .14);
+  --phs-active-bg: rgba(23,61,255, .14);
   --phs-active-ink: #2f3a8c;
-  --phs-accent: #667eea;
-  --phs-grad: #667eea;
+  --phs-accent: #173dff;
+  --phs-grad: #173dff;
   --phs-danger: #dc2626;
   --phs-item-h: 32px;
   --phs-ease: cubic-bezier(.32, .72, 0, 1);
@@ -168,7 +168,7 @@ html:root { --sidebar-w: var(--phs-w); }
   /* Les notifications propres aux pages (#toast / .toast) restent visibles au-dessus de la barre du bas. */
   html body:not(.cv-editor-mode) #toast, html body:not(.cv-editor-mode) .toast { bottom: calc(var(--phs-bar-h) + 4px + env(safe-area-inset-bottom, 0px)) !important; }
 
-  /* ── Barre du bas = pilule de verre clair (couleurs du site). Une arche lumineuse (dégradé #667eea → #764ba2) coiffe l'onglet actif ;
+  /* ── Barre du bas = pilule de verre clair (couleurs du site). Une arche lumineuse (dégradé #173dff → #1230d6) coiffe l'onglet actif ;
    *    la ligne du bas s'interrompt sous l'arche. Quand on change d'onglet, l'arche GLISSE vers lui (la ligne s'étire / se raccourcit
    *    de pair). Tout est piloté par deux variables posées sur le <nav> : --n (nombre d'onglets) et --i (rang de l'onglet actif, dès 0)
    *    => le rendu serveur est déjà juste, sans clignotement ; ph-sidebar.js ne fait que changer --i. */
@@ -182,7 +182,7 @@ html:root { --sidebar-w: var(--phs-w); }
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 300;
     display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     height: calc(var(--phs-pill-h) + env(safe-area-inset-bottom, 0px)); padding: 0 var(--phs-pad) env(safe-area-inset-bottom, 0px); overflow: hidden;
-    border-radius:8px 8px 0 0; border: 0; border-top: 1px solid rgba(102, 126, 234, .18);
+    border-radius:8px 8px 0 0; border: 0; border-top: 1px solid rgba(23,61,255, .18);
     background: #fff;
     box-shadow: 0 -6px 24px rgba(31, 36, 48, .08);
     font-family: var(--ph-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
@@ -199,7 +199,7 @@ html:root { --sidebar-w: var(--phs-w); }
     left: calc(var(--phs-pad) - var(--cell) * (var(--phs-bump) - 1) / 2);
     width: calc(var(--cell) * var(--phs-bump));
     transform: translateX(calc(var(--i) * 100% / var(--phs-bump))); will-change: transform; pointer-events: none;
-    filter: drop-shadow(0 0 4px rgba(102, 126, 234, .65)) drop-shadow(0 0 9px rgba(118, 75, 162, .28));
+    filter: drop-shadow(0 0 4px rgba(23,61,255, .65)) drop-shadow(0 0 9px rgba(23,61,255, .28));
     transition: transform var(--phs-slide) var(--phs-slide-ease), opacity .25s;
   }
   .phs-arch svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -208,7 +208,7 @@ html:root { --sidebar-w: var(--phs-w); }
    * (après le fondu des bouts), avec la même lueur que la bosse : aucune coupure nette au raccord. */
   .phs-lines {
     position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
-    filter: drop-shadow(0 0 4px rgba(102, 126, 234, .65)) drop-shadow(0 0 9px rgba(118, 75, 162, .28));
+    filter: drop-shadow(0 0 4px rgba(23,61,255, .65)) drop-shadow(0 0 9px rgba(23,61,255, .28));
   }
   .phs-line {
     position: absolute; bottom: 0; height: 2px;
@@ -216,12 +216,12 @@ html:root { --sidebar-w: var(--phs-w); }
   }
   .phs-line--l {
     left: 0; width: calc(var(--phs-pad) + var(--i) * var(--cell) - var(--cell) * (var(--phs-bump) - 1) / 2 + 1px);
-    background: #667eea;
+    background: #173dff;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px); mask-image: linear-gradient(90deg, transparent, #000 30px);
   }
   .phs-line--r {
     right: 0; left: calc(var(--phs-pad) + (var(--i) + 1) * var(--cell) + var(--cell) * (var(--phs-bump) - 1) / 2 - 1px);
-    background: #764ba2;
+    background: #1230d6;
     -webkit-mask-image: linear-gradient(270deg, transparent, #000 30px); mask-image: linear-gradient(270deg, transparent, #000 30px);
   }
   /* Masquée jusqu'à ce que le petit script de sidebar.php ait posé l'arche (jamais d'image à la position finale puis saut). Sans JS : visible après 0,5 s. */
@@ -248,7 +248,7 @@ html:root { --sidebar-w: var(--phs-w); }
   /* « is-on » = l'onglet sous l'arche (peut différer de « is-active » le temps d'un glissement ou quand la feuille « Plus » est ouverte). */
   .phs-tab.is-on { color: var(--phs-active-ink); }
   .phs-tab.is-on .phs-tab-tx { font-weight: 650; }
-  .phs-tab.is-on .phs-tab-ic { color: var(--phs-accent); filter: drop-shadow(0 0 5px rgba(102, 126, 234, .55)); }
+  .phs-tab.is-on .phs-tab-ic { color: var(--phs-accent); filter: drop-shadow(0 0 5px rgba(23,61,255, .55)); }
   .phs-tab:focus-visible { outline: 2px solid var(--phs-accent); outline-offset: -3px; border-radius:8px; }
   .phs-dot { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius:50%; background: #ef4444; border: 2px solid #fff; box-sizing: content-box; }
   .phs-dot[hidden] { display: none; }
@@ -281,7 +281,7 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-tile-tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .phs-tile .phs-badge { position: absolute; top: -8px; right: 12px; margin: 0; box-shadow: 0 0 0 2px #fff; }
   .phs-tile .phs-badge--alert { right: -4px; }
-  .phs-tile.is-active { background: var(--phs-active-bg); border-color: rgba(102, 126, 234, .45); color: var(--phs-active-ink); }
+  .phs-tile.is-active { background: var(--phs-active-bg); border-color: rgba(23,61,255, .45); color: var(--phs-active-ink); }
   .phs-tile.is-active .phs-tile-ic { background: #fff; color: var(--phs-active-ink); }
   .phs-tile--danger { color: var(--phs-danger); }
   .phs-tile--danger .phs-tile-ic { background: rgba(220, 38, 38, .08); color: var(--phs-danger); }

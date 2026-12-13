@@ -188,3 +188,12 @@ body.ll-mode-rows .ll-item:not(.ll-item--new) .ll-name a::after { content: ""; p
 body.ll-mode-rows .ll-open { z-index: 2; }
 body.ll-mode-rows .ll-tools { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .ll-media, .ll-new, .ll-item, .ll-switch button { transition: none !important; } .ll-item:hover .ll-media { transform: none; } }
+
+/* « Modifier la lettre » : bouton visible sous le nom, surtout sur téléphone où aucun survol n'indique quoi toucher (13/12/2026).
+   Même style que « Modifier » des CV : contour et texte bleus sur fond bleu très pâle. */
+.ll-edit { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-top: 8px; padding: 0 12px; border: 1px solid rgba(23, 61, 255, .45); border-radius: 8px; background: #eef1ff; color: #173dff; font-size: .82rem; font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ll-edit:hover, .ll-edit:active { background: #dfe5ff; border-color: #173dff; }
+.ll-edit:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
+body.ll-mode-rows .ll-edit { margin-top: 6px; height: 30px; }
+html[data-theme="dark"] .ll-edit { background: rgba(23, 61, 255, .16); color: #9fb0ff; border-color: rgba(125, 147, 255, .55); }
+html[data-theme="dark"] .ll-edit:hover { background: rgba(23, 61, 255, .26); color: #fff; }
