@@ -3,7 +3,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * 1. Recommandations : si des éléments importants manquent au CV (titre visé, coordonnées, profil, expérience, formation,
  *    compétences, langues), une fenêtre les liste. « Compléter » amène au bon endroit du formulaire ; « Télécharger quand même »
- *    continue. Ignorées une fois, elles ne reviennent pas pendant la session pour ce CV (sessionStorage, facultatif).
+ *    continue. La fenêtre revient à CHAQUE téléchargement tant qu'un élément manque (demande du propriétaire, 13/12/2026).
+ *    Un bloc ajouté mais laissé vide (expérience, formation…) ne compte pas comme rempli.
  * 2. Enregistrement : les dernières modifications sont envoyées (Studio.autosave.flush()).
  * 3. Contrôles d'abonnement côté serveur : POST urls.download { cv_id } (CvService::prepareDownload) — nombre de CV, modèle de
  *    la formule, paiement, limite de versions téléchargées. Bloqué : fenêtre claire + bouton qui débloque (paiement / formules).
@@ -22,7 +23,13 @@ PHCvStudio.define('download', function (Studio) {
 
   function cvId() { return (window.CvEditorState && window.CvEditorState.cvId) || (boot.cv && boot.cv.id) || 0; }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').replace(/<[^>]*>/g, ' ').trim() : ''; }
-  function count(sectId) { var s = document.getElementById(sectId); return s ? s.querySelectorAll('.dyn-item').length : 0; }
+  // Blocs réellement remplis : au moins un champ de texte non vide (les niveaux, listes et cases cochées seuls ne suffisent pas).
+  function filled(item) {
+    var fs = item.querySelectorAll('input:not([type]), input[type=text], input[type=email], input[type=url], input[type=search], input[type=month], input[type=date], textarea, [contenteditable=true]');
+    for (var i = 0; i < fs.length; i++) { var v = fs[i].isContentEditable ? fs[i].textContent : fs[i].value; if (String(v || '').replace(/<[^>]*>/g, ' ').trim()) { return true; } }
+    return false;
+  }
+  function count(sectId) { var s = document.getElementById(sectId); return s ? Array.prototype.filter.call(s.querySelectorAll('.dyn-item'), filled).length : 0; }
 
   /* ── 1. éléments importants manquants ── */
   var CHECKS = [
@@ -35,10 +42,6 @@ PHCvStudio.define('download', function (Studio) {
     { ok: function () { return count('langueSect') > 0; }, title: 'Les langues que vous parlez', why: 'Même votre langue maternelle.', section: 'langues', list: 'langueSect' },
   ];
   function missing() { return CHECKS.filter(function (c) { try { return !c.ok(); } catch (e) { return false; } }); }
-
-  var STORE = 'ph_cv_reco_skip_';
-  function skipped() { try { return sessionStorage.getItem(STORE + cvId()) === '1'; } catch (e) { return false; } }
-  function skip() { try { sessionStorage.setItem(STORE + cvId(), '1'); } catch (e) { /* stockage indisponible : sans conséquence */ } }
 
   function goTo(c) {
     if (Studio.mobile && Studio.mobile.close) { Studio.mobile.close(); }
@@ -66,7 +69,7 @@ PHCvStudio.define('download', function (Studio) {
     d.body.appendChild(ul);
     var later = U.el('button', { type: 'button', class: 'phb phb--line', text: U.tr('Télécharger quand même') });
     var fix = U.el('button', { type: 'button', class: 'phb phb--primary', text: U.tr('Compléter mon CV') });
-    later.addEventListener('click', function () { skip(); d.close(); proceed(); });   // clic = geste utilisateur : l'onglet peut s'ouvrir
+    later.addEventListener('click', function () { d.close(); proceed(); });   // clic = geste utilisateur : l'onglet peut s'ouvrir
     fix.addEventListener('click', function () { d.close(); goTo(list[0]); });
     d.actions.appendChild(later); d.actions.appendChild(fix);
   }
@@ -134,7 +137,7 @@ PHCvStudio.define('download', function (Studio) {
 
   function start() {
     var list = missing();
-    if (list.length && !skipped()) { showRecommendations(list); return; }
+    if (list.length) { showRecommendations(list); return; }
     proceed();
   }
 
