@@ -2,13 +2,13 @@
  * PORTFOLIOHUB : thème sombre des panneaux utilisateur et administration.
  * Activé par html[data-theme="dark"], posé par App\Support\Ui\Theme::head() selon le choix Système / Clair / Sombre (cookie « ph_theme »).
  * « html[data-theme] » est plus spécifique que le « :root » de chaque page : ces valeurs remplacent celles des pages sans les réécrire.
- * Noir pur (fond #000, cartes #0a0a0a délimitées par une bordure, texte #f4f4f5), aucun dégradé pour un bon contraste, pas de dégradé ni d'ombre colorée. Les modèles de CV / portfolio (iframes, aperçus) ne sont pas touchés.
+ * Noir pur partout (fond ET cartes #000, cartes délimitées par une bordure fine, texte #f4f4f5), aucun dégradé pour un bon contraste, pas de dégradé ni d'ombre colorée. Les modèles de CV / portfolio (iframes, aperçus) ne sont pas touchés.
  */
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #000000;
-  --bg-card: #0a0a0a;
-  --surface: #0a0a0a;
+  --bg-card: #000000;
+  --surface: #000000;
   --text: #f4f4f5;
   --text-2: #c4c4cc;
   --text-3: #8e8e99;
@@ -35,7 +35,8 @@ html[data-theme="dark"] {
   --phs-active-ink: #c7cfff;
   --phs-danger: #f87171;
 }
-html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+/* Le fond de page est noir même si la page redéfinit --bg sur body (ex. Lettres : body.lt-list-page { --bg: #f3f2ef }) */
+html[data-theme="dark"] body, html[data-theme="dark"] body[class] { --bg: #000000; --bg-card: #000000; --surface: #000000; background: #000000 !important; color: var(--text); }
 
 /* Champs de formulaire */
 html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
@@ -67,8 +68,8 @@ html[data-theme="dark"] .tabs,
 html[data-theme="dark"] .stabs,
 html[data-theme="dark"] .tab-nav { background-color: var(--surface); color: var(--text); border-color: var(--border-card); }
 html[data-theme="dark"] .cconfirm-title { color: var(--text); }
-html[data-theme="dark"] .cconfirm-btn.cancel { background: #1a1a1a; color: var(--text); }
-html[data-theme="dark"] table th { background-color: #050505; color: var(--text-3); border-color: var(--border-card); }
+html[data-theme="dark"] .cconfirm-btn.cancel { background: rgba(255, 255, 255, .08); color: var(--text); }
+html[data-theme="dark"] table th { background-color: #000000; color: var(--text-3); border-color: var(--border-card); }
 html[data-theme="dark"] table td { border-color: var(--border-card); }
 html[data-theme="dark"] tr:hover td { background-color: rgba(255, 255, 255, .02); }
 html[data-theme="dark"] [style*="background:#fff"],
@@ -229,7 +230,19 @@ html[data-theme="dark"] .sp-drop,
 html[data-theme="dark"] .sp-drop-in,
 html[data-theme="dark"] .sp-emoji,
 html[data-theme="dark"] body.cv-editor-mode .cvs-acc-col { background-color: var(--surface) !important; color: var(--text); border-color: var(--border-card) !important; }
-html[data-theme="dark"] body.lt-list-page { background-color: var(--bg) !important; }
+html[data-theme="dark"] body.lt-list-page .topbar { background: rgba(0, 0, 0, .94) !important; border-bottom-color: rgba(255, 255, 255, .08) !important; }
+/* Téléphone : barre du bas, feuille « Plus » et ses tuiles */
+html[data-theme="dark"] .phs-bar { background: #000000 !important; border-top-color: rgba(255, 255, 255, .10) !important; box-shadow: none !important; }
+html[data-theme="dark"] .phs-sheet, html[data-theme="dark"] .phs-tile { background: #000000 !important; color: var(--text); border-color: var(--border-card) !important; }
+html[data-theme="dark"] .phs-tile-ic { background: rgba(255, 255, 255, .08) !important; color: var(--text-2) !important; }
+html[data-theme="dark"] .phs-tile.is-active { background: rgba(102, 126, 234, .22) !important; }
+html[data-theme="dark"] .phs-tile.is-active .phs-tile-ic { background: rgba(102, 126, 234, .30) !important; color: #c7cfff !important; }
+html[data-theme="dark"] .phs-item .phs-ic { color: var(--phs-text-2); }
+html[data-theme="dark"] .dm-new { background: transparent !important; border-color: rgba(255, 255, 255, .20) !important; color: var(--text-3) !important; }
+html[data-theme="dark"] .social-hero { background: #000000 !important; border: 1px solid var(--border-card); }
+html[data-theme="dark"] body.cv-editor-mode .cvs-acc-head.is-open { background: #000000 !important; }
+html[data-theme="dark"] .cv-prev-url { background: rgba(255, 255, 255, .06) !important; color: var(--text-2) !important; }
+html[data-theme="dark"] .tpl-actions-row { background: #000000 !important; border-color: var(--border-card) !important; }
 html[data-theme="dark"] .cconfirm-icon, html[data-theme="dark"] .limit-hero-icon { background-color: rgba(239, 68, 68, .16) !important; }
 html[data-theme="dark"] .dm-chip.is-on { background-color: rgba(16, 185, 129, .16) !important; color: #34d399 !important; }
 html[data-theme="dark"] .cv-rte-btn.is-on, html[data-theme="dark"] .cvpl-opt:has(input:checked) { background-color: rgba(102, 126, 234, .22) !important; color: var(--text); }
@@ -269,6 +282,41 @@ html[data-theme="dark"] .phb--soft { background-color: rgba(102, 126, 234, .16) 
 html[data-theme="dark"] .phb--danger, html[data-theme="dark"] .phb--danger > span { color: #f87171 !important; }
 html[data-theme="dark"] .phb--danger { background-color: transparent !important; border-color: rgba(239, 68, 68, .40) !important; }
 html[data-theme="dark"] .phb--primary { box-shadow: none !important; }
-html[data-theme="dark"] .ll-name a, html[data-theme="dark"] .cvl-name a { color: var(--text) !important; }html[data-theme="dark"] .pf-card-avatar, html[data-theme="dark"] .btn-visit { background-image: none !important; background-color: var(--accent, #667eea) !important; }
-html[data-theme="dark"] .pf-card-hero { background-image: none !important; background-color: #111111 !important; }
+html[data-theme="dark"] .ll-name a, html[data-theme="dark"] .cvl-name a { color: var(--text) !important; }html[data-theme="dark"] .btn-visit { background-image: none !important; background-color: var(--accent, #667eea) !important; }
+html[data-theme="dark"] .pf-card-avatar { background-image: none !important; background-color: rgba(102, 126, 234, .16) !important; color: #c7cfff !important; }
+html[data-theme="dark"] .pf-card-hero { background-image: none !important; background-color: #000000 !important; border-bottom: 1px solid var(--border-card); }
 /* Les vignettes de modèles (.template-thumb, .cv-tpl-thumb, .prev-hero) gardent leurs couleurs : elles montrent le rendu du modèle. */
+
+/* ── Éditeur de lettre (plein écran, letter-editor.css + letter-toolbar.css) : noir pur ; la feuille de la lettre (iframe) reste blanche ── */
+html[data-theme="dark"] body.lt-editor-page { color: var(--text); }
+html[data-theme="dark"] .le { --line: rgba(255, 255, 255, .12); --ink: #f4f4f5; --mute: #8e8e99; --b2: #a5b4fc; background: #000000 !important; color: var(--text); }
+html[data-theme="dark"] .le-top, html[data-theme="dark"] .le-sec, html[data-theme="dark"] .le-opt, html[data-theme="dark"] .le-preview,
+html[data-theme="dark"] .le-btn, html[data-theme="dark"] .le-pair, html[data-theme="dark"] .le-sq, html[data-theme="dark"] .le-in,
+html[data-theme="dark"] .le-rte, html[data-theme="dark"] .le-rte:focus-within, html[data-theme="dark"] .le-in:focus,
+html[data-theme="dark"] .le-ai-act, html[data-theme="dark"] .le-aipanel, html[data-theme="dark"] .le-aipanel::after,
+html[data-theme="dark"] .le-aicard, html[data-theme="dark"] .le-aichoice, html[data-theme="dark"] .le-tb, html[data-theme="dark"] .le-pop,
+html[data-theme="dark"] .le-fontb, html[data-theme="dark"] .le-menu, html[data-theme="dark"] .le-dlg, html[data-theme="dark"] .le-search,
+html[data-theme="dark"] .le-search:focus-within, html[data-theme="dark"] .le-cvc, html[data-theme="dark"] .le-offer, html[data-theme="dark"] .le-pick,
+html[data-theme="dark"] .le-cvtab, html[data-theme="dark"] .le-cvdrop, html[data-theme="dark"] .le-aim,
+html[data-theme="dark"] .le-preview .cv-prev-toolbar, html[data-theme="dark"] .le .cv-pop:not([hidden]), html[data-theme="dark"] .le .cv-layoutcard,
+html[data-theme="dark"] .le .cv-bgitem, html[data-theme="dark"] .le .cv-tab, html[data-theme="dark"] .le .cv-hexinput, html[data-theme="dark"] .le .cv-models-nav {
+  background: #000000 !important; color: var(--text) !important; border-color: rgba(255, 255, 255, .14) !important; box-shadow: none !important; }
+html[data-theme="dark"] .le-top { border-bottom-color: rgba(255, 255, 255, .10) !important; }
+html[data-theme="dark"] .le-preview { border-left-color: rgba(255, 255, 255, .10) !important; }
+html[data-theme="dark"] .le[data-pane="preview"] .le-preview { background: #000000 !important; }
+html[data-theme="dark"] .le-pick > svg, html[data-theme="dark"] .le-photo, html[data-theme="dark"] .le-sigbox, html[data-theme="dark"] .le-cvc-i,
+html[data-theme="dark"] .le-mx, html[data-theme="dark"] .le-segs, html[data-theme="dark"] .le-msep, html[data-theme="dark"] .le .cv-range,
+html[data-theme="dark"] .le .cv-layoutcard i.b { background: rgba(255, 255, 255, .08) !important; color: var(--text-2) !important; }
+html[data-theme="dark"] .le-pick[data-set="1"], html[data-theme="dark"] .le-segb[aria-checked="true"], html[data-theme="dark"] .le-pill,
+html[data-theme="dark"] .le-hint-ai, html[data-theme="dark"] .le-aimhint, html[data-theme="dark"] .le-cvimp, html[data-theme="dark"] .le .cv-pt-btn.is-open {
+  background: rgba(102, 126, 234, .20) !important; color: var(--text) !important; box-shadow: none !important; }
+html[data-theme="dark"] .le-btn:hover, html[data-theme="dark"] .le-sq:hover, html[data-theme="dark"] .le-sq[aria-expanded="true"], html[data-theme="dark"] .le-fmt-b:hover,
+html[data-theme="dark"] .le-ai-act:hover, html[data-theme="dark"] .le-aicard:hover, html[data-theme="dark"] .le-aicard:focus-visible, html[data-theme="dark"] .le-aichoice:hover,
+html[data-theme="dark"] .le-tbb:hover, html[data-theme="dark"] .le-tbb[aria-expanded="true"], html[data-theme="dark"] .le-cvc:hover, html[data-theme="dark"] .le-offer:hover,
+html[data-theme="dark"] .le-pick:hover, html[data-theme="dark"] .le-photo-add:hover, html[data-theme="dark"] .le-sigbox:hover, html[data-theme="dark"] .le-cvtab:hover:not(.is-on),
+html[data-theme="dark"] .le-cvdrop.is-over, html[data-theme="dark"] .le-mx:hover, html[data-theme="dark"] .le-aim-g:hover, html[data-theme="dark"] .le-aim-o:hover,
+html[data-theme="dark"] .le .cv-pt-btn:hover, html[data-theme="dark"] .le .cv-fontitem:hover { background: rgba(255, 255, 255, .08) !important; color: var(--text) !important; }
+html[data-theme="dark"] .le-note, html[data-theme="dark"] .le-prev-err, html[data-theme="dark"] .le .cv-pop-warn { background: rgba(245, 158, 11, .14) !important; border-color: rgba(245, 158, 11, .35) !important; color: #fbbf24 !important; }
+html[data-theme="dark"] .le-ai-err, html[data-theme="dark"] .le-err, html[data-theme="dark"] .le-mi--danger:hover { background: rgba(239, 68, 68, .16) !important; color: #f87171 !important; }
+html[data-theme="dark"] .le .cv-pt-btn, html[data-theme="dark"] .le .cv-pt-aa, html[data-theme="dark"] .le-tbb { color: var(--text-2) !important; }
+html[data-theme="dark"] .le-th { background: #ffffff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }

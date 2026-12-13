@@ -20,6 +20,24 @@
 
 ---
 
+## 13/12/2026 — Thème sombre : tout en noir pur (cartes, Lettres, éditeur de lettre, téléphone)
+
+- **Demande** : sur certaines pages (Offres d'emploi), le menu et la barre du haut étaient bien noirs mais pas le reste de la page.
+- **Cause** :
+  - les cartes, qui couvrent presque toute la zone de contenu, étaient en `#0a0a0a` et non en noir ;
+  - la page Lettres redéfinit `--bg` sur `body` (`letter-list.css`), ce qui annulait le noir posé sur `html` ;
+  - l'éditeur de lettre ne chargeait pas du tout le thème ;
+  - sur téléphone, la barre du bas et la feuille « Plus » restaient blanches.
+- **Changements** :
+  - `public/css/ph-theme.css` : cartes et surfaces en `#000` (délimitées par une bordure fine), `--bg` reposé sur `body`, barre du bas et feuille « Plus » noires ;
+  - règles sombres complètes de l'éditeur de lettre ; en-tête du réseau social, en-têtes de l'éditeur de CV et rangée d'actions des modèles admin en noir.
+  - `resources/views/user/lettre-editor.php` : chargement du thème.
+- **Vérification** : relevé automatique du fond calculé de chaque zone sur 15 pages utilisateur (dont les éditeurs de CV et de lettre) et 15 pages admin, sur ordinateur et téléphone, en mode « Système » avec un appareil réglé en sombre. Plus aucun fond gris, clair ou teinté, hors aperçus de documents et vignettes de modèles.
+- **Fichiers** : `public/css/ph-theme.css`, `resources/views/user/lettre-editor.php`, `tests/cv-studio/run.php`.
+- **Tests lancés** : `.\tools\dev\tests.ps1` (PHP 1444 réussis / 0 échec, JS 10/10).
+
+---
+
 ## 13/12/2026 — Thème sombre : noir pur, survols sans fond blanc, aucun dégradé
 
 - **Demande** : en sombre, les cartes des Offres d'emploi devenaient blanches au survol. Le propriétaire veut aussi un noir pur, sans dégradé, et que rien ne reste à corriger sur les autres pages.

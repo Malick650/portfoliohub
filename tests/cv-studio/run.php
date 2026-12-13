@@ -2114,6 +2114,8 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains($theme, 'return c?c[1]:"system"') && str_contains($theme, 'prefers-color-scheme: dark'), 'thème : « Système » par défaut, suit l\'appareil');
     ok(str_contains($tcss, 'html[data-theme="dark"]') && str_contains($tcss, '--bg: #000000'), 'thème sombre : noir pur');
     ok(str_contains($tcss, '.js-card:hover') && str_contains($tcss, '.phb--line') && str_contains($tcss, 'background-image: none !important'), 'thème sombre : survols sans fond blanc, boutons communs, aucun dégradé décoratif');
+    ok(str_contains($tcss, '--bg-card: #000000') && str_contains($tcss, 'body[class] { --bg: #000000') && str_contains($tcss, '.phs-bar { background: #000000'), 'thème sombre : cartes noires, fond noir même si la page redéfinit --bg (Lettres), barre du bas du téléphone noire');
+    ok(str_contains((string) file_get_contents($root . '/resources/views/user/lettre-editor.php'), 'Theme::head()') && str_contains($tcss, 'html[data-theme="dark"] .le {'), 'éditeur de lettre : thème sombre chargé');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');
     ok(str_contains($admin, 'adminFooterScripts()') && str_contains($admin, "toast('Clé supprimée', true)"), 'page API : notifications comme Moyens de paiement');
     $css = substr($admin, (int) strpos($admin, '<style>'), (int) strpos($admin, '</style>') - (int) strpos($admin, '<style>'));
