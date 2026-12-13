@@ -20,6 +20,27 @@
 
 ---
 
+## 13/12/2026 — Formulaire du CV : champs repérables au survol, zone « Importez votre ancien CV » visiblement cliquable
+
+- **Demande** :
+  - au passage du curseur, les champs (surtout Localisation) ne montrent pas qu'ils se modifient ;
+  - la zone « Importez votre ancien CV » ne paraît pas cliquable : il faut un appel à l'action et un léger effet d'onde.
+- **Constat** : en mode sombre, les bordures des champs étaient à 14 % d'opacité et rien ne changeait au survol. L'exemple « Cotonou, Bénin » de Localisation passait pour une valeur déjà saisie.
+- **Fait** :
+  - **Champs** :
+    - bordure lisible au repos (clair et sombre) ;
+    - bordure bleue et curseur texte au survol, anneau bleu à la saisie ;
+    - exemples (placeholder) en italique, plus pâles.
+  - **Zone d'import** :
+    - l'état « survol » est affiché en permanence (pointillés bleus, fond bleu pâle, icône bleue) ;
+    - vrai bouton « Importer mon CV » (pleine largeur sur téléphone) ;
+    - onde légère autour de la zone pendant les premières secondes, coupée si l'utilisateur réduit les animations.
+- **Modèles de lettres** : il y en a déjà autant que de modèles de CV (9 et 9). Les modèles d'un autre site ne sont pas recopiés (droits sur leurs créations). Le connecteur Canva n'est pas encore autorisé dans cette session.
+- **Fichiers** : `public/css/cv-studio.css`, `public/css/ph-theme.css`, `public/js/cv-studio/studio.importer.js`, `tests/cv-studio/run.php`.
+- **Tests** : PHP 1518 réussis / 0 ; JS 10/10. Vérifié sur le site local en 1440 px et en 375 px, en mode sombre.
+- **Reste à faire** : rien pour cette demande.
+---
+
 ## 13/12/2026 — Offres : catégories Emploi / Stage / Bourse, sites mémorisés par région, formulaire collé en haut ; « Moyens de paiement » retiré de la barre d'administration
 
 - **Demande** :
