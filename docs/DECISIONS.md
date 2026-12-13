@@ -53,6 +53,7 @@
 | D-036 | Enregistrement automatique du CV ; contrôles d'abonnement au téléchargement | CV Studio | Active |
 | D-037 | Site local de test (vrai site, base MariaDB locale, comptes de test) | méthode de travail | Active |
 | D-038 | IA : mode « Gratuit » ou « Optimisé » choisi sur la clé OpenRouter ; paramètres du site dans le .env | IA / administration | Active |
+| D-039 | Thème des panneaux : Système par défaut, Clair ou Sombre au choix dans Paramètres ; menu admin aligné sur le menu utilisateur | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -339,6 +340,12 @@
   - **Optimisé** : pour chaque service (import du CV, rédaction du CV, lettre, offres d'emploi, traduction de l'interface), le modèle payant le moins cher parmi des candidats choisis pour ce travail. Les prix sont lus en direct sur OpenRouter. Si ce modèle ne répond pas, le suivant est essayé, puis le modèle gratuit. L'administrateur peut imposer un modèle pour un service (`site_config`).
 - **Paramètres du site** : Google, Facebook, SMTP, webhook Moneroo et le reste restent dans le `.env`. La page API ne gère que OpenRouter, SerpApi et les moyens de paiement.
 - **À respecter** : tout nouvel appel à l'IA passe par `AiTextService::complete()` avec le nom de son service (ou par `AiModels::forService()`), jamais avec un modèle écrit en dur.
+### D-039 — Thème des panneaux : Système par défaut, Clair ou Sombre ; menu admin aligné sur le menu utilisateur
+- **Statut** : Active · **Origine** : demande du propriétaire (13/12/2026) · **Source** : ✅ `App\Support\Ui\Theme`, `public/css/ph-theme.css`, `admin_layout.php` (`adminSidebar`).
+- **Décision** : les panneaux utilisateur et administration suivent par défaut le réglage clair ou sombre de l'appareil (« Système »). Chaque page Paramètres propose Système / Clair / Sombre. Le choix est gardé dans le cookie `ph_theme`, vaut pour les deux panneaux et s'applique sans rechargement.
+- **Sombre** : noir profond (fond `#09090b`, cartes `#141417`, texte `#f4f4f5`) pour que le contenu ressorte bien. Les aperçus de CV, de lettre et de portfolio restent blancs, comme le document final. Les pages publiques et les modèles ne sont pas concernés.
+- **Menu de l'administration** : mêmes couleurs, police et tailles que le menu utilisateur (variables `--phs-*`), une seule copie (`adminSidebar`) pour toutes les pages, Tableau de bord compris.
+- **À respecter** : une nouvelle page de panneau charge le thème (menu commun ou `Theme::head()`) ; un fond ou un texte en couleur fixe doit avoir son équivalent sombre dans `ph-theme.css`.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

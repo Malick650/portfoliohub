@@ -37,6 +37,7 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
     return $it['badge'] ? '<span class="phs-badge">'.$__phsE($it['badge']).'</span>' : '';
 };
 ?>
+<?= \App\Support\Ui\Theme::head() ?>
 <!-- ═══════════ MENU (composant partagé : config/ph_nav.php · docs/SIDEBAR.md) ═══════════ -->
 <aside class="phs" id="sidebar" aria-label="Navigation principale">
     <a class="phs-brand" href="<?= $__phsB ?>/">

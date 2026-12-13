@@ -20,6 +20,25 @@
 
 ---
 
+## 13/12/2026 — Thème Système / Clair / Sombre, menu admin comme celui de l'utilisateur, notifications de la page API
+
+- **Demande** :
+  - notifications sur la page API comme sur Moyens de paiement ;
+  - sur le Tableau de bord, « API » n'apparaissait pas dans le menu ;
+  - menu de l'administration avec les couleurs, le style et la police du menu utilisateur ;
+  - thème Système par défaut sur les deux panneaux, réglable dans Paramètres, avec un noir bien foncé.
+- **Changements** :
+  - `Theme` et `ph-theme.css` (nouveaux) : thème posé sur `<html>` dès le chargement, cookie `ph_theme`, suit l'appareil en direct.
+  - Le choix Système / Clair / Sombre est dans Paramètres (utilisateur : onglet Profil ; administration : onglet « Mon compte », anciennement « Mot de passe »), avec une notification.
+  - Le Tableau de bord admin utilise le menu commun : sa copie à part n'avait pas « API ». Le menu admin reprend les variables `--phs-*` du menu utilisateur.
+  - Page API : notifications pour l'ajout, le test, le mode, l'activation, la suppression et le modèle, plus la fenêtre de confirmation du site pour la suppression. Le menu mobile y fonctionne aussi (`adminFooterScripts`).
+- **Fichiers** : `app/Support/Ui/Theme.php`, `public/css/ph-theme.css`, `app/Legacy/admin_layout.php`, `admin_dashboard.php`, `admin_settings.php`, `admin_api.php`, `user_parametres.php`, `resources/views/user/partials/sidebar.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-039.
+- **Tests lancés** :
+  - `.\tools\dev\tests.ps1` → PHP 1441 / 0, JS 10/10.
+  - Site local : les 14 pages admin et les 12 pages utilisateur ont été contrôlées automatiquement en sombre (aucun bloc blanc ni texte foncé restant, sauf les aperçus de documents, voulus). Éditeur de CV vérifié. Choix du thème et notification vérifiés.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+- **Reste à faire / points d'attention** : une page qui écrit ses couleurs en dur peut demander un ajout dans `ph-theme.css`.
 ## 13/12/2026 — Administration › API : présentation de la page Moyens de paiement, œil afficher / masquer sur les clés
 
 - **Demande** : donner aux onglets OpenRouter et SerpApi la présentation de la page Moyens de paiement, en respectant les règles anti-IA, et ajouter un bouton pour afficher ou masquer les clés dans le formulaire.

@@ -257,6 +257,7 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
     del: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>',
     save: '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>'
   };
+  function toast(m, ok) { if (typeof showToast === 'function' && m) { showToast(m, ok ? 'success' : 'error'); } }
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function post(body) {
     return fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
@@ -327,7 +328,8 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
       var tr = btn.closest('tr'), msg = tr.querySelector('.ak-msg'), inp = tr.querySelector('input');
       btn.disabled = true;
       post({ action: 'model', provider: 'openrouter', service: tr.getAttribute('data-svc'), model: inp.value.trim() }).then(function (r) {
-        if (r.ai) { takeAi(r); return; }
+        if (r.ai) { takeAi(r); toast(inp.value.trim() ? 'Modèle enregistré : ' + inp.value.trim() : 'Choix automatique rétabli', true); return; }
+        toast(r.message || 'Échec de l\'enregistrement.', false);
         msg.className = 'ak-msg err'; msg.textContent = r.message || '';
       }).then(function () { btn.disabled = false; });
     });
@@ -358,21 +360,31 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
       el.disabled = true;
       post(act === 'mode' ? { action: 'mode', id: r0.id, mode: el.value, provider: p } : { action: 'toggle', id: r0.id, provider: p }).then(function (r) {
         takeAi(r);
-        if (r.keys) { KEYS[p] = r.keys; render(p); return; }
+        if (r.keys) { KEYS[p] = r.keys; render(p); toast(act === 'mode' ? 'Mode ' + (el.value === 'optimized' ? 'Optimisé' : 'Gratuit') + ' enregistré' : (el.checked ? 'Clé activée' : 'Clé désactivée'), true); return; }
+        toast(r.message || 'Échec.', false);
         el.disabled = false; r0.msg.className = 'ak-msg err'; r0.msg.textContent = r.message || 'Échec.';
       });
     });
     box.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-act]'); if (!btn) { return; }
       var r0 = rowOf(btn), act = btn.getAttribute('data-act');
-      if (act === 'delete' && !confirm('Supprimer cette clé ? Cette action est définitive.')) { return; }
+      if (act === 'delete') {
+        var ask = typeof customConfirm === 'function' ? customConfirm('Cette clé sera supprimée définitivement.', { title: 'Supprimer la clé ?', okText: 'Supprimer' }) : Promise.resolve(confirm('Supprimer cette clé ? Cette action est définitive.'));
+        ask.then(function (yes) { if (yes) { run(); } });
+        return;
+      }
+      run();
+      function run() {
       btn.disabled = true; if (act === 'test') { r0.msg.className = 'ak-msg'; r0.msg.textContent = 'Vérification…'; }
       post({ action: act, id: r0.id, provider: p }).then(function (r) {
         takeAi(r);
-        if (r.keys) { KEYS[p] = r.keys; render(p); return; }
+        if (act === 'test') { toast(r.message || (r.success ? 'Clé valide' : 'Échec du test'), !!r.success); }
+        if (r.keys) { KEYS[p] = r.keys; render(p); if (act === 'delete') { toast('Clé supprimée', true); } return; }
+        if (act !== 'test') { toast(r.message || 'Échec.', false); }
         r0.msg.className = 'ak-msg ' + (r.success ? 'ok' : 'err'); r0.msg.textContent = r.message || '';
         btn.disabled = false;
       });
+      }
     });
   });
 
@@ -387,6 +399,7 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
       btn.disabled = true;
       post(body).then(function (r) {
         msg.className = 'ak-msg ' + (r.success ? 'ok' : 'err'); msg.textContent = r.message || '';
+        toast(r.message || (r.success ? 'Clé enregistrée' : 'Échec.'), !!r.success);
         takeAi(r);
         if (r.success) {
           f.reset(); f.key.type = 'password';
@@ -399,5 +412,6 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
 })();
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<?php adminFooterScripts(); ?>
 </body>
 </html>

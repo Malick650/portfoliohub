@@ -1,0 +1,126 @@
+/*
+ * PORTFOLIOHUB : thème sombre des panneaux utilisateur et administration.
+ * Activé par html[data-theme="dark"], posé par App\Support\Ui\Theme::head() selon le choix Système / Clair / Sombre (cookie « ph_theme »).
+ * « html[data-theme] » est plus spécifique que le « :root » de chaque page : ces valeurs remplacent celles des pages sans les réécrire.
+ * Noir profond (fond #09090b, cartes #141417, texte #f4f4f5) pour un bon contraste, pas de dégradé ni d'ombre colorée. Les modèles de CV / portfolio (iframes, aperçus) ne sont pas touchés.
+ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --bg-card: #141417;
+  --surface: #141417;
+  --text: #f4f4f5;
+  --text-2: #c4c4cc;
+  --text-3: #8e8e99;
+  --border: rgba(255, 255, 255, .10);
+  --border-card: rgba(255, 255, 255, .08);
+  --grad-soft: rgba(102, 126, 234, .16);
+  --accent-soft: rgba(102, 126, 234, .18);
+  --success-soft: rgba(16, 185, 129, .14);
+  --warning-soft: rgba(245, 158, 11, .14);
+  --danger-soft: rgba(239, 68, 68, .14);
+  --info-soft: rgba(56, 189, 248, .14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
+  /* menu (utilisateur et administration) */
+  --phs-bg: #0e0e11;
+  --phs-border: #222228;
+  --phs-text: #f4f4f5;
+  --phs-text-2: #d4d4d8;
+  --phs-muted: #8e8e99;
+  --phs-hover: rgba(255, 255, 255, .06);
+  --phs-active-bg: rgba(102, 126, 234, .22);
+  --phs-active-ink: #c7cfff;
+  --phs-danger: #f87171;
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+
+/* Champs de formulaire */
+html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background-color: #0c0c0e; color: var(--text); border-color: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] ::placeholder { color: #6f7787; }
+
+/* Barres du haut (administration et utilisateur) */
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .header,
+html[data-theme="dark"] .page-header-bar { background: rgba(9, 9, 11, .94); border-bottom-color: rgba(255, 255, 255, .08); }
+
+/* Cartes et fenêtres aux fonds blancs écrits en dur dans les pages */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .stat-mini,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .modal-box,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .emodal-box,
+html[data-theme="dark"] .cconfirm-box,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .admin-chip,
+html[data-theme="dark"] .topbar-btn,
+html[data-theme="dark"] .mobile-toggle,
+html[data-theme="dark"] .tabs,
+html[data-theme="dark"] .stabs,
+html[data-theme="dark"] .tab-nav { background-color: var(--surface); color: var(--text); border-color: var(--border-card); }
+html[data-theme="dark"] .cconfirm-title { color: var(--text); }
+html[data-theme="dark"] .cconfirm-btn.cancel { background: #232328; color: var(--text); }
+html[data-theme="dark"] table th { background-color: #111114; color: var(--text-3); border-color: var(--border-card); }
+html[data-theme="dark"] table td { border-color: var(--border-card); }
+html[data-theme="dark"] tr:hover td { background-color: rgba(255, 255, 255, .02); }
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:white"] { background: var(--surface) !important; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); }
+
+/* Textes écrits en couleur foncée fixe dans certaines pages */
+html[data-theme="dark"] .stat-value,
+html[data-theme="dark"] .tpl-name { color: var(--text); }
+
+/* Blocs blancs propres à certaines pages utilisateur (les aperçus de CV, lettres et portfolios restent en clair : ce sont des documents) */
+html[data-theme="dark"] .ab-current,
+html[data-theme="dark"] .ab-kv,
+html[data-theme="dark"] .ab-plan,
+html[data-theme="dark"] .limit-hero,
+html[data-theme="dark"] .cvl-switch,
+html[data-theme="dark"] .cvl-item,
+html[data-theme="dark"] .js-list,
+html[data-theme="dark"] .js-more,
+html[data-theme="dark"] .ll-new,
+html[data-theme="dark"] .sp-chat,
+html[data-theme="dark"] .sp-head,
+html[data-theme="dark"] .sp-stage,
+html[data-theme="dark"] .sp-msgs,
+html[data-theme="dark"] .sp-chip,
+html[data-theme="dark"] .sp-composer,
+html[data-theme="dark"] .toast:not(.success):not(.error) { background-color: var(--surface); color: var(--text); border-color: var(--border-card); }
+html[data-theme="dark"] .sp-stage, html[data-theme="dark"] .sp-msgs { background-color: var(--bg); }
+
+/* Textes foncés fixes dans les blocs assombris */
+html[data-theme="dark"] .limit-hero-title,
+html[data-theme="dark"] .limit-hero-text,
+html[data-theme="dark"] .limit-hero-text strong,
+html[data-theme="dark"] .cvl-title span,
+html[data-theme="dark"] .cvl-name a,
+html[data-theme="dark"] .js-c h3,
+html[data-theme="dark"] .ab-status,
+html[data-theme="dark"] .sp-card,
+html[data-theme="dark"] .panel strong { color: var(--text); }
+html[data-theme="dark"] .js-meta span,
+html[data-theme="dark"] .cvl-pill,
+html[data-theme="dark"] .ab-pill { color: var(--text-2); }
+html[data-theme="dark"] .sp-card, html[data-theme="dark"] .sp-pill { background-color: var(--surface); border-color: var(--border-card); }
+html[data-theme="dark"] .plan-alert, html[data-theme="dark"] .plan-alert * { color: #fbbf24; }
+html[data-theme="dark"] .tpl-selected-summary strong, html[data-theme="dark"] .ph-live span { color: #34d399; }
+
+/* Éditeur de CV : formulaire et cadre de l'aperçu en sombre ; la feuille du CV (iframe) reste blanche comme le document final */
+html[data-theme="dark"] .cvi-btn,
+html[data-theme="dark"] .photo-upload-area,
+html[data-theme="dark"] .cvx-pill,
+html[data-theme="dark"] .cv-prev-toolbar { background-color: var(--surface) !important; color: var(--text); border-color: rgba(255, 255, 255, .14) !important; }
+html[data-theme="dark"] input.form-input, html[data-theme="dark"] textarea.form-textarea, html[data-theme="dark"] select.form-select { background-color: #0c0c0e !important; color: var(--text) !important; border-color: rgba(255, 255, 255, .14) !important; }
+html[data-theme="dark"] .cv-preview-panel, html[data-theme="dark"] .cv-live-stage { background-color: #050506 !important; }
+html[data-theme="dark"] .cvs-acc-more, html[data-theme="dark"] .cvs-acc-btn { background-color: transparent !important; color: var(--text); }
