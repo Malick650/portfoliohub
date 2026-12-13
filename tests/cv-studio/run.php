@@ -1099,6 +1099,8 @@ group('Sélecteurs de niveau — jauge et pastilles (#41 A8)', function () use (
     ok(str_contains($v, "item.querySelector('.level-btn.active')"), 'la collecte des données lit toujours le segment actif (contrat conservé)');
     ok(str_contains($v, '.lvl-track .level-btn { height: 46px; }') || str_contains($v, '.lvl-track .level-btn { height: 46px; } .lvl-chip'), 'téléphone : segments de 46 px (zone de toucher confortable)');
     ok(str_contains($v, 'role="radiogroup"') && str_contains($v, 'aria-checked'), 'accessibilité : groupes radio, état annoncé');
+    ok(str_contains($v, 'class="lvl-range"') && str_contains($v, 'function phLevelSlide') && str_contains($v, 'phLangSlide') && str_contains($v, '.lvl--slider .level-group.lvl-track { display: none !important; }'), 'niveau : curseur à paliers nommés (compétences, logiciels, langues) à la place des boutons 1 à 5');
+    ok(! str_contains($v, '<div class="form-row"> <div class="form-group"><label class="form-label">Nom du logiciel</label>'), 'logiciels : le nom prend toute la largeur de la section');
 });
 
 group('Liste « Mes CV » — 3 présentations, menu ⋮, partage (#42 A10)', function () use ($root) {

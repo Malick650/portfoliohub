@@ -20,6 +20,19 @@
 
 ---
 
+## 13/12/2026 — CV : curseur de niveau à paliers nommés, nom du logiciel sur toute la largeur
+
+- **Demande** : remplacer les boutons 1 à 5 par un curseur dont chaque palier est nommé (pour les langues, normé : B1, intermédiaire…), et donner au champ du nom du logiciel la largeur de la section.
+- **Changements** :
+  - Compétences et logiciels : curseur de 5 paliers, de Notions à Expert.
+  - Langues : curseur A1-A2 · B1-B2 · C1-C2 · Bilingue · Natif, avec la légende « Intermédiaire (B1-B2) » ; « Autre : je l'écris » est conservé.
+  - Les données et les modèles de CV ne changent pas : les boutons et pastilles d'origine restent dans la page, masqués, et portent la valeur.
+  - Le champ « Nom du logiciel » n'est plus dans une grille à 2 colonnes.
+- **Fichiers** : `resources/views/user/cv-editor.php`, `tests/cv-studio/js/levels.test.cjs`, `tests/cv-studio/run.php`, `docs/CV_STUDIO.md` § 25.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1431 / 0, JS 10/10 (9 nouveaux cas dans `levels.test.cjs`). Site local à 1280 px et 375 px : curseur, clic sur un palier, langue C1-C2, « Autre » puis retour sur un palier ; entrées de test retirées ensuite.
+- **Documentation mise à jour** : ce journal, `CV_STUDIO.md` § 25.
+- **Reste à faire / points d'attention** : aucun.
 ## 13/12/2026 — IA « Gratuit / Optimisé » par service ; « /admin » mène au tableau de bord
 
 - **Demande** : sur la clé OpenRouter, choisir « Gratuit » (`openrouter/free` pour tout) ou « Optimisé » (pour chaque service, le modèle le moins cher qui fait bien le travail). Accès admin impossible en local. Les paramètres du site restent dans le `.env`.

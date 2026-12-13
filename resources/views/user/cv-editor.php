@@ -368,6 +368,28 @@ img { max-width: 100%; }
 .lvl-word { font-weight: 650; color: var(--text); }
 .lvl-num { font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lvl-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+/* Curseur de niveau (13/12/2026) : un curseur à 5 paliers nommés remplace les boutons 1 à 5 ; les boutons et pastilles d'origine
+   restent dans le DOM (masqués) pour la collecte des données. Langues : paliers du Cadre européen ; seule « Autre : je l'écris » reste visible. */
+.lvl--slider { gap: 4px; }
+.lvl--slider .level-group.lvl-track { display: none !important; }
+.lvl .lvl-range { -webkit-appearance: auto; appearance: auto; width: 100%; height: 26px; margin: 4px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; accent-color: var(--accent); cursor: pointer; }
+.lvl-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.lvl-ticks { position: relative; height: 30px; margin: 0 10px; }
+.lvl-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: .72rem; line-height: 1.2; color: var(--text-3); white-space: nowrap; cursor: pointer; text-align: center; }
+.lvl-tick::before { content: ""; display: block; width: 2px; height: 6px; margin: 0 auto 4px; background: currentColor; opacity: .45; }
+.lvl-tick:first-child { transform: translateX(-10px); text-align: left; }
+.lvl-tick:first-child::before { margin-left: 9px; }
+.lvl-tick:last-child { transform: translateX(calc(-100% + 10px)); text-align: right; }
+.lvl-tick:last-child::before { margin-right: 9px; margin-left: auto; }
+.lvl-tick.on { color: var(--accent); font-weight: 650; }
+.lvl--slider .lvl-cap { justify-content: flex-start; }
+.lvl--slider .lvl-num { display: none; }
+.lvl--slider:not(.lvl--lang) .lvl-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* le palier surligné suffit à l'écran ; annoncé aux lecteurs d'écran */
+.lvl--lang .lvl-chip:not([data-lang-level="personnalise"]) { display: none; }
+.lvl--lang .lvl-chips { margin-top: 2px; }
+.lvl--lang .lvl-chip[data-lang-level="personnalise"] { flex: 0 0 auto; min-height: 34px; }
+.lvl--custom .lvl-range, .lvl--custom .lvl-ticks { opacity: .45; }
+@media (max-width: 420px) { .lvl--slider:not(.lvl--lang) .lvl-tick { font-size: 0; } .lvl--slider:not(.lvl--lang) .lvl-tick.on { font-size: .7rem; } }
 .lvl-chip {
  flex: 1 1 auto; min-height: 40px; padding: 0 14px; border-radius:6px; font: inherit; font-size: .8rem; font-weight: 600;
  border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2); cursor: pointer; transition: var(--transition);
@@ -1876,7 +1898,9 @@ function phLevelClamp(v) { const n = parseInt(v, 10); return n >= 1 && n <= 5 ? 
 window.phLevelHtml = function phLevelHtml(arr, idx, cur, handler) {
  const c = phLevelClamp(cur);
  const btns = [1,2,3,4,5].map(n => `<button type="button" class="level-btn${n <= c ? ' is-on' : ''}${n === c ? ' active' : ''}" role="radio" aria-checked="${n === c}" aria-label="Niveau ${n} sur 5 : ${LVL_WORDS[n]}" title="${LVL_WORDS[n]}" data-arr="${arr}" data-idx="${idx}" data-key="niveau" data-val="${n}" onclick="${handler}(${idx},${n},this)">${n}</button>`).join('');
- return `<div class="lvl"><div class="level-group lvl-track" role="radiogroup" aria-label="Niveau de 1 à 5">${btns}</div><div class="lvl-cap" aria-live="polite"><strong class="lvl-word">${LVL_WORDS[c]}</strong><span class="lvl-num">${c}/5</span></div></div>`;
+ // Curseur à 5 paliers nommés (demande du 13/12/2026) ; les 5 boutons restent dans le DOM, masqués : ils portent la valeur (contrat de collecte) et le clavier.
+ const ticks = [1,2,3,4,5].map(n => `<span class="lvl-tick${n === c ? ' on' : ''}" style="left:${(n - 1) * 25}%" data-val="${n}" onclick="phLevelTick(this)">${LVL_WORDS[n]}</span>`).join('');
+ return `<div class="lvl lvl--slider"><input type="range" class="lvl-range" min="1" max="5" step="1" value="${c}" aria-label="Niveau" aria-valuetext="${LVL_WORDS[c]}" oninput="phLevelSlide(this)"><div class="lvl-ticks" aria-hidden="true">${ticks}</div><div class="level-group lvl-track" role="radiogroup" aria-label="Niveau de 1 à 5">${btns}</div><div class="lvl-cap" aria-live="polite"><strong class="lvl-word">${LVL_WORDS[c]}</strong><span class="lvl-num">${c}/5</span></div></div>`;
 }
 /** Met la jauge à jour après un clic (segments allumés, segment actif, mot et note). */
 window.phLevelPaint = function phLevelPaint(group, val) {
@@ -1890,7 +1914,17 @@ window.phLevelPaint = function phLevelPaint(group, val) {
  });
  const cap = group.parentNode.querySelector('.lvl-cap');
  if (cap) { cap.querySelector('.lvl-word').textContent = LVL_WORDS[v]; cap.querySelector('.lvl-num').textContent = v + '/5'; }
+ const range = group.parentNode.querySelector('.lvl-range');
+ if (range) { range.value = String(v); range.setAttribute('aria-valuetext', LVL_WORDS[v]); }
+ group.parentNode.querySelectorAll('.lvl-tick').forEach(t => t.classList.toggle('on', parseInt(t.dataset.val, 10) === v));
 }
+/** Curseur déplacé, ou palier cliqué : même effet qu'un clic sur le bouton (masqué) du niveau choisi. */
+window.phLevelSlide = function phLevelSlide(el) {
+ const box = el.closest('.lvl');
+ const btn = box && box.querySelector('.level-btn[data-val="' + (el.value || el.dataset.val) + '"]');
+ if (btn && !btn.classList.contains('active')) btn.click();
+}
+window.phLevelTick = function phLevelTick(t) { phLevelSlide(t); }
 /** Avertit le CV Studio d'une modification sans événement de saisie (clic sur un segment) : l'aperçu en direct, l'historique et « non enregistré » suivent. */
 window.phNotifyStudio = function phNotifyStudio(source) {
  if (window.PHCvStudio && PHCvStudio.form && typeof PHCvStudio.form.notify === 'function') { PHCvStudio.form.notify(source); }
@@ -1947,7 +1981,7 @@ window.addLangue = function addLangue(data={}) {
  langues.push(langObj);
  const lIdx = langues.length - 1;
  div.innerHTML = `
- <div class="dyn-item-header"> <button class="dyn-drag-handle" type="button" title="Glisser pour réordonner" onmousedown="initDragFromHandle(event,this)" ontouchstart="initDragFromHandle(event,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="19" r="1.2" fill="currentColor"/><circle cx="15" cy="5" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="19" r="1.2" fill="currentColor"/></svg></button><button class="dyn-move-btn" type="button" title="Monter" onclick="moveDynItem(this,'up')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="18 15 12 9 6 15"/></svg></button><button class="dyn-move-btn" type="button" title="Descendre" onclick="moveDynItem(this,'down')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="6 9 12 15 18 9"/></svg></button> <div class="dyn-item-title"><span class="dyn-item-num">${idx}</span>Langue ${idx}</div> <button class="btn-dyn-remove" data-sect="langueSect" data-id="lang-${idx}" type="button" title="Supprimer" aria-label="Supprimer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg> </button> </div> <div class="form-group"><label class="form-label">Langue</label><input type="text" class="form-input" data-arr="langues" data-idx="${lIdx}" data-key="langue" placeholder="Français, Anglais..."></div> <div class="form-group"><label class="form-label">Niveau</label> <div class="lvl"> <div class="lvl-chips" role="radiogroup" aria-label="Niveau de langue"> ${niveaux.map(n=>`<button type="button" class="lvl-chip${n===cur?' active':''}" role="radio" aria-checked="${n===cur}" data-lang-level="${n}" onclick="setLangLevel(this)">${niveauxChip[n]}</button>`).join('')} </div>
+ <div class="dyn-item-header"> <button class="dyn-drag-handle" type="button" title="Glisser pour réordonner" onmousedown="initDragFromHandle(event,this)" ontouchstart="initDragFromHandle(event,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="19" r="1.2" fill="currentColor"/><circle cx="15" cy="5" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="19" r="1.2" fill="currentColor"/></svg></button><button class="dyn-move-btn" type="button" title="Monter" onclick="moveDynItem(this,'up')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="18 15 12 9 6 15"/></svg></button><button class="dyn-move-btn" type="button" title="Descendre" onclick="moveDynItem(this,'down')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="6 9 12 15 18 9"/></svg></button> <div class="dyn-item-title"><span class="dyn-item-num">${idx}</span>Langue ${idx}</div> <button class="btn-dyn-remove" data-sect="langueSect" data-id="lang-${idx}" type="button" title="Supprimer" aria-label="Supprimer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg> </button> </div> <div class="form-group"><label class="form-label">Langue</label><input type="text" class="form-input" data-arr="langues" data-idx="${lIdx}" data-key="langue" placeholder="Français, Anglais..."></div> <div class="form-group"><label class="form-label">Niveau</label> <div class="lvl lvl--slider lvl--lang${isCustom ? ' lvl--custom' : ''}"> <input type="range" class="lvl-range" min="1" max="5" step="1" value="${(LANG_STEPS.indexOf(cur) + 1) || 2}" aria-label="Niveau de langue" aria-valuetext="${LANG_CAP[cur]}" oninput="phLangSlide(this)"> <div class="lvl-ticks" aria-hidden="true">${LANG_STEPS.map((n, i) => `<span class="lvl-tick${n === cur ? ' on' : ''}" style="left:${i * 25}%" data-val="${i + 1}" onclick="phLangSlide(this)">${LANG_NORM[n]}</span>`).join('')}</div> <div class="lvl-cap" aria-live="polite"><strong class="lvl-word">${LANG_CAP[cur]}</strong></div> <div class="lvl-chips" role="radiogroup" aria-label="Niveau de langue"> ${niveaux.map(n=>`<button type="button" class="lvl-chip${n===cur?' active':''}" role="radio" aria-checked="${n===cur}" data-lang-level="${n}" onclick="setLangLevel(this)">${niveauxChip[n]}</button>`).join('')} </div>
  <select class="form-select lvl-select" tabindex="-1" aria-hidden="true" data-arr="langues" data-idx="${lIdx}" data-key="niveau" onchange="toggleLangCustom(this)"> ${niveaux.map(n=>`<option value="${n}" ${n===cur?'selected':''}>${niveauxLabel[n]}</option>`).join('')}
  </select> </div> </div> <div class="form-group lang-custom-wrap" style="${isCustom?'':'display:none'}"><label class="form-label">Texte affiché à côté de la langue</label><input type="text" class="form-input" data-arr="langues" data-idx="${lIdx}" data-key="niveau_texte" maxlength="40" placeholder="Ex : Courant, Lu/écrit/parlé, Notions… (laisser vide = rien d'affiché)"></div> `;
  div.querySelectorAll('input[data-key]').forEach(function(el) {
@@ -1955,6 +1989,17 @@ window.addLangue = function addLangue(data={}) {
  });
  sect.appendChild(div);
 }
+// Curseur des langues : 5 paliers normés sur le Cadre européen (A1-A2, B1-B2, C1-C2), puis Bilingue et Langue maternelle.
+// Mêmes valeurs qu'avant (debutant … natif) : les modèles de CV les affichent déjà ainsi. « Autre : je l'écris » reste une pastille.
+const LANG_STEPS = ['debutant', 'intermediaire', 'avance', 'bilingue', 'natif'];
+const LANG_NORM = { debutant: 'A1-A2', intermediaire: 'B1-B2', avance: 'C1-C2', bilingue: 'Bilingue', natif: 'Natif' };
+const LANG_CAP = { debutant: 'Débutant (A1-A2)', intermediaire: 'Intermédiaire (B1-B2)', avance: 'Avancé (C1-C2)', bilingue: 'Bilingue', natif: 'Langue maternelle', personnalise: 'Texte libre (écrit par vous)' };
+window.phLangSlide = function phLangSlide(el) {
+ const item = el.closest('.dyn-item');
+ const step = LANG_STEPS[(parseInt(el.value || el.dataset.val, 10) || 2) - 1];
+ const chip = item && item.querySelector('.lvl-chip[data-lang-level="' + step + '"]');
+ if (chip) setLangLevel(chip);
+};
 /** Pastille de langue cliquée : on renseigne le <select> d'origine (source de la valeur) et on le « change » comme si on l'avait choisi. */
 window.setLangLevel = function setLangLevel(btn) {
  const item = btn.closest('.dyn-item');
@@ -1962,6 +2007,15 @@ window.setLangLevel = function setLangLevel(btn) {
  if (!sel) return;
  sel.value = btn.dataset.langLevel;
  btn.parentNode.querySelectorAll('.lvl-chip').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-checked', b === btn ? 'true' : 'false'); });
+ const box = item.querySelector('.lvl--lang'), lv = btn.dataset.langLevel, pos = LANG_STEPS.indexOf(lv);
+ if (box) {   // curseur, paliers et légende suivent ; « Autre » grise le curseur sans le déplacer
+  box.classList.toggle('lvl--custom', lv === 'personnalise');
+  const r = box.querySelector('.lvl-range');
+  if (r && pos >= 0) { r.value = String(pos + 1); }
+  if (r) { r.setAttribute('aria-valuetext', LANG_CAP[lv] || ''); }
+  box.querySelectorAll('.lvl-tick').forEach(t => t.classList.toggle('on', pos >= 0 && parseInt(t.dataset.val, 10) === pos + 1));
+  const w = box.querySelector('.lvl-word'); if (w) { w.textContent = LANG_CAP[lv] || ''; }
+ }
  sel.dispatchEvent(new Event('change', { bubbles: true }));
 };
 window.toggleLangCustom = function toggleLangCustom(sel) {
@@ -1984,7 +2038,7 @@ window.addProjet = function addProjet(data={}) {
  projets.push(projObj);
  const pIdx = projets.length - 1;
  div.innerHTML = `
- <div class="dyn-item-header"> <button class="dyn-drag-handle" type="button" title="Glisser pour réordonner" onmousedown="initDragFromHandle(event,this)" ontouchstart="initDragFromHandle(event,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="19" r="1.2" fill="currentColor"/><circle cx="15" cy="5" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="19" r="1.2" fill="currentColor"/></svg></button><button class="dyn-move-btn" type="button" title="Monter" onclick="moveDynItem(this,'up')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="18 15 12 9 6 15"/></svg></button><button class="dyn-move-btn" type="button" title="Descendre" onclick="moveDynItem(this,'down')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="6 9 12 15 18 9"/></svg></button> <div class="dyn-item-title"><span class="dyn-item-num">${idx}</span>Logiciel ${idx}</div> <button class="btn-dyn-remove" data-sect="projetSect" data-id="proj-${idx}" type="button" title="Supprimer" aria-label="Supprimer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg> </button> </div> <div class="form-row"> <div class="form-group"><label class="form-label">Nom du logiciel</label><input type="text" class="form-input" data-arr="projets" data-idx="${pIdx}" data-key="nom" placeholder="Photoshop, Excel, AutoCAD..."></div> </div> <div class="form-group"> <label class="form-label" id="proj-lvl-lbl-${pIdx}">Niveau de maîtrise</label> ${phLevelHtml('projets', pIdx, cur, 'setProjLevel')} </div> `;
+ <div class="dyn-item-header"> <button class="dyn-drag-handle" type="button" title="Glisser pour réordonner" onmousedown="initDragFromHandle(event,this)" ontouchstart="initDragFromHandle(event,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="19" r="1.2" fill="currentColor"/><circle cx="15" cy="5" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="19" r="1.2" fill="currentColor"/></svg></button><button class="dyn-move-btn" type="button" title="Monter" onclick="moveDynItem(this,'up')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="18 15 12 9 6 15"/></svg></button><button class="dyn-move-btn" type="button" title="Descendre" onclick="moveDynItem(this,'down')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="6 9 12 15 18 9"/></svg></button> <div class="dyn-item-title"><span class="dyn-item-num">${idx}</span>Logiciel ${idx}</div> <button class="btn-dyn-remove" data-sect="projetSect" data-id="proj-${idx}" type="button" title="Supprimer" aria-label="Supprimer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg> </button> </div> <div class="form-group"><label class="form-label">Nom du logiciel</label><input type="text" class="form-input" data-arr="projets" data-idx="${pIdx}" data-key="nom" placeholder="Photoshop, Excel, AutoCAD..."></div> <div class="form-group"> <label class="form-label" id="proj-lvl-lbl-${pIdx}">Niveau de maîtrise</label> ${phLevelHtml('projets', pIdx, cur, 'setProjLevel')} </div> `;
  div.querySelectorAll('input[data-key]').forEach(function(el) {
  el.value = data[el.dataset.key] || '';
  });
