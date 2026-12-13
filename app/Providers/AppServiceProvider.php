@@ -37,10 +37,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Clé OpenRouter : celle saisie dans l'administration (page « API », table api_keys) passe avant celle du .env.
         try {
-            $enc = \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->value('key_enc');
-            $k = $enc ? \App\Support\SecretVault::decrypt($enc) : null;
+            $row = \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->first();
+            $k = $row ? \App\Support\SecretVault::decrypt($row->key_enc) : null;
             if (is_string($k) && $k !== '') {
-                config(['portfoliohub.openrouter.key' => $k]);
+                config(['portfoliohub.openrouter.key' => $k, 'portfoliohub.openrouter.mode' => ($row->mode ?? 'free') === 'optimized' ? 'optimized' : 'free']);
             }
         } catch (\Throwable) {
             // table absente ou base indisponible : clé du .env

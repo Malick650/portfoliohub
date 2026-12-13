@@ -50,7 +50,8 @@ if (empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 
 }
 
 $formType   = $_POST['form_type'] ?? 'cv';
-$freeModels = unserialize(OPENROUTER_FREE_MODELS);
+// Modèles à essayer (Administration › API › OpenRouter) : mode Gratuit → modèle gratuit ; mode Optimisé → le moins cher qui lit les images, puis relève.
+$freeModels = \App\Services\Ai\AiModels::forService('cv_import');
 
 // ── Suivi de progression (facultatif) ────────────────────────────────────────
 // La fenêtre d'import du CV envoie un identifiant « progress_id » (aléatoire, généré par le navigateur) et interroge

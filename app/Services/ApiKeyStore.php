@@ -35,11 +35,12 @@ class ApiKeyStore
             ->map(fn ($r) => ['id' => (int) $r->id, 'label' => (string) $r->label, 'hint' => (string) $r->key_hint,
                 'monthly_quota' => $r->monthly_quota === null ? null : (int) $r->monthly_quota,
                 'daily_cap' => $r->daily_cap === null ? null : (int) $r->daily_cap,
-                'active' => (int) $r->is_active === 1, 'created_at' => (string) $r->created_at])->all();
+                'active' => (int) $r->is_active === 1, 'created_at' => (string) $r->created_at,
+                'mode' => ($r->mode ?? 'free') === 'optimized' ? 'optimized' : 'free'])->all();
     }
 
     /** @return array{success:bool,message:string} */
-    public static function add(string $provider, string $label, string $key, ?int $quota = null, ?int $cap = null): array
+    public static function add(string $provider, string $label, string $key, ?int $quota = null, ?int $cap = null, string $mode = 'free'): array
     {
         $key = trim($key);
         $label = trim(mb_substr(strip_tags($label), 0, 80));
@@ -57,9 +58,20 @@ class ApiKeyStore
             'key_enc' => (string) SecretVault::encrypt($key), 'key_hint' => substr($key, -4),
             'monthly_quota' => $quota && $quota > 0 ? $quota : null, 'daily_cap' => $cap && $cap > 0 ? $cap : null,
             'is_active' => 1, 'created_at' => now(),
-        ]);
+        ] + ($provider === 'openrouter' && Schema::hasColumn('api_keys', 'mode') ? ['mode' => $mode === 'optimized' ? 'optimized' : 'free'] : []));
 
         return ['success' => true, 'message' => 'Clé enregistrée.'];
+    }
+
+    /** Mode d'une clé OpenRouter : 'free' (modèle gratuit pour tout) ou 'optimized' (modèle payant adapté à chaque service). */
+    public static function setMode(int $id, string $mode): bool
+    {
+        if (! self::ready() || ! Schema::hasColumn('api_keys', 'mode') || ! in_array($mode, ['free', 'optimized'], true)) {
+            return false;
+        }
+
+        return DB::table('api_keys')->where('id', $id)->where('provider', 'openrouter')->update(['mode' => $mode]) >= 0
+            && DB::table('api_keys')->where('id', $id)->exists();
     }
 
     public static function toggle(int $id): bool

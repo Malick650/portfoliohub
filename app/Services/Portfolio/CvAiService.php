@@ -143,7 +143,7 @@ class CvAiService
             . "nationalities (e.g. \"Béninoise\" → \"Beninese\"), language names, job titles, degrees, hobbies and skills; "
             . "keep the tone, the structure and the length; "
             . "never add or remove information; no explanations. Reply with ONLY the JSON object.";
-        $result = $this->ai->complete($system, json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 3500, 0.1);
+        $result = $this->ai->complete($system, json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 3500, 0.1, 'cv_text');
         if (! $result['success']) {
             return $result;
         }
@@ -240,7 +240,7 @@ class CvAiService
                 . "Be concrete and natural, no clichés, no first-person pronoun at the start. {$format} "
                 . 'Reply with ONLY this JSON: {"suggestions":["…","…","…"]}';
         }
-        $result = $this->ai->complete($system, implode("\n", $facts), 900, 0.7);
+        $result = $this->ai->complete($system, implode("\n", $facts), 900, 0.7, 'cv_text');
         if (! $result['success']) {
             return $result;
         }
