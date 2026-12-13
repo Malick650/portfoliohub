@@ -20,6 +20,28 @@
 
 ---
 
+## 13/12/2026 — Liste des lettres de motivation alignée sur celle des CV
+
+- **Demande** : afficher les lettres comme les CV, avec les mêmes options aux mêmes endroits. Avant :
+  - deux présentations seulement, avec des icônes sans libellé ;
+  - « Modifier la lettre » sous la date, et les autres icônes sur une autre ligne.
+- **Fait** :
+  - `letter-list.php` reprend la structure et les classes de `cv-list.php` (`cvl-*`) :
+    - en-tête avec nombre, sous-titre et bouton « Nouvelle lettre » ;
+    - trois présentations libellées : Cartes (par défaut), Grille, Liste ;
+    - les mêmes boutons au même endroit : Modifier · Voir · Partager · ⋮ ;
+    - en Grille, ⋮ est sur la feuille, Modifier et Voir apparaissent au survol ;
+    - sur téléphone en Liste, il reste Modifier et ⋮ ;
+    - sous le nom, le poste visé et l'entreprise.
+  - La vignette reste la vraie lettre, réduite à la zone image de chaque présentation (haut de la lettre en Cartes, feuille entière en Grille, petite feuille en Liste).
+  - `letter-list.css` ne garde que la vignette et les fenêtres propres aux lettres ; le reste vient de `cv-list.css`.
+  - `letter-list.js` gère trois présentations (`cvl-mode-*`). Le choix est mémorisé dans `ph_letter_view` ; les anciennes valeurs restent valables.
+- **Tests** :
+  - PHP 1519 / 0, JS 10/10 (tests de la liste adaptés).
+  - Sur le site local, à 1346 px et 375 px, en clair et en sombre : les trois présentations, le menu ⋮ (7 entrées) et l'aperçu fonctionnent.
+- **Reste à faire** : rien.
+---
+
 ## 13/12/2026 — Textes moins gras dans toute l'interface (600 au plus, comme le nom de la plateforme)
 
 - **Demande** : les titres en gras sont trop appuyés, surtout dans les listes de CV et de lettres de motivation. Référence : le nom de la plateforme en haut de la barre latérale.
