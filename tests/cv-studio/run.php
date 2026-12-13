@@ -1975,6 +1975,12 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok(\Illuminate\Support\Facades\Schema::hasTable('api_keys') && \Illuminate\Support\Facades\Schema::hasTable('job_sites') && \Illuminate\Support\Facades\Schema::hasColumn('job_offers', 'pays'), 'tables api_keys, job_searches, job_sites, api_usage_daily et colonnes de job_offers créées');
     eq($E::country('ci'), 'CI', 'pays : code reconnu');
     eq($E::country('xx'), 'BJ', 'pays inconnu : Bénin par défaut');
+    // pays tapé librement (13/12/2026) : n'importe quel pays du monde, nom français ou anglais, avec ou sans accents
+    eq([$E::resolveCountry('Nigeria'), $E::resolveCountry('cote d ivoire'), $E::resolveCountry('États-Unis'), $E::resolveCountry('United Kingdom'), $E::resolveCountry('rdc'), $E::resolveCountry('burkina')],
+        ['NG', 'CI', 'US', 'GB', 'CD', 'BF'], 'pays tapé : Nigeria, cote d ivoire, États-Unis, United Kingdom, rdc, « burkina » reconnus');
+    eq([$E::resolveCountry('Atlantide'), $E::resolveCountry('gu')], [null, null], 'pays tapé inconnu ou ambigu : rien');
+    eq([$E::country('Japon'), $E::countryName('NG'), $E::locationName('CI'), $E::locationName('KE')], ['JP', 'Nigeria', "Cote d'Ivoire", 'Kenya'], 'pays hors de la liste : nom français et nom Google (location)');
+    ok(count($E::world()) >= 190, 'liste des pays du monde chargée (' . count($E::world()) . ' pays)');
     eq($E::postedDate('il y a 3 jours'), date('Y-m-d', time() - 3 * 86400), 'date de publication : « il y a 3 jours »');
     eq($E::postedDate('2 weeks ago'), date('Y-m-d', time() - 14 * 86400), 'date de publication : anglais, semaines');
     eq($E::domain('https://www.emploi.bj/offre/12'), 'emploi.bj', 'domaine du site d\'origine (sans www)');
@@ -2034,6 +2040,33 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $root = dirname(__DIR__, 2);
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
     ok(str_contains($page, 'id="jsPays"') && str_contains($page, "API + 'collecte'") && str_contains($page, 'id="jsDrVoir"'), 'page : choix du pays, collecte en arrière-plan, panneau de détail avec « Voir l\'offre »');
+    ok(str_contains($page, 'id="jsPaysTxt"') && str_contains($page, 'list="jsPaysList"') && str_contains($page, 'JobSearchEngine::world()') && str_contains($page, 'function paysCode(')
+        && str_contains($page, "paysTxt.addEventListener('change'"), 'page : le pays se choisit dans la liste OU se tape (tous les pays du monde), validé à Entrée ou en quittant le champ');
+
+    // Modèle simoon-cv (13/12/2026) : domaines, doublons, « Recommandées pour vous »
+    eq([$E::domainOf('Infirmier diplômé d\'État'), $E::domainOf('Comptable confirmé'), $E::domainOf('Chauffeur poids lourd'), $E::domainOf('Développeur PHP'), $E::domainOf('Xyz')],
+        ['Santé', 'Comptabilité & finance', 'Logistique & transport', 'Informatique & tech', 'Autres'], 'domaine d\'une offre repéré dans l\'intitulé (« Autres » sinon)');
+    $same = new \ReflectionMethod($E, 'sameOffer'); $same->setAccessible(true);
+    \Illuminate\Support\Facades\DB::table('job_offers')->insert(['titre' => 'Comptable senior', 'employeur' => 'LinkedIn', 'pays' => 'NG', 'statut' => 'actif', 'empreinte' => sha1('dbl1'),
+        'lien_source' => 'https://www.linkedin.com/jobs/view/1', 'created_at' => now(), 'updated_at' => now()]);
+    eq([$same->invoke(null, 'Comptable senior', 'LinkedIn', 'NG'), $same->invoke(null, 'Comptable senior', 'LinkedIn', 'GH'), $same->invoke(null, 'Comptable junior', 'LinkedIn', 'NG')],
+        [true, false, false], 'doublon : même intitulé + même employeur + même pays déjà enregistré (une autre adresse ne crée pas une 2e offre)');
+    $S = \Illuminate\Support\Facades\Schema::class;
+    if (! $S::hasTable('cv')) { $S::create('cv', function ($t) { $t->increments('id'); $t->unsignedInteger('user_id'); $t->string('slug')->default(''); $t->timestamps(); }); }
+    if (! $S::hasColumn('cv', 'titre_poste')) { $S::table('cv', function ($t) { $t->string('titre_poste')->nullable(); $t->string('localisation')->nullable(); }); }
+    \Illuminate\Support\Facades\DB::table('cv')->insert(['user_id' => 77, 'slug' => 'cv-reco', 'titre_poste' => 'Comptable', 'localisation' => 'Lagos, Nigeria', 'created_at' => now(), 'updated_at' => now()]);
+    \Illuminate\Support\Facades\DB::table('job_offers')->insert([
+        ['titre' => 'Comptable général', 'employeur' => 'Banque A', 'lieu' => 'Abuja', 'pays' => 'NG', 'statut' => 'actif', 'empreinte' => sha1('rc1'), 'date_publication' => date('Y-m-d'), 'created_at' => now(), 'updated_at' => now()],
+        ['titre' => 'Aide comptable', 'employeur' => 'Société B', 'lieu' => 'Lagos', 'pays' => 'NG', 'statut' => 'actif', 'empreinte' => sha1('rc2'), 'date_publication' => date('Y-m-d', time() - 5 * 86400), 'created_at' => now(), 'updated_at' => now()],
+        ['titre' => 'Chauffeur', 'employeur' => 'Société C', 'lieu' => 'Lagos', 'pays' => 'NG', 'statut' => 'actif', 'empreinte' => sha1('rc3'), 'date_publication' => date('Y-m-d'), 'created_at' => now(), 'updated_at' => now()],
+    ]);
+    $rec = $E::recommended(77, 'NG');
+    $recT = array_column($rec['offers'], 'titre');
+    ok($rec['titres'] === ['Comptable'] && $recT && $recT[0] === 'Aide comptable' && in_array('Comptable général', $recT, true) && ! in_array('Chauffeur', $recT, true)
+        && str_contains($rec['offers'][0]['match'], 'Correspond à votre métier : Comptable · À Lagos'), 'recommandées : métier du CV, offres de la ville du CV en premier, raison affichée (« Correspond à votre métier… · À Lagos »)');
+    eq($E::recommended(78, 'NG')['titres'], [], 'recommandées : sans titre de poste dans un CV, rien (la page invite à le renseigner)');
+    ok(str_contains($page, 'id="jsTabReco"') && str_contains($page, "API + 'recommandees?pays='") && str_contains($page, 'id="jsDom"') && str_contains($page, 'o.domaine !== domIn.value')
+        && str_contains((string) file_get_contents($root . '/routes/web.php'), "offres/recommandees'"), 'page : onglet « Recommandées pour vous », filtre « Tous les domaines », route déclarée');
     // Clé du .env copiée en base (chiffrée) à l'ouverture de la page API, seulement si le service n'a aucune clé
     \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'serpapi')->delete();
     putenv('SERPAPI_API_KEY=' . str_repeat('e', 60) . 'ENV9'); $_ENV['SERPAPI_API_KEY'] = str_repeat('e', 60) . 'ENV9';

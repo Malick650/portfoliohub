@@ -20,6 +20,45 @@
 
 ---
 
+## 13/12/2026 — Offres : pays tapé librement, « Recommandées pour vous », domaines (modèle simoon-cv) ; studio de CV en mode sombre complet
+
+- **Demandes** :
+  - Mode sombre : le panneau des traductions du CV (langue, date, format de page) restait blanc ; « il faut bien faire les choses ».
+  - Offres : « l'utilisateur, s'il ne voit pas son pays, peut taper son pays ».
+  - Analyser les sites d'emploi ouverts dans Chrome (compte simoon-cv de l'utilisateur) et implémenter ce modèle.
+- **Ce qu'on a vu chez simoon-cv** (compte fictif de l'utilisateur, `/account/job-offers`) :
+  - deux onglets : « Recommandées pour vous » et « Toutes les offres » ;
+  - chaque recommandation dit pourquoi elle est proposée (« Correspond à votre métier : … · À Cotonou ») ;
+  - un filtre « Tous les domaines » ;
+  - des fourchettes de salaire (non reprises : nos sources ne donnent pas de salaire fiable).
+- **Changements** :
+  - **Mode sombre, studio de CV** (`public/css/ph-theme.css`) : toutes les surfaces blanches de `cv-studio.css` passent en sombre. Cela couvre :
+    - le panneau Langue/Date/Format, la fenêtre « Traduire en … ? » et son bouton « Conserver mon texte », jusque-là blanc et illisible ;
+    - les menus, les onglets, les cartes, les champs et la barre d'aperçu ;
+    - les variables de la barre du haut (`--tb-*`) et l'en-tête de l'aperçu sur mobile.
+    Les règles passent par `:where()` : les états actifs gardent leur couleur. La feuille du CV reste blanche. Vérifié à l'écran, sur ordinateur et en 375 px.
+  - **Pays libre** :
+    - `config/pays_monde.php` : 196 pays, avec leur nom français et le nom attendu par Google ;
+    - `JobSearchEngine::world()`, `countryName()`, `locationName()` ;
+    - `resolveCountry()` : nom français ou anglais, avec ou sans accents, code à 2 lettres, alias (rdc, usa, uk…), ou début de nom sans ambiguïté ;
+    - `country()` accepte n'importe quel pays ;
+    - page : champ texte avec liste de suggestions (`#jsPaysTxt` + `datalist`), contrôlé à Entrée et quand on quitte le champ ; un pays inconnu est signalé en rouge. Pour un pays sans site de départ, le moteur part en mode découverte.
+  - **Modèle simoon-cv** :
+    - `recommended()` cherche les offres d'après le titre du poste des CV (et du portfolio). Les offres de la ville du CV passent en premier ; chacune porte sa raison dans `match`. Si un métier n'a pas été cherché récemment, la collecte se lance en arrière-plan.
+    - `domainOf()` et `DOMAINS` (13 domaines) remplissent le filtre « Tous les domaines », qui ne montre que les domaines présents.
+    - `sameOffer()` écarte les doublons : même intitulé, même employeur, même pays, moins de 60 jours. Ce cas a été vu sur le Nigeria, avec deux annonces LinkedIn identiques.
+    - Route : `GET /api/utilisateur/offres/recommandees`.
+- **Fichiers** : `config/pays_monde.php` (nouveau), `app/Services/Jobs/JobSearchEngine.php`, `app/Http/Controllers/User/JobSearchController.php`, `routes/web.php`, `app/Legacy/user_offres_emploi.php`, `public/css/ph-theme.css`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** :
+  - `.\tools\dev\tests.ps1` : PHP 1475 réussis, 0 échoué ; JS 10/10.
+  - Site local, mode sombre : panneau de langue, fenêtre de traduction, 9 panneaux de la barre d'outils, import, photo, signature, enregistrement et mobile, sans aucune surface claire restante.
+  - Pays « Atlantide » refusé ; « nigeria » donne 10 offres réelles (SerpApi).
+  - Onglet « Recommandées » : 15 offres « Correspond à votre métier : Comptable » (titre de poste mis sur le CV de test de la base locale).
+- **Reste à faire** :
+  - En local, la clé IA est factice : pour un pays anglophone, le mot-clé reste en français. En production, les synonymes IA (`job_synonyms`) donnent les intitulés locaux.
+  - Pas de salaire affiché : les sources n'en donnent pas de façon fiable.
+
 ## 13/12/2026 — Moteur d'offres : des résultats pour tous les pays ; recommandations du CV à chaque téléchargement
 
 - **Demandes** :
