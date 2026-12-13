@@ -397,11 +397,11 @@
     function onKey(e) { if (e.key === 'Escape') { close(); } }
     var x = el('button', { type: 'button', class: 'le-btn', 'aria-label': 'Fermer', text: '✕' });
     var later = el('button', { type: 'button', class: 'le-btn', text: 'Fermer et continuer à éditer' });
-    var go = el('button', { type: 'button', class: 'le-cta le-cta--dl', text: 'Télécharger en PDF' });
+    var go = el('button', { type: 'button', class: 'le-cta le-cta--dl le-pulse', text: 'Télécharger en PDF' });   // onde légère : « cliquez ici »
     x.addEventListener('click', close); later.addEventListener('click', close);
     go.addEventListener('click', function () { close(); printInPage(href); });
     ov.addEventListener('click', function (e) { if (e.target === ov) { close(); } });
-    ov.appendChild(el('div', { class: 'le-dlg le-dlg--sm' }, [
+    ov.appendChild(el('div', { class: 'le-dlg le-dlg--sm le-dlg--dl' }, [
       el('div', { class: 'le-dlg-h' }, [el('h2', { text: 'Votre lettre est prête' }), x]),
       el('div', { class: 'le-dlg-b' }, [el('p', { text: 'Votre lettre est enregistrée. Téléchargez-la en PDF : dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».' })]),
       el('div', { class: 'le-dlg-f' }, [later, go])

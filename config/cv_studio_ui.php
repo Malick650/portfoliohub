@@ -319,6 +319,7 @@ return [
         // ── Fenêtre « CV enregistré / publié » ──
         'CV publié !' => 'CV published!',
         'Votre CV est en ligne. Partagez votre lien dès maintenant !' => 'Your CV is online. Share your link right now!',
+    'Votre CV est enregistré. Partagez votre lien dès maintenant !' => 'Your CV is saved. Share your link right now!',
         'Modèle changé — Paiement requis' => 'Template changed — Payment required',
         'Votre CV a été mis à jour avec le nouveau modèle. Un nouveau paiement est nécessaire pour republier votre CV.' => 'Your CV has been updated with the new template. A new payment is required to republish your CV.',
         'Votre CV a été sauvegardé. Procédez au paiement pour le publier.' => 'Your CV has been saved. Proceed to payment to publish it.',

@@ -45,7 +45,7 @@ const LANGS = ['en', 'es', 'de', 'pt', 'it', 'nl', 'pl', 'ro', 'ru', 'uk', 'tr',
     await p.evaluate(() => PHCvStudio.savedialog.show({ url: 'https://exemple.test/cv/awa', payUrl: '/payer', published: true, templateChanged: false })); await sleep(150);
     const d = await p.evaluate(() => { const e = document.querySelector('.cvsv-dlg'); return e ? { text: e.innerText, h2: e.querySelector('h2').textContent } : null; });
     const FR = ['Voir mon CV en ligne', 'Copier le lien', 'Fermer et continuer à éditer'];
-    ok(d && d.h2 === dict['CV publié !'] && FR.every(t => d.text.indexOf(t) < 0), l + ' : fenêtre « CV publié » entièrement dans la langue', d && d.text.slice(0, 160));
+    ok(d && d.h2 === dict['CV enregistré !'] && FR.every(t => d.text.indexOf(t) < 0), l + ' : fenêtre « CV publié » entièrement dans la langue', d && d.text.slice(0, 160));
     ok(d && FR.every(t => d.text.indexOf(dict[t]) >= 0), l + ' : boutons « Voir mon CV en ligne », « Copier le lien », « Fermer… » traduits');
     ok(!!dict['Votre CV est publié !'] && dict['Votre CV est publié !'] !== 'Votre CV est publié !' && !!dict['Voir en ligne →'] && dict['Voir en ligne →'] !== 'Voir en ligne →', l + ' : « Votre CV est publié ! » et « Voir en ligne → » ont une traduction');
     await p.keyboard.press('Escape'); await sleep(150);

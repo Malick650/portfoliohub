@@ -415,3 +415,11 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-aim-sub[hidden] { display: none; }
 /* Nom du modèle et « Ouvrir en grand » retirés de l'en-tête de l'aperçu (13/12/2026) : éléments gardés, masqués (scripts et tests les lisent). */
 .le-pill[hidden], .le-prev-open[hidden] { display: none !important; }
+
+/* Fenêtre « Votre lettre est prête » : boutons sur une ligne sur ordinateur, onde légère autour de « Télécharger en PDF ». */
+.le-dlg.le-dlg--dl { max-width: 600px; }
+@media (min-width: 641px) { .le-dlg--dl .le-dlg-f { flex-wrap: nowrap; } .le-dlg--dl .le-dlg-f > * { width: auto; white-space: nowrap; } }
+.le-pulse { position: relative; overflow: visible; }
+.le-pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: lePulse 1.8s ease-out infinite; }
+@keyframes lePulse { 0% { box-shadow: 0 0 0 0 rgba(23, 61, 255, .45); } 70% { box-shadow: 0 0 0 10px rgba(23, 61, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(23, 61, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .le-pulse::after { animation: none; } }

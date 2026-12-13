@@ -20,6 +20,18 @@
 
 ---
 
+## 13/12/2026 — Fenêtre de téléchargement : 3 boutons sur une ligne, onde sur « Télécharger en PDF », « CV enregistré ! »
+
+- **Demande** : boutons « Fermer et continuer à éditer », « Voir mon CV » et « Télécharger en PDF » sur une ligne sur ordinateur ; effet d'onde léger sur le bouton à cliquer ; titre « CV enregistré ! » au lieu de « CV publié ! ».
+- **Changements** :
+  - `studio.savedialog.js` : libellé « Voir mon CV » dans la fenêtre de téléchargement ; titre « CV enregistré ! » et texte « Votre CV est enregistré. Partagez votre lien… » (traduits dans les 23 langues livrées).
+  - `cv-studio.css` : les boutons restent sur une ligne au-delà de 640 px, et une onde (`phPulse`) entoure le bouton principal ; elle est coupée si l'utilisateur demande moins d'animations.
+  - Lettre : même onde et même disposition dans « Votre lettre est prête ».
+- **Fichiers** : `public/js/cv-studio/studio.savedialog.js`, `public/css/cv-studio.css`, `public/js/letter/letter-editor.js`, `public/css/letter-editor.css`, `config/cv_studio_ui.php`, `resources/cv-i18n/ui/04.php`, `tests/cv-studio/run.php`, `tests/cv-studio/e2e/browser/{save-dialog,language-switch}.cjs`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1410 / 0, JS 10/10. Site local (1280 px) : 3 boutons sur une ligne, animation `phPulse` active.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : aucun.
 ## 13/12/2026 — Sobriété (liste des CV, lettre, tableau de bord) ; Télécharger sans nouvel onglet ; Supprimer un CV
 
 - **Demande** : retirer les signes d'IA de la liste des CV, du formulaire de lettre et du tableau de bord ; enlever « Ouvrir en grand », le nom du modèle au-dessus des aperçus et le bandeau « Votre CV est publié ! » ; « Télécharger » sans nouvel onglet, avec la fenêtre « CV publié ! » et son lien ; « Supprimer » dans le menu ⋮ de « Mes CV ».
