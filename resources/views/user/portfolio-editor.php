@@ -646,6 +646,9 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .save-modal-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
 .save-modal-slug{display:inline-flex;align-items:center;gap:6px;background:var(--grad-soft);border:1px solid rgba(102,126,234,.2);border-radius:50px;padding:6px 14px;font-size:.76rem;font-weight:700;color:var(--primary);margin-bottom:20px;word-break:break-all;max-width:100%;flex-wrap:wrap;justify-content:center}
 .save-modal-actions{display:flex;flex-direction:column;gap:10px}
+/* Ordinateur (13/12/2026) : fenêtre centrée et boutons sur une seule ligne, au lieu d'une feuille pleine largeur aux boutons empilés */
+@media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px;border-radius:16px;margin:auto;padding:30px 28px}.upgrade-tpl-modal::before,.save-modal::before{display:none}.upgrade-tpl-actions,.save-modal-actions{flex-direction:row;flex-wrap:nowrap;align-items:center}.upgrade-tpl-modal .upgrade-tpl-actions>*,.save-modal .save-modal-actions>*{flex:1 1 auto;width:auto;min-width:0;white-space:nowrap;margin:0!important}}
+
 .btn-get-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(102,126,234,.35);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
 .btn-get-link:hover,.btn-get-link:active{transform:translateY(-1px);box-shadow:0 10px 28px rgba(102,126,234,.45)}
 .btn-get-link svg{width:18px;height:18px}

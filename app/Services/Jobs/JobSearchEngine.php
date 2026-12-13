@@ -35,6 +35,26 @@ class JobSearchEngine
     public const ALL = 'ALL';
     public const MIX = ['BJ', 'CI', 'SN'];
 
+    /** Pays de tous les continents, parcourus à tour de rôle par « Tous les pays » (aucun pays privilégié, 13/12/2026). */
+    public const WORLD_ROTATION = ['BJ', 'FR', 'NG', 'CA', 'MA', 'US', 'SN', 'GB', 'CI', 'DE', 'CM', 'BR', 'IN', 'TG', 'ES', 'ZA', 'BE', 'KE', 'AE', 'TN',
+        'MX', 'GH', 'CH', 'DZ', 'CD', 'AU', 'GA', 'IT', 'BF', 'SA', 'ML', 'PT', 'NE', 'EG', 'GN', 'CN', 'MG', 'JP', 'RW', 'CO', 'TD', 'QA'];
+
+    /** 3 pays pour la collecte « Tous les pays » : le pays du visiteur s'il est donné, puis la rotation (change toutes les heures). */
+    public static function mix(string $first = ''): array
+    {
+        $n = count(self::WORLD_ROTATION);
+        $start = (intdiv(time(), 3600) * 2) % $n;
+        $out = $first !== '' && ($f = self::resolveCountry($first)) ? [$f] : [];
+        for ($i = 0; count($out) < 3 && $i < $n; $i++) {
+            $c = self::WORLD_ROTATION[($start + $i) % $n];
+            if (! in_array($c, $out, true)) {
+                $out[] = $c;
+            }
+        }
+
+        return $out;
+    }
+
     /**
      * Liste de départ des sites d'offres par pays (sites connus). Ils démarrent « actifs » ; un site qui ne rapporte rien
      * 3 fois de suite passe en pause tout seul. Les sites trouvés ensuite par Google s'ajoutent au répertoire.
@@ -334,7 +354,13 @@ class JobSearchEngine
         $qb->orderByRaw('COALESCE(o.date_publication, DATE(o.created_at)) DESC')->orderByDesc('o.id');
         if ($all && $page === 1) {
             // Tous les pays : 1re page en alternant les pays (les plus récentes de chacun), pour sentir plusieurs pays dès l'arrivée
-            $pool = $qb->limit(self::PER_PAGE * 4)->get()->groupBy(fn ($r) => (string) ($r->pays ?? 'BJ'));
+            // chaque pays présent apporte ses 4 plus récentes (et non les 80 plus récentes, souvent d'un seul pays)
+            $codes = (clone $qb)->reorder()->select('o.pays')->distinct()->limit(40)->pluck('pays');
+            $pool = collect();
+            foreach ($codes as $code) {
+                $pool[(string) ($code ?? '')] = (clone $qb)->where(fn ($w) => $code === null ? $w->whereNull('o.pays') : $w->where('o.pays', $code))->limit(4)->get();
+            }
+            $pool = $pool->sortByDesc(fn ($l) => (string) ($l->first()->date_publication ?? ''));
             $rows = collect();
             while ($rows->count() < self::PER_PAGE && $pool->flatten(1)->count() > 0) {
                 foreach ($pool as $k => $list) {
@@ -589,11 +615,20 @@ class JobSearchEngine
         $plain = self::toText((string) $r->description);
         $link = (string) $r->lien_source;
         $key = 'ph_job_full_' . $id;
-        if (mb_strlen($plain) < self::FULL_MIN && preg_match('#^https?://#i', $link) && ! \Illuminate\Support\Facades\Cache::has($key)) {
+        if (self::isErrorPage($plain)) {   // texte d'une page « introuvable » enregistré avant le 13/12/2026 : on revient à l'extrait
+            $r->description = '';
+            DB::table('job_offers')->where('id', $id)->update(['description' => '']);
+            $plain = '';
+        }
+        // LinkedIn et Facebook demandent une connexion (page « introuvable » renvoyée) : leur extrait Google suffit, pas de lecture
+        if (mb_strlen($plain) < self::FULL_MIN && preg_match('#^https?://#i', $link) && ! self::isSocialLink($link) && ! \Illuminate\Support\Facades\Cache::has($key)) {
             \Illuminate\Support\Facades\Cache::put($key, 1, now()->addDays(7));
             require_once app_path('Support/Legacy/jobs.php');
-            $res = jobsHttpGet($link);
+            $res = jobsHttpGet($link, 6);   // 6 s au plus : la fenêtre ne reste pas en attente
             $full = is_string($res['body'] ?? null) ? self::extractDescription(jobsToUtf8($res['body'])) : '';
+            if (self::isErrorPage($full)) {
+                $full = '';
+            }
             if (mb_strlen($full) > mb_strlen($plain) + 60) {
                 DB::table('job_offers')->where('id', $id)->update(['description' => mb_substr($full, 0, 20000)]);
                 $r->description = mb_substr($full, 0, 20000);
@@ -603,6 +638,28 @@ class JobSearchEngine
             ->where('user_id', $userId)->where('offer_id', $id)->where('statut', 'enregistre')->exists();
 
         return self::present($r, $saved);
+    }
+
+    public static function isSocialLink(string $url): bool
+    {
+        return (bool) preg_match('#^https?://([a-z0-9-]+\.)*(linkedin\.com|facebook\.com|fb\.com|instagram\.com|x\.com|twitter\.com)/#i', $url);
+    }
+
+    /**
+     * Texte d'une page d'erreur (« page introuvable », connexion demandée), dans les langues courantes :
+     * il ne doit jamais remplacer la description d'une offre.
+     */
+    public static function isErrorPage(string $text): bool
+    {
+        if ($text === '') {
+            return false;
+        }
+        $n = self::norm(mb_substr($text, 0, 3000));
+        $hits = preg_match_all('/page (introuvable|not found|non trouvee)|introuvable|cannot be found|could not be found|not be found|n existe plus|nicht gefunden|no encontrada|niet gevonden|non trovata|nao encontrada|tidak ditemui|ikke siden|sign in to|connectez vous pour|log in to|se connecter|error 404|erreur 404|\b404\b|access denied|acces refuse/', $n);
+        $scripts = (int) preg_match('/[\x{AC00}-\x{D7AF}]/u', $text) + (int) preg_match('/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}]/u', $text)
+            + (int) preg_match('/[\x{0400}-\x{04FF}]/u', $text) + (int) preg_match('/[\x{0E00}-\x{0E7F}]/u', $text);
+
+        return $hits >= 2 || ($hits >= 1 && mb_strlen($text) < 400) || $scripts >= 2;
     }
 
     /**
@@ -704,6 +761,9 @@ class JobSearchEngine
     {
         $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string) $r->description)) ?? '');
         $link = (string) $r->lien_source;
+        if (self::isErrorPage($desc)) {
+            $r->description = $desc = '';
+        }
 
         return [
             'id' => (int) $r->id, 'titre' => (string) $r->titre, 'employeur' => (string) ($r->employeur ?? ''),
@@ -728,7 +788,7 @@ class JobSearchEngine
             return false;
         }
         if (strtoupper(trim($pays)) === self::ALL) {
-            foreach (self::MIX as $c) {
+            foreach (self::mix() as $c) {
                 if (self::needsCollect($q, $lieu, $c)) {
                     return true;
                 }
@@ -756,7 +816,7 @@ class JobSearchEngine
         }
         if (strtoupper(trim($pays)) === self::ALL) {   // tous les pays : chaque pays du mélange est collecté (et mis en cache) à part
             $sum = ['called' => false, 'added' => 0, 'message' => ''];
-            foreach (self::MIX as $c) {
+            foreach (self::mix() as $c) {
                 $one = self::collect($q, $lieu, $c, $force);
                 $sum['called'] = $sum['called'] || $one['called'];
                 $sum['added'] += $one['added'];
@@ -773,12 +833,12 @@ class JobSearchEngine
         // 0) Listes d'offres des sites locaux du pays, lues DIRECTEMENT : gratuit (aucun appel SerpApi), offres fraîches (13/12/2026)
         $added = self::crawlDirect($q, $lieu, $p);
         // sans mot-clé : « emploi <ville ou pays> » ramène les offres récentes de tout métier
-        $qEff = $qn !== '' ? trim($q) : 'emploi';
+        $qEff = $qn !== '' ? trim($q) : (['fr' => 'emploi', 'es' => 'empleo', 'pt' => 'emprego'][self::lang($p)] ?? 'jobs');
         $syn = $qn !== '' ? self::synonyms($q, $p, true) : [];   // 1er passage : l'IA propose les synonymes, gardés pour les suivants
         $qJobs = $syn ? implode(' OR ', array_merge([$qEff], array_slice($syn, 0, 2))) : $qEff;
         $qSites = $syn ? '(' . implode(' OR ', array_map(fn ($s) => '\"' . $s . '\"', array_merge([$qEff], array_slice($syn, 0, 3)))) . ')' : $qEff;
         $params = ['engine' => 'google_jobs', 'q' => trim($qJobs . ' ' . ($qn === '' && trim($lieu) === '' ? self::countryName($p) : $lieu)),
-            'gl' => strtolower($p), 'hl' => 'fr', 'location' => self::locationName($p)];
+            'gl' => strtolower($p), 'hl' => self::lang($p) === 'ar' ? 'fr' : self::lang($p), 'location' => self::locationName($p)];
         if ($row && $row->next_token) {
             $params['next_page_token'] = $row->next_token;   // recherche déjà faite : page suivante = offres EN PLUS
         }
@@ -811,10 +871,9 @@ class JobSearchEngine
         // Les pages de LISTES d'offres trouvées sont ensuite fouillées pour en tirer les offres une à une.
         $added += self::searchSites($qSites, $lieu, $p, $runs % 5 === 0);
 
-        // 3e source, si la récolte reste maigre : publications de recrutement sur LinkedIn et Facebook (indexées par Google).
-        if ($added < 8) {
-            $added += self::searchSocial($qn !== '' ? $qSites : '', $lieu, $p);
-        }
+        // 3e source, TOUJOURS et pour CHAQUE pays (13/12/2026) : publications de recrutement LinkedIn et Facebook,
+        // dans la langue du pays ; un réseau absent des résultats est cherché à part.
+        $added += self::searchSocial($qn !== '' ? $qSites : '', $lieu, $p);
 
         DB::table('job_searches')->updateOrInsert(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln], [
             'runs' => $runs, 'results' => (int) ($row->results ?? 0) + $added,
@@ -876,12 +935,12 @@ class JobSearchEngine
         }
         if ($discover) {
             $known = DB::table('job_sites')->where('pays', $pays)->orderByDesc('offers')->limit(15)->pluck('domain')->all();
-            $query = $q . ' offre emploi recrutement ' . ($lieu !== '' ? $lieu . ' ' : '') . $country
+            $query = $q . ' ' . (['fr' => 'offre emploi recrutement', 'es' => 'oferta empleo vacante', 'pt' => 'vaga emprego', 'ar' => 'jobs vacancy'][self::lang($pays)] ?? 'jobs vacancy hiring') . ' ' . ($lieu !== '' ? $lieu . ' ' : '') . $country
                 . ($known ? ' ' . implode(' ', array_map(fn ($d) => '-site:' . $d, $known)) : '');
         } else {
             $query = $q . ' ' . ($lieu !== '' ? $lieu : $country) . ' (' . implode(' OR ', $targets) . ')';
         }
-        [$data] = self::serp(['engine' => 'google', 'q' => $query, 'gl' => strtolower($pays), 'hl' => 'fr', 'num' => 20]);
+        [$data] = self::serp(['engine' => 'google', 'q' => $query, 'gl' => strtolower($pays), 'hl' => self::lang($pays) === 'ar' ? 'fr' : self::lang($pays), 'num' => 20]);
         if ($data === null) {
             return 0;
         }
@@ -1076,10 +1135,27 @@ class JobSearchEngine
      */
     private static function searchSocial(string $q, string $lieu, string $pays): int
     {
-        $country = self::countryName($pays);
-        $query = trim(($q !== '' ? $q . ' ' : '') . '(recrute OR recrutement OR "offre d\'emploi" OR hiring) ' . ($lieu !== '' ? $lieu : $country)
-            . ' (site:linkedin.com/jobs/view OR site:linkedin.com/posts OR site:facebook.com)');
-        [$data] = self::serp(['engine' => 'google', 'q' => $query, 'gl' => strtolower($pays), 'hl' => 'fr', 'num' => 20, 'location' => self::locationName($pays)]);
+        $country = self::locationName($pays);   // nom anglais : compris par Google partout
+        $place = $lieu !== '' ? $lieu : ($country === self::countryName($pays) ? $country : '("' . self::countryName($pays) . '" OR "' . $country . '")');
+        $words = '(' . implode(' OR ', self::RECRUIT_WORDS[self::lang($pays)]) . ')';
+        $base = trim(($q !== '' ? $q . ' ' : '') . $words . ' ' . $place);
+        $params = ['engine' => 'google', 'gl' => strtolower($pays), 'hl' => self::lang($pays), 'num' => 20, 'location' => self::locationName($pays)];
+        // 1 requête commune ; si l'un des deux réseaux n'y figure pas, 1 requête pour lui seul : chaque pays a ses offres LinkedIn ET Facebook
+        $seen = ['LinkedIn' => 0, 'Facebook' => 0];
+        $added = self::takeSocial($params + ['q' => $base . ' (site:linkedin.com/jobs/view OR site:linkedin.com/posts OR site:facebook.com)'], $pays, $lieu !== '' ? $lieu : self::countryName($pays), $seen);
+        foreach (['LinkedIn' => '(site:linkedin.com/jobs/view OR site:linkedin.com/posts)', 'Facebook' => 'site:facebook.com'] as $net => $site) {
+            if ($seen[$net] === 0) {
+                $added += self::takeSocial($params + ['q' => $base . ' ' . $site], $pays, $lieu !== '' ? $lieu : self::countryName($pays), $seen);
+            }
+        }
+
+        return $added;
+    }
+
+    /** Résultats Google d'une requête « réseaux » : publications de recrutement gardées, noms de pages / groupes écartés. */
+    private static function takeSocial(array $params, string $pays, string $lieu, array &$seen): int
+    {
+        [$data] = self::serp($params);
         $added = 0;
         foreach ((array) ($data['organic_results'] ?? []) as $res) {
             $link = (string) ($res['link'] ?? '');
@@ -1088,13 +1164,40 @@ class JobSearchEngine
                 continue;
             }
             $res['title'] = preg_replace('/\s*\|\s*(LinkedIn|Facebook)\s*$/i', '', (string) ($res['title'] ?? ''));
-            if (! preg_match('/\b(recrut\w*|h f|f h|poste|offre|cdi|cdd|stage\w*|hiring|avis de|appel a candidature|vacance)\b/', self::norm($res['title'] . ' ' . ($net === 'Facebook' ? '' : (string) ($res['snippet'] ?? '')))) || ! str_contains(self::norm((string) $res['title']), ' ')) {
+            if (! preg_match('/\b(' . self::RECRUIT_SIGNAL . ')\b/', self::norm($res['title'] . ' ' . ($net === 'Facebook' ? '' : (string) ($res['snippet'] ?? '')))) || ! str_contains(self::norm((string) $res['title']), ' ')) {
                 continue;   // nom de page ou de groupe, sans annonce
             }
-            $added += self::insertOrganic((array) $res, $pays, $lieu !== '' ? $lieu : $country, strtolower($net), $net) ? 1 : 0;
+            $seen[$net]++;
+            $added += self::insertOrganic((array) $res, $pays, $lieu, strtolower($net), $net) ? 1 : 0;
         }
 
         return $added;
+    }
+
+    /** Mots de recrutement par langue (requêtes LinkedIn / Facebook) et signal d'annonce reconnu dans toutes ces langues. */
+    public const RECRUIT_WORDS = [
+        'fr' => ['recrute', 'recrutement', '"offre d\'emploi"', 'hiring'],
+        'en' => ['hiring', '"we are hiring"', 'vacancy', '"job opening"', 'recruiting'],
+        'es' => ['"se busca"', 'vacante', 'contratando', '"oferta de empleo"', 'hiring'],
+        'pt' => ['vaga', 'contratando', '"oferta de emprego"', 'recrutamento', 'hiring'],
+        'ar' => ['hiring', 'recrute', 'vacancy', 'توظيف'],
+    ];
+    public const RECRUIT_SIGNAL = 'recrut\w*|h f|f h|poste|offre|cdi|cdd|stage\w*|hiring|avis de|appel a candidature|vacance|vacanc\w*|job opening|we are hiring|recruiting'
+        . '|se busca|vacante|contratando|oferta de empleo|empleo|vaga|vagas|oferta de emprego|emprego|recrutamento';
+
+    /** Langue des requêtes Google pour un pays (fr, en, es, pt, ar). */
+    public static function lang(string $pays): string
+    {
+        static $map = null;
+        if ($map === null) {
+            $map = array_fill_keys(['BJ', 'CI', 'SN', 'CM', 'TG', 'BF', 'ML', 'NE', 'GN', 'GA', 'CG', 'CD', 'MA', 'TN', 'DZ', 'MG', 'FR', 'BE', 'CH', 'CA', 'LU', 'MC', 'HT',
+                'TD', 'CF', 'BI', 'RW', 'DJ', 'KM', 'MU', 'SC', 'MR', 'RE', 'GP', 'MQ', 'GF', 'YT', 'NC', 'PF', 'LB'], 'fr')
+                + array_fill_keys(['ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'GQ', 'PR'], 'es')
+                + array_fill_keys(['PT', 'BR', 'AO', 'MZ', 'CV', 'GW', 'ST', 'TL'], 'pt')
+                + array_fill_keys(['SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'JO', 'EG', 'IQ', 'LY', 'SD', 'YE', 'SY', 'PS'], 'ar');
+        }
+
+        return $map[$pays] ?? 'en';
     }
 
     public static function domain(string $url): string

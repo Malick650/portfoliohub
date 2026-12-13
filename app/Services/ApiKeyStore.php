@@ -63,6 +63,58 @@ class ApiKeyStore
         return ['success' => true, 'message' => 'Clé enregistrée.'];
     }
 
+    /**
+     * Modifie une clé (bouton « Modifier » de l'administration, 13/12/2026) : nom, quotas, mode ; la clé elle-même
+     * n'est remplacée que si une nouvelle valeur est saisie.
+     *
+     * @return array{success:bool,message:string}
+     */
+    public static function update(int $id, string $label, string $key, ?int $quota = null, ?int $cap = null, string $mode = 'free'): array
+    {
+        if (! self::ready()) {
+            return ['success' => false, 'message' => 'Table des clés absente.'];
+        }
+        $row = DB::table('api_keys')->where('id', $id)->first();
+        if (! $row) {
+            return ['success' => false, 'message' => 'Clé introuvable.'];
+        }
+        $label = trim(mb_substr(strip_tags($label), 0, 80));
+        $data = ['label' => $label !== '' ? $label : (self::PROVIDERS[$row->provider] ?? 'Clé'),
+            'monthly_quota' => $quota && $quota > 0 ? $quota : null, 'daily_cap' => $cap && $cap > 0 ? $cap : null];
+        $key = trim($key);
+        if ($key !== '' && $key !== (string) SecretVault::decrypt($row->key_enc)) {
+            if (strlen($key) < 16 || strlen($key) > 300 || preg_match('/\s/', $key)) {
+                return ['success' => false, 'message' => 'Clé invalide (au moins 16 caractères, sans espace).'];
+            }
+            $data += ['key_enc' => (string) SecretVault::encrypt($key), 'key_hint' => substr($key, -4)];
+        }
+        if ($row->provider === 'openrouter' && Schema::hasColumn('api_keys', 'mode')) {
+            $data['mode'] = $mode === 'optimized' ? 'optimized' : 'free';
+        }
+        DB::table('api_keys')->where('id', $id)->update($data);
+
+        return ['success' => true, 'message' => 'Clé modifiée.'];
+    }
+
+    /**
+     * Clé en clair pour le formulaire « Modifier » de l'administration (accès réservé : permission « settings »,
+     * requête POST avec jeton CSRF, réponse non mise en cache). Affichée masquée ; l'œil la montre.
+     *
+     * @return array{success:bool,message:string,key?:array<string,mixed>}
+     */
+    public static function reveal(int $id): array
+    {
+        $row = self::ready() ? DB::table('api_keys')->where('id', $id)->first() : null;
+        $key = $row ? SecretVault::decrypt($row->key_enc) : null;
+        if (! $row || ! is_string($key)) {
+            return ['success' => false, 'message' => 'Clé illisible ou introuvable.'];
+        }
+
+        return ['success' => true, 'message' => '', 'key' => ['id' => (int) $row->id, 'provider' => (string) $row->provider, 'label' => (string) $row->label, 'secret' => $key,
+            'monthly_quota' => $row->monthly_quota === null ? null : (int) $row->monthly_quota, 'daily_cap' => $row->daily_cap === null ? null : (int) $row->daily_cap,
+            'mode' => ($row->mode ?? 'free') === 'optimized' ? 'optimized' : 'free']];
+    }
+
     /** Mode d'une clé OpenRouter : 'free' (modèle gratuit pour tout) ou 'optimized' (modèle payant adapté à chaque service). */
     public static function setMode(int $id, string $mode): bool
     {

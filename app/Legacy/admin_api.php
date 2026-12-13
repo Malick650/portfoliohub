@@ -20,6 +20,7 @@ requireAdminPerm('settings');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ph_header('Content-Type: application/json');
+    ph_header('Cache-Control: no-store');   // la réponse « reveal » contient une clé en clair
     $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
     $act = (string) ($in['action'] ?? '');
     $id = (int) ($in['id'] ?? 0);
@@ -30,17 +31,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'model' => isset(AiModels::SERVICES[(string) ($in['service'] ?? '')]) && preg_match('#^([a-z0-9._\-]+/[a-z0-9._:\-]+)?$#i', trim((string) ($in['model'] ?? '')))
             ? ['success' => SiteConfig::set('ai_model.' . $in['service'], trim((string) $in['model'])), 'message' => 'Modèle enregistré.']
             : ['success' => false, 'message' => 'Modèle invalide (format fournisseur/modèle).'],
+        'update' => ApiKeyStore::update($id, (string) ($in['label'] ?? ''), (string) ($in['key'] ?? ''),
+            isset($in['quota']) ? (int) $in['quota'] : null, isset($in['cap']) ? (int) $in['cap'] : null, (string) ($in['mode'] ?? 'free')),
+        'reveal' => ApiKeyStore::reveal($id),
         'toggle' => ['success' => ApiKeyStore::toggle($id), 'message' => 'Statut modifié.'],
         'delete' => ['success' => ApiKeyStore::delete($id), 'message' => 'Clé supprimée.'],
         'test' => ApiKeyStore::test($id, (string) ($in['provider'] ?? '')),
         default => ['success' => false, 'message' => 'Action inconnue.'],
     };
-    if ($out['success'] && in_array($act, ['add', 'toggle', 'delete', 'mode', 'model'], true) && ($in['provider'] ?? 'openrouter') === 'openrouter') {
+    if ($out['success'] && in_array($act, ['add', 'update', 'toggle', 'delete', 'mode', 'model'], true) && ($in['provider'] ?? 'openrouter') === 'openrouter') {
         $first = collect(ApiKeyStore::list('openrouter'))->firstWhere('active', true);   // mode de la clé active, relu après la modification
         config(['portfoliohub.openrouter.mode' => $first['mode'] ?? 'free']);
         $out['ai'] = ['mode' => AiModels::mode(), 'services' => AiModels::overview()];
     }
-    if ($out['success'] && in_array($act, ['add', 'toggle', 'delete', 'mode'], true)) {
+    if ($out['success'] && in_array($act, ['add', 'update', 'toggle', 'delete', 'mode'], true)) {
         $out['keys'] = ApiKeyStore::list((string) ($in['provider'] ?? ''));
     }
     if (! $out['success']) {
@@ -127,7 +131,14 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
 .ak-actions{display:flex;gap:6px;flex-wrap:wrap}
 .ak-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:var(--radius-sm,8px);font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text-2,#4b5563);cursor:pointer;white-space:nowrap}
 .ak-btn:hover{border-color:var(--accent,#4361ee);color:var(--accent,#4361ee)}
-.ak-btn.danger:hover{border-color:var(--danger,#dc2626);color:var(--danger,#dc2626)}
+.ak-btn.danger{color:#dc2626;border-color:rgba(220,38,38,.35)}
+.ak-btn.danger:hover{border-color:#dc2626;color:#fff;background:#dc2626}
+html[data-theme="dark"] .ak-btn.danger{color:#f87171;border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.12)}
+html[data-theme="dark"] .ak-btn.danger:hover{color:#fff;background:#dc2626;border-color:#dc2626}
+.ak-btn.edit{color:var(--accent,#4361ee)}
+.ak-editing{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:9px 12px;border-radius:var(--radius-sm,8px);background:var(--accent-soft,#eef2ff);color:var(--accent,#4361ee);font-size:12.5px;font-weight:600}
+.ak-editing[hidden]{display:none}.ak-editing button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+tr.is-editing td{background:var(--accent-soft,#eef2ff)}
 .ak-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .ak-btn[disabled]{opacity:.55;cursor:progress}
 .ak-msg{font-size:12px;margin:6px 0 0;color:var(--text-3,#6b7280)}
@@ -205,10 +216,11 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
                     <div><div class="ak-title">Ajouter une clé</div><div class="ak-sub">Chiffrée dès l'enregistrement</div></div>
                 </div>
                 <form class="ak-body api-add" data-provider="<?= $p ?>" autocomplete="off">
+                    <div class="ak-editing" hidden><span>Modification de la clé</span><button type="button" data-cancel>Annuler</button></div>
                     <div class="ak-f"><label for="ak-label-<?= $p ?>">Nom</label><input id="ak-label-<?= $p ?>" name="label" maxlength="80" placeholder="ex. Compte principal"></div>
                     <div class="ak-f"><label for="ak-key-<?= $p ?>">Clé *</label>
                         <div class="ak-secret"><input id="ak-key-<?= $p ?>" name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($h['ph']) ?>" spellcheck="false" autocomplete="new-password"><?= $eye ?></div>
-                        <small>Après l'enregistrement, seuls les 4 derniers caractères restent visibles.</small></div>
+                        <small>Chiffrée en base ; la liste n'en montre que les 4 derniers caractères. « Modifier » la remet ici, masquée (l'œil l'affiche).</small></div>
                     <?php if ($p === 'openrouter'): ?>
                     <div class="ak-f"><label for="ak-mode">Mode</label><select id="ak-mode" name="mode">
                         <option value="free">Gratuit</option>
@@ -255,7 +267,8 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
   var SVG = {
     test: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
     del: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>',
-    save: '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>'
+    save: '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>'
   };
   function toast(m, ok) { if (typeof showToast === 'function' && m) { showToast(m, ok ? 'success' : 'error'); } }
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
@@ -295,6 +308,7 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
         + '<td>' + c3 + '</td>'
         + '<td><label class="ak-toggle" title="' + (k.active ? 'Active' : 'Désactivée') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label></td>'
         + '<td><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button>'
+        + '<button type="button" class="ak-btn edit" data-act="edit" title="Modifier" aria-label="Modifier">' + SVG.edit + '<span>Modifier</span></button>'
         + '<button type="button" class="ak-btn danger" data-act="delete" title="Supprimer" aria-label="Supprimer">' + SVG.del + '</button></div><p class="ak-msg"></p></td></tr>';
     }).join('');
     box.innerHTML = rows
@@ -368,6 +382,7 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
     box.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-act]'); if (!btn) { return; }
       var r0 = rowOf(btn), act = btn.getAttribute('data-act');
+      if (act === 'edit') { edit(p, r0.id, btn); return; }
       if (act === 'delete') {
         var ask = typeof customConfirm === 'function' ? customConfirm('Cette clé sera supprimée définitivement.', { title: 'Supprimer la clé ?', okText: 'Supprimer' }) : Promise.resolve(confirm('Supprimer cette clé ? Cette action est définitive.'));
         ask.then(function (yes) { if (yes) { run(); } });
@@ -388,11 +403,44 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
     });
   });
 
+  /* Modifier : le formulaire se remplit avec la clé (masquée ; l'œil l'affiche), puis « Enregistrer les modifications ». */
+  function formOf(p) { return document.querySelector('.api-add[data-provider="' + p + '"]'); }
+  function endEdit(f) {
+    f.removeAttribute('data-edit'); f.querySelector('.ak-editing').hidden = true;
+    f.querySelector('.ak-submit').lastChild.textContent = 'Enregistrer la clé';
+    var t = f.closest('.ak-card').querySelector('.ak-title'); if (t) { t.textContent = 'Ajouter une clé'; }
+    document.querySelectorAll('tr.is-editing').forEach(function (r) { r.classList.remove('is-editing'); });
+  }
+  function edit(p, id, btn) {
+    btn.disabled = true;
+    post({ action: 'reveal', id: id, provider: p }).then(function (r) {
+      btn.disabled = false;
+      if (!r.success || !r.key) { toast(r.message || 'Clé illisible.', false); return; }
+      var f = formOf(p), k = r.key; if (!f) { return; }
+      f.reset(); f.setAttribute('data-edit', String(k.id));
+      f.label.value = k.label || ''; f.key.value = k.secret || ''; f.key.type = 'password';
+      var eb = f.querySelector('[data-eye]'); if (eb) { eb.classList.remove('on'); eb.setAttribute('aria-label', 'Afficher la clé'); }
+      if (f.mode) { f.mode.value = k.mode || 'free'; }
+      if (f.quota) { f.quota.value = k.monthly_quota || ''; }
+      if (f.cap) { f.cap.value = k.daily_cap || ''; }
+      var bar = f.querySelector('.ak-editing'); bar.hidden = false; bar.firstChild.textContent = 'Modification de « ' + (k.label || 'clé') + ' »';
+      f.querySelector('.ak-submit').lastChild.textContent = 'Enregistrer les modifications';
+      var t = f.closest('.ak-card').querySelector('.ak-title'); if (t) { t.textContent = 'Modifier la clé'; }
+      document.querySelectorAll('tr.is-editing').forEach(function (x) { x.classList.remove('is-editing'); });
+      var row = btn.closest('tr'); if (row) { row.classList.add('is-editing'); }
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.label.focus();
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-cancel]'); if (!c) { return; }
+    var f = c.closest('.api-add'); endEdit(f); f.reset(); f.key.type = 'password';
+  });
   document.querySelectorAll('.api-add').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var p = f.getAttribute('data-provider'), msg = f.querySelector('.ak-msg'), btn = f.querySelector('button[type=submit]');
-      var body = { action: 'add', provider: p, label: f.label.value, key: f.key.value };
+      var eid = +(f.getAttribute('data-edit') || 0);
+      var body = { action: eid ? 'update' : 'add', id: eid, provider: p, label: f.label.value, key: f.key.value };
       if (f.mode) { body.mode = f.mode.value; }
       if (f.quota && f.quota.value) { body.quota = +f.quota.value; }
       if (f.cap && f.cap.value) { body.cap = +f.cap.value; }
@@ -402,7 +450,7 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
         toast(r.message || (r.success ? 'Clé enregistrée' : 'Échec.'), !!r.success);
         takeAi(r);
         if (r.success) {
-          f.reset(); f.key.type = 'password';
+          endEdit(f); f.reset(); f.key.type = 'password';
           var eb = f.querySelector('[data-eye]'); if (eb) { eb.classList.remove('on'); eb.setAttribute('aria-label', 'Afficher la clé'); }
           KEYS[p] = r.keys || []; render(p);
         }

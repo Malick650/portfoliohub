@@ -497,7 +497,7 @@ html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
 .js-more{display:block;margin:16px auto 0;padding:11px 26px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.88rem;color:#1f2430;cursor:pointer}
 .js-ov{position:fixed;inset:0;z-index:1200;background:rgba(17,17,30,0);transition:background .2s}
 .js-ov.open{background:rgba(17,17,30,.45)}
-.js-dr{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);display:flex;flex-direction:column;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .22s ease}
+.js-dr{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);display:flex;flex-direction:column;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .16s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .js-ov.open .js-dr{transform:none}
 .js-dr-h{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px 0 20px;background:#1f2430;color:#fff;font-weight:600;font-size:.9rem}
 .js-dr-h span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -754,6 +754,9 @@ function refreshNotifBadge(){
         + (!S.savedMode && !S.recoMode && !S.collecting && (S.sugg || []).length ? '<div class="js-sugg"><span>Essayez plutôt :</span>' + S.sugg.map(function (s) { return '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '');
     }
     more.hidden = S.savedMode || S.offers.length >= S.total;
+    // Les 3 premières offres : texte complet chargé d'avance, la fenêtre l'affiche sans attendre
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
+    idle(function () { shown.slice(0, 3).forEach(function (o) { prefetch(o); }); });
   }
   function load(page, then) {
     var my = ++S.seq;
@@ -848,18 +851,33 @@ function refreshNotifBadge(){
       + '<p class="js-desc-load" id="jsDescLoad" hidden>Chargement de la description complète…</p>';
     if (o.lien) { drVoir.href = o.lien; drVoir.hidden = false; } else { drVoir.hidden = true; }
     // Seul un extrait est connu (Google, flux RSS) : le serveur lit la page d'origine et renvoie le texte complet.
-    if (!o.full && (o.description || '').length < 700) {
-      var ld = document.getElementById('jsDescLoad'); ld.hidden = false;
-      fetch(API + 'detail/' + o.id, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
-        o.full = true;
-        if (d && d.offer && (d.offer.description || '').length > (o.description || '').length) { o.description = d.offer.description; }
-        if (S.current === o) { document.getElementById('jsDesc').innerHTML = descHtml(o.description || o.resume || 'Description complète sur le site d’origine.'); document.getElementById('jsDescLoad').hidden = true; }
-      }).catch(function () { o.full = true; if (S.current === o) { document.getElementById('jsDescLoad').hidden = true; } });
-    }
+    // La fenêtre s'ouvre tout de suite avec l'extrait ; le texte complet arrive ensuite (souvent déjà préchargé au survol).
     paintDrawer();
     ov.hidden = false; document.body.style.overflow = 'hidden';
-    setTimeout(function () { ov.classList.add('open'); }, 10);
+    void ov.offsetWidth; ov.classList.add('open');   // ouverture immédiate (la transition CSS part de l'état fermé)
+    if (!o.full && (o.description || '').length < 700 && !SOCIAL.test(o.lien || '')) {
+      var ld = document.getElementById('jsDescLoad'); ld.hidden = false;
+      prefetch(o).then(function () {
+        if (S.current === o) { document.getElementById('jsDesc').innerHTML = descHtml(o.description || o.resume || 'Description complète sur le site d’origine.'); document.getElementById('jsDescLoad').hidden = true; }
+      });
+    }
   }
+  // Préchargement du texte complet : au survol / à l'appui sur une offre, et pour les 3 premières de la liste.
+  var SOCIAL = /^https?:\/\/([a-z0-9-]+\.)*(linkedin\.com|facebook\.com|fb\.com)\//i;
+  function prefetch(o) {
+    if (o.full || (o.description || '').length >= 700 || SOCIAL.test(o.lien || '')) { o.full = true; return Promise.resolve(); }
+    if (!o._p) {
+      o._p = fetch(API + 'detail/' + o.id, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+        o.full = true;
+        if (d && d.offer && (d.offer.description || '').length > (o.description || '').length) { o.description = d.offer.description; }
+      }).catch(function () { o.full = true; });
+    }
+    return o._p;
+  }
+  function warm(e) { var c = e.target.closest && e.target.closest('.js-card'); if (c) { var o = find(+c.getAttribute('data-id')); if (o) { prefetch(o); } } }
+  list.addEventListener('pointerenter', warm, true);
+  list.addEventListener('touchstart', warm, { passive: true, capture: true });
+  list.addEventListener('focusin', warm);
   function closeDrawer() { ov.classList.remove('open'); document.body.style.overflow = ''; setTimeout(function () { ov.hidden = true; }, 200); S.current = null; }
   list.addEventListener('click', function (e) {
     var sg = e.target.closest('[data-sugg]'); if (sg) { qIn.value = sg.getAttribute('data-sugg'); run(); return; }

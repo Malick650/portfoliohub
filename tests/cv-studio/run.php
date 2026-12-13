@@ -2142,6 +2142,27 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok(str_contains($d1['description'], '• Licence en comptabilité') && $calls === 1, 'détail : page d\'origine lue une fois, description complète renvoyée');
     ok(str_contains((string) \Illuminate\Support\Facades\DB::table('job_offers')->where('id', $oid)->value('description'), 'analytique'), 'détail : description complète enregistrée pour les visiteurs suivants');
     eq($E::detail(999999, 1), null, 'détail : offre inconnue → rien');
+    // 13/12/2026 : page « introuvable » (LinkedIn en 20 langues) jamais prise pour une description ; LinkedIn / Facebook jamais lus
+    $err = "Page introuvable\n\n원하시는 페이지를 찾을 수 없습니다.\n\nLaman tidak ditemui\n\nPagina niet gevonden\n\nVi finner ikke siden du leter etter.";
+    ok($E::isErrorPage($err) && $E::isErrorPage('Error 404 - Page not found') && ! $E::isErrorPage('Missions : tenue de la comptabilité, déclarations fiscales. Licence exigée.'),
+        'page d\'erreur reconnue (plusieurs langues) ; vraie description gardée');
+    $calls = 0;
+    $GLOBALS['JOBS_HTTP_STUB'] = function ($u) use (&$calls, $err) { $calls++; return ['body' => '<html><body><main>' . nl2br($err) . '</main></body></html>', 'final_url' => $u, 'error' => '']; };
+    $li = \Illuminate\Support\Facades\DB::table('job_offers')->insertGetId(['titre' => 'Développeur full stack', 'description' => $err, 'lien_source' => 'https://bj.linkedin.com/jobs/view/123', 'statut' => 'actif', 'empreinte' => 'li-123', 'created_at' => now()]);
+    $ws = \Illuminate\Support\Facades\DB::table('job_offers')->insertGetId(['titre' => 'Caissier', 'description' => 'Court.', 'lien_source' => 'https://emploi.bj/o/88', 'statut' => 'actif', 'empreinte' => 'ws-88', 'created_at' => now()]);
+    $dl = $E::detail($li, 1); $dw = $E::detail($ws, 1);
+    unset($GLOBALS['JOBS_HTTP_STUB']);
+    ok($dl['description'] === '' && $dw['description'] === 'Court.' && $calls === 1, 'détail : texte « introuvable » effacé, LinkedIn jamais lu, page d\'erreur d\'un site jamais enregistrée');
+    ok(str_contains($page, 'function prefetch(o)') && str_contains($page, "addEventListener('pointerenter', warm, true)") && str_contains($page, "void ov.offsetWidth; ov.classList.add('open')"),
+        'fenêtre de l\'offre : ouverte tout de suite, texte complet préchargé (survol, 3 premières offres)');
+    eq([$E::lang('SN'), $E::lang('BR'), $E::lang('MX'), $E::lang('NG'), $E::lang('SA')], ['fr', 'pt', 'es', 'en', 'ar'], 'langue des requêtes selon le pays (monde entier)');
+    foreach (['resources/views/user/cv-editor.php', 'resources/views/user/portfolio-editor.php'] as $pf) {
+        ok(str_contains((string) file_get_contents($root . '/' . $pf), '@media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px'),
+            "popups « modèle non disponible » / « enregistré » : fenêtre centrée, boutons sur une ligne sur ordinateur ($pf)");
+    }
+    ok(str_contains((string) file_get_contents($root . '/app/Legacy/pub_accueil.php'), '@media (min-width: 641px) { .home-job-modal-actions { flex-direction: row; }'), 'popup d\'offre de l\'accueil : boutons sur une ligne sur ordinateur');
+    $mx = $E::mix('NG');
+    ok(count($mx) === 3 && $mx[0] === 'NG' && count(array_unique($mx)) === 3 && count($E::mix()) === 3, '« Tous les pays » : pays du visiteur puis rotation mondiale (aucun pays imposé)');
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
     ok(str_contains($page, "fetch(API + 'detail/' + o.id") && str_contains($page, 'function descHtml(t)'), 'fenêtre de l\'offre : texte complet demandé à l\'ouverture, paragraphes affichés');
 
@@ -2187,6 +2208,20 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok($tg['called'] && in_array('Infirmier de nuit H/F', $tgTitles, true), 'Google Jobs sans résultat : la collecte continue ; la page de liste est fouillée et l\'offre en est tirée');
     ok(! in_array('Infirmier remplaçant', $tgTitles, true) && ! in_array('Chauffeur livreur', $tgTitles, true) && ! array_filter($tgTitles, fn ($t) => str_contains($t, 'avenir') || str_starts_with($t, 'Offres d')), 'fouille : offre expirée, autre métier, fiche métier et page de liste écartées');
     ok(in_array('Clinique Biasa recrute un infirmier diplômé', $tgTitles, true) && ! in_array('JOB INFO', $tgTitles, true), 'LinkedIn / Facebook : publication de recrutement gardée, simple nom de page écarté');
+    ok((bool) array_filter($seen, fn ($u) => str_contains($u, 'site:facebook.com') && ! str_contains($u, 'site:linkedin.com')),
+        'aucune publication Facebook dans la requête commune : Facebook cherché à part (chaque pays a LinkedIn ET Facebook)');
+    // Administration › API : bouton « Modifier » (clé remise dans le formulaire, masquée), suppression en rouge en mode sombre
+    $kid = (int) \Illuminate\Support\Facades\DB::table('api_keys')->value('id');
+    $rv = \App\Services\ApiKeyStore::reveal($kid);
+    $up = \App\Services\ApiKeyStore::update($kid, 'Renommée', str_repeat('n', 40) . 'NEW1', 500, null);
+    $kr = \Illuminate\Support\Facades\DB::table('api_keys')->where('id', $kid)->first();
+    ok($rv['success'] && strlen($rv['key']['secret']) >= 16 && $up['success'] && $kr->label === 'Renommée' && $kr->key_hint === 'NEW1' && (int) $kr->monthly_quota === 500
+        && \App\Services\ApiKeyStore::secret($kid) === str_repeat('n', 40) . 'NEW1', 'clé API : relue pour « Modifier », puis modifiée (nom, quota, clé rechiffrée)');
+    ok(\App\Services\ApiKeyStore::update($kid, 'x', '')['success'] && \App\Services\ApiKeyStore::secret($kid) === str_repeat('n', 40) . 'NEW1' && ! \App\Services\ApiKeyStore::update($kid, 'x', 'a b')['success'],
+        'clé API : champ clé vide = clé inchangée ; clé invalide refusée');
+    $adm = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Legacy/admin_api.php');
+    ok(str_contains($adm, "'reveal' => ApiKeyStore::reveal(\$id)") && str_contains($adm, 'data-act="edit"') && str_contains($adm, "html[data-theme=\"dark\"] .ak-btn.danger{color:#f87171")
+        && str_contains($adm, "Cache-Control: no-store"), 'page API : bouton Modifier, réponse non mise en cache, suppression rouge en mode sombre');
     eq((string) \Illuminate\Support\Facades\DB::table('job_offers')->where('titre', 'Infirmier de nuit H/F')->value('employeur'), 'CHU Lomé', 'offre fouillée : employeur et lien repris de la page du site');
     ok(\Illuminate\Support\Facades\DB::table('job_sites')->where(['domain' => 'alertejob.org', 'pays' => 'TG'])->exists(), 'répertoire du Togo amorcé (alertejob.org, agrégateur d\'Afrique francophone)');
     ok(str_contains($page, 'S.collecting') && str_contains($page, 'Recherche des offres sur Internet'), 'page : « recherche en cours » au lieu de « aucune offre » pendant la collecte');
