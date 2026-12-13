@@ -1110,3 +1110,12 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
 .ph-pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:phPulse 1.8s ease-out infinite}
 @keyframes phPulse{0%{box-shadow:0 0 0 0 rgba(23,61,255,.45)}70%{box-shadow:0 0 0 10px rgba(23,61,255,0)}100%{box-shadow:0 0 0 0 rgba(23,61,255,0)}}
 @media (prefers-reduced-motion:reduce){.ph-pulse::after{animation:none}}
+/* Ligne « Saut de page » du formulaire, comme cv.fr : « Saut de page ———— [↑][↓][🗑 Supprimer] ». Une règle de la liste des entrées
+   (.dynamic-section > …) la remettait en display:block : le trait n'avait plus de largeur et la corbeille, grise et minuscule, ne se voyait pas. */
+.dynamic-section > .cvs-break-row,.cvs-break-row{display:flex!important;align-items:center;gap:8px;margin:10px 0;padding:6px 0;color:var(--text-2,#374151);font-size:.82rem;font-weight:600}
+.cvs-break-row .cvs-break-line{flex:1 1 auto;min-width:24px;height:0;border-top:2px dashed #c3c8d4}
+.cvs-break-row .cvs-break-btn{flex:0 0 auto;width:30px;height:30px;border:1px solid #d6dae3;border-radius:6px;background:#fff;color:#4b5563}
+.cvs-break-row .cvs-break-del{width:auto;padding:0 10px;gap:6px;color:#b91c1c;border-color:#f1c4c4}
+.cvs-break-row .cvs-break-del::after{content:"Supprimer";font-size:.78rem;font-weight:600}
+.cvs-break-row .cvs-break-del:hover{background:#fef2f2;border-color:#e59a9a}
+.cvs-break-row .cvs-break-btn svg{width:15px;height:15px}
