@@ -30,16 +30,16 @@ return [
 
     'cvgray' => [
         'label'    => 'Gris',
-        'defaults' => ['accent' => '#2ec4c6', 'ink' => '#1a202c', 'paper' => '#ffffff'],
+        'defaults' => ['accent' => '#c9707d', 'ink' => '#1f2328', 'paper' => '#ffffff'],
         'pattern'  => '.mn',
-        'swap'     => '.body{grid-template-columns:1fr 250px}.sd{order:2;border-right:0;border-left:1px solid var(--bd)}.mn{order:1}',
+        'swap'     => '.body{grid-template-columns:1fr 300px}.sd{order:2}.sd::after{display:none}.mn{order:1;padding-left:calc(36px*var(--cv-gm,1))}',
     ],
 
     'cvgreen' => [
         'label'    => 'Vert',
-        'defaults' => ['accent' => '#a6693c', 'ink' => '#201d19', 'paper' => '#faf7f1'],
-        'pattern'  => '.col-r',
-        'swap'     => '.bd{grid-template-columns:1fr 250px}.col-l{order:2;border-right:0;padding-right:0;border-left:2px solid var(--line);padding-left:24px}.col-r{order:1}',
+        'defaults' => ['accent' => '#1f1f1f', 'ink' => '#1f1f1f', 'paper' => '#ffffff'],
+        'pattern'  => '.cv',
+        'swap'     => null,
     ],
 
     'cvmoderne' => [
@@ -58,9 +58,9 @@ return [
 
     'cvorange' => [
         'label'    => 'Orange',
-        'defaults' => ['accent' => '#e07b2a', 'ink' => '#1b2a3b', 'paper' => '#ffffff'],
-        'pattern'  => '.mn-body',
-        'swap'     => '.cv{grid-template-columns:1fr 230px}.sd{order:2}.mn{order:1}',
+        'defaults' => ['accent' => '#22b3a2', 'ink' => '#1d2733', 'paper' => '#ffffff'],
+        'pattern'  => '.mn',
+        'swap'     => '.cv{grid-template-columns:1fr 280px}.sd{order:2}.mn{order:1}',
     ],
 
     'cvrouge' => [

@@ -20,6 +20,28 @@
 
 ---
 
+## 13/12/2026 — Modèles Gris / Orange / Vert refaits, liste des CV sans excès de bleu, police unique
+
+- **Demandes** :
+  - remplacer les modèles « CV Gris », « CV Orange » et « CV Vert » par les trois modèles des captures fournies par le propriétaire ;
+  - la page « Mes CV » met du bleu partout ;
+  - une seule police, celle des Offres d'emploi, dans les deux panneaux, du haut en bas.
+- **Changements** :
+  - `resources/views/cv/templates/cvgray.php` → « Révolutionnaire » : colonne rose à bord oblique, nom en serif, titre doré, compétences en étiquettes, titres de section alignés à droite avec filet et point doré, dates en pastille.
+  - `cvorange.php` → « Émeraude Pro » : colonne bleu nuit, photo ronde cerclée, coordonnées à pastilles, titres en ruban à pointe, compétences avec barre de niveau, nom en capitales (prénom en couleur).
+  - `cvgreen.php` → « Canadien Standard » : une seule colonne noir et gris, sans photo, profil encadré, compétences sur deux colonnes, dates à droite.
+  - Même mécanique du studio : sections, ordre, sections ajoutées, couleurs, jetons, inversion des colonnes (sauf « Vert », une seule colonne).
+  - `app/Support/Legacy/cv_custom.php` : colonnes d'origine (Orange : compétences et logiciels dans la colonne latérale ; Vert : tout en colonne principale). `config/cv_studio_templates.php` : couleurs d'origine, motif, inversion. `tools/cv-studio/token-maps.json` mis à jour. Vignettes `public/img/cv-templates/{cvgray,cvorange,cvgreen}.jpg` régénérées avec le CV de démonstration.
+  - `public/css/cv-list.css` § 8 : le bleu ne reste que sur « Nouveau CV ». Le compteur, le sélecteur de présentation, les initiales, « Modifier » (contour) et « Voir » (discret) passent en neutre ; « Publié » passe en vert.
+  - `public/css/ph-theme.css` : police unique Inter sur tous les éléments des deux panneaux (titres en police de titre, textes à chasse fixe, éditeur de lettre compris). Exceptions : aperçus de documents et échantillons de police ou de signature.
+- **Vérification** :
+  - aperçu des trois modèles sur le site local, comparé aux captures ;
+  - relevé de la police calculée de chaque texte sur 7 pages utilisateur et 15 pages admin : Inter seule, hors panneau de débogage caché ;
+  - liste des CV contrôlée en clair et en sombre.
+- **Tests lancés** : `.\tools\dev\tests.ps1` (PHP 1447 réussis / 0 échec, JS 10/10). Le test « barre latérale » tient compte des modèles à une seule colonne.
+
+---
+
 ## 13/12/2026 — Thème sombre : tout en noir pur (cartes, Lettres, éditeur de lettre, téléphone)
 
 - **Demande** : sur certaines pages (Offres d'emploi), le menu et la barre du haut étaient bien noirs mais pas le reste de la page.

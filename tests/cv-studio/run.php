@@ -635,7 +635,10 @@ group('CvSections — rendu sur les 9 modèles', function () {
         has($extra, 'Pied de page', "$tpl : bas de page");
         $side = $render($tpl, ['opts' => ['profil' => ['side' => true]]]);
         $nat = (cvLayouts()[$tpl]['profil']['col'] ?? '');
-        if (in_array($nat, ['main', 'right'], true)) {
+        $hasSide = (bool) array_intersect(array_column(cvLayouts()[$tpl] ?? [], 'col'), ['side', 'left']);
+        if (in_array($nat, ['main', 'right'], true) && ! $hasSide) {
+            lacks($side, 'data-cvmv', "$tpl : modèle à une seule colonne → la section reste à sa place");
+        } elseif (in_array($nat, ['main', 'right'], true)) {
             has($side, 'data-cvmv="profil"', "$tpl : profil marqué pour déplacement vers la barre latérale");
             has($side, 'data-cvmv-slot="profil"', "$tpl : emplacement créé dans la colonne latérale");
             has($side, 'cv-section-move.js', "$tpl : script de déplacement chargé");
@@ -2116,6 +2119,11 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains($tcss, '.js-card:hover') && str_contains($tcss, '.phb--line') && str_contains($tcss, 'background-image: none !important'), 'thème sombre : survols sans fond blanc, boutons communs, aucun dégradé décoratif');
     ok(str_contains($tcss, '--bg-card: #000000') && str_contains($tcss, 'body[class] { --bg: #000000') && str_contains($tcss, '.phs-bar { background: #000000'), 'thème sombre : cartes noires, fond noir même si la page redéfinit --bg (Lettres), barre du bas du téléphone noire');
     ok(str_contains((string) file_get_contents($root . '/resources/views/user/lettre-editor.php'), 'Theme::head()') && str_contains($tcss, 'html[data-theme="dark"] .le {'), 'éditeur de lettre : thème sombre chargé');
+    ok(str_contains($tcss, 'POLICE UNIQUE') && str_contains($tcss, 'font-family: var(--ph-font') && str_contains($tcss, '[style*="font-family"]') && str_contains($tcss, "html[data-theme] .le { --ph-font: 'Inter'"), 'police unique (Inter) dans les deux panneaux, échantillons de police et aperçus de documents épargnés');
+    $cvl = (string) file_get_contents($root . '/public/css/cv-list.css');
+    ok(str_contains($cvl, 'BLEU DOSÉ') && str_contains($cvl, '.cvl .cvl-act-edit.phb--primary { background: transparent'), 'liste des CV : bleu réservé à « Nouveau CV » (Modifier, Voir, compteur, initiales en neutre)');
+    $tpl = static fn (string $k): string => (string) file_get_contents($root . "/resources/views/cv/templates/$k.php");
+    ok(str_contains($tpl('cvgray'), 'Révolutionnaire') && str_contains($tpl('cvorange'), 'Émeraude Pro') && str_contains($tpl('cvgreen'), 'Canadien Standard'), 'modèles Gris, Orange et Vert refaits (Révolutionnaire, Émeraude Pro, Canadien Standard)');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');
     ok(str_contains($admin, 'adminFooterScripts()') && str_contains($admin, "toast('Clé supprimée', true)"), 'page API : notifications comme Moyens de paiement');
     $css = substr($admin, (int) strpos($admin, '<style>'), (int) strpos($admin, '</style>') - (int) strpos($admin, '<style>'));

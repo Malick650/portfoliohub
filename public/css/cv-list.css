@@ -321,3 +321,19 @@ body.cvl-mode-rows .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
 /* « Supprimer » du menu ⋮ : en rouge (action destructive) */
 .cvl-mi[data-mi="delete"] { color: #b91c1c; }
 .cvl-mi[data-mi="delete"]:hover, .cvl-mi[data-mi="delete"]:focus-visible { background: #fef2f2; color: #991b1b; }
+
+/* ═══════════════ 8. BLEU DOSÉ (13/12/2026) ═══════════════
+ * Le bleu est réservé à UNE action : « Nouveau CV ». Le reste est neutre : compteur, sélecteur de présentation, initiales,
+ * « Modifier » (bouton à contour), « Voir » (bouton discret), carte « Créer un nouveau CV ». « Publié » passe en vert (état, pas action). */
+.cvl-title svg { color: var(--cvl-mute); }
+.cvl-count { background: rgba(26, 26, 46, .07); color: var(--cvl-ink); }
+.cvl-switch button:hover { background: rgba(26, 26, 46, .06); color: var(--cvl-ink); }
+.cvl-switch button[aria-pressed="true"] { background: rgba(26, 26, 46, .10); color: var(--cvl-ink); box-shadow: none; }
+.cvl-avatar { background: #e9eaef; color: #4b5563; }
+.cvl-status { background: rgba(16, 185, 129, .12); color: #047857; }
+.cvl-new { color: var(--cvl-ink); }
+.cvl-new-ico { background: transparent; border-color: var(--cvl-line); color: var(--cvl-ink); }
+.cvl .cvl-act-edit.phb--primary { background: transparent !important; color: var(--cvl-ink) !important; border: 1px solid var(--cvl-line) !important; box-shadow: none !important; }
+.cvl .cvl-act-edit.phb--primary:hover { background: rgba(26, 26, 46, .05) !important; }
+.cvl .cvl-act-view.phb--soft { background: transparent !important; color: var(--cvl-mute) !important; border: 1px solid transparent !important; }
+.cvl .cvl-act-view.phb--soft:hover { background: rgba(26, 26, 46, .05) !important; color: var(--cvl-ink) !important; }

@@ -320,3 +320,23 @@ html[data-theme="dark"] .le-note, html[data-theme="dark"] .le-prev-err, html[dat
 html[data-theme="dark"] .le-ai-err, html[data-theme="dark"] .le-err, html[data-theme="dark"] .le-mi--danger:hover { background: rgba(239, 68, 68, .16) !important; color: #f87171 !important; }
 html[data-theme="dark"] .le .cv-pt-btn, html[data-theme="dark"] .le .cv-pt-aa, html[data-theme="dark"] .le-tbb { color: var(--text-2) !important; }
 html[data-theme="dark"] .le-th { background: #ffffff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+/* Liste des CV : bleu dosé en sombre aussi (seul « Nouveau CV » reste bleu) */
+html[data-theme="dark"] .cvl { --cvl-ink: #f4f4f5; --cvl-mute: #8e8e99; --cvl-line: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] .cvl-count, html[data-theme="dark"] .cvl-switch button[aria-pressed="true"] { background: rgba(255, 255, 255, .12) !important; color: #f4f4f5 !important; }
+html[data-theme="dark"] .cvl-switch button:hover, html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary:hover, html[data-theme="dark"] .cvl .cvl-act-view.phb--soft:hover { background: rgba(255, 255, 255, .08) !important; color: #f4f4f5 !important; }
+html[data-theme="dark"] .cvl-avatar { background: rgba(255, 255, 255, .10) !important; color: #c4c4cc !important; }
+html[data-theme="dark"] .cvl-status { background: rgba(16, 185, 129, .14) !important; color: #34d399 !important; }
+html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary, html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary > span { color: #f4f4f5 !important; }
+html[data-theme="dark"] .cvl .cvl-act-view.phb--soft, html[data-theme="dark"] .cvl .cvl-act-view.phb--soft > span { color: #c4c4cc !important; }
+html[data-theme="dark"] .cvl-new-ico { background: transparent !important; border-color: rgba(255, 255, 255, .20) !important; color: #f4f4f5 !important; }
+html[data-theme="dark"] .cvl-status.is-draft { background: rgba(255, 255, 255, .08) !important; color: #c4c4cc !important; }
+/* ── POLICE UNIQUE des deux panneaux (utilisateur et administration), en clair comme en sombre ──
+ * Celle des Offres d'emploi : Inter (--ph-font, ph-typography.css), du haut en bas de chaque page : titres, menus, boutons, champs,
+ * textes à chasse fixe (slugs, identifiants, code) compris. Exceptions voulues : les aperçus de documents (CV, lettres, portfolios)
+ * et les échantillons de police ou de signature (police posée en style en ligne, qui reste prioritaire). */
+html[data-theme] body,
+html[data-theme] body *:not(.cv-doc, .cv-tpl-mockup, .tpl-mockup):not(:is(.cv-doc, .cv-tpl-mockup, .tpl-mockup, .ll-media, .cvl-sheet-band, .tpl-device-frame, [style*="font-family"]) *):not(svg *) {
+  font-family: var(--ph-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+}
+/* L'éditeur de lettre redéfinissait --ph-font (police du système) : retour à Inter, comme partout. */
+html[data-theme] .le { --ph-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
