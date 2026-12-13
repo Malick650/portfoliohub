@@ -27,9 +27,19 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Http;
 
 $root = dirname(__DIR__, 2);
+// Isolation OBLIGATOIRE, même lancé sans tools/dev/tests.ps1 (incident du 13/12/2026 : un lancement direct avait écrit
+// dans la base de production via le .env) : base SQLite en mémoire, jamais d'autre connexion.
+foreach (['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'DB_HOST' => '127.0.0.1', 'DB_PORT' => '1', 'DB_USERNAME' => 'test', 'DB_PASSWORD' => 'test', 'PH_AUTO_HEAL' => 'false'] as $k => $v) {
+    putenv("$k=$v");
+    $_ENV[$k] = $_SERVER[$k] = $v;
+}
 require $root . '/vendor/autoload.php';
 $app = require $root . '/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (config('database.default') !== 'sqlite' || config('database.connections.sqlite.database') !== ':memory:') {
+    fwrite(STDERR, "ARRÊT : la base des tests n'est pas SQLite en mémoire (" . config('database.default') . "). Aucun test lancé.\n");
+    exit(2);
+}
 
 /* ───────────────────────────── mini-lanceur ───────────────────────────── */
 $GLOBALS['__t'] = ['pass' => 0, 'fail' => 0, 'group' => '', 'only' => $argv[1] ?? ''];
@@ -1718,7 +1728,7 @@ group('Barre du bas du téléphone — pilule de verre, arche qui glisse (#56)',
     ok(str_contains($css, 'transform: translateX(calc(var(--i) * 100% / var(--phs-bump)))'), 'la bosse glisse de « rang × largeur d\'un onglet » (colonne = 1,4 onglet, d\'où la division par --phs-bump)');
     ok(preg_match('/--phs-bump:\s*1\.4/', $css) === 1 && str_contains($css, 'width: calc(var(--cell) * var(--phs-bump))'), 'la bosse déborde de 0,2 onglet de chaque côté de l\'onglet actif');
     ok(preg_match('/\.phs-line--l\s*\{[^}]*var\(--i\)/', $css) === 1 && preg_match('/\.phs-line--r\s*\{[^}]*var\(--i\)/', $css) === 1, 'les deux tronçons de ligne se raccordent aux pieds de l\'arche selon --i');
-    ok(preg_match('/id="phsArchStroke".*?stop-color="#667eea".*?stop-color="#764ba2"/s', $side) === 1, 'bosse en dégradé des couleurs du site (#667eea → #764ba2)');
+    ok(preg_match('/id="phsArchStroke".*?stop-color="#173dff".*?stop-color="#1230d6"/s', $side) === 1, 'bosse aux couleurs du site (bleu #173dff → #1230d6)');
     // La bosse maquette : pied → épaule en S (tangente horizontale au pied ET au sommet) → sommet doux → épaule → pied. Trait de 2 px constant malgré l'étirement.
     ok(substr_count($side, 'M0 59C24 59 25 2 50 2H90C115 2 116 59 140 59') === 2, 'bosse arrondie : mêmes courbes pour le remplissage et le trait');
     ok(str_contains($side, 'vector-effect="non-scaling-stroke"') && str_contains($side, 'preserveAspectRatio="none"'), 'bosse étirée à la largeur d\'un onglet sans épaissir ni déformer le trait');
@@ -2064,7 +2074,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $rec = $E::recommended(77, 'NG');
     $recT = array_column($rec['offers'], 'titre');
     ok($rec['titres'] === ['Comptable'] && $recT && $recT[0] === 'Aide comptable' && in_array('Comptable général', $recT, true) && ! in_array('Chauffeur', $recT, true)
-        && str_contains($rec['offers'][0]['match'], 'Correspond à votre métier : Comptable · À Lagos'), 'recommandées : métier du CV, offres de la ville du CV en premier, raison affichée (« Correspond à votre métier… · À Lagos »)');
+        && str_contains($rec['offers'][0]['match'], 'Correspond au métier de Comptable · À Lagos'), 'recommandées : métier du CV, offres de la ville du CV en premier, raison affichée (« Correspond à votre métier… · À Lagos »)');
     eq($E::recommended(78, 'NG')['titres'], [], 'recommandées : sans titre de poste dans un CV, rien (la page invite à le renseigner)');
     ok(($rec['offers'][0]['score'] ?? 0) > ($rec['offers'][1]['score'] ?? 0), 'recommandées : score de correspondance (ville du CV + mots du profil), meilleure offre en premier');
 
@@ -2079,7 +2089,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
         'profil : compétences de tous les CV (la plus citée d\'abord), ville et pays (« Cotonou, Bénin » → BJ)');
     \Illuminate\Support\Facades\DB::table('job_offers')->insert(['titre' => 'Responsable logistique', 'employeur' => 'Société L', 'lieu' => 'Cotonou', 'pays' => 'BJ', 'statut' => 'actif', 'empreinte' => sha1('lg1'), 'date_publication' => date('Y-m-d'), 'created_at' => now(), 'updated_at' => now()]);
     $rp = $E::recommended(79, 'BJ');
-    ok(($rp['offers'][0]['titre'] ?? '') === 'Responsable logistique' && str_contains($rp['offers'][0]['match'], 'Correspond à votre compétence : Logistique · À Cotonou'),
+    ok(($rp['offers'][0]['titre'] ?? '') === 'Responsable logistique' && str_contains($rp['offers'][0]['match'], 'Correspond à la compétence Logistique · À Cotonou'),
         'sans poste visé : les compétences du CV suffisent pour proposer des offres (« Correspond à votre compétence : Logistique · À Cotonou »)');
 
     // Recherche sans résultat : suggestions (synonymes, mot principal)
@@ -2161,6 +2171,15 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
             "popups « modèle non disponible » / « enregistré » : fenêtre centrée, boutons sur une ligne sur ordinateur ($pf)");
     }
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/pub_accueil.php'), '@media (min-width: 641px) { .home-job-modal-actions { flex-direction: row; }'), 'popup d\'offre de l\'accueil : boutons sur une ligne sur ordinateur');
+    // Publications LinkedIn / Facebook enrichies : auteur, intitulé, lieu, extraits ; fiche (contrat, date limite, contacts)
+    eq(array_slice($E::socialFields(['title' => 'Acme SARL hiring Comptable confirmé in Cotonou, Littoral | LinkedIn', 'link' => 'https://www.linkedin.com/jobs/view/1'], 'LinkedIn'), 0, 3),
+        ['Comptable confirmé', 'Acme SARL', 'Cotonou, Littoral'], 'LinkedIn « X hiring Y in Z » : entreprise, intitulé et lieu séparés');
+    $sp = $E::socialFields(['title' => 'Awa Koné on LinkedIn: Nous recrutons un chargé de clientèle', 'link' => 'https://www.linkedin.com/posts/awa-kone-12ab_x', 'snippet' => 'Envoyez votre CV.', 'rich_snippet' => ['top' => ['extensions' => ['Il y a 2 jours']]]], 'LinkedIn');
+    ok($sp[1] === 'Awa Koné' && $sp[0] === 'Nous recrutons un chargé de clientèle' && str_contains($sp[3], 'Il y a 2 jours'), 'publication LinkedIn : auteur repris, extraits supplémentaires ajoutés au texte');
+    $fx = $E::facts('CDD de 6 mois. Date limite : 30/12/2026. Salaire 250 000 FCFA par mois. CV à rh@acme.bj ou au +229 97 00 11 22. Publié le 13.12.2026');
+    ok(($fx['contrat'] ?? '') === 'CDD' && ($fx['limite'] ?? '') === '30/12/2026' && str_contains($fx['salaire'] ?? '', 'FCFA') && ($fx['emails'] ?? []) === ['rh@acme.bj']
+        && count($fx['tels'] ?? []) === 1, 'fiche de l\'offre : contrat, date limite, salaire, e-mail et téléphone repérés (une date n\'est pas un téléphone)');
+    ok(str_contains($page, 'function facts(o)') && str_contains($page, "'Publié par'") && str_contains($page, 'class="js-dr-note"'), 'fenêtre d\'offre : fiche détaillée et note pour les publications des réseaux');
     $mx = $E::mix('NG');
     ok(count($mx) === 3 && $mx[0] === 'NG' && count(array_unique($mx)) === 3 && count($E::mix()) === 3, '« Tous les pays » : pays du visiteur puis rotation mondiale (aucun pays imposé)');
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
@@ -2207,7 +2226,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok(str_contains($jobsUrl, 'location=Togo') && str_contains($jobsUrl, 'gl=tg'), 'Google Jobs cherche DANS le pays choisi (paramètre location)');
     ok($tg['called'] && in_array('Infirmier de nuit H/F', $tgTitles, true), 'Google Jobs sans résultat : la collecte continue ; la page de liste est fouillée et l\'offre en est tirée');
     ok(! in_array('Infirmier remplaçant', $tgTitles, true) && ! in_array('Chauffeur livreur', $tgTitles, true) && ! array_filter($tgTitles, fn ($t) => str_contains($t, 'avenir') || str_starts_with($t, 'Offres d')), 'fouille : offre expirée, autre métier, fiche métier et page de liste écartées');
-    ok(in_array('Clinique Biasa recrute un infirmier diplômé', $tgTitles, true) && ! in_array('JOB INFO', $tgTitles, true), 'LinkedIn / Facebook : publication de recrutement gardée, simple nom de page écarté');
+    ok(in_array('Infirmier diplômé', $tgTitles, true) && \Illuminate\Support\Facades\DB::table('job_offers')->where('titre', 'Infirmier diplômé')->value('employeur') === 'Clinique Biasa' && ! in_array('JOB INFO', $tgTitles, true), 'LinkedIn / Facebook : publication de recrutement gardée, simple nom de page écarté');
     ok((bool) array_filter($seen, fn ($u) => str_contains($u, 'site:facebook.com') && ! str_contains($u, 'site:linkedin.com')),
         'aucune publication Facebook dans la requête commune : Facebook cherché à part (chaque pays a LinkedIn ET Facebook)');
     // Administration › API : bouton « Modifier » (clé remise dans le formulaire, masquée), suppression en rouge en mode sombre
@@ -2302,7 +2321,11 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains((string) file_get_contents($root . '/resources/views/user/lettre-editor.php'), 'Theme::head()') && str_contains($tcss, 'html[data-theme="dark"] .le {'), 'éditeur de lettre : thème sombre chargé');
     ok(str_contains($tcss, 'POLICE UNIQUE') && str_contains($tcss, 'font-family: var(--ph-font') && str_contains($tcss, '[style*="font-family"]') && str_contains($tcss, "html[data-theme] .le { --ph-font: 'Inter'"), 'police unique (Inter) dans les deux panneaux, échantillons de police et aperçus de documents épargnés');
     $cvl = (string) file_get_contents($root . '/public/css/cv-list.css');
-    ok(str_contains($cvl, 'BLEU DOSÉ') && str_contains($cvl, '.cvl .cvl-act-edit.phb--primary { background: transparent'), 'liste des CV : bleu réservé à « Nouveau CV » (Modifier, Voir, compteur, initiales en neutre)');
+    ok(str_contains($cvl, 'BLEU DOSÉ') && str_contains($cvl, '.cvl .cvl-act-edit.phb--primary { background: #eef1ff') && str_contains($cvl, 'body.cvl-mode-rows .cvl-act-edit { display: inline-flex !important'), 'liste des CV : bleu plein réservé à « Nouveau CV », « Modifier » en bleu pâle et toujours visible sur téléphone');
+    $llp = (string) file_get_contents($root . '/resources/views/user/partials/letter-list.php');
+    ok(str_contains($llp, 'class="ll-edit"') && str_contains($llp, 'Modifier la lettre') && str_contains($llp, 'Lire la lettre'), 'liste des lettres : bouton « Modifier la lettre » visible (« Lire la lettre » si partagée en lecture)');
+    $cvs = (string) file_get_contents($root . '/public/css/cv-studio.css');
+    ok(str_contains($cvs, 'body.cv-editor-mode .cv-mp-models{background:var(--grad'), 'formulaire du CV sur téléphone : « Modèles » en bleu comme « Voir le CV »');
     $tpl = static fn (string $k): string => (string) file_get_contents($root . "/resources/views/cv/templates/$k.php");
     ok(str_contains($tpl('cvgray'), 'Révolutionnaire') && str_contains($tpl('cvorange'), 'Émeraude Pro') && str_contains($tpl('cvgreen'), 'Canadien Standard'), 'modèles Gris, Orange et Vert refaits (Révolutionnaire, Émeraude Pro, Canadien Standard)');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');

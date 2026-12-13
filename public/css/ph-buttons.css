@@ -15,14 +15,14 @@
  *
  * Règles d'accessibilité : zone tactile ≥ 40 px (36 px en --sm sur écran tactile : voir la media query), focus visible,
  * état désactivé explicite, jamais la couleur seule pour porter l'information.
- * Couleurs : uniquement celles de la marque (#667eea → #764ba2) + neutres ; rouge réservé à « danger ».
+ * Couleurs : uniquement celles de la marque (#173dff → #1230d6) + neutres ; rouge réservé à « danger ».
  */
 :root {
-  --phb-accent: #667eea;
-  --phb-accent-2: #764ba2;
-  --phb-grad: #667eea;
+  --phb-accent: #173dff;
+  --phb-accent-2: #1230d6;
+  --phb-grad: #173dff;
   --phb-ink: #1a1a2e;
-  --phb-line: rgba(102, 126, 234, .22);
+  --phb-line: rgba(23,61,255, .22);
   --phb-radius: 10px;
 }
 
@@ -40,12 +40,12 @@
 .phb:disabled, .phb[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
 
 /* Principal : dégradé de la marque */
-.phb--primary { background: var(--phb-grad); color: #fff; box-shadow: 0 6px 18px rgba(102, 126, 234, .34); }
-.phb--primary:hover { filter: brightness(1.07); box-shadow: 0 8px 22px rgba(102, 126, 234, .44); }
+.phb--primary { background: var(--phb-grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.phb--primary:hover { filter: brightness(1.07); box-shadow:0 1px 2px rgba(16,24,40,.08); }
 
 /* Secondaire : teinte de la marque */
-.phb--soft { background: rgba(102, 126, 234, .1); border-color: rgba(102, 126, 234, .22); color: #4c5bd4; }
-.phb--soft:hover { background: rgba(102, 126, 234, .17); border-color: rgba(102, 126, 234, .4); }
+.phb--soft { background: rgba(23,61,255, .1); border-color: rgba(23,61,255, .22); color: #4c5bd4; }
+.phb--soft:hover { background: rgba(23,61,255, .17); border-color: rgba(23,61,255, .4); }
 
 /* Contour neutre (fond clair) */
 .phb--line { background: #fff; border-color: #e3e5f0; color: var(--phb-ink); }
@@ -79,8 +79,8 @@
   --phb-grad: #3a5bff;
   --phb-line: rgba(23, 61, 255, .22);
 }
-[data-phb-theme="blue"] .phb--primary { box-shadow: 0 6px 18px rgba(23, 61, 255, .34); }
-[data-phb-theme="blue"] .phb--primary:hover { box-shadow: 0 8px 22px rgba(23, 61, 255, .44); }
+[data-phb-theme="blue"] .phb--primary { box-shadow:0 1px 2px rgba(16,24,40,.08); }
+[data-phb-theme="blue"] .phb--primary:hover { box-shadow:0 1px 2px rgba(16,24,40,.08); }
 [data-phb-theme="blue"] .phb--soft { background: rgba(23, 61, 255, .08); border-color: rgba(23, 61, 255, .22); color: #173dff; }
 [data-phb-theme="blue"] .phb--soft:hover { background: rgba(23, 61, 255, .14); border-color: rgba(23, 61, 255, .4); }
 [data-phb-theme="blue"] .phb--line:hover { background: #f3f6ff; border-color: #173dff; color: #173dff; }

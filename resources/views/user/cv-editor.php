@@ -26,7 +26,7 @@
  --grad: #3a5bff;
  --grad-soft: rgba(23,61,255,.09);
  --grad-green: #11998e;
- --grad-orange: #f093fb;
+ --grad-orange: #173dff;
  --grad-blue: #4facfe;
  --green: #059669;
  --orange: #d97706;
@@ -422,7 +422,7 @@ img { max-width: 100%; }
 .template-item.locked .template-thumb::after { content: ''; position: absolute; inset: 0; background: rgba(10,9,30,.35); z-index: 1; }
 .tpl-plan-badge {
  position: absolute; top: 5px; left: 5px;
- background: #f093fb; color: #fff;
+ background: #173dff; color: #fff;
  font-size: .52rem; font-weight: 650; padding: 2px 6px; border-radius:4px;
  z-index: 4; white-space: nowrap; line-height: 1.4; pointer-events: none;
  box-shadow:0 1px 2px rgba(16,24,40,.08); max-width: 90%; overflow: hidden; text-overflow: ellipsis;
@@ -559,9 +559,9 @@ img { max-width: 100%; }
 }
 .cv-tpl-badge svg { width: 8px; height: 8px; flex-shrink: 0; }
 .cv-tpl-locked-badge {
- background: rgba(240,147,251,.25);
+ background: rgba(23,61,255,.25);
  color: #fff;
- border: 1px solid rgba(240,147,251,.4);
+ border: 1px solid rgba(23,61,255,.4);
  text-shadow: 0 1px 3px rgba(0,0,0,.3);
 }
 .cv-tpl-free-badge {
@@ -945,7 +945,7 @@ img { max-width: 100%; }
  box-shadow:0 1px 2px rgba(16,24,40,.08); touch-action: manipulation; white-space: nowrap;
 }
 .btn-tpl-select:hover, .btn-tpl-select:active { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.btn-tpl-select.locked-plan { background: #f093fb; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.btn-tpl-select.locked-plan { background: #173dff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-tpl-select.locked-plan:hover { box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .tpl-device-wrap {
  display: flex; gap: 2px; background: var(--bg);
@@ -1013,9 +1013,9 @@ img { max-width: 100%; }
 .tpl-live-dot { width: 6px; height: 6px; border-radius:50%; background: #22c55e; box-shadow:0 1px 2px rgba(16,24,40,.08); flex-shrink: 0; }
 .tpl-bar-badge { background: rgba(23,61,255,.25); color: rgba(255,255,255,.6); font-size: .6rem; font-weight: 600; padding: 2px 7px; border-radius:6px; border: 1px solid rgba(23,61,255,.3); }
 .tpl-locked-banner {
- background: rgba(240,147,251,.12);
- border: 1px solid rgba(240,147,251,.3); padding: 8px 16px;
- display: none; align-items: center; gap: 8px; font-size: .78rem; color: #c026d3; font-weight: 600; flex-shrink: 0;
+ background: rgba(23,61,255,.12);
+ border: 1px solid rgba(23,61,255,.3); padding: 8px 16px;
+ display: none; align-items: center; gap: 8px; font-size: .78rem; color: #173dff; font-weight: 600; flex-shrink: 0;
 }
 .tpl-locked-banner.visible { display: flex; }
 .tpl-locked-banner svg { width: 14px; height: 14px; flex-shrink: 0; }
@@ -1038,7 +1038,7 @@ img { max-width: 100%; }
 .upgrade-tpl-modal::before { content: ''; display: block; width: 40px; height: 4px; background: rgba(0,0,0,.12); border-radius:2px; margin: 0 auto 20px; }
 .upgrade-tpl-icon {
  width: 64px; height: 64px; border-radius:50%;
- background: #f093fb;
+ background: #173dff;
  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
  box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
@@ -1047,9 +1047,9 @@ img { max-width: 100%; }
 .upgrade-tpl-sub { font-size: .85rem; color: var(--text-3); line-height: 1.6; margin-bottom: 20px; }
 .upgrade-tpl-plan-name {
  display: inline-flex; align-items: center; gap: 6px;
- background: rgba(240,147,251,.1);
- border: 1px solid rgba(240,147,251,.3); border-radius:6px; padding: 6px 14px;
- font-size: .8rem; font-weight: 600; color: #c026d3; margin-bottom: 20px;
+ background: rgba(23,61,255,.1);
+ border: 1px solid rgba(23,61,255,.3); border-radius:6px; padding: 6px 14px;
+ font-size: .8rem; font-weight: 600; color: #173dff; margin-bottom: 20px;
 }
 .upgrade-tpl-actions { display: flex; flex-direction: column; gap: 10px; }
 /* Ordinateur (13/12/2026) : fenêtre centrée et boutons sur une seule ligne, au lieu d'une feuille pleine largeur aux boutons empilés */
@@ -1057,7 +1057,7 @@ img { max-width: 100%; }
 
 .btn-upgrade-now {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 14px 20px; border-radius:6px; background: #f093fb;
+ padding: 14px 20px; border-radius:6px; background: #173dff;
  color: #fff; font-weight: 600; font-size: .92rem; transition: var(--transition);
  box-shadow:0 1px 2px rgba(16,24,40,.08); text-decoration: none; cursor: pointer; border: none;
 }
@@ -1478,7 +1478,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <div class="cv-tpl-modal-overlay" id="cvTplPreviewModal" onclick="if(event.target===this)closeCvTplPreview()"> <div class="cv-tpl-modal"> <div class="cv-tpl-modal-handle"></div> <div class="cv-tpl-modal-header"> <div class="cv-tpl-modal-title"> <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span id="cvTplPreviewName">Aperçu du modèle</span> </div> <div class="cv-tpl-modal-actions"> <button type="button" class="btn-cv-tpl-select" id="btnSelectFromPreview" onclick="confirmSelectFromPreview()"> <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span class="cv-select-label">Choisir ce modèle</span> </button> <button type="button" class="btn-cv-tpl-close" onclick="closeCvTplPreview()"> <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button> </div> </div> <div class="cv-tpl-modal-body"> <div class="cv-tpl-modal-loading" id="cvTplModalLoading"> <div class="cv-tpl-modal-spinner"></div> Chargement de l'aperçu…
  </div> <iframe class="cv-tpl-modal-iframe" id="cvTplPreviewIframe" src="" title="Aperçu du modèle CV" onload="window.onCvTplIframeLoad && onCvTplIframeLoad()"></iframe> </div> </div>
 </div> <!-- MODAL TEMPLATE CV (identique portfolio) -->
-<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-handle-bar"></div> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button type="button" class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button type="button" class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#c026d3;font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> </div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>/cv/apercu</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" src="" title="Aperçu du modèle CV" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong>Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
+<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-handle-bar"></div> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button type="button" class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button type="button" class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#173dff;font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> <div class="tpl-urlbar-dot"></div> </div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>/cv/apercu</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" src="" title="Aperçu du modèle CV" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong>Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
 </div> <!-- MODAL UPGRADE TEMPLATE -->
 <div class="upgrade-tpl-overlay" id="upgradeTplModal" role="dialog" aria-modal="true"> <div class="upgrade-tpl-modal"> <div class="upgrade-tpl-icon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> </div> <div class="upgrade-tpl-title">Modèle non disponible </div> <div class="upgrade-tpl-sub"> Le modèle <strong id="upgradeTplName">sélectionné</strong> n'est pas inclus dans votre abonnement actuel.<br> Passez à un abonnement supérieur pour l'utiliser.
  </div> <div class="upgrade-tpl-plan-name"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Plan requis : <strong id="upgradeTplPlanName">Premium</strong> </div> <div class="upgrade-tpl-actions"> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="btn-upgrade-now"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Améliorer mon abonnement

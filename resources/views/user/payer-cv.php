@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-sidebar.css?v=<?= (int) @filemtime(public_path('css/ph-sidebar.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--primary:#667eea;--grad:#667eea;--grad-green:#11998e;--bg:#F4F3FF;--surface:#fff;--sidebar-bg:#12112a;--text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;--border:rgba(0,0,0,.07);--success:#06d6a0;--danger:#ef233c;--radius:16px;--sidebar-w:270px;--header-h:60px;--font-display:'Instrument Serif',Georgia,serif;--font-body:'DM Sans',sans-serif}
+:root{--primary:#173dff;--grad:#173dff;--grad-green:#11998e;--bg:#F4F3FF;--surface:#fff;--sidebar-bg:#12112a;--text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;--border:rgba(0,0,0,.07);--success:#06d6a0;--danger:#ef233c;--radius:16px;--sidebar-w:270px;--header-h:60px;--font-display:'Instrument Serif',Georgia,serif;--font-body:'DM Sans',sans-serif}
 html{height:100%}body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
 a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;background:none;font-family:inherit}
 /* SIDEBAR */
@@ -40,34 +40,34 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 
 
 /* TOPBAR MOBILE */
-.topbar-mobile{display:none;height:var(--header-h);background:rgba(244,243,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(102,126,234,.1);align-items:center;justify-content:space-between;padding:0 16px;position:fixed;top:0;left:0;right:0;z-index:200}
+.topbar-mobile{display:none;height:var(--header-h);background:rgba(244,243,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);align-items:center;justify-content:space-between;padding:0 16px;position:fixed;top:0;left:0;right:0;z-index:200}
 .topbar-mobile-title{font-family:var(--font-display);font-size:.95rem;font-weight:400;color:var(--text)}
 
 
 /* MAIN */
 .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 24px;min-height:100vh;padding-top:40px}
 /* CV CARD */
-.pay-card{width:100%;max-width:520px;background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 40px rgba(102,126,234,.12);overflow:hidden}
+.pay-card{width:100%;max-width:520px;background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,24,40,.08);overflow:hidden}
 .pay-card-header{background:var(--grad);padding:28px;text-align:center}
 .pay-icon{width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .pay-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2}
 .pay-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:#fff;margin-bottom:4px}
 .pay-sub{font-size:.82rem;color:rgba(255,255,255,.7)}
 .pay-card-body{padding:28px}
-.pay-detail{display:flex;align-items:flex-start;gap:12px;padding:14px;background:rgba(102,126,234,.05);border:1px solid rgba(102,126,234,.12);border-radius:12px;margin-bottom:20px}
+.pay-detail{display:flex;align-items:flex-start;gap:12px;padding:14px;background:rgba(23,61,255,.05);border:1px solid rgba(23,61,255,.12);border-radius:12px;margin-bottom:20px}
 .pay-detail svg{width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:2;flex-shrink:0;margin-top:2px}
-.pay-detail-text .label{font-size:.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.pay-detail-text .label{font-size:.72rem;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:2px}
 .pay-detail-text .value{font-size:.9rem;font-weight:700;color:var(--text)}
 .price-big{text-align:center;margin:20px 0}
 .price-amount{font-family:var(--font-display);font-size:2.8rem;font-weight:400;color:var(--primary)}
 .price-devise{font-size:1rem;font-weight:600;color:var(--text-3)}
 .price-desc{font-size:.78rem;color:var(--text-2);margin-top:4px}
-.btn-pay{width:100%;padding:16px;border-radius:12px;background:var(--grad);color:#fff;font-size:1rem;font-weight:400;font-family:var(--font-display);cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 20px rgba(102,126,234,.4);transition:all .25s;margin-bottom:12px}
-.btn-pay:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(102,126,234,.5)}
+.btn-pay{width:100%;padding:16px;border-radius:12px;background:var(--grad);color:#fff;font-size:1rem;font-weight:400;font-family:var(--font-display);cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:all .25s;margin-bottom:12px}
+.btn-pay:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-pay:disabled{opacity:.6;pointer-events:none}
 .btn-pay svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5}
 .btn-back{width:100%;padding:12px;border-radius:12px;background:transparent;color:var(--text-2);font-size:.85rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);text-align:center;display:block;transition:all .2s}
-.btn-back:hover{background:rgba(102,126,234,.05);color:var(--primary)}
+.btn-back:hover{background:rgba(23,61,255,.05);color:var(--primary)}
 /* STATUS */
 .status-box{text-align:center;padding:30px 20px}
 .status-icon{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
@@ -80,7 +80,7 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 .status-msg{font-size:.85rem;color:var(--text-2);line-height:1.6;margin-bottom:20px}
 .btn-solid{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;font-family:inherit;text-decoration:none}
 .btn-solid.green{background:var(--grad-green);color:#fff;box-shadow:0 6px 20px rgba(6,214,160,.3)}
-.btn-solid.primary{background:var(--grad);color:#fff;box-shadow:0 6px 20px rgba(102,126,234,.35)}
+.btn-solid.primary{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 /* MODAL LOGOUT */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(18,17,42,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex;animation:fadeInLM .2s ease}
@@ -93,17 +93,17 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 .modal-sub{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:24px}
 .modal-actions{display:flex;gap:10px}
 .modal-actions .btn-sm{flex:1;justify-content:center}
-.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:50px;font-size:.8rem;font-weight:700;transition:.2s;text-decoration:none;cursor:pointer;border:none;white-space:nowrap}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.8rem;font-weight:700;transition:.2s;text-decoration:none;cursor:pointer;border:none;white-space:nowrap}
 .btn-sm.outline{background:transparent;border:1.5px solid var(--border);color:var(--text-2)}
 .btn-sm.outline:hover{border-color:var(--primary);color:var(--primary)}
 .btn-sm.danger{background:#dc2626;color:#fff}
-.btn-sm.danger:hover{background:#b91c1c;transform:translateY(-1px)}
+.btn-sm.danger:hover{background:#b91c1c;transform:none}
 .btn-sm svg{width:13px;height:13px}
 /* Spinner */
 @keyframes spin{to{transform:rotate(360deg)}}
 .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .65s linear infinite;display:inline-block;flex-shrink:0}
-.spin-dark{width:36px;height:36px;border-radius:50%;border:4px solid rgba(102,126,234,.2);border-top-color:var(--primary);animation:spin .65s linear infinite;display:block;margin:0 auto}
+.spin-dark{width:36px;height:36px;border-radius:50%;border:4px solid rgba(23,61,255,.2);border-top-color:var(--primary);animation:spin .65s linear infinite;display:block;margin:0 auto}
 /* MODAL IFRAME */
 .modal-bg{position:fixed;inset:0;background:rgba(15,20,40,.6);backdrop-filter:blur(5px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-bg.open{display:flex}
@@ -118,15 +118,15 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 /* MODAL PAIEMENT — fenêtre externe (pas d'iframe : le 3-D Secure carte bancaire
    refuse de s'afficher dans une iframe) */
 .pay-wait{padding:40px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-.pay-wait-spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--accent,#4361ee);animation:payspin .8s linear infinite}
+.pay-wait-spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--accent,#173dff);animation:payspin .8s linear infinite}
 @keyframes payspin{to{transform:rotate(360deg)}}
 .pay-wait-title{font-family:var(--font-display);font-size:1.02rem;font-weight:700;color:var(--text)}
 .pay-wait-sub{font-size:.85rem;color:var(--text-3, var(--text-2));max-width:380px;line-height:1.5}
 .pay-wait-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .pay-wait-actions .btn-sm{padding:9px 16px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2)}
-.pay-wait-actions .btn-sm.primary{background:var(--accent,#4361ee);border-color:transparent;color:#fff}
+.pay-wait-actions .btn-sm.primary{background:var(--accent,#173dff);border-color:transparent;color:#fff}
 .pay-wait-fallback{font-size:.8rem;color:var(--text-3, var(--text-2));margin-top:4px}
-.pay-wait-fallback a{color:var(--accent,#4361ee);font-weight:700}
+.pay-wait-fallback a{color:var(--accent,#173dff);font-weight:700}
 /* MODAL RÉSULTAT */
 .result-box{background:var(--surface);border-radius:var(--radius);width:100%;max-width:420px;padding:38px 32px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popUp .22s ease}
 .result-icon-wrap{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
@@ -140,14 +140,14 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 .result-title{font-family:var(--font-display);font-size:1.45rem;font-weight:400;color:var(--text);margin-bottom:10px}
 .result-text{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:26px}
 .result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn-res{display:inline-flex;align-items:center;gap:7px;padding:11px 24px;border-radius:50px;font-family:var(--font-display);font-size:.85rem;font-weight:700;cursor:pointer;transition:.2s;text-decoration:none;border:none}
-.btn-res.primary{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(102,126,234,.32)}
-.btn-res.primary:hover{transform:translateY(-1px)}
+.btn-res{display:inline-flex;align-items:center;gap:7px;padding:11px 24px;border-radius:8px;font-family:var(--font-display);font-size:.85rem;font-weight:700;cursor:pointer;transition:.2s;text-decoration:none;border:none}
+.btn-res.primary{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-res.primary:hover{transform:none}
 .btn-res.secondary{background:var(--bg);border:1.5px solid var(--border);color:var(--text-2)}
 .btn-res.secondary:hover{border-color:var(--primary);color:var(--primary)}
 .btn-res.success-btn{background:var(--grad-green);color:#fff;box-shadow:0 6px 18px rgba(6,214,160,.3)}
 .btn-res svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
-.result-link-box{background:rgba(102,126,234,.06);border:1px solid rgba(102,126,234,.2);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
+.result-link-box{background:rgba(23,61,255,.06);border:1px solid rgba(23,61,255,.2);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
 .result-link-url{font-size:.75rem;color:var(--primary);font-weight:700;word-break:break-all;text-align:left;flex:1}
 .btn-copy{padding:6px 12px;border-radius:6px;background:var(--primary);color:#fff;font-size:.72rem;font-weight:700;border:none;cursor:pointer;flex-shrink:0;transition:.2s}
 .btn-copy:hover{opacity:.9}
@@ -315,7 +315,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   </div>
   <div class="pay-card-body">
     <!-- Informations utilisateur -->
-    <div style="background:rgba(102,126,234,.05);border:1.5px solid rgba(102,126,234,.12);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
+    <div style="background:rgba(23,61,255,.05);border:1.5px solid rgba(23,61,255,.12);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
       <div style="font-size:.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
         <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--primary);fill:none;stroke-width:2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         Informations du payeur

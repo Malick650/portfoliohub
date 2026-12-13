@@ -333,7 +333,18 @@ body.cvl-mode-rows .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
 .cvl-status { background: rgba(16, 185, 129, .12); color: #047857; }
 .cvl-new { color: var(--cvl-ink); }
 .cvl-new-ico { background: transparent; border-color: var(--cvl-line); color: var(--cvl-ink); }
-.cvl .cvl-act-edit.phb--primary { background: transparent !important; color: var(--cvl-ink) !important; border: 1px solid var(--cvl-line) !important; box-shadow: none !important; }
-.cvl .cvl-act-edit.phb--primary:hover { background: rgba(26, 26, 46, .05) !important; }
+/* « Modifier » : action principale de chaque CV, reconnaissable comme bouton (13/12/2026) : contour et texte bleus sur fond bleu très pâle ;
+   le bleu plein reste réservé à « Nouveau CV ». */
+.cvl .cvl-act-edit.phb--primary { background: #eef1ff !important; color: #173dff !important; border: 1px solid rgba(23, 61, 255, .45) !important; box-shadow: none !important; font-weight: 600; }
+.cvl .cvl-act-edit.phb--primary:hover, .cvl .cvl-act-edit.phb--primary:active { background: #dfe5ff !important; border-color: #173dff !important; }
+/* Téléphone : « Modifier » reste visible dans les présentations « grille » et « liste » (avant : caché, seul ⋮ restait) */
+@media (hover: none) {
+  body.cvl-mode-tiles .cvl-act-edit { display: inline-flex !important; opacity: 1; transform: none; width: auto; max-width: none; position: absolute; left: 8px; bottom: 8px; height: 34px; padding: 0 12px; }
+  body.cvl-mode-tiles .cvl-act-edit.phb--primary { background: #fff !important; }
+}
+@media (max-width: 640px) {
+  body.cvl-mode-rows .cvl-act-edit { display: inline-flex !important; height: 34px; padding: 0 12px; }
+  body.cvl-mode-rows .cvl-actions { display: flex; align-items: center; gap: 6px; }
+}
 .cvl .cvl-act-view.phb--soft { background: transparent !important; color: var(--cvl-mute) !important; border: 1px solid transparent !important; }
 .cvl .cvl-act-view.phb--soft:hover { background: rgba(26, 26, 46, .05) !important; color: var(--cvl-ink) !important; }

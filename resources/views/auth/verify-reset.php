@@ -13,7 +13,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         :root {
             --bg: #F2F1EF; --bg-card: #FFFFFF;
             --text: #1A1916; --text-muted: #6B6860; --text-light: #9E9C98;
-            --accent: #6D28D9; --accent-2: #7C3AED; --accent-glow: rgba(109,40,217,.2);
+            --accent: #1230d6; --accent-2: #173dff; --accent-glow: rgba(109,40,217,.2);
             --border: rgba(0,0,0,.08); --error: #DC2626; --success: #059669;
             --radius: 16px; --radius-sm: 10px; --radius-lg: 28px;
             --font-body: 'DM Sans', sans-serif;
@@ -29,7 +29,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.05rem; }
         .nav-logo-icon { width: 34px; height: 34px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
         .nav-logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.5; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 50px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius:8px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); border: none; cursor: pointer; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
 
@@ -57,7 +57,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .card-icon-pw svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; }
         .card h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
         .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 28px; }
-        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; border-radius: 50px; padding: 5px 14px; font-size: .82rem; font-weight: 600; margin-bottom: 28px; }
+        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; border-radius:8px; padding: 5px 14px; font-size: .82rem; font-weight: 600; margin-bottom: 28px; }
 
         .otp-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
         .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 800; color: #9A3412; text-align: center; transition: var(--transition); outline: none; }
@@ -76,8 +76,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .alert-success { background: #F0FDF4; border: 1px solid #A7F3D0; color: #047857; }
         .alert svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-        .btn-submit { width: 100%; padding: 14px; border-radius: 50px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: var(--transition); box-shadow: 0 4px 20px rgba(109,40,217,.3); margin-bottom: 16px; }
-        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(109,40,217,.4); }
+        .btn-submit { width: 100%; padding: 14px; border-radius:8px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); margin-bottom: 16px; }
+        .btn-submit:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
         .form-group { text-align: left; margin-bottom: 18px; }

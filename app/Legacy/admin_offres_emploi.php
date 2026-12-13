@@ -79,7 +79,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .toolbar input[type=text],.toolbar select{padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);outline:none}
 .toolbar input[type=text]{flex:1;min-width:180px}
-.btn-main{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(67,97,238,.28)}
+.btn-main{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-main:hover{background:#3250d4}
 .btn-main:disabled{opacity:.6;cursor:not-allowed}
 .btn-main svg,.btn-ghost svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4}
@@ -91,7 +91,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .job-main{flex:1;min-width:0}
 .job-title{font-size:14.5px;font-weight:800;color:var(--text);word-break:break-word}
 .job-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;font-size:12px;color:var(--text-2)}
-.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:50px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
 .chip.green{background:var(--success-soft);color:#059669}.chip.orange{background:var(--warning-soft);color:#c26a00}.chip.red{background:var(--danger-soft);color:var(--danger)}.chip.grey{background:rgba(0,0,0,.06);color:var(--text-2)}
 .job-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .empty{padding:34px 12px;text-align:center;color:var(--text-3);font-size:13.5px}

@@ -12,24 +12,24 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
- --primary:#667eea;--primary-dark:#5a6fd8;--secondary:#764ba2;
- --grad:#667eea;
- --grad-soft:rgba(102,126,234,.09);
+ --primary:#173dff;--primary-dark:#5a6fd8;--secondary:#1230d6;
+ --grad:#173dff;
+ --grad-soft:rgba(23,61,255,.09);
  --grad-green:#11998e;
- --grad-orange:#f093fb;
+ --grad-orange:#173dff;
  --grad-blue:#4facfe;
  --bg:#F4F3FF;--bg-card:#FFFFFF;--sidebar:#12112a;--sidebar-2:#1c1b38;
  --text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;
- --border:rgba(102,126,234,.15);--border-card:rgba(0,0,0,.07);
- --shadow:0 4px 24px rgba(102,126,234,.12);--shadow-lg:0 20px 60px rgba(102,126,234,.2);
+ --border:rgba(23,61,255,.15);--border-card:rgba(0,0,0,.07);
+ --shadow:0 4px 24px rgba(23,61,255,.12);--shadow-lg:0 20px 60px rgba(23,61,255,.2);
  --radius:16px;--radius-sm:10px;--radius-lg:24px;
  --sidebar-w:270px;--header-h:60px;
  --font-display:'Instrument Serif',Georgia,serif;--font-body:'Nunito',sans-serif;
  --ease:cubic-bezier(.4,0,.2,1);--transition:all .25s var(--ease);
- --tpl-primary:#667eea;--tpl-secondary:#764ba2;
- --tpl-hero-bg:#667eea;
+ --tpl-primary:#173dff;--tpl-secondary:#1230d6;
+ --tpl-hero-bg:#173dff;
  --tpl-text:#1a1a2c;--tpl-bg:#f4f3ff;--tpl-card:#ffffff;
- --tpl-pill-bg:rgba(102,126,234,.1);--tpl-pill-color:#667eea;
+ --tpl-pill-bg:rgba(23,61,255,.1);--tpl-pill-color:#173dff;
 }
 html{height:100%;-webkit-text-size-adjust:100%}
 body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
@@ -39,7 +39,7 @@ input,textarea,select{font-family:inherit;-webkit-appearance:none;appearance:non
 img{max-width:100%}
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(102,126,234,.25);border-radius:10px}
+::-webkit-scrollbar-thumb{background:rgba(23,61,255,.25);border-radius:10px}
 
 /* FIXES RESPONSIFS GLOBAUX */
 html,body{max-width:100%;overflow-x:hidden}
@@ -88,23 +88,23 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 
 /* MAIN / TOPBAR */
 .main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;padding-top:var(--header-h);}
-.topbar{height:var(--header-h);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(102,126,234,.1);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;min-width:0;overflow:hidden}
+.topbar{height:var(--header-h);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;min-width:0;overflow:hidden}
 .topbar-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .topbar-title{font-family:var(--font-display);font-size:1.15rem;font-weight:400;font-style:italic;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar-breadcrumb{font-size:.7rem;color:var(--text-3);margin-top:1px;white-space:nowrap}
 .topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.topbar-btn{width:38px;height:38px;border-radius:11px;background:var(--bg);border:1px solid rgba(102,126,234,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;flex-shrink:0}
+.topbar-btn{width:38px;height:38px;border-radius:11px;background:var(--bg);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;flex-shrink:0}
 .topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--primary)}
 .topbar-btn svg{width:18px;height:18px}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
-.btn-publish{padding:9px 18px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:7px;transition:var(--transition);box-shadow:0 4px 14px rgba(102,126,234,.3);cursor:pointer;flex-shrink:0}
-.btn-publish:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(102,126,234,.4)}
+.btn-publish{padding:9px 18px;border-radius:8px;background:var(--grad);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:7px;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);cursor:pointer;flex-shrink:0}
+.btn-publish:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-publish .btn-publish-text{display:inline}
-.btn-publish-icon{display:none;width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(102,126,234,.3);cursor:pointer;flex-shrink:0;transition:var(--transition)}
-.btn-publish-icon:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(102,126,234,.4)}
+.btn-publish-icon{display:none;width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(16,24,40,.08);cursor:pointer;flex-shrink:0;transition:var(--transition)}
+.btn-publish-icon:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-publish-icon svg{width:18px;height:18px}
-.btn-preview-page{padding:8px 14px;border-radius:50px;background:rgba(102,126,234,.1);border:1.5px solid rgba(102,126,234,.25);color:var(--primary);font-weight:700;font-size:.78rem;display:flex;align-items:center;gap:6px;transition:var(--transition);cursor:pointer;flex-shrink:0;text-decoration:none}
+.btn-preview-page{padding:8px 14px;border-radius:8px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.25);color:var(--primary);font-weight:700;font-size:.78rem;display:flex;align-items:center;gap:6px;transition:var(--transition);cursor:pointer;flex-shrink:0;text-decoration:none}
 .btn-preview-page:hover{background:var(--grad-soft);border-color:var(--primary)}
 .btn-preview-page .preview-text{display:inline}
 
@@ -125,11 +125,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#7f1d1d}
 .limit-hero-text{margin:0 0 8px;font-size:.85rem;line-height:1.5;color:#4a1414;word-break:break-word}
 .limit-hero-sub{color:#7f1d1d;opacity:.85}
-.limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;box-shadow:0 4px 14px rgba(220,38,38,.3)}
-.limit-hero-cta:hover{box-shadow:0 6px 18px rgba(220,38,38,.4)}
+.limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:8px;text-decoration:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.limit-hero-cta:hover{box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .limit-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 .limit-hero-actions .limit-hero-cta{margin-top:0}
-.limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
+.limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:700;font-size:.82rem;padding:10px 18px;border-radius:8px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
 .limit-hero-cta-outline:hover{background:rgba(220,38,38,.06)}
 .limit-hero.warn{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.28)}
 .limit-hero.warn .limit-hero-icon{background:rgba(245,158,11,.15);color:#b45309}
@@ -168,10 +168,10 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .form-label svg{width:13px;height:13px;color:var(--primary)}
 .form-label .req{color:#f87171;margin-left:2px}
 .form-input,.form-textarea,.form-select{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--radius-sm);font-size:.875rem;color:var(--text);outline:none;transition:var(--transition)}
-.slug-check-spinner{display:inline-block;width:9px;height:9px;border:2px solid rgba(102,126,234,.25);border-top-color:var(--primary);border-radius:50%;animation:slugSpin .6s linear infinite;vertical-align:middle}
+.slug-check-spinner{display:inline-block;width:9px;height:9px;border:2px solid rgba(23,61,255,.25);border-top-color:var(--primary);border-radius:50%;animation:slugSpin .6s linear infinite;vertical-align:middle}
 @keyframes slugSpin{to{transform:rotate(360deg)}}
 .form-input::placeholder,.form-textarea::placeholder{color:var(--text-3)}
-.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(102,126,234,.1);background:#fff}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(23,61,255,.1);background:#fff}
 .form-textarea{resize:vertical;min-height:90px;line-height:1.6}
 .input-group{position:relative}
 .input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-3);pointer-events:none}
@@ -182,32 +182,32 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 /* Photo upload */
 .photo-upload-area{display:flex;align-items:center;gap:18px;padding:16px;background:var(--bg);border-radius:var(--radius);border:2px dashed var(--border);margin-bottom:20px;transition:var(--transition);cursor:pointer}
 .photo-upload-area:hover{border-color:var(--primary);background:var(--grad-soft)}
-.photo-preview{width:66px;height:66px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden;position:relative;box-shadow:0 6px 18px rgba(102,126,234,.3)}
+.photo-preview{width:66px;height:66px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .photo-preview img{width:100%;height:100%;object-fit:cover}
 .photo-edit-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
 .photo-upload-area:hover .photo-edit-overlay{opacity:1}
 .photo-edit-overlay svg{width:20px;height:20px;stroke:#fff;fill:none}
 .photo-info h4{font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:3px}
 .photo-info p{font-size:.72rem;color:var(--text-3)}
-.btn-change{display:inline-flex;align-items:center;gap:5px;background:var(--grad);color:#fff;padding:7px 14px;border-radius:50px;font-size:.73rem;font-weight:700;margin-top:8px;transition:var(--transition);cursor:pointer}
-.btn-change:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(102,126,234,.3)}
+.btn-change{display:inline-flex;align-items:center;gap:5px;background:var(--grad);color:#fff;padding:7px 14px;border-radius:8px;font-size:.73rem;font-weight:700;margin-top:8px;transition:var(--transition);cursor:pointer}
+.btn-change:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 
 /* Tags */
 .skills-input-wrap{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;background:var(--bg);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--radius-sm);min-height:48px;cursor:text;transition:var(--transition)}
-.skills-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(102,126,234,.1);background:#fff}
+.skills-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(23,61,255,.1);background:#fff}
 .skills-input-wrap input[type="text"]{border:none;background:transparent;outline:none;font-size:.875rem;color:var(--text);flex:1;min-width:120px;-webkit-appearance:none;}
-.skill-tag{background:var(--grad);color:#fff;font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:50px;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(102,126,234,.25);animation:tagIn .2s ease}
+.skill-tag{background:var(--grad);color:#fff;font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:8px;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(16,24,40,.08);animation:tagIn .2s ease}
 @keyframes tagIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 .skill-tag button{display:flex;background:rgba(255,255,255,.25);border-radius:50%;width:15px;height:15px;align-items:center;justify-content:center;font-size:.65rem;color:#fff;transition:.15s}
 .skill-tag button:hover{background:rgba(255,255,255,.45)}
-.lang-tag{background:var(--grad-blue);color:#fff;font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:50px;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(79,172,254,.25);animation:tagIn .2s ease}
+.lang-tag{background:var(--grad-blue);color:#fff;font-size:.7rem;font-weight:700;padding:5px 11px;border-radius:8px;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(79,172,254,.25);animation:tagIn .2s ease}
 .lang-tag button{display:flex;background:rgba(255,255,255,.25);border-radius:50%;width:15px;height:15px;align-items:center;justify-content:center;font-size:.65rem;color:#fff;transition:.15s}
 .lang-tag button:hover{background:rgba(255,255,255,.45)}
 
 /* Sections dynamiques */
 .dynamic-section{margin-bottom:8px}
 .dyn-item{background:var(--bg);border:1px solid var(--border-card);border-radius:var(--radius);padding:16px;margin-bottom:10px;position:relative;transition:var(--transition)}
-.dyn-item:hover{border-color:rgba(102,126,234,.2);background:#fefefe}
+.dyn-item:hover{border-color:rgba(23,61,255,.2);background:#fefefe}
 .dyn-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .dyn-item-title{font-size:.82rem;font-weight:700;color:var(--text-2);display:flex;align-items:center;gap:7px}
 .dyn-item-num{width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -215,40 +215,40 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-dyn-remove{width:28px;height:28px;border-radius:7px;background:rgba(239,68,68,.06);display:flex;align-items:center;justify-content:center;color:#ef4444;transition:var(--transition)}
 .btn-dyn-remove:hover{background:rgba(239,68,68,.12)}
 .btn-dyn-remove svg{width:13px;height:13px}
-.dyn-drag-handle{width:28px;height:28px;border-radius:7px;background:rgba(102,126,234,.06);display:flex;align-items:center;justify-content:center;color:var(--text-3);cursor:grab;transition:var(--transition);flex-shrink:0;touch-action:none}
-.dyn-drag-handle:hover{background:rgba(102,126,234,.14);color:var(--primary)}
+.dyn-drag-handle{width:28px;height:28px;border-radius:7px;background:rgba(23,61,255,.06);display:flex;align-items:center;justify-content:center;color:var(--text-3);cursor:grab;transition:var(--transition);flex-shrink:0;touch-action:none}
+.dyn-drag-handle:hover{background:rgba(23,61,255,.14);color:var(--primary)}
 .dyn-drag-handle:active{cursor:grabbing}
 .dyn-drag-handle svg{width:14px;height:14px;pointer-events:none}
-.dyn-move-btn{width:24px;height:24px;border-radius:7px;background:var(--primary);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:var(--transition);flex-shrink:0;padding:0;box-shadow:0 2px 6px rgba(102,126,234,.35)}
-.dyn-move-btn:hover{background:var(--primary-dark, #4f46e5);transform:translateY(-1px);box-shadow:0 4px 10px rgba(102,126,234,.45)}
+.dyn-move-btn{width:24px;height:24px;border-radius:7px;background:var(--primary);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:var(--transition);flex-shrink:0;padding:0;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.dyn-move-btn:hover{background:var(--primary-dark, #4f46e5);transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .dyn-move-btn:active{transform:scale(.92)}
 .dyn-move-btn svg{pointer-events:none;stroke:#fff}
 .dyn-move-btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
 .dyn-item[draggable=true]{cursor:grabbing!important}
 .dyn-item[draggable=true] *{cursor:grabbing!important}
-.dyn-item.dyn-dragging{opacity:.15;transform:scale(.97) rotate(-.3deg);border-style:dashed;border-color:var(--primary)!important;background:rgba(102,126,234,.03)!important;transition:none;box-shadow:0 4px 16px rgba(102,126,234,.1)!important}
-.dyn-item.dyn-drag-over{border-color:var(--primary)!important;background:rgba(102,126,234,.07)!important;box-shadow:0 0 0 2px rgba(102,126,234,.25);transform:translateY(-2px)}
-.dyn-item.dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 12px 0 rgba(102,126,234,.3),0 16px 30px rgba(102,126,234,.18)!important;background:rgba(102,126,234,.06)!important;z-index:2;position:relative}
-.dyn-item.dyn-drag-over-above{border-top:5px solid var(--primary)!important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 -12px 0 rgba(102,126,234,.3),0 -16px 30px rgba(102,126,234,.18)!important;background:rgba(102,126,234,.06)!important;z-index:2;position:relative}
-.dyn-drop-placeholder{height:72px;border:2.5px dashed var(--primary);border-radius:var(--radius);background:rgba(102,126,234,.1);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--primary);font-size:.85rem;font-weight:800;pointer-events:none;animation:placeholder-pulse .55s ease-in-out infinite alternate;box-shadow:0 0 0 5px rgba(102,126,234,.12),0 8px 24px rgba(102,126,234,.15);letter-spacing:.04em;transition:none}
-.dyn-drag-over-above{border-top:5px solid var(--primary)!important;box-shadow:0 -8px 0 0 rgba(102,126,234,.4)!important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
-.dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;box-shadow:0 8px 0 0 rgba(102,126,234,.4)!important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
-@keyframes swapHighlight{0%{background:rgba(102,126,234,.08)}50%{background:rgba(102,126,234,.22)}100%{background:rgba(102,126,234,.08)}}
+.dyn-item.dyn-dragging{opacity:.15;transform:scale(.97) rotate(-.3deg);border-style:dashed;border-color:var(--primary)!important;background:rgba(23,61,255,.03)!important;transition:none;box-shadow:0 1px 2px rgba(16,24,40,.08) !important}
+.dyn-item.dyn-drag-over{border-color:var(--primary)!important;background:rgba(23,61,255,.07)!important;box-shadow:0 0 0 2px rgba(23,61,255,.25);transform:translateY(-2px)}
+.dyn-item.dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;background:rgba(23,61,255,.06)!important;z-index:2;position:relative}
+.dyn-item.dyn-drag-over-above{border-top:5px solid var(--primary)!important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;background:rgba(23,61,255,.06)!important;z-index:2;position:relative}
+.dyn-drop-placeholder{height:72px;border:2.5px dashed var(--primary);border-radius:var(--radius);background:rgba(23,61,255,.1);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--primary);font-size:.85rem;font-weight:800;pointer-events:none;animation:placeholder-pulse .55s ease-in-out infinite alternate;box-shadow:0 0 0 5px rgba(23,61,255,.12),0 8px 24px rgba(23,61,255,.15);letter-spacing:.04em;transition:none}
+.dyn-drag-over-above{border-top:5px solid var(--primary)!important;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
+.dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
+@keyframes swapHighlight{0%{background:rgba(23,61,255,.08)}50%{background:rgba(23,61,255,.22)}100%{background:rgba(23,61,255,.08)}}
 .dyn-item{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 .dyn-drop-placeholder::before{content:"";display:none}
-@keyframes placeholder-pulse{from{background:rgba(102,126,234,.08);box-shadow:0 0 0 3px rgba(102,126,234,.1)}to{background:rgba(102,126,234,.16);box-shadow:0 0 0 6px rgba(102,126,234,.18),0 8px 28px rgba(102,126,234,.18)}}
-@keyframes placeholder-pulse{from{background:rgba(102,126,234,.06)}to{background:rgba(102,126,234,.13)}}
-#dyn-drag-ghost .dyn-item-header{background:rgba(102,126,234,.12)}
-#dyn-drag-ghost .dyn-drag-handle{background:rgba(102,126,234,.2);color:var(--primary)}
-@keyframes placeholder-pulse{from{background:rgba(102,126,234,.05);border-color:rgba(102,126,234,.4)}to{background:rgba(102,126,234,.13);border-color:rgba(102,126,234,.75)}}
+@keyframes placeholder-pulse{from{background:rgba(23,61,255,.08);box-shadow:0 0 0 3px rgba(23,61,255,.1)}to{background:rgba(23,61,255,.16);box-shadow:0 0 0 6px rgba(23,61,255,.18),0 8px 28px rgba(23,61,255,.18)}}
+@keyframes placeholder-pulse{from{background:rgba(23,61,255,.06)}to{background:rgba(23,61,255,.13)}}
+#dyn-drag-ghost .dyn-item-header{background:rgba(23,61,255,.12)}
+#dyn-drag-ghost .dyn-drag-handle{background:rgba(23,61,255,.2);color:var(--primary)}
+@keyframes placeholder-pulse{from{background:rgba(23,61,255,.05);border-color:rgba(23,61,255,.4)}to{background:rgba(23,61,255,.13);border-color:rgba(23,61,255,.75)}}
 .dyn-sort-hint{font-size:.65rem;color:var(--text-3);text-align:center;padding:6px 0 2px;letter-spacing:.06em;display:none}
 .dyn-sect-has-items .dyn-sort-hint{display:block}
-.btn-add-dyn{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:50px;border:2px dashed rgba(102,126,234,.3);color:var(--primary);font-size:.8rem;font-weight:700;background:transparent;transition:var(--transition);width:100%;justify-content:center;margin-top:6px;cursor:pointer}
+.btn-add-dyn{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;border:2px dashed rgba(23,61,255,.3);color:var(--primary);font-size:.8rem;font-weight:700;background:transparent;transition:var(--transition);width:100%;justify-content:center;margin-top:6px;cursor:pointer}
 .btn-add-dyn:hover{border-color:var(--primary);background:var(--grad-soft)}
 .btn-add-dyn svg{width:14px;height:14px}
 
 /* Media upload */
-.media-upload-zone{border:2px dashed rgba(102,126,234,.3);border-radius:var(--radius);padding:14px;background:var(--bg);transition:var(--transition);cursor:pointer;margin-top:8px}
+.media-upload-zone{border:2px dashed rgba(23,61,255,.3);border-radius:var(--radius);padding:14px;background:var(--bg);transition:var(--transition);cursor:pointer;margin-top:8px}
 .media-upload-zone:hover{border-color:var(--primary);background:var(--grad-soft)}
 .media-upload-label{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--primary);pointer-events:none}
 .media-upload-label svg{width:16px;height:16px;flex-shrink:0}
@@ -256,21 +256,21 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .media-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:12px}
 .media-preview-grid:empty{display:none}
 .media-thumb{position:relative;border-radius:9px;overflow:hidden;background:#e9e8f5;border:2px solid var(--border-card);aspect-ratio:1/1;transition:var(--transition)}
-.media-thumb:hover{transform:scale(1.03);box-shadow:0 6px 16px rgba(102,126,234,.18);border-color:var(--primary)}
+.media-thumb:hover{transform:scale(1.03);box-shadow:0 1px 2px rgba(16,24,40,.08);border-color:var(--primary)}
 .media-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.media-type-badge{position:absolute;bottom:4px;left:4px;background:rgba(18,17,42,.72);color:#fff;font-size:.55rem;font-weight:700;padding:2px 5px;border-radius:3px;text-transform:uppercase;pointer-events:none}
-.media-thumb-remove{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;border:none;transition:var(--transition);z-index:3;box-shadow:0 2px 6px rgba(239,68,68,.4);line-height:1}
+.media-type-badge{position:absolute;bottom:4px;left:4px;background:rgba(18,17,42,.72);color:#fff;font-size:.55rem;font-weight:700;padding:2px 5px;border-radius:3px;text-transform:none;pointer-events:none}
+.media-thumb-remove{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;cursor:pointer;border:none;transition:var(--transition);z-index:3;box-shadow:0 1px 2px rgba(16,24,40,.08);line-height:1}
 .media-thumb-remove:hover{background:#ef4444;transform:scale(1.15)}
-.media-uploading-dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 0 rgba(102,126,234,.5);animation:uploadPulse 1s infinite}
+.media-uploading-dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 0 rgba(23,61,255,.5);animation:uploadPulse 1s infinite}
 .vp-uploading-dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.5);animation:uploadPulse 1s infinite;z-index:10}
-@keyframes uploadPulse{0%{box-shadow:0 0 0 0 rgba(102,126,234,.6)}70%{box-shadow:0 0 0 8px rgba(102,126,234,0)}100%{box-shadow:0 0 0 0 rgba(102,126,234,0)}}
+@keyframes uploadPulse{0%{box-shadow:0 0 0 0 rgba(23,61,255,.6)}70%{box-shadow:0 0 0 8px rgba(23,61,255,0)}100%{box-shadow:0 0 0 0 rgba(23,61,255,0)}}
 .media-thumb.uploading img{opacity:.6}
 .media-upload-progress{position:absolute;inset:0;background:rgba(10,9,30,.66);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:6;border-radius:inherit;padding:6px}
 .media-upload-progress-pct{color:#fff;font-size:.82rem;font-weight:800;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .media-upload-progress-track{width:78%;height:5px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden}
 .media-upload-progress-fill{height:100%;width:0%;background:#818cf8;border-radius:99px;transition:width .12s linear}
 .vp-upload-progress{position:absolute;inset:0;background:rgba(10,9,30,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:11;border-radius:inherit}
-.vp-upload-progress-label{color:rgba(255,255,255,.8);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.vp-upload-progress-label{color:rgba(255,255,255,.8);font-size:.62rem;font-weight:700;text-transform:none;letter-spacing:0}
 .vp-upload-progress-pct{color:#fff;font-size:1.05rem;font-weight:800}
 .vp-upload-progress-track{width:70%;height:6px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden}
 .vp-upload-progress-fill{height:100%;width:0%;background:#818cf8;border-radius:99px;transition:width .12s linear}
@@ -284,7 +284,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .vp-progress-fill{height:100%;border-radius:2px;background:var(--grad);pointer-events:none;width:0%}
 .vp-bottom{display:flex;align-items:center;gap:8px}
 .vp-btn{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0;border:1px solid rgba(255,255,255,.1)}
-.vp-btn:hover{background:rgba(102,126,234,.5)}
+.vp-btn:hover{background:rgba(23,61,255,.5)}
 .vp-btn svg{width:13px;height:13px}
 .vp-time{font-size:.65rem;color:rgba(255,255,255,.7);margin-left:2px;white-space:nowrap}
 .vp-play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -308,11 +308,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  scroll-snap-type: x mandatory;
  -webkit-overflow-scrolling: touch;
  scrollbar-width: thin;
- scrollbar-color: rgba(102,126,234,.25) transparent;
+ scrollbar-color: rgba(23,61,255,.25) transparent;
  align-items: stretch;
 }
 .template-row::-webkit-scrollbar { height: 4px; }
-.template-row::-webkit-scrollbar-thumb { background: rgba(102,126,234,.25); border-radius: 4px; }
+.template-row::-webkit-scrollbar-thumb { background: rgba(23,61,255,.25); border-radius: 4px; }
 .template-item {
  border-radius: var(--radius-sm);
  overflow: hidden;
@@ -326,8 +326,8 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  min-width: 140px;
  scroll-snap-align: start;
 }
-.template-item:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 10px 28px rgba(102,126,234,.2); }
-.template-item.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(102,126,234,.25); }
+.template-item:hover { border-color: var(--primary); transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.template-item.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,61,255,.25); }
 .template-item.locked { opacity: .8; }
 /* THUMB */
 .template-thumb {
@@ -395,14 +395,14 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  align-items: center;
  gap: 4px;
  padding: 2px 8px;
- border-radius: 50px;
+ border-radius:8px;
  font-size: .58rem;
  font-weight: 800;
  backdrop-filter: blur(8px);
  white-space: nowrap;
 }
 .tpl-badge svg { width: 8px; height: 8px; flex-shrink: 0; }
-.tpl-locked-badge { background: rgba(240,147,251,.25); color: #fff; border: 1px solid rgba(240,147,251,.4); text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.tpl-locked-badge { background: rgba(23,61,255,.25); color: #fff; border: 1px solid rgba(23,61,255,.4); text-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .tpl-free-badge { background: rgba(6,214,160,.2); color: #06d6a0; border: 1px solid rgba(6,214,160,.35); }
 /* HOVER OVERLAY avec boutons */
 .tpl-hover-overlay {
@@ -421,7 +421,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  align-items: center;
  gap: 5px;
  padding: 6px 12px;
- border-radius: 50px;
+ border-radius:8px;
  font-size: .72rem;
  font-weight: 700;
  border: none;
@@ -429,15 +429,15 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  transition: var(--transition);
  font-family: var(--font-body);
 }
-.tpl-preview-btn { background: rgba(102,126,234,.08); color: var(--primary); border: 1px solid rgba(102,126,234,.2) !important; }
-.tpl-preview-btn:hover { background: rgba(102,126,234,.16); }
+.tpl-preview-btn { background: rgba(23,61,255,.08); color: var(--primary); border: 1px solid rgba(23,61,255,.2) !important; }
+.tpl-preview-btn:hover { background: rgba(23,61,255,.16); }
 .tpl-select-btn { background: var(--grad); color: #fff; }
 .tpl-select-btn:hover { opacity: .88; }
 .tpl-preview-btn svg, .tpl-select-btn svg { width: 11px; height: 11px; stroke: currentColor; fill: none; }
 .tpl-hover-hint {
  display: flex; align-items: center; gap: 6px; color: #fff;
- font-size: .8rem; font-weight: 700; background: rgba(102,126,234,.85);
- padding: 8px 16px; border-radius: 50px; backdrop-filter: blur(4px);
+ font-size: .8rem; font-weight: 700; background: rgba(23,61,255,.85);
+ padding: 8px 16px; border-radius:8px; backdrop-filter: blur(4px);
  pointer-events: none;
 }
 /* ── INLINE PREVIEW MODAL ── */
@@ -471,11 +471,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  font-family: var(--font-display, sans-serif); font-size: .92rem; font-weight: 700;
  color: var(--text, #1a1a2e); display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
 }
-.inline-preview-title svg { width: 15px; height: 15px; stroke: var(--primary,#667eea); fill: none; stroke-width: 2; flex-shrink: 0; }
+.inline-preview-title svg { width: 15px; height: 15px; stroke: var(--primary,#173dff); fill: none; stroke-width: 2; flex-shrink: 0; }
 .inline-preview-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .btn-inline-newtab {
  display: flex; align-items: center; gap: 6px; padding: 8px 14px;
- border-radius: 50px; background: #667eea; color: #fff; font-weight: 700;
+ border-radius:8px; background: #173dff; color: #fff; font-weight: 700;
  font-size: .8rem; border: none; cursor: pointer; text-decoration: none;
  transition: all .2s; white-space: nowrap;
 }
@@ -510,7 +510,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  display: flex;
  align-items: center;
  justify-content: center;
- box-shadow: 0 2px 8px rgba(102,126,234,.4);
+ box-shadow:0 1px 2px rgba(16,24,40,.08);
  z-index: 5;
 }
 .tpl-selected-mark svg { width: 12px; height: 12px; stroke: #fff; }
@@ -538,21 +538,21 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  font-size: .58rem;
  font-weight: 800;
  color: var(--primary);
- background: rgba(102,126,234,.12);
+ background: rgba(23,61,255,.12);
  padding: 2px 7px;
- border-radius: 50px;
+ border-radius:8px;
  white-space: nowrap;
- border: 1px solid rgba(102,126,234,.2);
+ border: 1px solid rgba(23,61,255,.2);
  flex-shrink: 0;
 }
-.tpl-empty{padding:24px 16px;text-align:center;color:var(--text-3);font-size:.82rem;border:2px dashed rgba(102,126,234,.2);border-radius:var(--radius);margin-top:14px}
+.tpl-empty{padding:24px 16px;text-align:center;color:var(--text-3);font-size:.82rem;border:2px dashed rgba(23,61,255,.2);border-radius:var(--radius);margin-top:14px}
 .tpl-empty svg{width:36px;height:36px;margin-bottom:8px;opacity:.4;stroke:var(--primary);display:block;margin-left:auto;margin-right:auto}
 
 /* Boutons actions */
-.btn-save{padding:12px 24px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;gap:8px;transition:var(--transition);box-shadow:0 4px 14px rgba(102,126,234,.3);cursor:pointer;border:none}
-.btn-save:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(102,126,234,.4)}
+.btn-save{padding:12px 24px;border-radius:8px;background:var(--grad);color:#fff;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;gap:8px;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);cursor:pointer;border:none}
+.btn-save:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-save svg{width:16px;height:16px}
-.btn-secondary{padding:12px 20px;border-radius:50px;background:var(--bg);border:1.5px solid var(--border-card);color:var(--text-2);font-weight:600;font-size:.85rem;transition:var(--transition);cursor:pointer}
+.btn-secondary{padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border-card);color:var(--text-2);font-weight:600;font-size:.85rem;transition:var(--transition);cursor:pointer}
 .btn-secondary:hover{border-color:var(--primary);color:var(--primary);background:var(--grad-soft)}
 .form-actions{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
 
@@ -561,15 +561,15 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .upgrade-tpl-overlay.show{display:flex;animation:smFadeIn .3s ease both}
 .upgrade-tpl-modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:100%;padding:28px 20px 36px;text-align:center;box-shadow:0 -20px 60px rgba(10,9,30,.3);animation:smUp .4s cubic-bezier(.22,1,.36,1) both;max-height:92vh;overflow-y:auto}
 .upgrade-tpl-modal::before{content:'';display:block;width:40px;height:4px;background:rgba(0,0,0,.12);border-radius:2px;margin:0 auto 20px}
-.upgrade-tpl-icon{width:64px;height:64px;border-radius:50%;background:#f093fb;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 30px rgba(240,147,251,.35)}
+.upgrade-tpl-icon{width:64px;height:64px;border-radius:50%;background:#173dff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .upgrade-tpl-icon svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.5}
 .upgrade-tpl-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .upgrade-tpl-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
-.upgrade-tpl-plan-name{display:inline-flex;align-items:center;gap:6px;background:rgba(240,147,251,.1);border:1px solid rgba(240,147,251,.3);border-radius:50px;padding:6px 14px;font-size:.8rem;font-weight:700;color:#c026d3;margin-bottom:20px}
+.upgrade-tpl-plan-name{display:inline-flex;align-items:center;gap:6px;background:rgba(23,61,255,.1);border:1px solid rgba(23,61,255,.3);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:700;color:#173dff;margin-bottom:20px}
 .upgrade-tpl-actions{display:flex;flex-direction:column;gap:10px}
-.btn-upgrade-now{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#f093fb;color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(240,147,251,.35);text-decoration:none;cursor:pointer;border:none}
-.btn-upgrade-now:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(240,147,251,.45)}
-.btn-choose-other{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:50px;background:var(--bg);border:1.5px solid rgba(102,126,234,.2);color:var(--primary);font-weight:700;font-size:.85rem;transition:var(--transition);cursor:pointer;border:none}
+.btn-upgrade-now{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:8px;background:#173dff;color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);text-decoration:none;cursor:pointer;border:none}
+.btn-upgrade-now:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-choose-other{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid rgba(23,61,255,.2);color:var(--primary);font-weight:700;font-size:.85rem;transition:var(--transition);cursor:pointer;border:none}
 .btn-choose-other:hover{background:var(--grad-soft);border-color:var(--primary)}
 .btn-close-sm{background:none;border:none;color:var(--text-3);font-size:.82rem;margin-top:8px;cursor:pointer;text-decoration:underline;padding:8px}
 .btn-close-sm:hover{color:var(--text)}
@@ -587,22 +587,22 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .tpl-modal-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .btn-tpl-close{width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--border-card);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:1rem;font-weight:700;transition:var(--transition);cursor:pointer;flex-shrink:0;touch-action:manipulation}.btn-tpl-close svg{width:16px;height:16px;stroke:currentColor;fill:none;}
 .btn-tpl-close:hover,.btn-tpl-close:active{background:#fee2e2;color:#ef4444;border-color:#fca5a5}
-.btn-tpl-select{padding:8px 16px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.8rem;transition:var(--transition);border:none;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(102,126,234,.35);touch-action:manipulation;white-space:nowrap}
-.btn-tpl-select:hover,.btn-tpl-select:active{transform:translateY(-1px);box-shadow:0 8px 22px rgba(102,126,234,.45)}
-.btn-tpl-select.locked-plan{background:#f093fb;box-shadow:0 4px 14px rgba(240,147,251,.35)}
-.btn-tpl-select.locked-plan:hover{box-shadow:0 8px 22px rgba(240,147,251,.45)}
-.tpl-device-wrap{display:flex;gap:2px;background:var(--bg);border:1px solid rgba(102,126,234,.18);border-radius:10px;padding:3px}
+.btn-tpl-select{padding:8px 16px;border-radius:8px;background:var(--grad);color:#fff;font-weight:700;font-size:.8rem;transition:var(--transition);border:none;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(16,24,40,.08);touch-action:manipulation;white-space:nowrap}
+.btn-tpl-select:hover,.btn-tpl-select:active{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-tpl-select.locked-plan{background:#173dff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-tpl-select.locked-plan:hover{box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.tpl-device-wrap{display:flex;gap:2px;background:var(--bg);border:1px solid rgba(23,61,255,.18);border-radius:10px;padding:3px}
 .tpl-dev-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text-3);background:none;border:none;cursor:pointer;transition:var(--transition);touch-action:manipulation}
-.tpl-dev-btn:hover,.tpl-dev-btn:active{color:var(--primary);background:rgba(102,126,234,.08)}
-.tpl-dev-btn.active{background:var(--grad);color:#fff;box-shadow:0 3px 10px rgba(102,126,234,.35)}
+.tpl-dev-btn:hover,.tpl-dev-btn:active{color:var(--primary);background:rgba(23,61,255,.08)}
+.tpl-dev-btn.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .tpl-dev-btn svg{width:14px;height:14px}
-.tpl-modal-urlbar{display:flex;align-items:center;gap:8px;padding:7px 16px;background:#f4f3ff;border-bottom:1px solid rgba(102,126,234,.12);flex-shrink:0}
+.tpl-modal-urlbar{display:flex;align-items:center;gap:8px;padding:7px 16px;background:#f4f3ff;border-bottom:1px solid rgba(23,61,255,.12);flex-shrink:0}
 .tpl-urlbar-dots{display:flex;gap:4px;flex-shrink:0}
 .tpl-urlbar-dot{width:10px;height:10px;border-radius:50%}
 .tpl-urlbar-dot:nth-child(1){background:#ff5f57}
 .tpl-urlbar-dot:nth-child(2){background:#febc2e}
 .tpl-urlbar-dot:nth-child(3){background:#28c840}
-.tpl-urlbar-inner{flex:1;min-width:0;background:#fff;border:1px solid rgba(102,126,234,.2);border-radius:50px;padding:4px 12px;font-size:.7rem;color:var(--text-2);display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.tpl-urlbar-inner{flex:1;min-width:0;background:#fff;border:1px solid rgba(23,61,255,.2);border-radius:8px;padding:4px 12px;font-size:.7rem;color:var(--text-2);display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 .tpl-urlbar-lock{flex-shrink:0;color:#22c55e}
 .tpl-urlbar-lock svg{width:10px;height:10px;display:block}
 .tpl-modal-body{flex:1;overflow:hidden;position:relative;background:#e8e7f8;display:flex;align-items:center;justify-content:center;transition:background .3s;min-height:0}
@@ -617,16 +617,16 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .tpl-device-frame iframe.loaded{opacity:1}
 .tpl-modal-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f3ff;z-index:5;transition:opacity .3s;border-radius:inherit}
 .tpl-modal-loading.hidden{opacity:0;pointer-events:none}
-.tpl-spinner{width:40px;height:40px;border:3px solid rgba(102,126,234,.15);border-top-color:var(--primary);border-radius:50%;animation:tplSpin .75s linear infinite}
+.tpl-spinner{width:40px;height:40px;border:3px solid rgba(23,61,255,.15);border-top-color:var(--primary);border-radius:50%;animation:tplSpin .75s linear infinite}
 @keyframes tplSpin{to{transform:rotate(360deg)}}
 .tpl-loading-text{font-size:.8rem;font-weight:600;color:var(--text-3)}
 .tpl-modal-bar{padding:8px 16px;background:var(--sidebar);font-size:.68rem;color:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;flex-wrap:wrap}
 .tpl-modal-bar-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tpl-modal-bar svg{width:11px;height:11px;color:var(--primary);flex-shrink:0}
 .tpl-modal-bar strong{color:rgba(255,255,255,.7)}
-.tpl-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.7);flex-shrink:0}
-.tpl-bar-badge{background:rgba(102,126,234,.25);color:rgba(255,255,255,.6);font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:50px;border:1px solid rgba(102,126,234,.3)}
-.tpl-locked-banner{background:rgba(240,147,251,.12);border:1px solid rgba(240,147,251,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:#c026d3;font-weight:600;flex-shrink:0}
+.tpl-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 1px 2px rgba(16,24,40,.08);flex-shrink:0}
+.tpl-bar-badge{background:rgba(23,61,255,.25);color:rgba(255,255,255,.6);font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:8px;border:1px solid rgba(23,61,255,.3)}
+.tpl-locked-banner{background:rgba(23,61,255,.12);border:1px solid rgba(23,61,255,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:#173dff;font-weight:600;flex-shrink:0}
 .tpl-locked-banner.visible{display:flex}
 .tpl-locked-banner svg{width:14px;height:14px;flex-shrink:0}
 
@@ -638,24 +638,24 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 @keyframes smUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
 .save-modal::before{content:'';display:block;width:40px;height:4px;background:rgba(0,0,0,.12);border-radius:2px;margin:0 auto 20px;flex-shrink:0}
 .save-modal-icon{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-.save-modal-icon.success{background:#22c55e;box-shadow:0 12px 30px rgba(34,197,94,.35)}
-.save-modal-icon.paid{background:#667eea;box-shadow:0 12px 30px rgba(102,126,234,.35)}
-.save-modal-icon.warning{background:#f59e0b;box-shadow:0 12px 30px rgba(245,158,11,.35)}
+.save-modal-icon.success{background:#22c55e;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.save-modal-icon.paid{background:#173dff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.save-modal-icon.warning{background:#f59e0b;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .save-modal-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.5}
 .save-modal-title{font-family:var(--font-display);font-size:1.25rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .save-modal-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
-.save-modal-slug{display:inline-flex;align-items:center;gap:6px;background:var(--grad-soft);border:1px solid rgba(102,126,234,.2);border-radius:50px;padding:6px 14px;font-size:.76rem;font-weight:700;color:var(--primary);margin-bottom:20px;word-break:break-all;max-width:100%;flex-wrap:wrap;justify-content:center}
+.save-modal-slug{display:inline-flex;align-items:center;gap:6px;background:var(--grad-soft);border:1px solid rgba(23,61,255,.2);border-radius:8px;padding:6px 14px;font-size:.76rem;font-weight:700;color:var(--primary);margin-bottom:20px;word-break:break-all;max-width:100%;flex-wrap:wrap;justify-content:center}
 .save-modal-actions{display:flex;flex-direction:column;gap:10px}
 /* Ordinateur (13/12/2026) : fenêtre centrée et boutons sur une seule ligne, au lieu d'une feuille pleine largeur aux boutons empilés */
 @media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px;border-radius:16px;margin:auto;padding:30px 28px}.upgrade-tpl-modal::before,.save-modal::before{display:none}.upgrade-tpl-actions,.save-modal-actions{flex-direction:row;flex-wrap:nowrap;align-items:center}.upgrade-tpl-modal .upgrade-tpl-actions>*,.save-modal .save-modal-actions>*{flex:1 1 auto;width:auto;min-width:0;white-space:nowrap;margin:0!important}}
 
-.btn-get-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:var(--grad);color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(102,126,234,.35);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
-.btn-get-link:hover,.btn-get-link:active{transform:translateY(-1px);box-shadow:0 10px 28px rgba(102,126,234,.45)}
+.btn-get-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:8px;background:var(--grad);color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
+.btn-get-link:hover,.btn-get-link:active{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-get-link svg{width:18px;height:18px}
-.btn-pay-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#22c55e;color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 6px 20px rgba(34,197,94,.35);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
-.btn-pay-link:hover,.btn-pay-link:active{transform:translateY(-1px);box-shadow:0 10px 28px rgba(34,197,94,.45)}
+.btn-pay-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:8px;background:#22c55e;color:#fff;font-weight:700;font-size:.92rem;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
+.btn-pay-link:hover,.btn-pay-link:active{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-pay-link svg{width:18px;height:18px}
-.btn-preview-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:50px;background:var(--bg);border:1.5px solid rgba(102,126,234,.2);color:var(--primary);font-weight:700;font-size:.85rem;transition:var(--transition);text-decoration:none;touch-action:manipulation}
+.btn-preview-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid rgba(23,61,255,.2);color:var(--primary);font-weight:700;font-size:.85rem;transition:var(--transition);text-decoration:none;touch-action:manipulation}
 .btn-preview-link:hover,.btn-preview-link:active{background:var(--grad-soft);border-color:var(--primary)}
 .btn-preview-link svg{width:16px;height:16px}
 
@@ -670,9 +670,9 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 @keyframes livePulse{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.2)}50%{box-shadow:0 0 0 7px rgba(34,197,94,.06)}}
 .preview-body{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#e8e7f8;position:relative}
 /* Live preview scroll container - indépendant du formulaire */
-.prev-live-scroll{flex:1;overflow-y:auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:0;scrollbar-width:thin;scrollbar-color:rgba(102,126,234,.2) transparent}
+.prev-live-scroll{flex:1;overflow-y:auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:0;scrollbar-width:thin;scrollbar-color:rgba(23,61,255,.2) transparent}
 .prev-live-scroll::-webkit-scrollbar{width:4px}
-.prev-live-scroll::-webkit-scrollbar-thumb{background:rgba(102,126,234,.25);border-radius:4px}
+.prev-live-scroll::-webkit-scrollbar-thumb{background:rgba(23,61,255,.25);border-radius:4px}
 .preview-no-tpl{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:12px;padding:24px;text-align:center;min-height:200px}
 .preview-no-tpl svg{width:40px;height:40px;stroke:var(--primary);fill:none;opacity:.3}
 .preview-no-tpl p{font-size:.78rem;color:var(--text-3);line-height:1.6}
@@ -683,29 +683,29 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .pf-carousel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
 .pf-carousel-title{font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
 .pf-carousel-sub{font-size:.74rem;color:var(--text-3);margin-top:2px}
-.pf-carousel-track{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:rgba(102,126,234,.2) transparent}
+.pf-carousel-track{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:rgba(23,61,255,.2) transparent}
 .pf-carousel-track::-webkit-scrollbar{height:3px}
-.pf-carousel-track::-webkit-scrollbar-thumb{background:rgba(102,126,234,.2);border-radius:3px}
+.pf-carousel-track::-webkit-scrollbar-thumb{background:rgba(23,61,255,.2);border-radius:3px}
 .pf-card-mini{min-width:180px;max-width:180px;background:var(--bg);border:1.5px solid var(--border-card);border-radius:var(--radius);overflow:hidden;transition:var(--transition);flex-shrink:0;position:relative}
-.pf-card-mini:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 8px 20px rgba(102,126,234,.12)}
-.pf-card-mini.editing{border-color:var(--primary);box-shadow:0 0 0 2px rgba(102,126,234,.2)}
+.pf-card-mini:hover{border-color:var(--primary);transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.pf-card-mini.editing{border-color:var(--primary);box-shadow:0 0 0 2px rgba(23,61,255,.2)}
 .pf-card-mini-hero{height:52px;background:var(--grad);position:relative;overflow:hidden}
 .pf-card-mini-body{padding:10px 12px 12px}
 .pf-card-mini-name{font-size:.78rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-card-mini-titre{font-size:.65rem;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pf-card-mini-status{display:inline-flex;align-items:center;gap:4px;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:50px;margin-top:6px}
+.pf-card-mini-status{display:inline-flex;align-items:center;gap:4px;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:8px;margin-top:6px}
 .pf-card-mini-status.publie{background:rgba(34,197,94,.1);color:#16a34a}
 .pf-card-mini-status.brouillon{background:rgba(245,158,11,.1);color:#92400e}
 .pf-card-mini-actions{display:flex;gap:5px;margin-top:8px}
 .pf-card-mini-payband{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 8px;background:#f87171;color:#fff;font-size:.66rem;font-weight:800;text-align:center;text-decoration:none;letter-spacing:.01em;transition:filter .2s}
 .pf-card-mini-payband:hover{filter:brightness(1.08)}
-.btn-mini{flex:1;padding:5px 8px;border-radius:50px;font-size:.62rem;font-weight:700;text-align:center;transition:var(--transition);text-decoration:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap;overflow:hidden}
+.btn-mini{flex:1;padding:5px 8px;border-radius:8px;font-size:.62rem;font-weight:700;text-align:center;transition:var(--transition);text-decoration:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap;overflow:hidden}
 .btn-mini.share{flex:0 0 auto;width:26px;padding:5px;}
 .btn-mini.share span{display:none}
-.btn-mini.edit{background:var(--grad);color:#fff;box-shadow:0 2px 8px rgba(102,126,234,.25)}
-.btn-mini.view{background:var(--bg-card);border:1.5px solid rgba(102,126,234,.25);color:var(--primary);font-size:.65rem;gap:4px}
+.btn-mini.edit{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-mini.view{background:var(--bg-card);border:1.5px solid rgba(23,61,255,.25);color:var(--primary);font-size:.65rem;gap:4px}
 .btn-mini.view:hover{border-color:var(--primary);color:var(--primary);background:var(--grad-soft)}
-.pf-card-mini-new{min-width:140px;max-width:140px;background:transparent;border:2px dashed rgba(102,126,234,.25);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 12px;cursor:pointer;transition:var(--transition);flex-shrink:0;text-decoration:none;color:var(--primary)}
+.pf-card-mini-new{min-width:140px;max-width:140px;background:transparent;border:2px dashed rgba(23,61,255,.25);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 12px;cursor:pointer;transition:var(--transition);flex-shrink:0;text-decoration:none;color:var(--primary)}
 .pf-card-mini-new:hover{border-color:var(--primary);background:var(--grad-soft)}
 .pf-card-mini-new svg{width:22px;height:22px;opacity:.6}
 .pf-card-mini-new span{font-size:.72rem;font-weight:700;text-align:center}
@@ -717,9 +717,9 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .prev-name{font-family:var(--font-display);font-size:.92rem;font-weight:400;color:#fff;margin-bottom:3px;position:relative;z-index:1}
 .prev-title-p{font-size:.68rem;color:rgba(255,255,255,.75);margin-bottom:8px;position:relative;z-index:1}
 .prev-tags{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
-.prev-tag{font-size:.6rem;background:rgba(255,255,255,.18);color:#fff;padding:3px 8px;border-radius:50px}
+.prev-tag{font-size:.6rem;background:rgba(255,255,255,.18);color:#fff;padding:3px 8px;border-radius:8px}
 .prev-body{padding:12px;background:var(--tpl-bg);transition:background .4s}
-.prev-section-label{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tpl-primary);margin-bottom:7px;display:flex;align-items:center;gap:5px;opacity:.7;transition:color .4s}
+.prev-section-label{font-size:.6rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--tpl-primary);margin-bottom:7px;display:flex;align-items:center;gap:5px;opacity:.7;transition:color .4s}
 .prev-section-label::after{content:'';flex:1;height:1px;background:var(--border-card)}
 .prev-bio{font-size:.7rem;color:var(--tpl-text);line-height:1.7;margin-bottom:12px;transition:color .4s}
 .prev-stat-row{display:flex;gap:5px;margin-bottom:12px}
@@ -731,7 +731,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .prev-contact-item:hover{color:var(--tpl-primary)}
 .prev-contact-item svg{width:12px;height:12px;color:var(--tpl-primary);flex-shrink:0}
 .prev-skills-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
-.prev-skill-pill{font-size:.58rem;background:var(--tpl-pill-bg);color:var(--tpl-primary);padding:3px 7px;border-radius:50px;font-weight:700;border:1px solid rgba(102,126,234,.12);transition:background .4s,color .4s}
+.prev-skill-pill{font-size:.58rem;background:var(--tpl-pill-bg);color:var(--tpl-primary);padding:3px 7px;border-radius:8px;font-weight:700;border:1px solid rgba(23,61,255,.12);transition:background .4s,color .4s}
 .prev-url-bar{padding:7px 12px;background:#f4f3ff;border-top:1px solid var(--border-card);display:flex;align-items:center;gap:6px;font-size:.64rem;color:var(--text-3)}
 .prev-url-bar svg{width:10px;height:10px;color:var(--primary)}
 .prev-dyn-item{background:var(--tpl-pill-bg);border-radius:8px;padding:8px 10px;margin-bottom:6px;transition:background .4s}
@@ -774,12 +774,12 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .collab-add-row textarea{width:100%;min-height:56px;resize:vertical;border:1.5px solid var(--border-card);border-radius:var(--radius-sm);padding:9px 11px;font-family:inherit;font-size:.82rem;background:var(--bg);color:var(--text)}
 .collab-add-row textarea:focus{outline:none;border-color:var(--accent)}
 .collab-add-controls{display:flex;gap:8px;align-items:center}
-.collab-add-controls select{flex:1;border:1.5px solid var(--border-card);border-radius:50px;padding:8px 12px;font-size:.78rem;font-weight:600;background:var(--bg);color:var(--text)}
-.btn-collab-add{background:var(--grad);color:#fff;border:none;padding:8px 16px;border-radius:50px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.collab-add-controls select{flex:1;border:1.5px solid var(--border-card);border-radius:8px;padding:8px 12px;font-size:.78rem;font-weight:600;background:var(--bg);color:var(--text)}
+.btn-collab-add{background:var(--grad);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
 .btn-collab-add:disabled{opacity:.6;cursor:default}
 .collab-errors{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .collab-error-item{font-size:.72rem;color:#dc2626;background:rgba(220,38,38,.07);padding:5px 10px;border-radius:8px}
-.collab-list-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3);margin-bottom:8px}
+.collab-list-label{font-size:.68rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--text-3);margin-bottom:8px}
 .collab-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-card)}
 .collab-item:last-child{border-bottom:none}
 .collab-av{width:34px;height:34px;border-radius:50%;background:var(--grad-soft);color:var(--accent);font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
@@ -787,26 +787,26 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .collab-info{flex:1;min-width:0}
 .collab-name{font-size:.8rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .collab-email{font-size:.68rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.collab-badge{font-size:.62rem;font-weight:700;padding:2px 9px;border-radius:50px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card);white-space:nowrap}
+.collab-badge{font-size:.62rem;font-weight:700;padding:2px 9px;border-radius:8px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card);white-space:nowrap}
 .collab-remove{width:26px;height:26px;border-radius:50%;border:none;background:rgba(220,38,38,.08);color:#dc2626;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .collab-remove svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.3}
-.collab-edit{width:26px;height:26px;border-radius:50%;border:none;background:rgba(102,126,234,.1);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.collab-edit{width:26px;height:26px;border-radius:50%;border:none;background:rgba(23,61,255,.1);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .collab-edit svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.3}
 .collab-save{width:26px;height:26px;border-radius:50%;border:none;background:rgba(16,185,129,.12);color:#059669;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .collab-save svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.6}
 .collab-save:disabled{opacity:.6;cursor:default}
-.collab-edit-select{font-size:.7rem;font-weight:600;padding:4px 8px;border-radius:50px;border:1.5px solid var(--border-card);background:var(--bg);color:var(--text)}
+.collab-edit-select{font-size:.7rem;font-weight:600;padding:4px 8px;border-radius:8px;border:1.5px solid var(--border-card);background:var(--bg);color:var(--text)}
 .collab-empty{font-size:.78rem;color:var(--text-3);text-align:center;padding:18px 0}
-.btn-mini.share{background:rgba(139,92,246,.1);color:#7c3aed;border:1px solid rgba(139,92,246,.2)}
-.btn-mini.share:hover{background:rgba(139,92,246,.18)}
+.btn-mini.share{background:rgba(23,61,255,.1);color:#173dff;border:1px solid rgba(23,61,255,.2)}
+.btn-mini.share:hover{background:rgba(23,61,255,.18)}
 .pf-card-mini-top{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
 .pf-card-mini-avatar{width:38px;height:38px;border-radius:50%;background:var(--grad-soft);color:var(--accent);font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pf-card-mini-info{min-width:0}
 .pf-card-mini-info .pf-card-mini-name{font-size:.82rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-card-mini-meta{font-size:.65rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:50px;font-size:.86rem;font-weight:700;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;flex:1;touch-action:manipulation}
+.btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:8px;font-size:.86rem;font-weight:700;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;flex:1;touch-action:manipulation}
 .btn-sm.outline{background:var(--bg);border:1.5px solid var(--border-card);color:var(--text-2)}
-.btn-sm.outline:hover{border-color:rgba(102,126,234,.3);color:var(--primary)}
+.btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--primary)}
 .btn-sm.danger{background:#dc2626;color:#fff}
 .btn-sm.danger:hover{background:#b91c1c}
 
@@ -816,8 +816,8 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 @media(max-width:1280px){.dash-grid{grid-template-columns:1fr}.preview-panel{display:none}}
 @media(max-width:768px){.pf-carousel-section{padding:14px 14px 12px;overflow:hidden}.pf-card-mini{min-width:160px;max-width:160px}.pf-card-mini-new{min-width:120px;max-width:120px}.panel{max-width:100%;overflow:hidden}.form-row{grid-template-columns:1fr}.form-input,.form-textarea{max-width:100%;width:100%}}
 @media(max-width:1024px){.topbar{left:0!important;right:0!important;}.main{margin-left:0}.content{padding:16px}.topbar{padding:0 14px}}
-@media(max-width:768px){.form-row{grid-template-columns:1fr}.template-item{flex:0 0 120px;width:120px;min-width:120px}.template-thumb{height:110px}.topbar{height:56px}.btn-preview-page .preview-text{display:none}.btn-preview-page{padding:0;width:38px;height:38px;justify-content:center;border-radius:11px;background:var(--bg);border:1px solid rgba(102,126,234,.12);color:var(--text-2)}.btn-publish{padding:8px 14px;font-size:.8rem;gap:5px}}
-@media(max-width:600px){:root{--header-h:56px}.content{padding:12px 10px;overflow-x:hidden}.topbar{padding:0 10px;gap:6px;overflow:hidden}.topbar-left{gap:8px;flex:1;min-width:0;overflow:hidden}.topbar-title{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar-right{flex-shrink:0;gap:4px}.topbar-breadcrumb{display:none}.btn-publish{display:none}.btn-publish-icon{display:flex}.btn-preview-page .preview-text{display:none}.btn-preview-page{padding:0;width:38px;height:38px;justify-content:center;border-radius:11px;background:var(--bg);border:1px solid rgba(102,126,234,.12);color:var(--text-2);gap:0}.panel{padding:16px 12px;overflow:hidden;width:100%;max-width:100%}.form-row{grid-template-columns:1fr;width:100%}.form-input,.form-textarea,.form-select{width:100%;max-width:100%}.template-item{flex:0 0 110px;width:110px;min-width:110px}.template-thumb{height:95px}.tpl-mockup{margin:7px}.photo-upload-area{flex-direction:column;text-align:center;gap:12px;padding:14px 12px}.form-actions{flex-direction:column;width:100%}.form-actions .btn-save,.form-actions .btn-secondary{width:100%;justify-content:center}.tpl-modal{border-radius:20px 20px 0 0;height:94vh}.tpl-modal-header{padding:10px 12px;gap:6px}.tpl-modal-title{font-size:.85rem}.tpl-dev-btn[data-device="tablet"]{display:none}.tpl-urlbar-dots{display:none}.tpl-urlbar-inner{font-size:.65rem}.tpl-modal-body.device-mobile .tpl-device-frame,.tpl-modal-body.device-tablet .tpl-device-frame{width:100%;height:100%;border-radius:0;border:none;margin:0}.tpl-device-notch,.tpl-device-home{display:none!important}.save-modal{padding:24px 16px 32px}.save-modal-title{font-size:1.1rem}.modal-box{padding:24px 16px 32px}.pf-carousel-section{padding:12px;overflow:hidden}.input-group .form-input{padding-left:38px;max-width:100%;width:100%}.skills-input-wrap{max-width:100%;overflow:hidden}.dyn-item{max-width:100%;overflow:hidden}}
+@media(max-width:768px){.form-row{grid-template-columns:1fr}.template-item{flex:0 0 120px;width:120px;min-width:120px}.template-thumb{height:110px}.topbar{height:56px}.btn-preview-page .preview-text{display:none}.btn-preview-page{padding:0;width:38px;height:38px;justify-content:center;border-radius:11px;background:var(--bg);border:1px solid rgba(23,61,255,.12);color:var(--text-2)}.btn-publish{padding:8px 14px;font-size:.8rem;gap:5px}}
+@media(max-width:600px){:root{--header-h:56px}.content{padding:12px 10px;overflow-x:hidden}.topbar{padding:0 10px;gap:6px;overflow:hidden}.topbar-left{gap:8px;flex:1;min-width:0;overflow:hidden}.topbar-title{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topbar-right{flex-shrink:0;gap:4px}.topbar-breadcrumb{display:none}.btn-publish{display:none}.btn-publish-icon{display:flex}.btn-preview-page .preview-text{display:none}.btn-preview-page{padding:0;width:38px;height:38px;justify-content:center;border-radius:11px;background:var(--bg);border:1px solid rgba(23,61,255,.12);color:var(--text-2);gap:0}.panel{padding:16px 12px;overflow:hidden;width:100%;max-width:100%}.form-row{grid-template-columns:1fr;width:100%}.form-input,.form-textarea,.form-select{width:100%;max-width:100%}.template-item{flex:0 0 110px;width:110px;min-width:110px}.template-thumb{height:95px}.tpl-mockup{margin:7px}.photo-upload-area{flex-direction:column;text-align:center;gap:12px;padding:14px 12px}.form-actions{flex-direction:column;width:100%}.form-actions .btn-save,.form-actions .btn-secondary{width:100%;justify-content:center}.tpl-modal{border-radius:20px 20px 0 0;height:94vh}.tpl-modal-header{padding:10px 12px;gap:6px}.tpl-modal-title{font-size:.85rem}.tpl-dev-btn[data-device="tablet"]{display:none}.tpl-urlbar-dots{display:none}.tpl-urlbar-inner{font-size:.65rem}.tpl-modal-body.device-mobile .tpl-device-frame,.tpl-modal-body.device-tablet .tpl-device-frame{width:100%;height:100%;border-radius:0;border:none;margin:0}.tpl-device-notch,.tpl-device-home{display:none!important}.save-modal{padding:24px 16px 32px}.save-modal-title{font-size:1.1rem}.modal-box{padding:24px 16px 32px}.pf-carousel-section{padding:12px;overflow:hidden}.input-group .form-input{padding-left:38px;max-width:100%;width:100%}.skills-input-wrap{max-width:100%;overflow:hidden}.dyn-item{max-width:100%;overflow:hidden}}
 @media(max-width:420px){.template-item{flex:0 0 90px!important;width:90px!important;min-width:90px!important}.template-thumb{height:80px}.topbar-title{font-size:.82rem}.tpl-bar-badge:last-child{display:none}}
 
 
@@ -884,7 +884,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
   </div>
 </div>
 <?php endif; ?>
-<?php if ($pfIsReadOnly): ?> <div class="plan-alert" style="background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.25);color:#6d28d9;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span>Mode lecture seule — ce portfolio a été partagé avec vous, vous ne pouvez pas le modifier.</span> </div> <?php endif; ?> <?php if ($jours_restants !== null && $jours_restants <= 7 && $jours_restants > 0): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Votre abonnement <strong><?= htmlspecialchars($user_plan_name) ?></strong> expire dans
+<?php if ($pfIsReadOnly): ?> <div class="plan-alert" style="background:rgba(23,61,255,.08);border-color:rgba(23,61,255,.25);color:#1230d6;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span>Mode lecture seule — ce portfolio a été partagé avec vous, vous ne pouvez pas le modifier.</span> </div> <?php endif; ?> <?php if ($jours_restants !== null && $jours_restants <= 7 && $jours_restants > 0): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Votre abonnement <strong><?= htmlspecialchars($user_plan_name) ?></strong> expire dans
  <strong><?= $jours_restants ?> jour<?= $jours_restants > 1 ? 's' : '' ?></strong>.
  <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Renouveler maintenant →</a> </div> <?php endif; ?> <?php if ($portfolioId > 0 && $nb_portfolios_max > 0 && $nb_portfolios >= $nb_portfolios_max): ?> <div class="plan-alert" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2);color:#7f1d1d;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#dc2626;flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Vous avez atteint la limite de <strong><?= $nb_portfolios_max ?> portfolio<?= $nb_portfolios_max > 1 ? 's' : '' ?></strong> pour votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>. Vous pouvez continuer à modifier ce portfolio, mais vous ne pourrez pas en créer de nouveau tant que vous n'aurez pas mis à niveau votre plan.
  <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:#dc2626">Améliorez votre abonnement pour en créer davantage →</a> </span> </div> <?php elseif ($nb_portfolios_max > 0 && ($nb_portfolios_max - $nb_portfolios) <= 1 && !$pfCreationLimitReached): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Attention : il vous reste <strong><?= $nb_portfolios_max - $nb_portfolios ?> portfolio<?= ($nb_portfolios_max - $nb_portfolios) > 1 ? 's' : '' ?> à créer</strong> sur votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>.
@@ -918,7 +918,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
     <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
   </div>
 </div>
-<?php elseif ($portfolioId > 0 && $nb_tentatives_modification > 0 && !$modif_limit_reached_pf): ?> <div class="plan-alert" style="background:rgba(102,126,234,.06);border-color:rgba(102,126,234,.2);color:#1a1a2c;"> <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Plan gratuit : vous avez <strong><?= $modifs_restantes_pf ?> modification(s)</strong> restante(s) sur <?= $nb_tentatives_modification ?> pour ce portfolio.
+<?php elseif ($portfolioId > 0 && $nb_tentatives_modification > 0 && !$modif_limit_reached_pf): ?> <div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"> <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Plan gratuit : vous avez <strong><?= $modifs_restantes_pf ?> modification(s)</strong> restante(s) sur <?= $nb_tentatives_modification ?> pour ce portfolio.
  </span> </div> <?php endif; ?> </div> <!-- CAROUSEL MES PORTFOLIOS --> <div class="pf-carousel-section" data-live="pfCarousel"> <div class="pf-carousel-header"> <div> <div class="pf-carousel-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Mes portfolios
  <span style="background:var(--grad);color:#fff;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:50px;"><?= $nb_portfolios_total ?></span> </div> <div class="pf-carousel-sub">Gérez et modifiez vos portfolios existants</div> </div> <?php if ($nb_portfolios_max === 0 || $nb_portfolios < $nb_portfolios_max): ?> <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-save" style="padding:8px 16px;font-size:.78rem;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nouveau portfolio
  </a> <?php else: ?> <span style="font-size:.75rem;color:#dc2626;font-weight:700;display:flex;align-items:center;gap:5px;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Limite atteinte
@@ -1011,20 +1011,20 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 </div>
 <?php endif; ?>
 
-<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(102,126,234,.35);background:rgba(102,126,234,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#667eea;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#667eea;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#667eea;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border-card);padding-bottom:12px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
+<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(23,61,255,.35);background:rgba(23,61,255,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#173dff;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#173dff;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border-card);padding-bottom:12px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
  </button> <button type="button" class="btn-ai-tab" id="tab-btn-text" onclick="switchAiTab('text')"> Coller du texte
- </button> </div> <!-- Onglet fichier --> <div id="ai-tab-file"> <div id="ai-drop-zone" style="border:2px dashed rgba(102,126,234,.4);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(102,126,234,.03);"
+ </button> </div> <!-- Onglet fichier --> <div id="ai-tab-file"> <div id="ai-drop-zone" style="border:2px dashed rgba(23,61,255,.4);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(23,61,255,.03);"
  onclick="document.getElementById('ai-file-input').click()"
- ondragover="event.preventDefault();this.style.borderColor='#667eea';this.style.background='rgba(102,126,234,.08)'"
- ondragleave="this.style.borderColor='rgba(102,126,234,.4)';this.style.background='rgba(102,126,234,.03)'"
- ondrop="handleAiDrop(event)"> <div style="font-size:2.2rem;margin-bottom:8px;"></div> <div style="font-weight:700;color:var(--text);margin-bottom:4px;font-size:.95rem;">Glissez vos fichiers ici</div> <div style="font-size:.8rem;color:var(--text-3);">ou cliquez pour parcourir</div> <div style="font-size:.72rem;color:var(--text-3);margin-top:8px;line-height:1.5;"> PDF &nbsp;·&nbsp; DOCX &nbsp;·&nbsp; Images JPG/PNG (plusieurs acceptées) &nbsp;·&nbsp; TXT<br> <span style="color:rgba(102,126,234,.7);font-weight:600;">Vous pouvez envoyer plusieurs images à la fois</span> </div> </div> <input type="file" id="ai-file-input" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.txt,.md" multiple style="display:none" onchange="handleAiFileSelect(this)"> <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;"> <button type="button" onclick="document.getElementById('ai-camera-input').click()" style="display:flex;align-items:center;gap:7px;background:white;border:1.5px solid rgba(102,126,234,.4);color:#667eea;padding:9px 16px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;transition:.2s;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Prendre une photo </button> <span style="font-size:.72rem;color:var(--text-3);line-height:1.4;"> Pas de fichier sous la main ? Prenez en photo vos documents (CV papier, diplômes, attestations...) — vous pouvez appuyer plusieurs fois pour ajouter plusieurs photos, puis lancez l'analyse. </span> </div> <input type="file" id="ai-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleAiFileSelect(this)"> <div id="ai-file-list" style="display:none;margin-top:10px;" onclick="event.stopPropagation()"></div> </div> <!-- Onglet texte --> <div id="ai-tab-text" style="display:none;"> <textarea id="ai-text-input" class="form-textarea" placeholder="Collez ici votre CV, biographie, profil LinkedIn, liste de projets... Nous nous chargeons d'extraire et structurer toutes vos informations." style="min-height:160px;resize:vertical;font-size:.9rem;"></textarea> </div> <!-- Bouton lancer --> <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;"> <button type="button" id="btn-ai-extract" onclick="launchAiExtraction('portfolio')" style="background:#667eea;color:white;border:none;padding:12px 26px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 4px 14px rgba(102,126,234,.3);"> <span id="ai-btn-icon"></span> <span id="ai-btn-text">Analyser & Pré-remplir automatiquement</span> </button> <span style="font-size:.75rem;color:var(--text-3);"> Analyse sécurisée · Données non stockées</span> </div> <!-- Zone de résultat --> <div id="ai-result-box" style="display:none;margin-top:14px;padding:14px;border-radius:10px;font-size:.85rem;"></div> </div> </div> <style> .btn-ai-tab{background:none;border:1px solid rgba(102,126,234,.3);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text-2);transition:.2s;}
- .btn-ai-tab.active{background:#667eea;color:white;border-color:transparent;}
- .btn-ai-tab:hover:not(.active){background:rgba(102,126,234,.08);}
- #btn-ai-extract:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(102,126,234,.45);}
+ ondragover="event.preventDefault();this.style.borderColor='#173dff';this.style.background='rgba(23,61,255,.08)'"
+ ondragleave="this.style.borderColor='rgba(23,61,255,.4)';this.style.background='rgba(23,61,255,.03)'"
+ ondrop="handleAiDrop(event)"> <div style="font-size:2.2rem;margin-bottom:8px;"></div> <div style="font-weight:700;color:var(--text);margin-bottom:4px;font-size:.95rem;">Glissez vos fichiers ici</div> <div style="font-size:.8rem;color:var(--text-3);">ou cliquez pour parcourir</div> <div style="font-size:.72rem;color:var(--text-3);margin-top:8px;line-height:1.5;"> PDF &nbsp;·&nbsp; DOCX &nbsp;·&nbsp; Images JPG/PNG (plusieurs acceptées) &nbsp;·&nbsp; TXT<br> <span style="color:rgba(23,61,255,.7);font-weight:600;">Vous pouvez envoyer plusieurs images à la fois</span> </div> </div> <input type="file" id="ai-file-input" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,.txt,.md" multiple style="display:none" onchange="handleAiFileSelect(this)"> <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;"> <button type="button" onclick="document.getElementById('ai-camera-input').click()" style="display:flex;align-items:center;gap:7px;background:white;border:1.5px solid rgba(23,61,255,.4);color:#173dff;padding:9px 16px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;transition:.2s;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Prendre une photo </button> <span style="font-size:.72rem;color:var(--text-3);line-height:1.4;"> Pas de fichier sous la main ? Prenez en photo vos documents (CV papier, diplômes, attestations...) — vous pouvez appuyer plusieurs fois pour ajouter plusieurs photos, puis lancez l'analyse. </span> </div> <input type="file" id="ai-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleAiFileSelect(this)"> <div id="ai-file-list" style="display:none;margin-top:10px;" onclick="event.stopPropagation()"></div> </div> <!-- Onglet texte --> <div id="ai-tab-text" style="display:none;"> <textarea id="ai-text-input" class="form-textarea" placeholder="Collez ici votre CV, biographie, profil LinkedIn, liste de projets... Nous nous chargeons d'extraire et structurer toutes vos informations." style="min-height:160px;resize:vertical;font-size:.9rem;"></textarea> </div> <!-- Bouton lancer --> <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;"> <button type="button" id="btn-ai-extract" onclick="launchAiExtraction('portfolio')" style="background:#173dff;color:white;border:none;padding:12px 26px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 4px 14px rgba(23,61,255,.3);"> <span id="ai-btn-icon"></span> <span id="ai-btn-text">Analyser & Pré-remplir automatiquement</span> </button> <span style="font-size:.75rem;color:var(--text-3);"> Analyse sécurisée · Données non stockées</span> </div> <!-- Zone de résultat --> <div id="ai-result-box" style="display:none;margin-top:14px;padding:14px;border-radius:10px;font-size:.85rem;"></div> </div> </div> <style> .btn-ai-tab{background:none;border:1px solid rgba(23,61,255,.3);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text-2);transition:.2s;}
+ .btn-ai-tab.active{background:#173dff;color:white;border-color:transparent;}
+ .btn-ai-tab:hover:not(.active){background:rgba(23,61,255,.08);}
+ #btn-ai-extract:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08);}
  #btn-ai-extract:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none;}
  .ai-file-chip{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:1.5px solid #e0e4f0;border-radius:10px;font-size:.85rem;color:var(--text);margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);box-sizing:border-box;width:100%;overflow:hidden;}
  #ai-file-list{width:100%;box-sizing:border-box;overflow:visible;}.ai-chip-remove{flex-shrink:0!important;background:#ef4444!important;border:none!important;cursor:pointer!important;color:#fff!important;width:28px!important;height:28px!important;min-width:28px!important;border-radius:6px!important;font-size:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;pointer-events:all!important;}.ai-chip-remove:hover,.ai-chip-remove:active{background:#dc2626!important;}
- </style> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Mon Profil</div> <div class="panel-sub">Ces informations apparaîtront sur votre portfolio</div> </div> <div class="completion-ring" title="Complétion du profil"> <svg width="56" height="56" class="ring-svg" viewBox="0 0 60 60"> <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#667eea"/><stop offset="100%" style="stop-color:#764ba2"/></linearGradient></defs> <circle class="ring-bg" cx="30" cy="30" r="26"/> <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/> </svg> <div class="ring-text" id="ringPct">0%</div> </div> </div> <!-- Photo --> <label class="photo-upload-area" for="photoInput"> <div class="photo-preview" id="photoPreview"> <?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""> <?php else: ?><?= htmlspecialchars($initials) ?> <?php endif; ?> <div class="photo-edit-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div> </div> <div class="photo-info"> <h4>Photo de profil</h4> <p>JPG, PNG ou WebP · Max 5 MB</p> <span class="btn-change">Changer la photo</span> </div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </label> <!-- INFOS PERSONNELLES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Informations personnelles
+ </style> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Mon Profil</div> <div class="panel-sub">Ces informations apparaîtront sur votre portfolio</div> </div> <div class="completion-ring" title="Complétion du profil"> <svg width="56" height="56" class="ring-svg" viewBox="0 0 60 60"> <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#173dff"/><stop offset="100%" style="stop-color:#1230d6"/></linearGradient></defs> <circle class="ring-bg" cx="30" cy="30" r="26"/> <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/> </svg> <div class="ring-text" id="ringPct">0%</div> </div> </div> <!-- Photo --> <label class="photo-upload-area" for="photoInput"> <div class="photo-preview" id="photoPreview"> <?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""> <?php else: ?><?= htmlspecialchars($initials) ?> <?php endif; ?> <div class="photo-edit-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div> </div> <div class="photo-info"> <h4>Photo de profil</h4> <p>JPG, PNG ou WebP · Max 5 MB</p> <span class="btn-change">Changer la photo</span> </div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </label> <!-- INFOS PERSONNELLES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Informations personnelles
  </div> <div class="section-block-sub">Nom complet, titre, localisation</div> <div class="form-row"> <div class="form-group"> <label class="form-label">Prénom(s) <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: Malick" id="inp-firstname" value="<?= $pfPrenom ?>" oninput="autoGenerateSlug();updatePreview()"> </div> <div class="form-group"> <label class="form-label">Nom <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: CHECK" id="inp-lastname" value="<?= $pfNom ?>" oninput="autoGenerateSlug();updatePreview()"> </div> </div> <div class="form-group"> <label class="form-label">Titre / Poste <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: Coach Sportif · Développeur Web · E-commerçant · Consultant" id="inp-title" value="<?= $pfTitre ?>" oninput="updatePreview()"> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Localisation</label> <input type="text" class="form-input" placeholder="Ex: Cotonou, Bénin" id="inp-location" value="<?= $pfLocalisation ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label">Slug (identifiant unique) <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: malickcheck" id="inp-slug" value="<?= $pfSlug ?>" oninput="sanitizeSlug(this);updatePreview()"
  <?= $portfolioId > 0 ? 'style="background:#f4f3ff;color:var(--primary);font-weight:700"' : '' ?>> <div style="font-size:.68rem;color:var(--text-3);margin-top:4px;word-break:break-all"> URL : <strong id="slugPreviewUrl" style="color:var(--primary)"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<?= $pfSlug ?: 'votreSlug' ?></strong> </div> <div id="slugAvailability" style="font-size:.7rem;margin-top:5px;font-weight:700;display:none;align-items:center;gap:5px"></div> </div> </div> <div class="form-group"> <label class="form-label">Biographie <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(max 300 car.)</span></label> <textarea class="form-textarea" id="inp-bio" placeholder="Décrivez votre parcours..." maxlength="300" oninput="updateBioCounter();updatePreview()"><?= $pfBio ?></textarea> <div class="char-counter"><span id="bioCounter"><?= strlen($pfBio) ?></span>/300</div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Réalisations / Projets</label> <input type="number" class="form-input" placeholder="5" id="inp-projects" value="<?= $pfNbProjets ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label"> Clients / Participants satisfaits</label> <input type="number" class="form-input" placeholder="20" id="inp-clients" value="<?= $pfNbClients ?>" oninput="updatePreview()"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Années d'expérience</label> <input type="number" class="form-input" placeholder="3" id="inp-years" value="<?= $pfNbAnnees ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label"> Stat perso</label> <input type="text" class="form-input" placeholder="Ex: 24h/7j disponible, 100% en ligne, Certifié RNCP…" id="inp-custom" value="<?= $pfStatCustom ?>" oninput="updatePreview()"> </div> </div> <div class="panel-divider"></div> <!-- COMPÉTENCES & LANGUES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg> Ce que vous savez faire &amp; Langues
  </div> <div class="section-block-sub">Ajoutez vos compétences et les langues que vous parlez, avec votre niveau de maîtrise pour chacune.</div> <div class="form-group"><label class="form-label">Vos compétences &amp; savoir-faire <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ex : coaching, vente en ligne, développement web, design, comptabilité…</span></label> <div class="dynamic-section" id="competenceSect"></div> <p class="dyn-sort-hint" id="competenceSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" type="button" onclick="addDynItem('competence')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une compétence</button> </div> <div class="form-group"><label class="form-label">Langues parlées <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ex : Français, Anglais, Fon…</span></label> <div class="dynamic-section" id="langueSect"></div> <p class="dyn-sort-hint" id="langueSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" type="button" onclick="addDynItem('langue')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une langue</button> </div> <div class="panel-divider"></div> <!-- CONTACT --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Coordonnées de contact
@@ -1065,15 +1065,15 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  <div class="panel-divider"></div>
 <?php else: ?>
  <!-- Aperçu verrouillé témoignages & FAQ -->
- <div style="background:rgba(240,147,251,.06);border:2px dashed rgba(240,147,251,.35);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-   <div style="width:44px;height:44px;border-radius:50%;background:#f093fb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+ <div style="background:rgba(23,61,255,.06);border:2px dashed rgba(23,61,255,.35);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+   <div style="width:44px;height:44px;border-radius:50%;background:#173dff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" width="20" height="20"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
    </div>
    <div style="flex:1;min-width:200px;">
      <div style="font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:3px;">Témoignages clients & FAQ</div>
-     <div style="font-size:.78rem;color:var(--text-3);line-height:1.5;">Ces sections sont réservées au plan <strong style="color:#c026d3"><?= htmlspecialchars($premium_plan_nom) ?></strong>. Passez à ce plan pour ajouter des avis clients et une FAQ à votre portfolio.</div>
+     <div style="font-size:.78rem;color:var(--text-3);line-height:1.5;">Ces sections sont réservées au plan <strong style="color:#173dff"><?= htmlspecialchars($premium_plan_nom) ?></strong>. Passez à ce plan pour ajouter des avis clients et une FAQ à votre portfolio.</div>
    </div>
-   <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="display:inline-flex;align-items:center;gap:6px;background:#f093fb;color:#fff;padding:9px 18px;border-radius:50px;font-size:.78rem;font-weight:700;text-decoration:none;flex-shrink:0;">
+   <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="display:inline-flex;align-items:center;gap:6px;background:#173dff;color:#fff;padding:9px 18px;border-radius:50px;font-size:.78rem;font-weight:700;text-decoration:none;flex-shrink:0;">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
      Passer au <?= htmlspecialchars($premium_plan_nom) ?>
    </a>
@@ -1120,7 +1120,7 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
         echo htmlspecialchars($__pfDefTplName);
       ?></strong></span>
     </div> <div class="form-actions" style="margin-top:24px"> <button class="btn-save" id="btnSaveMain" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Enregistrer les modifications
- </button> <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div> <!-- APERÇU EN TEMPS RÉEL (HTML LIVE) --> <div class="preview-panel"> <div class="preview-header"> <div class="preview-title"><div class="live-badge"></div>Aperçu en temps réel</div> <div style="display:flex;align-items:center;gap:6px"> <span id="prevTplName" style="font-size:.68rem;background:var(--grad-soft);color:var(--primary);padding:2px 9px;border-radius:50px;font-weight:700;border:1px solid rgba(102,126,234,.2)">Sélectionnez un modèle</span> </div> </div> <div class="preview-body"> <div class="prev-live-scroll" id="prevLiveScroll"> <!-- Placeholder avant sélection de template --> <div class="preview-no-tpl" id="previewNoTpl"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="44" height="44"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <p>Choisissez un modèle<br>et remplissez le formulaire<br>pour voir l'aperçu en temps réel</p> </div> <!-- Carte de preview live --> <div class="preview-card" id="prevLiveCard" style="display:none"> <div class="prev-hero"> <div class="prev-avatar" id="prevAvatar">U</div> <div class="prev-name" id="prevName">Votre nom complet</div> <div class="prev-title-p" id="prevTitleEl">Votre titre / poste</div> <div class="prev-title-p" id="prevLocation" style="font-size:.6rem;opacity:.75;display:none"></div> <div class="prev-tags" id="prevHeroSkills"></div> </div> <div class="prev-body"> <!-- Bio --> <div id="prevBioWrap" style="display:none"> <div class="prev-section-label">À propos</div> <div class="prev-bio" id="prevBio"></div> </div> <!-- Stats --> <div class="prev-stat-row" id="prevStats" style="display:none"> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatProj">—</div><div class="prev-stat-lbl">Projets</div></div> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatClients">—</div><div class="prev-stat-lbl">Clients</div></div> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatAnnees">—</div><div class="prev-stat-lbl">Années</div></div> <div class="prev-stat-item" id="prevStatCustomWrap" style="display:none"><div class="prev-stat-val"></div><div class="prev-stat-lbl" id="prevStatCustomLbl"></div></div> </div> <!-- Contact --> <div id="prevContactWrap" style="display:none"> <div class="prev-section-label">Contact</div> <div class="prev-contact-row" id="prevContactRow"></div> </div> <!-- Compétences --> <div id="prevSkillsWrap" style="display:none"> <div class="prev-section-label">Compétences</div> <div class="prev-skills-wrap" id="prevSkillsPills"></div> </div> <!-- Langues --> <div id="prevLangsWrap" style="display:none"> <div class="prev-section-label">Langues</div> <div class="prev-skills-wrap" id="prevLangsPills"></div> </div> <!-- Pourquoi moi --> <div class="prev-section-label" id="prevWhyLabel" style="display:none">Pourquoi me choisir</div> <div id="prev-why"></div> <!-- Formations académiques --> <div class="prev-section-label" id="prevFormLabel" style="display:none">Formation</div> <div id="prev-formation"></div> <!-- Expériences --> <div class="prev-section-label" id="prevExpLabel" style="display:none">Expérience</div> <div id="prev-experience"></div> <!-- Projets --> <div class="prev-section-label" id="prevProjLabel" style="display:none">Projets</div> <div id="prev-projets"></div> <!-- Services --> <div class="prev-section-label" id="prevSrvLabel" style="display:none">Services</div> <div id="prev-services"></div> <!-- Formations proposées --> <div class="prev-section-label" id="prevFormPropoLabel" style="display:none">Offres &amp; Formations</div> <div id="prev-formations-propo"></div> <!-- Témoignages clients --> <div class="prev-section-label" id="prevTemoLabel" style="display:none">Témoignages</div> <div id="prev-temoignages"></div> <!-- FAQ --> <div class="prev-section-label" id="prevFaqLabel" style="display:none">FAQ</div> <div id="prev-faq"></div> </div> </div> </div> </div> <div class="preview-url-bar"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<span id="prev-slug-bar"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div> </div> </div>
+ </button> <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div> <!-- APERÇU EN TEMPS RÉEL (HTML LIVE) --> <div class="preview-panel"> <div class="preview-header"> <div class="preview-title"><div class="live-badge"></div>Aperçu en temps réel</div> <div style="display:flex;align-items:center;gap:6px"> <span id="prevTplName" style="font-size:.68rem;background:var(--grad-soft);color:var(--primary);padding:2px 9px;border-radius:50px;font-weight:700;border:1px solid rgba(23,61,255,.2)">Sélectionnez un modèle</span> </div> </div> <div class="preview-body"> <div class="prev-live-scroll" id="prevLiveScroll"> <!-- Placeholder avant sélection de template --> <div class="preview-no-tpl" id="previewNoTpl"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="44" height="44"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <p>Choisissez un modèle<br>et remplissez le formulaire<br>pour voir l'aperçu en temps réel</p> </div> <!-- Carte de preview live --> <div class="preview-card" id="prevLiveCard" style="display:none"> <div class="prev-hero"> <div class="prev-avatar" id="prevAvatar">U</div> <div class="prev-name" id="prevName">Votre nom complet</div> <div class="prev-title-p" id="prevTitleEl">Votre titre / poste</div> <div class="prev-title-p" id="prevLocation" style="font-size:.6rem;opacity:.75;display:none"></div> <div class="prev-tags" id="prevHeroSkills"></div> </div> <div class="prev-body"> <!-- Bio --> <div id="prevBioWrap" style="display:none"> <div class="prev-section-label">À propos</div> <div class="prev-bio" id="prevBio"></div> </div> <!-- Stats --> <div class="prev-stat-row" id="prevStats" style="display:none"> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatProj">—</div><div class="prev-stat-lbl">Projets</div></div> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatClients">—</div><div class="prev-stat-lbl">Clients</div></div> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatAnnees">—</div><div class="prev-stat-lbl">Années</div></div> <div class="prev-stat-item" id="prevStatCustomWrap" style="display:none"><div class="prev-stat-val"></div><div class="prev-stat-lbl" id="prevStatCustomLbl"></div></div> </div> <!-- Contact --> <div id="prevContactWrap" style="display:none"> <div class="prev-section-label">Contact</div> <div class="prev-contact-row" id="prevContactRow"></div> </div> <!-- Compétences --> <div id="prevSkillsWrap" style="display:none"> <div class="prev-section-label">Compétences</div> <div class="prev-skills-wrap" id="prevSkillsPills"></div> </div> <!-- Langues --> <div id="prevLangsWrap" style="display:none"> <div class="prev-section-label">Langues</div> <div class="prev-skills-wrap" id="prevLangsPills"></div> </div> <!-- Pourquoi moi --> <div class="prev-section-label" id="prevWhyLabel" style="display:none">Pourquoi me choisir</div> <div id="prev-why"></div> <!-- Formations académiques --> <div class="prev-section-label" id="prevFormLabel" style="display:none">Formation</div> <div id="prev-formation"></div> <!-- Expériences --> <div class="prev-section-label" id="prevExpLabel" style="display:none">Expérience</div> <div id="prev-experience"></div> <!-- Projets --> <div class="prev-section-label" id="prevProjLabel" style="display:none">Projets</div> <div id="prev-projets"></div> <!-- Services --> <div class="prev-section-label" id="prevSrvLabel" style="display:none">Services</div> <div id="prev-services"></div> <!-- Formations proposées --> <div class="prev-section-label" id="prevFormPropoLabel" style="display:none">Offres &amp; Formations</div> <div id="prev-formations-propo"></div> <!-- Témoignages clients --> <div class="prev-section-label" id="prevTemoLabel" style="display:none">Témoignages</div> <div id="prev-temoignages"></div> <!-- FAQ --> <div class="prev-section-label" id="prevFaqLabel" style="display:none">FAQ</div> <div id="prev-faq"></div> </div> </div> </div> </div> <div class="preview-url-bar"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<span id="prev-slug-bar"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div> </div> </div>
 </div>
 
 <!-- INLINE PREVIEW MODAL (Voir en ligne / Prévisualiser) -->
@@ -1143,7 +1143,7 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  <iframe class="inline-preview-frame" id="inlinePreviewFrame" src="" title="Aperçu"></iframe>
 </div>
 <!-- MODAL TEMPLATE -->
-<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#c026d3;font-weight:700;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"><div class="tpl-urlbar-dot"></div><div class="tpl-urlbar-dot"></div><div class="tpl-urlbar-dot"></div></div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
+<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#173dff;font-weight:700;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"><div class="tpl-urlbar-dot"></div><div class="tpl-urlbar-dot"></div><div class="tpl-urlbar-dot"></div></div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
 </div> <!-- MODAL UPGRADE TEMPLATE -->
 <div class="upgrade-tpl-overlay" id="upgradeTplModal" role="dialog" aria-modal="true"> <div class="upgrade-tpl-modal"> <div class="upgrade-tpl-icon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> </div> <div class="upgrade-tpl-title">Modèle non disponible </div> <div class="upgrade-tpl-sub"> Le modèle <strong id="upgradeTplName">sélectionné</strong> n'est pas inclus dans votre abonnement actuel.<br> Pour l'utiliser, passez à un abonnement dont le prix est supérieur ou égal au prix requis.
  </div> <div class="upgrade-tpl-plan-name"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Plan requis : <strong id="upgradeTplPlanName">Premium</strong> </div> <div class="upgrade-tpl-actions"> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="btn-upgrade-now"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Améliorer mon abonnement
@@ -1272,7 +1272,7 @@ function updatePfModifAlertZone(nbRestantes) {
  } else if (nbRestantes <= 2) {
  zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce portfolio</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_PF_JS}</strong> limite le nombre de modifications par portfolio. Une fois ce quota épuisé, le formulaire passera en lecture seule.</p><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a></div></div>`;
  } else {
- zone.innerHTML = `<div class="plan-alert" style="background:rgba(102,126,234,.06);border-color:rgba(102,126,234,.2);color:#1a1a2c;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Plan gratuit : vous avez <strong>${nbRestantes} modification(s)</strong> restante(s) sur ${NB_TENTATIVES_MAX} pour ce portfolio.</span></div>`;
+ zone.innerHTML = `<div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Plan gratuit : vous avez <strong>${nbRestantes} modification(s)</strong> restante(s) sur ${NB_TENTATIVES_MAX} pour ce portfolio.</span></div>`;
  }
 }
 // Indique si l'utilisateur est sur le plan le plus cher (premium) — active les sections témoignages & FAQ
@@ -1756,7 +1756,7 @@ const dynConfig = {
  why:{label:'Point fort',fields:()=>`<div class="form-group"><label class="form-label">Titre du point fort <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Livraison rapide, Disponible 7j/7, Résultats garantis…" oninput="renderDynPreview('why')"></div><div class="form-group"><label class="form-label">Explication <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— facultatif, mais recommandé</span></label><textarea class="form-textarea" style="min-height:60px" placeholder="Décrivez en quelques mots ce que ça veut dire pour le client…" oninput="renderDynPreview('why')"></textarea></div>`,previewRender:(item)=>{const title=item.querySelector('input')?.value||'';const desc=item.querySelector('textarea')?.value||'';if(!title)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title"> ${title}</div>${desc?`<div class="prev-dyn-sub">${desc}</div>`:''}</div>`;}},
  formation:{label:'Formation',fields:(idx)=>`<div class="form-row"><div class="form-group"><label class="form-label">Filière <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Développement Web" oninput="renderDynPreview('formation')"></div><div class="form-group"><label class="form-label">École / Université</label><input type="text" class="form-input" placeholder="Ex: UNSTIM" oninput="renderDynPreview('formation')"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Année académique</label><input type="text" class="form-input" placeholder="Ex: 2020–2023" oninput="renderDynPreview('formation')"></div><div class="form-group"><label class="form-label">Diplôme obtenu</label><input type="text" class="form-input" placeholder="Ex: Licence, BTS..." oninput="renderDynPreview('formation')"></div></div><div class="form-group"><label class="form-label">Image du diplôme</label><label class="media-upload-zone" for="diplome-img-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Uploader le diplôme</div><div class="media-preview-grid" id="diplome-preview-${idx}"></div><input type="file" id="diplome-img-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'diplome-preview-${idx}','formation')"></label></div>`,previewRender:(item)=>{const inputs=item.querySelectorAll('input[type=text]');const filiere=inputs[0]?.value||'',ecole=inputs[1]?.value||'',annee=inputs[2]?.value||'',diplome=inputs[3]?.value||'';if(!filiere)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${filiere}</div><div class="prev-dyn-sub">${[ecole,annee,diplome].filter(Boolean).join(' · ')}</div></div>`;}},
  experience:{label:'Expérience',fields:(idx)=>`<div class="form-group"><label class="form-label">Lieu / Entreprise <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Agence XYZ" oninput="renderDynPreview('experience')"></div><div class="form-row"><div class="form-group"><label class="form-label">Date de début</label><input type="date" class="form-input date-debut" onchange="calcDuree(this);renderDynPreview('experience')"></div><div class="form-group"><label class="form-label">Date de fin</label><input type="date" class="form-input date-fin" onchange="calcDuree(this);renderDynPreview('experience')"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Durée <span style="color:var(--text-3);font-size:.7rem">(auto)</span></label><input type="text" class="form-input duree-field" placeholder="Calculée auto" readonly style="background:#f4f3ff;color:var(--primary);font-weight:700"></div><div class="form-group"><label class="form-label">Attestation obtenue</label><select class="form-select attest-select" onchange="toggleAttestUpload(this,'exp-attest-${idx}');renderDynPreview('experience')"><option value="">— Sélectionner —</option><option value="Oui">Oui</option><option value="Non">Non</option><option value="En attente">En attente</option></select></div></div><div id="exp-attest-${idx}" style="display:none"><label class="form-label">Joindre l'attestation</label><label class="media-upload-zone" for="attest-file-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Uploader l'attestation</div><div class="media-preview-grid" id="attest-preview-${idx}"></div><input type="file" id="attest-file-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'attest-preview-${idx}','experience')"></label></div>`,previewRender:(item)=>{const lieu=item.querySelector('input[type=text]')?.value||'';const duree=item.querySelector('.duree-field')?.value||'';const attest=item.querySelector('.attest-select')?.value||'';if(!lieu)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${lieu}</div><div class="prev-dyn-sub">${[duree,attest?'Attestation: '+attest:''].filter(Boolean).join(' · ')}</div></div>`;}},
- projet:{label:'Réalisation',fields:(idx)=>`<div class="form-group"><label class="form-label">Intitulé de la réalisation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Site e-commerce, Séance coaching, Vente record, Chantier livré..." oninput="renderDynPreview('projet')"></div><div class="form-group"><label class="form-label">Description / Résultats obtenus</label><textarea class="form-textarea" style="min-height:60px" placeholder="Ex: Détails, résultats, technologies utilisées, impact obtenu..." oninput="renderDynPreview('projet')"></textarea></div><div class="form-group"><label class="form-label"> Visuels / Photos de la réalisation <span class="req">*</span></label><label class="media-upload-zone" for="proj-photos-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Ajouter des photos</div><div class="media-upload-sub">JPG, PNG, WebP · ${USER_PLAN_PRIX>0?'Plusieurs fichiers acceptés':'Max 2 photos avec votre plan actuel'}</div><input type="file" id="proj-photos-${idx}" accept="image/*" multiple style="display:none" onchange="handleMediaUpload(this,'proj-photos-preview-${idx}','projet')"></label><div class="media-preview-grid" id="proj-photos-preview-${idx}"></div></div>${USER_PLAN_PRIX>0?`<div id="proj-video-file-wrap-${idx}"><div class="form-group"><label class="form-label">Vidéo démo</label><label class="media-upload-zone" for="proj-video-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Uploader une vidéo</div><div class="media-upload-sub">MP4, MOV · Max 50 MB</div><input type="file" id="proj-video-${idx}" accept="video/*" style="display:none" onchange="handleVideoUpload(this,'proj-video-player-${idx}','proj-video-link-wrap-${idx}','projet')"></label><div id="proj-video-player-${idx}"></div></div></div>`:`<div class="form-group"><label class="form-label">Vidéo démo</label><div style="padding:12px 14px;border:1.5px dashed rgba(220,38,38,.35);border-radius:10px;background:rgba(220,38,38,.05);display:flex;align-items:center;gap:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" width="18" height="18" style="flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span style="font-size:.76rem;color:#7f1d1d;">L'upload de vidéo n'est pas disponible avec votre plan actuel. <a href="${BASE_PATH}/utilisateur/abonnement" style="color:#dc2626;font-weight:700;text-decoration:underline;">Passez à un plan supérieur</a> pour uploader une vidéo. Vous pouvez toutefois ajouter un lien ci-dessous.</span></div></div>`}<div class="form-group" id="proj-video-link-wrap-${idx}"><label class="form-label">Lien vidéo (YouTube, Facebook, Instagram, Google Drive, Vimeo)</label><input type="url" class="form-input proj-video-link" placeholder="https://youtube.com/... · facebook.com/... · instagram.com/... · drive.google.com/..." oninput="toggleVideoLinkField(this,'proj-video-file-wrap-${idx}')"></div><div class="form-group"><label class="form-label">Lien en ligne (boutique, site, profil, fiche...)</label><input type="url" class="form-input proj-lien-projet" placeholder="https://..."></div>`,previewRender:(item)=>{const title=item.querySelector('input[type=text]')?.value||'';const desc=item.querySelector('textarea')?.value||'';const grid=item.querySelector('[id^="proj-photos-preview-"]');const imgs=[...(grid?.querySelectorAll('.media-thumb img')||[])];const videoLink=item.querySelector('.proj-video-link')?.value||'';const vpWrap=item.querySelector('.video-player-wrap');const hasVideo=!!(videoLink||(vpWrap&&(vpWrap.dataset.videoPath||vpWrap.querySelector('video')?.src)));if(!title)return'';let mHtml='';if(imgs.length>0)mHtml=`<div class="prev-media-row">${imgs.slice(0,4).map(img=>`<img class="prev-media-thumb" src="${img.src}" alt="">`).join('')}</div>`;const vidBadge=hasVideo?`<span style="display:inline-flex;align-items:center;gap:3px;font-size:.62rem;font-weight:700;color:#8b5cf6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:100px;padding:2px 8px;margin-left:6px;">▶ Vidéo</span>`:'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${title}${vidBadge}</div>${desc?`<div class="prev-dyn-sub">${desc.substring(0,70)}${desc.length>70?'...':''}</div>`:''}${mHtml}</div>`;}},
+ projet:{label:'Réalisation',fields:(idx)=>`<div class="form-group"><label class="form-label">Intitulé de la réalisation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Site e-commerce, Séance coaching, Vente record, Chantier livré..." oninput="renderDynPreview('projet')"></div><div class="form-group"><label class="form-label">Description / Résultats obtenus</label><textarea class="form-textarea" style="min-height:60px" placeholder="Ex: Détails, résultats, technologies utilisées, impact obtenu..." oninput="renderDynPreview('projet')"></textarea></div><div class="form-group"><label class="form-label"> Visuels / Photos de la réalisation <span class="req">*</span></label><label class="media-upload-zone" for="proj-photos-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Ajouter des photos</div><div class="media-upload-sub">JPG, PNG, WebP · ${USER_PLAN_PRIX>0?'Plusieurs fichiers acceptés':'Max 2 photos avec votre plan actuel'}</div><input type="file" id="proj-photos-${idx}" accept="image/*" multiple style="display:none" onchange="handleMediaUpload(this,'proj-photos-preview-${idx}','projet')"></label><div class="media-preview-grid" id="proj-photos-preview-${idx}"></div></div>${USER_PLAN_PRIX>0?`<div id="proj-video-file-wrap-${idx}"><div class="form-group"><label class="form-label">Vidéo démo</label><label class="media-upload-zone" for="proj-video-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Uploader une vidéo</div><div class="media-upload-sub">MP4, MOV · Max 50 MB</div><input type="file" id="proj-video-${idx}" accept="video/*" style="display:none" onchange="handleVideoUpload(this,'proj-video-player-${idx}','proj-video-link-wrap-${idx}','projet')"></label><div id="proj-video-player-${idx}"></div></div></div>`:`<div class="form-group"><label class="form-label">Vidéo démo</label><div style="padding:12px 14px;border:1.5px dashed rgba(220,38,38,.35);border-radius:10px;background:rgba(220,38,38,.05);display:flex;align-items:center;gap:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" width="18" height="18" style="flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span style="font-size:.76rem;color:#7f1d1d;">L'upload de vidéo n'est pas disponible avec votre plan actuel. <a href="${BASE_PATH}/utilisateur/abonnement" style="color:#dc2626;font-weight:700;text-decoration:underline;">Passez à un plan supérieur</a> pour uploader une vidéo. Vous pouvez toutefois ajouter un lien ci-dessous.</span></div></div>`}<div class="form-group" id="proj-video-link-wrap-${idx}"><label class="form-label">Lien vidéo (YouTube, Facebook, Instagram, Google Drive, Vimeo)</label><input type="url" class="form-input proj-video-link" placeholder="https://youtube.com/... · facebook.com/... · instagram.com/... · drive.google.com/..." oninput="toggleVideoLinkField(this,'proj-video-file-wrap-${idx}')"></div><div class="form-group"><label class="form-label">Lien en ligne (boutique, site, profil, fiche...)</label><input type="url" class="form-input proj-lien-projet" placeholder="https://..."></div>`,previewRender:(item)=>{const title=item.querySelector('input[type=text]')?.value||'';const desc=item.querySelector('textarea')?.value||'';const grid=item.querySelector('[id^="proj-photos-preview-"]');const imgs=[...(grid?.querySelectorAll('.media-thumb img')||[])];const videoLink=item.querySelector('.proj-video-link')?.value||'';const vpWrap=item.querySelector('.video-player-wrap');const hasVideo=!!(videoLink||(vpWrap&&(vpWrap.dataset.videoPath||vpWrap.querySelector('video')?.src)));if(!title)return'';let mHtml='';if(imgs.length>0)mHtml=`<div class="prev-media-row">${imgs.slice(0,4).map(img=>`<img class="prev-media-thumb" src="${img.src}" alt="">`).join('')}</div>`;const vidBadge=hasVideo?`<span style="display:inline-flex;align-items:center;gap:3px;font-size:.62rem;font-weight:700;color:#173dff;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:100px;padding:2px 8px;margin-left:6px;">▶ Vidéo</span>`:'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${title}${vidBadge}</div>${desc?`<div class="prev-dyn-sub">${desc.substring(0,70)}${desc.length>70?'...':''}</div>`:''}${mHtml}</div>`;}},
  service:{label:'Service',fields:()=>`<div class="form-group"><label class="form-label">Nom du service <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Coaching individuel, Vente en ligne, Audit SEO, Développement web, Prestation traiteur…" oninput="renderDynPreview('service')"></div><div class="form-group"><label class="form-label">Description <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ce que le client reçoit concrètement</span></label><textarea class="form-textarea" style="min-height:60px" placeholder="Décrivez la prestation, le programme, le produit ou la mission, et à qui elle s'adresse…" oninput="renderDynPreview('service')"></textarea></div>`,previewRender:(item)=>{const title=item.querySelector('input')?.value||'';const desc=item.querySelector('textarea')?.value||'';if(!title)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${title}</div>${desc?`<div class="prev-dyn-sub">${desc.substring(0,70)}${desc.length>70?'...':''}</div>`:''}</div>`;}},
  formationPropo:{label:'Offre / Formation',fields:(idx)=>`<div class="form-group"><label class="form-label">Titre de l'offre ou formation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Robe sur mesure, Formation couture, Comptabilité PME…" oninput="renderDynPreview('formationPropo')"></div><div class="form-group"><label class="form-label">Photo ou affiche <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— JPG ou PNG recommandé</span></label><label class="media-upload-zone" for="fp-img-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Choisir une image</div><div class="media-upload-sub">Cliquez ici pour sélectionner une photo depuis votre appareil</div><input type="file" id="fp-img-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'fp-img-preview-${idx}','formationPropo')"></label><div class="media-preview-grid" id="fp-img-preview-${idx}"></div></div><div class="form-group"><label class="form-label">Description <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— détails, contenu, dimensions, avantages…</span></label><textarea class="form-textarea" style="min-height:70px" placeholder="Décrivez votre offre : ce que le client reçoit, les bénéfices, les détails importants…" oninput="renderDynPreview('formationPropo')"></textarea></div><div class="form-row"><div class="form-group"><label class="form-label">Prix <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— laissez vide si sur devis</span></label><input type="text" class="form-input" placeholder="Ex: 15 000 FCFA, À partir de 5 000…" oninput="renderDynPreview('formationPropo')"></div><div class="form-group"><label class="form-label">Lien pour commander / s'inscrire <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— facultatif</span></label><input type="url" class="form-input" placeholder="https://wa.me/votre-numero ou lien formulaire"></div></div>`,previewRender:(item)=>{const inputs=item.querySelectorAll('input[type=text]');const title=inputs[0]?.value||'';const prix=inputs[1]?.value||'';const grid=item.querySelector('[id^="fp-img-preview-"]');const img=grid?.querySelector('.media-thumb img');if(!title)return'';return`<div class="prev-dyn-item">${img?`<img class="prev-media-thumb" src="${img.src}" alt="" style="width:60px;height:40px;object-fit:cover;border-radius:4px;margin-bottom:6px;">`:''}<div class="prev-dyn-title">${title}</div>${prix?`<div class="prev-dyn-sub">${prix}</div>`:''}</div>`;} },
  temoignage:{label:'Témoignage',fields:(idx)=>`
@@ -1800,7 +1800,7 @@ const dynConfig = {
   const stars=note>0?'★'.repeat(note)+'☆'.repeat(5-note):'';
   if(!nom&&!texte)return'';
   return`<div class="prev-dyn-item" style="display:flex;gap:10px;align-items:flex-start;">
-   ${photoImg?`<img src="${photoImg.src}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="">` :'<div style="width:36px;height:36px;border-radius:50%;background:var(--tpl-pill-bg,#f0efff);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--tpl-primary,#667eea);">${nom?nom[0].toUpperCase():\'C\'}</div>'}
+   ${photoImg?`<img src="${photoImg.src}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="">` :'<div style="width:36px;height:36px;border-radius:50%;background:var(--tpl-pill-bg,#f0efff);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--tpl-primary,#173dff);">${nom?nom[0].toUpperCase():\'C\'}</div>'}
    <div style="flex:1;min-width:0;">
      ${stars?`<div style="font-size:.72rem;color:#f59e0b;margin-bottom:2px;">${stars}</div>`:''}
      ${texte?`<div class="prev-dyn-sub" style="font-style:italic;">"${texte.substring(0,80)}${texte.length>80?'…':''}"</div>`:''}
@@ -1958,16 +1958,16 @@ function _createGhost(item) {
   'position:fixed', 'z-index:99999', 'pointer-events:none',
   `width:${rect.width}px`,
   'opacity:.92', 'transform:scale(1.03) rotate(.6deg)',
-  'box-shadow:0 32px 80px rgba(102,126,234,.45),0 8px 24px rgba(0,0,0,.15)',
+  'box-shadow:0 32px 80px rgba(23,61,255,.45),0 8px 24px rgba(0,0,0,.15)',
   'border-radius:16px', 'transition:none',
   'left:-9999px', 'top:-9999px',
   'background:#fff',
-  'border:2px solid rgba(102,126,234,.6)',
+  'border:2px solid rgba(23,61,255,.6)',
   'filter:brightness(1.02)'
  ].join(';');
  // Ajouter un badge "déplacement" sur le ghost
  const badge = document.createElement('div');
- badge.style.cssText = 'position:absolute;top:10px;right:10px;background:var(--primary,#667eea);color:#fff;font-size:.65rem;font-weight:800;padding:3px 9px;border-radius:100px;letter-spacing:.05em;z-index:1;pointer-events:none';
+ badge.style.cssText = 'position:absolute;top:10px;right:10px;background:var(--primary,#173dff);color:#fff;font-size:.65rem;font-weight:800;padding:3px 9px;border-radius:100px;letter-spacing:.05em;z-index:1;pointer-events:none';
  badge.textContent = '↕ Déplacer';
  ghost.appendChild(badge);
  document.body.appendChild(ghost);
@@ -2206,11 +2206,7 @@ function enableTouchDrag(sect, type) {
      'position:fixed','z-index:9999','pointer-events:none',
      'width:'+r.width+'px','opacity:.88',
      'transform:scale(1.03) rotate(.4deg)',
-     'box-shadow:0 24px 56px rgba(102,126,234,.45)',
-     'border-radius:14px','border:2px solid rgba(102,126,234,.55)',
-     'background:#fff','transition:none',
-     'left:'+(cx-offX)+'px','top:'+(cy-offY)+'px'
-   ].join(';');
+     'box-shadow:0 1px 2px rgba(16,24,40,.08);');
    document.body.appendChild(clone);
  }
 
@@ -2916,15 +2912,15 @@ function pfInitSectionTitlesUI(){
  const st = document.createElement('style'); st.id='pf-st-style';
  st.textContent = `
  .st-box{margin:8px 0 14px}
- .st-toggle{background:none;border:1.5px dashed var(--primary,#7c3aed);color:var(--primary,#7c3aed);border-radius:10px;padding:7px 12px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
- .st-toggle:hover{background:rgba(124,58,237,.06)}
- .st-panel{display:none;margin-top:10px;padding:12px 14px;border:1.5px solid var(--border,#e5e7eb);border-radius:12px;background:rgba(124,58,237,.03)}
+ .st-toggle{background:none;border:1.5px dashed var(--primary,#173dff);color:var(--primary,#173dff);border-radius:10px;padding:7px 12px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+ .st-toggle:hover{background:rgba(23,61,255,.06)}
+ .st-panel{display:none;margin-top:10px;padding:12px 14px;border:1.5px solid var(--border,#e5e7eb);border-radius:12px;background:rgba(23,61,255,.03)}
  .st-box.open .st-panel{display:block}
  .st-row{margin-bottom:10px}
  .st-row:last-child{margin-bottom:0}
  .st-hint{font-size:.72rem;color:var(--text-3,#8b8fa8);margin-top:3px}
  .st-sub{font-size:.8rem;font-weight:800;margin:0 0 6px}
- .dyn-item.dyn-sep{border:2px dashed var(--primary,#7c3aed);background:rgba(124,58,237,.05)}
+ .dyn-item.dyn-sep{border:2px dashed var(--primary,#173dff);background:rgba(23,61,255,.05)}
  .btn-add-sep{margin-top:8px;border-style:dashed;opacity:.9}
  `;
  document.head.appendChild(st);
@@ -3131,16 +3127,16 @@ function pfInitBlockOrderUI(){
  const st = document.createElement('style'); st.id='pf-order-style';
  st.textContent = `
   .pf-block{scroll-margin-top:84px;border-radius:12px;transition:box-shadow .3s,background .3s}
-  .pf-block-moved{box-shadow:0 0 0 3px rgba(124,58,237,.35);background:rgba(124,58,237,.04)}
+  .pf-block-moved{box-shadow:0 0 0 3px rgba(23,61,255,.35);background:rgba(23,61,255,.04)}
   .pf-mv{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:inherit}
   .pf-mv-pos{font-size:.68rem;font-weight:700;color:var(--text-3,#8b8fa8);margin-right:2px}
-  .pf-mv-btn{border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--primary,#7c3aed);border-radius:8px;padding:4px 9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit}
-  .pf-mv-btn:hover:not([disabled]){border-color:var(--primary,#7c3aed);background:rgba(124,58,237,.07)}
+  .pf-mv-btn{border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--primary,#173dff);border-radius:8px;padding:4px 9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .pf-mv-btn:hover:not([disabled]){border-color:var(--primary,#173dff);background:rgba(23,61,255,.07)}
   .pf-mv-btn[disabled]{opacity:.35;cursor:not-allowed}
-  .pf-order-info{margin:14px 0 4px;padding:12px 14px;border:1.5px dashed var(--primary,#7c3aed);border-radius:12px;background:rgba(124,58,237,.05);font-size:.78rem;line-height:1.55;color:var(--text-2,#4b5069)}
+  .pf-order-info{margin:14px 0 4px;padding:12px 14px;border:1.5px dashed var(--primary,#173dff);border-radius:12px;background:rgba(23,61,255,.05);font-size:.78rem;line-height:1.55;color:var(--text-2,#4b5069)}
   .pf-order-info b{color:var(--text,#1a1f36)}
   .pf-order-reset{margin-top:8px;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text-2,#4b5069);border-radius:8px;padding:5px 11px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
-  .pf-order-reset:hover{border-color:var(--primary,#7c3aed);color:var(--primary,#7c3aed)}
+  .pf-order-reset:hover{border-color:var(--primary,#173dff);color:var(--primary,#173dff)}
  `;
  document.head.appendChild(st);
  const info = document.createElement('div'); info.className='pf-order-info';
@@ -3560,8 +3556,8 @@ function handleAiFileSelect(input) {
 function handleAiDrop(e) {
  e.preventDefault();
  const zone = document.getElementById('ai-drop-zone');
- zone.style.borderColor = 'rgba(102,126,234,.4)';
- zone.style.background = 'rgba(102,126,234,.03)';
+ zone.style.borderColor = 'rgba(23,61,255,.4)';
+ zone.style.background = 'rgba(23,61,255,.03)';
  const files = Array.from(e.dataTransfer.files);
  if (!files.length) return;
  const inp = document.getElementById('ai-file-input');
@@ -3580,8 +3576,8 @@ function clearAiFile() {
 function showAiResult(msg, type) {
  const box = document.getElementById('ai-result-box');
  box.style.display = '';
- const colors = { success:'rgba(34,197,94,.12)', error:'rgba(239,68,68,.1)', info:'rgba(102,126,234,.1)' };
- const borders = { success:'rgba(34,197,94,.4)', error:'rgba(239,68,68,.3)', info:'rgba(102,126,234,.3)' };
+ const colors = { success:'rgba(34,197,94,.12)', error:'rgba(239,68,68,.1)', info:'rgba(23,61,255,.1)' };
+ const borders = { success:'rgba(34,197,94,.4)', error:'rgba(239,68,68,.3)', info:'rgba(23,61,255,.3)' };
  box.style.background = colors[type] || colors.info;
  box.style.border = '1px solid ' + (borders[type] || borders.info);
  box.style.borderRadius = '10px';

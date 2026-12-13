@@ -237,7 +237,7 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-swc { position: relative; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius:50%; background: var(--c, #173dff); box-shadow: 0 0 0 1px rgba(26, 26, 44, .15); cursor: pointer; }
 .le-swc[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c, #173dff); }
 .le-swc:focus-visible { outline: 2px solid var(--b); outline-offset: 4px; }
-.le-swc--custom { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e); color: #fff; font-weight: 600; }
+.le-swc--custom { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #06b6d4, #173dff, #d946ef, #f43f5e); color: #fff; font-weight: 600; }
 .le-swc--custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .le-swc--custom span { position: relative; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius:50%; background: rgba(26, 26, 44, .55); font-size: 1rem; line-height: 1; pointer-events: none; }
 .le-swc--custom.is-on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1a1a2c; }

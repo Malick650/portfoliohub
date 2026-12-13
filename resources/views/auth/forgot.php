@@ -18,8 +18,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --text: #1A1916;
             --text-muted: #6B6860;
             --text-light: #9E9C98;
-            --accent: #6D28D9;
-            --accent-2: #7C3AED;
+            --accent: #1230d6;
+            --accent-2: #173dff;
             --accent-glow: rgba(109, 40, 217, .2);
             --border: rgba(0, 0, 0, .08);
             --error: #DC2626;
@@ -100,7 +100,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             justify-content: center;
             gap: 8px;
             padding: 9px 18px;
-            border-radius: 50px;
+            border-radius:8px;
             font-family: var(--font-body);
             font-weight: 500;
             font-size: .85rem;
@@ -110,7 +110,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border: none;
         }
         .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-glow); }
+        .btn-primary:hover { background: var(--accent-2); transform:none; box-shadow: 0 8px 24px var(--accent-glow); }
         .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
         .btn-outline:hover { background: var(--bg-card); border-color: var(--accent); color: var(--accent); }
         .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: 2px; }
@@ -170,8 +170,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-tagline p {
             font-size: .8rem;
             font-weight: 600;
-            letter-spacing: .08em;
-            text-transform: uppercase;
+            letter-spacing:0;
+            text-transform:none;
             color: var(--accent);
             margin-bottom: 10px;
         }
@@ -277,7 +277,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             gap: 6px;
             background: rgba(109, 40, 217, .08);
             border: 1px solid rgba(109, 40, 217, .18);
-            border-radius: 50px;
+            border-radius:8px;
             padding: 5px 12px;
             font-size: .75rem;
             font-weight: 600;
@@ -299,8 +299,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             font-size: .78rem;
             font-weight: 600;
             color: var(--text-muted);
-            letter-spacing: .03em;
-            text-transform: uppercase;
+            letter-spacing:0;
+            text-transform:none;
             margin-bottom: 7px;
         }
         .form-input {
@@ -349,7 +349,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             gap: 8px;
             margin-top: 4px;
         }
-        .btn-submit:hover { background: var(--accent-2); transform: translateY(-2px); box-shadow: 0 10px 32px var(--accent-glow); }
+        .btn-submit:hover { background: var(--accent-2); transform:none; box-shadow: 0 10px 32px var(--accent-glow); }
         .btn-submit:active { transform: translateY(0); }
         .btn-submit.loading { opacity: .7; pointer-events: none; }
 

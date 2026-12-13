@@ -19,9 +19,9 @@
 :root {
     --bg: #F4F3FF; --bg-card: #FFFFFF;
     --text: #1a1a2c; --text-2: #4a5568; --text-3: #7c8aa0;
-    --accent: #667eea; --accent-2: #764ba2;
-    --grad: #667eea;
-    --grad-soft: rgba(102,126,234,.09);
+    --accent: #173dff; --accent-2: #1230d6;
+    --grad: #173dff;
+    --grad-soft: rgba(23,61,255,.09);
     --sidebar-w: 256px; --header-h: 68px;
     --font-body: var(--ph-font, 'Inter', system-ui, sans-serif);
 }
@@ -32,11 +32,11 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; padding-top: var(--header-h); }
 
 /* Barre du haut (même gabarit que les autres pages de l'espace utilisateur) */
-.topbar { position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 100; height: var(--header-h); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; background: rgba(244,243,255,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(102,126,234,.12); }
+.topbar { position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 100; height: var(--header-h); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; background: rgba(244,243,255,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(23,61,255,.12); }
 .topbar-title { font-size: 1.2rem; font-weight: 650; letter-spacing:normal; color: var(--text); line-height: 1.1; }
 .topbar-breadcrumb { margin-top: 3px; font-size: .75rem; color: var(--text-3); }
 .topbar-right { display: flex; align-items: center; gap: 8px; }
-.topbar-btn { position: relative; width: 40px; height: 40px; border-radius:8px; background: var(--bg-card); border: 1px solid rgba(102,126,234,.14); display: flex; align-items: center; justify-content: center; color: var(--text-2); }
+.topbar-btn { position: relative; width: 40px; height: 40px; border-radius:8px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.14); display: flex; align-items: center; justify-content: center; color: var(--text-2); }
 .topbar-btn:hover { background: var(--grad-soft); color: var(--accent); }
 .topbar-btn svg { width: 18px; height: 18px; }
 .notif-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; display: flex; align-items: center; justify-content: center; background: #ef4444; color: #fff; font-size: .62rem; font-weight: 700; border-radius:9px; }

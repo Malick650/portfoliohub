@@ -14,8 +14,8 @@ html[data-theme="dark"] {
   --text-3: #8e8e99;
   --border: rgba(255, 255, 255, .10);
   --border-card: rgba(255, 255, 255, .12);
-  --grad-soft: rgba(102, 126, 234, .16);
-  --accent-soft: rgba(102, 126, 234, .18);
+  --grad-soft: rgba(23,61,255, .16);
+  --accent-soft: rgba(23,61,255, .18);
   --success-soft: rgba(16, 185, 129, .14);
   --warning-soft: rgba(245, 158, 11, .14);
   --danger-soft: rgba(239, 68, 68, .14);
@@ -31,7 +31,7 @@ html[data-theme="dark"] {
   --phs-text-2: #d4d4d8;
   --phs-muted: #8e8e99;
   --phs-hover: rgba(255, 255, 255, .06);
-  --phs-active-bg: rgba(102, 126, 234, .22);
+  --phs-active-bg: rgba(23,61,255, .22);
   --phs-active-ink: #c7cfff;
   --phs-danger: #f87171;
 }
@@ -167,7 +167,7 @@ html[data-theme="dark"] .cvd-drop.is-over, html[data-theme="dark"] .cvd-drop:foc
 html[data-theme="dark"] body.cv-editor-mode .cv-tb-pop .cv-tb-x:hover, html[data-theme="dark"] body.cv-editor-mode .cv-tb-menu .cv-tb-x:hover,
 html[data-theme="dark"] [data-phb-theme="blue"] .phb--line:hover,
 html[data-theme="dark"] .shr-x:hover, html[data-theme="dark"] .js-star:hover,
-html[data-theme="dark"] .vtable tr:hover td, html[data-theme="dark"] .sp-file:hover { background-color: rgba(102, 126, 234, .20) !important; color: var(--text); }
+html[data-theme="dark"] .vtable tr:hover td, html[data-theme="dark"] .sp-file:hover { background-color: rgba(23,61,255, .20) !important; color: var(--text); }
 
 html[data-theme="dark"] .btn-tpl-close:hover, html[data-theme="dark"] .btn-tpl-close:active,
 html[data-theme="dark"] .phb--danger:hover, html[data-theme="dark"] .collab-remove:hover,
@@ -177,13 +177,13 @@ html[data-theme="dark"] .cvl-mi--danger:hover, html[data-theme="dark"] .cvl-mi--
 
 html[data-theme="dark"] .form-input:focus, html[data-theme="dark"] .form-textarea:focus, html[data-theme="dark"] .form-select:focus,
 html[data-theme="dark"] .skills-input-wrap:focus-within, html[data-theme="dark"] .cv-rte-wrap:focus-within,
-html[data-theme="dark"] .sp-pill:focus-within, html[data-theme="dark"] .ppb-input:focus { background-color: #000000 !important; color: var(--text); border-color: var(--accent, #667eea) !important; }
+html[data-theme="dark"] .sp-pill:focus-within, html[data-theme="dark"] .ppb-input:focus { background-color: #000000 !important; color: var(--text); border-color: var(--accent, #173dff) !important; }
 
 /* ── Aucun dégradé en sombre : couleur pleine à la place ── */
 html[data-theme="dark"] .vp-controls, html[data-theme="dark"] .social-hero::before, html[data-theme="dark"] .social-hero::after,
 html[data-theme="dark"] .pf-card-hero::after, html[data-theme="dark"] .cvip-fill::after { background-image: none !important; background-color: transparent !important; }
 html[data-theme="dark"] .u-av, html[data-theme="dark"] .pf-photo-placeholder,
-html[data-theme="dark"] .btn-new, html[data-theme="dark"] .tpl-overlay-btn.edit { background-image: none !important; background-color: var(--accent, #667eea) !important; }/* Anneau de score des offres (indicateur, pas une décoration) : seule la piste passe en sombre */
+html[data-theme="dark"] .btn-new, html[data-theme="dark"] .tpl-overlay-btn.edit { background-image: none !important; background-color: var(--accent, #173dff) !important; }/* Anneau de score des offres (indicateur, pas une décoration) : seule la piste passe en sombre */
 html[data-theme="dark"] .oj-ring { background: conic-gradient(var(--c) calc(var(--p) * 1%), #1f1f1f 0) !important; }
 html[data-theme="dark"] .plan-free-badge, html[data-theme="dark"] .tpl-meta-pill { color: var(--text-2) !important; background-color: rgba(255, 255, 255, .08) !important; }
 html[data-theme="dark"] .tpl-thumb { background-image: none !important; background-color: #000000 !important; }
@@ -235,8 +235,8 @@ html[data-theme="dark"] body.lt-list-page .topbar { background: rgba(0, 0, 0, .9
 html[data-theme="dark"] .phs-bar { background: #000000 !important; border-top-color: rgba(255, 255, 255, .10) !important; box-shadow: none !important; }
 html[data-theme="dark"] .phs-sheet, html[data-theme="dark"] .phs-tile { background: #000000 !important; color: var(--text); border-color: var(--border-card) !important; }
 html[data-theme="dark"] .phs-tile-ic { background: rgba(255, 255, 255, .08) !important; color: var(--text-2) !important; }
-html[data-theme="dark"] .phs-tile.is-active { background: rgba(102, 126, 234, .22) !important; }
-html[data-theme="dark"] .phs-tile.is-active .phs-tile-ic { background: rgba(102, 126, 234, .30) !important; color: #c7cfff !important; }
+html[data-theme="dark"] .phs-tile.is-active { background: rgba(23,61,255, .22) !important; }
+html[data-theme="dark"] .phs-tile.is-active .phs-tile-ic { background: rgba(23,61,255, .30) !important; color: #c7cfff !important; }
 html[data-theme="dark"] .phs-item .phs-ic { color: var(--phs-text-2); }
 html[data-theme="dark"] .dm-new { background: transparent !important; border-color: rgba(255, 255, 255, .20) !important; color: var(--text-3) !important; }
 html[data-theme="dark"] .social-hero { background: #000000 !important; border: 1px solid var(--border-card); }
@@ -245,7 +245,7 @@ html[data-theme="dark"] .cv-prev-url { background: rgba(255, 255, 255, .06) !imp
 html[data-theme="dark"] .tpl-actions-row { background: #000000 !important; border-color: var(--border-card) !important; }
 html[data-theme="dark"] .cconfirm-icon, html[data-theme="dark"] .limit-hero-icon { background-color: rgba(239, 68, 68, .16) !important; }
 html[data-theme="dark"] .dm-chip.is-on { background-color: rgba(16, 185, 129, .16) !important; color: #34d399 !important; }
-html[data-theme="dark"] .cv-rte-btn.is-on, html[data-theme="dark"] .cvpl-opt:has(input:checked) { background-color: rgba(102, 126, 234, .22) !important; color: var(--text); }
+html[data-theme="dark"] .cv-rte-btn.is-on, html[data-theme="dark"] .cvpl-opt:has(input:checked) { background-color: rgba(23,61,255, .22) !important; color: var(--text); }
 
 /* Textes foncés fixes dans les fenêtres et menus */
 html[data-theme="dark"] .shr-ttl h2,
@@ -278,12 +278,12 @@ html[data-theme="dark"] :is(h1, h2, h3, h4):not(:is(.cv-tpl-mockup, .tpl-mockup,
 html[data-theme="dark"] .phb--line, html[data-theme="dark"] .phb--line > span { color: var(--text) !important; }
 html[data-theme="dark"] .phb--line { background-color: var(--surface) !important; border-color: rgba(255, 255, 255, .16) !important; }
 html[data-theme="dark"] .phb--soft, html[data-theme="dark"] .phb--soft > span { color: #a5b4fc !important; }
-html[data-theme="dark"] .phb--soft { background-color: rgba(102, 126, 234, .16) !important; border-color: rgba(102, 126, 234, .35) !important; }
+html[data-theme="dark"] .phb--soft { background-color: rgba(23,61,255, .16) !important; border-color: rgba(23,61,255, .35) !important; }
 html[data-theme="dark"] .phb--danger, html[data-theme="dark"] .phb--danger > span { color: #f87171 !important; }
 html[data-theme="dark"] .phb--danger { background-color: transparent !important; border-color: rgba(239, 68, 68, .40) !important; }
 html[data-theme="dark"] .phb--primary { box-shadow: none !important; }
-html[data-theme="dark"] .ll-name a, html[data-theme="dark"] .cvl-name a { color: var(--text) !important; }html[data-theme="dark"] .btn-visit { background-image: none !important; background-color: var(--accent, #667eea) !important; }
-html[data-theme="dark"] .pf-card-avatar { background-image: none !important; background-color: rgba(102, 126, 234, .16) !important; color: #c7cfff !important; }
+html[data-theme="dark"] .ll-name a, html[data-theme="dark"] .cvl-name a { color: var(--text) !important; }html[data-theme="dark"] .btn-visit { background-image: none !important; background-color: var(--accent, #173dff) !important; }
+html[data-theme="dark"] .pf-card-avatar { background-image: none !important; background-color: rgba(23,61,255, .16) !important; color: #c7cfff !important; }
 html[data-theme="dark"] .pf-card-hero { background-image: none !important; background-color: #000000 !important; border-bottom: 1px solid var(--border-card); }
 /* Les vignettes de modèles (.template-thumb, .cv-tpl-thumb, .prev-hero) gardent leurs couleurs : elles montrent le rendu du modèle. */
 
@@ -309,7 +309,7 @@ html[data-theme="dark"] .le-mx, html[data-theme="dark"] .le-segs, html[data-them
 html[data-theme="dark"] .le .cv-layoutcard i.b { background: rgba(255, 255, 255, .08) !important; color: var(--text-2) !important; }
 html[data-theme="dark"] .le-pick[data-set="1"], html[data-theme="dark"] .le-segb[aria-checked="true"], html[data-theme="dark"] .le-pill,
 html[data-theme="dark"] .le-hint-ai, html[data-theme="dark"] .le-aimhint, html[data-theme="dark"] .le-cvimp, html[data-theme="dark"] .le .cv-pt-btn.is-open {
-  background: rgba(102, 126, 234, .20) !important; color: var(--text) !important; box-shadow: none !important; }
+  background: rgba(23,61,255, .20) !important; color: var(--text) !important; box-shadow: none !important; }
 html[data-theme="dark"] .le-btn:hover, html[data-theme="dark"] .le-sq:hover, html[data-theme="dark"] .le-sq[aria-expanded="true"], html[data-theme="dark"] .le-fmt-b:hover,
 html[data-theme="dark"] .le-ai-act:hover, html[data-theme="dark"] .le-aicard:hover, html[data-theme="dark"] .le-aicard:focus-visible, html[data-theme="dark"] .le-aichoice:hover,
 html[data-theme="dark"] .le-tbb:hover, html[data-theme="dark"] .le-tbb[aria-expanded="true"], html[data-theme="dark"] .le-cvc:hover, html[data-theme="dark"] .le-offer:hover,
@@ -360,7 +360,7 @@ html[data-theme="dark"] .cv-langopt:hover, html[data-theme="dark"] .cv-langopt:f
 html[data-theme="dark"] .cv-langopt.is-on { background: rgba(142, 162, 255, .14); }
 html[data-theme="dark"] .cv-langopt .cv-check { color: #8ea2ff; }
 html[data-theme="dark"] .cv-prev-body, html[data-theme="dark"] .tpl-modal-body { background: #050506; }
-html[data-theme="dark"] .cv-mp-models { background: #0b0b0d; color: #f4f4f5; border-color: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] .cv-mp-models { background: var(--grad, #3a5bff); color: #fff; border-color: transparent; }
 /* ── Studio de CV, mode sombre COMPLET (13/12/2026) ──
  * Toutes les surfaces blanches de cv-studio.css passent en sombre : fenêtres (IA, traduction, import, photo, signature, enregistrement),
  * menus, onglets, cartes, champs, barre d'aperçu. :where() garde une spécificité basse : les états actifs (is-on, coché…) gardent leur couleur.
@@ -391,3 +391,6 @@ html[data-theme="dark"] body.cv-editor-mode.cv-mob-prev .cv-pt-btn.is-open { bac
 html[data-theme="dark"] body.cv-editor-mode .cv-mp-head { background: #0b0b0d; color: var(--text); border-color: rgba(255, 255, 255, .1); }
 html[data-theme="dark"] body.cv-editor-mode .cv-tb-lang.is-open, html[data-theme="dark"] body.cv-editor-mode .cv-tb-tools button.is-open, html[data-theme="dark"] body.cv-editor-mode .cv-tb-tools button[aria-expanded="true"] { background: rgba(142, 162, 255, .18); color: #c7d0ff; }
 html[data-theme="dark"] body.cv-editor-mode { --tb-bg: #000000; --tb-fg: #f4f4f5; --tb-line: rgba(255, 255, 255, .12); --tb-line-btn: rgba(255, 255, 255, .18); --tb-hover: rgba(255, 255, 255, .08); --tb-open: rgba(142, 162, 255, .18); }
+/* « Modifier » des listes de CV et de lettres en mode sombre : bouton bleu repérable (13/12/2026) */
+html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary { background: rgba(23, 61, 255, .16) !important; color: #9fb0ff !important; border-color: rgba(125, 147, 255, .55) !important; }
+html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary:hover { background: rgba(23, 61, 255, .26) !important; color: #fff !important; }
