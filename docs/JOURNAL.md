@@ -20,6 +20,24 @@
 
 ---
 
+## 13/12/2026 — Thème sombre : noir pur, survols sans fond blanc, aucun dégradé
+
+- **Demande** : en sombre, les cartes des Offres d'emploi devenaient blanches au survol. Le propriétaire veut aussi un noir pur, sans dégradé, et que rien ne reste à corriger sur les autres pages.
+- **Changements** (`public/css/ph-theme.css`) :
+  - Noir pur : fond `#000`, cartes `#0a0a0a` avec bordure, champs `#000`.
+  - Toutes les règles de survol, de saisie et d'état actif à fond clair (relevées dans les feuilles de style de toutes les pages des deux panneaux) deviennent un léger voile gris, bleu, vert ou rouge.
+  - Menus, fenêtres et panneaux qui n'apparaissent qu'à l'usage passés en sombre : détail d'une offre, partage, modèles, émojis, menus de l'éditeur de CV…
+  - Textes foncés fixes rendus lisibles, et bleu foncé éclairci.
+  - Boutons communs (`ph-buttons.css`) en version sombre.
+  - Dégradés décoratifs remplacés par une couleur pleine. Restent seulement l'anneau de score des offres, qui est un indicateur, et les vignettes de modèles, qui montrent leur rendu.
+- **Fichiers** : `public/css/ph-theme.css`, `tests/cv-studio/run.php`, `docs/DECISIONS.md` (D-039 précisée).
+- **Décisions** : D-039 mise à jour (noir pur, aucun dégradé).
+- **Tests lancés** :
+  - `.\tools\dev\tests.ps1` → PHP 1442 / 0, JS 10/10.
+  - Contrôle automatique des 13 pages utilisateur et des 14 pages admin : règles de survol et d'état, blocs clairs y compris cachés, textes foncés, dégradés.
+  - À l'écran : survol d'une carte et détail d'une offre, menu de l'éditeur de CV, liste des lettres.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+- **Reste à faire / points d'attention** : une nouvelle page qui écrit un fond clair au survol doit avoir sa ligne dans `ph-theme.css`.
 ## 13/12/2026 — Thème Système / Clair / Sombre, menu admin comme celui de l'utilisateur, notifications de la page API
 
 - **Demande** :

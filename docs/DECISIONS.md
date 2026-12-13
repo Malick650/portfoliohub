@@ -343,7 +343,7 @@
 ### D-039 — Thème des panneaux : Système par défaut, Clair ou Sombre ; menu admin aligné sur le menu utilisateur
 - **Statut** : Active · **Origine** : demande du propriétaire (13/12/2026) · **Source** : ✅ `App\Support\Ui\Theme`, `public/css/ph-theme.css`, `admin_layout.php` (`adminSidebar`).
 - **Décision** : les panneaux utilisateur et administration suivent par défaut le réglage clair ou sombre de l'appareil (« Système »). Chaque page Paramètres propose Système / Clair / Sombre. Le choix est gardé dans le cookie `ph_theme`, vaut pour les deux panneaux et s'applique sans rechargement.
-- **Sombre** : noir profond (fond `#09090b`, cartes `#141417`, texte `#f4f4f5`) pour que le contenu ressorte bien. Les aperçus de CV, de lettre et de portfolio restent blancs, comme le document final. Les pages publiques et les modèles ne sont pas concernés.
+- **Sombre** : noir pur, sans aucun dégradé (fond `#000`, cartes `#0a0a0a` délimitées par une bordure, texte `#f4f4f5`). Survols et éléments actifs : léger voile (gris, bleu, vert ou rouge), jamais de fond blanc. Les aperçus de CV, de lettre et de portfolio restent blancs, comme le document final. Les pages publiques et les modèles ne sont pas concernés.
 - **Menu de l'administration** : mêmes couleurs, police et tailles que le menu utilisateur (variables `--phs-*`), une seule copie (`adminSidebar`) pour toutes les pages, Tableau de bord compris.
 - **À respecter** : une nouvelle page de panneau charge le thème (menu commun ou `Theme::head()`) ; un fond ou un texte en couleur fixe doit avoir son équivalent sombre dans `ph-theme.css`.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »

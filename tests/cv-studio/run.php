@@ -2112,7 +2112,8 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains($layout, 'var(--phs-bg,#f4f7fa)') && str_contains($layout, 'Theme::head()'), 'menu admin : couleurs du menu utilisateur (variables --phs-*), thème chargé');
     ok(str_contains((string) file_get_contents($root . '/resources/views/user/partials/sidebar.php'), 'Theme::head()'), 'espace utilisateur : thème chargé par le menu');
     ok(str_contains($theme, 'return c?c[1]:"system"') && str_contains($theme, 'prefers-color-scheme: dark'), 'thème : « Système » par défaut, suit l\'appareil');
-    ok(str_contains($tcss, 'html[data-theme="dark"]') && str_contains($tcss, '--bg: #09090b'), 'thème sombre : noir profond');
+    ok(str_contains($tcss, 'html[data-theme="dark"]') && str_contains($tcss, '--bg: #000000'), 'thème sombre : noir pur');
+    ok(str_contains($tcss, '.js-card:hover') && str_contains($tcss, '.phb--line') && str_contains($tcss, 'background-image: none !important'), 'thème sombre : survols sans fond blanc, boutons communs, aucun dégradé décoratif');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');
     ok(str_contains($admin, 'adminFooterScripts()') && str_contains($admin, "toast('Clé supprimée', true)"), 'page API : notifications comme Moyens de paiement');
     $css = substr($admin, (int) strpos($admin, '<style>'), (int) strpos($admin, '</style>') - (int) strpos($admin, '<style>'));
