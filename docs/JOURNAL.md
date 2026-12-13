@@ -20,6 +20,15 @@
 
 ---
 
+## 13/12/2026 — CV : bouton « Supprimer » du saut de page visible (comme cv.fr)
+
+- **Demande** : après « Insérer un saut de page », pouvoir le supprimer dans le formulaire, comme sur cv.fr.
+- **Changements** : la ligne « Saut de page » et sa corbeille existaient déjà, mais une règle de la liste des entrées remettait la ligne en `display:block`. Le trait n'avait donc plus de largeur, et la corbeille, grise et minuscule, ne se voyait pas. La ligne s'affiche maintenant ainsi : « Saut de page », un trait pointillé sur toute la largeur, les flèches ↑ ↓, puis un bouton rouge « 🗑 Supprimer ».
+- **Fichiers** : `public/css/cv-studio.css`, `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1415 / 0, JS 10/10. Site local : ⋮ › « Insérer un saut de page » → ligne visible, clic sur « Supprimer » → saut retiré (données de test remises en l'état).
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : aucun.
 ## 13/12/2026 — Fenêtre de téléchargement : 3 boutons sur une ligne, onde sur « Télécharger en PDF », « CV enregistré ! »
 
 - **Demande** : boutons « Fermer et continuer à éditer », « Voir mon CV » et « Télécharger en PDF » sur une ligne sur ordinateur ; effet d'onde léger sur le bouton à cliquer ; titre « CV enregistré ! » au lieu de « CV publié ! ».

@@ -969,6 +969,8 @@ group('Aperçu du CV — script de liaison intégré, barre latérale, pages A4 
     ok(str_contains($bridge, "height: layoutPages() }") && str_contains($pcss, '.cv-studio-pageline'), 'la hauteur renvoyée est un nombre entier de pages A4');
     ok(str_contains($prev, 'var A4_H = Math.round(PAGE_WIDTH * 297 / 210)') && ! str_contains($prev, 'Math.max(400,'), 'l’aperçu montre toujours au moins une feuille A4 entière');
     ok(str_contains($so, 'for (var i = n; i >= 0; i--)'), '« Insérer un saut de page » : placé après la dernière entrée par défaut, comme cv.fr');
+    $scss = (string) file_get_contents($root . '/public/css/cv-studio.css');
+    ok(str_contains($scss, '.dynamic-section > .cvs-break-row,.cvs-break-row{display:flex!important') && str_contains($scss, '.cvs-break-row .cvs-break-del::after{content:"Supprimer"'), 'ligne « Saut de page » : trait sur toute la largeur et bouton « Supprimer » visible (comme cv.fr)');
 });
 
 group('Formulaire CV comme cv.fr et sobriété de l’interface', function () use ($root) {
