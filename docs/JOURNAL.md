@@ -20,6 +20,20 @@
 
 ---
 
+## 13/12/2026 — Offres d'emploi : description complète dans la fenêtre de l'offre
+
+- **Demande** : à l'ouverture d'une offre, le texte de la fenêtre est toujours tronqué.
+- **Cause** : la fenêtre affichait bien tout le texte enregistré, mais l'enregistrement est déjà coupé. Les offres trouvées par Google ne gardent que l'extrait de recherche (deux lignes), et l'import RSS ne garde que 280 caractères.
+- **Changements** :
+  - `JobSearchEngine::detail()` + route `GET /api/utilisateur/offres/detail/{id}` (30/min) : si la description fait moins de 700 caractères, la page d'origine est lue une fois (`jobsHttpGet` → `pf_safe_fetch`, adresses publiques uniquement ; repère en cache 7 jours). Le texte complet est enregistré dans `job_offers.description` pour les visiteurs suivants.
+  - `extractDescription()` cherche le texte dans cet ordre : JobPosting en JSON-LD, puis bloc « description / offre / annonce / entry-content » de la page (sans menu ni pied), puis `article` / `main`, puis méta-description. `toText()` garde les paragraphes et les puces.
+  - `user_offres_emploi.php` : la fenêtre affiche « Chargement de la description complète… » puis le texte complet, en paragraphes. Les titres longs passent à la ligne.
+- **Vérification** : site local, 6 offres réelles (emploisenegal, emploibenin, Mon Job…). Texte complet en 0,3 à 3 s, mise en page contrôlée à l'écran.
+- **Tests lancés** : `.\tools\dev\tests.ps1` (PHP 1453 réussis / 0 échec, dont 6 nouveaux ; JS 10/10).
+- **À noter** : plusieurs offres collectées par Google sont marquées « Annonce expirée » sur leur site (parfois depuis 2021) ; elles restent affichées comme actives.
+
+---
+
 ## 13/12/2026 — Modèles Gris / Orange / Vert refaits, liste des CV sans excès de bleu, police unique
 
 - **Demandes** :

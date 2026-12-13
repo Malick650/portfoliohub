@@ -37,6 +37,14 @@ class JobSearchController extends Controller
         return response()->json(['success' => true, 'collect' => $c] + JobSearchEngine::search($q, $lieu, $pays, 1, (int) $request->user()->id));
     }
 
+    /** Détail d'une offre, avec la description complète lue sur la page d'origine si seul un extrait est connu. */
+    public function detail(Request $request, int $id): JsonResponse
+    {
+        $o = JobSearchEngine::detail($id, (int) $request->user()->id);
+
+        return $o ? response()->json(['success' => true, 'offer' => $o]) : response()->json(['success' => false], 404);
+    }
+
     public function saved(Request $request): JsonResponse
     {
         return response()->json(['success' => true, 'offers' => JobSearchEngine::saved((int) $request->user()->id)]);

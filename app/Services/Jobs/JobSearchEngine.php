@@ -211,6 +211,138 @@ class JobSearchEngine
             ->get(['o.*'])->map(fn ($r) => self::present($r, true))->all();
     }
 
+    /** En dessous de cette longueur (texte brut), la description est un simple extrait : on va chercher le texte complet. */
+    public const FULL_MIN = 700;
+
+    /**
+     * Détail d'une offre pour la fenêtre latérale. Les offres trouvées par Google ne gardent qu'un extrait de deux lignes,
+     * les flux RSS 280 caractères : à la première ouverture, la page d'origine est lue (adresses publiques uniquement,
+     * pf_safe_fetch) et la description complète est enregistrée pour les visiteurs suivants. Une page déjà essayée
+     * n'est pas relue avant 7 jours (repère en cache).
+     */
+    public static function detail(int $id, int $userId): ?array
+    {
+        if (! Schema::hasTable('job_offers')) {
+            return null;
+        }
+        $r = DB::table('job_offers')->where('id', $id)->first();
+        if (! $r) {
+            return null;
+        }
+        $plain = self::toText((string) $r->description);
+        $link = (string) $r->lien_source;
+        $key = 'ph_job_full_' . $id;
+        if (mb_strlen($plain) < self::FULL_MIN && preg_match('#^https?://#i', $link) && ! \Illuminate\Support\Facades\Cache::has($key)) {
+            \Illuminate\Support\Facades\Cache::put($key, 1, now()->addDays(7));
+            require_once app_path('Support/Legacy/jobs.php');
+            $res = jobsHttpGet($link);
+            $full = is_string($res['body'] ?? null) ? self::extractDescription(jobsToUtf8($res['body'])) : '';
+            if (mb_strlen($full) > mb_strlen($plain) + 60) {
+                DB::table('job_offers')->where('id', $id)->update(['description' => mb_substr($full, 0, 20000)]);
+                $r->description = mb_substr($full, 0, 20000);
+            }
+        }
+        $saved = Schema::hasTable('job_user_actions') && DB::table('job_user_actions')
+            ->where('user_id', $userId)->where('offer_id', $id)->where('statut', 'enregistre')->exists();
+
+        return self::present($r, $saved);
+    }
+
+    /**
+     * Texte complet d'une offre dans une page web : 1) données structurées JobPosting (JSON-LD), 2) bloc de description
+     * de la page (classes ou identifiants « description », « offre », « annonce », « entry-content »…, puis article, main),
+     * 3) méta-description. Rendu en texte brut avec ses paragraphes et ses puces.
+     */
+    public static function extractDescription(string $html): string
+    {
+        if (preg_match_all('#<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>#is', $html, $m)) {
+            foreach ($m[1] as $json) {
+                $d = json_decode(html_entity_decode(trim($json), ENT_QUOTES | ENT_HTML5, 'UTF-8'), true) ?? json_decode(trim($json), true);
+                $desc = self::jobPostingDescription($d);
+                if ($desc !== '' && mb_strlen($t = self::toText($desc)) >= 120) {
+                    return $t;
+                }
+            }
+        }
+        $best = '';
+        if (class_exists(\DOMDocument::class)) {
+            $dom = new \DOMDocument();
+            $prev = libxml_use_internal_errors(true);
+            $dom->loadHTML('<?xml encoding="UTF-8">' . preg_replace('#<meta\b[^>]*charset[^>]*>#i', '', $html), LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
+            libxml_clear_errors();
+            libxml_use_internal_errors($prev);
+            $xp = new \DOMXPath($dom);
+            foreach ($xp->query('//script|//style|//noscript|//nav|//header|//footer|//aside|//form|//iframe|//svg') ?: [] as $n) {
+                $n->parentNode?->removeChild($n);
+            }
+            $low = "translate(concat(@class,' ',@id),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+            $queries = [
+                "//*[contains($low,'description') or contains($low,'job-detail') or contains($low,'jobdetail') or contains($low,'offre') or contains($low,'annonce') or contains($low,'entry-content') or contains($low,'post-content') or contains($low,'job-content') or contains($low,'job_content')]",
+                '//article', '//main', '//body',
+            ];
+            foreach ($queries as $q) {
+                foreach ($xp->query($q) ?: [] as $n) {
+                    $t = self::toText($dom->saveHTML($n));
+                    if (mb_strlen($t) > mb_strlen($best) && mb_strlen($t) <= 20000) {
+                        $best = $t;
+                    }
+                }
+                if (mb_strlen($best) >= 300) {
+                    return $best;
+                }
+            }
+        }
+        if (preg_match('#<meta[^>]+(?:name|property)=["\'](?:og:)?description["\'][^>]+content=["\']([^"\']{80,})#i', $html, $mm)) {
+            $t = self::toText($mm[1]);
+
+            return mb_strlen($t) > mb_strlen($best) ? $t : $best;
+        }
+
+        return $best;
+    }
+
+    /** Description d'un objet JobPosting trouvé n'importe où dans un bloc JSON-LD (@graph, listes). */
+    private static function jobPostingDescription($d, int $depth = 0): string
+    {
+        if (! is_array($d) || $depth > 6) {
+            return '';
+        }
+        $type = $d['@type'] ?? '';
+        if ((is_string($type) && strcasecmp($type, 'JobPosting') === 0 || is_array($type) && in_array('JobPosting', $type, true)) && is_string($d['description'] ?? null)) {
+            return $d['description'];
+        }
+        foreach ($d as $v) {
+            if (is_array($v) && ($s = self::jobPostingDescription($v, $depth + 1)) !== '') {
+                return $s;
+            }
+        }
+
+        return '';
+    }
+
+    /** HTML (ou texte) → texte brut lisible : paragraphes, retours à la ligne, puces ; espaces et lignes vides réduits. */
+    public static function toText(string $html): string
+    {
+        $h = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $isHtml = $h !== strip_tags($h);
+        $h = preg_replace('#<li\b[^>]*>#i', "\n• ", $h);
+        $h = preg_replace('#<br\s*/?>#i', "\n", $h);
+        // Fin de paragraphe, de titre ou de liste : une ligne vide ; autres blocs (div, section…) : un simple retour à la ligne.
+        $h = preg_replace('#</(p|h[1-6]|ul|ol|table|blockquote)\s*>|<h[1-6]\b[^>]*>#i', "\n\x01\n", $h);
+        $h = preg_replace('#</?(p|div|section|article|ul|ol|tr|table|blockquote|dd|dt|header|main)\b[^>]*>#i', "\n", $h);
+        $t = html_entity_decode(strip_tags($h), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $t = preg_replace("/[ \t\x{00A0}]+/u", ' ', $t);
+        $t = preg_replace("/ *\n */", "\n", $t);
+        $t = preg_replace("/\n•\s*(?=\n)/u", '', $t);
+        if ($isHtml) {
+            $t = preg_replace("/\n+/", "\n", $t);
+            $t = preg_replace("/\n?\x01\n?/", "\n\n", $t);
+        }
+        $t = preg_replace("/\n{3,}/", "\n\n", $t);
+
+        return trim((string) $t);
+    }
+
     private static function present(object $r, bool $saved): array
     {
         $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string) $r->description)) ?? '');
@@ -219,7 +351,7 @@ class JobSearchEngine
         return [
             'id' => (int) $r->id, 'titre' => (string) $r->titre, 'employeur' => (string) ($r->employeur ?? ''),
             'lieu' => (string) ($r->lieu ?? ''), 'contrat' => (string) ($r->type_contrat ?? ''),
-            'resume' => mb_substr($desc, 0, 260), 'description' => mb_substr((string) $r->description, 0, 12000),
+            'resume' => mb_substr($desc, 0, 260), 'description' => mb_substr(self::toText((string) $r->description), 0, 12000),
             'logo' => preg_match('#^https://#', (string) ($r->logo ?? '')) ? (string) $r->logo : '',
             'lien' => preg_match('#^https?://#i', $link) ? $link : '', 'teletravail' => (int) ($r->teletravail ?? 0) === 1,
             'publie' => (string) ($r->date_publication ?: substr((string) $r->created_at, 0, 10)), 'saved' => $saved,
