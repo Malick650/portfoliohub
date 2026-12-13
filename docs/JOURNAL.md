@@ -20,6 +20,24 @@
 
 ---
 
+## 13/12/2026 — Sobriété (liste des CV, lettre, tableau de bord) ; Télécharger sans nouvel onglet ; Supprimer un CV
+
+- **Demande** : retirer les signes d'IA de la liste des CV, du formulaire de lettre et du tableau de bord ; enlever « Ouvrir en grand », le nom du modèle au-dessus des aperçus et le bandeau « Votre CV est publié ! » ; « Télécharger » sans nouvel onglet, avec la fenêtre « CV publié ! » et son lien ; « Supprimer » dans le menu ⋮ de « Mes CV ».
+- **Changements** :
+  - Sobriété, sur 13 feuilles et vues : gélules → 6 px, grands arrondis → 8 px, halos colorés → ombre neutre, plus de soulèvement au survol, plus de lettres serrées ni de majuscules ; encadré « Limite de CV atteinte » sur fond blanc. Les anneaux de focus sont gardés (accessibilité).
+  - Aperçus : nom du modèle (lettre et CV) et « Ouvrir en grand » masqués. Les éléments restent, cachés, car les scripts et les tests les lisent. Le bandeau « Votre CV est publié ! » n'est plus affiché (composant gardé).
+  - CV › Télécharger : plus de `window.open`. Après les contrôles serveur, la fenêtre « CV publié ! » s'affiche avec le lien public, « Copier le lien », « Voir mon CV en ligne » et « Télécharger en PDF ». Ce dernier bouton charge `/cv/<slug>?print=1` dans un cadre caché, qui ouvre la fenêtre d'impression.
+  - Lettre › Télécharger : enregistrement, puis fenêtre « Votre lettre est prête » avec « Télécharger en PDF », imprimé dans la page de la même façon.
+  - Supprimer un CV :
+    - nouvelle route `POST /api/utilisateur/cv/delete` (`CvService::delete`), avec les mêmes règles que la page Statistiques : formule payante, CV à soi, plus aucun collaborateur actif (les collaborateurs « fantômes » sont nettoyés) ;
+    - l'élément « Supprimer » (rouge, avec confirmation) n'apparaît que si la formule est payante (`data-can-del`).
+- **Fichiers** : feuilles `cv-list`, `letter-*`, `ph-sidebar`, `user-dashboard-mobile` ; vues `cv-editor`, `dashboard`, `lettres`, `partials/cv-list`, `partials/letter-editor` ; `studio.download.js`, `studio.savedialog.js`, `studio.list.js`, `letter-editor.js` ; `CvService`, `CvApiController`, `CvStudioBoot`, `routes/web.php` ; `tests/cv-studio/run.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1409 réussis / 0 échoué, JS 10/10. Nouveaux tests : suppression (formule gratuite, CV d'un autre, CV partagé, collaborateur fantôme, suppression réussie), téléchargement sans onglet. Site local : liste des CV, tableau de bord, lettres, fenêtre « Votre lettre est prête » sans onglet ouvert.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** :
+  - impression réelle du PDF (cadre caché) non déclenchée dans le navigateur intégré : à essayer sur un vrai navigateur ;
+  - « Supprimer » non essayé à l'écran (le compte de test est en formule gratuite) ; règles couvertes par les tests.
 ## 13/12/2026 — Formulaire CV comme cv.fr ; interface plus sobre (« signes d'IA » retirés)
 
 - **Demande** : corriger les signes qui trahissent un site fait par une IA ; formulaire CV aligné sur cv.fr.

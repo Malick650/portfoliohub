@@ -29,6 +29,7 @@ final class CvStudioBoot
                 'preview' => $base . '/api/utilisateur/cv/preview',
                 'rename' => $base . '/api/utilisateur/cv/rename',
                 'duplicate' => $base . '/api/utilisateur/cv/duplicate',
+            'delete' => $base . '/api/utilisateur/cv/delete',
                 'download' => $base . '/api/utilisateur/cv/download',   // lot B (D-036) : contrôles d'abonnement au téléchargement
                 'aiTranslate' => $base . '/api/utilisateur/cv/ai/translate',
                 'ui' => $base . '/api/utilisateur/cv/ui/{lang}',

@@ -364,9 +364,8 @@
   doc.addEventListener('visibilitychange', function () { if (doc.hidden) { flush(); } });
 
   /**
-   * « Télécharger » et « Ouvrir en grand » affichent la lettre ENREGISTRÉE. S'il reste des modifications, on les enregistre d'abord, puis on ouvre la page :
-   * l'utilisateur n'imprime jamais une version périmée. La fenêtre est ouverte tout de suite (un navigateur n'accepte pas d'ouvrir un onglet
-   * après une attente) puis dirigée vers la page une fois l'enregistrement terminé ; si l'enregistrement échoue, elle est refermée et le message d'échec reste affiché.
+   * « Télécharger » imprime la lettre ENREGISTRÉE : s'il reste des modifications, on les enregistre d'abord (whenSettled) ;
+   * si l'enregistrement échoue, rien ne s'ouvre et le message d'échec reste affiché.
    */
   function whenSettled(cb) {
     var n = 0;
@@ -379,21 +378,48 @@
       setTimeout(tick, 80);
     })();
   }
+  /**
+   * « Télécharger » : AUCUN nouvel onglet (comme le CV). Après l'enregistrement, une fenêtre « Votre lettre est prête » s'affiche ;
+   * « Télécharger en PDF » charge la page d'impression dans un cadre caché, qui ouvre elle-même « Enregistrer en PDF ».
+   */
+  function printInPage(href) {
+    var old = doc.getElementById('lePrintFrame');
+    if (old) { old.parentNode.removeChild(old); }
+    var f = el('iframe', { id: 'lePrintFrame', title: 'Impression de la lettre', 'aria-hidden': 'true', tabindex: '-1',
+      style: 'position:fixed;right:0;bottom:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;z-index:-1' });
+    f.src = href;
+    doc.body.appendChild(f);
+    toast('Préparation du PDF… la fenêtre d’impression va s’ouvrir.', 'success');
+  }
+  function readyDialog(href) {
+    var ov = el('div', { class: 'le-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Votre lettre est prête' });
+    function close() { if (ov.parentNode) { ov.parentNode.removeChild(ov); } doc.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape') { close(); } }
+    var x = el('button', { type: 'button', class: 'le-btn', 'aria-label': 'Fermer', text: '✕' });
+    var later = el('button', { type: 'button', class: 'le-btn', text: 'Fermer et continuer à éditer' });
+    var go = el('button', { type: 'button', class: 'le-cta le-cta--dl', text: 'Télécharger en PDF' });
+    x.addEventListener('click', close); later.addEventListener('click', close);
+    go.addEventListener('click', function () { close(); printInPage(href); });
+    ov.addEventListener('click', function (e) { if (e.target === ov) { close(); } });
+    ov.appendChild(el('div', { class: 'le-dlg le-dlg--sm' }, [
+      el('div', { class: 'le-dlg-h' }, [el('h2', { text: 'Votre lettre est prête' }), x]),
+      el('div', { class: 'le-dlg-b' }, [el('p', { text: 'Votre lettre est enregistrée. Téléchargez-la en PDF : dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».' })]),
+      el('div', { class: 'le-dlg-f' }, [later, go])
+    ]));
+    doc.body.appendChild(ov);
+    doc.addEventListener('keydown', onKey);
+    setTimeout(function () { go.focus(); }, 30);
+  }
   ['lePrint', 'lePrint2', 'lePrevOpen'].forEach(function (id) {
     var a = doc.getElementById(id);
     if (!a) { return; }
     a.addEventListener('click', function (e) {
-      if (RO || (!dirty && !saving)) { return; }         // rien à enregistrer : le lien s'ouvre normalement
       e.preventDefault();
-      var href = a.getAttribute('href'), w = null;
-      try { w = window.open('', '_blank'); if (w) { w.opener = null; } } catch (x) { w = null; }
-      whenSettled(function (okSaved) {
-        if (!okSaved) { if (w) { w.close(); } return; }
-        if (w) { w.location.href = href; } else { window.open(href, '_blank'); }
-      });
+      var href = a.getAttribute('href');
+      if (id === 'lePrevOpen') { href = href.replace(/\/preview$/, '/print'); }
+      whenSettled(function (okSaved) { if (okSaved) { readyDialog(href); } });
     });
   });
-
   /* ───────────────────────────── aperçu en direct (deux iframes échangées) ───────────────────────────── */
   var frameA = $('#lePrevA'), frameB = $('#lePrevB'), front = frameA, back = frameB, prevErr = $('#lePrevErr');
   var pvTimer = null, pvSeq = 0, pvCtl = null;

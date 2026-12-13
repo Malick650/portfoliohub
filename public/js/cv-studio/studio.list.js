@@ -13,7 +13,8 @@
  *   Les écouteurs sont DÉLÉGUÉS sur document : la zone data-live="cvCarousel" est remplacée par le rafraîchissement en direct (app/Support/Legacy/ph_live.js)
  *   — des écouteurs posés sur les boutons seraient perdus. Après chaque remplacement (événement `live:updated`) on ré-applique l'état du sélecteur.
  *   Menu ⋮ : un seul élément, construit ici et posé dans <body> (il survit aux remplacements) ; menu flottant sur ordinateur, feuille du bas ≤ 640 px.
- *   Renommer : POST urls.rename · Dupliquer : POST urls.duplicate (les deux existaient déjà pour l'éditeur) · Partager : window.openCollabModal (page).
+ *   Renommer : POST urls.rename · Dupliquer : POST urls.duplicate · Supprimer : POST urls.delete (formule payante, CV à soi, plus partagé :
+ *   CvService::delete, mêmes règles que la page Statistiques ; l'élément n'apparaît que si data-can-del="1") · Partager : window.openCollabModal (page).
  *
  * API (Studio.list) : mode()  setMode(m)  apply(m)  closeMenu()
  */
@@ -58,7 +59,8 @@ PHCvStudio.define('list', function (Studio) {
       edit: li.getAttribute('data-edit') || '',
       view: li.getAttribute('data-view') || '',
       shared: li.getAttribute('data-shared') === '1',
-      canDup: li.getAttribute('data-can-dup') === '1'
+      canDup: li.getAttribute('data-can-dup') === '1',
+      canDel: li.getAttribute('data-can-del') === '1'
     };
   }
 
@@ -92,13 +94,32 @@ PHCvStudio.define('list', function (Studio) {
       .then(function () { busy = false; });
   }
 
+  /** « Supprimer » : visible seulement si le serveur l'autorise (formule payante, CV à soi) ; il revérifie tout (partage compris). */
+  function remove(d) {
+    if (busy || !urls['delete']) { return; }
+    var ask = Studio.dialog && Studio.dialog.confirm
+      ? Studio.dialog.confirm({ title: U.tr('Supprimer ce CV ?'), text: U.tr('« {0} » sera supprimé définitivement, avec son lien public. Cette action est irréversible.', [d.name || 'CV']), ok: U.tr('Supprimer') })
+      : Promise.resolve(window.confirm(U.tr('Supprimer ce CV définitivement ?')));
+    ask.then(function (yes) {
+      if (!yes) { return; }
+      busy = true;
+      return U.postJson(urls['delete'], { cv_id: d.id }).then(function (r) {
+        if (!r || !r.success) { throw new Error((r && r.message) || U.tr('Échec')); }
+        U.toast(U.tr('CV supprimé.'), 'success');
+        refreshList();
+      }).catch(function (e) { U.toast(e.message || U.tr('Échec'), 'error'); })
+        .then(function () { busy = false; });
+    });
+  }
+
   /* ───────────────────────────── menu ⋮ ───────────────────────────── */
   var ICON = {
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/>',
     eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
     type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
-    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>'
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>'
   };
   function svg(name) {
     return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICON[name] + '</svg>';
@@ -121,7 +142,7 @@ PHCvStudio.define('list', function (Studio) {
       if (!d) { return; }
       var k = b.getAttribute('data-mi');
       if (k === 'edit') { edit(d); } else if (k === 'view') { preview(d); } else if (k === 'share') { share(d); }
-      else if (k === 'rename') { openRename(d); } else if (k === 'duplicate') { duplicate(d); }
+      else if (k === 'rename') { openRename(d); } else if (k === 'duplicate') { duplicate(d); } else if (k === 'delete') { remove(d); }
     });
     menu.addEventListener('keydown', function (e) {
       var items = U.$$('[data-mi]:not([aria-disabled="true"])', menu), i = items.indexOf(doc.activeElement);
@@ -141,6 +162,7 @@ PHCvStudio.define('list', function (Studio) {
       l.push(['share', 'Partager', 'share']);
       l.push(['rename', 'Renommer', 'type']);
       if (d.canDup) { l.push(['duplicate', 'Dupliquer', 'copy']); }
+      if (d.canDel) { l.push(['delete', 'Supprimer', 'trash']); }
     }
     return l;
   }
