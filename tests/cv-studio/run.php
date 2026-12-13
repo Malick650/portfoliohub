@@ -2171,7 +2171,8 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
         ok(str_contains((string) file_get_contents($root . '/' . $pf), '@media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px'),
             "popups « modèle non disponible » / « enregistré » : fenêtre centrée, boutons sur une ligne sur ordinateur ($pf)");
     }
-    ok(str_contains((string) file_get_contents($root . '/app/Legacy/pub_accueil.php'), '@media (min-width: 641px) { .home-job-modal-actions { flex-direction: row; }'), 'popup d\'offre de l\'accueil : boutons sur une ligne sur ordinateur');
+    // (13/12/2026) La fenêtre « Connecte-toi pour postuler » de l'accueil a disparu : les offres s'ouvrent sans compte (carrousel, voir plus bas).
+    ok(! str_contains((string) file_get_contents($root . '/app/Legacy/pub_accueil.php'), 'home-job-modal'), 'accueil : plus de fenêtre « Connecte-toi pour postuler »');
     // Publications LinkedIn / Facebook enrichies : auteur, intitulé, lieu, extraits ; fiche (contrat, date limite, contacts)
     eq(array_slice($E::socialFields(['title' => 'Acme SARL hiring Comptable confirmé in Cotonou, Littoral | LinkedIn', 'link' => 'https://www.linkedin.com/jobs/view/1'], 'LinkedIn'), 0, 3),
         ['Comptable confirmé', 'Acme SARL', 'Cotonou, Littoral'], 'LinkedIn « X hiring Y in Z » : entreprise, intitulé et lieu séparés');
@@ -2351,6 +2352,17 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains($cvl, 'BLEU DOSÉ') && str_contains($cvl, '.cvl .cvl-act-edit.phb--primary { background: #eef1ff') && str_contains($cvl, 'body.cvl-mode-rows .cvl-act-edit { display: inline-flex !important'), 'liste des CV : bleu plein réservé à « Nouveau CV », « Modifier » en bleu pâle et toujours visible sur téléphone');
     $llp = (string) file_get_contents($root . '/resources/views/user/partials/letter-list.php');
     ok(str_contains($llp, 'cvl-act-edit') && str_contains($llp, 'cvl-act-view') && str_contains($llp, 'cvl-act-share') && str_contains($llp, 'cvl-act-more') && substr_count($llp, 'data-ll-act="new"') === 2 && str_contains((string) file_get_contents($root . '/public/js/letter/letter-list.js'), "var MODES = ['cards', 'tiles', 'rows']"), 'liste des lettres : mêmes boutons et même place que les CV (Modifier · Voir · Partager · ⋮), trois présentations');
+
+    // Accueil (13/12/2026) : lien « Accueil » dans le menu, vitrine d'offres en carrousel réservée aux vraies offres
+    $nav = require $root . '/config/ph_nav.php';
+    ok(($nav['items']['accueil']['href'] ?? '') === '/' && isset($nav['icons']['home']) && ($nav['items']['accueil']['match'] ?? null) === [], 'menu : « Accueil » ramène à la page d\'accueil (jamais marqué actif)');
+    $E = \App\Services\Jobs\JobSearchEngine::class;
+    ok(! $E::clearlyAnOffer('ville de seme') && ! $E::clearlyAnOffer('Rendez-vous avec le Porte') && ! $E::clearlyAnOffer('Référentiel général de gestion des archives (RéGGA)')
+        && ! $E::clearlyAnOffer("ministère de l'enseignement supérieur", '', 'bourse')
+        && $E::clearlyAnOffer("Recrutement D'un Community Manager") && $E::clearlyAnOffer('Bourse chinoise 2027-2028') && $E::clearlyAnOffer('Comptable senior')
+        && $E::clearlyAnOffer('Gestion administrative', 'CDI'), 'accueil : seules les vraies offres sont montrées (pages ramassées par la recherche écartées)');
+    $acc = (string) file_get_contents($root . '/app/Legacy/pub_accueil.php');
+    ok(str_contains($acc, 'clearlyAnOffer(') && str_contains($acc, 'id="homeJobsTrack"') && str_contains($acc, 'scroll-snap-type: x mandatory') && str_contains($acc, 'home-job-res') && str_contains($acc, 'home-jobs-nav--next') && ! str_contains($acc, 'openHomeJobModal'), 'accueil : offres en carrousel, cartes comme la page Offres (logo, intitulé, employeur, extrait, lieu, date)');
     $cvs = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($cvs, 'body.cv-editor-mode .cv-mp-models{background:var(--grad'), 'formulaire du CV sur téléphone : « Modèles » en bleu comme « Voir le CV »');
     $imp = (string) file_get_contents($root . '/public/js/cv-studio/studio.importer.js');

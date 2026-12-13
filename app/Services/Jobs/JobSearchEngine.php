@@ -1170,6 +1170,28 @@ class JobSearchEngine
             . '|appels? d offres?|candidature spontanee|candidatures spontanees|vivier|foire|listes? des|les entreprises qui|voir les|beneficiaires|resultats? (de la|des|du)|procedure d\w*|communiques? de|admis|laureats|selectionnes)\b/', $t);
     }
 
+    /**
+     * Intitulé qui se lit sans hésitation comme une offre (vitrine de la page d'accueil, 13/12/2026) : un mot de recrutement,
+     * un métier, un contrat, un stage ou une bourse. Écarte les pages ramassées par la recherche qui n'en sont pas
+     * (« Référentiel général de gestion des archives », « Rendez-vous avec le Porte… », « ville de seme »).
+     */
+    public static function clearlyAnOffer(string $title, string $contrat = '', string $categorie = ''): bool
+    {
+        $t = self::norm($title);
+        if (mb_strlen($t) < 12 || self::notAnOffer($title)) {
+            return false;
+        }
+        // La catégorie seule ne suffit pas (« ministère de l'enseignement supérieur » classé Bourse n'est pas une offre) : le contrat, si.
+        if (trim($contrat) !== '') {
+            return true;
+        }
+
+        return (bool) preg_match('/\b(recrut\w*|appels? a candidature\w*|fellowships?|offres? d emploi|poste|postes|emploi|h f|f h|cdi|cdd|stages?|stagiaires?|alternan\w*|bourses?|scholarships?|internships?|hiring|vacanc\w*|job|jobs'
+            . '|assistant\w*|charge\w* d\w*|chef|responsable\w*|directeur\w*|directrice\w*|technicien\w*|ingenieur\w*|comptable\w*|chauffeur\w*|consultant\w*|agent\w*|manager\w*|gestionnaire\w*'
+            . '|developpeur\w*|commercia\w*|conseiller\w*|coordinat\w*|secretaire\w*|caissier\w*|infirmier\w*|medecin\w*|enseignant\w*|professeur\w*|formateur\w*|juriste\w*|auditeur\w*'
+            . '|analyste\w*|specialiste\w*|expert\w*|officer|specialist|engineer|developer|accountant|driver|nurse|teacher|coordinator|associate|community manager|vendeu\w*|magasinier\w*|logisticien\w*)\b/', $t);
+    }
+
     /** Enregistre un résultat de recherche Google (titre, lien, extrait) comme offre, une seule fois. */
     private static function insertOrganic(array $res, string $pays, string $lieu, string $origine, string $employeur): bool
     {
