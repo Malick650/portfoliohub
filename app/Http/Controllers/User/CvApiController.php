@@ -56,6 +56,14 @@ class CvApiController extends Controller
     }
 
     /** « Dupliquer » : copie complète d'un CV du propriétaire (mêmes quotas que la création). */
+    /** « Supprimer » (menu ⋮ de « Mes CV ») : mêmes règles que la page Statistiques, voir CvService::delete. */
+    public function delete(Request $request, CvService $service)
+    {
+        $data = $request->json()->all();
+
+        return response()->json($service->delete($request->user(), (int) ($data['cv_id'] ?? 0)));
+    }
+
     public function duplicate(Request $request, CvService $service)
     {
         $data = $request->json()->all();

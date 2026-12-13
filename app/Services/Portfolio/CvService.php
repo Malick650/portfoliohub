@@ -344,6 +344,30 @@ class CvService
         return ['success' => true, 'cv_id' => $copy->id, 'slug' => $slug];
     }
 
+    /**
+     * « Supprimer » : mêmes règles que la page Statistiques (app/Legacy/stats.php, action delete_cv) :
+     *   formule PAYANTE (prix > 0), propriétaire du CV, et plus aucun collaborateur actif (sinon on casserait leur accès sans prévenir).
+     * Les collaborateurs « fantômes » (compte supprimé) sont d'abord nettoyés. Les fichiers (photo) restent : public/uploads n'est jamais vidé.
+     */
+    public function delete(User $actor, int $cvId): array
+    {
+        if ($this->plans->forUser($actor)->price <= 0) {
+            return ['success' => false, 'message' => 'La suppression d’un CV est réservée aux formules payantes.'];
+        }
+        $cv = Cv::whereKey($cvId)->where('user_id', $actor->id)->first();
+        if (! $cv) {
+            return ['success' => false, 'message' => 'CV introuvable.'];
+        }
+        Collaborateur::where(['item_type' => 'cv', 'item_id' => $cv->id])->whereNotIn('user_id', User::query()->select('id'))->delete();
+        if (Collaborateur::where(['item_type' => 'cv', 'item_id' => $cv->id])->exists()) {
+            return ['success' => false, 'shared' => true,
+                'message' => 'Ce CV est encore partagé : retirez d’abord l’accès des personnes avec qui vous l’avez partagé (Partager), puis supprimez-le.'];
+        }
+        $cv->delete();
+
+        return ['success' => true];
+    }
+
     /** « mon-cv » → « mon-cv-copie », « mon-cv-copie-2 »… jusqu'à trouver un lien libre. */
     private function uniqueSlug(string $base): string
     {

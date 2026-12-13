@@ -142,7 +142,7 @@ $__langCode = strtoupper((string) $L['langue']);
             <button type="button" class="le-btn le-ico" id="leMore" data-menu="top" aria-haspopup="menu" aria-expanded="false" title="Plus d’actions" aria-label="Plus d’actions"><?= $__svg('more', 18) ?></button>
             <?php if (! $ro): ?>
             <?php endif; ?>
-            <a class="le-btn le-dl" id="lePrint" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print" target="_blank" rel="noopener" title="Ouvre la lettre prête à imprimer : choisissez « Enregistrer au format PDF »"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
+            <a class="le-btn le-dl" id="lePrint" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print" title="Ouvre la lettre prête à imprimer : choisissez « Enregistrer au format PDF »"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
         </div>
     </header>
 
@@ -275,7 +275,7 @@ $__langCode = strtoupper((string) $L['langue']);
                     </div>
                 </section>
 
-                <a class="le-cta le-cta--dl" id="lePrint2" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print" target="_blank" rel="noopener"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
+                <a class="le-cta le-cta--dl" id="lePrint2" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
             </div>
         </div>
 
@@ -283,8 +283,8 @@ $__langCode = strtoupper((string) $L['langue']);
         <aside class="le-preview" id="lePreview" role="tabpanel" aria-label="Aperçu de la lettre">
             <div class="le-prev-top">
                 <button type="button" class="le-btn le-prev-back" id="lePrevBack"><?= $__svg('back', 18) ?><span>Modifier</span></button>
-                <span class="le-pill" id="lePill"><?= $__e($letterTemplates[$tplKey]['name']) ?></span>
-                <a class="le-prev-open" id="lePrevOpen" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/preview" target="_blank" rel="noopener"><?= $__svg('ext', 14) ?><span>Ouvrir en grand</span></a>
+                <span class="le-pill" id="lePill" hidden><?= $__e($letterTemplates[$tplKey]['name']) ?></span>
+                <a class="le-prev-open" id="lePrevOpen" hidden href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/preview" target="_blank" rel="noopener"><?= $__svg('ext', 14) ?><span>Ouvrir en grand</span></a>
             </div>
             <div class="le-stage" id="leStage">
                 <iframe class="le-frame is-front" id="lePrevA" title="Aperçu de la lettre" srcdoc="<?= $__e($previewHtml ?? '') ?>"></iframe>

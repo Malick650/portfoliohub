@@ -10,7 +10,9 @@
  *   • sinon           enregistré, pas encore publié → « CV enregistré ! » + [Payer pour publier mon CV]
  *
  * API (Studio.savedialog)
- *   show({ url, payUrl, published, templateChanged })   url = adresse publique du CV, payUrl = page de paiement
+ *   show({ url, payUrl, published, templateChanged, printUrl })   url = adresse publique du CV, payUrl = page de paiement,
+ *        printUrl = page d'impression (« Télécharger ») : bouton « Télécharger en PDF », imprimé DANS la page (cadre caché), sans nouvel onglet
+ *   printInPage(url)   charge la page d'impression dans un cadre caché ; elle lance elle-même la fenêtre « Enregistrer en PDF »
  *
  * Textes : écrits en français ; le module « i18n » les traduit tout seul (observateur du DOM), voir config/cv_studio_ui.php.
  *
@@ -53,6 +55,19 @@ PHCvStudio.define('savedialog', function (Studio) {
     try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     ta.remove();
     return ok;
+  }
+
+  /** Impression sans nouvel onglet : la page publique « ?print=1 » se charge dans un cadre caché et s'imprime elle-même. */
+  function printInPage(u) {
+    u = safeUrl(u);
+    if (!u) { return; }
+    var old = document.getElementById('cvPrintFrame');
+    if (old) { old.remove(); }
+    var f = U.el('iframe', { id: 'cvPrintFrame', title: 'Impression du CV', 'aria-hidden': 'true', tabindex: '-1',
+      style: 'position:fixed;right:0;bottom:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;z-index:-1' });
+    f.src = u;
+    document.body.appendChild(f);
+    U.toast('Préparation du PDF… la fenêtre d’impression va s’ouvrir.', 'success');
   }
 
   function show(opts) {
@@ -122,10 +137,16 @@ PHCvStudio.define('savedialog', function (Studio) {
       main = U.el('a', { class: 'cvai-btn cvai-primary', href: primary.href, html: primary.icon + '<span></span>' });
       main.lastChild.textContent = primary.label;
     }
+    if (main && opts.printUrl && safeUrl(opts.printUrl)) {        // « Télécharger » : voir en ligne (secondaire) + PDF (principal)
+      main.className = 'cvai-btn';
+      d.actions.appendChild(main);
+      main = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary' }, [U.el('span', { text: 'Télécharger en PDF' })]);
+      main.addEventListener('click', function () { d.close(); printInPage(opts.printUrl); });
+    }
     if (main) { d.actions.appendChild(main); }
     setTimeout(function () { (main || close).focus(); }, 30);
     return d;
   }
 
-  return { show: show, safeUrl: safeUrl };
+  return { show: show, safeUrl: safeUrl, printInPage: printInPage };
 });

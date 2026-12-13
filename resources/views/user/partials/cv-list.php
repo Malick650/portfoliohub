@@ -105,7 +105,7 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
       $__view = ($__pub && $__slug !== '') ? $__b . '/cv/' . rawurlencode($__slug) : $__b . '/utilisateur/cv/' . $__id . '/preview';
       $__dt = $__date($__r);
   ?>
-  <li class="cvl-item<?= $__id === $__cvId ? ' is-current' : '' ?>" data-cv-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-edit="<?= $__blocked ? '' : $__e($__edit) ?>" data-view="<?= $__e($__view) ?>" data-can-dup="<?= empty($cv_limit_reached) ? '1' : '0' ?>">
+  <li class="cvl-item<?= $__id === $__cvId ? ' is-current' : '' ?>" data-cv-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-edit="<?= $__blocked ? '' : $__e($__edit) ?>" data-view="<?= $__e($__view) ?>" data-can-dup="<?= empty($cv_limit_reached) ? '1' : '0' ?>" data-can-del="<?= ((float) ($user_plan_prix ?? 0)) > 0 ? '1' : '0' ?>">
    <div class="cvl-media">
     <span class="cvl-sheet" aria-hidden="true">
      <span class="cvl-sheet-band"><?php if ($__ph): ?><img src="<?= $__e($__ph) ?>" alt="" loading="lazy" decoding="async"><?php endif; ?></span>

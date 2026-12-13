@@ -54,7 +54,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 input, textarea, select { font-family: inherit; -webkit-appearance: none; appearance: none; max-width:100%; }
 img { max-width: 100%; }
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-thumb { background: rgba(23,61,255,.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(23,61,255,.2); border-radius:10px; }
 
 /* 
  SIDEBAR (identique dashboard)
@@ -125,7 +125,7 @@ img { max-width: 100%; }
 .topbar-breadcrumb { font-size: .72rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
- width: 40px; height: 40px; border-radius: 11px;
+ width: 40px; height: 40px; border-radius:11px;
  background: var(--bg-card); border: 1px solid rgba(23,61,255,.12);
  display: flex; align-items: center; justify-content: center;
  color: var(--text-2); transition: var(--transition);
@@ -133,27 +133,27 @@ img { max-width: 100%; }
 }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color: var(--accent); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:6px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .btn-save-topbar {
  display: inline-flex; align-items: center; gap: 7px;
- padding: 10px 20px; border-radius: 50px;
+ padding: 10px 20px; border-radius:6px;
  background: var(--grad); color: #fff;
  font-weight: 600; font-size: .85rem;
- transition: var(--transition); box-shadow: 0 4px 14px rgba(23,61,255,.3);
+ transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08);
  text-decoration: none; white-space: nowrap; cursor: pointer; border: none; touch-action: manipulation;
 }
-.btn-save-topbar:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(23,61,255,.4); }
+.btn-save-topbar:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-save-topbar svg { width: 14px; height: 14px; }
 /* Lot B (D-036) : le CV s'enregistre tout seul : plus de bouton « Enregistrer » (barre du haut, téléphone, bas du formulaire). */
 #btnSaveTop, #btnSaveTopIcon, .form-actions .btn-save { display: none !important; }
 .btn-save-topbar-icon {
- display: none; width: 40px; height: 40px; border-radius: 50%;
+ display: none; width: 40px; height: 40px; border-radius:50%;
  background: var(--grad); color: #fff;
  align-items: center; justify-content: center;
- box-shadow: 0 4px 14px rgba(23,61,255,.3); cursor: pointer;
+ box-shadow:0 1px 2px rgba(16,24,40,.08); cursor: pointer;
  flex-shrink: 0; transition: var(--transition); border: none; touch-action: manipulation;
 }
-.btn-save-topbar-icon:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(23,61,255,.4); }
+.btn-save-topbar-icon:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-save-topbar-icon svg { width: 18px; height: 18px; }
 
 
@@ -177,37 +177,37 @@ img { max-width: 100%; }
 .plan-alert {
  display: flex; align-items: center; gap: 12px;
  background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.2);
- border-radius: var(--radius); padding: 14px 18px; margin-bottom: 22px;
+ border-radius:var(--radius); padding: 14px 18px; margin-bottom: 22px;
  font-size: .875rem; color: #92400e;
 }
 .plan-alert svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--orange); }
 .plan-alert a { color: var(--orange); font-weight: 600; text-decoration: underline; margin-left: 2px; }
 
-.limit-hero{display:flex;gap:18px;align-items:flex-start;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.22);border-radius:var(--radius,14px);padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
-.limit-hero-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:rgba(220,38,38,.12);display:flex;align-items:center;justify-content:center;color:#dc2626}
+.limit-hero{display:flex;gap:18px;align-items:flex-start;background:#fff;border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:8px;padding:22px 24px;margin-bottom:22px;max-width:100%;box-sizing:border-box;overflow:hidden}
+.limit-hero-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;color:#dc2626}
 .limit-hero-icon svg{width:22px;height:22px}
 .limit-hero-body{min-width:0;flex:1}
-.limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:650;color:#7f1d1d}
-.limit-hero-text{margin:0 0 8px;font-size:.85rem;line-height:1.5;color:#4a1414;word-break:break-word}
-.limit-hero-sub{color:#7f1d1d;opacity:.85}
-.limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;box-shadow:0 4px 14px rgba(220,38,38,.3)}
-.limit-hero-cta:hover{box-shadow:0 6px 18px rgba(220,38,38,.4)}
+.limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:650;color:#111827}
+.limit-hero-text{margin:0 0 8px;font-size:.85rem;line-height:1.5;color:#374151;word-break:break-word}
+.limit-hero-sub{color:#6b7280}
+.limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:6px;text-decoration:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.limit-hero-cta:hover{box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .limit-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 .limit-hero-actions .limit-hero-cta{margin-top:0}
-.limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:50px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
+.limit-hero-cta-outline{display:inline-block;background:transparent;color:#dc2626 !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:6px;text-decoration:none;border:1.5px solid rgba(220,38,38,.4)}
 .limit-hero-cta-outline:hover{background:rgba(220,38,38,.06)}
 .limit-hero.warn{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.28)}
 .limit-hero.warn .limit-hero-icon{background:rgba(245,158,11,.15);color:#b45309}
 .limit-hero.warn .limit-hero-title{color:#92400e}
 .limit-hero.warn .limit-hero-text{color:#6b3d0a}
-.limit-hero.warn .limit-hero-cta{background:#d97706;box-shadow:0 4px 14px rgba(217,119,6,.3)}
+.limit-hero.warn .limit-hero-cta{background:#d97706;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 @media(max-width:600px){.limit-hero{flex-direction:column;padding:18px 16px;gap:12px}.limit-hero-icon{width:38px;height:38px}.limit-hero-cta,.limit-hero-cta-outline{width:100%;text-align:center;box-sizing:border-box}.limit-hero-actions{flex-direction:column}}
 
 .pub-banner {
  display: flex; align-items: center; gap: 12px;
  background: rgba(17,153,142,.1);
  border: 1.5px solid rgba(17,153,142,.2);
- border-radius: var(--radius); padding: 16px 20px; margin-bottom: 22px;
+ border-radius:var(--radius); padding: 16px 20px; margin-bottom: 22px;
 }
 .pub-banner svg { width: 22px; height: 22px; stroke: #11998e; fill: none; stroke-width: 2; flex-shrink: 0; }
 .pub-banner-text { flex: 1; font-size: .88rem; color: var(--text); font-weight: 600; }
@@ -222,16 +222,16 @@ img { max-width: 100%; }
 
 .btn-sm {
  display: inline-flex; align-items: center; gap: 6px;
- padding: 8px 16px; border-radius: 50px;
+ padding: 8px 16px; border-radius:6px;
  font-size: .8rem; font-weight: 600;
  transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap;
 }
-.btn-sm.primary { background: var(--grad); color: #fff; box-shadow: 0 3px 10px rgba(23,61,255,.3); }
-.btn-sm.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(23,61,255,.4); }
+.btn-sm.primary { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.btn-sm.primary:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
 .btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
 .btn-sm.danger { background: #dc2626; color: #fff; }
-.btn-sm.danger:hover { background: #b91c1c; transform: translateY(-1px); }
+.btn-sm.danger:hover { background: #b91c1c; transform:none; }
 .btn-sm svg { width: 13px; height: 13px; }
 
 /* Liste « Mes CV » et fenêtre « Partager » : public/css/cv-list.css (composant resources/views/user/partials/cv-list.php). */
@@ -242,7 +242,7 @@ img { max-width: 100%; }
  */
 .panel {
  background: var(--bg-card); border: 1px solid var(--border-card);
- border-radius: var(--radius-lg); padding: 24px; margin-bottom: 20px;
+ border-radius:var(--radius-lg); padding: 24px; margin-bottom: 20px;
  max-width: 100%; overflow-x: hidden; box-sizing: border-box; width: 100%;
 }
 .panel-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
@@ -262,6 +262,7 @@ img { max-width: 100%; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; min-width: 0; }
 /* Champs facultatifs repliés en boutons « + Libellé » (comme cv.fr) : public/js/cv-optional-fields.js */
 [data-cvopt][hidden]{display:none!important}
+#cvPrevTplName[hidden]{display:none!important}  /* nom du modèle retiré au-dessus de l'aperçu */
 .form-row:not(:has(> .form-group:not([hidden]))){display:none}
 .cvopt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.cvopt-chips:empty{display:none}
 .cvopt-chip{border:1px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text-2,#374151);border-radius:6px;padding:6px 10px;font:500 .8rem/1.2 inherit;cursor:pointer}
@@ -271,14 +272,14 @@ img { max-width: 100%; }
 .form-label svg { width: 13px; height: 13px; color: var(--accent); }
 .req {
   color: #b91c1c; margin-left: 6px; font-size: .62rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: .04em;
+  text-transform:none; letter-spacing: .04em;
   background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.3);
-  border-radius: 4px; padding: 1px 6px; vertical-align: middle;
+  border-radius:4px; padding: 1px 6px; vertical-align: middle;
 }
 .form-input, .form-textarea, .form-select {
  width: 100%; padding: 11px 14px;
  background: var(--bg); border: 1.5px solid rgba(0,0,0,.08);
- border-radius: var(--radius-sm); font-size: .875rem; color: var(--text);
+ border-radius:var(--radius-sm); font-size: .875rem; color: var(--text);
  outline: none; transition: var(--transition); font-family: var(--font-body);
  max-width: 100%; box-sizing: border-box; min-width: 0;
 }
@@ -295,7 +296,7 @@ img { max-width: 100%; }
 .dynamic-section { margin-bottom: 8px; }
 .dyn-item {
  background: var(--bg); border: 1px solid var(--border-card);
- border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+ border-radius:var(--radius); padding: 16px; margin-bottom: 10px;
  position: relative; transition: var(--transition);
  max-width: 100%; width: 100%; box-sizing: border-box; overflow-x: hidden;
 }
@@ -305,7 +306,7 @@ img { max-width: 100%; }
 /* Pastille numérotée masquée (lot A, 12/12/2026) : le titre « Expérience 2 » porte déjà le numéro, la pastille le répétait. */
 .dyn-item-num { display: none !important; }
 .btn-dyn-remove {
- width: 34px; height: 34px; flex: 0 0 auto; border-radius: 9px; background: rgba(239,68,68,.08);
+ width: 34px; height: 34px; flex: 0 0 auto; border-radius:9px; background: rgba(239,68,68,.08);
  display: flex; align-items: center; justify-content: center; color: #dc2626;
  transition: var(--transition); cursor: pointer; border: none;
 }
@@ -314,7 +315,7 @@ img { max-width: 100%; }
 .btn-dyn-remove svg { width: 17px; height: 17px; }
 @media (max-width: 768px) { .btn-dyn-remove { width: 40px; height: 40px; } .btn-dyn-remove svg { width: 19px; height: 19px; } }
 .btn-add-dyn {
- display: flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 50px;
+ display: flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius:6px;
  border: 2px dashed rgba(23,61,255,.3); color: var(--accent);
  font-size: .8rem; font-weight: 600; background: transparent; transition: var(--transition);
  width: 100%; justify-content: center; margin-top: 6px; cursor: pointer;
@@ -328,8 +329,8 @@ img { max-width: 100%; }
 .dyn-drag-handle:hover{background:rgba(23,61,255,.14);color:var(--primary)}
 .dyn-drag-handle:active{cursor:grabbing}
 .dyn-drag-handle svg{width:14px;height:14px;pointer-events:none}
-.dyn-move-btn{width:24px;height:24px;border-radius:7px;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:var(--transition);flex-shrink:0;padding:0;box-shadow:0 2px 6px rgba(23,61,255,.35)}
-.dyn-move-btn:hover{background:var(--accent-2);transform:translateY(-1px);box-shadow:0 4px 10px rgba(23,61,255,.45)}
+.dyn-move-btn{width:24px;height:24px;border-radius:7px;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:var(--transition);flex-shrink:0;padding:0;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.dyn-move-btn:hover{background:var(--accent-2);transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .dyn-move-btn:active{transform:scale(.92)}
 .dyn-move-btn svg{pointer-events:none;stroke:#fff}
 .dyn-move-btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
@@ -347,7 +348,7 @@ img { max-width: 100%; }
    .level-btn.active restent le « contrat » lu par la collecte des données (voir collectDynItem). */
 .level-group { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .level-btn {
- padding: 4px 11px; border-radius: 50px; font-size: .72rem; font-weight: 600;
+ padding: 4px 11px; border-radius:6px; font-size: .72rem; font-weight: 600;
  border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2);
  cursor: pointer; transition: var(--transition);
 }
@@ -355,25 +356,25 @@ img { max-width: 100%; }
 .lvl { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 2px; }
 .lvl .level-group.lvl-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 .lvl-track .level-btn {
- height: 42px; padding: 0; border-radius: 10px; font-size: .92rem; font-weight: 650; line-height: 1;
+ height: 42px; padding: 0; border-radius:10px; font-size: .92rem; font-weight: 650; line-height: 1;
  display: flex; align-items: center; justify-content: center; color: var(--text-3);
  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .lvl-track .level-btn:hover { border-color: var(--accent); color: var(--accent); }
 .lvl-track .level-btn.is-on { background: rgba(23,61,255,.13); border-color: rgba(23,61,255,.4); color: var(--accent); }
-.lvl-track .level-btn.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(23,61,255,.35); }
+.lvl-track .level-btn.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .lvl-track .level-btn:focus-visible, .lvl-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lvl-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--text-2); min-height: 1.2em; }
 .lvl-word { font-weight: 650; color: var(--text); }
 .lvl-num { font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lvl-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 .lvl-chip {
- flex: 1 1 auto; min-height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600;
+ flex: 1 1 auto; min-height: 40px; padding: 0 14px; border-radius:6px; font: inherit; font-size: .8rem; font-weight: 600;
  border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2); cursor: pointer; transition: var(--transition);
  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .lvl-chip:hover { border-color: var(--accent); color: var(--accent); }
-.lvl-chip.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(23,61,255,.3); }
+.lvl-chip.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .lvl-select { display: none !important; }
 @media (max-width: 600px) { .lvl-track .level-btn { height: 46px; } .lvl-chip { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .level-btn, .lvl-chip { transition: none; } }
@@ -383,15 +384,15 @@ img { max-width: 100%; }
  */
 .template-row { display: grid; grid-template-columns: repeat(auto-fill,minmax(110px,1fr)); gap: 10px; margin-top: 14px; }
 .template-item {
- border-radius: var(--radius-sm); overflow: hidden; border: 2px solid var(--border-card);
+ border-radius:var(--radius-sm); overflow: hidden; border: 2px solid var(--border-card);
  cursor: pointer; transition: var(--transition); position: relative;
  touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.template-item:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(23,61,255,.15); }
-.template-item.selected { border-color: var(--accent); box-shadow: 0 6px 18px rgba(23,61,255,.2); }
+.template-item:hover { border-color: var(--accent); transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.template-item.selected { border-color: var(--accent); box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .template-item.selected::after {
  content: ''; position: absolute; top: 5px; right: 5px;
- width: 18px; height: 18px; border-radius: 50%; background: var(--grad); color: #fff;
+ width: 18px; height: 18px; border-radius:50%; background: var(--grad); color: #fff;
  display: flex; align-items: center; justify-content: center;
  font-size: .6rem; font-weight: 650; line-height: 18px; text-align: center; z-index: 3;
 }
@@ -400,9 +401,9 @@ img { max-width: 100%; }
 .tpl-plan-badge {
  position: absolute; top: 5px; left: 5px;
  background: #f093fb; color: #fff;
- font-size: .52rem; font-weight: 650; padding: 2px 6px; border-radius: 4px;
+ font-size: .52rem; font-weight: 650; padding: 2px 6px; border-radius:4px;
  z-index: 4; white-space: nowrap; line-height: 1.4; pointer-events: none;
- box-shadow: 0 2px 6px rgba(240,147,251,.4); max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+ box-shadow:0 1px 2px rgba(16,24,40,.08); max-width: 90%; overflow: hidden; text-overflow: ellipsis;
 }
 .tpl-lock-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-60%); z-index: 2; pointer-events: none; }
 .tpl-lock-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
@@ -411,9 +412,9 @@ img { max-width: 100%; }
 .template-item.selected .template-label { color: var(--accent); }
 .template-item.locked .template-label { color: var(--text-3); }
 .tpl-lines { width: 100%; }
-.tpl-line { height: 3px; border-radius: 2px; margin-bottom: 4px; background: rgba(255,255,255,.3); }
+.tpl-line { height: 3px; border-radius:2px; margin-bottom: 4px; background: rgba(255,255,255,.3); }
 .tpl-line.ac { background: rgba(255,255,255,.8); width: 60%; }
-.tpl-dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.3); margin: 0 auto 6px; }
+.tpl-dot { width: 18px; height: 18px; border-radius:50%; background: rgba(255,255,255,.3); margin: 0 auto 6px; }
 
 /* 
  TEMPLATE CV — GRILLE STYLE PORTFOLIO
@@ -435,9 +436,9 @@ img { max-width: 100%; }
  align-items: stretch;
 }
 .cv-tpl-cards-grid::-webkit-scrollbar { height: 4px; }
-.cv-tpl-cards-grid::-webkit-scrollbar-thumb { background: rgba(23,61,255,.25); border-radius: 4px; }
+.cv-tpl-cards-grid::-webkit-scrollbar-thumb { background: rgba(23,61,255,.25); border-radius:4px; }
 .cv-tpl-card {
- border-radius: var(--radius-sm);
+ border-radius:var(--radius-sm);
  overflow: hidden;
  border: 2.5px solid var(--border-card);
  cursor: pointer;
@@ -452,8 +453,8 @@ img { max-width: 100%; }
 .cv-tpl-card:hover .cv-tpl-hover-overlay { display: flex; }
 .cv-tpl-card:hover {
  border-color: var(--accent);
- transform: translateY(-3px);
- box-shadow: 0 10px 28px rgba(23,61,255,.2);
+ transform:none;
+ box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 .cv-tpl-card.cv-tpl-selected {
  border-color: var(--accent);
@@ -475,7 +476,7 @@ img { max-width: 100%; }
  display: flex;
  flex-direction: column;
  background: #fff;
- border-radius: 4px;
+ border-radius:4px;
  overflow: hidden;
  margin: 10px;
  box-shadow: 0 4px 14px rgba(0,0,0,.18);
@@ -491,14 +492,14 @@ img { max-width: 100%; }
 .cv-tpl-mock-avatar {
  width: 20px;
  height: 20px;
- border-radius: 50%;
+ border-radius:50%;
  background: rgba(255,255,255,.35);
  flex-shrink: 0;
 }
 .cv-tpl-mock-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .cv-tpl-mock-line {
  height: 3px;
- border-radius: 2px;
+ border-radius:2px;
  background: rgba(0,0,0,.1);
 }
 .cv-tpl-mock-line.wide { width: 80%; }
@@ -509,7 +510,7 @@ img { max-width: 100%; }
 .cv-tpl-mock-stitle {
  height: 2.5px;
  width: 45%;
- border-radius: 2px;
+ border-radius:2px;
  margin-bottom: 2px;
  opacity: .7;
 }
@@ -528,7 +529,7 @@ img { max-width: 100%; }
  align-items: center;
  gap: 4px;
  padding: 2px 8px;
- border-radius: 50px;
+ border-radius:6px;
  font-size: .58rem;
  font-weight: 650;
  backdrop-filter: blur(8px);
@@ -562,7 +563,7 @@ img { max-width: 100%; }
  align-items: center;
  gap: 5px;
  padding: 6px 12px;
- border-radius: 50px;
+ border-radius:6px;
  font-size: .72rem;
  font-weight: 600;
  border: none;
@@ -585,7 +586,7 @@ img { max-width: 100%; }
 .cv-tpl-hover-hint {
  display: flex; align-items: center; gap: 6px; color: #fff;
  font-size: .8rem; font-weight: 600; background: rgba(23,61,255,.85);
- padding: 8px 16px; border-radius: 50px; backdrop-filter: blur(4px);
+ padding: 8px 16px; border-radius:6px; backdrop-filter: blur(4px);
  pointer-events: none;
 }
 
@@ -597,12 +598,12 @@ img { max-width: 100%; }
  right: 6px;
  width: 22px;
  height: 22px;
- border-radius: 50%;
+ border-radius:50%;
  background: var(--grad);
  display: flex;
  align-items: center;
  justify-content: center;
- box-shadow: 0 2px 8px rgba(23,61,255,.4);
+ box-shadow:0 1px 2px rgba(16,24,40,.08);
  z-index: 5;
 }
 .cv-tpl-selected-mark svg { width: 12px; height: 12px; stroke: #fff; }
@@ -633,7 +634,7 @@ img { max-width: 100%; }
  color: var(--accent);
  background: rgba(23,61,255,.12);
  padding: 2px 7px;
- border-radius: 50px;
+ border-radius:6px;
  white-space: nowrap;
  border: 1px solid rgba(23,61,255,.2);
  flex-shrink: 0;
@@ -644,7 +645,7 @@ img { max-width: 100%; }
  gap: 9px;
  margin-top: 16px;
  padding: 11px 16px;
- border-radius: var(--radius-sm);
+ border-radius:var(--radius-sm);
  background: rgba(6,214,160,.08);
  border: 1px solid rgba(6,214,160,.3);
  color: #059669;
@@ -669,7 +670,7 @@ img { max-width: 100%; }
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 .cv-tpl-modal {
  background: var(--bg-card);
- border-radius: 20px 20px 0 0;
+ border-radius:8px 8px 0 0;
  width: 100%;
  max-width: 100%;
  height: 100vh; height: 100dvh; max-height: 96vh;
@@ -682,7 +683,7 @@ img { max-width: 100%; }
 }
 .cv-tpl-modal-handle {
  display: block;
- width: 40px; height: 4px; border-radius: 2px;
+ width: 40px; height: 4px; border-radius:2px;
  background: rgba(0,0,0,.12); margin: 10px auto 0; flex-shrink: 0;
 }
 .cv-tpl-modal-header {
@@ -730,7 +731,7 @@ img { max-width: 100%; }
  height: 36px;
  border: 3px solid var(--border-card);
  border-top-color: var(--accent);
- border-radius: 50%;
+ border-radius:50%;
  animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -749,7 +750,7 @@ img { max-width: 100%; }
  align-items: center;
  gap: 7px;
  padding: 9px 18px;
- border-radius: 50px;
+ border-radius:6px;
  background: var(--grad);
  color: #fff;
  font-weight: 600;
@@ -759,12 +760,12 @@ img { max-width: 100%; }
  transition: var(--transition);
  font-family: var(--font-body);
 }
-.btn-cv-tpl-select:hover { opacity: .88; transform: translateY(-1px); }
+.btn-cv-tpl-select:hover { opacity: .88; transform:none; }
 .btn-cv-tpl-select svg { width: 14px; height: 14px; stroke: #fff; fill: none; }
 .btn-cv-tpl-close {
  width: 34px;
  height: 34px;
- border-radius: 50%;
+ border-radius:50%;
  background: rgba(94,110,140,.08);
  display: flex;
  align-items: center;
@@ -817,14 +818,14 @@ img { max-width: 100%; }
 .inline-preview-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .btn-inline-newtab {
  display: flex; align-items: center; gap: 6px; padding: 8px 14px;
- border-radius: 50px; background: var(--grad); color: #fff; font-weight: 600;
+ border-radius:6px; background: var(--grad); color: #fff; font-weight: 600;
  font-size: .8rem; border: none; cursor: pointer; text-decoration: none;
  transition: var(--transition); font-family: var(--font-body); white-space: nowrap;
 }
 .btn-inline-newtab:hover { opacity: .88; }
 .btn-inline-newtab svg { width: 13px; height: 13px; stroke: #fff; fill: none; flex-shrink: 0; }
 .btn-inline-close {
- width: 36px; height: 36px; border-radius: 50%; background: rgba(94,110,140,.15);
+ width: 36px; height: 36px; border-radius:50%; background: rgba(94,110,140,.15);
  display: flex; align-items: center; justify-content: center; border: none;
  cursor: pointer; transition: var(--transition); color: var(--text-2); flex-shrink: 0;
  /* Zone de tap plus grande sur mobile */
@@ -861,14 +862,14 @@ img { max-width: 100%; }
 /* FORM ACTIONS */
 .form-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 .btn-save {
- padding: 12px 24px; border-radius: 50px; background: var(--grad); color: #fff;
+ padding: 12px 24px; border-radius:6px; background: var(--grad); color: #fff;
  font-weight: 600; font-size: .88rem; display: inline-flex; align-items: center; gap: 8px;
- transition: var(--transition); box-shadow: 0 4px 14px rgba(23,61,255,.3); cursor: pointer; border: none; touch-action: manipulation;
+ transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); cursor: pointer; border: none; touch-action: manipulation;
 }
-.btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(23,61,255,.4); }
+.btn-save:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-save svg { width: 16px; height: 16px; }
 .btn-secondary {
- padding: 12px 20px; border-radius: 50px; background: var(--bg);
+ padding: 12px 20px; border-radius:6px; background: var(--bg);
  border: 1.5px solid var(--border-card); color: var(--text-2);
  font-weight: 600; font-size: .85rem; transition: var(--transition); cursor: pointer; font-family: var(--font-body);
 }
@@ -885,13 +886,13 @@ img { max-width: 100%; }
 .tpl-modal-overlay.show { display: flex; animation: tplFadeIn .25s ease both; }
 @keyframes tplFadeIn { from{opacity:0} to{opacity:1} }
 .tpl-modal {
- background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 100%;
+ background: #fff; border-radius:8px 8px 0 0; width: 100%; max-width: 100%;
  height: 100vh; max-height: 96vh; overflow: hidden; display: flex; flex-direction: column;
  box-shadow: 0 -20px 60px rgba(10,9,30,.4); animation: tplModalUp .35s cubic-bezier(.22,1,.36,1) both;
 }
 @keyframes tplModalUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
 .tpl-modal-handle-bar {
- width: 40px; height: 4px; border-radius: 2px;
+ width: 40px; height: 4px; border-radius:2px;
  background: rgba(0,0,0,.12); margin: 10px auto 0; flex-shrink: 0;
 }
 .tpl-modal-header {
@@ -908,7 +909,7 @@ img { max-width: 100%; }
 .tpl-modal-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tpl-modal-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .btn-tpl-close {
- width: 34px; height: 34px; border-radius: 10px; background: var(--bg);
+ width: 34px; height: 34px; border-radius:10px; background: var(--bg);
  border: 1px solid var(--border-card); display: flex; align-items: center; justify-content: center;
  color: var(--text-2); font-size: 1rem; font-weight: 600; transition: var(--transition);
  cursor: pointer; flex-shrink: 0; touch-action: manipulation;
@@ -916,37 +917,37 @@ img { max-width: 100%; }
 .btn-tpl-close:hover, .btn-tpl-close:active { background: #fee2e2; color: #ef4444; border-color: #fca5a5; }
 .btn-tpl-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
 .btn-tpl-select {
- padding: 8px 16px; border-radius: 50px; background: var(--grad); color: #fff;
+ padding: 8px 16px; border-radius:6px; background: var(--grad); color: #fff;
  font-weight: 600; font-size: .8rem; transition: var(--transition); border: none;
  cursor: pointer; display: flex; align-items: center; gap: 5px;
- box-shadow: 0 4px 14px rgba(23,61,255,.35); touch-action: manipulation; white-space: nowrap;
+ box-shadow:0 1px 2px rgba(16,24,40,.08); touch-action: manipulation; white-space: nowrap;
 }
-.btn-tpl-select:hover, .btn-tpl-select:active { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(23,61,255,.45); }
-.btn-tpl-select.locked-plan { background: #f093fb; box-shadow: 0 4px 14px rgba(240,147,251,.35); }
-.btn-tpl-select.locked-plan:hover { box-shadow: 0 8px 22px rgba(240,147,251,.45); }
+.btn-tpl-select:hover, .btn-tpl-select:active { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.btn-tpl-select.locked-plan { background: #f093fb; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.btn-tpl-select.locked-plan:hover { box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .tpl-device-wrap {
  display: flex; gap: 2px; background: var(--bg);
- border: 1px solid rgba(23,61,255,.18); border-radius: 10px; padding: 3px;
+ border: 1px solid rgba(23,61,255,.18); border-radius:10px; padding: 3px;
 }
 .tpl-dev-btn {
- width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+ width: 30px; height: 30px; border-radius:7px; display: flex; align-items: center; justify-content: center;
  color: var(--text-3); background: none; border: none; cursor: pointer; transition: var(--transition); touch-action: manipulation;
 }
 .tpl-dev-btn:hover, .tpl-dev-btn:active { color: var(--accent); background: rgba(23,61,255,.08); }
-.tpl-dev-btn.active { background: var(--grad); color: #fff; box-shadow: 0 3px 10px rgba(23,61,255,.35); }
+.tpl-dev-btn.active { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .tpl-dev-btn svg { width: 14px; height: 14px; }
 .tpl-modal-urlbar {
  display: flex; align-items: center; gap: 8px; padding: 7px 16px;
  background: #f3f6ff; border-bottom: 1px solid rgba(23,61,255,.12); flex-shrink: 0;
 }
 .tpl-urlbar-dots { display: flex; gap: 4px; flex-shrink: 0; }
-.tpl-urlbar-dot { width: 10px; height: 10px; border-radius: 50%; }
+.tpl-urlbar-dot { width: 10px; height: 10px; border-radius:50%; }
 .tpl-urlbar-dot:nth-child(1){background:#ff5f57}
 .tpl-urlbar-dot:nth-child(2){background:#febc2e}
 .tpl-urlbar-dot:nth-child(3){background:#28c840}
 .tpl-urlbar-inner {
  flex: 1; min-width: 0; background: #fff; border: 1px solid rgba(23,61,255,.2);
- border-radius: 50px; padding: 4px 12px; font-size: .7rem; color: var(--text-2);
+ border-radius:6px; padding: 4px 12px; font-size: .7rem; color: var(--text-2);
  display: flex; align-items: center; gap: 6px;
  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
@@ -957,15 +958,15 @@ img { max-width: 100%; }
  display: flex; align-items: center; justify-content: center; transition: background .3s; min-height: 0;
 }
 .tpl-device-frame {
- position: relative; background: #fff; border-radius: 0; overflow: hidden;
+ position: relative; background: #fff; border-radius:0; overflow: hidden;
  transition: all .4s cubic-bezier(.22,1,.36,1); box-shadow: 0 8px 40px rgba(10,9,30,.25);
  width: 100%; height: 100%; max-width: 100%; max-height: 100%;
 }
-.tpl-modal-body.device-tablet .tpl-device-frame { width: min(768px,100%); height: 100%; border-radius: 12px; border: 6px solid #1e1c3a; margin: 8px 0; }
-.tpl-modal-body.device-mobile .tpl-device-frame { width: min(390px,calc(100% - 20px)); height: min(calc(100% - 20px),760px); border-radius: 32px; border: 8px solid #1e1c3a; margin: 10px 0; }
-.tpl-device-notch { display: none; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 22px; background: #1e1c3a; border-radius: 0 0 16px 16px; z-index: 10; pointer-events: none; }
+.tpl-modal-body.device-tablet .tpl-device-frame { width: min(768px,100%); height: 100%; border-radius:8px; border: 6px solid #1e1c3a; margin: 8px 0; }
+.tpl-modal-body.device-mobile .tpl-device-frame { width: min(390px,calc(100% - 20px)); height: min(calc(100% - 20px),760px); border-radius:32px; border: 8px solid #1e1c3a; margin: 10px 0; }
+.tpl-device-notch { display: none; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 22px; background: #1e1c3a; border-radius:0 0 8px 8px; z-index: 10; pointer-events: none; }
 .tpl-modal-body.device-mobile .tpl-device-notch { display: block; }
-.tpl-device-home { display: none; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: rgba(255,255,255,.3); border-radius: 2px; pointer-events: none; z-index: 10; }
+.tpl-device-home { display: none; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: rgba(255,255,255,.3); border-radius:2px; pointer-events: none; z-index: 10; }
 .tpl-modal-body.device-mobile .tpl-device-home, .tpl-modal-body.device-tablet .tpl-device-home { display: block; }
 .tpl-device-frame iframe { width: 100%; height: 100%; border: none; display: block; transition: opacity .3s; opacity: 0; }
 .tpl-device-frame iframe.loaded { opacity: 1; }
@@ -974,10 +975,10 @@ img { max-width: 100%; }
 .tpl-modal-loading {
  position: absolute; inset: 0; display: flex; flex-direction: column;
  align-items: center; justify-content: center; gap: 14px; background: #f3f6ff;
- z-index: 5; transition: opacity .3s; border-radius: inherit;
+ z-index: 5; transition: opacity .3s; border-radius:inherit;
 }
 .tpl-modal-loading.hidden { opacity: 0; pointer-events: none; }
-.tpl-spinner { width: 40px; height: 40px; border: 3px solid rgba(23,61,255,.15); border-top-color: var(--accent); border-radius: 50%; animation: tplSpin .75s linear infinite; }
+.tpl-spinner { width: 40px; height: 40px; border: 3px solid rgba(23,61,255,.15); border-top-color: var(--accent); border-radius:50%; animation: tplSpin .75s linear infinite; }
 @keyframes tplSpin { to{transform:rotate(360deg)} }
 .tpl-loading-text { font-size: .8rem; font-weight: 600; color: var(--text-3); }
 .tpl-modal-bar {
@@ -987,8 +988,8 @@ img { max-width: 100%; }
 .tpl-modal-bar-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tpl-modal-bar svg { width: 11px; height: 11px; color: var(--accent); flex-shrink: 0; }
 .tpl-modal-bar strong { color: rgba(255,255,255,.7); }
-.tpl-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 5px rgba(34,197,94,.7); flex-shrink: 0; }
-.tpl-bar-badge { background: rgba(23,61,255,.25); color: rgba(255,255,255,.6); font-size: .6rem; font-weight: 600; padding: 2px 7px; border-radius: 50px; border: 1px solid rgba(23,61,255,.3); }
+.tpl-live-dot { width: 6px; height: 6px; border-radius:50%; background: #22c55e; box-shadow:0 1px 2px rgba(16,24,40,.08); flex-shrink: 0; }
+.tpl-bar-badge { background: rgba(23,61,255,.25); color: rgba(255,255,255,.6); font-size: .6rem; font-weight: 600; padding: 2px 7px; border-radius:6px; border: 1px solid rgba(23,61,255,.3); }
 .tpl-locked-banner {
  background: rgba(240,147,251,.12);
  border: 1px solid rgba(240,147,251,.3); padding: 8px 16px;
@@ -1006,18 +1007,18 @@ img { max-width: 100%; }
 .upgrade-tpl-overlay.show { display: flex; animation: smFadeIn .3s ease both; }
 @keyframes smFadeIn { from{opacity:0} to{opacity:1} }
 .upgrade-tpl-modal {
- background: #fff; border-radius: 24px 24px 0 0; width: 100%; max-width: 100%;
+ background: #fff; border-radius:8px 8px 0 0; width: 100%; max-width: 100%;
  padding: 28px 20px 36px; text-align: center;
  box-shadow: 0 -20px 60px rgba(10,9,30,.3); animation: smUp .4s cubic-bezier(.22,1,.36,1) both;
  max-height: 92vh; overflow-y: auto;
 }
 @keyframes smUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
-.upgrade-tpl-modal::before { content: ''; display: block; width: 40px; height: 4px; background: rgba(0,0,0,.12); border-radius: 2px; margin: 0 auto 20px; }
+.upgrade-tpl-modal::before { content: ''; display: block; width: 40px; height: 4px; background: rgba(0,0,0,.12); border-radius:2px; margin: 0 auto 20px; }
 .upgrade-tpl-icon {
- width: 64px; height: 64px; border-radius: 50%;
+ width: 64px; height: 64px; border-radius:50%;
  background: #f093fb;
  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
- box-shadow: 0 12px 30px rgba(240,147,251,.35);
+ box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 .upgrade-tpl-icon svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2.5; }
 .upgrade-tpl-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 400; color: var(--text); margin-bottom: 8px; }
@@ -1025,20 +1026,20 @@ img { max-width: 100%; }
 .upgrade-tpl-plan-name {
  display: inline-flex; align-items: center; gap: 6px;
  background: rgba(240,147,251,.1);
- border: 1px solid rgba(240,147,251,.3); border-radius: 50px; padding: 6px 14px;
+ border: 1px solid rgba(240,147,251,.3); border-radius:6px; padding: 6px 14px;
  font-size: .8rem; font-weight: 600; color: #c026d3; margin-bottom: 20px;
 }
 .upgrade-tpl-actions { display: flex; flex-direction: column; gap: 10px; }
 .btn-upgrade-now {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 14px 20px; border-radius: 50px; background: #f093fb;
+ padding: 14px 20px; border-radius:6px; background: #f093fb;
  color: #fff; font-weight: 600; font-size: .92rem; transition: var(--transition);
- box-shadow: 0 6px 20px rgba(240,147,251,.35); text-decoration: none; cursor: pointer; border: none;
+ box-shadow:0 1px 2px rgba(16,24,40,.08); text-decoration: none; cursor: pointer; border: none;
 }
-.btn-upgrade-now:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(240,147,251,.45); }
+.btn-upgrade-now:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-choose-other {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 12px 20px; border-radius: 50px; background: var(--bg);
+ padding: 12px 20px; border-radius:6px; background: var(--bg);
  border: 1.5px solid rgba(23,61,255,.2); color: var(--accent);
  font-weight: 600; font-size: .85rem; transition: var(--transition); cursor: pointer; font-family: var(--font-body);
 }
@@ -1077,7 +1078,7 @@ img { max-width: 100%; }
 /* DOCUMENT CV PREVIEW */
 .cv-doc {
  background: #fff;
- border-radius: 8px;
+ border-radius:8px;
  box-shadow: 0 4px 20px rgba(0,0,0,.18);
  overflow: hidden;
  font-family: 'Nunito', sans-serif;
@@ -1094,7 +1095,7 @@ img { max-width: 100%; }
 }
 .cv-doc-avatar {
  width: 46px; height: 46px;
- border-radius: 50%;
+ border-radius:50%;
  border: 2px solid rgba(255,255,255,.45);
  background: rgba(255,255,255,.2);
  flex-shrink: 0;
@@ -1145,7 +1146,7 @@ img { max-width: 100%; }
  font-size: 8px;
  font-weight: 650;
  letter-spacing: .1em;
- text-transform: uppercase;
+ text-transform:none;
  color: var(--cv-primary, #173dff);
  border-bottom: 1.5px solid var(--cv-primary, #173dff);
  padding-bottom: 3px;
@@ -1176,7 +1177,7 @@ img { max-width: 100%; }
  font-size: 8px;
  font-weight: 600;
  padding: 2px 7px;
- border-radius: 50px;
+ border-radius:6px;
  border: 1px solid rgba(23,61,255,.12);
  transition: background .4s, color .4s;
 }
@@ -1211,22 +1212,22 @@ img { max-width: 100%; }
 /* Fenêtre « CV enregistré » : composant du CV Studio (studio.savedialog.js, public/css/cv-studio.css § 14). */
 .btn-get-link {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 14px 20px; border-radius: 50px; background: var(--grad); color: #fff;
+ padding: 14px 20px; border-radius:6px; background: var(--grad); color: #fff;
  font-weight: 600; font-size: .92rem; transition: var(--transition);
- box-shadow: 0 6px 20px rgba(23,61,255,.35); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
+ box-shadow:0 1px 2px rgba(16,24,40,.08); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
 }
-.btn-get-link:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(23,61,255,.45); }
+.btn-get-link:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-pay-link {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 14px 20px; border-radius: 50px; background: #22c55e; color: #fff;
+ padding: 14px 20px; border-radius:6px; background: #22c55e; color: #fff;
  font-weight: 600; font-size: .92rem; transition: var(--transition);
- box-shadow: 0 6px 20px rgba(34,197,94,.35); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
+ box-shadow:0 1px 2px rgba(16,24,40,.08); text-decoration: none; cursor: pointer; border: none; touch-action: manipulation;
 }
-.btn-pay-link:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(34,197,94,.45); }
+.btn-pay-link:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-pay-link svg, .btn-get-link svg { width: 18px !important; height: 18px !important; min-width: 18px; min-height: 18px; flex-shrink: 0; }
 .btn-preview-link {
  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
- padding: 12px 20px; border-radius: 50px; background: var(--bg);
+ padding: 12px 20px; border-radius:6px; background: var(--bg);
  border: 1.5px solid rgba(23,61,255,.2); color: var(--accent);
  font-weight: 600; font-size: .85rem; transition: var(--transition); text-decoration: none; touch-action: manipulation;
 }
@@ -1239,9 +1240,9 @@ img { max-width: 100%; }
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(18,17,42,.6); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center; }
 .modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.modal-box { background: var(--bg-card); border-radius: var(--radius-lg); padding: 36px 32px; max-width: 400px; width: calc(100% - 32px); text-align: center; box-shadow: var(--shadow-lg); animation: popUp .25s ease; }
+.modal-box { background: var(--bg-card); border-radius:var(--radius-lg); padding: 36px 32px; max-width: 400px; width: calc(100% - 32px); text-align: center; box-shadow: var(--shadow-lg); animation: popUp .25s ease; }
 @keyframes popUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
-.modal-icon { width: 60px; height: 60px; border-radius: 18px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+.modal-icon { width: 60px; height: 60px; border-radius:8px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
 .modal-icon svg { width: 26px; height: 26px; stroke: #dc2626; fill: none; }
 .modal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
 .modal-sub { font-size: .88rem; color: var(--text-3); line-height: 1.65; margin-bottom: 24px; }
@@ -1257,7 +1258,7 @@ img { max-width: 100%; }
 #toast {
  position: fixed; bottom: 20px; left: 16px; right: 16px; margin: 0 auto;
  max-width: 520px;
- background: #fff; color: #1a1916; padding: 14px 18px; border-radius: 12px;
+ background: #fff; color: #1a1916; padding: 14px 18px; border-radius:8px;
  font-size: .87rem; font-weight: 600; box-shadow: 0 8px 24px rgba(26,31,54,.14);
  display: flex; align-items: center; gap: 10px; z-index: 10002;
  border: 1.5px solid rgba(0,0,0,.08);
@@ -1280,7 +1281,7 @@ img { max-width: 100%; }
 
 @media(max-width:600px){:root{--header-h:56px;}.content{padding:12px 10px;max-width:100%;box-sizing:border-box;overflow-x:hidden;}.topbar{padding:0 10px;gap:6px;}.topbar-left{gap:8px;flex:1;min-width:0;}.topbar-title{font-size:.9rem;}.topbar-breadcrumb{display:none;}.btn-save-topbar{display:none;}.btn-save-topbar-icon{display:flex;}.panel{padding:16px 12px;max-width:100%;box-sizing:border-box;}.form-row{grid-template-columns:1fr;}.template-row{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:8px!important;padding-bottom:10px;grid-template-columns:unset!important;touch-action:pan-x;}.template-item{flex:0 0 calc(25% - 6px)!important;min-width:calc(25% - 6px)!important;scroll-snap-align:start;touch-action:manipulation!important;}.template-thumb{height:72px;}.modal-box{padding:24px 16px 32px;}
 /* tpl-modal responsive */
-.tpl-modal{border-radius:20px 20px 0 0;height:94vh;}.tpl-modal-header{padding:10px 12px;gap:6px;min-height:52px;}.tpl-modal-title{font-size:.82rem;}.tpl-modal-title span strong{display:none;}.tpl-dev-btn[data-device="tablet"]{display:none;}.tpl-urlbar-dots{display:none;}.tpl-urlbar-inner{font-size:.65rem;}.tpl-modal-body.device-mobile .tpl-device-frame,.tpl-modal-body.device-tablet .tpl-device-frame{width:100%;height:100%;border-radius:0;border:none;margin:0;}.tpl-device-notch,.tpl-device-home{display:none!important;}.tpl-modal-body:not(.device-mobile):not(.device-tablet){overflow-x:auto;align-items:flex-start;justify-content:flex-start;}.tpl-modal-body:not(.device-mobile):not(.device-tablet) .tpl-device-frame{min-width:960px;width:960px;height:100%;}.tpl-device-wrap{padding:2px;}.tpl-dev-btn{width:26px;height:26px;}
+.tpl-modal{border-radius:8px 8px 0 0;height:94vh;}.tpl-modal-header{padding:10px 12px;gap:6px;min-height:52px;}.tpl-modal-title{font-size:.82rem;}.tpl-modal-title span strong{display:none;}.tpl-dev-btn[data-device="tablet"]{display:none;}.tpl-urlbar-dots{display:none;}.tpl-urlbar-inner{font-size:.65rem;}.tpl-modal-body.device-mobile .tpl-device-frame,.tpl-modal-body.device-tablet .tpl-device-frame{width:100%;height:100%;border-radius:0;border:none;margin:0;}.tpl-device-notch,.tpl-device-home{display:none!important;}.tpl-modal-body:not(.device-mobile):not(.device-tablet){overflow-x:auto;align-items:flex-start;justify-content:flex-start;}.tpl-modal-body:not(.device-mobile):not(.device-tablet) .tpl-device-frame{min-width:960px;width:960px;height:100%;}.tpl-device-wrap{padding:2px;}.tpl-dev-btn{width:26px;height:26px;}
 /* btn-tpl-select responsive */
 .btn-tpl-select{padding:7px 12px;font-size:.72rem;}
 /* cv-tpl-modal responsive */
@@ -1331,7 +1332,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   </div>
 </div>
 <?php endif; ?>
-<?php if ($cvIsReadOnly): ?> <div class="pub-banner" style="background:rgba(23,61,255,.08);border-color:rgba(23,61,255,.25);color:#173dff;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <div class="pub-banner-text"> Mode lecture seule — ce CV a été partagé avec vous, vous ne pouvez pas le modifier.</div> </div> <?php endif; ?> <!-- WELCOME --> <div class="dash-welcome"> <div class="dash-welcome-text"> <h1><em class="t-edit"><?= $cvId > 0 ? 'Modifier mon' : 'Créer un' ?> </em><em class="t-list">Mes </em><span>CV</span> </h1> <p>Construisez un CV professionnel et démarquez-vous</p> </div> </div> <?php if ($cvId > 0 && $pfEstPublie && !empty($pfSlug)) { include resource_path('views/user/partials/cv-published-banner.php'); } ?> <div id="cvModifAlertZone" data-live="cvLimitZone"><?php if ($modif_limit_reached): ?>
+<?php if ($cvIsReadOnly): ?> <div class="pub-banner" style="background:rgba(23,61,255,.08);border-color:rgba(23,61,255,.25);color:#173dff;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <div class="pub-banner-text"> Mode lecture seule — ce CV a été partagé avec vous, vous ne pouvez pas le modifier.</div> </div> <?php endif; ?> <!-- WELCOME --> <div class="dash-welcome"> <div class="dash-welcome-text"> <h1><em class="t-edit"><?= $cvId > 0 ? 'Modifier mon' : 'Créer un' ?> </em><em class="t-list">Mes </em><span>CV</span> </h1> <p>Construisez un CV professionnel et démarquez-vous</p> </div> </div> <?php /* Bandeau « Votre CV est publié ! » retiré à la demande (13/12/2026) : le lien public reste dans « Partager » et le menu ⋮. Composant gardé : partials/cv-published-banner.php */ ?> <div id="cvModifAlertZone" data-live="cvLimitZone"><?php if ($modif_limit_reached): ?>
 <div class="limit-hero">
   <div class="limit-hero-icon">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -1447,7 +1448,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
    echo htmlspecialchars($__defTplName);
  ?></strong></span>
  </div> <div class="form-actions" style="margin-top:24px"> <button type="button" class="btn-save" onclick="saveCV()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Enregistrer le CV
- </button> <a href="<?= BASE_PATH ?>/utilisateur/cv" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div><!-- /freeze-wrap --> </div><!-- /.cv-form-col --> <!-- COLONNE APERÇU LIVE --> <div class="cv-preview-panel"><div class="cv-prev-toolbar"> <button type="button" class="cv-pt-btn" data-studio="models" title="Modèles"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg> <span>Modèles</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn" data-studio="font" title="Police"> <b class="cv-pt-aa">Aa</b> <span>Arial</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="spacing" title="Espacement"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 4 11 8 15"/><path d="M4 11h4"/><line x1="12" y1="6" x2="21" y2="6"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="12" y1="18" x2="21" y2="18"/></svg> <span>Espacement</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="layout" title="Mise en page"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="12" y2="12"/></svg> <span>Mise en page</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="colors" title="Couleurs"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M21 15s2 2.2 2 3.5a2 2 0 01-4 0c0-1.3 2-3.5 2-3.5z"/></svg> <span>Couleurs</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn cv-pt-full" data-studio="full" title="Plein écran de l'aperçu"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> </button> </div>  <div class="cv-prev-header"> <span id="cvPrevTplName" style="font-size:.66rem;background:rgba(23,61,255,.1);color:var(--accent);padding:2px 9px;border-radius:50px;font-weight:600;border:1px solid rgba(23,61,255,.2)">Format document</span> </div> <div class="cv-prev-body" id="cvPrevBody"> <div class="cv-prev-scroll" id="cvPrevScroll"> <div class="cv-doc" id="cvDoc"> <!-- HEADER / HERO --> <div class="cv-doc-header" id="cvDocHeader"> <div class="cv-doc-avatar" id="cvDocAvatar"><?= htmlspecialchars($user_initials) ?></div> <div class="cv-doc-head-info"> <div class="cv-doc-name" id="cvDocName"><?= $pfNom ? htmlspecialchars($pfNom.' '.$pfPrenom) : 'Votre nom complet' ?></div> <div class="cv-doc-poste" id="cvDocPoste"><?= $pfTitre ?: 'Votre titre / poste' ?></div> <div class="cv-doc-contacts" id="cvDocContacts"> <?php if ($pfEmail): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><?= htmlspecialchars($pfEmail) ?></div><?php endif; ?> <?php if ($pfLocalisation): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><?= htmlspecialchars($pfLocalisation) ?></div><?php endif; ?> </div> </div> </div> <!-- CORPS --> <div class="cv-doc-body"> <!-- Profil --> <div class="cv-doc-section" id="cvDocProfilSect" style="<?= $pfProfil ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Profil</div> <div class="cv-doc-profil" id="cvDocProfil"><?= htmlspecialchars(mb_substr($pfProfil,0,200)) ?></div> </div> <!-- Expériences --> <div class="cv-doc-section" id="cvDocExpSect" style="<?= !empty($pf['experiences']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Expériences</div> <div id="cvDocExpList"> <?php foreach (($pf['experiences'] ?? []) as $exp): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($exp['poste'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($exp['entreprise'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars(($exp['date_debut'] ?? '') . ($exp['date_fin'] ? ' – '.$exp['date_fin'] : '')) ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Formations --> <div class="cv-doc-section" id="cvDocFormSect" style="<?= !empty($pf['formations']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Formation</div> <div id="cvDocFormList"> <?php foreach (($pf['formations'] ?? []) as $form): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($form['diplome'] ?? $form['filiere'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($form['ecole'] ?? $form['etablissement'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars($form['annee'] ?? '') ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Compétences --> <div class="cv-doc-section"> <div class="cv-doc-sec-title">Compétences</div> <div class="cv-doc-skills" id="cvDocSkills"> <?php if (!empty($pf['competences'])): foreach ($pf['competences'] as $sk): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($sk) ? ($sk['nom'] ?? '') : (string)$sk) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Vos compétences...</span><?php endif; ?> </div> </div> <!-- Langues --> <div class="cv-doc-section" id="cvDocLangSect"> <div class="cv-doc-sec-title">Langues</div> <div class="cv-doc-skills" id="cvDocLangs"> <?php if (!empty($pf['langues'])): foreach ($pf['langues'] as $lg): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($lg) ? ($lg['langue'] ?? '') : (string)$lg) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Langues parlées...</span><?php endif; ?> </div> </div> </div> </div> </div><!-- /.cv-prev-scroll --> </div> <div class="cv-prev-url"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/cv/<span id="cvPrevSlug"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div><!-- /.cv-preview-panel --> </div><!-- /.cv-form-grid --> </div><!-- /.content -->
+ </button> <a href="<?= BASE_PATH ?>/utilisateur/cv" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div><!-- /freeze-wrap --> </div><!-- /.cv-form-col --> <!-- COLONNE APERÇU LIVE --> <div class="cv-preview-panel"><div class="cv-prev-toolbar"> <button type="button" class="cv-pt-btn" data-studio="models" title="Modèles"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg> <span>Modèles</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn" data-studio="font" title="Police"> <b class="cv-pt-aa">Aa</b> <span>Arial</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="spacing" title="Espacement"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 4 11 8 15"/><path d="M4 11h4"/><line x1="12" y1="6" x2="21" y2="6"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="12" y1="18" x2="21" y2="18"/></svg> <span>Espacement</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="layout" title="Mise en page"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="12" y2="12"/></svg> <span>Mise en page</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <button type="button" class="cv-pt-btn" data-studio="colors" title="Couleurs"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M21 15s2 2.2 2 3.5a2 2 0 01-4 0c0-1.3 2-3.5 2-3.5z"/></svg> <span>Couleurs</span> <svg class="cv-pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg> </button> <span class="cv-pt-spacer"></span> <button type="button" class="cv-pt-btn cv-pt-full" data-studio="full" title="Plein écran de l'aperçu"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg> </button> </div>  <div class="cv-prev-header"> <span id="cvPrevTplName" hidden style="font-size:.66rem;background:rgba(23,61,255,.1);color:var(--accent);padding:2px 9px;border-radius:6px;font-weight:600;border:1px solid rgba(23,61,255,.2)">Format document</span> </div> <div class="cv-prev-body" id="cvPrevBody"> <div class="cv-prev-scroll" id="cvPrevScroll"> <div class="cv-doc" id="cvDoc"> <!-- HEADER / HERO --> <div class="cv-doc-header" id="cvDocHeader"> <div class="cv-doc-avatar" id="cvDocAvatar"><?= htmlspecialchars($user_initials) ?></div> <div class="cv-doc-head-info"> <div class="cv-doc-name" id="cvDocName"><?= $pfNom ? htmlspecialchars($pfNom.' '.$pfPrenom) : 'Votre nom complet' ?></div> <div class="cv-doc-poste" id="cvDocPoste"><?= $pfTitre ?: 'Votre titre / poste' ?></div> <div class="cv-doc-contacts" id="cvDocContacts"> <?php if ($pfEmail): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><?= htmlspecialchars($pfEmail) ?></div><?php endif; ?> <?php if ($pfLocalisation): ?><div class="cv-doc-contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><?= htmlspecialchars($pfLocalisation) ?></div><?php endif; ?> </div> </div> </div> <!-- CORPS --> <div class="cv-doc-body"> <!-- Profil --> <div class="cv-doc-section" id="cvDocProfilSect" style="<?= $pfProfil ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Profil</div> <div class="cv-doc-profil" id="cvDocProfil"><?= htmlspecialchars(mb_substr($pfProfil,0,200)) ?></div> </div> <!-- Expériences --> <div class="cv-doc-section" id="cvDocExpSect" style="<?= !empty($pf['experiences']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Expériences</div> <div id="cvDocExpList"> <?php foreach (($pf['experiences'] ?? []) as $exp): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($exp['poste'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($exp['entreprise'] ?? $exp['lieu'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars(($exp['date_debut'] ?? '') . ($exp['date_fin'] ? ' – '.$exp['date_fin'] : '')) ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Formations --> <div class="cv-doc-section" id="cvDocFormSect" style="<?= !empty($pf['formations']) ? '' : 'display:none' ?>"> <div class="cv-doc-sec-title">Formation</div> <div id="cvDocFormList"> <?php foreach (($pf['formations'] ?? []) as $form): ?> <div class="cv-doc-item"> <div class="cv-doc-item-title"><?= htmlspecialchars($form['diplome'] ?? $form['filiere'] ?? '') ?></div> <div class="cv-doc-item-sub"><?= htmlspecialchars($form['ecole'] ?? $form['etablissement'] ?? '') ?></div> <div class="cv-doc-item-date"><?= htmlspecialchars($form['annee'] ?? '') ?></div> </div> <?php endforeach; ?> </div> </div> <!-- Compétences --> <div class="cv-doc-section"> <div class="cv-doc-sec-title">Compétences</div> <div class="cv-doc-skills" id="cvDocSkills"> <?php if (!empty($pf['competences'])): foreach ($pf['competences'] as $sk): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($sk) ? ($sk['nom'] ?? '') : (string)$sk) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Vos compétences...</span><?php endif; ?> </div> </div> <!-- Langues --> <div class="cv-doc-section" id="cvDocLangSect"> <div class="cv-doc-sec-title">Langues</div> <div class="cv-doc-skills" id="cvDocLangs"> <?php if (!empty($pf['langues'])): foreach ($pf['langues'] as $lg): ?><span class="cv-doc-skill-pill"><?= htmlspecialchars(is_array($lg) ? ($lg['langue'] ?? '') : (string)$lg) ?></span><?php endforeach; else: ?><span class="cv-doc-empty">Langues parlées...</span><?php endif; ?> </div> </div> </div> </div> </div><!-- /.cv-prev-scroll --> </div> <div class="cv-prev-url"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/cv/<span id="cvPrevSlug"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div><!-- /.cv-preview-panel --> </div><!-- /.cv-form-grid --> </div><!-- /.content -->
 </div><!-- /.main --> <!-- MODAL APERÇU MODÈLE CV (cards style portfolio) -->
 <div class="cv-tpl-modal-overlay" id="cvTplPreviewModal" onclick="if(event.target===this)closeCvTplPreview()"> <div class="cv-tpl-modal"> <div class="cv-tpl-modal-handle"></div> <div class="cv-tpl-modal-header"> <div class="cv-tpl-modal-title"> <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span id="cvTplPreviewName">Aperçu du modèle</span> </div> <div class="cv-tpl-modal-actions"> <button type="button" class="btn-cv-tpl-select" id="btnSelectFromPreview" onclick="confirmSelectFromPreview()"> <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span class="cv-select-label">Choisir ce modèle</span> </button> <button type="button" class="btn-cv-tpl-close" onclick="closeCvTplPreview()"> <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button> </div> </div> <div class="cv-tpl-modal-body"> <div class="cv-tpl-modal-loading" id="cvTplModalLoading"> <div class="cv-tpl-modal-spinner"></div> Chargement de l'aperçu…
  </div> <iframe class="cv-tpl-modal-iframe" id="cvTplPreviewIframe" src="" title="Aperçu du modèle CV" onload="window.onCvTplIframeLoad && onCvTplIframeLoad()"></iframe> </div> </div>
@@ -1487,7 +1488,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 .cconfirm-overlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,14,36,.65);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
 .cconfirm-overlay.active{display:flex;animation:cconfirmFade .18s ease}
 @keyframes cconfirmFade{from{opacity:0}to{opacity:1}}
-.cconfirm-box{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;animation:cconfirmPop .2s ease}
+.cconfirm-box{background:#fff;border-radius:8px;max-width:420px;width:100%;padding:28px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;animation:cconfirmPop .2s ease}
 @keyframes cconfirmPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
 .cconfirm-icon{width:52px;height:52px;border-radius:50%;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 .cconfirm-icon svg{width:26px;height:26px}
@@ -1553,7 +1554,7 @@ function customConfirm(message, opts = {}) {
 <!-- PANNEAU DE DÉBOGAGE -->
 <div id="cv-debug-panel" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#1e1e2e;color:#cdd6f4;font-family:monospace;font-size:12px;max-height:50vh;overflow-y:auto;border-top:3px solid #f38ba8;box-shadow:0 -4px 24px rgba(0,0,0,0.5);"> <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#181825;border-bottom:1px solid #313244;position:sticky;top:0;z-index:1;"> <span style="color:#f38ba8;font-weight:600;font-size:13px;"> Panneau de Débogage CV</span> <div style="display:flex;gap:8px;"> <button onclick="document.getElementById('cv-debug-log').innerHTML=''" style="background:#313244;color:#cdd6f4;border:none;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:11px;">Vider</button> <button onclick="document.getElementById('cv-debug-panel').style.display='none'" style="background:#f38ba8;color:#1e1e2e;border:none;padding:3px 10px;border-radius:4px;cursor:pointer;font-weight:600;font-size:11px;"> Fermer</button> </div> </div> <div id="cv-debug-log" style="padding:10px 14px;line-height:1.7;"></div>
 </div>
-<button id="cv-debug-toggle" onclick="var p=document.getElementById('cv-debug-panel');p.style.display=p.style.display==='none'?'block':'none';" style="position:fixed;bottom:14px;right:14px;z-index:99998;background:#f38ba8;color:#1e1e2e;border:none;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:600;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:none;"> Debug</button> <script id="cv-php-data" type="application/json">
+<button id="cv-debug-toggle" onclick="var p=document.getElementById('cv-debug-panel');p.style.display=p.style.display==='none'?'block':'none';" style="position:fixed;bottom:14px;right:14px;z-index:99998;background:#f38ba8;color:#1e1e2e;border:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:none;"> Debug</button> <script id="cv-php-data" type="application/json">
 <?php
 $_cvInitData = [
  'portfolios' => $userPortfolios,
@@ -3834,7 +3835,7 @@ function initCvDragSection(type) {
  const rect = item.getBoundingClientRect();
  _touchOffX = touch.clientX - rect.left; _touchOffY = touch.clientY - rect.top;
  _touchClone = item.cloneNode(true);
- _touchClone.style.cssText = `position:fixed;z-index:9999;opacity:.85;pointer-events:none;width:${rect.width}px;transform:scale(1.03);box-shadow:0 20px 50px rgba(0,0,0,.25);border-radius:12px;left:${touch.clientX-_touchOffX}px;top:${touch.clientY-_touchOffY}px;`;
+ _touchClone.style.cssText = `position:fixed;z-index:9999;opacity:.85;pointer-events:none;width:${rect.width}px;transform:scale(1.03);box-shadow:0 20px 50px rgba(0,0,0,.25);border-radius:8px;left:${touch.clientX-_touchOffX}px;top:${touch.clientY-_touchOffY}px;`;
  document.body.appendChild(_touchClone);
  item.classList.add('dyn-dragging');
  }

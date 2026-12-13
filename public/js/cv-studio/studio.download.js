@@ -7,8 +7,8 @@
  * 2. Enregistrement : les dernières modifications sont envoyées (Studio.autosave.flush()).
  * 3. Contrôles d'abonnement côté serveur : POST urls.download { cv_id } (CvService::prepareDownload) — nombre de CV, modèle de
  *    la formule, paiement, limite de versions téléchargées. Bloqué : fenêtre claire + bouton qui débloque (paiement / formules).
- * 4. Autorisé : l'onglet d'impression de la page publique s'ouvre (« Enregistrer en PDF » du navigateur).
- *    L'onglet est ouvert AU CLIC (sinon le navigateur le bloquerait comme fenêtre surgissante), puis dirigé vers l'adresse reçue.
+ * 4. Autorisé : AUCUN nouvel onglet. La fenêtre « CV publié ! » (lien public + Copier) s'affiche ; « Télécharger en PDF »
+ *    charge la page d'impression dans un cadre caché (Studio.savedialog.printInPage), qui ouvre « Enregistrer en PDF ».
  *
  * API (Studio.download) : start()  — appelé par studio.topbar.js (bouton Télécharger de la barre du haut et de l'écran Aperçu).
  * Aucun texte venant de l'utilisateur ou du serveur n'est inséré comme HTML (textContent uniquement).
@@ -101,12 +101,8 @@ PHCvStudio.define('download', function (Studio) {
 
   /* ── 2 + 3 + 4 ── */
   function proceed() {
-    var w = null;
-    try {
-      w = window.open('', '_blank');
-      if (w) { w.opener = null; w.document.title = U.tr('Préparation de votre CV…'); w.document.body.style.font = '16px system-ui,sans-serif'; w.document.body.textContent = U.tr('Préparation de votre CV…'); }
-    } catch (e) { w = null; }
-    function abandon() { if (w) { try { w.close(); } catch (e) { /* déjà fermé */ } } }
+    // Plus d'onglet ouvert : la fenêtre « CV publié ! » (lien + copier) s'affiche, et « Télécharger en PDF » imprime dans la page.
+    function abandon() { /* rien à fermer */ }
 
     var flush = Studio.autosave && Studio.autosave.flush ? Studio.autosave.flush() : Promise.resolve(true);
     flush.then(function (saved) {
@@ -120,8 +116,9 @@ PHCvStudio.define('download', function (Studio) {
     }).then(function (r) {
       if (!r) { return; }
       if (r.success && typeof r.url === 'string' && /^\/cv\//.test(r.url)) {
-        var url = base + r.url;
-        if (w) { w.location.href = url; } else { showOpenLink(url); }
+        var printUrl = base + r.url, pub = window.location.origin + base + r.url.replace(/\?.*$/, '');
+        if (Studio.savedialog && Studio.savedialog.show) { Studio.savedialog.show({ url: pub, published: true, printUrl: printUrl }); }
+        else { showOpenLink(printUrl); }
         if (r.counted && typeof r.remaining === 'number' && r.remaining <= 2) {
           U.toast(U.tr('Il vous reste {0} version(s) modifiée(s) à télécharger avec votre formule.', [r.remaining]), 'success');
         }

@@ -60,7 +60,7 @@ body {
 a { text-decoration: none; color: inherit; }
 button { cursor: pointer; border: none; background: none; font-family: var(--font-body); }
 ::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-thumb { background: rgba(102,126,234,.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(102,126,234,.2); border-radius:10px; }
 
 /* ═══════════════════════════════════════════
    SIDEBAR
@@ -141,7 +141,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .topbar-breadcrumb { font-size: .72rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
-    width: 40px; height: 40px; border-radius: 11px;
+    width: 40px; height: 40px; border-radius:11px;
     background: var(--bg-card); border: 1px solid rgba(102,126,234,.12);
     display: flex; align-items: center; justify-content: center;
     color: var(--text-2); transition: var(--transition);
@@ -149,16 +149,16 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color: var(--accent); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:700;border-radius:6px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .btn-new-pf {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 10px 20px; border-radius: 50px;
+    padding: 10px 20px; border-radius:6px;
     background: var(--grad); color: #fff;
     font-weight: 700; font-size: .85rem;
-    transition: var(--transition); box-shadow: 0 4px 14px rgba(102,126,234,.3);
+    transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08);
     text-decoration: none; white-space: nowrap;
 }
-.btn-new-pf:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(102,126,234,.4); }
+.btn-new-pf:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-new-pf svg { width: 14px; height: 14px; }
 
 
@@ -181,17 +181,17 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     display: flex; align-items: center; gap: 7px;
     font-size: .8rem; color: var(--text-3);
     background: var(--bg-card); border: 1px solid var(--border-card);
-    padding: 8px 16px; border-radius: 50px; white-space: nowrap;
+    padding: 8px 16px; border-radius:6px; white-space: nowrap;
 }
 .welcome-date svg { width: 13px; height: 13px; flex-shrink: 0; }
 
 @keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.5)} }
-.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: livePulse 2s infinite; margin-left: 5px; vertical-align: middle; }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius:50%; background: #22c55e; animation: livePulse 2s infinite; margin-left: 5px; vertical-align: middle; }
 
 .plan-alert {
     display: flex; align-items: center; gap: 12px;
     background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.2);
-    border-radius: var(--radius); padding: 14px 18px; margin-bottom: 22px;
+    border-radius:var(--radius); padding: 14px 18px; margin-bottom: 22px;
     font-size: .875rem; color: #92400e;
 }
 .plan-alert svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--orange); }
@@ -208,25 +208,25 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .stat-card {
     background: var(--bg-card); border: 1px solid var(--border-card);
-    border-radius: var(--radius-lg); padding: 22px;
+    border-radius:var(--radius-lg); padding: 22px;
     transition: var(--transition); overflow: hidden;
 }
-.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-card:hover { transform:none; box-shadow: var(--shadow); }
 .stat-card-inner { display: flex; align-items: flex-start; gap: 16px; }
-.stat-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #6D28D9; box-shadow: 0 6px 16px rgba(109,40,217,.3); }
+.stat-icon { width: 50px; height: 50px; border-radius:8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #6D28D9; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .stat-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
 .stat-content { flex: 1; }
 .stat-value { font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; color: var(--text); line-height: 1; font-variant-numeric: tabular-nums; }
 .stat-value .unit { font-size: .85rem; font-weight: 500; color: var(--text-3); margin-left: 3px; }
-.stat-label { font-size: .75rem; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-top: 5px; }
-.stat-bar { height: 3px; background: var(--bg); border-radius: 2px; margin-top: 18px; overflow: hidden; }
-.stat-bar-fill { height: 100%; border-radius: 2px; transition: width 1.1s cubic-bezier(.4,0,.2,1); width: 0; }
+.stat-label { font-size: .75rem; color: var(--text-3); font-weight: 600; text-transform:none; letter-spacing: .04em; margin-top: 5px; }
+.stat-bar { height: 3px; background: var(--bg); border-radius:2px; margin-top: 18px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius:2px; transition: width 1.1s cubic-bezier(.4,0,.2,1); width: 0; }
 
 .stat-card.purple .stat-icon,
 .stat-card.blue   .stat-icon,
 .stat-card.green  .stat-icon,
-.stat-card.orange .stat-icon { background: #6D28D9; box-shadow: 0 6px 16px rgba(109,40,217,.3); }
-.stat-card.teal   .stat-icon  { background: #0d9488; box-shadow: 0 6px 16px rgba(13,148,136,.3); }
+.stat-card.orange .stat-icon { background: #6D28D9; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.stat-card.teal   .stat-icon  { background: #0d9488; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .stat-card.purple .stat-bar-fill,
 .stat-card.blue   .stat-bar-fill,
 .stat-card.green  .stat-bar-fill,
@@ -234,12 +234,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .stat-card.teal   .stat-bar-fill  { background: #0d9488; }
 
 .create-cta-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 26px; }
-.create-cta-card { display: flex; align-items: center; gap: 13px; padding: 18px; border-radius: var(--radius); background: var(--bg-card); border: 1.5px solid var(--border-card); text-decoration: none; transition: var(--transition); box-shadow: 0 2px 8px rgba(102,126,234,.04); }
-.create-cta-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.create-cta-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+.create-cta-card { display: flex; align-items: center; gap: 13px; padding: 18px; border-radius:var(--radius); background: var(--bg-card); border: 1.5px solid var(--border-card); text-decoration: none; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.create-cta-card:hover { transform:none; box-shadow: var(--shadow); }
+.create-cta-icon { width: 42px; height: 42px; border-radius:8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
 .create-cta-icon svg { width: 19px; height: 19px; }
-.create-cta-card.purple .create-cta-icon { background: #6D28D9; box-shadow: 0 6px 16px rgba(109,40,217,.3); }
-.create-cta-card.orange .create-cta-icon { background: #f59e0b; box-shadow: 0 6px 16px rgba(245,158,11,.3); }
+.create-cta-card.purple .create-cta-icon { background: #6D28D9; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.create-cta-card.orange .create-cta-icon { background: #f59e0b; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .create-cta-card.outline { background: var(--bg); }
 .create-cta-card.outline .create-cta-icon { background: var(--grad-soft); color: var(--accent); }
 .create-cta-text h4 { font-size: .85rem; font-weight: 700; color: var(--text); margin: 0 0 2px; }
@@ -250,7 +250,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .plan-info-row {
     display: flex; align-items: center; flex-wrap: wrap; gap: 14px;
     background: var(--bg-card); border: 1px solid var(--border-card);
-    border-radius: var(--radius); padding: 14px 18px; margin-bottom: 26px;
+    border-radius:var(--radius); padding: 14px 18px; margin-bottom: 26px;
 }
 .plan-info-item { display: flex; align-items: center; gap: 7px; font-size: .84rem; color: var(--text-2); }
 .plan-info-item svg { width: 14px; height: 14px; color: var(--accent); flex-shrink: 0; }
@@ -263,16 +263,16 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .btn-sm {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 16px; border-radius: 50px;
+    padding: 8px 16px; border-radius:6px;
     font-size: .8rem; font-weight: 700;
     transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap;
 }
-.btn-sm.primary { background: var(--grad); color: #fff; box-shadow: 0 3px 10px rgba(102,126,234,.3); }
-.btn-sm.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(102,126,234,.4); }
+.btn-sm.primary { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.btn-sm.primary:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
 .btn-sm.outline:hover { border-color: rgba(102,126,234,.3); color: var(--accent); }
 .btn-sm.danger  { background: #dc2626; color: #fff; }
-.btn-sm.danger:hover { background: #b91c1c; transform: translateY(-1px); }
+.btn-sm.danger:hover { background: #b91c1c; transform:none; }
 .btn-sm svg { width: 13px; height: 13px; }
 
 /* ═══════════════════════════════════════════
@@ -291,7 +291,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    border-radius: var(--radius-lg);
+    border-radius:var(--radius-lg);
     cursor: grab;
     scrollbar-color: var(--accent) var(--border-card);
     width: 100%;
@@ -307,12 +307,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .carousel-wrapper::-webkit-scrollbar-track {
     background: var(--border-card);
-    border-radius: 10px;
+    border-radius:10px;
 }
 
 .carousel-wrapper::-webkit-scrollbar-thumb {
     background: var(--accent);
-    border-radius: 10px;
+    border-radius:10px;
 }
 
 .carousel-track {
@@ -339,7 +339,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .carousel-btn {
     width: 34px;
     height: 34px;
-    border-radius: 50%;
+    border-radius:50%;
     background: var(--bg-card);
     border: 1.5px solid var(--border-card);
     color: var(--text-2);
@@ -376,7 +376,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .carousel-dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius:50%;
     background: rgba(102,126,234,.2);
     cursor: pointer;
     transition: all .3s ease;
@@ -386,7 +386,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .carousel-dot.active {
     background: var(--accent);
     width: 24px;
-    border-radius: 4px;
+    border-radius:4px;
 }
 
 /* ═══════════════════════════════════════════
@@ -395,7 +395,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .cv-card {
     background: var(--bg-card);
     border: 1px solid var(--border-card);
-    border-radius: var(--radius-lg);
+    border-radius:var(--radius-lg);
     padding: 20px;
     transition: var(--transition);
     position: relative;
@@ -408,7 +408,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .cv-card:hover {
     border-color: rgba(102,126,234,.2);
     box-shadow: var(--shadow);
-    transform: translateY(-2px);
+    transform:none;
 }
 
 .cv-card::before {
@@ -418,7 +418,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     top: 0;
     bottom: 0;
     width: 4px;
-    border-radius: 4px 0 0 4px;
+    border-radius:4px 0 0 4px;
 }
 
 .cv-card.publie::before {
@@ -439,7 +439,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .cv-avatar {
     width: 56px;
     height: 56px;
-    border-radius: 16px;
+    border-radius:8px;
     background: #4facfe;
     display: flex;
     align-items: center;
@@ -448,7 +448,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     font-size: 1rem;
     color: #fff;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(79,172,254,.25);
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 
 .cv-info {
@@ -491,7 +491,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     font-weight: 600;
     background: rgba(79,172,254,.07);
     padding: 3px 9px;
-    border-radius: 50px;
+    border-radius:6px;
     border: 1px solid rgba(79,172,254,.14);
     margin-top: 8px;
     word-break: break-all;
@@ -507,7 +507,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    border-radius: 50px;
+    border-radius:6px;
     font-size: .7rem;
     font-weight: 700;
 }
@@ -527,7 +527,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .cv-status-dot {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
+    border-radius:50%;
 }
 
 .cv-status.publie .cv-status-dot {
@@ -553,7 +553,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     justify-content: center;
     gap: 6px;
     padding: 8px 14px;
-    border-radius: 50px;
+    border-radius:6px;
     font-size: .75rem;
     font-weight: 700;
     transition: var(--transition);
@@ -565,12 +565,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .cv-btn.primary {
     background: #4facfe;
     color: #fff;
-    box-shadow: 0 3px 10px rgba(79,172,254,.3);
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 
 .cv-btn.primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(79,172,254,.4);
+    transform:none;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 
 .cv-btn.outline {
@@ -594,7 +594,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-card {
     background: var(--bg-card);
     border: 1px solid var(--border-card);
-    border-radius: var(--radius-lg);
+    border-radius:var(--radius-lg);
     padding: 20px;
     transition: var(--transition);
     position: relative;
@@ -607,7 +607,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-card:hover {
     border-color: rgba(102,126,234,.2);
     box-shadow: var(--shadow);
-    transform: translateY(-2px);
+    transform:none;
 }
 
 .pf-card::before {
@@ -617,7 +617,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     top: 0;
     bottom: 0;
     width: 4px;
-    border-radius: 4px 0 0 4px;
+    border-radius:4px 0 0 4px;
 }
 
 .pf-card.paid::before {
@@ -642,7 +642,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-avatar {
     width: 56px;
     height: 56px;
-    border-radius: 16px;
+    border-radius:8px;
     background: var(--grad);
     display: flex;
     align-items: center;
@@ -652,7 +652,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     color: #fff;
     flex-shrink: 0;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(102,126,234,.25);
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 
 .pf-avatar img {
@@ -701,7 +701,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     font-weight: 600;
     background: rgba(102,126,234,.07);
     padding: 3px 9px;
-    border-radius: 50px;
+    border-radius:6px;
     border: 1px solid rgba(102,126,234,.14);
     margin-top: 8px;
     word-break: break-all;
@@ -723,7 +723,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     color: var(--accent);
     background: rgba(102,126,234,.07);
     padding: 5px 12px;
-    border-radius: 50px;
+    border-radius:6px;
 }
 
 .pf-views svg {
@@ -736,7 +736,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    border-radius: 50px;
+    border-radius:6px;
     font-size: .7rem;
     font-weight: 700;
 }
@@ -762,7 +762,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-status-dot {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
+    border-radius:50%;
 }
 
 .pf-status.paid .pf-status-dot {
@@ -798,7 +798,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     justify-content: center;
     gap: 6px;
     padding: 8px 14px;
-    border-radius: 50px;
+    border-radius:6px;
     font-size: .75rem;
     font-weight: 700;
     transition: var(--transition);
@@ -810,12 +810,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-btn.primary {
     background: var(--grad);
     color: #fff;
-    box-shadow: 0 3px 10px rgba(102,126,234,.3);
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 
 .pf-btn.primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(102,126,234,.4);
+    transform:none;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 
 .pf-btn.outline {
@@ -846,7 +846,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-empty {
     background: var(--bg-card);
     border: 2px dashed rgba(102,126,234,.18);
-    border-radius: var(--radius-lg);
+    border-radius:var(--radius-lg);
     padding: 48px 28px;
     text-align: center;
 }
@@ -854,7 +854,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .pf-empty-icon {
     width: 68px;
     height: 68px;
-    border-radius: 18px;
+    border-radius:8px;
     background: rgba(102,126,234,.07);
     display: flex;
     align-items: center;
@@ -885,14 +885,14 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 
 .activity-list { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-.activity-item { display: flex; align-items: center; gap: 12px; padding: 11px 13px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border-card); transition: var(--transition); min-width: 0; overflow: hidden; }
+.activity-item { display: flex; align-items: center; gap: 12px; padding: 11px 13px; background: var(--bg); border-radius:var(--radius-sm); border: 1px solid var(--border-card); transition: var(--transition); min-width: 0; overflow: hidden; }
 .activity-item:hover { border-color: rgba(102,126,234,.15); background: #fff; }
-.activity-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(102,126,234,.07); display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; }
+.activity-icon { width: 36px; height: 36px; border-radius:10px; background: rgba(102,126,234,.07); display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; }
 .activity-icon svg { width: 15px; height: 15px; }
 .activity-content { flex: 1; min-width: 0; overflow: hidden; }
 .activity-content h4 { font-size: .83rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .activity-content p  { font-size: .7rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.activity-time { font-size: .65rem; color: var(--text-3); white-space: nowrap; background: var(--bg-card); padding: 3px 8px; border-radius: 50px; border: 1px solid var(--border-card); flex-shrink: 0; }
+.activity-time { font-size: .65rem; color: var(--text-3); white-space: nowrap; background: var(--bg-card); padding: 3px 8px; border-radius:6px; border: 1px solid var(--border-card); flex-shrink: 0; }
 .activity-empty { text-align: center; padding: 24px; color: var(--text-3); font-size: .84rem; }
 .activity-empty svg { width: 30px; height: 30px; margin: 0 auto 8px; display: block; opacity: .25; }
 
@@ -904,9 +904,9 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(18,17,42,.6); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center; }
 .modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.modal-box { background: var(--bg-card); border-radius: var(--radius-lg); padding: 36px 32px; max-width: 400px; width: calc(100% - 32px); text-align: center; box-shadow: var(--shadow-lg); animation: popUp .25s ease; }
+.modal-box { background: var(--bg-card); border-radius:var(--radius-lg); padding: 36px 32px; max-width: 400px; width: calc(100% - 32px); text-align: center; box-shadow: var(--shadow-lg); animation: popUp .25s ease; }
 @keyframes popUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
-.modal-icon { width: 60px; height: 60px; border-radius: 18px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+.modal-icon { width: 60px; height: 60px; border-radius:8px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
 .modal-icon svg { width: 26px; height: 26px; stroke: #dc2626; fill: none; }
 .modal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
 .modal-sub { font-size: .88rem; color: var(--text-3); line-height: 1.65; margin-bottom: 24px; }
@@ -976,7 +976,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stat-card { padding: 13px 11px; }
     .stat-card-inner { flex-direction: column; gap: 8px; }
-    .stat-icon { width: 38px; height: 38px; border-radius: 11px; }
+    .stat-icon { width: 38px; height: 38px; border-radius:11px; }
     .stat-icon svg { width: 16px; height: 16px; }
     .stat-value { font-size: 1.45rem; }
     .stat-value .unit { font-size: .72rem; }
@@ -1030,7 +1030,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .preview-modal-box {
     background: var(--bg-card);
-    border-radius: var(--radius-lg);
+    border-radius:var(--radius-lg);
     width: 100%;
     max-width: 1100px;
     height: 90vh;
@@ -1078,18 +1078,18 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    border-radius: 50px;
+    border-radius:6px;
     background: var(--grad);
     color: #fff;
     font-size: .78rem;
     font-weight: 700;
     text-decoration: none;
     transition: var(--transition);
-    box-shadow: 0 3px 10px rgba(102,126,234,.3);
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 .preview-modal-newtab:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(102,126,234,.4);
+    transform:none;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 .preview-modal-newtab svg {
     width: 13px;
@@ -1100,7 +1100,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    border-radius: 50px;
+    border-radius:6px;
     background: rgba(34,197,94,.12);
     color: #16a34a;
     border: 1px solid rgba(34,197,94,.25);
@@ -1112,7 +1112,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .preview-modal-printbtn:hover {
     background: rgba(34,197,94,.22);
-    transform: translateY(-1px);
+    transform:none;
 }
 .preview-modal-printbtn svg {
     width: 13px;
@@ -1122,7 +1122,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .preview-modal-close {
     width: 34px;
     height: 34px;
-    border-radius: 50%;
+    border-radius:50%;
     background: rgba(239,68,68,.08);
     border: none;
     display: flex;
@@ -1157,7 +1157,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .preview-modal-urlbar-dots span {
     width: 10px;
     height: 10px;
-    border-radius: 50%;
+    border-radius:50%;
     background: rgba(100,116,139,.25);
     display: inline-block;
 }
@@ -1165,7 +1165,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     flex: 1;
     background: var(--bg-card);
     border: 1px solid var(--border-card);
-    border-radius: 50px;
+    border-radius:6px;
     padding: 5px 14px;
     font-size: .72rem;
     color: var(--text-2);
@@ -1211,7 +1211,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     height: 40px;
     border: 3px solid rgba(102,126,234,.15);
     border-top-color: var(--accent);
-    border-radius: 50%;
+    border-radius:50%;
     animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1235,7 +1235,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     .preview-modal-box {
         height: 100%;
         max-height: 100%;
-        border-radius: 0;
+        border-radius:0;
         width: 100%;
         max-width: 100%;
     }
@@ -1271,7 +1271,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
         height: 32px;
         flex-shrink: 0;
         background: rgba(239,68,68,.12);
-        border-radius: 50%;
+        border-radius:50%;
         display: flex !important;
         align-items: center;
         justify-content: center;

@@ -985,6 +985,12 @@ group('Formulaire CV comme cv.fr et sobriété de l’interface', function () us
         $grad += preg_match_all('/linear-gradient\((?![^)]*transparent)/', (string) file_get_contents($root . '/' . $f));
     }
     eq($grad, 0, 'plus de fond en dégradé dans le tableau de bord, l’éditeur de CV et l’administration');
+    // Liste des CV, lettres, tableau de bord : plus de « gélules », de halos colorés ni de soulèvement au survol (les anneaux de focus « 0 0 0 Npx » restent : accessibilité)
+    foreach (['public/css/cv-list.css', 'public/css/letter-editor.css', 'public/css/letter-list.css', 'public/css/letter-toolbar.css', 'resources/views/user/dashboard.php', 'public/css/ph-sidebar.css'] as $f) {
+        $c = (string) file_get_contents($root . '/' . $f);
+        ok(! preg_match('/border-radius\s*:\s*(999|9999)px|translateY\(-[\d.]+px|letter-spacing\s*:\s*-|box-shadow\s*:\s*+(?!0\s+0\s+0\s)[^;}]*rgba\(\s*(23,\s*61,\s*255|109,\s*40,\s*217)/', $c), "sobriété : $f");
+    }
+    ok(str_contains($v, '.limit-hero{display:flex;gap:18px;align-items:flex-start;background:#fff;'), 'encadré « Limite de CV atteinte » sur fond neutre');
 });
 
 group('Éditeur de CV — barre du haut et aperçu mobile (#40)', function () use ($root) {
@@ -1184,7 +1190,7 @@ group('Bandeau « Votre CV est publié ! » (#36 C)', function () use ($root) {
     $x = $render('xss');
     ok(! str_contains($x, '<img src=x') && ! str_contains($x, "window.__xss=1;//\"") && str_contains($x, '%27%29%3Bwindow'), 'identifiant hostile : encodé (rawurlencode) et échappé');
     ok(! str_contains($html, 'Warning:') && ! str_contains($html, 'Fatal error') && ! str_contains($html, 'Deprecated:'), 'aucune erreur PHP au rendu');
-    ok(str_contains($view, "views/user/partials/cv-published-banner.php") && ! str_contains($view, 'pub-banner-link'), 'éditeur : bandeau inclus depuis le composant, ancien lien « pub-banner-link » retiré');
+    ok(! str_contains($view, "include resource_path('views/user/partials/cv-published-banner.php')") && ! str_contains($view, 'pub-banner-link'), 'éditeur : bandeau « Votre CV est publié ! » retiré à la demande (composant gardé)');
     ok(str_contains($view, 'pub-banner" style="background:rgba(23,61,255,.08)') , 'bandeau « lecture seule » conservé, désormais en bleu comme le reste du CV');
     ok(str_contains($part, 'json_encode') && str_contains($part, 'rawurlencode'), 'composant : adresse transmise au script par json_encode');
     ok(str_contains($css, '.cvpub-go{flex:1 1 100%') && str_contains($css, 'body.cv-editor-mode .content > .cvpub'), 'CSS : bouton pleine largeur sur téléphone, marges de l\'éditeur');
@@ -1866,6 +1872,23 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
 
         $r = $svc->prepareDownload($stranger, $d);
         eq([$r['success'], $r['reason'] ?? ''], [false, 'forbidden'], 'ni propriétaire ni collaborateur : refusé');
+
+        // « Supprimer » (menu ⋮ de « Mes CV ») : mêmes règles que la page Statistiques
+        Schema::create('users', function ($t) { $t->increments('id'); });
+        DB::table('users')->insert([['id' => 1], ['id' => 2], ['id' => 3]]);
+        $e = $mk(['user_id' => 1, 'template_id' => 1]);
+        $r = $svc->delete($free, $e);
+        ok(! $r['success'] && DB::table('cv')->where('id', $e)->exists(), 'supprimer : refusé avec une formule gratuite');
+        $r = $svc->delete($pro, $e);
+        ok(! $r['success'] && DB::table('cv')->where('id', $e)->exists(), 'supprimer : refusé sur le CV d’un autre');
+        $f = $mk(['user_id' => 2, 'template_id' => 2]);
+        DB::table('collaborateurs')->insert([['item_type' => 'cv', 'item_id' => $f, 'user_id' => 3], ['item_type' => 'cv', 'item_id' => $f, 'user_id' => 99]]);
+        $r = $svc->delete($pro, $f);
+        ok(! $r['success'] && ! empty($r['shared']) && DB::table('cv')->where('id', $f)->exists(), 'supprimer : refusé tant que le CV est partagé');
+        ok(! DB::table('collaborateurs')->where('user_id', 99)->exists(), 'collaborateur « fantôme » (compte supprimé) nettoyé');
+        DB::table('collaborateurs')->where('item_id', $f)->delete();
+        $r = $svc->delete($pro, $f);
+        ok($r['success'] && ! DB::table('cv')->where('id', $f)->exists(), 'supprimer : formule payante, CV à soi, non partagé → supprimé');
     } finally {
         config(['database.default' => $oldDb]);
         DB::purge('dltest');
@@ -1884,7 +1907,11 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     $as = (string) file_get_contents($root . '/public/js/cv-studio/studio.autosave.js');
     ok(str_contains($as, 'DELAY = 1500') && str_contains($as, "saveCV(false, { silent: true") && str_contains($as, "'pagehide'"), 'enregistrement automatique : 1,5 s, silencieux, envoi au départ de la page');
     $dl = (string) file_get_contents($root . '/public/js/cv-studio/studio.download.js');
-    ok(str_contains($dl, "window.open('', '_blank')") && str_contains($dl, 'urls.download') && ! preg_match('/innerHTML\s*=/', $dl), 'téléchargement : onglet ouvert au clic, contrôles serveur, aucun HTML injecté');
+    ok(! str_contains($dl, "window.open(") && str_contains($dl, 'Studio.savedialog.show({ url: pub, published: true, printUrl: printUrl })') && str_contains($dl, 'urls.download') && ! preg_match('/innerHTML\s*=/', $dl), 'téléchargement : aucun nouvel onglet, fenêtre « CV publié ! » + PDF imprimé dans la page, contrôles serveur, aucun HTML injecté');
+    $sd = (string) file_get_contents($root . '/public/js/cv-studio/studio.savedialog.js');
+    ok(str_contains($sd, 'function printInPage(u)') && str_contains($sd, "'Télécharger en PDF'"), 'fenêtre : bouton « Télécharger en PDF » qui imprime dans un cadre caché');
+    $le = (string) file_get_contents($root . '/public/js/letter/letter-editor.js');
+    ok(! str_contains($le, "window.open('', '_blank')") && str_contains($le, 'function readyDialog(href)') && str_contains($le, 'function printInPage(href)'), 'lettre : « Télécharger » sans nouvel onglet (fenêtre + impression dans la page)');
 });
 
 group('Lot C — abonnement et limites en temps réel (12/12/2026)', function () {
