@@ -7,8 +7,8 @@
  * Données de la page : window.PH_LETTERS = { base, urls:{create, rename, duplicate, remove, offers, offer}, cvs:[{id,label}], langs:{fr:'Français',…}, max, autoNew }
  *   — les adresses contenant {id} sont complétées ici ; rien n'est construit à partir de texte saisi.
  *
- * Présentations : tiles = grille (défaut) · rows = liste ; classe `ll-mode-<mode>` posée sur <body> (script en tête du composant, avant l'affichage) ;
- *   choix mémorisé dans localStorage `ph_letter_view` (toujours en try/catch : le stockage peut être indisponible ; l'ancienne valeur « cards » = grille).
+ * Présentations (comme « Mes CV ») : cards = cartes (défaut) · tiles = grille · rows = liste ; classe `cvl-mode-<mode>` posée sur <body> (script en tête du composant, avant l'affichage) ;
+ *   choix mémorisé dans localStorage `ph_letter_view` (toujours en try/catch : le stockage peut être indisponible ; les anciennes valeurs « tiles » et « rows » restent valables).
  * Vignettes : chaque carte contient la VRAIE lettre (cadre de même origine, taille réelle de la feuille) ; fit() la réduit (transform: scale) à la largeur de la carte.
  * « Modifié il y a … » : recalculé ici toutes les minutes à partir de l'attribut datetime du <time>.
  * Écouteurs DÉLÉGUÉS sur document : la zone data-live="letterList" est remplacée par le rafraîchissement en direct (PH_LIVE) — des écouteurs
@@ -20,7 +20,7 @@
   var CFG = window.PH_LETTERS || {};
   var URLS = CFG.urls || {};
   var KEY = 'ph_letter_view';
-  var MODES = ['tiles', 'rows'];
+  var MODES = ['cards', 'tiles', 'rows'];   // mêmes présentations que « Mes CV » (13/12/2026)
   var doc = document;
 
   /* ───────────────────────────── utilitaires ───────────────────────────── */
@@ -78,12 +78,12 @@
   };
 
   /* ───────────────────────────── présentation ───────────────────────────── */
-  function norm(v) { return MODES.indexOf(v) > -1 ? v : 'tiles'; }
-  function read() { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'tiles'; } }
+  function norm(v) { return MODES.indexOf(v) > -1 ? v : 'cards'; }
+  function read() { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'cards'; } }
   function write(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* stockage indisponible : on ignore */ } }
   function apply(mode) {
     mode = norm(mode);
-    MODES.forEach(function (m) { doc.body.classList.toggle('ll-mode-' + m, m === mode); });
+    MODES.forEach(function (m) { doc.body.classList.toggle('cvl-mode-' + m, m === mode); });
     $$('.ll .ll-switch button[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === mode ? 'true' : 'false'); });
     fit();
   }
@@ -92,7 +92,7 @@
   /** Réduit chaque feuille (taille réelle de la page) à la largeur de sa carte. */
   function fit() {
     $$('.ll .ll-sheet').forEach(function (sh) {
-      var box = sh.parentNode && sh.parentNode.parentNode;   // .ll-open → .ll-media
+      var box = closest(sh, '.cvl-media');   // zone image de la carte, de la feuille ou de la ligne
       var w = box ? box.clientWidth : 0, pw = parseInt(sh.getAttribute('data-pw'), 10) || 794;
       if (w > 0) { sh.style.transform = 'scale(' + (w / pw).toFixed(5) + ')'; }
     });

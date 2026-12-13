@@ -1323,11 +1323,11 @@ group('Lettres de motivation — contenu, modèles, assistant IA, liste (#33/#37
     // — Liste (composant réel) : rendu et échappement
     $render = static fn (string $scn): string => (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_letterlist.php') . ' ' . escapeshellarg($scn) . ' 2>&1');
     $n = $render('normal');
-    ok(substr_count($n, '<li class="ll-item" data-lt-id=') === 5 && substr_count($n, '<li class="ll-item ll-item--shared"') === 2, 'liste : 5 lettres personnelles, 2 partagées');
+    ok(substr_count($n, '<li class="cvl-item ll-item" data-lt-id=') === 5 && substr_count($n, '<li class="cvl-item cvl-item--shared ll-item ll-item--shared"') === 2, 'liste : 5 lettres personnelles, 2 partagées');
     ok(str_contains($n, 'data-edit="/utilisateur/lettres/1/edit"') && str_contains($n, 'data-print="/utilisateur/lettres/1/print"') && str_contains($n, 'data-view="/utilisateur/lettres/1/preview"'), 'liste : adresses Modifier / Aperçu / Télécharger de chaque lettre');
     ok(substr_count($n, 'class="ll-frame"') === 7 && substr_count($n, 'preview?thumb=1"') === 7 && substr_count($n, 'sandbox="allow-same-origin"') === 7, 'liste : la miniature de chaque lettre est la vraie lettre (aperçu réduit, cadre isolé)');
-    ok(substr_count($n, 'data-pw="794"') === 7 && str_contains($n, 'll-more') && str_contains($n, 'class="ll-name"') && str_contains($n, '<time datetime='), 'liste : feuille à l\'échelle, bouton ⋮, titre et date « Modifié il y a… »');
-    ok(str_contains($n, 'class="ll-switch"') && str_contains($n, 'data-view="tiles"') && str_contains($n, 'data-view="rows"'), 'liste : bascule vignettes / liste (deux icônes)');
+    ok(substr_count($n, 'data-pw="794"') === 7 && str_contains($n, 'cvl-act-more') && str_contains($n, 'class="cvl-name ll-name"') && str_contains($n, '<time datetime='), 'liste : feuille à l\'échelle, bouton ⋮, titre et date « Modifié il y a… »');
+    ok(str_contains($n, 'class="cvl-switch ll-switch"') && str_contains($n, 'data-view="cards"') && str_contains($n, 'data-view="tiles"') && str_contains($n, 'data-view="rows"') && str_contains($n, '<span>Grille</span>'), 'liste : mêmes présentations que « Mes CV » (Cartes · Grille · Liste, avec libellés)');
     $v = $render('vide');
     ok(str_contains($v, 'll-empty') && str_contains($v, 'll-item--new') && ! str_contains($v, 'll--shared'), 'liste vide : message d\'accueil + carte de création, pas de rubrique « partagées »');
     $l = $render('limite');
@@ -2350,7 +2350,7 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     $cvl = (string) file_get_contents($root . '/public/css/cv-list.css');
     ok(str_contains($cvl, 'BLEU DOSÉ') && str_contains($cvl, '.cvl .cvl-act-edit.phb--primary { background: #eef1ff') && str_contains($cvl, 'body.cvl-mode-rows .cvl-act-edit { display: inline-flex !important'), 'liste des CV : bleu plein réservé à « Nouveau CV », « Modifier » en bleu pâle et toujours visible sur téléphone');
     $llp = (string) file_get_contents($root . '/resources/views/user/partials/letter-list.php');
-    ok(str_contains($llp, 'class="ll-edit"') && str_contains($llp, 'Modifier la lettre') && str_contains($llp, 'Lire la lettre'), 'liste des lettres : bouton « Modifier la lettre » visible (« Lire la lettre » si partagée en lecture)');
+    ok(str_contains($llp, 'cvl-act-edit') && str_contains($llp, 'cvl-act-view') && str_contains($llp, 'cvl-act-share') && str_contains($llp, 'cvl-act-more') && substr_count($llp, 'data-ll-act="new"') === 2 && str_contains((string) file_get_contents($root . '/public/js/letter/letter-list.js'), "var MODES = ['cards', 'tiles', 'rows']"), 'liste des lettres : mêmes boutons et même place que les CV (Modifier · Voir · Partager · ⋮), trois présentations');
     $cvs = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($cvs, 'body.cv-editor-mode .cv-mp-models{background:var(--grad'), 'formulaire du CV sur téléphone : « Modèles » en bleu comme « Voir le CV »');
     $imp = (string) file_get_contents($root . '/public/js/cv-studio/studio.importer.js');

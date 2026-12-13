@@ -1,121 +1,45 @@
 /*
  * ───────────────────────────────────────────────────────────────────────────
- *  PAGE « LETTRES DE MOTIVATION » — liste (grille / liste) + fenêtres
+ *  PAGE « LETTRES DE MOTIVATION » — vignette de la vraie lettre + fenêtres propres aux lettres
  * ───────────────────────────────────────────────────────────────────────────
  *  Markup : resources/views/user/partials/letter-list.php · Comportement : public/js/letter/letter-list.js · Doc : docs/LETTRES.md
- *  Le menu ⋮, les fenêtres « Renommer / Supprimer » et la fenêtre « Partager » sont ceux de public/css/cv-list.css (communs avec « Mes CV »).
- *  Bleu de la marque des CV : #173dff (comme cv.fr) ; rouge réservé à « Supprimer ». Préfixe : .ll-
+ *  Depuis le 13/12/2026, la liste reprend la structure et les classes de « Mes CV » (.cvl-*) : en-tête, trois présentations
+ *  (Cartes · Grille · Liste), boutons Modifier · Voir · Partager · ⋮ — tout cela est dans public/css/cv-list.css.
+ *  Ce fichier ne contient que ce qui est propre aux lettres. Préfixe : .ll-
  *
- *    1. Page grise + commutateur (grille / liste)
- *    2. Carte « Créer une nouvelle lettre de motivation » (pointillée)
- *    3. Présentation GRILLE : vignette de la vraie lettre + ⋮ + titre + date
- *    4. Présentation LISTE : une ligne par lettre (aperçu · partager · télécharger · ⋮)
+ *    1. Page grise
+ *    2. Vignette : la vraie lettre réduite, dans la zone image de chaque présentation
  *    5. Menu ⋮ : entrée « Supprimer »
  *    6. Fenêtre « Nouvelle lettre »
  *    7. Fenêtre « Aperçu »
  *    8. Fenêtre de confirmation
  */
 
-/* ═══════════════ 1. PAGE GRISE + COMMUTATEUR ═══════════════ */
+/* ═══════════════ 1. PAGE GRISE ═══════════════ */
 body.lt-list-page { --bg: #f3f2ef; background: #f3f2ef; }
 body.lt-list-page .topbar { background: rgba(243, 242, 239, .94); border-bottom-color: rgba(26, 26, 46, .08); }
 .lt-content { flex: 1; width: 100%; min-width: 0; padding: 24px 32px 56px; }
 @media (max-width: 1024px) { .lt-content { padding: 18px 16px 36px; } }
 @media (max-width: 600px) { .lt-content { padding: 14px 12px 28px; } }
+.ll .cvl-new { width: 100%; margin: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
 
-.ll { --ll-blue: #173dff; --ll-blue-d: #1230d6; --ll-ink: #1a1a2e; --ll-mute: #6b7280; --ll-line: #dedcd7; width: 100%; max-width: 100%; min-width: 0; margin: 0 0 28px; color: var(--ll-ink); }
-.ll-bar { display: flex; align-items: center; justify-content: flex-end; margin: 0 0 18px; }
-.ll-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--ll-line); border-radius:10px; background: #fff; }
-.ll-switch button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; margin: 0; padding: 0; border: 0; border-radius:8px; background: transparent; color: #4b5563; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s; }
-.ll-switch button:hover { background: rgba(23, 61, 255, .08); color: var(--ll-blue-d); }
-.ll-switch button[aria-pressed="true"] { background: var(--ll-blue); color: #fff; }
-.ll-switch button:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; }
-.ll-sub { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 1rem; font-weight: 600; color: var(--ll-ink); }
-.ll-sub svg { color: var(--ll-blue); }
-.ll-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 8px; border-radius:6px; background: rgba(23, 61, 255, .1); color: var(--ll-blue-d); font-size: .75rem; font-weight: 600; }
-
-.ll-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px 24px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); align-items: start; }
-.ll-item { position: relative; min-width: 0; }
-.ll-empty { grid-column: 1 / -1; padding: 8px 2px; font-size: .92rem; color: var(--ll-mute); }
-.ll-ic, .ll-more, .ll-switch button, .ll-new { font-family: inherit; }
-
-/* ═══════════════ 2. CARTE « CRÉER UNE NOUVELLE LETTRE » ═══════════════ */
-.ll-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; aspect-ratio: 210 / 297; margin: 0; padding: 18px 14px; border: 2px dashed #c9c7c0; border-radius:10px; background: rgba(255, 255, 255, .55); color: #8b8a85; font-size: 1rem; font-weight: 500; line-height: 1.35; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, color .15s, background-color .15s; }
-.ll-new:hover { border-color: var(--ll-blue); color: var(--ll-blue-d); background: #fff; }
-.ll-new:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 3px; }
-.ll-new-txt { max-width: 11em; }
-.ll-new-plus { display: inline-flex; }
-
-/* ═══════════════ 3. GRILLE : VIGNETTE DE LA VRAIE LETTRE ═══════════════ */
-.ll-media { position: relative; width: 100%; aspect-ratio: 210 / 297; border-radius:10px; background: #fff; box-shadow: 0 0 0 1px rgba(26, 26, 46, .07), 0 2px 8px rgba(26, 26, 46, .08); transition: box-shadow .18s ease, transform .18s ease; }
-.ll-item:hover .ll-media { box-shadow: 0 0 0 1px rgba(23, 61, 255, .45), 0 10px 26px rgba(26, 26, 46, .16); transform:none; }
-.ll-open { position: absolute; inset: 0; display: block; overflow: hidden; border-radius:10px; }
-.ll-open:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; }
-/* Cadre de la vraie lettre : taille réelle de la feuille (data-pw × data-ph), réduite par letter-list.js (transform: scale) pour remplir la carte */
+/* ═══════════════ 2. VIGNETTE DE LA VRAIE LETTRE ═══════════════ */
+/* La feuille garde sa taille réelle (data-pw × data-ph) ; letter-list.js la réduit (transform: scale) à la largeur de .cvl-media. */
+.ll .ll-open { position: absolute; inset: 0; display: block; overflow: hidden; background: #fff; border-radius: 8px 8px 0 0; border-bottom: 1px solid #eceef5; }
 .ll-sheet { position: absolute; left: 0; top: 0; display: block; width: 794px; height: 1123px; overflow: hidden; transform-origin: 0 0; background: #fff; pointer-events: none; }
 .ll-sheet[data-pw="816"] { width: 816px; height: 1056px; }
 .ll-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; pointer-events: none; }
-/* Sans JavaScript : la feuille reste invisible plutôt que géante */
-html:not(.ll-js) .ll-sheet { visibility: hidden; }
-
-.ll-more { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid rgba(26, 26, 46, .1); border-radius:50%; background: rgba(255, 255, 255, .96); color: #374151; box-shadow: 0 2px 8px rgba(26, 26, 46, .16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ll-more:hover, .ll-more[aria-expanded="true"] { background: #fff; color: var(--ll-blue-d); border-color: rgba(23, 61, 255, .45); }
-.ll-more:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; }
-
-.ll-body { min-width: 0; padding: 12px 2px 0; }
-.ll-name { margin: 0; font-size: .95rem; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ll-name a { color: var(--ll-blue); text-decoration: none; }
-.ll-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ll-name a:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 2px; border-radius:3px; }
-.ll-date { margin: 3px 0 0; font-size: .8rem; line-height: 1.35; color: #9a9893; overflow-wrap: anywhere; }
-.ll-tools { display: none; }
-
-@media (max-width: 1024px) { .ll-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 18px; } }
-@media (max-width: 640px) {
-  .ll-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
-  .ll-new { font-size: .9rem; padding: 12px 8px; gap: 10px; }
-  .ll-more { right: 6px; bottom: 6px; width: 34px; height: 34px; }
-  .ll-name { font-size: .88rem; }
-  .ll-date { font-size: .76rem; }
-}
-@media (hover: none) { .ll-item:hover .ll-media { transform: none; box-shadow: 0 0 0 1px rgba(26, 26, 46, .07), 0 2px 8px rgba(26, 26, 46, .08); } }
-
-/* ═══════════════ 4. LISTE : UNE LIGNE PAR LETTRE ═══════════════ */
-body.ll-mode-rows .ll-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-body.ll-mode-rows .ll-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; column-gap: 14px; padding: 10px 12px; border: 1px solid var(--ll-line); border-radius:8px; background: #fff; transition: border-color .15s, box-shadow .15s; }
-body.ll-mode-rows .ll-item:hover { border-color: rgba(23, 61, 255, .45); box-shadow: 0 6px 18px rgba(26, 26, 46, .08); }
-body.ll-mode-rows .ll-item--new { display: block; padding: 0; border: 0; background: transparent; box-shadow: none; }
-body.ll-mode-rows .ll-new { flex-direction: row; justify-content: space-between; gap: 12px; aspect-ratio: auto; min-height: 52px; padding: 10px 16px; border-radius:8px; font-size: .95rem; text-align: left; }
-body.ll-mode-rows .ll-new-txt { max-width: none; }
-body.ll-mode-rows .ll-media { width: 44px; height: 62px; border-radius:4px; aspect-ratio: auto; box-shadow: 0 0 0 1px rgba(26, 26, 46, .1); }
-body.ll-mode-rows .ll-item:hover .ll-media { transform: none; box-shadow: 0 0 0 1px rgba(26, 26, 46, .1); }
-body.ll-mode-rows .ll-open { border-radius:4px; }
-body.ll-mode-rows .ll-more { display: none; }
-body.ll-mode-rows .ll-body { padding: 0; }
-body.ll-mode-rows .ll-name { font-size: .95rem; }
-body.ll-mode-rows .ll-name a { color: var(--ll-ink); }
-body.ll-mode-rows .ll-date { margin-top: 2px; }
-body.ll-mode-rows .ll-tools { display: flex; align-items: center; gap: 2px; grid-column: 3 / 5; }
-.ll-ic { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius:9px; background: transparent; color: #4b5563; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ll-ic:hover, .ll-ic[aria-expanded="true"] { background: rgba(23, 61, 255, .09); color: var(--ll-blue-d); }
-.ll-ic:focus-visible { outline: 2px solid var(--ll-blue); outline-offset: 1px; }
-/* Ordinateur : la date forme sa propre colonne à droite du titre */
-@media (min-width: 900px) {
-  body.ll-mode-rows .ll-item { grid-template-columns: 44px minmax(0, 1fr) 220px auto; }
-  body.ll-mode-rows .ll-body { display: contents; }
-  body.ll-mode-rows .ll-name { grid-column: 2; }
-  body.ll-mode-rows .ll-date { grid-column: 3; margin: 0; text-align: right; }
-  body.ll-mode-rows .ll-item--shared .ll-date { text-align: left; }
-  body.ll-mode-rows .ll-tools { grid-column: 4; }
-}
-@media (max-width: 640px) {
-  body.ll-mode-rows .ll-item { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 9px 4px 9px 10px; }
-  body.ll-mode-rows .ll-media { width: 40px; height: 56px; }
-  body.ll-mode-rows .ll-tools { grid-column: 3; }
-  body.ll-mode-rows .ll-tools .ll-ic:not(.ll-ic--more) { display: none; }   /* téléphone : tout est dans ⋮ ; toute la ligne ouvre la lettre */
-  body.ll-mode-rows .ll-new { min-height: 56px; }
-}
-
+html:not(.ll-js) .ll-sheet { visibility: hidden; }   /* sans JavaScript : feuille invisible plutôt que géante */
+/* Cartes : le haut de la lettre sert de bandeau (pas d'avatar, donc moins d'espace sous le bandeau) */
+.ll .cvl-item:not(.cvl-item--new) .cvl-media { height: 120px; }
+body:not(.cvl-mode-tiles):not(.cvl-mode-rows) .ll .cvl-body { padding-top: 14px; }
+/* Grille : la feuille entière */
+body.cvl-mode-tiles .ll .cvl-item .cvl-media { height: auto; }
+body.cvl-mode-tiles .ll .ll-open { border-radius: 6px; border-bottom: 0; }
+/* Liste : petite feuille à gauche */
+body.cvl-mode-rows .ll .cvl-item .cvl-media { width: 44px; height: 58px; }
+body.cvl-mode-rows .ll .ll-open { border-radius: 4px; border: 1px solid rgba(26, 26, 46, .12); }
+html[data-theme="dark"] .ll .ll-open { border-color: rgba(255, 255, 255, .12); }
 /* ═══════════════ 5. MENU ⋮ ═══════════════ */
 .cvl-mi--danger { color: #b91c1c; }
 .cvl-mi--danger svg { color: #dc2626; }
@@ -183,17 +107,5 @@ body.ll-mode-rows .ll-tools { display: flex; align-items: center; gap: 2px; grid
 .cvl-dlg-actions .phb--danger-solid { background: #dc2626; border-color: #dc2626; color: #fff; }
 .cvl-dlg-actions .phb--danger-solid:hover { background: #b91c1c; border-color: #b91c1c; }
 
-/* Liste : toute la ligne ouvre la lettre (le titre étire sa zone cliquable) ; les icônes restent au-dessus */
-body.ll-mode-rows .ll-item:not(.ll-item--new) .ll-name a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius:8px; }
-body.ll-mode-rows .ll-open { z-index: 2; }
-body.ll-mode-rows .ll-tools { position: relative; z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .ll-media, .ll-new, .ll-item, .ll-switch button { transition: none !important; } .ll-item:hover .ll-media { transform: none; } }
-
-/* « Modifier la lettre » : bouton visible sous le nom, surtout sur téléphone où aucun survol n'indique quoi toucher (13/12/2026).
-   Même style que « Modifier » des CV : contour et texte bleus sur fond bleu très pâle. */
-.ll-edit { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-top: 8px; padding: 0 12px; border: 1px solid rgba(23, 61, 255, .45); border-radius: 8px; background: #eef1ff; color: #173dff; font-size: .82rem; font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.ll-edit:hover, .ll-edit:active { background: #dfe5ff; border-color: #173dff; }
-.ll-edit:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
-body.ll-mode-rows .ll-edit { margin-top: 6px; height: 30px; }
-html[data-theme="dark"] .ll-edit { background: rgba(23, 61, 255, .16); color: #9fb0ff; border-color: rgba(125, 147, 255, .55); }
-html[data-theme="dark"] .ll-edit:hover { background: rgba(23, 61, 255, .26); color: #fff; }
+/* Pas d'animation si « réduire les animations » */
+@media (prefers-reduced-motion: reduce) { .ll .cvl-new { transition: none !important; } }
