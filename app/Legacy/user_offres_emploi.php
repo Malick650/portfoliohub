@@ -15,7 +15,7 @@ $premium_plan_id   = null;
 $premium_plan_nom  = 'Premium';
 $nb_notifs_unread  = 0;
 $nb_support_unread = 0;
-$offers = []; $ojDefaultQ = ''; $ojDefaultPays = 'ALL';
+$offers = []; $ojDefaultQ = ''; $ojDefaultPays = 'ALL'; $ojHasProfil = false;
 $loadError = '';
 
 try {
@@ -55,10 +55,13 @@ try {
         $nb_support_unread = (int)$stmtSup->fetchColumn();
     } catch (Exception $e) {}
 
-    // ── Recherche d'offres : intitulé du dernier CV comme recherche de départ ──
-    $stQ = $pdo->prepare("SELECT titre_poste FROM cv WHERE user_id = ? AND titre_poste <> '' ORDER BY updated_at DESC LIMIT 1");
-    $stQ->execute([$user_id]);
-    $ojDefaultQ = (string) ($stQ->fetchColumn() ?: '');
+    // ── Recherche d'offres (13/12/2026) : profil tiré de TOUS les CV et portfolios (postes visés, compétences, pays) ──
+    //  - champ de recherche vide à l'arrivée : l'onglet « Pour vous » s'ouvre avec les offres qui correspondent au profil ;
+    //  - pays par défaut : celui du profil, sinon celui d'où l'utilisateur visite le site, sinon « Tous les pays ».
+    $ojProfil = \App\Services\Jobs\JobSearchEngine::profile((int) $user_id);
+    $ojDefaultQ = (string) (reset($ojProfil['titres']) ?: '');
+    $ojDefaultPays = $ojProfil['pays'] ?? (\App\Services\Jobs\JobSearchEngine::visitorCountry(request()) ?? 'ALL');
+    $ojHasProfil = (bool) ($ojProfil['titres'] || $ojProfil['competences']);
 } catch (Exception $e) {
     $loadError = 'Impossible de charger les offres pour le moment.';
     if (!isset($dynamicAppName)) $dynamicAppName = APP_NAME;
@@ -458,6 +461,9 @@ body{margin:0}
 .js-tabs{display:flex;gap:6px;margin:0 0 12px}.js-tabs button{padding:7px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:999px;background:transparent;font:inherit;font-size:.86rem;font-weight:600;color:inherit;cursor:pointer}
 .js-tabs button.on{background:#1f4fff;border-color:#1f4fff;color:#fff}
 .js-match{margin:3px 0 0;font-size:.8rem;font-weight:600;color:#1f4fff}html[data-theme="dark"] .js-match{color:#8ea2ff}
+.js-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;font-size:.86rem}.js-sugg button{padding:6px 12px;border:1px solid #1f4fff;border-radius:999px;background:transparent;color:#1f4fff;font:inherit;font-weight:600;cursor:pointer}.js-sugg button:hover{background:#1f4fff;color:#fff}
+html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
+.js-match b{font-weight:700}
 .js-savedbtn{margin-left:auto}
 .js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
 .js-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.84rem;color:#6b7280;min-height:1px}
@@ -556,7 +562,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
             <button type="submit" class="js-go">Rechercher</button>
         </form>
-        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Recommandées pour vous</button></div>
+        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button></div>
         <div class="js-filters">
             <label class="js-chip" title="Pays de la recherche">
                 <svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h11l-1.5 4L16 11H5"/></svg>
@@ -575,7 +581,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <datalist id="jsPaysList">
                     <?php foreach ($ojPaysNoms as $code => $nom): ?><option value="<?= htmlspecialchars($nom) ?>"></option><?php endforeach; ?>
                 </datalist>
-                <script>window.PH_JOBS_PAYS = <?= json_encode(['fr' => $ojPaysNoms, 'en' => $ojPaysEn], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP) ?>;</script>
+                <script>window.PH_JOBS_PROFIL = <?= $ojHasProfil ? 'true' : 'false' ?>; window.PH_JOBS_PAYS = <?= json_encode(['fr' => $ojPaysNoms, 'en' => $ojPaysEn], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP) ?>;</script>
             </label>
             <label class="js-chip" title="Date de publication">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -683,6 +689,8 @@ function refreshNotifBadge(){
   }
   function setPays(code) { paysIn.value = code; paysTxt.value = PAYS.fr[code] || code; paysTxt.classList.remove('is-bad'); paysTxt.title = ''; }
   try { var lp = localStorage.getItem('ph_jobs_pays'); if (lp && PAYS.fr[lp]) { setPays(lp); } } catch (e) {}
+  // pays inconnu côté serveur (ni profil ni géolocalisation) : région de la langue du navigateur (« fr-BJ » → Bénin)
+  if (paysIn.value === 'ALL' && !lp) { (navigator.languages || [navigator.language || '']).some(function (l) { var r = (String(l).split('-')[1] || '').toUpperCase(); if (r.length === 2 && PAYS.fr[r]) { setPays(r); return true; } return false; }); }
   function ago(d) {
     if (!d) { return ''; }
     var days = Math.floor((Date.now() - new Date(d + 'T12:00:00').getTime()) / 864e5);
@@ -720,7 +728,7 @@ function refreshNotifBadge(){
   var CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   function card(o) {
     return '<article class="js-card" data-id="' + o.id + '" tabindex="0">' + logo(o)
-      + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + esc(o.match) + '</p>' : '')
+      + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + (o.score ? '<b>' + o.score + ' %</b> · ' : '') + esc(o.match) + '</p>' : '')
       + (o.resume ? '<p class="js-res">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
       + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
       + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(ago(o.publie)) + '</span></div></div>'
@@ -742,7 +750,8 @@ function refreshNotifBadge(){
     var shown = S.offers.filter(visible);
     list.innerHTML = shown.map(card).join('');
     if (!shown.length && !status.textContent) {
-      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)… Les résultats arrivent dans quelques secondes.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>';
+      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)… Les résultats arrivent dans quelques secondes.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>'
+        + (!S.savedMode && !S.recoMode && !S.collecting && (S.sugg || []).length ? '<div class="js-sugg"><span>Essayez plutôt :</span>' + S.sugg.map(function (s) { return '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '');
     }
     more.hidden = S.savedMode || S.offers.length >= S.total;
   }
@@ -752,7 +761,7 @@ function refreshNotifBadge(){
     if (page === 1) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div><div class="js-skel"></div>'; }
     return fetch(API + 'recherche?' + params('page=' + page), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       if (my !== S.seq) { return; }
-      S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []);
+      S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []); S.sugg = d.suggestions || [];
       status.textContent = '';
       render();
       if (then) { then(d); }
@@ -767,10 +776,11 @@ function refreshNotifBadge(){
         S.collecting = false;
         if (my !== S.seq) { return; }
         status.textContent = '';
-        if (d && d.offers) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; } render();
+        if (d && d.offers) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; S.sugg = d.suggestions || []; } render();
       }).catch(function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
   }
   function run() {
+    if (S.recoMode) { tabs(false); }
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
     load(1, function (d) { if (d.stale) { collect(); } });   // même sans mot-clé : offres de tout métier du pays
   }
@@ -789,14 +799,14 @@ function refreshNotifBadge(){
   more.addEventListener('click', function () { load(S.page + 1); });
   // « Recommandées pour vous » (modèle simoon-cv) : offres qui correspondent aux métiers et à la ville de vos CV
   var tabAll = document.getElementById('jsTabAll'), tabReco = document.getElementById('jsTabReco');
-  function tabs(reco) { S.recoMode = reco; tabAll.classList.toggle('on', !reco); tabReco.classList.toggle('on', reco); tabAll.setAttribute('aria-selected', String(!reco)); tabReco.setAttribute('aria-selected', String(reco)); form.hidden = reco; form.style.display = reco ? 'none' : ''; }
+  function tabs(reco) { S.recoMode = reco; tabAll.classList.toggle('on', !reco); tabReco.classList.toggle('on', reco); tabAll.setAttribute('aria-selected', String(!reco)); tabReco.setAttribute('aria-selected', String(reco)); }
   function reco(collected) {
     var my = ++S.seq; tabs(true); S.savedMode = false; savedBtn.classList.remove('on'); savedBtn.setAttribute('aria-pressed', 'false');
     if (!collected) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div>'; }
     return fetch(API + 'recommandees?pays=' + encodeURIComponent(paysIn.value), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       if (my !== S.seq) { return; }
       S.offers = d.offers || []; S.total = S.offers.length; status.textContent = '';
-      if (!(d.titres || []).length) { list.innerHTML = '<div class="js-empty">Indiquez le poste recherché (« Titre du poste ») dans l’un de vos CV : les offres qui correspondent à votre métier et à votre ville apparaîtront ici.</div>'; more.hidden = true; return; }
+      if (!(d.titres || []).length && !(d.competences || []).length) { list.innerHTML = '<div class="js-empty">Créez un CV ou un portfolio (poste visé, compétences) : les offres qui correspondent à votre profil et à votre ville apparaîtront ici. En attendant, ouvrez « Toutes les offres ».</div>'; more.hidden = true; return; }
       render();
       if (!collected && (d.stale || []).length) {   // métier jamais cherché récemment : collecte en arrière-plan, puis mise à jour
         S.collecting = true; if (!S.offers.length) { render(); }
@@ -852,6 +862,7 @@ function refreshNotifBadge(){
   }
   function closeDrawer() { ov.classList.remove('open'); document.body.style.overflow = ''; setTimeout(function () { ov.hidden = true; }, 200); S.current = null; }
   list.addEventListener('click', function (e) {
+    var sg = e.target.closest('[data-sugg]'); if (sg) { qIn.value = sg.getAttribute('data-sugg'); run(); return; }
     var c = e.target.closest('.js-card'); if (!c) { return; }
     var o = find(+c.getAttribute('data-id')); if (!o) { return; }
     if (e.target.closest('[data-star]')) { toggleSave(o); return; }
@@ -863,7 +874,8 @@ function refreshNotifBadge(){
   ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-close]')) { closeDrawer(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) { closeDrawer(); } });
 
-  run();
+  // arrivée : profil connu (CV / portfolio) → « Pour vous » ; sinon toutes les offres du pays
+  if (window.PH_JOBS_PROFIL) { reco(false); } else { run(); }
 })();
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>

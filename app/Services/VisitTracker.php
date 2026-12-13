@@ -194,10 +194,13 @@ class VisitTracker
         };
     }
 
-    /** Géolocalisation facultative (PH_GEOIP=true), mise en cache 24 h, timeout 2 s, adresses publiques seulement. */
-    private function geo(string $ip): array
+    /**
+     * Géolocalisation facultative (PH_GEOIP=true), mise en cache 24 h, timeout 2 s, adresses publiques seulement.
+     * $force : page Offres d'emploi, pays par défaut = pays du visiteur (demande du 13/12/2026), même sans PH_GEOIP.
+     */
+    public function geo(string $ip, bool $force = false): array
     {
-        if (! config('portfoliohub.geoip') || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+        if ((! $force && ! config('portfoliohub.geoip')) || ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
             return [];
         }
 
