@@ -20,6 +20,21 @@
 
 ---
 
+## 13/12/2026 — Utiliser le site sans compte (compte visiteur)
+
+- **Demande** : ne plus exiger la connexion d'abord. On ouvre « Créer un CV », un portfolio, une lettre ou les offres, on remplit ; la connexion n'est demandée qu'au moment d'enregistrer pour de bon, télécharger, publier ou partager.
+- **Changements** :
+  - au premier passage sans compte sur CV / portfolios / lettres / offres, un **compte visiteur** est créé et ouvert en silence (`users.is_guest = 1`) : les éditeurs enregistrent normalement, rien n'est perdu ;
+  - tout ce qui sort de la liste `Visiteur::ALLOWED` (téléchargement, impression, partage, IA, offres sauvegardées, paiement, paramètres…) répond « créez votre compte » : fenêtre « Créer mon compte gratuit / J'ai déjà un compte / Continuer sans compte » ;
+  - bandeau « Vous travaillez sans compte » ; menu : « Visiteur · Sans compte », « Créer un compte », « Se connecter » à la place de « Déconnexion » ; après un clic sur Enregistrer / Publier, la fenêtre propose de garder le travail pour de bon ;
+  - inscription : le compte visiteur devient le vrai compte (tout reste en place) et l'on revient sur la page en cours ; connexion (formulaire, Google, Facebook) : le travail passe sur le compte, le compte visiteur est supprimé ;
+  - robots exclus, 20 comptes visiteurs / h / IP au plus ; comptes visiteurs exclus de l'administration et des relances ; purge à 30 jours d'inactivité (base seulement, fichiers conservés) ;
+  - correction en route : Laravel plaçait `auth` avant le nouveau middleware (liste de priorité) ; `visiteur` est inscrit juste avant `auth`.
+- **Fichiers** : `app/Support/Visiteur.php` ; `app/Http/Middleware/{StartVisitor,VisitorLimits,RedirectIfRealUser}.php` ; `database/migrations/2026_12_13_000006_users_visiteur.php` ; `bootstrap/app.php` ; `routes/web.php` ; `app/Http/Controllers/Auth/{Login,Register,OAuth}Controller.php` ; `app/Support/Ui/UserNav.php` ; `resources/views/user/partials/sidebar.php` ; `resources/views/user/lettre-editor.php` ; `public/js/ph-guest.js` ; `public/css/ph-guest.css` ; `app/Legacy/{admin_users_index,admin_dashboard,admin_diffusion,admin_api_admin_portfolios_api_search_users,admin_api_admin_users_get,cron_cv_relance,cron_portfolio_relance}.php` ; `tests/cv-studio/run.php`.
+- **Décisions** : D-040 créée.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1538 / 0, JS 10/10. Site local : CV créé et enregistré sans compte, téléchargement → fenêtre « Créez votre compte », inscription → retour sur le CV, rempli ; lettre créée sans compte puis connexion → lettre sur le compte ; pages réservées → inscription ; robot → connexion.
+- **Documentation mise à jour** : DECISIONS (D-040), ARCHITECTURE (routes, middlewares), ETAT_ACTUEL (fonctionnalités).
+- **Reste à faire / points d'attention** : la migration ajoute `users.is_guest` en production au premier chargement (auto-réparation). Éditeur de portfolio ouvert en visiteur dans le navigateur (bandeau affiché) ; son enregistrement en visiteur n'a pas été essayé à la main (même API que pour un compte, autorisée).
 ## 13/12/2026 — Lien « Accueil » dans le menu ; offres de la page d'accueil en carrousel, vraies offres seulement
 
 - **Demande** :

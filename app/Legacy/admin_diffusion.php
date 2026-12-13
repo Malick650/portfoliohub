@@ -24,7 +24,7 @@ if (!is_dir($uploadDir)) {
 // ── Charger tous les utilisateurs (non-admin) ────────────────
 $allUsers = [];
 try {
-    $allUsers = $pdo->query("SELECT id, fullname, email FROM users WHERE role=1 AND is_active=1 ORDER BY fullname ASC")->fetchAll(PDO::FETCH_ASSOC);
+    $allUsers = $pdo->query("SELECT id, fullname, email FROM users WHERE role=1 AND is_active=1 AND COALESCE(is_guest, 0) = 0 ORDER BY fullname ASC")->fetchAll(PDO::FETCH_ASSOC);
 } catch(Exception $e) {}
 
 // ── Charger la liste des diffusions envoyées ─────────────────

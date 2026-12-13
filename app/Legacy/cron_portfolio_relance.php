@@ -182,6 +182,7 @@ try {
           AND (a.prix IS NULL OR a.prix = 0)
           AND u.email IS NOT NULL
           AND u.email != ''
+          AND COALESCE(u.is_guest, 0) = 0   -- comptes visiteurs (D-040) : adresse fictive, pas de relance
           AND p.updated_at IS NOT NULL
           AND p.updated_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
           AND p.updated_at <= DATE_SUB(NOW(), INTERVAL 1 HOUR)

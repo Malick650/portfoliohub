@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Visiteur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -37,8 +38,11 @@ class LoginController extends Controller
             return redirect()->route('blocked');
         }
 
+        $visitor = Auth::user();   // compte visiteur en cours (D-040) : son travail passe sur le compte qui se connecte
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate(); // anti « session fixation »
+
+        Visiteur::adopt(Visiteur::is($visitor) ? $visitor : null, $user);
 
         if (Hash::needsRehash($user->getAuthPassword())) {
             $user->forceFill(['password' => $data['password']])->save();

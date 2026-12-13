@@ -2385,6 +2385,72 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(! preg_match('/text-transform\s*:\s*uppercase|border-radius\s*:\s*50px|translateY\(-\d+px|linear-gradient/', $css), 'page API sobre : ni majuscules forcées, ni pastilles arrondies, ni soulèvement, ni dégradé');
 });
 
+group('Comptes visiteurs : utiliser le site sans compte (D-040, 13/12/2026)', function () {
+    $root = dirname(__DIR__, 2);
+    $V = \App\Support\Visiteur::class;
+    if (! \Illuminate\Support\Facades\Schema::hasTable('users')) {
+        \Illuminate\Support\Facades\Schema::create('users', function ($t) { $t->increments('id'); $t->timestamp('updated_at')->nullable(); });
+    }
+    $mig = require $root . '/database/migrations/2026_12_13_000006_users_visiteur.php';
+    $mig->up(); $mig->up();   // idempotente
+    ok(\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_guest'), 'colonne users.is_guest créée (migration idempotente)');
+
+    // ce qu'un visiteur peut faire / ce qui demande un vrai compte
+    $ok = ['utilisateur/cv', 'utilisateur/cv/12/edit', 'utilisateur/portfolios', 'utilisateur/portfolios/3/edit', 'utilisateur/lettres', 'utilisateur/lettres/4/edit', 'utilisateur/offres-emploi',
+        'api/utilisateur/cv/save', 'api/utilisateur/portfolio/save', 'api/utilisateur/lettres/create', 'api/utilisateur/lettres/4/save', 'api/utilisateur/offres/recherche', 'api/utilisateur/live/summary'];
+    $non = ['utilisateur/dashboard', 'utilisateur/parametres', 'utilisateur/stats', 'utilisateur/lettres/4/print', 'utilisateur/abonnement', 'api/utilisateur/cv/download', 'api/utilisateur/offres-emploi/save',
+        'api/utilisateur/lettres/generate', 'api/utilisateur/cv/share', 'api/ai/extract', 'utilisateur/support', 'api/utilisateur/delete-account'];
+    ok(! array_filter($ok, fn ($p) => ! $V::allowed($p)), 'visiteur : listes, éditeurs, enregistrement automatique et recherche d\'offres ouverts');
+    ok(! array_filter($non, fn ($p) => $V::allowed($p)), 'visiteur : téléchargement, partage, IA, paiement, paramètres, statistiques et suppression du compte réservés aux comptes');
+    ok(preg_match($V::ENTRY, 'utilisateur/cv') && preg_match($V::ENTRY, 'utilisateur/offres-emploi') && ! preg_match($V::ENTRY, 'utilisateur/dashboard'), 'compte visiteur ouvert seulement depuis CV, portfolio, lettres et offres');
+    eq([$V::safeNext('/utilisateur/cv/3/edit'), $V::safeNext('//pirate.example'), $V::safeNext('https://pirate.example'), $V::safeNext('/\\pirate')], ['/utilisateur/cv/3/edit', null, null, null], 'retour après inscription : chemin du site uniquement (jamais une autre adresse)');
+    $req = static fn (string $ua) => \Illuminate\Http\Request::create('/utilisateur/cv', 'GET', [], [], [], ['HTTP_USER_AGENT' => $ua]);
+    ok($V::looksHuman($req('Mozilla/5.0 (Windows NT 10.0) Chrome/131 Safari/537.36')) && ! $V::looksHuman($req('Mozilla/5.0 (compatible; Googlebot/2.1)')) && ! $V::looksHuman($req('curl/8.0')) && ! $V::looksHuman($req('')),
+        'robots, aperçus de liens et outils en ligne de commande n\'ouvrent pas de compte visiteur');
+
+    // réponse « compte nécessaire » pour un visiteur, rien de changé pour un vrai compte
+    $guest = new \App\Models\User(); $guest->id = 9001; $guest->forceFill(['is_guest' => 1]); $guest->updated_at = now();
+    $real = new \App\Models\User(); $real->id = 9002; $real->forceFill(['is_guest' => 0]);
+    $api = \Illuminate\Http\Request::create('/api/utilisateur/cv/download', 'POST', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+    $api->setUserResolver(fn () => $guest);
+    $res = (new \App\Http\Middleware\VisitorLimits())->handle($api, fn () => response('suite'));
+    ok($res->getStatusCode() === 401 && $res->headers->get('X-PH-Need-Account') === '1' && str_contains((string) $res->getContent(), '"need_account":true'), 'visiteur : action réservée → 401 « compte nécessaire » (la fenêtre « Créez votre compte » s\'ouvre)');
+    $save = \Illuminate\Http\Request::create('/api/utilisateur/cv/save', 'POST'); $save->setUserResolver(fn () => $guest);
+    eq((string) (new \App\Http\Middleware\VisitorLimits())->handle($save, fn () => response('suite'))->getContent(), 'suite', 'visiteur : l\'enregistrement automatique passe');
+    $api->setUserResolver(fn () => $real);
+    eq((string) (new \App\Http\Middleware\VisitorLimits())->handle($api, fn () => response('suite'))->getContent(), 'suite', 'vrai compte : aucune limite ajoutée');
+
+    // connexion : le travail du visiteur passe sur le compte, le compte visiteur disparaît
+    $DB = \Illuminate\Support\Facades\DB::class;
+    $DB::table('users')->insert([['id' => 9001, 'is_guest' => 1], ['id' => 9002, 'is_guest' => 0]]);
+    if (\Illuminate\Support\Facades\Schema::hasTable('lettres')) {
+        $DB::table('lettres')->insert(['user_id' => 9001, 'doc_name' => 'Lettre du visiteur']);
+    }
+    $V::adopt($guest, $real);
+    ok(! $DB::table('users')->where('id', 9001)->exists() && $DB::table('users')->where('id', 9002)->exists()
+        && (! \Illuminate\Support\Facades\Schema::hasTable('lettres') || $DB::table('lettres')->where('doc_name', 'Lettre du visiteur')->value('user_id') == 9002),
+        'connexion depuis un compte visiteur : lettres, CV et portfolios rattachés au compte, compte visiteur supprimé');
+    eq($V::adopt($real, $real), 0, 'un vrai compte n\'est jamais « adopté » ni supprimé');
+
+    // branchements
+    $boot = (string) file_get_contents($root . '/bootstrap/app.php');
+    $web = (string) file_get_contents($root . '/routes/web.php');
+    ok(str_contains($boot, "'visiteur' => \\App\\Http\\Middleware\\StartVisitor::class") && str_contains($boot, "'guest' => \\App\\Http\\Middleware\\RedirectIfRealUser::class")
+        && str_contains($boot, 'prependToPriorityList(\\Illuminate\\Contracts\\Auth\\Middleware\\AuthenticatesRequests::class, \\App\\Http\\Middleware\\StartVisitor::class)')
+        && str_contains($web, "Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])"), 'espace utilisateur : compte visiteur ouvert avant « auth », limites après');
+    ok(str_contains((string) file_get_contents($root . '/app/Http/Controllers/Auth/LoginController.php'), 'Visiteur::adopt(')
+        && str_contains((string) file_get_contents($root . '/app/Http/Controllers/Auth/OAuthController.php'), 'Visiteur::adopt(')
+        && str_contains((string) file_get_contents($root . '/app/Http/Controllers/Auth/RegisterController.php'), 'Visiteur::upgrade('), 'connexion, Google/Facebook et inscription rattachent le travail du visiteur');
+    $sb = (string) file_get_contents($root . '/resources/views/user/partials/sidebar.php');
+    $js = (string) file_get_contents($root . '/public/js/ph-guest.js');
+    ok(str_contains($sb, "\$__phs['guest'] ? 'Sans compte'") && str_contains($sb, 'js/ph-guest.js') && str_contains($sb, 'data-ph-guest-login')
+        && str_contains((string) file_get_contents($root . '/resources/views/user/lettre-editor.php'), 'js/ph-guest.js'), 'menu du visiteur : « Visiteur · Sans compte », « Créer un compte », « Se connecter » (pas de déconnexion)');
+    ok(str_contains($js, "get('X-PH-Need-Account') !== '1'") && str_contains($js, 'Créer mon compte gratuit') && str_contains($js, "'?next=' + encodeURIComponent(here())") && str_contains($js, 'Continuer sans compte'),
+        'fenêtre « Créez votre compte » : ouverte par le serveur, retour à la page en cours après inscription');
+    ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_users_index.php'), 'COALESCE(u.is_guest, 0) = 0') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_dashboard.php'), 'FROM users WHERE COALESCE(is_guest, 0) = 0')
+        && str_contains((string) file_get_contents($root . '/app/Legacy/cron_cv_relance.php'), 'COALESCE(u.is_guest, 0) = 0'), 'administration et relances : comptes visiteurs exclus');
+});
+
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";
 

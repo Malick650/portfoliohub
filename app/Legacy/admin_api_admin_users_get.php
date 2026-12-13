@@ -45,7 +45,7 @@ try {
         
         echo json_encode(['success' => true, 'data' => $user]);
     } else {
-        $stmt = $pdo->query("SELECT * FROM users ORDER BY created_at DESC LIMIT 100");
+        $stmt = $pdo->query("SELECT * FROM users WHERE COALESCE(is_guest, 0) = 0 ORDER BY created_at DESC LIMIT 100");
         $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(['success' => true, 'data' => $users]);
     }

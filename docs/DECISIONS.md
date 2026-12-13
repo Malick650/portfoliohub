@@ -54,6 +54,7 @@
 | D-037 | Site local de test (vrai site, base MariaDB locale, comptes de test) | méthode de travail | Active |
 | D-038 | IA : mode « Gratuit » ou « Optimisé » choisi sur la clé OpenRouter ; paramètres du site dans le .env | IA / administration | Active |
 | D-039 | Thème des panneaux : Système par défaut, Clair ou Sombre au choix dans Paramètres ; menu admin aligné sur le menu utilisateur | Interface | Active |
+| D-040 | Utiliser le site sans compte : compte visiteur temporaire, compte demandé pour enregistrer pour de bon, télécharger, publier ou partager | Comptes / accès | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -346,6 +347,14 @@
 - **Sombre** : noir pur, sans aucun dégradé (fond `#000`, cartes `#0a0a0a` délimitées par une bordure, texte `#f4f4f5`). Survols et éléments actifs : léger voile (gris, bleu, vert ou rouge), jamais de fond blanc. Les aperçus de CV, de lettre et de portfolio restent blancs, comme le document final. Les pages publiques et les modèles ne sont pas concernés.
 - **Menu de l'administration** : mêmes couleurs, police et tailles que le menu utilisateur (variables `--phs-*`), une seule copie (`adminSidebar`) pour toutes les pages, Tableau de bord compris.
 - **À respecter** : une nouvelle page de panneau charge le thème (menu commun ou `Theme::head()`) ; un fond ou un texte en couleur fixe doit avoir son équivalent sombre dans `ph-theme.css`.
+### D-040 — Utiliser le site sans compte (compte visiteur temporaire)
+- **Statut** : Active · **Origine** : demande du propriétaire (13/12/2026) : « on n'a plus forcément besoin d'être authentifié d'abord… en voulant enregistrer, à ce moment-là on lui demande de s'authentifier » · **Source** : ✅ `App\Support\Visiteur`, middlewares `StartVisitor` (alias `visiteur`), `VisitorLimits` (`visiteur.limites`), `RedirectIfRealUser` (remplace `guest`), `public/js/ph-guest.js`, migration `2026_12_13_000006_users_visiteur`.
+- **Décision** : sans compte, les pages CV, portfolio, lettres et offres s'ouvrent. Au premier passage, un **compte visiteur** est créé et ouvert en silence (`users.is_guest = 1`, adresse fictive `…@visiteur.invalid`, pas de mot de passe, « se souvenir de moi »). Les éditeurs enregistrent comme d'habitude : rien n'est perdu en quittant la page.
+- **Compte demandé** pour tout ce qui sort de `Visiteur::ALLOWED` : télécharger, imprimer, partager, collaborateurs, IA (import, suggestions, traduction, rédaction), offres sauvegardées, paiement, paramètres, tableau de bord, statistiques, support. Réponse : API → 401 `need_account` (fenêtre « Créez votre compte ») ; page → inscription, avec retour à la page ensuite.
+- **Rattachement** : inscription depuis un compte visiteur → le compte visiteur **devient** le vrai compte (même identifiant, tout reste en place) ; connexion (formulaire, Google, Facebook) → CV, portfolios, lettres et offres sauvegardées passent sur le compte, puis le compte visiteur est supprimé.
+- **Protection** : jamais pour un robot, un aperçu de lien ou un outil en ligne de commande ; au plus 20 comptes visiteurs par heure et par adresse IP. Comptes visiteurs exclus de l'administration (liste, compteurs, diffusion) et des relances.
+- **Ménage** : un compte visiteur inactif depuis 30 jours est supprimé avec son contenu en base (`Visiteur::purge`, par petits lots, au fil des visites). Les fichiers téléversés restent sur le disque (`public/uploads` n'est jamais vidé automatiquement).
+- **À respecter** : une nouvelle route de l'espace utilisateur est réservée aux comptes par défaut ; pour l'ouvrir aux visiteurs, l'ajouter à `Visiteur::ALLOWED` (et, pour une page, à `OPEN` dans `ph-guest.js`).
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

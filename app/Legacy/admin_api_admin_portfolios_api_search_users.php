@@ -36,7 +36,7 @@ $q = trim($_GET['q'] ?? '');
 $exclude = (int)($_GET['exclude'] ?? 0);
 try {
     $pdo = getDB();
-    $sql = "SELECT id, fullname, email, avatar_url FROM users WHERE role != 0 AND is_active = 1";
+    $sql = "SELECT id, fullname, email, avatar_url FROM users WHERE role != 0 AND is_active = 1 AND COALESCE(is_guest, 0) = 0";
     $params = [];
     if ($exclude > 0) { $sql .= " AND id != ?"; $params[] = $exclude; }
     if ($q !== '') {

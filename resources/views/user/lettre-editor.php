@@ -111,5 +111,11 @@ $__boot = [
 </script>
 <script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-editor.js?v=<?= $__ver('js/letter/letter-editor.js') ?>"></script>
+<?php if (\App\Support\Visiteur::enabled() && \App\Support\Visiteur::is(auth()->user())): ?>
+<!-- Compte visiteur (D-040) : cette page plein écran n'a pas le menu, on charge ici le bandeau et la fenêtre « Créez votre compte » -->
+<link rel="stylesheet" href="<?= $__base ?>/css/ph-guest.css?v=<?= $__ver('css/ph-guest.css') ?>">
+<script>window.PH_GUEST = { base: <?= json_encode($__base) ?> };</script>
+<script src="<?= $__base ?>/js/ph-guest.js?v=<?= $__ver('js/ph-guest.js') ?>" defer></script>
+<?php endif; ?>
 </body>
 </html>

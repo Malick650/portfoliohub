@@ -107,7 +107,7 @@ try {
             SUM(CASE WHEN is_active=0 THEN 1 ELSE 0 END)                     AS inactifs,
             SUM(CASE WHEN is_blocked=1 THEN 1 ELSE 0 END)                    AS bloques,
             SUM(CASE WHEN DATE(created_at)=CURDATE() THEN 1 ELSE 0 END)      AS new_today
-        FROM users
+        FROM users WHERE COALESCE(is_guest, 0) = 0
     ")->fetch(PDO::FETCH_ASSOC);
     $totalUsers    = (int)($row['total']     ?? 0);
     $activeUsers   = (int)($row['actifs']    ?? 0);
@@ -118,8 +118,8 @@ try {
     // Portfolios/CV rattachés à un utilisateur existant uniquement : la
     // suppression d'un compte (avant ce correctif) pouvait laisser des lignes
     // orphelines qui gonflaient artificiellement ces totaux.
-    $totalPortfolios = (int)$pdo->query("SELECT COUNT(*) FROM portfolios p INNER JOIN users u ON u.id = p.user_id")->fetchColumn();
-    try { $totalCVs = (int)$pdo->query("SELECT COUNT(*) FROM cv c INNER JOIN users u ON u.id = c.user_id")->fetchColumn(); } catch(Exception $e){}
+    $totalPortfolios = (int)$pdo->query("SELECT COUNT(*) FROM portfolios p INNER JOIN users u ON u.id = p.user_id WHERE COALESCE(u.is_guest, 0) = 0")->fetchColumn();
+    try { $totalCVs = (int)$pdo->query("SELECT COUNT(*) FROM cv c INNER JOIN users u ON u.id = c.user_id WHERE COALESCE(u.is_guest, 0) = 0")->fetchColumn(); } catch(Exception $e){}
     $totalTemplates  = (int)$pdo->query("SELECT COUNT(*) FROM templates")->fetchColumn();
 
     try { $rev1 = (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiement WHERE statut='success'")->fetchColumn(); } catch(Exception $e){ $rev1=0; }
@@ -167,7 +167,7 @@ try {
 
     $recentUsers = $pdo->query("
         SELECT id, fullname, email, auth_method, is_active, is_blocked, avatar_url, created_at
-        FROM users ORDER BY created_at DESC LIMIT 6
+        FROM users WHERE COALESCE(is_guest, 0) = 0 ORDER BY created_at DESC LIMIT 6
     ")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($recentUsers as &$u) {
         $u['initials'] = strtoupper(substr($u['fullname'] ?: $u['email'], 0, 1));

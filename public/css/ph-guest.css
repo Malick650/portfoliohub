@@ -1,0 +1,40 @@
+/* COMPTE VISITEUR (D-040) : bandeau « sans compte » et fenêtre « Créez votre compte ». Comportement : public/js/ph-guest.js */
+.phg-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 12px; padding: 10px 12px 10px 14px; border: 1px solid rgba(23, 61, 255, .25); border-radius: 10px; background: #f5f7ff; color: #1a1a2e; font-size: .86rem; line-height: 1.45; position: relative; z-index: 5; }
+.phg-banner-t { flex: 1 1 320px; min-width: 0; }
+.phg-banner-t b { font-weight: 600; }
+.phg-x { flex: 0 0 auto; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #6b7280; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.phg-x:hover { background: rgba(26, 26, 46, .06); color: #1a1a2e; }
+
+.phg-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: 1px solid #dfe2ec; border-radius: 8px; background: #fff; color: #1a1a2e; font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.phg-btn:hover { border-color: #b9c2e8; }
+.phg-btn--primary { background: #173dff; border-color: #173dff; color: #fff; }
+.phg-btn--primary:hover { background: #1230d6; border-color: #1230d6; }
+.phg-btn--sm { height: 32px; padding: 0 12px; font-size: .82rem; }
+.phg-btn:focus-visible, .phg-later:focus-visible, .phg-x:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
+
+.phg-ov { position: fixed; inset: 0; z-index: 10090; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 17, 42, .55); }
+.phg-ov[hidden] { display: none; }
+.phg-dlg { width: 100%; max-width: 440px; padding: 24px 22px 16px; border-radius: 12px; background: #fff; color: #1a1a2e; text-align: center; box-shadow: 0 24px 60px rgba(26, 26, 46, .3); font-family: inherit; }
+.phg-ic { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 10px; border-radius: 50%; background: #eef1ff; color: #173dff; }
+.phg-ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.phg-dlg h2 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+.phg-txt { margin: 0 0 18px; font-size: .9rem; line-height: 1.55; color: #4b5563; }
+.phg-acts { display: flex; flex-direction: column; gap: 8px; }
+.phg-later { margin-top: 10px; padding: 8px; border: 0; background: none; color: #6b7280; font: inherit; font-size: .86rem; cursor: pointer; }
+.phg-later:hover { color: #1a1a2e; text-decoration: underline; }
+@media (max-width: 640px) {
+  .phg-ov { align-items: flex-end; padding: 0; }
+  .phg-dlg { max-width: none; border-radius: 12px 12px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .phg-banner .phg-btn--sm { flex: 1 1 auto; }
+}
+
+/* Barre latérale : le bloc « Créer un compte » remplace le bloc d'abonnement */
+.phs-plan--guest .phs-plan-tx b { color: #173dff; }
+
+html[data-theme="dark"] .phg-banner { background: rgba(23, 61, 255, .12); border-color: rgba(125, 147, 255, .35); color: #e5e7eb; }
+html[data-theme="dark"] .phg-x { color: #9ca3af; }
+html[data-theme="dark"] .phg-dlg { background: #16161f; color: #e5e7eb; }
+html[data-theme="dark"] .phg-txt { color: #9ca3af; }
+html[data-theme="dark"] .phg-ic { background: rgba(23, 61, 255, .2); color: #9fb0ff; }
+html[data-theme="dark"] .phg-btn:not(.phg-btn--primary) { background: transparent; color: #e5e7eb; border-color: rgba(255, 255, 255, .18); }
+html[data-theme="dark"] .phs-plan--guest .phs-plan-tx b { color: #9fb0ff; }

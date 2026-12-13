@@ -47,6 +47,13 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
         <span class="phs-brand-tx"><b><?= $__phsE($__phs['appName']) ?></b><small>Créez votre présence digitale</small></span>
     </a>
 
+    <?php if ($__phs['guest']): ?>
+    <a class="phs-plan phs-plan--guest" href="<?= $__phsB ?>/register?next=<?= $__phsE(rawurlencode(parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/')) ?>" data-ph-guest-signup>
+        <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
+        <span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Gratuit · garde votre travail</small></span>
+        <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
+    </a>
+    <?php else: ?>
     <a class="phs-plan" href="<?= $__phsB ?>/utilisateur/abonnement" title="<?= $__phsE($__phs['plan']['canUpgrade'] ? 'Passer au '.$__phs['plan']['premiumName'] : 'Votre abonnement') ?>">
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
         <span class="phs-plan-tx">
@@ -55,6 +62,7 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
         </span>
         <?= $__phsIc('chevrons', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>
+    <?php endif; ?>
 
     <nav class="phs-nav" aria-label="Menu principal">
         <?php foreach ($__phs['groups'] as $__g): ?>
@@ -77,12 +85,17 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
 
     <div class="phs-foot">
         <div class="phs-menu" id="phsUserMenu" role="menu" aria-label="Compte">
+            <?php if ($__phs['guest']): ?>
+            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/register" data-ph-guest-signup><?= $__phsIc('sparkles') ?>Créer un compte</a>
+            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/login" data-ph-guest-login><?= $__phsIc('log-out') ?>Se connecter</a>
+            <?php else: ?>
             <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/utilisateur/parametres"><?= $__phsIc('settings') ?>Paramètres</a>
             <button type="button" class="phs-menu-item phs-menu-item--danger" role="menuitem" data-phs-logout><?= $__phsIc('log-out') ?>Déconnexion</button>
+            <?php endif; ?>
         </div>
         <button type="button" class="phs-user" id="phsUserBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="phsUserMenu">
             <?= $__phsAvatar($__phs['user'], 'phs-avatar') ?>
-            <span class="phs-user-tx"><b class="js-phs-name"><?= $__phsE($__phs['user']['name'] !== '' ? $__phs['user']['name'] : 'Mon compte') ?></b><small class="js-phs-email"><?= $__phsE($__phs['user']['email']) ?></small></span>
+            <span class="phs-user-tx"><b class="js-phs-name"><?= $__phs['guest'] ? 'Visiteur' : $__phsE($__phs['user']['name'] !== '' ? $__phs['user']['name'] : 'Mon compte') ?></b><small class="js-phs-email"><?= $__phs['guest'] ? 'Sans compte' : $__phsE($__phs['user']['email']) ?></small></span>
             <?= $__phsIc('chevrons', 'phs-ic phs-ic--sm phs-muted') ?>
         </button>
     </div>
@@ -160,12 +173,13 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
     <div class="phs-grip" aria-hidden="true"></div>
     <div class="phs-sheet-head">
         <?= $__phsAvatar($__phs['user'], 'phs-avatar phs-avatar--lg') ?>
-        <span class="phs-user-tx"><b class="js-phs-name"><?= $__phsE($__phs['user']['name'] !== '' ? $__phs['user']['name'] : 'Mon compte') ?></b><small class="js-phs-email"><?= $__phsE($__phs['user']['email']) ?></small></span>
+        <span class="phs-user-tx"><b class="js-phs-name"><?= $__phs['guest'] ? 'Visiteur' : $__phsE($__phs['user']['name'] !== '' ? $__phs['user']['name'] : 'Mon compte') ?></b><small class="js-phs-email"><?= $__phs['guest'] ? 'Sans compte' : $__phsE($__phs['user']['email']) ?></small></span>
         <button type="button" class="phs-close" id="phsSheetClose" aria-label="Fermer"><?= $__phsIc('x') ?></button>
     </div>
-    <a class="phs-planstrip" href="<?= $__phsB ?>/utilisateur/abonnement">
+    <a class="phs-planstrip" href="<?= $__phsB ?><?= $__phs['guest'] ? '/register' : '/utilisateur/abonnement' ?>"<?= $__phs['guest'] ? ' data-ph-guest-signup' : '' ?>>
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
-        <span class="phs-plan-tx"><b>Plan <?= $__phsE($__phs['plan']['name']) ?></b><small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small></span>
+        <?php if ($__phs['guest']): ?><span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Gratuit · garde votre travail</small></span><?php else: ?>
+        <span class="phs-plan-tx"><b>Plan <?= $__phsE($__phs['plan']['name']) ?></b><small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small></span><?php endif; ?>
         <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>
     <div class="phs-grid">
@@ -174,9 +188,15 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
             <span class="phs-tile-ic"><?= $__phsIc($__it['icon']) ?></span><span class="phs-tile-tx"><?= $__phsE($__it['label']) ?></span><?= $__phsBadge($__it, 'mobile') ?>
         </a>
         <?php endforeach; ?>
+        <?php if ($__phs['guest']): ?>
+        <a class="phs-tile" href="<?= $__phsB ?>/login" data-ph-guest-login>
+            <span class="phs-tile-ic"><?= $__phsIc('log-out') ?></span><span class="phs-tile-tx">Se connecter</span>
+        </a>
+        <?php else: ?>
         <button type="button" class="phs-tile phs-tile--danger" data-phs-logout>
             <span class="phs-tile-ic"><?= $__phsIc('log-out') ?></span><span class="phs-tile-tx">Déconnexion</span>
         </button>
+        <?php endif; ?>
     </div>
 </div>
 <?php if (! empty($__phs['fab'])): ?>
@@ -215,3 +235,9 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
 </div>
 <div class="phs-toast" id="phsToast" role="status" aria-live="polite"></div>
 <script src="<?= $__phsB ?>/js/ph-sidebar.js?v=<?= (int) @filemtime(public_path('js/ph-sidebar.js')) ?>" defer></script>
+<?php if ($__phs['guest']): ?>
+<!-- Compte visiteur (D-040) : bandeau « sans compte » + fenêtre « Créez votre compte » quand une action en demande un -->
+<link rel="stylesheet" href="<?= $__phsB ?>/css/ph-guest.css?v=<?= (int) @filemtime(public_path('css/ph-guest.css')) ?>">
+<script>window.PH_GUEST = { base: <?= json_encode($__phsB) ?> };</script>
+<script src="<?= $__phsB ?>/js/ph-guest.js?v=<?= (int) @filemtime(public_path('js/ph-guest.js')) ?>" defer></script>
+<?php endif; ?>
