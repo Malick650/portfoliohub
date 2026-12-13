@@ -2041,6 +2041,65 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok(str_contains($admin, "requireAdminPerm('settings')") && str_contains($admin, 'data-tab="serpapi"'), 'administration : page API réservée au super-admin, onglet SerpApi');
 });
 
+group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
+    $DB = \Illuminate\Support\Facades\DB::class;
+    $Http = \Illuminate\Support\Facades\Http::class;
+    (require dirname(__DIR__, 2) . '/database/migrations/2026_12_13_000001_create_api_keys_table.php')->up();
+    (require dirname(__DIR__, 2) . '/database/migrations/2026_12_13_000004_ai_modes_site_config.php')->up();
+    (require dirname(__DIR__, 2) . '/database/migrations/2026_12_13_000004_ai_modes_site_config.php')->up();   // idempotente
+    ok(\Illuminate\Support\Facades\Schema::hasColumn('api_keys', 'mode') && \Illuminate\Support\Facades\Schema::hasTable('site_config'), 'migration : colonne api_keys.mode et table site_config (rejouable)');
+
+    // Clé OpenRouter : mode choisi à l'enregistrement, modifiable ensuite
+    $DB::table('api_keys')->where('provider', 'openrouter')->delete();
+    $add = \App\Services\ApiKeyStore::add('openrouter', 'Payante', 'sk-or-v1-' . str_repeat('k', 40), null, null, 'optimized');
+    $k = collect(\App\Services\ApiKeyStore::list('openrouter'))->first();
+    ok($add['success'] && $k['mode'] === 'optimized', 'clé OpenRouter enregistrée en mode « Optimisé »');
+    ok(\App\Services\ApiKeyStore::setMode($k['id'], 'free') && collect(\App\Services\ApiKeyStore::list('openrouter'))->first()['mode'] === 'free', 'mode modifiable ensuite (→ Gratuit)');
+    ok(! \App\Services\ApiKeyStore::setMode($k['id'], 'nimporte'), 'mode inconnu refusé');
+
+    // Choix des modèles : prix lus sur OpenRouter (liste simulée), le moins cher qui convient
+    \Illuminate\Support\Facades\Cache::forget('ph_openrouter_models'); \Illuminate\Support\Facades\Cache::forget('ph_openrouter_models_down');
+    $m = fn ($id, $in, $out, $img) => ['id' => $id, 'pricing' => ['prompt' => (string) ($in / 1e6), 'completion' => (string) ($out / 1e6)], 'architecture' => ['input_modalities' => $img ? ['text', 'image'] : ['text']]];
+    $Http::fake([
+        'openrouter.ai/api/v1/models' => $Http::response(['data' => [
+            $m('mistralai/mistral-small-3.2-24b-instruct', 0.075, 0.2, false),   // ici sans lecture d'images : écarté pour l'import du CV
+            $m('google/gemini-2.5-flash-lite', 0.1, 0.4, true), $m('openai/gpt-4.1-nano', 0.1, 0.4, true), $m('openai/gpt-4o-mini', 0.15, 0.6, true),
+            $m('deepseek/deepseek-v3.2', 0.28, 0.42, false), $m('mistralai/mistral-nemo', 0.03, 0.03, false),
+        ]]),
+        'openrouter.test/ai/*' => $Http::sequence()->push(['error' => 'no model'], 404)->push(['choices' => [['message' => ['content' => 'Bonjour']]]]),
+    ]);
+    config(['portfoliohub.openrouter.mode' => 'free', 'portfoliohub.openrouter.model' => 'openrouter/free']);
+    eq(\App\Services\Ai\AiModels::forService('letter'), ['openrouter/free'], 'mode Gratuit : openrouter/free pour tous les services');
+    config(['portfoliohub.openrouter.mode' => 'optimized']);
+    eq(\App\Services\Ai\AiModels::current('jobs'), 'mistralai/mistral-nemo', 'mode Optimisé, offres d\'emploi : le modèle le moins cher (mistral-nemo)');
+    eq(\App\Services\Ai\AiModels::current('cv_import'), 'google/gemini-2.5-flash-lite', 'import du CV : le moins cher QUI LIT LES IMAGES');
+    eq(\App\Services\Ai\AiModels::current('cv_text'), 'mistralai/mistral-small-3.2-24b-instruct', 'rédaction du CV : le moins cher des candidats');
+    $fs = \App\Services\Ai\AiModels::forService('letter');
+    ok(count($fs) <= 4 && end($fs) === 'openrouter/free', 'relève : 3 modèles payants au plus, puis le modèle gratuit');
+    \App\Services\SiteConfig::set('ai_model.letter', 'anthropic/claude-haiku-5.5');
+    eq(\App\Services\Ai\AiModels::current('letter'), 'anthropic/claude-haiku-5.5', 'modèle imposé par l\'administrateur pour un service');
+    \App\Services\SiteConfig::set('ai_model.letter', '');
+
+    // Appel : modèle indisponible → le suivant
+    config(['portfoliohub.openrouter.key' => 'cle-de-test', 'portfoliohub.openrouter.url' => 'https://openrouter.test/ai/chat']);
+    $r = app(\App\Services\Ai\AiTextService::class)->complete('sys', 'user', 50, 0.1, 'jobs');
+    $sent = array_values(array_filter($Http::recorded()->all(), fn ($p) => str_contains((string) $p[0]->url(), 'openrouter.test/ai')));
+    ok($r['success'] && $r['text'] === 'Bonjour' && count($sent) === 2 && $sent[0][0]['model'] === 'mistralai/mistral-nemo' && $sent[1][0]['model'] !== 'mistralai/mistral-nemo', 'modèle indisponible : le suivant est essayé automatiquement');
+    config(['portfoliohub.openrouter.mode' => 'free']);
+
+    // Les 5 services passent par le choix du modèle
+    $root = dirname(__DIR__, 2);
+    ok(str_contains((string) file_get_contents($root . '/app/Services/Letter/LetterAiService.php'), "0.7, 'letter')")
+        && str_contains((string) file_get_contents($root . '/app/Services/Portfolio/CvAiService.php'), "0.7, 'cv_text')")
+        && str_contains((string) file_get_contents($root . '/app/Services/Jobs/JobSearchEngine.php'), "0.3, 'jobs')")
+        && str_contains((string) file_get_contents($root . '/app/Support/Cv/CvI18n.php'), "0.1, 'i18n')")
+        && str_contains((string) file_get_contents($root . '/app/Legacy/pub_api_ai_extract.php'), "AiModels::forService('cv_import')"), 'lettre, CV, offres, traduction et import du CV utilisent chacun leur modèle');
+
+    $admin = (string) file_get_contents($root . '/app/Legacy/admin_api.php');
+    ok(str_contains($admin, '<option value="optimized">Optimisé') && str_contains($admin, 'data-act="mode"') && str_contains($admin, 'id="apiAiRows"') && ! str_contains($admin, 'data-tab="siteconfig"') && ! str_contains((string) file_get_contents($root . '/app/Providers/AppServiceProvider.php'), 'SiteConfig::boot'), 'page API : mode à l\'ajout et sur chaque clé, modèle par service ; paramètres du site laissés dans le .env');
+    ok(str_contains((string) file_get_contents($root . '/routes/web.php'), "Route::get('/admin', function ()"), '« /admin » mène au tableau de bord (ou à la connexion)');
+});
+
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";
 

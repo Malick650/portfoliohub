@@ -22,47 +22,57 @@ class AiTextService
     }
 
     /**
-     * @return array{success:true,text:string}|array{success:false,error:string,status:int}
+     * @return array{success:true,text:string,model:string}|array{success:false,error:string,status:int}
      */
-    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3): array
+    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = ''): array
     {
         if (! $this->isConfigured()) {
             return ['success' => false, 'status' => 503, 'error' => "L'assistant IA n'est pas configuré sur ce site."];
         }
 
-        try {
-            $response = Http::withToken((string) config('portfoliohub.openrouter.key'))
-                ->withHeaders(['HTTP-Referer' => (string) config('app.url'), 'X-Title' => (string) config('app.name', 'PortfolioHub')])
-                ->connectTimeout(8)
-                ->timeout(40)
-                ->acceptJson()
-                ->post((string) config('portfoliohub.openrouter.url'), [
-                    'model' => (string) config('portfoliohub.openrouter.model'),
-                    'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
-                    'temperature' => $temperature,
-                    'max_tokens' => $maxTokens,
-                ]);
-        } catch (Throwable $e) {
-            return ['success' => false, 'status' => 502, 'error' => "L'assistant IA est injoignable pour le moment. Réessayez dans un instant."];
+        // Modèles à essayer pour ce service (mode Gratuit : le modèle gratuit ; mode Optimisé : le moins cher adapté, puis relève).
+        $models = AiModels::forService($service);
+        $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA n'a pas pu répondre. Réessayez dans un instant."];
+        foreach ($models as $model) {
+            try {
+                $response = Http::withToken((string) config('portfoliohub.openrouter.key'))
+                    ->withHeaders(['HTTP-Referer' => (string) config('app.url'), 'X-Title' => (string) config('app.name', 'PortfolioHub')])
+                    ->connectTimeout(8)
+                    ->timeout(40)
+                    ->acceptJson()
+                    ->post((string) config('portfoliohub.openrouter.url'), [
+                        'model' => $model,
+                        'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
+                        'temperature' => $temperature,
+                        'max_tokens' => $maxTokens,
+                    ]);
+            } catch (Throwable $e) {
+                $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA est injoignable pour le moment. Réessayez dans un instant."];
+
+                continue;
+            }
+
+            if (in_array($response->status(), [401, 403], true)) {
+                return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est mal configuré sur ce site."];   // la clé elle-même est refusée
+            }
+            if ($response->status() === 429) {
+                $fail = ['success' => false, 'status' => 429, 'error' => 'Quota momentanément dépassé. Réessayez dans quelques secondes.'];
+
+                continue;
+            }
+            if (! $response->successful()) {
+                continue;   // modèle indisponible, crédit épuisé (402)… : modèle suivant
+            }
+
+            $text = trim((string) $response->json('choices.0.message.content', ''));
+            if ($text !== '') {
+                return ['success' => true, 'text' => $text, 'model' => $model];
+            }
+            $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA a renvoyé une réponse vide. Réessayez."];
         }
 
-        if ($response->status() === 429) {
-            return ['success' => false, 'status' => 429, 'error' => 'Quota momentanément dépassé. Réessayez dans quelques secondes.'];
-        }
-        if (in_array($response->status(), [401, 403], true)) {
-            return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est mal configuré sur ce site."];
-        }
-        if (! $response->successful()) {
-            return ['success' => false, 'status' => 502, 'error' => "L'assistant IA n'a pas pu répondre. Réessayez dans un instant."];
-        }
-
-        $text = trim((string) $response->json('choices.0.message.content', ''));
-
-        return $text === ''
-            ? ['success' => false, 'status' => 502, 'error' => "L'assistant IA a renvoyé une réponse vide. Réessayez."]
-            : ['success' => true, 'text' => $text];
+        return $fail;
     }
-
     /** Extrait un objet JSON d'une réponse de modèle (avec ou sans bloc ```json … ```). */
     public static function extractJson(string $text): ?array
     {

@@ -52,6 +52,7 @@
 | D-035 | Typographie sobre et couleur réservée aux boutons (éditeur de CV, Mes CV) | design | Active |
 | D-036 | Enregistrement automatique du CV ; contrôles d'abonnement au téléchargement | CV Studio | Active |
 | D-037 | Site local de test (vrai site, base MariaDB locale, comptes de test) | méthode de travail | Active |
+| D-038 | IA : mode « Gratuit » ou « Optimisé » choisi sur la clé OpenRouter ; paramètres du site dans le .env | IA / administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -331,6 +332,13 @@
 
 ## Questions à trancher
 
+### D-038 — IA : mode « Gratuit » ou « Optimisé » sur la clé OpenRouter ; paramètres du site dans le .env
+- **Statut** : Active · **Origine** : demande du propriétaire (13/12/2026) · **Source** : ✅ `App\Services\Ai\AiModels`, `AiTextService::complete(…, $service)`, `ApiKeyStore::setMode()`, `app/Legacy/admin_api.php`.
+- **Décision** : à l'enregistrement d'une clé OpenRouter (Administration › API), on choisit son mode, modifiable ensuite :
+  - **Gratuit** : le modèle gratuit (`openrouter/free`) pour tous les services ;
+  - **Optimisé** : pour chaque service (import du CV, rédaction du CV, lettre, offres d'emploi, traduction de l'interface), le modèle payant le moins cher parmi des candidats choisis pour ce travail. Les prix sont lus en direct sur OpenRouter. Si ce modèle ne répond pas, le suivant est essayé, puis le modèle gratuit. L'administrateur peut imposer un modèle pour un service (`site_config`).
+- **Paramètres du site** : Google, Facebook, SMTP, webhook Moneroo et le reste restent dans le `.env`. La page API ne gère que OpenRouter, SerpApi et les moyens de paiement.
+- **À respecter** : tout nouvel appel à l'IA passe par `AiTextService::complete()` avec le nom de son service (ou par `AiModels::forService()`), jamais avec un modèle écrit en dur.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

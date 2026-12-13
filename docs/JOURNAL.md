@@ -20,6 +20,21 @@
 
 ---
 
+## 13/12/2026 — IA « Gratuit / Optimisé » par service ; « /admin » mène au tableau de bord
+
+- **Demande** : sur la clé OpenRouter, choisir « Gratuit » (`openrouter/free` pour tout) ou « Optimisé » (pour chaque service, le modèle le moins cher qui fait bien le travail). Accès admin impossible en local. Les paramètres du site restent dans le `.env`.
+- **Changements** :
+  - `AiModels` (nouveau) : 5 services avec leurs modèles candidats ; le moins cher est retenu d'après les prix en direct d'OpenRouter (liste publique, gardée 12 h en cache). Relève jusqu'au modèle gratuit ; modèle imposable par service.
+  - `AiTextService::complete()` : nom du service et relève d'un modèle à l'autre. Lettre, CV, offres, traduction et import du CV (`pub_api_ai_extract.php`) passent tous par ce choix.
+  - Administration › API › OpenRouter : mode à l'ajout et sur chaque clé, tableau « Modèle utilisé par chaque service » avec le coût pour 1 000 appels.
+  - Migration `2026_12_13_000004_ai_modes_site_config` : colonne `api_keys.mode` et table `site_config` (modèle imposé), idempotente.
+  - `/admin` : tableau de bord pour un administrateur, page de connexion pour un visiteur.
+  - Local : l'accès admin fonctionnait déjà avec le compte de test. C'est `/admin` seul qui affichait 404, tout comme une session ouverte avec un compte normal.
+- **Fichiers** : `app/Services/Ai/AiModels.php`, `app/Services/Ai/AiTextService.php`, `app/Services/SiteConfig.php`, `app/Services/ApiKeyStore.php`, `app/Providers/AppServiceProvider.php`, `app/Legacy/admin_api.php`, `app/Legacy/pub_api_ai_extract.php`, `app/Services/Letter/LetterAiService.php`, `app/Services/Portfolio/CvAiService.php`, `app/Services/Jobs/JobSearchEngine.php`, `app/Support/Cv/CvI18n.php`, `routes/web.php`, `database/migrations/2026_12_13_000004_ai_modes_site_config.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-038.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1429 / 0, JS 10/10. Site local : `/admin` → tableau de bord ; passage d'une clé en « Optimisé » → modèles et coûts réels affichés (import CV : mistral-small-3.2, offres : mistral-nemo…).
+- **Documentation mise à jour** : ce journal, `DECISIONS.md` (D-038).
+- **Reste à faire / points d'attention** : un vrai appel payant n'a pas été fait (la clé locale est factice) ; à essayer en ligne avec la clé payante.
 ## 13/12/2026 — CV : bouton « Supprimer » du saut de page visible (comme cv.fr)
 
 - **Demande** : après « Insérer un saut de page », pouvoir le supprimer dans le formulaire, comme sur cv.fr.

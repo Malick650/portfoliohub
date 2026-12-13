@@ -158,7 +158,7 @@ final class CvI18n
         foreach ($keys as $k) {
             $payload[$k] = $k;
         }
-        $res = $ai->complete($system, json_encode($payload, JSON_UNESCAPED_UNICODE), 6000, 0.1);
+        $res = $ai->complete($system, json_encode($payload, JSON_UNESCAPED_UNICODE), 6000, 0.1, 'i18n');
         if (! $res['success']) {
             return null;
         }
@@ -187,7 +187,8 @@ final class CvI18n
             "Return ONLY a JSON array of the 12 abbreviated month names (January to December) in {$language}, as used on a CV (e.g. \"Jan\", \"Feb\"…). No other text.",
             'Months',
             300,
-            0.0
+            0.0,
+            'i18n'
         );
         if (! $res['success']) {
             return null;

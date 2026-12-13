@@ -5,10 +5,13 @@
  *  - SerpApi    : clés de recherche d'offres (Google Jobs / Google Search), plusieurs possibles, quota mensuel et plafond par jour ;
  *  - Moyens de paiement : état des clés Moneroo et autres, gérées dans la page dédiée.
  * Clés chiffrées en base (App\Services\ApiKeyStore) ; seule leur fin est affichée, jamais la clé entière.
+ *  - OpenRouter : chaque clé a un mode « Gratuit » (modèle gratuit pour tout) ou « Optimisé » (modèle payant le moins cher adapté à chaque service) ;
  * Les actions passent par fetch (POST JSON sur cette même page) : aucune recharge (D-009).
  */
 
 use App\Services\ApiKeyStore;
+use App\Services\Ai\AiModels;
+use App\Services\SiteConfig;
 
 $pageTitle  = 'API';
 $activePage = 'api';
@@ -22,13 +25,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($in['id'] ?? 0);
     $out = match ($act) {
         'add' => ApiKeyStore::add((string) ($in['provider'] ?? ''), (string) ($in['label'] ?? ''), (string) ($in['key'] ?? ''),
-            isset($in['quota']) ? (int) $in['quota'] : null, isset($in['cap']) ? (int) $in['cap'] : null),
+            isset($in['quota']) ? (int) $in['quota'] : null, isset($in['cap']) ? (int) $in['cap'] : null, (string) ($in['mode'] ?? 'free')),
+        'mode' => ['success' => ApiKeyStore::setMode($id, (string) ($in['mode'] ?? '')), 'message' => 'Mode enregistré.'],
+        'model' => isset(AiModels::SERVICES[(string) ($in['service'] ?? '')]) && preg_match('#^([a-z0-9._\-]+/[a-z0-9._:\-]+)?$#i', trim((string) ($in['model'] ?? '')))
+            ? ['success' => SiteConfig::set('ai_model.' . $in['service'], trim((string) $in['model'])), 'message' => 'Modèle enregistré.']
+            : ['success' => false, 'message' => 'Modèle invalide (format fournisseur/modèle).'],
         'toggle' => ['success' => ApiKeyStore::toggle($id), 'message' => 'Statut modifié.'],
         'delete' => ['success' => ApiKeyStore::delete($id), 'message' => 'Clé supprimée.'],
         'test' => ApiKeyStore::test($id, (string) ($in['provider'] ?? '')),
         default => ['success' => false, 'message' => 'Action inconnue.'],
     };
-    if ($out['success'] && in_array($act, ['add', 'toggle', 'delete'], true)) {
+    if ($out['success'] && in_array($act, ['add', 'toggle', 'delete', 'mode', 'model'], true) && ($in['provider'] ?? 'openrouter') === 'openrouter') {
+        $first = collect(ApiKeyStore::list('openrouter'))->firstWhere('active', true);   // mode de la clé active, relu après la modification
+        config(['portfoliohub.openrouter.mode' => $first['mode'] ?? 'free']);
+        $out['ai'] = ['mode' => AiModels::mode(), 'services' => AiModels::overview()];
+    }
+    if ($out['success'] && in_array($act, ['add', 'toggle', 'delete', 'mode'], true)) {
         $out['keys'] = ApiKeyStore::list((string) ($in['provider'] ?? ''));
     }
     if (! $out['success']) {
@@ -53,6 +65,7 @@ foreach (array_keys(ApiKeyStore::PROVIDERS) as $p) {
     }
 }
 $envOpenRouter = $envHints['openrouter'] !== '';
+$aiData = ['mode' => AiModels::mode(), 'free' => AiModels::freeModel(), 'services' => AiModels::overview()];
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $help = [
     'openrouter' => ['Clé OpenRouter', 'Utilisée par l\'IA du site : suggestions des lettres, lecture des CV importés. La première clé active est utilisée ; à défaut, celle du fichier .env' . ($envOpenRouter ? ' (présente).' : ' (absente).'), 'https://openrouter.ai/settings/keys', 'sk-or-v1-…'],
@@ -100,6 +113,18 @@ $help = [
 .api-f input{padding:10px 12px;border:1.5px solid var(--border-card,#e5e7eb);border-radius:9px;font:inherit;font-size:.88rem;background:var(--surface,#fff);color:var(--text,#111827)}
 .api-f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .api-empty{color:var(--text-muted,#6b7280);font-size:.88rem;padding:8px 0}
+.api-f select,.api-sel{padding:9px 10px;border:1.5px solid var(--border-card,#e5e7eb);border-radius:9px;font:inherit;font-size:.85rem;background:var(--surface,#fff);color:var(--text,#111827)}
+.api-sel{padding:6px 8px;font-size:.8rem}
+.api-ai{margin-top:18px}
+.api-ai table{width:100%;border-collapse:collapse;font-size:.85rem}
+.api-ai th,.api-ai td{text-align:left;padding:10px 8px;border-top:1px solid var(--border-card,#eef0f3);vertical-align:top}
+.api-ai th{font-size:.75rem;color:var(--text-muted,#6b7280);font-weight:600;border-top:0}
+.api-ai td small{display:block;color:var(--text-muted,#6b7280);font-size:.76rem;margin-top:2px}
+.api-ai code{font-size:.8rem;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px}
+.api-ai .md{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.api-ai .md input{min-width:230px;padding:6px 8px;border:1.5px solid var(--border-card,#e5e7eb);border-radius:7px;font:inherit;font-size:.8rem}
+.api-mode{font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:6px;background:#eef2ff;color:#3730a3}
+@media (max-width:640px){.api-ai .md input{min-width:0;width:100%}.api-ai th:nth-child(2),.api-ai td:nth-child(2){display:none}}
 </style>
 </head>
 <body>
@@ -126,6 +151,12 @@ $help = [
                 <p class="sub">La clé est chiffrée dès l'enregistrement ; elle ne sera plus jamais affichée en entier.</p>
                 <div class="api-f"><label>Nom</label><input name="label" maxlength="80" placeholder="ex. Compte principal"></div>
                 <div class="api-f"><label>Clé *</label><input name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($ph) ?>" spellcheck="false"></div>
+                <?php if ($p === 'openrouter'): ?>
+                <div class="api-f"><label>Mode</label><select name="mode">
+                    <option value="free">Gratuit : modèle gratuit (<?= $e($aiData['free']) ?>) pour tous les services</option>
+                    <option value="optimized">Optimisé : pour chaque service, le modèle payant le moins cher qui fait bien le travail</option>
+                </select></div>
+                <?php endif; ?>
                 <?php if ($p === 'serpapi'): ?>
                 <div class="api-f2">
                     <div class="api-f"><label>Recherches / mois</label><input name="quota" type="number" min="1" placeholder="250"></div>
@@ -136,6 +167,15 @@ $help = [
                 <p class="api-msg" role="status"></p>
             </form>
         </div>
+        <?php if ($p === 'openrouter'): ?>
+        <div class="api-card api-ai" id="apiAi">
+            <h3>Modèle utilisé par chaque service <span class="api-mode" id="apiAiMode"></span></h3>
+            <p class="sub">Le mode se règle sur la clé active (liste ci-dessus). En mode <b>Optimisé</b>, le site retient pour chaque service le modèle le moins cher
+               parmi ceux qui font bien ce travail (prix lus en direct sur OpenRouter) ; si ce modèle ne répond pas, il essaie le suivant, puis le modèle gratuit.
+               Vous pouvez imposer un modèle (format <code>fournisseur/modèle</code>) ; laissez vide pour le choix automatique.</p>
+            <div style="overflow-x:auto"><table><thead><tr><th>Service</th><th>Ce qu'il fait</th><th>Modèle utilisé</th></tr></thead><tbody id="apiAiRows"></tbody></table></div>
+        </div>
+        <?php endif; ?>
     </section>
     <?php endforeach; ?>
 
@@ -149,6 +189,7 @@ $help = [
 (function () {
   var KEYS = <?= json_encode($keys, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   var ENV = <?= json_encode($envHints, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var AI = <?= json_encode($aiData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
   function post(body) {
     return fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
@@ -162,12 +203,42 @@ $help = [
       var meta = '…' + esc(k.hint) + (k.monthly_quota ? ' · ' + k.monthly_quota + ' recherches/mois' : '') + (k.daily_cap ? ' · ' + k.daily_cap + '/jour' : '');
       return '<div class="api-row" data-id="' + k.id + '"><div class="nm"><b>' + esc(k.label) + '</b><small>' + meta + '</small></div>'
         + '<span class="api-badge' + (k.active ? '' : ' off') + '">' + (k.active ? 'Active' : 'Désactivée') + '</span>'
+        + (p === 'openrouter' ? '<select class="api-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>' : '')
         + '<button type="button" class="api-btn" data-act="test">Tester</button>'
         + '<button type="button" class="api-btn" data-act="toggle">' + (k.active ? 'Désactiver' : 'Activer') + '</button>'
         + '<button type="button" class="api-btn danger" data-act="delete">Supprimer</button><p class="api-msg"></p></div>';
     }).join('');
   }
   Object.keys(KEYS).forEach(render);
+
+  function renderAi() {
+    var rows = document.getElementById('apiAiRows'); if (!rows) { return; }
+    var opt = AI.mode === 'optimized';
+    document.getElementById('apiAiMode').textContent = opt ? 'Mode Optimisé' : 'Mode Gratuit';
+    rows.innerHTML = AI.services.map(function (s) {
+      var c = s.candidates.map(function (x) { return esc(x.id) + (x.per1000 != null ? ' (' + x.per1000 + ' $ / 1 000 appels)' : ''); }).join(' · ');
+      return '<tr data-svc="' + esc(s.key) + '"><td><b>' + esc(s.label) + '</b></td><td>' + esc(s.need) + '</td><td>'
+        + (opt ? '<code>' + esc(s.model) + '</code><small>Du moins cher au plus cher : ' + c + '</small>'
+               + '<div class="md"><input list="apiAiList_' + esc(s.key) + '" value="' + esc(s.forced) + '" placeholder="Choix automatique" aria-label="Modèle imposé">'
+               + '<datalist id="apiAiList_' + esc(s.key) + '">' + s.candidates.map(function (x) { return '<option value="' + esc(x.id) + '">'; }).join('') + '</datalist>'
+               + '<button type="button" class="api-btn" data-act="model">Enregistrer</button></div><p class="api-msg"></p>'
+               : '<code>' + esc(AI.free) + '</code><small>Mode Gratuit : même modèle gratuit pour tous les services.</small>')
+        + '</td></tr>';
+    }).join('');
+  }
+  renderAi();
+  var aiRows = document.getElementById('apiAiRows');
+  if (aiRows) {
+    aiRows.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-act=model]'); if (!btn) { return; }
+      var tr = btn.closest('tr'), msg = tr.querySelector('.api-msg'), inp = tr.querySelector('input');
+      btn.disabled = true;
+      post({ action: 'model', provider: 'openrouter', service: tr.getAttribute('data-svc'), model: inp.value.trim() }).then(function (r) {
+        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); return; }
+        msg.className = 'api-msg err'; msg.textContent = r.message || '';
+      }).then(function () { btn.disabled = false; });
+    });
+  }
 
   document.querySelectorAll('.api-tab').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -187,12 +258,23 @@ $help = [
 
   document.querySelectorAll('[data-list]').forEach(function (box) {
     var p = box.getAttribute('data-list');
+    box.addEventListener('change', function (e) {   // mode Gratuit / Optimisé d'une clé OpenRouter
+      var sel = e.target.closest('select[data-act=mode]'); if (!sel) { return; }
+      var row = sel.closest('[data-id]'), msg = row.querySelector('.api-msg');
+      sel.disabled = true;
+      post({ action: 'mode', id: +row.getAttribute('data-id'), mode: sel.value, provider: p }).then(function (r) {
+        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); }
+        if (r.keys) { KEYS[p] = r.keys; render(p); return; }
+        msg.className = 'api-msg err'; msg.textContent = r.message || '';
+      }).then(function () { sel.disabled = false; });
+    });
     box.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-act]'); if (!btn) { return; }
+      var btn = e.target.closest('[data-act]'); if (!btn || btn.tagName === 'SELECT') { return; }
       var row = btn.closest('[data-id]'), id = +row.getAttribute('data-id'), act = btn.getAttribute('data-act'), msg = row.querySelector('.api-msg');
       if (act === 'delete' && !confirm('Supprimer cette clé ? Cette action est définitive.')) { return; }
       btn.disabled = true; if (act === 'test') { msg.className = 'api-msg'; msg.textContent = 'Vérification…'; }
       post({ action: act, id: id, provider: p }).then(function (r) {
+        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); }
         if (r.keys) { KEYS[p] = r.keys; render(p); return; }
         msg.className = 'api-msg ' + (r.success ? 'ok' : 'err'); msg.textContent = r.message || '';
       }).then(function () { btn.disabled = false; });
@@ -204,11 +286,13 @@ $help = [
       e.preventDefault();
       var p = f.getAttribute('data-provider'), msg = f.querySelector('.api-msg'), btn = f.querySelector('button[type=submit]');
       var body = { action: 'add', provider: p, label: f.label.value, key: f.key.value };
+      if (f.mode) { body.mode = f.mode.value; }
       if (f.quota && f.quota.value) { body.quota = +f.quota.value; }
       if (f.cap && f.cap.value) { body.cap = +f.cap.value; }
       btn.disabled = true;
       post(body).then(function (r) {
         msg.className = 'api-msg ' + (r.success ? 'ok' : 'err'); msg.textContent = r.message || '';
+        if (r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); }
         if (r.success) { f.reset(); KEYS[p] = r.keys || []; render(p); }
       }).then(function () { btn.disabled = false; });
     });

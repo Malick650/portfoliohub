@@ -69,6 +69,15 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 // Un lien ou un favori « /logout » (GET) ne déconnecte pas (protection CSRF) mais n'affiche plus d'erreur 405.
 Route::get('/logout', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
+// « /admin » seul : tableau de bord de l'administration (administrateur), page de connexion (visiteur, retour ici ensuite) ; reste caché (404) pour les autres comptes.
+Route::get('/admin', function () {
+    if (! auth()->check()) {
+        return redirect()->guest(route('login'));
+    }
+    abort_unless(auth()->user()->isAdmin(), 404);
+
+    return redirect()->route('admin.dashboard');
+});
 
 // ── Espace utilisateur ─────────────────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'throttle:api'])->group(function () {
