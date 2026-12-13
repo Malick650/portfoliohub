@@ -2044,6 +2044,24 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok(str_contains($admin, 'ApiKeyStore::importEnv()') && str_contains($admin, 'payment-methods?embed=1'), 'page API : import du .env ; onglet paiement = formulaire complet de la page Moyens de paiement');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_payment_methods.php'), '$phEmbed'), 'page Moyens de paiement affichable sans menu (onglet de la page API)');
     ok(str_contains($admin, "requireAdminPerm('settings')") && str_contains($admin, 'data-tab="serpapi"'), 'administration : page API réservée au super-admin, onglet SerpApi');
+
+    // Détail d'une offre : l'extrait de Google est remplacé par la description complète de la page d'origine (une seule lecture)
+    $ld = '<html><head><script type="application/ld+json">{"@graph":[{"@type":"WebPage"},{"@type":"JobPosting","description":"&lt;p&gt;Missions : tenue de la comptabilité générale et analytique d\'une PME de Cotonou, déclarations fiscales et sociales.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Licence en comptabilité&lt;/li&gt;&lt;li&gt;2 ans d\'expérience&lt;/li&gt;&lt;/ul&gt;"}]}</script></head><body>menu</body></html>';
+    eq($E::extractDescription($ld), "Missions : tenue de la comptabilité générale et analytique d'une PME de Cotonou, déclarations fiscales et sociales.\n\n• Licence en comptabilité\n• 2 ans d'expérience", 'description complète : JobPosting (JSON-LD, @graph), paragraphes et puces');
+    $blk = '<body><nav>Accueil Offres Contact</nav><div class="job-description"><h2>Profil</h2><p>' . str_repeat('Rigoureux et organisé. ', 20) . '</p></div><footer>© site</footer></body>';
+    $txt = $E::extractDescription($blk);
+    ok(str_starts_with($txt, "Profil\n\nRigoureux") && ! str_contains($txt, 'Accueil') && ! str_contains($txt, '©'), 'description complète : bloc « description » de la page, sans menu ni pied de page');
+    $calls = 0;
+    $GLOBALS['JOBS_HTTP_STUB'] = function ($u) use (&$calls, $ld) { $calls++; return ['body' => $ld, 'final_url' => $u, 'error' => '']; };
+    $oid = \Illuminate\Support\Facades\DB::table('job_offers')->insertGetId(['titre' => 'Comptable', 'description' => 'Extrait de deux lignes…', 'lien_source' => 'https://emploi.bj/o/77', 'statut' => 'actif', 'empreinte' => 'detail-77', 'created_at' => now()]);
+    $d1 = $E::detail($oid, 1);
+    $E::detail($oid, 1);
+    unset($GLOBALS['JOBS_HTTP_STUB']);
+    ok(str_contains($d1['description'], '• Licence en comptabilité') && $calls === 1, 'détail : page d\'origine lue une fois, description complète renvoyée');
+    ok(str_contains((string) \Illuminate\Support\Facades\DB::table('job_offers')->where('id', $oid)->value('description'), 'analytique'), 'détail : description complète enregistrée pour les visiteurs suivants');
+    eq($E::detail(999999, 1), null, 'détail : offre inconnue → rien');
+    $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
+    ok(str_contains($page, "fetch(API + 'detail/' + o.id") && str_contains($page, 'function descHtml(t)'), 'fenêtre de l\'offre : texte complet demandé à l\'ouverture, paragraphes affichés');
 });
 
 group('IA Gratuit / Optimisé par service (13/12/2026)', function () {

@@ -497,7 +497,10 @@ body{margin:0}
 .js-dr-top .js-emp{margin:0}
 .js-dr-meta{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:#4b5563}
 .js-dr-meta li{display:flex;align-items:center;gap:8px}
-.js-desc{white-space:pre-line;font-size:.92rem;line-height:1.65;color:#1f2430}
+.js-desc p{margin:0 0 .7em}.js-desc p:last-child{margin:0}
+.js-desc{overflow-wrap:anywhere;font-size:.92rem;line-height:1.65;color:#1f2430}
+.js-desc-load{margin:12px 0 0;font-size:.85rem;color:#6b7280}
+.js-dr-top h2{overflow-wrap:anywhere}
 .js-dr-f{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid #ececf2}
 .js-save2{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.86rem;color:#1f2430;cursor:pointer}
 .js-save2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
@@ -754,13 +757,25 @@ function refreshNotifBadge(){
     var o = S.current; if (!o) { return; }
     drSave.innerHTML = STAR + (o.saved ? 'Sauvegardée' : 'Sauvegarder'); drSave.classList.toggle('on', o.saved);
   }
+  // Paragraphes séparés par une ligne vide → <p> à marge courte ; retours à la ligne simples → <br>.
+  function descHtml(t) { return String(t).split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
   function openDrawer(o) {
     S.current = o;
     drT.textContent = o.titre;
     drB.innerHTML = '<div class="js-dr-top">' + logo(o) + '<div><h2>' + esc(o.titre) + '</h2><p class="js-emp">' + esc(o.employeur) + '</p></div></div>'
       + '<ul class="js-dr-meta">' + (o.lieu ? '<li>' + PIN + esc(o.lieu) + '</li>' : '') + (o.contrat ? '<li>' + DOC + esc(o.contrat) + '</li>' : '') + '<li>' + CLOCK + esc(ago(o.publie)) + '</li></ul>'
-      + '<div class="js-desc">' + esc(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>';
+      + '<div class="js-desc" id="jsDesc">' + descHtml(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>'
+      + '<p class="js-desc-load" id="jsDescLoad" hidden>Chargement de la description complète…</p>';
     if (o.lien) { drVoir.href = o.lien; drVoir.hidden = false; } else { drVoir.hidden = true; }
+    // Seul un extrait est connu (Google, flux RSS) : le serveur lit la page d'origine et renvoie le texte complet.
+    if (!o.full && (o.description || '').length < 700) {
+      var ld = document.getElementById('jsDescLoad'); ld.hidden = false;
+      fetch(API + 'detail/' + o.id, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+        o.full = true;
+        if (d && d.offer && (d.offer.description || '').length > (o.description || '').length) { o.description = d.offer.description; }
+        if (S.current === o) { document.getElementById('jsDesc').innerHTML = descHtml(o.description || o.resume || 'Description complète sur le site d’origine.'); document.getElementById('jsDescLoad').hidden = true; }
+      }).catch(function () { o.full = true; if (S.current === o) { document.getElementById('jsDescLoad').hidden = true; } });
+    }
     paintDrawer();
     ov.hidden = false; document.body.style.overflow = 'hidden';
     setTimeout(function () { ov.classList.add('open'); }, 10);
