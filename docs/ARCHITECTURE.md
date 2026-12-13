@@ -47,7 +47,9 @@ app/
   Mail/                  OtpMail, PortfolioVisitorMail, SupportMail
   Models/                31 modèles (un par table existante, noms de tables hérités en français)
   Services/              DatabaseHealer, KeyManager, MediaStore, UploadsMigrator, VisitTracker,
-                         Ai/, Billing/, Letter/, Payment/ (Moneroo), Portfolio/ (CV, portfolio, rendu, modèles)
+                         Ai/, Billing/, Letter/, Payment/ (Moneroo), Portfolio/ (CV, portfolio, rendu, modèles),
+                         Jobs/ (moteur d'offres JobSearchEngine ; Categories/ = Emploi, Stage, Bourse : mots, sources et signal
+                         de chaque catégorie ; Sites/ = sites mémorisés par région : Afrique, Europe, Monde, Bourses)
   Support/               LegacyBridge, SecretVault, Otp, Chat/, Cv/ (CV Studio), Letter/, Ui/ (menu), Legacy/ (Runtime, shims, aides globales)
 bootstrap/app.php        routes, middlewares, gestion des exceptions
 config/                  portfoliohub.php (métier), cv_studio*.php, ph_nav.php (menu), + configs Laravel

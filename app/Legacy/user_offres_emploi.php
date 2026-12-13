@@ -447,6 +447,21 @@ body{margin:0}
 /* ── Recherche d'offres ── */
 .oj-content{max-width:1080px}
 .js-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:14px;align-items:end;margin:0 0 14px}
+/* Formulaire collant : il vient se coller sous la barre du haut quand on fait défiler la page (13/12/2026).
+   overflow-x:clip (au lieu de hidden) sur les conteneurs : « hidden » empêche position:sticky de fonctionner. */
+@supports (overflow:clip){.main,.content.oj-content{overflow-x:clip}body{overflow:visible;overflow-x:clip}}   /* body en « auto » devenait sa propre zone de défilement : plus rien ne collait */
+.js-form{position:sticky;top:var(--header-h,68px);z-index:60;margin:0 -28px 14px;padding:12px 28px;background:var(--bg,#f4f3ff);transition:box-shadow .15s}
+.js-form.is-stuck{box-shadow:0 1px 0 rgba(16,24,40,.08),0 6px 12px -8px rgba(16,24,40,.18)}
+html[data-theme="dark"] .js-form{background:#000}
+html[data-theme="dark"] .js-form.is-stuck{box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.js-cats{display:inline-flex;gap:2px;margin:0 0 4px;padding:3px;border:1px solid #e3e3ea;border-radius:8px;background:#fff}
+.js-cats button{padding:7px 16px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:.88rem;font-weight:600;color:#4b5563;cursor:pointer}
+.js-cats button:hover{color:#1f2430;background:#f3f4f6}
+.js-cats button.on{background:#173dff;color:#fff}
+.js-cats button:focus-visible{outline:2px solid #173dff;outline-offset:2px}
+html[data-theme="dark"] .js-cats{background:#0b0b0d;border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] .js-cats button{color:#a1a1aa}html[data-theme="dark"] .js-cats button:hover{color:#fff;background:rgba(255,255,255,.06)}
+html[data-theme="dark"] .js-cats button.on{background:#173dff;color:#fff}
 .js-f{display:flex;flex-direction:column;gap:7px;font-size:.84rem;font-weight:600;color:var(--text,#1f2430)}
 .js-f input{height:44px;padding:0 13px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-size:.92rem;font-weight:400;color:#1f2430;outline:none}
 .js-f input:focus{border-color:#1f4fff;box-shadow:0 0 0 3px rgba(31,79,255,.12)}
@@ -532,8 +547,12 @@ html[data-theme="dark"] .js-dr-note{background:rgba(23,61,255,.12);color:#cbd5e1
 .js-voir{display:inline-flex;align-items:center;padding:10px 22px;border-radius:6px;background:#1f4fff;color:#fff;font-weight:600;font-size:.88rem;text-decoration:none}
 .js-voir[hidden]{display:none}
 @media (max-width:760px){
-  .js-form{grid-template-columns:minmax(0,1fr)}
-  .js-go{width:100%}
+  /* téléphone : mot-clé sur toute la largeur, ville et bouton sur une même ligne : le bloc collé reste bas */
+  .js-form{grid-template-columns:minmax(0,1fr) auto;gap:8px 8px;margin:0 -16px 12px;padding:8px 16px}
+  .js-form .js-f:first-child{grid-column:1/-1}
+  .js-form .js-f>span{display:none}
+  .js-go{padding:0 18px}
+  .js-cats{display:flex;width:100%}.js-cats button{flex:1 1 0;padding:8px 6px}
   .js-savedbtn{margin-left:0}
   .js-card{gap:12px;padding:16px 14px 14px}
   .js-logo{flex-basis:40px;width:40px;height:40px}
@@ -570,8 +589,16 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
     <div class="content oj-content">
         <!-- Recherche d'offres (mise en page inspirée des moteurs d'offres : formulaire, filtres, liste de cartes, détail en panneau latéral) -->
-        <form class="js-form" id="jsForm" role="search" autocomplete="off">
-            <label class="js-f"><span>Emploi recherché</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, développeur web, infirmier') ?>" value=""></label>
+        <!-- Catégories (13/12/2026) : « Tout » par défaut (emploi + stages + bourses) ; chacune a son moteur optimisé (app/Services/Jobs/Categories/) -->
+        <div class="js-cats" role="radiogroup" aria-label="Que recherchez-vous ?">
+            <button type="button" role="radio" data-cat="tout" aria-checked="true" class="on">Tout</button>
+            <button type="button" role="radio" data-cat="emploi" aria-checked="false">Emploi</button>
+            <button type="button" role="radio" data-cat="stage" aria-checked="false">Stage</button>
+            <button type="button" role="radio" data-cat="bourse" aria-checked="false">Bourse</button>
+        </div>
+        <!-- Formulaire collé sous la barre du haut pendant le défilement (champ de recherche, ville, bouton) -->
+        <form class="js-form" id="jsForm" role="search" autocomplete="off" data-default-q="<?= htmlspecialchars($ojDefaultQ) ?>">
+            <label class="js-f"><span id="jsQLab">Que recherchez-vous ?</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, stage en marketing, bourse de master') ?>" value=""></label>
             <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
             <button type="submit" class="js-go">Rechercher</button>
         </form>
@@ -684,7 +711,27 @@ function refreshNotifBadge(){
   var paysIn = document.getElementById('jsPays'), dateIn = document.getElementById('jsDate'), typeIn = document.getElementById('jsType'), whereIn = document.getElementById('jsWhere'), domIn = document.getElementById('jsDom');
   var list = document.getElementById('jsList'), status = document.getElementById('jsStatus'), more = document.getElementById('jsMore'), savedBtn = document.getElementById('jsSavedBtn');
   var ov = document.getElementById('jsOv'), drT = document.getElementById('jsDrT'), drB = document.getElementById('jsDrB'), drSave = document.getElementById('jsDrSave'), drVoir = document.getElementById('jsDrVoir');
-  var S = { offers: [], total: 0, page: 1, seq: 0, savedMode: false, current: null };
+  var S = { offers: [], total: 0, page: 1, seq: 0, savedMode: false, current: null, cat: 'tout' };
+  // Catégorie (tout | emploi | stage | bourse) : libellé et exemple du champ adaptés ; choix gardé pour la visite suivante
+  var cats = document.querySelector('.js-cats'), qLab = document.getElementById('jsQLab');
+  var CAT_TXT = { tout: ['Que recherchez-vous ?', 'Ex. comptable, stage en marketing, bourse de master'], emploi: ['Emploi recherché', 'Ex. comptable, développeur web, infirmier'],
+    stage: ['Stage recherché', 'Ex. stage en marketing, stage comptable'], bourse: ['Bourse recherchée', 'Ex. master en informatique, bourse doctorale, licence'] };
+  function setCat(c, silent) {
+    if (!CAT_TXT[c]) { c = 'tout'; }
+    S.cat = c;
+    Array.prototype.forEach.call(cats.querySelectorAll('[data-cat]'), function (b) { var on = b.getAttribute('data-cat') === c; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    qLab.textContent = CAT_TXT[c][0];
+    var dq = form.getAttribute('data-default-q'); qIn.placeholder = c === 'tout' && dq ? 'Ex. ' + dq : CAT_TXT[c][1];
+    try { localStorage.setItem('ph_jobs_cat', c); } catch (e) {}
+    if (!silent) { run(); }
+  }
+  try { var lc = localStorage.getItem('ph_jobs_cat'); if (lc && lc !== 'tout') { setCat(lc, true); } } catch (e) {}
+  cats.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b && b.getAttribute('data-cat') !== S.cat) { setCat(b.getAttribute('data-cat')); } });
+  // Ombre sous le formulaire quand il est collé sous la barre du haut
+  if ('IntersectionObserver' in window) {
+    var sentinel = document.createElement('div'); sentinel.style.height = '1px'; form.parentNode.insertBefore(sentinel, form);
+    new IntersectionObserver(function (en) { form.classList.toggle('is-stuck', !en[0].isIntersecting); }, { rootMargin: '-' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68) + 'px 0px 0px 0px' }).observe(sentinel);
+  }
   var paysTxt = document.getElementById('jsPaysTxt'), PAYS = window.PH_JOBS_PAYS || { fr: {}, en: {} };
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
@@ -711,7 +758,7 @@ function refreshNotifBadge(){
     var m = Math.floor(days / 30); return m <= 1 ? 'il y a un mois' : 'il y a ' + m + ' mois';
   }
   function params(extra) {
-    var p = 'q=' + encodeURIComponent(qIn.value.trim()) + '&lieu=' + encodeURIComponent(lieuIn.value.trim()) + '&pays=' + encodeURIComponent(paysIn.value);
+    var p = 'q=' + encodeURIComponent(qIn.value.trim()) + '&lieu=' + encodeURIComponent(lieuIn.value.trim()) + '&pays=' + encodeURIComponent(paysIn.value) + '&cat=' + encodeURIComponent(S.cat);
     return extra ? p + '&' + extra : p;
   }
   function visible(o) {
@@ -763,7 +810,7 @@ function refreshNotifBadge(){
     var shown = S.offers.filter(visible);
     list.innerHTML = shown.map(card).join('');
     if (!shown.length && !status.textContent) {
-      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)… Les résultats arrivent dans quelques secondes.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>'
+      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? ({ stage: 'Recherche des stages sur Internet (Google, sites de stages et d’emploi, organisations internationales, LinkedIn, Facebook)…', bourse: 'Recherche des bourses sur Internet (sites de bourses du monde et du pays, LinkedIn, Facebook)…' }[S.cat] || 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)…') + ' Les résultats arrivent dans quelques secondes.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>'
         + (!S.savedMode && !S.recoMode && !S.collecting && (S.sugg || []).length ? '<div class="js-sugg"><span>Essayez plutôt :</span>' + S.sugg.map(function (s) { return '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '');
     }
     more.hidden = S.savedMode || S.offers.length >= S.total;
@@ -787,7 +834,7 @@ function refreshNotifBadge(){
     var my = S.seq; S.collecting = true; if (!S.offers.length) { render(); }
     status.innerHTML = '<span class="js-spin"></span> Recherche d’offres supplémentaires sur Internet…';
     fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ q: qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value }) })
+      body: JSON.stringify({ q: qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }) })
       .then(function (r) { return r.json(); }).then(function (d) {
         S.collecting = false;
         if (my !== S.seq) { return; }

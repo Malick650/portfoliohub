@@ -402,20 +402,15 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
             </a>
             <?php endif; ?>
             <?php if(adminCan('settings')): ?>
-            <a href="<?= BASE_PATH ?>/admin/api" class="nav-item <?= $activePage==='api'?'active':'' ?>">
+            <a href="<?= BASE_PATH ?>/admin/api" class="nav-item <?= in_array($activePage, ['api', 'payment-methods'], true)?'active':'' ?>">
                 <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                 <span class="nav-item-text">API</span>
             </a>
             <?php endif; ?>
-            <?php if(adminCan('payment-methods') || adminCan('payment-history') || adminCan('retrait') || adminCan('subscriptions')): ?>
+            <?php if(adminCan('payment-history') || adminCan('retrait') || adminCan('subscriptions')): ?>
             <div class="nav-section-label" style="margin-top:8px">Paiements</div>
             <?php endif; ?>
-            <?php if(adminCan('payment-methods')): ?>
-            <a href="<?= BASE_PATH ?>/admin/payment-methods" class="nav-item <?= $activePage==='payment-methods'?'active':'' ?>">
-                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                <span class="nav-item-text">Moyens de paiement</span>
-            </a>
-            <?php endif; ?>
+            <?php /* « Moyens de paiement » : géré dans Administration › API (onglet « Moyens de paiement »), plus d'entrée dans la barre (13/12/2026) */ ?>
             <?php if(adminCan('payment-history')): ?>
             <a href="<?= BASE_PATH ?>/admin/payment-history" class="nav-item <?= $activePage==='payment-history'?'active':'' ?>">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
