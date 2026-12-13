@@ -20,6 +20,28 @@
 
 ---
 
+## 13/12/2026 — Lien « Accueil » dans le menu ; offres de la page d'accueil en carrousel, vraies offres seulement
+
+- **Demande** :
+  - pouvoir revenir à l'accueil depuis l'espace utilisateur ;
+  - n'afficher que de vraies offres sur la page d'accueil. Avant, on y voyait « ville de seme », « Rendez-vous avec le Porte »… ;
+  - les présenter en cartes qui défilent (carrousel), comme sur la page Offres, avec un extrait de la description.
+- **Fait** :
+  - `config/ph_nav.php` : entrée « Accueil » (`/`, icône maison) en tête de « Vue d'ensemble », dans la feuille « Plus » sur téléphone.
+  - `JobSearchEngine::clearlyAnOffer()` : un intitulé doit contenir un mot de recrutement, un métier, un contrat, un stage ou une bourse. La catégorie seule ne suffit pas.
+  - `pub_accueil.php` :
+    - lecture des 120 offres les plus récentes, dont on garde 10 vraies offres, au plus 2 par employeur ;
+    - carrousel à défilement horizontal (aimanté), avec des flèches sur ordinateur et la carte suivante visible sur téléphone ;
+    - chaque carte reprend la page Offres : logo ou initiale, type (Emploi / Stage / Bourse), intitulé, employeur (« via domaine » si c'est un site), extrait de description, lieu, contrat, date ;
+    - toute la carte ouvre l'offre ;
+    - la fenêtre « Connecte-toi pour postuler » est retirée (les offres s'ouvriront sans compte, lot suivant).
+- **Tests** :
+  - PHP 1522 / 0, JS 10/10 ;
+  - nouveaux contrôles : menu, `clearlyAnOffer`, carrousel.
+  - Sur le site local, à 1346 px et 375 px : 10 cartes, pas de débordement de page.
+- **Reste à faire** : utilisation sans compte (lot 1, en cours).
+---
+
 ## 13/12/2026 — Liste des lettres de motivation alignée sur celle des CV
 
 - **Demande** : afficher les lettres comme les CV, avec les mêmes options aux mêmes endroits. Avant :

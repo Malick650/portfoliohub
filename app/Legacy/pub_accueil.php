@@ -148,14 +148,26 @@ try {
 
     $pdoHomeJobs = getDB();
     jobsEnsureTables($pdoHomeJobs);
+    // 13/12/2026 : on lit les 120 plus récentes et on n'en garde que 10 qui sont VRAIMENT des offres (intitulé clair, cf. JobSearchEngine::clearlyAnOffer),
+    // au plus 2 par employeur, pour que la vitrine ne montre plus des pages ramassées par la recherche (« ville de seme »…).
     $stmtHomeJobs = $pdoHomeJobs->query("
-        SELECT id, titre, employeur, lieu, type_contrat, teletravail, date_limite
+        SELECT id, titre, employeur, lieu, type_contrat, teletravail, date_limite, date_publication, created_at, categorie, description, logo
         FROM job_offers
         WHERE statut = 'actif' AND (date_limite IS NULL OR date_limite >= CURDATE())
         ORDER BY COALESCE(date_publication, DATE(created_at)) DESC, id DESC
-        LIMIT 6
+        LIMIT 120
     ");
-    $homeJobs = $stmtHomeJobs->fetchAll(PDO::FETCH_ASSOC);
+    $__perEmp = [];
+    foreach ($stmtHomeJobs->fetchAll(PDO::FETCH_ASSOC) as $__j) {
+        $__cat = (string) ($__j['categorie'] ?? '');
+        if ($__cat === '') { $__cat = \App\Services\Jobs\Categories\Categories::classer((string) $__j['titre'], (string) ($__j['type_contrat'] ?? '')); }
+        if (! \App\Services\Jobs\JobSearchEngine::clearlyAnOffer((string) $__j['titre'], (string) ($__j['type_contrat'] ?? ''), $__cat)) { continue; }
+        $__emp = mb_strtolower(trim((string) $__j['employeur']));
+        if ($__emp !== '' && ($__perEmp[$__emp] = ($__perEmp[$__emp] ?? 0) + 1) > 2) { continue; }
+        $__j['categorie'] = $__cat;
+        $homeJobs[] = $__j;
+        if (count($homeJobs) === 10) { break; }
+    }
 } catch (Exception $e) {
     $homeJobs = [];
 }
@@ -1193,22 +1205,35 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .home-jobs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
         .home-jobs-head .section-title { margin-bottom: 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
         .home-jobs-head p { color: var(--text-muted); font-size: .95rem; max-width: 560px; }
-        .home-jobs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        .home-job { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
-        .home-job h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.35; word-break: break-word; }
-        .home-job-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: .84rem; color: var(--text-muted); }
-        .home-job-chip { display: inline-flex; padding: 2px 10px; border-radius:8px; font-size: .72rem; font-weight: 600; background: var(--accent-glow); color: var(--accent); }
-        .home-job .btn { margin-top: auto; justify-content: center; }
-        .home-job-modal-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(13,12,10,.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; }
-        .home-job-modal-overlay.open { display: flex; }
-        .home-job-modal { background: var(--bg-card); border-radius: var(--radius); padding: 26px 22px; width: 100%; max-width: 420px; text-align: center; box-shadow: var(--shadow-lg); }
-        .home-job-modal h3 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; margin-bottom: 8px; }
-        .home-job-modal p { color: var(--text-muted); font-size: .92rem; line-height: 1.6; margin-bottom: 18px; }
-        .home-job-modal-actions { display: flex; flex-direction: column; gap: 10px; }
-        @media (min-width: 641px) { .home-job-modal-actions { flex-direction: row; } .home-job-modal-actions .btn { flex: 1 1 0; justify-content: center; white-space: nowrap; } }
-        .home-job-modal-close { background: none; border: none; color: var(--text-light); font-size: .85rem; margin-top: 12px; cursor: pointer; }
-        @media (max-width: 900px) { .home-jobs-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 600px) { .home-jobs-grid { grid-template-columns: 1fr; } .home-jobs-head .btn { width: 100%; justify-content: center; } }
+        /* Carrousel (13/12/2026) : cartes qui défilent ; chaque carte reprend la présentation de la page « Offres d'emploi » (logo, intitulé, employeur, extrait, lieu, contrat, date) */
+        .home-jobs-car { position: relative; }
+        .home-jobs-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 4px 2px 14px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        .home-jobs-track::-webkit-scrollbar { height: 6px; } .home-jobs-track::-webkit-scrollbar-thumb { background: rgba(26, 26, 46, .18); border-radius: 6px; }
+        .home-job { position: relative; flex: 0 0 360px; scroll-snap-align: start; display: flex; gap: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; transition: border-color .15s, box-shadow .15s; }
+        .home-job:hover { border-color: rgba(23, 61, 255, .45); box-shadow: 0 6px 18px rgba(26, 26, 46, .08); }
+        .home-job-logo { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 6px; display: grid; place-items: center; overflow: hidden; background: #fff; color: #fff; font-weight: 600; font-size: 1.15rem; }
+        .home-job-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .home-job-c { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+        .home-job-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .home-job-cat { display: inline-flex; padding: 2px 9px; border-radius: 6px; font-size: .72rem; font-weight: 600; background: rgba(26, 26, 46, .06); color: #374151; }
+        .home-job-cat.is-stage { background: rgba(16, 185, 129, .12); color: #047857; }
+        .home-job-cat.is-bourse { background: rgba(217, 119, 6, .12); color: #b45309; }
+        .home-job h3 { margin: 0 0 4px; font-size: .98rem; font-weight: 600; line-height: 1.35; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .home-job h3 a { color: inherit; text-decoration: none; }
+        .home-job h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+        .home-job-emp { margin: 0 0 8px; font-size: .88rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .home-job-res { margin: 0 0 10px; font-size: .86rem; line-height: 1.55; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .home-job-meta { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: .82rem; color: var(--text-muted); }
+        .home-job-meta span { display: inline-flex; align-items: center; gap: 5px; }
+        .home-job-meta svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .home-jobs-nav { position: absolute; top: 50%; z-index: 2; width: 40px; height: 40px; margin-top: -27px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-card); color: var(--text); box-shadow: 0 4px 14px rgba(26, 26, 46, .14); cursor: pointer; }
+        .home-jobs-nav[hidden] { display: none; }
+        .home-jobs-nav:hover { border-color: rgba(23, 61, 255, .5); color: #173dff; }
+        .home-jobs-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .home-jobs-nav--prev { left: -18px; } .home-jobs-nav--next { right: -18px; }
+        html[data-theme="dark"] .home-job-cat { background: rgba(255, 255, 255, .08); color: #d1d5db; }
+        @media (max-width: 600px) { .home-job { flex-basis: 86%; padding: 16px 14px 14px; } .home-jobs-nav { display: none; } .home-jobs-head .btn { width: 100%; justify-content: center; } }
+        @media (prefers-reduced-motion: reduce) { .home-jobs-track { scroll-behavior: auto; } }
     </style>
 </head>
 <body>
@@ -1487,47 +1512,73 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
                 <h2 class="section-title">Les dernières offres disponibles</h2>
                 <p>Crée ton CV ou ton portfolio : les offres qui te correspondent te sont proposées automatiquement.</p>
             </div>
-            <a href="<?= $isLoggedIn ? BASE_PATH . '/utilisateur/offres-emploi' : $loginUrl ?>" class="btn btn-outline">Voir toutes les offres →</a>
+            <a href="<?= BASE_PATH ?>/utilisateur/offres-emploi" class="btn btn-outline">Voir toutes les offres →</a>
         </div>
-        <div class="home-jobs-grid">
-            <?php foreach ($homeJobs as $hj): ?>
+        <?php
+        // Présentation d'une carte : catégorie, date, intitulé, employeur (un nom de domaine devient « via … »), lieu, contrat.
+        $__hjAgo = static function (array $j): string {
+            $t = strtotime((string) ($j['date_publication'] ?: $j['created_at']));
+            if (! $t) { return ''; }
+            $d = (int) floor((time() - $t) / 86400);
+            return $d <= 0 ? "Aujourd'hui" : ($d === 1 ? 'Hier' : ($d < 30 ? 'Il y a ' . $d . ' jours' : date('d/m/Y', $t)));
+        };
+        $__hjCat = ['emploi' => 'Emploi', 'stage' => 'Stage', 'bourse' => 'Bourse'];
+        $__hjPin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+        ?>
+        <div class="home-jobs-car">
+            <button type="button" class="home-jobs-nav home-jobs-nav--prev" aria-label="Offres précédentes" hidden><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="home-jobs-track" id="homeJobsTrack" tabindex="0" aria-label="Dernières offres (faire défiler)">
+            <?php
+            $__hjColors = ['#8bc34a', '#f59e0b', '#173dff', '#ec4899', '#14b8a6', '#ef4444', '#0ea5e9'];
+            $__hjDoc = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';
+            $__hjClock = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+            foreach ($homeJobs as $hj):
+                $__emp = trim((string) $hj['employeur']);
+                $__isDom = (bool) preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i', $__emp);
+                $__cat = $hj['categorie'] ?? 'emploi';
+                $__href = BASE_PATH . '/utilisateur/offres-emploi#oj-' . (int) $hj['id'];
+                $__ini = mb_strtoupper(mb_substr($__emp !== '' ? $__emp : (string) $hj['titre'], 0, 1));
+                $__col = $__hjColors[(ord($__ini) ?: 0) % count($__hjColors)];
+                $__res = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($hj['description'] ?? ''))) ?? '');
+                $__res = mb_strlen($__res) > 220 ? rtrim(mb_substr($__res, 0, 220)) . '…' : $__res;
+                $__logo = (string) ($hj['logo'] ?? '');
+            ?>
             <article class="home-job">
-                <h3><?= htmlspecialchars($hj['titre']) ?></h3>
-                <div class="home-job-meta">
-                    <?php if ($hj['employeur']): ?><span><?= htmlspecialchars($hj['employeur']) ?></span><?php endif; ?>
-                    <?php if ($hj['lieu']): ?><span>📍 <?= htmlspecialchars($hj['lieu']) ?></span><?php endif; ?>
-                    <?php if ($hj['type_contrat']): ?><span class="home-job-chip"><?= htmlspecialchars($hj['type_contrat']) ?></span><?php endif; ?>
-                    <?php if ($hj['teletravail']): ?><span class="home-job-chip">Télétravail</span><?php endif; ?>
-                </div>
-                <?php if ($isLoggedIn): ?>
-                    <a href="<?= BASE_PATH ?>/utilisateur/offres-emploi#oj-<?= (int)$hj['id'] ?>" class="btn btn-primary">Postuler</a>
+                <?php if ($__logo !== '' && str_starts_with($__logo, 'https://')): ?>
+                <span class="home-job-logo" data-l="<?= htmlspecialchars($__ini) ?>" data-c="<?= $__col ?>"><img src="<?= htmlspecialchars($__logo) ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentNode;p.style.background=p.getAttribute('data-c');p.textContent=p.getAttribute('data-l')"></span>
                 <?php else: ?>
-                    <button type="button" class="btn btn-primary" onclick="openHomeJobModal()">Postuler</button>
+                <span class="home-job-logo" style="background:<?= $__col ?>" aria-hidden="true"><?= htmlspecialchars($__ini) ?></span>
                 <?php endif; ?>
+                <div class="home-job-c">
+                    <div class="home-job-top"><span class="home-job-cat is-<?= htmlspecialchars($__cat) ?>"><?= htmlspecialchars($__hjCat[$__cat] ?? 'Emploi') ?></span></div>
+                    <h3><a href="<?= htmlspecialchars($__href) ?>"><?= htmlspecialchars($hj['titre']) ?></a></h3>
+                    <?php if ($__emp !== ''): ?><p class="home-job-emp"><?= $__isDom ? 'via ' : '' ?><?= htmlspecialchars($__emp) ?></p><?php endif; ?>
+                    <?php if ($__res !== ''): ?><p class="home-job-res"><?= htmlspecialchars($__res) ?></p><?php endif; ?>
+                    <div class="home-job-meta">
+                        <?php if ($hj['lieu']): ?><span><?= $__hjPin ?><?= htmlspecialchars($hj['lieu']) ?></span><?php endif; ?>
+                        <?php if ($hj['type_contrat']): ?><span><?= $__hjDoc ?><?= htmlspecialchars($hj['type_contrat']) ?></span><?php endif; ?>
+                        <?php if ($hj['teletravail']): ?><span>Télétravail</span><?php endif; ?>
+                        <span><?= $__hjClock ?><?= htmlspecialchars($__hjAgo($hj)) ?></span>
+                    </div>
+                </div>
             </article>
             <?php endforeach; ?>
+            </div>
+            <button type="button" class="home-jobs-nav home-jobs-nav--next" aria-label="Offres suivantes"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
         </div>
     </div>
-</section>
-
-<?php if (!$isLoggedIn): ?>
-<div class="home-job-modal-overlay" id="homeJobModal" onclick="if(event.target===this)closeHomeJobModal()">
-    <div class="home-job-modal" role="dialog" aria-modal="true" aria-labelledby="homeJobModalTitle">
-        <h3 id="homeJobModalTitle">Connecte-toi pour postuler</h3>
-        <p>Pour postuler et recevoir les offres adaptées à ton profil, connecte-toi ou crée un compte gratuit.</p>
-        <div class="home-job-modal-actions">
-            <a href="<?= $loginUrl ?>" class="btn btn-primary">Connexion</a>
-            <a href="<?= $registerUrl ?>" class="btn btn-outline">Créer un compte</a>
-        </div>
-        <button type="button" class="home-job-modal-close" onclick="closeHomeJobModal()">Fermer</button>
-    </div>
-</div>
 <script>
-function openHomeJobModal(){ document.getElementById('homeJobModal').classList.add('open'); }
-function closeHomeJobModal(){ document.getElementById('homeJobModal').classList.remove('open'); }
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeHomeJobModal(); });
-</script>
-<?php endif; ?>
+/* Carrousel des offres : flèches = une carte de plus ; elles se masquent aux extrémités. Le défilement au doigt et à la molette reste natif. */
+(function () {
+  var t = document.getElementById('homeJobsTrack'); if (!t) { return; }
+  var car = t.parentNode, prev = car.querySelector('.home-jobs-nav--prev'), next = car.querySelector('.home-jobs-nav--next');
+  function step() { var c = t.querySelector('.home-job'); return c ? c.getBoundingClientRect().width + 16 : 300; }
+  function sync() { prev.hidden = t.scrollLeft < 8; next.hidden = t.scrollLeft + t.clientWidth >= t.scrollWidth - 8; }
+  prev.addEventListener('click', function () { t.scrollBy({ left: -step(), behavior: 'smooth' }); });
+  next.addEventListener('click', function () { t.scrollBy({ left: step(), behavior: 'smooth' }); });
+  t.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync); sync();
+})();
+</script></section>
 <?php endif; ?>
 
 <!-- Pop-up d'aperçu partagée (modèles CV & portfolio) -->

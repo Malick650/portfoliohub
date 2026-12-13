@@ -52,6 +52,11 @@ return [
             'group' => 'workspace', 'bar' => 4, 'match' => ['/utilisateur/lettres'],
         ],
 
+        // Retour à la page d'accueil du site (13/12/2026) : bureau = en tête de « Vue d'ensemble » ; téléphone = feuille « Plus ».
+        'accueil' => [
+            'label' => 'Accueil', 'href' => '/', 'icon' => 'home',
+            'group' => 'overview', 'match' => [],
+        ],
         'dashboard' => [
             'label' => 'Tableau de bord', 'href' => '/utilisateur/dashboard', 'icon' => 'layout-grid',
             'group' => 'overview', 'match' => ['/utilisateur/dashboard'],
@@ -100,6 +105,7 @@ return [
      */
     'icons' => [
         'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'home' => '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/>',
         'monitor' => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
         'file-text' => '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
         'briefcase' => '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>',
