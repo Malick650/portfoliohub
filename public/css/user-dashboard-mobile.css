@@ -17,16 +17,16 @@
 @media (max-width: 1024px) {
   /* Police : celle du menu (Inter) à la place de Nunito / Instrument Serif, sur toute la page. */
   html:root { --font-body: var(--ph-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif); --font-display: var(--ph-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif); }
-  html body .topbar-title { font-style: normal; font-weight: 650; letter-spacing:normal; }
-  html body .dash-welcome-text h1 { font-weight: 650; letter-spacing:normal; }
-  html body .stat-value { font-weight: 650; letter-spacing:normal; }
+  html body .topbar-title { font-style: normal; font-weight: 600; letter-spacing:normal; }
+  html body .dash-welcome-text h1 { font-weight: 600; letter-spacing:normal; }
+  html body .stat-value { font-weight: 600; letter-spacing:normal; }
 
   html body .create-cta-row { display: none; }   /* remplacé par la barre du bas et le bouton « + » */
 
   .dm-rows { display: block; margin: 8px -18px 0; }
   .dm-row { margin-bottom: 26px; }
   .dm-head { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; margin-bottom: 12px; }
-  .dm-head h2 { font-size: 18px; font-weight: 650; letter-spacing:normal; color: var(--text, #1a1a2c); }
+  .dm-head h2 { font-size: 18px; font-weight: 600; letter-spacing:normal; color: var(--text, #1a1a2c); }
   .dm-more { width: 34px; height: 34px; border-radius:10px; display: grid; place-items: center; background: #fff; border: 1px solid rgba(15, 23, 42, .12); color: #4a5568; -webkit-tap-highlight-color: transparent; }
   .dm-more svg { width: 18px; height: 18px; }
 
@@ -40,10 +40,10 @@
   .dm-card { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .dm-thumb { position: relative; display: grid; place-items: center; height: 198px; border-radius:8px; overflow: hidden; background: #173dff; box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 16px rgba(15, 23, 42, .08); margin-bottom: 7px; }
   .dm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .dm-thumb b { font-size: 34px; font-weight: 700; letter-spacing: .02em; color: rgba(255, 255, 255, .92); }
+  .dm-thumb b { font-size: 34px; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .92); }
   .dm-chip { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: 11px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius:6px; background: rgba(255, 255, 255, .92); color: #5b6478; }
   .dm-chip.is-on { background: #dcfce7; color: #166534; }
-  .dm-name { font-size: 14px; font-weight: 650; color: var(--text, #1a1a2c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dm-name { font-size: 14px; font-weight: 600; color: var(--text, #1a1a2c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dm-sub { font-size: 12.5px; color: #7b849a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 

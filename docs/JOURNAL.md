@@ -20,6 +20,21 @@
 
 ---
 
+## 13/12/2026 — Textes moins gras dans toute l'interface (600 au plus, comme le nom de la plateforme)
+
+- **Demande** : les titres en gras sont trop appuyés, surtout dans les listes de CV et de lettres de motivation. Référence : le nom de la plateforme en haut de la barre latérale.
+- **Constat** : nom de la plateforme en 600 à 14 px ; noms des lettres et des CV en 800.
+- **Fait** :
+  - toutes les graisses 650 à 900 (et `bold`) de l'interface passent à 600 : 663 occurrences dans 47 fichiers (pages utilisateur, connexion, pages héritées utilisateur, administration et accueil, CSS communes, éditeurs) ;
+  - `<b>` et `<strong>` sont plafonnés à 600 dans `ph-typography.css` ;
+  - les modèles de CV, lettres et portfolios, leurs aperçus, les impressions et les e-mails sont exclus : leur typographie appartient au document.
+- **Tests** :
+  - PHP 1519 réussis / 0 ; JS 10/10 ;
+  - nouveau contrôle : aucune graisse au-delà de 600 dans les listes, les éditeurs, les pages utilisateur et l'administration.
+  - Sur le site local, aucun texte au-delà de 600 sur Lettres, Mes CV, Tableau de bord, Offres, Paramètres et Abonnement.
+- **Reste à faire** : rien.
+---
+
 ## 13/12/2026 — Formulaire du CV : champs repérables au survol, zone « Importez votre ancien CV » visiblement cliquable
 
 - **Demande** :

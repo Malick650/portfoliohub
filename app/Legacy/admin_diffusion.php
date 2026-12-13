@@ -60,7 +60,7 @@ try {
 .card-sub{font-size:12px;color:var(--text-3);margin-top:1px}
 .card-body{padding:22px}
 .form-group{margin-bottom:18px}
-.form-group label{display:block;font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:7px}
+.form-group label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:7px}
 .form-group input[type=text],.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13.5px;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s;resize:vertical}
 .form-group input[type=text]:focus,.form-group textarea:focus{border-color:var(--accent)}
 .form-group textarea{min-height:140px;line-height:1.65}
@@ -75,7 +75,7 @@ try {
 #filePreview img{max-width:100%;max-height:160px;border-radius:var(--radius-sm);object-fit:contain}
 /* Recipient selection */
 .recipient-toggle{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.rt-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--text-2);transition:all .18s}
+.rt-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;background:var(--surface);color:var(--text-2);transition:all .18s}
 .rt-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .rt-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 .user-select-wrap{display:none}
@@ -88,7 +88,7 @@ try {
 .user-item:hover{background:var(--bg)}
 .user-item.selected{background:var(--accent-soft)}
 .user-item input[type=checkbox]{display:none}
-.ui-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;font-family:var(--font-display-alt)}
+.ui-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0;font-family:var(--font-display-alt)}
 .ui-info{flex:1;min-width:0}
 .ui-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ui-email{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -98,7 +98,7 @@ try {
 .user-item.selected .ui-check svg{opacity:1}
 .select-counter{font-size:12px;color:var(--text-3);margin-top:8px;font-weight:600}
 /* Send button */
-.btn-send{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-send{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-send:hover{background:#3250d4;transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-send:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn-send svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
@@ -114,11 +114,11 @@ try {
 .bi-expand{font-size:11.5px;color:var(--accent);cursor:pointer;background:none;border:none;padding:0;margin-bottom:8px;font-family:var(--font-body);display:none}
 .bi-expand.visible{display:inline-block}
 .bi-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.bi-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--text-3)}
+.bi-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--text-3)}
 .bi-badge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .bi-img{width:60px;height:60px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
 .bi-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;align-items:flex-start;margin-top:2px}
-.ba-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;font-family:var(--font-body);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .18s}
+.ba-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid;transition:all .18s}
 .ba-btn.view{border-color:var(--border);color:var(--text-2);background:var(--bg)}.ba-btn.view:hover{border-color:var(--accent);color:var(--accent)}
 .ba-btn.resend{border-color:rgba(6,214,160,.3);color:var(--success);background:var(--success-soft)}.ba-btn.resend:hover{background:rgba(6,214,160,.2)}
 .ba-btn.delete{border-color:rgba(239,35,60,.25);color:var(--danger);background:var(--danger-soft)}.ba-btn.delete:hover{background:rgba(239,35,60,.18)}
@@ -133,7 +133,7 @@ try {
 .modal-title{font-family:var(--font-display);font-size:18px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:6px}
 .modal-sub{font-size:13px;color:var(--text-3);margin-bottom:20px;line-height:1.55}
 .modal-acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.mbtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;border:none;display:flex;align-items:center;justify-content:center;gap:7px}
+.mbtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;border:none;display:flex;align-items:center;justify-content:center;gap:7px}
 .mbtn.outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}.mbtn.outline:hover{background:var(--bg)}
 .mbtn.primary{background:var(--accent);color:#fff}.mbtn.primary:hover{background:#3250d4}
 .mbtn.danger{background:var(--danger);color:#fff}.mbtn.danger:hover{background:#c92335}
@@ -142,12 +142,12 @@ try {
 .modal-option:hover,.modal-option.selected{border-color:var(--accent);background:var(--accent-soft)}
 .modal-option-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .modal-option-icon svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2}
-.modal-option-info .mo-title{font-size:13px;font-weight:700;color:var(--text)}
+.modal-option-info .mo-title{font-size:13px;font-weight:600;color:var(--text)}
 .modal-option-info .mo-desc{font-size:12px;color:var(--text-3);margin-top:3px}
 /* Recipients modal */
 .recip-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
 .recip-item:last-child{border-bottom:none}
-.ri-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.ri-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
 .ri-info{flex:1;min-width:0}
 .ri-name{font-size:13px;font-weight:600;color:var(--text)}
 .ri-email{font-size:11.5px;color:var(--text-3)}
@@ -268,8 +268,8 @@ try {
             </div>
             <div id="filePreview">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-                    <span style="font-size:12px;font-weight:700;color:var(--text-2)" id="fileName"></span>
-                    <button type="button" onclick="removeImage()" style="font-size:12px;color:var(--danger);background:none;border:none;cursor:pointer;font-weight:700">Supprimer</button>
+                    <span style="font-size:12px;font-weight:600;color:var(--text-2)" id="fileName"></span>
+                    <button type="button" onclick="removeImage()" style="font-size:12px;color:var(--danger);background:none;border:none;cursor:pointer;font-weight:600">Supprimer</button>
                 </div>
                 <img id="imgPreviewEl" src="" alt="">
             </div>
@@ -399,7 +399,7 @@ try {
         </div>
         <!-- Selection de nouveaux destinataires -->
         <div id="newRecipientsWrap" style="display:none;margin-top:14px">
-            <div style="font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:8px">Selectionner les destinataires</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:8px">Selectionner les destinataires</div>
             <div class="recipient-toggle" style="margin-bottom:10px">
                 <button type="button" class="rt-btn active" id="rResendBtnAll" onclick="setResendMode('all')">
                     <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>

@@ -2358,6 +2358,13 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
         'import du CV : zone visiblement cliquable sans survol (pointillés bleus, bouton « Importer mon CV », onde légère coupée si animations réduites)');
     ok(str_contains($cvs, 'body.cv-editor-mode .form-input:hover') && str_contains($tcss, 'html[data-theme="dark"] input.form-input:hover') && str_contains($tcss, '.cvi-btn:not(.cvi-one)'),
         'champs du CV : bordure lisible et bleue au survol, en clair comme en sombre');
+    // Graisse plafonnée à 600 dans l'interface (comme le nom de la plateforme), modèles de documents exclus (13/12/2026)
+    $trop = [];
+    foreach (array_merge(glob($root . '/public/css/{cv-list,letter-list,cv-studio,letter-editor,ph-sidebar,ph-buttons}.css', GLOB_BRACE), glob($root . '/resources/views/user/*.php'), glob($root . '/app/Legacy/admin_*.php')) as $gf) {
+        if (preg_match('/admin_api_admin_diffusion|admin_api_admin_templates_create|admin_cv_templates_preview|admin_ocean_portfolio|admin_templates_index|user_cv_preview|user_cv_template_preview|user_cv_print|_mail|email/', $gf)) { continue; }   // documents et e-mails : typographie du modèle
+        if (preg_match('/font-weight\s*:\s*(650|700|750|800|850|900|bold|bolder)\b/i', (string) file_get_contents($gf))) { $trop[] = basename($gf); }
+    }
+    ok(! $trop && str_contains((string) file_get_contents($root . '/public/css/ph-typography.css'), 'b, strong { font-weight: 600; }'), 'interface : aucun texte au-delà de 600 (listes de CV et de lettres, éditeurs, administration)' . ($trop ? ' : ' . implode(', ', array_slice($trop, 0, 5)) : ''));
     $tpl = static fn (string $k): string => (string) file_get_contents($root . "/resources/views/cv/templates/$k.php");
     ok(str_contains($tpl('cvgray'), 'Révolutionnaire') && str_contains($tpl('cvorange'), 'Émeraude Pro') && str_contains($tpl('cvgreen'), 'Canadien Standard'), 'modèles Gris, Orange et Vert refaits (Révolutionnaire, Émeraude Pro, Canadien Standard)');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'Theme::picker()') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_settings.php'), 'Theme::picker()'), 'choix du thème dans les deux pages Paramètres');

@@ -161,7 +161,7 @@ function checkAndNotifyAdmin(PDO $pdo, int $userId): void {
     </p>
     {$messagesHtml}
     <div style=\"margin-top:24px;text-align:center\">
-      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:linear-gradient(135deg,#4361ee,#3a0ca3);color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px\">
+      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:linear-gradient(135deg,#4361ee,#3a0ca3);color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:600;font-size:14px\">
         Répondre depuis le panneau admin →
       </a>
     </div>

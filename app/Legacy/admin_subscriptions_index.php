@@ -78,11 +78,11 @@ if (!empty($abonnements)) {
         .plan-price {
             font-family: 'Instrument Serif', Georgia, serif; font-size: 32px; font-weight: 400; color: var(--text);
         }
-        .plan-currency { font-size: 14px; font-weight: 700; color: var(--text-3); }
+        .plan-currency { font-size: 14px; font-weight: 600; color: var(--text-3); }
         .plan-free-badge {
             display: inline-flex; align-items: center; gap: 5px;
             background: var(--success-soft); color: var(--success);
-            font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius:8px;
+            font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius:8px;
         }
 
         .plan-card-bottom { padding: 16px 22px; }
@@ -135,7 +135,7 @@ if (!empty($abonnements)) {
             display: flex; align-items: center; justify-content: space-between;
         }
         .modal-title {
-            font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--text);
+            font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text);
             display: flex; align-items: center; gap: 9px;
         }
         .modal-title svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -155,7 +155,7 @@ if (!empty($abonnements)) {
             margin: 6px 0 18px;
         }
         .form-section-title {
-            font-size: 10.5px; font-weight: 800; letter-spacing:0;
+            font-size: 10.5px; font-weight: 600; letter-spacing:0;
             text-transform:none; color: var(--text-3);
             margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
         }
@@ -165,7 +165,7 @@ if (!empty($abonnements)) {
         .form-group { margin-bottom: 18px; }
         .form-group.full { grid-column: 1 / -1; }
         .form-label {
-            display: block; font-size: 12px; font-weight: 700;
+            display: block; font-size: 12px; font-weight: 600;
             color: var(--text-2); text-transform:none; letter-spacing:0; margin-bottom: 7px;
         }
         .form-label span { color: var(--danger); margin-left: 2px; }
@@ -197,13 +197,13 @@ if (!empty($abonnements)) {
         .btn-cancel {
             padding: 10px 20px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
             background: var(--bg); color: var(--text-2); font-family: var(--font-body);
-            font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
         }
         .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
         .btn-save {
             padding: 10px 24px; border-radius: var(--radius-sm); border: none;
             background: #1230d6; color: #fff;
-            font-family: var(--font-body); font-size: 13px; font-weight: 700;
+            font-family: var(--font-body); font-size: 13px; font-weight: 600;
             cursor: pointer; transition: all .2s; box-shadow:0 1px 2px rgba(16,24,40,.08);
             display: flex; align-items: center; gap: 7px;
         }
@@ -224,7 +224,7 @@ if (!empty($abonnements)) {
             background: var(--danger-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
         }
         .confirm-icon svg { width: 24px; height: 24px; stroke: var(--danger); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .confirm-title { font-family: var(--font-display); font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 7px; }
+        .confirm-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
         .confirm-text { font-size: 13px; color: var(--text-2); line-height: 1.6; }
         .confirm-footer {
             padding: 0 24px 22px;
@@ -233,13 +233,13 @@ if (!empty($abonnements)) {
         .btn-confirm-delete {
             flex: 1; padding: 11px; border-radius: var(--radius-sm); border: none;
             background: var(--danger); color: #fff; font-family: var(--font-body);
-            font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
         }
         .btn-confirm-delete:hover { background: #c81029; }
         .btn-confirm-cancel {
             flex: 1; padding: 11px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
             background: var(--bg); color: var(--text-2); font-family: var(--font-body);
-            font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
         }
         .btn-confirm-cancel:hover { border-color: var(--text-2); color: var(--text); }
 
@@ -282,10 +282,10 @@ if (!empty($abonnements)) {
         @keyframes popUpM { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
         .modal-icon { width:60px; height:60px; border-radius:18px; background:rgba(220,38,38,.1); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
         .modal-icon svg { width:26px; height:26px; stroke:#ef4444; fill:none; stroke-width:2; }
-        .modal-title { font-family:var(--font-display); font-size:1.35rem; font-weight:800; color:var(--text); margin-bottom:8px; }
+        .modal-title { font-family:var(--font-display); font-size:1.35rem; font-weight:600; color:var(--text); margin-bottom:8px; }
         .modal-sub { font-size:.88rem; color:var(--text-3,#8892b3); line-height:1.65; margin-bottom:24px; }
         .modal-actions { display:flex; gap:10px; }
-        .modal-actions .btn-sm-m { flex:1; justify-content:center; padding:11px 16px; border-radius:10px; font-weight:700; font-size:.875rem; cursor:pointer; border:none; text-decoration:none; display:inline-flex; align-items:center; transition:all .18s; }
+        .modal-actions .btn-sm-m { flex:1; justify-content:center; padding:11px 16px; border-radius:10px; font-weight:600; font-size:.875rem; cursor:pointer; border:none; text-decoration:none; display:inline-flex; align-items:center; transition:all .18s; }
         .modal-actions .btn-sm-m.outline { background:transparent; border:1.5px solid var(--border); color:var(--text); }
         .modal-actions .btn-sm-m.outline:hover { background:rgba(255,255,255,.05); }
         .modal-actions .btn-sm-m.danger { background:#ef4444; color:#fff; }
@@ -341,27 +341,27 @@ if (!empty($abonnements)) {
 }
 .ppb-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
 .ppb-info { flex: 1; min-width: 180px; }
-.ppb-title { font-family: var(--font-display); font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.ppb-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
 .ppb-desc { font-size: 12px; color: var(--text-2); line-height: 1.55; }
 .ppb-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ppb-input-wrap { position: relative; display: flex; align-items: center; }
 .ppb-input {
     width: 140px; padding: 9px 52px 9px 12px;
     border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-    font-family: var(--font-body); font-size: 14px; font-weight: 700;
+    font-family: var(--font-body); font-size: 14px; font-weight: 600;
     color: var(--text); background: var(--bg); outline: none;
     transition: border-color .18s;
 }
 .ppb-input:focus { border-color: var(--accent); background: #fff; }
 .ppb-devise-badge {
-    position: absolute; right: 10px; font-size: 11px; font-weight: 800;
+    position: absolute; right: 10px; font-size: 11px; font-weight: 600;
     color: var(--text-3); letter-spacing: .05em; pointer-events: none;
 }
 .btn-ppb-save {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 9px 18px; background: #1230d6; color: #fff;
     border: none; border-radius: var(--radius-sm); font-family: var(--font-body);
-    font-size: 13px; font-weight: 700; cursor: pointer; transition: all .18s;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
     white-space: nowrap; box-shadow:0 1px 2px rgba(16,24,40,.08);
 }
 .btn-ppb-save:hover { background: #5B21B6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
@@ -379,7 +379,7 @@ if (!empty($abonnements)) {
 .stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text)}
 .plan-meta-item svg{stroke:var(--accent) !important}
 .plan-meta-item.portfolio-price strong{color:var(--accent) !important}
-.plan-free-badge{background:rgba(109,40,217,.12);color:#1230d6;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:8px;font-size:13px;font-weight:700;display:inline-block}
+.plan-free-badge{background:rgba(109,40,217,.12);color:#1230d6;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:8px;font-size:13px;font-weight:600;display:inline-block}
 </style>
 </head>
 <body>
@@ -392,7 +392,7 @@ if (!empty($abonnements)) {
         <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;font-style:italic;color:var(--text)">Abonnements</div>
         <div style="font-size:12px;color:var(--text-3);margin-top:3px">Gérez les plans d'abonnement et leurs tarifs</div>
     </div>
-    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#1230d6;color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
+    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#1230d6;color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
         <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nouvel abonnement
     </button>

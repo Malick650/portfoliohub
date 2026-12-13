@@ -187,7 +187,7 @@ img { max-width: 100%; }
 .limit-hero-icon{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;color:#dc2626}
 .limit-hero-icon svg{width:22px;height:22px}
 .limit-hero-body{min-width:0;flex:1}
-.limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:650;color:#111827}
+.limit-hero-title{margin:0 0 6px;font-size:1.05rem;font-weight:600;color:#111827}
 .limit-hero-text{margin:0 0 8px;font-size:.85rem;line-height:1.5;color:#374151;word-break:break-word}
 .limit-hero-sub{color:#6b7280}
 .limit-hero-cta{display:inline-block;margin-top:6px;background:#dc2626;color:#fff !important;font-weight:600;font-size:.82rem;padding:10px 18px;border-radius:6px;text-decoration:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
@@ -356,7 +356,7 @@ img { max-width: 100%; }
 .lvl { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 2px; }
 .lvl .level-group.lvl-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
 .lvl-track .level-btn {
- height: 42px; padding: 0; border-radius:10px; font-size: .92rem; font-weight: 650; line-height: 1;
+ height: 42px; padding: 0; border-radius:10px; font-size: .92rem; font-weight: 600; line-height: 1;
  display: flex; align-items: center; justify-content: center; color: var(--text-3);
  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
@@ -365,8 +365,8 @@ img { max-width: 100%; }
 .lvl-track .level-btn.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .lvl-track .level-btn:focus-visible, .lvl-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lvl-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--text-2); min-height: 1.2em; }
-.lvl-word { font-weight: 650; color: var(--text); }
-.lvl-num { font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lvl-word { font-weight: 600; color: var(--text); }
+.lvl-num { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lvl-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
 /* Curseur de niveau (13/12/2026) : un curseur à 5 paliers nommés remplace les boutons 1 à 5 ; les boutons et pastilles d'origine
    restent dans le DOM (masqués) pour la collecte des données. Langues : paliers du Cadre européen ; seule « Autre : je l'écris » reste visible. */
@@ -381,7 +381,7 @@ img { max-width: 100%; }
 .lvl-tick:first-child::before { margin-left: 9px; }
 .lvl-tick:last-child { transform: translateX(calc(-100% + 10px)); text-align: right; }
 .lvl-tick:last-child::before { margin-right: 9px; margin-left: auto; }
-.lvl-tick.on { color: var(--accent); font-weight: 650; }
+.lvl-tick.on { color: var(--accent); font-weight: 600; }
 .lvl--slider .lvl-cap { justify-content: flex-start; }
 .lvl--slider .lvl-num { display: none; }
 .lvl--slider:not(.lvl--lang) .lvl-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* le palier surligné suffit à l'écran ; annoncé aux lecteurs d'écran */
@@ -416,14 +416,14 @@ img { max-width: 100%; }
  content: ''; position: absolute; top: 5px; right: 5px;
  width: 18px; height: 18px; border-radius:50%; background: var(--grad); color: #fff;
  display: flex; align-items: center; justify-content: center;
- font-size: .6rem; font-weight: 650; line-height: 18px; text-align: center; z-index: 3;
+ font-size: .6rem; font-weight: 600; line-height: 18px; text-align: center; z-index: 3;
 }
 .template-item.locked { opacity: .85; }
 .template-item.locked .template-thumb::after { content: ''; position: absolute; inset: 0; background: rgba(10,9,30,.35); z-index: 1; }
 .tpl-plan-badge {
  position: absolute; top: 5px; left: 5px;
  background: #173dff; color: #fff;
- font-size: .52rem; font-weight: 650; padding: 2px 6px; border-radius:4px;
+ font-size: .52rem; font-weight: 600; padding: 2px 6px; border-radius:4px;
  z-index: 4; white-space: nowrap; line-height: 1.4; pointer-events: none;
  box-shadow:0 1px 2px rgba(16,24,40,.08); max-width: 90%; overflow: hidden; text-overflow: ellipsis;
 }
@@ -553,7 +553,7 @@ img { max-width: 100%; }
  padding: 2px 8px;
  border-radius:6px;
  font-size: .58rem;
- font-weight: 650;
+ font-weight: 600;
  backdrop-filter: blur(8px);
  white-space: nowrap;
 }
@@ -652,7 +652,7 @@ img { max-width: 100%; }
 .cv-tpl-card.cv-tpl-selected .cv-tpl-name { color: var(--accent); }
 .cv-tpl-chosen-tag {
  font-size: .58rem;
- font-weight: 650;
+ font-weight: 600;
  color: var(--accent);
  background: rgba(23,61,255,.12);
  padding: 2px 7px;
@@ -1127,7 +1127,7 @@ img { max-width: 100%; }
  display: flex;
  align-items: center;
  justify-content: center;
- font-weight: 650;
+ font-weight: 600;
  font-size: 13px;
  color: #fff;
  overflow: hidden;
@@ -1169,7 +1169,7 @@ img { max-width: 100%; }
 .cv-doc-section { margin-bottom: 10px; }
 .cv-doc-sec-title {
  font-size: 8px;
- font-weight: 650;
+ font-weight: 600;
  letter-spacing: .1em;
  text-transform:none;
  color: var(--cv-primary, #173dff);
@@ -1415,7 +1415,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
  </div> <div class="dynamic-section" id="refSect"></div> <p class="dyn-sort-hint" id="refSect-hint">Glisser pour réordonner</p> <button type="button" class="btn-add-dyn" onclick="addReference()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Ajouter une référence
  </button> </div> <!-- SECTIONS DU CV (titres + ordre) --> <div class="panel cv-panel-sections" id="cvSectionsPanel"> <style>
  .cvs-note{font-size:.76rem;color:var(--text-3);margin:2px 0 12px}
- .cvs-group{font-size:.78rem;font-weight:650;margin:14px 0 8px;color:var(--text-2,var(--text))}
+ .cvs-group{font-size:.78rem;font-weight:600;margin:14px 0 8px;color:var(--text-2,var(--text))}
  .cvs-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
  .cvs-row .form-input{flex:1;min-width:0}
  .cvs-mv{border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:inherit;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:.8rem;line-height:1;flex-shrink:0}

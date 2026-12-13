@@ -36,7 +36,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* STEP INDICATOR */
         .steps { display: flex; align-items: center; gap: 0; margin-bottom: 36px; }
         .step { display: flex; align-items: center; gap: 8px; }
-        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 700; }
+        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 600; }
         .step.done .step-num { background: var(--success); color: #fff; }
         .step.active .step-num { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-glow); }
         .step.idle .step-num { background: var(--border); color: var(--text-muted); }
@@ -55,19 +55,19 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .card-icon-otp svg { width: 28px; height: 28px; stroke: #9A3412; fill: none; stroke-width: 2; }
         .card-icon-pw { background: #F0FDF4; border: 1px solid #A7F3D0; }
         .card-icon-pw svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; }
-        .card h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+        .card h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
         .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 28px; }
         .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; border-radius:8px; padding: 5px 14px; font-size: .82rem; font-weight: 600; margin-bottom: 28px; }
 
         .otp-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
-        .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 800; color: #9A3412; text-align: center; transition: var(--transition); outline: none; }
+        .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 600; color: #9A3412; text-align: center; transition: var(--transition); outline: none; }
         .otp-input:focus { border-color: #F97316; background: #fff; box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
         .otp-input.has-value { border-color: #F97316; background: #FFF7ED; }
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
         .timer-bar { margin-bottom: 20px; }
         .timer-text { font-size: .8rem; color: var(--text-light); margin-bottom: 6px; }
-        .timer-text span { font-weight: 700; color: var(--text-muted); }
+        .timer-text span { font-weight: 600; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
         .timer-fill { height: 100%; background: #F97316; border-radius: 2px; transition: width .5s linear; }
 
@@ -76,7 +76,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .alert-success { background: #F0FDF4; border: 1px solid #A7F3D0; color: #047857; }
         .alert svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-        .btn-submit { width: 100%; padding: 14px; border-radius:8px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); margin-bottom: 16px; }
+        .btn-submit { width: 100%; padding: 14px; border-radius:8px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); margin-bottom: 16px; }
         .btn-submit:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 

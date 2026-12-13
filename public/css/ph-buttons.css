@@ -30,7 +30,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 40px; padding: 0 16px; margin: 0;
   border: 1px solid transparent; border-radius: var(--phb-radius);
-  font-family: inherit; font-size: .875rem; font-weight: 650; line-height: 1; letter-spacing: -.005em; white-space: nowrap;
+  font-family: inherit; font-size: .875rem; font-weight: 600; line-height: 1; letter-spacing: -.005em; white-space: nowrap;
   text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease, filter .15s ease;
 }

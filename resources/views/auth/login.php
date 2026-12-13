@@ -65,7 +65,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             flex-wrap: wrap; width: 100%; max-width: 1080px; padding: 8px 16px; text-align: center;
         }
         .top-announce-text { font-size: .82rem; font-weight: 500; line-height: 1.3; }
-        .top-announce-text strong { font-weight: 800; }
+        .top-announce-text strong { font-weight: 600; }
         @media (max-width: 480px) {
             .top-announce-text { font-size: .72rem; }
         }
@@ -408,7 +408,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-quote { position: relative; z-index: 1; }
         .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; font-style: italic; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: 14px; }
         .panel-quote-author { display: flex; align-items: center; gap: 10px; }
-        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .quote-name { font-size: .83rem; font-weight: 600; color: rgba(255, 255, 255, .8); }
         .quote-role { font-size: .73rem; color: rgba(255, 255, 255, .35); }
 
@@ -572,7 +572,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .mpb-text { flex: 1; }
         .mpb-text blockquote { font-family: var(--font-display); font-size: .82rem; font-style: italic; color: rgba(255,255,255,.7); line-height: 1.5; margin-bottom: 8px; }
         .mpb-author { display: flex; align-items: center; gap: 7px; }
-        .mpb-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .58rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .mpb-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .58rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .mpb-name { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.7); }
         .mpb-role { font-size: .65rem; color: rgba(255,255,255,.35); }
 
@@ -965,9 +965,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </p>
 
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir la communauté</div>
+              <div style="font-size:.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir la communauté</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Des centaines de portfolios professionnels vous attendent. Likez, inspirez-vous, rejoignez la communauté !</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Explorer le Réseau Social
               </a>

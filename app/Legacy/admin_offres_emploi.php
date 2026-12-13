@@ -73,37 +73,37 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .card-body{padding:18px 20px}
 .stats-row{grid-template-columns:repeat(4,1fr)}
 .tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
-.tab-btn{padding:10px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--text-2);cursor:pointer}
+.tab-btn{padding:10px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-2);cursor:pointer}
 .tab-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .tab-pane{display:none}.tab-pane.active{display:block}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .toolbar input[type=text],.toolbar select{padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);outline:none}
 .toolbar input[type=text]{flex:1;min-width:180px}
-.btn-main{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-main{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-main:hover{background:#3250d4}
 .btn-main:disabled{opacity:.6;cursor:not-allowed}
 .btn-main svg,.btn-ghost svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4}
-.btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:var(--surface);color:var(--text-2);border:1.5px solid var(--border);border-radius:9px;font-family:var(--font-body);font-size:12px;font-weight:700;cursor:pointer}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:var(--surface);color:var(--text-2);border:1.5px solid var(--border);border-radius:9px;font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 .btn-ghost.danger:hover{border-color:var(--danger);color:var(--danger)}
 .job-row{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface)}
 .job-row.off{opacity:.62}
 .job-main{flex:1;min-width:0}
-.job-title{font-size:14.5px;font-weight:800;color:var(--text);word-break:break-word}
+.job-title{font-size:14.5px;font-weight:600;color:var(--text);word-break:break-word}
 .job-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;font-size:12px;color:var(--text-2)}
-.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
 .chip.green{background:var(--success-soft);color:#059669}.chip.orange{background:var(--warning-soft);color:#c26a00}.chip.red{background:var(--danger-soft);color:var(--danger)}.chip.grey{background:rgba(0,0,0,.06);color:var(--text-2)}
 .job-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .empty{padding:34px 12px;text-align:center;color:var(--text-3);font-size:13.5px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-group{margin-bottom:14px}
 .form-group.full{grid-column:1/-1}
-.form-group label{display:block;font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:6px}
+.form-group label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
 .form-group input[type=text],.form-group input[type=url],.form-group input[type=number],.form-group input[type=date],.form-group select,.form-group textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13.5px;color:var(--text);background:var(--surface);outline:none}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
 .form-group textarea{min-height:100px;resize:vertical;line-height:1.55}
 .form-hint{font-size:11.5px;color:var(--text-3);margin-top:4px}
-.check-line{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text-2);cursor:pointer}
+.check-line{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-2);cursor:pointer}
 .check-line input{width:17px;height:17px}
 .fm-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.6);backdrop-filter:blur(5px);z-index:9998;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto}
 .fm-overlay.open{display:flex}
@@ -135,10 +135,10 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <?php endif; ?>
 
 <div class="stats-row" data-live="admStats">
-    <div class="stat-mini"><div class="stat-mini-icon green"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div><div><div style="font-size:1.35rem;font-weight:800"><?= $stats['actives'] ?></div><div style="font-size:12px;color:var(--text-3)">Offres actives</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon orange"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div><div><div style="font-size:1.35rem;font-weight:800"><?= $stats['masquees'] + $stats['expirees'] ?></div><div style="font-size:12px;color:var(--text-3)">Masquées / expirées</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><div><div style="font-size:1.35rem;font-weight:800"><?= $stats['sources'] ?></div><div style="font-size:12px;color:var(--text-3)">Sources</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div style="font-size:1.35rem;font-weight:800"><?= $stats['clics'] ?></div><div style="font-size:12px;color:var(--text-3)">Clics « Postuler » · <?= $stats['enregistrees'] ?> enreg.</div></div></div>
+    <div class="stat-mini"><div class="stat-mini-icon green"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['actives'] ?></div><div style="font-size:12px;color:var(--text-3)">Offres actives</div></div></div>
+    <div class="stat-mini"><div class="stat-mini-icon orange"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['masquees'] + $stats['expirees'] ?></div><div style="font-size:12px;color:var(--text-3)">Masquées / expirées</div></div></div>
+    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['sources'] ?></div><div style="font-size:12px;color:var(--text-3)">Sources</div></div></div>
+    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['clics'] ?></div><div style="font-size:12px;color:var(--text-3)">Clics « Postuler » · <?= $stats['enregistrees'] ?> enreg.</div></div></div>
 </div>
 
 <div class="tabs">

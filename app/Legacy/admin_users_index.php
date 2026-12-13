@@ -66,25 +66,25 @@ select.filter-sel:focus{border-color:var(--accent)}
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:600px}
-th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+th{padding:11px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
 td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(23,61,255,.03)}
 .user-cell{display:flex;align-items:center;gap:10px}
-.mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
+.mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
-.u-name{font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.u-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 .u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;text-transform:capitalize}
+.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;text-transform:capitalize}
 .method-badge.email{background:var(--accent-soft);color:var(--accent)}
 .method-badge.google{background:var(--danger-soft);color:var(--danger)}
 .method-badge.facebook{background:rgba(24,119,242,.1);color:#1877f2}
-.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px}
 .status-pill.active{background:var(--success-soft);color:var(--success)}
 .status-pill.inactive{background:var(--warning-soft);color:var(--warning)}
 .status-pill.blocked{background:var(--danger-soft);color:var(--danger)}
 .status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-.action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
 .action-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .empty-state{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
@@ -113,24 +113,24 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .umodal-overlay.active{display:flex;animation:fadeInM .2s ease}
 .umodal{background:var(--surface);border-radius:18px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);animation:popUpM .25s ease}
 .umodal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
-.umodal-title{font-family:var(--font-display-alt);font-size:16px;font-weight:800;color:var(--text)}
+.umodal-title{font-family:var(--font-display-alt);font-size:16px;font-weight:600;color:var(--text)}
 .umodal-close{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .18s}
 .umodal-close:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
 .umodal-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
 .umodal-body{padding:20px 24px}
 .ud-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
-.ud-avatar{width:60px;height:60px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:20px;color:#fff;flex-shrink:0;overflow:hidden}
+.ud-avatar{width:60px;height:60px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:20px;color:#fff;flex-shrink:0;overflow:hidden}
 .ud-avatar img{width:100%;height:100%;object-fit:cover}
-.ud-name{font-family:var(--font-display-alt);font-size:18px;font-weight:800;color:var(--text)}
+.ud-name{font-family:var(--font-display-alt);font-size:18px;font-weight:600;color:var(--text)}
 .ud-email{font-size:13px;color:var(--text-3);margin-top:2px}
-.ud-plan{font-size:12px;font-weight:700;color:var(--accent);margin-top:4px}
+.ud-plan{font-size:12px;font-weight:600;color:var(--accent);margin-top:4px}
 .ud-section{margin-bottom:16px}
-.ud-section-label{font-size:10px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.ud-section-label{font-size:10px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
 .ud-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px}
 .ud-field-label{color:var(--text-3);font-size:12px}
-.ud-field-val{font-weight:700;color:var(--text);text-align:right;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud-field-val{font-weight:600;color:var(--text);text-align:right;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .umodal-actions{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface);position:sticky;bottom:0}
-.ubtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s}
+.ubtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s}
 .ubtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .ubtn.outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
 .ubtn.outline:hover{background:var(--bg)}
@@ -701,7 +701,7 @@ async function deleteUser(userId, label) {
     min-width: 0;
     font-family: var(--font-display-alt, inherit);
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
@@ -718,7 +718,7 @@ async function deleteUser(userId, label) {
     background: var(--bg, #f8fafc);
     color: var(--text-2, #64748b);
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transition: all .18s;

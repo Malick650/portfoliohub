@@ -247,7 +247,7 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-tab:active .phs-tab-ic { transform: scale(.9); }
   /* « is-on » = l'onglet sous l'arche (peut différer de « is-active » le temps d'un glissement ou quand la feuille « Plus » est ouverte). */
   .phs-tab.is-on { color: var(--phs-active-ink); }
-  .phs-tab.is-on .phs-tab-tx { font-weight: 650; }
+  .phs-tab.is-on .phs-tab-tx { font-weight: 600; }
   .phs-tab.is-on .phs-tab-ic { color: var(--phs-accent); filter: drop-shadow(0 0 5px rgba(23,61,255, .55)); }
   .phs-tab:focus-visible { outline: 2px solid var(--phs-accent); outline-offset: -3px; border-radius:8px; }
   .phs-dot { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius:50%; background: #ef4444; border: 2px solid #fff; box-sizing: content-box; }
@@ -328,7 +328,7 @@ body.cv-editor-mode .phs, body.cv-editor-mode .phs-bar, body.cv-editor-mode .phs
 .phs-dlg-scrim.is-open .phs-dlg { transform: none; }
 .phs-dlg-ic { width: 52px; height: 52px; margin: 0 auto 14px; border-radius:8px; background: rgba(220, 38, 38, .08); color: var(--phs-danger); display: grid; place-items: center; }
 .phs-dlg-ic .phs-ic { width: 24px; height: 24px; }
-.phs-dlg-title { font-size: 18px; font-weight: 650; letter-spacing:normal; color: var(--phs-text); margin-bottom: 6px; }
+.phs-dlg-title { font-size: 18px; font-weight: 600; letter-spacing:normal; color: var(--phs-text); margin-bottom: 6px; }
 .phs-dlg-sub { font-size: 14px; line-height: 1.55; color: var(--phs-muted); margin-bottom: 20px; }
 .phs-dlg-actions { display: flex; gap: 10px; }
 .phs-btn { flex: 1; height: 42px; padding: 0 16px; border-radius:8px; border: 1px solid var(--phs-border); background: #fff; color: var(--phs-text-2); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: background .15s; }

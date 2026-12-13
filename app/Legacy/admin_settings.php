@@ -250,7 +250,7 @@ if ($isSuperAdmin) {
 <?php adminCSS(); ?>
 <style>
 .settings-tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:0}
-.stab{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
+.stab{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
 .stab:hover{color:var(--accent)}.stab.active{color:var(--accent);border-bottom-color:var(--accent)}
 .stab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .tab-panel{display:none}.tab-panel.active{display:block}
@@ -262,11 +262,11 @@ if ($isSuperAdmin) {
 .card-icon.blue{background:var(--accent-soft);color:var(--accent)}.card-icon.green{background:var(--success-soft);color:var(--success)}
 .card-icon.orange{background:var(--warning-soft);color:var(--warning)}.card-icon.red{background:var(--danger-soft);color:var(--danger)}
 .card-icon.purple{background:rgba(138,43,226,.1);color:#8a2be2}
-.card-title{font-family:var(--font-display-alt);font-size:14px;font-weight:800;color:var(--text)}
+.card-title{font-family:var(--font-display-alt);font-size:14px;font-weight:600;color:var(--text)}
 .card-sub{font-size:11.5px;color:var(--text-3);margin-top:1px}
 .card-body{padding:20px}
 .form-group{margin-bottom:16px}
-.form-group label{display:block;font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:6px}
+.form-group label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
 .form-group input[type=text],.form-group input[type=email],.form-group input[type=password]{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
 .form-group input:focus{border-color:var(--accent)}
 .form-hint{font-size:11.5px;color:var(--text-3);margin-top:5px}
@@ -274,7 +274,7 @@ if ($isSuperAdmin) {
 .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
 .toggle-row:last-child{border-bottom:none}
 .toggle-row-info{flex:1;min-width:0;padding-right:16px}
-.toggle-row-label{font-size:13px;font-weight:700;color:var(--text)}
+.toggle-row-label{font-size:13px;font-weight:600;color:var(--text)}
 .toggle-row-desc{font-size:12px;color:var(--text-3);margin-top:2px}
 .toggle{position:relative;width:42px;height:24px;flex-shrink:0}
 .toggle input{opacity:0;width:0;height:0}
@@ -282,10 +282,10 @@ if ($isSuperAdmin) {
 .toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.28s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .toggle input:checked+.toggle-slider{background:var(--accent)}
 .toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
-.btn-save{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;transition:background .18s}
+.btn-save{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:background .18s}
 .btn-save:hover{background:#3250d4}
 .btn-save svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
-.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
 .btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
 .form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 .alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
@@ -296,21 +296,21 @@ if ($isSuperAdmin) {
 /* Admin cards */
 .admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
 .admin-card-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
-.al-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:800;font-size:14px;color:#fff;flex-shrink:0;overflow:hidden}
+.al-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:14px;color:#fff;flex-shrink:0;overflow:hidden}
 .al-av img{width:100%;height:100%;object-fit:cover}
 .al-info{flex:1;min-width:0}
-.al-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-meta{font-size:11.5px;color:var(--text-3);margin-top:2px}
-.al-badge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:8px;flex-shrink:0}
+.al-badge{font-size:10px;font-weight:600;padding:2px 9px;border-radius:8px;flex-shrink:0}
 .al-badge.you{background:var(--accent-soft);color:var(--accent)}
 .al-badge.super{background:rgba(138,43,226,.1);color:#8a2be2}
 
 /* Credentials reveal */
 .cred-section{padding:12px 18px;background:rgba(23,61,255,.03);border-top:1px solid var(--border)}
-.cred-title{font-size:11px;font-weight:800;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.cred-title{font-size:11px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .cred-title svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .cred-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.cred-label{font-size:11.5px;font-weight:700;color:var(--text-2);width:72px;flex-shrink:0}
+.cred-label{font-size:11.5px;font-weight:600;color:var(--text-2);width:72px;flex-shrink:0}
 .cred-value{flex:1;font-size:12px;font-family:monospace;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cred-eye{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .18s;color:var(--text-3)}
 .cred-eye:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
@@ -352,8 +352,8 @@ if ($isSuperAdmin) {
 .sysrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
 .sysrow:last-child{border-bottom:none}
 .sysrow-l{font-size:12.5px;font-weight:600;color:var(--text-2)}
-.sysrow-r{font-size:12.5px;font-weight:700;color:var(--text)}
-.section-title{font-family:var(--font-display-alt);font-size:15px;font-weight:800;color:var(--text);margin-bottom:14px}
+.sysrow-r{font-size:12.5px;font-weight:600;color:var(--text)}
+.section-title{font-family:var(--font-display-alt);font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px}
 
 /* Restricted notice for non-super-admin */
 .access-restricted{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:rgba(248,150,30,.07);border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);margin-bottom:20px}
@@ -591,7 +591,7 @@ if ($isSuperAdmin) {
 
         <!-- Modifier le mot de passe de cet admin (super-admin seulement) -->
         <div style="padding:0 18px 14px">
-            <div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--text-2);display:flex;align-items:center;gap:6px;cursor:pointer" onclick="toggleChangePwdForm(<?= $a['id'] ?>)">
+            <div style="margin-bottom:8px;font-size:12px;font-weight:600;color:var(--text-2);display:flex;align-items:center;gap:6px;cursor:pointer" onclick="toggleChangePwdForm(<?= $a['id'] ?>)">
                 <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
                 Modifier le mot de passe
                 <svg viewBox="0 0 24 24" id="chevron-<?= $a['id'] ?>" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg>
