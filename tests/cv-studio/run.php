@@ -1979,7 +1979,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     if (! \Illuminate\Support\Facades\Schema::hasTable('job_user_actions')) {
         foreach (glob(dirname(__DIR__, 2) . '/database/migrations/*job_user_actions*') as $jm) { (require $jm)->up(); }
     }
-    foreach (['2026_12_13_000001_create_api_keys_table', '2026_12_13_000002_job_search_engine', '2026_12_13_000003_job_engine_synonyms'] as $mig) {
+    foreach (['2026_12_13_000001_create_api_keys_table', '2026_12_13_000002_job_search_engine', '2026_12_13_000003_job_engine_synonyms', '2026_12_13_000005_job_categories'] as $mig) {
         (require dirname(__DIR__, 2) . '/database/migrations/' . $mig . '.php')->up();
     }
     ok(\Illuminate\Support\Facades\Schema::hasTable('api_keys') && \Illuminate\Support\Facades\Schema::hasTable('job_sites') && \Illuminate\Support\Facades\Schema::hasColumn('job_offers', 'pays'), 'tables api_keys, job_searches, job_sites, api_usage_daily et colonnes de job_offers créées');
@@ -2021,8 +2021,9 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok($c['called'] && $c['added'] === 3 && $s->next_token === 'TOKEN2', 'collecte : 2 offres Google Jobs + 1 offre Google Search, jeton de page suivante gardé');
     ok(\Illuminate\Support\Facades\DB::table('job_sites')->where(['domain' => 'emploi.bj', 'pays' => 'BJ', 'statut' => 'actif'])->exists(), 'répertoire : emploi.bj (2 offres) devient « actif » pour le Bénin');
     ok(! $E::collect('comptable', '', 'BJ')['called'], 'même recherche moins de 12 h après : aucun appel payant (cache)');
-    $r = $E::search('comptable', '', 'BJ');
+    $r = $E::search('comptable', '', 'BJ', 1, null, 'emploi');
     ok($r['total'] === 3 && $r['offers'][0]['lien'] !== '' && ! $r['stale'], 'recherche locale immédiate : 3 offres avec lien vers le site d\'origine');
+    ok($E::search('comptable', '', 'BJ')['stale'], '« Tout » : stages et bourses pas encore collectés → collecte proposée');
     eq($E::search('comptable', '', 'CI')['total'], 0, 'autre pays (Côte d\'Ivoire) : les offres du Bénin ne s\'affichent pas');
     ok($E::search('comptable', '', 'CI')['stale'], 'autre pays : collecte proposée pour ce pays');
     eq((int) \Illuminate\Support\Facades\DB::table('api_usage_daily')->value('calls'), 2, 'usage du jour compté (2 appels)');
@@ -2229,6 +2230,32 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     ok(in_array('Infirmier diplômé', $tgTitles, true) && \Illuminate\Support\Facades\DB::table('job_offers')->where('titre', 'Infirmier diplômé')->value('employeur') === 'Clinique Biasa' && ! in_array('JOB INFO', $tgTitles, true), 'LinkedIn / Facebook : publication de recrutement gardée, simple nom de page écarté');
     ok((bool) array_filter($seen, fn ($u) => str_contains($u, 'site:facebook.com') && ! str_contains($u, 'site:linkedin.com')),
         'aucune publication Facebook dans la requête commune : Facebook cherché à part (chaque pays a LinkedIn ET Facebook)');
+    // Catégories Emploi / Stage / Bourse (13/12/2026) : classement, sites mémorisés, filtre de la recherche
+    $K = \App\Services\Jobs\Categories\Categories::class;
+    eq([$K::classer('Stagiaire comptable'), $K::classer('Responsable international des ventes'), $K::classer('Offre de stage en marketing'), $K::classer('Bourse chinoise 2027-2028'),
+        $K::classer('Appel à candidatures pour le recrutement d’un conducteur', '', 'bourse'), $K::classer('Programme Mastercard Foundation 2027', '', 'bourse'), $K::classer('Comptable', 'Stage')],
+        ['stage', 'emploi', 'stage', 'bourse', 'emploi', 'bourse', 'stage'], 'classement : stage, emploi (« international » n\'est pas un stage), bourse ; un recrutement trouvé en cherchant des bourses reste un emploi');
+    eq([$K::cle('Bourse'), $K::cle(''), $K::cle('nimporte')], ['bourse', 'tout', 'tout'], 'catégorie inconnue ou absente : « Tout »');
+    $Rep = \App\Services\Jobs\Sites\Repertoire::class;
+    ok(in_array('jobberman.com', $Rep::depart('NG', 'emploi'), true) && in_array('myjobmag.com', $Rep::depart('NG', 'emploi'), true) && in_array('novojob.com', $Rep::depart('TG', 'emploi'), true),
+        'sites mémorisés : Nigeria (Jobberman, MyJobMag), agrégateurs d\'Afrique francophone pour le Togo');
+    ok(in_array('1jeune1solution.gouv.fr', $Rep::depart('FR', 'stage'), true) && in_array('campusfrance.org', $Rep::depart('XX', 'bourse'), true) && in_array('careers.un.org', $Rep::depart('XX', 'stage'), true),
+        'sites mémorisés : stages en France, bourses et stages valables pour tous les pays (« XX »)');
+    ok(\Illuminate\Support\Facades\Schema::hasColumn('job_offers', 'categorie') && \Illuminate\Support\Facades\Schema::hasColumn('job_sites', 'categorie'), 'colonnes « categorie » ajoutées (offres et sites)');
+    foreach ([['Stage en marketing digital', null], ['Bourse de master 2027', 'bourse'], ['Commercial terrain', 'emploi'], ['Agent de saisie', null]] as $i => [$ti, $ca]) {
+        \Illuminate\Support\Facades\DB::table('job_offers')->insert(['titre' => $ti, 'statut' => 'actif', 'empreinte' => sha1('cat|' . $i), 'pays' => 'ML', 'origine' => 'test', 'categorie' => $ca, 'created_at' => now(), 'updated_at' => now()]);
+    }
+    eq([$E::search('', '', 'ML', 1, null, 'tout')['total'], $E::search('', '', 'ML', 1, null, 'stage')['total'], $E::search('', '', 'ML', 1, null, 'bourse')['total'], $E::search('', '', 'ML', 1, null, 'emploi')['total']],
+        [4, 1, 1, 2], 'filtre : Tout 4, Stage 1 (offre ancienne rangée d\'après son intitulé), Bourse 1, Emploi 2');
+    eq($E::search('', '', 'ML', 1, null, 'stage')['categorie'], 'stage', 'la réponse rappelle la catégorie cherchée');
+    ok($E::notAnOffer('Listes des bénéficiaires de bourses 2026-2027') && $E::notAnOffer('Communiqués de bourse à l\'étranger') && ! $E::notAnOffer('Bourse chinoise 2027-2028'), 'listes de bénéficiaires et communiqués écartés, vraie bourse gardée');
+    $pageOf = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
+    ok(str_contains($pageOf, 'class="js-cats"') && str_contains($pageOf, 'data-cat="bourse"') && str_contains($pageOf, "'&cat=' + encodeURIComponent(S.cat)") && str_contains($pageOf, 'cat: S.cat'),
+        'page des offres : catégories Tout / Emploi / Stage / Bourse envoyées à la recherche et à la collecte');
+    ok(str_contains($pageOf, '.js-form{position:sticky;top:var(--header-h') && str_contains($pageOf, 'body{overflow:visible;overflow-x:clip}'), 'formulaire collé sous la barre du haut pendant le défilement');
+    $adminLayout = (string) file_get_contents($root . '/app/Legacy/admin_layout.php');
+    ok(! str_contains($adminLayout, '<span class="nav-item-text">Moyens de paiement</span>') && str_contains($adminLayout, "in_array(\$activePage, ['api', 'payment-methods'], true)"),
+        'administration : « Moyens de paiement » retiré de la barre latérale (géré dans API)');
     // Administration › API : bouton « Modifier » (clé remise dans le formulaire, masquée), suppression en rouge en mode sombre
     $kid = (int) \Illuminate\Support\Facades\DB::table('api_keys')->value('id');
     $rv = \App\Services\ApiKeyStore::reveal($kid);

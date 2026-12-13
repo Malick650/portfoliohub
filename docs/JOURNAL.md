@@ -20,6 +20,47 @@
 
 ---
 
+## 13/12/2026 — Offres : catégories Emploi / Stage / Bourse, sites mémorisés par région, formulaire collé en haut ; « Moyens de paiement » retiré de la barre d'administration
+
+- **Demande** :
+  - le formulaire de recherche doit rester collé sous la barre du haut pendant le défilement ;
+  - filtres Emploi, Stage, Bourse (et « Tout » par défaut), chacun optimisé dans ses propres fichiers ;
+  - mémoriser les sites partout (surtout en Afrique) ;
+  - chercher d'abord de nouveaux sites, puis les sites déjà connus, et ajouter les nouveaux au répertoire ;
+  - retirer « Moyens de paiement » de la barre latérale de l'administration (géré dans API).
+- **Fait** :
+  - **Catégories** : `app/Services/Jobs/Categories/` (`Categorie` abstraite, `Emploi`, `Stage`, `Bourse`, registre `Categories` avec `classer()`). Chaque catégorie fixe :
+    - les mots des requêtes dans la langue du pays ;
+    - les sources :
+      - emploi : listes directes, Google Jobs, sites, réseaux ;
+      - stage : Google Jobs avec « stage / internship », sites de stages et d'emploi, organisations internationales, réseaux ;
+      - bourse : sites de bourses du pays et du monde (`XX`), découverte, réseaux, sans Google Jobs ;
+    - le signal qui reconnaît une annonce.
+    - « Tout » = emploi en entier, plus stages et bourses en passage léger (sites connus, découverte une fois sur trois).
+  - **Sites mémorisés** : `app/Services/Jobs/Sites/` (`Afrique` : une quarantaine de pays et des agrégateurs francophones et anglophones ; `Europe` ; `Monde` ; `Bourses` ; `Repertoire::depart()`). Ils entrent au répertoire `job_sites` avec leur catégorie.
+  - **Ordre de recherche** : chaque collecte cherche d'abord de NOUVEAUX sites (sites connus exclus), puis interroge les sites connus qui rapportent le plus. Tout site où une offre est trouvée est mémorisé pour tous les utilisateurs.
+  - **Base** : migration `2026_12_13_000005_job_categories`, additive et idempotente, ajoute `job_offers.categorie` et `job_sites.categorie`. Les anciennes offres ne sont pas réécrites : la recherche les range d'après leur intitulé. Le cache des recherches distingue les catégories (préfixe `stage:` / `bourse:`).
+  - **Tri** :
+    - listes de bénéficiaires, communiqués et procédures ne sont plus pris pour des offres ;
+    - un « appel à candidatures » pour un recrutement reste un emploi.
+  - **Page** :
+    - sélecteur Tout / Emploi / Stage / Bourse (libellé et exemple du champ adaptés, choix mémorisé) ;
+    - formulaire collé sous la barre du haut (`overflow-x:clip` au lieu de `hidden`, qui empêchait le collage), ombre quand il est collé ;
+    - sur téléphone : mot-clé sur une ligne, ville et bouton sur la suivante.
+  - **Administration** : entrée « Moyens de paiement » retirée de la barre latérale ; « API » reste en surbrillance sur cette page.
+- **Fichiers** :
+  - `app/Services/Jobs/Categories/*`, `app/Services/Jobs/Sites/*`, `app/Services/Jobs/JobSearchEngine.php` ;
+  - `app/Http/Controllers/User/JobSearchController.php` ;
+  - `app/Legacy/user_offres_emploi.php`, `app/Legacy/admin_layout.php` ;
+  - `database/migrations/2026_12_13_000005_job_categories.php` ;
+  - `tests/cv-studio/run.php`, `docs/ARCHITECTURE.md`.
+- **Tests** :
+  - PHP 1516 réussis / 0 ; JS 10/10 ;
+  - nouveaux contrôles : classement des catégories, sites mémorisés, filtre de recherche, page, barre d'administration.
+  - Sur le site local (base locale), en 375 px : « Stage » au Bénin donne 18 stages ; « Bourse » donne les bourses de l'enseignement supérieur béninois ; le formulaire reste collé à 68 px du haut.
+- **Reste à faire** : en production, la migration s'applique seule au premier chargement.
+---
+
 ## 13/12/2026 — Allure sobre (bleu dosé) sur les paiements, popups, Paramètres et administration ; offres des réseaux enrichies ; boutons du téléphone
 
 - **Demande** :

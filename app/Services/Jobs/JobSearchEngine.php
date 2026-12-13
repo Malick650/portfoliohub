@@ -2,6 +2,9 @@
 
 namespace App\Services\Jobs;
 
+use App\Services\Jobs\Categories\Categorie;
+use App\Services\Jobs\Categories\Categories;
+use App\Services\Jobs\Sites\Repertoire;
 use App\Support\SecretVault;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -17,12 +20,26 @@ use Illuminate\Support\Facades\Schema;
  *                 une recherche refaite repart de la page suivante (next_token) pour rapporter des offres EN PLUS ;
  *                 plafond par jour de chaque clé respecté ; clé épuisée ou refusée → clé suivante.
  *  Chaque offre est enregistrée une seule fois (empreinte = identifiant Google Jobs) : elle sert aux recherches suivantes.
+ *  Catégories (13/12/2026) : Emploi, Stage, Bourse (app/Services/Jobs/Categories/), « Tout » par défaut ; sites mémorisés par
+ *  région et catégorie (app/Services/Jobs/Sites/), puis appris à chaque recherche (job_sites).
  */
 class JobSearchEngine
 {
     public const CACHE_HOURS = 12;
 
     public const PER_PAGE = 20;
+
+    /** Catégorie de la collecte en cours (emploi | stage | bourse) : sert à classer les offres enregistrées. */
+    private static string $cat = 'emploi';
+
+    /** Enregistre une offre en y ajoutant sa catégorie (colonne présente après la migration du 13/12/2026). */
+    private static function put(array $row): void
+    {
+        if (Schema::hasColumn('job_offers', 'categorie')) {
+            $row['categorie'] = Categories::classer((string) ($row['titre'] ?? ''), (string) ($row['type_contrat'] ?? ''), self::$cat);
+        }
+        DB::table('job_offers')->insert($row);
+    }
 
     /** Pays proposés (codes Google « gl ») : Afrique francophone d'abord. */
     public const COUNTRIES = [
@@ -320,12 +337,14 @@ class JobSearchEngine
      *
      * @return array{offers:array<int,array<string,mixed>>,total:int,stale:bool}
      */
-    public static function search(string $q, string $lieu, string $pays, int $page = 1, ?int $userId = null): array
+    public static function search(string $q, string $lieu, string $pays, int $page = 1, ?int $userId = null, string $cat = 'tout'): array
     {
         $pays = self::country($pays, true);
         $all = $pays === self::ALL;
+        $cat = Categories::cle($cat);
         $qb = DB::table('job_offers as o')->where('o.statut', 'actif')
             ->where(fn ($w) => $w->whereNull('o.date_limite')->orWhere('o.date_limite', '>=', date('Y-m-d')));
+        self::filtreCategorie($qb, $cat);
         if (! $all && Schema::hasColumn('job_offers', 'pays')) {
             // offres sans pays (ajoutées à la main avant le moteur, toutes béninoises) : affichées pour le Bénin seulement
             $qb->where(fn ($w) => $pays === 'BJ' ? $w->where('o.pays', $pays)->orWhereNull('o.pays') : $w->where('o.pays', $pays));
@@ -384,8 +403,36 @@ class JobSearchEngine
             ->unique(fn ($r) => self::norm($r->titre . ' | ' . $r->employeur))->values();   // même offre enregistrée deux fois : une seule carte
         $offers = $rows->map(fn ($r) => self::present($r, isset($saved[$r->id])))->all();
 
-        return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays),
+        return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays, $cat), 'categorie' => $cat,
             'suggestions' => $total === 0 ? self::suggestions($q, $pays) : []];
+    }
+
+    /**
+     * Filtre de catégorie. Les offres enregistrées avant les catégories (colonne vide) sont rangées d'après leur intitulé :
+     * « stage », « stagiaire », « internship »… = stage ; « bourse », « scholarship »… = bourse ; le reste = emploi.
+     */
+    private static function filtreCategorie($qb, string $cat): void
+    {
+        if ($cat === Categories::TOUT || ! Schema::hasColumn('job_offers', 'categorie')) {
+            return;
+        }
+        $like = ['stage' => ['%stage%', '%stagiaire%', '%internship%', '%alternance%'], 'bourse' => ['%bourse%', '%scholarship%', '%fellowship%']];
+        $match = function ($w, array $motifs) {
+            foreach ($motifs as $m) {
+                $w->orWhere('o.titre', 'like', $m);
+            }
+
+            return $w;
+        };
+        if ($cat === 'emploi') {
+            $qb->where(fn ($w) => $w->where('o.categorie', 'emploi')->orWhere(fn ($n) => $n->whereNull('o.categorie')
+                ->where(fn ($x) => $x->whereNull('o.type_contrat')->orWhere('o.type_contrat', '!=', 'Stage'))
+                ->whereNot(fn ($x) => $match($x, array_merge($like['stage'], $like['bourse'])))));
+
+            return;
+        }
+        $qb->where(fn ($w) => $w->where('o.categorie', $cat)->orWhere(fn ($n) => $n->whereNull('o.categorie')
+            ->where(fn ($x) => $cat === 'stage' ? $match($x, $like['stage'])->orWhere('o.type_contrat', 'Stage') : $match($x, $like['bourse']))));
     }
 
     /**
@@ -787,19 +834,38 @@ class JobSearchEngine
         ];
     }
 
-    private static function key3(string $q, string $lieu, string $pays): array
+    /** Clé du cache des recherches : mots (préfixés « stage: » / « bourse: » hors emploi), pays, lieu. */
+    private static function key3(string $q, string $lieu, string $pays, string $cat = 'emploi'): array
     {
-        return [mb_substr(self::norm($q), 0, 160), self::country($pays), mb_substr(self::norm($lieu), 0, 120)];
+        $qn = self::norm($q);
+        if (in_array($cat, ['stage', 'bourse'], true)) {
+            $qn = trim($cat . ': ' . $qn);
+        }
+
+        return [mb_substr($qn, 0, 160), self::country($pays), mb_substr(self::norm($lieu), 0, 120)];
     }
 
-    public static function needsCollect(string $q, string $lieu, string $pays): bool
+    /** Catégories collectées par « Tout » : emploi en entier, stages et bourses en passage léger. */
+    public const TOUT_LEGER = ['stage', 'bourse'];
+
+    public static function needsCollect(string $q, string $lieu, string $pays, string $cat = 'emploi'): bool
     {
         if (! Schema::hasTable('job_searches')) {
             return false;
         }
+        $cat = Categories::cle($cat);
         if (strtoupper(trim($pays)) === self::ALL) {
             foreach (self::mix() as $c) {
-                if (self::needsCollect($q, $lieu, $c)) {
+                if (self::needsCollect($q, $lieu, $c, $cat)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        if ($cat === Categories::TOUT) {
+            foreach (array_merge(['emploi'], self::TOUT_LEGER) as $c) {
+                if (self::needsCollect($q, $lieu, $pays, $c)) {
                     return true;
                 }
             }
@@ -807,60 +873,104 @@ class JobSearchEngine
             return false;
         }
         // recherche vide = offres « tout métier » du pays : collectées et mises en cache comme une recherche ordinaire (q_norm vide)
-        [$qn, $p, $ln] = self::key3($q, $lieu, $pays);
+        [$qn, $p, $ln] = self::key3($q, $lieu, $pays, $cat);
         $last = DB::table('job_searches')->where(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln])->value('last_run');
 
         return ! $last || strtotime((string) $last) < time() - self::CACHE_HOURS * 3600;
     }
 
     /**
-     * Collecte SerpApi (Google Jobs) pour une recherche. Ne fait rien si le cache est valide ou s'il n'y a pas de clé utilisable.
+     * Collecte pour une recherche, selon la catégorie (13/12/2026) :
+     *  - emploi : listes directes des sites du pays, Google Jobs, sites (découverte de NOUVEAUX sites puis sites connus), LinkedIn/Facebook ;
+     *  - stage  : Google Jobs avec « stage » dans la langue du pays, sites de stages et d'emploi, sites internationaux, réseaux ;
+     *  - bourse : sites de bourses (pays + monde), découverte, réseaux (Google Jobs ne connaît pas les bourses) ;
+     *  - tout   : emploi en entier, puis stages et bourses en passage léger (1 recherche de sites chacun).
+     * Ne fait rien si le cache est valide ou s'il n'y a pas de clé utilisable.
      *
      * @return array{called:bool,added:int,message:string}
      */
-    public static function collect(string $q, string $lieu, string $pays, bool $force = false): array
+    public static function collect(string $q, string $lieu, string $pays, bool $force = false, string $cat = 'emploi'): array
     {
-        [$qn, $p, $ln] = self::key3($q, $lieu, $pays);
+        $cat = Categories::cle($cat);
         if (! Schema::hasTable('job_searches')) {
             return ['called' => false, 'added' => 0, 'message' => 'Moteur pas encore installé.'];
         }
-        if (strtoupper(trim($pays)) === self::ALL) {   // tous les pays : chaque pays du mélange est collecté (et mis en cache) à part
+        if (strtoupper(trim($pays)) === self::ALL || $cat === Categories::TOUT) {
+            // tous les pays : chaque pays du mélange est collecté (et mis en cache) à part ; « Tout » : chaque catégorie à part
+            $parts = strtoupper(trim($pays)) === self::ALL ? array_map(fn ($c) => [$c, $cat], self::mix())
+                : array_merge([[$pays, 'emploi']], array_map(fn ($c) => [$pays, $c], self::TOUT_LEGER));
             $sum = ['called' => false, 'added' => 0, 'message' => ''];
-            foreach (self::mix() as $c) {
-                $one = self::collect($q, $lieu, $c, $force);
+            foreach ($parts as [$p, $c]) {
+                $wasLeger = self::$leger;
+                self::$leger = $cat === Categories::TOUT && $c !== 'emploi' && $c !== Categories::TOUT;
+                try {
+                    $one = self::collect($q, $lieu, $p, $force, $c);
+                } finally {
+                    self::$leger = $wasLeger;
+                }
                 $sum['called'] = $sum['called'] || $one['called'];
                 $sum['added'] += $one['added'];
-                $sum['message'] = $one['message'];
+                $sum['message'] = $sum['message'] === '' || $one['called'] ? $one['message'] : $sum['message'];
+            }
+            if ($sum['called']) {
+                $sum['message'] = $sum['added'] . ' nouvelle(s) offre(s).';
             }
 
             return $sum;
         }
-        @set_time_limit(90);   // Google Jobs + sites + fouille des listes + réseaux : jusqu'à ~40 s sur un site lent
-        if (! $force && ! self::needsCollect($q, $lieu, $pays)) {
+        @set_time_limit(120);   // Google Jobs + sites + fouille des listes + réseaux : jusqu'à ~40 s sur un site lent
+        if (! $force && ! self::needsCollect($q, $lieu, $pays, $cat)) {
             return ['called' => false, 'added' => 0, 'message' => 'Résultats récents déjà en base.'];
         }
+        $categorie = Categories::get($cat);
+        $prev = self::$cat;
+        self::$cat = $categorie->cle();
+        try {
+            return self::collectCategorie($q, $lieu, $pays, $categorie);
+        } finally {
+            self::$cat = $prev;
+        }
+    }
+
+    /** Collecte d'UNE catégorie pour UN pays (voir collect()). */
+    private static function collectCategorie(string $q, string $lieu, string $pays, Categorie $categorie): array
+    {
+        $cat = $categorie->cle();
+        [$qn, $p, $ln] = self::key3($q, $lieu, $pays, $cat);
         $row = DB::table('job_searches')->where(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln])->first();
+        $lang = self::lang($p);
+        $hasQ = self::norm($q) !== '';
         // 0) Listes d'offres des sites locaux du pays, lues DIRECTEMENT : gratuit (aucun appel SerpApi), offres fraîches (13/12/2026)
-        $added = self::crawlDirect($q, $lieu, $p);
-        // sans mot-clé : « emploi <ville ou pays> » ramène les offres récentes de tout métier
-        $qEff = $qn !== '' ? trim($q) : (['fr' => 'emploi', 'es' => 'empleo', 'pt' => 'emprego'][self::lang($p)] ?? 'jobs');
-        $syn = $qn !== '' ? self::synonyms($q, $p, true) : [];   // 1er passage : l'IA propose les synonymes, gardés pour les suivants
+        $added = $categorie->lectureDirecte() ? self::crawlDirect($q, $lieu, $p) : 0;
+        // sans mot-clé : « emploi / stage / bourse d'études <ville ou pays> » ramène les annonces récentes de la catégorie
+        $qEff = $hasQ ? trim($q) : $categorie->requeteVide($lang);
+        $syn = $hasQ && $cat !== 'bourse' ? self::synonyms($q, $p, true) : [];   // 1er passage : l'IA propose les synonymes, gardés pour les suivants
         $qJobs = $syn ? implode(' OR ', array_merge([$qEff], array_slice($syn, 0, 2))) : $qEff;
         $qSites = $syn ? '(' . implode(' OR ', array_map(fn ($s) => '\"' . $s . '\"', array_merge([$qEff], array_slice($syn, 0, 3)))) . ')' : $qEff;
-        $params = ['engine' => 'google_jobs', 'q' => trim($qJobs . ' ' . ($qn === '' && trim($lieu) === '' ? self::countryName($p) : $lieu)),
-            'gl' => strtolower($p), 'hl' => self::lang($p) === 'ar' ? 'fr' : self::lang($p), 'location' => self::locationName($p)];
-        if ($row && $row->next_token) {
-            $params['next_page_token'] = $row->next_token;   // recherche déjà faite : page suivante = offres EN PLUS
+        if ($hasQ && $cat !== 'emploi') {
+            $qSites = trim($qSites . ' ' . $categorie->requeteVide($lang));   // « comptable stage », « informatique bourse d'études »
         }
-
-        [$data, $msg] = self::serp($params);
-        if ($data === null && isset($params['next_page_token'])) {
-            unset($params['next_page_token']);   // jeton expiré : on repart de la première page
+        $jobsQ = $categorie->requeteJobs($qJobs, $lang);
+        $data = [];
+        $next = '';
+        if ($jobsQ !== null) {
+            $params = ['engine' => 'google_jobs', 'q' => trim($jobsQ . ' ' . (! $hasQ && trim($lieu) === '' ? self::countryName($p) : $lieu)),
+                'gl' => strtolower($p), 'hl' => $lang === 'ar' ? 'fr' : $lang, 'location' => self::locationName($p)];
+            if ($row && $row->next_token) {
+                $params['next_page_token'] = $row->next_token;   // recherche déjà faite : page suivante = offres EN PLUS
+            }
             [$data, $msg] = self::serp($params);
-        }
-        if ($data === null && stripos($msg, 'location') !== false) {
-            unset($params['location']);          // pays inconnu de Google : recherche sans lieu imposé
-            [$data, $msg] = self::serp($params);
+            if ($data === null && isset($params['next_page_token'])) {
+                unset($params['next_page_token']);   // jeton expiré : on repart de la première page
+                [$data, $msg] = self::serp($params);
+            }
+            if ($data === null && stripos($msg, 'location') !== false) {
+                unset($params['location']);          // pays inconnu de Google : recherche sans lieu imposé
+                [$data, $msg] = self::serp($params);
+            }
+        } else {
+            $msg = self::usableKeys('serpapi') ? '' : 'Aucune clé SerpApi active : ajoutez-en une dans Administration › API.';
+            $data = $msg === '' ? [] : null;
         }
         if ($data === null && ! str_starts_with($msg, 'SerpApi')) {   // aucune clé utilisable : seules les listes directes ont pu servir
             if ($added > 0) {
@@ -876,14 +986,17 @@ class JobSearchEngine
         }
         $next = (string) ($data['serpapi_pagination']['next_page_token'] ?? '');
         $runs = (int) ($row->runs ?? 0) + 1;
+        $leger = $cat !== 'emploi' && self::$leger;
 
-        // 2e source : Google Search sur le répertoire de sites du pays (80 % sites rentables, 20 % découverte de sites nouveaux).
-        // Les pages de LISTES d'offres trouvées sont ensuite fouillées pour en tirer les offres une à une.
-        $added += self::searchSites($qSites, $lieu, $p, $runs % 5 === 0);
+        // 2e source : Google Search. D'abord la DÉCOUVERTE de sites nouveaux (sites connus exclus), puis les sites connus du
+        // répertoire (ceux qui rapportent le plus). Chaque site où une offre est trouvée est mémorisé pour tout le monde.
+        // Passage léger (« Tout ») : sites connus seulement, découverte une fois sur 3.
+        $added += self::searchSites($qSites, $lieu, $p, $categorie, $leger ? ($runs % 3 === 0 ? 'decouverte' : 'connus') : 'les-deux');
 
-        // 3e source, TOUJOURS et pour CHAQUE pays (13/12/2026) : publications de recrutement LinkedIn et Facebook,
-        // dans la langue du pays ; un réseau absent des résultats est cherché à part.
-        $added += self::searchSocial($qn !== '' ? $qSites : '', $lieu, $p);
+        // 3e source : publications LinkedIn et Facebook de la catégorie, dans la langue du pays (pas en passage léger).
+        if (! $leger) {
+            $added += self::searchSocial($hasQ ? $qSites : '', $lieu, $p, $categorie);
+        }
 
         DB::table('job_searches')->updateOrInsert(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln], [
             'runs' => $runs, 'results' => (int) ($row->results ?? 0) + $added,
@@ -893,6 +1006,8 @@ class JobSearchEngine
         return ['called' => true, 'added' => $added, 'message' => $added . ' nouvelle(s) offre(s).'];
     }
 
+    /** Vrai pendant les passages légers de « Tout » (stages et bourses ajoutés à une recherche d'emploi). */
+    private static bool $leger = false;
     /** Appel SerpApi avec la première clé utilisable ; clé refusée ou épuisée → suivante. @return array{0:?array,1:string} */
     private static function serp(array $params): array
     {
@@ -925,55 +1040,75 @@ class JobSearchEngine
     }
 
     /**
-     * Google Search ciblé. Mode normal : « site:a OR site:b… » sur les sites actifs du pays (ceux qui ont déjà rapporté des offres).
-     * Mode découverte (ou répertoire vide) : les sites connus sont EXCLUS (-site:) pour faire apparaître des sites nouveaux.
+     * Google Search ciblé, selon le mode (13/12/2026) :
+     *  - « les-deux » (collecte normale) : d'abord la DÉCOUVERTE (sites connus EXCLUS par -site: pour faire apparaître des sites
+     *    nouveaux), puis les sites CONNUS du répertoire qui rapportent le plus (site:a OR site:b…) ;
+     *  - « connus » / « decouverte » : un seul des deux (passages légers de « Tout »).
+     * Répertoire vide pour ce pays et cette catégorie : découverte seule. Chaque domaine où une offre est trouvée entre au répertoire.
      */
-    private static function searchSites(string $q, string $lieu, string $pays, bool $discover): int
+    private static function searchSites(string $q, string $lieu, string $pays, ?Categorie $categorie = null, string $mode = 'les-deux'): int
     {
         if (! Schema::hasTable('job_sites')) {
             return 0;
         }
+        $categorie ??= Categories::get('emploi');
         $country = self::countryName($pays);
-        self::seed($pays);
+        $lang = self::lang($pays);
+        $paysSites = $categorie->paysSites($pays);
+        foreach ($paysSites as $ps) {
+            self::seed($ps, $categorie->cle());
+        }
         $hasPath = Schema::hasColumn('job_sites', 'jobs_path');
-        $sites = DB::table('job_sites')->where('pays', $pays)->where('statut', 'actif')->orderByDesc('offers')->limit(6)->get();
-        $active = $sites->pluck('domain')->all();
-        // site:domaine/rubrique-offres quand on connaît la rubrique (ex. site:emploi.bj/offres) : on va droit aux offres
-        $targets = $sites->map(fn ($s) => 'site:' . $s->domain . ($hasPath && ! empty($s->jobs_path) ? $s->jobs_path : ''))->all();
-        if (! $active) {
-            $discover = true;
+        $hasCat = Schema::hasColumn('job_sites', 'categorie');
+        $repertoire = fn () => DB::table('job_sites')->whereIn('pays', $paysSites)
+            ->when($hasCat, fn ($w) => $w->whereIn('categorie', $categorie->categoriesSites()));
+        $sites = $repertoire()->where('statut', 'actif')->orderByDesc('offers')->limit(6)->get();
+        $active = $sites->pluck('domain')->unique()->values()->all();
+        $runs = [];
+        if ($mode !== 'connus' || ! $active) {
+            // site:domaine/rubrique-offres quand on connaît la rubrique (ex. site:emploi.bj/offres) : on va droit aux offres
+            $known = $repertoire()->orderByDesc('offers')->limit(15)->pluck('domain')->unique()->all();
+            $runs[] = ['decouverte', $q . ' ' . $categorie->motsDecouverte($lang) . ' ' . ($lieu !== '' ? $lieu . ' ' : '') . $country
+                . ($known ? ' ' . implode(' ', array_map(fn ($d) => '-site:' . $d, $known)) : '')];
         }
-        if ($discover) {
-            $known = DB::table('job_sites')->where('pays', $pays)->orderByDesc('offers')->limit(15)->pluck('domain')->all();
-            $query = $q . ' ' . (['fr' => 'offre emploi recrutement', 'es' => 'oferta empleo vacante', 'pt' => 'vaga emprego', 'ar' => 'jobs vacancy'][self::lang($pays)] ?? 'jobs vacancy hiring') . ' ' . ($lieu !== '' ? $lieu . ' ' : '') . $country
-                . ($known ? ' ' . implode(' ', array_map(fn ($d) => '-site:' . $d, $known)) : '');
-        } else {
-            $query = $q . ' ' . ($lieu !== '' ? $lieu : $country) . ' (' . implode(' OR ', $targets) . ')';
-        }
-        [$data] = self::serp(['engine' => 'google', 'q' => $query, 'gl' => strtolower($pays), 'hl' => self::lang($pays) === 'ar' ? 'fr' : self::lang($pays), 'num' => 20]);
-        if ($data === null) {
-            return 0;
+        if ($active && $mode !== 'decouverte') {
+            $targets = $sites->map(fn ($s) => 'site:' . $s->domain . ($hasPath && ! empty($s->jobs_path) ? $s->jobs_path : ''))->unique()->all();
+            $runs[] = ['connus', $q . ' ' . ($lieu !== '' ? $lieu : $country) . ' (' . implode(' OR ', $targets) . ')'];
         }
         $added = 0;
         $perDomain = [];
         $paths = [];
         $lists = [];
-        foreach ((array) ($data['organic_results'] ?? []) as $res) {
-            $link = (string) ($res['link'] ?? '');
-            $dom = self::domain($link);
-            if ($dom === '' || preg_match('/(^|\.)google\.|youtube\.com$|wikipedia\.org$|facebook\.com$/', $dom)) {
-                continue;
+        foreach ($runs as [$kind, $query]) {
+            [$data] = self::serp(['engine' => 'google', 'q' => $query, 'gl' => strtolower($pays), 'hl' => $lang === 'ar' ? 'fr' : $lang, 'num' => 20]);
+            if ($data === null) {
+                break;   // plus de clé utilisable : inutile d'essayer la requête suivante
             }
-            $perDomain[$dom] = $perDomain[$dom] ?? 0;
-            $paths[$dom] = $paths[$dom] ?? self::jobsPath($link);
-            // Page de LISTE (« Offres d'emploi Comptable », « 120 emplois à Dakar »…) : ce n'est pas une offre, on la fouille plus bas.
-            if (self::isListingPage((string) ($res['title'] ?? ''), $link)) {
-                $lists[$link] = $dom;
-                continue;
+            foreach ((array) ($data['organic_results'] ?? []) as $res) {
+                $link = (string) ($res['link'] ?? '');
+                $dom = self::domain($link);
+                if ($dom === '' || preg_match('/(^|\.)google\.|youtube\.com$|wikipedia\.org$|facebook\.com$|linkedin\.com$/', $dom)) {
+                    continue;
+                }
+                $perDomain[$dom] = $perDomain[$dom] ?? 0;
+                $paths[$dom] = $paths[$dom] ?? self::jobsPath($link);
+                // Page de LISTE (« Offres d'emploi Comptable », « 120 emplois à Dakar »…) : ce n'est pas une offre, on la fouille plus bas.
+                if (self::isListingPage((string) ($res['title'] ?? ''), $link)) {
+                    $lists[$link] = $dom;
+                    continue;
+                }
+                if (self::insertOrganic((array) $res, $pays, $lieu !== '' ? $lieu : $country, 'google', $dom)) {
+                    $perDomain[$dom]++;
+                    $added++;
+                }
             }
-            if (self::insertOrganic((array) $res, $pays, $lieu !== '' ? $lieu : $country, 'google', $dom)) {
-                $perDomain[$dom]++;
-                $added++;
+            if ($kind === 'connus') {
+                // Sites interrogés qui n'ont rien rapporté : compteur à vide ; au 3e passage vide, le site est mis en pause.
+                foreach (array_diff($active, array_keys($perDomain)) as $dom) {   // absent des résultats de Google cette fois
+                    DB::table('job_sites')->where('domain', $dom)->whereIn('pays', $paysSites)->increment('empty_runs');
+                    DB::table('job_sites')->where('domain', $dom)->whereIn('pays', $paysSites)->where('empty_runs', '>=', 3)->update(['statut' => 'pause']);
+                }
+                DB::table('job_sites')->whereIn('pays', $paysSites)->whereIn('domain', $active)->increment('queries', 1, ['last_query' => now()]);
             }
         }
         // Le moteur fouille lui-même les pages de listes (3 au plus, temps limité) : offres une à une, données JobPosting ou liens d'offres.
@@ -989,18 +1124,9 @@ class JobSearchEngine
         foreach ($perDomain as $dom => $n) {
             self::site($dom, $pays, $n, (string) ($paths[$dom] ?? ''));
         }
-        // Sites interrogés qui n'ont rien rapporté : compteur à vide ; au 3e passage vide, le site est mis en pause.
-        if (! $discover) {
-            foreach (array_diff($active, array_keys($perDomain)) as $dom) {   // absent des résultats de Google cette fois
-                DB::table('job_sites')->where(['domain' => $dom, 'pays' => $pays])->increment('empty_runs');
-                DB::table('job_sites')->where(['domain' => $dom, 'pays' => $pays])->where('empty_runs', '>=', 3)->update(['statut' => 'pause']);
-            }
-            DB::table('job_sites')->where('pays', $pays)->whereIn('domain', $active)->increment('queries', 1, ['last_query' => now()]);
-        }
 
         return $added;
     }
-
     /**
      * Page de liste d'offres plutôt qu'offre précise : titre « Offres d'emploi … », « 120 emplois … », « Emploi Comptable Île-de-France »,
      * ou adresse sans identifiant (pas de chiffre ni de long intitulé dans le dernier segment).
@@ -1041,7 +1167,7 @@ class JobSearchEngine
         }
 
         return (bool) preg_match('/\b(metier d avenir|fiche metier|fiches metiers|salaire|salaires|comment devenir|devenir|formation|formations|guide|conseils|definition|qu est ce|missions et competences|etudes pour'
-            . '|appels? d offres?|candidature spontanee|candidatures spontanees|vivier|foire|liste des|les entreprises qui|voir les)\b/', $t);
+            . '|appels? d offres?|candidature spontanee|candidatures spontanees|vivier|foire|listes? des|les entreprises qui|voir les|beneficiaires|resultats? (de la|des|du)|procedure d\w*|communiques? de|admis|laureats|selectionnes)\b/', $t);
     }
 
     /** Enregistre un résultat de recherche Google (titre, lien, extrait) comme offre, une seule fois. */
@@ -1060,7 +1186,7 @@ class JobSearchEngine
         if (DB::table('job_offers')->where('empreinte', $finger)->exists() || self::sameOffer($title, $employeur, $pays)) {
             return false;
         }
-        DB::table('job_offers')->insert([
+        self::put([
             'titre' => mb_substr($title, 0, 255), 'employeur' => mb_substr($employeur, 0, 255), 'lieu' => mb_substr($lieu, 0, 255),
             'description' => mb_substr((string) ($res['snippet'] ?? ''), 0, 2000), 'lien_source' => mb_substr($link, 0, 600),
             'date_publication' => ! empty($res['date']) ? self::postedDate((string) $res['date']) : date('Y-m-d'),
@@ -1210,7 +1336,7 @@ class JobSearchEngine
             if ($limit !== null && $limit < date('Y-m-d')) {
                 continue;   // offre expirée d'après la page elle-même
             }
-            DB::table('job_offers')->insert([
+            self::put([
                 'titre' => mb_substr($title, 0, 255), 'employeur' => mb_substr((string) (($it['employeur'] ?? '') !== '' ? $it['employeur'] : $dom), 0, 255),
                 'lieu' => mb_substr((string) (($it['lieu'] ?? '') !== '' ? $it['lieu'] : $lieu), 0, 255), 'type_contrat' => $it['contrat'] ?? null,
                 'description' => mb_substr(self::toText((string) ($it['desc'] ?? '')), 0, 20000), 'lien_source' => mb_substr($link, 0, 600),
@@ -1228,19 +1354,21 @@ class JobSearchEngine
      * Publications de recrutement sur les réseaux (LinkedIn : offres et publications ; Facebook : pages et groupes publics),
      * telles que Google les indexe. Une requête Google Search ; chaque résultat devient une offre liée à la publication.
      */
-    private static function searchSocial(string $q, string $lieu, string $pays): int
+    private static function searchSocial(string $q, string $lieu, string $pays, ?Categorie $categorie = null): int
     {
+        $categorie ??= Categories::get('emploi');
         $country = self::locationName($pays);   // nom anglais : compris par Google partout
         $place = $lieu !== '' ? $lieu : ($country === self::countryName($pays) ? $country : '("' . self::countryName($pays) . '" OR "' . $country . '")');
-        $words = '(' . implode(' OR ', self::RECRUIT_WORDS[self::lang($pays)]) . ')';
+        $words = '(' . implode(' OR ', $categorie->motsReseaux(self::lang($pays))) . ')';   // mots de la catégorie, dans la langue du pays
         $base = trim(($q !== '' ? $q . ' ' : '') . $words . ' ' . $place);
         $params = ['engine' => 'google', 'gl' => strtolower($pays), 'hl' => self::lang($pays), 'num' => 20, 'location' => self::locationName($pays)];
         // 1 requête commune ; si l'un des deux réseaux n'y figure pas, 1 requête pour lui seul : chaque pays a ses offres LinkedIn ET Facebook
         $seen = ['LinkedIn' => 0, 'Facebook' => 0];
-        $added = self::takeSocial($params + ['q' => $base . ' (site:linkedin.com/jobs/view OR site:linkedin.com/posts OR site:facebook.com)'], $pays, $lieu !== '' ? $lieu : self::countryName($pays), $seen);
+        $signal = $categorie->signal();
+        $added = self::takeSocial($params + ['q' => $base . ' (site:linkedin.com/jobs/view OR site:linkedin.com/posts OR site:facebook.com)'], $pays, $lieu !== '' ? $lieu : self::countryName($pays), $seen, $signal);
         foreach (['LinkedIn' => '(site:linkedin.com/jobs/view OR site:linkedin.com/posts)', 'Facebook' => 'site:facebook.com'] as $net => $site) {
             if ($seen[$net] === 0) {
-                $added += self::takeSocial($params + ['q' => $base . ' ' . $site], $pays, $lieu !== '' ? $lieu : self::countryName($pays), $seen);
+                $added += self::takeSocial($params + ['q' => $base . ' ' . $site], $pays, $lieu !== '' ? $lieu : self::countryName($pays), $seen, $signal);
             }
         }
 
@@ -1248,7 +1376,7 @@ class JobSearchEngine
     }
 
     /** Résultats Google d'une requête « réseaux » : publications de recrutement gardées, noms de pages / groupes écartés. */
-    private static function takeSocial(array $params, string $pays, string $lieu, array &$seen): int
+    private static function takeSocial(array $params, string $pays, string $lieu, array &$seen, string $signal = self::RECRUIT_SIGNAL): int
     {
         [$data] = self::serp($params);
         $added = 0;
@@ -1259,7 +1387,7 @@ class JobSearchEngine
                 continue;
             }
             $res['title'] = preg_replace('/\s*\|\s*(LinkedIn|Facebook)\s*$/i', '', (string) ($res['title'] ?? ''));
-            if (! preg_match('/\b(' . self::RECRUIT_SIGNAL . ')\b/', self::norm($res['title'] . ' ' . ($net === 'Facebook' ? '' : (string) ($res['snippet'] ?? '')))) || ! str_contains(self::norm((string) $res['title']), ' ')) {
+            if (! preg_match('/\b(' . $signal . ')\b/', self::norm($res['title'] . ' ' . ($net === 'Facebook' ? '' : (string) ($res['snippet'] ?? '')))) || ! str_contains(self::norm((string) $res['title']), ' ')) {
                 continue;   // nom de page ou de groupe, sans annonce
             }
             $seen[$net]++;
@@ -1312,13 +1440,17 @@ class JobSearchEngine
     }
 
     /** La liste de départ du pays entre au répertoire (actifs) si elle n'y est pas déjà ; un site déjà connu (même en pause) n'est jamais modifié. */
-    private static function seed(string $pays): void
+    private static function seed(string $pays, string $cat = 'emploi'): void
     {
-        if (empty(self::SEED_SITES[$pays])) {
+        // sites de départ : liste historique (emploi) + sites mémorisés par région et catégorie (app/Services/Jobs/Sites/)
+        $liste = array_unique(array_merge($cat === 'emploi' ? (self::SEED_SITES[$pays] ?? []) : [], Repertoire::depart($pays, $cat)));
+        if (! $liste) {
             return;
         }
-        foreach (self::SEED_SITES[$pays] as $d) {
-            DB::table('job_sites')->insertOrIgnore(['domain' => $d, 'pays' => $pays, 'statut' => 'actif', 'offers' => 0, 'queries' => 0, 'empty_runs' => 0]);
+        $hasCat = Schema::hasColumn('job_sites', 'categorie');
+        foreach ($liste as $d) {
+            DB::table('job_sites')->insertOrIgnore(['domain' => $d, 'pays' => $pays, 'statut' => 'actif', 'offers' => 0, 'queries' => 0, 'empty_runs' => 0]
+                + ($hasCat ? ['categorie' => $cat] : []));
         }
     }
 
@@ -1329,7 +1461,8 @@ class JobSearchEngine
         }
         $w = ['domain' => mb_substr($dom, 0, 191), 'pays' => $pays];
         if (! DB::table('job_sites')->where($w)->exists()) {
-            DB::table('job_sites')->insert($w + ['statut' => 'candidat', 'offers' => 0, 'queries' => 0, 'empty_runs' => 0]);
+            DB::table('job_sites')->insert($w + ['statut' => 'candidat', 'offers' => 0, 'queries' => 0, 'empty_runs' => 0]
+                + (Schema::hasColumn('job_sites', 'categorie') ? ['categorie' => self::$cat] : []));   // site appris : mémorisé avec la catégorie cherchée
         }
         $upd = ['last_seen' => now()];
         if ($found > 0) {
@@ -1370,7 +1503,7 @@ class JobSearchEngine
         $contract = str_contains($schedule, 'stage') || str_contains($schedule, 'intern') ? 'Stage'
             : (str_contains($schedule, 'contrat') || str_contains($schedule, 'contract') ? 'CDD' : ($schedule !== '' ? ucfirst($schedule) : null));
 
-        DB::table('job_offers')->insert([
+        self::put([
             'titre' => mb_substr($title, 0, 255), 'employeur' => mb_substr((string) ($j['company_name'] ?? ''), 0, 255) ?: null,
             'lieu' => mb_substr((string) ($j['location'] ?? ''), 0, 255) ?: null, 'type_contrat' => $contract ? mb_substr($contract, 0, 40) : null,
             'description' => mb_substr((string) ($j['description'] ?? ''), 0, 20000), 'lien_source' => mb_substr($link, 0, 600) ?: null,
