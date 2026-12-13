@@ -703,7 +703,7 @@ function refreshNotifBadge(){
     var shown = S.offers.filter(visible);
     list.innerHTML = shown.map(card).join('');
     if (!shown.length && !status.textContent) {
-      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>';
+      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)… Les résultats arrivent dans quelques secondes.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>';
     }
     more.hidden = S.savedMode || S.offers.length >= S.total;
   }
@@ -720,15 +720,16 @@ function refreshNotifBadge(){
     }).catch(function () { if (my === S.seq) { list.innerHTML = '<div class="js-empty">Impossible de charger les offres. Vérifiez votre connexion.</div>'; } });
   }
   function collect() {
-    var my = S.seq;
+    var my = S.seq; S.collecting = true; if (!S.offers.length) { render(); }
     status.innerHTML = '<span class="js-spin"></span> Recherche d’offres supplémentaires sur Internet…';
     fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ q: qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value }) })
       .then(function (r) { return r.json(); }).then(function (d) {
+        S.collecting = false;
         if (my !== S.seq) { return; }
         status.textContent = '';
-        if (d && d.offers) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; render(); }
-      }).catch(function () { if (my === S.seq) { status.textContent = ''; render(); } });
+        if (d && d.offers) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; } render();
+      }).catch(function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
   }
   function run() {
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}

@@ -40,11 +40,29 @@ class JobSearchEngine
      * 3 fois de suite passe en pause tout seul. Les sites trouvés ensuite par Google s'ajoutent au répertoire.
      */
     public const SEED_SITES = [
-        'BJ' => ['anpe.bj', 'novojob.com'], 'CI' => ['educarriere.ci', 'novojob.com'], 'SN' => ['senjob.com', 'emploisenegal.com'],
-        'CM' => ['minajobs.net'], 'MA' => ['rekrute.com', 'emploi.ma'], 'TN' => ['tanitjobs.com'], 'DZ' => ['emploitic.com'],
-        'FR' => ['francetravail.fr', 'apec.fr', 'welcometothejungle.com'], 'BE' => ['stepstone.be', 'leforem.be'],
+        // alertejob.org : agrégateur d'offres d'Afrique francophone (source repérée chez simoon-cv, 13/12/2026)
+        'BJ' => ['anpe.bj', 'novojob.com', 'emploibenin.com', 'alertejob.org'], 'CI' => ['educarriere.ci', 'novojob.com', 'emploi.ci', 'jobkonect.ai', 'alertejob.org'],
+        'SN' => ['senjob.com', 'emploisenegal.com', 'emploidakar.com', 'alertejob.org'], 'CM' => ['minajobs.net', 'emploi.cm', 'alertejob.org'],
+        'TG' => ['alertejob.org', 'novojob.com'], 'BF' => ['alertejob.org'], 'ML' => ['alertejob.org'], 'NE' => ['alertejob.org'], 'GN' => ['alertejob.org', 'novojob.com'],
+        'GA' => ['alertejob.org'], 'CG' => ['alertejob.org'], 'CD' => ['alertejob.org'], 'MG' => ['alertejob.org'],
+        'MA' => ['rekrute.com', 'emploi.ma'], 'TN' => ['tanitjobs.com'], 'DZ' => ['emploitic.com'],
+        'FR' => ['francetravail.fr', 'apec.fr', 'welcometothejungle.com', 'hellowork.com', 'taf4all.fr'], 'BE' => ['stepstone.be', 'leforem.be'],
         'CH' => ['jobs.ch', 'jobup.ch'], 'CA' => ['guichetemplois.gc.ca', 'jobboom.com'],
     ];
+
+    /**
+     * Pays au sens de SerpApi (paramètre « location », noms officiels de Google). SANS ce paramètre, Google Jobs cherche
+     * depuis les serveurs de SerpApi (hors du pays) et répond souvent « aucun résultat » : c'était la cause de
+     * « France : aucun résultat » (13/12/2026).
+     */
+    public const LOCATIONS = [
+        'BJ' => 'Benin', 'CI' => "Cote d'Ivoire", 'SN' => 'Senegal', 'CM' => 'Cameroon', 'TG' => 'Togo', 'BF' => 'Burkina Faso',
+        'ML' => 'Mali', 'NE' => 'Niger', 'GN' => 'Guinea', 'GA' => 'Gabon', 'CG' => 'Republic of the Congo', 'CD' => 'Democratic Republic of the Congo',
+        'MA' => 'Morocco', 'TN' => 'Tunisia', 'DZ' => 'Algeria', 'MG' => 'Madagascar', 'FR' => 'France', 'BE' => 'Belgium', 'CH' => 'Switzerland', 'CA' => 'Canada',
+    ];
+
+    /** Durée maximale (secondes) passée à fouiller les pages de listes d'offres pendant une collecte. */
+    public const CRAWL_BUDGET = 10;
 
     /** Code pays accepté ; « ALL » seulement si $all est vrai ; sinon Bénin par défaut. */
     public static function country(?string $code, bool $all = false): string
@@ -407,6 +425,7 @@ class JobSearchEngine
 
             return $sum;
         }
+        @set_time_limit(90);   // Google Jobs + sites + fouille des listes + réseaux : jusqu'à ~40 s sur un site lent
         if (! $force && ! self::needsCollect($q, $lieu, $pays)) {
             return ['called' => false, 'added' => 0, 'message' => 'Résultats récents déjà en base.'];
         }
@@ -416,7 +435,8 @@ class JobSearchEngine
         $syn = $qn !== '' ? self::synonyms($q, $p, true) : [];   // 1er passage : l'IA propose les synonymes, gardés pour les suivants
         $qJobs = $syn ? implode(' OR ', array_merge([$qEff], array_slice($syn, 0, 2))) : $qEff;
         $qSites = $syn ? '(' . implode(' OR ', array_map(fn ($s) => '\"' . $s . '\"', array_merge([$qEff], array_slice($syn, 0, 3)))) . ')' : $qEff;
-        $params = ['engine' => 'google_jobs', 'q' => trim($qJobs . ' ' . ($qn === '' && trim($lieu) === '' ? self::COUNTRIES[$p] : $lieu)), 'gl' => strtolower($p), 'hl' => 'fr'];
+        $params = ['engine' => 'google_jobs', 'q' => trim($qJobs . ' ' . ($qn === '' && trim($lieu) === '' ? self::COUNTRIES[$p] : $lieu)),
+            'gl' => strtolower($p), 'hl' => 'fr', 'location' => self::LOCATIONS[$p] ?? self::COUNTRIES[$p]];
         if ($row && $row->next_token) {
             $params['next_page_token'] = $row->next_token;   // recherche déjà faite : page suivante = offres EN PLUS
         }
@@ -426,8 +446,12 @@ class JobSearchEngine
             unset($params['next_page_token']);   // jeton expiré : on repart de la première page
             [$data, $msg] = self::serp($params);
         }
-        if ($data === null) {
-            return ['called' => false, 'added' => 0, 'message' => $msg];
+        if ($data === null && stripos($msg, 'location') !== false) {
+            unset($params['location']);          // pays inconnu de Google : recherche sans lieu imposé
+            [$data, $msg] = self::serp($params);
+        }
+        if ($data === null && ! str_starts_with($msg, 'SerpApi')) {
+            return ['called' => false, 'added' => 0, 'message' => $msg];   // aucune clé utilisable : rien d'autre ne peut marcher
         }
 
         $added = 0;
@@ -437,8 +461,14 @@ class JobSearchEngine
         $next = (string) ($data['serpapi_pagination']['next_page_token'] ?? '');
         $runs = (int) ($row->runs ?? 0) + 1;
 
-        // 2e source : Google Search sur le répertoire de sites du pays (80 % sites rentables, 20 % découverte de sites nouveaux)
+        // 2e source : Google Search sur le répertoire de sites du pays (80 % sites rentables, 20 % découverte de sites nouveaux).
+        // Les pages de LISTES d'offres trouvées sont ensuite fouillées pour en tirer les offres une à une.
         $added += self::searchSites($qSites, $lieu, $p, $runs % 5 === 0);
+
+        // 3e source, si la récolte reste maigre : publications de recrutement sur LinkedIn et Facebook (indexées par Google).
+        if ($added < 8) {
+            $added += self::searchSocial($qn !== '' ? $qSites : '', $lieu, $p);
+        }
 
         DB::table('job_searches')->updateOrInsert(['q_norm' => $qn, 'pays' => $p, 'lieu_norm' => $ln], [
             'runs' => $runs, 'results' => (int) ($row->results ?? 0) + $added,
@@ -461,10 +491,16 @@ class JobSearchEngine
                 continue;
             }
             self::count('serpapi', ! $r->ok());
-            if ($r->ok() && empty($r->json('error'))) {
+            $err = (string) ($r->json('error') ?? '');
+            if ($r->ok() && $err === '') {
                 return [(array) $r->json(), ''];
             }
-            $msg = 'Clé SerpApi refusée ou épuisée (' . $r->status() . ').';
+            // « Google n'a rien trouvé » arrive en HTTP 200 avec un champ error : ce n'est PAS une clé refusée.
+            // Avant le 13/12/2026, ce cas arrêtait toute la collecte (et la recherche sur les sites du pays n'était jamais lancée).
+            if ($r->ok() && preg_match('/hasn.t returned any results|no results/i', $err)) {
+                return [[], 'Aucun résultat Google pour cette requête.'];
+            }
+            $msg = 'SerpApi : ' . mb_substr($err !== '' ? $err : 'erreur', 0, 160) . ' (' . $r->status() . ').';
             if ($r->status() === 400) {
                 break;   // requête refusée (ex. jeton expiré) : inutile d'user une autre clé
             }
@@ -506,43 +542,193 @@ class JobSearchEngine
         $added = 0;
         $perDomain = [];
         $paths = [];
+        $lists = [];
         foreach ((array) ($data['organic_results'] ?? []) as $res) {
             $link = (string) ($res['link'] ?? '');
             $dom = self::domain($link);
             if ($dom === '' || preg_match('/(^|\.)google\.|youtube\.com$|wikipedia\.org$|facebook\.com$/', $dom)) {
                 continue;
             }
-            $title = trim(preg_replace('/\s*[|\-–]\s*[^|\-–]{2,40}$/u', '', (string) ($res['title'] ?? '')) ?? '');
-            if ($title === '') {
-                continue;
-            }
-            $finger = sha1('gs|' . $link);
             $perDomain[$dom] = $perDomain[$dom] ?? 0;
             $paths[$dom] = $paths[$dom] ?? self::jobsPath($link);
-            if (DB::table('job_offers')->where('empreinte', $finger)->exists()) {
+            // Page de LISTE (« Offres d'emploi Comptable », « 120 emplois à Dakar »…) : ce n'est pas une offre, on la fouille plus bas.
+            if (self::isListingPage((string) ($res['title'] ?? ''), $link)) {
+                $lists[$link] = $dom;
                 continue;
             }
-            DB::table('job_offers')->insert([
-                'titre' => mb_substr($title, 0, 255), 'employeur' => $dom, 'lieu' => mb_substr($lieu !== '' ? $lieu : $country, 0, 255),
-                'description' => mb_substr((string) ($res['snippet'] ?? ''), 0, 2000), 'lien_source' => mb_substr($link, 0, 600),
-                'date_publication' => ! empty($res['date']) ? self::postedDate((string) $res['date']) : date('Y-m-d'),
-                'statut' => 'actif', 'empreinte' => $finger, 'pays' => $pays, 'origine' => 'google',
-                'logo' => ! empty($res['favicon']) && preg_match('#^https://#', (string) $res['favicon']) ? mb_substr((string) $res['favicon'], 0, 600) : null,
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
-            $perDomain[$dom]++;
-            $added++;
+            if (self::insertOrganic((array) $res, $pays, $lieu !== '' ? $lieu : $country, 'google', $dom)) {
+                $perDomain[$dom]++;
+                $added++;
+            }
+        }
+        // Le moteur fouille lui-même les pages de listes (3 au plus, temps limité) : offres une à une, données JobPosting ou liens d'offres.
+        $deadline = microtime(true) + self::CRAWL_BUDGET;
+        foreach (array_slice($lists, 0, 3, true) as $url => $dom) {
+            if (microtime(true) > $deadline) {
+                break;
+            }
+            $n = self::crawlListing($url, $pays, $q, $lieu !== '' ? $lieu : $country, $deadline);
+            $perDomain[$dom] += $n;
+            $added += $n;
         }
         foreach ($perDomain as $dom => $n) {
             self::site($dom, $pays, $n, (string) ($paths[$dom] ?? ''));
         }
         // Sites interrogés qui n'ont rien rapporté : compteur à vide ; au 3e passage vide, le site est mis en pause.
         if (! $discover) {
-            foreach (array_diff($active, array_keys(array_filter($perDomain))) as $dom) {
+            foreach (array_diff($active, array_keys($perDomain)) as $dom) {   // absent des résultats de Google cette fois
                 DB::table('job_sites')->where(['domain' => $dom, 'pays' => $pays])->increment('empty_runs');
                 DB::table('job_sites')->where(['domain' => $dom, 'pays' => $pays])->where('empty_runs', '>=', 3)->update(['statut' => 'pause']);
             }
             DB::table('job_sites')->where('pays', $pays)->whereIn('domain', $active)->increment('queries', 1, ['last_query' => now()]);
+        }
+
+        return $added;
+    }
+
+    /**
+     * Page de liste d'offres plutôt qu'offre précise : titre « Offres d'emploi … », « 120 emplois … », « Emploi Comptable Île-de-France »,
+     * ou adresse sans identifiant (pas de chiffre ni de long intitulé dans le dernier segment).
+     */
+    public static function isListingPage(string $title, string $url): bool
+    {
+        $t = self::norm($title);
+        if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+(offres|emplois|jobs|annonces|postes)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', $t)) {
+            return true;
+        }
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $last = (string) (strrchr('/' . $path, '/') ?: '');
+        $last = ltrim($last, '/');
+
+        return $path === '' || (! preg_match('/\d/', $last) && substr_count($last, '-') < 3 && ! str_contains((string) parse_url($url, PHP_URL_QUERY), 'id='));
+    }
+
+    /** Article, fiche métier ou guide (« un métier d'avenir », « salaire d'un… », « comment devenir… ») : pas une offre. */
+    public static function notAnOffer(string $title): bool
+    {
+        $t = self::norm($title);
+        if (preg_match('/\b(h f|f h|recrute|recrutement|cdi|cdd|stage|stagiaire|poste a pourvoir|hiring|we are hiring|vacancy)\b/', $t)) {
+            return false;
+        }
+
+        return (bool) preg_match('/\b(metier d avenir|fiche metier|fiches metiers|salaire|salaires|comment devenir|devenir|formation|formations|guide|conseils|definition|qu est ce|missions et competences|etudes pour)\b/', $t);
+    }
+
+    /** Enregistre un résultat de recherche Google (titre, lien, extrait) comme offre, une seule fois. */
+    private static function insertOrganic(array $res, string $pays, string $lieu, string $origine, string $employeur): bool
+    {
+        $link = (string) ($res['link'] ?? '');
+        $title = trim(preg_replace('/\s*[|\-–]\s*[^|\-–]{2,40}$/u', '', (string) ($res['title'] ?? '')) ?? '');
+        if ($title === '' || ! preg_match('#^https?://#i', $link) || self::notAnOffer($title)) {
+            return false;
+        }
+        $finger = sha1('gs|' . $link);
+        if (DB::table('job_offers')->where('empreinte', $finger)->exists()) {
+            return false;
+        }
+        DB::table('job_offers')->insert([
+            'titre' => mb_substr($title, 0, 255), 'employeur' => mb_substr($employeur, 0, 255), 'lieu' => mb_substr($lieu, 0, 255),
+            'description' => mb_substr((string) ($res['snippet'] ?? ''), 0, 2000), 'lien_source' => mb_substr($link, 0, 600),
+            'date_publication' => ! empty($res['date']) ? self::postedDate((string) $res['date']) : date('Y-m-d'),
+            'statut' => 'actif', 'empreinte' => $finger, 'pays' => $pays, 'origine' => $origine,
+            'logo' => ! empty($res['favicon']) && preg_match('#^https://#', (string) $res['favicon']) ? mb_substr((string) $res['favicon'], 0, 600) : null,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return true;
+    }
+
+    /**
+     * Fouille une page de liste d'offres d'un site : offres structurées (JobPosting) sinon liens d'offres de la page.
+     * Avec un mot-clé, seules les offres dont l'intitulé le contient (ou un synonyme) sont gardées. 15 offres au plus par page.
+     */
+    public static function crawlListing(string $url, string $pays, string $q, string $lieu, float $deadline): int
+    {
+        require_once app_path('Support/Legacy/jobs.php');
+        $left = (int) floor($deadline - microtime(true));
+        if ($left < 2) {
+            return 0;
+        }
+        if (! empty($GLOBALS['JOBS_HTTP_STUB'])) {
+            $body = (string) (jobsHttpGet($url)['body'] ?? '');
+        } else {
+            require_once app_path('Support/Legacy/video_embed.php');
+            $r = pf_safe_fetch($url, min(6, $left), 2000000, 'PortfolioHub-JobFeed/1.0', ['Accept: text/html,application/xhtml+xml', 'Accept-Language: fr,en;q=0.8'], 3);
+            $body = (string) ($r['body'] ?? '');
+        }
+        if ($body === '') {
+            return 0;
+        }
+        $html = jobsToUtf8($body);
+        $items = jobsItemsFromJsonLd($html, $url);
+        if (! $items) {
+            $items = array_values(array_filter(jobsItemsFromLinks(jobsStripCharsetMeta($html), $url),
+                fn ($i) => ! empty($i['sameHost']) && jobsLooksLikeJobText(jobsNorm((string) $i['titre'])) && str_word_count(jobsAscii((string) $i['titre'])) >= 2));
+        }
+        $words = [];
+        foreach (in_array(self::norm($q), ['', 'emploi'], true) ? [] : array_slice(self::variants($q, $pays), 0, 8) as $v) {
+            foreach (explode(' ', $v) as $w) {
+                if (strlen($w) >= 4) {
+                    $words[$w] = true;
+                }
+            }
+        }
+        $dom = self::domain($url);
+        $n = 0;
+        foreach ($items as $it) {
+            $title = trim((string) ($it['titre'] ?? ''));
+            $link = (string) ($it['lien'] ?? '');
+            if ($title === '' || $link === '' || $n >= 15 || self::isListingPage($title, $link) && $link !== $url) {
+                continue;
+            }
+            $tn = self::norm($title);
+            if ($words && ! array_filter(array_keys($words), fn ($w) => str_contains($tn, $w))) {
+                continue;
+            }
+            $finger = sha1('ls|' . $link . '|' . $tn);
+            if (DB::table('job_offers')->where('empreinte', $finger)->orWhere('lien_source', mb_substr($link, 0, 600))->exists()) {
+                continue;
+            }
+            $limit = ! empty($it['date_limite']) && strtotime((string) $it['date_limite']) ? date('Y-m-d', strtotime((string) $it['date_limite'])) : null;
+            if ($limit !== null && $limit < date('Y-m-d')) {
+                continue;   // offre expirée d'après la page elle-même
+            }
+            DB::table('job_offers')->insert([
+                'titre' => mb_substr($title, 0, 255), 'employeur' => mb_substr((string) (($it['employeur'] ?? '') !== '' ? $it['employeur'] : $dom), 0, 255),
+                'lieu' => mb_substr((string) (($it['lieu'] ?? '') !== '' ? $it['lieu'] : $lieu), 0, 255), 'type_contrat' => $it['contrat'] ?? null,
+                'description' => mb_substr(self::toText((string) ($it['desc'] ?? '')), 0, 20000), 'lien_source' => mb_substr($link, 0, 600),
+                'date_publication' => ! empty($it['date']) && strtotime((string) $it['date']) ? date('Y-m-d', strtotime((string) $it['date'])) : date('Y-m-d'),
+                'date_limite' => $limit, 'teletravail' => (int) ($it['teletravail'] ?? 0),
+                'statut' => 'actif', 'empreinte' => $finger, 'pays' => $pays, 'origine' => 'site', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /**
+     * Publications de recrutement sur les réseaux (LinkedIn : offres et publications ; Facebook : pages et groupes publics),
+     * telles que Google les indexe. Une requête Google Search ; chaque résultat devient une offre liée à la publication.
+     */
+    private static function searchSocial(string $q, string $lieu, string $pays): int
+    {
+        $country = self::COUNTRIES[$pays];
+        $query = trim(($q !== '' ? $q . ' ' : '') . '(recrute OR recrutement OR "offre d\'emploi" OR hiring) ' . ($lieu !== '' ? $lieu : $country)
+            . ' (site:linkedin.com/jobs/view OR site:linkedin.com/posts OR site:facebook.com)');
+        [$data] = self::serp(['engine' => 'google', 'q' => $query, 'gl' => strtolower($pays), 'hl' => 'fr', 'num' => 20, 'location' => self::LOCATIONS[$pays] ?? $country]);
+        $added = 0;
+        foreach ((array) ($data['organic_results'] ?? []) as $res) {
+            $link = (string) ($res['link'] ?? '');
+            $net = str_contains($link, 'linkedin.com') ? 'LinkedIn' : (str_contains($link, 'facebook.com') ? 'Facebook' : '');
+            if ($net === '') {
+                continue;
+            }
+            $res['title'] = preg_replace('/\s*\|\s*(LinkedIn|Facebook)\s*$/i', '', (string) ($res['title'] ?? ''));
+            if (! preg_match('/\b(recrut\w*|h f|f h|poste|offre|cdi|cdd|stage\w*|hiring|avis de|appel a candidature|vacance)\b/', self::norm($res['title'] . ' ' . ($net === 'Facebook' ? '' : (string) ($res['snippet'] ?? '')))) || ! str_contains(self::norm((string) $res['title']), ' ')) {
+                continue;   // nom de page ou de groupe, sans annonce
+            }
+            $added += self::insertOrganic((array) $res, $pays, $lieu !== '' ? $lieu : $country, strtolower($net), $net) ? 1 : 0;
         }
 
         return $added;

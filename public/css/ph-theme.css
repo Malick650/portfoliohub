@@ -340,3 +340,11 @@ html[data-theme] body *:not(.cv-doc, .cv-tpl-mockup, .tpl-mockup):not(:is(.cv-do
 }
 /* L'éditeur de lettre redéfinissait --ph-font (police du système) : retour à Inter, comme partout. */
 html[data-theme] .le { --ph-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+/* Fenêtres du studio de CV (recommandations avant téléchargement, IA, enregistrement…) : fond sombre, textes lisibles. */
+html[data-theme="dark"] .cvai-dialog { background: #0b0b0d; color: var(--text); border: 1px solid rgba(255, 255, 255, .1); }
+html[data-theme="dark"] .cvdl-item { background: transparent; border-color: rgba(255, 255, 255, .12); }
+html[data-theme="dark"] .cvdl-intro { color: #d4d4d8; }
+html[data-theme="dark"] .cvdl-item-t { color: #f4f4f5; }
+html[data-theme="dark"] .cvdl-item-w { color: #a1a1aa; }
+html[data-theme="dark"] .cvdl-item-go { color: #8ea2ff; }
+html[data-theme="dark"] .cvai-dialog .cvd-actions, html[data-theme="dark"] .cvai-dialog .cvai-actions { background: #0b0b0d; border-color: rgba(255, 255, 255, .1); }

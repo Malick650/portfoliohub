@@ -20,6 +20,45 @@
 
 ---
 
+## 13/12/2026 — Moteur d'offres : des résultats pour tous les pays ; recommandations du CV à chaque téléchargement
+
+- **Demandes** :
+  - France (et d'autres pays) : « aucun résultat » alors que SerpApi doit chercher sur Google ; le moteur doit fouiller lui-même les sites, garder les sites trouvés par pays, en chercher de nouveaux, et aller aussi sur LinkedIn et Facebook. S'inspirer des sources de simoon-cv.
+  - CV : la fenêtre « Avant de télécharger » ne vient pas toujours quand des informations manquent, et ne revient plus après « Télécharger quand même ».
+- **Causes trouvées** :
+  - Google Jobs était interrogé sans le paramètre `location` : SerpApi cherche alors depuis ses serveurs, hors du pays, et Google répond « aucun résultat ». Vérifié : « comptable » en France donne 0 offre sans `location`, 10 avec `location=France`.
+  - Cette réponse arrive en HTTP 200 avec un champ `error`, et elle était prise pour une clé refusée. La collecte s'arrêtait là : la recherche sur les sites du pays n'était jamais lancée, et rien n'était trouvé.
+  - Les résultats Google sur les sites étaient souvent des pages de LISTES (« Offres d'emploi Comptable »), enregistrées comme si c'étaient des offres.
+  - CV : un repère de session cachait la fenêtre après « Télécharger quand même » (et ce repère était commun à tous les CV pas encore enregistrés) ; un bloc ajouté mais vide comptait comme rempli ; la fenêtre gardait un fond blanc en mode sombre.
+- **Changements** (`app/Services/Jobs/JobSearchEngine.php`) :
+  - `LOCATIONS` : Google Jobs cherche dans le pays choisi. Si Google ne connaît pas le lieu, la recherche est refaite sans lui.
+  - `serp()` : « aucun résultat » n'est plus une erreur de clé. Le vrai message de SerpApi est rapporté.
+  - `isListingPage()` + `crawlListing()` : les pages de listes trouvées (3 au plus, 10 s au plus) sont fouillées par le moteur. Il prend d'abord les offres JobPosting, sinon les liens d'offres du site. Il garde le mot-clé et ses synonymes et écarte les offres expirées.
+  - `searchSocial()` : si la récolte reste maigre (moins de 8 offres), une requête Google sur `linkedin.com/jobs/view`, `linkedin.com/posts` et `facebook.com`. Seules les publications de recrutement sont gardées, pas les noms de pages ou de groupes.
+  - `notAnOffer()` : fiches métier, guides et articles « salaire » écartés.
+  - `SEED_SITES` : chaque pays d'Afrique a maintenant au moins un site de départ (alertejob.org, agrégateur repéré chez simoon-cv, ainsi que emploibenin.com, emploi.ci, jobkonect.ai, emploidakar.com, emploi.cm…). France : hellowork.com, taf4all.fr.
+  - `set_time_limit(90)` pendant une collecte.
+  - Page : « Recherche des offres sur Internet… » au lieu de « aucune offre » pendant la collecte.
+  - CV (`studio.download.js`) : recommandations à chaque téléchargement tant qu'un élément manque ; seuls les blocs remplis comptent. `ph-theme.css` : fenêtres du studio sombres et lisibles.
+- **Fonctionnement du moteur** (rappel) :
+  1. Une recherche affiche tout de suite les offres déjà en base pour le pays.
+  2. En arrière-plan, la collecte appelle d'abord Google Jobs (localisé).
+  3. Puis Google Search sur les sites du répertoire du pays. Une fois sur cinq, des sites nouveaux sont cherchés en excluant ceux déjà connus.
+  4. Les pages de listes trouvées sont fouillées.
+  5. Si la récolte est maigre, la collecte cherche sur LinkedIn et Facebook.
+  6. Chaque site qui rapporte des offres entre au répertoire du pays. Il devient actif à 2 offres et passe en pause s'il reste absent des résultats 3 fois de suite. La même recherche n'est pas refaite avant 12 h ; refaite ensuite, elle demande la page suivante de Google Jobs.
+- **Vérification sur le site local** (vraies requêtes SerpApi, Free Plan, environ 15 recherches utilisées) :
+  - France « infirmier » : 11 offres (Hôpital Cochin, Hays…) ;
+  - Bénin « comptable » : 15 offres (emploibenin.com fouillé) ;
+  - Togo « commercial » : 15 offres (TotalEnergies, JAXE…) ;
+  - Gabon « chauffeur » : 2 offres ;
+  - Niger sans mot-clé : 16 offres (alertejob.org).
+  - CV : la fenêtre revient au 2e téléchargement ; une formation vide reste signalée.
+- **Tests lancés** : `.\tools\dev\tests.ps1`. La collecte simulée enchaîne Google Jobs sans résultat, la page de liste fouillée, puis LinkedIn et Facebook. S'y ajoutent les tests des filtres et de la fenêtre du CV.
+- **Limite** : le Free Plan SerpApi donne 250 recherches par mois, et une collecte en utilise 2 ou 3. Au-delà, il faut une formule payante ou des clés supplémentaires (Administration › API).
+
+---
+
 ## 13/12/2026 — Offres d'emploi : description complète dans la fenêtre de l'offre
 
 - **Demande** : à l'ouverture d'une offre, le texte de la fenêtre est toujours tronqué.

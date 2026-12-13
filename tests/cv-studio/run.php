@@ -1915,6 +1915,8 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     ok(str_contains($as, 'DELAY = 1500') && str_contains($as, "saveCV(false, { silent: true") && str_contains($as, "'pagehide'"), 'enregistrement automatique : 1,5 s, silencieux, envoi au départ de la page');
     $dl = (string) file_get_contents($root . '/public/js/cv-studio/studio.download.js');
     ok(! str_contains($dl, "window.open(") && str_contains($dl, 'Studio.savedialog.show({ url: pub, published: true, printUrl: printUrl })') && str_contains($dl, 'urls.download') && ! preg_match('/innerHTML\s*=/', $dl), 'téléchargement : aucun nouvel onglet, fenêtre « CV publié ! » + PDF imprimé dans la page, contrôles serveur, aucun HTML injecté');
+    ok(! str_contains($dl, 'sessionStorage') && str_contains($dl, 'if (list.length) { showRecommendations(list); return; }') && str_contains($dl, 'function filled(item)'), 'recommandations avant téléchargement : à CHAQUE téléchargement tant qu\'il manque un élément ; un bloc vide ne compte pas');
+    ok(str_contains((string) file_get_contents($root . '/public/css/ph-theme.css'), 'html[data-theme="dark"] .cvai-dialog { background: #0b0b0d'), 'fenêtres du studio lisibles en mode sombre');
     $sd = (string) file_get_contents($root . '/public/js/cv-studio/studio.savedialog.js');
     ok(str_contains($sd, 'function printInPage(u)') && str_contains($sd, "'Télécharger en PDF'"), 'fenêtre : bouton « Télécharger en PDF » qui imprime dans un cadre caché');
     $scss = (string) file_get_contents($root . '/public/css/cv-studio.css');
@@ -2062,6 +2064,52 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     eq($E::detail(999999, 1), null, 'détail : offre inconnue → rien');
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
     ok(str_contains($page, "fetch(API + 'detail/' + o.id") && str_contains($page, 'function descHtml(t)'), 'fenêtre de l\'offre : texte complet demandé à l\'ouverture, paragraphes affichés');
+
+    // Moteur « tout pays » (13/12/2026) : Google Jobs localisé, « aucun résultat » qui n'arrête plus la collecte,
+    // pages de listes fouillées par le moteur lui-même, publications LinkedIn / Facebook.
+    ok($E::isListingPage("Offres d'emploi Comptable", 'https://candidat.francetravail.fr/offres/emploi/comptable') && $E::isListingPage('Emploi Comptabilité Île-de-France', 'https://www.welcometothejungle.com/fr/jobs'), 'page de liste reconnue (titre « Offres d\'emploi… », adresse sans identifiant)');
+    ok(! $E::isListingPage('Comptable (H/F) - Cotonou', 'https://www.emploibenin.com/offre-emploi-benin/comptable-hf-cotonou-12345'), 'offre précise : pas une page de liste');
+    ok($E::notAnOffer("Infirmier, infirmière : un métier d'avenir") && ! $E::notAnOffer('Formateur en comptabilité (H/F)'), 'fiche métier écartée ; une vraie offre de formateur (H/F) gardée');
+    \Illuminate\Support\Facades\DB::table('api_keys')->update(['daily_cap' => null, 'is_active' => 1]);
+    \Illuminate\Support\Facades\DB::table('api_usage_daily')->delete();
+    \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());
+    $seen = [];
+    \Illuminate\Support\Facades\Http::fake(function ($req) use (&$seen) {
+        $u = urldecode((string) $req->url());
+        $seen[] = $u;
+        if (str_contains($u, 'openrouter')) {
+            return \Illuminate\Support\Facades\Http::response(['choices' => [['message' => ['content' => '{"synonyms":[]}']]]]);
+        }
+        if (str_contains($u, 'engine=google_jobs')) {
+            return \Illuminate\Support\Facades\Http::response(['error' => "Google hasn't returned any results for this query."]);
+        }
+        if (str_contains($u, 'site:linkedin.com')) {
+            return \Illuminate\Support\Facades\Http::response(['organic_results' => [
+                ['title' => 'Clinique Biasa recrute un infirmier diplômé | LinkedIn', 'link' => 'https://www.linkedin.com/posts/clinique-biasa-123', 'snippet' => 'Poste à Lomé.'],
+                ['title' => 'JOB INFO | Facebook', 'link' => 'https://www.facebook.com/jobinfo.tg'],
+            ]]);
+        }
+
+        return \Illuminate\Support\Facades\Http::response(['organic_results' => [
+            ['title' => "Offres d'emploi Infirmier - Togo Emploi", 'link' => 'https://togoemploi.test/emplois', 'snippet' => '12 offres'],
+            ['title' => "Infirmier : un métier d'avenir", 'link' => 'https://sante.test/article-infirmier-metier-avenir-2026'],
+        ]]);
+    });
+    $listing = '<html><head><script type="application/ld+json">[{"@type":"JobPosting","title":"Infirmier de nuit H/F","url":"/offre/501","validThrough":"' . date('Y-m-d', time() + 30 * 86400) . '","hiringOrganization":{"name":"CHU Lomé"},"description":"Soins de nuit."},'
+        . '{"@type":"JobPosting","title":"Infirmier remplaçant","url":"/offre/502","validThrough":"2020-01-01"},{"@type":"JobPosting","title":"Chauffeur livreur","url":"/offre/503"}]</script></head><body></body></html>';
+    $GLOBALS['JOBS_HTTP_STUB'] = fn ($u) => ['body' => str_contains($u, 'togoemploi.test/emplois') ? $listing : '', 'final_url' => $u, 'error' => ''];
+    $tg = $E::collect('infirmier', '', 'TG', true);
+    unset($GLOBALS['JOBS_HTTP_STUB']);
+    \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory());   // simulation retirée : les groupes suivants posent la leur
+    $tgTitles = \Illuminate\Support\Facades\DB::table('job_offers')->where('pays', 'TG')->pluck('titre')->all();
+    $jobsUrl = (string) (array_values(array_filter($seen, fn ($u) => str_contains($u, 'google_jobs')))[0] ?? '');
+    ok(str_contains($jobsUrl, 'location=Togo') && str_contains($jobsUrl, 'gl=tg'), 'Google Jobs cherche DANS le pays choisi (paramètre location)');
+    ok($tg['called'] && in_array('Infirmier de nuit H/F', $tgTitles, true), 'Google Jobs sans résultat : la collecte continue ; la page de liste est fouillée et l\'offre en est tirée');
+    ok(! in_array('Infirmier remplaçant', $tgTitles, true) && ! in_array('Chauffeur livreur', $tgTitles, true) && ! array_filter($tgTitles, fn ($t) => str_contains($t, 'avenir') || str_starts_with($t, 'Offres d')), 'fouille : offre expirée, autre métier, fiche métier et page de liste écartées');
+    ok(in_array('Clinique Biasa recrute un infirmier diplômé', $tgTitles, true) && ! in_array('JOB INFO', $tgTitles, true), 'LinkedIn / Facebook : publication de recrutement gardée, simple nom de page écarté');
+    eq((string) \Illuminate\Support\Facades\DB::table('job_offers')->where('titre', 'Infirmier de nuit H/F')->value('employeur'), 'CHU Lomé', 'offre fouillée : employeur et lien repris de la page du site');
+    ok(\Illuminate\Support\Facades\DB::table('job_sites')->where(['domain' => 'alertejob.org', 'pays' => 'TG'])->exists(), 'répertoire du Togo amorcé (alertejob.org, agrégateur d\'Afrique francophone)');
+    ok(str_contains($page, 'S.collecting') && str_contains($page, 'Recherche des offres sur Internet'), 'page : « recherche en cours » au lieu de « aucune offre » pendant la collecte');
 });
 
 group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
