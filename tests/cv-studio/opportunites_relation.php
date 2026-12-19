@@ -172,8 +172,8 @@ group('Détecteur d\'opportunités — alertes, recruteurs, WhatsApp, administra
     ok(LectureMessage::traiter((int) $w4['id'], false)['motif'] === 'trop_court', 'pré-filtre : texte trop court ignoré avec son motif');
 
     // état de la liaison
-    WhatsApp::majEtat(['etat' => 'qr', 'qr' => 'QR-DE-TEST', 'expire_dans' => 20]);
-    ok(WhatsApp::etat()->etat === 'qr' && WhatsApp::etat()->qr_courant === 'QR-DE-TEST', 'état : code QR en attente');
+    WhatsApp::majEtat(['etat' => 'qr', 'qr_image' => 'data:image/png;base64,QUJD', 'expire_dans' => 20]);
+    ok(WhatsApp::etat()->etat === 'qr' && WhatsApp::etat()->qr_courant === 'data:image/png;base64,QUJD', 'état : code QR en attente (image PNG du pont)');
     WhatsApp::majEtat(['etat' => 'connecte', 'numero' => '+22997000077']);
     $e = WhatsApp::etat();
     ok($e->etat === 'connecte' && $e->qr_courant === null && $e->numero_masque === '+229 ·· ·· ·· 77', 'connecté : QR effacé, numéro masqué');

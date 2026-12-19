@@ -104,10 +104,13 @@ try {
         max(0, $nb_tentatives_modification)
     ]);
 
+    $nouvelId = (int)$pdo->lastInsertId();
+    \App\Services\Billing\PlanDroits::enregistrer($pdo, $nouvelId, $input);   // droits du plan (D-047)
+
     jsonOut([
         'success' => true,
         'message' => 'Abonnement créé avec succès.',
-        'id'      => (int)$pdo->lastInsertId()
+        'id'      => $nouvelId
     ], 201);
 
 } catch (Exception $e) {

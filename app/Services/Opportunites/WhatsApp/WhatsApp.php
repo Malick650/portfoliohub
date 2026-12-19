@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Schema;
  */
 final class WhatsApp
 {
-    public const SECRETS = ['pont_secret', 'cloud_jeton_verification', 'cloud_secret_app'];
+    public const SECRETS = ['pont_secret', 'cloud_jeton_verification', 'cloud_secret_app', 'cloud_jeton_acces'];
 
     public static function pret(): bool
     {
@@ -106,6 +106,25 @@ final class WhatsApp
         return $e;
     }
 
+    /** Commande en attente pour le pont (« deconnecter »), lue et effacée à son prochain battement. */
+    public static function commandePont(?string $nouvelle = null): ?string
+    {
+        if (! SiteConfig::ready()) {
+            return null;
+        }
+        if ($nouvelle !== null) {
+            SiteConfig::set('opportunites.whatsapp_commande', $nouvelle);
+
+            return $nouvelle;
+        }
+        $c = (string) (SiteConfig::get('opportunites.whatsapp_commande') ?? '');
+        if ($c !== '') {
+            SiteConfig::set('opportunites.whatsapp_commande', '');
+        }
+
+        return $c !== '' ? $c : null;
+    }
+
     /** Mise à jour envoyée par le pont : qr, connecte, reconnexion, bloque, erreur, deconnecte, battement. */
     public static function majEtat(array $d): void
     {
@@ -120,8 +139,9 @@ final class WhatsApp
             $maj['erreur'] = $etat === 'erreur' || $etat === 'bloque' ? mb_substr(strip_tags((string) ($d['erreur'] ?? '')), 0, 255) : null;
         }
         if ($etat === 'qr') {
-            $qr = (string) ($d['qr'] ?? '');
-            $maj['qr_courant'] = strlen($qr) <= 2000 ? $qr : null;
+            // le pont envoie le code QR déjà dessiné (image PNG en base64) : rien d'autre n'est accepté ni affiché
+            $qr = (string) ($d['qr_image'] ?? '');
+            $maj['qr_courant'] = strlen($qr) <= 40000 && preg_match('#^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$#', $qr) ? $qr : null;
             $maj['qr_expire_le'] = now()->addSeconds(max(5, min(120, (int) ($d['expire_dans'] ?? 20))));
         } elseif ($etat !== '') {
             $maj['qr_courant'] = null;   // le QR est effacé dès qu'il ne sert plus
@@ -162,6 +182,15 @@ final class WhatsApp
         if (! $autorise) {
             return ['id' => $id, 'statut' => 'ignore'];
         }
+        if ($type !== 'texte') {
+            // le fichier n'est gardé que pour un expéditeur autorisé : stockage privé (storage/app), jamais dans public/
+            $binaire = isset($m['media_base64']) && is_string($m['media_base64']) ? base64_decode($m['media_base64'], true) : false;
+            $chemin = is_string($binaire) ? Medias::enregistrer($binaire, (string) ($m['mime'] ?? ''))
+                : (! empty($m['media_id']) ? Medias::depuisCloud((string) $m['media_id']) : null);
+            if ($chemin !== null) {
+                DB::table('whatsapp_messages')->where('id', $id)->update(['media_chemin' => $chemin, 'media_mime' => Medias::mime($chemin)]);
+            }
+        }
         DB::table('whatsapp_etat')->update(['dernier_message_le' => now()]);
         try {
             \App\Jobs\Opportunites\TacheMessageWhatsApp::dispatch($id)->onConnection(\App\Services\Opportunites\Orchestration\Chasse::CONNEXION)
@@ -198,7 +227,8 @@ final class WhatsApp
                     $out[] = ['wa_id' => 'cloud:' . (string) ($msg['id'] ?? ''), 'de' => (string) ($msg['from'] ?? ''),
                         'type' => $type === 'image' ? 'image' : ($type === 'document' ? 'document' : 'texte'),
                         'texte' => (string) ($msg['text']['body'] ?? ''), 'legende' => (string) ($msg['image']['caption'] ?? $msg['document']['caption'] ?? ''),
-                        'mime' => (string) ($msg['image']['mime_type'] ?? $msg['document']['mime_type'] ?? '')];
+                        'mime' => (string) ($msg['image']['mime_type'] ?? $msg['document']['mime_type'] ?? ''),
+                        'media_id' => (string) ($msg['image']['id'] ?? $msg['document']['id'] ?? '')];
                 }
             }
         }

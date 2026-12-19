@@ -61,6 +61,7 @@
 | D-044 | Détecteur d'opportunités, lot 4 : chaînes Telegram publiques lues gratuitement (t.me/s), X / Instagram / TikTok en exploration, éclaireur IA sans privilège | Offres d'emploi | Active |
 | D-045 | Détecteur d'opportunités, lot 5 : profil de recherche appris et modifiable (« Ce que je cherche »), classement personnel de « Pour vous » avec raisons et diversité | Offres d'emploi | Active |
 | D-046 | Détecteur d'opportunités, lot 6 : alertes groupées, dépôt d'offres sans compte, mise en relation anonyme, WhatsApp de l'administrateur (côté Laravel, passerelle Cloud), onglet « Détecteur » | Offres d'emploi | Active |
+| D-047 | Offres encore d'actualité seulement ; médias et pont QR WhatsApp ; sous-onglets du détecteur ; référentiel des intitulés ; « Mes outils » / « Aide » ; droits des plans d'abonnement (IA, lettres, traductions, offres) | Offres d'emploi, menu, abonnements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -400,6 +401,14 @@
 - **Recruteurs** : dépôt sans compte, protégé (CSRF, champ piège, 5 par IP et par jour), soumis au pipeline et à l'anti-arnaque ; lien privé haché valable 30 jours ; fiches anonymes ; contacts échangés seulement après acceptation du candidat ; un candidat peut se rendre invisible.
 - **WhatsApp** : le numéro de l'administrateur ne fait que recevoir (R9) : aucune réponse, aucun envoi ; expéditeurs autorisés stockés hachés ; signatures vérifiées (pont : HMAC + 127.0.0.1 ; Cloud : `X-Hub-Signature-256`) ; secrets chiffrés et jamais réaffichés.
 - **Écarts assumés** : pont Node par code QR (Baileys, non officiel, contraire aux conditions de WhatsApp) non livré ; lecture des images et PDF reportée ; `JobSearchEngine` conservé (recherche locale) ; seuls les onglets Tableau de bord, À vérifier et WhatsApp de l'administration sont faits.
+
+### D-047 — Corrections restantes du détecteur, menu « Mes outils », droits des plans
+- **Statut** : Active · **Origine** : demandes du 19/12/2026 (« corriger ce qui restait », barre du haut, plans d'abonnement) · **Source** : ✅ `Billing/PlanDroits.php`, `Middleware/PlanDroit.php`, `Administration/Sections.php`, `Classement/{Intitules,Tendances}.php`, `WhatsApp/Medias.php`, `whatsapp-pont/`, migrations `2026_12_19_000005`, `2026_12_19_000006`.
+- **Actualité** : une offre n'est montrée que si sa date limite n'est pas passée, ou, sans date limite, si elle a moins de `duree_vie_offre_jours` jours (60 par défaut, minimum 7) ; les anciennes passent à « expirée », rien n'est supprimé.
+- **WhatsApp** : médias acceptés seulement des expéditeurs autorisés, type lu dans les octets, 10 Mo ; pont QR livré mais **à n'utiliser qu'avec un numéro dédié** (bibliothèque non officielle) ; il ne fait que recevoir (R9).
+- **Intitulés** : référentiel semé, enrichi par apprentissage ; un métier nouveau ne devient actif qu'après validation de l'administrateur.
+- **Menu** : sur ordinateur, la barre latérale garde l'espace de travail et Paramètres ; le reste est dans « Mes outils » (barre du haut) ; téléphone inchangé.
+- **Plans** : droits par plan (null = illimité) : `ia_active`, `lettres_max`, `lettres_ia_mois`, `traductions_mois`, `prix_traduction`, `offres_temps_reel`, `offres_alertes` ; vérifiés côté serveur (`plan.droit`, avant la limite de débit), l'interface masque seulement ; une action mensuelle n'est comptée que si elle réussit ; plan échu = plan gratuit. À la migration, seuls les plans gratuits perdent la recherche en direct et les alertes ; tout le reste garde le comportement d'avant.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

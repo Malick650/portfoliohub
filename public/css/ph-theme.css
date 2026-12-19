@@ -396,3 +396,19 @@ html[data-theme="dark"] body.cv-editor-mode { --tb-bg: #000000; --tb-fg: #f4f4f5
 /* « Modifier » des listes de CV et de lettres en mode sombre : bouton bleu repérable (13/12/2026) */
 html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary { background: rgba(23, 61, 255, .16) !important; color: #9fb0ff !important; border-color: rgba(125, 147, 255, .55) !important; }
 html[data-theme="dark"] .cvl .cvl-act-edit.phb--primary:hover { background: rgba(23, 61, 255, .26) !important; color: #fff !important; }
+
+/* Liste des CV, affichage « Grille » (cvl-mode-tiles) en mode sombre (19/12/2026) : plus aucun fond blanc ni gris clair
+   (fond de la grille, feuille, lignes, boutons « Voir » et « … », carte « Nouveau CV »). */
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-grid { background: rgba(255, 255, 255, .035) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-media { background: #1d1d24 !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .10), 0 8px 22px rgba(0, 0, 0, .45) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-item:hover .cvl-media { box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 16px 34px rgba(0, 0, 0, .55) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-sheet-lines i { background: rgba(255, 255, 255, .12) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(1),
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-sheet-lines i:nth-child(5) { background: rgba(255, 255, 255, .22) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-act-more { background: rgba(24, 24, 30, .94) !important; border-color: rgba(255, 255, 255, .16) !important; color: #f4f4f5 !important; box-shadow: 0 2px 8px rgba(0, 0, 0, .5) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-act-view { background: rgba(24, 24, 30, .95) !important; color: #f4f4f5 !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-item:hover .cvl-actions, html[data-theme="dark"] body.cvl-mode-tiles .cvl-item:focus-within .cvl-actions { background: rgba(0, 0, 0, .45) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-item--new { background: transparent !important; border-color: rgba(125, 147, 255, .45) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-pay { border-color: rgba(125, 147, 255, .35) !important; }
+html[data-theme="dark"] .cvl-sheet-band { background: #2a2a33 !important; border-bottom-color: rgba(255, 255, 255, .08) !important; }
+html[data-theme="dark"] body.cvl-mode-tiles .cvl-avatar { border-color: #1d1d24 !important; }

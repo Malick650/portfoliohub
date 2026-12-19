@@ -24,6 +24,9 @@ final class ClassementPersonnel
 {
     public const MAX_CANDIDATS = 300;
 
+    /** @var array<string, array<int,float>> intitulés en hausse par pays, lus une fois par classement */
+    private static array $hausse = [];
+
     /**
      * @param  list<array<string,mixed>>  $offres  offres telles que l'interface les reçoit (id obligatoire)
      * @return list<array<string,mixed>>  les mêmes offres, triées, avec 'score' (0-100) et 'match' (raisons)
@@ -37,7 +40,8 @@ final class ClassementPersonnel
         $p = ProfilRecherche::charger($userId);
         $ids = array_map(fn ($o) => (int) $o['id'], $offres);
         $rows = DB::table('job_offers')->whereIn('id', $ids)->get(['id', 'titre', 'employeur', 'lieu', 'description', 'note', 'statut', 'canal', 'service',
-            'lien_source', 'date_limite', 'date_publication', 'created_at'])->keyBy('id');
+            'lien_source', 'date_limite', 'date_publication', 'created_at', ...(Tendances::pret() ? ['pays', 'intitule_id'] : [])])->keyBy('id');
+        self::$hausse = [];
         $actions = Schema::hasTable('job_user_actions') ? DB::table('job_user_actions')->whereIn('offer_id', $ids)
             ->selectRaw("offer_id, SUM(nb_clics) as clics, SUM(CASE WHEN statut = 'enregistre' THEN 1 ELSE 0 END) as sauv, "
                 . "SUM(CASE WHEN statut = 'postule' THEN 1 ELSE 0 END) as cand")->groupBy('offer_id')->get()->keyBy('offer_id') : collect();
@@ -206,8 +210,16 @@ final class ClassementPersonnel
             }
         }
 
-        // T : tendance de l'intitulé (référentiel des intitulés à venir) : neutre
+        // T : tendance de l'intitulé (§ 10 ter) : un métier en hausse dans le pays, seulement s'il correspond déjà au profil (jamais un métier sans rapport)
         $T = 0.0;
+        if ($metier !== null && isset($r->intitule_id, $r->pays) && $r->intitule_id !== null) {
+            $pays = (string) $r->pays;
+            self::$hausse[$pays] ??= Tendances::enHausse($pays);
+            $T = (float) (self::$hausse[$pays][(int) $r->intitule_id] ?? 0);
+            if ($T >= 0.5) {
+                $apports[] = [0.05 * $T, 'Métier qui recrute beaucoup en ce moment'];
+            }
+        }
 
         $pen = 0.0;
         if ((string) $r->statut === 'a_verifier') {

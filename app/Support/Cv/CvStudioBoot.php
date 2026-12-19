@@ -50,7 +50,8 @@ final class CvStudioBoot
                 'design' => (object) CvDesign::decode($cv['design_config'] ?? null),
             ],
             // L'assistant IA est proposé seulement s'il est configuré sur ce site (clé OpenRouter).
-            'ai' => ['enabled' => app(\App\Services\Ai\AiTextService::class)->isConfigured()],
+            'ai' => ['enabled' => app(\App\Services\Ai\AiTextService::class)->isConfigured()
+                && \App\Services\Billing\PlanDroits::pour(function_exists('auth') ? auth()->user() : null)['ia']],   // plan sans IA (D-047) : assistant masqué
             'templates' => self::templates($cvTemplates, $allowedIds, $base),
             'options' => self::options(),
         ];

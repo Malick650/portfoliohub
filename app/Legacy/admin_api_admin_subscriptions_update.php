@@ -105,6 +105,8 @@ try {
         $id
     ]);
 
+    \App\Services\Billing\PlanDroits::enregistrer($pdo, $id, $input);   // droits du plan (D-047)
+
     jsonOut(['success' => true, 'message' => 'Abonnement mis à jour avec succès.']);
 
 } catch (Exception $e) {

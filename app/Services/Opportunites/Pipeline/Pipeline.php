@@ -111,6 +111,11 @@ final class Pipeline
             'vue_le' => now(), 'ulid' => (string) Str::ulid(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         self::lier($chasseId, $id, $r->chercheur, true, $n['note']);
+        // référentiel des intitulés (§ 10 ter) : intitulé connu, ou titre observé pour apprendre les nouveaux métiers
+        try {
+            \App\Services\Opportunites\Classement\Intitules::classerOffre($id, $titre, $pays, $employeur, $r->url !== '' ? (string) parse_url($r->url, PHP_URL_HOST) : $r->canal);
+        } catch (\Throwable) {
+        }
 
         return ['valide' => true, 'motif' => '', 'offre_id' => $id, 'nouvelle' => true, 'note' => $n['note']];
     }

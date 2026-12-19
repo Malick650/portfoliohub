@@ -41,6 +41,10 @@ final class OpportunitesApprendre extends Command
         $this->info("Profils mis à jour (décroissance hebdomadaire) : $profils.");
         // alertes restées en attente (§ 12.1) : un message groupé dès que 6 h sont passées depuis le précédent
         $this->info('Messages d\'alertes regroupés : ' . \App\Services\Opportunites\Relation\Alertes::regrouperTout() . '.');
+        // référentiel des intitulés et métiers qui montent (§ 10 ter), sans appel externe
+        \App\Services\Opportunites\Classement\Intitules::rattraper();
+        $this->info('Nouveaux métiers détectés : ' . \App\Services\Opportunites\Classement\Intitules::apprendre()
+            . ' ; tendances calculées : ' . \App\Services\Opportunites\Classement\Tendances::calculer() . '.');
 
         return self::SUCCESS;
     }

@@ -32,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Comptes visiteurs (D-040) : ouverture sans inscription, limites, pages de connexion ouvertes aux visiteurs
             'visiteur' => \App\Http\Middleware\StartVisitor::class,
             'visiteur.limites' => \App\Http\Middleware\VisitorLimits::class,
+            'plan.droit' => \App\Http\Middleware\PlanDroit::class,   // droits du plan d'abonnement (D-047)
             'guest' => \App\Http\Middleware\RedirectIfRealUser::class,
         ]);
 
@@ -40,6 +41,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Laravel range « auth » avant les middlewares sans priorité : « visiteur » doit passer juste avant lui (D-040).
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\StartVisitor::class);
+        // droits du plan (D-047) : après l'authentification, AVANT la limite de débit (un refus du plan ne consomme pas la limite)
+        $middleware->appendToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\PlanDroit::class);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

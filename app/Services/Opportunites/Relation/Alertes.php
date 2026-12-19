@@ -41,6 +41,9 @@ final class Alertes
         $users = [];
         foreach (array_slice(array_unique(array_map('intval', $offreIds)), 0, 200) as $id) {
             foreach (Correspondance::pourOffre($id, 'alertes') as $m) {
+                if (! \App\Services\Billing\PlanDroits::alertesPermises((int) $m['user_id'])) {
+                    continue;   // plan sans alertes (D-047)
+                }
                 $n += DB::table('alertes_envoyees')->insertOrIgnore(['user_id' => $m['user_id'], 'offre_id' => $id, 'note' => $m['note'], 'created_at' => now()]);
                 $users[$m['user_id']] = true;
             }

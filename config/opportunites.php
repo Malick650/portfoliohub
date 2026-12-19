@@ -19,6 +19,11 @@ return [
     'visiteur_recherches_ip_jour' => 30,
     'paliers_max' => 4,
     'note_minimale_affichage' => 35,
+    // offre sans date limite : affichée tant que sa date de publication (ou d'enregistrement) a moins de N jours, puis expirée
+    'duree_vie_offre_jours' => 60,
+    // pont WhatsApp par code QR : adresses (séparées par des virgules) d'où il peut appeler /interne/whatsapp/*, en plus de 127.0.0.1
+    'whatsapp_pont_ips' => '',
+    'whatsapp_pays_defaut' => '',
     'solde_relecture_minutes' => 60,      // solde SerpApi relu au plus une fois par heure et par clé
     'cache_requetes_heures' => 24,
     'historique_max_par_utilisateur' => 200,

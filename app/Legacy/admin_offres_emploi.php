@@ -66,6 +66,15 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <title>Offres d'emploi &mdash; <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
 <?php adminCSS(); ?>
 <style>
+/* sous-onglets du détecteur (§ 14.1) */
+.det-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.det-form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.det-form input{min-width:160px;flex:1;max-width:320px}
+.det-form input,.det-table input{background:transparent;color:inherit;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit}
+.det-table-wrap{overflow-x:auto;margin-top:8px}
+.det-table{width:100%;border-collapse:collapse;font-size:13px}
+.det-table th,.det-table td{text-align:left;padding:7px 8px;border-top:1px solid var(--border);vertical-align:top}
+.det-table th{font-weight:600;color:var(--text-2);white-space:nowrap}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card-title{font-family:var(--font-display);font-size:16px;font-style:italic;color:var(--text)}
@@ -354,8 +363,18 @@ if (location.hash === '#detecteur') switchTab('detecteur');
 // ── Onglet Détecteur (lot 6) : rendu côté navigateur, textes échappés, aucune valeur secrète reçue ──
 function detEsc(s){ return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 const DET_ETATS = {deconnecte:'Déconnecté', qr:'En attente du scan du code QR', connecte:'Connecté', reconnexion:'Reconnexion…', bloque:'Bloqué par WhatsApp', erreur:'Erreur'};
-const DET_SECRETS = {pont_secret:'Secret du pont (code QR)', cloud_jeton_verification:'Jeton de vérification du webhook Cloud', cloud_secret_app:'Secret de l\u2019application Meta (Cloud)'};
+const DET_SECRETS = {pont_secret:'Secret du pont (code QR)', cloud_jeton_verification:'Jeton de vérification du webhook Cloud', cloud_secret_app:'Secret de l\u2019application Meta (Cloud)', cloud_jeton_acces:'Jeton d\u2019acc\u00e8s Cloud (t\u00e9l\u00e9chargement des images et PDF)'};
+// sous-onglets (§ 14.1) : « accueil » = tableau de bord, à vérifier et WhatsApp ; les autres sont rendus par detSection()
+var DET_VUE = 'accueil', DET_FILTRES = {};
+var DET_VUES = [['accueil','Tableau de bord'],['cles','Clés API'],['reglages','Réglages'],['sources','Sources'],['formules','Formules'],['chercheurs','Chercheurs'],['chasses','Chasses'],['eclaireur','Éclaireur'],['catalogue','Catalogue']];
+function detNav(){
+  return '<div class="det-nav" role="tablist" aria-label="Sections du détecteur">' + DET_VUES.map(function(v){
+    return '<button type="button" role="tab" aria-selected="' + (v[0] === DET_VUE) + '" class="tab-btn' + (v[0] === DET_VUE ? ' active' : '') + '" onclick="detVue(\'' + v[0] + '\')">' + v[1] + '</button>';
+  }).join('') + '</div>';
+}
+function detVue(v){ DET_VUE = v; DET_FILTRES = {}; detCharger(); }
 async function detCharger(){
+  if (DET_VUE !== 'accueil') return detSection();
   const j = await post('detecteur', {});
   const el = document.getElementById('detBody');
   if (!j || !j.success) { el.innerHTML = '<div class="card"><div class="card-sub">' + detEsc((j && j.message) || 'Chargement impossible.') + '</div></div>'; return; }
@@ -375,7 +394,8 @@ async function detCharger(){
     h += '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">WhatsApp de l\u2019administrateur</div><div class="card-sub">Un numéro dédié qui reçoit seulement les offres que vous y transférez : aucune réponse, aucun envoi, aucun groupe lu.</div></div></div>'
       + '<p><b>' + detEsc(DET_ETATS[w.etat] || w.etat) + '</b>' + (w.numero ? ' · ' + detEsc(w.numero) : '') + (w.dernier_message_le ? ' · dernier message ' + detEsc(w.dernier_message_le) : '') + '</p>'
       + (w.erreur ? '<p style="color:#b42318">' + detEsc(w.erreur) + '</p>' : '')
-      + '<p>Passerelle : <label><input type="radio" name="detPas" value="qr"' + (w.passerelle === 'qr' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"> code QR (pont à installer)</label> '
+      + (w.qr && /^data:image\/png;base64,[A-Za-z0-9+\/]+={0,2}$/.test(w.qr) ? '<div style="margin:10px 0"><img src="' + w.qr + '" alt="Code QR à scanner avec WhatsApp" width="240" height="240" style="background:#fff;padding:8px;border-radius:8px"><div class="card-sub">Sur le téléphone : WhatsApp → Appareils connectés → Connecter un appareil, puis scanner ce code (il change toutes les 20 secondes).</div></div>' : '')
+      + '<p>Passerelle : <label><input type="radio" name="detPas" value="qr"' + (w.passerelle === 'qr' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"> code QR (pont <code>whatsapp-pont/</code>)</label> '
       + '<label><input type="radio" name="detPas" value="cloud"' + (w.passerelle === 'cloud' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"> API officielle WhatsApp Cloud</label></p>'
       + (w.passerelle === 'cloud' ? '<p class="card-sub">Adresse du webhook à déclarer chez Meta : <code>' + detEsc(w.webhook) + '</code></p>' : '')
       + Object.keys(DET_SECRETS).map(function(k){ return '<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="min-width:280px">' + DET_SECRETS[k] + ' : ' + (w.secrets[k] ? 'défini' : 'non défini') + '</span>'
@@ -390,7 +410,52 @@ async function detCharger(){
           + (m.statut === 'traite' ? ' · ' + m.offres_creees + ' créée(s), ' + m.offres_fusionnees + ' fusionnée(s), ' + m.offres_a_verifier + ' à vérifier' : '') + '</div>'; }).join('') : '<div class="card-sub">Aucun message reçu.</div>')
       + '</div>';
   }
-  el.innerHTML = h;
+  el.innerHTML = detNav() + h;
+}
+async function detSection(){
+  const el = document.getElementById('detBody');
+  const j = await post('detSection', {nom: DET_VUE, filtres: JSON.stringify(DET_FILTRES)});
+  if (!j || !j.success) { el.innerHTML = detNav() + '<div class="card"><div class="card-sub">' + detEsc((j && j.message) || 'Chargement impossible.') + '</div></div>'; return; }
+  const s = j.section;
+  window.DET_LIGNES = s.lignes;
+  let h = '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">' + detEsc(s.titre) + '</div><div class="card-sub">' + detEsc(s.aide) + '</div></div></div>';
+  (s.liens || []).forEach(function(l){ h += '<p><a class="btn-main" href="' + detEsc(BASE_PATH + l.url) + '">' + detEsc(l.libelle) + '</a></p>'; });
+  if (s.filtres) {
+    h += '<div class="det-form">' + s.filtres.map(function(k){ return '<input type="text" id="detF-' + k + '" placeholder="' + detEsc(k) + '" value="' + detEsc(DET_FILTRES[k] || '') + '" maxlength="20">'; }).join('')
+      + '<button type="button" class="tab-btn" onclick="detFiltrer()">Filtrer</button></div>';
+  }
+  if (s.formulaire) {
+    h += '<div class="det-form">' + s.formulaire.champs.map(function(c){ return '<input type="text" id="detA-' + c[0] + '" placeholder="' + detEsc(c[1]) + '" title="' + detEsc(c[1]) + '">'; }).join('')
+      + '<button type="button" class="btn-main" onclick="detAjouter()">' + detEsc(s.formulaire.bouton) + '</button></div>';
+  }
+  h += '<div class="det-table-wrap"><table class="det-table"><thead><tr>' + s.colonnes.map(function(c){ return '<th>' + detEsc(c[1]) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  if (!s.lignes.length) h += '<tr><td colspan="' + (s.colonnes.length + 1) + '" class="card-sub">Rien à afficher pour le moment.</td></tr>';
+  s.lignes.forEach(function(l, i){
+    h += '<tr>' + s.colonnes.map(function(c){
+      if (c[0] === 'valeur' && l._modifiable) return '<td><input type="text" id="detR-' + i + '" value="' + detEsc(l.valeur) + '" style="width:120px"> <button type="button" class="tab-btn" onclick="detReglage(' + i + ')">Enregistrer</button></td>';
+      return '<td>' + detEsc(l[c[0]]) + '</td>';
+    }).join('') + '<td style="white-space:nowrap">' + (l._actions || []).map(function(a, k){
+      if (a.demande) return Object.keys(a.demande).map(function(d){ return '<input type="text" id="detD-' + i + '-' + d + '" placeholder="' + detEsc(a.demande[d]) + '" title="' + detEsc(a.demande[d]) + '" style="width:130px">'; }).join(' ') + ' <button type="button" class="tab-btn" onclick="detLigne(' + i + ',' + k + ')">' + detEsc(a.libelle) + '</button>';
+      return '<button type="button" class="tab-btn" onclick="detLigne(' + i + ',' + k + ')">' + detEsc(a.libelle) + '</button>';
+    }).join(' ') + '</td></tr>';
+  });
+  el.innerHTML = detNav() + h + '</tbody></table></div></div>';
+}
+async function detAgir(quoi, params){ const j = await post('detAgir', {quoi: quoi, params: JSON.stringify(params)}); showToast(j.message, j.success ? 'success' : 'error'); detCharger(); }
+function detLigne(i, k){
+  const a = DET_LIGNES[i]._actions[k], p = Object.assign({}, a);
+  delete p.action; delete p.libelle; delete p.demande;
+  if (a.demande) Object.keys(a.demande).forEach(function(d){ p[d] = document.getElementById('detD-' + i + '-' + d).value; });
+  detAgir(a.action, p);
+}
+function detReglage(i){ detAgir('reglage', {cle: DET_LIGNES[i].cle, valeur: document.getElementById('detR-' + i).value}); }
+function detFiltrer(){ DET_FILTRES = {}; document.querySelectorAll('[id^="detF-"]').forEach(function(x){ if (x.value.trim()) DET_FILTRES[x.id.slice(5)] = x.value.trim(); }); detSection(); }
+function detAjouter(){
+  const p = {}; let action = '';
+  document.querySelectorAll('[id^="detA-"]').forEach(function(x){ p[x.id.slice(5)] = x.value.trim(); });
+  const actions = {sources:'sourceAjouter', formules:'formuleAjouter', catalogue:'catalogueReclasser'};
+  action = actions[DET_VUE] || '';
+  if (action) detAgir(action, p);
 }
 async function detAction(action, data){ const j = await post(action, data); showToast(j.message, j.success ? 'success' : 'error'); detCharger(); return j; }
 function detDecider(id, decision){ detAction('aVerifier', {id:id, decision:decision}); }

@@ -63,6 +63,12 @@ final class CvFileText
         return html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
     }
 
+    /** Texte d'un PDF déjà sur le disque (pdftotext si disponible, sinon lecture des flux) ; sert aussi aux PDF reçus par WhatsApp. */
+    public static function pdfTexte(string $path): string
+    {
+        return self::pdf($path);
+    }
+
     private static function pdf(string $path): string
     {
         $disabled = array_map('trim', explode(',', (string) ini_get('disable_functions')));

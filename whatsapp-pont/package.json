@@ -1,0 +1,15 @@
+{
+  "name": "portfoliohub-whatsapp-pont",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pont WhatsApp par code QR du détecteur d'opportunités : reçoit seulement, n'envoie jamais rien (spécification § 12.3).",
+  "type": "module",
+  "main": "pont.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node pont.js" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "pino": "^9.5.0",
+    "qrcode": "^1.5.4"
+  }
+}

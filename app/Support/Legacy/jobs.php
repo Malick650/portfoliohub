@@ -1404,7 +1404,11 @@ function jobsExpireOld(PDO $pdo): int
 {
     $st = $pdo->prepare("UPDATE job_offers SET statut = 'expire' WHERE statut = 'actif' AND date_limite IS NOT NULL AND date_limite < CURDATE()");
     $st->execute();
-    return $st->rowCount();
+    $n = $st->rowCount();
+    // sans date limite : expirée après « duree_vie_offre_jours » jours (demande du 19/12/2026)
+    $st = $pdo->prepare("UPDATE job_offers SET statut = 'expire' WHERE statut = 'actif' AND date_limite IS NULL AND COALESCE(date_publication, DATE(created_at)) < ?");
+    $st->execute([\App\Services\Jobs\JobSearchEngine::limiteActualite()]);
+    return $n + $st->rowCount();
 }
 
 
