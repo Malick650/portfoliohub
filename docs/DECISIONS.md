@@ -58,6 +58,7 @@
 | D-041 | Détecteur d'opportunités : chasses en file d'attente, budget par clé et par chasse, apprentissage, historique des recherches des comptes inscrits ; prêt pour plusieurs serveurs | Offres d'emploi | Active |
 | D-042 | Détecteur d'opportunités, lot 2 : sites d'emploi lus gratuitement (robots.txt respecté, jamais contourné), sources découvertes et promues, Google Jobs page suivante | Offres d'emploi | Active |
 | D-043 | Détecteur d'opportunités, lot 3 : groupes Facebook appris (F3 en priorité), mots déclencheurs appris par pays, entreprises LinkedIn, IA par lot pour les publications, anti-arnaque complet | Offres d'emploi | Active |
+| D-044 | Détecteur d'opportunités, lot 4 : chaînes Telegram publiques lues gratuitement (t.me/s), X / Instagram / TikTok en exploration, éclaireur IA sans privilège | Offres d'emploi | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -379,6 +380,11 @@
 - **IA** : uniquement pour les publications de réseaux sans poste ni employeur, par lots de 10, dans la file, dans la limite `ia_par_chasse` ; la réponse est validée champ par champ et rien n'est inventé.
 - **Anti-arnaque** : signaux de la spécification au complet (argent, pyramide, Mobile Money, salaire trop beau sans qualification, majuscules et émojis, WhatsApp étranger seul, source peu fiable, employeur retrouvé ailleurs) ; seuils et mots dans `config/opportunites.php`.
 - **Écarts assumés** : le bonus LinkedIn « niveau d'expérience du profil » attend le profil de recherche (lot 5) ; les entreprises LinkedIn sont gardées comme sources observées (canal linkedin) en attendant la recherche de leur site par la découverte Google.
+### D-044 — Détecteur d'opportunités (lot 4 : Telegram, autres réseaux, éclaireur)
+- **Statut** : Active · **Origine** : « Lance le lot 4 » (19/12/2026), spécification § 7.3, § 7.4, § 8.2, § 7.9.8 · **Source** : ✅ `Chercheurs/Telegram/LectureTelegram.php`, `Eclaireur/Eclaireur.php`, `Jobs/TacheEclaireur.php`, `Chercheurs/ReseauSecondaire.php`.
+- **Décision** : les chaînes Telegram publiques sont lues gratuitement par leur page `t.me/s/<nom>` à chaque chasse (robots.txt respecté, aucune connexion, R5). X, Instagram et TikTok restent en exploration et s'arrêtent 30 jours dans un pays où ils ne donnent rien après 10 requêtes.
+- **Éclaireur** : seulement dans une chasse (R1), en tâche séparée, sur le budget d'IA de la chasse ; si le pays × service a moins de 10 sources actives (une fois par semaine au plus) ou tous les 30 jours. Ses propositions n'ont aucun privilège : observées, puis relues gratuitement (sites, chaînes) ou confirmées par un vrai résultat Google (groupes, pages, comptes).
+- **Écart assumé** : pas de requête Google payante pour vérifier les groupes et pages proposés (§ 8.2 étape 2) : ils attendent d'apparaître dans les résultats des chasses, sans coût.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

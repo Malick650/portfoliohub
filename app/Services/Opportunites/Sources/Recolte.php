@@ -236,7 +236,7 @@ final class Recolte
      * @param  list<int>  $ids
      * @return list<int> observations à vérifier par une lecture gratuite
      */
-    public static function reserverVerifications(array $ids, int $chasseId): array
+    public static function reserverVerifications(array $ids, int $chasseId, bool $toujoursVerifier = false): array
     {
         $garder = [];
         foreach (array_unique($ids) as $id) {
@@ -244,7 +244,8 @@ final class Recolte
             if (! $o) {
                 continue;
             }
-            if (in_array($o->canal, self::RESEAUX, true)) {
+            // proposition de l'éclaireur : aucun privilège, même une chaîne Telegram est relue avant usage (§ 8.2)
+            if (! $toujoursVerifier && in_array($o->canal, self::RESEAUX, true)) {
                 self::promouvoir((int) $id);   // le résultat Google avec son mot déclencheur tient lieu de vérification
                 continue;
             }

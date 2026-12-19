@@ -55,6 +55,11 @@ final class TacheChasse implements ShouldQueue
                 Chasse::canal($this->chasseId, TacheLectures::CLE, false);
                 TacheLectures::dispatch($this->chasseId)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
             }
+            // éclaireur (§ 8.2) : tâche à part, la chasse ne l'attend pas ; passage noté tout de suite (un seul serveur le lance)
+            if (\App\Services\Opportunites\Eclaireur\Eclaireur::doitTourner($c)) {
+                \App\Services\Opportunites\Eclaireur\Eclaireur::noterPassage($c);
+                TacheEclaireur::dispatch($this->chasseId)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
+            }
             if ($plan === [] && ! $lectures) {
                 Chasse::terminer($this->chasseId, 'rien_a_faire');
 

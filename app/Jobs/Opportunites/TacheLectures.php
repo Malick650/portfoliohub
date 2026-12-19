@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs\Opportunites;
 
 use App\Services\Opportunites\Chercheurs\SitesWeb\Ats;
+use App\Services\Opportunites\Chercheurs\Telegram\LectureTelegram;
 use App\Services\Opportunites\Chercheurs\SitesWeb\LectureDirecte;
 use App\Services\Opportunites\Chercheurs\SitesWeb\ReliefWeb;
 use App\Services\Opportunites\Noyau\Contexte;
@@ -22,7 +23,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Lectures gratuites d'une chasse (spécification § 7.5 modules 1 à 4) : sites lus directement, ATS publics, ReliefWeb.
+ * Lectures gratuites d'une chasse (spécification § 7.3, § 7.5 modules 1 à 4) : chaînes Telegram publiques (t.me/s), sites lus directement,
+ * ATS publics, ReliefWeb.
  * Aucun appel payant. Plus le répertoire grandit, plus une chasse trouve sans rien dépenser.
  * Chaque page lue nourrit la récolte des sources (§ 7.9) ; chaque source lue apprend (rendement, pause, motif des liens).
  */
@@ -43,7 +45,7 @@ final class TacheLectures implements ShouldQueue
     /** Y a-t-il quelque chose à lire gratuitement pour ce contexte ? */
     public static function aFaire(Contexte $c): bool
     {
-        return Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c);
+        return Repertoire::telegram($c, 1) !== [] || Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c);
     }
 
     public function handle(): void
@@ -66,6 +68,21 @@ final class TacheLectures implements ShouldQueue
         $c = Contexte::depuisTableau(json_decode((string) $ch->contexte, true) ?: []);
         $fin = microtime(true) + max(5, Reglages::entier('lecture_duree_max_s'));
         $aVerifier = [];
+
+        // 0. chaînes Telegram publiques (t.me/s/<nom>) : les actives d'abord, puis les candidates (actives après 2 offres valides)
+        foreach (Repertoire::telegram($c, Reglages::entier('telegram_max_canaux')) as $s) {
+            if (microtime(true) > $fin || Chasse::doitSArreter($this->chasseId)) {
+                break;
+            }
+            $lu = LectureTelegram::lire((string) $s->identifiant, $c);
+            if ($lu === null || ! empty($lu['bloque'])) {
+                Repertoire::apresPassage((int) $s->id, 0, 0);
+                continue;
+            }
+            $aVerifier = array_merge($aVerifier, Recolte::depuisPage(LectureTelegram::url((string) $s->identifiant), $lu['liens'], $c, $this->chasseId));
+            [$valides, , $arnaque] = $this->traiter($lu['resultats'], $c);
+            Repertoire::apresPassage((int) $s->id, count($lu['resultats']), $valides, $arnaque);
+        }
 
         // 1. sites lus directement
         foreach (Repertoire::aLire($c, Reglages::entier('lecture_directe_max')) as $s) {

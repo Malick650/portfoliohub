@@ -2455,6 +2455,7 @@ group('Comptes visiteurs : utiliser le site sans compte (D-040, 13/12/2026)', fu
 require __DIR__ . '/opportunites.php';
 require __DIR__ . '/opportunites_sites.php';
 require __DIR__ . '/opportunites_reseaux.php';
+require __DIR__ . '/opportunites_telegram.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

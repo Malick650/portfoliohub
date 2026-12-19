@@ -114,6 +114,10 @@ final class Repertoire
         if (! $vide) {
             $maj['derniere_offre_le'] = now();
         }
+        // § 7.3 : une chaîne Telegram passe active après UNE lecture qui donne au moins 2 offres valides
+        if ($s->canal === 'telegram' && $s->statut === 'candidat' && $valides >= 2) {
+            $maj['statut'] = 'actif';
+        }
         if ($passages >= $seuil && in_array($s->statut, ['actif', 'candidat'], true)) {
             $maj['statut'] = 'pause';
             $maj['prochain_reexamen_le'] = now()->addDays(max(1, Reglages::entier('reexamen_jours')));
@@ -202,6 +206,19 @@ final class Repertoire
         return DB::table('sources')->where(['pays' => $c->pays, 'service' => $c->service, 'canal' => 'web'])
             ->whereIn('statut', ['actif', 'candidat'])->where('type', '!=', 'ats')
             ->where(fn ($q) => $q->where('lecture_directe', true)->orWhere('config_lecture', 'like', '%"url_liste"%'))
+            ->orderByRaw("CASE statut WHEN 'actif' THEN 0 ELSE 1 END")->orderByDesc('rendement')->orderByDesc('offres_valides')
+            ->limit($max)->get()->all();
+    }
+
+    /** Chaînes Telegram du pays × service à lire (actives d'abord, par rendement). @return list<object> */
+    public static function telegram(Contexte $c, int $max): array
+    {
+        if (! self::disponible() || $max <= 0) {
+            return [];
+        }
+
+        return DB::table('sources')->where(['pays' => $c->pays, 'service' => $c->service, 'canal' => 'telegram'])
+            ->whereIn('statut', ['actif', 'candidat'])
             ->orderByRaw("CASE statut WHEN 'actif' THEN 0 ELSE 1 END")->orderByDesc('rendement')->orderByDesc('offres_valides')
             ->limit($max)->get()->all();
     }
