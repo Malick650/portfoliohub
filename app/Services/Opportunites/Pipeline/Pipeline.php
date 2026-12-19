@@ -39,7 +39,9 @@ final class Pipeline
         if ($titre === '' || mb_strlen($titre . ' ' . $texte) < 40) {
             return $non('trop_court');
         }
-        if (! empty($r->structure['ia_pas_offre']) || JobSearchEngine::isListingPage($titre, $r->url) || JobSearchEngine::notAnOffer($titre)) {
+        // « Offre d'emploi : comptable » (une annonce) n'est pas « Offres d'emploi comptable » (une page de liste) : le préfixe suivi de « : » est retiré pour ce contrôle
+        $titreListe = (string) preg_replace('/^\s*(offre|avis)\s+(d[\x27’]\s*emploi|de\s+recrutement|de\s+stage)\s*[:\-–—]\s*(?=\S)/iu', '', $titre);
+        if (! empty($r->structure['ia_pas_offre']) || JobSearchEngine::isListingPage($titreListe, $r->url) || JobSearchEngine::notAnOffer($titre)) {
             return $non('pas_une_offre');
         }
         // une page atteinte par un lien d'offre d'un site d'emploi connu (lecture directe) n'a pas besoin de mot déclencheur

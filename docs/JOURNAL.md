@@ -20,6 +20,19 @@
 
 ---
 
+## 19/12/2026 — Détecteur d'opportunités, lot 4 : Telegram lu gratuitement, X / Instagram / TikTok, éclaireur IA
+
+- **Demande** : « Lance le lot 4 » (étape 4 du plan § 15.2 de la spécification : Telegram, autres réseaux, éclaireur ; terminée quand le test d'acceptation 10 passe).
+- **Changements** :
+  - **chaînes Telegram lues gratuitement** (§ 7.3, `Chercheurs/Telegram/LectureTelegram`) : à chaque chasse, la page publique `t.me/s/<nom>` des chaînes du pays × service (6 au plus, les actives d'abord), lue par `LecteurWeb` (robots.txt respecté, aucune connexion) ; texte, date et lien de chaque message ; seuls les messages des 14 derniers jours (30 au palier 3 et plus) ; une chaîne candidate passe active après une lecture qui donne 2 offres valides ; les sites cités dans les messages sont récoltés. Vérifié sur la vraie page publique de Telegram : robots.txt l'autorise, les 20 messages sont lus avec leur date et leur lien ;
+  - **X, Instagram, TikTok** (§ 7.4) : rendement de départ 0,2 (essayés en exploration seulement) ; après 10 requêtes sans offre valide dans un pays × service, plus essayés dans ce pays pendant 30 jours ;
+  - **éclaireur** (§ 8.2, § 7.9.8, `Eclaireur/Eclaireur`, `Jobs/TacheEclaireur`) : tâche à part que la chasse n'attend pas ; un appel d'IA pris sur le budget d'IA de la chasse, seulement si le pays × service a moins de 10 sources actives (au plus une fois par semaine) ou tous les 30 jours ; les sources déjà confirmées servent d'exemples ; réponse validée (canal connu, adresse http(s) qui correspond au canal, pas d'agrégateur) ; propositions enregistrées comme observées, sans privilège : sites et chaînes relus gratuitement avant usage, groupes et pages en attente d'un vrai résultat Google ; une proposition rejetée n'est plus reproposée ; mots locaux proposés → formules Facebook (origine « ia ») ;
+  - pipeline : un titre « Offre d'emploi : comptable » (une annonce) n'est plus pris pour une page de liste (« Offres d'emploi comptable »).
+- **Fichiers** : créés : `app/Services/Opportunites/Chercheurs/Telegram/LectureTelegram.php`, `app/Services/Opportunites/Eclaireur/Eclaireur.php`, `app/Jobs/Opportunites/TacheEclaireur.php`, `tests/cv-studio/opportunites_telegram.php` ; modifiés : `config/opportunites.php`, `app/Jobs/Opportunites/{TacheLectures,TacheChasse}.php`, `app/Services/Opportunites/{Sources/Repertoire,Sources/Recolte,Chercheurs/ReseauSecondaire,Pipeline/Pipeline}.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-044 créée.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP **1697 / 0** (24 nouveaux tests du lot 4, dont le test d'acceptation 10 : une page `t.me/s` simulée donne des offres sans appel payant), JS 10/10. Site local (base `portfoliohub_local`, budgets payant et IA mis à 0) : recherche « logisticien » au Sénégal, chasse traitée sur tous les canaux, éclaireur lancé à part et arrêté sans appel faute de budget ; lecture réelle de la page publique `t.me/s/telegram`.
+- **Documentation mise à jour** : DECISIONS (D-044), ARCHITECTURE (§ 13), ETAT_ACTUEL (fonctionnalités, tests).
+- **Reste à faire / points d'attention** : la vérification payante des groupes et pages proposés par l'éclaireur (requête `site:` au plus 5 par passage, § 8.2 étape 2) n'est pas faite : ils attendent d'apparaître dans un vrai résultat Google (aucun coût). Lot suivant : apprentissage et profil de recherche (« Ce que je cherche », paliers, classement personnel).
 ## 19/12/2026 — Détecteur d'opportunités, lot 3 : Facebook et LinkedIn, IA des publications, anti-arnaque complet
 
 - **Demande** : « Lance le lot 3 » (étape 3 du plan § 15.2 de la spécification : Facebook et LinkedIn, extraction par IA, anti-arnaque complet ; terminée quand le test d'acceptation 9 passe).

@@ -24,6 +24,7 @@ return [
     'historique_max_par_utilisateur' => 200,
 
     // Lectures gratuites (§ 7.5, § 14.2) : lecture directe des sites, ATS, ReliefWeb, vérification des sources
+    'telegram_max_canaux' => 6,       // chaînes Telegram lues gratuitement par chasse (§ 7.3)
     'lecture_directe_max' => 12,         // sources web lues directement par chasse
     'lecture_offres_par_source' => 8,    // pages d'offres nouvelles lues par source et par chasse
     'lecture_delai_ms' => 1000,          // délai minimal entre deux lectures d'un même domaine
