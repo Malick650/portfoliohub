@@ -40,8 +40,15 @@ final class Pipeline
         if (JobSearchEngine::isListingPage($titre, $r->url) || JobSearchEngine::notAnOffer($titre)) {
             return $non('pas_une_offre');
         }
-        if (! $structuree && Services::signalMax($titre, $texte) < 30) {
+        // une page atteinte par un lien d'offre d'un site d'emploi connu (lecture directe) n'a pas besoin de mot déclencheur
+        if (! $structuree && empty($r->structure['lien_offre']) && Services::signalMax($titre, $texte) < 30) {
             return $non('signal');
+        }
+
+        // une source structurée qui situe l'offre dans un AUTRE pays : pas pour cette chasse (correction 5, rien n'est rangé d'office)
+        $paysAnnonce = trim((string) ($r->structure['pays_annonce'] ?? ''));
+        if ($paysAnnonce !== '' && ($code = JobSearchEngine::resolveCountry($paysAnnonce)) !== null && $code !== $c->pays) {
+            return $non('autre_pays');
         }
 
         // 2. extraction

@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jobs\Opportunites;
+
+use App\Services\Opportunites\Chercheurs\SitesWeb\Ats;
+use App\Services\Opportunites\Chercheurs\SitesWeb\LectureDirecte;
+use App\Services\Opportunites\Chercheurs\SitesWeb\ReliefWeb;
+use App\Services\Opportunites\Noyau\Contexte;
+use App\Services\Opportunites\Noyau\Reglages;
+use App\Services\Opportunites\Noyau\ResultatBrut;
+use App\Services\Opportunites\Orchestration\Chasse;
+use App\Services\Opportunites\Pipeline\Pipeline;
+use App\Services\Opportunites\Sources\Recolte;
+use App\Services\Opportunites\Sources\Repertoire;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Lectures gratuites d'une chasse (spécification § 7.5 modules 1 à 4) : sites lus directement, ATS publics, ReliefWeb.
+ * Aucun appel payant. Plus le répertoire grandit, plus une chasse trouve sans rien dépenser.
+ * Chaque page lue nourrit la récolte des sources (§ 7.9) ; chaque source lue apprend (rendement, pause, motif des liens).
+ */
+final class TacheLectures implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable;
+
+    public const CLE = 'lectures';
+
+    public int $tries = 1;
+
+    public int $timeout = 50;
+
+    public function __construct(public readonly int $chasseId)
+    {
+    }
+
+    /** Y a-t-il quelque chose à lire gratuitement pour ce contexte ? */
+    public static function aFaire(Contexte $c): bool
+    {
+        return Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c);
+    }
+
+    public function handle(): void
+    {
+        try {
+            $this->lire();
+        } catch (\Throwable $e) {
+            Log::error('Détecteur : lectures gratuites (chasse #' . $this->chasseId . ') : ' . $e->getMessage());
+        } finally {
+            Chasse::finTache($this->chasseId, self::CLE);
+        }
+    }
+
+    private function lire(): void
+    {
+        $ch = DB::table('chasses')->where('id', $this->chasseId)->first();
+        if (! $ch || Chasse::doitSArreter($this->chasseId)) {
+            return;
+        }
+        $c = Contexte::depuisTableau(json_decode((string) $ch->contexte, true) ?: []);
+        $fin = microtime(true) + max(5, Reglages::entier('lecture_duree_max_s'));
+        $aVerifier = [];
+
+        // 1. sites lus directement
+        foreach (Repertoire::aLire($c, Reglages::entier('lecture_directe_max')) as $s) {
+            if (microtime(true) > $fin || Chasse::doitSArreter($this->chasseId)) {
+                break;
+            }
+            $lu = LectureDirecte::lire($s, $c, Reglages::entier('lecture_offres_par_source'), $fin);
+            if ($lu === null) {
+                Repertoire::apresPassage((int) $s->id, 0, 0);   // ne répond pas : compte comme un passage vide
+                continue;
+            }
+            if (! empty($lu['bloque'])) {
+                Repertoire::bloquerLecture((int) $s->id);
+                continue;
+            }
+            if ($lu['inchange']) {
+                DB::table('sources')->where('id', $s->id)->update(['derniere_visite_le' => now()]);
+                continue;
+            }
+            $aVerifier = array_merge($aVerifier, Recolte::depuisPage((string) (Repertoire::config($s->config_lecture)['url_liste'] ?? ''), $lu['liens'], $c, $this->chasseId));
+            [$valides, $urls, $arnaque] = $this->traiter($lu['resultats'], $c);
+            Repertoire::apresPassage((int) $s->id, count($lu['resultats']), $valides, $arnaque);
+            if ($urls !== []) {
+                LectureDirecte::apprendreMotif((int) $s->id, $urls);
+            }
+        }
+
+        // 2. ATS publics
+        foreach (Repertoire::ats($c, Reglages::entier('ats_max_par_chasse')) as $s) {
+            if (microtime(true) > $fin || Chasse::doitSArreter($this->chasseId)) {
+                break;
+            }
+            $ats = (array) (Repertoire::config($s->config_lecture)['ats'] ?? []);
+            $res = Ats::lire((string) ($ats['type'] ?? ''), (string) ($ats['entreprise'] ?? ''), $c);
+            if ($res === null) {
+                Repertoire::apresPassage((int) $s->id, 0, 0);
+                continue;
+            }
+            [$valides, , $arnaque] = $this->traiter($res, $c);
+            Repertoire::apresPassage((int) $s->id, count($res), $valides, $arnaque);
+        }
+
+        // 3. ReliefWeb (ONG, ONU)
+        if (ReliefWeb::disponible($c) && microtime(true) < $fin && ! Chasse::doitSArreter($this->chasseId)) {
+            $this->traiter(ReliefWeb::lire($c) ?? [], $c);
+        }
+
+        foreach (array_chunk(Recolte::reserverVerifications($aVerifier, $this->chasseId), 5) as $lot) {
+            TacheVerificationSources::dispatch($this->chasseId, $lot)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
+        }
+    }
+
+    /**
+     * @param  list<ResultatBrut>  $resultats
+     * @return array{0:int, 1:list<string>, 2:int}  offres valides, adresses des offres valides, arnaque moyenne
+     */
+    private function traiter(array $resultats, Contexte $c): array
+    {
+        $valides = 0;
+        $urls = [];
+        $arnaque = 0;
+        $trouvees = 0;
+        foreach ($resultats as $r) {
+            if (Chasse::doitSArreter($this->chasseId)) {
+                break;
+            }
+            $p = Pipeline::traiter($r, $c, $this->chasseId);
+            $arnaque += $p['motif'] === 'arnaque' ? 100 : 0;
+            if (! $p['valide']) {
+                continue;
+            }
+            $valides++;
+            $trouvees++;
+            $urls[] = $r->url;
+        }
+        Chasse::compter($this->chasseId, $trouvees);
+
+        return [$valides, $urls, $resultats === [] ? 0 : (int) round($arnaque / count($resultats))];
+    }
+}

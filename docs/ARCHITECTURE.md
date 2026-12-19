@@ -365,6 +365,7 @@ Page des offres ─► GET /api/utilisateur/opportunites/chasse/{ulid} toutes le
 - **Dossiers** : `Noyau/` (contexte, réglages surchargeables par `site_config`, verrou, cache des réponses), `Budget/`, `Clients/`, `Services/` (Emploi, Stage, Bourse), `Chercheurs/`, `Orchestration/`, `Pipeline/`, `Apprentissage/` (dont `Historique`), `Recherche/`.
 - **Tables** : `chasses`, `chasse_offres`, `formules`, `stats_chercheurs`, `cache_requetes`, `api_usage_cles_jour`, `usage_utilisateur_jour`, `opportunites_verrous`, `recherches_historique`, `profils_recherche`, `actions_journal`, `jobs`, `failed_jobs` ; colonnes ajoutées à `job_offers` (service, canal, note, empreinte de contenu, ulid…).
 - **Plusieurs serveurs** : aucun état en mémoire ni en fichier ; tout passe par la base (file, verrous, cache des réponses, compteurs).
+- **Lot 2 (D-042)** : `Jobs\TacheLectures` (lectures gratuites d'une chasse : `Chercheurs/SitesWeb/LectureDirecte` + `JsonLd`, `Ats`, `ReliefWeb`), `Jobs\TacheVerificationSources` (vérification gratuite des sites récoltés), `Sources/` (`Normaliseur`, `NoteCandidat`, `Recolte` → `sources_observees`, `Repertoire` → `sources`), `Noyau/LecteurWeb` (seule porte de lecture d'une page : anti-SSRF, robots.txt gardé 24 h en base, 2 Mo, 3 redirections). Tables `sources`, `sources_observees` ; colonnes `chasses.observations`, `chasses.verifications`. Commande `opportunites:phase0`.
 
 ---
 ## 12. Sécurité appliquée (rappel)

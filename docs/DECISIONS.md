@@ -56,6 +56,7 @@
 | D-039 | Thème des panneaux : Système par défaut, Clair ou Sombre au choix dans Paramètres ; menu admin aligné sur le menu utilisateur | Interface | Active |
 | D-040 | Utiliser le site sans compte : compte visiteur temporaire, compte demandé pour enregistrer pour de bon, télécharger, publier ou partager | Comptes / accès | Active |
 | D-041 | Détecteur d'opportunités : chasses en file d'attente, budget par clé et par chasse, apprentissage, historique des recherches des comptes inscrits ; prêt pour plusieurs serveurs | Offres d'emploi | Active |
+| D-042 | Détecteur d'opportunités, lot 2 : sites d'emploi lus gratuitement (robots.txt respecté, jamais contourné), sources découvertes et promues, Google Jobs page suivante | Offres d'emploi | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -365,6 +366,12 @@
 - **Historique** : les recherches des comptes inscrits sont gardées (`recherches_historique`, 200 par compte, fusion à 30 min) pour les puces « Vos recherches », le palier de « Chercher plus loin » et les recommandations « Pour vous ». Jamais pour un compte visiteur. L'utilisateur peut l'effacer.
 - **Écarts assumés par rapport à la spécification** : compteur par clé dans une table `api_usage_cles_jour` (la clé primaire d'`api_usage_daily` reste intacte) ; import RSS `ph:cron-job-import` gardé jusqu'au lot 2 (gratuit) ; l'ancien `JobSearchEngine` reste pour la recherche dans la base jusqu'au dernier lot.
 - **À respecter** : aucun nom de fournisseur, de formule ni de clé ne part vers le navigateur (§ 13.0) ; une clé API n'est jamais réaffichée dans l'administration.
+### D-042 — Détecteur d'opportunités (lot 2 : sites d'emploi, sources découvertes)
+- **Statut** : Active · **Origine** : « Oui, lance le lot 2 » (19/12/2026), spécification § 7.5, § 7.6, § 7.9, § 11, § 14.2 · **Source** : ✅ `app/Services/Opportunites/{Sources,Chercheurs/SitesWeb}/`, `Noyau/LecteurWeb.php`, `app/Jobs/Opportunites/{TacheLectures,TacheVerificationSources}.php`, migration `2026_12_19_000001`.
+- **Décision** : chaque chasse lit d'abord gratuitement les sites d'emploi du pays (pages de liste, ATS, ReliefWeb), dans la file seulement. Les sources du détecteur vivent dans `sources` (répertoire de travail) et `sources_observees` (vues dans des réponses déjà payées) ; `job_sites` n'est plus écrite par le détecteur (recopiée une fois).
+- **Lecture des pages** : `LecteurWeb` seul (anti-SSRF, robots.txt, 2 Mo, 3 redirections, délai par site). Un site qui refuse notre robot (401/403/429) n'est jamais contourné (pas de faux navigateur) : il n'est plus lu directement, Google seul l'atteint.
+- **Promotion** : groupes et chaînes promus dès qu'ils sont vus avec un signal ; sites web vérifiés gratuitement (10 par chasse) ; une offre valide inscrit la source ; active à 3 offres valides (2 pour Telegram) et 60 % de validité ; arnaque → rejet 90 jours.
+- **Écarts assumés** : ReliefWeb n'est lu que si `opportunites.reliefweb_appname` est réglé (ReliefWeb exige un nom d'application approuvé) ; l'import RSS `ph:cron-job-import` est gardé (les flux n'ont pas de pays, ils ne peuvent pas devenir des sources pays × service) jusqu'aux écrans d'administration ; budget payant épuisé : la chasse continue ses lectures gratuites.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

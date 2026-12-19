@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Opportunites\Chercheurs;
 
+use App\Services\Opportunites\Noyau\CacheRequetes;
 use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Noyau\Pays;
 use App\Services\Opportunites\Noyau\Requete;
@@ -46,8 +47,29 @@ final class GoogleJobsChercheur implements Chercheur
         $ville = $c->villeDuPalier();
         $params = ['engine' => 'google_jobs', 'q' => $q, 'gl' => strtolower($c->pays), 'hl' => $c->langue,
             'location' => $ville !== '' ? $ville . ', ' . Pays::localisation($c->pays) : Pays::localisation($c->pays)];
+        // « Chercher plus loin » : la page suivante de la même recherche plutôt que la même première page (3 pages au plus en 12 h)
+        $page = $c->palier >= 2 ? CacheRequetes::lire(self::clePage($c)) : null;
+        if ($page !== null && (string) ($page['jeton'] ?? '') !== '' && (int) ($page['pages'] ?? 0) < 3) {
+            $params['next_page_token'] = (string) $page['jeton'];
+        }
 
         return new Requete($this->cle(), $params, true, (int) $formule->id, (bool) $formule->exploration);
+    }
+
+    /** Jeton de la page suivante, gardé 12 h par recherche (pays, service, métier, ville). */
+    public function apresReponse(array $reponse, Contexte $c): void
+    {
+        $jeton = (string) ($reponse['serpapi_pagination']['next_page_token'] ?? '');
+        if ($jeton === '') {
+            return;
+        }
+        $avant = CacheRequetes::lire(self::clePage($c));
+        CacheRequetes::ecrire(self::clePage($c), ['jeton' => mb_substr($jeton, 0, 500), 'pages' => (int) ($avant['pages'] ?? 0) + 1], 12);
+    }
+
+    private static function clePage(Contexte $c): string
+    {
+        return CacheRequetes::cle(['google_jobs_page' => $c->pays . '|' . $c->service . '|' . Texte::normaliser($c->metier) . '|' . Texte::normaliser($c->ville)]);
     }
 
     public function interpreter(array $reponse, Requete $r): array

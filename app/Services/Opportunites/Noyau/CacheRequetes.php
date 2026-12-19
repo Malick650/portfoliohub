@@ -32,7 +32,7 @@ final class CacheRequetes
         return is_array($data) ? $data : null;
     }
 
-    public static function ecrire(string $hash, array $reponse): void
+    public static function ecrire(string $hash, array $reponse, ?int $heures = null): void
     {
         // on ne garde que ce qui sert : résultats, pas les métadonnées de recherche (qui contiennent l'URL avec la clé)
         unset($reponse['search_metadata'], $reponse['search_parameters']);
@@ -40,7 +40,7 @@ final class CacheRequetes
         if ($z === false || strlen($z) > 12_000_000) {
             return;
         }
-        $heures = max(1, Reglages::entier('cache_requetes_heures'));
+        $heures = max(1, $heures ?? Reglages::entier('cache_requetes_heures'));
         DB::table('cache_requetes')->upsert([['hash' => $hash, 'reponse' => base64_encode($z), 'expire_le' => now()->addHours($heures)]], ['hash'], ['reponse', 'expire_le']);
     }
 
