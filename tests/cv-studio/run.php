@@ -2052,8 +2052,8 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $root = dirname(__DIR__, 2);
     $page = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
     ok(str_contains($page, 'id="jsPays"') && str_contains($page, "API + 'collecte'") && str_contains($page, 'id="jsDrVoir"'), 'page : choix du pays, collecte en arrière-plan, panneau de détail avec « Voir l\'offre »');
-    ok(str_contains($page, 'id="jsPaysTxt"') && str_contains($page, 'list="jsPaysList"') && str_contains($page, 'JobSearchEngine::world()') && str_contains($page, 'function paysCode(')
-        && str_contains($page, "paysTxt.addEventListener('change'"), 'page : le pays se choisit dans la liste OU se tape (tous les pays du monde), validé à Entrée ou en quittant le champ');
+    ok(str_contains($page, 'id="jsPaysTxt"') && str_contains($page, 'role="combobox"') && str_contains($page, 'id="jsPaysPop"') && str_contains($page, 'JobSearchEngine::world()') && str_contains($page, 'function paysCode(')
+        && str_contains($page, "paysTxt.addEventListener('change'"), 'page : le pays se choisit dans une liste déroulante visible OU se tape (tous les pays du monde, noms complets), validé à Entrée ou en quittant le champ (D-048)');
 
     // Modèle simoon-cv (13/12/2026) : domaines, doublons, « Recommandées pour vous »
     eq([$E::domainOf('Infirmier diplômé d\'État'), $E::domainOf('Comptable confirmé'), $E::domainOf('Chauffeur poids lourd'), $E::domainOf('Développeur PHP'), $E::domainOf('Xyz')],
@@ -2459,6 +2459,7 @@ require __DIR__ . '/opportunites_telegram.php';
 require __DIR__ . '/opportunites_profil.php';
 require __DIR__ . '/opportunites_relation.php';
 require __DIR__ . '/opportunites_plans.php';
+require __DIR__ . '/opportunites_pays.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

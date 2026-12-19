@@ -66,8 +66,21 @@ final class Pipeline
         // 3. normalisation et service
         $service = Services::classer($titre, $texte, $c->service);
         $employeur = (string) ($ch['employeur'] ?? '');
+        if (preg_match('/^\d{6,}$/', trim($employeur))) {
+            $employeur = '';   // numéro d'un groupe Facebook pris pour l'employeur (D-048)
+        }
         $lieu = (string) ($ch['lieu'] ?? '');
         $pays = $c->pays;
+        // ville et pays (D-048) : lieu complété depuis le titre (« Comptable – Lomé ») ; une offre située dans une ville d'un autre pays
+        // (« … – Cotonou » trouvée en cherchant au Togo) est rangée dans le pays de sa ville, jamais montrée au mauvais pays
+        $ville = \App\Services\Opportunites\Noyau\Villes::detecter($lieu) ?? \App\Services\Opportunites\Noyau\Villes::detecter($titre)
+            ?? ($lieu === '' ? \App\Services\Opportunites\Noyau\Villes::detecter(mb_substr($texte, 0, 300)) : null);
+        if ($ville !== null) {
+            if ($lieu === '' || mb_strtolower(trim($lieu)) === mb_strtolower(\App\Services\Opportunites\Noyau\Pays::nom($pays))) {
+                $lieu = $ville[0];
+            }
+            $pays = $ville[1];
+        }
         $champsService = Services::get($service)->champs($titre, $texte);
 
         // 4. dédoublonnage

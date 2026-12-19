@@ -62,6 +62,7 @@
 | D-045 | Détecteur d'opportunités, lot 5 : profil de recherche appris et modifiable (« Ce que je cherche »), classement personnel de « Pour vous » avec raisons et diversité | Offres d'emploi | Active |
 | D-046 | Détecteur d'opportunités, lot 6 : alertes groupées, dépôt d'offres sans compte, mise en relation anonyme, WhatsApp de l'administrateur (côté Laravel, passerelle Cloud), onglet « Détecteur » | Offres d'emploi | Active |
 | D-047 | Offres encore d'actualité seulement ; médias et pont QR WhatsApp ; sous-onglets du détecteur ; référentiel des intitulés ; « Mes outils » / « Aide » ; droits des plans d'abonnement (IA, lettres, traductions, offres) | Offres d'emploi, menu, abonnements | Active |
+| D-048 | Recherche par pays et par ville : pages de liste découvertes gratuitement, ville rattachée à son pays, offre rangée dans le pays de sa ville ; page des offres épurée (bleu) ; admin offres / support ; gratuités dans Abonnements ; portfolios en liste | Offres d'emploi, administration, portfolios | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -409,6 +410,15 @@
 - **Intitulés** : référentiel semé, enrichi par apprentissage ; un métier nouveau ne devient actif qu'après validation de l'administrateur.
 - **Menu** : sur ordinateur, la barre latérale garde l'espace de travail et Paramètres ; le reste est dans « Mes outils » (barre du haut) ; téléphone inchangé.
 - **Plans** : droits par plan (null = illimité) : `ia_active`, `lettres_max`, `lettres_ia_mois`, `traductions_mois`, `prix_traduction`, `offres_temps_reel`, `offres_alertes` ; vérifiés côté serveur (`plan.droit`, avant la limite de débit), l'interface masque seulement ; une action mensuelle n'est comptée que si elle réussit ; plan échu = plan gratuit. À la migration, seuls les plans gratuits perdent la recherche en direct et les alertes ; tout le reste garde le comportement d'avant.
+
+### D-048 — Recherche par pays et par ville, pages épurées, portfolios comme les CV
+- **Statut** : Active · **Origine** : demande du 19/12/2026 (« hors du Bénin, plus rien ne marche ») · **Source** : ✅ `Sources/PagesListe.php`, `Noyau/Villes.php`, `Jobs/Opportunites/TacheDecouverteListes.php`, `JobSearchController.php`, `user_offres_emploi.php`, `admin_offres_emploi.php`, `admin_support.php`, `portfolio-editor.php`.
+- **Tout pays** : chaque chasse découvre gratuitement la page de liste des sites connus du pays (robots.txt respecté, un site qui refuse n'est jamais forcé) ; les sites trouvés sont lus directement aux chasses suivantes, sans Google.
+- **Ville ⇔ pays** : une ville reconnue appartient à un seul pays ; une offre est rangée dans le pays de sa ville ; une recherche « pays + ville d'un autre pays » ne mélange jamais : elle le dit et propose le bon pays. Les pays sont toujours affichés en nom complet.
+- **Base vide** : une recherche sans résultat en base lance une chasse tout de suite (sauf visiteur et plan sans recherche en direct).
+- **Couleurs** : la page des offres n'utilise qu'un accent (bleu) ; l'en-tête (catégories + formulaire) reste visible au défilement.
+- **Administration** : offres affichées comme côté utilisateur, sans notion de « source » ; support administrateur avec les mêmes options que l'utilisateur (fichiers, photos, emoji, pouce levé). Les gratuités du premier CV / portfolio se règlent dans Abonnements.
+- **Portfolios** : comme les CV, la liste d'abord puis le formulaire (`?nouveau=1` ou modification).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

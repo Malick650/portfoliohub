@@ -46,6 +46,13 @@ class JobSearchController extends Controller
             }
             RateLimiter::hit($cle, 86400);
         }
+        // ville d'un autre pays (« Togo » + « Cotonou ») : on le dit au lieu de mélanger les pays (D-048)
+        $paysVille = trim($lieu) !== '' ? \App\Services\Opportunites\Noyau\Villes::pays($lieu) : null;
+        $paysCode = JobSearchEngine::country($pays, true);
+        if ($paysVille !== null && $paysCode !== JobSearchEngine::ALL && $paysVille !== $paysCode) {
+            return response()->json(['success' => true, 'offers' => [], 'total' => 0, 'stale' => false, 'villes' => \App\Services\Opportunites\Noyau\Villes::duPays($paysCode),
+                'lieu_hors_pays' => ['ville' => trim($lieu), 'pays' => $paysVille, 'pays_nom' => \App\Services\Opportunites\Noyau\Pays::nom($paysVille), 'pays_choisi' => \App\Services\Opportunites\Noyau\Pays::nom($paysCode)]]);
+        }
         $res = JobSearchEngine::search($q, $lieu, $pays, $page, (int) $user->id, $cat);
         // Historique des recherches (utilisateurs inscrits seulement) : données pour améliorer « Pour vous » et la recherche
         if (! $visiteur && $page === 1 && $q !== '') {
@@ -59,6 +66,10 @@ class JobSearchController extends Controller
         // « Métiers qui recrutent le plus en ce moment » dans le pays (§ 10 ter), lu dans la base seulement
         if ($page === 1) {
             $res['metiers_qui_recrutent'] = \App\Services\Opportunites\Classement\Tendances::quiRecrutent($pays === JobSearchEngine::ALL ? '' : $pays);
+        }
+        // aucune offre en base pour cette recherche : la plateforme part chercher tout de suite (la chasse rejoint une chasse récente identique s'il y en a une), D-048
+        if (! $visiteur && $page === 1 && (int) ($res['total'] ?? 0) === 0 && $pays !== JobSearchEngine::ALL) {
+            $res['stale'] = true;
         }
         if ($visiteur) {
             $res['stale'] = false;   // aucune chasse pour un visiteur (R1) : invitation à créer un compte

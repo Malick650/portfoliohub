@@ -44,8 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 'app_name'         => trim($_POST['app_name'] ?? APP_NAME),
                 'app_tagline'      => trim($_POST['app_tagline'] ?? ''),
                 'maintenance_mode' => isset($_POST['maintenance_mode']) ? '1' : '0',
-                'premier_cv_gratuit'        => isset($_POST['premier_cv_gratuit']) ? '1' : '0',
-                'premier_portfolio_gratuit' => isset($_POST['premier_portfolio_gratuit']) ? '1' : '0',
+                // « Premier CV / portfolio gratuit » : réglés dans Abonnements depuis le 19/12/2026 (D-048), plus enregistrés ici
             ];
             foreach ($toSave as $key => $val) {
                 $pdo->prepare("INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?")->execute([$key,$val,$val]);
@@ -423,20 +422,7 @@ if ($isSuperAdmin) {
                     </div>
                     <label class="toggle"><input type="checkbox" name="maintenance_mode" <?= cfgBool($settings,'maintenance_mode')?'checked':'' ?>><span class="toggle-slider"></span></label>
                 </div>
-                <div class="toggle-row">
-                    <div class="toggle-row-info">
-                        <div class="toggle-row-label">Premier CV gratuit</div>
-                        <div class="toggle-row-desc">Activé : le tout premier CV d'un compte est publié sans paiement. Désactivé : le paiement est demandé dès le premier CV.</div>
-                    </div>
-                    <label class="toggle"><input type="checkbox" name="premier_cv_gratuit" <?= cfgBool($settings,'premier_cv_gratuit',true)?'checked':'' ?>><span class="toggle-slider"></span></label>
-                </div>
-                <div class="toggle-row">
-                    <div class="toggle-row-info">
-                        <div class="toggle-row-label">Premier portfolio gratuit</div>
-                        <div class="toggle-row-desc">Activé : le tout premier portfolio d'un compte est publié sans paiement. Désactivé : le paiement est demandé dès le premier portfolio. Quand les deux sont désactivés, le bandeau « gratuit » disparaît de l'accueil.</div>
-                    </div>
-                    <label class="toggle"><input type="checkbox" name="premier_portfolio_gratuit" <?= cfgBool($settings,'premier_portfolio_gratuit',true)?'checked':'' ?>><span class="toggle-slider"></span></label>
-                </div>
+                <p class="toggle-row-desc" style="margin:4px 0 12px">La gratuité du premier CV et du premier portfolio se règle désormais dans <a href="<?= $__base ?? '' ?>/admin/subscriptions">Abonnements</a>.</p>
                 <div class="form-actions">
                     <button type="submit" class="btn-save">
                         <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>

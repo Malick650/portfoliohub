@@ -11,8 +11,16 @@ requireAdminPerm('support');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'reply') {
     ph_header('Content-Type: application/json');
     $user_id = (int)($_POST['user_id'] ?? 0);
-    $message = trim($_POST['message'] ?? '');
-    if ($user_id && $message) {
+    $message = mb_substr(trim($_POST['message'] ?? ''), 0, 2000);
+    // pièces jointes (19/12/2026, D-048) : mêmes règles et même stockage que le formulaire des utilisateurs
+    $__files = array_values(array_filter((array) request()->file('files', [])));
+    $__att = null;
+    if ($__files) {
+        if ($__err = \App\Support\Chat\SupportAttachments::validate($__files)) { echo json_encode(['success' => false, 'error' => $__err]); ph_exit(); }
+        try { $__att = json_encode(\App\Support\Chat\SupportAttachments::store($user_id, $__files), JSON_UNESCAPED_UNICODE); }
+        catch (\Throwable $__e) { echo json_encode(['success' => false, 'error' => 'Les fichiers n\'ont pas pu être enregistrés.']); ph_exit(); }
+    }
+    if ($user_id && ($message !== '' || $__att)) {
         try {
             $pdo = getDB();
             /* DDL gere par les migrations */
@@ -20,7 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             try { /* DDL gere par les migrations */ } catch(Exception $e2) {}
 
             // Insérer la réponse admin
-            $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, is_read, email_sent, created_at) VALUES (?, 'admin', ?, 0, 0, NOW())")->execute([$user_id, $message]);
+            if ($__att) {
+                $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, attachments, is_read, email_sent, created_at) VALUES (?, 'admin', ?, ?, 0, 0, NOW())")->execute([$user_id, $message, $__att]);
+            } else {
+                $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, is_read, email_sent, created_at) VALUES (?, 'admin', ?, 0, 0, NOW())")->execute([$user_id, $message]);
+            }
             $newId = (int)$pdo->lastInsertId();
 
             // ── CORRECTION BUG : Marquer les messages de l'utilisateur comme lus ──
@@ -33,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             } catch(Exception $e3) {}
 
             // ── Envoyer email à l'UTILISATEUR (pas aux admins) ──
-            sendAdminReplyEmailToUser($pdo, $user_id, $message, $newId);
+            sendAdminReplyEmailToUser($pdo, $user_id, \App\Support\Chat\SupportAttachments::emailText($message, $__att), $newId);
 
             echo json_encode(['success' => true, 'time' => date('d/m/Y à H:i')]);
         } catch(Exception $e) { echo json_encode(['success'=>false,'error'=>$e->getMessage()]); }
@@ -259,6 +271,25 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .chat-footer{padding:12px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;align-items:flex-end}
 .reply-input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);outline:none;resize:none;min-height:42px;max-height:120px;transition:border-color .18s;background:var(--bg);line-height:1.5}
 .reply-input:focus{border-color:var(--accent)}
+.as-composer{position:relative;flex-direction:column;align-items:stretch!important;gap:8px}
+.as-quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.as-quick::-webkit-scrollbar{display:none}
+.as-quick button{flex:0 0 auto;padding:5px 11px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.as-quick button:hover{border-color:var(--accent);color:var(--accent)}
+.as-bar{display:flex;align-items:flex-end;gap:6px}
+.as-pill{flex:1;display:flex;align-items:flex-end;gap:2px;min-width:0}
+.as-pill .reply-input{flex:1}
+.as-tool{flex:0 0 auto;width:38px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--accent);cursor:pointer}
+.as-tool:hover,.as-tool[aria-expanded=true]{background:var(--accent-soft)}
+.as-tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send-btn .as-like{display:none;font-size:20px;line-height:1}
+.send-btn[data-mode=like] .as-like{display:inline}.send-btn[data-mode=like] svg,.send-btn[data-mode=like] .as-send-t{display:none}
+.as-tray{display:flex;flex-wrap:wrap;gap:6px}.as-tray[hidden]{display:none}
+.as-tray span{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 6px 5px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+.as-tray span b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as-tray span button{border:0;background:transparent;color:var(--text-3);font-size:15px;cursor:pointer;line-height:1}
+.as-emoji{position:absolute;right:14px;bottom:calc(100% + 6px);z-index:20;width:300px;max-height:240px;overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.as-emoji[hidden]{display:none}
+.as-emoji button{border:0;background:transparent;font-size:20px;padding:4px;border-radius:6px;cursor:pointer}.as-emoji button:hover{background:var(--accent-soft)}
 .send-btn{padding:0 18px;height:42px;min-height:42px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .18s;flex-shrink:0;align-self:flex-end;white-space:nowrap}
 .send-btn:hover{background:#3250d4}
 .send-btn:disabled{opacity:.6;pointer-events:none}
@@ -422,12 +453,31 @@ adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInit
                     </div>
                 </div>
             </div>
-            <div class="chat-footer" id="chatFooter" style="display:none">
-                <textarea class="reply-input" id="replyInput" placeholder="Écrire une réponse…" rows="1"></textarea>
-                <button class="send-btn" id="sendBtn" onclick="sendReply()">
-                    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                    Envoyer
-                </button>
+            <!-- Zone de saisie : mêmes options que le formulaire des utilisateurs (fichier, photo, emoji, pouce levé), 19/12/2026 -->
+            <div class="chat-footer as-composer" id="chatFooter" style="display:none">
+                <div class="as-quick" id="asQuick">
+                    <button type="button" data-as-q="Bonjour, merci pour votre message. Je regarde cela tout de suite.">Je regarde</button>
+                    <button type="button" data-as-q="Pouvez-vous nous envoyer une capture d'écran de la page concernée ?">Demander une capture</button>
+                    <button type="button" data-as-q="C'est corrigé. Pouvez-vous réessayer et nous dire si tout fonctionne ?">C'est corrigé</button>
+                    <button type="button" data-as-q="Votre paiement est bien confirmé, votre abonnement est actif.">Paiement confirmé</button>
+                </div>
+                <div class="as-tray" id="asTray" hidden></div>
+                <div class="as-bar">
+                    <button type="button" class="as-tool" id="asAttach" title="Joindre un fichier" aria-label="Joindre un fichier"><svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></button>
+                    <button type="button" class="as-tool" id="asPhoto" title="Envoyer une photo" aria-label="Envoyer une photo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></button>
+                    <div class="as-pill">
+                        <textarea class="reply-input" id="replyInput" placeholder="Écrire une réponse…" rows="1" maxlength="2000"></textarea>
+                        <button type="button" class="as-tool as-emo" id="asEmojiBtn" title="Emoji" aria-label="Choisir un emoji" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+                    </div>
+                    <button class="send-btn" id="sendBtn" onclick="sendReply()" data-mode="like" aria-label="Envoyer un pouce levé">
+                        <span class="as-like" aria-hidden="true">👍</span>
+                        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span class="as-send-t">Envoyer</span>
+                    </button>
+                </div>
+                <div class="as-emoji" id="asEmoji" hidden></div>
+                <input type="file" id="asFileAny" multiple hidden accept="<?= htmlspecialchars(\App\Support\Chat\SupportAttachments::acceptAttribute()) ?>">
+                <input type="file" id="asFileImg" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp">
             </div>
         </div>
     </div>
@@ -507,9 +557,10 @@ function openConversation(item) {
 
     // Start polling
     if (pollInterval) clearInterval(pollInterval);
+    // toutes les 4 s, jamais deux requêtes en même temps, en pause quand l'onglet est caché (une par seconde déclenchait le 429)
     pollInterval = setInterval(() => {
-        if (currentUserId) loadMessages(currentUserId, false);
-    }, 1000);
+        if (currentUserId && !document.hidden && !loadBusy) loadMessages(currentUserId, false);
+    }, 4000);
 }
 
 function closeChat() {
@@ -519,9 +570,12 @@ function closeChat() {
     if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
 }
 
+let loadBusy = false;
 function loadMessages(userId, fullReload) {
     const requestedUserId = userId; // capture at call time
+    loadBusy = true;
     fetch(`${BASE}/api/admin/support/messages?user_id=${userId}`)
+    .finally(() => { loadBusy = false; })
     .then(r => r.json())
     .then(data => {
         // Ignore response if user switched conversation
@@ -615,24 +669,57 @@ function escHtml(s) {
     return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
 }
 
+// ── Zone de saisie : fichiers, photos, emoji, pouce levé, réponses rapides (mêmes options que le formulaire des utilisateurs) ──
+let asFiles = [];
+const AS_MAX = <?= (int) \App\Support\Chat\SupportAttachments::MAX_FILES ?>, AS_MAX_B = <?= (int) \App\Support\Chat\SupportAttachments::MAX_BYTES ?>;
+function asMode() { const b = document.getElementById('sendBtn'), t = document.getElementById('replyInput').value.trim(); const s = t !== '' || asFiles.length > 0; b.dataset.mode = s ? 'send' : 'like'; b.setAttribute('aria-label', s ? 'Envoyer' : 'Envoyer un pouce levé'); }
+function asTray() {
+    const tr = document.getElementById('asTray');
+    tr.hidden = !asFiles.length;
+    tr.innerHTML = asFiles.map((f, i) => `<span><b>${escHtml(f.name)}</b><i>${fmtSize(f.size)}</i><button type="button" data-as-rm="${i}" aria-label="Retirer">&times;</button></span>`).join('');
+    asMode();
+}
+function asAdd(list) {
+    for (const f of Array.from(list || [])) {
+        if (asFiles.length >= AS_MAX) { showToast('Au maximum ' + AS_MAX + ' fichiers par message.', 'error'); break; }
+        if (f.size > AS_MAX_B) { showToast(f.name + ' : fichier trop volumineux.', 'error'); continue; }
+        asFiles.push(f);
+    }
+    asTray();
+}
+['asFileAny', 'asFileImg'].forEach(id => { const inp = document.getElementById(id); inp.addEventListener('change', () => { asAdd(inp.files); inp.value = ''; }); });
+document.getElementById('asAttach').addEventListener('click', () => document.getElementById('asFileAny').click());
+document.getElementById('asPhoto').addEventListener('click', () => document.getElementById('asFileImg').click());
+document.getElementById('asTray').addEventListener('click', e => { const b = e.target.closest('[data-as-rm]'); if (b) { asFiles.splice(+b.dataset.asRm, 1); asTray(); } });
+document.getElementById('asQuick').addEventListener('click', e => { const b = e.target.closest('[data-as-q]'); if (!b) return; const i = document.getElementById('replyInput'); i.value = b.dataset.asQ; i.focus(); i.dispatchEvent(new Event('input')); });
+(function () {
+    const pan = document.getElementById('asEmoji'), btn = document.getElementById('asEmojiBtn');
+    const L = '😀 😃 😄 😁 😊 😉 🙂 😇 😍 🥰 😘 🤗 🤔 😅 😂 🙏 👍 👎 👌 👋 🤝 👏 💪 ✌️ ❤️ 💙 ✨ ⭐ 🔥 🎉 ✅ ❌ ⚠️ ❓ ❗ 💡 📎 📄 📝 📧 📅 ⏰ 🔒 🔑 🛠️ 🚀 💻 📱'.split(' ');
+    pan.innerHTML = L.map(e => `<button type="button">${e}</button>`).join('');
+    btn.addEventListener('click', () => { pan.hidden = !pan.hidden; btn.setAttribute('aria-expanded', String(!pan.hidden)); });
+    pan.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = document.getElementById('replyInput'), p = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, p) + b.textContent + i.value.slice(i.selectionEnd ?? p); i.focus(); asMode(); });
+    document.addEventListener('click', e => { if (!pan.hidden && !pan.contains(e.target) && !btn.contains(e.target)) { pan.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+})();
+
 function sendReply() {
     const input = document.getElementById('replyInput');
-    const msg = input.value.trim();
-    if (!msg || !currentUserId) return;
+    let msg = input.value.trim();
+    if (!currentUserId) return;
+    if (!msg && !asFiles.length) msg = '👍';   // rien d'écrit : pouce levé, comme côté utilisateur
 
     const btn = document.getElementById('sendBtn');
     btn.disabled = true;
+    const fd = new FormData();
+    fd.append('action', 'reply'); fd.append('user_id', currentUserId); fd.append('message', msg);
+    asFiles.forEach(f => fd.append('files[]', f, f.name));
 
-    fetch(window.location.href, {
-        method: 'POST',
-        headers: {'Content-Type':'application/x-www-form-urlencoded'},
-        body: `action=reply&user_id=${currentUserId}&message=${encodeURIComponent(msg)}`
-    })
+    fetch(window.location.href, { method: 'POST', body: fd })
     .then(r => r.json())
     .then(data => {
         if (data.success) {
             input.value = '';
             input.style.height = 'auto';
+            asFiles = []; asTray();
             loadMessages(currentUserId, true);
         } else {
             showToast(data.error || 'Erreur envoi', 'error');
@@ -643,11 +730,13 @@ function sendReply() {
 }
 
 document.getElementById('replyInput').addEventListener('input', function(){
+    asMode();
     this.style.height = 'auto';
     this.style.height = Math.min(this.scrollHeight, 120) + 'px';
 });
 document.getElementById('replyInput').addEventListener('keydown', function(e){
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    // Entrée envoie, Maj + Entrée = nouvelle ligne (comme côté utilisateur) ; sur téléphone, Entrée = nouvelle ligne
+    if (e.key === 'Enter' && !e.isComposing && (e.ctrlKey || e.metaKey || (!matchMedia('(pointer:coarse)').matches && !e.shiftKey))) {
         e.preventDefault(); sendReply();
     }
 });

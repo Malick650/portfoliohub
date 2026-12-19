@@ -2,9 +2,10 @@
 #   .\tools\dev\site-local.ps1            démarre la base locale (si besoin) puis le site sur http://127.0.0.1:8000
 #   .\tools\dev\site-local.ps1 -Port 8001
 #   .\tools\dev\site-local.ps1 -Reseau     aussi visible des téléphones du même Wi-Fi (http://<adresse du PC>:8000) ; la base reste sur 127.0.0.1
+#   .\tools\dev\site-local.ps1 -SansChasses   sans le planificateur (les chasses restent en file ; par défaut il tourne, mêmes plafonds que la production)
 # Garanties : jamais la base de production (contrôle avant démarrage), aucun e-mail réel (MAIL_MAILER=log → storage/logs),
 # aucun appel à l'IA payante, aucune clé de paiement réelle. Mots de passe locaux : docs/prive/ (jamais publié).
-param([int]$Port = 8000, [switch]$Reseau)
+param([int]$Port = 8000, [switch]$Reseau, [switch]$SansChasses)
 . "$PSScriptRoot\_env.ps1"
 
 $prive = Join-Path $Racine 'docs\prive'
@@ -60,7 +61,23 @@ if ($IpReseau) {
     Write-Host "Sur le téléphone (même Wi-Fi) : http://$IpReseau`:$Port" -ForegroundColor Green
     Write-Host 'Si la page ne s''ouvre pas, autoriser PHP dans le pare-feu Windows (réseau privé).' -ForegroundColor Yellow
 }
+# 5. Planificateur, comme en production (cron « schedule:run » chaque minute) : file des chasses, apprentissage horaire, expiration.
+#    Sans lui, une recherche met ses chasses en file mais rien ne les traite (19/12/2026, D-048). Mêmes plafonds d'appels payants que la production.
+#    -SansChasses : ne pas le lancer.
+$Planif = $null
+if (-not $SansChasses) {
+    $Planif = Start-Process -FilePath 'php' -ArgumentList 'artisan', 'schedule:work' -WorkingDirectory $Racine -WindowStyle Hidden -PassThru
+    Write-Host "Planificateur lancé (processus $($Planif.Id)) : les chasses lancées depuis le site sont traitées." -ForegroundColor Green
+}
 # Le routeur de Laravel sert le dossier courant : on se place dans public/ (comme « php artisan serve »).
 Set-Location (Join-Path $Racine 'public')
 # Délai porté à 120 s : le premier chargement peut appliquer des migrations et reprendre des fichiers (UploadsMigrator).
-& php -d max_execution_time=120 -S $Ecoute (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')
+try {
+    & php -d max_execution_time=120 -S $Ecoute (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')
+} finally {
+    if ($Planif -and -not $Planif.HasExited) {
+        # schedule:work lance des sous-processus (queue:work) : on arrête l'arbre entier
+        & taskkill /PID $Planif.Id /T /F | Out-Null
+        Write-Host 'Planificateur arrêté.'
+    }
+}
