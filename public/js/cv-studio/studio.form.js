@@ -15,7 +15,7 @@
  *   getTemplateId()      identifiant du modèle choisi        setTemplate(id)  choisit un modèle
  *   photoDataUrl()       photo choisie mais pas encore enregistrée (data:image/…) ou null
  *   applyTranslations(map)  applique des textes traduits (chemins « experiences.0.poste » → texte) au formulaire
- *   isDirty()            vrai si le formulaire diffère du dernier état enregistré / chargé
+ *   isDirty()            vrai si le formulaire OU les réglages de design diffèrent du dernier état enregistré / chargé
  *   markSaved()          mémorise l'état courant comme « enregistré » (émet form:saved : le nuage de la barre du haut repasse au vert)
  *
  * Émet : form:changed (saisie / ajout / suppression / notify()), template:changed.
@@ -197,7 +197,14 @@ PHCvStudio.define('form', function (Studio) {
   /* ───────────────────────── détection des changements ───────────────────────── */
   var muted = false;
   var savedState = null;
-  function stateForDirty() { var s = api.snapshot(); delete s.cv_id; return s; }
+  // Les réglages de design (police, couleurs, tailles…) comptent aussi : sans eux, un changement de design seul n'était jamais
+  // enregistré automatiquement et disparaissait au rechargement (corrigé le 19/12/2026).
+  function designState() {
+    if (Studio.design && Studio.design.toPayload) { return Studio.design.toPayload(); }
+    var d = Studio.boot && Studio.boot.cv && Studio.boot.cv.design;
+    return (d && typeof d === 'object' && !Array.isArray(d)) ? U.clone(d) : {};
+  }
+  function stateForDirty() { var s = api.snapshot(); delete s.cv_id; s.__design = designState(); return s; }
 
   var emitChanged = U.debounce(function (source) {
     if (!muted) { Studio.bus.emit('form:changed', { source: source }); }

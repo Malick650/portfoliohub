@@ -17,6 +17,7 @@ namespace App\Support\Cv;
  *   colors        { accent, ink, paper } en #rrggbb                 background  id de motif (config)
  *   columns       'swap' (colonnes inversées)                       lang        code de langue
  *   date_format   'short' | 'numeric'                               page        'Letter' (A4 = d'origine)
+ *   size_name | size_title | size_contact   coefficients de l'en-tête (nom et prénom, titre du poste, coordonnées), bornes config
  *
  * Toute valeur hors liste blanche est ignorée : aucune chaîne utilisateur n'atteint jamais le CSS.
  */
@@ -32,6 +33,9 @@ final class CvDesign
 
     /** Réglages possibles de chaque niveau d'espacement (« m » = valeur d'origine, donc jamais stocké). */
     private const LEVEL_KEYS = ['gap_paragraph' => 'paragraph', 'gap_section' => 'section', 'margins' => 'margins'];
+
+    /** Tailles de l'en-tête : clé stockée => rôle (config cv_studio.header_sizes, config cv_studio_templates.*.header). */
+    public const HEADER_KEYS = ['size_name' => 'name', 'size_title' => 'title', 'size_contact' => 'contact'];
 
     /**
      * Décode ce qui est stocké en base (JSON ou tableau) puis nettoie. Ne lève jamais d'exception.
@@ -82,6 +86,16 @@ final class CvDesign
             $lh = round(max($b['min'], min($b['max'], (float) $raw['line_height'])) / $b['step']) * $b['step'];
             if (abs($lh - 1.0) > 0.001) {
                 $out['line_height'] = round($lh, 2);
+            }
+        }
+
+        foreach (self::HEADER_KEYS as $key => $role) {
+            $b = CvStudioConfig::headerSizes()[$role] ?? null;
+            if ($b && isset($raw[$key]) && is_numeric($raw[$key])) {
+                $v = round(round(max($b['min'], min($b['max'], (float) $raw[$key])) / $b['step']) * $b['step'], 2);
+                if (abs($v - 1.0) > 0.001) {
+                    $out[$key] = $v;
+                }
             }
         }
 
@@ -224,6 +238,13 @@ final class CvDesign
         if (($config['columns'] ?? null) === 'swap' && $meta && ! empty($meta['swap'])) {
             // Les modèles passent en une colonne sur petit écran : l'inversion ne s'applique qu'à la mise en page à deux colonnes.
             $css .= '@media print,(min-width:761px){' . $meta['swap'] . "}\n";
+        }
+
+        // tailles de l'en-tête : zoom sur les éléments désignés par le modèle (la valeur vient de la liste blanche, jamais de l'utilisateur)
+        foreach (self::HEADER_KEYS as $key => $role) {
+            if (isset($config[$key]) && $meta && ! empty($meta['header'][$role])) {
+                $css .= $meta['header'][$role] . '{zoom:' . self::num((float) $config[$key]) . "}\n";
+            }
         }
 
         if (($config['page'] ?? null) === 'Letter') {

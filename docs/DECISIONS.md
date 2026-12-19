@@ -63,6 +63,7 @@
 | D-046 | Détecteur d'opportunités, lot 6 : alertes groupées, dépôt d'offres sans compte, mise en relation anonyme, WhatsApp de l'administrateur (côté Laravel, passerelle Cloud), onglet « Détecteur » | Offres d'emploi | Active |
 | D-047 | Offres encore d'actualité seulement ; médias et pont QR WhatsApp ; sous-onglets du détecteur ; référentiel des intitulés ; « Mes outils » / « Aide » ; droits des plans d'abonnement (IA, lettres, traductions, offres) | Offres d'emploi, menu, abonnements | Active |
 | D-048 | Recherche par pays et par ville : pages de liste découvertes gratuitement, ville rattachée à son pays, offre rangée dans le pays de sa ville ; page des offres épurée (bleu) ; admin offres / support ; gratuités dans Abonnements ; portfolios en liste | Offres d'emploi, administration, portfolios | Active |
+| D-049 | CV : tailles de l'en-tête (nom et prénom, titre du poste, coordonnées) réglables à part ; un changement de design seul s'enregistre automatiquement | CV Studio | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -419,6 +420,11 @@
 - **Couleurs** : la page des offres n'utilise qu'un accent (bleu) ; l'en-tête (catégories + formulaire) reste visible au défilement.
 - **Administration** : offres affichées comme côté utilisateur, sans notion de « source » ; support administrateur avec les mêmes options que l'utilisateur (fichiers, photos, emoji, pouce levé). Les gratuités du premier CV / portfolio se règlent dans Abonnements.
 - **Portfolios** : comme les CV, la liste d'abord puis le formulaire (`?nouveau=1` ou modification).
+
+### D-049 — CV : tailles de l'en-tête réglables à part
+- **Statut** : Active · **Origine** : demande du 19/12/2026 (retours d'utilisateurs : « agrandir… comme la taille des titres ») · **Source** : ✅ `CvDesign.php`, `config/cv_studio.php › header_sizes`, `config/cv_studio_templates.php › header`, `studio.toolbar.js`, `studio.form.js`.
+- **Règle** : nom et prénom, titre du poste et coordonnées ont chacun leur taille (coefficient continu, 1 = taille du modèle ; bornes dans `header_sizes`), indépendante de la taille générale du texte. Un nouveau modèle de CV doit déclarer ses trois sélecteurs (`header`), sinon le test « chaque modèle désigne son nom… » échoue.
+- **Enregistrement** : tout réglage de design compte comme une modification ; il est enregistré automatiquement comme une saisie du formulaire.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

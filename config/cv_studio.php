@@ -59,6 +59,17 @@ return [
     /** Hauteur de ligne : coefficient continu appliqué à la hauteur d'origine (bornes du curseur). */
     'line_height' => ['min' => 0.8, 'max' => 1.4, 'step' => 0.05],
 
+    /*
+     * Tailles de l'en-tête (19/12/2026) : nom et prénom, titre du poste, coordonnées agrandis ou réduits À PART du reste du texte.
+     * Coefficient continu (1 = taille d'origine du modèle), appliqué par CSS `zoom` aux éléments désignés par chaque modèle
+     * (config/cv_studio_templates.php › header).
+     */
+    'header_sizes' => [
+        'name'    => ['min' => 0.7, 'max' => 2.0, 'step' => 0.05],
+        'title'   => ['min' => 0.7, 'max' => 2.0, 'step' => 0.05],
+        'contact' => ['min' => 0.7, 'max' => 1.6, 'step' => 0.05],
+    ],
+
     /** Formats de page pour l'impression / le PDF (règle CSS @page). */
     'page_sizes' => ['A4' => 'A4', 'Letter' => 'Lettre'],
 

@@ -20,6 +20,21 @@
 
 ---
 
+## 19/12/2026 — CV : taille de l'en-tête réglable (nom et prénom, titre du poste, coordonnées)
+
+- **Demande** : des utilisateurs veulent agrandir le nom, le prénom, le titre du poste et les coordonnées de l'en-tête du CV, par exemple jusqu'à la taille des titres de rubrique, et les personnaliser autant que possible.
+- **Changements** :
+  - panneau « Police » (Aa) de l'aperçu : nouveau bloc **« Taille de l'en-tête »** avec trois curseurs indépendants, **Nom et prénom** (70 à 200 %), **Titre du poste** (70 à 200 %), **Coordonnées** (70 à 160 %), chacun avec « Réinitialiser » ; la taille générale du texte reste réglable à part ;
+  - côté serveur : clés `size_name`, `size_title`, `size_contact` de `cv.design_config`, nettoyées par `CvDesign::sanitize` (bornes et pas de 5 %, aucune chaîne utilisateur dans le CSS), appliquées en `zoom` aux éléments que chaque modèle désigne (`config/cv_studio_templates.php › header`) ; les 9 modèles sont couverts ; sans réglage, rendu strictement d'origine ;
+  - **correction trouvée en vérifiant** : un changement de design seul (police, couleurs, espacements, tailles) n'était **jamais enregistré automatiquement** : l'enregistrement automatique ne regardait que le formulaire, et le réglage disparaissait au rechargement. `studio.form.js` compte maintenant les réglages de design dans « modifié ».
+- **Fichiers** : créés : `resources/cv-i18n/ui/11.php`, `tests/cv-studio/cv_entete.php` ; modifiés : `config/cv_studio.php`, `config/cv_studio_templates.php`, `config/cv_studio_ui.php`, `app/Support/Cv/CvDesign.php`, `app/Support/Cv/CvStudioConfig.php`, `app/Support/Cv/CvStudioBoot.php`, `public/js/cv-studio/studio.toolbar.js`, `public/js/cv-studio/studio.design.js`, `public/js/cv-studio/studio.form.js`, `tests/cv-studio/run.php`.
+- **Décisions** : D-049 créée.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP **1874 / 0** (10 nouveaux), JS 10/10. Site local (base `portfoliohub_local`) : curseurs 180 / 150 / 130 % → l'aperçu reçoit `.hd-name{zoom:1.8}` `.hd-tit{zoom:1.5}` `.hd-c{zoom:1.3}` et s'agrandit ; enregistrement automatique (`cv/save` 200) puis rechargement : valeurs conservées, état « Enregistré » ; modèle « Gris » : nom et titre agrandis restent dans la colonne. Rendu serveur des 9 modèles avec les trois tailles : règle présente pour chacun.
+- **Documentation mise à jour** : CV_STUDIO (§ 4, § 31), DECISIONS (D-049), ETAT_ACTUEL.
+- **Reste à faire / points d'attention** : page d'impression non ouverte dans le navigateur (compte visiteur), même rendu serveur que l'aperçu ; le `zoom` CSS est pris en charge par Chrome, Edge, Safari et Firefox ≥ 126.
+
+---
+
 ## 19/12/2026 — Recherche par pays et par ville, page des offres épurée, administration des offres et du support, portfolios comme les CV
 
 - **Demande** : la recherche ne donnait rien hors du Bénin (Togo + « comptable » → « Aucune offre ») ; une ville doit appartenir au pays choisi ; pays en noms complets dans une liste déroulante où l'on peut aussi taper ; haut de la page des offres épuré, en bleu seulement ; administration des offres présentée comme côté utilisateur (sans « Source », barre de recherche fixe, responsive) ; support administrateur avec les options du formulaire utilisateur ; réglages d'abonnement sortis de Paramètres ; « Mes portfolios » comme « Mes CV ».

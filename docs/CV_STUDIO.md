@@ -103,6 +103,7 @@ margin-top:    calc(28px * var(--cv-gs, 1));      /* espace entre sections     :
 padding:       calc(32px * var(--cv-gm, 1));      /* marges de page            : --cv-gm  */
 font-size:     calc(.9rem * var(--cv-fs, 1));     /* taille de police          : --cv-fs  */
 line-height:   calc(1.7 * var(--cv-lh, 1));       /* interligne                : --cv-lh  */
+/* tailles de l'en-tête (D-049) : pas de jeton, CvDesign::css écrit « <sélecteur du modèle>{zoom:N} » (voir § 31) */
 font-family:   var(--cv-font, 'Poppins', sans-serif);
 --ac:          var(--cv-accent, #1a3a6c);         /* couleurs : accent, ink, paper et leurs dérivés */
 ```
@@ -462,3 +463,11 @@ Objectif : le formulaire du CV se comporte sur téléphone **comme sur ordinateu
 * **Page publique du CV** : en-tête blanc (trait fin + ombre légère, plus de dégradé), boutons bleus, bouton « Commencer gratuitement » du pied de page et « Créer avec <plateforme> » en bleu, pied de page bleu nuit.
 * Tests : `browser/mobile-form.cjs` (108 contrôles : 390, 320 et 1365 px) · `browser/ai-suggest.cjs` (55) · `browser/pubbanner.cjs` · groupe PHP « CV sur téléphone : accordéon + ⋮… (#58–#60) ». Banc : routes `/__editor_real` (vrai `cv-editor.php`) et `/__cvpublic` (vrai `cv/public.php`).
 * Limites connues : la bannière « CV non payé » de la page publique garde son texte à faible contraste (antérieur) ; pas d'essai sur appareil réel (zones de sécurité iOS/Android testées seulement par émulation).
+
+## 31. Tailles de l'en-tête (19/12/2026, D-049)
+
+* **Éditeur** : panneau « Police » (Aa) → bloc « Taille de l'en-tête » : Nom et prénom, Titre du poste, Coordonnées (curseurs continus, « Réinitialiser » par ligne).
+* **Données** : `size_name`, `size_title`, `size_contact` dans `cv.design_config` ; bornes et pas dans `config/cv_studio.php › header_sizes` ; `CvDesign::HEADER_KEYS` ; valeur 1 jamais stockée.
+* **Rendu** : `CvDesign::css()` ajoute `<sélecteur>{zoom:N}` avec les sélecteurs du modèle (`config/cv_studio_templates.php › header` : `name`, `title`, `contact`). `zoom` agrandit tout l'élément (texte, icônes, espacements) sans toucher au CSS du modèle.
+* **Nouveau modèle** : déclarer `header` (classes présentes dans le fichier du modèle) ; le groupe de tests « CV : tailles de l'en-tête réglables » le vérifie.
+* **Enregistrement** : `studio.form.js › stateForDirty()` inclut les réglages de design (`__design`) : un changement de design seul déclenche l'enregistrement automatique (avant le 19/12/2026, il était perdu au rechargement).
