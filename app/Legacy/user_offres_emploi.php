@@ -609,12 +609,13 @@ html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-them
 .js-fact{background:#fff;padding:9px 12px;min-width:0}
 .js-fact dt{font-size:.74rem;color:#6b7280;margin:0 0 2px}
 .js-fact dd{margin:0;font-size:.88rem;font-weight:500;color:#1f2430;overflow-wrap:anywhere}
+.js-fact:last-child:nth-child(odd){grid-column:1/-1}
 .js-fact a{color:#173dff;text-decoration:none}.js-fact a:hover{text-decoration:underline}
-.js-dr-h{margin:0 0 8px;font-size:.92rem;font-weight:600;color:#1f2430}
+.js-dr-sub{margin:0 0 8px;font-size:.92rem;font-weight:600;color:#1f2430}
 .js-dr-note{margin:14px 0 0;padding:10px 12px;border-left:3px solid #173dff;background:#f5f7ff;font-size:.84rem;line-height:1.5;color:#374151}
 html[data-theme="dark"] .js-facts{border-color:#2a2f3a;background:#2a2f3a}
 html[data-theme="dark"] .js-fact{background:#161a22}
-html[data-theme="dark"] .js-fact dd,html[data-theme="dark"] .js-dr-h{color:#e5e7eb}
+html[data-theme="dark"] .js-fact dd,html[data-theme="dark"] .js-dr-sub{color:#e5e7eb}
 html[data-theme="dark"] .js-fact a{color:#7d93ff}
 html[data-theme="dark"] .js-dr-note{background:rgba(23,61,255,.12);color:#cbd5e1}
 @media (max-width:480px){.js-facts{grid-template-columns:1fr}}
@@ -951,15 +952,29 @@ function refreshNotifBadge(){
   var GUEST = form.getAttribute('data-guest') === '1', OPP = BASE + '/api/utilisateur/opportunites/', plusBtn = document.getElementById('jsPlus');
   function postJson(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function args(q) { return { q: q != null ? q : qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }; }
+  var lastCollect = { cle: '', t: 0 };
   function collect(q) {
     if (GUEST || paysIn.value === 'ALL') { return; }
+    // la même recherche demandée deux fois de suite (pays tapé puis « Rechercher », double clic) ne part qu'une fois : sinon le serveur
+    // refuse les suivantes (trop de demandes) et la vraie recherche ne partait jamais (19/12/2026)
+    var a = args(q), cle = JSON.stringify(a);
+    if (cle === lastCollect.cle && Date.now() - lastCollect.t < 20000) { return; }
+    lastCollect = { cle: cle, t: Date.now() };
     var my = S.seq; S.collecting = true; S.fouille = null; plusBtn.hidden = true; if (!S.offers.length) { render(); }
     status.innerHTML = '<span class="js-spin"></span> Je lance la recherche…';
-    postJson(API + 'collecte', args(q)).then(function (d) {
+    fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(a) }).then(function (r) {
+      if (r.status === 429) { var e = new Error('trop'); e.trop = true; throw e; }
+      return r.json();
+    }).then(function (d) {
       if (my !== S.seq) { return; }
       if (d && d.offers && !S.recoMode) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; S.sugg = d.suggestions || []; render(); }
+      if (d && d.palier > 1 && !d.deja_fouille) { status.innerHTML = '<span class="js-spin"></span> Je cherche plus loin que la dernière fois : synonymes, pays entier, autres réseaux…'; }
+      S.dejaFouille = !!(d && d.deja_fouille);
       suivre(my, (d && d.chasses) || []);
-    }).catch(function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
+    }).catch(function (e) {
+      S.collecting = false; lastCollect = { cle: '', t: 0 };
+      if (my === S.seq) { status.textContent = e && e.trop ? 'Beaucoup de recherches en peu de temps : patiente une minute, puis relance la recherche.' : ''; render(); }
+    });
   }
   function suivre(my, chasses) {
     var ids = [], vus = {}, t0 = Date.now();
@@ -998,7 +1013,7 @@ function refreshNotifBadge(){
     if (my !== S.seq) { return; }
     S.collecting = false; S.fouille = etats || [];
     var epuise = (etats || []).some(function (e) { return e && e.budget_epuise; });
-    var done = function () { if (my !== S.seq) { return; } status.textContent = ''; plusBtn.hidden = GUEST || BASEONLY || epuise || paysIn.value === 'ALL' || S.savedMode; render(); };
+    var done = function () { if (my !== S.seq) { return; } status.textContent = S.dejaFouille ? 'Cette recherche a déjà été faite à fond il y a peu : voici tout ce qui a été trouvé. Les nouvelles offres s\'ajoutent ici dès qu\'elles sont publiées.' : ''; S.dejaFouille = false; plusBtn.hidden = GUEST || BASEONLY || epuise || paysIn.value === 'ALL' || S.savedMode; render(); };
     rafraichir(my).then(done, done);
   }
   /** Ce qui a été fouillé, et quoi faire ensuite : jamais un simple « aucune offre disponible ». */
@@ -1036,25 +1051,28 @@ function refreshNotifBadge(){
       if (b.hasAttribute('data-hclear')) { fetch(OPP + 'historique', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { recentes(); }); return; }
       qIn.value = b.getAttribute('data-hq') || ''; var hp = b.getAttribute('data-hp'); if (hp && PAYS.fr[hp]) { setPays(hp); }
       var hc = b.getAttribute('data-hc'); if (hc && CAT_TXT[hc] && hc !== S.cat) { setCat(hc, true); }
-      run();
+      run(true);
     });
   }
   recentes();
-  function run() {
+  // explicit = l'utilisateur a demandé la recherche (bouton, Entrée, pays, recherche récente, suggestion) : la plateforme repart
+  // chercher à chaque fois, un palier plus loin si la même recherche vient d'être faite (19/12/2026) ; sinon (ouverture de la page,
+  // onglet) seulement quand la base n'a rien.
+  function run(explicit) {
     if (S.recoMode) { tabs(false); }
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
     S.fouille = null; plusBtn.hidden = true;
     load(1, function (d) {
       var pl = document.getElementById('jsPlan');
       if (pl) { pl.hidden = !(d.plan_limite && d.invitation); if (!pl.hidden) { pl.innerHTML = esc(d.invitation) + ' <a href="' + BASE + '/utilisateur/abonnement">Voir les abonnements</a>'; } }
-      if (d.stale && !BASEONLY) { collect(); } if (qIn.value.trim()) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
+      if ((d.stale || explicit) && !BASEONLY) { collect(); } if (qIn.value.trim()) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
   }
-  form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(true); });
   // pays : choisi dans la liste OU tapé (n'importe quel pays) ; validé au choix, à Entrée ou en quittant le champ
   function paysPick(strict) {
     var c = paysCode(paysTxt.value);
     if (!c) { if (strict) { paysTxt.classList.add('is-bad'); paysTxt.title = 'Pays non reconnu : choisissez-le dans la liste.'; } return; }
-    var changed = c !== paysIn.value; setPays(c); if (changed) { if (S.recoMode) { reco(false); } else { run(); } }
+    var changed = c !== paysIn.value; setPays(c); if (changed) { if (S.recoMode) { reco(false); } else { run(!!qIn.value.trim()); } }
   }
   paysTxt.addEventListener('input', function () { paysTxt.classList.remove('is-bad'); if (PAYS.fr[paysCode(paysTxt.value)] === paysTxt.value) { paysPick(false); } });
   paysTxt.addEventListener('change', function () { paysPick(true); });
@@ -1076,7 +1094,7 @@ function refreshNotifBadge(){
     var sel = pop.querySelector('[aria-selected="true"]'); if (sel && all) { sel.scrollIntoView({ block: 'nearest' }); }
   }
   function popClose() { if (pop) { pop.hidden = true; } paysTxt.setAttribute('aria-expanded', 'false'); }
-  function popChoisir(code) { popClose(); var changed = code !== paysIn.value; setPays(code); if (changed) { lieuIn.value = ''; if (S.recoMode) { reco(false); } else { run(); } } }
+  function popChoisir(code) { popClose(); var changed = code !== paysIn.value; setPays(code); if (changed) { lieuIn.value = ''; if (S.recoMode) { reco(false); } else { run(!!qIn.value.trim()); } } }
   if (pop) {
     pop.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-code]'); if (li) { e.preventDefault(); popChoisir(li.getAttribute('data-code')); } });
     paysTxt.addEventListener('click', function () { if (pop.hidden) { paysTxt.select(); popOpen(true); } });
@@ -1268,7 +1286,7 @@ function refreshNotifBadge(){
     drT.textContent = o.titre;
     drB.innerHTML = '<div class="js-dr-top">' + logo(o) + '<div><h2>' + esc(o.titre) + '</h2><p class="js-emp">' + esc(o.employeur) + '</p></div></div>'
       + facts(o)
-      + '<h3 class="js-dr-h">' + (o.reseau ? 'Texte de la publication' : 'Description') + '</h3>'
+      + '<h3 class="js-dr-sub">' + (o.reseau ? 'Texte de la publication' : 'Description') + '</h3>'
       + '<div class="js-desc" id="jsDesc">' + descHtml(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>'
       + (o.reseau ? '<p class="js-dr-note">Publication ' + esc(o.reseau) + ' : le texte complet, les commentaires et la façon de postuler se trouvent sur la publication (« Voir l’offre »). Les coordonnées repérées dans le texte sont reprises ci-dessus.</p>' : '')
       + '<p class="js-desc-load" id="jsDescLoad" hidden>Chargement de la description complète…</p>';
@@ -1303,10 +1321,10 @@ function refreshNotifBadge(){
   list.addEventListener('focusin', warm);
   function closeDrawer() { ov.classList.remove('open'); document.body.style.overflow = ''; setTimeout(function () { ov.hidden = true; }, 200); S.current = null; }
   list.addEventListener('click', function (e) {
-    var sg = e.target.closest('[data-sugg]'); if (sg) { qIn.value = sg.getAttribute('data-sugg'); run(); return; }
+    var sg = e.target.closest('[data-sugg]'); if (sg) { qIn.value = sg.getAttribute('data-sugg'); run(true); return; }
     if (e.target.closest('[data-plus]')) { plusLoin(); return; }
-    var hp = e.target.closest('[data-horspays]'); if (hp) { setPays(hp.getAttribute('data-horspays')); run(); return; }
-    if (e.target.closest('[data-sansville]')) { lieuIn.value = ''; run(); return; }
+    var hp = e.target.closest('[data-horspays]'); if (hp) { setPays(hp.getAttribute('data-horspays')); run(true); return; }
+    if (e.target.closest('[data-sansville]')) { lieuIn.value = ''; run(true); return; }
     var c = e.target.closest('.js-card'); if (!c) { return; }
     var o = find(+c.getAttribute('data-id')); if (!o) { return; }
     if (e.target.closest('[data-star]')) { toggleSave(o); return; }

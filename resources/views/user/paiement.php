@@ -287,6 +287,27 @@
 
 
 
+        /* ── Récapitulatif sobre (D-035, comme le CV Studio) ── */
+        .recap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
+        .recap-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .recap-kicker { font-size: .78rem; font-weight: 500; color: var(--text-3); margin-bottom: 2px; }
+        .recap-nom { font-size: 1.15rem; font-weight: 600; color: var(--text); }
+        .recap-prix { text-align: right; display: flex; flex-direction: column; gap: 2px; }
+        .recap-montant { font-size: 1.15rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+        .recap-duree { font-size: .78rem; color: var(--text-3); }
+        .recap-liste { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 7px 20px; }
+        .recap-liste li { position: relative; padding-left: 18px; font-size: .86rem; color: var(--text-2); line-height: 1.45; }
+        .recap-liste li::before { content: ""; position: absolute; left: 2px; top: .38em; width: 8px; height: 4px; border-left: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3); transform: rotate(-45deg); }
+        .recap-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .9rem; color: var(--text-2); }
+        .recap-total strong { font-size: 1rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+        .user-info-card, .action-box { border-width: 1px !important; border-radius: 12px; box-shadow: none !important; }
+        .user-info-title, .box-title { font-family: inherit; font-weight: 600; font-size: .98rem; }
+        .user-info-title svg, .box-title svg { display: none; }
+        .user-info-label { font-size: .76rem; font-weight: 500; }
+        .user-info-value { font-weight: 500; color: var(--text); }
+        .btn-pay { background: var(--primary) !important; box-shadow: none !important; font-family: inherit; font-weight: 600; border-radius: 8px; }
+        .btn-pay:hover { filter: brightness(1.06); }
+        @media (max-width: 560px) { .recap { padding: 16px; } .recap-prix { text-align: left; } }
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-checkout.js?v=<?= (int) @filemtime(public_path('js/ph-checkout.js')) ?>" defer></script>
@@ -332,46 +353,41 @@
     <div class="content">
         <div class="page-inner">
 
-            <!-- ── Récapitulatif du plan ────────────────────────── -->
-            <div class="plan-recap-card">
-                <div class="plan-recap-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        <path d="M9 12l2 2 4-4"/>
-                    </svg>
+            <!-- ── Récapitulatif de la commande (sobre, D-035 : pas de majuscules forcées, pas de pastilles ni d'icône en dégradé) ── -->
+            <?php
+                $recapNom = mb_convert_case(mb_strtolower((string) $plan['nom'], 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+                $recapAvantages = [];
+                foreach (preg_split('/\s*[;\n]\s*/u', (string) ($plan['description'] ?? '')) as $av) {
+                    $av = trim($av, " \t.·-");
+                    if ($av !== '') { $recapAvantages[] = mb_strtoupper(mb_substr($av, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($av, 1, null, 'UTF-8'); }
+                }
+                if (isset($plan['nombre_portfolios_max'])) {
+                    array_unshift($recapAvantages, (int) $plan['nombre_portfolios_max'] === 0 ? 'Portfolios illimités' : (int) $plan['nombre_portfolios_max'] . ' portfolio' . ((int) $plan['nombre_portfolios_max'] > 1 ? 's' : ''));
+                }
+                if (!empty($plan['prix_creation_portfolio']) && (float) $plan['prix_creation_portfolio'] == 0) { $recapAvantages[] = 'Création gratuite'; }
+                $recapDuree = !empty($plan['duree_jours']) ? 'pour ' . (int) $plan['duree_jours'] . ' jours' : 'sans limite de durée';
+            ?>
+            <div class="recap">
+                <div class="recap-head">
+                    <div>
+                        <div class="recap-kicker">Abonnement</div>
+                        <div class="recap-nom">Formule <?= htmlspecialchars($recapNom) ?></div>
+                    </div>
+                    <div class="recap-prix">
+                        <span class="recap-montant"><?= number_format($planPrix, 0, ',', ' ') ?> <?= htmlspecialchars($plan['devise'] ?? 'FCFA') ?></span>
+                        <span class="recap-duree"><?= $recapDuree ?></span>
+                    </div>
                 </div>
-                <div style="flex:1;min-width:0">
-                    <div class="plan-recap-name"><?= htmlspecialchars($plan['nom']) ?></div>
-                    <div class="plan-recap-price">
-                        <?= number_format($planPrix, 0, ',', ' ') ?>
-                        <small> <?= htmlspecialchars($plan['devise'] ?? 'FCFA') ?></small>
-                    </div>
-                    <div class="plan-recap-meta">
-                        <?php if (!empty($plan['duree_jours'])): ?>
-                            Valable <?= (int)$plan['duree_jours'] ?> jours
-                        <?php else: ?>
-                            Durée illimitée
-                        <?php endif; ?>
-                        <?php if (!empty($plan['description'])): ?>
-                            &nbsp;·&nbsp; <?= htmlspecialchars($plan['description']) ?>
-                        <?php endif; ?>
-                    </div>
-                    <div class="plan-feats">
-                        <?php if (isset($plan['nombre_portfolios_max'])): ?>
-                        <span class="feat-chip">
-                            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                            <?= (int)$plan['nombre_portfolios_max'] === 0
-                                ? 'Portfolios illimités'
-                                : (int)$plan['nombre_portfolios_max'] . ' portfolio(s)' ?>
-                        </span>
-                        <?php endif; ?>
-                        <?php if (!empty($plan['prix_creation_portfolio']) && (float)$plan['prix_creation_portfolio'] == 0): ?>
-                        <span class="feat-chip">
-                            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                            Création gratuite
-                        </span>
-                        <?php endif; ?>
-                    </div>
+                <?php if ($recapAvantages): ?>
+                <ul class="recap-liste">
+                    <?php foreach ($recapAvantages as $av): ?>
+                    <li><?= htmlspecialchars($av) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
+                <div class="recap-total">
+                    <span>Total à payer</span>
+                    <strong><?= number_format($planPrix, 0, ',', ' ') ?> <?= htmlspecialchars($plan['devise'] ?? 'FCFA') ?></strong>
                 </div>
             </div>
 
@@ -474,25 +490,9 @@
                     </div>
                     <p class="box-sub">
                         En cliquant ci-dessous, une fenêtre sécurisée s'ouvrira pour effectuer votre paiement.
-                        L'abonnement <strong><?= htmlspecialchars($plan['nom']) ?></strong> sera activé
+                        La formule <strong><?= htmlspecialchars($recapNom ?? $plan['nom']) ?></strong> sera activée
                         automatiquement dès confirmation du paiement.
                     </p>
-                    <div class="info-banner purple">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span>
-                            Passerelle : <strong><?= htmlspecialchars($activeMoyen['nom']) ?></strong>
-                            &nbsp;·&nbsp; Mode :&nbsp;
-                            <?php if (($activeMoyen['mode'] ?? '') === 'Live'): ?>
-                                <span class="mode-badge-live">Live</span>
-                            <?php else: ?>
-                                <span class="mode-badge-sandbox">Sandbox</span>
-                            <?php endif; ?>
-                        </span>
-                    </div>
                     <div class="action-center">
                         <button class="btn-pay" id="btnPay" onclick="openPaymentPopup()">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -507,7 +507,7 @@
                                 <rect x="3" y="11" width="18" height="11" rx="2"/>
                                 <path d="M7 11V7a5 5 0 0110 0v4"/>
                             </svg>
-                            Paiement 100 % sécurisé via <?= htmlspecialchars($activeMoyen['nom']) ?>
+                            Paiement 100 % sécurisé
                         </div>
                     </div>
                 <?php endif; ?>

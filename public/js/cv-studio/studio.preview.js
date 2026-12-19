@@ -95,12 +95,25 @@ PHCvStudio.define('preview', function (Studio) {
       sendScale(f);
     });
   }
+  /** Couleur du fond sur lequel est posée la feuille (premier ancêtre non transparent, hors feuille) : l'espace entre deux pages la reprend. */
+  function gapColor(f) {
+    var e = f.parentElement, c;
+    while (e && e !== document.documentElement) {
+      if (!e.classList.contains('cv-live-stage')) {
+        c = getComputedStyle(e).backgroundColor;
+        if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)) { return c; }
+      }
+      e = e.parentElement;
+    }
+    return '#e9ebef';
+  }
   /** Dit au pont de quel facteur l'aperçu est réduit (voir preview-bridge.js : K = 1 / échelle) pour qu'il grossisse ses contrôles d'autant. */
   function sendScale(f) {
     try {
       f.contentWindow.postMessage({ type: 'cv-studio:scale', k: 1 / curScale }, '*');
       f.contentWindow.postMessage({ type: 'cv-studio:fit', on: fitMode }, '*');          // sert au curseur loupe (zoom avant / arrière)
       f.contentWindow.postMessage({ type: 'cv-studio:touch', on: touchMode }, '*');      // mobile : appui = sélection de la section
+      f.contentWindow.postMessage({ type: 'cv-studio:gap', color: gapColor(f) }, '*');   // fond de l'espace entre deux pages
     } catch (e) { /* iframe pas encore prête */ }
   }
   /** Bascule la vue « page entière ». */

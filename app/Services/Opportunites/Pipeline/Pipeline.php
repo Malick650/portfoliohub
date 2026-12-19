@@ -23,11 +23,31 @@ final class Pipeline
     /**
      * @return array{valide:bool, motif:string, offre_id:?int, nouvelle:bool, note:int}
      */
+    /**
+     * Titre qui ne nomme aucun poste (19/12/2026, recherche « infirmier » au Togo) : « null », un simple appel à postuler avec un lien
+     * (« 🔥 Postulez ici 👉 https://… »), ou une rubrique de CVthèque (« Recrutement Togo : CV santé »).
+     */
+    public static function titreVide(string $titre): bool
+    {
+        $t = trim($titre);
+        if (preg_match('/^(null|none|undefined|n\/?a|nan)$/i', $t) || preg_match_all('/\p{L}/u', $t) < 3) {
+            return true;
+        }
+        if (preg_match('/^[^\p{L}]*(postulez|postuler|candidatez|cliquez|inscrivez[- ]vous)\b.{0,40}https?:\/\//iu', $t)) {
+            return true;
+        }
+
+        return (bool) preg_match('/^\s*recrutement\s+[\p{L}\s\x27’-]{2,40}:\s*cv\b/iu', $t);
+    }
+
     public static function traiter(ResultatBrut $r, Contexte $c, ?int $chasseId = null): array
     {
         $non = fn (string $motif) => ['valide' => false, 'motif' => $motif, 'offre_id' => null, 'nouvelle' => false, 'note' => 0];
         // poste lu par l'IA dans une publication (« Avis de recrutement » → « Comptable ») : il devient le titre
         $poste = trim((string) ($r->structure['poste'] ?? ''));
+        if (preg_match('/^(null|none|undefined|n\/?a|nan|-+)$/i', $poste)) {
+            $poste = '';   // l'IA renvoie parfois le texte « null » : on garde le titre d'origine (offre « null » vue le 19/12/2026)
+        }
         $titre = Texte::casse(strip_tags($poste !== '' ? $poste : $r->titre));
         $texte = trim(strip_tags($r->texte));
         $structuree = ($r->structure['structuree'] ?? false) === true;
@@ -38,6 +58,9 @@ final class Pipeline
         }
         if ($titre === '' || mb_strlen($titre . ' ' . $texte) < 40) {
             return $non('trop_court');
+        }
+        if (self::titreVide($titre)) {
+            return $non('pas_une_offre');
         }
         // « Offre d'emploi : comptable » (une annonce) n'est pas « Offres d'emploi comptable » (une page de liste) : le préfixe suivi de « : » est retiré pour ce contrôle
         $titreListe = (string) preg_replace('/^\s*(offre|avis)\s+(d[\x27’]\s*emploi|de\s+recrutement|de\s+stage)\s*[:\-–—]\s*(?=\S)/iu', '', $titre);

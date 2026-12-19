@@ -521,6 +521,7 @@ final class CvSectionRender
             . '.cvx-rf-vline .cvx-r{border-left:3px solid var(--cv-accent,currentColor);padding-left:10px;margin-bottom:8px}.cvx-r{margin-bottom:8px}'
             . '.cvx-foot{font-size:.82em;opacity:.8;margin-top:18px}.cvx-sig{display:block;margin-top:6px}.cvx-sign{margin-top:14px}'
             . '.cvx-break{break-before:page;page-break-before:always;height:0}'
+            . '@media print{.cvx-break{height:10mm}}'   // marge du haut de la page qui suit un saut (l'impression est à @page margin:0)
             // Alignement choisi pour une section ajoutée (menu ⋮ › Alignement) : le texte, les images et les rangées suivent.
             . '.cvx-al-center{text-align:center}.cvx-al-right{text-align:right}'
             . '.cvx-al-center .cvx-sig{margin-left:auto;margin-right:auto}.cvx-al-right .cvx-sig{margin-left:auto;margin-right:0}'

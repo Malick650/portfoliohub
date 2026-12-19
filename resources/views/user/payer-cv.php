@@ -316,21 +316,21 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   <div class="pay-card-body">
     <!-- Informations utilisateur -->
     <div style="background:rgba(23,61,255,.05);border:1.5px solid rgba(23,61,255,.12);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
-      <div style="font-size:.78rem;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+      <div style="font-size:.78rem;font-weight:600;color:var(--text-3);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
         <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--primary);fill:none;stroke-width:2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         Informations du payeur
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;">
         <div>
-          <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:2px;">Prénom</div>
+          <div style="font-size:.68rem;font-weight:600;color:var(--text-3);margin-bottom:2px;">Prénom</div>
           <div style="font-size:.88rem;font-weight:600;color:var(--text);"><?= !empty($firstName) ? htmlspecialchars($firstName) : '<em style="color:var(--text-3);font-weight:400;">Non renseigné</em>' ?></div>
         </div>
         <div>
-          <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:2px;">Nom</div>
+          <div style="font-size:.68rem;font-weight:600;color:var(--text-3);margin-bottom:2px;">Nom</div>
           <div style="font-size:.88rem;font-weight:600;color:var(--text);"><?= !empty($lastName) ? htmlspecialchars($lastName) : '<em style="color:var(--text-3);font-weight:400;">Non renseigné</em>' ?></div>
         </div>
         <div style="grid-column:1/-1;">
-          <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:2px;">Adresse e-mail</div>
+          <div style="font-size:.68rem;font-weight:600;color:var(--text-3);margin-bottom:2px;">Adresse e-mail</div>
           <div style="font-size:.88rem;font-weight:600;color:var(--text);"><?= !empty($email) ? htmlspecialchars($email) : '<em style="color:var(--text-3);font-weight:400;">Non renseigné</em>' ?></div>
         </div>
       </div>
@@ -344,15 +344,6 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       </div>
     </div>
 
-    <?php if($activeMoyen): ?>
-    <div class="pay-detail">
-      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-      <div class="pay-detail-text">
-        <div class="label">Moyen de paiement</div>
-        <div class="value"><?= htmlspecialchars($activeMoyen['nom'] ?? 'Moneroo') ?></div>
-      </div>
-    </div>
-    <?php endif; ?>
 
     <div class="price-big">
       <div class="price-amount"><?= number_format($prixCv, 0, ',', ' ') ?></div>

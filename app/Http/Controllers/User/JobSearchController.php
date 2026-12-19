@@ -93,12 +93,19 @@ class JobSearchController extends Controller
     {
         [$q, $lieu, $pays, $cat] = $this->args($request);
         $uid = (int) $request->user()->id;
-        $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, 1);
+        // recherche refaite : palier suivant au lieu de rejouer la même chasse (19/12/2026)
+        $palier = Lancement::palierSuivant($q, $lieu, $pays, $cat);
+        $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, $palier);
         if ($q !== '' && $chasses !== []) {
-            Historique::enregistrer($uid, $q, $pays, $cat, $lieu, 0, (int) DB::table('chasses')->where('ulid', $chasses[0]['id'])->value('id'));
+            Historique::enregistrer($uid, $q, $pays, $cat, $lieu, 0, (int) DB::table('chasses')->where('ulid', $chasses[0]['id'])->value('id'), $palier);
+        }
+        $nouvelle = false;
+        foreach ($chasses as $ch) {
+            $nouvelle = $nouvelle || ! in_array($ch['statut'] ?? '', ['terminee'], true);
         }
 
-        return response()->json(['success' => true, 'chasses' => $chasses] + JobSearchEngine::search($q, $lieu, $pays, 1, $uid, $cat));
+        return response()->json(['success' => true, 'chasses' => $chasses, 'palier' => $palier, 'deja_fouille' => ! $nouvelle && $chasses !== []]
+            + JobSearchEngine::search($q, $lieu, $pays, 1, $uid, $cat));
     }
 
     /** Détail d'une offre, avec la description complète lue sur la page d'origine si seul un extrait est connu. */

@@ -64,6 +64,7 @@
 | D-047 | Offres encore d'actualité seulement ; médias et pont QR WhatsApp ; sous-onglets du détecteur ; référentiel des intitulés ; « Mes outils » / « Aide » ; droits des plans d'abonnement (IA, lettres, traductions, offres) | Offres d'emploi, menu, abonnements | Active |
 | D-048 | Recherche par pays et par ville : pages de liste découvertes gratuitement, ville rattachée à son pays, offre rangée dans le pays de sa ville ; page des offres épurée (bleu) ; admin offres / support ; gratuités dans Abonnements ; portfolios en liste | Offres d'emploi, administration, portfolios | Active |
 | D-049 | CV : tailles de l'en-tête (nom et prénom, titre du poste, coordonnées) réglables à part ; un changement de design seul s'enregistre automatiquement | CV Studio | Active |
+| D-050 | Recherche d'offres : chaque « Rechercher » relance la plateforme un palier plus loin ; l'IA sans raisonnement ; aperçu du CV en feuilles séparées ; paiement sans nom de passerelle | Offres, IA, CV Studio, paiement | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -425,6 +426,13 @@
 - **Statut** : Active · **Origine** : demande du 19/12/2026 (retours d'utilisateurs : « agrandir… comme la taille des titres ») · **Source** : ✅ `CvDesign.php`, `config/cv_studio.php › header_sizes`, `config/cv_studio_templates.php › header`, `studio.toolbar.js`, `studio.form.js`.
 - **Règle** : nom et prénom, titre du poste et coordonnées ont chacun leur taille (coefficient continu, 1 = taille du modèle ; bornes dans `header_sizes`), indépendante de la taille générale du texte. Un nouveau modèle de CV doit déclarer ses trois sélecteurs (`header`), sinon le test « chaque modèle désigne son nom… » échoue.
 - **Enregistrement** : tout réglage de design compte comme une modification ; il est enregistré automatiquement comme une saisie du formulaire.
+
+### D-050 — Recherche relancée à chaque demande, IA sans raisonnement, feuilles séparées, paiement sans passerelle
+- **Statut** : Active · **Origine** : demande du 19/12/2026 (« rechercher, c'est tout la même chose », « La suggestion IA n'a pas abouti », saut de page « comme cv.fr », récapitulatif de paiement) · **Source** : ✅ `Lancement::palierSuivant`, `user_offres_emploi.php`, `AiTextService.php`, `preview-bridge.js`, `paiement.php`.
+- **Recherche** : chaque recherche demandée (bouton, Entrée, recherche récente, suggestion, pays choisi avec un métier) relance la plateforme. Si la même recherche vient d'être faite (chasse finie depuis moins de `cache_heures`), elle repart **au palier suivant** (synonymes, pays entier, autres réseaux) jusqu'à `paliers_max` ; une chasse identique en cours est suivie, jamais doublée. La même demande envoyée deux fois en moins de 20 s ne part qu'une fois ; un refus du serveur (trop de demandes) est annoncé. Titres sans poste rejetés (« null », « Postulez ici + lien », rubriques de CVthèque).
+- **IA** : chaque appel demande une réponse **sans raisonnement** (le routeur gratuit choisissait des modèles qui réfléchissaient et rendaient une réponse vide) ; une réponse vide coupée est retentée une fois avec un raisonnement léger. Le détecteur a ses propres services (`opp_extract`, `opp_scout`, `ocr`) : le moins cher adapté en mode Optimisé.
+- **Saut de page** : dans l'aperçu, la page s'arrête et la suite commence sur une nouvelle feuille, séparées par un espace de la couleur du fond (comme cv.fr) ; chaque feuille est pleine ; 10 mm de marge en haut de la page qui suit un saut, à l'aperçu comme à l'impression.
+- **Paiement** : aucune mention de la passerelle (nom, mode Live / Sandbox) côté utilisateur ; récapitulatif sobre (D-035).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

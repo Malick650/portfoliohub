@@ -63,7 +63,7 @@ final class Eclaireur
      */
     public static function proposer(Contexte $c, int $chasseId): array
     {
-        $rep = app(AiTextService::class)->complete(self::systeme(), self::demande($c), 2500, 0.2, 'jobs');
+        $rep = app(AiTextService::class)->complete(self::systeme(), self::demande($c), 2500, 0.2, 'opp_scout');
         if (empty($rep['success'])) {
             return ['observees' => 0, 'a_verifier' => [], 'formules' => 0];
         }

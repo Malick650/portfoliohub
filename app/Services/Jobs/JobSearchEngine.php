@@ -875,6 +875,12 @@ class JobSearchEngine
         return trim((string) $t);
     }
 
+    /** Même présentation que la page des offres des utilisateurs (logo, pays en nom complet, faits, domaine) : réutilisée par l'administration. */
+    public static function presenter(object $r): array
+    {
+        return self::present($r, false);
+    }
+
     private static function present(object $r, bool $saved): array
     {
         $desc = trim(preg_replace('/\s+/', ' ', strip_tags((string) $r->description)) ?? '');

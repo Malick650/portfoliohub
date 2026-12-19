@@ -33,7 +33,13 @@ class AiTextService
         // Modèles à essayer pour ce service (mode Gratuit : le modèle gratuit ; mode Optimisé : le moins cher adapté, puis relève).
         $models = AiModels::forService($service);
         $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA n'a pas pu répondre. Réessayez dans un instant."];
-        foreach ($models as $model) {
+        // le routeur gratuit choisit un modèle différent à chaque appel : un 2e essai y a de bonnes chances
+        if (count($models) === 1) {
+            $models[] = $models[0];
+        }
+        foreach ($models as $i => $model) {
+            $essai = 0;
+            reessai:
             try {
                 $response = Http::withToken((string) config('portfoliohub.openrouter.key'))
                     ->withHeaders(['HTTP-Referer' => (string) config('app.url'), 'X-Title' => (string) config('app.name', 'PortfolioHub')])
@@ -46,7 +52,10 @@ class AiTextService
                         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $images === [] ? $user
                             : array_merge([['type' => 'text', 'text' => $user]], array_map(fn ($u) => ['type' => 'image_url', 'image_url' => ['url' => $u]], $images))]],
                         'temperature' => $temperature,
-                        'max_tokens' => $maxTokens,
+                        'max_tokens' => $maxTokens + ($essai > 0 ? 800 : 0),
+                        // Sans réflexion (19/12/2026) : le routeur gratuit choisit souvent un modèle « qui réfléchit » ; la réflexion mangeait
+                        // tous les jetons et la réponse revenait VIDE (« La suggestion IA n'a pas abouti »). Payant : jetons de réflexion facturés pour rien.
+                        'reasoning' => $essai > 0 ? ['effort' => 'low', 'exclude' => true] : ['enabled' => false],
                     ]);
             } catch (Throwable $e) {
                 $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA est injoignable pour le moment. Réessayez dans un instant."];
@@ -69,6 +78,11 @@ class AiTextService
             $text = trim((string) $response->json('choices.0.message.content', ''));
             if ($text !== '') {
                 return ['success' => true, 'text' => $text, 'model' => $model];
+            }
+            // réponse vide coupée par la limite de jetons : même modèle, une fois, avec de la marge et une réflexion courte
+            if ($essai === 0 && $response->json('choices.0.finish_reason') === 'length') {
+                $essai = 1;
+                goto reessai;
             }
             $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA a renvoyé une réponse vide. Réessayez."];
         }

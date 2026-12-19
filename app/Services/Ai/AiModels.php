@@ -29,6 +29,14 @@ class AiModels
             ['google/gemini-2.5-flash-lite', 'deepseek/deepseek-v3.2', 'mistralai/mistral-small-3.2-24b-instruct', 'openai/gpt-4o-mini']],
         'jobs' => ['Offres d\'emploi', 'Synonymes et métiers proches pour élargir la recherche (réponse très courte)', false, [200, 150],
             ['mistralai/mistral-nemo', 'mistralai/mistral-small-24b-instruct-2501', 'google/gemini-2.5-flash-lite']],
+        // Détecteur d'opportunités (19/12/2026) : chaque tâche a son modèle en mode Optimisé (avant : tout passait par « jobs »,
+        // dimensionné pour 200 jetons, donc le plus petit modèle lisait aussi les pages d'offres et les images).
+        'opp_extract' => ['Détecteur : lecture des offres', 'Lit une page ou un message et en tire les offres (poste, employeur, lieu, dates ; JSON)', false, [2500, 900],
+            ['google/gemini-2.5-flash-lite', 'mistralai/mistral-small-3.2-24b-instruct', 'openai/gpt-4.1-nano', 'deepseek/deepseek-v3.2']],
+        'opp_scout' => ['Détecteur : éclaireur', 'Propose des sites, groupes et chaînes d\'offres d\'un pays (JSON)', false, [700, 2000],
+            ['google/gemini-2.5-flash-lite', 'deepseek/deepseek-v3.2', 'openai/gpt-4o-mini']],
+        'ocr' => ['Lecture d\'images', 'Transcrit le texte d\'une affiche ou d\'une capture d\'offre', true, [1500, 1200],
+            ['google/gemini-2.5-flash-lite', 'mistralai/mistral-small-3.2-24b-instruct', 'openai/gpt-4.1-nano']],
         'i18n' => ['Traduction de l\'interface', 'Traduit les textes fixes du formulaire dans une nouvelle langue (long, JSON)', false, [3000, 4000],
             ['google/gemini-2.5-flash-lite', 'mistralai/mistral-small-3.2-24b-instruct', 'deepseek/deepseek-v3.2']],
     ];

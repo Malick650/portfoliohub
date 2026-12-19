@@ -89,15 +89,17 @@
   /* ───────── pages A4 dans l'aperçu (comme cv.fr) ─────────
      À l'impression, « .cvx-break » (saut de page) fait commencer la suite sur une nouvelle feuille (break-before:page).
      À l'écran, le document est continu : on donne donc à chaque saut la hauteur qui reste jusqu'au bas de la page en cours,
-     et l'on trace la limite de chaque page. Ce script n'existe que dans l'aperçu du studio : l'impression n'est pas touchée. */
+     et l'on sépare les pages comme deux feuilles posées l'une sous l'autre (bande de la couleur du fond, ombre des bords,
+     numéro de page). Ce script n'existe que dans l'aperçu du studio : l'impression n'est pas touchée. */
   function pageH() { return Math.round((document.documentElement.clientWidth || 980) * 297 / 210); }
   function paginate() {
     var p = pageH(), list = document.querySelectorAll('.cvx-break'), i;
+    var m = Math.round((document.documentElement.clientWidth || 980) * 10 / 210);   // 10 mm en haut de la page suivante, comme à l'impression
     for (i = 0; i < list.length; i++) { if (list[i].style.height) { list[i].style.height = ''; } }
     for (i = 0; i < list.length; i++) {                      // dans l'ordre : chaque saut décale les suivants
       var top = list[i].getBoundingClientRect().top + (window.pageYOffset || 0);
       var rest = Math.round((p - (top % p)) % p);
-      if (rest > 0) { list[i].style.height = rest + 'px'; }
+      list[i].style.height = (rest + m) + 'px';
     }
   }
   function paged(h) { var p = pageH(); return Math.max(p, Math.ceil((h - 2) / p) * p); }
@@ -113,8 +115,36 @@
       box.appendChild(line);
     }
   }
+  /** Bloc racine du modèle (« .cv » ou « .page », premier enfant de <body>) : on lui donne la hauteur de toutes les pages pour que
+      chaque feuille soit pleine (fond et colonne latérale jusqu'en bas, comme cv.fr) au lieu de laisser voir le fond du modèle. */
+  function cvRoot() {
+    for (var e = document.body.firstElementChild; e; e = e.nextElementSibling) {
+      if (e.id !== 'cv-studio-pages' && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName)) { return e; }
+    }
+    return null;
+  }
   /** Pagine, trace les limites et renvoie la hauteur totale (un nombre entier de pages). */
-  function layoutPages() { paginate(); var t = paged(natural()); drawPages(t); return t; }
+  var stretched = [];
+  function layoutPages() {
+    var root = cvRoot(), i;
+    for (i = 0; i < stretched.length; i++) { stretched[i].style.removeProperty('min-height'); }   // mesure sans notre hauteur forcée, sinon l'aperçu ne rétrécirait plus
+    stretched = [];
+    paginate();
+    var t = paged(natural());
+    if (root) {
+      var rh = root.offsetHeight;   // hauteur naturelle, avant étirement
+      root.style.setProperty('min-height', t + 'px'); stretched.push(root);
+      // la grille principale du modèle (colonne latérale + contenu) descend elle aussi jusqu'en bas de la dernière page
+      var big = null;
+      for (var c = root.firstElementChild; c; c = c.nextElementSibling) { if (!big || c.offsetHeight > big.offsetHeight) { big = c; } }
+      if (big && rh && big.offsetHeight > rh * 0.5) {
+        var rest = t - (big.getBoundingClientRect().top - root.getBoundingClientRect().top);
+        if (rest > big.offsetHeight) { big.style.setProperty('min-height', Math.floor(rest) + 'px'); stretched.push(big); }
+      }
+    }
+    drawPages(t);
+    return t;
+  }
 
   function ready() { post({ type: 'cv-studio:ready', height: layoutPages() }); }
 
@@ -570,6 +600,8 @@
       var ok = applyPatch(d);
       refreshSelection();
       post({ type: 'cv-studio:patched', id: d.id, ok: ok, height: layoutPages() });
+    } else if (d.type === 'cv-studio:gap' && typeof d.color === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([0-9., ]{5,40}\))$/i.test(d.color)) {
+      document.documentElement.style.setProperty('--cvs-gap', d.color);
     } else if (d.type === 'cv-studio:fit') {
       fitOn = d.on === true;
       rootEl.classList.remove('cvk-zoom-in', 'cvk-zoom-out');

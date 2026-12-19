@@ -42,6 +42,34 @@ final class Lancement
         return $out;
     }
 
+    /**
+     * Palier de la prochaine chasse pour une recherche refaite (19/12/2026) : « Rechercher » à nouveau ne rejoue plus la même
+     * chasse pendant cache_heures. Palier 1 si rien de récent ; une chasse identique en cours est rejointe ; une chasse identique
+     * terminée récemment fait passer au palier suivant (synonymes, pays entier, autres réseaux), jusqu'à paliers_max.
+     */
+    public static function palierSuivant(string $q, string $ville, string $pays, string $cat): int
+    {
+        $max = max(1, Reglages::entier('paliers_max') ?: 4);
+        if ($pays === Pays::TOUS || $pays === '') {
+            return 1;
+        }
+        $service = $cat === Services::TOUT ? (string) array_key_first(Services::PARTS_TOUT) : Services::cle($cat);
+        $duree = Reglages::entier('chasse_duree_max_s');
+        for ($p = 1; $p <= $max; $p++) {
+            $cle = (new Contexte($pays, $service, $q, ville: $ville, palier: $p))->cle();
+            if (DB::table('chasses')->where('cle', $cle)->whereIn('statut', ['attente', 'en_cours'])->where('created_at', '>=', now()->subSeconds($duree + 120))->exists()) {
+                return $p;   // la même recherche tourne déjà à ce palier : on la suit
+            }
+            $finie = DB::table('chasses')->where('cle', $cle)->where('statut', 'terminee')
+                ->where('fin_le', '>=', now()->subHours(max(1, Reglages::entier('cache_heures'))))->exists();
+            if (! $finie) {
+                return $p;
+            }
+        }
+
+        return $max;   // tout a déjà été fouillé récemment : la chasse du dernier palier est rejointe (aucun appel en plus)
+    }
+
     public static function visiteur(int $userId): bool
     {
         return (int) DB::table('users')->where('id', $userId)->value('is_guest') === 1;
