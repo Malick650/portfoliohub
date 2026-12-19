@@ -55,6 +55,7 @@
 | D-038 | IA : mode « Gratuit » ou « Optimisé » choisi sur la clé OpenRouter ; paramètres du site dans le .env | IA / administration | Active |
 | D-039 | Thème des panneaux : Système par défaut, Clair ou Sombre au choix dans Paramètres ; menu admin aligné sur le menu utilisateur | Interface | Active |
 | D-040 | Utiliser le site sans compte : compte visiteur temporaire, compte demandé pour enregistrer pour de bon, télécharger, publier ou partager | Comptes / accès | Active |
+| D-041 | Détecteur d'opportunités : chasses en file d'attente, budget par clé et par chasse, apprentissage, historique des recherches des comptes inscrits ; prêt pour plusieurs serveurs | Offres d'emploi | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -355,6 +356,15 @@
 - **Protection** : jamais pour un robot, un aperçu de lien ou un outil en ligne de commande ; au plus 20 comptes visiteurs par heure et par adresse IP. Comptes visiteurs exclus de l'administration (liste, compteurs, diffusion) et des relances.
 - **Ménage** : un compte visiteur inactif depuis 30 jours est supprimé avec son contenu en base (`Visiteur::purge`, par petits lots, au fil des visites). Les fichiers téléversés restent sur le disque (`public/uploads` n'est jamais vidé automatiquement).
 - **À respecter** : une nouvelle route de l'espace utilisateur est réservée aux comptes par défaut ; pour l'ouvrir aux visiteurs, l'ajouter à `Visiteur::ALLOWED` (et, pour une page, à `OPEN` dans `ph-guest.js`).
+### D-041 — Détecteur d'opportunités (lot 1 : socle)
+- **Statut** : Active · **Origine** : demande du propriétaire (19/12/2026), spécification « Détecteur d'opportunités » (73 pages) et récapitulatif du 14/12/2026 · **Source** : ✅ `app/Services/Opportunites/`, `app/Jobs/Opportunites/`, `config/opportunites.php`, migrations `2026_12_15_*`.
+- **Décision** : une recherche d'un compte inscrit répond avec la base, puis déclenche une **chasse** traitée en file d'attente. Jamais d'appel externe dans une requête web, ni de chasse programmée sans action d'un utilisateur (R1). Réseaux sociaux : uniquement par l'index de Google, jamais de connexion à Facebook, LinkedIn ou autre (R5).
+- **Budget** : 6 requêtes payantes par chasse (+3 par palier suivant), plafond du jour par clé, quota du mois, plafond global et par utilisateur ; solde SerpApi relu au plus une fois par heure, depuis la file seulement. Réponses gardées 24 h en base (`cache_requetes`) : une même formule n'est payée qu'une fois.
+- **Réutilisation** : même recherche = une seule chasse ; réutilisée 12 h si elle a trouvé des offres, relancée sinon.
+- **Plusieurs serveurs** : aucun état local. File `database` (queue `opportunites`, choisie explicitement : la production est en `QUEUE_CONNECTION=sync`), verrous dans la table `opportunites_verrous` (plutôt que `Cache::lock`, le cache de production étant en fichiers), réservations du budget par des `UPDATE` atomiques, identifiants ULID exposés au navigateur.
+- **Historique** : les recherches des comptes inscrits sont gardées (`recherches_historique`, 200 par compte, fusion à 30 min) pour les puces « Vos recherches », le palier de « Chercher plus loin » et les recommandations « Pour vous ». Jamais pour un compte visiteur. L'utilisateur peut l'effacer.
+- **Écarts assumés par rapport à la spécification** : compteur par clé dans une table `api_usage_cles_jour` (la clé primaire d'`api_usage_daily` reste intacte) ; import RSS `ph:cron-job-import` gardé jusqu'au lot 2 (gratuit) ; l'ancien `JobSearchEngine` reste pour la recherche dans la base jusqu'au dernier lot.
+- **À respecter** : aucun nom de fournisseur, de formule ni de clé ne part vers le navigateur (§ 13.0) ; une clé API n'est jamais réaffichée dans l'administration.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

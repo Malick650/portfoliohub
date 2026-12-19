@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Apprentissage horaire du détecteur (§ 11), à partir de la base seulement (aucun appel externe, test 8) :
+ * rendement de chaque chercheur × pays × service recalculé sur ses offres valides, formules sans rendement désactivées.
+ */
+final class OpportunitesApprendre extends Command
+{
+    protected $signature = 'opportunites:apprendre';
+
+    protected $description = "Détecteur d'opportunités : recalcul des rendements (aucun appel externe)";
+
+    public function handle(): int
+    {
+        if (! Schema::hasTable('stats_chercheurs')) {
+            return self::SUCCESS;
+        }
+        $n = 0;
+        foreach (DB::table('stats_chercheurs')->where('appels', '>', 0)->get() as $s) {
+            $total = (float) $s->succes + (float) $s->echecs;
+            DB::table('stats_chercheurs')->where('id', $s->id)->update([
+                'rendement' => $total > 0 ? round((float) $s->succes / $total, 3) : 0, 'maj_le' => now(),
+            ]);
+            $n++;
+        }
+        DB::table('formules')->where('origine', '<>', 'base')->where('utilisations', '>=', 8)->where('rendement', '<', 0.05)->update(['actif' => false]);
+        $this->info("Rendements recalculés : $n.");
+
+        return self::SUCCESS;
+    }
+}

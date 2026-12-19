@@ -54,8 +54,9 @@ final class Visiteur
         // API : lettres
         '#^api/utilisateur/lettres/(create|preview|photo|offres)$#', '#^api/utilisateur/lettres/offres/\d+$#', '#^api/utilisateur/lettres/cv/\d+$#',
         '#^api/utilisateur/lettres/\d+/(save|rename|duplicate|delete)$#',
-        // API : offres (recherche, collecte, détail, recommandées)
-        '#^api/utilisateur/offres/(recherche|collecte|recommandees|detail/\d+)$#', '#^api/offres-emploi/live$#',
+        // API : offres. Recherche et détail dans la base seulement : un visiteur ne déclenche aucune chasse (détecteur, R1, correction 8) ;
+        // « collecte » (chasses) et « recommandées » demandent un compte.
+        '#^api/utilisateur/offres/(recherche|detail/\d+)$#', '#^api/offres-emploi/live$#',
         // rafraîchissement en direct, compteurs (réponses vides pour un visiteur)
         '#^api/utilisateur/live/summary$#', '#^api/utilisateur/notifications/count$#', '#^api/ai/extract/progress$#',
     ];

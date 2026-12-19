@@ -2257,17 +2257,17 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $adminLayout = (string) file_get_contents($root . '/app/Legacy/admin_layout.php');
     ok(! str_contains($adminLayout, '<span class="nav-item-text">Moyens de paiement</span>') && str_contains($adminLayout, "in_array(\$activePage, ['api', 'payment-methods'], true)"),
         'administration : « Moyens de paiement » retiré de la barre latérale (géré dans API)');
-    // Administration › API : bouton « Modifier » (clé remise dans le formulaire, masquée), suppression en rouge en mode sombre
+    // Administration › API : bouton « Modifier » (réglages remis dans le formulaire, la clé n'est JAMAIS réaffichée : détecteur, correction 7)
     $kid = (int) \Illuminate\Support\Facades\DB::table('api_keys')->value('id');
-    $rv = \App\Services\ApiKeyStore::reveal($kid);
+    $rv = \App\Services\ApiKeyStore::details($kid);
     $up = \App\Services\ApiKeyStore::update($kid, 'Renommée', str_repeat('n', 40) . 'NEW1', 500, null);
     $kr = \Illuminate\Support\Facades\DB::table('api_keys')->where('id', $kid)->first();
-    ok($rv['success'] && strlen($rv['key']['secret']) >= 16 && $up['success'] && $kr->label === 'Renommée' && $kr->key_hint === 'NEW1' && (int) $kr->monthly_quota === 500
-        && \App\Services\ApiKeyStore::secret($kid) === str_repeat('n', 40) . 'NEW1', 'clé API : relue pour « Modifier », puis modifiée (nom, quota, clé rechiffrée)');
+    ok($rv['success'] && ! isset($rv['key']['secret']) && strlen($rv['key']['hint']) === 4 && $up['success'] && $kr->label === 'Renommée' && $kr->key_hint === 'NEW1' && (int) $kr->monthly_quota === 500
+        && \App\Services\ApiKeyStore::secret($kid) === str_repeat('n', 40) . 'NEW1', 'clé API : réglages relus pour « Modifier » (4 derniers caractères seulement), puis modifiée (nom, quota, clé rechiffrée)');
     ok(\App\Services\ApiKeyStore::update($kid, 'x', '')['success'] && \App\Services\ApiKeyStore::secret($kid) === str_repeat('n', 40) . 'NEW1' && ! \App\Services\ApiKeyStore::update($kid, 'x', 'a b')['success'],
         'clé API : champ clé vide = clé inchangée ; clé invalide refusée');
     $adm = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Legacy/admin_api.php');
-    ok(str_contains($adm, "'reveal' => ApiKeyStore::reveal(\$id)") && str_contains($adm, 'data-act="edit"') && str_contains($adm, "html[data-theme=\"dark\"] .ak-btn.danger{color:#f87171")
+    ok(str_contains($adm, "'details' => ApiKeyStore::details(\$id)") && ! str_contains($adm, "'reveal'") && str_contains($adm, 'data-act="edit"') && str_contains($adm, "html[data-theme=\"dark\"] .ak-btn.danger{color:#f87171")
         && str_contains($adm, "Cache-Control: no-store"), 'page API : bouton Modifier, réponse non mise en cache, suppression rouge en mode sombre');
     eq((string) \Illuminate\Support\Facades\DB::table('job_offers')->where('titre', 'Infirmier de nuit H/F')->value('employeur'), 'CHU Lomé', 'offre fouillée : employeur et lien repris de la page du site');
     ok(\Illuminate\Support\Facades\DB::table('job_sites')->where(['domain' => 'alertejob.org', 'pays' => 'TG'])->exists(), 'répertoire du Togo amorcé (alertejob.org, agrégateur d\'Afrique francophone)');
@@ -2450,6 +2450,9 @@ group('Comptes visiteurs : utiliser le site sans compte (D-040, 13/12/2026)', fu
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_users_index.php'), 'COALESCE(u.is_guest, 0) = 0') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_dashboard.php'), 'FROM users WHERE COALESCE(is_guest, 0) = 0')
         && str_contains((string) file_get_contents($root . '/app/Legacy/cron_cv_relance.php'), 'COALESCE(u.is_guest, 0) = 0'), 'administration et relances : comptes visiteurs exclus');
 });
+
+// Détecteur d'opportunités (lot 1) : tests dans un fichier à part, même lanceur
+require __DIR__ . '/opportunites.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

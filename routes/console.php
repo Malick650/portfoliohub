@@ -9,3 +9,13 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('ph:cron-cv-relance')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('ph:cron-portfolio-relance')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('ph:cron-job-import')->hourly()->withoutOverlapping()->onOneServer();
+
+/*
+ | Détecteur d'opportunités (spécification § 13.3). Les chasses ne partent QUE d'une recherche d'un utilisateur inscrit (R1) :
+ | ces tâches traitent la file des chasses déjà demandées et entretiennent la base, sans jamais lancer de recherche d'elles-mêmes.
+ | File en base de données (table jobs) : n'importe quel serveur peut la traiter, ce qui prépare l'arrivée de répartiteurs de charge.
+ */
+Schedule::command('queue:work database --queue=opportunites --stop-when-empty --max-time=55 --tries=2 --timeout=50')
+    ->everyMinute()->withoutOverlapping(2)->runInBackground();
+Schedule::command('opportunites:apprendre')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('opportunites:expirer')->dailyAt('03:00')->withoutOverlapping()->onOneServer();

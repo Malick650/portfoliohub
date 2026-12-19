@@ -481,6 +481,10 @@ html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
 .js-match b{font-weight:600}
 .js-savedbtn{margin-left:auto}
 .js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
+.js-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:.82rem;color:#6b7280}.js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:999px;background:#fff;font:inherit;color:#1f2430;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.js-recent button:hover{border-color:#1f4fff;color:#1f4fff}.js-recent .js-recent-x{border:0;background:transparent;color:#6b7280;text-decoration:underline}
+html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3a3f4b;color:inherit}
+.js-invite{margin:0 0 10px;padding:10px 12px;border:1px solid #dbe3ff;border-radius:8px;background:#f5f7ff;font-size:.86rem;color:#1f2430}.js-invite a{color:#1f4fff;font-weight:600}html[data-theme="dark"] .js-invite{background:transparent;border-color:#3a3f4b;color:inherit}
+.js-fouille{margin:8px 0 0;font-size:.84rem;color:#6b7280}
 .js-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.84rem;color:#6b7280;min-height:1px}
 .js-status:empty{display:none}
 .js-spin{width:14px;height:14px;border:2px solid #c7d2fe;border-top-color:#1f4fff;border-radius:50%;animation:jsspin .8s linear infinite}
@@ -597,11 +601,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <button type="button" role="radio" data-cat="bourse" aria-checked="false">Bourse</button>
         </div>
         <!-- Formulaire collé sous la barre du haut pendant le défilement (champ de recherche, ville, bouton) -->
-        <form class="js-form" id="jsForm" role="search" autocomplete="off" data-default-q="<?= htmlspecialchars($ojDefaultQ) ?>">
+        <?php $ojGuest = (int) (auth()->user()->is_guest ?? 0) === 1; ?>
+        <form class="js-form" id="jsForm" role="search" autocomplete="off" data-default-q="<?= htmlspecialchars($ojDefaultQ) ?>" data-guest="<?= $ojGuest ? '1' : '0' ?>">
             <label class="js-f"><span id="jsQLab">Que recherchez-vous ?</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, stage en marketing, bourse de master') ?>" value=""></label>
             <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
             <button type="submit" class="js-go">Rechercher</button>
         </form>
+        <div class="js-recent" id="jsRecent" hidden></div>
+        <?php if ($ojGuest): ?><p class="js-invite">Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
         <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button></div>
         <div class="js-filters">
             <label class="js-chip" title="Pays de la recherche">
@@ -644,6 +651,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <p class="js-status" id="jsStatus" role="status" aria-live="polite"></p>
         <div class="js-list" id="jsList"></div>
         <button type="button" class="js-more" id="jsMore" hidden>Voir plus d'offres</button>
+        <button type="button" class="js-more js-plus" id="jsPlus" hidden>Chercher plus loin</button>
     </div>
 
     <!-- Détail d'une offre : panneau latéral -->
@@ -703,7 +711,7 @@ function refreshNotifBadge(){
 
 
 // ── OFFRES D'EMPLOI : moteur de recherche ──
-// 1) la base locale répond tout de suite ; 2) si la recherche n'a pas été faite récemment, la collecte (SerpApi) tourne
+// 1) la base locale répond tout de suite ; 2) si la recherche n'a pas été faite récemment, une chasse du détecteur tourne sur le serveur
 // en arrière-plan et la liste se complète sans recharger la page (D-009).
 (function () {
   var API = BASE + '/api/utilisateur/offres/', SAVE = BASE + '/api/utilisateur/offres-emploi/save';
@@ -734,7 +742,7 @@ function refreshNotifBadge(){
   }
   var paysTxt = document.getElementById('jsPaysTxt'), PAYS = window.PH_JOBS_PAYS || { fr: {}, en: {} };
 
-  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function esc(s) { return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   /** Pays tapé → code (nom français ou anglais, code à 2 lettres, début de nom sans ambiguïté). Le serveur refait la même résolution. */
   function paysCode(txt) {
@@ -777,7 +785,7 @@ function refreshNotifBadge(){
   function logo(o) {
     var name = (o.employeur || o.titre || '?').trim(), col = COLORS[(name.charCodeAt(0) || 0) % COLORS.length];
     var ch = esc(name.charAt(0).toUpperCase());
-    if (!o.logo) { return '<span class="js-logo js-logo--l" style="background:' + col + '">' + ch + '</span>'; }
+    if (!o.logo || !/^https:\/\//i.test(o.logo)) { return '<span class="js-logo js-logo--l" style="background:' + col + '">' + ch + '</span>'; }
     // logo introuvable : la pastille de couleur avec l'initiale le remplace
     return '<span class="js-logo" data-l="' + ch + '" data-c="' + col + '"><img src="' + esc(o.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer"'
       + ' onerror="var p=this.parentNode;p.className=\'js-logo js-logo--l\';p.style.background=p.getAttribute(\'data-c\');p.textContent=p.getAttribute(\'data-l\')"></span>';
@@ -810,7 +818,7 @@ function refreshNotifBadge(){
     var shown = S.offers.filter(visible);
     list.innerHTML = shown.map(card).join('');
     if (!shown.length && !status.textContent) {
-      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? ({ stage: 'Recherche des stages sur Internet (Google, sites de stages et d’emploi, organisations internationales, LinkedIn, Facebook)…', bourse: 'Recherche des bourses sur Internet (sites de bourses du monde et du pays, LinkedIn, Facebook)…' }[S.cat] || 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)…') + ' Les résultats arrivent dans quelques secondes.' : 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.') + '</div>'
+      list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? ({ stage: 'Recherche des stages sur Internet (Google, sites de stages et d’emploi, organisations internationales, LinkedIn, Facebook)…', bourse: 'Recherche des bourses sur Internet (sites de bourses du monde et du pays, LinkedIn, Facebook)…' }[S.cat] || 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)…') + ' Les résultats arrivent dans quelques secondes.' : fouilleTxt()) + '</div>'
         + (!S.savedMode && !S.recoMode && !S.collecting && (S.sugg || []).length ? '<div class="js-sugg"><span>Essayez plutôt :</span>' + S.sugg.map(function (s) { return '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '');
     }
     more.hidden = S.savedMode || S.offers.length >= S.total;
@@ -830,22 +838,106 @@ function refreshNotifBadge(){
       if (then) { then(d); }
     }).catch(function () { if (my === S.seq) { list.innerHTML = '<div class="js-empty">Impossible de charger les offres. Vérifiez votre connexion.</div>'; } });
   }
-  function collect() {
-    var my = S.seq; S.collecting = true; if (!S.offers.length) { render(); }
-    status.innerHTML = '<span class="js-spin"></span> Recherche d’offres supplémentaires sur Internet…';
-    fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ q: qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }) })
-      .then(function (r) { return r.json(); }).then(function (d) {
-        S.collecting = false;
-        if (my !== S.seq) { return; }
-        status.textContent = '';
-        if (d && d.offers) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; S.sugg = d.suggestions || []; } render();
-      }).catch(function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
+  // Détecteur d'opportunités : la base répond tout de suite ; les chasses tournent sur le serveur (file d'attente, aucun appel
+  // externe pendant la requête). La page interroge leur état toutes les 3 s (10 s après une minute) et recharge la liste
+  // dès que des offres nouvelles arrivent, sans recharger la page (D-009). Un visiteur ne lance aucune chasse (R1).
+  var GUEST = form.getAttribute('data-guest') === '1', OPP = BASE + '/api/utilisateur/opportunites/', plusBtn = document.getElementById('jsPlus');
+  function postJson(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function args(q) { return { q: q != null ? q : qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }; }
+  function collect(q) {
+    if (GUEST || paysIn.value === 'ALL') { return; }
+    var my = S.seq; S.collecting = true; S.fouille = null; plusBtn.hidden = true; if (!S.offers.length) { render(); }
+    status.innerHTML = '<span class="js-spin"></span> Je lance la recherche…';
+    postJson(API + 'collecte', args(q)).then(function (d) {
+      if (my !== S.seq) { return; }
+      if (d && d.offers && !S.recoMode) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; S.sugg = d.suggestions || []; render(); }
+      suivre(my, (d && d.chasses) || []);
+    }).catch(function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
   }
+  function suivre(my, chasses) {
+    var ids = [], vus = {}, t0 = Date.now();
+    chasses.forEach(function (c) { if (c && c.id) { ids.push(c.id); vus[c.id] = c.offres_nouvelles || 0; } });
+    if (!ids.length) { fin(my, chasses); return; }
+    (function tour() {
+      if (my !== S.seq) { return; }
+      Promise.all(ids.map(function (id) {
+        return fetch(OPP + 'chasse/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (x) { return x && x.chasse; }, function () { return null; });
+      })).then(function (etats) {
+        if (my !== S.seq) { return; }
+        etats = etats.filter(Boolean);
+        var canaux = [], neuf = false, fini = etats.length > 0;
+        etats.forEach(function (e) {
+          (e.canaux_en_cours || []).forEach(function (c) { if (canaux.indexOf(c) < 0) { canaux.push(c); } });
+          if ((e.offres_nouvelles || 0) > (vus[e.id] || 0)) { neuf = true; vus[e.id] = e.offres_nouvelles; }
+          if (!e.termine) { fini = false; }
+        });
+        if (fini || Date.now() - t0 > 150000) { fin(my, etats); return; }
+        status.innerHTML = '<span class="js-spin"></span> ' + esc('Je cherche pour toi' + (canaux.length ? ' sur ' + canaux.join(', ') : '') + '…');
+        var next = function () { setTimeout(tour, Date.now() - t0 > 60000 ? 10000 : 3000); };
+        if (neuf) { rafraichir(my).then(next, next); } else { next(); }
+      });
+    })();
+  }
+  /** Recharge la liste en place (sans squelette), pour insérer les offres nouvelles trouvées par la chasse. */
+  function rafraichir(my) {
+    var url = S.recoMode ? API + 'recommandees?pays=' + encodeURIComponent(paysIn.value) : API + 'recherche?' + params('page=1');
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (my !== S.seq || !d || !d.offers) { return; }
+      S.page = 1; S.offers = d.offers; S.total = S.recoMode ? d.offers.length : (d.total || 0); if (!S.recoMode) { S.sugg = d.suggestions || []; }
+      render();
+    });
+  }
+  function fin(my, etats) {
+    if (my !== S.seq) { return; }
+    S.collecting = false; S.fouille = etats || [];
+    var epuise = (etats || []).some(function (e) { return e && e.budget_epuise; });
+    var done = function () { if (my !== S.seq) { return; } status.textContent = ''; plusBtn.hidden = GUEST || epuise || paysIn.value === 'ALL' || S.savedMode; render(); };
+    rafraichir(my).then(done, done);
+  }
+  /** Ce qui a été fouillé, et quoi faire ensuite : jamais un simple « aucune offre disponible ». */
+  function fouilleTxt() {
+    var f = S.fouille, canaux = [];
+    if (!f || !f.length) { return 'Aucune offre ne correspond pour le moment. Essayez un autre intitulé, retirez le lieu ou changez de pays.'; }
+    var epuise = false;
+    f.forEach(function (e) { epuise = epuise || e.budget_epuise; (e.canaux_fouilles || []).forEach(function (c) { if (canaux.indexOf(c) < 0) { canaux.push(c); } }); });
+    return esc('Aucune offre trouvée pour le moment.' + (canaux.length ? ' J’ai fouillé : ' + canaux.join(', ') + ' (7 derniers jours).' : '')
+      + (epuise ? ' Je reprends la recherche approfondie demain.' : ' Je peux chercher plus loin : synonymes, pays entier, autres réseaux.'))
+      + '<span class="js-sugg">' + (epuise ? '' : '<button type="button" data-plus>Chercher plus loin</button>') + (lieuIn.value.trim() ? '<button type="button" data-sansville>Sans la ville</button>' : '') + '</span>';
+  }
+  function plusLoin() {
+    if (GUEST) { return; }
+    var my = ++S.seq; S.collecting = true; plusBtn.hidden = true;
+    status.innerHTML = '<span class="js-spin"></span> Je cherche plus loin : synonymes, pays entier, autres réseaux…';
+    postJson(OPP + 'plus', args()).then(function (d) { if (my === S.seq) { suivre(my, (d && d.chasses) || []); } })
+      .catch(function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
+  }
+  plusBtn.addEventListener('click', plusLoin);
+  // Recherches récentes (historique des utilisateurs inscrits) : un clic relance la recherche
+  var recent = document.getElementById('jsRecent');
+  function recentes() {
+    if (GUEST || !recent) { return; }
+    fetch(OPP + 'historique', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      var l = (d && d.recherches) || [];
+      recent.hidden = !l.length;
+      recent.innerHTML = l.length ? '<span>Vos recherches :</span>' + l.map(function (h) { return '<button type="button" data-hq="' + esc(h.requete) + '" data-hp="' + esc(h.pays) + '" data-hc="' + esc(h.service) + '" title="' + esc(h.requete) + '">' + esc(h.requete) + '</button>'; }).join('')
+        + '<button type="button" class="js-recent-x" data-hclear>Effacer</button>' : '';
+    }).catch(function () {});
+  }
+  if (recent) {
+    recent.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) { return; }
+      if (b.hasAttribute('data-hclear')) { fetch(OPP + 'historique', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { recentes(); }); return; }
+      qIn.value = b.getAttribute('data-hq') || ''; var hp = b.getAttribute('data-hp'); if (hp && PAYS.fr[hp]) { setPays(hp); }
+      var hc = b.getAttribute('data-hc'); if (hc && CAT_TXT[hc] && hc !== S.cat) { setCat(hc, true); }
+      run();
+    });
+  }
+  recentes();
   function run() {
     if (S.recoMode) { tabs(false); }
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
-    load(1, function (d) { if (d.stale) { collect(); } });   // même sans mot-clé : offres de tout métier du pays
+    S.fouille = null; plusBtn.hidden = true;
+    load(1, function (d) { if (d.stale) { collect(); } if (qIn.value.trim()) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
   // pays : choisi dans la liste OU tapé (n'importe quel pays) ; validé au choix, à Entrée ou en quittant le champ
@@ -872,10 +964,7 @@ function refreshNotifBadge(){
       if (!(d.titres || []).length && !(d.competences || []).length) { list.innerHTML = '<div class="js-empty">Créez un CV ou un portfolio (poste visé, compétences) : les offres qui correspondent à votre profil et à votre ville apparaîtront ici. En attendant, ouvrez « Toutes les offres ».</div>'; more.hidden = true; return; }
       render();
       if (!collected && (d.stale || []).length) {   // métier jamais cherché récemment : collecte en arrière-plan, puis mise à jour
-        S.collecting = true; if (!S.offers.length) { render(); }
-        status.innerHTML = '<span class="js-spin"></span> Recherche d’offres pour « ' + esc(d.stale[0]) + ' » sur Internet…';
-        fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: d.stale[0], lieu: '', pays: paysIn.value }) })
-          .then(function () { S.collecting = false; if (my === S.seq) { reco(true); } }, function () { S.collecting = false; if (my === S.seq) { status.textContent = ''; render(); } });
+        collect(d.stale[0]);
       }
     }).catch(function () { if (my === S.seq) { list.innerHTML = '<div class="js-empty">Impossible de charger les offres. Vérifiez votre connexion.</div>'; } });
   }
@@ -960,6 +1049,8 @@ function refreshNotifBadge(){
   function closeDrawer() { ov.classList.remove('open'); document.body.style.overflow = ''; setTimeout(function () { ov.hidden = true; }, 200); S.current = null; }
   list.addEventListener('click', function (e) {
     var sg = e.target.closest('[data-sugg]'); if (sg) { qIn.value = sg.getAttribute('data-sugg'); run(); return; }
+    if (e.target.closest('[data-plus]')) { plusLoin(); return; }
+    if (e.target.closest('[data-sansville]')) { lieuIn.value = ''; run(); return; }
     var c = e.target.closest('.js-card'); if (!c) { return; }
     var o = find(+c.getAttribute('data-id')); if (!o) { return; }
     if (e.target.closest('[data-star]')) { toggleSave(o); return; }

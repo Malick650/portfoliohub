@@ -333,6 +333,7 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 | Google / Facebook | connexion OAuth (avec `state`) | `GOOGLE_*`, `FACEBOOK_*` | ❓ non testé réellement |
 | SMTP alwaysdata | OTP, support, notifications visiteurs, diffusion | `MAIL_*` | ❓ non testé réellement |
 | CDN (jsDelivr, cdnjs, unpkg, Lordicon, LottieFiles, Google Fonts) | graphiques, icônes, animations, PDF | liste blanche CSP dans `SecurityHeaders` | ✅ |
+| SerpApi | chasses du détecteur d'opportunités (Google, Google Jobs) | clés **chiffrées en base** (`api_keys`, administration › API), repli `SERPAPI_API_KEY` ; budget dans `config/opportunites.php` | ✅ code et tests simulés ; appelé seulement depuis la file d'attente |
 | ip-api.com | géolocalisation des visiteurs | `PH_GEOIP=false` (désactivée) | ✅ |
 
 ✅ Le webhook Moneroo répond **503 « Webhook non configuré »** tant que `MONEROO_WEBHOOK_SECRET` est vide (c'est le cas dans le `.env` actuel) ;
@@ -343,10 +344,29 @@ la confirmation des paiements repose alors sur la vérification au retour du cli
 ## 11. Tâches planifiées
 
 ✅ `routes/console.php` : `ph:cron-cv-relance`, `ph:cron-portfolio-relance`, `ph:cron-job-import`, chacune **toutes les heures**, `withoutOverlapping()->onOneServer()`.
+✅ Détecteur d'opportunités (D-041) : `queue:work database --queue=opportunites --stop-when-empty --max-time=55` **chaque minute** (chasses en attente), `opportunites:apprendre` chaque heure, `opportunites:expirer` chaque nuit à 03:00. Aucune de ces tâches n'appelle de service externe de sa propre initiative : seules les chasses déclenchées par un utilisateur le font.
 Une seule entrée cron sur le serveur : `php /chemin/artisan schedule:run` chaque minute (`LISEZMOI.txt`). ❓ Activation réelle de cette tâche sur alwaysdata non vérifiable depuis le code.
 
 ---
 
+## 13. Détecteur d'opportunités (`app/Services/Opportunites/`, D-041)
+
+```
+Recherche (JobSearchController::collect) ─► Recherche\Lancement ─► Orchestration\Chasse::declencher (verrou en base, réutilisation 12 h)
+        │ réponse immédiate : offres de la base + identifiants des chasses (ULID)
+        ▼
+File « opportunites » (base) ─► Jobs\TacheChasse : comprendre (synonymes), planifier (Thompson), une TacheChercheur par canal
+                               ─► Jobs\TacheChercheur : formule → Clients\SerpApiClient (cache 24 h, budget atomique) → Chercheurs\*::interpreter
+                                                         → Pipeline (pré-filtre, extraction, service, dédoublonnage, anti-arnaque, note) → job_offers
+                                                         → Apprentissage (formules, rendement des chercheurs, sites découverts)
+Page des offres ─► GET /api/utilisateur/opportunites/chasse/{ulid} toutes les 3 s (canaux en clair, compteurs) ; POST …/plus (palier suivant)
+```
+
+- **Dossiers** : `Noyau/` (contexte, réglages surchargeables par `site_config`, verrou, cache des réponses), `Budget/`, `Clients/`, `Services/` (Emploi, Stage, Bourse), `Chercheurs/`, `Orchestration/`, `Pipeline/`, `Apprentissage/` (dont `Historique`), `Recherche/`.
+- **Tables** : `chasses`, `chasse_offres`, `formules`, `stats_chercheurs`, `cache_requetes`, `api_usage_cles_jour`, `usage_utilisateur_jour`, `opportunites_verrous`, `recherches_historique`, `profils_recherche`, `actions_journal`, `jobs`, `failed_jobs` ; colonnes ajoutées à `job_offers` (service, canal, note, empreinte de contenu, ulid…).
+- **Plusieurs serveurs** : aucun état en mémoire ni en fichier ; tout passe par la base (file, verrous, cache des réponses, compteurs).
+
+---
 ## 12. Sécurité appliquée (rappel)
 
 Voir `SECURITY.md` pour le détail des failles corrigées. Points structurants (✅ code lu) : CSRF sur toute écriture (sauf webhooks signés et formulaires publics limités),

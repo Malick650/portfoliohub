@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Opportunites\Orchestration;
+
+use App\Jobs\Opportunites\TacheChasse;
+use App\Services\Opportunites\Apprentissage\Apprentissage;
+use App\Services\Opportunites\Budget\Budget;
+use App\Services\Opportunites\Chercheurs\Registre as Chercheurs;
+use App\Services\Opportunites\Noyau\Contexte;
+use App\Services\Opportunites\Noyau\Reglages;
+use App\Services\Opportunites\Noyau\Verrou;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Une chasse (§ 9.1, 9.2) : déclenchée seulement par un utilisateur inscrit (R1), partagée par tous (R4).
+ *  declencher() ne fait AUCUN appel externe (correction 9) : il crée la ligne et pousse TacheChasse dans la file
+ *  « opportunites » (base de données, partagée par tous les serveurs).
+ */
+final class Chasse
+{
+    public const FILE = 'opportunites';
+    public const CONNEXION = 'database';
+
+    /**
+     * @return array{id:int, ulid:string, statut:string, reprise:bool}
+     */
+    public static function declencher(Contexte $c, ?int $budget = null): array
+    {
+        $cle = $c->cle();
+        $res = Verrou::sous('chasse:' . $cle, 30, function () use ($c, $cle, $budget) {
+            $max = Reglages::entier('chasse_duree_max_s');
+            // 1. une chasse identique en cours : on la rejoint
+            $enCours = DB::table('chasses')->where('cle', $cle)->whereIn('statut', ['attente', 'en_cours'])
+                ->where('created_at', '>=', now()->subSeconds($max + 120))->orderByDesc('id')->first(['id', 'ulid', 'statut']);
+            if ($enCours) {
+                return ['id' => (int) $enCours->id, 'ulid' => (string) $enCours->ulid, 'statut' => (string) $enCours->statut, 'reprise' => true];
+            }
+            // 2. terminée il y a moins de cache_heures ET elle a trouvé quelque chose (correction 3 : un résultat vide ne bloque pas 12 h)
+            $recente = DB::table('chasses')->where('cle', $cle)->where('statut', 'terminee')->where('offres_trouvees', '>', 0)
+                ->where('fin_le', '>=', now()->subHours(max(1, Reglages::entier('cache_heures'))))->orderByDesc('id')->first(['id', 'ulid', 'statut']);
+            if ($recente) {
+                return ['id' => (int) $recente->id, 'ulid' => (string) $recente->ulid, 'statut' => 'terminee', 'reprise' => true];
+            }
+            // 3. nouvelle chasse
+            $ulid = (string) Str::ulid();
+            $id = (int) DB::table('chasses')->insertGetId([
+                'ulid' => $ulid, 'cle' => $cle, 'user_id' => $c->userId, 'pays' => $c->pays, 'service' => $c->service,
+                'requete' => mb_substr($c->requeteBrute, 0, 160), 'ville' => mb_substr($c->ville, 0, 120), 'palier' => $c->palier,
+                'statut' => 'attente', 'contexte' => json_encode($c->versTableau(), JSON_UNESCAPED_UNICODE),
+                'budget_serp' => $budget ?? Budget::ouvrirChasse($c->palier), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            if ($c->userId) {
+                Budget::ajouterUsage($c->userId, 'chasses');
+            }
+
+            return ['id' => $id, 'ulid' => $ulid, 'statut' => 'attente', 'reprise' => false];
+        });
+        if ($res === null) {
+            // verrou tenu ailleurs plus de 3 s : la chasse est en train d'être créée par un autre serveur
+            $autre = DB::table('chasses')->where('cle', $cle)->orderByDesc('id')->first(['id', 'ulid', 'statut']);
+            $res = $autre ? ['id' => (int) $autre->id, 'ulid' => (string) $autre->ulid, 'statut' => (string) $autre->statut, 'reprise' => true]
+                : ['id' => 0, 'ulid' => '', 'statut' => 'erreur', 'reprise' => false];
+        }
+        if (! $res['reprise'] && $res['id'] > 0) {
+            TacheChasse::dispatch($res['id'])->onConnection(self::CONNEXION)->onQueue(self::FILE);
+            self::traiterApresReponse();
+        }
+
+        return $res;
+    }
+
+    /**
+     * Après l'envoi de la réponse (PHP-FPM), traite la file 25 s au plus pour qu'une chasse n'attende pas le cron.
+     * Sans fastcgi_finish_request, rien n'est fait ici : le cron (schedule:run, chaque minute) prend la file.
+     */
+    public static function traiterApresReponse(): void
+    {
+        static $fait = false;
+        if ($fait || app()->runningInConsole() || ! (function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request'))) {
+            return;
+        }
+        $fait = true;
+        app()->terminating(function () {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('queue:work', ['connection' => self::CONNEXION, '--queue' => self::FILE,
+                    '--stop-when-empty' => true, '--max-time' => 25, '--tries' => 2, '--timeout' => 50]);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Détecteur : traitement après réponse impossible : ' . $e->getMessage());
+            }
+        });
+    }
+
+    /** État pour le navigateur : aucun nom de fournisseur, aucune formule, aucun coût (§ 13.0). */
+    public static function etat(string $ulid, ?string $depuis = null): ?array
+    {
+        $ch = DB::table('chasses')->where('ulid', $ulid)->first();
+        if (! $ch) {
+            return null;
+        }
+        $max = Reglages::entier('chasse_duree_max_s');
+        if (in_array($ch->statut, ['attente', 'en_cours'], true) && strtotime((string) $ch->created_at) < time() - $max - 180) {
+            self::terminer((int) $ch->id, 'delai');   // tâche perdue (serveur arrêté) : la chasse ne reste pas « en cours » pour toujours
+            $ch = DB::table('chasses')->where('id', $ch->id)->first();
+        }
+        $canaux = json_decode((string) ($ch->canaux ?? ''), true) ?: [];
+        $q = DB::table('chasse_offres')->where('chasse_id', $ch->id);
+        if ($depuis !== null && strtotime($depuis)) {
+            $q->where('created_at', '>', date('Y-m-d H:i:s', strtotime($depuis)));
+        }
+
+        return [
+            'id' => (string) $ch->ulid,
+            'statut' => (string) $ch->statut,
+            'termine' => in_array($ch->statut, ['terminee', 'erreur'], true),
+            'palier' => (int) $ch->palier,
+            'canaux_en_cours' => array_values(array_map(fn ($k) => Chercheurs::libelle((string) $k), (array) ($canaux['en_cours'] ?? []))),
+            // un canal n'est « fouillé » que si la chasse a vraiment pu chercher (pas quand le budget du jour était déjà épuisé)
+            'canaux_fouilles' => $ch->motif_fin === 'budget' && (int) $ch->appels_serp === 0 ? []
+                : array_values(array_map(fn ($k) => Chercheurs::libelle((string) $k), (array) ($canaux['finis'] ?? []))),
+            'offres_trouvees' => (int) $ch->offres_trouvees,
+            'offres_nouvelles' => (int) $ch->offres_nouvelles,
+            'nouvelles_depuis' => (clone $q)->where('nouvelle', true)->count(),
+            'budget_epuise' => $ch->motif_fin === 'budget' || Budget::epuiseAujourdhui(),
+            'maintenant' => now()->format('Y-m-d H:i:s'),
+        ];
+    }
+
+    public static function terminer(int $id, string $motif): void
+    {
+        $fait = DB::table('chasses')->where('id', $id)->whereIn('statut', ['attente', 'en_cours'])
+            ->update(['statut' => 'terminee', 'motif_fin' => $motif, 'fin_le' => now(), 'updated_at' => now()]);
+        if ($fait === 1) {
+            Apprentissage::apresChasse($id);
+        }
+    }
+
+    /** La chasse doit-elle s'arrêter ? (objectif atteint ou durée dépassée) */
+    public static function doitSArreter(int $id): bool
+    {
+        $ch = DB::table('chasses')->where('id', $id)->first(['statut', 'debut_le']);
+        if (! $ch || $ch->statut !== 'en_cours') {
+            return true;
+        }
+        if ($ch->debut_le && strtotime((string) $ch->debut_le) < time() - Reglages::entier('chasse_duree_max_s')) {
+            self::terminer($id, 'duree');
+
+            return true;
+        }
+        $bonnes = DB::table('chasse_offres')->where('chasse_id', $id)->where('nouvelle', true)->where('note', '>=', 60)->count();
+        if ($bonnes >= Reglages::entier('chasse_objectif_offres')) {
+            self::terminer($id, 'objectif');
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /** Met à jour la liste des canaux en cours / finis (pour « Je cherche sur… »). */
+    public static function canal(int $id, string $chercheur, bool $fini): void
+    {
+        DB::transaction(function () use ($id, $chercheur, $fini) {
+            $c = json_decode((string) DB::table('chasses')->where('id', $id)->lockForUpdate()->value('canaux'), true) ?: ['en_cours' => [], 'finis' => []];
+            $c['en_cours'] = array_values(array_diff((array) ($c['en_cours'] ?? []), [$chercheur]));
+            if ($fini) {
+                $c['finis'] = array_values(array_unique(array_merge((array) ($c['finis'] ?? []), [$chercheur])));
+            } else {
+                $c['en_cours'][] = $chercheur;
+            }
+            DB::table('chasses')->where('id', $id)->update(['canaux' => json_encode($c), 'updated_at' => now()]);
+        });
+    }
+}
