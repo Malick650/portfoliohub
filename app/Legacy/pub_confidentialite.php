@@ -118,6 +118,7 @@
             <li>Nos prestataires techniques (hébergement, envoi d'emails) dans le cadre strict de la fourniture du service.</li>
             <li>Les autorités compétentes si la loi l'exige.</li>
         </ul>
+        <p><strong>Offres d'emploi</strong> : les offres proposées sur la plateforme sont recherchées sur Internet à partir de sources publiques (sites d'emploi, pages et publications ouvertes à tous) ou déposées par des recruteurs. Les coordonnées éventuellement affichées dans une offre sont celles que le recruteur a lui-même rendues publiques. Toute personne concernée peut en demander le retrait via la page support. Vos recherches et les offres que vous consultez servent seulement à vous proposer des offres adaptées ; vous pouvez vider cet historique à tout moment depuis la page des offres.</p>
     </div>
 
     <div class="legal-card">

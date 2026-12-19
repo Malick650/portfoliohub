@@ -153,7 +153,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .ao-fact a{color:#173dff;text-decoration:none}.ao-fact a:hover{text-decoration:underline}
 .ao-dr-sub{margin:0 0 8px;font-size:.92rem;font-weight:600;color:var(--text)}
 .ao-desc-full{overflow-wrap:anywhere;font-size:.92rem;line-height:1.65;color:var(--text)}.ao-desc-full p{margin:0 0 .7em}
-.ao-dr-f{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;border-top:1px solid var(--border)}.ao-dr-f .sp{flex:1}
+.ao-dr-f{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface)}.ao-dr-f .sp{flex:1}
 .ao-dr-f a.btn-main{text-decoration:none}
 @media (max-width:480px){.ao-facts{grid-template-columns:1fr}.ao-dr-b{padding:18px}}
 .ao-emp{margin-top:2px;font-size:.88rem;font-weight:600;color:var(--text)}
@@ -161,7 +161,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .ao-card .job-meta{margin-top:8px;align-items:center}
 .ao-lieu{display:inline-flex;align-items:center;gap:4px}.ao-lieu svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
 .ao-date{margin-left:auto;color:var(--text-3)}
-.ao-card .job-actions{flex:0 0 auto;align-self:center}
+.ao-card .job-actions.ao-acts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin-top:12px;align-self:auto}
 .ao-card a.btn-ghost{text-decoration:none}
 @media (max-width:760px){.ao-card{flex-wrap:wrap;padding:14px}.ao-logo{flex-basis:40px;width:40px;height:40px}.ao-card .job-main{flex:1 1 calc(100% - 60px)}.ao-card .job-actions{flex:1 1 100%;justify-content:flex-start}
   .ao-bar{margin:-18px -20px 14px;padding:10px 14px}.ao-bar input[type=text]{flex:1 1 100%}.ao-bar select{flex:1 1 40%;min-width:0}.ao-bar .btn-main{flex:1 1 100%;justify-content:center}.ao-date{margin-left:0}}
@@ -287,14 +287,14 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
                     <span><?= (int)$o['clics'] ?> clic(s) · <?= (int)$o['enregistrements'] ?> enreg.</span>
                     <?php if ($aoDate): ?><span class="ao-date"><?= htmlspecialchars(date('d/m/Y', strtotime((string) $aoDate))) ?></span><?php endif; ?>
                 </div>
-            </div>
-            <div class="job-actions">
-                <?php if (!empty($o['lien_source'])): ?><a class="btn-ghost" href="<?= htmlspecialchars($o['lien_source']) ?>" target="_blank" rel="noopener noreferrer nofollow">Voir</a><?php endif; ?>
-                <button type="button" class="btn-ghost" onclick="openOffer(<?= (int)$o['id'] ?>)">Modifier</button>
-                <?php if ($st !== 'expire'): ?>
-                <button type="button" class="btn-ghost" onclick="toggleOfferStatus(<?= (int)$o['id'] ?>,'<?= $st === 'actif' ? 'masque' : 'actif' ?>')"><?= $st === 'actif' ? 'Masquer' : 'Afficher' ?></button>
-                <?php endif; ?>
-                <button type="button" class="btn-ghost danger" onclick="deleteOffer(<?= (int)$o['id'] ?>)">Supprimer</button>
+                <div class="job-actions ao-acts">   <!-- D-052 : boutons juste sous l'annonce -->
+                    <?php if (!empty($o['lien_source'])): ?><a class="btn-ghost" href="<?= htmlspecialchars($o['lien_source']) ?>" target="_blank" rel="noopener noreferrer nofollow">Voir</a><?php endif; ?>
+                    <button type="button" class="btn-ghost" onclick="openOffer(<?= (int)$o['id'] ?>)">Modifier</button>
+                    <?php if ($st !== 'expire'): ?>
+                    <button type="button" class="btn-ghost" onclick="toggleOfferStatus(<?= (int)$o['id'] ?>,'<?= $st === 'actif' ? 'masque' : 'actif' ?>')"><?= $st === 'actif' ? 'Masquer' : 'Afficher' ?></button>
+                    <?php endif; ?>
+                    <button type="button" class="btn-ghost danger" onclick="deleteOffer(<?= (int)$o['id'] ?>)">Supprimer</button>
+                </div>
             </div>
         </article>
         <?php endforeach; ?>
@@ -359,8 +359,8 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <div class="ao-ov" id="aoOv" hidden>
     <aside class="ao-dr" role="dialog" aria-modal="true" aria-labelledby="aoDrT">
         <div class="ao-dr-head"><span id="aoDrT"></span><button type="button" class="ao-dr-x" data-ao-close aria-label="Fermer">&times;</button></div>
+        <div class="ao-dr-f" id="aoDrF"></div>   <!-- D-052 : actions en haut de la fenêtre, visibles sans défiler -->
         <div class="ao-dr-b" id="aoDrB"></div>
-        <div class="ao-dr-f" id="aoDrF"></div>
     </aside>
 </div>
 <script>

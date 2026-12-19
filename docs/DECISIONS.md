@@ -66,6 +66,7 @@
 | D-049 | CV : tailles de l'en-tête (nom et prénom, titre du poste, coordonnées) réglables à part ; un changement de design seul s'enregistre automatiquement | CV Studio | Active |
 | D-050 | Recherche d'offres : chaque « Rechercher » relance la plateforme un palier plus loin ; l'IA sans raisonnement ; aperçu du CV en feuilles séparées ; paiement sans nom de passerelle | Offres, IA, CV Studio, paiement | Active |
 | D-051 | « Mes portfolios » comme « Mes CV » (Cartes / Grille / Liste, menu ⋮), éditeurs sans « Mes outils » ni « Aide », taille de l'en-tête dans le formulaire du CV, recherches récentes complètes | Portfolios / CV / Offres | Active |
+| D-052 | Formulaire du portfolio comme le CV (menus ⋮ des sections, aperçu en direct à droite, sans barre latérale), boutons de l'admin des offres, mention légale des offres, recherches enregistrées seulement sur demande | Portfolios / Offres / Légal | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -441,6 +442,14 @@
 - **Éditeurs** : la barre du haut des éditeurs de CV et de portfolio n'a ni « Mes outils » ni « Aide ».
 - **En-tête du CV** : les tailles de D-049 se règlent aussi dans le menu ⋮ de « Informations personnelles ».
 - **Recherches récentes** : une recherche est la combinaison métier + ville + pays + type ; elle est gardée même sans métier (pays choisi) et affichée en entier ; un clic remet tous les critères.
+
+### D-052 — Formulaire du portfolio comme le CV ; offres : admin, mention légale, recherches enregistrées
+
+- **Date** : 20/12/2026. **Statut** : Active.
+- **Décision** : l'éditeur du portfolio reprend la disposition du CV : sans barre latérale sur ordinateur, flèche « Portfolios » en haut, menu ⋮ par section (renommer, monter, descendre, ordre d'origine), sections repliables, et aperçu en direct du vrai modèle à droite (≥ 1100 px), rendu par la route existante `/template/{modèle}/live` (envoi espacé de 1,5 s, seulement si la saisie change). Les anciens contrôles restent dans la page, masqués : le format enregistré ne change pas.
+- **Offres** : dans l'admin, actions en haut de la fenêtre de détail et sous chaque annonce. Les CGU (article 6) et la politique de confidentialité disent clairement que les offres sont recherchées sur Internet à partir de sources publiques, sans garantie, retirées sur demande ; mention sur la page des offres.
+- **Recherches** : « Vos recherches » ne reçoit que les recherches lancées par la personne (paramètre `h=1`).
+- **Pourquoi** : demande de l'utilisateur (même manière de travailler pour le CV et le portfolio ; éviter les problèmes juridiques ; historique propre).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

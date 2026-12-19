@@ -19,6 +19,23 @@
 ```
 
 ---
+## 20/12/2026 — Formulaire du portfolio comme le CV, admin des offres, mention légale, recherches enregistrées
+
+- **Demande** : disposer le formulaire du portfolio comme celui du CV (menus ⋮ des sections, formulaire à côté de l'aperçu en direct, sans barre latérale, flèche de retour en haut) ; boutons d'action en haut de la fenêtre et sous chaque annonce dans l'admin des offres ; préciser dans les textes légaux que les offres sont recherchées sur Internet ; ne plus enregistrer automatiquement toutes les recherches.
+- **Changements** :
+  - Éditeur du portfolio (module `public/js/portfolio-editor-studio.js`, chargé en mode éditeur) : menu ⋮ par section (« Renommer la section » ouvre les champs de titre existants, « Monter / Descendre la section », « Rétablir l'ordre d'origine ») et bouton pour replier une section ; les anciens boutons « ✏️ Personnaliser le titre… » et « ▲ Monter ▼ Descendre » sont masqués (toujours dans la page, l'enregistrement ne change pas).
+  - Aperçu en direct à droite (écran ≥ 1100 px) : le vrai modèle choisi, rendu par `POST /template/{modèle}/live` avec la saisie non enregistrée (`collectLivePreviewData()`), envoyé au plus toutes les 1,5 s et seulement si la saisie change ; Ordinateur / Téléphone (mémorisé), bouton « ouvrir en grand ».
+  - Éditeur du portfolio sans barre latérale sur ordinateur, flèche « Portfolios » en haut à gauche, comme l'éditeur de CV.
+  - Admin des offres : boutons d'action en haut de la fenêtre de détail et juste sous chaque annonce.
+  - CGU : nouvel article 6 « Offres d'emploi, stages et bourses » (offres collectées automatiquement sur Internet à partir de sources publiques ou déposées par des recruteurs, aucune garantie, jamais d'argent pour postuler, retrait sur demande) ; articles suivants renumérotés. Confidentialité : paragraphe « Offres d'emploi ». Page des offres : mention renvoyant aux CGU.
+  - Recherches : seules celles lancées par la personne (« Rechercher », `h=1`) vont dans « Vos recherches » ; « Pour vous », l'ouverture de la page et les collectes d'arrière-plan n'y écrivent plus.
+- **Fichiers** : `public/js/portfolio-editor-studio.js` (nouveau), `resources/views/user/portfolio-editor.php`, `app/Legacy/admin_offres_emploi.php`, `app/Legacy/pub_cgu.php`, `app/Legacy/pub_confidentialite.php`, `app/Legacy/user_offres_emploi.php`, `app/Http/Controllers/User/JobSearchController.php`, `tests/cv-studio/portfolio_formulaire.php` (nouveau), `tests/cv-studio/run.php`.
+- **Décisions** : D-052.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1966 réussis / 0 échoué, JS 10/10. Site local : menu ⋮ (renommer, descendre), aperçu en direct mis à jour à la saisie (localisation, biographie, titre renommé), mode Téléphone, barre latérale absente et flèche « Portfolios », admin des offres.
+- **Documentation mise à jour** : DECISIONS (D-052), ETAT_ACTUEL, JOURNAL.
+- **Reste à faire / points d'attention** : sur écran étroit (< 1100 px), pas d'aperçu à côté (le bouton « Prévisualiser » reste). L'aperçu utilise la route `/template/{modèle}/live` limitée à 60 demandes par minute.
+
+---
 
 ## 19/12/2026 — « Mes portfolios » comme « Mes CV », taille de l'en-tête dans le formulaire du CV, recherches récentes complètes, « Ce que je cherche »
 

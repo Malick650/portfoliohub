@@ -56,7 +56,8 @@ class JobSearchController extends Controller
         $res = JobSearchEngine::search($q, $lieu, $pays, $page, (int) $user->id, $cat);
         // Historique des recherches (utilisateurs inscrits seulement) : données pour améliorer « Pour vous » et la recherche
         // h=1 : recherche demandée par la personne (bouton, Entrée, pays choisi, recherche récente) ; sans métier, elle est gardée aussi (D-051)
-        if (! $visiteur && $page === 1 && ($q !== '' || ($request->boolean('h') && $pays !== JobSearchEngine::ALL))) {
+        // seules les recherches demandées par la personne vont dans « Vos recherches » (D-052) : jamais « Pour vous », l'ouverture de la page ou un onglet
+        if (! $visiteur && $page === 1 && $request->boolean('h') && ($q !== '' || $pays !== JobSearchEngine::ALL)) {
             Historique::enregistrer((int) $user->id, $q, $pays, $cat, $lieu, (int) ($res['total'] ?? 0));
         }
         if (! $visiteur && $page === 1 && $q !== '') {
@@ -99,7 +100,7 @@ class JobSearchController extends Controller
         // recherche refaite : palier suivant au lieu de rejouer la même chasse (19/12/2026)
         $palier = Lancement::palierSuivant($q, $lieu, $pays, $cat);
         $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, $palier);
-        if ($q !== '' && $chasses !== []) {
+        if ($q !== '' && $chasses !== [] && $request->boolean('h')) {   // mise à jour de la recherche demandée (même ligne, 30 min) : palier et chasse
             Historique::enregistrer($uid, $q, $pays, $cat, $lieu, 0, (int) DB::table('chasses')->where('ulid', $chasses[0]['id'])->value('id'), $palier);
         }
         $nouvelle = false;
