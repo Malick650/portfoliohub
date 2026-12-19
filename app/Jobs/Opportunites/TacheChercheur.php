@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Jobs\Opportunites;
 
 use App\Services\Opportunites\Apprentissage\Apprentissage;
+use App\Services\Opportunites\Apprentissage\Declencheurs;
 use App\Services\Opportunites\Chercheurs\Registre as Chercheurs;
 use App\Services\Opportunites\Clients\SerpApiClient;
 use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Orchestration\Chasse;
+use App\Services\Opportunites\Pipeline\ExtracteurIA;
 use App\Services\Opportunites\Pipeline\Pipeline;
+use App\Services\Opportunites\Sources\Normaliseur;
+use App\Services\Opportunites\Sources\Repertoire;
 use App\Services\Opportunites\Services\Registre as Services;
 use App\Services\Opportunites\Sources\Recolte;
 use Illuminate\Bus\Queueable;
@@ -89,6 +93,8 @@ final class TacheChercheur implements ShouldQueue
                 continue;
             }
             $resultats = $chercheur->interpreter($rep['reponse'], $req);
+            // publications de réseaux sans poste ni employeur : un seul appel d'IA pour 10 textes au plus, si le budget le permet
+            $resultats = ExtracteurIA::completer($resultats, $this->chasseId);
             if (method_exists($chercheur, 'apresReponse')) {
                 $chercheur->apresReponse($rep['reponse'], $c);   // ex. Google Jobs : page suivante gardée pour le palier suivant
             }
@@ -97,9 +103,18 @@ final class TacheChercheur implements ShouldQueue
             $valides = 0;
             $bonnes = 0;
             $trouvees = 0;
+            $parSource = array_fill_keys($req->sources, [0, 0]);
             foreach ($resultats as $r) {
                 $p = Pipeline::traiter($r, $c, $this->chasseId);
                 Recolte::offre($r->url, $c, $p['valide'], $p['motif'] === 'arnaque' ? 100 : 0);
+                if (in_array($this->chercheur, Declencheurs::RESEAUX, true)) {
+                    Declencheurs::noter($service, $c, $r->titre, $r->texte, $p['valide']);
+                }
+                if ($parSource !== [] && ($src = Normaliseur::source($r->url)) && ($s = Repertoire::trouver($src['canal'], $src['identifiant'], $c->pays, $c->service))
+                    && isset($parSource[(int) $s->id])) {
+                    $parSource[(int) $s->id][0]++;
+                    $parSource[(int) $s->id][1] += $p['valide'] ? 1 : 0;
+                }
                 if (! $p['valide']) {
                     continue;
                 }
@@ -110,6 +125,10 @@ final class TacheChercheur implements ShouldQueue
                 }
             }
             Chasse::compter($this->chasseId, $trouvees);
+            // groupes visés par la requête (F3) : rendement appris, pause après 4 passages vides (§ 7.1)
+            foreach ($parSource as $sid => [$vus, $bons]) {
+                Repertoire::apresPassage((int) $sid, $vus, $bons);
+            }
             if (! $rep['cache']) {
                 Apprentissage::apresAppel($req->formuleId, $this->chercheur, $c->pays, $c->service, count($resultats), $valides, $bonnes);
             }

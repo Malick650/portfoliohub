@@ -20,6 +20,21 @@
 
 ---
 
+## 19/12/2026 — Détecteur d'opportunités, lot 3 : Facebook et LinkedIn, IA des publications, anti-arnaque complet
+
+- **Demande** : « Lance le lot 3 » (étape 3 du plan § 15.2 de la spécification : Facebook et LinkedIn, extraction par IA, anti-arnaque complet ; terminée quand le test d'acceptation 9 passe).
+- **Changements** :
+  - **groupes Facebook appris** (§ 7.1) : un groupe passe actif après 2 offres valides ; nouvelle formule **F3** qui interroge jusqu'à 3 groupes actifs du pays × service dans une seule requête, placée en tête du plan de la chasse (« y retourner en priorité ») ; rendement de chaque groupe appris à chaque passage, pause après 4 passages vides, réexamen à 30 jours ;
+  - **mots déclencheurs appris par pays** (§ 7.1, table `declencheurs_stats`) : chaque publication d'un réseau compte un essai pour les mots déclencheurs qu'elle contient, et une réussite si elle donne une offre valide ; `{declencheurs_or}` prend les 3 meilleurs mots du pays (sans données : l'ordre habituel, rien ne change) ;
+  - **LinkedIn** (§ 7.2) : formule d'exploration **L4** (pages d'entreprises qui recrutent dans le pays) ; les entreprises trouvées entrent dans les sources observées, jamais comme offres ;
+  - **extraction par IA** (§ 10 étape 2, `Pipeline/ExtracteurIA`) : pour les publications de réseaux sans poste ni employeur, un seul appel pour 10 textes au plus, JSON strict, seulement si le budget d'IA de la chasse le permet ; valeurs validées (pas d'URL, pas de balise, date réelle) ; publication qui n'est pas une offre (demandeur d'emploi, publicité) rejetée ;
+  - **anti-arnaque complet** (§ 10 étape 5) : salaire très au-dessus de l'usage local sans qualification demandée (+20, montant par jour ramené au mois, seuils par monnaie dans `config/opportunites.php`), source peu fiable (+15), employeur retrouvé sur un autre canal (−20) ; la fiabilité de la source sert aussi à la note ;
+  - **dédoublonnage** : même offre vue sur 3 canaux : +5 une seule fois ; la meilleure version garde le contact et la date limite.
+- **Fichiers** : créés : `app/Services/Opportunites/Apprentissage/Declencheurs.php`, `app/Services/Opportunites/Pipeline/ExtracteurIA.php`, `database/migrations/2026_12_19_000002_opportunites_declencheurs.php`, `tests/cv-studio/opportunites_reseaux.php` ; modifiés : `config/opportunites.php`, `app/Services/Opportunites/{Chercheurs/FacebookChercheur,Chercheurs/Formules,Noyau/Requete,Orchestration/Planificateur,Pipeline/AntiArnaque,Pipeline/Dedoublonneur,Pipeline/Pipeline,Sources/Repertoire}.php`, `app/Jobs/Opportunites/TacheChercheur.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-043 créée.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP **1673 / 0** (27 nouveaux tests du lot 3, dont le test d'acceptation 9 ; tests 12, 13 et 17 repris avec les nouvelles règles), JS 10/10. Site local (base `portfoliohub_local`, budget payant mis à 0) : recherche « assistant administratif » au Bénin, chasse traitée sur tous les canaux sans erreur ni appel facturé ; table `declencheurs_stats` et formules F3, L4 créées seules.
+- **Documentation mise à jour** : DECISIONS (D-043), ARCHITECTURE (§ 13), ETAT_ACTUEL (fonctionnalités, tests).
+- **Reste à faire / points d'attention** : l'extraction par IA utilise la clé OpenRouter du site et le budget `ia_par_chasse` (3 appels par chasse). Bonus LinkedIn « niveau d'expérience du profil » : avec le profil de recherche (lot 5). Hashtags LinkedIn gardés comme formules : avec les écrans d'administration. Lot suivant : Telegram (`t.me/s`), X, Instagram, TikTok, éclaireur.
 ## 19/12/2026 — Détecteur d'opportunités, lot 2 : sites d'emploi lus gratuitement, sources découvertes, Google Jobs page suivante
 
 - **Demande** : « Oui, lance le lot 2 » (étape 2 du plan § 15.2 de la spécification : sites web et Google Jobs).

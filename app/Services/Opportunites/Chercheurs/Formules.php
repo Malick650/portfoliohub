@@ -26,6 +26,8 @@ final class Formules
 
         ['facebook', 'emploi', 'F1', 'site:facebook.com/groups ({declencheurs_or}) "{pays_nom}" {metier}', false],
         ['facebook', 'emploi', 'F2', 'site:facebook.com ({declencheurs_or}) "{ville_ou_pays}" {metier}', false],
+        ['facebook', 'emploi', 'F3', '({groupes_or}) {metier}', false],
+        ['facebook', 'stage', 'F3', '({groupes_or}) (stage OR stagiaire) {metier}', false],
         ['facebook', 'emploi', 'F4', 'site:facebook.com ({declencheurs_or}) "{pays_nom}" ({synonymes_or})', false],
         ['facebook', 'emploi', 'F5', 'site:facebook.com/groups ({declencheurs_or}) "{pays_nom}"', true],
         ['facebook', 'stage', 'FS1', 'site:facebook.com/groups ("offre de stage" OR "stagiaire" OR "stage professionnel") "{pays_nom}" {metier}', false],
@@ -34,6 +36,7 @@ final class Formules
         ['linkedin', 'emploi', 'L1', 'site:linkedin.com/jobs/view "{ville_ou_pays}" {metier}', false],
         ['linkedin', 'emploi', 'L2', 'site:linkedin.com/posts ({declencheurs_or} OR "#recrutement" OR "#emploi") "{pays_nom}" {metier}', false],
         ['linkedin', 'emploi', 'L3', 'site:linkedin.com/posts ("we\'re hiring" OR "#hiring") "{pays_nom_en}" {metier}', true],
+        ['linkedin', 'emploi', 'L4', 'site:linkedin.com/company "{pays_nom}" {famille} (careers OR recrutement OR carrières)', true],
         ['linkedin', 'stage', 'LS1', 'site:linkedin.com/jobs/view (stage OR internship OR stagiaire) "{ville_ou_pays}" {metier}', false],
         ['linkedin', 'bourse', 'LB1', 'site:linkedin.com/posts ("fully funded" OR scholarship OR fellowship) ("{pays_nom_en}" OR Africa) {metier}', false],
 
@@ -94,7 +97,7 @@ final class Formules
         $exclus = array_values(array_unique(array_merge(array_slice($sitesConnus, 0, 8), array_slice((array) Reglages::get('agregateurs', []), 0, 4))));
         $ville = $c->villeDuPalier();
         $q = strtr($modele, [
-            '{declencheurs_or}' => $s->declencheursOr($c->langue),
+            '{declencheurs_or}' => \App\Services\Opportunites\Apprentissage\Declencheurs::or($s, $c),
             '{pays_nom}' => Pays::nom($c->pays),
             '{pays_nom_en}' => Pays::localisation($c->pays),
             '{ville_ou_pays}' => $ville !== '' ? $ville : Pays::nom($c->pays),

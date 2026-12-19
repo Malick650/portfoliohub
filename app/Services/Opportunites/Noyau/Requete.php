@@ -18,16 +18,18 @@ final class Requete
         public readonly ?int $formuleId = null,
         public readonly bool $exploration = false,
         public readonly string $url = '',
+        /** @var list<int> sources du répertoire visées par cette requête (F3 : groupes appris), pour noter leur passage */
+        public readonly array $sources = [],
     ) {
     }
 
     /** Requête Google : 32 mots au plus (limite de Google). */
-    public static function google(string $chercheur, string $q, Contexte $c, ?int $formuleId = null, bool $exploration = false, array $extra = []): self
+    public static function google(string $chercheur, string $q, Contexte $c, ?int $formuleId = null, bool $exploration = false, array $extra = [], array $sources = []): self
     {
         $mots = preg_split('/\s+/', trim($q)) ?: [];
         $q = implode(' ', array_slice($mots, 0, 32));
         $params = ['engine' => 'google', 'q' => $q, 'gl' => strtolower($c->pays), 'hl' => $c->langue, 'num' => 20, 'tbs' => $c->tbs()] + $extra;
 
-        return new self($chercheur, $params, true, $formuleId, $exploration);
+        return new self($chercheur, $params, true, $formuleId, $exploration, '', $sources);
     }
 }

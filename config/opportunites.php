@@ -64,6 +64,13 @@ return [
         'mobile_money' => ['points' => 50, 'motif' => '/(mobile\s*money|momo|orange\s*money|wave|moov\s*money)[^.]{0,40}\d{3,}/u'],
         'majuscules' => ['points' => 10],
         'source_faible' => ['points' => 15],
+        'employeur_confirme' => ['points' => 20],   // retiré du score : employeur nommé et retrouvé sur un autre canal
+        // salaire par mois au-dessus de ces seuils, sans qualification demandée : +20
+        'salaire' => ['points' => 20,
+            'seuils_mois' => ['fcfa' => 750000, 'eur' => 6000, 'usd' => 6000, 'ngn' => 2000000, 'ghs' => 25000, 'kes' => 400000, 'mad' => 40000, 'dzd' => 300000, 'tnd' => 8000],
+            'qualifications' => ['diplome', 'diplôme', 'bac', 'licence', 'master', 'bts', 'dut', 'experience', 'expérience', 'qualification', 'competences',
+                'compétences', 'formation', 'niveau', 'profil recherche', 'profil', 'degree', 'qualified', 'years of'],
+        ],
     ],
     'arnaque_rejet' => 60,
     'arnaque_verifier' => 40,

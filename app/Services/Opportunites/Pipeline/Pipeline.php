@@ -26,7 +26,9 @@ final class Pipeline
     public static function traiter(ResultatBrut $r, Contexte $c, ?int $chasseId = null): array
     {
         $non = fn (string $motif) => ['valide' => false, 'motif' => $motif, 'offre_id' => null, 'nouvelle' => false, 'note' => 0];
-        $titre = Texte::casse(strip_tags($r->titre));
+        // poste lu par l'IA dans une publication (« Avis de recrutement » → « Comptable ») : il devient le titre
+        $poste = trim((string) ($r->structure['poste'] ?? ''));
+        $titre = Texte::casse(strip_tags($poste !== '' ? $poste : $r->titre));
         $texte = trim(strip_tags($r->texte));
         $structuree = ($r->structure['structuree'] ?? false) === true;
 
@@ -37,11 +39,12 @@ final class Pipeline
         if ($titre === '' || mb_strlen($titre . ' ' . $texte) < 40) {
             return $non('trop_court');
         }
-        if (JobSearchEngine::isListingPage($titre, $r->url) || JobSearchEngine::notAnOffer($titre)) {
+        if (! empty($r->structure['ia_pas_offre']) || JobSearchEngine::isListingPage($titre, $r->url) || JobSearchEngine::notAnOffer($titre)) {
             return $non('pas_une_offre');
         }
         // une page atteinte par un lien d'offre d'un site d'emploi connu (lecture directe) n'a pas besoin de mot déclencheur
-        if (! $structuree && empty($r->structure['lien_offre']) && Services::signalMax($titre, $texte) < 30) {
+        // l'IA a lu la publication et confirmé une offre : le titre d'origine (« Avis de recrutement ») porte le signal, pas le poste
+        if (! $structuree && empty($r->structure['lien_offre']) && empty($r->structure['ia']) && Services::signalMax($titre, $texte) < 30) {
             return $non('signal');
         }
 
@@ -69,20 +72,21 @@ final class Pipeline
         $contenu = Dedoublonneur::empreinteContenu($titre, $employeur, $pays);
         $existe = Dedoublonneur::trouver($empreinte, $contenu, $employeur !== '');
         if ($existe) {
-            Dedoublonneur::revue($existe, $r->canal, $r->url, $texte);
+            Dedoublonneur::revue($existe, $r->canal, $r->url, $texte, $ch);
             self::lier($chasseId, (int) $existe->id, $r->chercheur, false, null);
 
             return ['valide' => true, 'motif' => 'deja_connue', 'offre_id' => (int) $existe->id, 'nouvelle' => false, 'note' => 0];
         }
 
         // 5. anti-arnaque
-        $ar = AntiArnaque::evaluer($titre, $texte, $employeur ?: null, $ch['whatsapp']);
+        $fiabilite = self::fiabiliteSource($r->url, $c);
+        $ar = AntiArnaque::evaluer($titre, $texte, $employeur ?: null, $ch['whatsapp'], $fiabilite, AntiArnaque::employeurAilleurs($employeur, $pays, $r->canal));
         if ($ar['score'] >= Reglages::entier('arnaque_rejet')) {
             return $non('arnaque');
         }
 
         // 6. notation
-        $n = Notation::noter($c, $titre, $texte, $ch, $ar['score'], $r->chercheur);
+        $n = Notation::noter($c, $titre, $texte, $ch, $ar['score'], $r->chercheur, $fiabilite);
 
         // 7. stockage
         $logo = (string) ($r->structure['logo'] ?? '');
@@ -106,6 +110,18 @@ final class Pipeline
         self::lier($chasseId, $id, $r->chercheur, true, $n['note']);
 
         return ['valide' => true, 'motif' => '', 'offre_id' => $id, 'nouvelle' => true, 'note' => $n['note']];
+    }
+
+    /** Fiabilité (0-100) de la source de cette offre dans le répertoire ; null si la source est nouvelle. */
+    public static function fiabiliteSource(string $url, Contexte $c): ?int
+    {
+        if ($url === '' || ! \App\Services\Opportunites\Sources\Repertoire::disponible()) {
+            return null;
+        }
+        $src = \App\Services\Opportunites\Sources\Normaliseur::source($url);
+        $s = $src ? \App\Services\Opportunites\Sources\Repertoire::trouver($src['canal'], $src['identifiant'], $c->pays, $c->service) : null;
+
+        return $s ? (int) round((float) $s->fiabilite) : null;
     }
 
     private static function lier(?int $chasseId, int $offreId, string $chercheur, bool $nouvelle, ?int $note): void

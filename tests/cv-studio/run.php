@@ -2454,6 +2454,7 @@ group('Comptes visiteurs : utiliser le site sans compte (D-040, 13/12/2026)', fu
 // Détecteur d'opportunités (lot 1) : tests dans un fichier à part, même lanceur
 require __DIR__ . '/opportunites.php';
 require __DIR__ . '/opportunites_sites.php';
+require __DIR__ . '/opportunites_reseaux.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

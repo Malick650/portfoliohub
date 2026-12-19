@@ -6,6 +6,7 @@ namespace App\Services\Opportunites\Pipeline;
 
 use App\Services\Opportunites\Noyau\Reglages;
 use App\Services\Opportunites\Noyau\Texte;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Score d'arnaque 0-100 (§ 10 étape 5) : rejet à 60 ou plus, « à vérifier » entre 40 et 59.
@@ -14,7 +15,7 @@ use App\Services\Opportunites\Noyau\Texte;
 final class AntiArnaque
 {
     /** @return array{score:int, signaux:list<string>} */
-    public static function evaluer(string $titre, string $texte, ?string $employeur, ?string $whatsapp): array
+    public static function evaluer(string $titre, string $texte, ?string $employeur, ?string $whatsapp, ?int $fiabiliteSource = null, bool $employeurAilleurs = false): array
     {
         $cfg = (array) Reglages::get('arnaque', []);
         $brut = $titre . ' ' . $texte;
@@ -45,6 +46,19 @@ final class AntiArnaque
             $score += 20;
             $signaux[] = 'montant';
         }
+        // salaire très au-dessus de l'usage local, sans aucune qualification demandée
+        if (self::salaireSuspect($brut, $n, (array) ($cfg['salaire'] ?? []))) {
+            $score += (int) ($cfg['salaire']['points'] ?? 20);
+            $signaux[] = 'salaire';
+        }
+        if ($fiabiliteSource !== null && $fiabiliteSource < 20) {
+            $score += (int) ($cfg['source_faible']['points'] ?? 15);
+            $signaux[] = 'source_faible';
+        }
+        if ($employeurAilleurs) {
+            $score -= (int) ($cfg['employeur_confirme']['points'] ?? 20);
+            $signaux[] = 'employeur_confirme';
+        }
         if (Texte::partMajuscules($brut) > 0.6) {
             $score += (int) ($cfg['majuscules']['points'] ?? 10);
             $signaux[] = 'majuscules';
@@ -59,5 +73,61 @@ final class AntiArnaque
         }
 
         return ['score' => max(0, min(100, $score)), 'signaux' => array_values(array_unique($signaux))];
+    }
+
+    /**
+     * Montant par mois au-dessus du seuil de la monnaie (config arnaque.salaire.seuils_mois) et aucun mot de qualification
+     * (diplôme, expérience, licence…) : promesse de salaire trop belle. « 15 000 FCFA par jour » compte pour 26 jours.
+     */
+    public static function salaireSuspect(string $brut, string $normalise, array $cfg): bool
+    {
+        $seuils = (array) ($cfg['seuils_mois'] ?? []);
+        $motif = '/(\d{1,3}(?:[\s.,]\d{3})+|\d{3,9})\s*(f\s?cfa|xof|xaf|cfa|euros?|eur|€|\$|usd|naira|ngn|ghs|cedis|kes|mad|dh|dzd|tnd)(?:\s*(?:par|\/|per|a|by)\s*(jour|day|semaine|week|mois|month))?/iu';
+        if ($seuils === [] || ! preg_match_all($motif, $brut, $m, PREG_SET_ORDER)) {
+            return false;
+        }
+        foreach ((array) ($cfg['qualifications'] ?? []) as $q) {
+            if (str_contains($normalise, ' ' . Texte::normaliser((string) $q))) {
+                return false;
+            }
+        }
+        foreach ($m as $x) {
+            $montant = (float) preg_replace('/[^\d]/', '', $x[1]);
+            $monnaie = mb_strtolower(str_replace(' ', '', $x[2]));
+            $monnaie = match (true) {
+                in_array($monnaie, ['fcfa', 'xof', 'xaf', 'cfa'], true) => 'fcfa',
+                in_array($monnaie, ['euro', 'euros', 'eur', '€'], true) => 'eur',
+                in_array($monnaie, ['$', 'usd'], true) => 'usd',
+                in_array($monnaie, ['naira', 'ngn'], true) => 'ngn',
+                in_array($monnaie, ['ghs', 'cedis'], true) => 'ghs',
+                in_array($monnaie, ['mad', 'dh'], true) => 'mad',
+                default => $monnaie,
+            };
+            $mois = $montant * match (mb_strtolower((string) ($x[3] ?? ''))) {
+                'jour', 'day' => 26,
+                'semaine', 'week' => 4.3,
+                default => 1,
+            };
+            if (isset($seuils[$monnaie]) && $mois >= (float) $seuils[$monnaie]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** L'employeur est nommé et retrouvé sur un autre canal dans ce pays (90 derniers jours) : signe d'une vraie offre. */
+    public static function employeurAilleurs(string $employeur, string $pays, string $canal): bool
+    {
+        $e = trim($employeur);
+        if (mb_strlen($e) < 3) {
+            return false;
+        }
+        try {
+            return DB::table('job_offers')->where('pays', $pays)->where('employeur', $e)->where('canal', '!=', $canal)
+                ->where('created_at', '>=', now()->subDays(90))->whereIn('statut', ['actif', 'expire', 'expiree'])->exists();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }
