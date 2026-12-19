@@ -115,28 +115,35 @@
     </div>
 
     <div class="legal-card">
-        <h2>6. Disponibilité du service</h2>
+        <h2>6. Offres d'emploi, stages et bourses</h2>
+        <p>Les offres affichées dans la rubrique « Offres d'emploi » sont, pour l'essentiel, <strong>recherchées et collectées automatiquement sur Internet</strong>, à partir de sources accessibles publiquement : sites d'emploi, flux publics, pages et publications ouvertes à tous, sites d'organismes. D'autres sont déposées directement par des recruteurs. Chaque offre indique, lorsqu'elle est connue, sa source et un lien vers l'annonce d'origine.</p>
+        <p><?= APP_NAME ?> n'est ni l'employeur ni l'auteur de ces offres et n'intervient pas dans les recrutements. Les offres sont reprises à titre d'information : <?= APP_NAME ?> ne garantit ni leur exactitude, ni leur disponibilité, ni leur sérieux, et ne saurait être tenu responsable de leur contenu, des décisions prises sur leur fondement ou des échanges entre candidats et recruteurs. Vérifiez toujours l'offre auprès de sa source. <strong>Un recrutement sérieux ne demande jamais d'argent pour postuler</strong> : signalez-nous toute offre suspecte.</p>
+        <p>Le titulaire des droits sur une annonce, ou toute personne citée dans une annonce, peut en demander la correction ou le retrait via <a href="<?= BASE_PATH ?>/support" style="color:var(--accent);">notre page support</a> ; la demande est traitée dans les meilleurs délais.</p>
+    </div>
+
+    <div class="legal-card">
+        <h2>7. Disponibilité du service</h2>
         <p><?= APP_NAME ?> s'efforce d'assurer la disponibilité du service 24h/24, 7j/7, mais ne garantit pas une disponibilité ininterrompue. Des interruptions peuvent survenir pour maintenance ou raisons techniques.</p>
     </div>
 
     <div class="legal-card">
-        <h2>7. Suspension et résiliation</h2>
+        <h2>8. Suspension et résiliation</h2>
         <p>L'utilisateur peut supprimer son compte à tout moment depuis ses paramètres. <?= APP_NAME ?> se réserve le droit de suspendre ou supprimer tout compte en cas de violation des présentes CGU, sans préavis ni remboursement.</p>
         <p>En cas de suspension, l'utilisateur peut contacter le support via <a href="<?= BASE_PATH ?>/support" style="color:var(--accent);">notre page support</a>.</p>
     </div>
 
     <div class="legal-card">
-        <h2>8. Limitation de responsabilité</h2>
+        <h2>9. Limitation de responsabilité</h2>
         <p><?= APP_NAME ?> ne saurait être tenu responsable des dommages directs ou indirects résultant de l'utilisation ou de l'impossibilité d'utiliser la plateforme, ni de la perte de données.</p>
     </div>
 
     <div class="legal-card">
-        <h2>9. Modification des CGU</h2>
+        <h2>10. Modification des CGU</h2>
         <p><?= APP_NAME ?> se réserve le droit de modifier les présentes CGU à tout moment. Les utilisateurs seront informés des modifications importantes. La poursuite de l'utilisation du service après notification vaut acceptation des nouvelles conditions.</p>
     </div>
 
     <div class="legal-card">
-        <h2>10. Contact</h2>
+        <h2>11. Contact</h2>
         <p>Pour toute question relative aux présentes CGU, contactez-nous via <a href="<?= BASE_PATH ?>/support" style="color:var(--accent);">notre page support</a>.</p>
     </div>
 

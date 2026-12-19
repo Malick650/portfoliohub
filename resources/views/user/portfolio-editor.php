@@ -882,7 +882,7 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 </div>
 </div><!-- SIDEBAR -->
 <?php include resource_path('views/user/partials/sidebar.php'); ?> <!-- MAIN -->
-<div class="main"> <header class="topbar"> <div class="topbar-left"><div style="min-width:0"> <div class="topbar-title"><?= $portfolioId > 0 ? 'Modifier Portfolio' : ($pfEditorMode ? 'Nouveau portfolio' : 'Mes portfolios') ?></div> <div class="topbar-breadcrumb">Accueil › <?= $portfolioId > 0 ? 'Modifier' : ($pfEditorMode ? 'Nouveau' : 'Mes portfolios') ?></div> </div> </div> <div class="topbar-right"> <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?> <span class="notif-badge" id="notifBadge"><?= $total_notif > 99 ? '99+' : $total_notif ?></span> <?php else: ?> <span class="notif-badge" id="notifBadge" style="display:none">0</span> <?php endif; ?> </a> <button class="btn-preview-page" id="btnPreviewTop" title="Prévisualiser mon portfolio" onclick="voirLePortfolio()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span class="preview-text">Prévisualiser</span> </button> <?php if (!$pfFormFrozen): ?> <button class="btn-publish" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> <span class="btn-publish-text">Enregistrer</span> </button> <button class="btn-publish-icon" onclick="saveProfile()" title="Enregistrer" aria-label="Enregistrer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> </button> <?php endif; ?> </div> </header> <div class="content"> <?php if ($pfCreationLimitReached): ?>
+<div class="main"> <header class="topbar"> <?php if ($pfEditorMode): ?><a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="pf-tb-back" title="Retour à mes portfolios"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> <span>Portfolios</span> </a><?php endif; ?> <div class="topbar-left"><div style="min-width:0"> <div class="topbar-title"><?= $portfolioId > 0 ? 'Modifier Portfolio' : ($pfEditorMode ? 'Nouveau portfolio' : 'Mes portfolios') ?></div> <div class="topbar-breadcrumb">Accueil › <?= $portfolioId > 0 ? 'Modifier' : ($pfEditorMode ? 'Nouveau' : 'Mes portfolios') ?></div> </div> </div> <div class="topbar-right"> <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?> <span class="notif-badge" id="notifBadge"><?= $total_notif > 99 ? '99+' : $total_notif ?></span> <?php else: ?> <span class="notif-badge" id="notifBadge" style="display:none">0</span> <?php endif; ?> </a> <button class="btn-preview-page" id="btnPreviewTop" title="Prévisualiser mon portfolio" onclick="voirLePortfolio()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span class="preview-text">Prévisualiser</span> </button> <?php if (!$pfFormFrozen): ?> <button class="btn-publish" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> <span class="btn-publish-text">Enregistrer</span> </button> <button class="btn-publish-icon" onclick="saveProfile()" title="Enregistrer" aria-label="Enregistrer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> </button> <?php endif; ?> </div> </header> <div class="content"> <?php if ($pfCreationLimitReached): ?>
 <div class="limit-hero">
   <div class="limit-hero-icon">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -3826,5 +3826,54 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
 </script>
 <?php if (! $pfEditorMode): ?><script>window.PH_PFL = { base: <?= json_encode(rtrim((string) BASE_PATH, '/')) ?>, csrf: <?= json_encode(csrf_token()) ?> };</script>
 <script src="<?= BASE_PATH ?>/js/portfolio-list.js?v=<?= @filemtime(public_path('js/portfolio-list.js')) ?>"></script><?php endif; ?>
+<?php if ($pfEditorMode): ?>
+<!-- D-052 : éditeur de portfolio disposé comme l'éditeur de CV (menus ⋮ des sections, aperçu en direct à droite) -->
+<style>
+/* comme l'éditeur de CV : sans barre latérale, flèche « Portfolios » en haut à gauche (ordinateur) */
+.pf-tb-back{display:none}
+@media(min-width:1025px){
+ body.pf-editor-mode .phs,body.pf-editor-mode .phs-bar,body.pf-editor-mode .phs-sheet,body.pf-editor-mode .phs-scrim,body.pf-editor-mode .phs-fab,body.pf-editor-mode .sidebar{display:none!important}
+ body.pf-editor-mode .main{margin-left:0!important}
+ body.pf-editor-mode .topbar{left:0!important;right:0!important;width:auto;gap:14px;justify-content:flex-start}
+ body.pf-editor-mode .topbar-right{margin-left:auto}
+ body.pf-editor-mode .pf-tb-back{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 14px;border:1px solid rgba(23,61,255,.3);border-radius:9px;color:var(--text,#1a1a2c);font-weight:600;font-size:.9rem;text-decoration:none;flex:0 0 auto}
+ body.pf-editor-mode .pf-tb-back:hover{background:rgba(23,61,255,.08);color:#173dff}
+ body.pf-editor-mode .pf-tb-back svg{width:18px;height:18px}
+}
+.pfs-title{flex-wrap:nowrap}.pfs-title .pf-mv{display:none!important}
+.st-box>.st-toggle{display:none}.st-box{margin:0}.st-box.pfs-open .st-panel,.st-box.open .st-panel{margin-bottom:14px}
+.pfs-tools{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.pfs-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;background:transparent;color:var(--text,#111);cursor:pointer}
+.pfs-btn:hover{border-color:var(--primary,#173dff);color:var(--primary,#173dff)}
+.pfs-btn:focus-visible{outline:2px solid var(--primary,#173dff);outline-offset:2px}
+.pfs-fold svg{transition:transform .15s}.pfs-closed .pfs-fold svg{transform:rotate(180deg)}
+.pfs-hidden{display:none!important}
+.pfs-menu{position:fixed;z-index:10050;min-width:230px;padding:6px;border:1px solid var(--border-card,#e5e7eb);border-radius:10px;background:var(--bg-card,#fff);box-shadow:0 18px 44px rgba(0,0,0,.25)}
+.pfs-menu[hidden]{display:none}
+.pfs-mi{display:flex;align-items:center;width:100%;height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--text,#111);font:inherit;font-size:.9rem;font-weight:500;text-align:left;cursor:pointer}
+.pfs-mi:hover:not([disabled]),.pfs-mi:focus-visible{outline:none;background:rgba(23,61,255,.1)}
+.pfs-mi[disabled]{opacity:.45;cursor:default}
+.pfs-sep{height:1px;margin:4px 6px;background:var(--border-card,#e5e7eb)}
+@media(min-width:1100px){
+ body.pfs-split .dash-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+ .pfs-pane{position:sticky;top:calc(var(--header-h,64px) + 12px);height:calc(100vh - var(--header-h,64px) - 24px);display:flex;flex-direction:column;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;overflow:hidden;background:var(--bg-card,#fff)}
+}
+.pfs-pane-h{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--border-card,#e5e7eb);font-size:.9rem}
+.pfs-pane-s{font-size:.78rem;color:var(--text-3,#8b8fa8);margin-right:auto}
+.pfs-live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.pfs-stage{position:relative;flex:1;overflow:hidden;background:#e9ebef}
+.pfs-stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.pfs-stage.is-loading::after{content:"";position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(23,61,255,.25);border-top-color:#173dff;animation:pfsSpin .8s linear infinite}
+@keyframes pfsSpin{to{transform:rotate(360deg)}}
+.pfs-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:.9rem;color:#5b6070}
+.pfs-empty[hidden]{display:none}
+.pfs-stage.is-mobile iframe{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pfs-dev{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px}
+.pfs-dev button{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-2,#6b7280);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.pfs-dev button[aria-pressed="true"]{background:#173dff;color:#fff}
+</style>
+<script>window.PH_PFS = { base: <?= json_encode(rtrim((string) BASE_PATH, '/')) ?> };</script>
+<script src="<?= BASE_PATH ?>/js/portfolio-editor-studio.js?v=<?= @filemtime(public_path('js/portfolio-editor-studio.js')) ?>" defer></script>
+<?php endif; ?>
 </body>
 </html>

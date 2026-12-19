@@ -567,6 +567,7 @@ html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3
 html[data-theme="dark"] .js-pr-h,html[data-theme="dark"] .js-pr-l{border-color:#2d313b}html[data-theme="dark"] .js-pr-chip{background:#26304d;color:#dbe3ff}
 html[data-theme="dark"] .js-pr-pill span,html[data-theme="dark"] .js-pr-a button.js-pr-v{border-color:#3a3f4b}html[data-theme="dark"] .js-pr-c input[type=text]{border-color:#4a4f5c}html[data-theme="dark"] .js-pr-sw i{background:#4a4f5c}
 .js-nouv,.js-sug{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:.84rem}
+.js-legal{margin:18px 0 6px;font-size:.78rem;line-height:1.5;color:#6b7280;text-align:center}.js-legal a{color:inherit;text-decoration:underline}
 .js-pr[hidden],.js-nouv[hidden],.js-sug[hidden],.js-al[hidden],.js-rel[hidden]{display:none}
 /* lot 6 : alertes (§ 12.1) et demandes de mise en relation des recruteurs (§ 12.4) */
 .js-al{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#eef2ff;color:#1f2a5a;font-size:.86rem}
@@ -759,6 +760,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <div class="js-list" id="jsList"></div>
         <button type="button" class="js-more" id="jsMore" hidden>Voir plus d'offres</button>
         <button type="button" class="js-more js-plus" id="jsPlus" hidden>Chercher plus loin</button>
+        <p class="js-legal">Ces offres sont recherchées sur Internet (sites d’emploi, pages publiques) ou déposées par des recruteurs. Nous ne sommes pas l’employeur : vérifiez toujours l’offre auprès de sa source, et ne payez jamais pour postuler. <a href="<?= BASE_PATH ?>/cgu" target="_blank" rel="noopener">Conditions d’utilisation</a></p>   <!-- D-052 -->
     </div>
 
     <!-- Détail d'une offre : panneau latéral -->
@@ -976,13 +978,14 @@ function refreshNotifBadge(){
   function postJson(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function args(q) { return { q: q != null ? q : qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }; }
   var lastCollect = { cle: '', t: 0 };
-  function collect(q) {
+  function collect(q, demande) {
     if (GUEST || paysIn.value === 'ALL') { return; }
     // la même recherche demandée deux fois de suite (pays tapé puis « Rechercher », double clic) ne part qu'une fois : sinon le serveur
     // refuse les suivantes (trop de demandes) et la vraie recherche ne partait jamais (19/12/2026)
     var a = args(q), cle = JSON.stringify(a);
     if (cle === lastCollect.cle && Date.now() - lastCollect.t < 20000) { return; }
     lastCollect = { cle: cle, t: Date.now() };
+    if (demande) { a.h = 1; }   // recherche demandée : sa chasse est rattachée à « Vos recherches » (D-052)
     var my = S.seq; S.collecting = true; S.fouille = null; plusBtn.hidden = true; if (!S.offers.length) { render(); }
     status.innerHTML = '<span class="js-spin"></span> Je lance la recherche…';
     fetch(API + 'collecte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(a) }).then(function (r) {
@@ -1097,7 +1100,7 @@ function refreshNotifBadge(){
     load(1, function (d) {
       var pl = document.getElementById('jsPlan');
       if (pl) { pl.hidden = !(d.plan_limite && d.invitation); if (!pl.hidden) { pl.innerHTML = esc(d.invitation) + ' <a href="' + BASE + '/utilisateur/abonnement">Voir les abonnements</a>'; } }
-      if ((d.stale || explicit) && !BASEONLY) { collect(); } if (explicit || qIn.value.trim()) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
+      if ((d.stale || explicit) && !BASEONLY) { collect(undefined, explicit); } if (explicit) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(true); });
   // pays : choisi dans la liste OU tapé (n'importe quel pays) ; validé au choix, à Entrée ou en quittant le champ
