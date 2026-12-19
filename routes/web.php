@@ -43,6 +43,18 @@ Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newslet
 // Webhook Moneroo (signature HMAC vérifiée, pas de CSRF)
 Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware('throttle:120,1')->name('webhooks.moneroo');
 
+// Détecteur d'opportunités, lot 6 (§ 12) : dépôt d'offres par les recruteurs (sans compte) et réception WhatsApp de l'administrateur
+Route::middleware('throttle:global')->group(function () {
+    Route::get('/publier-une-offre', [\App\Http\Controllers\DepotOffreController::class, 'formulaire']);
+    Route::post('/publier-une-offre', [\App\Http\Controllers\DepotOffreController::class, 'deposer'])->middleware('throttle:10,1');
+    Route::get('/recruteur/{jeton}', [\App\Http\Controllers\DepotOffreController::class, 'recruteur'])->where('jeton', '[A-Za-z0-9]{32}');
+    Route::post('/recruteur/{jeton}/relation', [\App\Http\Controllers\DepotOffreController::class, 'demander'])->where('jeton', '[A-Za-z0-9]{32}')->middleware('throttle:30,1');
+});
+Route::get('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudVerifier'])->middleware('throttle:60,1');
+Route::post('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudRecevoir'])->middleware('throttle:240,1');
+Route::post('/interne/whatsapp/message', [\App\Http\Controllers\WhatsAppController::class, 'pontMessage'])->middleware('throttle:240,1');
+Route::post('/interne/whatsapp/etat', [\App\Http\Controllers\WhatsAppController::class, 'pontEtat'])->middleware('throttle:240,1');
+
 // ── Invités ────────────────────────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -135,6 +147,10 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::put('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'modifierProfil'])->middleware('throttle:20,1');
     Route::delete('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'viderProfil'])->middleware('throttle:10,1');
     Route::post('/api/utilisateur/opportunites/suggestion/masquer', [User\OpportunitesController::class, 'masquerSuggestion'])->middleware('throttle:20,1');
+    Route::get('/api/utilisateur/opportunites/alertes', [User\OpportunitesController::class, 'alertes'])->middleware('throttle:30,1');
+    Route::post('/api/utilisateur/opportunites/alertes/lues', [User\OpportunitesController::class, 'alertesLues'])->middleware('throttle:30,1');
+    Route::get('/api/utilisateur/opportunites/relations', [User\OpportunitesController::class, 'relations'])->middleware('throttle:30,1');
+    Route::post('/api/utilisateur/opportunites/relations/{id}', [User\OpportunitesController::class, 'repondreRelation'])->whereNumber('id')->middleware('throttle:20,1');
     Route::post('/api/utilisateur/lettres/ai/rewrite', [User\LetterApiController::class, 'rewrite'])->middleware(['throttle:30,10', \App\Http\Middleware\LimitRequestSize::class.':32']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
     Route::post('/api/utilisateur/lettres/cv-import', [User\LetterApiController::class, 'cvImport'])->middleware(['throttle:10,1', \App\Http\Middleware\LimitRequestSize::class.':6144']);

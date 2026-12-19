@@ -36,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Webhooks de paiement : authentifiés par signature HMAC, pas par jeton CSRF.
-        $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*']);
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*', 'interne/*']);   // interne/* : pont WhatsApp local, signé HMAC (§ 12.3)
 
         // Laravel range « auth » avant les middlewares sans priorité : « visiteur » doit passer juste avant lui (D-040).
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\StartVisitor::class);

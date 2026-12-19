@@ -500,7 +500,16 @@ html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3
 .js-pr-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.js-pr-a button{padding:7px 14px;border-radius:8px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;border:1px solid #1f4fff;background:#1f4fff;color:#fff}
 .js-pr-a button.js-pr-v{background:transparent;color:#6b7280;border-color:#e3e3ea}.js-pr-m{font-size:.8rem;color:#16a34a;align-self:center}
 .js-nouv,.js-sug{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:.84rem}
-.js-pr[hidden],.js-nouv[hidden],.js-sug[hidden]{display:none}
+.js-pr[hidden],.js-nouv[hidden],.js-sug[hidden],.js-al[hidden],.js-rel[hidden]{display:none}
+/* lot 6 : alertes (§ 12.1) et demandes de mise en relation des recruteurs (§ 12.4) */
+.js-al{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#eef2ff;color:#1f2a5a;font-size:.86rem}
+.js-al button{margin-left:auto;border:0;border-radius:8px;background:#1f4fff;color:#fff;font:inherit;font-size:.8rem;font-weight:600;padding:5px 12px;cursor:pointer}
+.js-rel{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-card,#e5e7eb);font-size:.85rem}
+.js-rel p{margin:0 0 8px}.js-rel-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border-card,#eef0f4)}
+.js-rel-i span{flex:1;min-width:200px}.js-rel-i button{border:1px solid #1f4fff;border-radius:8px;background:#1f4fff;color:#fff;font:inherit;font-size:.8rem;padding:4px 10px;cursor:pointer}
+.js-rel-i button.js-rel-n{background:transparent;color:#6b7280;border-color:#e3e3ea}
+.js-pr-o{display:flex;flex-direction:column;gap:6px}
+html[data-theme="dark"] .js-al{background:#1d2440;color:#dbe3ff}html[data-theme="dark"] .js-rel{border-color:#3a3f4b}
 .js-nouv{background:#ecfdf5;color:#065f46}.js-sug{background:#f5f7ff;color:#1f2a5a}.js-sug button{margin-left:auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
 html[data-theme="dark"] .js-pr{background:transparent;border-color:#3a3f4b}html[data-theme="dark"] .js-pr-c b{background:#26304d;color:#dbe3ff}
 html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-theme="dark"] .js-sug{background:#1d2440;color:#dbe3ff}
@@ -632,6 +641,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <?php if ($ojGuest): ?><p class="js-invite">Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
         <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button><?php if (!$ojGuest): ?><button type="button" class="js-tab-pr" id="jsTabPr" aria-expanded="false" aria-controls="jsPr">Ce que je cherche</button><?php endif; ?></div>
         <?php if (!$ojGuest): ?><div class="js-pr" id="jsPr" hidden></div><?php endif; ?>
+        <?php if (!$ojGuest): ?><div class="js-al" id="jsAl" hidden></div><div class="js-rel" id="jsRel" hidden></div><?php endif; ?>
         <div class="js-nouv" id="jsNouv" hidden></div><div class="js-sug" id="jsSug" hidden></div>
         <div class="js-filters">
             <label class="js-chip" title="Pays de la recherche">
@@ -1021,6 +1031,10 @@ function refreshNotifBadge(){
     h += '<div class="js-pr-l"><span>Je cherche</span><div class="js-pr-c">' + [['emploi', 'Emploi'], ['stage', 'Stage'], ['bourse', 'Bourse']].map(function (s) {
       return '<label><input type="checkbox" data-prs="' + s[0] + '"' + (sv.indexOf(s[0]) >= 0 ? ' checked' : '') + '> ' + s[1] + '</label>';
     }).join('') + '</div></div>';
+    h += '<div class="js-pr-l"><span>Alertes et recruteurs</span><div class="js-pr-o">'
+      + '<label><input type="checkbox" data-pro="alertes_actives"' + (PR.alertes_actives !== false ? ' checked' : '') + '> Me prévenir quand une nouvelle offre correspond à mon profil</label>'
+      + '<label><input type="checkbox" data-pro="alertes_email"' + (PR.alertes_email ? ' checked' : '') + '> Aussi par e-mail (un message toutes les 6 heures au plus)</label>'
+      + '<label><input type="checkbox" data-pro="visible_recruteurs"' + (PR.visible_recruteurs !== false ? ' checked' : '') + '> Les recruteurs qui publient ici peuvent voir ma fiche anonyme (sans nom ni contact) et me proposer un échange</label></div></div>';
     h += '<div class="js-pr-a"><button type="button" data-prok>Enregistrer</button><button type="button" class="js-pr-v" data-prvide>Vider mon profil</button>' + (msg ? '<span class="js-pr-m">' + esc(msg) + '</span>' : '') + '</div>';
     prEl.innerHTML = h;
   }
@@ -1051,6 +1065,7 @@ function refreshNotifBadge(){
         var corps = { services: [] };
         PR_AXES.forEach(function (a) { corps[a[0]] = (PR[a[0]] || []).map(function (x) { return x.libelle; }); });
         prEl.querySelectorAll('[data-prs]').forEach(function (c) { if (c.checked) { corps.services.push(c.getAttribute('data-prs')); } });
+        prEl.querySelectorAll('[data-pro]').forEach(function (c) { corps[c.getAttribute('data-pro')] = c.checked; });
         b.disabled = true;
         fetch(OPP + 'profil', { method: 'PUT', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(corps) })
           .then(function (r) { return r.json(); }).then(function (d) { if (d && d.success) { PR = d.profil; prPeindre('Profil enregistré.'); if (S.recoMode) { reco(true); } } else { b.disabled = false; } })
@@ -1062,6 +1077,43 @@ function refreshNotifBadge(){
       }
     });
   }
+  // Alertes (§ 12.1) : « N nouvelles offres correspondent à ton profil » ; demandes des recruteurs (§ 12.4) : accepter ou refuser
+  var alEl = document.getElementById('jsAl'), relEl = document.getElementById('jsRel');
+  function alertes() {
+    if (!alEl) { return; }
+    fetch(OPP + 'alertes', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      var n = (d && d.nb) || 0; alEl.hidden = !n;
+      alEl.innerHTML = n ? '<span>' + n + (n > 1 ? ' nouvelles offres correspondent' : ' nouvelle offre correspond') + ' à ton profil.</span><button type="button" data-alvoir>Voir</button>' : '';
+    }).catch(function () {});
+  }
+  if (alEl) {
+    alEl.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-alvoir]')) { return; }
+      alEl.hidden = true; postJson(OPP + 'alertes/lues', {}).catch(function () {}); reco(false);
+    });
+  }
+  function relations() {
+    if (!relEl) { return; }
+    fetch(OPP + 'relations', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      var l = ((d && d.demandes) || []).filter(function (x) { return x.statut === 'demandee' || x.statut === 'acceptee'; });
+      relEl.hidden = !l.length;
+      relEl.innerHTML = l.length ? '<p><b>Des recruteurs s’intéressent à ton profil.</b> Tes coordonnées ne sont transmises que si tu acceptes.</p>' + l.map(function (x) {
+        var quoi = esc(x.titre) + (x.employeur ? ' · ' + esc(x.employeur) : '') + (x.lieu ? ' · ' + esc(x.lieu) : '');
+        if (x.statut === 'acceptee') {
+          var c = x.contact || {};
+          return '<div class="js-rel-i"><span>' + quoi + ' — accepté. Contact : ' + esc([c.email, c.tel].filter(Boolean).join(' · ')) + '</span></div>';
+        }
+        return '<div class="js-rel-i"><span>' + quoi + '</span><button type="button" data-rel="' + x.id + '" data-rep="accepter">Accepter</button><button type="button" class="js-rel-n" data-rel="' + x.id + '" data-rep="refuser">Refuser</button></div>';
+      }).join('') : '';
+    }).catch(function () {});
+  }
+  if (relEl) {
+    relEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rel]'); if (!b) { return; }
+      b.disabled = true; postJson(OPP + 'relations/' + b.getAttribute('data-rel'), { reponse: b.getAttribute('data-rep') }).then(relations, relations);
+    });
+  }
+  if (!GUEST) { alertes(); relations(); }
   tabReco.addEventListener('click', function () { reco(false); });
   tabAll.addEventListener('click', function () { tabs(false); run(); });
   savedBtn.addEventListener('click', function () {

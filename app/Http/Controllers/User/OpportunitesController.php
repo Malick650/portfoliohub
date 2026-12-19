@@ -27,6 +27,10 @@ use Illuminate\Support\Facades\DB;
  *  PUT    /api/utilisateur/opportunites/profil                 corriger le profil
  *  DELETE /api/utilisateur/opportunites/profil                 vider le profil
  *  POST   /api/utilisateur/opportunites/suggestion/masquer     ne plus montrer une suggestion
+ *  GET    /api/utilisateur/opportunites/alertes                offres signalées par les alertes, non lues (§ 12.1)
+ *  POST   /api/utilisateur/opportunites/alertes/lues           marquer les alertes comme lues
+ *  GET    /api/utilisateur/opportunites/relations              demandes de mise en relation des recruteurs (§ 12.4)
+ *  POST   /api/utilisateur/opportunites/relations/{id}         accepter ou refuser une demande
  */
 final class OpportunitesController extends Controller
 {
@@ -82,6 +86,11 @@ final class OpportunitesController extends Controller
                 $d[$k] = array_values(array_filter((array) $request->input($k), 'is_string'));
             }
         }
+        foreach (['alertes_actives', 'alertes_email', 'visible_recruteurs'] as $k) {
+            if ($request->has($k)) {
+                $d[$k] = (bool) $request->boolean($k);
+            }
+        }
         foreach (['pays', 'niveau'] as $k) {
             if ($request->has($k)) {
                 $d[$k] = (string) $request->input($k);
@@ -102,6 +111,33 @@ final class OpportunitesController extends Controller
         ProfilRecherche::masquerSuggestion((int) $request->user()->id, (string) $request->input('cle', ''));
 
         return response()->json(['success' => true]);
+    }
+
+    public function alertes(Request $request): JsonResponse
+    {
+        return response()->json(['success' => true] + \App\Services\Opportunites\Relation\Alertes::nonLues((int) $request->user()->id))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function alertesLues(Request $request): JsonResponse
+    {
+        \App\Services\Opportunites\Relation\Alertes::marquerLues((int) $request->user()->id);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function relations(Request $request): JsonResponse
+    {
+        return response()->json(['success' => true, 'demandes' => \App\Services\Opportunites\Relation\DepotOffre::demandesCandidat((int) $request->user()->id)])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function repondreRelation(Request $request, int $id): JsonResponse
+    {
+        $accepte = $request->input('reponse') === 'accepter';
+        $ok = \App\Services\Opportunites\Relation\DepotOffre::repondre((int) $request->user()->id, $id, $accepte);
+
+        return response()->json(['success' => $ok, 'message' => ! $ok ? 'Cette demande n\'est plus en attente.'
+            : ($accepte ? 'Demande acceptée : le recruteur voit maintenant tes coordonnées, et tu vois les siennes.' : 'Demande refusée.')]);
     }
 
     private static function sansProfil(): JsonResponse

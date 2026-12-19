@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Opportunites\Relation;
+
+use App\Services\Jobs\JobSearchEngine;
+use App\Services\Opportunites\Noyau\Contexte;
+use App\Services\Opportunites\Noyau\ResultatBrut;
+use App\Services\Opportunites\Noyau\Texte;
+use App\Services\Opportunites\Pipeline\Pipeline;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Offre déposée par un recruteur sur /publier-une-offre (§ 12.2), puis lien privé et mise en relation (§ 12.4).
+ *  - pas de compte obligatoire ; le dépôt passe par le pipeline complet (anti-arnaque compris) avec canal « depot » :
+ *    score < 40 publié, 40 à 59 « à vérifier » dans l'administration, 60 et plus rejeté ;
+ *  - le recruteur reçoit un lien privé (jeton aléatoire de 32 caractères, stocké haché, valable 30 jours) : nombre de profils
+ *    correspondants et fiches anonymes (métier, compétences, ville, niveau ; aucun nom ni contact) ;
+ *  - il peut demander une mise en relation ; le candidat accepte ou refuse ; seulement s'il accepte, les contacts sont échangés.
+ */
+final class DepotOffre
+{
+    public const VALIDITE_JOURS = 30;
+
+    public const SEUIL_RECRUTEUR = 50;
+
+    public static function pret(): bool
+    {
+        return Schema::hasTable('depots_offres') && Schema::hasTable('mises_en_relation');
+    }
+
+    /**
+     * @return array{ok:bool, message:string, erreurs?:array<string,string>, jeton?:string, statut?:string, offre_id?:int}
+     */
+    public static function deposer(array $d, string $ip): array
+    {
+        $e = [];
+        $poste = Texte::valeurSure($d['poste'] ?? null, 3, 120);
+        $employeur = Texte::valeurSure($d['employeur'] ?? null, 2, 120);
+        $pays = JobSearchEngine::resolveCountry((string) ($d['pays'] ?? ''));
+        $ville = trim((string) ($d['ville'] ?? '')) === '' ? '' : (string) Texte::valeurSure($d['ville'], 2, 80);
+        $service = in_array($d['service'] ?? '', ['emploi', 'stage', 'bourse'], true) ? (string) $d['service'] : 'emploi';
+        $description = trim(strip_tags(str_replace("\r", '', (string) ($d['description'] ?? ''))));
+        $email = trim((string) ($d['contact_email'] ?? ''));
+        $tel = preg_replace('/[^0-9+ ]/', '', (string) ($d['contact_tel'] ?? '')) ?? '';
+        $limite = trim((string) ($d['date_limite'] ?? ''));
+        if ($poste === null) {
+            $e['poste'] = 'Indique l\'intitulé du poste (3 à 120 caractères, sans lien).';
+        }
+        if ($employeur === null) {
+            $e['employeur'] = 'Indique le nom de l\'entreprise ou de l\'organisation.';
+        }
+        if ($pays === null) {
+            $e['pays'] = 'Choisis le pays du poste.';
+        }
+        if ($ville === '' && trim((string) ($d['ville'] ?? '')) !== '') {
+            $e['ville'] = 'Ville non valide.';
+        }
+        if (mb_strlen($description) < 80 || mb_strlen($description) > 8000) {
+            $e['description'] = 'Décris le poste en 80 caractères au moins (missions, profil, conditions).';
+        }
+        if ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $e['contact_email'] = 'Adresse e-mail non valide.';
+        }
+        if ($email === '' && strlen(preg_replace('/\D/', '', $tel) ?? '') < 8) {
+            $e['contact_email'] = 'Indique une adresse e-mail ou un téléphone pour recevoir les candidatures.';
+        }
+        if ($limite !== '' && (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $limite) || strtotime($limite) < strtotime(date('Y-m-d')))) {
+            $e['date_limite'] = 'La date limite doit être aujourd\'hui ou plus tard.';
+        }
+        if (empty($d['consentement'])) {
+            $e['consentement'] = 'Coche la case pour accepter la publication de l\'offre.';
+        }
+        if ($e !== []) {
+            return ['ok' => false, 'message' => 'Vérifie les champs signalés.', 'erreurs' => $e];
+        }
+        $texte = $description . "\n\nCandidatures : " . trim($email . ($email !== '' && $tel !== '' ? ' · ' : '') . $tel)
+            . ($limite !== '' ? "\nDate limite : " . date('d/m/Y', strtotime($limite)) : '');
+        $brut = new ResultatBrut('depot', 'depot', (string) $poste, $texte, '', ['employeur' => $employeur, 'lieu' => $ville !== '' ? $ville : null,
+            'date_limite' => $limite !== '' ? $limite : null, 'structuree' => true, 'poste' => (string) $poste]);
+        $c = new Contexte((string) $pays, $service, (string) $poste, ville: $ville);
+        $r = Pipeline::traiter($brut, $c);
+        if (! $r['valide'] && $r['motif'] === 'arnaque') {
+            return ['ok' => false, 'message' => 'Cette offre ne peut pas être publiée : elle contient des éléments interdits sur la plateforme (frais demandés aux candidats, promesses de gains…).'];
+        }
+        if (! $r['valide']) {
+            return ['ok' => false, 'message' => 'Cette offre n\'a pas pu être enregistrée. Vérifie l\'intitulé et la description du poste.'];
+        }
+        $offreId = (int) $r['offre_id'];
+        $statut = (string) DB::table('job_offers')->where('id', $offreId)->value('statut');
+        if ($r['nouvelle']) {
+            $maj = ['contact_email' => $email !== '' ? mb_substr($email, 0, 190) : null, 'contact_tel' => $tel !== '' ? mb_substr($tel, 0, 40) : null];
+            if ($ville !== '') {
+                $maj['ville'] = mb_substr($ville, 0, 120);
+            }
+            DB::table('job_offers')->where('id', $offreId)->update($maj);
+        }
+        $jeton = Str::random(32);
+        DB::table('depots_offres')->insert(['offre_id' => $offreId, 'jeton_hash' => hash('sha256', $jeton), 'contact_nom' => mb_substr((string) $employeur, 0, 120),
+            'contact_email' => $email !== '' ? mb_substr($email, 0, 190) : null, 'contact_tel' => $tel !== '' ? mb_substr($tel, 0, 40) : null,
+            'ip_hash' => hash('sha256', $ip . '|' . config('app.key')), 'statut' => $statut === 'actif' ? 'publie' : 'a_verifier',
+            'expire_le' => now()->addDays(self::VALIDITE_JOURS), 'created_at' => now()]);
+        if ($statut === 'actif' && $r['nouvelle']) {
+            Alertes::planifier([$offreId]);
+        }
+
+        return ['ok' => true, 'jeton' => $jeton, 'statut' => $statut, 'offre_id' => $offreId,
+            'message' => $statut === 'actif' ? 'Ton offre est publiée. Garde le lien privé ci-dessous : il montre les profils qui correspondent.'
+                : 'Ton offre est enregistrée : elle sera relue par l\'équipe avant publication. Garde le lien privé ci-dessous.'];
+    }
+
+    /** Dépôt valide pour ce jeton (non expiré), ou null. */
+    public static function parJeton(string $jeton): ?object
+    {
+        if (! self::pret() || ! preg_match('/^[A-Za-z0-9]{32}$/', $jeton)) {
+            return null;
+        }
+
+        return DB::table('depots_offres')->where('jeton_hash', hash('sha256', $jeton))->where('expire_le', '>', now())->first();
+    }
+
+    /** Référence opaque d'un candidat pour un dépôt (jamais son id). */
+    public static function ref(int $userId, int $depotId): string
+    {
+        return substr(hash_hmac('sha256', $userId . '|' . $depotId, (string) config('app.key')), 0, 20);
+    }
+
+    /**
+     * Page privée du recruteur : offre, fiches anonymes des profils qui correspondent et état des demandes.
+     *
+     * @return array{offre:?object, total:int, fiches:list<array<string,mixed>>}
+     */
+    public static function tableau(object $depot): array
+    {
+        $offre = DB::table('job_offers')->where('id', $depot->offre_id)->first(['id', 'titre', 'employeur', 'lieu', 'pays', 'statut', 'date_limite']);
+        if (! $offre) {
+            return ['offre' => null, 'total' => 0, 'fiches' => []];
+        }
+        $profils = $offre->statut === 'actif' ? Correspondance::pourOffre((int) $offre->id, 'recruteurs', self::SEUIL_RECRUTEUR) : [];
+        $relations = DB::table('mises_en_relation')->where('depot_id', $depot->id)->get()->keyBy('user_id');
+        $fiches = [];
+        foreach (array_slice($profils, 0, 30) as $m) {
+            $p = $m['profil'];
+            $top = function (string $axe, int $n) use ($p) {
+                $l = $p['poids'][$axe];
+                uasort($l, fn ($a, $b) => $b['p'] <=> $a['p']);
+
+                return array_values(array_map(fn ($v) => $v['l'], array_slice(array_filter($l, fn ($v) => $v['p'] > 0), 0, $n)));
+            };
+            $rel = $relations[$m['user_id']] ?? null;
+            $fiche = ['ref' => self::ref($m['user_id'], (int) $depot->id), 'metiers' => $top('metiers', 3), 'competences' => $top('competences', 5),
+                'ville' => $top('villes', 1)[0] ?? null, 'niveau' => $p['niveau'], 'correspondance' => $m['note'], 'statut' => $rel->statut ?? null, 'contact' => null];
+            if ($rel && $rel->statut === 'acceptee') {
+                $u = DB::table('users')->where('id', $m['user_id'])->first();
+                $fiche['contact'] = ['nom' => (string) ($u->fullname ?? ''), 'email' => (string) ($u->email ?? ''), 'tel' => (string) ($u->phone ?? '')];
+            }
+            $fiches[] = $fiche;
+        }
+
+        return ['offre' => $offre, 'total' => count($profils), 'fiches' => $fiches];
+    }
+
+    /** Le recruteur demande une mise en relation avec la fiche « ref ». */
+    public static function demander(object $depot, string $ref): bool
+    {
+        if (! preg_match('/^[a-f0-9]{20}$/', $ref)) {
+            return false;
+        }
+        foreach (Correspondance::pourOffre((int) $depot->offre_id, 'recruteurs', self::SEUIL_RECRUTEUR) as $m) {
+            if (hash_equals(self::ref($m['user_id'], (int) $depot->id), $ref)) {
+                DB::table('mises_en_relation')->insertOrIgnore(['depot_id' => $depot->id, 'user_id' => $m['user_id'], 'statut' => 'demandee', 'created_at' => now()]);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Demandes reçues par un candidat (avec le contact du recruteur seulement si elle est acceptée). */
+    public static function demandesCandidat(int $userId): array
+    {
+        if (! self::pret()) {
+            return [];
+        }
+
+        return DB::table('mises_en_relation as m')->join('depots_offres as d', 'd.id', '=', 'm.depot_id')->join('job_offers as o', 'o.id', '=', 'd.offre_id')
+            ->where('m.user_id', $userId)->where('d.expire_le', '>', now())->orderByDesc('m.id')->limit(20)
+            ->get(['m.id', 'm.statut', 'm.created_at', 'o.id as offre_id', 'o.titre', 'o.employeur', 'o.lieu', 'd.contact_email', 'd.contact_tel'])
+            ->map(fn ($r) => ['id' => (int) $r->id, 'statut' => $r->statut, 'offre_id' => (int) $r->offre_id, 'titre' => $r->titre, 'employeur' => $r->employeur, 'lieu' => $r->lieu,
+                'contact' => $r->statut === 'acceptee' ? ['email' => $r->contact_email, 'tel' => $r->contact_tel] : null])->all();
+    }
+
+    public static function repondre(int $userId, int $id, bool $accepte): bool
+    {
+        return self::pret() && DB::table('mises_en_relation')->where(['id' => $id, 'user_id' => $userId, 'statut' => 'demandee'])
+            ->update(['statut' => $accepte ? 'acceptee' : 'refusee', 'repondu_le' => now()]) === 1;
+    }
+}
