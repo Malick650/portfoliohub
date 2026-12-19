@@ -41,9 +41,10 @@ final class Pipeline
         }
         // « Offre d'emploi : comptable » (une annonce) n'est pas « Offres d'emploi comptable » (une page de liste) : le préfixe suivi de « : » est retiré pour ce contrôle
         $titreListe = (string) preg_replace('/^\s*(offre|avis)\s+(d[\x27’]\s*emploi|de\s+recrutement|de\s+stage)\s*[:\-–—]\s*(?=\S)/iu', '', $titre);
-        if (! empty($r->structure['ia_pas_offre']) || JobSearchEngine::isListingPage($titreListe, $r->url) || JobSearchEngine::notAnOffer($titre)) {
+        if (! empty($r->structure['ia_pas_offre']) || ($r->url !== '' ? JobSearchEngine::isListingPage($titreListe, $r->url) : JobSearchEngine::listingTitle($titreListe)) || JobSearchEngine::notAnOffer($titre)) {
             return $non('pas_une_offre');
         }
+        // offre sans adresse publique (dépôt d'un recruteur, message WhatsApp, lot 6) : seul le titre est contrôlé, pas l'adresse
         // une page atteinte par un lien d'offre d'un site d'emploi connu (lecture directe) n'a pas besoin de mot déclencheur
         // l'IA a lu la publication et confirmé une offre : le titre d'origine (« Avis de recrutement ») porte le signal, pas le poste
         if (! $structuree && empty($r->structure['lien_offre']) && empty($r->structure['ia']) && Services::signalMax($titre, $texte) < 30) {

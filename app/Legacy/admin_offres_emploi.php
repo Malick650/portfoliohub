@@ -144,7 +144,11 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <div class="tabs">
     <button type="button" class="tab-btn active" id="tabBtn-offres" onclick="switchTab('offres')">Offres (<span data-live="cntOffers"><?= count($offers) ?></span>)</button>
     <button type="button" class="tab-btn" id="tabBtn-sources" onclick="switchTab('sources')">Sources (<span data-live="cntSources"><?= count($sources) ?></span>)</button>
+    <button type="button" class="tab-btn" id="tabBtn-detecteur" onclick="switchTab('detecteur')">Détecteur</button>
 </div>
+
+<!-- ═════════ DÉTECTEUR (lot 6 : tableau de bord, à vérifier, WhatsApp) ═════════ -->
+<div class="tab-pane" id="pane-detecteur"><div id="detBody"><div class="card"><div class="card-sub">Chargement…</div></div></div></div>
 
 <!-- ═════════ OFFRES ═════════ -->
 <div class="tab-pane active" id="pane-offres">
@@ -337,13 +341,64 @@ document.addEventListener('live:updated', function(){
 if (window.PH_LIVE) PH_LIVE.watch({url: BASE_PATH + '/api/offres-emploi/live?admin=1', every: 8, importEvery: 60});
 
 function switchTab(t){
-  ['offres','sources'].forEach(function(k){
+  ['offres','sources','detecteur'].forEach(function(k){
     document.getElementById('pane-'+k).classList.toggle('active', k===t);
     document.getElementById('tabBtn-'+k).classList.toggle('active', k===t);
   });
   try{ history.replaceState(null,'','#'+t); }catch(e){}
+  if (t === 'detecteur') detCharger();
 }
 if (location.hash === '#sources') switchTab('sources');
+if (location.hash === '#detecteur') switchTab('detecteur');
+
+// ── Onglet Détecteur (lot 6) : rendu côté navigateur, textes échappés, aucune valeur secrète reçue ──
+function detEsc(s){ return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+const DET_ETATS = {deconnecte:'Déconnecté', qr:'En attente du scan du code QR', connecte:'Connecté', reconnexion:'Reconnexion…', bloque:'Bloqué par WhatsApp', erreur:'Erreur'};
+const DET_SECRETS = {pont_secret:'Secret du pont (code QR)', cloud_jeton_verification:'Jeton de vérification du webhook Cloud', cloud_secret_app:'Secret de l\u2019application Meta (Cloud)'};
+async function detCharger(){
+  const j = await post('detecteur', {});
+  const el = document.getElementById('detBody');
+  if (!j || !j.success) { el.innerHTML = '<div class="card"><div class="card-sub">' + detEsc((j && j.message) || 'Chargement impossible.') + '</div></div>'; return; }
+  const d = j.donnees, t = d.tableau, w = d.whatsapp;
+  let h = '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">Aujourd\u2019hui</div></div></div><div class="stats-row">'
+    + [['Chasses', t.chasses_jour], ['Offres nouvelles', t.offres_nouvelles_jour], ['Alertes envoyées', t.alertes_jour], ['Offres déposées', t.depots_jour], ['À vérifier', t.a_verifier], ['Appels Google', t.serp_jour], ['Appels IA', t.ia_jour]]
+      .map(function(x){ return '<div class="stat-mini"><div><div style="font-size:1.25rem;font-weight:600">' + detEsc(x[1]) + '</div><div style="font-size:12px;color:var(--text-3)">' + x[0] + '</div></div></div>'; }).join('')
+    + '</div>' + (t.recherches.length ? '<div class="card-sub" style="margin-top:10px">Recherches les plus fréquentes (7 jours) : ' + t.recherches.map(function(r){ return detEsc(r.requete) + ' (' + detEsc(r.pays) + ', ' + r.n + ')'; }).join(' · ') + '</div>' : '') + '</div>';
+  h += '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">À vérifier (' + d.a_verifier.length + ')</div><div class="card-sub">Offres déposées par des recruteurs ou reçues par WhatsApp que l\u2019anti-arnaque ou le pays deviné envoient en relecture.</div></div></div>'
+    + (d.a_verifier.length ? d.a_verifier.map(function(o){
+        return '<div style="border-top:1px solid var(--border);padding:12px 0"><b>' + detEsc(o.titre) + '</b> · ' + detEsc(o.employeur || '') + ' · ' + detEsc(o.lieu || '') + ' ' + detEsc(o.pays || '')
+          + ' <span style="font-size:12px;color:var(--text-3)">(' + detEsc(o.canal || '') + (o.arnaque != null ? ', risque ' + o.arnaque + '/100' : '') + ')</span>'
+          + '<div style="font-size:13px;color:var(--text-2);white-space:pre-line;margin:6px 0">' + detEsc(o.extrait) + '</div>'
+          + '<button type="button" class="btn-main" onclick="detDecider(' + o.id + ',\'publier\')">Publier</button> <button type="button" class="tab-btn" onclick="detDecider(' + o.id + ',\'rejeter\')">Rejeter</button></div>';
+      }).join('') : '<div class="card-sub">Rien à vérifier.</div>') + '</div>';
+  if (w.pret) {
+    h += '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">WhatsApp de l\u2019administrateur</div><div class="card-sub">Un numéro dédié qui reçoit seulement les offres que vous y transférez : aucune réponse, aucun envoi, aucun groupe lu.</div></div></div>'
+      + '<p><b>' + detEsc(DET_ETATS[w.etat] || w.etat) + '</b>' + (w.numero ? ' · ' + detEsc(w.numero) : '') + (w.dernier_message_le ? ' · dernier message ' + detEsc(w.dernier_message_le) : '') + '</p>'
+      + (w.erreur ? '<p style="color:#b42318">' + detEsc(w.erreur) + '</p>' : '')
+      + '<p>Passerelle : <label><input type="radio" name="detPas" value="qr"' + (w.passerelle === 'qr' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"> code QR (pont à installer)</label> '
+      + '<label><input type="radio" name="detPas" value="cloud"' + (w.passerelle === 'cloud' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"> API officielle WhatsApp Cloud</label></p>'
+      + (w.passerelle === 'cloud' ? '<p class="card-sub">Adresse du webhook à déclarer chez Meta : <code>' + detEsc(w.webhook) + '</code></p>' : '')
+      + Object.keys(DET_SECRETS).map(function(k){ return '<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="min-width:280px">' + DET_SECRETS[k] + ' : ' + (w.secrets[k] ? 'défini' : 'non défini') + '</span>'
+          + '<input type="password" id="detS-' + k + '" autocomplete="new-password" placeholder="Nouvelle valeur" style="flex:1;max-width:280px"> <button type="button" class="tab-btn" onclick="detSecret(\'' + k + '\')">Enregistrer</button></div>'; }).join('')
+      + (w.etat !== 'deconnecte' ? '<p><button type="button" class="tab-btn" onclick="detDeconnecter()">Déconnecter</button></p>' : '')
+      + '<div class="card-title" style="margin-top:14px">Expéditeurs autorisés</div><div class="card-sub">Seuls ces numéros sont lus ; les autres messages sont ignorés sans réponse. Les numéros sont stockés hachés.</div>'
+      + w.expediteurs.map(function(x){ return '<div style="padding:4px 0">' + detEsc(x.numero_masque) + ' ' + detEsc(x.libelle || '') + ' · ' + (x.actif ? 'actif' : 'désactivé')
+          + ' <button type="button" class="tab-btn" onclick="detExpActif(' + x.id + ',' + (x.actif ? 0 : 1) + ')">' + (x.actif ? 'Désactiver' : 'Réactiver') + '</button></div>'; }).join('')
+      + '<div style="display:flex;gap:8px;margin:8px 0"><input type="tel" id="detNum" placeholder="+229 …"> <input type="text" id="detLib" placeholder="Nom (facultatif)" maxlength="80"> <button type="button" class="btn-main" onclick="detExpAjouter()">Autoriser</button></div>'
+      + '<div class="card-title" style="margin-top:14px">Messages reçus</div>'
+      + (w.messages.length ? w.messages.map(function(m){ return '<div style="font-size:13px;padding:3px 0">' + detEsc(m.recu_le) + ' · ' + detEsc(m.type) + ' · <b>' + detEsc(m.statut) + '</b>' + (m.motif ? ' (' + detEsc(m.motif) + ')' : '')
+          + (m.statut === 'traite' ? ' · ' + m.offres_creees + ' créée(s), ' + m.offres_fusionnees + ' fusionnée(s), ' + m.offres_a_verifier + ' à vérifier' : '') + '</div>'; }).join('') : '<div class="card-sub">Aucun message reçu.</div>')
+      + '</div>';
+  }
+  el.innerHTML = h;
+}
+async function detAction(action, data){ const j = await post(action, data); showToast(j.message, j.success ? 'success' : 'error'); detCharger(); return j; }
+function detDecider(id, decision){ detAction('aVerifier', {id:id, decision:decision}); }
+function detPasserelle(p){ detAction('waPasserelle', {passerelle:p}); }
+function detSecret(k){ const i = document.getElementById('detS-' + k); detAction('waSecret', {nom:k, valeur:i.value}); i.value = ''; }
+function detDeconnecter(){ detAction('waDeconnecter', {}); }
+function detExpActif(id, actif){ detAction('waExpediteurActif', {id:id, actif:actif}); }
+function detExpAjouter(){ detAction('waExpediteur', {numero:document.getElementById('detNum').value, libelle:document.getElementById('detLib').value}); }
 
 function closeFm(id){ document.getElementById(id).classList.remove('open'); }
 document.querySelectorAll('.fm-overlay').forEach(function(m){

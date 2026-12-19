@@ -28,6 +28,8 @@ call_user_func(function() {
  * API admin — Offres d'emploi
  * POST /api/admin/offres-emploi/{action}
  *   offerSave, offerDelete, offerStatus, sourceSave, sourceDelete, sourceToggle, sourceImport
+ *   détecteur (lot 6, § 14.1) : detecteur, aVerifier, waSecret, waPasserelle, waExpediteur, waExpediteurActif, waDeconnecter
+ *   (aucun secret ni numéro en clair n'est renvoyé)
  */
 
 ph_header('Content-Type: application/json; charset=utf-8');
@@ -203,6 +205,41 @@ try {
             if (!$src) jOut(false, 'Source introuvable.');
             $r = jobsImportSource($pdo, $src);
             jOut($r['ok'], $r['message'], ['trouvees' => $r['trouvees'], 'nouvelles' => $r['nouvelles']]);
+        }
+
+        // ───────────── DÉTECTEUR (lot 6) ─────────────
+        case 'detecteur': {
+            jOut(true, 'OK', ['donnees' => \App\Services\Opportunites\Administration\Detecteur::donnees()]);
+        }
+        case 'aVerifier': {
+            $ok = \App\Services\Opportunites\Administration\Detecteur::decider((int) ($_POST['id'] ?? 0), ($_POST['decision'] ?? '') === 'publier');
+            jOut($ok, $ok ? (($_POST['decision'] ?? '') === 'publier' ? 'Offre publiée.' : 'Offre rejetée.') : 'Cette offre n\'est plus à vérifier.');
+        }
+        case 'waSecret': {
+            $nom = (string) ($_POST['nom'] ?? '');
+            $valeur = trim((string) ($_POST['valeur'] ?? ''));
+            if ($valeur !== '' && (strlen($valeur) < 16 || strlen($valeur) > 512)) jOut(false, 'La valeur doit faire entre 16 et 512 caractères.');
+            $ok = \App\Services\Opportunites\WhatsApp\WhatsApp::definirSecret($nom, $valeur);
+            jOut($ok, $ok ? ($valeur === '' ? 'Valeur effacée.' : 'Valeur enregistrée (elle ne sera plus affichée).') : 'Réglage inconnu.');
+        }
+        case 'waPasserelle': {
+            $p = ($_POST['passerelle'] ?? '') === 'cloud' ? 'cloud' : 'qr';
+            $e = \App\Services\Opportunites\WhatsApp\WhatsApp::etat();
+            if ($e->id) \Illuminate\Support\Facades\DB::table('whatsapp_etat')->where('id', $e->id)->update(['passerelle' => $p]);
+            jOut(true, $p === 'cloud' ? 'Passerelle officielle WhatsApp Cloud choisie.' : 'Passerelle par code QR choisie.');
+        }
+        case 'waExpediteur': {
+            $id = \App\Services\Opportunites\WhatsApp\WhatsApp::ajouterExpediteur((string) ($_POST['numero'] ?? ''), (string) ($_POST['libelle'] ?? ''));
+            jOut($id !== null, $id !== null ? 'Expéditeur autorisé.' : 'Numéro non valide (indicatif du pays compris, 8 à 15 chiffres).');
+        }
+        case 'waExpediteurActif': {
+            $id = (int) ($_POST['id'] ?? 0);
+            \Illuminate\Support\Facades\DB::table('whatsapp_expediteurs')->where('id', $id)->update(['actif' => ($_POST['actif'] ?? '') === '1']);
+            jOut(true, ($_POST['actif'] ?? '') === '1' ? 'Expéditeur réactivé.' : 'Expéditeur désactivé.');
+        }
+        case 'waDeconnecter': {
+            \App\Services\Opportunites\WhatsApp\WhatsApp::majEtat(['etat' => 'deconnecte']);
+            jOut(true, 'Numéro délié dans la plateforme. Pense à fermer aussi la session depuis le téléphone (Appareils connectés).');
         }
 
         default:

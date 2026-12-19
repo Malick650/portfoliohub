@@ -82,6 +82,9 @@ final class ProfilRecherche
             'pays_ouverts' => array_values(array_filter((array) (json_decode((string) $row->pays_ouverts, true) ?: []), 'is_string')),
             'niveau' => $row->niveau ?: null,
             'modifie' => (bool) $row->onboarding_fait,   // l'utilisateur a corrigé son profil lui-même
+            'alertes_actives' => (bool) ($row->alertes_actives ?? true),
+            'alertes_email' => (bool) ($row->alertes_email ?? false),
+            'visible_recruteurs' => (bool) ($row->visible_recruteurs ?? true),
             'poids' => self::poids($row->poids),
             'derniere_visite_le' => $row->derniere_visite_le,
             'visite_precedente_le' => $row->visite_precedente_le,
@@ -302,6 +305,11 @@ final class ProfilRecherche
             }
             $maj['pays_ouverts'] = json_encode($ouverts);
         }
+        foreach (['alertes_actives', 'alertes_email', 'visible_recruteurs'] as $k) {   // lot 6 (§ 12.1, § 12.4)
+            if (array_key_exists($k, $d) && Schema::hasColumn('profils_recherche', $k)) {
+                $maj[$k] = (bool) $d[$k];
+            }
+        }
         if (array_key_exists('niveau', $d)) {
             $maj['niveau'] = in_array($d['niveau'], ['debutant', 'confirme', 'senior', 'etudiant'], true) ? $d['niveau'] : null;
         }
@@ -377,7 +385,8 @@ final class ProfilRecherche
     /** Pour l'interface : listes lisibles, du plus fort au plus faible. */
     public static function pourAffichage(array $p): array
     {
-        $out = ['pays' => $p['pays'], 'pays_ouverts' => $p['pays_ouverts'], 'niveau' => $p['niveau']];
+        $out = ['pays' => $p['pays'], 'pays_ouverts' => $p['pays_ouverts'], 'niveau' => $p['niveau'],
+            'alertes_actives' => $p['alertes_actives'] ?? true, 'alertes_email' => $p['alertes_email'] ?? false, 'visible_recruteurs' => $p['visible_recruteurs'] ?? true];
         foreach (['metiers', 'competences', 'villes', 'services', 'canaux'] as $axe) {
             $l = $p['poids'][$axe];
             uasort($l, fn ($a, $b) => $b['p'] <=> $a['p']);

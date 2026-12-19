@@ -136,6 +136,9 @@ final class Chasse
             ->update(['statut' => 'terminee', 'motif_fin' => $avant === 'budget' && $motif === 'fini' ? 'budget' : $motif, 'fin_le' => now(), 'updated_at' => now()]);
         if ($fait === 1) {
             Apprentissage::apresChasse($id);
+            // § 12.1 : les offres nouvelles de la chasse alertent les profils qui correspondent (tâche à part, sans appel externe)
+            $nouvelles = DB::table('chasse_offres')->where('chasse_id', $id)->where('nouvelle', true)->pluck('offre_id')->map(fn ($i) => (int) $i)->all();
+            \App\Services\Opportunites\Relation\Alertes::planifier($nouvelles);
         }
     }
 
