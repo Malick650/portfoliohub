@@ -1516,7 +1516,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
 
 <script>
 const PV=<?php echo json_encode($pvids,JSON_UNESCAPED_UNICODE); ?>;
-const PALL=<?php echo json_encode($PALL,JSON_UNESCAPED_UNICODE); ?>;
+const PALL=<?php echo json_encode($PALL ?? [],JSON_UNESCAPED_UNICODE); ?>;
 
 /* ── Progress bar ── */
 document.getElementById('pbar')&&window.addEventListener('scroll',()=>{const pb=document.getElementById('pbar');pb.style.width=Math.min((window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100,100)+'%';},{passive:true});

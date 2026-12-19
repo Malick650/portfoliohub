@@ -20,6 +20,13 @@ group('Formulaire du portfolio comme le CV, admin des offres, mention légale (D
     ok(str_contains($js, "'/template/' + encodeURIComponent(slug) + '/live'") && str_contains($js, 'collectLivePreviewData'), 'aperçu en direct : vrai modèle rendu avec la saisie non enregistrée');
     ok(str_contains($js, 'cle === lastSent') && str_contains($js, '1500'), 'aperçu en direct : envoi espacé et seulement si la saisie change (route limitée à 60 / min)');
     ok(str_contains($js, "'ph_pf_preview_device'") && str_contains($js, 'data-pfs-dev'), 'aperçu en direct : Ordinateur / Téléphone mémorisé');
+    ok(str_contains($ed, 'body.pfs-split .main{height:100vh') && str_contains($ed, 'body.pfs-split .dash-grid>:first-child{height:100%;min-height:0;overflow-y:auto'), 'portfolio : la page ne défile pas, seul le formulaire défile, l\'aperçu reste fixe (comme le CV)');
+    ok(! str_contains($ed, 'accept="video/*"') && ! str_contains($ed, 'Uploader une vidéo') && str_contains($ed, 'proj-video-link') && str_contains($ed, 'temo-video-link'), 'portfolio : plus d\'envoi de fichier vidéo, seulement des liens');
+    ok(str_contains($ed, '<div id="proj-video-player-${idx}"></div>'), 'portfolio : une vidéo envoyée autrefois reste affichée et peut être retirée');
+    ok(str_contains($js, 'function buildModels(pane)') && str_contains($js, "'Modèles de portfolio'") && str_contains($js, "orig.classList.contains('locked')"), 'portfolio : modèles dans une barre « Modèles » sous l\'aperçu (comme le CV), modèle verrouillé par l\'ancienne action');
+    ok(str_contains($ed, 'body.pf-editor-mode .form-actions{display:none!important}'), 'portfolio : plus de bouton « Enregistrer » en bas du formulaire (les boutons sont en haut)');
+    ok(! str_contains($js, 'pfs-live'), 'portfolio : pas de pastille verte « en direct » (retirée du CV)');
+    ok(str_contains($lire('resources/views/portfolio/templates/doree.php'), 'json_encode($PALL ?? []'), 'modèle Dorée : plus d\'erreur quand il n\'y a aucune réalisation');
     ok(str_contains($ed, 'function collectLivePreviewData()') && str_contains($ed, 'pfMoveBlock') , 'les fonctions de la page utilisées par le module existent');
 
     // ── admin des offres : actions en haut de la fenêtre et sous chaque annonce ──
