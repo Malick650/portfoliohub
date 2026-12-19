@@ -485,6 +485,49 @@ html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
 .js-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-size:.84rem;color:var(--text-2,#555)}.js-top[hidden]{display:none}.js-top button{padding:5px 11px;border:1px solid var(--border,#ddd);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}.js-top button small{opacity:.7;margin-left:3px}.js-top button:hover{border-color:#1f4fff;color:#1f4fff}
 .js-plan{margin:8px 0 4px;padding:10px 14px;border:1px solid rgba(31,79,255,.25);border-radius:10px;background:rgba(31,79,255,.06);font-size:.85rem;color:var(--text,#1a1a2e)}.js-plan[hidden]{display:none}.js-plan a{color:#1f4fff;font-weight:600;text-decoration:none;margin-left:4px}html[data-theme="dark"] .js-plan{background:rgba(125,147,255,.08);border-color:rgba(125,147,255,.3);color:#e9e9ee}html[data-theme="dark"] .js-plan a{color:#9fb0ff}
 .js-match b{font-weight:600}
+/* ═══ En-tête de la recherche (19/12/2026, D-048) : un seul bloc collant, une seule couleur d'accent (bleu), filtres sur une ligne ═══ */
+.js-form{position:static;margin:0;padding:0;background:none;box-shadow:none!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px}
+.js-head{position:sticky;top:var(--header-h,68px);z-index:60;margin:0 -28px 16px;padding:14px 28px 14px;background:var(--bg,#f4f3ff);display:flex;flex-direction:column;gap:12px;transition:box-shadow .15s}
+.js-head.is-stuck{box-shadow:0 1px 0 rgba(16,24,40,.08),0 6px 12px -8px rgba(16,24,40,.18)}
+html[data-theme="dark"] .js-head{background:#000}html[data-theme="dark"] .js-head.is-stuck{box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.js-cats{align-self:flex-start;margin:0}
+.js-f>span{font-size:.8rem;font-weight:600;color:var(--text-2,#4b5563)}
+html[data-theme="dark"] .js-f>span{color:#a1a1aa}
+.js-combo{position:relative}
+.js-f .js-paystxt,.js-paystxt{width:100%;height:44px;padding:0 34px 0 13px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-size:.92rem;font-weight:400;color:#1f2430;cursor:pointer}
+.js-paystxt:focus{border-color:#1f4fff;border-bottom-style:solid;box-shadow:0 0 0 3px rgba(31,79,255,.12);cursor:text}
+.js-paystxt.is-bad{border-color:#dc2626;color:inherit}
+.js-combo-ch{position:absolute;right:11px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:#6b7280;stroke-width:2;pointer-events:none}
+.js-combo-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;max-height:300px;overflow-y:auto;margin:0;padding:4px;list-style:none;border:1px solid #e3e3ea;border-radius:8px;background:#fff;box-shadow:0 12px 32px rgba(16,24,40,.14)}
+.js-combo-pop[hidden]{display:none}
+.js-combo-pop li{padding:8px 10px;border-radius:6px;font-size:.9rem;cursor:pointer;color:#1f2430}
+.js-combo-pop li.is-act,.js-combo-pop li:hover{background:#eef1ff;color:#1f4fff}
+.js-combo-pop li[aria-selected="true"]{font-weight:600;color:#1f4fff}
+.js-combo-pop .js-combo-sep{padding:8px 10px 4px;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#9ca3af;cursor:default;background:none!important}
+.js-combo-pop .js-combo-vide{color:#6b7280;cursor:default;background:none!important}
+html[data-theme="dark"] .js-paystxt{background:#0b0b0d;border-color:rgba(255,255,255,.14);color:#f4f4f5}
+html[data-theme="dark"] .js-combo-pop{background:#17171c;border-color:rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.6)}
+html[data-theme="dark"] .js-combo-pop li{color:#e4e4e7}html[data-theme="dark"] .js-combo-pop li.is-act,html[data-theme="dark"] .js-combo-pop li:hover{background:rgba(125,147,255,.12);color:#c7d0ff}
+html[data-theme="dark"] .js-combo-pop li[aria-selected="true"]{color:#9fb0ff}
+.js-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 10px}
+.js-bar .js-tabs{margin:0}.js-bar .js-tabs .js-tab-pr{margin-left:0}
+.js-bar .js-filters{margin:0;gap:4px 16px}
+.js-bar .js-savedbtn{margin-left:0}
+.js-sugrow{display:flex;align-items:center;gap:6px 14px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.js-sugrow::-webkit-scrollbar{display:none}
+.js-sugrow:empty,.js-sugrow:not(:has(> :not([hidden]))){display:none}
+.js-sugrow .js-recent,.js-sugrow .js-top{flex-wrap:nowrap;margin:0;font-size:.8rem;color:var(--text-2,#6b7280)}
+.js-sugrow .js-top button,.js-sugrow .js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:6px;background:transparent;color:inherit;font-size:.8rem}
+.js-sugrow .js-top button:hover,.js-sugrow .js-recent button:hover{border-color:#1f4fff;color:#1f4fff}
+.js-sugrow .js-top button small{color:#1f4fff;opacity:1}
+html[data-theme="dark"] .js-sugrow .js-top button,html[data-theme="dark"] .js-sugrow .js-recent button{border-color:#3a3f4b}
+html[data-theme="dark"] .js-sugrow .js-top button small{color:#9fb0ff}
+.js-horspays{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border:1px solid rgba(31,79,255,.25);border-radius:10px;background:rgba(31,79,255,.05);font-size:.9rem}
+.js-horspays button{padding:7px 14px;border:0;border-radius:6px;background:#1f4fff;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+html[data-theme="dark"] .js-horspays{background:rgba(125,147,255,.08);border-color:rgba(125,147,255,.3)}
+@media (max-width:1100px){.js-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.js-form .js-go{grid-column:1/-1}}
+@media (max-width:640px){.js-head{margin:0 -16px 14px;padding:10px 16px;gap:10px}.js-cats{align-self:stretch;display:flex}.js-cats button{flex:1;padding:7px 6px}
+  .js-bar{flex-direction:column;align-items:stretch}.js-bar .js-tabs{overflow-x:auto;scrollbar-width:none}.js-bar .js-tabs button{flex:0 0 auto;white-space:nowrap;padding:7px 11px}.js-bar .js-filters{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none}}
 .js-savedbtn{margin-left:auto}
 .js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
 .js-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:.82rem;color:#6b7280}.js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:999px;background:#fff;font:inherit;color:#1f2430;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.js-recent button:hover{border-color:#1f4fff;color:#1f4fff}.js-recent .js-recent-x{border:0;background:transparent;color:#6b7280;text-decoration:underline}
@@ -583,11 +626,11 @@ html[data-theme="dark"] .js-dr-note{background:rgba(23,61,255,.12);color:#cbd5e1
 .js-voir{display:inline-flex;align-items:center;padding:10px 22px;border-radius:6px;background:#1f4fff;color:#fff;font-weight:600;font-size:.88rem;text-decoration:none}
 .js-voir[hidden]{display:none}
 @media (max-width:760px){
-  /* téléphone : mot-clé sur toute la largeur, ville et bouton sur une même ligne : le bloc collé reste bas */
-  .js-form{grid-template-columns:minmax(0,1fr) auto;gap:8px 8px;margin:0 -16px 12px;padding:8px 16px}
-  .js-form .js-f:first-child{grid-column:1/-1}
+  /* téléphone : mot-clé sur toute la largeur, ville et pays côte à côte, bouton dessous : le bloc collé reste bas (D-048) */
+  .js-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .js-form .js-f:first-child,.js-form .js-go{grid-column:1/-1}
   .js-form .js-f>span{display:none}
-  .js-go{padding:0 18px}
+  .js-go{padding:0 18px;height:42px}
   .js-cats{display:flex;width:100%}.js-cats button{flex:1 1 0;padding:8px 6px}
   .js-savedbtn{margin-left:0}
   .js-card{gap:12px;padding:16px 14px 14px}
@@ -626,6 +669,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <div class="content oj-content">
         <!-- Recherche d'offres (mise en page inspirée des moteurs d'offres : formulaire, filtres, liste de cartes, détail en panneau latéral) -->
         <!-- Catégories (13/12/2026) : « Tout » par défaut (emploi + stages + bourses) ; chacune a son moteur optimisé (app/Services/Jobs/Categories/) -->
+        <!-- En-tête collant (19/12/2026, D-048) : catégories + formulaire restent visibles pendant le défilement ; le pays est DANS le formulaire, à côté de la ville -->
+        <div class="js-head" id="jsHead">
         <div class="js-cats" role="radiogroup" aria-label="Que recherchez-vous ?">
             <button type="button" role="radio" data-cat="tout" aria-checked="true" class="on">Tout</button>
             <button type="button" role="radio" data-cat="emploi" aria-checked="false">Emploi</button>
@@ -636,20 +681,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <?php $ojGuest = (int) (auth()->user()->is_guest ?? 0) === 1; ?>
         <form class="js-form" id="jsForm" role="search" autocomplete="off" data-default-q="<?= htmlspecialchars($ojDefaultQ) ?>" data-guest="<?= $ojGuest ? '1' : '0' ?>">
             <label class="js-f"><span id="jsQLab">Que recherchez-vous ?</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, stage en marketing, bourse de master') ?>" value=""></label>
-            <label class="js-f"><span>Lieu</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville (facultatif)"></label>
-            <button type="submit" class="js-go">Rechercher</button>
-        </form>
-        <div class="js-recent" id="jsRecent" hidden></div>
-        <?php if ($ojGuest): ?><p class="js-invite">Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
-        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button><?php if (!$ojGuest): ?><button type="button" class="js-tab-pr" id="jsTabPr" aria-expanded="false" aria-controls="jsPr">Ce que je cherche</button><?php endif; ?></div>
-        <?php if (!$ojGuest): ?><div class="js-pr" id="jsPr" hidden></div><?php endif; ?>
-        <div class="js-top" id="jsTop" hidden></div>
-        <div class="js-plan" id="jsPlan" hidden></div>
-        <?php if (!$ojGuest): ?><div class="js-al" id="jsAl" hidden></div><div class="js-rel" id="jsRel" hidden></div><?php endif; ?>
-        <div class="js-nouv" id="jsNouv" hidden></div><div class="js-sug" id="jsSug" hidden></div>
-        <div class="js-filters">
-            <label class="js-chip" title="Pays de la recherche">
-                <svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h11l-1.5 4L16 11H5"/></svg>
+            <label class="js-f"><span>Ville</span><input type="search" id="jsLieu" maxlength="80" placeholder="Toutes les villes" list="jsVillesList"><datalist id="jsVillesList"></datalist></label>
+            <div class="js-f js-f-pays">
+                <span id="jsPaysLab">Pays</span>
                 <?php
                 // Pays : liste proposée (Afrique francophone d'abord) + TOUS les pays du monde ; l'utilisateur peut aussi taper le sien (13/12/2026).
                 $ojPaysNoms = ['ALL' => 'Tous les pays'];
@@ -659,14 +693,22 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 foreach ($ojMonde as $code => $n) { $ojPaysNoms[$code] ??= $n[0]; }
                 $ojPaysEn = array_map(fn ($n) => $n[1], \App\Services\Jobs\JobSearchEngine::world());
                 ?>
-                <input type="hidden" id="jsPays" value="<?= htmlspecialchars($ojDefaultPays) ?>">
-                <input type="text" id="jsPaysTxt" class="js-paystxt" list="jsPaysList" aria-label="Pays (choisir ou taper)" autocomplete="off" spellcheck="false"
-                       placeholder="Tapez un pays" value="<?= htmlspecialchars($ojPaysNoms[$ojDefaultPays] ?? 'Tous les pays') ?>">
-                <datalist id="jsPaysList">
-                    <?php foreach ($ojPaysNoms as $code => $nom): ?><option value="<?= htmlspecialchars($nom) ?>"></option><?php endforeach; ?>
-                </datalist>
-                <script>window.PH_JOBS_PROFIL = <?= $ojHasProfil ? 'true' : 'false' ?>; window.PH_JOBS_PAYS = <?= json_encode(['fr' => $ojPaysNoms, 'en' => $ojPaysEn], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP) ?>;</script>
-            </label>
+                <div class="js-combo">
+                    <input type="hidden" id="jsPays" value="<?= htmlspecialchars($ojDefaultPays) ?>">
+                    <input type="text" id="jsPaysTxt" class="js-paystxt" role="combobox" aria-labelledby="jsPaysLab" aria-autocomplete="list" aria-expanded="false" aria-controls="jsPaysPop"
+                           autocomplete="off" spellcheck="false" placeholder="Choisir ou taper un pays" value="<?= htmlspecialchars($ojPaysNoms[$ojDefaultPays] ?? 'Tous les pays') ?>">
+                    <svg class="js-combo-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    <ul class="js-combo-pop" id="jsPaysPop" role="listbox" aria-label="Pays" hidden></ul>
+                </div>
+                <script>window.PH_JOBS_PROFIL = <?= $ojHasProfil ? 'true' : 'false' ?>; window.PH_JOBS_PAYS = <?= json_encode(['fr' => $ojPaysNoms, 'en' => $ojPaysEn], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP) ?>; window.PH_JOBS_PROCHES = <?= json_encode(array_fill_keys(array_keys(\App\Services\Jobs\JobSearchEngine::COUNTRIES), 1)) ?>;</script>
+            </div>
+            <button type="submit" class="js-go">Rechercher</button>
+        </form>
+        </div>
+        <?php if ($ojGuest): ?><p class="js-invite">Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
+        <div class="js-bar">
+        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button><?php if (!$ojGuest): ?><button type="button" class="js-tab-pr" id="jsTabPr" aria-expanded="false" aria-controls="jsPr">Ce que je cherche</button><?php endif; ?></div>
+        <div class="js-filters">
             <label class="js-chip" title="Date de publication">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 <select id="jsDate" aria-label="Publié"><option value="0">Publié : toutes dates</option><option value="1">Dernières 24 h</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
@@ -685,6 +727,12 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             </label>
             <button type="button" class="js-chip js-savedbtn" id="jsSavedBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Offres sauvegardées</button>
         </div>
+        </div>
+        <div class="js-sugrow"><div class="js-recent" id="jsRecent" hidden></div><div class="js-top" id="jsTop" hidden></div></div>
+        <?php if (!$ojGuest): ?><div class="js-pr" id="jsPr" hidden></div><?php endif; ?>
+        <div class="js-plan" id="jsPlan" hidden></div>
+        <?php if (!$ojGuest): ?><div class="js-al" id="jsAl" hidden></div><div class="js-rel" id="jsRel" hidden></div><?php endif; ?>
+        <div class="js-nouv" id="jsNouv" hidden></div><div class="js-sug" id="jsSug" hidden></div>
         <p class="js-status" id="jsStatus" role="status" aria-live="polite"></p>
         <div class="js-list" id="jsList"></div>
         <button type="button" class="js-more" id="jsMore" hidden>Voir plus d'offres</button>
@@ -774,8 +822,8 @@ function refreshNotifBadge(){
   cats.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b && b.getAttribute('data-cat') !== S.cat) { setCat(b.getAttribute('data-cat')); } });
   // Ombre sous le formulaire quand il est collé sous la barre du haut
   if ('IntersectionObserver' in window) {
-    var sentinel = document.createElement('div'); sentinel.style.height = '1px'; form.parentNode.insertBefore(sentinel, form);
-    new IntersectionObserver(function (en) { form.classList.toggle('is-stuck', !en[0].isIntersecting); }, { rootMargin: '-' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68) + 'px 0px 0px 0px' }).observe(sentinel);
+    var head = document.getElementById('jsHead') || form, sentinel = document.createElement('div'); sentinel.style.height = '1px'; head.parentNode.insertBefore(sentinel, head);
+    new IntersectionObserver(function (en) { head.classList.toggle('is-stuck', !en[0].isIntersecting); }, { rootMargin: '-' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68) + 'px 0px 0px 0px' }).observe(sentinel);
   }
   var paysTxt = document.getElementById('jsPaysTxt'), PAYS = window.PH_JOBS_PAYS || { fr: {}, en: {} };
 
@@ -818,7 +866,7 @@ function refreshNotifBadge(){
     if (domIn.value && o.domaine !== domIn.value) { return false; }
     return true;
   }
-  var COLORS = ['#8bc34a', '#f59e0b', '#173dff', '#ec4899', '#14b8a6', '#ef4444', '#0ea5e9', '#173dff'];
+  var COLORS = ['#1f4fff', '#2f5bd8', '#173dff', '#3b6cf6', '#1e40af', '#2563eb', '#1d4ed8', '#3451b2'];   // une seule teinte (bleu), dosée (19/12/2026)
   function logo(o) {
     var name = (o.employeur || o.titre || '?').trim(), col = COLORS[(name.charCodeAt(0) || 0) % COLORS.length];
     var ch = esc(name.charAt(0).toUpperCase());
@@ -882,7 +930,14 @@ function refreshNotifBadge(){
     return fetch(API + 'recherche?' + params('page=' + page), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       if (my !== S.seq) { return; }
       S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []); S.sugg = d.suggestions || [];
-      if (page === 1) { recrutent(d.metiers_qui_recrutent || []); }
+      if (page === 1) { recrutent(d.metiers_qui_recrutent || []); villes(d.villes); }
+      if (d.lieu_hors_pays) {
+        // « Togo » + « Cotonou » : on ne mélange pas les pays, on propose de chercher dans le bon (D-048)
+        var h = d.lieu_hors_pays; S.offers = []; S.total = 0; status.textContent = ''; plusBtn.hidden = true;
+        list.innerHTML = '<div class="js-horspays"><span>' + esc(h.ville) + ' se trouve au ' + esc(h.pays_nom) + ', pas au ' + esc(h.pays_choisi) + '.</span>'
+          + '<button type="button" data-horspays="' + esc(h.pays) + '">Chercher au ' + esc(h.pays_nom) + '</button><span>ou choisissez une ville du ' + esc(h.pays_choisi) + '.</span></div>';
+        return;
+      }
       status.textContent = '';
       render();
       if (then) { then(d); }
@@ -1004,7 +1059,39 @@ function refreshNotifBadge(){
   paysTxt.addEventListener('input', function () { paysTxt.classList.remove('is-bad'); if (PAYS.fr[paysCode(paysTxt.value)] === paysTxt.value) { paysPick(false); } });
   paysTxt.addEventListener('change', function () { paysPick(true); });
   paysTxt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); paysPick(true); } });
-  paysTxt.addEventListener('focus', function () { paysTxt.select(); });
+  // Liste déroulante des pays (D-048) : s'ouvre au clic, se filtre en tapant (nom français ou anglais), flèches + Entrée
+  var pop = document.getElementById('jsPaysPop'), popAct = -1;
+  function popItems() { return pop ? Array.prototype.slice.call(pop.querySelectorAll('li[data-code]')) : []; }
+  function popOpen(all) {
+    if (!pop) { return; }
+    var k = all ? '' : norm(paysTxt.value).replace(/[^a-z0-9]/g, ''), html = '', n = 0, sep = false, codes = Object.keys(PAYS.fr);
+    codes.forEach(function (code, i) {
+      var fr = PAYS.fr[code], en = PAYS.en[code] || '';
+      if (k && norm(fr).replace(/[^a-z0-9]/g, '').indexOf(k) < 0 && norm(en).replace(/[^a-z0-9]/g, '').indexOf(k) < 0 && code.toLowerCase() !== k) { return; }
+      if (!k && !sep && i > 0 && code !== 'ALL' && !(code in (window.PH_JOBS_PROCHES || {}))) { html += '<li class="js-combo-sep" role="presentation">Tous les pays du monde</li>'; sep = true; }
+      html += '<li role="option" data-code="' + esc(code) + '" aria-selected="' + (code === paysIn.value) + '">' + esc(fr) + '</li>'; n++;
+    });
+    pop.innerHTML = n ? html : '<li class="js-combo-vide" role="presentation">Aucun pays ne correspond</li>';
+    pop.hidden = false; paysTxt.setAttribute('aria-expanded', 'true'); popAct = -1;
+    var sel = pop.querySelector('[aria-selected="true"]'); if (sel && all) { sel.scrollIntoView({ block: 'nearest' }); }
+  }
+  function popClose() { if (pop) { pop.hidden = true; } paysTxt.setAttribute('aria-expanded', 'false'); }
+  function popChoisir(code) { popClose(); var changed = code !== paysIn.value; setPays(code); if (changed) { lieuIn.value = ''; if (S.recoMode) { reco(false); } else { run(); } } }
+  if (pop) {
+    pop.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-code]'); if (li) { e.preventDefault(); popChoisir(li.getAttribute('data-code')); } });
+    paysTxt.addEventListener('click', function () { if (pop.hidden) { paysTxt.select(); popOpen(true); } });
+    paysTxt.addEventListener('input', function () { popOpen(false); });
+    paysTxt.addEventListener('keydown', function (e) {
+      var it = popItems();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (pop.hidden) { popOpen(true); it = popItems(); } popAct = Math.max(0, Math.min(it.length - 1, popAct + (e.key === 'ArrowDown' ? 1 : -1))); it.forEach(function (li, i) { li.classList.toggle('is-act', i === popAct); }); if (it[popAct]) { it[popAct].scrollIntoView({ block: 'nearest' }); } }
+      else if (e.key === 'Enter' && !pop.hidden && it[popAct >= 0 ? popAct : 0] && (popAct >= 0 || it.length === 1)) { e.preventDefault(); e.stopImmediatePropagation(); popChoisir(it[popAct >= 0 ? popAct : 0].getAttribute('data-code')); }
+      else if (e.key === 'Escape') { popClose(); setPays(paysIn.value); }
+    });
+    paysTxt.addEventListener('blur', function () { setTimeout(function () { popClose(); if (!paysCode(paysTxt.value)) { setPays(paysIn.value); } }, 120); });
+  }
+  // villes du pays choisi (proposées dans le champ « Ville »), renvoyées par le serveur avec chaque recherche
+  var villesList = document.getElementById('jsVillesList');
+  function villes(l) { if (villesList && l) { villesList.innerHTML = l.map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join(''); } }
   [dateIn, typeIn, whereIn, domIn].forEach(function (el) { el.addEventListener('change', render); });
   more.addEventListener('click', function () { load(S.page + 1); });
   // « Recommandées pour vous » (modèle simoon-cv) : offres qui correspondent aux métiers et à la ville de vos CV
@@ -1218,6 +1305,7 @@ function refreshNotifBadge(){
   list.addEventListener('click', function (e) {
     var sg = e.target.closest('[data-sugg]'); if (sg) { qIn.value = sg.getAttribute('data-sugg'); run(); return; }
     if (e.target.closest('[data-plus]')) { plusLoin(); return; }
+    var hp = e.target.closest('[data-horspays]'); if (hp) { setPays(hp.getAttribute('data-horspays')); run(); return; }
     if (e.target.closest('[data-sansville]')) { lieuIn.value = ''; run(); return; }
     var c = e.target.closest('.js-card'); if (!c) { return; }
     var o = find(+c.getAttribute('data-id')); if (!o) { return; }

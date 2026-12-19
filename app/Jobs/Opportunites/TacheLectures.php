@@ -45,7 +45,8 @@ final class TacheLectures implements ShouldQueue
     /** Y a-t-il quelque chose à lire gratuitement pour ce contexte ? */
     public static function aFaire(Contexte $c): bool
     {
-        return Repertoire::telegram($c, 1) !== [] || Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c);
+        return Repertoire::telegram($c, 1) !== [] || Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c)
+            || \App\Services\Opportunites\Sources\PagesListe::aDecouvrir($c, 1) !== [];   // D-048 : sites connus sans page de liste
     }
 
     public function handle(): void
@@ -82,6 +83,18 @@ final class TacheLectures implements ShouldQueue
             $aVerifier = array_merge($aVerifier, Recolte::depuisPage(LectureTelegram::url((string) $s->identifiant), $lu['liens'], $c, $this->chasseId));
             [$valides, , $arnaque] = $this->traiter($lu['resultats'], $c);
             Repertoire::apresPassage((int) $s->id, count($lu['resultats']), $valides, $arnaque);
+        }
+
+        // 0 bis. sites connus du pays sans page de liste : on la cherche (gratuit), ils sont lus juste après (D-048)
+        $finDecouverte = microtime(true) + ($fin - microtime(true)) / 2;
+        foreach (\App\Services\Opportunites\Sources\PagesListe::aDecouvrir($c, Reglages::entier('liste_decouverte_max')) as $s) {
+            if (microtime(true) > $finDecouverte || Chasse::doitSArreter($this->chasseId)) {
+                break;
+            }
+            \App\Services\Opportunites\Sources\PagesListe::decouvrir($s, $c, $finDecouverte);
+        }
+        if (\App\Services\Opportunites\Sources\PagesListe::aDecouvrir($c, 1) !== []) {
+            TacheDecouverteListes::lancer($this->chasseId);   // il reste des sites : examinés à part, sans retarder la chasse
         }
 
         // 1. sites lus directement

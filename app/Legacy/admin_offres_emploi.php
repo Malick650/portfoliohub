@@ -7,7 +7,7 @@ require_once app_path('Legacy/admin_layout.php');
 requireAdminPerm('offres-emploi');
 
 $pdo = getDB();
-$offers = []; $sources = [];
+$offers = []; $sources = []; $ojPaysPresents = [];
 $stats = ['actives' => 0, 'masquees' => 0, 'expirees' => 0, 'sources' => 0, 'clics' => 0, 'enregistrees' => 0];
 
 try {
@@ -29,6 +29,9 @@ try {
         $stats['enregistrees'] += (int)$o['enregistrements'];
     }
     $stats['sources'] = count($sources);
+    // pays des offres (nom complet, jamais le code) pour le filtre, D-048
+    foreach ($offers as $o) { $p = strtoupper((string) ($o['pays'] ?? '')); if ($p !== '') { $ojPaysPresents[$p] = ($ojPaysPresents[$p] ?? 0) + 1; } }
+    arsort($ojPaysPresents);
 } catch (Exception $e) {
     $dbError = $e->getMessage();
 }
@@ -97,6 +100,23 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .btn-ghost.danger:hover{border-color:var(--danger);color:var(--danger)}
 .job-row{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface)}
 .job-row.off{opacity:.62}
+/* cartes identiques à la page des offres des utilisateurs (19/12/2026, D-048) */
+#pane-offres>.card{overflow:visible}
+@supports (overflow:clip){body,.main,.content{overflow:visible;overflow-x:clip}}   /* « hidden » empêche position:sticky */
+.ao-bar{position:sticky;top:var(--ao-top,68px);z-index:30;margin:-18px -20px 16px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);border-radius:0}
+.ao-bar select{min-width:150px}
+.ao-card{gap:16px;padding:18px 20px;border-radius:10px}
+.ao-logo{flex:0 0 46px;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:1.2rem}
+.ao-card .job-title{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
+.ao-emp{margin-top:2px;font-size:.88rem;font-weight:600;color:var(--text)}
+.ao-desc{margin:6px 0 0;font-size:.86rem;line-height:1.5;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ao-card .job-meta{margin-top:8px;align-items:center}
+.ao-lieu{display:inline-flex;align-items:center;gap:4px}.ao-lieu svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ao-date{margin-left:auto;color:var(--text-3)}
+.ao-card .job-actions{flex:0 0 auto;align-self:center}
+.ao-card a.btn-ghost{text-decoration:none}
+@media (max-width:760px){.ao-card{flex-wrap:wrap;padding:14px}.ao-logo{flex-basis:40px;width:40px;height:40px}.ao-card .job-main{flex:1 1 calc(100% - 60px)}.ao-card .job-actions{flex:1 1 100%;justify-content:flex-start}
+  .ao-bar{margin:-18px -20px 14px;padding:10px 14px}.ao-bar input[type=text]{flex:1 1 100%}.ao-bar select{flex:1 1 40%;min-width:0}.ao-bar .btn-main{flex:1 1 100%;justify-content:center}.ao-date{margin-left:0}}
 .job-main{flex:1;min-width:0}
 .job-title{font-size:14.5px;font-weight:600;color:var(--text);word-break:break-word}
 .job-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;font-size:12px;color:var(--text-2)}
@@ -146,13 +166,12 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <div class="stats-row" data-live="admStats">
     <div class="stat-mini"><div class="stat-mini-icon green"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['actives'] ?></div><div style="font-size:12px;color:var(--text-3)">Offres actives</div></div></div>
     <div class="stat-mini"><div class="stat-mini-icon orange"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['masquees'] + $stats['expirees'] ?></div><div style="font-size:12px;color:var(--text-3)">Masquées / expirées</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['sources'] ?></div><div style="font-size:12px;color:var(--text-3)">Sources</div></div></div>
+    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= count($ojPaysPresents) ?></div><div style="font-size:12px;color:var(--text-3)">Pays couverts</div></div></div>
     <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['clics'] ?></div><div style="font-size:12px;color:var(--text-3)">Clics « Postuler » · <?= $stats['enregistrees'] ?> enreg.</div></div></div>
 </div>
 
 <div class="tabs">
     <button type="button" class="tab-btn active" id="tabBtn-offres" onclick="switchTab('offres')">Offres (<span data-live="cntOffers"><?= count($offers) ?></span>)</button>
-    <button type="button" class="tab-btn" id="tabBtn-sources" onclick="switchTab('sources')">Sources (<span data-live="cntSources"><?= count($sources) ?></span>)</button>
     <button type="button" class="tab-btn" id="tabBtn-detecteur" onclick="switchTab('detecteur')">Détecteur</button>
 </div>
 
@@ -163,16 +182,20 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <div class="tab-pane active" id="pane-offres">
 <div class="card">
     <div class="card-header">
-        <div><div class="card-title">Offres d'emploi</div><div class="card-sub">Ajoutez des offres à la main ou consultez celles importées depuis vos sources</div></div>
+        <div><div class="card-title">Offres d'emploi</div><div class="card-sub">Toutes les offres publiées sur la plateforme, comme les voient les utilisateurs</div></div>
     </div>
     <div class="card-body">
-        <div class="toolbar">
+        <div class="toolbar ao-bar">
             <input type="text" id="offSearch" placeholder="Rechercher un titre, un employeur, une ville…" oninput="filterOffers()">
             <select id="offFilter" onchange="filterOffers()">
                 <option value="">Tous les statuts</option>
                 <option value="actif">Actives</option>
                 <option value="masque">Masquées</option>
                 <option value="expire">Expirées</option>
+            </select>
+            <select id="offPays" onchange="filterOffers()" aria-label="Pays">
+                <option value="">Tous les pays</option>
+                <?php foreach ($ojPaysPresents as $pc => $pn): ?><option value="<?= htmlspecialchars($pc) ?>"><?= htmlspecialchars(\App\Services\Opportunites\Noyau\Pays::nom($pc)) ?> (<?= (int) $pn ?>)</option><?php endforeach; ?>
             </select>
             <button type="button" class="btn-main" onclick="openOffer(0)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une offre</button>
         </div>
@@ -187,29 +210,40 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
             $niv = $o['niveau_etudes'] !== null ? (JOBS_NIVEAUX[(int)$o['niveau_etudes']] ?? '') : '';
             $search = jobsNorm(($o['titre'] ?? '') . ' ' . ($o['employeur'] ?? '') . ' ' . ($o['lieu'] ?? ''));
         ?>
-        <div class="job-row <?= $st !== 'actif' ? 'off' : '' ?>" data-id="<?= (int)$o['id'] ?>" data-statut="<?= htmlspecialchars($st) ?>" data-search="<?= htmlspecialchars($search) ?>">
+        <?php
+            $aoNom = trim((string) ($o['employeur'] ?: $o['titre'])) ?: '?';
+            $aoCols = ['#1f4fff', '#2f5bd8', '#173dff', '#3b6cf6', '#1e40af', '#2563eb', '#1d4ed8', '#3451b2'];
+            $aoPays = strtoupper((string) ($o['pays'] ?? ''));
+            $aoLieu = trim(implode(', ', array_filter([trim((string) $o['lieu']), $aoPays !== '' ? \App\Services\Opportunites\Noyau\Pays::nom($aoPays) : ''])), ', ');
+            $aoDesc = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $o['description'])));
+            $aoDate = $o['date_publication'] ?: $o['created_at'];
+        ?>
+        <article class="job-row ao-card <?= $st !== 'actif' ? 'off' : '' ?>" data-id="<?= (int)$o['id'] ?>" data-statut="<?= htmlspecialchars($st) ?>" data-pays="<?= htmlspecialchars($aoPays) ?>" data-search="<?= htmlspecialchars($search) ?>">
+            <span class="ao-logo" style="background:<?= $aoCols[ord($aoNom[0]) % 8] ?>"><?= htmlspecialchars(mb_strtoupper(mb_substr($aoNom, 0, 1))) ?></span>
             <div class="job-main">
-                <div class="job-title"><?= htmlspecialchars($o['titre']) ?></div>
+                <h3 class="job-title"><?= htmlspecialchars($o['titre']) ?></h3>
+                <?php if ($o['employeur']): ?><div class="ao-emp"><?= htmlspecialchars($o['employeur']) ?></div><?php endif; ?>
+                <?php if ($aoDesc !== ''): ?><p class="ao-desc"><?= htmlspecialchars(mb_substr($aoDesc, 0, 220)) ?></p><?php endif; ?>
                 <div class="job-meta">
-                    <?php if ($o['employeur']): ?><span><?= htmlspecialchars($o['employeur']) ?></span><?php endif; ?>
-                    <?php if ($o['lieu']): ?><span>📍 <?= htmlspecialchars($o['lieu']) ?></span><?php endif; ?>
+                    <?php if ($aoLieu !== ''): ?><span class="ao-lieu"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><?= htmlspecialchars($aoLieu) ?></span><?php endif; ?>
                     <?php if ($o['teletravail']): ?><span class="chip">Télétravail</span><?php endif; ?>
                     <?php if ($o['type_contrat']): ?><span class="chip grey"><?= htmlspecialchars($o['type_contrat']) ?></span><?php endif; ?>
                     <?php if ($niv): ?><span class="chip grey"><?= htmlspecialchars($niv) ?></span><?php endif; ?>
                     <span class="chip <?= $cls ?>"><?= $label ?></span>
-                    <?php if ($o['source_nom']): ?><span class="chip">Source : <?= htmlspecialchars($o['source_nom']) ?></span><?php else: ?><span class="chip grey">Saisie manuelle</span><?php endif; ?>
                     <?php if ($o['date_limite']): ?><span>Limite : <?= htmlspecialchars(date('d/m/Y', strtotime($o['date_limite']))) ?></span><?php endif; ?>
                     <span><?= (int)$o['clics'] ?> clic(s) · <?= (int)$o['enregistrements'] ?> enreg.</span>
+                    <?php if ($aoDate): ?><span class="ao-date"><?= htmlspecialchars(date('d/m/Y', strtotime((string) $aoDate))) ?></span><?php endif; ?>
                 </div>
             </div>
             <div class="job-actions">
+                <?php if (!empty($o['lien_source'])): ?><a class="btn-ghost" href="<?= htmlspecialchars($o['lien_source']) ?>" target="_blank" rel="noopener noreferrer nofollow">Voir</a><?php endif; ?>
                 <button type="button" class="btn-ghost" onclick="openOffer(<?= (int)$o['id'] ?>)">Modifier</button>
                 <?php if ($st !== 'expire'): ?>
                 <button type="button" class="btn-ghost" onclick="toggleOfferStatus(<?= (int)$o['id'] ?>,'<?= $st === 'actif' ? 'masque' : 'actif' ?>')"><?= $st === 'actif' ? 'Masquer' : 'Afficher' ?></button>
                 <?php endif; ?>
                 <button type="button" class="btn-ghost danger" onclick="deleteOffer(<?= (int)$o['id'] ?>)">Supprimer</button>
             </div>
-        </div>
+        </article>
         <?php endforeach; ?>
         </div>
         <div class="empty" id="offNoResult" style="display:none">Aucune offre ne correspond à votre recherche.</div>
@@ -218,7 +252,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 </div>
 
 <!-- ═════════ SOURCES ═════════ -->
-<div class="tab-pane" id="pane-sources">
+<div class="tab-pane" id="pane-sources" hidden>
 <div class="card">
     <div class="card-header">
         <div style="flex:1"><div class="card-title">Sources d'offres</div><div class="card-sub">Ajoutez les sites à surveiller</div></div>
@@ -350,14 +384,13 @@ document.addEventListener('live:updated', function(){
 if (window.PH_LIVE) PH_LIVE.watch({url: BASE_PATH + '/api/offres-emploi/live?admin=1', every: 8, importEvery: 60});
 
 function switchTab(t){
-  ['offres','sources','detecteur'].forEach(function(k){
+  ['offres','detecteur'].forEach(function(k){
     document.getElementById('pane-'+k).classList.toggle('active', k===t);
     document.getElementById('tabBtn-'+k).classList.toggle('active', k===t);
   });
   try{ history.replaceState(null,'','#'+t); }catch(e){}
   if (t === 'detecteur') detCharger();
 }
-if (location.hash === '#sources') switchTab('sources');
 if (location.hash === '#detecteur') switchTab('detecteur');
 
 // ── Onglet Détecteur (lot 6) : rendu côté navigateur, textes échappés, aucune valeur secrète reçue ──
@@ -491,9 +524,10 @@ function normTxt(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0
 function filterOffers(){
   const q = normTxt(document.getElementById('offSearch').value.trim());
   const f = document.getElementById('offFilter').value;
+  const p = (document.getElementById('offPays') || {}).value || '';
   let shown = 0;
   document.querySelectorAll('#offList .job-row').forEach(function(r){
-    const ok = (!q || (r.dataset.search||'').indexOf(q) !== -1) && (!f || r.dataset.statut === f);
+    const ok = (!q || (r.dataset.search||'').indexOf(q) !== -1) && (!f || r.dataset.statut === f) && (!p || r.dataset.pays === p);
     r.style.display = ok ? '' : 'none';
     if (ok) shown++;
   });

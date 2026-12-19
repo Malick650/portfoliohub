@@ -380,6 +380,7 @@ if (!empty($abonnements)) {
 .plan-meta-item svg{stroke:var(--accent) !important}
 .plan-meta-item.portfolio-price strong{color:var(--accent) !important}
 .plan-free-badge{background:rgba(109,40,217,.12);color:#1230d6;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:8px;font-size:13px;font-weight:600;display:inline-block}
+.sb-free{border-left-color:#1f4fff}.sb-free-t{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.sb-free-t label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.sb-free-t input{width:17px;height:17px;accent-color:#1f4fff}
 </style>
 </head>
 <body>
@@ -464,6 +465,23 @@ if (!empty($abonnements)) {
                     <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Appliquer à tous
                 </button>
+            </div>
+        </div>
+
+        <!-- ══ GRATUITÉ DU PREMIER CV / PORTFOLIO (déplacé depuis Paramètres, 19/12/2026) ══ -->
+        <?php
+            $__pg = []; try { foreach (getDB()->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('premier_cv_gratuit','premier_portfolio_gratuit')") as $__r) { $__pg[$__r['setting_key']] = $__r['setting_value']; } } catch (Exception $e) {}
+            $__pgOn = fn ($k) => ($__pg[$k] ?? '1') === '1';
+        ?>
+        <div class="portfolio-price-banner sb-free">
+            <div class="ppb-icon"><svg viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>
+            <div class="ppb-info">
+                <div class="ppb-title">Premier CV et premier portfolio gratuits</div>
+                <div class="ppb-desc">Activé : le tout premier CV (ou portfolio) d'un compte est publié sans paiement. Quand les deux sont désactivés, le bandeau « gratuit » disparaît de l'accueil.</div>
+            </div>
+            <div class="ppb-form sb-free-t">
+                <label><input type="checkbox" data-pg="premier_cv_gratuit" <?= $__pgOn('premier_cv_gratuit') ? 'checked' : '' ?>> Premier CV gratuit</label>
+                <label><input type="checkbox" data-pg="premier_portfolio_gratuit" <?= $__pgOn('premier_portfolio_gratuit') ? 'checked' : '' ?>> Premier portfolio gratuit</label>
             </div>
         </div>
 
@@ -962,6 +980,18 @@ if (!empty($abonnements)) {
             btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round"><polyline points="20 6 9 17 4 12"/></svg> Enregistrer';
         }
     }
+
+    // ── Gratuité du premier CV / portfolio : enregistrée dès le clic ──
+    document.querySelectorAll('[data-pg]').forEach(function (cb) {
+        cb.addEventListener('change', async function () {
+            const k = cb.getAttribute('data-pg'), body = { premiers_gratuits: {} }; body.premiers_gratuits[k] = cb.checked;
+            try {
+                const r = await fetch(`${API}/update-cv-price`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                const d = await r.json();
+                if (d.success) { showToast('Réglage enregistré.', 'success'); } else { cb.checked = !cb.checked; showToast(d.message || 'Erreur.', 'error'); }
+            } catch (e) { cb.checked = !cb.checked; showToast('Erreur réseau.', 'error'); }
+        });
+    });
 
     // ── Sauvegarder le prix CV (applique à TOUS) ──
     async function saveCvPrice() {

@@ -43,6 +43,23 @@ $input = json_decode($raw, true);
 
 if (!is_array($input)) jsonOutCv(['success' => false, 'message' => 'Corps JSON invalide.'], 400);
 
+// « Premier CV / portfolio gratuit » (déplacés depuis Paramètres, 19/12/2026, D-048)
+if (isset($input['premiers_gratuits']) && is_array($input['premiers_gratuits'])) {
+    try {
+        $pdo = getDB();
+        foreach (['premier_cv_gratuit', 'premier_portfolio_gratuit'] as $k) {
+            if (array_key_exists($k, $input['premiers_gratuits'])) {
+                $v = $input['premiers_gratuits'][$k] ? '1' : '0';
+                $pdo->prepare("INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?")->execute([$k, $v, $v]);
+            }
+        }
+        \Illuminate\Support\Facades\Cache::forget('ph.settings');
+        jsonOutCv(['success' => true, 'message' => 'Réglage enregistré.']);
+    } catch (Exception $e) {
+        jsonOutCv(['success' => false, 'message' => $e->getMessage()], 500);
+    }
+}
+
 $prix = isset($input['prix_creation_cv']) ? (float)$input['prix_creation_cv'] : null;
 
 if ($prix === null || $prix < 0) {

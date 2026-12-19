@@ -372,7 +372,9 @@ class JobSearchEngine
         }
         $lieuN = trim($lieu);
         if ($lieuN !== '') {
-            $qb->where('o.lieu', 'like', '%' . mb_substr($lieuN, 0, 60) . '%');
+            // ville cherchée dans le lieu OU dans le titre (« Comptable – Lomé » sans lieu renseigné), D-048
+            $l = '%' . mb_substr($lieuN, 0, 60) . '%';
+            $qb->where(fn ($w) => $w->where('o.lieu', 'like', $l)->orWhere('o.titre', 'like', $l));
         }
         $total = (clone $qb)->count();
         $qb->orderByRaw('COALESCE(o.date_publication, DATE(o.created_at)) DESC')->orderByDesc('o.id');
@@ -404,11 +406,20 @@ class JobSearchEngine
                 ->whereIn('offer_id', $rows->pluck('id'))->pluck('offer_id')->flip()->all();
         }
         // pages de listes / catégories et articles enregistrés avant les filtres du 13/12/2026 : jamais affichés
+        // une offre située dans une ville d'un AUTRE pays (« … – Cotonou » rangée au Togo avant le 19/12/2026) n'est pas montrée dans ce pays (D-048)
+        if (! $all) {
+            $rows = $rows->reject(function ($r) use ($pays) {
+                $v = \App\Services\Opportunites\Noyau\Villes::detecter(trim((string) ($r->lieu ?? '')) !== '' ? (string) $r->lieu : (string) $r->titre);
+
+                return $v !== null && $v[1] !== $pays;
+            });
+        }
         $rows = $rows->reject(fn ($r) => self::listingTitle((string) $r->titre) || self::notAnOffer((string) $r->titre))
             ->unique(fn ($r) => self::norm($r->titre . ' | ' . $r->employeur))->values();   // même offre enregistrée deux fois : une seule carte
         $offers = $rows->map(fn ($r) => self::present($r, isset($saved[$r->id])))->all();
 
         return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays, $cat), 'categorie' => $cat,
+            'villes' => $all ? [] : \App\Services\Opportunites\Noyau\Villes::duPays($pays),
             'suggestions' => $total === 0 ? self::suggestions($q, $pays) : []];
     }
 
