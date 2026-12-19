@@ -129,7 +129,7 @@ final class Repertoire
         if (! $s) {
             return;
         }
-        $min = $s->canal === 'telegram' ? 2 : 3;
+        $min = in_array($s->canal, ['telegram', 'facebook'], true) ? 2 : 3;   // § 7.1 : un groupe passe actif après 2 offres valides
         if ($s->statut === 'candidat' && (int) $s->offres_valides >= $min && (int) $s->offres_valides >= 0.6 * max(1, (int) $s->resultats)) {
             DB::table('sources')->where('id', $id)->update(['statut' => 'actif', 'updated_at' => now()]);
             $s->statut = 'actif';
@@ -173,6 +173,23 @@ final class Repertoire
      *
      * @return list<object>
      */
+    /**
+     * Groupes Facebook actifs de ce pays × service, les plus rentables d'abord (F3).
+     *
+     * @return array<string,int>  identifiant (« groups/emploibenin ») => id de la source
+     */
+    public static function groupes(Contexte $c, int $max = 3): array
+    {
+        if (! self::disponible()) {
+            return [];
+        }
+
+        return DB::table('sources')->where(['canal' => 'facebook', 'pays' => $c->pays, 'service' => $c->service, 'statut' => 'actif'])
+            ->where('identifiant', 'like', 'groups/%')
+            ->orderByDesc('rendement')->orderByDesc('offres_valides')->orderByDesc('derniere_offre_le')->limit($max)
+            ->pluck('id', 'identifiant')->map(fn ($v) => (int) $v)->all();
+    }
+
     public static function aLire(Contexte $c, int $max): array
     {
         if (! self::disponible() || $max <= 0) {

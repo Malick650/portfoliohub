@@ -57,6 +57,7 @@
 | D-040 | Utiliser le site sans compte : compte visiteur temporaire, compte demandé pour enregistrer pour de bon, télécharger, publier ou partager | Comptes / accès | Active |
 | D-041 | Détecteur d'opportunités : chasses en file d'attente, budget par clé et par chasse, apprentissage, historique des recherches des comptes inscrits ; prêt pour plusieurs serveurs | Offres d'emploi | Active |
 | D-042 | Détecteur d'opportunités, lot 2 : sites d'emploi lus gratuitement (robots.txt respecté, jamais contourné), sources découvertes et promues, Google Jobs page suivante | Offres d'emploi | Active |
+| D-043 | Détecteur d'opportunités, lot 3 : groupes Facebook appris (F3 en priorité), mots déclencheurs appris par pays, entreprises LinkedIn, IA par lot pour les publications, anti-arnaque complet | Offres d'emploi | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -372,6 +373,12 @@
 - **Lecture des pages** : `LecteurWeb` seul (anti-SSRF, robots.txt, 2 Mo, 3 redirections, délai par site). Un site qui refuse notre robot (401/403/429) n'est jamais contourné (pas de faux navigateur) : il n'est plus lu directement, Google seul l'atteint.
 - **Promotion** : groupes et chaînes promus dès qu'ils sont vus avec un signal ; sites web vérifiés gratuitement (10 par chasse) ; une offre valide inscrit la source ; active à 3 offres valides (2 pour Telegram) et 60 % de validité ; arnaque → rejet 90 jours.
 - **Écarts assumés** : ReliefWeb n'est lu que si `opportunites.reliefweb_appname` est réglé (ReliefWeb exige un nom d'application approuvé) ; l'import RSS `ph:cron-job-import` est gardé (les flux n'ont pas de pays, ils ne peuvent pas devenir des sources pays × service) jusqu'aux écrans d'administration ; budget payant épuisé : la chasse continue ses lectures gratuites.
+### D-043 — Détecteur d'opportunités (lot 3 : Facebook, LinkedIn, IA des publications, anti-arnaque complet)
+- **Statut** : Active · **Origine** : « Lance le lot 3 » (19/12/2026), spécification § 7.1, § 7.2, § 10 · **Source** : ✅ `Chercheurs/FacebookChercheur.php`, `Apprentissage/Declencheurs.php`, `Pipeline/ExtracteurIA.php`, `Pipeline/AntiArnaque.php`, migration `2026_12_19_000002`.
+- **Décision** : les groupes Facebook qui donnent des offres sont mémorisés par pays × service (actifs après 2 offres valides, pause après 4 passages vides) et revisités en priorité par F3 (3 groupes par requête). Les mots déclencheurs de `{declencheurs_or}` sont appris par pays × service. Toujours par l'index de Google seulement, jamais de connexion (R5).
+- **IA** : uniquement pour les publications de réseaux sans poste ni employeur, par lots de 10, dans la file, dans la limite `ia_par_chasse` ; la réponse est validée champ par champ et rien n'est inventé.
+- **Anti-arnaque** : signaux de la spécification au complet (argent, pyramide, Mobile Money, salaire trop beau sans qualification, majuscules et émojis, WhatsApp étranger seul, source peu fiable, employeur retrouvé ailleurs) ; seuils et mots dans `config/opportunites.php`.
+- **Écarts assumés** : le bonus LinkedIn « niveau d'expérience du profil » attend le profil de recherche (lot 5) ; les entreprises LinkedIn sont gardées comme sources observées (canal linkedin) en attendant la recherche de leur site par la découverte Google.
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.

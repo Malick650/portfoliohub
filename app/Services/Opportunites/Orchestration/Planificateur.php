@@ -41,6 +41,15 @@ final class Planificateur
             $voulu = max(1, $voulu);
         }
         $restantes = $unites;
+        // § 7.1 : les groupes appris sont visités en priorité (une formule « retour » par chasse, avant le tirage)
+        foreach ($restantes as $k => $u) {
+            if ($u['priorite'] && $budgetSerp >= 2) {
+                $plan[$u['chercheur']][] = (int) $u['id'];
+                unset($restantes[$k]);
+                $budgetSerp--;
+                break;
+            }
+        }
         for ($i = 0; $i < $budgetSerp && $restantes !== []; $i++) {
             $dernier = $i === $budgetSerp - 1 || count($restantes) === 1;
             if ($dernier && $explo < $voulu) {
@@ -71,7 +80,7 @@ final class Planificateur
         return ['plan' => $plan, 'exploration' => $explo];
     }
 
-    /** @return array<string, array{id:int,chercheur:string,a:float,b:float,attendu:float,exploration:bool,essais:float}> */
+    /** @return array<string, array{id:int,chercheur:string,a:float,b:float,attendu:float,exploration:bool,essais:float,priorite:bool}> */
     public static function unites(Contexte $c): array
     {
         $chercheurs = array_filter(Chercheurs::tous(), fn ($ch) => $ch->sait($c));
@@ -105,6 +114,7 @@ final class Planificateur
                 'id' => (int) $f->id, 'chercheur' => (string) $f->chercheur,
                 'a' => $succes + $mu * 10, 'b' => $echecs + (1 - $mu) * 10,
                 'attendu' => (float) $f->offres_par_appel, 'exploration' => (bool) $f->exploration, 'essais' => $succes + $echecs,
+                'priorite' => str_contains((string) $f->modele, '{groupes_or}'),
             ];
         }
 
