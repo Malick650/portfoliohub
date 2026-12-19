@@ -24,6 +24,10 @@ final class OpportunitesExpirer extends Command
     {
         $exp = DB::table('job_offers')->where('statut', 'actif')->whereNotNull('date_limite')->where('date_limite', '<', date('Y-m-d'))
             ->update(['statut' => 'expire', 'updated_at' => now()]);
+        // sans date limite : expirée quand elle n'est plus d'actualité (publiée il y a plus de « duree_vie_offre_jours » jours)
+        $exp += DB::table('job_offers')->where('statut', 'actif')->whereNull('date_limite')
+            ->whereRaw('COALESCE(date_publication, DATE(created_at)) < ?', [\App\Services\Jobs\JobSearchEngine::limiteActualite()])
+            ->update(['statut' => 'expire', 'updated_at' => now()]);
         $cache = Schema::hasTable('cache_requetes') ? CacheRequetes::purger() : 0;
         if (Schema::hasTable('opportunites_verrous')) {
             DB::table('opportunites_verrous')->where('expire_le', '<', now())->delete();

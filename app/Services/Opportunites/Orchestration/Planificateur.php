@@ -83,7 +83,8 @@ final class Planificateur
     /** @return array<string, array{id:int,chercheur:string,a:float,b:float,attendu:float,exploration:bool,essais:float,priorite:bool}> */
     public static function unites(Contexte $c): array
     {
-        $chercheurs = array_filter(Chercheurs::tous(), fn ($ch) => $ch->sait($c));
+        // chercheurs coupés en administration (partout ou pour ce pays) : jamais planifiés
+        $chercheurs = array_filter(Chercheurs::tous(), fn ($ch) => $ch->sait($c) && ! \App\Services\Opportunites\Administration\Sections::coupe($ch->cle(), $c->pays));
         if ($chercheurs === []) {
             return [];
         }

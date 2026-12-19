@@ -83,6 +83,12 @@ notifications (`#toast`, `.phs-toast`), au bouton « + » et à la page Support.
 **Retoucher le look** : le dessin de la bosse est le tracé SVG (voir plus haut), sa largeur `--phs-bump`, la marge des côtés `--phs-pad`, la hauteur de la pilule `--phs-pill-h`, la vitesse `--phs-slide`.
 Test : `tests/cv-studio/e2e/browser/tabbar.cjs` (banc : `render_sidebar.php`, route `/utilisateur/…` de `server.cjs`) + groupe PHP « Barre du bas du téléphone ».
 
+## « Mes outils » et « Aide » (ordinateur, 19/12/2026, D-047)
+
+- Une entrée marquée `'outils' => true` dans `config/ph_nav.php` quitte la barre latérale sur ordinateur et apparaît dans le menu « Mes outils » de la barre du haut (avec sa `desc`) ; sur téléphone, rien ne change (barre du bas et feuille « Plus »).
+- Le menu « Aide » vient de la clé `aide` (liens internes, ou externes en https seulement ; `href` vide = entrée masquée, ex. `PH_WHATSAPP_CHAINE` non réglée).
+- Les deux menus sont rendus dans un `<template id="phtModele">` par `sidebar.php`, puis posés au début de `.topbar-right` de la page ; affichés au-delà de 1024 px seulement.
+
 ## Ajouter une entrée
 
 1. Ajouter une ligne dans `items` de `config/ph_nav.php` (`label`, `href`, `icon`, `group`, `match`, éventuellement `bar` et `badge`).

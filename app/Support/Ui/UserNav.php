@@ -75,6 +75,8 @@ final class UserNav
                 'soon' => ! empty($it['soon']),
                 'badge' => $it['badge'] ?? null,
                 'active' => $key === $active,
+                'outils' => ! empty($it['outils']),   // ordinateur : dans « Mes outils » (barre du haut), plus dans la barre latérale
+                'desc' => (string) ($it['desc'] ?? ''),
             ];
         }
 
@@ -106,6 +108,10 @@ final class UserNav
             'plan' => ['name' => $planName, 'canUpgrade' => $canUpgrade, 'premiumName' => $premiumName],
             'supportUnread' => $unread,
             'groups' => $groups,
+            'outils' => array_values(array_filter($items, fn ($i) => $i['outils'])),
+            'espace' => array_values(array_filter($items, fn ($i) => $i['group'] === 'workspace')),
+            'aide' => array_values(array_filter(array_map(fn ($a) => ['label' => (string) $a['label'], 'desc' => (string) ($a['desc'] ?? ''), 'icon' => (string) ($a['icon'] ?? 'help'),
+                'externe' => ! empty($a['externe']), 'href' => empty($a['href']) ? '' : (! empty($a['externe']) ? (preg_match('#^https://#', (string) $a['href']) ? (string) $a['href'] : '') : $base.$a['href'])], (array) ($cfg['aide'] ?? [])), fn ($a) => $a['href'] !== '')),
             'bar' => $bar,
             'sheet' => $sheet,
             'sheetActive' => (bool) array_filter($sheet, fn ($i) => $i['active']),

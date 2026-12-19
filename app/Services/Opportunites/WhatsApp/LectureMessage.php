@@ -37,6 +37,14 @@ final class LectureMessage
             return ['statut' => 'ignore', 'creees' => 0, 'fusionnees' => 0, 'a_verifier' => 0, 'motif' => $motif];
         };
         $texte = trim((string) $m->texte);
+        if ($m->type !== 'texte' && ! empty($m->media_chemin)) {
+            // image ou PDF : texte du PDF, ou lecture de l'image par l'IA (copie fidèle, jamais d'invention)
+            $lu = Medias::texte((string) $m->media_chemin, $ia);
+            if ($lu !== '') {
+                $texte = trim($texte . "\n\n" . $lu);
+                DB::table('whatsapp_messages')->where('id', $messageId)->update(['texte' => mb_substr($texte, 0, 60000)]);
+            }
+        }
         if ($texte === '' && $m->type !== 'texte') {
             return $ignorer('media_non_lu');
         }

@@ -1,9 +1,10 @@
 ﻿# Site local de test : le VRAI site, sur ce poste, avec une base MariaDB locale et des comptes de test (DECISIONS.md D-037).
 #   .\tools\dev\site-local.ps1            démarre la base locale (si besoin) puis le site sur http://127.0.0.1:8000
 #   .\tools\dev\site-local.ps1 -Port 8001
+#   .\tools\dev\site-local.ps1 -Reseau     aussi visible des téléphones du même Wi-Fi (http://<adresse du PC>:8000) ; la base reste sur 127.0.0.1
 # Garanties : jamais la base de production (contrôle avant démarrage), aucun e-mail réel (MAIL_MAILER=log → storage/logs),
 # aucun appel à l'IA payante, aucune clé de paiement réelle. Mots de passe locaux : docs/prive/ (jamais publié).
-param([int]$Port = 8000)
+param([int]$Port = 8000, [switch]$Reseau)
 . "$PSScriptRoot\_env.ps1"
 
 $prive = Join-Path $Racine 'docs\prive'
@@ -28,6 +29,14 @@ if (-not (Test-Port3307)) {
 
 # 2. Configuration locale (variables d'environnement : prioritaires sur le .env de production, qui n'est pas modifié)
 $env:APP_ENV = 'local'; $env:APP_DEBUG = 'true'; $env:APP_URL = "http://127.0.0.1:$Port"
+# -Reseau : adresse du PC sur le réseau local (Wi-Fi ou câble), pour ouvrir le site depuis un téléphone connecté au même réseau
+$IpReseau = $null
+if ($Reseau) {
+    # carte réseau active qui a une passerelle (le Wi-Fi ou le câble de la box), pas une carte virtuelle ou un partage de connexion
+    $IpReseau = (Get-NetIPConfiguration -ErrorAction SilentlyContinue | Where-Object { $_.IPv4DefaultGateway -ne $null -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1).IPv4Address.IPAddress | Select-Object -First 1
+    if (-not $IpReseau) { Write-Host 'Aucune adresse de réseau local trouvée : le site reste sur 127.0.0.1.' -ForegroundColor Yellow }
+    else { $env:APP_URL = "http://$IpReseau`:$Port" }
+}
 $env:DB_CONNECTION = 'mariadb'; $env:DB_HOST = '127.0.0.1'; $env:DB_PORT = '3307'; $env:DB_DATABASE = 'portfoliohub_local'
 $env:DB_USERNAME = 'ph_local'; $env:DB_PASSWORD = [System.IO.File]::ReadAllText($dbPw).Trim()
 $env:SESSION_SECURE_COOKIE = 'false'; $env:SESSION_DRIVER = 'file'; $env:CACHE_STORE = 'file'
@@ -45,7 +54,13 @@ Write-Host "Contrôle OK : base locale portfoliohub_local, e-mails en journal."
 
 # 4. Site : serveur PHP intégré (les variables ci-dessus sont transmises telles quelles)
 Write-Host "Site local : http://127.0.0.1:$Port   (Ctrl+C pour arrêter)"
+$Ecoute = "127.0.0.1:$Port"
+if ($IpReseau) {
+    $Ecoute = "0.0.0.0:$Port"
+    Write-Host "Sur le téléphone (même Wi-Fi) : http://$IpReseau`:$Port" -ForegroundColor Green
+    Write-Host 'Si la page ne s''ouvre pas, autoriser PHP dans le pare-feu Windows (réseau privé).' -ForegroundColor Yellow
+}
 # Le routeur de Laravel sert le dossier courant : on se place dans public/ (comme « php artisan serve »).
 Set-Location (Join-Path $Racine 'public')
 # Délai porté à 120 s : le premier chargement peut appliquer des migrations et reprendre des fichiers (UploadsMigrator).
-& php -d max_execution_time=120 -S "127.0.0.1:$Port" (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')
+& php -d max_execution_time=120 -S $Ecoute (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')

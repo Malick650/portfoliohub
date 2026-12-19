@@ -35,7 +35,7 @@ final class WhatsAppController extends Controller
         }
         WhatsApp::majEtat((array) json_decode($request->getContent(), true));
 
-        return response()->json(['ok' => true]);
+        return response()->json(['ok' => true, 'commande' => WhatsApp::commandePont()]);
     }
 
     public function cloudVerifier(Request $request): Response
@@ -64,7 +64,10 @@ final class WhatsAppController extends Controller
 
     private function pontAutorise(Request $request): bool
     {
-        return in_array((string) $request->server('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)
+        // le pont tourne sur le même serveur ; si l'hébergeur le fait passer par une autre adresse, elle est ajoutée dans le réglage « whatsapp_pont_ips »
+        $ips = array_filter(array_map('trim', explode(',', (string) \App\Services\Opportunites\Noyau\Reglages::get('whatsapp_pont_ips', ''))));
+
+        return in_array((string) $request->server('REMOTE_ADDR'), ['127.0.0.1', '::1', ...$ips], true)
             && WhatsApp::signatureValide($request->getContent(), (string) $request->header('X-Pont-Signature', ''), WhatsApp::secret('pont_secret'));
     }
 }

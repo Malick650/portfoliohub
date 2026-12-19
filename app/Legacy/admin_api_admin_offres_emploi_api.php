@@ -215,6 +215,17 @@ try {
             $ok = \App\Services\Opportunites\Administration\Detecteur::decider((int) ($_POST['id'] ?? 0), ($_POST['decision'] ?? '') === 'publier');
             jOut($ok, $ok ? (($_POST['decision'] ?? '') === 'publier' ? 'Offre publiée.' : 'Offre rejetée.') : 'Cette offre n\'est plus à vérifier.');
         }
+        case 'detSection': {
+            $nom = (string) ($_POST['nom'] ?? '');
+            if (! in_array($nom, \App\Services\Opportunites\Administration\Sections::NOMS, true)) jOut(false, 'Section inconnue.');
+            $filtres = json_decode((string) ($_POST['filtres'] ?? '{}'), true);
+            jOut(true, '', ['section' => \App\Services\Opportunites\Administration\Sections::donnees($nom, is_array($filtres) ? $filtres : [])]);
+        }
+        case 'detAgir': {
+            $p = json_decode((string) ($_POST['params'] ?? '{}'), true);
+            $r = \App\Services\Opportunites\Administration\Sections::agir((string) ($_POST['quoi'] ?? ''), is_array($p) ? $p : []);
+            jOut($r['ok'], $r['message']);
+        }
         case 'waSecret': {
             $nom = (string) ($_POST['nom'] ?? '');
             $valeur = trim((string) ($_POST['valeur'] ?? ''));
@@ -239,6 +250,7 @@ try {
         }
         case 'waDeconnecter': {
             \App\Services\Opportunites\WhatsApp\WhatsApp::majEtat(['etat' => 'deconnecte']);
+            \App\Services\Opportunites\WhatsApp\WhatsApp::commandePont('deconnecter');   // le pont ferme la session à son prochain battement
             jOut(true, 'Numéro délié dans la plateforme. Pense à fermer aussi la session depuis le téléphone (Appareils connectés).');
         }
 

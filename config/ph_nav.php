@@ -24,6 +24,8 @@
  |   barLabel libellé court de la barre du bas (les libellés du bureau sont trop longs pour 5 colonnes)
  |   badge    'support' (compteur de messages non lus, mis à jour en direct) | texte fixe | null
  |   soon     true => fonctionnalité annoncée mais pas encore livrée
+ |   outils   true => sur ordinateur, rangé dans le menu « Mes outils » de la barre du haut au lieu de la barre latérale (19/12/2026)
+ |   desc     courte description affichée dans « Mes outils »
  */
 return [
 
@@ -35,57 +37,65 @@ return [
 
     'items' => [
         'portfolios' => [
-            'label' => 'Créer un portfolio', 'barLabel' => 'Portfolio', 'href' => '/utilisateur/portfolios', 'icon' => 'monitor',
+            'label' => 'Créer un portfolio', 'barLabel' => 'Portfolio', 'desc' => 'Votre site professionnel en ligne', 'href' => '/utilisateur/portfolios', 'icon' => 'monitor',
             'group' => 'workspace', 'bar' => 2, 'match' => ['/utilisateur/portfolios', '/utilisateur/payer/'],
         ],
         'cv' => [
-            'label' => 'Créer un CV', 'barLabel' => 'CV', 'href' => '/utilisateur/cv', 'icon' => 'file-text',
+            'label' => 'Créer un CV', 'barLabel' => 'CV', 'desc' => 'Créer, importer ou modifier vos CV', 'href' => '/utilisateur/cv', 'icon' => 'file-text',
             'group' => 'workspace', 'bar' => 1, 'match' => ['/utilisateur/cv', '/utilisateur/payer_cv/'],
         ],
         'offres' => [
-            'label' => "Offres d'emploi", 'barLabel' => 'Offres', 'href' => '/utilisateur/offres-emploi', 'icon' => 'briefcase',
+            'label' => "Offres d'emploi", 'desc' => 'Offres trouvées pour vous, alertes', 'barLabel' => 'Offres', 'href' => '/utilisateur/offres-emploi', 'icon' => 'briefcase',
             'group' => 'workspace', 'bar' => 3, 'match' => ['/utilisateur/offres-emploi'],
         ],
         'lettre' => [
             // Liste « Mes lettres » (/utilisateur/lettres) et éditeur (/utilisateur/lettres/{id}/edit) : voir docs/LETTRES.md.
-            'label' => 'Lettre de motivation', 'barLabel' => 'Lettre', 'href' => '/utilisateur/lettres', 'icon' => 'mail',
+            'label' => 'Lettre de motivation', 'desc' => 'Lettres générées et personnalisées', 'barLabel' => 'Lettre', 'href' => '/utilisateur/lettres', 'icon' => 'mail',
             'group' => 'workspace', 'bar' => 4, 'match' => ['/utilisateur/lettres'],
         ],
 
         // Retour à la page d'accueil du site (13/12/2026) : bureau = en tête de « Vue d'ensemble » ; téléphone = feuille « Plus ».
         'accueil' => [
-            'label' => 'Accueil', 'href' => '/', 'icon' => 'home',
+            'label' => 'Accueil', 'outils' => true, 'desc' => 'Page d’accueil du site', 'href' => '/', 'icon' => 'home',
             'group' => 'overview', 'match' => [],
         ],
         'dashboard' => [
-            'label' => 'Tableau de bord', 'href' => '/utilisateur/dashboard', 'icon' => 'layout-grid',
+            'label' => 'Tableau de bord', 'outils' => true, 'desc' => 'Vue d’ensemble de votre activité', 'href' => '/utilisateur/dashboard', 'icon' => 'layout-grid',
             'group' => 'overview', 'match' => ['/utilisateur/dashboard'],
         ],
         'social' => [
-            'label' => 'Réseau social', 'href' => '/utilisateur/social', 'icon' => 'users',
+            'label' => 'Réseau social', 'outils' => true, 'desc' => 'Portfolios de la communauté', 'href' => '/utilisateur/social', 'icon' => 'users',
             'group' => 'overview', 'badge' => 'Social', 'match' => ['/utilisateur/social'],
         ],
         'stats' => [
-            'label' => 'Statistiques', 'href' => '/utilisateur/stats', 'icon' => 'bar-chart',
+            'label' => 'Statistiques', 'outils' => true, 'desc' => 'Visites et téléchargements', 'href' => '/utilisateur/stats', 'icon' => 'bar-chart',
             'group' => 'overview', 'match' => ['/utilisateur/stats'],
         ],
 
         'abonnement' => [
-            'label' => 'Abonnement actuel', 'href' => '/utilisateur/abonnement', 'icon' => 'shield',
+            'label' => 'Abonnement actuel', 'outils' => true, 'desc' => 'Votre plan et ses limites', 'href' => '/utilisateur/abonnement', 'icon' => 'shield',
             'group' => 'account', 'match' => ['/utilisateur/abonnement', '/utilisateur/paiement'],
         ],
         'transactions' => [
-            'label' => 'Historique de paiement', 'href' => '/utilisateur/transactions', 'icon' => 'credit-card',
+            'label' => 'Historique de paiement', 'outils' => true, 'desc' => 'Vos paiements et reçus', 'href' => '/utilisateur/transactions', 'icon' => 'credit-card',
             'group' => 'account', 'match' => ['/utilisateur/transactions'],
         ],
         'support' => [
-            'label' => 'Support', 'href' => '/utilisateur/support', 'icon' => 'life-buoy',
+            'label' => 'Support', 'outils' => true, 'desc' => 'Écrire à l’équipe', 'href' => '/utilisateur/support', 'icon' => 'life-buoy',
             'group' => 'account', 'badge' => 'support', 'match' => ['/utilisateur/support'],
         ],
         'parametres' => [
             'label' => 'Paramètres', 'href' => '/utilisateur/parametres', 'icon' => 'settings',
             'group' => 'account', 'match' => ['/utilisateur/parametres'],
         ],
+    ],
+
+    /*
+     | Menu « Aide » de la barre du haut (ordinateur). 'href' vide => entrée masquée (ex. chaîne WhatsApp non réglée).
+     */
+    'aide' => [
+        ['label' => 'Aide et questions fréquentes', 'desc' => 'Réponses et contact de l’équipe', 'href' => '/utilisateur/support', 'icon' => 'life-buoy'],
+        ['label' => 'Rejoindre la chaîne WhatsApp', 'desc' => 'Offres, conseils et nouveautés', 'href' => (string) env('PH_WHATSAPP_CHAINE', ''), 'icon' => 'whatsapp', 'externe' => true],
     ],
 
     /*
@@ -123,5 +133,8 @@ return [
         'chevron-right' => '<path d="M9 18l6-6-6-6"/>',
         'log-out' => '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
         'x' => '<path d="M18 6L6 18M6 6l12 12"/>',
+        'help' => '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>',
+        'chevron-down' => '<path d="M6 9l6 6 6-6"/>',
+        'whatsapp' => '<path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1121 11.5z"/>',
     ],
 ];

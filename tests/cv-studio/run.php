@@ -2458,6 +2458,7 @@ require __DIR__ . '/opportunites_reseaux.php';
 require __DIR__ . '/opportunites_telegram.php';
 require __DIR__ . '/opportunites_profil.php';
 require __DIR__ . '/opportunites_relation.php';
+require __DIR__ . '/opportunites_plans.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

@@ -579,7 +579,15 @@ if (!empty($abonnements)) {
                             <!-- Accès modèle IA -->
                             <div class="plan-meta-item">
                                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                                Extraction IA : <strong>Incluse</strong>
+                                IA : <strong><?= array_key_exists('ia_active', $plan) && ! (int) $plan['ia_active'] ? 'Désactivée' : 'Incluse' ?></strong>
+                            </div>
+                            <div class="plan-meta-item">
+                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+                                Offres : <strong><?= array_key_exists('offres_temps_reel', $plan) && ! (int) $plan['offres_temps_reel'] ? 'Base seulement' : 'Recherche en direct' ?></strong>
+                            </div>
+                            <div class="plan-meta-item">
+                                <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>
+                                Lettres : <strong><?= isset($plan['lettres_max']) && $plan['lettres_max'] !== null ? (int) $plan['lettres_max'] : 'Illimitées' ?></strong> · Traductions/mois : <strong><?= isset($plan['traductions_mois']) && $plan['traductions_mois'] !== null ? (int) $plan['traductions_mois'] : 'Illimitées' ?></strong>
                             </div>
                         </div>
                         <div class="plan-date">
@@ -671,10 +679,25 @@ if (!empty($abonnements)) {
                 <div class="form-hint">Nombre de modifications de CV et de portfolio autorisées par élément, quel que soit le plan (gratuit ou payant). Mettre 0 pour des modifications illimitées.</div>
             </div>
             <!-- Info IA pour tous les plans -->
-            <div class="devise-lock-info" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);">
-                <svg viewBox="0 0 24 24" style="stroke:#10b981;"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                <span style="color:#065f46;">L'<strong>extraction IA</strong> (analyse de documents par modèle d'intelligence artificielle) est incluse dans <strong>tous les plans</strong>, y compris le plan gratuit.</span>
+            <!-- Droits du plan (D-047) : IA, lettres, traductions, offres d'emploi -->
+            <div class="form-group" style="margin-top:6px">
+                <div class="form-label" style="margin-bottom:8px">Droits du plan</div>
+                <label class="pd-check"><input type="checkbox" id="planIa" checked> <span><b>Intelligence artificielle</b><small>Assistant du CV, import par IA, lettres générées, traductions. Décoché : les boutons IA disparaissent partout.</small></span></label>
+                <label class="pd-check"><input type="checkbox" id="planTempsReel" checked> <span><b>Recherche d'offres en direct sur Internet</b><small>Décoché : la recherche lit seulement les offres déjà dans la base (pas de chasse, pas de « Chercher plus loin »).</small></span></label>
+                <label class="pd-check"><input type="checkbox" id="planAlertes" checked> <span><b>Alertes de nouvelles offres</b><small>Notifications quand une offre correspond au profil de recherche.</small></span></label>
             </div>
+            <div class="pd-grid">
+                <div class="form-group"><label class="form-label" for="planLettresMax">Lettres de motivation</label><input type="number" class="form-control" id="planLettresMax" min="0" placeholder="vide = illimité"><div class="form-hint">Nombre de lettres enregistrées.</div></div>
+                <div class="form-group"><label class="form-label" for="planLettresIa">Lettres IA par mois</label><input type="number" class="form-control" id="planLettresIa" min="0" placeholder="vide = illimité"><div class="form-hint">Générations et réécritures IA de lettres.</div></div>
+                <div class="form-group"><label class="form-label" for="planTraductions">Traductions par mois</label><input type="number" class="form-control" id="planTraductions" min="0" placeholder="vide = illimité"><div class="form-hint">Traductions du CV par l'IA. 0 = aucune.</div></div>
+                <div class="form-group"><label class="form-label" for="planPrixTraduction">Prix d'une traduction en plus</label><input type="number" class="form-control" id="planPrixTraduction" min="0" step="1" placeholder="0 = non vendue"><div class="form-hint">Affiché quand le quota du mois est épuisé.</div></div>
+            </div>
+            <style>
+            .pd-check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+            .pd-check input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent,#173dff)}
+            .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:13px;font-weight:600}.pd-check small{font-size:11.5px;color:var(--text-3);line-height:1.4}
+            .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+            </style>
 
         </div>
         <div class="modal-footer">
@@ -758,6 +781,7 @@ if (!empty($abonnements)) {
         // Pré-remplir le prix portfolio avec la valeur actuelle
         document.getElementById('planCvMax').value = '';
         document.getElementById('planTentatives').value = '0';
+        pdRemplir({});
         document.getElementById('tentativesGroup').style.display = 'block';
         document.getElementById('modalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -785,6 +809,7 @@ if (!empty($abonnements)) {
         document.getElementById('planPortfolios').value = plan.nombre_portfolios_max;
         document.getElementById('planCvMax').value = plan.nombre_cv_max ?? 0;
         document.getElementById('planTentatives').value = plan.nb_tentatives_modification ?? 0;
+        pdRemplir(plan);
         // Champ « modifications » disponible pour tous les plans (0 = illimité)
         document.getElementById('tentativesGroup').style.display = 'block';
         document.getElementById('modalTitle').innerHTML = `
@@ -792,6 +817,19 @@ if (!empty($abonnements)) {
             Modifier l'abonnement`;
         applyDeviseLock();
         document.getElementById('formModal').classList.add('open');
+    }
+
+    // Droits du plan (D-047) : champs vides = illimité ; un plan sans les colonnes (avant migration) garde tout permis.
+    function pdRemplir(p) {
+        const b = (v) => v === undefined || v === null ? true : (v === true || v === 1 || v === '1');
+        const n = (v) => v === undefined || v === null ? '' : String(v);
+        document.getElementById('planIa').checked = b(p.ia_active);
+        document.getElementById('planTempsReel').checked = b(p.offres_temps_reel);
+        document.getElementById('planAlertes').checked = b(p.offres_alertes);
+        document.getElementById('planLettresMax').value = n(p.lettres_max);
+        document.getElementById('planLettresIa').value = n(p.lettres_ia_mois);
+        document.getElementById('planTraductions').value = n(p.traductions_mois);
+        document.getElementById('planPrixTraduction').value = p.prix_traduction ? String(parseFloat(p.prix_traduction)) : '';
     }
 
     function closeModal() {
@@ -839,7 +877,14 @@ if (!empty($abonnements)) {
             duree_jours: parseInt(duree),
             nombre_portfolios_max: parseInt(portfolios),
             nombre_cv_max: parseInt(cvMax),
-            nb_tentatives_modification: Math.max(0, parseInt(tentatives || 0) || 0)
+            nb_tentatives_modification: Math.max(0, parseInt(tentatives || 0) || 0),
+            ia_active: document.getElementById('planIa').checked,
+            offres_temps_reel: document.getElementById('planTempsReel').checked,
+            offres_alertes: document.getElementById('planAlertes').checked,
+            lettres_max: document.getElementById('planLettresMax').value,
+            lettres_ia_mois: document.getElementById('planLettresIa').value,
+            traductions_mois: document.getElementById('planTraductions').value,
+            prix_traduction: document.getElementById('planPrixTraduction').value || 0
         };
 
         const url = id ? `${API}/update` : `${API}/create`;

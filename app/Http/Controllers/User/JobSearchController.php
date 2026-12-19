@@ -52,9 +52,22 @@ class JobSearchController extends Controller
             Historique::enregistrer((int) $user->id, $q, $pays, $cat, $lieu, (int) ($res['total'] ?? 0));
             ProfilRecherche::recherche((int) $user->id, $q);   // § 11 : le métier tapé entre dans le profil au poids 0,5
         }
+        // recherche tapée classée pour la personne (§ 10 quater) : la 1re page est triée par le classement personnel, sans appel externe
+        if (! $visiteur && $page === 1 && $q !== '' && count($res['offers'] ?? []) > 1 && \Illuminate\Support\Facades\Schema::hasTable('profils_recherche')) {
+            $res['offers'] = ClassementPersonnel::classer((int) $user->id, $res['offers'], false);
+        }
+        // « Métiers qui recrutent le plus en ce moment » dans le pays (§ 10 ter), lu dans la base seulement
+        if ($page === 1) {
+            $res['metiers_qui_recrutent'] = \App\Services\Opportunites\Classement\Tendances::quiRecrutent($pays === JobSearchEngine::ALL ? '' : $pays);
+        }
         if ($visiteur) {
             $res['stale'] = false;   // aucune chasse pour un visiteur (R1) : invitation à créer un compte
             $res['invitation'] = 'Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux.';
+        } elseif (! \App\Services\Billing\PlanDroits::pour($user)['offres_temps_reel']) {
+            // plan sans recherche en direct (D-047) : résultats de la base seulement, pas de chasse ; invitation à passer à un plan payant
+            $res['stale'] = false;
+            $res['plan_limite'] = true;
+            $res['invitation'] = 'Résultats de la base de la plateforme. Avec un abonnement payant, la plateforme cherche aussi en direct pour toi sur Internet, Facebook, Telegram et les sites locaux.';
         }
 
         return response()->json(['success' => true] + $res);

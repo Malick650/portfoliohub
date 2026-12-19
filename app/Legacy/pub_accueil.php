@@ -153,7 +153,7 @@ try {
     $stmtHomeJobs = $pdoHomeJobs->query("
         SELECT id, titre, employeur, lieu, type_contrat, teletravail, date_limite, date_publication, created_at, categorie, description, logo
         FROM job_offers
-        WHERE statut = 'actif' AND (date_limite IS NULL OR date_limite >= CURDATE())
+        WHERE statut = 'actif' AND (date_limite >= CURDATE() OR (date_limite IS NULL AND COALESCE(date_publication, DATE(created_at)) >= '" . \App\Services\Jobs\JobSearchEngine::limiteActualite() . "'))
         ORDER BY COALESCE(date_publication, DATE(created_at)) DESC, id DESC
         LIMIT 120
     ");

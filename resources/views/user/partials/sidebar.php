@@ -38,6 +38,11 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
 };
 ?>
 <?= \App\Support\Ui\Theme::head() ?>
+<?php
+// Droits du plan d'abonnement (D-047) : l'interface masque ce que le plan n'inclut pas (le serveur refuse de toute façon, middleware plan.droit).
+$__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('auth') ? auth()->user() : null);
+?>
+<script>window.PH_PLAN = <?= json_encode($__phsPlan) ?>;<?php if (! $__phsPlan['ia']): ?> document.documentElement.classList.add('ph-sans-ia');<?php endif; ?></script>
 <!-- ═══════════ MENU (composant partagé : config/ph_nav.php · docs/SIDEBAR.md) ═══════════ -->
 <aside class="phs" id="sidebar" aria-label="Navigation principale">
     <a class="phs-brand" href="<?= $__phsB ?>/">
@@ -65,7 +70,10 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
     <?php endif; ?>
 
     <nav class="phs-nav" aria-label="Menu principal">
-        <?php foreach ($__phs['groups'] as $__g): ?>
+        <?php foreach ($__phs['groups'] as $__g):
+            // ordinateur (19/12/2026) : seuls l'espace de travail et Paramètres restent ici ; le reste est dans « Mes outils » (barre du haut)
+            $__g['items'] = array_values(array_filter($__g['items'], fn ($i) => ! $i['outils']));
+            if ($__g['items'] === []) { continue; } ?>
         <div class="phs-group" style="flex-grow:<?= max(1, count($__g['items'])) ?>">
             <div class="phs-label"><?= $__phsE($__g['label']) ?></div>
             <?php foreach ($__g['items'] as $__it): ?>
@@ -101,6 +109,67 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
     </div>
 </aside>
 
+<!-- ═══════════ ORDINATEUR : « Mes outils » et « Aide » dans la barre du haut (posés dans .topbar-right de chaque page par le script ci-dessous) ═══════════ -->
+<template id="phtModele">
+<div class="pht">
+    <div class="pht-dd">
+        <button type="button" class="pht-btn" aria-haspopup="menu" aria-expanded="false" data-pht="outils"><?= $__phsIc('layout-grid', 'pht-ic pht-ic--accent') ?><span>Mes outils</span><?= $__phsIc('chevron-down', 'pht-ic pht-ic--sm') ?></button>
+        <div class="pht-menu pht-menu--large" role="menu" aria-label="Mes outils" hidden>
+            <div class="pht-head">Tous mes outils</div>
+            <div class="pht-cols">
+                <?php foreach ([['Mon espace de travail', 'file-text', $__phs['espace']], ['Suivi et compte', 'bar-chart', $__phs['outils']]] as [$__ttl, $__tic, $__lst]): if (! $__lst) { continue; } ?>
+                <div class="pht-col">
+                    <div class="pht-sec"><?= $__phsIc($__tic, 'pht-ic pht-ic--sm pht-ic--accent') ?><?= $__phsE($__ttl) ?></div>
+                    <?php foreach ($__lst as $__it): if ($__it['href'] === null) { continue; } ?>
+                    <a class="pht-item<?= $__it['active'] ? ' is-active' : '' ?>" role="menuitem" href="<?= $__phsE($__it['href']) ?>">
+                        <span class="pht-item-ic"><?= $__phsIc($__it['icon'], 'pht-ic') ?></span>
+                        <span class="pht-item-tx"><b><?= $__phsE($__it['label']) ?><?= $__phsBadge($__it, 'top') ?></b><?php if ($__it['desc'] !== ''): ?><small><?= $__phsE($__it['desc']) ?></small><?php endif; ?></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+    <?php if ($__phs['aide']): ?>
+    <div class="pht-dd">
+        <button type="button" class="pht-btn" aria-haspopup="menu" aria-expanded="false" data-pht="aide"><?= $__phsIc('help', 'pht-ic') ?><span>Aide</span></button>
+        <div class="pht-menu pht-menu--right" role="menu" aria-label="Aide" hidden>
+            <?php foreach ($__phs['aide'] as $__a): ?>
+            <a class="pht-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                <span class="pht-item-ic"><?= $__phsIc($__a['icon'], 'pht-ic') ?></span>
+                <span class="pht-item-tx"><b><?= $__phsE($__a['label']) ?></b><?php if ($__a['desc'] !== ''): ?><small><?= $__phsE($__a['desc']) ?></small><?php endif; ?></span>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php endif; ?>
+</div>
+</template>
+<script>
+/* « Mes outils » et « Aide » : insérés au début de la zone droite de la barre du haut de la page (.topbar-right), affichés sur ordinateur
+ * seulement (CSS, ph-sidebar.css). Un seul menu ouvert à la fois ; Échap ou un clic ailleurs le ferme. Aucune recharge (D-009). */
+(function () {
+  function poser() {
+    var zone = document.querySelector('.topbar-right'), modele = document.getElementById('phtModele');
+    if (!zone || !modele || zone.querySelector('.pht')) return;
+    zone.insertBefore(modele.content.cloneNode(true), zone.firstChild);
+    var racine = zone.querySelector('.pht');
+    function fermer(sauf) {
+      racine.querySelectorAll('.pht-btn').forEach(function (b) { if (b !== sauf) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } });
+    }
+    racine.addEventListener('click', function (e) {
+      var b = e.target.closest('.pht-btn'); if (!b) return;
+      var ouvert = b.getAttribute('aria-expanded') === 'true';
+      fermer(b); b.setAttribute('aria-expanded', ouvert ? 'false' : 'true'); b.nextElementSibling.hidden = ouvert;
+      if (!ouvert) { var p = b.nextElementSibling.querySelector('.pht-item'); if (p && e.detail === 0) p.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!racine.contains(e.target)) fermer(null); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(null); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
+})();
+</script>
 <?php if (! $__phs['hideMobile']): ?>
 <?php
 // Rang de l'onglet « sous l'arche » (0 = premier ; « Plus » = dernier ; -1 = page sans onglet actif). Voir docs/SIDEBAR.md § Barre du bas.

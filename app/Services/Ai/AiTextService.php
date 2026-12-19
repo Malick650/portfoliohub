@@ -24,7 +24,7 @@ class AiTextService
     /**
      * @return array{success:true,text:string,model:string}|array{success:false,error:string,status:int}
      */
-    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = ''): array
+    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = []): array
     {
         if (! $this->isConfigured()) {
             return ['success' => false, 'status' => 503, 'error' => "L'assistant IA n'est pas configuré sur ce site."];
@@ -42,7 +42,9 @@ class AiTextService
                     ->acceptJson()
                     ->post((string) config('portfoliohub.openrouter.url'), [
                         'model' => $model,
-                        'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
+                        // $images : adresses « data:image/…;base64,… » jointes au message (lecture d'image, service à vision)
+                        'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $images === [] ? $user
+                            : array_merge([['type' => 'text', 'text' => $user]], array_map(fn ($u) => ['type' => 'image_url', 'image_url' => ['url' => $u]], $images))]],
                         'temperature' => $temperature,
                         'max_tokens' => $maxTokens,
                     ]);

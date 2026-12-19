@@ -342,8 +342,8 @@ class JobSearchEngine
         $pays = self::country($pays, true);
         $all = $pays === self::ALL;
         $cat = Categories::cle($cat);
-        $qb = DB::table('job_offers as o')->where('o.statut', 'actif')
-            ->where(fn ($w) => $w->whereNull('o.date_limite')->orWhere('o.date_limite', '>=', date('Y-m-d')));
+        $qb = DB::table('job_offers as o')->where('o.statut', 'actif');
+        self::filtreActualite($qb);
         self::filtreCategorie($qb, $cat);
         if (! $all && Schema::hasColumn('job_offers', 'pays')) {
             // correction 5 (détecteur, 19/12/2026) : une offre sans pays n'est plus rangée d'office au Bénin ; elle n'apparaît que dans « Tous les pays »
@@ -410,6 +410,27 @@ class JobSearchEngine
 
         return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays, $cat), 'categorie' => $cat,
             'suggestions' => $total === 0 ? self::suggestions($q, $pays) : []];
+    }
+
+    /** Date (Y-m-d) avant laquelle une offre sans date limite n'est plus d'actualité. */
+    public static function limiteActualite(): string
+    {
+        $jours = max(7, \App\Services\Opportunites\Noyau\Reglages::entier('duree_vie_offre_jours') ?: 60);
+
+        return date('Y-m-d', strtotime('-' . $jours . ' days'));
+    }
+
+    /**
+     * Seules les offres encore d'actualité (demande du 19/12/2026) : date limite non dépassée, ou, sans date limite,
+     * publiée (ou enregistrée) depuis moins de « duree_vie_offre_jours » jours.
+     */
+    public static function filtreActualite($qb, string $alias = 'o'): void
+    {
+        $aujourdhui = date('Y-m-d');
+        $limite = self::limiteActualite();
+        $qb->where(fn ($w) => $w->where($alias . '.date_limite', '>=', $aujourdhui)
+            ->orWhere(fn ($x) => $x->whereNull($alias . '.date_limite')
+                ->whereRaw('COALESCE(' . $alias . '.date_publication, DATE(' . $alias . '.created_at)) >= ?', [$limite])));
     }
 
     /**
@@ -866,7 +887,7 @@ class JobSearchEngine
             'lien' => preg_match('#^https?://#i', $link) ? $link : '', 'teletravail' => (int) ($r->teletravail ?? 0) === 1,
             'publie' => (string) ($r->date_publication ?: substr((string) $r->created_at, 0, 10)), 'saved' => $saved,
             'pays' => ($r->pays ?? '') !== '' ? self::countryName((string) $r->pays) : '',
-            'domaine' => self::domainOf((string) $r->titre, $desc),
+            'domaine' => \App\Services\Opportunites\Administration\Sections::domaineDe((object) ['titre' => (string) $r->titre, 'description' => $desc, 'domaine' => $r->domaine ?? null]),
             'infos' => self::facts((string) $r->titre . ' ' . $desc),
             'reseau' => in_array((string) ($r->origine ?? ''), ['linkedin', 'facebook'], true) || self::isSocialLink($link)
                 ? (str_contains($link, 'facebook.com') ? 'Facebook' : 'LinkedIn') : '',
