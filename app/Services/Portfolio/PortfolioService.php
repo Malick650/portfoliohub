@@ -320,4 +320,56 @@ class PortfolioService
 
         return filter_var($v, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $v) ? mb_substr($v, 0, 255) : '';
     }
+    /** « Renommer » (menu ⋮ de « Mes portfolios », D-051) : nom affiché dans la liste seulement ; vide = « Prénom Nom ». */
+    public function rename(User $actor, int $portfolioId, string $name): array
+    {
+        $pf = Portfolio::find($portfolioId);
+        if (! $pf || ! $this->canEditPf($actor, $pf)) {
+            return ['success' => false, 'message' => "Vous n'avez pas la permission de renommer ce portfolio."];
+        }
+        $pf->doc_name = CvService::cleanDocName($name);
+        $pf->save();
+
+        return ['success' => true, 'doc_name' => $pf->doc_name];
+    }
+
+    /**
+     * « Supprimer » (menu ⋮ de « Mes portfolios », D-051) : mêmes règles que la page Statistiques (app/Legacy/stats.php) :
+     * formule payante, portfolio à soi, plus partagé avec personne ; visites, mentions « j'aime » et notifications partent avec lui.
+     */
+    public function delete(User $actor, int $portfolioId): array
+    {
+        if ($this->plans->forUser($actor)->price <= 0) {
+            return ['success' => false, 'message' => 'La suppression d’un portfolio est réservée aux formules payantes.'];
+        }
+        $pf = Portfolio::whereKey($portfolioId)->where('user_id', $actor->id)->first();
+        if (! $pf) {
+            return ['success' => false, 'message' => 'Portfolio introuvable.'];
+        }
+        Collaborateur::where(['item_type' => 'portfolio', 'item_id' => $pf->id])->whereNotIn('user_id', User::query()->select('id'))->delete();
+        if (Collaborateur::where(['item_type' => 'portfolio', 'item_id' => $pf->id])->exists()) {
+            return ['success' => false, 'shared' => true,
+                'message' => 'Ce portfolio est encore partagé : retirez d’abord l’accès des personnes avec qui vous l’avez partagé (Partager), puis supprimez-le.'];
+        }
+        DB::transaction(function () use ($pf) {
+            foreach (['portfolio_visites', 'portfolio_likes', 'portfolio_notifications'] as $t) {
+                if (\Illuminate\Support\Facades\Schema::hasTable($t)) {
+                    DB::table($t)->where('portfolio_id', $pf->id)->delete();
+                }
+            }
+            $pf->delete();
+        });
+
+        return ['success' => true];
+    }
+
+    private function canEditPf(User $actor, Portfolio $pf): bool
+    {
+        if ((int) $pf->user_id === $actor->id) {
+            return true;
+        }
+        $collab = Collaborateur::where(['item_type' => 'portfolio', 'item_id' => $pf->id, 'user_id' => $actor->id])->first();
+
+        return $collab && $collab->access_level === 'edit';
+    }
 }

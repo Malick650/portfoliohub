@@ -416,6 +416,21 @@ PHCvStudio.define('secopts', function (Studio) {
       INFO_STYLE.forEach(function (o) {
         menu.appendChild(radioItem(o[1], (st.info_style || 'icons') === o[0], function () { setInfo({ info_style: o[0] }); fill(key, mode); }));
       });
+      // Taille de l'en-tête (D-051) : les trois curseurs de D-049, aussi ici, dans le formulaire (même réglage que le menu « Aa » de l'aperçu)
+      var D = Studio.design, hs = ((Studio.boot && Studio.boot.options) || {}).headerSizes || {};
+      if (D && typeof D.set === 'function') {
+        menu.appendChild(sep());
+        menu.appendChild(group('Taille de l’en-tête'));
+        [['size_name', 'name', 'Nom et prénom'], ['size_title', 'title', 'Titre du poste'], ['size_contact', 'contact', 'Coordonnées']].forEach(function (h) {
+          var lim = hs[h[1]] || { min: 0.7, max: 2, step: 0.05 };
+          var v0 = D.value(h[0]) || 1;
+          var input = U.el('input', { type: 'range', class: 'cvm-range-in', min: String(lim.min), max: String(lim.max), step: String(lim.step), value: String(v0), 'aria-label': h[2] });
+          var out = U.el('span', { class: 'cvm-range-out', text: Math.round(v0 * 100) + ' %' });
+          input.addEventListener('input', function () { var v = parseFloat(input.value); out.textContent = Math.round(v * 100) + ' %'; D.set(h[0], Math.abs(v - 1) < 0.001 ? null : v); });
+          input.addEventListener('click', function (e) { e.stopPropagation(); });
+          menu.appendChild(U.el('div', { class: 'cvm-range' }, [U.el('span', { class: 'cvm-range-lbl', text: h[2] }), U.el('div', { class: 'cvm-range-row' }, [input, out])]));
+        });
+      }
     }
     if (b.styles) {
       any = true;

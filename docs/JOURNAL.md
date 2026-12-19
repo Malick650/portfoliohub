@@ -20,6 +20,23 @@
 
 ---
 
+## 19/12/2026 — « Mes portfolios » comme « Mes CV », taille de l'en-tête dans le formulaire du CV, recherches récentes complètes, « Ce que je cherche »
+
+- **Demande** : appliquer enfin aux portfolios la page « Mes CV » (Cartes / Grille / Liste, menu ⋮) et la carte d'import avec un bouton qui ouvre une fenêtre (textes propres au portfolio) ; ne plus afficher « Mes outils » et « Aide » dans la barre du haut des éditeurs ; la taille de l'en-tête du CV introuvable ; recherches récentes enregistrées avec le métier, le pays et le type ; formulaire « Ce que je cherche » compréhensible et stylé.
+- **Changements** :
+  - **portfolios** : nouveau composant `partials/portfolio-list.php`, même structure et mêmes classes que `cv-list.php` (même feuille `cv-list.css`), trois présentations mémorisées (`ph_pf_view`), menu ⋮ Modifier / Voir / Partager / Renommer / Statistiques / Supprimer (`public/js/portfolio-list.js`, sans recharger la page). Renommer = nouveau champ `portfolios.doc_name` (migration idempotente) ; Supprimer = mêmes règles que la page Statistiques (formule payante, portfolio à soi, plus partagé). Vérifié sur le site local : grille, liste, renommer, supprimer (portfolios de test créés puis supprimés dans `portfoliohub_local`).
+  - **import du portfolio** : le grand bloc « Pré-remplissage automatique par IA » devient une carte « Gagnez du temps » avec un bouton « Importer mes documents » ; le formulaire d'import d'origine (mêmes identifiants, mêmes fonctions) s'ouvre dans une fenêtre et se referme après un pré-remplissage réussi.
+  - **éditeurs** : « Mes outils » et « Aide » ne sont plus posés dans la barre du haut des éditeurs de CV et de portfolio.
+  - **taille de l'en-tête (D-049)** : les curseurs étaient seulement dans le menu « Aa » de l'aperçu ; ils sont aussi dans le menu ⋮ de la section « Informations personnelles » du formulaire (même réglage, enregistré automatiquement). Vérifié : l'aperçu change, le menu reste ouvert.
+  - **recherches récentes** : chaque recherche demandée est gardée avec le métier, la ville, le pays et le type, même sans métier (pays seul) ; affichées en entier (« comptable · Lomé · Togo · Emploi ») ; un clic remet tous les critères ; la rangée passe à la ligne au lieu d'être coupée.
+  - **« Ce que je cherche »** : une ligne par réglage avec une explication, puces, types d'offres en pastilles, interrupteurs, boutons alignés à droite ; plus de bloc blanc pendant le chargement ; fenêtres de dialogue lisibles en thème sombre.
+- **Fichiers** : `resources/views/user/partials/portfolio-list.php` (nouveau), `public/js/portfolio-list.js` (nouveau), `database/migrations/2026_12_19_000007_portfolios_doc_name.php` (nouveau), `resources/views/user/portfolio-editor.php`, `resources/views/user/partials/sidebar.php`, `app/Services/Portfolio/PortfolioService.php`, `app/Http/Controllers/User/PortfolioApiController.php`, `app/Http/Controllers/User/PortfolioController.php`, `routes/web.php`, `public/js/cv-studio/studio.secopts.js`, `public/css/cv-studio.css`, `public/css/cv-list.css`, `app/Legacy/user_offres_emploi.php`, `app/Services/Opportunites/Apprentissage/Historique.php`, `app/Http/Controllers/User/JobSearchController.php`, `tests/cv-studio/portfolios_liste.php` (nouveau), `tests/cv-studio/opportunites_pays.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-051.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1947 réussis / 0 échoué, JS 10 / 10 ; vérification de bout en bout sur le site local (navigateur intégré).
+- **Documentation mise à jour** : JOURNAL, DECISIONS (D-051), ETAT_ACTUEL, CV_STUDIO.
+- **Reste à faire / points d'attention** : « Dupliquer » n'existe pas encore pour les portfolios (copie des médias à décider) ; la recherche « Pour vous » lancée à l'ouverture avec le métier du profil s'ajoute aussi aux recherches récentes (comportement antérieur).
+---
+
 ## 19/12/2026 — Recherche relancée à chaque demande, IA réparée, administration des offres et du détecteur, saut de page, paiement
 
 - **Demande** : relancer une recherche donnait toujours la même chose ; optimiser aussi le mode payant de l'IA ; « La suggestion IA n'a pas abouti » ; administration des offres comme le panneau utilisateur (logos, fenêtre au clic) ; vérifier tous les formulaires de l'onglet Détecteur ; saut de page aussi bien fait que cv.fr ; récapitulatif de paiement sobre, sans afficher Moneroo.

@@ -65,6 +65,7 @@
 | D-048 | Recherche par pays et par ville : pages de liste découvertes gratuitement, ville rattachée à son pays, offre rangée dans le pays de sa ville ; page des offres épurée (bleu) ; admin offres / support ; gratuités dans Abonnements ; portfolios en liste | Offres d'emploi, administration, portfolios | Active |
 | D-049 | CV : tailles de l'en-tête (nom et prénom, titre du poste, coordonnées) réglables à part ; un changement de design seul s'enregistre automatiquement | CV Studio | Active |
 | D-050 | Recherche d'offres : chaque « Rechercher » relance la plateforme un palier plus loin ; l'IA sans raisonnement ; aperçu du CV en feuilles séparées ; paiement sans nom de passerelle | Offres, IA, CV Studio, paiement | Active |
+| D-051 | « Mes portfolios » comme « Mes CV » (Cartes / Grille / Liste, menu ⋮), éditeurs sans « Mes outils » ni « Aide », taille de l'en-tête dans le formulaire du CV, recherches récentes complètes | Portfolios / CV / Offres | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -433,6 +434,13 @@
 - **IA** : chaque appel demande une réponse **sans raisonnement** (le routeur gratuit choisissait des modèles qui réfléchissaient et rendaient une réponse vide) ; une réponse vide coupée est retentée une fois avec un raisonnement léger. Le détecteur a ses propres services (`opp_extract`, `opp_scout`, `ocr`) : le moins cher adapté en mode Optimisé.
 - **Saut de page** : dans l'aperçu, la page s'arrête et la suite commence sur une nouvelle feuille, séparées par un espace de la couleur du fond (comme cv.fr) ; chaque feuille est pleine ; 10 mm de marge en haut de la page qui suit un saut, à l'aperçu comme à l'impression.
 - **Paiement** : aucune mention de la passerelle (nom, mode Live / Sandbox) côté utilisateur ; récapitulatif sobre (D-035).
+
+### D-051 — « Mes portfolios » comme « Mes CV » ; éditeurs sans « Mes outils » ; recherches récentes complètes
+- **Statut** : Active · **Origine** : demande du 19/12/2026 (« Quand on met en grille… applique ça pour les portfolios », « en haut… tu n'as pas besoin de mettre Mes outils et Aide », « tu enregistres… le poste, le pays ») · **Source** : ✅ `partials/portfolio-list.php`, `portfolio-list.js`, `PortfolioService::rename|delete`, `sidebar.php`, `studio.secopts.js`, `Historique.php`, `user_offres_emploi.php`.
+- **Portfolios** : la liste reprend le composant de « Mes CV » (classes `cvl-*`, `cv-list.css`) : Cartes / Grille / Liste et menu ⋮ (Modifier, Voir, Partager, Renommer, Statistiques, Supprimer). Supprimer suit les règles de la page Statistiques. L'import du formulaire est une carte avec un bouton qui ouvre une fenêtre, comme pour le CV.
+- **Éditeurs** : la barre du haut des éditeurs de CV et de portfolio n'a ni « Mes outils » ni « Aide ».
+- **En-tête du CV** : les tailles de D-049 se règlent aussi dans le menu ⋮ de « Informations personnelles ».
+- **Recherches récentes** : une recherche est la combinaison métier + ville + pays + type ; elle est gardée même sans métier (pays choisi) et affichée en entier ; un clic remet tous les critères.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

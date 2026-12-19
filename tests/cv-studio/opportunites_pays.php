@@ -84,6 +84,7 @@ group('Recherche par pays et par ville (D-048, 19/12/2026)', function () {
 
     // ── portfolios ──
     $pf = (string) file_get_contents($root . '/resources/views/user/portfolio-editor.php');
+    $pf .= (string) file_get_contents($root . '/resources/views/user/partials/portfolio-list.php');   // liste « Mes portfolios » (D-051)
     ok(str_contains($pf, "'pf-editor-mode' : 'pf-list-mode'") && str_contains($pf, '/utilisateur/portfolios?nouveau=1'), 'portfolios : la liste d\'abord, le formulaire après « Nouveau portfolio » (comme « Mes CV »)');
     ok(! str_contains($pf, "rgba(16,24,40,.08);');") && str_contains($pf, "rgba(16,24,40,.08)'].join(';');"), 'éditeur de portfolio : script principal de nouveau valide (« ].join(\';\') » rétabli)');
 });

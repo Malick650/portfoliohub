@@ -53,4 +53,19 @@ class PortfolioApiController extends Controller
 
         return response()->json(['success' => true, 'path' => $result['path'], 'type' => $result['type'], 'url' => '/' . $result['path']]);
     }
+    /** « Renommer » (D-051). */
+    public function rename(Request $request, PortfolioService $service)
+    {
+        $data = $request->json()->all();
+
+        return response()->json($service->rename($request->user(), (int) ($data['portfolio_id'] ?? 0), (string) ($data['name'] ?? '')));
+    }
+
+    /** « Supprimer » (D-051) : voir PortfolioService::delete. */
+    public function delete(Request $request, PortfolioService $service)
+    {
+        $data = $request->json()->all();
+
+        return response()->json($service->delete($request->user(), (int) ($data['portfolio_id'] ?? 0)));
+    }
 }

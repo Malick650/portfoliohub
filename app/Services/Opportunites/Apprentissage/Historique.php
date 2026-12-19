@@ -29,10 +29,11 @@ final class Historique
     {
         $requete = trim(mb_substr($requete, 0, 160));
         $norm = mb_substr(Texte::normaliser($requete), 0, 160);
-        if ($userId <= 0 || $norm === '' || ! self::pret() || self::estVisiteur($userId)) {
+        // une recherche sans métier (pays seul, éventuellement ville et type) est gardée aussi (D-051) ; « tous les pays » sans métier, non
+        if ($userId <= 0 || ($norm === '' && ($pays === '' || $pays === 'ALL')) || ! self::pret() || self::estVisiteur($userId)) {
             return null;
         }
-        $w = ['user_id' => $userId, 'requete_norm' => $norm, 'pays' => mb_substr($pays, 0, 3), 'service' => mb_substr($service, 0, 10)];
+        $w = ['user_id' => $userId, 'requete_norm' => $norm, 'pays' => mb_substr($pays, 0, 3), 'service' => mb_substr($service, 0, 10), 'ville' => mb_substr(trim($ville), 0, 120)];
         $recente = DB::table('recherches_historique')->where($w)->where('created_at', '>=', now()->subMinutes(30))->orderByDesc('id')->first(['id', 'palier']);
         if ($recente) {
             $maj = ['nb_resultats' => DB::raw('CASE WHEN nb_resultats < ' . $nbResultats . ' THEN ' . $nbResultats . ' ELSE nb_resultats END'), 'palier' => max($palier, (int) $recente->palier)];
@@ -43,7 +44,7 @@ final class Historique
 
             return (int) $recente->id;
         }
-        $id = (int) DB::table('recherches_historique')->insertGetId($w + ['requete' => $requete, 'ville' => mb_substr(trim($ville), 0, 120),
+        $id = (int) DB::table('recherches_historique')->insertGetId($w + ['requete' => $requete,
             'nb_resultats' => $nbResultats, 'palier' => $palier, 'chasse_id' => $chasseId, 'created_at' => now()]);
         $max = max(20, Reglages::entier('historique_max_par_utilisateur'));
         $seuil = DB::table('recherches_historique')->where('user_id', $userId)->orderByDesc('id')->skip($max)->value('id');
@@ -73,7 +74,8 @@ final class Historique
         }
         $out = [];
         foreach (DB::table('recherches_historique')->where('user_id', $userId)->orderByDesc('id')->limit(60)->get(['requete', 'requete_norm', 'pays', 'service', 'ville']) as $r) {
-            $k = $r->requete_norm . '|' . $r->pays;
+            // même métier, même pays, même ville, même type = la même recherche (D-051 : « comptable » au Togo et au Bénin sont deux recherches)
+            $k = $r->requete_norm . '|' . $r->pays . '|' . mb_strtolower(trim((string) $r->ville)) . '|' . $r->service;
             if (! isset($out[$k])) {
                 $out[$k] = ['requete' => (string) $r->requete, 'pays' => (string) $r->pays, 'service' => (string) $r->service, 'ville' => (string) $r->ville];
             }
@@ -96,7 +98,7 @@ final class Historique
         if (! self::pret()) {
             return [];
         }
-        $q = DB::table('recherches_historique')->where('user_id', $userId)->where('created_at', '>=', now()->subDays(180));
+        $q = DB::table('recherches_historique')->where('user_id', $userId)->where('requete_norm', '<>', '')->where('created_at', '>=', now()->subDays(180));
         if ($pays !== null && $pays !== '' && $pays !== 'ALL') {
             $q->where('pays', $pays);
         }
@@ -125,7 +127,7 @@ final class Historique
             return [];
         }
 
-        return DB::table('recherches_historique')->where('pays', $pays)->where('created_at', '>=', now()->subDays(7))
+        return DB::table('recherches_historique')->where('pays', $pays)->where('requete_norm', '<>', '')->where('created_at', '>=', now()->subDays(7))
             ->selectRaw('requete_norm, MAX(requete) as requete, COUNT(DISTINCT user_id) as personnes, AVG(nb_resultats) as resultats')
             ->groupBy('requete_norm')->orderByDesc('personnes')->limit($n)->get()
             ->map(fn ($r) => ['requete' => (string) $r->requete, 'personnes' => (int) $r->personnes, 'resultats' => round((float) $r->resultats, 1)])->all();

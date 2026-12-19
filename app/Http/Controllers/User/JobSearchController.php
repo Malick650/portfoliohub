@@ -55,8 +55,11 @@ class JobSearchController extends Controller
         }
         $res = JobSearchEngine::search($q, $lieu, $pays, $page, (int) $user->id, $cat);
         // Historique des recherches (utilisateurs inscrits seulement) : données pour améliorer « Pour vous » et la recherche
-        if (! $visiteur && $page === 1 && $q !== '') {
+        // h=1 : recherche demandée par la personne (bouton, Entrée, pays choisi, recherche récente) ; sans métier, elle est gardée aussi (D-051)
+        if (! $visiteur && $page === 1 && ($q !== '' || ($request->boolean('h') && $pays !== JobSearchEngine::ALL))) {
             Historique::enregistrer((int) $user->id, $q, $pays, $cat, $lieu, (int) ($res['total'] ?? 0));
+        }
+        if (! $visiteur && $page === 1 && $q !== '') {
             ProfilRecherche::recherche((int) $user->id, $q);   // § 11 : le métier tapé entre dans le profil au poids 0,5
         }
         // recherche tapée classée pour la personne (§ 10 quater) : la 1re page est triée par le classement personnel, sans appel externe

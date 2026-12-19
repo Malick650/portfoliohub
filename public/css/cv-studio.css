@@ -1150,3 +1150,8 @@ html[data-theme="dark"] body.cv-editor-mode .form-input::placeholder{color:#6b72
 @media (max-width:560px){.cvi-one{flex-wrap:wrap}.cvi-cta{width:100%;justify-content:center}}
 html[data-theme="dark"] .cvi-one{border-color:rgba(125,147,255,.6);background:rgba(23,61,255,.08)}
 html[data-theme="dark"] .cvi-one:hover{border-color:#7d93ff;background:rgba(23,61,255,.14)}
+
+/* Menu ⋮ « Informations personnelles » : taille de l'en-tête (D-051) */
+.cvm-range{padding:6px 16px 8px}.cvm-range-lbl{display:block;font-size:.85rem;font-weight:500;margin-bottom:4px}
+.cvm-range-row{display:flex;align-items:center;gap:10px}.cvm-range-in{flex:1;min-width:0;accent-color:#173dff}
+.cvm-range-out{min-width:44px;text-align:right;font-size:.8rem;color:var(--text-2,#6b7280);font-variant-numeric:tabular-nums}

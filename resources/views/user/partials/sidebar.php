@@ -153,6 +153,8 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
   function poser() {
     var zone = document.querySelector('.topbar-right'), modele = document.getElementById('phtModele');
     if (!zone || !modele || zone.querySelector('.pht')) return;
+    // éditeurs de CV et de portfolio : barre du haut réservée au document (D-051, 19/12/2026)
+    if (document.body.classList.contains('cv-editor-mode') || document.body.classList.contains('pf-editor-mode')) return;
     zone.insertBefore(modele.content.cloneNode(true), zone.firstChild);
     var racine = zone.querySelector('.pht');
     function fermer(sauf) {
