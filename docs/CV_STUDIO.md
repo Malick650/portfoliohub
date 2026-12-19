@@ -70,6 +70,7 @@ Chaque fichier commence par un en-tête qui décrit son rôle, ses données, son
 | `studio.dialog.js` | Fenêtre modale commune (✕, Échap, clic sur le fond, piège du focus, panneau du bas sur téléphone) et petit menu ⋮ (`Studio.dialog.open / menu / icon`). |
 | `studio.preview.js` | Aperçu : double tampon d'iframes, mise à l'échelle, clic → section, survol, curseur loupe sur les zones vides, mise à jour en place (§ 13). |
 | `studio.secopts.js` | **Source unique** des options de section (style, colonne, regroupement, masquer, garder ensemble, sauts de page, emplacement) et des sections ajoutées ; menu ⋮ des options. |
+| `preview-bridge.js` (aperçu paginé, D-050) | Pages A4 de l'aperçu comme cv.fr : un saut de page fait commencer la suite sur une **nouvelle feuille** (hauteur jusqu'au bas de la page + 10 mm de marge), les feuilles sont séparées par une bande de la couleur du fond (`cv-studio:gap`) avec le numéro de page, et le bloc racine du modèle (et sa grille principale) prend la hauteur de toutes les pages pour que chaque feuille soit pleine. À l'impression : `.cvx-break` = `break-before:page` + 10 mm (`@media print`). |
 | `studio.sections.js` | Accordéon du formulaire (⋮ seulement sur la section dépliée), ouverture d'une section, surlignage au survol de l'aperçu. |
 | `studio.placement.js` | Fenêtre « Emplacement de la section » : colonne + position exacte (voir § 17). |
 | `studio.target.js` | Clic dans l'aperçu → **entrée et champ exacts** du formulaire (voir § 9). |

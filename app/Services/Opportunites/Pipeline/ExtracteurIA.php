@@ -92,7 +92,7 @@ final class ExtracteurIA
             $txt = mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags($r->titre . ' — ' . $r->texte))), 0, 700);
             $user .= '<post index="' . $i . '">' . str_replace(['<', '>'], ['‹', '›'], $txt) . "</post>\n";
         }
-        $rep = app(AiTextService::class)->complete($system, $user, 1200, 0.1, 'jobs');
+        $rep = app(AiTextService::class)->complete($system, $user, 1200, 0.1, 'opp_extract');
         if (empty($rep['success'])) {
             return [];
         }

@@ -134,7 +134,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
     // Moteur de recherche d'offres (base locale immédiate, puis collecte SerpApi limitée par utilisateur)
     Route::get('/api/utilisateur/offres/recherche', [User\JobSearchController::class, 'search'])->middleware('throttle:60,1');
-    Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:6,1']);
+    Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1']);
     Route::get('/api/utilisateur/offres/enregistrees', [User\JobSearchController::class, 'saved'])->middleware('throttle:60,1');
     Route::get('/api/utilisateur/offres/recommandees', [User\JobSearchController::class, 'recommended'])->middleware('throttle:30,1');
     Route::get('/api/utilisateur/offres/detail/{id}', [User\JobSearchController::class, 'detail'])->whereNumber('id')->middleware('throttle:120,1');

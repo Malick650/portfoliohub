@@ -63,5 +63,8 @@ html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-t
 /* Limites des pages A4 dans l'aperçu (tracées par preview-bridge.js) : trait discret + numéro, comme les feuilles séparées de cv.fr.
    Rien de cela n'est imprimé (le script n'existe que dans l'aperçu du studio). */
 #cv-studio-pages{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2147483000}
-.cv-studio-pageline{position:absolute;left:0;right:0;height:0;border-top:calc(2px * var(--cvk,1)) dashed #b8bfcc}
-.cv-studio-pageline::after{content:attr(data-page);position:absolute;right:calc(8px * var(--cvk,1));top:calc(4px * var(--cvk,1));font:600 calc(11px * var(--cvk,1))/1.2 system-ui,sans-serif;color:#7b8394;background:#fff;padding:0 calc(4px * var(--cvk,1))}
+/* Limite entre deux pages, comme cv.fr : la feuille s'arrête, un espace de la couleur du fond, puis la feuille suivante.
+   Les ombres intérieures dessinent le bas de la page précédente et le haut de la suivante. */
+.cv-studio-pageline{position:absolute;left:calc(-2px * var(--cvk,1));right:calc(-2px * var(--cvk,1));height:calc(18px * var(--cvk,1));transform:translateY(-50%);background:var(--cvs-gap,#e9ebef);
+  box-shadow:inset 0 calc(6px * var(--cvk,1)) calc(6px * var(--cvk,1)) calc(-6px * var(--cvk,1)) rgba(15,23,42,.22),inset 0 calc(-6px * var(--cvk,1)) calc(6px * var(--cvk,1)) calc(-6px * var(--cvk,1)) rgba(15,23,42,.22)}
+.cv-studio-pageline::after{content:attr(data-page);position:absolute;right:calc(10px * var(--cvk,1));top:50%;transform:translateY(-50%);font:500 calc(10px * var(--cvk,1))/1 system-ui,sans-serif;color:#8a93a3;letter-spacing:.02em}

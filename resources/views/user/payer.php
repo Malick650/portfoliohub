@@ -416,18 +416,6 @@
                         <div class="price-summary-amount"><?= number_format($prixPortfolio, 0, ',', ' ') ?> <small><?= htmlspecialchars($devise) ?></small></div>
                     </div>
 
-                    <div class="info-banner purple">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                        <span>
-                            Passerelle : <strong><?= htmlspecialchars($activeMoyen['nom']) ?></strong>
-                            &nbsp;·&nbsp; Mode :&nbsp;
-                            <?php if (($activeMoyen['mode'] ?? '') === 'Live'): ?>
-                                <span class="mode-badge-live">Live</span>
-                            <?php else: ?>
-                                <span class="mode-badge-sandbox">Sandbox</span>
-                            <?php endif; ?>
-                        </span>
-                    </div>
 
                     <div class="action-center">
                         <button class="btn-pay" id="btnPay" onclick="openPaymentPopup()">
@@ -437,7 +425,7 @@
                         <div class="status-msg" id="pollMsg"></div>
                         <div class="secure-note">
                             <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                            Paiement 100 % sécurisé via <?= htmlspecialchars($activeMoyen['nom']) ?>
+                            Paiement 100 % sécurisé
                         </div>
                     </div>
                 <?php endif; ?>
