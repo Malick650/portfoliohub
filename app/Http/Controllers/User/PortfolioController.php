@@ -30,6 +30,7 @@ class PortfolioController extends Controller
         $list = DB::table('portfolios as p')->leftJoin('templates as t', 't.id', '=', 'p.template_id')
             ->where('p.user_id', $user->id)->orderByDesc('p.updated_at')
             ->get(['p.id', 'p.slug', 'p.prenom', 'p.nom', 'p.titre', 'p.est_publie', 'p.updated_at', 'p.created_at', 'p.template_id', 'p.photo_path', 'p.nb_modifications', 't.nom as template_nom',
+                \Illuminate\Support\Facades\Schema::hasColumn('portfolios', 'doc_name') ? 'p.doc_name' : DB::raw('NULL as doc_name'),
                 DB::raw("(SELECT statut FROM paiement WHERE portfolio_id = p.id AND statut = 'success' LIMIT 1) AS paiement_statut")])
             ->map(fn ($r) => (array) $r)->all();
 
@@ -37,7 +38,7 @@ class PortfolioController extends Controller
             ->join('portfolios as p', 'p.id', '=', 'col.item_id')
             ->join('users as u', 'u.id', '=', 'col.owner_id')
             ->where(['col.item_type' => 'portfolio', 'col.user_id' => $user->id])->orderByDesc('col.created_at')
-            ->get(['p.id', 'p.slug', 'p.prenom', 'p.nom', 'p.titre', 'p.est_publie', 'p.updated_at', 'col.access_level', 'col.nb_modifications as collab_nb_modifications', 'u.fullname as owner_fullname'])
+            ->get(['p.id', 'p.slug', 'p.prenom', 'p.nom', 'p.titre', 'p.est_publie', 'p.updated_at', 'p.photo_path', 'col.access_level', 'col.nb_modifications as collab_nb_modifications', 'u.fullname as owner_fullname'])
             ->map(fn ($r) => (array) $r)->all();
 
         $templates = DB::table('templates as t')->leftJoin('abonnements as a', 'a.id', '=', 't.abonnement_id')

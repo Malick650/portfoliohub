@@ -102,6 +102,8 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/utilisateur/portfolios/{id}/edit', [User\PortfolioController::class, 'index'])->whereNumber('id')->name('portfolios.edit');
     Route::post('/api/utilisateur/portfolio/save', [User\PortfolioApiController::class, 'save'])->middleware('throttle:60,1');
     Route::get('/api/utilisateur/portfolio/check-slug', [User\PortfolioApiController::class, 'checkSlug']);
+    Route::post('/api/utilisateur/portfolio/rename', [User\PortfolioApiController::class, 'rename'])->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/portfolio/delete', [User\PortfolioApiController::class, 'delete'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/portfolio/upload-media', [User\PortfolioApiController::class, 'uploadMedia'])->middleware('throttle:uploads');
 
     Route::get('/utilisateur/cv', [User\CvController::class, 'index'])->name('cv');

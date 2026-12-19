@@ -2462,6 +2462,7 @@ require __DIR__ . '/opportunites_relation.php';
 require __DIR__ . '/opportunites_plans.php';
 require __DIR__ . '/opportunites_pays.php';
 require __DIR__ . '/recherche_paliers.php';
+require __DIR__ . '/portfolios_liste.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

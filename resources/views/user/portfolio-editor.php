@@ -840,6 +840,8 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 </style>
 </head>
 <?php $pfEditorMode = ((int) ($portfolioId ?? 0) > 0) || (string) request()->query('nouveau', '') !== ''; ?>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= @filemtime(public_path('css/ph-buttons.css')) ?>">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/cv-list.css?v=<?= @filemtime(public_path('css/cv-list.css')) ?>">
 <body class="<?= $pfEditorMode ? 'pf-editor-mode' : 'pf-list-mode' ?>"> <!-- LOGOUT MODAL -->
 
 <script>
@@ -932,97 +934,8 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
   </div>
 </div>
 <?php elseif ($portfolioId > 0 && $nb_tentatives_modification > 0 && !$modif_limit_reached_pf): ?> <div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"> <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Plan gratuit : vous avez <strong><?= $modifs_restantes_pf ?> modification(s)</strong> restante(s) sur <?= $nb_tentatives_modification ?> pour ce portfolio.
- </span> </div> <?php endif; ?> </div> <!-- CAROUSEL MES PORTFOLIOS --> <div class="pf-carousel-section" data-live="pfCarousel"> <div class="pf-carousel-header"> <div> <div class="pf-carousel-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Mes portfolios
- <span style="background:var(--grad);color:#fff;font-size:.6rem;font-weight:600;padding:2px 8px;border-radius:50px;"><?= $nb_portfolios_total ?></span> </div> <div class="pf-carousel-sub">Gérez et modifiez vos portfolios existants</div> </div> <?php if ($nb_portfolios_max === 0 || $nb_portfolios < $nb_portfolios_max): ?> <a href="<?= BASE_PATH ?>/utilisateur/portfolios?nouveau=1" class="btn-save" style="padding:8px 16px;font-size:.78rem;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nouveau portfolio
- </a> <?php else: ?> <span style="font-size:.75rem;color:#dc2626;font-weight:600;display:flex;align-items:center;gap:5px;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Limite atteinte
- </span> <?php endif; ?> </div> <div class="pf-carousel-track"> <?php if (empty($userPortfolioList)): ?> <div style="padding:20px;text-align:center;color:var(--text-3);font-size:.8rem;width:100%"> Aucun portfolio pour le moment. Créez le premier : vous pouvez importer un CV, une photo ou partir de zéro.
- </div> <?php else: foreach ($userPortfolioList as $pfItem):
- $pfFullname = trim(($pfItem['prenom'] ?? '') . ' ' . ($pfItem['nom'] ?? ''));
- // Un portfolio est publié si est_publie = 1 (source de vérité posée par
- // save.php : plan payant, OU tout premier portfolio gratuit auto-publié,
- // OU portfolio gratuit déjà payé). Pas besoin de re-vérifier une ligne de
- // paiement ici : le premier portfolio gratuit n'en a justement aucune,
- // ce qui affichait "Brouillon" à tort (même logique que cv.php).
- $isPublished = !empty($pfItem['est_publie']);
- $isCurrentEdit = ($portfolioId > 0 && $pfItem['id'] == $portfolioId);
- $pfItemDate = date('d/m/Y', strtotime($pfItem['updated_at'] ?: $pfItem['created_at']));
- $itemModifLimitReached = ($nb_tentatives_modification > 0
-  && (int)($pfItem['nb_modifications'] ?? 0) >= $nb_tentatives_modification);
- ?> <div class="pf-card-mini <?= $isCurrentEdit ? 'editing' : '' ?>"> <?php if ($isCurrentEdit): ?> <div style="position:absolute;top:6px;right:6px;background:rgba(255,255,255,.9);color:var(--primary);font-size:.55rem;font-weight:600;padding:2px 7px;border-radius:50px;z-index:3;"> En édition</div> <?php endif; ?> <?php
- // Récupérer le gradient du template pour cette carte
- $cardHeroBg = 'var(--grad)';
- $cardHeroPhotoUrl = '';
- if (!empty($pfItem['template_id'])) {
- foreach ($templates as $tplCard) {
- if ($tplCard['id'] == $pfItem['template_id'] && !empty($tplCard['file_path'])) {
- $cardPalette = extractTemplateColors($tplCard['file_path']);
- $cardHeroBg = htmlspecialchars($cardPalette['heroBg']);
- break;
- }
- }
- }
- if (!empty($pfItem['photo_path'])) {
- $cardHeroPhotoUrl = rtrim(BASE_PATH, '/') . '/' . ltrim($pfItem['photo_path'], '/');
- }
- ?> <div class="pf-card-mini-hero" style="background:<?= $cardHeroBg ?>"> <?php if ($cardHeroPhotoUrl): ?> <img src="<?= htmlspecialchars($cardHeroPhotoUrl) ?>" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;"> <?php endif; ?> <div style="position:absolute;bottom:-12px;left:12px;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:<?= $cardHeroPhotoUrl ? 'transparent' : 'rgba(255,255,255,.2)' ?>;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff;overflow:hidden;"> <?php if ($cardHeroPhotoUrl): ?> <img src="<?= htmlspecialchars($cardHeroPhotoUrl) ?>" alt="" style="width:100%;height:100%;object-fit:cover;"> <?php else: ?> <?= strtoupper(substr($pfItem['prenom'] ?? 'P', 0, 1) . substr($pfItem['nom'] ?? 'H', 0, 1)) ?> <?php endif; ?> </div> </div> <div class="pf-card-mini-body"> <div class="pf-card-mini-name"><?= htmlspecialchars($pfFullname ?: 'Portfolio sans nom') ?></div> <div class="pf-card-mini-titre"><?= htmlspecialchars($pfItem['titre'] ?: $pfItem['template_nom'] ?: 'Portfolio') ?></div> <div> <span class="pf-card-mini-status <?= $isPublished ? 'publie' : 'brouillon' ?>"> <?= $isPublished ? ' Publié' : ' Brouillon' ?> </span> </div> <div style="font-size:.58rem;color:var(--text-3);margin-top:4px;"><?= $pfItemDate ?></div> <div class="pf-card-mini-actions"> <?php if ($itemModifLimitReached): ?> <span class="btn-mini edit" style="opacity:.45;cursor:not-allowed;pointer-events:none;" title="Limite de modifications atteinte pour ce portfolio — passez à un plan payant"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Modifier
- </span> <?php else: ?> <a href="<?= BASE_PATH ?>/utilisateur/portfolios?portfolio_id=<?= $pfItem['id'] ?>" class="btn-mini edit"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Modifier
- </a> <?php endif; ?> <?php if (!empty($pfItem['slug'])): ?> <button class="btn-mini view" onclick="openInlinePreview('<?= BASE_PATH ?>/portfolio/<?= htmlspecialchars($pfItem['slug']) ?>','Aperçu du portfolio')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Aperçu
- </a> <?php endif; ?> <button type="button" class="btn-mini share" onclick="openCollabModal('portfolio', <?= (int)$pfItem['id'] ?>, '<?= htmlspecialchars(addslashes($pfFullname ?: 'Portfolio sans nom')) ?>')" title="Ajouter des personnes"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg> <span>Partager</span></button> </div> <?php if ($itemModifLimitReached && !empty($pfItem['slug'])): ?> <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= urlencode($pfItem['slug']) ?>" class="pf-card-mini-payband" title="Payer <?= number_format($prix_creation_portfolio,0,',',' ') ?> <?= htmlspecialchars($devise_pf) ?> pour réinitialiser votre quota de modifications sur ce portfolio"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Payer pour continuer à modifier</a> <?php endif; ?> </div> </div> <?php endforeach; endif; ?> <!-- Bouton ajouter nouveau --> <?php if ($nb_portfolios_max === 0 || $nb_portfolios < $nb_portfolios_max): ?> <a href="<?= BASE_PATH ?>/utilisateur/portfolios?nouveau=1" class="pf-card-mini-new"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Nouveau portfolio</span> </a> <?php else: ?> <div class="pf-card-mini-new" style="opacity:.45;cursor:not-allowed;pointer-events:none;" title="Limite de portfolios atteinte"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> <span>Limite atteinte</span> </div> <?php endif; ?> </div> </div>
-
-<?php if (!empty($sharedPfList)): ?>
-<div class="pf-carousel-section">
- <div class="pf-carousel-header">
-  <div class="pf-carousel-title">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-   Partagés avec moi
-  </div>
- </div>
- <div class="pf-carousel-track">
-  <?php foreach ($sharedPfList as $sharedPf):
-   $sPfFullname = trim(($sharedPf['prenom'] ?? '') . ' ' . ($sharedPf['nom'] ?? '')) ?: ($sharedPf['titre'] ?? 'Portfolio sans nom');
-   $sPfAccess = $sharedPf['access_level'];
-   // Quota de modification du COLLABORATEUR (son propre abonnement), pas celui du propriétaire
-   $sPfModifLimitReached = ($sPfAccess === 'edit' && $nb_tentatives_modification > 0
-    && (int)($sharedPf['collab_nb_modifications'] ?? 0) >= $nb_tentatives_modification);
-  ?>
-  <div class="pf-card-mini">
-   <div class="pf-card-mini-top">
-    <div class="pf-card-mini-avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($sPfFullname, 0, 1))) ?></div>
-    <div class="pf-card-mini-info">
-     <div class="pf-card-mini-name"><?= htmlspecialchars($sPfFullname) ?></div>
-     <div class="pf-card-mini-meta">Par <?= htmlspecialchars($sharedPf['owner_fullname'] ?? 'un utilisateur') ?> · <?= $sPfAccess === 'edit' ? 'Modification' : 'Lecture seule' ?></div>
-    </div>
-   </div>
-   <div class="pf-card-mini-actions" style="padding:0 14px 14px;margin-top:2px;">
-    <?php if (!empty($sharedPf['slug'])): ?>
-    <button type="button" class="btn-mini view" onclick="openInlinePreview('<?= BASE_PATH ?>/portfolio/<?= htmlspecialchars($sharedPf['slug']) ?>','Aperçu du portfolio')">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-     Aperçu
-    </button>
-    <?php endif; ?>
-    <?php if ($sPfAccess === 'edit' && $sPfModifLimitReached): ?>
-    <span class="btn-mini edit" style="opacity:.45;cursor:not-allowed;pointer-events:none;" title="Limite de modifications atteinte pour votre plan">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>
-     Modifier
-    </span>
-    <?php elseif ($sPfAccess === 'edit'): ?>
-    <a href="<?= BASE_PATH ?>/utilisateur/portfolios?portfolio_id=<?= (int)$sharedPf['id'] ?>" class="btn-mini edit">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="9" height="9"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>
-     Modifier
-    </a>
-    <?php endif; ?>
-   </div>
-   <?php if ($sPfAccess === 'edit' && $sPfModifLimitReached && !empty($sharedPf['slug'])): ?>
-   <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= htmlspecialchars($sharedPf['slug']) ?>" class="pf-card-mini-payband" title="Payer <?= number_format($prix_creation_portfolio,0,',',' ') ?> <?= htmlspecialchars($devise_pf) ?> pour réinitialiser votre quota de modifications">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-    Payer pour continuer à modifier
-   </a>
-   <?php endif; ?>
-  </div>
-  <?php endforeach; ?>
- </div>
-</div>
-<?php endif; ?>
+ </span> </div> <?php endif; ?> </div> <!-- MES PORTFOLIOS — liste comme « Mes CV » (D-051) : resources/views/user/partials/portfolio-list.php, public/css/cv-list.css, public/js/portfolio-list.js -->
+<?php if (! $pfEditorMode) { include resource_path('views/user/partials/portfolio-list.php'); } ?>
 
 <div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(23,61,255,.35);background:rgba(23,61,255,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#173dff;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#173dff;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border-card);padding-bottom:12px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
  </button> <button type="button" class="btn-ai-tab" id="tab-btn-text" onclick="switchAiTab('text')"> Coller du texte
@@ -3859,5 +3772,59 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
 
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<!-- IMPORT (D-051) : comme l'éditeur de CV, une carte « Gagnez du temps » et un bouton ; le formulaire d'import d'origine
+     (#ai-import-body, ses onglets, l'analyse) est déplacé tel quel dans une fenêtre : ses identifiants et ses fonctions ne changent pas. -->
+<style>
+#ai-import-panel.pfi-card{border:1px solid var(--border-card,#e5e7eb)!important;background:var(--surface,#fff)!important;border-radius:14px;padding:18px 20px!important}
+#ai-import-panel.pfi-card>.panel-header{display:none!important}
+.pfi-top{display:flex;gap:12px;align-items:flex-start}
+.pfi-ic{width:36px;height:36px;border-radius:10px;background:#173dff;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pfi-t{font-size:1rem;font-weight:600;color:var(--text,#111);margin:0 0 2px}
+.pfi-s{font-size:.86rem;color:var(--text-2,#555);margin:0;line-height:1.5}
+.pfi-box{margin-top:14px;border:1px dashed rgba(23,61,255,.35);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pfi-box-tx{flex:1;min-width:200px;font-size:.86rem;color:var(--text-2,#555)}.pfi-box-tx b{display:block;color:var(--text,#111);font-weight:600;margin-bottom:2px}
+.pfi-btn{display:inline-flex;align-items:center;gap:8px;background:#173dff;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.pfi-btn:hover{filter:brightness(1.07)}
+.pfi-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,12,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.pfi-ov[hidden]{display:none}
+.pfi-dlg{width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface,#fff);border:1px solid var(--border-card,#e5e7eb);border-radius:14px;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.pfi-dlg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.pfi-dlg-h h2{font-size:1.05rem;font-weight:600;margin:0;color:var(--text,#111)}
+.pfi-x{width:34px;height:34px;border-radius:8px;border:1px solid var(--border-card,#e5e7eb);background:transparent;color:var(--text,#111);font-size:1.2rem;cursor:pointer;line-height:1}
+.pfi-dlg #ai-import-body{display:block!important;padding-top:10px!important}
+</style>
+<script>
+(function () {
+  function poser() {
+    var panel = document.getElementById('ai-import-panel'), body = document.getElementById('ai-import-body');
+    if (!panel || !body || panel.classList.contains('pfi-card')) return;
+    panel.classList.add('pfi-card');
+    var carte = document.createElement('div');
+    carte.innerHTML = '<div class="pfi-top"><span class="pfi-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>'
+      + '<div><p class="pfi-t">Gagnez du temps : ne retapez rien</p><p class="pfi-s">Ajoutez un CV, vos diplômes ou une présentation de votre activité : nous remplissons votre portfolio à votre place (profil, compétences, expériences, projets). Vous pourrez tout vérifier et corriger avant de publier.</p></div></div>'
+      + '<div class="pfi-box"><span class="pfi-box-tx"><b>Importez vos documents, prenez-les en photo ou collez votre texte</b>CV, diplômes, attestations, plaquette : PDF, Word, images ou texte</span>'
+      + '<button type="button" class="pfi-btn" data-pfi-open><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Importer mes documents</button></div>';
+    panel.appendChild(carte);
+    var ov = document.createElement('div');
+    ov.className = 'pfi-ov'; ov.hidden = true;
+    ov.innerHTML = '<div class="pfi-dlg" role="dialog" aria-modal="true" aria-labelledby="pfiT"><div class="pfi-dlg-h"><h2 id="pfiT">Remplir mon portfolio à partir de mes documents</h2><button type="button" class="pfi-x" data-pfi-close aria-label="Fermer">×</button></div></div>';
+    ov.firstChild.appendChild(body);                 // le formulaire d'import d'origine, avec ses identifiants et ses écouteurs
+    document.body.appendChild(ov);
+    function ouvrir() { ov.hidden = false; var b = ov.querySelector('button, input, textarea'); if (b) b.focus(); }
+    function fermer() { ov.hidden = true; }
+    carte.querySelector('[data-pfi-open]').addEventListener('click', ouvrir);
+    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-pfi-close]')) fermer(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) fermer(); });
+    // formulaire pré-rempli : la fenêtre se ferme d'elle-même (message de réussite affiché par showAiResult)
+    if (typeof window.showAiResult === 'function') {
+      var orig = window.showAiResult;
+      window.showAiResult = function (html, type) { var r = orig.apply(this, arguments); if (type === 'success') setTimeout(fermer, 1200); return r; };
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
+})();
+</script>
+<?php if (! $pfEditorMode): ?><script>window.PH_PFL = { base: <?= json_encode(rtrim((string) BASE_PATH, '/')) ?>, csrf: <?= json_encode(csrf_token()) ?> };</script>
+<script src="<?= BASE_PATH ?>/js/portfolio-list.js?v=<?= @filemtime(public_path('js/portfolio-list.js')) ?>"></script><?php endif; ?>
 </body>
 </html>

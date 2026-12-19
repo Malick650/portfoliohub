@@ -348,3 +348,6 @@ body.cvl-mode-rows .cvl-new-ico { width: 44px; height: 44px; flex: 0 0 auto; }
 }
 .cvl .cvl-act-view.phb--soft { background: transparent !important; color: var(--cvl-mute) !important; border: 1px solid transparent !important; }
 .cvl .cvl-act-view.phb--soft:hover { background: rgba(26, 26, 46, .05) !important; color: var(--cvl-ink) !important; }
+/* Fenêtres « Renommer » / « Supprimer » : couleurs fixes, le thème sombre de la page ne doit pas les rendre illisibles (D-051) */
+.cvl-dlg-ov .cvl-dlg h2 { color: #1a1a2e; }
+.cvl-dlg-ov .cvl-dlg p, .cvl-dlg-ov .cvl-dlg .shr-label { color: #4b5068; }

@@ -516,7 +516,8 @@ html[data-theme="dark"] .js-combo-pop li[aria-selected="true"]{color:#9fb0ff}
 .js-sugrow{display:flex;align-items:center;gap:6px 14px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .js-sugrow::-webkit-scrollbar{display:none}
 .js-sugrow:empty,.js-sugrow:not(:has(> :not([hidden]))){display:none}
-.js-sugrow .js-recent,.js-sugrow .js-top{flex-wrap:nowrap;margin:0;font-size:.8rem;color:var(--text-2,#6b7280)}
+.js-sugrow{flex-wrap:wrap}.js-sugrow .js-recent{flex:1 1 100%;min-width:0;white-space:normal;flex-wrap:wrap;margin:0;font-size:.8rem;color:var(--text-2,#6b7280)}.js-sugrow .js-recent button{max-width:none}
+.js-sugrow .js-top{flex-wrap:nowrap;margin:0;font-size:.8rem;color:var(--text-2,#6b7280)}
 .js-sugrow .js-top button,.js-sugrow .js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:6px;background:transparent;color:inherit;font-size:.8rem}
 .js-sugrow .js-top button:hover,.js-sugrow .js-recent button:hover{border-color:#1f4fff;color:#1f4fff}
 .js-sugrow .js-top button small{color:#1f4fff;opacity:1}
@@ -534,16 +535,37 @@ html[data-theme="dark"] .js-horspays{background:rgba(125,147,255,.08);border-col
 html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3a3f4b;color:inherit}
 /* « Ce que je cherche » (profil de recherche modifiable), « Nouveau depuis ta dernière visite », suggestion (lot 5) */
 .js-tabs .js-tab-pr{margin-left:auto;font-weight:500}
-.js-pr{border:1px solid var(--border-card,#e5e7eb);border-radius:12px;padding:14px 16px;margin:0 0 14px;background:var(--bg-card,#fff)}
-.js-pr h3{margin:0 0 4px;font-size:.95rem;font-weight:600}.js-pr>p{margin:0 0 10px;font-size:.82rem;color:#6b7280}
-.js-pr-l{margin:0 0 10px}.js-pr-l>span{display:block;font-size:.8rem;font-weight:600;margin:0 0 5px}
-.js-pr-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.js-pr-c b{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 10px;border-radius:999px;background:#eef2ff;color:#1f2a5a;font-size:.8rem;font-weight:500}
-.js-pr-c b button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:.95rem;line-height:1;padding:0 2px}
-.js-pr-c input[type=text]{border:1px solid #e3e3ea;border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;min-width:150px;background:transparent;color:inherit}
-.js-pr-c label{font-size:.82rem;display:inline-flex;gap:4px;align-items:center}
-.js-pr-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.js-pr-a button{padding:7px 14px;border-radius:8px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;border:1px solid #1f4fff;background:#1f4fff;color:#fff}
-.js-pr-a button.js-pr-v{background:transparent;color:#6b7280;border-color:#e3e3ea}.js-pr-m{font-size:.8rem;color:#16a34a;align-self:center}
+/* « Ce que je cherche » (D-051) : une ligne par réglage, libellé + explication à gauche, champ à droite */
+.js-pr{border:1px solid var(--border-card,#e5e7eb);border-radius:12px;margin:0 0 14px;background:var(--bg-card,#fff);font-size:.875rem;overflow:hidden}
+.js-pr-h{padding:16px 18px 14px;border-bottom:1px solid var(--border-card,#e5e7eb)}
+.js-pr h3{margin:0 0 4px;font-size:1rem;font-weight:600}.js-pr-h p{margin:0;font-size:.84rem;line-height:1.5;color:#6b7280}
+.js-pr-load{margin:0;padding:18px;font-size:.85rem;color:#6b7280}
+.js-pr-l{display:grid;grid-template-columns:minmax(160px,230px) 1fr;gap:6px 24px;align-items:start;padding:14px 18px;border-bottom:1px solid var(--border-card,#eef0f4)}
+.js-pr-k b{display:block;font-size:.875rem;font-weight:600}.js-pr-k small{display:block;margin-top:2px;font-size:.78rem;line-height:1.4;color:#6b7280}
+.js-pr-c{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:34px}
+.js-pr-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border-radius:8px;background:#eef2ff;color:#1f2a5a;font-size:.84rem;font-weight:500}
+.js-pr-chip button{width:20px;height:20px;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:1rem;line-height:1;padding:0}
+.js-pr-chip button:hover{background:rgba(31,79,255,.14)}
+.js-pr-c input[type=text]{height:32px;border:1px dashed #c9cdd8;border-radius:8px;padding:0 12px;font:inherit;font-size:.84rem;min-width:190px;flex:0 1 240px;background:transparent;color:inherit}
+.js-pr-c input[type=text]:focus{outline:none;border-style:solid;border-color:#1f4fff;box-shadow:0 0 0 3px rgba(31,79,255,.15)}
+.js-pr-pill{position:relative;display:inline-flex;cursor:pointer}
+.js-pr-pill input{position:absolute;opacity:0;width:1px;height:1px}
+.js-pr-pill span{display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid #d6d9e3;border-radius:8px;font-size:.84rem;font-weight:500}
+.js-pr-pill input:checked+span{background:#1f4fff;border-color:#1f4fff;color:#fff}
+.js-pr-pill input:focus-visible+span{outline:2px solid #1f4fff;outline-offset:2px}
+.js-pr-o{display:flex;flex-direction:column;gap:10px}
+.js-pr-sw{position:relative;display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.86rem;line-height:1.4}
+.js-pr-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.js-pr-sw i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:0;border-radius:999px;background:#cfd3dc;transition:background .15s}
+.js-pr-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.js-pr-sw input:checked+i{background:#1f4fff}.js-pr-sw input:checked+i::after{transform:translateX(14px)}
+.js-pr-sw input:focus-visible+i{outline:2px solid #1f4fff;outline-offset:2px}
+.js-pr-a{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:12px 18px;background:rgba(127,127,140,.06)}
+.js-pr-a button{height:36px;padding:0 16px;border-radius:8px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;border:1px solid #1f4fff;background:#1f4fff;color:#fff}
+.js-pr-a button.js-pr-v{background:transparent;color:inherit;border-color:#d6d9e3}.js-pr-m{margin-right:auto;font-size:.84rem;color:#16a34a}
+@media(max-width:700px){.js-pr-l{grid-template-columns:1fr}.js-pr-c input[type=text]{flex:1 1 100%}}
+html[data-theme="dark"] .js-pr-h,html[data-theme="dark"] .js-pr-l{border-color:#2d313b}html[data-theme="dark"] .js-pr-chip{background:#26304d;color:#dbe3ff}
+html[data-theme="dark"] .js-pr-pill span,html[data-theme="dark"] .js-pr-a button.js-pr-v{border-color:#3a3f4b}html[data-theme="dark"] .js-pr-c input[type=text]{border-color:#4a4f5c}html[data-theme="dark"] .js-pr-sw i{background:#4a4f5c}
 .js-nouv,.js-sug{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:.84rem}
 .js-pr[hidden],.js-nouv[hidden],.js-sug[hidden],.js-al[hidden],.js-rel[hidden]{display:none}
 /* lot 6 : alertes (§ 12.1) et demandes de mise en relation des recruteurs (§ 12.4) */
@@ -553,10 +575,9 @@ html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3
 .js-rel p{margin:0 0 8px}.js-rel-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border-card,#eef0f4)}
 .js-rel-i span{flex:1;min-width:200px}.js-rel-i button{border:1px solid #1f4fff;border-radius:8px;background:#1f4fff;color:#fff;font:inherit;font-size:.8rem;padding:4px 10px;cursor:pointer}
 .js-rel-i button.js-rel-n{background:transparent;color:#6b7280;border-color:#e3e3ea}
-.js-pr-o{display:flex;flex-direction:column;gap:6px}
 html[data-theme="dark"] .js-al{background:#1d2440;color:#dbe3ff}html[data-theme="dark"] .js-rel{border-color:#3a3f4b}
 .js-nouv{background:#ecfdf5;color:#065f46}.js-sug{background:#f5f7ff;color:#1f2a5a}.js-sug button{margin-left:auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
-html[data-theme="dark"] .js-pr{background:transparent;border-color:#3a3f4b}html[data-theme="dark"] .js-pr-c b{background:#26304d;color:#dbe3ff}
+html[data-theme="dark"] .js-pr{background:transparent;border-color:#3a3f4b}
 html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-theme="dark"] .js-sug{background:#1d2440;color:#dbe3ff}
 .js-invite{margin:0 0 10px;padding:10px 12px;border:1px solid #dbe3ff;border-radius:8px;background:#f5f7ff;font-size:.86rem;color:#1f2430}.js-invite a{color:#1f4fff;font-weight:600}html[data-theme="dark"] .js-invite{background:transparent;border-color:#3a3f4b;color:inherit}
 .js-fouille{margin:8px 0 0;font-size:.84rem;color:#6b7280}
@@ -928,7 +949,9 @@ function refreshNotifBadge(){
     var my = ++S.seq;
     S.savedMode = false; savedBtn.setAttribute('aria-pressed', 'false'); savedBtn.classList.remove('on');
     if (page === 1) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div><div class="js-skel"></div>'; }
-    return fetch(API + 'recherche?' + params('page=' + page), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+    var demande = page === 1 && S.demande; S.demande = false;   // h=1 : recherche demandée, gardée dans « Vos recherches » même sans métier (D-051)
+    return fetch(API + 'recherche?' + params('page=' + page + (demande ? '&h=1' : '')), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (demande) { recentes(); }   // la recherche vient d'être gardée : « Vos recherches » à jour
       if (my !== S.seq) { return; }
       S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []); S.sugg = d.suggestions || [];
       if (page === 1) { recrutent(d.metiers_qui_recrutent || []); villes(d.villes); }
@@ -1041,7 +1064,15 @@ function refreshNotifBadge(){
     fetch(OPP + 'historique', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       var l = (d && d.recherches) || [];
       recent.hidden = !l.length;
-      recent.innerHTML = l.length ? '<span>Vos recherches :</span>' + l.map(function (h) { return '<button type="button" data-hq="' + esc(h.requete) + '" data-hp="' + esc(h.pays) + '" data-hc="' + esc(h.service) + '" title="' + esc(h.requete) + '">' + esc(h.requete) + '</button>'; }).join('')
+      recent.innerHTML = l.length ? '<span>Vos recherches :</span>' + l.map(function (h) {
+        // D-051 : la recherche entière, pas seulement le métier : « comptable · Lomé · Togo · Emploi »
+        var parts = [h.requete || 'Toutes les offres'];
+        if (h.ville) { parts.push(h.ville); }
+        if (h.pays && h.pays !== 'ALL') { parts.push(PAYS.fr[h.pays] || h.pays); }
+        var SV = { emploi: 'Emploi', stage: 'Stage', bourse: 'Bourse' }; if (SV[h.service]) { parts.push(SV[h.service]); }
+        var lib = parts.join(' · ');
+        return '<button type="button" data-hq="' + esc(h.requete) + '" data-hv="' + esc(h.ville || '') + '" data-hp="' + esc(h.pays) + '" data-hc="' + esc(h.service) + '" title="Relancer : ' + esc(lib) + '">' + esc(lib) + '</button>';
+      }).join('')
         + '<button type="button" class="js-recent-x" data-hclear>Effacer</button>' : '';
     }).catch(function () {});
   }
@@ -1049,7 +1080,7 @@ function refreshNotifBadge(){
     recent.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) { return; }
       if (b.hasAttribute('data-hclear')) { fetch(OPP + 'historique', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { recentes(); }); return; }
-      qIn.value = b.getAttribute('data-hq') || ''; var hp = b.getAttribute('data-hp'); if (hp && PAYS.fr[hp]) { setPays(hp); }
+      qIn.value = b.getAttribute('data-hq') || ''; lieuIn.value = b.getAttribute('data-hv') || ''; var hp = b.getAttribute('data-hp'); if (hp && PAYS.fr[hp]) { setPays(hp); }
       var hc = b.getAttribute('data-hc'); if (hc && CAT_TXT[hc] && hc !== S.cat) { setCat(hc, true); }
       run(true);
     });
@@ -1060,12 +1091,13 @@ function refreshNotifBadge(){
   // onglet) seulement quand la base n'a rien.
   function run(explicit) {
     if (S.recoMode) { tabs(false); }
+    S.demande = !!explicit;
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
     S.fouille = null; plusBtn.hidden = true;
     load(1, function (d) {
       var pl = document.getElementById('jsPlan');
       if (pl) { pl.hidden = !(d.plan_limite && d.invitation); if (!pl.hidden) { pl.innerHTML = esc(d.invitation) + ' <a href="' + BASE + '/utilisateur/abonnement">Voir les abonnements</a>'; } }
-      if ((d.stale || explicit) && !BASEONLY) { collect(); } if (qIn.value.trim()) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
+      if ((d.stale || explicit) && !BASEONLY) { collect(); } if (explicit || qIn.value.trim()) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(true); });
   // pays : choisi dans la liste OU tapé (n'importe quel pays) ; validé au choix, à Entrée ou en quittant le champ
@@ -1147,22 +1179,24 @@ function refreshNotifBadge(){
   // « Ce que je cherche » : profil de recherche visible et modifiable (§ 11), sans rechargement de la page
   var prBtn = document.getElementById('jsTabPr'), prEl = document.getElementById('jsPr'), PR = null;
   var PR_AXES = [['metiers', 'Métiers', 'Ajouter un métier'], ['villes', 'Villes', 'Ajouter une ville'], ['competences', 'Compétences', 'Ajouter une compétence']];
+  var PR_AIDE = { metiers: 'Les postes que tu vises. Ils servent à choisir les offres.', villes: 'Où tu veux travailler. Vide : tout le pays choisi.', competences: 'Ce que tu sais faire. Elles servent à classer les offres.' };
   function prPeindre(msg) {
-    var h = '<h3>Ce que je cherche</h3><p>La plateforme choisit et classe les offres d’après ce profil. Il se met à jour avec tes CV, tes recherches et les offres que tu ouvres, sauvegardes ou masques.</p>';
+    // D-051 : une ligne par réglage (libellé et explication à gauche, champ à droite), puces, cases en pastilles, interrupteurs
+    var h = '<div class="js-pr-h"><h3>Ce que je cherche</h3><p>La plateforme choisit et classe les offres d’après ces réglages. Ils se complètent tout seuls avec tes CV et tes recherches ; tu peux les corriger ici.</p></div>';
     PR_AXES.forEach(function (a) {
-      h += '<div class="js-pr-l"><span>' + a[1] + '</span><div class="js-pr-c">' + (PR[a[0]] || []).map(function (x, i) {
-        return '<b>' + esc(x.libelle) + '<button type="button" data-prx="' + a[0] + '" data-pri="' + i + '" aria-label="Retirer ' + esc(x.libelle) + '">×</button></b>';
-      }).join('') + '<input type="text" maxlength="60" data-pra="' + a[0] + '" placeholder="' + a[2] + '"></div></div>';
+      h += '<div class="js-pr-l"><div class="js-pr-k"><b>' + a[1] + '</b><small>' + PR_AIDE[a[0]] + '</small></div><div class="js-pr-c">' + (PR[a[0]] || []).map(function (x, i) {
+        return '<span class="js-pr-chip">' + esc(x.libelle) + '<button type="button" data-prx="' + a[0] + '" data-pri="' + i + '" aria-label="Retirer ' + esc(x.libelle) + '">×</button></span>';
+      }).join('') + '<input type="text" maxlength="60" data-pra="' + a[0] + '" placeholder="+ ' + a[2] + '" aria-label="' + a[2] + '"></div></div>';
     });
     var sv = (PR.services || []).map(function (x) { return x.libelle; });
-    h += '<div class="js-pr-l"><span>Je cherche</span><div class="js-pr-c">' + [['emploi', 'Emploi'], ['stage', 'Stage'], ['bourse', 'Bourse']].map(function (s) {
-      return '<label><input type="checkbox" data-prs="' + s[0] + '"' + (sv.indexOf(s[0]) >= 0 ? ' checked' : '') + '> ' + s[1] + '</label>';
+    h += '<div class="js-pr-l"><div class="js-pr-k"><b>Types d’offres</b><small>Aucun coché : tous les types.</small></div><div class="js-pr-c">' + [['emploi', 'Emploi'], ['stage', 'Stage'], ['bourse', 'Bourse']].map(function (s) {
+      return '<label class="js-pr-pill"><input type="checkbox" data-prs="' + s[0] + '"' + (sv.indexOf(s[0]) >= 0 ? ' checked' : '') + '><span>' + s[1] + '</span></label>';
     }).join('') + '</div></div>';
-    h += '<div class="js-pr-l"><span>Alertes et recruteurs</span><div class="js-pr-o">'
-      + '<label><input type="checkbox" data-pro="alertes_actives"' + (PR.alertes_actives !== false ? ' checked' : '') + '> Me prévenir quand une nouvelle offre correspond à mon profil</label>'
-      + '<label><input type="checkbox" data-pro="alertes_email"' + (PR.alertes_email ? ' checked' : '') + '> Aussi par e-mail (un message toutes les 6 heures au plus)</label>'
-      + '<label><input type="checkbox" data-pro="visible_recruteurs"' + (PR.visible_recruteurs !== false ? ' checked' : '') + '> Les recruteurs qui publient ici peuvent voir ma fiche anonyme (sans nom ni contact) et me proposer un échange</label></div></div>';
-    h += '<div class="js-pr-a"><button type="button" data-prok>Enregistrer</button><button type="button" class="js-pr-v" data-prvide>Vider mon profil</button>' + (msg ? '<span class="js-pr-m">' + esc(msg) + '</span>' : '') + '</div>';
+    h += '<div class="js-pr-l"><div class="js-pr-k"><b>Alertes et recruteurs</b><small>Tu peux changer d’avis à tout moment.</small></div><div class="js-pr-o">'
+      + '<label class="js-pr-sw"><input type="checkbox" data-pro="alertes_actives"' + (PR.alertes_actives !== false ? ' checked' : '') + '><i aria-hidden="true"></i><span>Me prévenir quand une nouvelle offre correspond</span></label>'
+      + '<label class="js-pr-sw"><input type="checkbox" data-pro="alertes_email"' + (PR.alertes_email ? ' checked' : '') + '><i aria-hidden="true"></i><span>Aussi par e-mail (un message toutes les 6 heures au plus)</span></label>'
+      + '<label class="js-pr-sw"><input type="checkbox" data-pro="visible_recruteurs"' + (PR.visible_recruteurs !== false ? ' checked' : '') + '><i aria-hidden="true"></i><span>Les recruteurs peuvent voir ma fiche anonyme (sans nom ni contact) et me proposer un échange</span></label></div></div>';
+    h += '<div class="js-pr-a">' + (msg ? '<span class="js-pr-m">' + esc(msg) + '</span>' : '') + '<button type="button" class="js-pr-v" data-prvide>Vider</button><button type="button" data-prok>Enregistrer</button></div>';
     prEl.innerHTML = h;
   }
   function prAjouterSaisies() {
@@ -1179,7 +1213,7 @@ function refreshNotifBadge(){
   if (prBtn && prEl) {
     prBtn.addEventListener('click', function () {
       var ouvrir = prEl.hidden; prEl.hidden = !ouvrir; prBtn.setAttribute('aria-expanded', String(ouvrir)); prBtn.classList.toggle('on', ouvrir);
-      if (ouvrir) { prEl.innerHTML = '<div class="js-skel"></div>'; prCharger().catch(function () { prEl.innerHTML = '<p>Impossible de charger le profil.</p>'; }); }
+      if (ouvrir) { prEl.innerHTML = '<p class="js-pr-load">Chargement de tes réglages…</p>'; prCharger().catch(function () { prEl.innerHTML = '<p>Impossible de charger le profil.</p>'; }); }
     });
     prEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target.hasAttribute('data-pra')) { e.preventDefault(); prAjouterSaisies(); prPeindre(''); var n = prEl.querySelector('[data-pra="' + e.target.getAttribute('data-pra') + '"]'); if (n) { n.focus(); } }
