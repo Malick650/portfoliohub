@@ -346,8 +346,13 @@ class JobSearchEngine
             ->where(fn ($w) => $w->whereNull('o.date_limite')->orWhere('o.date_limite', '>=', date('Y-m-d')));
         self::filtreCategorie($qb, $cat);
         if (! $all && Schema::hasColumn('job_offers', 'pays')) {
-            // offres sans pays (ajoutées à la main avant le moteur, toutes béninoises) : affichées pour le Bénin seulement
-            $qb->where(fn ($w) => $pays === 'BJ' ? $w->where('o.pays', $pays)->orWhereNull('o.pays') : $w->where('o.pays', $pays));
+            // correction 5 (détecteur, 19/12/2026) : une offre sans pays n'est plus rangée d'office au Bénin ; elle n'apparaît que dans « Tous les pays »
+            $qb->where('o.pays', $pays);
+        }
+        if (Schema::hasColumn('job_offers', 'note')) {
+            // offres notées sous le seuil d'affichage : stockées, jamais montrées (§ 10 étape 6)
+            $min = \App\Services\Opportunites\Noyau\Reglages::entier('note_minimale_affichage');
+            $qb->where(fn ($w) => $w->whereNull('o.note')->orWhere('o.note', '>=', $min));
         }
         $vars = self::variants($q, $all ? 'BJ' : $pays);
         if ($vars) {
@@ -552,7 +557,14 @@ class JobSearchEngine
         $pr = self::profile($userId);
         $titres = $pr['titres'];
         $competences = $pr['competences'];
-        if (! $titres && ! $competences) {
+        // Historique des recherches (19/12/2026) : les métiers que l'utilisateur cherche souvent complètent ceux de ses CV
+        $cherches = [];
+        foreach (\App\Services\Opportunites\Apprentissage\Historique::metiersPonderes($userId, $pays === self::ALL ? null : $pays, 4) as $k => $h) {
+            if (! isset($titres[self::norm($h['libelle'])]) && count($cherches) < 3) {
+                $cherches[self::norm($h['libelle'])] = $h['libelle'];
+            }
+        }
+        if (! $titres && ! $competences && ! $cherches) {
             return ['offers' => [], 'titres' => [], 'competences' => [], 'stale' => []];
         }
         $byId = [];
@@ -569,6 +581,14 @@ class JobSearchEngine
             }
             $add($res['offers'], 'Correspond au métier de ' . $t);
         }
+        foreach ($cherches as $t) {
+            $res = self::search($t, '', $pays, 1, $userId);
+            if ($res['stale']) {
+                $stale[] = $t;
+            }
+            $add($res['offers'], 'D\'après vos recherches : ' . $t);
+        }
+        $titres += $cherches;
         // compétences : complètent quand les postes visés ramènent peu d'offres
         if (count($byId) < 20) {
             foreach (array_slice($competences, 0, 6) as $c) {

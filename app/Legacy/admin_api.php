@@ -20,7 +20,7 @@ requireAdminPerm('settings');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ph_header('Content-Type: application/json');
-    ph_header('Cache-Control: no-store');   // la réponse « reveal » contient une clé en clair
+    ph_header('Cache-Control: no-store');
     $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
     $act = (string) ($in['action'] ?? '');
     $id = (int) ($in['id'] ?? 0);
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             : ['success' => false, 'message' => 'Modèle invalide (format fournisseur/modèle).'],
         'update' => ApiKeyStore::update($id, (string) ($in['label'] ?? ''), (string) ($in['key'] ?? ''),
             isset($in['quota']) ? (int) $in['quota'] : null, isset($in['cap']) ? (int) $in['cap'] : null, (string) ($in['mode'] ?? 'free')),
-        'reveal' => ApiKeyStore::reveal($id),
+        'details' => ApiKeyStore::details($id),   // jamais la clé en clair (correction 7)
         'toggle' => ['success' => ApiKeyStore::toggle($id), 'message' => 'Statut modifié.'],
         'delete' => ['success' => ApiKeyStore::delete($id), 'message' => 'Clé supprimée.'],
         'test' => ApiKeyStore::test($id, (string) ($in['provider'] ?? '')),
@@ -219,8 +219,8 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
                     <div class="ak-editing" hidden><span>Modification de la clé</span><button type="button" data-cancel>Annuler</button></div>
                     <div class="ak-f"><label for="ak-label-<?= $p ?>">Nom</label><input id="ak-label-<?= $p ?>" name="label" maxlength="80" placeholder="ex. Compte principal"></div>
                     <div class="ak-f"><label for="ak-key-<?= $p ?>">Clé *</label>
-                        <div class="ak-secret"><input id="ak-key-<?= $p ?>" name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($h['ph']) ?>" spellcheck="false" autocomplete="new-password"><?= $eye ?></div>
-                        <small>Chiffrée en base ; la liste n'en montre que les 4 derniers caractères. « Modifier » la remet ici, masquée (l'œil l'affiche).</small></div>
+                        <div class="ak-secret"><input id="ak-key-<?= $p ?>" name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($h['ph']) ?>" data-ph="<?= $e($h['ph']) ?>" spellcheck="false" autocomplete="new-password"><?= $eye ?></div>
+                        <small>Chiffrée en base ; la liste n'en montre que les 4 derniers caractères. Elle n'est jamais réaffichée : pour la modifier, saisissez la nouvelle clé (champ vide = clé inchangée).</small></div>
                     <?php if ($p === 'openrouter'): ?>
                     <div class="ak-f"><label for="ak-mode">Mode</label><select id="ak-mode" name="mode">
                         <option value="free">Gratuit</option>
@@ -403,22 +403,22 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
     });
   });
 
-  /* Modifier : le formulaire se remplit avec la clé (masquée ; l'œil l'affiche), puis « Enregistrer les modifications ». */
+  /* Modifier : le formulaire se remplit avec les réglages ; la clé n'est jamais réaffichée (champ vide = clé inchangée). */
   function formOf(p) { return document.querySelector('.api-add[data-provider="' + p + '"]'); }
   function endEdit(f) {
-    f.removeAttribute('data-edit'); f.querySelector('.ak-editing').hidden = true;
+    f.removeAttribute('data-edit'); f.key.required = true; f.key.placeholder = f.key.getAttribute('data-ph') || f.key.placeholder; f.querySelector('.ak-editing').hidden = true;
     f.querySelector('.ak-submit').lastChild.textContent = 'Enregistrer la clé';
     var t = f.closest('.ak-card').querySelector('.ak-title'); if (t) { t.textContent = 'Ajouter une clé'; }
     document.querySelectorAll('tr.is-editing').forEach(function (r) { r.classList.remove('is-editing'); });
   }
   function edit(p, id, btn) {
     btn.disabled = true;
-    post({ action: 'reveal', id: id, provider: p }).then(function (r) {
+    post({ action: 'details', id: id, provider: p }).then(function (r) {
       btn.disabled = false;
       if (!r.success || !r.key) { toast(r.message || 'Clé illisible.', false); return; }
       var f = formOf(p), k = r.key; if (!f) { return; }
       f.reset(); f.setAttribute('data-edit', String(k.id));
-      f.label.value = k.label || ''; f.key.value = k.secret || ''; f.key.type = 'password';
+      f.label.value = k.label || ''; f.key.value = ''; f.key.type = 'password'; f.key.required = false; f.key.placeholder = '•••• ' + (k.hint || '') + ' — laisser vide pour garder la clé actuelle';
       var eb = f.querySelector('[data-eye]'); if (eb) { eb.classList.remove('on'); eb.setAttribute('aria-label', 'Afficher la clé'); }
       if (f.mode) { f.mode.value = k.mode || 'free'; }
       if (f.quota) { f.quota.value = k.monthly_quota || ''; }

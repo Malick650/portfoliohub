@@ -6,12 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Services\Jobs\JobSearchEngine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\Opportunites\Apprentissage\Historique;
+use App\Services\Opportunites\Noyau\Reglages;
+use App\Services\Opportunites\Recherche\Lancement;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Recherche d'offres de la page « Offres d'emploi » :
  *  GET  /api/utilisateur/offres/recherche?q=&lieu=&pays=&cat=&page=  → base locale, réponse immédiate (+ stale : collecte utile)
  *       cat = tout (défaut) | emploi | stage | bourse (app/Services/Jobs/Categories/)
- *  POST /api/utilisateur/offres/collecte  { q, lieu, pays, cat } → SerpApi (Google Jobs + répertoire de sites), puis base locale à jour
+ *  POST /api/utilisateur/offres/collecte  { q, lieu, pays, cat } → déclenche les chasses du détecteur (file d'attente), réponse immédiate
  *  GET  /api/utilisateur/offres/enregistrees                     → offres marquées d'une étoile
  *  GET  /api/utilisateur/offres/recommandees?pays=               → offres qui correspondent aux métiers des CV de l'utilisateur
  */
@@ -28,16 +33,45 @@ class JobSearchController extends Controller
     {
         [$q, $lieu, $pays, $cat] = $this->args($request);
         $page = max(1, min(50, (int) $request->input('page', 1)));
+        $user = $request->user();
+        $visiteur = (int) ($user->is_guest ?? 0) === 1;
+        // Visiteur sans compte : recherche dans la base seulement, limitée par adresse IP et par jour (correction 8)
+        if ($visiteur && $page === 1) {
+            $cle = 'opp-visiteur:' . sha1((string) $request->ip());
+            if (RateLimiter::tooManyAttempts($cle, max(1, Reglages::entier('visiteur_recherches_ip_jour')))) {
+                return response()->json(['success' => false, 'erreur' => 'limite', 'need_account' => true,
+                    'message' => 'Créez votre compte gratuit pour continuer à chercher : la plateforme cherchera aussi pour vous.'], 429);
+            }
+            RateLimiter::hit($cle, 86400);
+        }
+        $res = JobSearchEngine::search($q, $lieu, $pays, $page, (int) $user->id, $cat);
+        // Historique des recherches (utilisateurs inscrits seulement) : données pour améliorer « Pour vous » et la recherche
+        if (! $visiteur && $page === 1 && $q !== '') {
+            Historique::enregistrer((int) $user->id, $q, $pays, $cat, $lieu, (int) ($res['total'] ?? 0));
+        }
+        if ($visiteur) {
+            $res['stale'] = false;   // aucune chasse pour un visiteur (R1) : invitation à créer un compte
+            $res['invitation'] = 'Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux.';
+        }
 
-        return response()->json(['success' => true] + JobSearchEngine::search($q, $lieu, $pays, $page, (int) $request->user()->id, $cat));
+        return response()->json(['success' => true] + $res);
     }
 
+    /**
+     * Ancienne « collecte » : ne fait plus aucun appel externe pendant la requête (correction 9).
+     * Elle déclenche (ou rejoint) les chasses dans la file et répond tout de suite ; la page suit leur avancement
+     * par GET /api/utilisateur/opportunites/chasse/{id}.
+     */
     public function collect(Request $request): JsonResponse
     {
         [$q, $lieu, $pays, $cat] = $this->args($request);
-        $c = JobSearchEngine::collect($q, $lieu, $pays, false, $cat);
+        $uid = (int) $request->user()->id;
+        $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, 1);
+        if ($q !== '' && $chasses !== []) {
+            Historique::enregistrer($uid, $q, $pays, $cat, $lieu, 0, (int) DB::table('chasses')->where('ulid', $chasses[0]['id'])->value('id'));
+        }
 
-        return response()->json(['success' => true, 'collect' => $c] + JobSearchEngine::search($q, $lieu, $pays, 1, (int) $request->user()->id, $cat));
+        return response()->json(['success' => true, 'chasses' => $chasses] + JobSearchEngine::search($q, $lieu, $pays, 1, $uid, $cat));
     }
 
     /** Détail d'une offre, avec la description complète lue sur la page d'origine si seul un extrait est connu. */

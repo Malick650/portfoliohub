@@ -97,20 +97,17 @@ class ApiKeyStore
     }
 
     /**
-     * Clé en clair pour le formulaire « Modifier » de l'administration (accès réservé : permission « settings »,
-     * requête POST avec jeton CSRF, réponse non mise en cache). Affichée masquée ; l'œil la montre.
-     *
-     * @return array{success:bool,message:string,key?:array<string,mixed>}
+     * Réglages d'une clé pour le formulaire « Modifier » : libellé, plafonds, mode et 4 derniers caractères.
+     * La clé elle-même n'est JAMAIS renvoyée au navigateur (détecteur d'opportunités, correction 7) : champ vide = clé inchangée.
      */
-    public static function reveal(int $id): array
+    public static function details(int $id): array
     {
         $row = self::ready() ? DB::table('api_keys')->where('id', $id)->first() : null;
-        $key = $row ? SecretVault::decrypt($row->key_enc) : null;
-        if (! $row || ! is_string($key)) {
-            return ['success' => false, 'message' => 'Clé illisible ou introuvable.'];
+        if (! $row) {
+            return ['success' => false, 'message' => 'Clé introuvable.'];
         }
 
-        return ['success' => true, 'message' => '', 'key' => ['id' => (int) $row->id, 'provider' => (string) $row->provider, 'label' => (string) $row->label, 'secret' => $key,
+        return ['success' => true, 'message' => '', 'key' => ['id' => (int) $row->id, 'provider' => (string) $row->provider, 'label' => (string) $row->label, 'hint' => (string) $row->key_hint,
             'monthly_quota' => $row->monthly_quota === null ? null : (int) $row->monthly_quota, 'daily_cap' => $row->daily_cap === null ? null : (int) $row->daily_cap,
             'mode' => ($row->mode ?? 'free') === 'optimized' ? 'optimized' : 'free']];
     }
