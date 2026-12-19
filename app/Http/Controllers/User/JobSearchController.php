@@ -7,6 +7,8 @@ use App\Services\Jobs\JobSearchEngine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Services\Opportunites\Apprentissage\Historique;
+use App\Services\Opportunites\Apprentissage\ProfilRecherche;
+use App\Services\Opportunites\Classement\ClassementPersonnel;
 use App\Services\Opportunites\Noyau\Reglages;
 use App\Services\Opportunites\Recherche\Lancement;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +50,7 @@ class JobSearchController extends Controller
         // Historique des recherches (utilisateurs inscrits seulement) : données pour améliorer « Pour vous » et la recherche
         if (! $visiteur && $page === 1 && $q !== '') {
             Historique::enregistrer((int) $user->id, $q, $pays, $cat, $lieu, (int) ($res['total'] ?? 0));
+            ProfilRecherche::recherche((int) $user->id, $q);   // § 11 : le métier tapé entre dans le profil au poids 0,5
         }
         if ($visiteur) {
             $res['stale'] = false;   // aucune chasse pour un visiteur (R1) : invitation à créer un compte
@@ -82,10 +85,24 @@ class JobSearchController extends Controller
         return $o ? response()->json(['success' => true, 'offer' => $o]) : response()->json(['success' => false], 404);
     }
 
-    /** « Recommandées pour vous » : métiers (titre du poste) et ville des CV de l'utilisateur. */
+    /**
+     * « Pour vous » : offres des métiers du profil (CV, portfolios, recherches, actions), classées pour cet utilisateur
+     * (§ 10 quater : note, affinité apprise, popularité, nouveauté, échéance ; diversité et raisons), avec le nombre d'offres
+     * nouvelles depuis la visite précédente et une suggestion pour compléter le profil (§ 9 ter).
+     */
     public function recommended(Request $request): JsonResponse
     {
-        return response()->json(['success' => true] + JobSearchEngine::recommended((int) $request->user()->id, JobSearchEngine::country((string) $request->input('pays', 'ALL'), true)));
+        $uid = (int) $request->user()->id;
+        $res = JobSearchEngine::recommended($uid, JobSearchEngine::country((string) $request->input('pays', 'ALL'), true));
+        $profil = ProfilRecherche::charger($uid);
+        if ($profil !== null) {
+            $res['offers'] = ClassementPersonnel::classer($uid, $res['offers']);
+            $depuis = ProfilRecherche::visite($uid);
+            $res['nouvelles'] = ClassementPersonnel::nouvellesDepuis($res['offers'], $depuis);
+            $res['suggestion'] = ProfilRecherche::suggestion($profil);
+        }
+
+        return response()->json(['success' => true] + $res)->header('Cache-Control', 'private, no-store');
     }
 
     public function saved(Request $request): JsonResponse

@@ -33,6 +33,12 @@ final class OpportunitesApprendre extends Command
         }
         DB::table('formules')->where('origine', '<>', 'base')->where('utilisations', '>=', 8)->where('rendement', '<', 0.05)->update(['actif' => false]);
         $this->info("Rendements recalculés : $n.");
+        // profils de recherche (§ 11) : poids × 0,98 chaque semaine ; impressions gardées 90 jours (réglage des poids du classement)
+        $profils = \App\Services\Opportunites\Apprentissage\ProfilRecherche::decroitre();
+        if (Schema::hasTable('impressions')) {
+            DB::table('impressions')->where('jour', '<', now()->subDays(90)->toDateString())->delete();
+        }
+        $this->info("Profils mis à jour (décroissance hebdomadaire) : $profils.");
 
         return self::SUCCESS;
     }

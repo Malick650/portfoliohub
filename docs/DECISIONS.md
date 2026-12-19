@@ -59,6 +59,7 @@
 | D-042 | Détecteur d'opportunités, lot 2 : sites d'emploi lus gratuitement (robots.txt respecté, jamais contourné), sources découvertes et promues, Google Jobs page suivante | Offres d'emploi | Active |
 | D-043 | Détecteur d'opportunités, lot 3 : groupes Facebook appris (F3 en priorité), mots déclencheurs appris par pays, entreprises LinkedIn, IA par lot pour les publications, anti-arnaque complet | Offres d'emploi | Active |
 | D-044 | Détecteur d'opportunités, lot 4 : chaînes Telegram publiques lues gratuitement (t.me/s), X / Instagram / TikTok en exploration, éclaireur IA sans privilège | Offres d'emploi | Active |
+| D-045 | Détecteur d'opportunités, lot 5 : profil de recherche appris et modifiable (« Ce que je cherche »), classement personnel de « Pour vous » avec raisons et diversité | Offres d'emploi | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -385,6 +386,13 @@
 - **Décision** : les chaînes Telegram publiques sont lues gratuitement par leur page `t.me/s/<nom>` à chaque chasse (robots.txt respecté, aucune connexion, R5). X, Instagram et TikTok restent en exploration et s'arrêtent 30 jours dans un pays où ils ne donnent rien après 10 requêtes.
 - **Éclaireur** : seulement dans une chasse (R1), en tâche séparée, sur le budget d'IA de la chasse ; si le pays × service a moins de 10 sources actives (une fois par semaine au plus) ou tous les 30 jours. Ses propositions n'ont aucun privilège : observées, puis relues gratuitement (sites, chaînes) ou confirmées par un vrai résultat Google (groupes, pages, comptes).
 - **Écart assumé** : pas de requête Google payante pour vérifier les groupes et pages proposés (§ 8.2 étape 2) : ils attendent d'apparaître dans les résultats des chasses, sans coût.
+### D-045 — Détecteur d'opportunités (lot 5 : profil de recherche, classement personnel)
+- **Statut** : Active · **Origine** : « Lance le lot 5 » (19/12/2026), spécification § 9.4, § 9 bis, § 9 ter, § 10 quater, § 11 · **Source** : ✅ `Apprentissage/ProfilRecherche.php`, `Classement/ClassementPersonnel.php`, migration `2026_12_19_000003_opportunites_profil.php`.
+- **Décision** : chaque utilisateur inscrit a un profil pondéré (métiers, compétences, villes, services, canaux, entreprises, sources) qui part de ses CV et apprend de ses recherches et de ses actions ; il le voit, le corrige et peut le vider dans « Ce que je cherche ». Les comptes visiteurs n'ont pas de profil.
+- **Classement** : « Pour vous » est trié pour la personne sans aucun appel externe (poids `classement_poids` de `config/opportunites.php`), avec diversité de la première page et raisons en phrases fixes (aucune IA) ; les composantes du score des 30 premières offres sont gardées 90 jours dans `impressions` pour régler les poids sur les clics réels.
+- **Interdits respectés** : pas de fausse urgence (moins de 2 jours avant la date limite ne donne pas la meilleure note d'échéance) ; une suggestion à la fois, masquable définitivement.
+- **Écart assumé** : référentiel des intitulés et tendances (§ 10 ter) reportés ; en attendant, la composante tendance vaut 0 et le service remplace la famille dans l'affinité. La recherche tapée n'est pas encore reclassée pour la personne.
+
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
 - **Décision attendue** : du propriétaire.
