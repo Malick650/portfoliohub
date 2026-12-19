@@ -22,6 +22,7 @@
 return [
 
     'cvclassique' => [
+        'header'   => ['name' => '.hd-name', 'title' => '.hd-tit', 'contact' => '.hd-c'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Classique',
         'defaults' => ['accent' => '#1a3a6c', 'ink' => '#1a202c', 'paper' => '#ffffff'],
         'pattern'  => '.main-col',
@@ -29,6 +30,7 @@ return [
     ],
 
     'cvgray' => [
+        'header'   => ['name' => '.nm', 'title' => '.tt', 'contact' => '.s-row'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Gris',
         'defaults' => ['accent' => '#c9707d', 'ink' => '#1f2328', 'paper' => '#ffffff'],
         'pattern'  => '.mn',
@@ -36,6 +38,7 @@ return [
     ],
 
     'cvgreen' => [
+        'header'   => ['name' => '.hd-n', 'title' => '.hd-t', 'contact' => '.hd-c'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Vert',
         'defaults' => ['accent' => '#1f1f1f', 'ink' => '#1f1f1f', 'paper' => '#ffffff'],
         'pattern'  => '.cv',
@@ -43,6 +46,7 @@ return [
     ],
 
     'cvmoderne' => [
+        'header'   => ['name' => '.s-name', 'title' => '.s-tit', 'contact' => '.s-row'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Moderne',
         'defaults' => ['accent' => '#2563eb', 'ink' => '#0f172a', 'paper' => '#ffffff'],
         'pattern'  => '.mn',
@@ -50,6 +54,7 @@ return [
     ],
 
     'cvnavy' => [
+        'header'   => ['name' => '.s-name,.mn-name', 'title' => '.s-poste,.mn-poste', 'contact' => '.ct-row'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Marine',
         'defaults' => ['accent' => '#1d6f72', 'ink' => '#1f2d2d', 'paper' => '#ffffff'],
         'pattern'  => '.mn',
@@ -57,6 +62,7 @@ return [
     ],
 
     'cvorange' => [
+        'header'   => ['name' => '.hd-n', 'title' => '.hd-t', 'contact' => '.ct-row'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Orange',
         'defaults' => ['accent' => '#22b3a2', 'ink' => '#1d2733', 'paper' => '#ffffff'],
         'pattern'  => '.mn',
@@ -64,6 +70,7 @@ return [
     ],
 
     'cvrouge' => [
+        'header'   => ['name' => '.h-name', 'title' => '.h-title', 'contact' => '.s-row'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Rouge',
         'defaults' => ['accent' => '#2d3e54', 'ink' => '#1c2a3a', 'paper' => '#ffffff'],
         'pattern'  => '.mn',
@@ -71,6 +78,7 @@ return [
     ],
 
     'cvteal' => [
+        'header'   => ['name' => '.mn-name', 'title' => '.mn-poste', 'contact' => '.c-row'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Sarcelle',
         'defaults' => ['accent' => '#4a8fa3', 'ink' => '#1e2c39', 'paper' => '#ffffff'],
         'pattern'  => '.mn-body',
@@ -78,6 +86,7 @@ return [
     ],
 
     'cvtwocol' => [
+        'header'   => ['name' => '.hd-nm', 'title' => '.hd-tit', 'contact' => '.hd-c'],   // tailles de l'en-tête (19/12/2026)
         'label'    => 'Deux colonnes',
         'defaults' => ['accent' => '#0f766e', 'ink' => '#134e4a', 'paper' => '#ffffff'],
         'pattern'  => '.mc',

@@ -7,7 +7,8 @@
  *
  * Forme des données = celle de App\Support\Cv\CvDesign (on ne garde que les ÉCARTS par rapport au modèle) :
  *   { font, font_size, line_height, gap_paragraph, gap_section, margins,
- *     colors:{accent,ink,paper}, background, columns:'swap', lang, date_format, page:'Letter' }
+ *     colors:{accent,ink,paper}, background, columns:'swap', lang, date_format, page:'Letter',
+ *     size_name, size_title, size_contact (tailles de l'en-tête, 1 = d'origine) }
  *
  * API (Studio.design) :
  *   get() / toPayload()      copie des réglages            set(chemin, valeur)  ex. set('colors.accent', '#be123c')
@@ -26,7 +27,7 @@ PHCvStudio.define('design', function (Studio) {
   if (Array.isArray(cfg) || typeof cfg !== 'object') { cfg = {}; }   // PHP encode un tableau vide en [] : on exige un objet
 
   /** Valeurs « d'origine » qu'on ne stocke jamais (comme côté PHP : l'écart seul est conservé). */
-  var NEUTRAL = { font_size: 'm', gap_paragraph: 'm', gap_section: 'm', margins: 'm', columns: 'default', page: 'A4', line_height: 1 };
+  var NEUTRAL = { font_size: 'm', gap_paragraph: 'm', gap_section: 'm', margins: 'm', columns: 'default', page: 'A4', line_height: 1, size_name: 1, size_title: 1, size_contact: 1 };
 
   function parts(path) { return String(path).split('.'); }
 

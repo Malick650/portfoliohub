@@ -115,9 +115,21 @@ PHCvStudio.define('toolbar', function (Studio) {
     add('', 'Police d’origine du modèle', null);
     (opts.fonts || []).forEach(function (f) { add(f.key, f.label, f.stack); });
 
-    var el = U.el('div', { class: 'cv-fontpop' }, [title('Taille de police'), size.el, U.el('div', { class: 'cv-pop-sep' }), title('Police de caractères'), list]);
+    // Tailles de l'en-tête (19/12/2026) : nom et prénom, titre du poste, coordonnées, chacun à part (curseur continu, 1 = d'origine)
+    var hs = opts.headerSizes || {};
+    var heads = [['size_name', 'name', 'Nom et prénom'], ['size_title', 'title', 'Titre du poste'], ['size_contact', 'contact', 'Coordonnées']].map(function (h) {
+      var b = hs[h[1]] || { min: 0.7, max: 2, step: 0.05 };
+      var input = U.el('input', { type: 'range', class: 'cv-range', min: String(b.min), max: String(b.max), step: String(b.step), value: '1', 'aria-label': h[2] });
+      var out = U.el('span', { class: 'cv-range-out' });
+      input.addEventListener('input', function () { var v = parseFloat(input.value); out.textContent = Math.round(v * 100) + ' %'; D.set(h[0], Math.abs(v - 1) < 0.001 ? null : v); });
+      return { key: h[0], input: input, out: out, el: row(h[2], U.el('div', { class: 'cv-range-row' }, [input, out]), function () { D.set(h[0], null); }) };
+    });
+
+    var el = U.el('div', { class: 'cv-fontpop' }, [title('Taille de police'), size.el, U.el('div', { class: 'cv-pop-sep' }),
+      title('Taille de l\'en-tête')].concat(heads.map(function (h) { return h.el; })).concat([U.el('div', { class: 'cv-pop-sep' }), title('Police de caractères'), list]));
     function update() {
       size.set(D.value('font_size') || 'm');
+      heads.forEach(function (h) { var v = D.value(h.key) || 1; h.input.value = String(v); h.out.textContent = Math.round(v * 100) + ' %'; });
       var cur = D.value('font') || '';
       Object.keys(items).forEach(function (k) { items[k].classList.toggle('is-on', k === cur); items[k].setAttribute('aria-selected', k === cur ? 'true' : 'false'); });
     }

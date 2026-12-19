@@ -111,6 +111,7 @@ final class CvStudioBoot
             'fontSizes' => $sizes,
             'spacing' => $spacing,
             'lineHeight' => CvStudioConfig::lineHeight(),
+            'headerSizes' => CvStudioConfig::headerSizes(),
             'palettes' => CvStudioConfig::palettes(),
             'backgrounds' => $backgrounds,
             'languages' => $langs,

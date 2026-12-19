@@ -29,6 +29,12 @@ final class CvStudioConfig
     }
 
     /** @return array{min:float,max:float,step:float} */
+    /** Bornes des tailles de l'en-tête : name | title | contact => {min, max, step}. */
+    public static function headerSizes(): array
+    {
+        return (array) config('cv_studio.header_sizes', []);
+    }
+
     public static function lineHeight(): array
     {
         return (array) config('cv_studio.line_height', ['min' => 0.8, 'max' => 1.4, 'step' => 0.05]);
