@@ -49,7 +49,7 @@ group('Détecteur d\'opportunités — socle, budget, chasses (lot 1, 19/12/2026
         '2026_12_13_000004_ai_modes_site_config', '2026_12_13_000005_job_categories'] as $m) {
         (require $root . '/database/migrations/' . $m . '.php')->up();
     }
-    $migs = glob($root . '/database/migrations/2026_12_15_*.php');
+    $migs = array_merge(glob($root . '/database/migrations/2026_12_15_*.php'), glob($root . '/database/migrations/2026_12_19_*.php'));
     foreach ($migs as $m) {
         (require $m)->up();
     }
@@ -64,6 +64,9 @@ group('Détecteur d\'opportunités — socle, budget, chasses (lot 1, 19/12/2026
     DB::table('api_keys')->delete();
     DB::table('job_offers')->delete();
     $GLOBALS['JOBS_NO_NETWORK'] = true;
+    // aucune résolution DNS réelle en test : toute adresse lue par le détecteur passe par Http::fake()
+    \App\Services\Opportunites\Noyau\LecteurWeb::$resolveur = fn (string $h) => ['93.184.216.34'];
+    config(['opportunites.lecture_delai_ms' => 0]);   // pas d'attente entre deux lectures d'un même site en test
     Reglages::forcer([]);
     Formules::oublier();
 
@@ -231,7 +234,7 @@ group('Détecteur d\'opportunités — socle, budget, chasses (lot 1, 19/12/2026
     $chs = DB::table('chasses')->where('id', $idF)->first();
     foreach (DB::table('jobs')->where('queue', 'opportunites')->get() as $job) {
         $cmd = unserialize(json_decode($job->payload, true)['data']['command']);
-        if ($cmd instanceof \App\Jobs\Opportunites\TacheChercheur && $cmd->chasseId === $idF) {
+        if (($cmd instanceof \App\Jobs\Opportunites\TacheChercheur || $cmd instanceof \App\Jobs\Opportunites\TacheLectures) && $cmd->chasseId === $idF) {
             $cmd->handle();
         }
     }
@@ -239,7 +242,7 @@ group('Détecteur d\'opportunités — socle, budget, chasses (lot 1, 19/12/2026
     ok($chs->statut === 'terminee' && (int) $chs->appels_serp <= 6 && (int) $chs->offres_nouvelles >= 2, 'chasse simulée : terminée, ' . $chs->appels_serp . ' appels (≤ 6), ' . $chs->offres_nouvelles . ' offres nouvelles');
     $gj = DB::table('job_offers')->where('external_id', 'gj-77')->first();
     ok($gj && $gj->lien_source === 'https://carrieres.banque-exemple.bj/offre/77' && $gj->canal === 'google_jobs', 'Google Jobs : lien vers le site de l\'employeur (pas l\'agrégateur), paramètres de suivi retirés');
-    ok(DB::table('job_sites')->where(['domain' => 'carrieres.banque-exemple.bj', 'pays' => 'BJ'])->exists() && ! DB::table('job_sites')->where('domain', 'linkedin.com')->exists(),
+    ok(DB::table('sources')->where(['canal' => 'web', 'identifiant' => 'carrieres.banque-exemple.bj', 'pays' => 'BJ'])->exists() && ! DB::table('sources')->where('identifiant', 'linkedin.com')->exists(),
         'site de l\'employeur ajouté au répertoire du pays ; agrégateur jamais inscrit (correction 4)');
     ok((float) DB::table('formules')->sum('succes') > 60 && DB::table('stats_chercheurs')->where('pays', 'BJ')->exists(), 'apprentissage : succès des formules et rendement des chercheurs mis à jour');
     $etat = Chasse::etat((string) $chs->ulid);

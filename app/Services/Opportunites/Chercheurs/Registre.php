@@ -31,6 +31,10 @@ final class Registre
 
     public static function libelle(string $cle): string
     {
+        if ($cle === 'lectures') {
+            return 'sites d\'emploi du pays';   // lectures gratuites : sites lus directement, ATS, ReliefWeb
+        }
+
         return self::get($cle)?->libelle() ?? 'Internet';
     }
 }

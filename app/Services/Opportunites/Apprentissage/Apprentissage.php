@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Opportunites\Apprentissage;
 
-use App\Services\Opportunites\Chercheurs\SitesWebChercheur;
-use App\Services\Opportunites\Noyau\Texte;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -14,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
  *  - par formule : succès / échecs (Thompson), rendement en moyenne mobile, désactivation si elle ne rapporte rien ;
  *  - par chercheur × pays × service : rendement qui guide le planificateur (ce qu'un utilisateur du Sénégal a fait trouver
  *    profite au suivant au Sénégal) ;
- *  - par site : un domaine n'entre au répertoire que s'il a donné une offre valide, jamais un agrégateur (correction 4).
+ *  - par source : voir Sources\Repertoire (table sources) et Sources\Recolte (sources observées), lot 2.
  */
 final class Apprentissage
 {
@@ -46,19 +44,6 @@ final class Apprentissage
             'succes' => DB::raw('succes + ' . ($succes ? 1 : 0)), 'echecs' => DB::raw('echecs + ' . ($succes ? 0 : 1)),
             'rendement' => round(0.7 * (float) ($st->rendement ?? 0) + 0.3 * ($succes ? 1 : 0), 3), 'maj_le' => now(),
         ]);
-    }
-
-    /** Un domaine qui a donné une offre valide entre au répertoire du pays (candidat, puis actif dès 2 offres). */
-    public static function noterSite(string $url, string $pays): void
-    {
-        $d = Texte::domaine($url);
-        if ($d === '' || SitesWebChercheur::estAgregateur($d) || ! Schema::hasTable('job_sites') || preg_match('/(facebook|linkedin|t\.me|twitter|x\.com|instagram|tiktok|google)/', $d)) {
-            return;
-        }
-        $w = ['domain' => mb_substr($d, 0, 191), 'pays' => $pays];
-        DB::table('job_sites')->insertOrIgnore($w + ['statut' => 'candidat', 'offers' => 0, 'queries' => 0, 'empty_runs' => 0]);
-        DB::table('job_sites')->where($w)->update(['offers' => DB::raw('offers + 1'), 'empty_runs' => 0, 'last_seen' => now()]);
-        DB::table('job_sites')->where($w)->where('statut', 'candidat')->where('offers', '>=', 2)->update(['statut' => 'actif']);
     }
 
     /** Fin de chasse : rien d'externe ; l'historique de la recherche reçoit son nombre de résultats. */

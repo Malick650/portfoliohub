@@ -30,10 +30,11 @@ final class Extracteur
             || preg_match('/(\+\d{3}[\s.\-]?\d{2}(?:[\s.\-]?\d{2}){3,4})/', $tout, $m)) {
             $tel = self::numero($m[1]);
         }
-        $limite = self::dateLimite($tout);
+        // dates données par la source (JSON-LD, ATS, ReliefWeb) d'abord : rien à deviner
+        $limite = self::dateIso((string) ($structure['date_limite'] ?? '')) ?? self::dateLimite($tout);
         $pub = null;
         if (($structure['date'] ?? '') !== '') {
-            $pub = JobSearchEngine::postedDate((string) $structure['date']);
+            $pub = self::dateIso((string) $structure['date']) ?? JobSearchEngine::postedDate((string) $structure['date']);
         }
         $contrat = null;
         $c = Texte::normaliser((string) ($structure['contrat'] ?? '') . ' ' . $titre);
@@ -51,6 +52,16 @@ final class Extracteur
             'email' => $email, 'tel' => $tel, 'whatsapp' => $whatsapp,
             'date_limite' => $limite, 'date_publication' => $pub, 'contrat' => $contrat,
         ];
+    }
+
+    /** Date au format AAAA-MM-JJ (ou date ISO complète) ; null si ce n'en est pas une. */
+    private static function dateIso(string $s): ?string
+    {
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})/', trim($s), $m) || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return null;
+        }
+
+        return $m[1] . '-' . $m[2] . '-' . $m[3];
     }
 
     private static function numero(string $n): ?string

@@ -23,6 +23,32 @@ return [
     'cache_requetes_heures' => 24,
     'historique_max_par_utilisateur' => 200,
 
+    // Lectures gratuites (§ 7.5, § 14.2) : lecture directe des sites, ATS, ReliefWeb, vérification des sources
+    'lecture_directe_max' => 12,         // sources web lues directement par chasse
+    'lecture_offres_par_source' => 8,    // pages d'offres nouvelles lues par source et par chasse
+    'lecture_delai_ms' => 1000,          // délai minimal entre deux lectures d'un même domaine
+    'lecture_timeout_s' => 8,
+    'lecture_taille_max' => 2_000_000,   // 2 Mo au plus par page
+    'lecture_duree_max_s' => 35,         // temps passé par une chasse en lectures gratuites
+    'ats_max_par_chasse' => 5,
+    'reliefweb_appname' => '',          // nom d'application ReliefWeb (obligatoire chez eux, à régler en administration) ; vide = ReliefWeb non lu
+    'reliefweb_url' => 'https://api.reliefweb.int/v2/jobs',
+    'recolte_max_par_chasse' => 200,     // nouvelles sources observées par chasse (§ 7.9.9)
+    'verification_max_par_chasse' => 10,
+    'rejet_jours' => 90,                 // une source rejetée n'est plus récoltée pendant ce délai
+    'reexamen_jours' => 30,              // une source en pause est réessayée après ce délai
+
+    // Jamais récoltés comme sources (§ 7.9.2) : moteurs, encyclopédies, vidéos, magasins d'applications, réseaux sans offres.
+    'hotes_exclus' => [
+        'google.', 'bing.com', 'yahoo.com', 'duckduckgo.com', 'wikipedia.org', 'wikimedia.org', 'youtube.com', 'youtu.be', 'vimeo.com',
+        'dailymotion.com', 'play.google.com', 'apps.apple.com', 'pinterest.', 'reddit.com', 'quora.com', 'amazon.', 'scribd.com',
+        'slideshare.net', 'medium.com', 'serpapi.com', 'bit.ly', 'lnkd.in', 'wa.me', 'goo.gl', 'tinyurl.com', 'whatsapp.com',
+    ],
+    // Pages de liste cherchées gratuitement à la vérification d'une source (§ 7.9.4)
+    'chemins_liste' => ['/emplois', '/offres', '/offres-emploi', '/jobs', '/careers', '/recrutement', '/carrieres', '/stages', '/bourses'],
+    // Mots d'un nom de source spécialisée (§ 7.9.4, § 7.9.5) ; un sous-domaine qui en contient un est gardé entier (§ 7.9.2)
+    'mots_offre' => ['emploi', 'job', 'recrut', 'stage', 'bourse', 'carriere', 'career', 'talent', 'vacanc'],
+
     // Jamais inscrits comme sites de recherche (correction 4) : ce sont des agrégateurs ou des réseaux.
     'agregateurs' => [
         'linkedin.com', 'indeed.com', 'indeed.fr', 'glassdoor.com', 'glassdoor.fr', 'jooble.org', 'talent.com', 'careerjet.com',

@@ -6,14 +6,15 @@ namespace App\Services\Opportunites\Chercheurs;
 
 use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Noyau\Reglages;
+use App\Services\Opportunites\Noyau\Requete;
 use App\Services\Opportunites\Noyau\Texte;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use App\Services\Opportunites\Services\Service;
+use App\Services\Opportunites\Sources\Repertoire;
 
 /**
  * Sites web (§ 7.5) : exploitation des sites qui ont déjà donné des offres dans le pays (site:a OR site:b…),
  * puis découverte de sites nouveaux (sites connus et agrégateurs exclus par -site:).
- * Étape 2 de la spécification : lecture directe gratuite, JSON-LD, ATS, ReliefWeb (modules à venir).
+ * Les lectures gratuites (lecture directe, JSON-LD, ATS, ReliefWeb) sont dans SitesWeb\ et tournent dans TacheLectures.
  */
 final class SitesWebChercheur extends ChercheurGoogle
 {
@@ -48,15 +49,21 @@ final class SitesWebChercheur extends ChercheurGoogle
         return false;
     }
 
-    /** Sites actifs du pays, du plus rentable au moins rentable (6 au plus par requête). @return list<string> */
-    protected function sitesConnus(Contexte $c): array
+    /**
+     * Requête Google selon la formule (§ 7.5 modules 5 et 6, § 7.9.6) :
+     *  - S1 (exploitation) : sites actifs du pays × service, de la famille de la chasse d'abord, 6 par requête ;
+     *  - S1C (exploration) : meilleures candidates de la récolte, 6 sources testées par une seule requête ;
+     *  - S2 / S3 (découverte à l'aveugle) : sources connues et agrégateurs exclus par -site:.
+     */
+    public function requete(object $formule, Contexte $c, Service $s): ?Requete
     {
-        if (! Schema::hasTable('job_sites')) {
-            return [];
-        }
+        $quoi = match (true) {
+            str_ends_with((string) $formule->code, 'C') => 'candidates',
+            str_contains((string) $formule->modele, '{site_or}') => 'actives',
+            default => 'connues',
+        };
+        $q = Formules::remplir((string) $formule->modele, $c, $s, Repertoire::domaines($c, $quoi));
 
-        return DB::table('job_sites')->where('pays', $c->pays)->where('statut', 'actif')
-            ->orderByDesc('offers')->limit(14)->pluck('domain')
-            ->filter(fn ($d) => ! self::estAgregateur((string) $d))->values()->all();
+        return $q === null ? null : Requete::google($this->cle(), $q, $c, (int) $formule->id, (bool) $formule->exploration);
     }
 }

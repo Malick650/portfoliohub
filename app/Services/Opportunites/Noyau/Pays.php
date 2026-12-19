@@ -30,6 +30,25 @@ final class Pays
         'amerique_nord' => ['CA', 'US'],
     ];
 
+    /** Codes ISO 3166 alpha-3 (filtre country.iso3 de ReliefWeb) : Afrique entière et pays où ReliefWeb publie le plus. */
+    private const ISO3 = [
+        'DZ' => 'dza', 'AO' => 'ago', 'BJ' => 'ben', 'BW' => 'bwa', 'BF' => 'bfa', 'BI' => 'bdi', 'CV' => 'cpv', 'CM' => 'cmr',
+        'CF' => 'caf', 'TD' => 'tcd', 'KM' => 'com', 'CG' => 'cog', 'CD' => 'cod', 'CI' => 'civ', 'DJ' => 'dji', 'EG' => 'egy',
+        'GQ' => 'gnq', 'ER' => 'eri', 'SZ' => 'swz', 'ET' => 'eth', 'GA' => 'gab', 'GM' => 'gmb', 'GH' => 'gha', 'GN' => 'gin',
+        'GW' => 'gnb', 'KE' => 'ken', 'LS' => 'lso', 'LR' => 'lbr', 'LY' => 'lby', 'MG' => 'mdg', 'MW' => 'mwi', 'ML' => 'mli',
+        'MR' => 'mrt', 'MU' => 'mus', 'MA' => 'mar', 'MZ' => 'moz', 'NA' => 'nam', 'NE' => 'ner', 'NG' => 'nga', 'RW' => 'rwa',
+        'ST' => 'stp', 'SN' => 'sen', 'SC' => 'syc', 'SL' => 'sle', 'SO' => 'som', 'ZA' => 'zaf', 'SS' => 'ssd', 'SD' => 'sdn',
+        'TZ' => 'tza', 'TG' => 'tgo', 'TN' => 'tun', 'UG' => 'uga', 'ZM' => 'zmb', 'ZW' => 'zwe',
+        'FR' => 'fra', 'BE' => 'bel', 'CH' => 'che', 'CA' => 'can', 'US' => 'usa', 'GB' => 'gbr', 'DE' => 'deu', 'HT' => 'hti',
+        'LB' => 'lbn', 'SY' => 'syr', 'IQ' => 'irq', 'AF' => 'afg', 'YE' => 'yem', 'PS' => 'pse', 'JO' => 'jor', 'UA' => 'ukr',
+        'MM' => 'mmr', 'BD' => 'bgd', 'PK' => 'pak', 'CO' => 'col', 'VE' => 'ven',
+    ];
+
+    public static function iso3(string $code): string
+    {
+        return self::ISO3[strtoupper($code)] ?? '';
+    }
+
     public static function code(?string $saisie, bool $tousPermis = true): string
     {
         return JobSearchEngine::country($saisie, $tousPermis);

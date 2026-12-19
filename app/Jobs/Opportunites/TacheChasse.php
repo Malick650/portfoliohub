@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Tâche de chasse (§ 9.2) : compréhension, plan des requêtes payantes (Thompson), puis une TacheChercheur par chercheur.
+ * Tâche de chasse (§ 9.2) : compréhension, plan des requêtes payantes (Thompson), puis une TacheChercheur par chercheur,
+ * et une TacheLectures pour les lectures gratuites (sites lus directement, ATS, ReliefWeb).
  * Ne garde aucun état en mémoire : tout est en base, n'importe quel serveur peut reprendre la suite.
  */
 final class TacheChasse implements ShouldQueue
@@ -43,12 +44,18 @@ final class TacheChasse implements ShouldQueue
             $c = Comprehension::completer(Contexte::depuisTableau(json_decode((string) $ch->contexte, true) ?: []), $this->chasseId);
             $p = Planificateur::repartir($c, (int) $ch->budget_serp);
             $plan = $p['plan'];
+            // lectures gratuites (sites lus directement, ATS, ReliefWeb) : à chaque chasse, sans toucher au budget payant
+            $lectures = TacheLectures::aFaire($c);
             DB::table('chasses')->where('id', $this->chasseId)->update([
                 'contexte' => json_encode($c->versTableau(), JSON_UNESCAPED_UNICODE),
-                'plan' => json_encode(['requetes' => array_map('count', $plan), 'exploration' => $p['exploration']]),
-                'taches_restantes' => count($plan), 'updated_at' => now(),
+                'plan' => json_encode(['requetes' => array_map('count', $plan), 'exploration' => $p['exploration'], 'lectures' => $lectures]),
+                'taches_restantes' => count($plan) + ($lectures ? 1 : 0), 'updated_at' => now(),
             ]);
-            if ($plan === []) {
+            if ($lectures) {
+                Chasse::canal($this->chasseId, TacheLectures::CLE, false);
+                TacheLectures::dispatch($this->chasseId)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
+            }
+            if ($plan === [] && ! $lectures) {
                 Chasse::terminer($this->chasseId, 'rien_a_faire');
 
                 return;

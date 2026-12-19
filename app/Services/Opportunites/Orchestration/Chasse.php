@@ -130,8 +130,10 @@ final class Chasse
 
     public static function terminer(int $id, string $motif): void
     {
+        // un budget épuisé pendant la chasse reste le motif affiché (« je reprends demain »), même si la chasse finit normalement
+        $avant = (string) DB::table('chasses')->where('id', $id)->value('motif_fin');
         $fait = DB::table('chasses')->where('id', $id)->whereIn('statut', ['attente', 'en_cours'])
-            ->update(['statut' => 'terminee', 'motif_fin' => $motif, 'fin_le' => now(), 'updated_at' => now()]);
+            ->update(['statut' => 'terminee', 'motif_fin' => $avant === 'budget' && $motif === 'fini' ? 'budget' : $motif, 'fin_le' => now(), 'updated_at' => now()]);
         if ($fait === 1) {
             Apprentissage::apresChasse($id);
         }
@@ -157,6 +159,25 @@ final class Chasse
         }
 
         return false;
+    }
+
+    /** Offres trouvées par une tâche : compteurs de la chasse (lus par la page toutes les 3 s). */
+    public static function compter(int $id, int $trouvees): void
+    {
+        $nouvelles = (int) DB::table('chasse_offres')->where('chasse_id', $id)->where('nouvelle', true)->count();
+        DB::table('chasses')->where('id', $id)->update([
+            'offres_trouvees' => DB::raw('offres_trouvees + ' . max(0, $trouvees)), 'offres_nouvelles' => $nouvelles, 'updated_at' => now(),
+        ]);
+    }
+
+    /** Une tâche de la chasse est finie : canal marqué « fouillé » ; la dernière tâche termine la chasse. */
+    public static function finTache(int $id, string $chercheur): void
+    {
+        self::canal($id, $chercheur, true);
+        DB::table('chasses')->where('id', $id)->where('taches_restantes', '>', 0)->update(['taches_restantes' => DB::raw('taches_restantes - 1')]);
+        if ((int) DB::table('chasses')->where('id', $id)->value('taches_restantes') <= 0) {
+            self::terminer($id, 'fini');
+        }
     }
 
     /** Met à jour la liste des canaux en cours / finis (pour « Je cherche sur… »). */

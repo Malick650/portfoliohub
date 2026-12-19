@@ -11,6 +11,7 @@ use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Orchestration\Chasse;
 use App\Services\Opportunites\Pipeline\Pipeline;
 use App\Services\Opportunites\Services\Registre as Services;
+use App\Services\Opportunites\Sources\Recolte;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -42,11 +43,7 @@ final class TacheChercheur implements ShouldQueue
         } catch (\Throwable $e) {
             Log::error('Détecteur : chercheur ' . $this->chercheur . ' (chasse #' . $this->chasseId . ') : ' . $e->getMessage());
         } finally {
-            Chasse::canal($this->chasseId, $this->chercheur, true);
-            DB::table('chasses')->where('id', $this->chasseId)->where('taches_restantes', '>', 0)->update(['taches_restantes' => DB::raw('taches_restantes - 1')]);
-            if ((int) DB::table('chasses')->where('id', $this->chasseId)->value('taches_restantes') <= 0) {
-                Chasse::terminer($this->chasseId, 'fini');
-            }
+            Chasse::finTache($this->chasseId, $this->chercheur);
         }
     }
 
@@ -59,6 +56,19 @@ final class TacheChercheur implements ShouldQueue
         }
         $c = Contexte::depuisTableau(json_decode((string) $ch->contexte, true) ?: []);
         $service = Services::get($c->service);
+        $aVerifier = [];
+        try {
+            $this->formules($chercheur, $c, $service, $ch, $aVerifier);
+        } finally {
+            // sources revenues avec un signal : vérifiées gratuitement, 10 au plus par chasse (§ 7.9.4)
+            foreach (array_chunk(Recolte::reserverVerifications($aVerifier, $this->chasseId), 5) as $lot) {
+                TacheVerificationSources::dispatch($this->chasseId, $lot)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
+            }
+        }
+    }
+
+    private function formules(\App\Services\Opportunites\Chercheurs\Chercheur $chercheur, Contexte $c, \App\Services\Opportunites\Services\Service $service, object $ch, array &$aVerifier): void
+    {
         foreach ($this->formules as $fid) {
             if (Chasse::doitSArreter($this->chasseId)) {
                 return;
@@ -70,7 +80,8 @@ final class TacheChercheur implements ShouldQueue
             }
             $rep = SerpApiClient::chercher($req, $this->chasseId, $ch->user_id ? (int) $ch->user_id : null);
             if ($rep['erreur'] === 'budget') {
-                Chasse::terminer($this->chasseId, 'budget');
+                // budget payant épuisé : ce chercheur s'arrête, les lectures gratuites de la chasse continuent
+                DB::table('chasses')->where('id', $this->chasseId)->whereIn('statut', ['attente', 'en_cours'])->update(['motif_fin' => 'budget']);
 
                 return;
             }
@@ -78,11 +89,17 @@ final class TacheChercheur implements ShouldQueue
                 continue;
             }
             $resultats = $chercheur->interpreter($rep['reponse'], $req);
+            if (method_exists($chercheur, 'apresReponse')) {
+                $chercheur->apresReponse($rep['reponse'], $c);   // ex. Google Jobs : page suivante gardée pour le palier suivant
+            }
+            // récolte des sources vues dans la réponse (déjà payée ou lue dans le cache) : aucun appel de plus (§ 7.9)
+            $aVerifier = array_merge($aVerifier, Recolte::depuisReponse($rep['reponse'], (string) ($req->params['engine'] ?? 'google'), $c, $this->chasseId));
             $valides = 0;
             $bonnes = 0;
             $trouvees = 0;
             foreach ($resultats as $r) {
                 $p = Pipeline::traiter($r, $c, $this->chasseId);
+                Recolte::offre($r->url, $c, $p['valide'], $p['motif'] === 'arnaque' ? 100 : 0);
                 if (! $p['valide']) {
                     continue;
                 }
@@ -91,14 +108,8 @@ final class TacheChercheur implements ShouldQueue
                 if ($p['nouvelle'] && $p['note'] >= 60) {
                     $bonnes++;
                 }
-                if ($p['nouvelle']) {
-                    Apprentissage::noterSite($r->url, $c->pays);
-                }
             }
-            $nouvelles = (int) DB::table('chasse_offres')->where('chasse_id', $this->chasseId)->where('nouvelle', true)->count();
-            DB::table('chasses')->where('id', $this->chasseId)->update([
-                'offres_trouvees' => DB::raw('offres_trouvees + ' . $trouvees), 'offres_nouvelles' => $nouvelles, 'updated_at' => now(),
-            ]);
+            Chasse::compter($this->chasseId, $trouvees);
             if (! $rep['cache']) {
                 Apprentissage::apresAppel($req->formuleId, $this->chercheur, $c->pays, $c->service, count($resultats), $valides, $bonnes);
             }

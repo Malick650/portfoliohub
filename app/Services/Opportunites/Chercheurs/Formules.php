@@ -46,6 +46,9 @@ final class Formules
         ['tiktok', 'emploi', 'T1', 'site:tiktok.com ({declencheurs_or}) "{pays_nom}" {metier}', true],
 
         ['sites_web', 'emploi', 'S1', '({site_or}) {metier} {ville_ou_pays}', false],
+        ['sites_web', 'emploi', 'S1C', '({site_or}) {metier} {ville_ou_pays}', true],
+        ['sites_web', 'stage', 'S1C', '({site_or}) stage {metier}', true],
+        ['sites_web', 'bourse', 'S1C', '({site_or}) bourse {metier}', true],
         ['sites_web', 'emploi', 'S2', '{metier} ({declencheurs_or}) "{pays_nom}" {exclusions}', true],
         ['sites_web', 'stage', 'S1', '({site_or}) stage {metier}', false],
         ['sites_web', 'stage', 'S2', '{metier} ("offre de stage" OR "stage académique") "{pays_nom}" {exclusions}', true],
@@ -87,8 +90,8 @@ final class Formules
         if (str_contains($modele, '{site_or}') && $sitesConnus === []) {
             return null;
         }
-        $exclus = array_unique(array_merge(array_slice($sitesConnus, 0, 8), array_slice((array) Reglages::get('agregateurs', []), 0, 8)));
-        $exclus = array_slice($exclus, 0, 8);
+        // découverte : 8 sources connues au plus et les 4 premiers agrégateurs (requête sous la limite de 32 mots de Google)
+        $exclus = array_values(array_unique(array_merge(array_slice($sitesConnus, 0, 8), array_slice((array) Reglages::get('agregateurs', []), 0, 4))));
         $ville = $c->villeDuPalier();
         $q = strtr($modele, [
             '{declencheurs_or}' => $s->declencheursOr($c->langue),
