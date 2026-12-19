@@ -131,6 +131,10 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/opportunites/plus', [User\OpportunitesController::class, 'plus'])->middleware('throttle:6,1');
     Route::get('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'historique'])->middleware('throttle:30,1');
     Route::delete('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'viderHistorique'])->middleware('throttle:10,1');
+    Route::get('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'profil'])->middleware('throttle:30,1');
+    Route::put('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'modifierProfil'])->middleware('throttle:20,1');
+    Route::delete('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'viderProfil'])->middleware('throttle:10,1');
+    Route::post('/api/utilisateur/opportunites/suggestion/masquer', [User\OpportunitesController::class, 'masquerSuggestion'])->middleware('throttle:20,1');
     Route::post('/api/utilisateur/lettres/ai/rewrite', [User\LetterApiController::class, 'rewrite'])->middleware(['throttle:30,10', \App\Http\Middleware\LimitRequestSize::class.':32']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
     Route::post('/api/utilisateur/lettres/cv-import', [User\LetterApiController::class, 'cvImport'])->middleware(['throttle:10,1', \App\Http\Middleware\LimitRequestSize::class.':6144']);

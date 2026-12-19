@@ -7,6 +7,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Services\Jobs\JobSearchEngine;
 use App\Services\Opportunites\Apprentissage\Historique;
+use App\Services\Opportunites\Apprentissage\ProfilRecherche;
 use App\Services\Opportunites\Noyau\Reglages;
 use App\Services\Opportunites\Orchestration\Chasse;
 use App\Services\Opportunites\Recherche\Lancement;
@@ -22,6 +23,10 @@ use Illuminate\Support\Facades\DB;
  *  POST   /api/utilisateur/opportunites/plus                   « Chercher plus loin » : palier suivant de la même recherche
  *  GET    /api/utilisateur/opportunites/historique             recherches récentes de l'utilisateur
  *  DELETE /api/utilisateur/opportunites/historique             vider l'historique
+ *  GET    /api/utilisateur/opportunites/profil                 « Ce que je cherche » (métiers, villes, compétences, services, canaux)
+ *  PUT    /api/utilisateur/opportunites/profil                 corriger le profil
+ *  DELETE /api/utilisateur/opportunites/profil                 vider le profil
+ *  POST   /api/utilisateur/opportunites/suggestion/masquer     ne plus montrer une suggestion
  */
 final class OpportunitesController extends Controller
 {
@@ -43,6 +48,7 @@ final class OpportunitesController extends Controller
         $palier = min(max(1, Reglages::entier('paliers_max')), max(1, $avant) + 1);
         $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, $palier);
         DB::table('actions_journal')->insert(['user_id' => $uid, 'chasse_id' => null, 'type' => 'relance', 'created_at' => now()]);   // signal d'insatisfaction
+        ProfilRecherche::relance($uid);   // § 11 : canaux des offres montrées sans clic −0,1
         if ($q !== '') {
             Historique::enregistrer($uid, $q, $pays, $cat, $lieu, 0, null, $palier);
         }
@@ -59,6 +65,48 @@ final class OpportunitesController extends Controller
     public function viderHistorique(Request $request): JsonResponse
     {
         return response()->json(['success' => true, 'supprimees' => Historique::vider((int) $request->user()->id)]);
+    }
+
+    public function profil(Request $request): JsonResponse
+    {
+        $p = ProfilRecherche::charger((int) $request->user()->id);
+
+        return $p === null ? self::sansProfil() : response()->json(['success' => true, 'profil' => ProfilRecherche::pourAffichage($p)])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function modifierProfil(Request $request): JsonResponse
+    {
+        $d = [];
+        foreach (['metiers', 'competences', 'villes', 'services', 'canaux', 'pays_ouverts'] as $k) {
+            if ($request->has($k)) {
+                $d[$k] = array_values(array_filter((array) $request->input($k), 'is_string'));
+            }
+        }
+        foreach (['pays', 'niveau'] as $k) {
+            if ($request->has($k)) {
+                $d[$k] = (string) $request->input($k);
+            }
+        }
+        $p = ProfilRecherche::modifier((int) $request->user()->id, $d);
+
+        return $p === null ? self::sansProfil() : response()->json(['success' => true, 'profil' => ProfilRecherche::pourAffichage($p), 'message' => 'Profil enregistré.']);
+    }
+
+    public function viderProfil(Request $request): JsonResponse
+    {
+        return ProfilRecherche::vider((int) $request->user()->id) ? response()->json(['success' => true, 'message' => 'Profil vidé.']) : self::sansProfil();
+    }
+
+    public function masquerSuggestion(Request $request): JsonResponse
+    {
+        ProfilRecherche::masquerSuggestion((int) $request->user()->id, (string) $request->input('cle', ''));
+
+        return response()->json(['success' => true]);
+    }
+
+    private static function sansProfil(): JsonResponse
+    {
+        return response()->json(['success' => false, 'erreur' => 'compte', 'message' => 'Crée ton compte pour que la plateforme retienne ce que tu cherches.'], 403);
     }
 
     /** @return array{0:string,1:string,2:string,3:string} */

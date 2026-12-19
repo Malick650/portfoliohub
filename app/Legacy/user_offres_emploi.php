@@ -62,6 +62,10 @@ try {
     $ojDefaultQ = (string) (reset($ojProfil['titres']) ?: '');
     $ojDefaultPays = $ojProfil['pays'] ?? (\App\Services\Jobs\JobSearchEngine::visitorCountry(request()) ?? 'ALL');
     $ojHasProfil = (bool) ($ojProfil['titres'] || $ojProfil['competences']);
+    if (!$ojHasProfil) {   // profil de recherche (« Ce que je cherche », recherches, actions) : « Pour vous » s'ouvre aussi
+        $ojPr = \App\Services\Opportunites\Apprentissage\ProfilRecherche::charger((int) $userId);
+        $ojHasProfil = $ojPr !== null && count(array_filter($ojPr['poids']['metiers'], fn ($v) => $v['p'] >= 0.5)) > 0;
+    }
 } catch (Exception $e) {
     $loadError = 'Impossible de charger les offres pour le moment.';
     if (!isset($dynamicAppName)) $dynamicAppName = APP_NAME;
@@ -483,6 +487,23 @@ html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
 .js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
 .js-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:.82rem;color:#6b7280}.js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:999px;background:#fff;font:inherit;color:#1f2430;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.js-recent button:hover{border-color:#1f4fff;color:#1f4fff}.js-recent .js-recent-x{border:0;background:transparent;color:#6b7280;text-decoration:underline}
 html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3a3f4b;color:inherit}
+/* « Ce que je cherche » (profil de recherche modifiable), « Nouveau depuis ta dernière visite », suggestion (lot 5) */
+.js-tabs .js-tab-pr{margin-left:auto;font-weight:500}
+.js-pr{border:1px solid var(--border-card,#e5e7eb);border-radius:12px;padding:14px 16px;margin:0 0 14px;background:var(--bg-card,#fff)}
+.js-pr h3{margin:0 0 4px;font-size:.95rem;font-weight:600}.js-pr>p{margin:0 0 10px;font-size:.82rem;color:#6b7280}
+.js-pr-l{margin:0 0 10px}.js-pr-l>span{display:block;font-size:.8rem;font-weight:600;margin:0 0 5px}
+.js-pr-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.js-pr-c b{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 10px;border-radius:999px;background:#eef2ff;color:#1f2a5a;font-size:.8rem;font-weight:500}
+.js-pr-c b button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:.95rem;line-height:1;padding:0 2px}
+.js-pr-c input[type=text]{border:1px solid #e3e3ea;border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;min-width:150px;background:transparent;color:inherit}
+.js-pr-c label{font-size:.82rem;display:inline-flex;gap:4px;align-items:center}
+.js-pr-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.js-pr-a button{padding:7px 14px;border-radius:8px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;border:1px solid #1f4fff;background:#1f4fff;color:#fff}
+.js-pr-a button.js-pr-v{background:transparent;color:#6b7280;border-color:#e3e3ea}.js-pr-m{font-size:.8rem;color:#16a34a;align-self:center}
+.js-nouv,.js-sug{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:.84rem}
+.js-pr[hidden],.js-nouv[hidden],.js-sug[hidden]{display:none}
+.js-nouv{background:#ecfdf5;color:#065f46}.js-sug{background:#f5f7ff;color:#1f2a5a}.js-sug button{margin-left:auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
+html[data-theme="dark"] .js-pr{background:transparent;border-color:#3a3f4b}html[data-theme="dark"] .js-pr-c b{background:#26304d;color:#dbe3ff}
+html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-theme="dark"] .js-sug{background:#1d2440;color:#dbe3ff}
 .js-invite{margin:0 0 10px;padding:10px 12px;border:1px solid #dbe3ff;border-radius:8px;background:#f5f7ff;font-size:.86rem;color:#1f2430}.js-invite a{color:#1f4fff;font-weight:600}html[data-theme="dark"] .js-invite{background:transparent;border-color:#3a3f4b;color:inherit}
 .js-fouille{margin:8px 0 0;font-size:.84rem;color:#6b7280}
 .js-status{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.84rem;color:#6b7280;min-height:1px}
@@ -609,7 +630,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         </form>
         <div class="js-recent" id="jsRecent" hidden></div>
         <?php if ($ojGuest): ?><p class="js-invite">Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
-        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button></div>
+        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Toutes les offres</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button><?php if (!$ojGuest): ?><button type="button" class="js-tab-pr" id="jsTabPr" aria-expanded="false" aria-controls="jsPr">Ce que je cherche</button><?php endif; ?></div>
+        <?php if (!$ojGuest): ?><div class="js-pr" id="jsPr" hidden></div><?php endif; ?>
+        <div class="js-nouv" id="jsNouv" hidden></div><div class="js-sug" id="jsSug" hidden></div>
         <div class="js-filters">
             <label class="js-chip" title="Pays de la recherche">
                 <svg viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 011-1h11l-1.5 4L16 11H5"/></svg>
@@ -954,19 +977,90 @@ function refreshNotifBadge(){
   more.addEventListener('click', function () { load(S.page + 1); });
   // « Recommandées pour vous » (modèle simoon-cv) : offres qui correspondent aux métiers et à la ville de vos CV
   var tabAll = document.getElementById('jsTabAll'), tabReco = document.getElementById('jsTabReco');
-  function tabs(reco) { S.recoMode = reco; tabAll.classList.toggle('on', !reco); tabReco.classList.toggle('on', reco); tabAll.setAttribute('aria-selected', String(!reco)); tabReco.setAttribute('aria-selected', String(reco)); }
+  function tabs(reco) { S.recoMode = reco; tabAll.classList.toggle('on', !reco); tabReco.classList.toggle('on', reco); tabAll.setAttribute('aria-selected', String(!reco)); tabReco.setAttribute('aria-selected', String(reco));
+    if (!reco) { ['jsNouv', 'jsSug'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.hidden = true; } }); } }
   function reco(collected) {
     var my = ++S.seq; tabs(true); S.savedMode = false; savedBtn.classList.remove('on'); savedBtn.setAttribute('aria-pressed', 'false');
     if (!collected) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div>'; }
     return fetch(API + 'recommandees?pays=' + encodeURIComponent(paysIn.value), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       if (my !== S.seq) { return; }
       S.offers = d.offers || []; S.total = S.offers.length; status.textContent = '';
+      bandeaux(d);
       if (!(d.titres || []).length && !(d.competences || []).length) { list.innerHTML = '<div class="js-empty">Créez un CV ou un portfolio (poste visé, compétences) : les offres qui correspondent à votre profil et à votre ville apparaîtront ici. En attendant, ouvrez « Toutes les offres ».</div>'; more.hidden = true; return; }
       render();
       if (!collected && (d.stale || []).length) {   // métier jamais cherché récemment : collecte en arrière-plan, puis mise à jour
         collect(d.stale[0]);
       }
     }).catch(function () { if (my === S.seq) { list.innerHTML = '<div class="js-empty">Impossible de charger les offres. Vérifiez votre connexion.</div>'; } });
+  }
+  // « Nouveau depuis ta dernière visite » et une suggestion à la fois pour compléter le profil (§ 9 ter) ; rien d'alarmant
+  var nouvEl = document.getElementById('jsNouv'), sugEl = document.getElementById('jsSug');
+  function bandeaux(d) {
+    var n = (d && d.nouvelles) || 0;
+    nouvEl.hidden = !(S.recoMode && n > 0);
+    nouvEl.textContent = n > 0 ? 'Nouveau depuis ta dernière visite : ' + n + ' offre' + (n > 1 ? 's' : '') + '.' : '';
+    var s = d && d.suggestion;
+    sugEl.hidden = !(S.recoMode && s);
+    sugEl.innerHTML = s ? '<span>' + esc(s.texte) + '</span><button type="button" data-sug="' + esc(s.cle) + '">Ne plus afficher</button>' : '';
+  }
+  sugEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sug]'); if (!b) { return; }
+    sugEl.hidden = true; postJson(OPP + 'suggestion/masquer', { cle: b.getAttribute('data-sug') }).catch(function () {});
+  });
+  // « Ce que je cherche » : profil de recherche visible et modifiable (§ 11), sans rechargement de la page
+  var prBtn = document.getElementById('jsTabPr'), prEl = document.getElementById('jsPr'), PR = null;
+  var PR_AXES = [['metiers', 'Métiers', 'Ajouter un métier'], ['villes', 'Villes', 'Ajouter une ville'], ['competences', 'Compétences', 'Ajouter une compétence']];
+  function prPeindre(msg) {
+    var h = '<h3>Ce que je cherche</h3><p>La plateforme choisit et classe les offres d’après ce profil. Il se met à jour avec tes CV, tes recherches et les offres que tu ouvres, sauvegardes ou masques.</p>';
+    PR_AXES.forEach(function (a) {
+      h += '<div class="js-pr-l"><span>' + a[1] + '</span><div class="js-pr-c">' + (PR[a[0]] || []).map(function (x, i) {
+        return '<b>' + esc(x.libelle) + '<button type="button" data-prx="' + a[0] + '" data-pri="' + i + '" aria-label="Retirer ' + esc(x.libelle) + '">×</button></b>';
+      }).join('') + '<input type="text" maxlength="60" data-pra="' + a[0] + '" placeholder="' + a[2] + '"></div></div>';
+    });
+    var sv = (PR.services || []).map(function (x) { return x.libelle; });
+    h += '<div class="js-pr-l"><span>Je cherche</span><div class="js-pr-c">' + [['emploi', 'Emploi'], ['stage', 'Stage'], ['bourse', 'Bourse']].map(function (s) {
+      return '<label><input type="checkbox" data-prs="' + s[0] + '"' + (sv.indexOf(s[0]) >= 0 ? ' checked' : '') + '> ' + s[1] + '</label>';
+    }).join('') + '</div></div>';
+    h += '<div class="js-pr-a"><button type="button" data-prok>Enregistrer</button><button type="button" class="js-pr-v" data-prvide>Vider mon profil</button>' + (msg ? '<span class="js-pr-m">' + esc(msg) + '</span>' : '') + '</div>';
+    prEl.innerHTML = h;
+  }
+  function prAjouterSaisies() {
+    prEl.querySelectorAll('[data-pra]').forEach(function (inp) {
+      var v = inp.value.trim(), axe = inp.getAttribute('data-pra');
+      if (v && !(PR[axe] || []).some(function (x) { return x.libelle.toLowerCase() === v.toLowerCase(); })) { (PR[axe] = PR[axe] || []).push({ libelle: v, poids: 1 }); }
+    });
+  }
+  function prCharger() {
+    return fetch(OPP + 'profil', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.success) { PR = d.profil; prPeindre(''); } else { prEl.innerHTML = '<p>' + esc((d && d.message) || 'Profil indisponible.') + '</p>'; }
+    });
+  }
+  if (prBtn && prEl) {
+    prBtn.addEventListener('click', function () {
+      var ouvrir = prEl.hidden; prEl.hidden = !ouvrir; prBtn.setAttribute('aria-expanded', String(ouvrir)); prBtn.classList.toggle('on', ouvrir);
+      if (ouvrir) { prEl.innerHTML = '<div class="js-skel"></div>'; prCharger().catch(function () { prEl.innerHTML = '<p>Impossible de charger le profil.</p>'; }); }
+    });
+    prEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.hasAttribute('data-pra')) { e.preventDefault(); prAjouterSaisies(); prPeindre(''); var n = prEl.querySelector('[data-pra="' + e.target.getAttribute('data-pra') + '"]'); if (n) { n.focus(); } }
+    });
+    prEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !PR) { return; }
+      if (b.hasAttribute('data-prx')) { prAjouterSaisies(); PR[b.getAttribute('data-prx')].splice(+b.getAttribute('data-pri'), 1); prPeindre(''); return; }
+      if (b.hasAttribute('data-prok')) {
+        prAjouterSaisies();
+        var corps = { services: [] };
+        PR_AXES.forEach(function (a) { corps[a[0]] = (PR[a[0]] || []).map(function (x) { return x.libelle; }); });
+        prEl.querySelectorAll('[data-prs]').forEach(function (c) { if (c.checked) { corps.services.push(c.getAttribute('data-prs')); } });
+        b.disabled = true;
+        fetch(OPP + 'profil', { method: 'PUT', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(corps) })
+          .then(function (r) { return r.json(); }).then(function (d) { if (d && d.success) { PR = d.profil; prPeindre('Profil enregistré.'); if (S.recoMode) { reco(true); } } else { b.disabled = false; } })
+          .catch(function () { b.disabled = false; });
+        return;
+      }
+      if (b.hasAttribute('data-prvide')) {
+        fetch(OPP + 'profil', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { return prCharger(); }).then(function () { prPeindre('Profil vidé : il repart de tes CV.'); if (S.recoMode) { reco(true); } });
+      }
+    });
   }
   tabReco.addEventListener('click', function () { reco(false); });
   tabAll.addEventListener('click', function () { tabs(false); run(); });

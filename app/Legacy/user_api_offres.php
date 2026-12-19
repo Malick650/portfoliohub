@@ -44,6 +44,9 @@ try {
             $pdo->prepare("INSERT INTO job_user_actions (user_id, offer_id, statut, derniere_action) VALUES (?,?,?,NOW())
                            ON DUPLICATE KEY UPDATE statut = VALUES(statut), derniere_action = NOW()")
                 ->execute([$userId, $offerId, $new]);
+            try {   // profil de recherche et rendement de la source (§ 11)
+                if ($new !== null) { \App\Services\Opportunites\Apprentissage\ProfilRecherche::action((int) $userId, (int) $offerId, $new === 'enregistre' ? 'sauvegarde' : 'masque'); }
+            } catch (\Throwable $e) {}
             $msg = $new === 'enregistre' ? 'Offre enregistrée.' : ($new === 'ignore' ? 'Offre masquée de ta liste.' : 'Offre remise dans ta liste.');
             uOut(true, $msg, ['statut' => $new]);
         }
@@ -51,6 +54,7 @@ try {
             $pdo->prepare("INSERT INTO job_user_actions (user_id, offer_id, statut, nb_clics, derniere_action) VALUES (?,?,NULL,1,NOW())
                            ON DUPLICATE KEY UPDATE nb_clics = nb_clics + 1, derniere_action = NOW()")
                 ->execute([$userId, $offerId]);
+            try { \App\Services\Opportunites\Apprentissage\ProfilRecherche::action((int) $userId, (int) $offerId, 'clic'); } catch (\Throwable $e) {}
             uOut(true, 'OK', ['lien' => $offer['lien_source']]);
         }
         default:

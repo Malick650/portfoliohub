@@ -564,6 +564,25 @@ class JobSearchEngine
                 $cherches[self::norm($h['libelle'])] = $h['libelle'];
             }
         }
+        // Profil de recherche (§ 11) : métiers ajoutés dans « Ce que je cherche » ou appris des actions (poids ≥ 0,5)
+        $profil = \App\Services\Opportunites\Apprentissage\ProfilRecherche::charger($userId);
+        if ($profil !== null) {
+            $appris = $profil['poids']['metiers'];
+            uasort($appris, fn ($a, $b) => $b['p'] <=> $a['p']);
+            foreach ($appris as $v) {
+                $k = self::norm($v['l']);
+                if ($v['p'] >= 0.5 && ! isset($titres[$k]) && ! isset($cherches[$k]) && count($cherches) < 5) {
+                    $cherches[$k] = $v['l'];
+                }
+            }
+            // métiers des CV retirés par l'utilisateur dans « Ce que je cherche », ou tombés à 0 : plus proposés
+            foreach ($titres as $k => $t) {
+                $kn = \App\Services\Opportunites\Noyau\Texte::normaliser($t);
+                if (isset($profil['poids']['metiers'][$kn]) ? $profil['poids']['metiers'][$kn]['p'] <= 0 : $profil['modifie']) {
+                    unset($titres[$k]);
+                }
+            }
+        }
         if (! $titres && ! $competences && ! $cherches) {
             return ['offers' => [], 'titres' => [], 'competences' => [], 'stale' => []];
         }

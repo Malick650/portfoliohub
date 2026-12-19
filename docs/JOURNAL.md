@@ -20,6 +20,21 @@
 
 ---
 
+## 19/12/2026 — Détecteur d'opportunités, lot 5 : profil de recherche, classement personnel, « Ce que je cherche »
+
+- **Demande** : « Lance le lot 5 » (étape 5 du plan § 15.2 de la spécification : apprentissage et profil, classement personnel, nouvelle interface ; terminée quand les tests d'acceptation 14 et 17 passent).
+- **Changements** :
+  - **profil de recherche** (§ 11, `Apprentissage/ProfilRecherche`) : part des CV et portfolios (poids 1, recalculé quand un CV change sans effacer ce qui a été appris) ; chaque action sur une offre ajuste les poids de son métier, de ses compétences, de sa ville, de son service, de son canal, de son entreprise et de sa source (vue +0,05, clic +0,1, sauvegarde +0,3, candidature +0,5, masquée −0,3, signalée −0,5 ; bornés de 0 à 3 ; × 0,98 chaque semaine dans `opportunites:apprendre`) ; une recherche tapée ajoute son métier au poids 0,5 ; « Chercher plus loin » baisse de 0,1 les canaux des offres montrées sans clic. Jamais pour un compte visiteur ;
+  - les clics, sauvegardes et candidatures augmentent le rendement de la source de l'offre (+0,02 / +0,05 / +0,1), un signalement retire 10 points de fiabilité ;
+  - **classement personnel** (§ 10 quater, `Classement/ClassementPersonnel`) appliqué à « Pour vous » : note recalculée avec le profil, affinité apprise, popularité corrigée (rang centile), nouveauté pour l'utilisateur, échéance, pénalités (à vérifier, entreprise d'une offre masquée, déjà montrée dans une série de relances) ; diversité des 30 premières places (3 offres au plus par entreprise et 5 par source dans les 20 premières), une place sur dix pour un canal jamais vu ; raisons affichées en phrases fixes (« Correspond à ton métier : … », « À … », « Date limite dans … jours »…) ; les 30 premières offres montrées sont enregistrées dans la nouvelle table `impressions` avec les composantes du score ;
+  - **page des offres** : bouton « Ce que je cherche » (métiers, villes, compétences, services modifiables ; « Vider mon profil »), bandeau « Nouveau depuis ta dernière visite : N offres », une suggestion à la fois pour compléter le profil, masquable définitivement ; « Pour vous » s'ouvre aussi quand le profil a un métier sans CV ; tout sans rechargement (D-009) ;
+  - routes `GET/PUT/DELETE /api/utilisateur/opportunites/profil`, `POST /api/utilisateur/opportunites/suggestion/masquer`.
+- **Fichiers** : créés : `app/Services/Opportunites/Apprentissage/ProfilRecherche.php`, `app/Services/Opportunites/Classement/ClassementPersonnel.php`, `database/migrations/2026_12_19_000003_opportunites_profil.php`, `tests/cv-studio/opportunites_profil.php` ; modifiés : `app/Http/Controllers/User/JobSearchController.php`, `app/Http/Controllers/User/OpportunitesController.php`, `app/Services/Jobs/JobSearchEngine.php`, `app/Legacy/user_api_offres.php`, `app/Legacy/user_offres_emploi.php`, `app/Console/Commands/OpportunitesApprendre.php`, `routes/web.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-045 créée.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP **1730 / 0** (33 nouveaux tests du lot 5, dont les tests d'acceptation 14 et 17), JS 10/10. Site local (base `portfoliohub_local`) : profil enregistré depuis « Ce que je cherche » (métier, ville), « Pour vous » classé avec raisons et suggestion, sauvegarde d'une offre → poids de la ville +0,3 ; aucun appel externe.
+- **Documentation mise à jour** : DECISIONS (D-045), ARCHITECTURE (§ 13), ETAT_ACTUEL (fonctionnalités, tests).
+- **Reste à faire / points d'attention** : le référentiel des intitulés et les tendances (§ 10 ter : tables `intitules`, `tendances`, « Métiers qui recrutent ») ne sont pas faits : la composante tendance du classement vaut 0 et l'affinité utilise le service à la place de la famille. Pas encore d'onglets « Mes recherches » (recherches sauvegardées) ni d'étapes de candidature : ils viennent avec les alertes (étape 6). La recherche tapée garde son ordre actuel (seul « Pour vous » est classé pour la personne).
+
 ## 19/12/2026 — Détecteur d'opportunités, lot 4 : Telegram lu gratuitement, X / Instagram / TikTok, éclaireur IA
 
 - **Demande** : « Lance le lot 4 » (étape 4 du plan § 15.2 de la spécification : Telegram, autres réseaux, éclaireur ; terminée quand le test d'acceptation 10 passe).
