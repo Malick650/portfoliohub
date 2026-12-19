@@ -160,12 +160,13 @@
     if (!grid || !old) { return; }
     var url = old.querySelector('.preview-url-bar');
     pane = doc.createElement('aside'); pane.className = 'pfs-pane'; pane.setAttribute('aria-label', 'Aperçu en direct du portfolio');
-    pane.innerHTML = '<div class="pfs-pane-h"><span class="pfs-live" aria-hidden="true"></span><b>Aperçu en direct</b><span class="pfs-pane-s">le site tel qu’il sera publié</span>'
+    pane.innerHTML = '<div class="pfs-pane-h"><b>Aperçu en direct</b><span class="pfs-pane-s">le site tel qu’il sera publié</span>'
       + '<span class="pfs-dev" role="group" aria-label="Taille de l’écran"><button type="button" data-pfs-dev="desktop" aria-pressed="true">Ordinateur</button><button type="button" data-pfs-dev="mobile" aria-pressed="false">Téléphone</button></span>'
       + '<button type="button" class="pfs-btn pfs-full" aria-label="Ouvrir l’aperçu en grand" title="Ouvrir en grand"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button></div>'
       + '<div class="pfs-stage"><div class="pfs-empty" id="pfsEmpty" hidden><p>Choisissez un modèle dans le formulaire pour voir votre site ici, en direct.</p></div>'
       + '<iframe name="pfsFrame" id="pfsFrame" title="Aperçu du portfolio" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div>';
-    if (url) { pane.appendChild(url); }
+    if (url) { url.classList.add('pfs-url'); }
+    buildModels(pane);
     old.replaceWith(pane);
     frame = pane.querySelector('iframe'); holder = pane.querySelector('.pfs-stage');
     frame.addEventListener('load', function () {
@@ -194,6 +195,75 @@
     if (sel) { new MutationObserver(function () { planifier(200); }).observe(sel, { attributes: true, attributeFilter: ['value'] }); }
     setInterval(function () { if (slugDuModele() && (lastSent.split('|')[0] !== slugDuModele())) { planifier(200); } }, 1500);
     planifier(300);
+  }
+
+  /* ───────────── 3. modèles sous l'aperçu, comme le CV (studio.toolbar.js) ───────────── */
+  // Les vignettes viennent des .template-item du formulaire (même rendu, mêmes données) ; la partie « Choisir un modèle »
+  // du formulaire est masquée quand l'aperçu est à côté. Un modèle de l'abonnement s'applique tout de suite (aperçu relancé) ;
+  // un modèle verrouillé passe par l'ancienne action (fenêtre d'aperçu du modèle / abonnement supérieur).
+  function buildModels(pane) {
+    var grid = doc.getElementById('templateGrid');
+    if (!grid) { return; }
+    var bar = doc.createElement('div'); bar.className = 'pfs-bar';
+    var btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'pfs-models-btn'; btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Modèles</span>';
+    var nom = doc.createElement('span'); nom.className = 'pfs-models-cur';
+    var pop = doc.createElement('div'); pop.className = 'pfs-models'; pop.hidden = true;
+    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Choisissez un modèle : l’aperçu change tout de suite.</span></div>';
+    var alerte = doc.getElementById('templateChangeAlert');
+    if (alerte) { pop.appendChild(alerte); }
+    var list = doc.createElement('div'); list.className = 'pfs-models-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Modèles de portfolio');
+    pop.appendChild(list);
+    function courant() {
+      var sel = grid.querySelector('.template-item.selected'), d = {};
+      try { d = sel ? JSON.parse(sel.dataset.tpl || '{}') : {}; } catch (e) { d = {}; }
+      nom.textContent = d.name ? 'Modèle : ' + d.name : 'Aucun modèle choisi';
+      // coche et étiquette « Sél. » : sur le modèle choisi seulement (mêmes éléments que la page, voir confirmTemplateChoice)
+      [grid, list].forEach(function (zone) {
+        zone.querySelectorAll('.template-item').forEach(function (c) {
+          var on = zone === grid ? c === sel : c.dataset.for === (sel && sel.id);
+          c.classList.toggle('selected', on);
+          if (zone === list) { c.setAttribute('aria-selected', on ? 'true' : 'false'); }
+          c.querySelectorAll('.tpl-selected-mark,.tpl-chosen-tag').forEach(function (m) { if (!on) { m.remove(); } });
+          if (on) {
+            var foot = c.querySelector('.tpl-item-footer');
+            if (foot && !foot.querySelector('.tpl-chosen-tag')) { var tg = doc.createElement('span'); tg.className = 'tpl-chosen-tag'; tg.textContent = 'Sél.'; foot.appendChild(tg); }
+            if (!c.querySelector('.tpl-selected-mark')) { var mk = doc.createElement('div'); mk.className = 'tpl-selected-mark'; mk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'; c.appendChild(mk); }
+          }
+        });
+      });
+    }
+    grid.querySelectorAll('.template-item').forEach(function (orig) {
+      var c = orig.cloneNode(true);
+      c.removeAttribute('id'); c.removeAttribute('onclick'); c.dataset.for = orig.id; c.setAttribute('role', 'option'); c.tabIndex = 0;
+      function choisir() {
+        if (orig.classList.contains('locked')) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); orig.click(); return; }
+        var d; try { d = JSON.parse(orig.dataset.tpl || '{}'); } catch (e) { return; }
+        grid.querySelectorAll('.template-item').forEach(function (t) { t.classList.remove('selected'); });
+        orig.classList.add('selected');
+        doc.getElementById('selectedTemplateId').value = d.id;
+        if (typeof window.pfUpdateSelectedSummary === 'function') { window.pfUpdateSelectedSummary(d.name); }
+        if (typeof window.applyTemplateStyles === 'function') { try { window.applyTemplateStyles(d); } catch (e) { /* aperçu interne seulement */ } }
+        courant(); planifier(100);
+      }
+      c.addEventListener('click', choisir);
+      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(); } });
+      list.appendChild(c);
+    });
+    btn.addEventListener('click', function () { pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if (!pop.hidden) { courant(); var s = list.querySelector('.selected'); if (s) { s.scrollIntoView({ block: 'nearest', inline: 'center' }); } } });
+    doc.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+    bar.appendChild(btn); bar.appendChild(nom);
+    var url = pane.querySelector('.pfs-url'); if (url) { bar.appendChild(url); }
+    pane.appendChild(pop); pane.appendChild(bar);
+    // la partie « Choisir un modèle » du formulaire : masquée (elle reste dans la page, l'enregistrement la lit)
+    var t = grid.previousElementSibling;
+    while (t && !t.classList.contains('section-block-title')) { t = t.previousElementSibling; }
+    if (t) {
+      var n = t.previousElementSibling; if (n && n.classList.contains('panel-divider')) { n.classList.add('pfs-off'); }
+      for (var e = t; e && !e.classList.contains('form-actions'); e = e.nextElementSibling) { if (e.tagName !== 'INPUT') { e.classList.add('pfs-off'); } }
+    }
+    courant();
   }
 
   ready(function () {

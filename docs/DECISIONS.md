@@ -67,6 +67,7 @@
 | D-050 | Recherche d'offres : chaque « Rechercher » relance la plateforme un palier plus loin ; l'IA sans raisonnement ; aperçu du CV en feuilles séparées ; paiement sans nom de passerelle | Offres, IA, CV Studio, paiement | Active |
 | D-051 | « Mes portfolios » comme « Mes CV » (Cartes / Grille / Liste, menu ⋮), éditeurs sans « Mes outils » ni « Aide », taille de l'en-tête dans le formulaire du CV, recherches récentes complètes | Portfolios / CV / Offres | Active |
 | D-052 | Formulaire du portfolio comme le CV (menus ⋮ des sections, aperçu en direct à droite, sans barre latérale), boutons de l'admin des offres, mention légale des offres, recherches enregistrées seulement sur demande | Portfolios / Offres / Légal | Active |
+| D-053 | Éditeur du portfolio : défilement et modèles comme le CV (formulaire seul à défiler, barre « Modèles » sous l'aperçu), plus de boutons en bas, vidéos par lien seulement | Portfolios | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -450,6 +451,12 @@
 - **Offres** : dans l'admin, actions en haut de la fenêtre de détail et sous chaque annonce. Les CGU (article 6) et la politique de confidentialité disent clairement que les offres sont recherchées sur Internet à partir de sources publiques, sans garantie, retirées sur demande ; mention sur la page des offres.
 - **Recherches** : « Vos recherches » ne reçoit que les recherches lancées par la personne (paramètre `h=1`).
 - **Pourquoi** : demande de l'utilisateur (même manière de travailler pour le CV et le portfolio ; éviter les problèmes juridiques ; historique propre).
+
+### D-053 — Éditeur du portfolio : défilement et modèles comme le CV ; vidéos par lien seulement
+
+- **Date** : 20/12/2026. **Statut** : Active.
+- **Décision** : sur ordinateur (≥ 1100 px), la page de l'éditeur ne défile pas : seul le formulaire défile, l'aperçu reste fixe. Les modèles se choisissent dans une barre « Modèles » sous l'aperçu (vignettes des `.template-item` du formulaire). Aucun bouton en bas du formulaire : « Prévisualiser » et « Enregistrer » sont en haut. Le formulaire n'envoie plus de fichiers vidéo : réalisations et témoignages prennent un lien. Les vidéos envoyées autrefois sont conservées (affichées, retirables), rien n'est supprimé.
+- **Pourquoi** : demande de l'utilisateur (même manière de travailler que le CV ; vidéos lourdes à stocker).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

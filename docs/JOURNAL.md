@@ -19,6 +19,22 @@
 ```
 
 ---
+## 20/12/2026 — Éditeur du portfolio : défilement et modèles comme le CV, vidéos par lien seulement
+
+- **Demande** : que l'éditeur du portfolio se comporte comme celui du CV au défilement ; afficher les modèles comme pour le CV ; plus de bouton « Enregistrer » en bas du formulaire (boutons en haut) ; retirer partout l'envoi de fichiers vidéo, ne garder que les liens.
+- **Changements** :
+  - Défilement : la page ne défile plus ; la barre du haut et l'aperçu restent fixes, seul le formulaire défile dans sa colonne, aperçu bord à bord sur toute la hauteur (mêmes règles que `cv-studio.css`).
+  - Modèles : barre sous l'aperçu avec « Modèles » (vignettes à défilement horizontal, modèle choisi coché) et le nom du modèle ; un modèle de l'abonnement s'applique tout de suite et l'aperçu change ; un modèle verrouillé passe par l'ancienne fenêtre. La partie « Choisir un modèle » du formulaire est masquée quand l'aperçu est à côté. Pastille verte « en direct » retirée (comme le CV).
+  - Bas du formulaire : « Enregistrer les modifications » et « Annuler » retirés ; « Prévisualiser » et « Enregistrer » restent en haut.
+  - Vidéos : réalisations et témoignages n'ont plus de zone d'envoi de fichier vidéo, seulement le lien (YouTube, Vimeo, Facebook, Instagram, Google Drive). Une vidéo envoyée autrefois reste affichée et peut être retirée ; le lien vidéo n'est plus grisé dans ce cas.
+  - Modèle « Dorée » : erreur « Undefined variable $PALL » quand le portfolio n'a aucune réalisation (aperçu et page publique) ; corrigée.
+- **Fichiers** : `public/js/portfolio-editor-studio.js`, `resources/views/user/portfolio-editor.php`, `resources/views/portfolio/templates/doree.php`, `tests/cv-studio/portfolio_formulaire.php`.
+- **Décisions** : D-053.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1973 réussis / 0 échoué, JS 10/10 ; site local : défilement de la colonne seule (page fixe), choix d'un modèle dans « Modèles » (aperçu relancé, coche déplacée), bas du formulaire vide, plus aucun champ fichier vidéo, les 9 modèles rendus sans erreur par `/template/{modèle}/live`.
+- **Documentation mise à jour** : DECISIONS (D-053), ETAT_ACTUEL, JOURNAL.
+- **Reste à faire / points d'attention** : la route d'envoi de médias accepte encore les vidéos côté serveur (plus rien ne l'appelle depuis le formulaire). Sur écran étroit, la partie « Choisir un modèle » reste dans le formulaire.
+
+---
 ## 20/12/2026 — Formulaire du portfolio comme le CV, admin des offres, mention légale, recherches enregistrées
 
 - **Demande** : disposer le formulaire du portfolio comme celui du CV (menus ⋮ des sections, formulaire à côté de l'aperçu en direct, sans barre latérale, flèche de retour en haut) ; boutons d'action en haut de la fenêtre et sous chaque annonce dans l'admin des offres ; préciser dans les textes légaux que les offres sont recherchées sur Internet ; ne plus enregistrer automatiquement toutes les recherches.
