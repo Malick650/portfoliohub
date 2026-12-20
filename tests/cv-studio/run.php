@@ -1520,7 +1520,7 @@ group('Lettres — limites levées : offre conservée, photo téléversée, gras
 group('Éditeur de lettre — formulaire, aperçu en direct, droits, sécurité (#33/#37 D)', function () use ($root) {
     $render = static fn (string $scn): string => (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_letter_editor.php') . ' ' . escapeshellarg($scn) . ' 2>&1');
     $n = $render('normal');
-    ok(str_contains($n, 'id="leRoot"') && str_contains($n, 'data-pane="form"') && substr_count($n, 'class="le-tpl"') >= 1 && str_contains($n, 'id="leTbCfg"') && \App\Support\Letter\LetterTemplates::offered() !== [] && count(\App\Support\Letter\LetterTemplates::offered()) === 1, 'éditeur : racine, un seul modèle proposé, réglages de la barre (copie du CV)');
+    ok(str_contains($n, 'id="leRoot"') && str_contains($n, 'data-pane="form"') && substr_count($n, 'class="le-tpl"') >= 1 && str_contains($n, 'id="leTbCfg"') && \App\Support\Letter\LetterTemplates::offered() !== [] && count(\App\Support\Letter\LetterTemplates::offered()) === 5, 'éditeur : racine, cinq modèles proposés (Chrono + 4 du 20/12/2026), réglages de la barre (copie du CV)');
     ok(preg_match_all('/<section class="le-sec[ "]/', $n) === 3 && str_contains($n, 'data-sec="perso"') && str_contains($n, 'data-sec="dest"') && str_contains($n, 'data-sec="contenu"') && substr_count($n, 'data-menu="sec"') === 3, 'éditeur : trois rubriques repliables (Informations personnelles, Destinataire, Contenu), chacune avec son ⋮');
     ok(str_contains($n, 'id="leCvBtn"') && str_contains($n, 'id="leOfferBtn"') && str_contains($n, 'Sélectionner une offre') && str_contains($n, 'CV Développeuse'), 'éditeur : « Sélectionner un CV | Sélectionner une offre » (le CV lié est nommé)');
     ok(str_contains($n, 'data-pop="tpl"') && preg_match_all('/data-ltb="(font|spacing|layout|colors)"/', $n) === 4 && str_contains($n, 'id="leFull"') && str_contains($n, 'cv-prev-toolbar'), 'éditeur : barre du CV (modèles, police, espacement, mise en page, couleurs) + plein écran');
@@ -2487,6 +2487,8 @@ require __DIR__ . '/corrections_pro.php';
 require __DIR__ . '/paiements_moneroo.php';
 require __DIR__ . '/paiements_d060.php';
 require __DIR__ . '/pieds_de_page.php';
+require __DIR__ . '/lettres_modeles.php';
+require __DIR__ . '/oauth.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

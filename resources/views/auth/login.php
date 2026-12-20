@@ -882,8 +882,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <?php if (!empty($error)): ?>
             <div class="alert alert-error">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <?= $error /* valeurs contrôlées, pas saisie utilisateur */ ?>
+                <?= htmlspecialchars($error) ?>
             </div>
+            <?php if (session('oauth_redemander')): ?>
+            <a href="<?= BASE_PATH ?>/auth/facebook?redemander=1<?= str_contains($_SERVER['REQUEST_URI'] ?? '', 'register') ? '&amp;inscription=1' : '' ?>" class="btn-social" style="margin:-6px 0 18px;width:100%;justify-content:center">Autoriser Facebook à transmettre mon e-mail</a>
+            <?php endif; ?>
             <?php endif; ?>
 
             <?php if (!empty($success)): ?>
