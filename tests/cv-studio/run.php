@@ -2464,6 +2464,7 @@ require __DIR__ . '/opportunites_pays.php';
 require __DIR__ . '/recherche_paliers.php';
 require __DIR__ . '/portfolios_liste.php';
 require __DIR__ . '/portfolio_formulaire.php';
+require __DIR__ . '/corrections_pro.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

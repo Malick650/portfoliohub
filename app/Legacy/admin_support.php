@@ -45,7 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             } catch(Exception $e3) {}
 
             // ── Envoyer email à l'UTILISATEUR (pas aux admins) ──
-            sendAdminReplyEmailToUser($pdo, $user_id, \App\Support\Chat\SupportAttachments::emailText($message, $__att), $newId);
+            // après la réponse (D-054) : la réponse de l'équipe s'affiche sans attendre l'envoi SMTP
+            $__txt = \App\Support\Chat\SupportAttachments::emailText($message, $__att);
+            \Illuminate\Support\defer(fn () => sendAdminReplyEmailToUser($pdo, $user_id, $__txt, $newId));
 
             echo json_encode(['success' => true, 'time' => date('d/m/Y à H:i')]);
         } catch(Exception $e) { echo json_encode(['success'=>false,'error'=>$e->getMessage()]); }

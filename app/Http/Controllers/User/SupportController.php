@@ -45,7 +45,7 @@ class SupportController extends Controller
     {
         $uid = $request->user()->id;
         $after = (int) $request->query('after', 0);
-        $this->notifyUserOfReplies($uid);
+        \Illuminate\Support\defer(fn () => $this->notifyUserOfReplies($uid));   // courriel éventuel après la réponse : l'actualisation reste rapide
 
         $rows = SupportMessage::where('user_id', $uid)->where('id', '>', $after)->orderBy('created_at')->orderBy('id')->limit(50)->get(['id', 'sender', 'message', 'created_at', 'attachments']);
         if ($rows->isNotEmpty()) {
@@ -112,7 +112,10 @@ class SupportController extends Controller
         $json = $stored ? json_encode($stored, JSON_UNESCAPED_UNICODE) : null;
 
         $row = SupportMessage::create(['user_id' => $user->id, 'sender' => 'user', 'message' => $message, 'attachments' => $json, 'is_read' => 0, 'email_sent' => 0, 'created_at' => now()]);
-        $this->notifyAdmins($user, SupportAttachments::emailText($message, $json));
+        // Courriel aux administrateurs APRÈS la réponse (defer, D-054) : l'envoi SMTP prenait plusieurs secondes et le message
+        // restait « en cours d'envoi » chez la personne jusqu'à la fin du courriel.
+        $texte = SupportAttachments::emailText($message, $json);
+        \Illuminate\Support\defer(fn () => $this->notifyAdmins($user, $texte));
 
         return response()->json(['success' => true, 'message' => [
             'id' => $row->id, 'sender' => 'user', 'message' => $message, 'created_at' => gmdate('Y-m-d H:i:s'), 'time_ago' => "À l'instant",

@@ -66,7 +66,7 @@ try {
     try { /* DDL gere par les migrations */ } catch(Exception $e) {}
 
     // ── Vérifier si un message utilisateur non lu attend depuis 30 secondes → email admin ──
-    checkAndNotifyAdmin($pdo, $user_id);
+    \Illuminate\Support\defer(fn () => checkAndNotifyAdmin($pdo, $user_id));   // courriel éventuel après la réponse (D-054) : la conversation se met à jour sans attendre le SMTP
 
     $withFiles = admin_hasAttachmentsColumn($pdo);
     $stmt = $pdo->prepare("SELECT id, sender, message, is_read, created_at" . ($withFiles ? ", attachments" : "") . " FROM support_messages WHERE user_id=? ORDER BY created_at ASC, id ASC");

@@ -289,6 +289,36 @@ img{max-width:100%}
 
 
 
+/* ── Page sobre (20/12/2026, D-054) : en-tête simple, galerie de cartes à vignette (façon Dribbble), compteurs discrets ── */
+.social-hero{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 18px!important;border-radius:0!important}
+.social-hero::before,.social-hero::after{display:none!important}
+.social-hero h1{font-size:1.5rem!important;font-weight:600!important;letter-spacing:-.01em;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
+.social-hero p{color:var(--text-2,#6b7280)!important;font-size:.9rem!important;max-width:60ch}
+.hero-stat-val{font-size:1.15rem!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
+.hero-stat-lbl{color:var(--text-3,#8b8fa8)!important}
+.social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px}
+.sc-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sc-shot{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg-card,#f4f4f5);color:var(--text)}
+.sc-shot::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--sc-accent,#173dff);opacity:.85}
+.sc-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:600;letter-spacing:.04em;color:var(--text-3,#9ca3af)}
+.sc-hover{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;padding:14px;height:55%;background:linear-gradient(to top,rgba(0,0,0,.6),transparent);color:#fff;font-size:.86rem;font-weight:600;opacity:0;transition:opacity .2s}
+.sc-shot:hover .sc-hover,.sc-shot:focus-visible .sc-hover{opacity:1}
+.sc-shot:focus-visible{outline:2px solid #173dff;outline-offset:2px}
+.sc-info{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.sc-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sc-who b{font-size:.92rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-who span{font-size:.8rem;color:var(--text-2,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-dot{color:var(--text-3,#9ca3af)}
+.sc-stats{display:flex;align-items:center;gap:12px;flex:0 0 auto;font-size:.78rem;color:var(--text-2,#6b7280)}
+.sc-like,.sc-views{display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit}
+.sc-like{padding:4px 6px;margin:-4px -6px;border:0;border-radius:6px;background:none;cursor:pointer}
+.sc-like:hover:not([disabled]){color:#e11d48;background:rgba(225,29,72,.08)}
+.sc-like[disabled]{cursor:default}
+.sc-like svg,.sc-views svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.sc-like.liked{color:#e11d48}.sc-like.liked svg{fill:currentColor}
+.sc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.sc-tag{font-size:.72rem;padding:3px 9px;border:1px solid var(--border-card,#e5e7eb);border-radius:999px;color:var(--text-2,#6b7280);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -371,8 +401,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <!-- Hero -->
     <div class="social-hero">
       <div class="hero-text">
-        <h1>Découvrez des talents <span>inspirants</span> ✦</h1>
-        <p id="heroDesc">Explorez <strong style="color:#fff"><?= $total_count ?></strong> portfolio<?= $total_count > 1 ? 's' : '' ?> de notre communauté. Likez les profils qui vous inspirent !</p>
+        <h1>Réseau social</h1>
+        <p id="heroDesc">Les portfolios publiés par la communauté. Ouvrez-en un pour le découvrir, ajoutez un j’aime à ceux qui vous plaisent.</p>
       </div>
       <div class="hero-stats">
         <div class="hero-stat">
@@ -381,7 +411,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         </div>
         <div class="hero-stat">
           <div class="hero-stat-val" id="heroLikes">–</div>
-          <div class="hero-stat-lbl">Likes</div>
+          <div class="hero-stat-lbl">J’aime</div>
         </div>
       </div>
     </div>
@@ -421,7 +451,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
           <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/>
           <line x1="3" y1="18" x2="3.01" y2="18"/>
         </svg>
-        Triés par popularité
+        Les plus vus d’abord
       </div>
     </div>
 
@@ -688,74 +718,32 @@ function renderGrid(cards) {
 }
 
 function buildCard(c, delay) {
-  const avatar = c.photo
-    ? `<img src="${esc(c.photo)}" alt="" loading="lazy">`
-    : esc(c.initials);
-
-  const skillsHtml = [
-    ...c.skills.map(s => `<span class="sk-pill" style="background:${c.pillBg};color:${c.primary};border:1px solid ${c.primary}22">${esc(s)}</span>`),
-    c.more > 0 ? `<span class="sk-more">+${c.more}</span>` : ''
-  ].join('') || '<span style="font-size:.6rem;color:var(--text-3);font-style:italic">Aucune compétence</span>';
-
-  const locHtml = c.loc
-    ? `<div class="pf-card-loc">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
-           <circle cx="12" cy="10" r="3"/>
-         </svg>${esc(c.loc)}</div>`
-    : '';
-
-  const likedCls  = c.liked ? 'liked' : '';
-  const svgStyle  = c.liked ? 'fill:#ff4d6d;stroke:#ff4d6d' : 'fill:none;stroke:#fff';
-  // Visiteur non connecté → ouvre le modal de connexion ; propre portfolio → désactivé
+  // même balisage que renderCard() (app/Legacy/social.php) — carte sobre, D-054
+  const shot = c.photo ? `<img src="${esc(c.photo)}" alt="" loading="lazy">` : `<span class="sc-mono">${esc(c.initials)}</span>`;
+  const tags = (c.skills || []).slice(0, 2).map(s => {
+    const lab = String((s && typeof s === 'object') ? (s.nom || '') : (s || '')).replace(/^[^\p{L}\p{N}]+/u, '').trim();
+    return lab ? `<span class="sc-tag">${esc(lab.length > 34 ? lab.slice(0, 33) + '…' : lab)}</span>` : '';
+  }).join('');
+  const sub = esc(c.titre) + (c.loc ? ` <span class="sc-dot">·</span> ${esc(c.loc)}` : '');
   const lkOnClick = c.own ? '' : `onclick="toggleLike(${c.id})"`;
-  const lkDisable = c.own ? 'disabled title="Votre portfolio"' : `title="${c.liked ? 'Retirer le like' : 'Liker'}"`;
-  const views     = Number(c.views).toLocaleString('fr-FR');
-
+  const lkDisable = c.own ? 'disabled title="Votre portfolio"' : `title="${c.liked ? 'Retirer le j’aime' : 'J’aime'}"`;
+  const views = Number(c.views).toLocaleString('fr-FR');
+  const url = BASE_PATH + '/portfolio/' + encodeURIComponent(c.slug);
   return `
-<div class="pf-card" id="card-${c.id}" style="animation-delay:${delay}ms">
-  <div class="pf-card-hero" style="background:${c.heroBg}">
-    <div class="pf-card-avatar-wrap">
-      <div class="pf-card-avatar" style="background:${c.heroBg}">${avatar}</div>
-    </div>
-    <button class="pf-card-like-btn ${likedCls}" id="like-btn-${c.id}"
-            ${lkOnClick} ${lkDisable} aria-label="Like">
-      <svg viewBox="0 0 24 24" stroke-width="2.2" style="${svgStyle}">
-        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
-      </svg>
-    </button>
-    <div class="pf-card-overlay-info">
-      <div class="pf-card-name">${esc(c.fullname || 'Profil')}</div>
-      <div class="pf-card-titre">${esc(c.titre)}</div>
-      ${locHtml}
+<article class="sc-card" id="card-${c.id}" style="--sc-accent:${esc(c.primary || '#173dff')}">
+  <button type="button" class="sc-shot" onclick="openPortfolioPreview('${url}', '${esc(c.slug)}')" aria-label="Voir le portfolio de ${esc(c.fullname || 'Profil')}">
+    ${shot}<span class="sc-hover">Voir le portfolio</span>
+  </button>
+  <div class="sc-info">
+    <div class="sc-who"><b>${esc(c.fullname || 'Profil')}</b><span>${sub}</span></div>
+    <div class="sc-stats">
+      <button class="sc-like ${c.liked ? 'liked' : ''}" id="like-btn-${c.id}" ${lkOnClick} ${lkDisable} aria-label="J’aime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span class="like-val-${c.id}">${c.likes}</span></button>
+      <span class="sc-views" title="Vues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${views}</span>
     </div>
   </div>
-  <div class="pf-card-body">
-    <div class="pf-card-skills">${skillsHtml}</div>
-    <div class="pf-card-stats">
-      <div class="pf-stat">
-        <div class="pf-stat-val">${views}</div>
-        <div class="pf-stat-lbl">Vues</div>
-      </div>
-      <div class="pf-stat">
-        <div class="pf-stat-val like-val-${c.id}">${c.likes}</div>
-        <div class="pf-stat-lbl">❤ Likes</div>
-      </div>
-    </div>
-    <div class="pf-card-actions">
-      <button onclick="openPortfolioPreview('${BASE_PATH}/portfolio/${encodeURIComponent(c.slug)}', '${esc(c.slug)}')"
-         class="btn-visit" style="background:${c.heroBg};box-shadow:0 3px 10px ${c.primary}44;border:none;cursor:pointer;width:100%;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
-        Voir le portfolio
-      </button>
-    </div>
-  </div>
-</div>`;
+  ${tags ? `<div class="sc-tags">${tags}</div>` : ''}
+</article>`;
 }
-
 function updateResultsBar(total, query) {
   resultsCount.innerHTML = query
     ? `<strong>${total}</strong> résultat${total > 1 ? 's' : ''} pour « ${esc(query)} »`
@@ -835,8 +823,6 @@ async function toggleLike(portfolioId) {
       const count = data.count;
 
       btn.classList.toggle('liked', liked);
-      const svg = btn.querySelector('svg');
-      if (svg) svg.style.cssText = liked ? 'fill:#ff4d6d;stroke:#ff4d6d' : 'fill:none;stroke:#fff';
 
       const valEl = document.querySelector('.like-val-' + portfolioId);
       if (valEl) valEl.textContent = count;
@@ -846,7 +832,7 @@ async function toggleLike(portfolioId) {
       document.querySelectorAll('[class*="like-val-"]').forEach(el => { tot += parseInt(el.textContent) || 0; });
       if (heroLikes) heroLikes.textContent = tot;
 
-      showToast(liked ? '❤️ Portfolio liké !' : '💔 Like retiré', liked ? 'success' : 'info');
+      showToast(liked ? 'Ajouté à vos j’aime' : 'J’aime retiré', liked ? 'success' : 'info');
     } else {
       showToast('⚠ ' + (data.message || 'Erreur'), 'error');
     }

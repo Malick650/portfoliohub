@@ -333,52 +333,32 @@ function renderCard(array $d): string
     $locHtml = $loc ? "<div class=\"pf-card-loc\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>{$loc}</div>" : '';
 
     $likeOnClick = $isOwn ? '' : "onclick=\"toggleLike({$id})\"";
-    $likeDisable = $isOwn ? 'disabled title="Votre propre portfolio"' : "title=\"" . ($liked ? 'Retirer le like' : 'Liker') . "\"";
-    $svgStyle    = $liked ? 'fill:#ff4d6d;stroke:#ff4d6d' : 'fill:none;stroke:#fff';
+    $likeDisable = $isOwn ? 'disabled title="Votre propre portfolio"' : "title=\"" . ($liked ? 'Retirer le j’aime' : 'J’aime') . "\"";
+    $tags = '';
+    foreach (array_slice($d['skills'], 0, 2) as $sk) {
+        $lab = is_array($sk) ? ($sk['nom'] ?? '') : $sk;
+        $lab = trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', (string) $lab));   // sans émoji ni puce en tête
+        if ($lab === '') { continue; }
+        $tags .= '<span class="sc-tag">' . htmlspecialchars(mb_strimwidth($lab, 0, 34, '…')) . '</span>';
+    }
+    $shot = $photo ? "<img src=\"{$photo}\" alt=\"\" loading=\"lazy\">" : "<span class=\"sc-mono\">{$init}</span>";
+    $sub  = $titre . ($loc ? " <span class=\"sc-dot\">·</span> {$loc}" : '');
 
+    // Carte sobre (20/12/2026, D-054) : vignette, auteur, compteurs ; le même balisage est produit par buildCard() (vue social.php).
     return "
-<div class=\"pf-card\" id=\"card-{$id}\">
-  <div class=\"pf-card-hero\" style=\"background:{$heroBg}\">
-    <div class=\"pf-card-avatar-wrap\">
-      <div class=\"pf-card-avatar\" style=\"background:{$heroBg}\">{$avatar}</div>
-    </div>
-    <button class=\"pf-card-like-btn {$liked}\" id=\"like-btn-{$id}\"
-            {$likeOnClick} {$likeDisable} aria-label=\"Like\">
-      <svg viewBox=\"0 0 24 24\" stroke-width=\"2.2\" style=\"{$svgStyle}\">
-        <path d=\"M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z\"/>
-      </svg>
-    </button>
-    <div class=\"pf-card-overlay-info\">
-      <div class=\"pf-card-name\">{$name}</div>
-      <div class=\"pf-card-titre\">{$titre}</div>
-      {$locHtml}
+<article class=\"sc-card\" id=\"card-{$id}\" style=\"--sc-accent:{$primary}\">
+  <button type=\"button\" class=\"sc-shot\" onclick=\"openPortfolioPreview('{$bp}/portfolio/{$slug}', '{$slug}')\" aria-label=\"Voir le portfolio de {$name}\">
+    {$shot}<span class=\"sc-hover\">Voir le portfolio</span>
+  </button>
+  <div class=\"sc-info\">
+    <div class=\"sc-who\"><b>{$name}</b><span>{$sub}</span></div>
+    <div class=\"sc-stats\">
+      <button class=\"sc-like {$liked}\" id=\"like-btn-{$id}\" {$likeOnClick} {$likeDisable} aria-label=\"J’aime\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z\"/></svg><span class=\"like-val-{$id}\">{$likes}</span></button>
+      <span class=\"sc-views\" title=\"Vues\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>{$views}</span>
     </div>
   </div>
-  <div class=\"pf-card-body\">
-    <div class=\"pf-card-skills\">{$skillsHtml}</div>
-    <div class=\"pf-card-stats\">
-      <div class=\"pf-stat\">
-        <div class=\"pf-stat-val\">{$views}</div>
-        <div class=\"pf-stat-lbl\">Vues</div>
-      </div>
-      <div class=\"pf-stat\">
-        <div class=\"pf-stat-val like-val-{$id}\">{$likes}</div>
-        <div class=\"pf-stat-lbl\">❤ Likes</div>
-      </div>
-    </div>
-    <div class=\"pf-card-actions\">
-      <button onclick=\"openPortfolioPreview('{$bp}/portfolio/{$slug}', '{$slug}')\"
-         class=\"btn-visit\"
-         style=\"background:{$heroBg};box-shadow:0 3px 10px {$primary}44;border:none;cursor:pointer;width:100%;\">
-        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\">
-          <path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/>
-          <circle cx=\"12\" cy=\"12\" r=\"3\"/>
-        </svg>
-        Voir le portfolio
-      </button>
-    </div>
-  </div>
-</div>";
+  " . ($tags ? "<div class=\"sc-tags\">{$tags}</div>" : '') . "
+</article>";
 }
 
 function renderPagination(int $page, int $total_pages, string $search): string
