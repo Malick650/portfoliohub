@@ -80,7 +80,6 @@ $__boot = [
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
 
 <script>window.PH_LETTER = <?= json_encode($__boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
-<script src="<?= $__base ?>/js/letter/letter-toolbar.js?v=<?= $__ver('js/letter/letter-toolbar.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-toast.js?v=<?= $__ver('js/ph-toast.js') ?>"></script>
 <?php if (($letterAccess ?? 'owner') === 'owner'): ?><script src="<?= $__base ?>/js/share-modal.js?v=<?= $__ver('js/share-modal.js') ?>"></script><?php endif; ?>
 <script>
@@ -111,6 +110,8 @@ $__boot = [
 </script>
 <script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-editor.js?v=<?= $__ver('js/letter/letter-editor.js') ?>"></script>
+<!-- Après letter-editor.js : la barre lit window.PHLetter, exposé par l'éditeur -->
+<script src="<?= $__base ?>/js/letter/letter-toolbar.js?v=<?= $__ver('js/letter/letter-toolbar.js') ?>"></script>
 <?php if (\App\Support\Visiteur::enabled() && \App\Support\Visiteur::is(auth()->user())): ?>
 <!-- Compte visiteur (D-040) : cette page plein écran n'a pas le menu, on charge ici le bandeau et la fenêtre « Créez votre compte » -->
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-guest.css?v=<?= $__ver('css/ph-guest.css') ?>">

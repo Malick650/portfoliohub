@@ -18,7 +18,7 @@
             <div>
                 <h4 style="font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:14px;">Produit</h4>
                 <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
-                    <li><a href="<?= BASE_PATH ?>/#fonctionnalites" style="font-size:.85rem;color:rgba(255,255,255,.48);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.48)'">Fonctionnalités</a></li>
+                    <li><a href="<?= BASE_PATH ?>/#demo-offres" style="font-size:.85rem;color:rgba(255,255,255,.48);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.48)'">Offres d'emploi</a></li>
                     <li><a href="<?= BASE_PATH ?>/#tarifs" style="font-size:.85rem;color:rgba(255,255,255,.48);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.48)'">Tarifs</a></li>
                     <li><a href="<?= BASE_PATH ?>/register" style="font-size:.85rem;color:rgba(255,255,255,.48);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.48)'">Inscription</a></li>
                     <li><a href="<?= BASE_PATH ?>/login" style="font-size:.85rem;color:rgba(255,255,255,.48);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.48)'">Connexion</a></li>

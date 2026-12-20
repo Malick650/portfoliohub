@@ -19,6 +19,23 @@
 ```
 
 ---
+## 21/12/2026 — Page d'accueil : démonstrations fidèles (les vrais écrans), tarifs puis témoignages
+
+- **Demande** : les démonstrations ne ressemblaient pas aux vrais formulaires (modèles, options) : les repasser une à une pour qu'elles soient à l'image des écrans réels ; garder les tarifs (avec un titre, sans l'explication) et retirer tout ce qui suit jusqu'aux témoignages.
+- **Changements** :
+  - Écrans isolés `/accueil/demo/{écran}` (`AccueilDemoController`, `App\Services\Accueil\Ecrans`, enveloppe `resources/views/accueil/ecran.php`) : balisage relevé sur les vrais écrans (`resources/views/accueil/ecrans/*.html`, nettoyé), vraies feuilles, styles en ligne extraits des vraies vues et styles injectés par leurs scripts.
+  - Vrais rendus : CV (studio, données fictives, taille et gras de l'en-tête, police, couleurs), lettre (étapes 0 à 3, couleur, police), portfolio (modèles Lima et Marron, sans scripts extérieurs). Les valeurs tapées remplacent les valeurs fictives dans l'aperçu.
+  - `public/js/accueil-ecran.js` : lecture dans le vrai DOM (curseur, frappe, survol et focus réels recopiés, vrais panneaux posés dans le cadre de l'aperçu, mises en page de téléphone réelles) ; pause hors écran mesurée en pixels (la page d'un outil dépasse la fenêtre).
+  - Accueil : `resources/views/accueil/demos.php` (quatre sections, iframes non cliquables) remplace les quatre répliques ; `accueil-demos.js/css` réduits à la taille des iframes. Offres : celles qui ont un texte d'abord (volet de détail rempli).
+  - Tarifs : titre gardé, explication et note PDF retirées ; sections suivantes retirées jusqu'aux témoignages ; liens du menu, du pied de page et de la page 404 mis à jour.
+  - Correction : éditeur de lettre, `letter-toolbar.js` chargé après `letter-editor.js` (les panneaux Police, Espacement, Mise en page, Couleurs ne s'ouvraient pas).
+- **Fichiers** : `app/Http/Controllers/AccueilDemoController.php`, `app/Services/Accueil/Ecrans.php`, `resources/views/accueil/ecran.php`, `resources/views/accueil/demos.php`, `resources/views/accueil/ecrans/{offres,cv,portfolio,lettre}.html`, `public/js/accueil-ecran.js`, `public/css/accueil-ecran.css` (nouveaux) ; `app/Legacy/pub_accueil.php`, `pub_404.php`, `pub__footer_public.php`, `app/Services/Accueil/Demonstrations.php`, `public/js/accueil-demos.js`, `public/css/accueil-demos.css`, `resources/views/user/lettre-editor.php`, `routes/web.php`, `tests/cv-studio/run.php` (modifiés) ; `resources/views/accueil/demos/*.php` (supprimés).
+- **Décisions** : D-058 (précise D-057).
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 2014 réussis / 0 échoué, JS 10/10. Site local 1440×900 : les quatre écrans joués de bout en bout (panneaux Modèles, Police, Couleurs, modèles du portfolio, lettre étapes 0 à 3) ; téléphone 390×844 : vraies mises en page mobiles, aucun débordement horizontal ; éditeur de lettre réel : les quatre panneaux s'ouvrent.
+- **Documentation mise à jour** : DECISIONS (D-058), ETAT_ACTUEL, ARCHITECTURE, JOURNAL.
+- **Reste à faire / points d'attention** : le balisage relevé (`resources/views/accueil/ecrans/*.html`) est à relever de nouveau si la structure d'un éditeur change beaucoup (les styles, eux, suivent seuls) ; sur téléphone, l'éditeur du portfolio n'a pas d'aperçu côte à côte, la démonstration montre le formulaire.
+
+---
 ## 21/12/2026 — Page d'accueil : démonstrations animées des offres, du CV, du portfolio et de la lettre
 
 - **Demande** : supprimer tout le haut de la page d'accueil (de « Coach sportif, copywriter… » jusqu'aux tarifs) et le remplacer par des démonstrations qui ressemblent à une vidéo, comme la page d'accueil de SerpAPI : recherche d'offres réelles (Bénin d'abord, trois pays), puis les vrais formulaires du CV, du portfolio et de la lettre de motivation remplis tout seuls, avec aperçu en direct ; titres vendeurs et bouton d'action à la fin de chaque partie ; aucun fichier vidéo ; code bien rangé.

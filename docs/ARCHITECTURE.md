@@ -47,8 +47,11 @@ app/
   Mail/                  OtpMail, PortfolioVisitorMail, SupportMail
   Models/                31 modèles (un par table existante, noms de tables hérités en français)
   Services/              DatabaseHealer, KeyManager, MediaStore, UploadsMigrator, VisitTracker,
-                         Accueil/ (Demonstrations : données des démonstrations de la page d'accueil, D-057 ; vues resources/views/accueil/demos/,
-                         public/css/accueil-demos.css, public/js/accueil-demos.js), Ai/, Billing/, Letter/, Payment/ (Moneroo), Portfolio/ (CV, portfolio, rendu, modèles),
+                         Accueil/ (démonstrations de la page d'accueil, D-057, D-058 : Demonstrations = offres réelles ; Ecrans = vrais écrans isolés
+                         /accueil/demo/{offres,cv,portfolio,lettre} (AccueilDemoController) : balisage relevé resources/views/accueil/ecrans/*.html,
+                         vraies feuilles, styles en ligne extraits des vraies vues, vrais rendus du CV et de la lettre ; enveloppe resources/views/accueil/ecran.php,
+                         lecture public/js/accueil-ecran.js + css/accueil-ecran.css ; sections de l'accueil resources/views/accueil/demos.php (iframes),
+                         public/css/accueil-demos.css, public/js/accueil-demos.js = taille des iframes), Ai/, Billing/, Letter/, Payment/ (Moneroo), Portfolio/ (CV, portfolio, rendu, modèles),
                          Jobs/ (moteur d'offres JobSearchEngine ; Categories/ = Emploi, Stage, Bourse : mots, sources et signal
                          de chaque catégorie ; Sites/ = sites mémorisés par région : Afrique, Europe, Monde, Bourses)
   Support/               LegacyBridge, SecretVault, Otp, Chat/, Cv/ (CV Studio), Letter/, Ui/ (menu), Legacy/ (Runtime, shims, aides globales)
