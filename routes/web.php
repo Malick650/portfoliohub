@@ -49,6 +49,9 @@ Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newslet
 // Webhook Moneroo (signature HMAC vérifiée, pas de CSRF)
 Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':512'])->name('webhooks.moneroo');
 
+// Application installable (PWA) : description lue par le navigateur ; programme d'arrière-plan et icônes = fichiers de public/.
+Route::get('/manifest.webmanifest', [\App\Http\Controllers\ApplicationController::class, 'manifeste'])->middleware('throttle:120,1')->name('application.manifeste');
+
 // Détecteur d'opportunités, lot 6 (§ 12) : dépôt d'offres par les recruteurs (sans compte) et réception WhatsApp de l'administrateur
 Route::middleware('throttle:global')->group(function () {
     Route::get('/publier-une-offre', [\App\Http\Controllers\DepotOffreController::class, 'formulaire']);

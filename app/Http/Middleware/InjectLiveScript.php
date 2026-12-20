@@ -50,8 +50,45 @@ class InjectLiveScript
                 $snippet .= '<script src="/js/ph-react.js?v=' . filemtime($f) . '" defer></script>';
             }
         }
-        $response->setContent(substr($body, 0, $pos) . $snippet . substr($body, $pos));
+        // Application installable (PWA) : description, icônes, bouton « Installer l'application ». Pas sur les pages publiques des
+        // utilisateurs (portfolio, CV), ni sur les aperçus, impressions, vignettes et démonstrations (cadres).
+        $tete = '';
+        if (self::installable($p)) {
+            $f = public_path('js/ph-installer.js');
+            if (is_file($f)) {
+                $snippet .= (self::editeur($p) ? '<script>document.body.setAttribute("data-ph-sans-installer","")</script>' : '')
+                    . '<script src="/js/ph-installer.js?v=' . filemtime($f) . '" defer></script>';
+            }
+            if (stripos($body, 'rel="manifest"') === false) {
+                $tete = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' . \App\Http\Controllers\ApplicationController::COULEUR . '">'
+                    . (stripos($body, 'rel="icon"') === false ? '<link rel="icon" href="/img/app/favicon-32.png" type="image/png" sizes="32x32">' : '')
+                    . '<link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
+                    . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PortfolioHub">';
+            }
+        }
+        $body = substr($body, 0, $pos) . $snippet . substr($body, $pos);
+        $h = $tete !== '' ? stripos($body, '</head>') : false;
+        if ($h !== false) {
+            $body = substr($body, 0, $h) . $tete . substr($body, $h);
+        }
+        $response->setContent($body);
 
         return $response;
+    }
+
+    /** Pages qui proposent l'application : le site et l'espace utilisateur ; jamais les pages publiques des utilisateurs ni les aperçus. */
+    public static function installable(string $p): bool
+    {
+        $p = ltrim($p, '/');
+
+        return ! preg_match('#^(portfolio|portfolio-preview|cv|template|modeles|accueil/demo|recruteur)(/|$)#', $p)
+            && ! preg_match('#^utilisateur/(cv/(\d+/(preview|print)|preview-template)|lettres/(\d+/(preview|print)|modele/)|portfolios/\d+/preview)#', $p)
+            && ! preg_match('#(^|/)(preview|print|apercu)(/|$)#', $p);
+    }
+
+    /** Éditeurs plein écran : application proposée par le lien du menu seulement (pas de pastille par-dessus les boutons du bas). */
+    public static function editeur(string $p): bool
+    {
+        return preg_match('#^utilisateur/(cv|lettres|portfolios)/\d+/edit$#', ltrim($p, '/')) === 1;
     }
 }

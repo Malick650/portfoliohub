@@ -2489,6 +2489,7 @@ require __DIR__ . '/paiements_d060.php';
 require __DIR__ . '/pieds_de_page.php';
 require __DIR__ . '/lettres_modeles.php';
 require __DIR__ . '/oauth.php';
+require __DIR__ . '/application.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

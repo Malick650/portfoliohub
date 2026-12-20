@@ -98,6 +98,7 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
             <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/login" data-ph-guest-login><?= $__phsIc('log-out') ?>Se connecter</a>
             <?php else: ?>
             <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/utilisateur/parametres"><?= $__phsIc('settings') ?>Paramètres</a>
+            <a class="phs-menu-item" role="menuitem" href="#installer" data-ph-installer><?= $__phsIc('install') ?>Installer l'application</a>
             <button type="button" class="phs-menu-item phs-menu-item--danger" role="menuitem" data-phs-logout><?= $__phsIc('log-out') ?>Déconnexion</button>
             <?php endif; ?>
         </div>
@@ -264,6 +265,9 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
             <span class="phs-tile-ic"><?= $__phsIc('log-out') ?></span><span class="phs-tile-tx">Se connecter</span>
         </a>
         <?php else: ?>
+        <a class="phs-tile" href="#installer" data-ph-installer>
+            <span class="phs-tile-ic"><?= $__phsIc('install') ?></span><span class="phs-tile-tx">Installer l'application</span>
+        </a>
         <button type="button" class="phs-tile phs-tile--danger" data-phs-logout>
             <span class="phs-tile-ic"><?= $__phsIc('log-out') ?></span><span class="phs-tile-tx">Déconnexion</span>
         </button>
