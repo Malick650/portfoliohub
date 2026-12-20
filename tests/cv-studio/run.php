@@ -2362,7 +2362,8 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
         && $E::clearlyAnOffer("Recrutement D'un Community Manager") && $E::clearlyAnOffer('Bourse chinoise 2027-2028') && $E::clearlyAnOffer('Comptable senior')
         && $E::clearlyAnOffer('Gestion administrative', 'CDI'), 'accueil : seules les vraies offres sont montrées (pages ramassées par la recherche écartées)');
     $acc = (string) file_get_contents($root . '/app/Legacy/pub_accueil.php');
-    ok(str_contains($acc, 'clearlyAnOffer(') && str_contains($acc, 'id="homeJobsTrack"') && str_contains($acc, 'scroll-snap-type: x mandatory') && str_contains($acc, 'home-job-res') && str_contains($acc, 'home-jobs-nav--next') && ! str_contains($acc, 'openHomeJobModal'), 'accueil : offres en carrousel, cartes comme la page Offres (logo, intitulé, employeur, extrait, lieu, date)');
+    // 21/12/2026 (D-057) : le carrousel des offres est remplacé par la démonstration de la recherche (vraies offres, seules les vraies offres)
+    ok(str_contains((string) file_get_contents($root . '/app/Services/Accueil/Demonstrations.php'), 'JobSearchEngine::clearlyAnOffer(') && str_contains($acc, 'Demonstrations::offres()') && ! str_contains($acc, 'openHomeJobModal'), 'accueil : démonstration des offres tirée des vraies offres (pages ramassées écartées)');
     $cvs = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($cvs, 'body.cv-editor-mode .cv-mp-models{background:var(--grad'), 'formulaire du CV sur téléphone : « Modèles » en bleu comme « Voir le CV »');
     $imp = (string) file_get_contents($root . '/public/js/cv-studio/studio.importer.js');
