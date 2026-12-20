@@ -19,6 +19,21 @@
 ```
 
 ---
+## 20/12/2026 — Historique de paiement : volet simplifié côté utilisateur ; en-tête de l'accueil et pieds de page mis à jour
+
+- **Demande** : côté utilisateur, le détail d'un paiement ne montre que la date, le montant payé, le moyen de paiement et la référence (les détails Moneroo restent dans l'administration) ; mettre à jour l'en-tête de l'accueil et tous les pieds de page selon ce que propose la plateforme.
+- **Changements** :
+  - `PaiementAffichage::volet($tx, false)` → `voletClient()` : une seule section « Détail du paiement » (date du paiement, montant payé, moyen, référence) ; plus de statut Moneroo, environnement, numéro, frais ni identifiants techniques. Le tableau de l'historique utilisateur montre le moyen seul (`moyen_client`) ; le JSON de la page ne contient plus l'IP ni l'identifiant de passerelle. L'administration est inchangée.
+  - Frais : vérifié que le site envoie le prix de l'offre à Moneroo, qui ajoute ses frais au client (ex. 3 000 → 3 125 payés, 3 000 reçus) ; aucun calcul de frais côté site, rien à retirer.
+  - Liens publics en une seule liste (`app/Legacy/pub__liens_site.php`) : en-tête et menu mobile de l'accueil (Offres d'emploi, CV, Portfolio, Lettre, Tarifs, Témoignages, Réseau social), pieds de page de l'accueil, de la connexion, de l'inscription, du mot de passe oublié, des pages légales et de la page introuvable (Produit · Recruteurs et réseau · Compte · barre légale).
+  - Retirés : lien « À propos » sans section, cinq icônes de réseaux sociaux sans adresse, colonnes « Guide débutant / Blog / Inspiration » de la page introuvable (liens « # »). Ajoutés : Portfolio, Lettre de motivation, Publier une offre, Réseau social, Mot de passe oublié. Menu resserré entre 1060 et 1200 px pour que « Commencer » reste visible ; surlignage de la rubrique visible branché sur les vraies sections.
+- **Fichiers** : `app/Support/Paiement/PaiementAffichage.php`, `app/Http/Controllers/User/BillingPagesController.php`, `resources/views/user/transactions.php`, `app/Legacy/pub__liens_site.php` (nouveau), `app/Legacy/pub__footer_public.php`, `app/Legacy/pub_accueil.php`, `app/Legacy/pub_404.php`, `tests/cv-studio/{paiements_d060,pieds_de_page,run}.php`.
+- **Décisions** : aucune (précise D-060 pour l'utilisateur).
+- **Tests lancés** : `.\tools\dev\tests.ps1` → JS 12/12 ; PHP 2177/2 (les deux contrôles de l'ancien volet utilisateur, réécrits) ; puis `run.php D-060` 55/0 et `run.php "Pieds de page"` 39/0. Site local : volet utilisateur (4 lignes), accueil à 1024 px (en-tête sans débordement, ancres toutes présentes, aucun lien « # »), connexion et page introuvable avec le pied de page commun.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : adresses des réseaux sociaux à fournir si on veut remettre les icônes.
+
+---
 ## 20/12/2026 — Paiements transparents (numéros complets, volet de détail), retraits Moneroo réparés, boutons à action unique, champs qui s'agrandissent, audit de sécurité
 
 - **Demande** : tout le site à l'image du tableau de bord Moneroo (montants, statuts, numéros complets « affiche tout »), retraits qui ne fonctionnaient pas, montants retirables et soldes vrais, erreurs techniques visibles pour savoir où corriger ; détail d'une transaction dans une fenêtre sobre comme celle des offres d'emploi (utilisateur et administrateur) ; boutons inactifs pendant leur action, sans double clic ; champs qui s'agrandissent comme sur LinkedIn dans les formulaires du CV, de la lettre et du portfolio ; attaquer le site de toutes les manières et corriger.

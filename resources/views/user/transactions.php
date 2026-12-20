@@ -385,8 +385,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                         data-type="<?= htmlspecialchars(strtolower($tx['type_label'] ?? '')) ?>"
                         data-montant="<?= (float)($tx['montant_affiche'] ?? 0) ?>">
-                        <td><span class="amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:11px;color:var(--text-3);font-weight:600"><?= htmlspecialchars($tx['devise_affichee']) ?></span></span><?php if ($tx['frais'] !== null && $tx['frais'] > 0): ?><div class="tx-sub">dont <?= number_format((float)$tx['frais'], 0, ',', ' ') ?> de frais</div><?php elseif (! $tx['verifie']): ?><div class="tx-sub">prix enregistré</div><?php endif; ?></td>
-                        <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_affiche'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars($tx['payeur_affiche']) ?></div><?php endif; ?></td>
+                        <td><span class="amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:11px;color:var(--text-3);font-weight:600"><?= htmlspecialchars($tx['devise_affichee']) ?></span></span></td>
+                        <td class="tx-moyen"><?= htmlspecialchars($tx['moyen_client']) ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td><span class="type-badge <?= strtolower($tx['type_label'] ?? '') ?>"><?= htmlspecialchars($tx['type_label'] ?? '—') ?></span></td>
                         <td style="font-size:12px;color:var(--text-3);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?= htmlspecialchars($tx['item_nom'] ?: '—') ?></td>
@@ -417,7 +417,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     </div>
                 </div>
                 <div class="m-card-mid">
-                    <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_affiche'] !== '' ? ' · ' . $tx['payeur_affiche'] : '')) ?></div></div>
+                    <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_client']) ?></div></div>
                     <span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span>
                 </div>
                 <div class="m-card-foot">

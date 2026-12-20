@@ -46,6 +46,9 @@ final class PaiementAffichage
         }
         // D-060 : numéro complet quand il est connu (comme le tableau de bord Moneroo), sinon l'ancien numéro masqué.
         $tx['payeur_affiche'] = $tx['payeur_numero'] !== '' ? $tx['payeur_numero'] : $tx['payeur_masque'];
+        // Côté client : le moyen utilisé, sans mention technique (« non vérifié auprès de Moneroo »…).
+        $tx['moyen_client'] = ! empty($tx['moyen_libelle']) ? (string) $tx['moyen_libelle']
+            : (in_array((string) ($tx['moneroo_statut'] ?? ''), ['initiated', 'pending'], true) ? 'Pas encore choisi' : '—');
         $tx['etape_libelle'] = self::etape((string) ($tx['statut'] ?? ''), (string) ($tx['moneroo_statut'] ?? ''));
         $tx['paye_le_fmt'] = ! empty($tx['paye_le']) ? date('d/m/Y H:i', strtotime((string) $tx['paye_le'])) : '';
         $tx['verifie_le_fmt'] = ! empty($tx['verifie_le']) ? date('d/m/Y H:i', strtotime((string) $tx['verifie_le'])) : '';
@@ -125,6 +128,9 @@ final class PaiementAffichage
             default => 'attente',
         };
         $objet = trim((string) ($tx['item_nom'] ?? $tx['abonnement_nom'] ?? ''));
+        if (! $admin) {
+            return self::voletClient($tx, $ton, $objet, $n($tx['montant_affiche'] ?? null, $devP));
+        }
         $carte = ($tx['moyen_type'] ?? '') === 'carte';
         $numero = (string) ($tx['payeur_numero'] ?? '');
         if ($numero === '') {
@@ -192,6 +198,36 @@ final class PaiementAffichage
             'ton' => $ton,
             'copier' => (string) (($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? '') ?: ($tx['reference'] ?? '')),
             'sections' => array_values(array_filter($sections, fn ($sec) => $sec['lignes'] !== [])),
+        ];
+    }
+
+    /**
+     * Volet de l'utilisateur (demande du 20/12/2026) : l'essentiel seulement — date, montant payé, moyen utilisé, référence.
+     * Aucun détail technique (passerelle, statut Moneroo, environnement, frais…) : ceux-là restent dans l'administration.
+     */
+    private static function voletClient(array $tx, string $ton, string $objet, string $montant): array
+    {
+        $date = $ton === 'ok' && ! empty($tx['paye_le']) ? (string) $tx['paye_le'] : (string) ($tx['created_at'] ?? '');
+        $moyen = trim((string) ($tx['moyen_libelle'] ?? ''));
+        if ($moyen === '' && in_array((string) ($tx['moneroo_statut'] ?? ''), ['initiated', 'pending'], true)) {
+            $moyen = 'Pas encore choisi';
+        }
+        $ref = (string) (($tx['reference'] ?? '') ?: ($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? ''));
+        $lignes = array_values(array_filter([
+            [$ton === 'ok' ? 'Date du paiement' : 'Date', $date !== '' ? date('d/m/Y à H:i', strtotime($date)) : '', false],
+            [$ton === 'ok' ? 'Montant payé' : 'Montant', $montant, false],
+            ['Moyen de paiement', $moyen, false],
+            ['Référence', $ref, true],
+        ], fn ($l) => trim((string) $l[1]) !== ''));
+
+        return [
+            'titre' => trim((string) ($tx['type_label'] ?? 'Paiement')) . ($objet !== '' ? ' · ' . $objet : ''),
+            'montant' => $montant,
+            'sous_montant' => '',
+            'statut' => (string) ($tx['etape_libelle'] ?? ''),
+            'ton' => $ton,
+            'copier' => $ref,
+            'sections' => $lignes === [] ? [] : [['titre' => 'Détail du paiement', 'lignes' => $lignes]],
         ];
     }
 }

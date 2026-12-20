@@ -358,6 +358,9 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         }
         .nav-links a:hover { color: var(--text); background: var(--bg-card); }
         .nav-links a.active { color: var(--accent); background: var(--bg-card); font-weight: 600; }
+        /* Écrans moyens : le menu (6 rubriques + Réseau social) tient sur une ligne avec les boutons */
+        @media (max-width: 1200px) { .nav-links { gap: 0; } .nav-links a { padding: 7px 8px; font-size: .84rem; } }
+        @media (max-width: 1060px) { .nav-links li:nth-child(6) { display: none; } }
 
         /* Sections ciblées par les ancres du menu : ne pas les cacher sous la nav flottante + le bandeau */
         section[id] { scroll-margin-top: calc(var(--nav-h) + var(--announce-h) + 32px); }
@@ -543,7 +546,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
         .footer-top {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
             gap: 40px;
             padding-bottom: 48px;
             border-bottom: 1px solid rgba(255, 255, 255, .08);
@@ -593,7 +596,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         ============================================================ */
         @media (max-width: 1024px) {
             .testimonials-grid  { grid-template-columns: repeat(2, 1fr); }
-            .footer-top         { grid-template-columns: 1fr 1fr; gap: 32px; }
+            .footer-top         { grid-template-columns: repeat(3, 1fr); gap: 32px; }
             .footer-brand       { grid-column: 1 / -1; }
             .footer-brand p     { max-width: 100%; }
         }
@@ -682,6 +685,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <!-- ============================================================
      NAVBAR  — responsivité identique au document 2
 ============================================================ -->
+<?php require_once app_path('Legacy/pub__liens_site.php'); ?>
 <nav class="nav" id="navbar">
     <div class="nav-inner">
 
@@ -698,10 +702,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
         <!-- Liens de navigation desktop -->
         <ul class="nav-links">
-            <li><a href="#demo-offres">Offres d'emploi</a></li>
-            <li><a href="#demo-cv">CV et portfolio</a></li>
-            <li><a href="#tarifs">Tarifs</a></li>
-            <li><a href="#temoignages">Témoignages</a></li>
+<?php foreach (ph_liens_rubriques() as [$phId, $phCourt]): ?>            <li><a href="#<?= $phId ?>"><?= htmlspecialchars($phCourt) ?></a></li>
+<?php endforeach; ?>
             <li><a href="<?= BASE_PATH ?>/utilisateur/social" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:5px">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
               Réseau Social</a></li>
@@ -728,10 +730,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <!-- MENU MOBILE — fond blanc, textes sombres (= document 2) -->
 <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigation">
     <ul>
-        <li><a href="#demo-offres" onclick="toggleMenu()">Offres d'emploi</a></li>
-        <li><a href="#demo-cv"         onclick="toggleMenu()">CV et portfolio</a></li>
-        <li><a href="#tarifs"          onclick="toggleMenu()">Tarifs</a></li>
-        <li><a href="#temoignages"     onclick="toggleMenu()">Témoignages</a></li>
+<?php foreach (ph_liens_rubriques() as [$phId, $phCourt, $phLong]): ?>        <li><a href="#<?= $phId ?>" onclick="toggleMenu()"><?= htmlspecialchars($phLong) ?></a></li>
+<?php endforeach; ?>
         <li><a href="<?= BASE_PATH ?>/utilisateur/social" onclick="toggleMenu()" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:6px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
           Réseau Social</a></li>
@@ -931,7 +931,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
         <div class="footer-top">
 
-            <!-- Marque + réseaux sociaux -->
+            <!-- Marque (liens : pub__liens_site.php) -->
             <div class="footer-brand">
                 <div class="footer-brand-logo">
                     <div class="nav-logo-icon">
@@ -942,58 +942,23 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
                     </div>
                     <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
                 </div>
-                <p><?= htmlspecialchars($dynamicAppTagline ?? APP_TAGLINE) ?></p>
-                <div class="footer-socials">
-                    <a href="#" class="social-btn" aria-label="Twitter / X">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>
-                    </a>
-                    <a href="#" class="social-btn" aria-label="LinkedIn">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
-                    </a>
-                    <a href="#" class="social-btn" aria-label="Instagram">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                    </a>
-                    <a href="#" class="social-btn" aria-label="GitHub">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-                    </a>
-                    <a href="#" class="social-btn" aria-label="YouTube">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
-                    </a>
-                </div>
+                <p><?= htmlspecialchars(ph_texte_pied()) ?></p>
             </div>
 
-            <!-- Produit (avec liens vers les sections) -->
+<?php foreach (ph_liens_site(true) as $phTitre => $phLiens): ?>
             <div class="footer-col">
-                <h4>Produit</h4>
+                <h4><?= htmlspecialchars($phTitre) ?></h4>
                 <ul class="footer-links">
-                    <li><a href="#demo-offres">Offres d'emploi</a></li>
-                    <li><a href="#demo-cv">CV et portfolio</a></li>
-                    <li><a href="#tarifs">Tarifs</a></li>
-                    <li><a href="#temoignages">Témoignages</a></li>
-                    <li><a href="<?= $registerUrl ?>">Inscription</a></li>
-                    <li><a href="<?= $loginUrl ?>">Connexion</a></li>
-                </ul>
+<?php foreach ($phLiens as [$phUrl, $phLib]): ?>                    <li><a href="<?= htmlspecialchars($phUrl) ?>"><?= htmlspecialchars($phLib) ?></a></li>
+<?php endforeach; ?>                </ul>
             </div>
-
-
-            <!-- Entreprise -->
-            <div class="footer-col">
-                <h4>Entreprise</h4>
-                <ul class="footer-links">
-                    <li><a href="#a-propos">À propos</a></li>
-                    <li><a href="<?= BASE_PATH ?>/support">Support</a></li>
-                </ul>
-            </div>
+<?php endforeach; ?>
         </div>
 
         <!-- Barre de bas de page : légal + copyright -->
         <div class="footer-bottom">
             <div class="footer-legal">
-                <a href="<?= BASE_PATH ?>/confidentialite">Politique de confidentialité</a>
-                <span class="footer-legal-sep"></span>
-                <a href="<?= BASE_PATH ?>/mentions-legales">Mentions légales</a>
-                <span class="footer-legal-sep"></span>
-                <a href="<?= BASE_PATH ?>/cgu">Conditions d'utilisation</a>
+<?php foreach (ph_liens_legaux() as $phI => [$phUrl, $phLib]): ?><?= $phI ? '<span class="footer-legal-sep"></span>' : '' ?><a href="<?= htmlspecialchars($phUrl) ?>"><?= htmlspecialchars($phLib) ?></a><?php endforeach; ?>
             </div>
             <p class="footer-copy">© <?= date('Y') ?> <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Tous droits réservés.</p>
         </div>
@@ -1030,7 +995,7 @@ window.addEventListener('scroll', () => {
 // Scrollspy — active le lien du menu (desktop + mobile)
 // correspondant à la section actuellement visible à l'écran
 // ============================================================
-const spySectionIds = ['fonctionnalites', 'comment', 'tarifs', 'temoignages'];
+const spySectionIds = <?= json_encode(array_column(ph_liens_rubriques(), 0)) ?>;
 const spySections = spySectionIds
     .map(id => document.getElementById(id))
     .filter(Boolean);
