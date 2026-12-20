@@ -1,0 +1,13 @@
+/* PORTFOLIOHUB — champs qui s'agrandissent (D-060) : la zone d'une ligne a l'apparence du champ d'origine. */
+textarea.ph-champ-auto, textarea.ph-zone-auto {
+  resize: none; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap;
+  box-sizing: border-box; display: block; width: 100%;
+  transition: height .12s ease;
+}
+textarea.ph-champ-auto { min-height: 0; line-height: 1.45; }
+/* L'input d'origine reste dans la page (lu par le code, focalisable pour les libellés et la validation) mais invisible. */
+input.ph-champ-auto-src {
+  position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
+  border: 0 !important; opacity: 0 !important; pointer-events: none !important; clip-path: inset(50%) !important; overflow: hidden !important;
+}
+@media (prefers-reduced-motion: reduce) { textarea.ph-champ-auto, textarea.ph-zone-auto { transition: none; } }

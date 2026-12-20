@@ -2485,6 +2485,7 @@ require __DIR__ . '/portfolios_liste.php';
 require __DIR__ . '/portfolio_formulaire.php';
 require __DIR__ . '/corrections_pro.php';
 require __DIR__ . '/paiements_moneroo.php';
+require __DIR__ . '/paiements_d060.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

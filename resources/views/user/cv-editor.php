@@ -1326,6 +1326,9 @@ img { max-width: 100%; }
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-uniform.css?v=<?= @filemtime(public_path('css/ph-uniform.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= @filemtime(public_path('css/ph-buttons.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/cv-list.css?v=<?= @filemtime(public_path('css/cv-list.css')) ?>">
+<!-- D-060 : champs qui s'agrandissent quand le texte dépasse la largeur -->
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-champ-auto.css?v=<?= (int) @filemtime(public_path('css/ph-champ-auto.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-champ-auto.js?v=<?= (int) @filemtime(public_path('js/ph-champ-auto.js')) ?>" defer></script>
 </head>
 <?php $cvEditorMode = ((int)($cvId ?? 0) > 0) || (string) request()->query('nouveau', '') !== ''; ?>
 <body class="cv-page <?= $cvEditorMode ? 'cv-editor-mode' : 'cv-list-mode' ?>" data-phb-theme="blue"> <!-- LOGOUT MODAL -->

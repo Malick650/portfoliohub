@@ -25,6 +25,9 @@
 @font-face{font-family:'Great Vibes';font-weight:100 900;font-display:swap;src:url(<?= $__base ?>/fonts/signature/great-vibes.woff2) format('woff2')}
 @font-face{font-family:'Kaushan Script';font-weight:100 900;font-display:swap;src:url(<?= $__base ?>/fonts/signature/kaushan-script.woff2) format('woff2')}
 </style>
+<!-- D-060 : champs qui s'agrandissent quand le texte dépasse la largeur -->
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-champ-auto.css?v=<?= (int) @filemtime(public_path('css/ph-champ-auto.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-champ-auto.js?v=<?= (int) @filemtime(public_path('js/ph-champ-auto.js')) ?>" defer></script>
 </head>
 <body class="cv-page lt-editor-page">
 <?php

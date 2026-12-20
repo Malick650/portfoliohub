@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 final class PaiementAffichage
 {
     public const COLONNES = ['montant_paye', 'devise_payee', 'frais', 'montant_recu', 'devise_recue', 'taux_change', 'moyen_code', 'moyen_libelle',
-        'moyen_type', 'payeur_masque', 'passerelle', 'passerelle_ref', 'moneroo_id', 'moneroo_statut', 'moneroo_env', 'motif_echec', 'initie_le', 'paye_le', 'verifie_le'];
+        'moyen_type', 'payeur_masque', 'payeur_numero', 'passerelle', 'passerelle_ref', 'moneroo_id', 'moneroo_statut', 'moneroo_env', 'motif_echec', 'initie_le', 'paye_le', 'verifie_le'];
 
     /** Morceau de SELECT avec les colonnes D-059 présentes (NULL pour celles qui manquent encore) — utilisable sans migration. */
     public static function select(string $table, string $alias = 'p'): string
@@ -34,16 +34,18 @@ final class PaiementAffichage
         $tx['verifie'] = $verifie;
         $tx['prix'] = $prix;
         $tx['montant_affiche'] = $paye ?? $prix;
-        $tx['devise_affichee'] = (string) ($paye !== null ? ($tx['devise_payee'] ?: $deviseBase) : $deviseBase);
+        $tx['devise_affichee'] = (string) ($paye !== null ? (($tx['devise_payee'] ?? '') ?: $deviseBase) : $deviseBase);
         $tx['frais'] = isset($tx['frais']) && $tx['frais'] !== null && $tx['frais'] !== '' ? (float) $tx['frais'] : null;
         $tx['montant_recu'] = isset($tx['montant_recu']) && $tx['montant_recu'] !== null && $tx['montant_recu'] !== '' ? (float) $tx['montant_recu'] : null;
         $tx['moyen_affiche'] = self::moyen($tx);
         $tx['moyen_type_libelle'] = match ($tx['moyen_type'] ?? null) {
             'mobile_money' => 'Mobile Money', 'carte' => 'Carte bancaire', 'virement' => 'Virement', 'crypto' => 'Crypto-monnaie', 'test' => 'Paiement de test', 'autre' => 'Autre moyen', default => '',
         };
-        foreach (['payeur_masque', 'passerelle', 'passerelle_ref', 'moneroo_id', 'motif_echec', 'moyen_code', 'devise_recue'] as $k) {
+        foreach (['payeur_masque', 'payeur_numero', 'passerelle', 'passerelle_ref', 'moneroo_id', 'motif_echec', 'moyen_code', 'devise_recue'] as $k) {
             $tx[$k] = (string) ($tx[$k] ?? '');
         }
+        // D-060 : numéro complet quand il est connu (comme le tableau de bord Moneroo), sinon l'ancien numéro masqué.
+        $tx['payeur_affiche'] = $tx['payeur_numero'] !== '' ? $tx['payeur_numero'] : $tx['payeur_masque'];
         $tx['etape_libelle'] = self::etape((string) ($tx['statut'] ?? ''), (string) ($tx['moneroo_statut'] ?? ''));
         $tx['paye_le_fmt'] = ! empty($tx['paye_le']) ? date('d/m/Y H:i', strtotime((string) $tx['paye_le'])) : '';
         $tx['verifie_le_fmt'] = ! empty($tx['verifie_le']) ? date('d/m/Y H:i', strtotime((string) $tx['verifie_le'])) : '';
@@ -89,9 +91,107 @@ final class PaiementAffichage
         return [
             'verifie' => (bool) $tx['verifie'], 'prix' => $tx['prix'], 'montant_affiche' => $tx['montant_affiche'], 'devise_affichee' => $tx['devise_affichee'],
             'frais' => $tx['frais'], 'montant_recu' => $tx['montant_recu'], 'devise_recue' => $tx['devise_recue'], 'moyen' => $tx['moyen_affiche'],
-            'moyen_type' => $tx['moyen_type_libelle'], 'moyen_code' => $tx['moyen_code'], 'payeur' => $tx['payeur_masque'],
+            'moyen_type' => $tx['moyen_type_libelle'], 'moyen_code' => $tx['moyen_code'], 'payeur' => $tx['payeur_affiche'],
             'passerelle' => $tx['passerelle'], 'passerelle_ref' => $tx['passerelle_ref'], 'moneroo_id' => $tx['moneroo_id'],
             'motif_echec' => $tx['motif_echec'], 'paye_le' => $tx['paye_le_fmt'], 'verifie_le' => $tx['verifie_le_fmt'], 'etape' => $tx['etape_libelle'],
+        ];
+    }
+
+    /** Statut Moneroo dans ses propres termes, traduit (le code d'origine est gardé entre parenthèses). */
+    public static function statutMoneroo(string $code): string
+    {
+        $l = match ($code) {
+            'success' => 'Réussi', 'pending' => 'En attente de validation', 'initiated' => 'Initié', 'failed' => 'Échoué', 'cancelled' => 'Annulé', default => '',
+        };
+
+        return $l === '' ? ($code === '' ? 'Pas encore lu chez Moneroo' : $code) : $l . ' (' . $code . ')';
+    }
+
+    /**
+     * D-060 — Contenu du volet « Détail de la transaction » (même structure pour l'utilisateur et l'administrateur) :
+     * des sections de lignes « libellé → valeur », affichées par public/js/ph-tx-volet.js (texte seulement, jamais de HTML).
+     * L'administrateur voit en plus le client, l'adresse IP et les références techniques.
+     */
+    public static function volet(array $tx, bool $admin = false): array
+    {
+        $n = static fn ($v, string $dev) => $v === null || $v === '' ? '' : number_format((float) $v, 0, ',', ' ') . ' ' . $dev;
+        $devP = (string) ($tx['devise_affichee'] ?? 'XOF');
+        $devR = (string) (($tx['devise_recue'] ?? '') ?: ($tx['devise'] ?? 'XOF'));
+        $verifie = (bool) ($tx['verifie'] ?? false);
+        $statut = (string) ($tx['statut'] ?? '');
+        $ton = match (true) {
+            in_array($statut, ['success', 'succes'], true) => 'ok',
+            in_array($statut, ['failed', 'echec', 'cancelled', 'invalidated', 'expire'], true) => 'ko',
+            default => 'attente',
+        };
+        $objet = trim((string) ($tx['item_nom'] ?? $tx['abonnement_nom'] ?? ''));
+        $carte = ($tx['moyen_type'] ?? '') === 'carte';
+        $numero = (string) ($tx['payeur_numero'] ?? '');
+        if ($numero === '') {
+            $numero = $carte ? 'Non communiqué par Moneroo (carte)' : (string) ($tx['payeur_masque'] ?? '');
+        }
+
+        $paiement = [
+            [$ton === 'ok' ? 'Montant payé par le client' : 'Montant demandé au client', $verifie && ($tx['montant_paye'] ?? null) !== null ? $n($tx['montant_paye'], $devP) . ($ton === 'ok' && ($tx['frais'] ?? null) !== null ? ' (frais compris)' : '') : '', false],
+            ['Frais Moneroo', $n($tx['frais'] ?? null, $devP), false],
+            ['Montant de l’achat', $n($tx['montant_recu'] ?? null, $devR) ?: $n($tx['prix'] ?? null, (string) ($tx['devise'] ?? 'XOF')), false],
+            ['Prix enregistré sur le site', $n($tx['prix'] ?? null, (string) ($tx['devise'] ?? 'XOF')), false],
+            ['Taux de change', ! empty($tx['taux_change']) && (float) $tx['taux_change'] != 1.0 ? rtrim(rtrim(number_format((float) $tx['taux_change'], 6, ',', ' '), '0'), ',') : '', false],
+        ];
+        if (! $verifie) {
+            $paiement[] = ['Vérification', 'Pas encore vérifié auprès de Moneroo : seul le prix enregistré est connu.', false];
+        }
+        $moyen = [
+            ['Moyen', (string) ($tx['moyen_affiche'] ?? ''), false],
+            ['Type', (string) ($tx['moyen_type_libelle'] ?? ''), false],
+            [$carte ? 'Carte' : 'Numéro', $numero, ! $carte && $numero !== '' && str_starts_with($numero, '+')],
+            ['Opérateur / passerelle', (string) ($tx['passerelle'] ?? ''), false],
+            ['Référence de l’opérateur', (string) ($tx['passerelle_ref'] ?? ''), true],
+        ];
+        $statuts = [
+            ['Statut sur le site', (string) ($tx['etape_libelle'] ?? ''), false],
+            ['Statut chez Moneroo', self::statutMoneroo((string) ($tx['moneroo_statut'] ?? '')), false],
+            ['Motif', (string) ($tx['motif_echec'] ?? ''), false],
+            ['Environnement', match ((string) ($tx['moneroo_env'] ?? $tx['mode_paiement'] ?? '')) { 'live' => 'Live (réel)', 'sandbox' => 'Sandbox (test)', default => '' }, false],
+        ];
+        $dates = [
+            ['Créé le', ! empty($tx['created_at']) ? date('d/m/Y H:i', strtotime((string) $tx['created_at'])) : '', false],
+            ['Initié chez Moneroo', ! empty($tx['initie_le']) ? date('d/m/Y H:i', strtotime((string) $tx['initie_le'])) : '', false],
+            ['Payé le', (string) ($tx['paye_le_fmt'] ?? ''), false],
+            ['Dernière vérification', (string) ($tx['verifie_le_fmt'] ?? ''), false],
+        ];
+        $refs = [
+            ['Type', trim((string) ($tx['type_label'] ?? '') . ($objet !== '' ? ' · ' . $objet : '')), false],
+            ['Référence Moneroo', (string) (($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? '')), true],
+            ['Référence interne', (string) ($tx['reference'] ?? ''), true],
+        ];
+        $sections = [
+            ['titre' => 'Montants', 'lignes' => $paiement],
+            ['titre' => 'Moyen de paiement', 'lignes' => $moyen],
+            ['titre' => 'Statut', 'lignes' => $statuts],
+            ['titre' => 'Dates', 'lignes' => $dates],
+            ['titre' => 'Références', 'lignes' => $refs],
+        ];
+        if ($admin) {
+            array_unshift($sections, ['titre' => 'Client', 'lignes' => [
+                ['Nom', (string) ($tx['user_fullname'] ?? ''), false],
+                ['E-mail', (string) ($tx['user_email'] ?? ''), false],
+                ['Adresse IP', (string) ($tx['ip_payeur'] ?? ''), true],
+            ]]);
+        }
+        foreach ($sections as &$sec) {
+            $sec['lignes'] = array_values(array_filter($sec['lignes'], fn ($l) => trim((string) $l[1]) !== ''));
+        }
+        unset($sec);
+
+        return [
+            'titre' => trim((string) ($tx['type_label'] ?? 'Transaction')) . ($objet !== '' ? ' · ' . $objet : ''),
+            'montant' => $n($tx['montant_affiche'] ?? null, $devP),
+            'sous_montant' => $verifie && ($tx['frais'] ?? null) !== null ? 'dont ' . $n($tx['frais'], $devP) . ' de frais' : ($verifie ? '' : 'prix enregistré, non vérifié'),
+            'statut' => (string) ($tx['etape_libelle'] ?? ''),
+            'ton' => $ton,
+            'copier' => (string) (($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? '') ?: ($tx['reference'] ?? '')),
+            'sections' => array_values(array_filter($sections, fn ($sec) => $sec['lignes'] !== [])),
         ];
     }
 }

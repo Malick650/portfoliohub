@@ -43,16 +43,16 @@ Route::middleware('throttle:global')->group(function () {
 Route::get('/api/live/version', [PublicPagesController::class, 'api'])->defaults('script', 'pub_api_live_version')->middleware('throttle:240,1');
 
 // Formulaires publics des portfolios (pas de session visiteur : pas de CSRF, mais limitation de débit stricte)
-Route::post('/api/portfolio/contact', [PublicFormsController::class, 'contact'])->middleware('throttle:public-forms');
-Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newsletter'])->middleware('throttle:public-forms');
+Route::post('/api/portfolio/contact', [PublicFormsController::class, 'contact'])->middleware(['throttle:public-forms', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':64']);
+Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newsletter'])->middleware(['throttle:public-forms', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':64']);
 
 // Webhook Moneroo (signature HMAC vérifiée, pas de CSRF)
-Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware('throttle:120,1')->name('webhooks.moneroo');
+Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':512'])->name('webhooks.moneroo');
 
 // Détecteur d'opportunités, lot 6 (§ 12) : dépôt d'offres par les recruteurs (sans compte) et réception WhatsApp de l'administrateur
 Route::middleware('throttle:global')->group(function () {
     Route::get('/publier-une-offre', [\App\Http\Controllers\DepotOffreController::class, 'formulaire']);
-    Route::post('/publier-une-offre', [\App\Http\Controllers\DepotOffreController::class, 'deposer'])->middleware('throttle:10,1');
+    Route::post('/publier-une-offre', [\App\Http\Controllers\DepotOffreController::class, 'deposer'])->middleware(['throttle:10,1', 'anti.doublon:10']);
     Route::get('/recruteur/{jeton}', [\App\Http\Controllers\DepotOffreController::class, 'recruteur'])->where('jeton', '[A-Za-z0-9]{32}');
     Route::post('/recruteur/{jeton}/relation', [\App\Http\Controllers\DepotOffreController::class, 'demander'])->where('jeton', '[A-Za-z0-9]{32}')->middleware('throttle:30,1');
 });
@@ -67,7 +67,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
 
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.store');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware(['throttle:register', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':64'])->name('register.store');
     Route::get('/verify-email', [RegisterController::class, 'verifyForm'])->name('register.verify');
     Route::post('/verify-email', [RegisterController::class, 'verify'])->middleware('throttle:otp')->name('register.verify.store');
     Route::post('/verify-email/resend', [RegisterController::class, 'resend'])->middleware('throttle:forgot')->name('register.resend');
@@ -119,7 +119,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/cv/preview', [User\CvApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':1536']);
     Route::post('/api/utilisateur/cv/rename', [User\CvApiController::class, 'rename'])->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/cv/delete', [User\CvApiController::class, 'delete'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
-    Route::post('/api/utilisateur/cv/duplicate', [User\CvApiController::class, 'duplicate'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/cv/duplicate', [User\CvApiController::class, 'duplicate'])->middleware(['throttle:20,1', 'anti.doublon', \App\Http\Middleware\LimitRequestSize::class.':16']);
     // Lot B (D-036) : enregistrement automatique ; les contrôles d'abonnement ont lieu au téléchargement.
     Route::post('/api/utilisateur/cv/download', [User\CvApiController::class, 'download'])->middleware(['throttle:30,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     // Assistant IA de l'éditeur : traduction du texte et suggestions de rédaction (limites strictes : appels payants côté fournisseur).
@@ -127,7 +127,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/api/utilisateur/cv/ui/{lang}', [User\CvAiController::class, 'ui'])->where('lang', '[a-z]{2}')->middleware('throttle:20,10');
     Route::post('/api/utilisateur/cv/ai/suggest', [User\CvAiController::class, 'suggest'])->middleware(['plan.droit:ia', 'throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
 
-    Route::post('/api/utilisateur/collaborateurs/add', [User\CollaboratorController::class, 'add'])->middleware('throttle:30,1');
+    Route::post('/api/utilisateur/collaborateurs/add', [User\CollaboratorController::class, 'add'])->middleware(['throttle:30,1', 'anti.doublon']);
     Route::get('/api/utilisateur/collaborateurs/list', [User\CollaboratorController::class, 'list']);
     Route::post('/api/utilisateur/collaborateurs/remove', [User\CollaboratorController::class, 'remove']);
     Route::post('/api/utilisateur/collaborateurs/update', [User\CollaboratorController::class, 'update']);
@@ -138,7 +138,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/utilisateur/lettres/{id}/edit', [User\LetterController::class, 'edit'])->whereNumber('id')->name('lettres.edit');
     Route::get('/utilisateur/lettres/{id}/preview', [User\LetterController::class, 'preview'])->whereNumber('id')->name('lettres.preview');
     Route::get('/utilisateur/lettres/{id}/print', [User\LetterController::class, 'print'])->whereNumber('id')->name('lettres.print');
-    Route::post('/api/utilisateur/lettres/create', [User\LetterApiController::class, 'create'])->middleware(['plan.droit:lettre_creation', 'throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/lettres/create', [User\LetterApiController::class, 'create'])->middleware(['plan.droit:lettre_creation', 'throttle:20,1', 'anti.doublon', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
     // Moteur de recherche d'offres (base locale immédiate, puis collecte SerpApi limitée par utilisateur)
     Route::get('/api/utilisateur/offres/recherche', [User\JobSearchController::class, 'search'])->middleware('throttle:60,1');
@@ -168,10 +168,10 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::get('/api/utilisateur/lettres/cv/{id}', [User\LetterApiController::class, 'cv'])->whereNumber('id')->middleware('throttle:60,1');
     Route::post('/api/utilisateur/lettres/{id}/save', [User\LetterApiController::class, 'save'])->whereNumber('id')->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
     Route::post('/api/utilisateur/lettres/{id}/rename', [User\LetterApiController::class, 'rename'])->whereNumber('id')->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
-    Route::post('/api/utilisateur/lettres/{id}/duplicate', [User\LetterApiController::class, 'duplicate'])->whereNumber('id')->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
+    Route::post('/api/utilisateur/lettres/{id}/duplicate', [User\LetterApiController::class, 'duplicate'])->whereNumber('id')->middleware(['throttle:20,1', 'anti.doublon', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/lettres/{id}/delete', [User\LetterApiController::class, 'destroy'])->whereNumber('id')->middleware(['throttle:30,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
 
-    Route::middleware('throttle:payments')->group(function () {
+    Route::middleware(['throttle:payments', 'anti.doublon'])->group(function () {
         Route::post('/utilisateur/paiement/init', [User\PaymentController::class, 'initSubscription']);
         Route::post('/api/utilisateur/payer/init', [User\PaymentController::class, 'initPortfolio']);
         Route::post('/api/utilisateur/payer_cv/init', [User\PaymentController::class, 'initCv']);
@@ -220,7 +220,7 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::post('/api/utilisateur/notifications/clear-history', [User\NotificationController::class, 'clearHistory']);
     Route::get('/utilisateur/support', [User\SupportController::class, 'index'])->name('support');
     Route::get('/api/utilisateur/support/messages', [User\SupportController::class, 'messages']);
-    Route::post('/api/utilisateur/support/send', [User\SupportController::class, 'send'])->middleware('throttle:20,1');
+    Route::post('/api/utilisateur/support/send', [User\SupportController::class, 'send'])->middleware(['throttle:20,1', 'anti.doublon']);
     Route::get('/utilisateur/support/fichier/{id}/{index}', [User\SupportController::class, 'file'])->where(['id' => '[0-9]+', 'index' => '[0-9]+'])->middleware('throttle:120,1')->name('support.file');
 
     Route::match(['GET', 'POST'], '/utilisateur/stats', [User\StatsController::class, 'page'])->name('stats');

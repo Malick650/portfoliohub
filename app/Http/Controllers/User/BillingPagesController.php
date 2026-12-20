@@ -107,7 +107,7 @@ class BillingPagesController extends Controller
             'idx' => $t['_idx'], 'id' => $t['id'], 'reference' => $t['reference'], 'montant' => $t['montant'] ?? 0,
             'devise' => $t['devise'] ?? 'XOF', 'statut' => $t['statut'], 'type_label' => $t['type_label'], 'item_nom' => $t['item_nom'],
             'date_fmt' => $t['date_fmt'], 'payment_gateway_id' => $t['payment_gateway_id'], 'ip_payeur' => $t['ip_payeur'], '_table' => $t['_table'] ?? '',
-        ] + PaiementAffichage::json($t), $all), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]';
+        ] + PaiementAffichage::json($t) + ['volet' => PaiementAffichage::volet($t, false)], $all), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]';
 
         return response()->view('user.transactions', $shell + [
             'user_initials' => $shell['initials'],

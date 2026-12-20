@@ -19,35 +19,15 @@ try {
     ensurePaiementModeColumn($pdo, 'paiement');
     ensurePaiementModeColumn($pdo, 'paiement_cv');
 
-    // ── Chiffre d'affaires total (transactions réussies), par mode ─────
-    $revSources = [
-        ['table' => 'paiement',    'statut' => 'success'],
-        ['table' => 'paiement_cv', 'statut' => 'success'],
-        ['table' => 'paiements',   'statut' => 'succes'],
-    ];
-    foreach (['sandbox','live'] as $m) {
-        foreach ($revSources as $src) {
-            try {
-                $stmtR = $pdo->prepare("SELECT COALESCE(SUM(montant),0) FROM `{$src['table']}` WHERE statut = ? AND LOWER(COALESCE(mode,'')) = ?");
-                $stmtR->execute([$src['statut'], $m]);
-                $modeStats[$m]['revenue'] += (float)$stmtR->fetchColumn();
-            } catch (Exception $e) {}
-        }
-    }
-
-    // ── Retraits effectués (réussis) et en attente, par mode ───────────
-    foreach (['sandbox','live'] as $m) {
-        try {
-            $stmtRet = $pdo->prepare("SELECT COALESCE(SUM(montant),0) FROM retraits WHERE mode = ? AND statut = 'success'");
-            $stmtRet->execute([$m]);
-            $modeStats[$m]['retire'] = (float)$stmtRet->fetchColumn();
-
-            $stmtAtt = $pdo->prepare("SELECT COALESCE(SUM(montant),0), COUNT(*) FROM retraits WHERE mode = ? AND statut IN ('pending','processing')");
-            $stmtAtt->execute([$m]);
-            $rowAtt = $stmtAtt->fetch(PDO::FETCH_NUM);
-            $modeStats[$m]['attente']   = (float)($rowAtt[0] ?? 0);
-            $modeStats[$m]['nbAttente'] = (int)($rowAtt[1] ?? 0);
-        } catch (Exception $e) {}
+    // ── D-060 : soldes calculés comme partout ailleurs (App\Support\Paiement\Soldes) : montants reçus des paiements
+    // vérifiés auprès de Moneroo, moins les retraits réussis et en cours. ─────
+    $soldes = \App\Support\Paiement\Soldes::parMode();
+    foreach (['sandbox', 'live'] as $m) {
+        $modeStats[$m] = [
+            'revenue' => $soldes[$m]['recu'], 'paye' => $soldes[$m]['paye'], 'frais' => $soldes[$m]['frais'], 'nb' => $soldes[$m]['nb'],
+            'non_verifies' => $soldes[$m]['non_verifies'], 'retire' => $soldes[$m]['retire'], 'attente' => $soldes[$m]['en_cours'],
+            'nbAttente' => $soldes[$m]['nb_en_cours'], 'retirable' => $soldes[$m]['retirable'],
+        ];
     }
 
     // ── Liste des retraits (historique) ─────────────────────────────
@@ -62,9 +42,45 @@ try {
 } catch (Exception $e) { $retraits = []; }
 
 $soldeDisponible = [
-    'sandbox' => $modeStats['sandbox']['revenue'] - $modeStats['sandbox']['retire'] - $modeStats['sandbox']['attente'],
-    'live'    => $modeStats['live']['revenue']    - $modeStats['live']['retire']    - $modeStats['live']['attente'],
+    'sandbox' => (float)($modeStats['sandbox']['retirable'] ?? 0),
+    'live'    => (float)($modeStats['live']['retirable'] ?? 0),
 ];
+
+/** D-060 : contenu du volet « Détail » d'un retrait (même présentation que les transactions). */
+$voletRetrait = function (array $r): array {
+    $n = fn ($v) => number_format((float)$v, 0, ',', ' ') . ' ' . ($r['devise'] ?? 'XOF');
+    $st = (string)($r['statut'] ?? 'pending');
+    $lib = ['success' => 'Réussi', 'failed' => 'Échoué', 'processing' => 'En cours'][$st] ?? 'En attente';
+    $brut = (string)($r['moneroo_statut'] ?? '');
+    $sections = [
+        ['titre' => 'Destinataire', 'lignes' => [
+            ['Nom', (string)($r['destinataire_nom'] ?? ''), false], ['Numéro', (string)($r['destinataire_msisdn'] ?? ''), true],
+            ['E-mail', (string)($r['destinataire_email'] ?? ''), false], ['Méthode', (string)($r['methode'] ?? ''), true],
+        ]],
+        ['titre' => 'Statut', 'lignes' => [
+            ['Statut sur le site', $lib, false],
+            ['Statut chez Moneroo', $brut !== '' ? \App\Support\Paiement\PaiementAffichage::statutMoneroo($brut) : (empty($r['moneroo_payout_id']) ? 'Refusé avant création chez Moneroo' : 'Pas encore lu'), false],
+            ['Motif', (string)($r['motif_echec'] ?? ''), false],
+            ['Erreur technique', (string)($r['erreur_technique'] ?? ''), true],
+            ['Environnement', ($r['mode'] ?? '') === 'live' ? 'Live (réel)' : 'Sandbox (test)', false],
+        ]],
+        ['titre' => 'Dates', 'lignes' => [
+            ['Demandé le', (string)($r['date_fmt'] ?? ''), false],
+            ['Traité le', !empty($r['processed_at']) ? date('d/m/Y H:i', strtotime((string)$r['processed_at'])) : '', false],
+            ['Dernière vérification', !empty($r['verifie_le']) ? date('d/m/Y H:i', strtotime((string)$r['verifie_le'])) : '', false],
+        ]],
+        ['titre' => 'Références', 'lignes' => [
+            ['Référence Moneroo', (string)($r['moneroo_payout_id'] ?? ''), true], ['Référence interne', (string)($r['reference'] ?? ''), true],
+            ['Description', (string)($r['description'] ?? ''), false], ['Initié par', (string)($r['admin_nom'] ?? ''), false],
+            ['Adresse IP', (string)($r['ip_admin'] ?? ''), true],
+        ]],
+    ];
+    foreach ($sections as &$sec) { $sec['lignes'] = array_values(array_filter($sec['lignes'], fn ($l) => trim((string)$l[1]) !== '')); }
+    unset($sec);
+    return ['titre' => 'Retrait #' . ($r['id'] ?? ''), 'montant' => $n($r['montant'] ?? 0), 'sous_montant' => '', 'statut' => $lib,
+        'ton' => $st === 'success' ? 'ok' : ($st === 'failed' ? 'ko' : 'attente'), 'copier' => (string)(($r['moneroo_payout_id'] ?? '') ?: ($r['reference'] ?? '')),
+        'sections' => array_values(array_filter($sections, fn ($x) => $x['lignes'] !== []))];
+};
 
 $retraitsJson = json_encode(array_map(fn($r) => [
     'idx'                 => $r['_idx'],
@@ -83,6 +99,8 @@ $retraitsJson = json_encode(array_map(fn($r) => [
     'admin_nom'           => $r['admin_nom'] ?? '',
     'date_fmt'            => $r['date_fmt'] ?? '',
     'moneroo_payout_id'   => $r['moneroo_payout_id'] ?? '',
+    'erreur_technique'    => $r['erreur_technique'] ?? '',
+    'volet'               => $voletRetrait($r),
 ], $retraits), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP);
 
 $nbTotal   = count($retraits);
@@ -205,6 +223,8 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 .btn-submit{padding:10px 20px;border-radius:var(--radius-sm);border:none;background:var(--grad);color:#fff;font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .btn-submit:disabled{opacity:.6;cursor:not-allowed}
 </style>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-tx-volet.css?v=<?= (int) @filemtime(public_path('css/ph-tx-volet.css')) ?>">
+<script src="<?= BASE_PATH ?>/js/ph-tx-volet.js?v=<?= (int) @filemtime(public_path('js/ph-tx-volet.js')) ?>"></script>
 </head>
 <body>
 
@@ -219,7 +239,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
     <div class="stats-row">
         <div class="scard">
             <div class="scard-icon ic-revenue"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-            <div class="scard-content"><div class="scard-val" id="statRevenue">0 XOF</div><div class="scard-lbl">Chiffre d'affaires total</div></div>
+            <div class="scard-content"><div class="scard-val" id="statRevenue">0 XOF</div><div class="scard-lbl" title="Montants des achats crédités par Moneroo (paiements réussis et vérifiés), hors frais payés par les clients">Montants reçus</div></div>
         </div>
         <div class="scard">
             <div class="scard-icon ic-retire"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div>
@@ -273,7 +293,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                 <?php if(empty($retraits)): ?>
                     <tr><td colspan="7"><div class="empty-tx">Aucun retrait effectué pour le moment</div></td></tr>
                 <?php else: foreach($retraits as $r): ?>
-                    <tr class="tx-row"
+                    <tr class="tx-row" tabindex="0" data-tx-idx="<?= $r['_idx'] ?>"
                         data-idx="<?= $r['_idx'] ?>"
                         data-search="<?= strtolower(htmlspecialchars(($r['reference']??'').($r['destinataire_nom']??'').($r['destinataire_msisdn']??'').($r['methode']??''))) ?>"
                         data-statut="<?= htmlspecialchars($r['statut']) ?>"
@@ -320,7 +340,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
     <!-- MOBILE CARDS -->
     <div class="mobile-list" id="rtMobileList">
         <?php foreach($retraits as $r): ?>
-        <div class="m-card tx-row"
+        <div class="m-card tx-row" tabindex="0" data-tx-idx="<?= $r['_idx'] ?>"
              data-idx="<?= $r['_idx'] ?>"
              data-search="<?= strtolower(htmlspecialchars(($r['reference']??'').($r['destinataire_nom']??'').($r['destinataire_msisdn']??'').($r['methode']??''))) ?>"
              data-statut="<?= htmlspecialchars($r['statut']) ?>"
@@ -435,20 +455,6 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                 </div>
             </form>
         </div>
-    </div>
-</div>
-
-<!-- DETAIL MODAL -->
-<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this) closeDetail()">
-    <div class="detail-modal" id="detailModal">
-        <div class="detail-handle"></div>
-        <div class="detail-header">
-            <div class="detail-title" id="detailTitle">Détails du retrait</div>
-            <button class="detail-close" onclick="closeDetail()">
-                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-        </div>
-        <div class="detail-body" id="detailBody"></div>
     </div>
 </div>
 
@@ -677,7 +683,9 @@ async function submitRetrait(e) {
             closeNewRetrait();
             phRefreshRetraits();
         } else {
-            showToast(d.message || 'Erreur lors de la demande de retrait', 'error');
+            showToast((d.message || 'Erreur lors de la demande de retrait') + (d.technique && (d.message || '').indexOf(d.technique) < 0 ? ' — ' + d.technique : ''), 'error');
+            if (d.technique) console.error('[Retrait] ' + d.technique);
+            phRefreshRetraits();
             btn.disabled = false;
             btn.innerHTML = originalHtml;
         }
@@ -711,7 +719,8 @@ async function verifyRetrait(id, btn) {
                 phRefreshRetraits();
             }
         } else {
-            showToast(d.message || 'Erreur de vérification', 'error');
+            showToast((d.message || 'Erreur de vérification') + (d.technique && (d.message || '').indexOf(d.technique) < 0 ? ' — ' + d.technique : ''), 'error');
+            if (d.technique) console.error('[Retrait] ' + d.technique);
             btn.disabled = false;
             btn.innerHTML = originalHtml;
         }
@@ -722,83 +731,29 @@ async function verifyRetrait(id, btn) {
     }
 }
 
-// ── DETAIL MODAL ─────────────────────────────────
-function openDetail(idx) {
-    const r = RT_DATA[idx];
-    if (!r) return;
+// ── D-060 : détail d'un retrait dans le volet latéral commun (comme les transactions et les offres d'emploi) ──
+function openDetail(idx) { const r = RT_DATA[idx]; if (r && window.PHTxVolet) PHTxVolet.ouvrir(r.volet); }
+function closeDetail() { if (window.PHTxVolet) PHTxVolet.fermer(); }
+if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const r = RT_DATA[idx]; return r ? r.volet : null; });
 
-    const statusColors = {
-        success:    {bg:'var(--success-soft)',color:'var(--success)',label:'Réussi'},
-        pending:    {bg:'var(--warning-soft)',color:'var(--warning)',label:'En attente'},
-        processing: {bg:'var(--warning-soft)',color:'var(--warning)',label:'En cours'},
-        failed:     {bg:'var(--danger-soft)', color:'var(--danger)', label:'Échoué'},
-    };
-    const sc = statusColors[r.statut] || {bg:'var(--bg)',color:'var(--text-3)',label:r.statut};
+// ── D-060 : suivi automatique des retraits en attente (toutes les 20 s, page visible) : Moneroo est relu côté serveur ──
+(function () {
+  let enCours = false;
+  function suivre() {
+    if (enCours || document.hidden) return;
+    const ids = RT_DATA.filter(r => (r.statut === 'pending' || r.statut === 'processing') && r.moneroo_payout_id).map(r => r.id).slice(0, 5);
+    if (!ids.length) return;
+    enCours = true;
+    Promise.all(ids.map(id => fetch('<?= BASE_PATH ?>/api/admin/retraits/verify', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: id, csrf_token: CSRF_TOKEN}) })
+      .then(r => r.json()).catch(() => null)))
+      .then(res => { if (res.some(d => d && d.success && d.statut !== 'pending')) phRefreshRetraits(); })
+      .then(() => { enCours = false; }, () => { enCours = false; });
+  }
+  setInterval(suivre, 20000);
+  setTimeout(suivre, 3000);
+})();
 
-    document.getElementById('detailTitle').textContent = 'Retrait #' + r.id;
-    document.getElementById('detailBody').innerHTML = `
-        <div class="detail-amount-hero" style="display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--bg);border-radius:var(--radius-sm)">
-            <div>
-                <div style="font-family:var(--font-display);font-size:1.6rem;color:var(--text)">${Number(r.montant).toLocaleString('fr-FR')}</div>
-                <div style="font-size:12px;color:var(--text-3)">${escHtml(r.devise||'XOF')}</div>
-            </div>
-            <span style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:50px;background:${sc.bg};color:${sc.color};font-weight:600;font-size:13px">
-                <span style="width:7px;height:7px;border-radius:50%;background:${sc.color};display:inline-block"></span>
-                ${sc.label}
-            </span>
-        </div>
-        <div class="detail-grid">
-            <div class="detail-item full">
-                <div class="detail-lbl">Référence Moneroo</div>
-                <div class="detail-val mono">${escHtml(r.reference||'—')}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">Méthode</div>
-                <div class="detail-val">${escHtml(r.methode||'—')}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">Mode</div>
-                <div class="detail-val">${r.mode==='live'?'Live':'Sandbox'}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">Destinataire</div>
-                <div class="detail-val">${escHtml(r.destinataire_nom||'—')}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">Numéro</div>
-                <div class="detail-val mono">${escHtml(r.destinataire_msisdn||'—')}</div>
-            </div>
-            <div class="detail-item full">
-                <div class="detail-lbl">Email</div>
-                <div class="detail-val">${escHtml(r.destinataire_email||'—')}</div>
-            </div>
-            <div class="detail-item full">
-                <div class="detail-lbl">Description</div>
-                <div class="detail-val">${escHtml(r.description||'—')}</div>
-            </div>
-            ${r.motif_echec ? `
-            <div class="detail-item full">
-                <div class="detail-lbl">Motif d'échec</div>
-                <div class="detail-val" style="color:var(--danger)">${escHtml(r.motif_echec)}</div>
-            </div>` : ''}
-            <div class="detail-item">
-                <div class="detail-lbl">Initié par</div>
-                <div class="detail-val muted">${escHtml(r.admin_nom||'—')}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">Date</div>
-                <div class="detail-val muted">${escHtml(r.date_fmt||'—')}</div>
-            </div>
-        </div>
-    `;
-    document.getElementById('detailOverlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-function closeDetail() {
-    document.getElementById('detailOverlay').classList.remove('open');
-    document.body.style.overflow = '';
-}
-document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeDetail(); closeNewRetrait(); } });
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeNewRetrait(); } });
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 </body>

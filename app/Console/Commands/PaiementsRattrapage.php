@@ -26,7 +26,7 @@ use Throwable;
  */
 class PaiementsRattrapage extends Command
 {
-    protected $signature = 'ph:paiements-rattrapage {--apply : écrit les nouvelles colonnes (sinon lecture seule)} {--sans-moneroo : n\'interroge pas Moneroo, utilise seulement les réponses conservées} {--limite=500 : nombre maximal de paiements par table}';
+    protected $signature = 'ph:paiements-rattrapage {--apply : écrit les nouvelles colonnes (sinon lecture seule)} {--sans-moneroo : n\'interroge pas Moneroo, utilise seulement les réponses conservées} {--limite=500 : nombre maximal de paiements par table} {--numeros : complète seulement le numéro complet du payeur des paiements déjà vérifiés (D-060)}';
 
     protected $description = 'Retrouve les montants payés, frais et moyens réels des anciens paiements Moneroo (lecture seule par défaut)';
 
@@ -38,6 +38,9 @@ class PaiementsRattrapage extends Command
             return self::FAILURE;
         }
         $apply = (bool) $this->option('apply');
+        if ($this->option('numeros')) {
+            return $this->numeros($payments, $apply);
+        }
         $this->info($apply ? 'Mode ÉCRITURE : seules les colonnes D-059 vides seront remplies.' : 'Mode LECTURE SEULE : aucune écriture.');
 
         $sources = ['abonnement' => PaiementAbonnement::class, 'portfolio' => PaiementPortfolio::class, 'cv' => PaiementCv::class];
@@ -106,6 +109,55 @@ class PaiementsRattrapage extends Command
                 $this->line('  - ' . $a);
             }
         }
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * D-060 — Numéro complet du payeur pour les paiements déjà vérifiés (Mobile Money) : lu dans la réponse conservée si elle
+     * le contient, sinon chez Moneroo. N'écrit QUE la colonne payeur_numero, et seulement si elle est vide.
+     */
+    private function numeros(PaymentService $payments, bool $apply): int
+    {
+        if (! Schema::hasColumn('paiements', 'payeur_numero')) {
+            $this->error('Migration D-060 non appliquée (colonne payeur_numero absente) : rien à faire.');
+
+            return self::FAILURE;
+        }
+        $this->info($apply ? 'Mode ÉCRITURE : seul le numéro complet (colonne vide) sera rempli.' : 'Mode LECTURE SEULE : aucune écriture.');
+        $bilan = ['lus' => 0, 'trouves' => 0, 'remplis' => 0, 'sans_numero' => 0, 'erreurs' => 0];
+        foreach (['abonnement' => PaiementAbonnement::class, 'portfolio' => PaiementPortfolio::class, 'cv' => PaiementCv::class] as $kind => $model) {
+            $lignes = $model::query()->whereNull('payeur_numero')->whereNotNull('moyen_code')
+                ->where(fn ($q) => $q->whereNull('moyen_type')->orWhere('moyen_type', '!=', 'carte'))
+                ->orderBy('id')->limit(max(1, (int) $this->option('limite')))->get();
+            foreach ($lignes as $p) {
+                $bilan['lus']++;
+                try {
+                    $lecture = $this->depuisConservee($p);
+                    $numero = $lecture?->payeurNumero();
+                    if ($numero === null && ! $this->option('sans-moneroo')) {
+                        $numero = $payments->lire($p)->payeurNumero();
+                    }
+                } catch (Throwable $e) {
+                    $bilan['erreurs']++;
+                    $this->line("  ! {$kind} #{$p->id} : lecture impossible (" . $e->getMessage() . ')');
+
+                    continue;
+                }
+                if ($numero === null) {
+                    $bilan['sans_numero']++;
+
+                    continue;
+                }
+                $bilan['trouves']++;
+                $this->line(sprintf('  %s #%d : numéro trouvé (%s)', $kind, $p->id, MonerooPaiement::masquerTelephone($numero)));
+                if ($apply) {
+                    $bilan['remplis'] += $model::query()->whereKey($p->id)->whereNull('payeur_numero')->update(['payeur_numero' => $numero]);
+                }
+            }
+        }
+        $this->newLine();
+        $this->table(array_keys($bilan), [array_values($bilan)]);
 
         return self::SUCCESS;
     }

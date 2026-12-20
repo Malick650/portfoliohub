@@ -112,16 +112,17 @@ cohérente avec la structure des routes ; non recomptée une à une).
 |---|---|---|
 | Pages publiques | `throttle:global` (240/min/IP) | `/`, `/cgu`, `/template/{template}`, `/portfolio/{slug}`, `/cv/{slug}` |
 | Version « live » des liens publics | `throttle:240,1` (hors `global`) | `GET /api/live/version` |
-| Formulaires publics des portfolios | `throttle:public-forms` (5 / 10 min / IP), **sans CSRF** | `POST /api/portfolio/contact`, `/newsletter` |
-| Webhook Moneroo | `throttle:120,1`, **sans CSRF** (signature HMAC) | `POST /webhooks/moneroo` |
+| Formulaires publics des portfolios | `throttle:public-forms` (5 / 10 min / IP), `anti.doublon:10`, corps ≤ 64 Ko, **sans CSRF** | `POST /api/portfolio/contact`, `/newsletter` |
+| Webhook Moneroo | `throttle:120,1`, corps ≤ 512 Ko, **sans CSRF** (signature HMAC) ; `payment.*` et `payout.*` (retrait relu chez Moneroo, D-060) | `POST /webhooks/moneroo` |
 | Invités | `guest` (= `RedirectIfRealUser` : un compte visiteur peut s'inscrire ou se connecter, D-040) + limiteurs `login`, `register`, `otp`, `forgot` | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/auth/{google|facebook}` |
 | Déconnexion | `POST /logout` (CSRF) ; `GET /logout` ne déconnecte pas, redirige | |
 | Espace utilisateur | `visiteur` + `auth` + `visiteur.limites` + `throttle:api` (120/min) — sans compte, CV / portfolio / lettres / offres ouvrent un compte visiteur (D-040) ; certaines routes ajoutent un limiteur propre et `LimitRequestSize:<Ko>` | `/utilisateur/*`, `/api/utilisateur/*` |
-| Paiements | `throttle:payments` (10/min) | lancements : `/utilisateur/paiement/init`, `/api/utilisateur/payer/init`, `/api/utilisateur/payer_cv/init` |
+| Paiements | `throttle:payments` (10/min) + `anti.doublon` (D-060) | lancements : `/utilisateur/paiement/init`, `/api/utilisateur/payer/init`, `/api/utilisateur/payer_cv/init` |
 | Suivi des paiements | `throttle:payments-verify` (60/min) ; lecture Moneroo de moins de 3 s réutilisée pour le navigateur | `…/verify` (D-059) |
 | Fin de paiement | `auth` ; référence filtrée, page du client seulement | `GET /utilisateur/paiement/fin/{fenetre|onglet}` (adresse de retour donnée à Moneroo) |
 | Administration en direct des paiements | `auth`, `admin`, `can.admin:payment-history`, `throttle:120,1` ; empreinte seule | `GET /api/admin/paiements/version` |
 | Administration | `auth` + `admin` + `throttle:api` + `can.admin:<rubrique>` sur chaque route | `/admin/*`, `/api/admin/*` |
+| Créations (anti-doublon, D-060) | `anti.doublon[:secondes]` (`AntiDoublon`) : même compte ou IP, même adresse, même contenu → 409 pendant 5 s (10 s pour les formulaires publics) | inscription, dépôt d'offre, support, collaborateurs, création / duplication de CV et lettres, lancements de paiement |
 
 ✅ Les limiteurs nommés sont définis dans `AppServiceProvider::boot()` : `login` (20/min/IP + 5/15 min/e-mail), `register` (6/h), `otp` (10/15 min),
 `forgot` (6/h), `api` (120/min), `uploads` (30/min), `payments` (10/min), `public-forms` (5/10 min), `global` (240/min).
@@ -335,7 +336,7 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 
 | Service | Usage | Configuration | Statut |
 |---|---|---|---|
-| Moneroo | paiements (abonnement, portfolio, CV), retraits ; webhook signé HMAC-SHA256 ; chaque paiement relu chez Moneroo (`verify`) avant activation et lu par `App\Services\Payment\MonerooPaiement` (montant débité, frais, moyen réel, numéro masqué), affiché par `App\Support\Paiement\PaiementAffichage` ; parcours navigateur commun `public/js/ph-paiement.js` ; relance `ph:paiements-relance` toutes les 5 min, rattrapage `ph:paiements-rattrapage` (D-059) | clés **chiffrées en base** (`moyens_paiements`), `MONEROO_*` dans `.env` | ✅ code ; ❓ jamais testé avec le vrai service |
+| Moneroo | paiements (abonnement, portfolio, CV), retraits ; webhook signé HMAC-SHA256 ; chaque paiement relu chez Moneroo (`verify`) avant activation et lu par `App\Services\Payment\MonerooPaiement` (montant débité, frais, moyen réel, numéro masqué), affiché par `App\Support\Paiement\PaiementAffichage` (volet de détail `public/js/ph-tx-volet.js`, D-060) ; numéro complet `payeur_numero` (D-060) ; soldes `App\Support\Paiement\Soldes` ; retraits `App\Services\Payment\MonerooRetraits` + `App\Support\Paiement\RetraitSuivi` (D-060) ; parcours navigateur commun `public/js/ph-paiement.js` ; relance `ph:paiements-relance` toutes les 5 min, rattrapage `ph:paiements-rattrapage` (D-059) | clés **chiffrées en base** (`moyens_paiements`), `MONEROO_*` dans `.env` | ✅ code ; ❓ jamais testé avec le vrai service |
 | OpenRouter | IA : import de CV, suggestions, traductions, lettres | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | ✅ code ; ❓ non testé réellement |
 | Google / Facebook | connexion OAuth (avec `state`) | `GOOGLE_*`, `FACEBOOK_*` | ❓ non testé réellement |
 | SMTP alwaysdata | OTP, support, notifications visiteurs, diffusion | `MAIL_*` | ❓ non testé réellement |
