@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccueilDemoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -23,6 +24,11 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/template/{template}', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->where('template', '[0-9A-Za-z%_\\-]+');
     Route::get('/template/{template}/demo', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('demo', '1')->where('template', '[0-9A-Za-z%_\\-]+');
     Route::get('/modeles/cv/apercu/{slug}', [PublicPagesController::class, 'page'])->defaults('script', 'pub_cv_template_public_preview')->where('slug', '[0-9A-Za-z%_\\-]+');
+    // Démonstrations de la page d'accueil (D-058) : vrais écrans isolés, montrés dans des iframes
+    Route::get('/accueil/demo/cv/apercu/{slug}', [AccueilDemoController::class, 'cvApercu'])->where('slug', '[0-9A-Za-z_\\-]+');
+    Route::get('/accueil/demo/cv/style/{cle}', [AccueilDemoController::class, 'cvStyle'])->where('cle', '[0-9a-z_]+');
+    Route::get('/accueil/demo/lettre/apercu', [AccueilDemoController::class, 'lettreApercu']);
+    Route::get('/accueil/demo/{ecran}', [AccueilDemoController::class, 'ecran'])->whereIn('ecran', \App\Services\Accueil\Ecrans::LISTE);
 });
 
 // ── Pages publiques des portfolios ─────────────────────────────────────────────────────────────

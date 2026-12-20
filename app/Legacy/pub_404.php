@@ -158,8 +158,8 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
         </a>
 
         <ul class="nav-links">
-            <li><a href="<?= BASE_PATH ?>/#fonctionnalites">Fonctionnalités</a></li>
-            <li><a href="<?= BASE_PATH ?>/#comment">Comment ça marche</a></li>
+            <li><a href="<?= BASE_PATH ?>/#demo-offres">Offres d'emploi</a></li>
+            <li><a href="<?= BASE_PATH ?>/#demo-cv">CV et portfolio</a></li>
             <li><a href="<?= BASE_PATH ?>/#tarifs">Tarifs</a></li>
             <li><a href="<?= BASE_PATH ?>/#temoignages">Témoignages</a></li>
         </ul>
@@ -183,8 +183,8 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
 <!-- MOBILE MENU -->
 <div class="mobile-menu" id="mobileMenu">
     <ul>
-        <li><a href="<?= BASE_PATH ?>/#fonctionnalites" onclick="toggleMenu()">Fonctionnalités</a></li>
-        <li><a href="<?= BASE_PATH ?>/#comment" onclick="toggleMenu()">Comment ça marche</a></li>
+        <li><a href="<?= BASE_PATH ?>/#demo-offres" onclick="toggleMenu()">Offres d'emploi</a></li>
+        <li><a href="<?= BASE_PATH ?>/#demo-cv" onclick="toggleMenu()">CV et portfolio</a></li>
         <li><a href="<?= BASE_PATH ?>/#tarifs" onclick="toggleMenu()">Tarifs</a></li>
         <li><a href="<?= BASE_PATH ?>/#temoignages" onclick="toggleMenu()">Témoignages</a></li>
     </ul>
@@ -253,13 +253,13 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
                         <div class="suggestion-icon"><i data-feather="home"></i></div>
                         <span class="suggestion-text">Page d'accueil</span>
                     </a>
-                    <a href="<?= BASE_PATH ?>/#fonctionnalites" class="suggestion-item">
+                    <a href="<?= BASE_PATH ?>/#demo-offres" class="suggestion-item">
                         <div class="suggestion-icon"><i data-feather="grid"></i></div>
-                        <span class="suggestion-text">Fonctionnalités</span>
+                        <span class="suggestion-text">Offres d'emploi</span>
                     </a>
-                    <a href="<?= BASE_PATH ?>/#comment" class="suggestion-item">
+                    <a href="<?= BASE_PATH ?>/#demo-cv" class="suggestion-item">
                         <div class="suggestion-icon"><i data-feather="play-circle"></i></div>
-                        <span class="suggestion-text">Comment ça marche</span>
+                        <span class="suggestion-text">CV et portfolio</span>
                     </a>
                     <a href="<?= BASE_PATH ?>/#temoignages" class="suggestion-item">
                         <div class="suggestion-icon"><i data-feather="message-circle"></i></div>
@@ -308,7 +308,7 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
             <div class="footer-col">
                 <h4>Produit</h4>
                 <ul class="footer-links">
-                    <li><a href="<?= BASE_PATH ?>/#fonctionnalites">Fonctionnalités</a></li>
+                    <li><a href="<?= BASE_PATH ?>/#demo-offres">Offres d'emploi</a></li>
                     <li><a href="<?= BASE_PATH ?>/#tarifs">Tarifs</a></li>
                     <li><a href="<?= BASE_PATH ?>/register">Inscription</a></li>
                     <li><a href="<?= BASE_PATH ?>/login">Connexion</a></li>

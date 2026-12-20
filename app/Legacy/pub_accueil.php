@@ -36,25 +36,13 @@ $stats = [
     'industries'  => '40+',
 ];
 
-// ── Démonstrations en tête de page (D-057) : offres réelles et vrais modèles, mis en cache (App\Services\Accueil\Demonstrations) ──
+// ── Démonstrations en tête de page (D-057, D-058) : les vrais écrans, animés dans des iframes (resources/views/accueil/demos.php) ──
 $demoOffres = \App\Services\Accueil\Demonstrations::offres();
-$demoModelesCv = \App\Services\Accueil\Demonstrations::modelesCv();
-$demoModelesPf = \App\Services\Accueil\Demonstrations::modelesPortfolio();
 // sans compte, ces pages ouvrent un compte visiteur (D-040) : les boutons mènent directement à l'outil
 $demoLienOffres = BASE_PATH . '/utilisateur/offres-emploi';
 $demoLienCv = BASE_PATH . '/utilisateur/cv';
 $demoLienPf = BASE_PATH . '/utilisateur/portfolios?nouveau=1';
 $demoLienLettre = BASE_PATH . '/utilisateur/lettres';
-
-// ── Fonctionnalités ─────────────────────────────────────────
-$features = [
-    ['icon' => 'layout',      'title' => 'Templates professionnels prêts à l\'emploi', 'desc' => 'Pas besoin de savoir designer. Nos modèles gèrent les couleurs, les dégradés, la mise en page. Vous remplissez juste un formulaire avec vos textes et images — le reste est déjà là.', 'color' => 'purple'],
-    ['icon' => 'briefcase',   'title' => 'Votre vitrine de services & formations',     'desc' => 'Proposez vos formations, listez vos services, affichez vos tarifs. Vos visiteurs trouvent tout en un coup d\'œil — sans parcourir des milliers de publications sur vos réseaux.', 'color' => 'blue'],
-    ['icon' => 'bar-chart-2', 'title' => 'Tableau de bord & analytiques',             'desc' => 'Voyez combien de personnes visitent votre site, de quels pays elles viennent, quels projets elles regardent. Des données concrètes pour décider sur quels marchés vous lancer.', 'color' => 'green'],
-    ['icon' => 'file-text',   'title' => 'CV professionnel téléchargeable en PDF',    'desc' => 'Créez un CV soigné en quelques minutes. Téléchargez-le en PDF et partagez votre lien unique — si vous perdez votre fichier, votre CV reste accessible depuis votre lien à tout moment.', 'color' => 'orange'],
-    ['icon' => 'edit-2',      'title' => 'Modifiez quand vous voulez, sans dev',      'desc' => 'Vous avez une nouvelle expérience à ajouter ? Un nouveau projet à afficher ? Cliquez sur Modifier, faites vos changements, cliquez sur Enregistrer. Pas de développeur à contacter, pas de facture surprise.', 'color' => 'pink'],
-    ['icon' => 'upload',      'title' => 'Importez votre CV existant automatiquement','desc' => 'Vous avez déjà un CV en PDF ou une photo de votre CV ? Téléversez-le et la plateforme extrait automatiquement vos informations. Plus besoin de tout retaper depuis zéro.', 'color' => 'teal'],
-];
 
 // ── Témoignages ─────────────────────────────────────────────
 $testimonials = [
@@ -467,65 +455,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         }
 
         /* ============================================================
-           DARK STATEMENT
-        ============================================================ */
-        .section-dark-wrap { padding: 0 0 72px; }
-        .section-dark { background: var(--dark); border-radius: 28px; margin: 0 16px; overflow: hidden; position: relative; padding: 64px 32px; }
-        .section-dark::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(109, 40, 217, .2) 0%, transparent 70%); pointer-events: none; }
-        .statement-text { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 3.2rem); line-height: 1.2; color: #fff; text-align: center; max-width: 780px; margin: 0 auto 48px; position: relative; z-index: 1; }
-        .statement-text .accent-word { color: var(--accent-2); font-style: italic; }
-        .marquee-wrap { overflow: hidden; width: 100%; position: relative; }
-        .marquee-label { text-align: center; color: rgba(255, 255, 255, .35); font-size: .75rem; letter-spacing:0; text-transform:none; margin-bottom: 20px; }
-        .marquee-track { display: flex; gap: 40px; width: max-content; animation: marquee 28s linear infinite; }
-        .marquee-item { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: rgba(255, 255, 255, .45); font-size: .88rem; font-weight: 500; }
-        .marquee-item svg { width: 18px; height: 18px; }
-        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-
-        /* ============================================================
-           HOW IT WORKS
-        ============================================================ */
-        .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
-        .step-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; position: relative; overflow: hidden; transition: var(--transition); }
-        .step-card:hover { box-shadow:0 1px 2px rgba(16,24,40,.08); transform:none; }
-        @keyframes stepIn { 0%{opacity:0;transform:translateX(-40px) scale(.95)} 70%{transform:translateX(4px)} 100%{opacity:1;transform:none} }
-        .step-card.fade-up { animation: stepIn .75s cubic-bezier(.22,1,.36,1) both; }
-        .step-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(109, 40, 217, .04) 0%, transparent 60%); pointer-events: none; }
-        .step-number { font-family: var(--font-display); font-size: 3rem; line-height: 1; color: rgba(109, 40, 217, .12); margin-bottom: 14px; font-style: italic; }
-        .step-icon { width: 46px; height: 46px; background: rgba(109, 40, 217, .1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: var(--accent); }
-        .step-icon svg { width: 20px; height: 20px; }
-        .step-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
-        .step-card p  { font-size: .88rem; color: var(--text-muted); line-height: 1.65; }
-        .step-visual { margin-top: 20px; background: var(--bg); border-radius: var(--radius-sm); padding: 14px; border: 1px solid var(--border); }
-        .mock-bar { height: 8px; border-radius: 4px; background: var(--border); margin-bottom: 8px; }
-        .mock-bar.accent { background: rgba(109, 40, 217, .25); width: 60%; }
-        .mock-bar.w-80 { width: 80%; } .mock-bar.w-50 { width: 50%; } .mock-bar.w-70 { width: 70%; }
-        .mock-row { display: flex; gap: 8px; margin-bottom: 8px; }
-        .mock-dot { width: 28px; height: 28px; border-radius: 50%; background: rgba(109, 40, 217, .15); flex-shrink: 0; }
-        .mock-lines { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-
-        /* ============================================================
-           FEATURES
-        ============================================================ */
-        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
-        .feature-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; transition: var(--transition); }
-        .feature-card:hover { box-shadow:0 1px 2px rgba(16,24,40,.08); transform:none; border-color: rgba(109,40,217,.4); }
-        @keyframes featIn { 0%{opacity:0;transform:translateY(36px) scale(.95)} 60%{transform:translateY(-4px) scale(1.01)} 100%{opacity:1;transform:none} }
-        .feature-card.fade-up { animation: featIn .7s cubic-bezier(.22,1,.36,1) both; }
-        .feature-card { cursor:default; }
-        .feature-card::after { content:''; position:absolute; inset:0; border-radius:var(--radius-lg); background:linear-gradient(135deg,rgba(109,40,217,.06),transparent); opacity:0; transition:opacity .35s; pointer-events:none; }
-        .feature-card:hover::after { opacity:1; }
-        .feature-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
-        .feature-icon svg { width: 20px; height: 20px; }
-        .feature-icon.purple { background: rgba(109, 40, 217, .1); color: #1230d6; }
-        .feature-icon.blue   { background: rgba(37, 99, 235, .1);  color: #2563EB; }
-        .feature-icon.green  { background: rgba(5, 150, 105, .1);  color: #059669; }
-        .feature-icon.orange { background: rgba(234, 88, 12, .1);  color: #EA580C; }
-        .feature-icon.pink   { background: rgba(219, 39, 119, .1); color: #DB2777; }
-        .feature-icon.teal   { background: rgba(20, 184, 166, .1); color: #14B8A6; }
-        .feature-card h3 { font-size: .95rem; font-weight: 600; margin-bottom: 8px; }
-        .feature-card p  { font-size: .85rem; color: var(--text-muted); line-height: 1.65; }
-
-        /* ============================================================
            TESTIMONIALS
         ============================================================ */
         .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
@@ -663,12 +592,10 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
            RESPONSIVE — TABLET (≤ 1024px)
         ============================================================ */
         @media (max-width: 1024px) {
-            .features-grid      { grid-template-columns: repeat(2, 1fr); }
             .testimonials-grid  { grid-template-columns: repeat(2, 1fr); }
             .footer-top         { grid-template-columns: 1fr 1fr; gap: 32px; }
             .footer-brand       { grid-column: 1 / -1; }
             .footer-brand p     { max-width: 100%; }
-            .tunnel-grid        { grid-template-columns: 1fr; }
         }
 
         /* ============================================================
@@ -682,17 +609,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             .hamburger              { display: flex; }
 
             section { padding: 60px 0; }
-            .steps-grid         { grid-template-columns: 1fr; gap: 16px; }
-            .features-grid      { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-            .tunnel-grid        { grid-template-columns: 1fr !important; }
-
             .testimonials-grid  { grid-template-columns: 1fr; }
-            .social-cta-row     { flex-direction: column; }
-            .social-cta-btn     { width: 100%; }
             .pricing-grid       { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
-
-            .section-dark       { margin: 0 12px; padding: 48px 20px; }
-
             .cta-inner          { padding: 56px 24px; }
             .cta-actions        { flex-direction: column; align-items: stretch; }
             .cta-actions .btn   { width: 100%; }
@@ -721,11 +639,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
             /* Hero */
             /* Sections */
-            .features-grid  { grid-template-columns: 1fr; }
             .section-title  { font-size: 1.6rem; }
-            .section-dark   { margin: 0 8px; padding: 40px 16px; border-radius: 20px; }
-            .statement-text { font-size: 1.3rem; }
-            .step-card      { padding: 22px 18px; }
             .price-card     { padding: 22px; }
 
             /* CTA */
@@ -784,8 +698,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
         <!-- Liens de navigation desktop -->
         <ul class="nav-links">
-            <li><a href="#fonctionnalites">Fonctionnalités</a></li>
-            <li><a href="#comment">Comment ça marche</a></li>
+            <li><a href="#demo-offres">Offres d'emploi</a></li>
+            <li><a href="#demo-cv">CV et portfolio</a></li>
             <li><a href="#tarifs">Tarifs</a></li>
             <li><a href="#temoignages">Témoignages</a></li>
             <li><a href="<?= BASE_PATH ?>/utilisateur/social" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:5px">
@@ -814,8 +728,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <!-- MENU MOBILE — fond blanc, textes sombres (= document 2) -->
 <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigation">
     <ul>
-        <li><a href="#fonctionnalites" onclick="toggleMenu()">Fonctionnalités</a></li>
-        <li><a href="#comment"         onclick="toggleMenu()">Comment ça marche</a></li>
+        <li><a href="#demo-offres" onclick="toggleMenu()">Offres d'emploi</a></li>
+        <li><a href="#demo-cv"         onclick="toggleMenu()">CV et portfolio</a></li>
         <li><a href="#tarifs"          onclick="toggleMenu()">Tarifs</a></li>
         <li><a href="#temoignages"     onclick="toggleMenu()">Témoignages</a></li>
         <li><a href="<?= BASE_PATH ?>/utilisateur/social" onclick="toggleMenu()" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:6px">
@@ -838,10 +752,10 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <div class="page-overflow-clip">
 
 <!-- ============================================================
-     DÉMONSTRATIONS (D-057) : offres d'emploi, CV, portfolio, lettre de motivation
-     Vues : resources/views/accueil/demos/ ; style : public/css/accueil-demos.css ; lecture : public/js/accueil-demos.js
+     DÉMONSTRATIONS (D-057, D-058) : offres d'emploi, CV, portfolio, lettre de motivation
+     Vue : resources/views/accueil/demos.php ; écrans : /accueil/demo/{écran} (public/js/accueil-ecran.js) ; style : public/css/accueil-demos.css
 ============================================================ -->
-<?php foreach (['offres', 'cv', 'portfolio', 'lettre'] as $__demo) { include resource_path('views/accueil/demos/' . $__demo . '.php'); } ?>
+<?php include resource_path('views/accueil/demos.php'); ?>
 
 <section id="tarifs">
     <div class="container">
@@ -849,61 +763,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             <p class="section-label">Tarifs</p>
             <h2 class="section-title">Simple, transparent, sans surprise</h2>
             <p class="section-sub">Commencez gratuitement. Passez à un plan supérieur quand vous êtes prêt. Tous les prix sont en <strong>Franc CFA (FCFA)</strong>.</p>
-        </div>
-
-        <!-- Explication claire : comment fonctionne le paiement -->
-        <div class="fade-up" style="max-width:900px;margin:36px auto 40px;">
-          <div class="text-center" style="margin-bottom:24px;">
-            <h3 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.5rem;margin-bottom:8px;">Comment ça fonctionne, concrètement ?</h3>
-            <p style="font-size:.9rem;color:var(--text-muted);max-width:640px;margin:0 auto;line-height:1.7;">Deux façons d'utiliser <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> selon votre situation — à vous de choisir celle qui vous économise le plus.</p>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
-
-            <!-- Cas 1 : besoin ponctuel -->
-            <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:28px 26px;">
-              <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.08);color:var(--accent);border-radius:50px;padding:5px 14px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                Besoin ponctuel
-              </div>
-              <h4 style="font-size:1.05rem;font-weight:600;margin-bottom:14px;">Vous voulez juste votre portfolio ou votre CV</h4>
-              <p style="font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">Vous venez une fois pour créer votre vitrine ou votre CV. Vous payez une seule fois les frais de création, et c'est à vous pour toujours :</p>
-              <ol style="font-size:.85rem;color:var(--text);line-height:2;padding-left:20px;margin:0;">
-                <li>Vous créez votre compte</li>
-                <li>Vous remplissez le formulaire</li>
-                <li>Vous choisissez un modèle</li>
-                <li>Vous cliquez sur « Enregistrer »</li>
-                <li>Vous payez (une seule fois)</li>
-                <li>Vous recevez votre lien — modifiable et téléchargeable à tout moment</li>
-              </ol>
-            </div>
-
-            <!-- Cas 2 : freelances / usage répété -->
-            <div style="background:var(--dark);border-radius:var(--radius-lg);padding:28px 26px;position:relative;overflow:hidden;">
-              <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(109,40,217,.3) 0%,transparent 70%);pointer-events:none;"></div>
-              <div style="position:relative;z-index:1;">
-                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#a78bfa;border-radius:50px;padding:5px 14px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                  Vous êtes freelance
-                </div>
-                <h4 style="font-size:1.05rem;font-weight:600;color:#fff;margin-bottom:14px;">Vous créez des portfolios ou CV pour d'autres personnes</h4>
-                <p style="font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:18px;">Si vous travaillez pour plusieurs clients, payer à chaque nouvelle création revient cher à la longue. C'est pour ça qu'on a créé <strong style="color:#fff;">5 formules d'abonnement</strong> :</p>
-                <ul style="font-size:.85rem;color:rgba(255,255,255,.85);line-height:2;padding-left:20px;margin:0 0 16px;">
-                  <li>Vous choisissez une formule et vous payez une seule fois, à la période choisie</li>
-                  <li>Pendant toute la durée de l'abonnement, chaque nouveau portfolio se crée <strong style="color:#a78bfa;">sans repayer</strong></li>
-                  <li>Vous cliquez simplement sur « Créer », vous remplissez, vous publiez — c'est tout</li>
-                </ul>
-                <p style="font-size:.8rem;color:#a78bfa;font-weight:600;margin:0;">→ Beaucoup plus économique si vous créez régulièrement pour vos clients.</p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Note CV PDF -->
-        <div class="fade-up" style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:flex-start;gap:14px;margin-bottom:32px;margin-top:32px;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="13" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          <p style="font-size:.85rem;color:#92400e;line-height:1.6;margin:0;"><strong>CV téléchargeable en PDF + lien permanent :</strong> votre CV est accessible depuis un lien unique à tout moment. Si vous perdez votre fichier PDF, retéléchargez-le en un clic depuis votre lien. Vous pouvez aussi le modifier à tout moment sans recommencer depuis zéro.</p>
         </div>
 
         <?php if (empty($pricing)): ?>
@@ -1009,330 +868,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
 
 <!-- ============================================================
-     AVANTAGES CLÉS — Mobile + Hébergement
-============================================================ -->
-<section style="padding:56px 0;background:var(--bg);">
-  <div class="container">
-    <div class="text-center fade-up" style="margin-bottom:40px;">
-      <p class="section-label">Nos différences fondamentales</p>
-      <h2 class="section-title">Conçu pour <em>vous</em>,<br>pas pour les experts</h2>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
-
-      <!-- Mobile -->
-      <div class="fade-up" style="background:#fff;border:1.5px solid rgba(109,40,217,.18);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#1230d6;"></div>
-        <div style="width:48px;height:48px;background:rgba(109,40,217,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2" width="24" height="24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        </div>
-        <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:10px;">Créez depuis votre téléphone</h3>
-        <p style="font-size:.87rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">Pas d'ordinateur ? Pas de problème. Notre plateforme est entièrement optimisée pour mobile. Créez votre site professionnel et votre CV directement depuis votre smartphone — en quelques minutes, n'importe où.</p>
-        <div style="background:rgba(109,40,217,.06);border-radius:10px;padding:12px 16px;border:1px solid rgba(109,40,217,.12);">
-          <p style="font-size:.78rem;color:#1230d6;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
-            Contrairement aux autres solutions — impossibles à vraiment utiliser sur téléphone.
-          </p>
-        </div>
-      </div>
-
-      <!-- Zéro hébergement -->
-      <div class="fade-up" style="background:#fff;border:1.5px solid rgba(5,150,105,.18);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;transition-delay:.1s;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#059669;"></div>
-        <div style="width:48px;height:48px;background:rgba(5,150,105,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:10px;">Zéro abonnement d'hébergement</h3>
-        <p style="font-size:.87rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">Avec les autres outils, vous payez chaque année un abonnement d'hébergement — même quand votre site ne vous rapporte rien encore. C'est de l'argent perdu, surtout quand vous débutez. Chez nous : votre site est hébergé, sécurisé et en ligne sans frais cachés.</p>
-        <div style="background:rgba(5,150,105,.06);border-radius:10px;padding:12px 16px;border:1px solid rgba(5,150,105,.12);">
-          <p style="font-size:.78rem;color:#059669;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
-            Pas d'abonnement annuel perdu. Vous payez uniquement quand vous souhaitez des fonctionnalités avancées.
-          </p>
-        </div>
-      </div>
-
-      <!-- Site + CV en un seul endroit -->
-      <div class="fade-up" style="background:#fff;border:1.5px solid rgba(234,88,12,.18);border-radius:var(--radius-lg);padding:28px;position:relative;overflow:hidden;transition-delay:.2s;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#EA580C;"></div>
-        <div style="width:48px;height:48px;background:rgba(234,88,12,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" width="24" height="24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        </div>
-        <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:10px;">Site pro + CV en un seul outil</h3>
-        <p style="font-size:.87rem;color:var(--text-muted);line-height:1.7;margin-bottom:16px;">Créez votre site vitrine pour attirer des clients ET votre CV professionnel téléchargeable en PDF — depuis la même plateforme. Un lien unique à partager, une seule interface à maîtriser. Deux outils puissants, zéro complexité.</p>
-        <div style="background:rgba(234,88,12,.06);border-radius:10px;padding:12px 16px;border:1px solid rgba(234,88,12,.12);">
-          <p style="font-size:.78rem;color:#EA580C;font-weight:600;margin:0;display:flex;align-items:center;gap:6px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
-            Si vous perdez votre CV PDF, votre lien permanent vous permet de le re-télécharger à tout moment.
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     TUNNEL DE VENTE — Problèmes concrets → Solution
-============================================================ -->
-<section style="padding:72px 0;background:var(--bg);">
-  <div class="container">
-    <div class="text-center fade-up" style="margin-bottom:56px;">
-      <p class="section-label">Pourquoi vous en avez besoin</p>
-      <h2 class="section-title">Vous perdez des clients<br><em>chaque jour sans le savoir</em></h2>
-      <p class="section-sub">Sans site pro, chaque prospect qui vous découvre repart bredouille. Voici la réalité cruelle — et comment <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> la règle en 5 minutes.</p>
-    </div>
-
-    <!-- Bloc problème immersif -->
-    <div class="fade-up" style="background:#fff;border:1.5px solid rgba(239,68,68,.15);border-radius:var(--radius-lg);padding:40px;margin-bottom:48px;position:relative;overflow:hidden;">
-      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#ef4444;"></div>
-        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:50px;padding:5px 14px;margin-bottom:20px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span style="font-size:.72rem;font-weight:600;color:#ef4444;letter-spacing:.05em;">LE PROBLÈME RÉEL</span>
-      </div>
-      <h3 style="font-size:1.3rem;font-weight:600;margin-bottom:20px;line-height:1.35;max-width:700px;">Vous êtes coach, copywriter, trader, e-commerçant…<br>Mais <span style="color:#ef4444;">vos prospects ne savent même pas ce que vous vendez</span></h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
-        <div style="background:rgba(254,242,242,.6);border-radius:12px;padding:20px;border:1px solid rgba(239,68,68,.1);">
-          <div style="width:36px;height:36px;background:rgba(239,68,68,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="18" height="18"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
-          <p style="font-size:.88rem;color:#7f1d1d;line-height:1.7;"><strong>Vous envoyez votre catalogue à chaque nouveau contact.</strong> WhatsApp, DM, email… Vous répétez la même présentation des dizaines de fois par semaine. C'est épuisant et vous perdez un temps précieux.</p>
-        </div>
-        <div style="background:rgba(254,242,242,.6);border-radius:12px;padding:20px;border:1px solid rgba(239,68,68,.1);">
-          <div style="width:36px;height:36px;background:rgba(239,68,68,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="18" height="18"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
-          <p style="font-size:.88rem;color:#7f1d1d;line-height:1.7;"><strong>Vos réseaux sociaux ne suffisent pas.</strong> Quelqu'un vous trouve sur Instagram ou TikTok — il doit parcourir des centaines de publications pour comprendre ce que vous faites. 90% abandonnent avant de vous contacter.</p>
-        </div>
-        <div style="background:rgba(254,242,242,.6);border-radius:12px;padding:20px;border:1px solid rgba(239,68,68,.1);">
-          <div style="width:36px;height:36px;background:rgba(239,68,68,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="18" height="18"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6"/></svg></div>
-          <p style="font-size:.88rem;color:#7f1d1d;line-height:1.7;"><strong>Les autres solutions sont trop compliquées.</strong> Il faut gérer l'hébergement, le design, les mises à jour, la sécurité… Des heures perdues, de l'argent gaspillé, pour un résultat souvent médiocre.</p>
-        </div>
-        <div style="background:rgba(254,242,242,.6);border-radius:12px;padding:20px;border:1px solid rgba(239,68,68,.1);">
-          <div style="width:36px;height:36px;background:rgba(239,68,68,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="18" height="18"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <p style="font-size:.88rem;color:#7f1d1d;line-height:1.7;"><strong>Des formulaires interminables à remplir.</strong> Même quand vous essayez un outil, vous abandonnez à mi-chemin. Trop de champs, trop de paramètres. Votre site n'est jamais terminé.</p>
-        </div>
-      </div>
-      <div style="margin-top:24px;padding:18px 24px;background:rgba(239,68,68,.06);border-radius:12px;border-left:4px solid #ef4444;">
-        <p style="font-size:.95rem;font-weight:600;color:#991b1b;line-height:1.6;display:flex;align-items:flex-start;gap:10px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" width="18" height="18" style="flex-shrink:0;margin-top:2px;"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          Sans vitrine professionnelle, chaque jour vous perdez des prospects qualifiés qui repartent chez vos concurrents — ceux qui ont eu la bonne idée de créer leur site.</p>
-      </div>
-    </div>
-
-    <!-- La solution PortfolioHub -->
-    <div class="fade-up tunnel-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;margin-bottom:64px;">
-      <div style="background:rgba(109,40,217,.06);border:1.5px solid rgba(109,40,217,.25);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#1230d6;"></div>
-        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.12);border:1px solid rgba(109,40,217,.25);border-radius:50px;padding:5px 14px;margin-bottom:16px;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          <span style="font-size:.72rem;font-weight:600;color:#1230d6;letter-spacing:.05em;">VOTRE SITE EN 5 MINUTES</span>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:600;margin-bottom:14px;line-height:1.35;">Mettez votre lien en description de vos réseaux. C'est tout.</h3>
-        <p style="font-size:.88rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">Créez votre site sur <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> : services, formations, réalisations, témoignages, réservation d'appel, chat direct. <strong>Votre site est déjà en ligne dès la création</strong> — pas d'hébergement à configurer, jamais.</p>
-        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
-          <?php foreach(['Épinglez votre lien sur tous vos réseaux', 'Fini d\'envoyer votre catalogue à la main', 'Vos clients réservent un appel directement', 'Vous suivez les visites en temps réel', 'Modifiez votre contenu en 2 clics'] as $item): ?>
-          <li style="display:flex;align-items:center;gap:10px;font-size:.88rem;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><?= $item ?></li>
-          <?php endforeach; ?>
-        </ul>
-      </div>
-      <div style="background:rgba(109,40,217,.06);border:1.5px solid rgba(109,40,217,.25);border-radius:var(--radius-lg);padding:32px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:#1230d6;"></div>
-        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(109,40,217,.12);border:1px solid rgba(109,40,217,.25);border-radius:50px;padding:5px 14px;margin-bottom:16px;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1230d6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          <span style="font-size:.72rem;font-weight:600;color:#1230d6;letter-spacing:.05em;">IA INTÉGRÉE</span>
-        </div>
-        <h3 style="font-size:1.15rem;font-weight:600;margin-bottom:14px;line-height:1.35;">Importez votre CV ou portfolio en PDF — l'IA remplit tout à votre place</h3>
-        <p style="font-size:.88rem;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">Vous avez déjà un CV, un portfolio, des documents texte ou des images ? <strong>Uploadez-les.</strong> Notre système intelligent extrait automatiquement toutes vos informations et remplit le formulaire. Vous n'avez plus qu'à vérifier et publier.</p>
-        <div style="background:rgba(109,40,217,.08);border-radius:12px;padding:16px;border:1px dashed rgba(109,40,217,.3);">
-          <p style="font-size:.82rem;color:var(--accent);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg> Formats acceptés par l'IA :</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <?php foreach(['PDF','Images','Docs texte','Copier-coller'] as $fmt): ?>
-            <span style="background:rgba(109,40,217,.12);color:#1230d6;font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:50px;"><?= $fmt ?></span>
-            <?php endforeach; ?>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Grand différenciateur — dark block -->
-    <div class="fade-up" style="background:var(--dark);border-radius:var(--radius-lg);padding:48px 40px;text-align:center;position:relative;overflow:hidden;">
-      <div style="position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(109,40,217,.25) 0%,transparent 70%);pointer-events:none;"></div>
-      <p style="font-size:.72rem;font-weight:600;color:rgba(167,139,250,.8);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;position:relative;z-index:1;">Ce qui nous rend uniques</p>
-      <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(1.5rem,3.5vw,2.6rem);color:#fff;line-height:1.2;margin-bottom:20px;position:relative;z-index:1;">D'autres solutions existent.<br><em style="color:#a78bfa;">Alors pourquoi choisir <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> ?</em></h2>
-      <p style="color:rgba(255,255,255,.55);max-width:680px;margin:0 auto 36px;font-size:.95rem;line-height:1.75;position:relative;z-index:1;">La majorité des outils existants demandent un vrai <strong style="color:#fff;">sens du design</strong> : choisir les couleurs, créer des dégradés, disposer les éléments pour que ça paraisse professionnel. Ce n'est pas donné à tout le monde. Avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>, <strong style="color:#a78bfa;">les modèles de design sont déjà là</strong>. Vous remplissez un formulaire — ou vous importez votre contenu par IA — et le rendu professionnel, c'est nous qui nous en occupons. Vous êtes le roi, pas l'esclave de votre outil.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:720px;margin:0 auto;position:relative;z-index:1;">
-        <?php foreach(['Design professionnel garanti','Zéro sens artistique requis','Importation IA en 1 clic','Modèles optimisés par des pros'] as $av): ?>
-        <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.08);">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          <span style="font-size:.83rem;color:rgba(255,255,255,.8);font-weight:500;"><?= $av ?></span>
-        </div>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     DARK STATEMENT — Marquee
-============================================================ -->
-<div class="section-dark-wrap">
-    <div class="section-dark">
-        <p class="statement-text">
-            Votre site ne dort jamais.<br>
-            Pendant que vous dormez, <span class="accent-word">il présente</span> vos services,
-            <span class="accent-word">réserve</span> des appels,
-            et <span class="accent-word">convertit</span> vos visiteurs en clients.
-        </p>
-        <div class="marquee-wrap">
-            <p class="marquee-label">Utilisé par des professionnels de tous secteurs</p>
-            <div class="marquee-track" id="marquee">
-                <?php
-                $sectors = [
-                    ['icon' => 'activity',    'label' => 'Coach Sportif'],
-                    ['icon' => 'pen-tool',    'label' => 'Copywriter'],
-                    ['icon' => 'shopping-bag','label' => 'E-commerçant'],
-                    ['icon' => 'trending-up', 'label' => 'Trader'],
-                    ['icon' => 'camera',      'label' => 'Photographe'],
-                    ['icon' => 'music',       'label' => 'Musicien'],
-                    ['icon' => 'briefcase',   'label' => 'Consultant'],
-                    ['icon' => 'book-open',   'label' => 'Formateur'],
-                    ['icon' => 'home',        'label' => 'Agent Immo'],
-                    ['icon' => 'film',        'label' => 'Motion Designer'],
-                ];
-                for ($i = 0; $i < 2; $i++):
-                    foreach ($sectors as $s): ?>
-                        <span class="marquee-item">
-                            <i data-feather="<?= $s['icon'] ?>"></i>
-                            <?= $s['label'] ?>
-                        </span>
-                    <?php endforeach;
-                endfor; ?>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================
-     HOW IT WORKS
-============================================================ -->
-<section id="comment">
-    <div class="container">
-        <div class="text-center fade-up">
-            <p class="section-label">Comment ça marche</p>
-            <h2 class="section-title">De zéro à professionnel<br><em>en moins de 5 minutes</em></h2>
-            <p class="section-sub">Pas besoin d'un développeur. Pas besoin d'un designer. Juste vous, votre histoire, et <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> qui fait le reste.</p>
-        </div>
-        <div class="steps-grid">
-            <div class="step-card fade-up">
-                <div class="step-number">01</div>
-                <div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                <h3>Créez votre compte en 30 secondes</h3>
-                <p>Inscrivez-vous gratuitement. Choisissez un template qui vous ressemble. Commencez à raconter votre histoire.</p>
-                <div class="step-visual">
-                    <div class="mock-row"><div class="mock-dot"></div><div class="mock-lines"><div class="mock-bar w-80"></div><div class="mock-bar w-50"></div></div></div>
-                    <div class="mock-bar accent"></div>
-                </div>
-            </div>
-            <div class="step-card fade-up" style="transition-delay:.1s">
-                <div class="step-number">02</div>
-                <div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
-                <h3>Personnalisez votre vitrine</h3>
-                <p>Ajoutez vos projets, vos services, vos photos. L'éditeur est si simple que vous vous demanderez pourquoi vous avez attendu.</p>
-                <div class="step-visual">
-                    <div class="mock-bar w-70"></div>
-                    <div class="mock-bar w-80" style="height:44px;border-radius:8px;margin-top:8px;background:rgba(109,40,217,.12);"></div>
-                    <div class="mock-bar w-50" style="margin-top:8px;"></div>
-                </div>
-            </div>
-            <div class="step-card fade-up" style="transition-delay:.2s">
-                <div class="step-number">03</div>
-                <div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/><path d="M12 9v12"/><rect x="3" y="3" width="18" height="4" rx="1"/></svg></div>
-                <h3>Publiez &amp; Attirez des clients</h3>
-                <p>Un clic pour publier. Votre URL personnalisée est prête. Partagez-la et regardez les opportunités arriver.</p>
-                <div class="step-visual">
-                    <div class="mock-bar w-80" style="background:rgba(34,197,94,.25);height:6px;"></div>
-                    <div style="margin-top:8px;display:flex;gap:6px;">
-                        <div class="mock-bar" style="flex:1;height:28px;border-radius:6px;background:rgba(109,40,217,.15);margin:0;"></div>
-                        <div class="mock-bar" style="width:28px;height:28px;border-radius:6px;background:rgba(109,40,217,.3);margin:0;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ============================================================
-     SOCIAL BANNER — Réseau social
-============================================================ -->
-<section style="padding:40px 0 10px">
-  <div class="container">
-    <div class="fade-up" style="background:#12112a;border-radius:24px;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;overflow:hidden">
-      <!-- Déco arrière-plan -->
-      <div style="position:absolute;top:-60px;right:-60px;width:260px;height:260px;background:radial-gradient(circle,rgba(109,40,217,.35) 0%,transparent 70%);pointer-events:none"></div>
-      <div style="position:absolute;bottom:-40px;left:20%;width:180px;height:180px;background:radial-gradient(circle,rgba(23,61,255,.2) 0%,transparent 70%);pointer-events:none"></div>
-      <div style="position:relative;z-index:1;flex:1;min-width:220px">
-        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:50px;padding:5px 14px;margin-bottom:14px">
-          <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 8px rgba(167,139,250,.8);display:inline-block"></span>
-          <span style="font-size:.7rem;font-weight:600;color:#a78bfa;letter-spacing:.05em">NOUVEAU — RÉSEAU SOCIAL</span>
-        </div>
-        <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.6rem;font-weight:400;color:#fff;margin-bottom:8px;line-height:1.25">Une communauté de professionnels <em>à découvrir et à contacter</em></h2>
-        <p style="font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.65;max-width:520px">Chaque portfolio créé sur la plateforme rejoint une communauté ouverte à tous. Vous cherchez un CV bien rédigé, un portfolio soigné, ou simplement quelqu'un d'actif et compétent dans un domaine précis ? Parcourez les profils, repérez la bonne personne et contactez-la directement — sans même créer de compte.</p>
-        <div class="social-cta-row" style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
-          <a href="<?= BASE_PATH ?>/utilisateur/social" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1230d6;color:#fff;padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(109,40,217,.4);transition:all .25s">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-            Explorer le réseau social
-          </a>
-          <?php if (!$isLoggedIn): ?>
-          <a href="<?= BASE_PATH ?>/register" class="social-cta-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);padding:12px 22px;border-radius:50px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.2);transition:all .25s">
-            Créer mon compte
-          </a>
-          <?php endif; ?>
-        </div>
-      </div>
-      <!-- Stats visuelles -->
-      <div style="display:flex;gap:24px;position:relative;z-index:1;flex-shrink:0;flex-wrap:wrap">
-        <div style="text-align:center;">
-          <div style="width:44px;height:44px;background:rgba(167,139,250,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" width="20" height="20"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </div>
-          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;letter-spacing:.07em;">Rechercher un profil</div>
-        </div>
-        <div style="text-align:center;">
-          <div style="width:44px;height:44px;background:rgba(167,139,250,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" width="20" height="20"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-          </div>
-          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;letter-spacing:.07em;">Contacter direct</div>
-        </div>
-        <div style="text-align:center;">
-          <div style="width:44px;height:44px;background:rgba(167,139,250,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" width="20" height="20"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-          </div>
-          <div style="font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:uppercase;letter-spacing:.07em;">S'inspirer</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     FEATURES
-============================================================ -->
-<section id="fonctionnalites">
-    <div class="container">
-        <div class="text-center fade-up">
-            <p class="section-label">Ce que vous pouvez faire</p>
-            <h2 class="section-title">Tout ce qu'il vous faut<br>pour dominer votre marché</h2>
-            <p class="section-sub">Des outils pensés pour faire de vous un professionnel crédible dès le premier regard — que vous cherchiez un emploi, des clients, ou de la visibilité.</p>
-        </div>
-        <div class="features-grid">
-            <?php foreach ($features as $i => $f): ?>
-            <div class="feature-card fade-up" style="transition-delay:<?= $i * 0.07 ?>s">
-                <div class="feature-icon <?= $f['color'] ?>"><i data-feather="<?= $f['icon'] ?>"></i></div>
-                <h3><?= $f['title'] ?></h3>
-                <p><?= $f['desc'] ?></p>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-
-<!-- ============================================================
      TESTIMONIALS
 ============================================================ -->
 <section id="temoignages">
@@ -1431,8 +966,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             <div class="footer-col">
                 <h4>Produit</h4>
                 <ul class="footer-links">
-                    <li><a href="#fonctionnalites">Fonctionnalités</a></li>
-                    <li><a href="#comment">Comment ça marche</a></li>
+                    <li><a href="#demo-offres">Offres d'emploi</a></li>
+                    <li><a href="#demo-cv">CV et portfolio</a></li>
                     <li><a href="#tarifs">Tarifs</a></li>
                     <li><a href="#temoignages">Témoignages</a></li>
                     <li><a href="<?= $registerUrl ?>">Inscription</a></li>

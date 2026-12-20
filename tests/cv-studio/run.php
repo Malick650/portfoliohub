@@ -2364,6 +2364,24 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     $acc = (string) file_get_contents($root . '/app/Legacy/pub_accueil.php');
     // 21/12/2026 (D-057) : le carrousel des offres est remplacé par la démonstration de la recherche (vraies offres, seules les vraies offres)
     ok(str_contains((string) file_get_contents($root . '/app/Services/Accueil/Demonstrations.php'), 'JobSearchEngine::clearlyAnOffer(') && str_contains($acc, 'Demonstrations::offres()') && ! str_contains($acc, 'openHomeJobModal'), 'accueil : démonstration des offres tirée des vraies offres (pages ramassées écartées)');
+    // 21/12/2026 (D-058) : démonstrations fidèles, les vrais écrans (balisage capturé, vraies feuilles et vrais styles en ligne, vrais rendus) dans des iframes
+    $E8 = \App\Services\Accueil\Ecrans::class;
+    $ecr = [];
+    foreach ($E8::LISTE as $e8) {
+        $s8 = $E8::styles($E8::definition($e8)['vues']); $b8 = $E8::balisage($e8);
+        $ecr[$e8] = ($s8 !== '' || $e8 === 'lettre') && ! str_contains($s8, '<?') && strlen($b8) > 4000 && ! str_contains($b8, '{{HOTE}}') && ! preg_match('/\son[a-z]+\s*=|<script(?![^>]*application\/json)/i', $b8);
+    }
+    ok($ecr === ['offres' => true, 'cv' => true, 'portfolio' => true, 'lettre' => true], 'accueil : les quatre écrans de démonstration ont les vrais styles des pages (blocs en ligne et injectés ; la lettre n\'en a pas, tout est dans letter-editor.css), sans script ni action');
+    ok(str_contains($E8::styles($E8::definition('portfolio')['vues']), '.st-box{margin:8px 0 14px}'), 'accueil : styles injectés par le script du portfolio repris (outils des titres cachés)');
+    $rw8 = (string) file_get_contents($root . '/routes/web.php');
+    ok(str_contains($rw8, "'/accueil/demo/{ecran}'") && str_contains($rw8, "'/accueil/demo/cv/apercu/{slug}'") && str_contains($rw8, "'/accueil/demo/lettre/apercu'") && str_contains($rw8, "'/accueil/demo/cv/style/{cle}'"), 'accueil : routes des écrans de démonstration et de leurs vrais rendus');
+    $dm8 = (string) file_get_contents($root . '/resources/views/accueil/demos.php');
+    ok(str_contains($acc, "views/accueil/demos.php") && str_contains($dm8, '/accueil/demo/<?= $__id ?>') && str_contains($dm8, 'inert') && ! is_dir($root . '/resources/views/accueil/demos'), 'accueil : chaque section montre le vrai écran dans une iframe non cliquable (anciennes répliques supprimées)');
+    ok(! str_contains($acc, 'Comment ça fonctionne, concrètement') && str_contains($acc, 'id="tarifs"') && str_contains($acc, 'id="temoignages"'), 'accueil : tarifs puis témoignages, explication des tarifs retirée');
+    $le8 = (string) file_get_contents($root . '/resources/views/user/lettre-editor.php');
+    ok(strpos($le8, 'letter-toolbar.js') > strpos($le8, 'letter-editor.js'), 'lettre : la barre (Police, Espacement, Mise en page, Couleurs) est chargée après l\'éditeur qui expose window.PHLetter');
+    $js8 = (string) file_get_contents($root . '/public/js/accueil-ecran.js');
+    ok(str_contains($js8, 'intersectionRect.height') && str_contains($js8, 'if (p.parentNode !== cadre)'), 'démonstrations : lecture même quand la page de l\'outil dépasse l\'écran, panneaux posés dans le cadre de l\'aperçu');
     $cvs = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($cvs, 'body.cv-editor-mode .cv-mp-models{background:var(--grad'), 'formulaire du CV sur téléphone : « Modèles » en bleu comme « Voir le CV »');
     $imp = (string) file_get_contents($root . '/public/js/cv-studio/studio.importer.js');
