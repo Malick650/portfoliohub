@@ -80,3 +80,12 @@ group('Lot du 21/12/2026 (suite) : saut de page, aperçu du portfolio sans recha
     ok(! str_contains($lire('app/Legacy/admin_offres_emploi.php'), 'background:#fafbff'), 'administration des offres : plus de carte blanche au survol en thème sombre');
     ok(str_contains($lire('app/Legacy/social.php'), 'MediaStore::normalize($p)') && str_contains($lire('resources/views/user/social.php'), 'onerror="this.remove()"'), 'réseau social : photo d\'après le chemin enregistré, initiales si l\'image manque');
 });
+
+group('CV : sauts de page visibles quand la rubrique est repliée (D-056)', function () {
+    $root = dirname(__DIR__, 2);
+    $js = (string) file_get_contents($root . '/public/js/cv-studio/studio.sections.js');
+    $css = (string) file_get_contents($root . '/public/css/cv-studio.css');
+    ok(str_contains($js, "class: 'cvs-break-folded'") && str_contains($js, 'g.panel.insertBefore(fold, after.nextSibling)'), 'bloc des sauts de page placé sous le titre, hors du contenu replié');
+    ok(str_contains($js, 'Saut de page avant « ') && str_contains($js, 'function entryName(item)'), 'chaque saut dit avant quelle entrée il se trouve');
+    ok(str_contains($css, '.cvs-break-folded[hidden],.cvs-acc-open>.cvs-break-folded{display:none}'), 'bloc masqué quand la rubrique est ouverte (les lignes sont alors dans la liste)');
+});

@@ -475,3 +475,8 @@ Objectif : le formulaire du CV se comporte sur téléphone **comme sur ordinateu
 * **Formulaire (21/12/2026, D-055)** : le même réglage est visible sous « Informations personnelles » (bloc `.cvs-headsize`, `studio.toolbar.js`), avec des boutons **B** (gras) et **I** (italique) par ligne : clés `bold_name|title|contact` et `italic_name|title|contact` (vraies ou absentes, `CvDesign::HEADER_STYLE_KEYS`), rendues par `<sélecteur>,<sélecteur> *{font-weight:700|font-style:italic!important}`. Le gras impose le gras ; il ne retire pas celui d’\origine.
 * **Nouveau modèle** : déclarer `header` (classes présentes dans le fichier du modèle) ; le groupe de tests « CV : tailles de l'en-tête réglables » le vérifie.
 * **Enregistrement** : `studio.form.js › stateForDirty()` inclut les réglages de design (`__design`) : un changement de design seul déclenche l'enregistrement automatique (avant le 19/12/2026, il était perdu au rechargement).
+
+## Sauts de page et rubriques repliées (21/12/2026, D-056)
+
+* `studio.sections.js › decorateBreaks()` dessine les lignes « Saut de page » dans la liste ET une copie dans `.cvs-break-folded`, placé sous le titre de la rubrique (hors de `g.body`, donc jamais replié). La feuille de style masque ce bloc quand la rubrique est ouverte (`.cvs-acc-open>.cvs-break-folded`).
+* Libellé : premier champ rempli de l'entrée qui suit le saut (`entryName`), sinon son numéro.
