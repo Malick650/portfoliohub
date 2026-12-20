@@ -36,6 +36,8 @@ if (! function_exists('ph_liens_site')) {
                 [$b . '/login', 'Connexion'],
                 [$b . '/forgot-password', 'Mot de passe oublié'],
                 [$b . '/support', 'Support'],
+                // Application installable : ouvre la fenêtre d'installation du navigateur ou la marche à suivre (public/js/ph-installer.js).
+                ['#installer', "Installer l'application"],
             ],
         ];
     }

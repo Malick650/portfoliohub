@@ -330,6 +330,13 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 `letter/letter-editor.js`, `letter/letter-list.js`, `cv-section-move.js`, `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
 `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
 
+### 9.5 Application installable (PWA, D-062)
+
+✅ `InjectLiveScript` ajoute aux pages du site et de l'espace utilisateur (`InjectLiveScript::installable()`) : `<link rel="manifest" href="/manifest.webmanifest">`
+(`ApplicationController::manifeste`), couleur, icônes `public/img/app/`, et `public/js/ph-installer.js` (enregistre `public/sw.js`, bouton « Installer l'application »,
+liens `href="#installer"`). `sw.js` ne met **rien** en cache sauf `hors-ligne.html` et deux icônes ; il ne répond qu'aux navigations, et seulement hors ligne.
+Jamais sur `/portfolio/…`, `/cv/…`, aperçus, impressions, démonstrations. Tests : `tests/cv-studio/application.php`, `tests/cv-studio/js/application.test.cjs`.
+
 ---
 
 ## 10. Services externes

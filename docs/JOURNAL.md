@@ -19,6 +19,22 @@
 ```
 
 ---
+## 20/12/2026 — Application installable (PWA)
+
+- **Demande** : proposer d'installer le site comme une application quand on le visite.
+- **Fait (D-062)** :
+  - description de l'application `GET /manifest.webmanifest` (nom de l'administration, ouverture en plein écran sur le tableau de bord, raccourcis Offres / CV / Lettres / Portfolios) ;
+  - icônes dessinées à partir du logo (quatre carrés, blanc sur bleu `#1230d6`) : 192, 512, adaptable Android, iPhone, onglet (le site n'avait aucune icône d'onglet) ;
+  - programme d'arrière-plan `public/sw.js` : aucune page ni donnée gardée (toujours le réseau), page « Pas de connexion » seulement hors ligne ;
+  - bouton `public/js/ph-installer.js` : fenêtre d'installation du navigateur (Chrome, Edge, Android), marche à suivre sur iPhone, ✕ = plus proposé pendant 14 jours, rien une fois installée ni dans les cadres ; entrées « Installer l'application » dans le pied de page public, le menu du compte et le volet « Plus » ;
+  - ajout automatique dans les pages par `InjectLiveScript`, jamais sur les portfolios / CV publics, aperçus, impressions, démonstrations ; pas de bouton flottant dans les éditeurs.
+- **Fichiers** : `app/Http/Controllers/ApplicationController.php`, `app/Http/Middleware/InjectLiveScript.php`, `routes/web.php`, `public/sw.js`, `public/hors-ligne.html`, `public/js/ph-installer.js`, `public/img/app/*` (nouveaux), `app/Legacy/pub__liens_site.php`, `resources/views/user/partials/sidebar.php`, `config/ph_nav.php`, `tests/cv-studio/application.php`, `tests/cv-studio/js/application.test.cjs` (nouveaux), `tests/cv-studio/run.php`.
+- **Décisions** : D-062.
+- **Tests lancés** : `application.php` 42/0, `application.test.cjs` 19/0 ; Chrome sans fenêtre sur le site local : aucune erreur d'installabilité, programme d'arrière-plan actif, page hors ligne affichée sans réseau ; navigateur intégré : entrée du volet « Plus » → marche à suivre. Suite complète `.\\tools\\dev\\tests.ps1` : PHP 2365 / 1 (contrôle de durée du détecteur, 610 ms au lieu de < 500 ms, machine chargée ; groupe relancé seul : 60/0), JS 13/13.
+- **Documentation mise à jour** : DECISIONS (D-062), ARCHITECTURE (§ 9.5), ETAT_ACTUEL, ce journal.
+- **Reste à faire / points d'attention** : essai d'installation sur un vrai téléphone une fois en ligne (HTTPS obligatoire, le site local en http ne le permet pas sur téléphone).
+
+---
 ## 20/12/2026 — Lettres : quatre nouveaux modèles ; connexion Google / Facebook selon la documentation officielle, avec confirmation
 
 - **Demande** : ajouter 4 modèles de lettre de motivation en s'inspirant de cv.fr (travail soigné) ; revoir l'inscription Google / Facebook : l'écran de confirmation de Google n'apparaît jamais à l'inscription et la personne arrive directement au tableau de bord ; Facebook aussi a des problèmes ; lire les documentations officielles.

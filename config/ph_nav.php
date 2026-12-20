@@ -131,6 +131,7 @@ return [
         'grid-dots' => '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
         'chevrons' => '<path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>',
         'chevron-right' => '<path d="M9 18l6-6-6-6"/>',
+        'install' => '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/>',
         'log-out' => '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
         'x' => '<path d="M18 6L6 18M6 6l12 12"/>',
         'help' => '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>',

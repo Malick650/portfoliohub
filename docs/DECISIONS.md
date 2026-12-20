@@ -76,6 +76,7 @@
 | D-059 | Paiements Moneroo : lecture réelle chez Moneroo à chaque étape (montant payé, frais, moyen réel, numéro masqué) enregistrée avant l'activation, contrôles avant activation, reprise après la croix, retour à la page d'origine, suivi en direct (utilisateur et administration) | Paiements / Sécurité | Active |
 | D-060 | Transparence des paiements (numéro complet, statuts bruts, volet de détail façon offres d'emploi), retraits Moneroo réparés avec soldes communs et erreurs techniques détaillées, boutons verrouillés pendant leur action et verrou anti-doublon côté serveur, champs qui s'agrandissent, audit de sécurité | Paiements / Sécurité / Formulaires | Active |
 | D-061 | Connexion et inscription Google / Facebook conformes à la documentation officielle (Graph API maintenue, jeton vérifié, écran de Google à l'inscription) et page « Confirmer » avant toute création ou tout rattachement de compte | Authentification | Active |
+| D-062 | Application installable (PWA) : manifeste, icônes, programme d'arrière-plan sans cache des données (page « Pas de connexion » seulement), bouton « Installer l'application » ; jamais sur les pages publiques des utilisateurs ni les aperçus | Interface / Temps réel | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -526,6 +527,17 @@
 - **Facebook** : Graph API `FACEBOOK_GRAPH_VERSION` (défaut `v25.0`, maintenue jusqu'au 29/07/2028 ; la v19.0 utilisée jusqu'ici ne fonctionne plus depuis le 21/05/2026), jeton contrôlé par `/debug_token` (bonne application, bon utilisateur), `appsecret_proof` sur chaque appel ; e-mail refusé par la personne → bouton qui le redemande (`auth_type=rerequest`) ; compte sans e-mail → inscription par e-mail ou Google.
 - **Confirmation** : une personne déjà reliée se connecte directement (à l'inscription : message « vous aviez déjà un compte »). Sinon la page `/auth/confirmer` montre ce qui a été reçu (nom, e-mail, photo) : **Créer mon compte** (nom modifiable, accord aux conditions d'utilisation obligatoire) ou, si un compte existe avec le même e-mail vérifié par Google, **Relier et me connecter** ; **Annuler** ne crée ni ne modifie rien. Confirmation valable 15 min. Facebook n'est jamais relié automatiquement à un compte existant (e-mail non garanti vérifié). L'offre choisie à l'inscription est gardée : offre payante → page de paiement.
 - **Pourquoi** : demande de l'utilisateur du 20/12/2026 (« il n'y a pas vraiment la logique » : à l'inscription Google, l'écran de confirmation de Google n'apparaissait pas et la personne arrivait directement au tableau de bord ; Facebook en panne), lecture de la documentation officielle Google et Meta.
+
+### D-062 — Application installable (PWA)
+
+- **Date** : 20/12/2026. **Statut** : Active.
+- **Quoi** : le site s'installe comme une application (icône sur l'écran d'accueil ou le bureau, ouverture en plein écran sur le tableau de bord). Pas d'application de magasin (Play Store / App Store) : c'est le site lui-même, toujours à jour.
+- **Comment** : `GET /manifest.webmanifest` (`ApplicationController`, nom repris du réglage de l'administration), icônes `public/img/app/` (192, 512, adaptable Android, iPhone, onglet), programme d'arrière-plan `public/sw.js`, page `public/hors-ligne.html`, bouton `public/js/ph-installer.js`. Tout est ajouté aux pages HTML par `InjectLiveScript` (`installable()`), sans toucher aux vues ni aux éditeurs.
+- **Règles** :
+  - le programme d'arrière-plan **ne garde aucune page ni donnée** : réseau toujours, page « Pas de connexion » seulement hors ligne (pas de version périmée, D-009) ; changer `VERSION` dans `sw.js` quand la page hors ligne ou les icônes changent ;
+  - rien sur les portfolios et CV publics des utilisateurs (`/portfolio/…`, `/cv/…`), les aperçus, impressions et démonstrations (cadres) : ce sont leurs pages, pas l'application ;
+  - bouton : Chrome / Edge / Android → fenêtre d'installation du navigateur ; iPhone (Safari) → marche à suivre Partager → « Sur l'écran d'accueil » (Apple n'autorise rien d'autre) ; ✕ → plus proposé pendant 14 jours ; rien une fois installée ; pas de bouton flottant dans les éditeurs plein écran (entrée du menu seulement). Entrées « Installer l'application » : pied de page public (colonne Compte), menu du compte et volet « Plus ».
+- **Pourquoi** : demande de l'utilisateur du 20/12/2026 (« l'option installer comme application »).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
