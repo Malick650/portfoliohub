@@ -55,10 +55,31 @@ $partContacts = static function (bool $withName = true) use ($contacts, $ico, $e
     $h = '';
     foreach ($contacts() as [$ic, $tx]) {
         if (! $withName && $ic === 'user') { continue; }
-        $h .= '<span class="lt-ci">' . $ico($ic) . '<span>' . $e($tx) . '</span></span>';
+        $h .= '<span class="lt-ci">' . $ico($ic) . '<span>' . ($ic === 'mail' ? str_replace('@', '<wbr>@', $e($tx)) : $e($tx)) . '</span></span>';
     }
 
     return $h !== '' ? $h : ($preview ? '<span class="lt-ph">Adresse · e-mail · téléphone</span>' : '');
+};
+/** Libellés des coordonnées présentées en fiche (modèles Vertical, Horizontal, Informel), dans la langue de la lettre. */
+$LBL = [
+    'fr' => ['infos' => 'Informations personnelles', 'nom' => 'Nom', 'email' => 'Adresse e-mail', 'tel' => 'Téléphone', 'adr' => 'Adresse'],
+    'en' => ['infos' => 'Personal details', 'nom' => 'Name', 'email' => 'Email address', 'tel' => 'Phone', 'adr' => 'Address'],
+    'es' => ['infos' => 'Datos personales', 'nom' => 'Nombre', 'email' => 'Correo electrónico', 'tel' => 'Teléfono', 'adr' => 'Dirección'],
+    'de' => ['infos' => 'Persönliche Daten', 'nom' => 'Name', 'email' => 'E-Mail-Adresse', 'tel' => 'Telefon', 'adr' => 'Adresse'],
+    'pt' => ['infos' => 'Dados pessoais', 'nom' => 'Nome', 'email' => 'Endereço de e-mail', 'tel' => 'Telefone', 'adr' => 'Morada'],
+    'it' => ['infos' => 'Dati personali', 'nom' => 'Nome', 'email' => 'Indirizzo e-mail', 'tel' => 'Telefono', 'adr' => 'Indirizzo'],
+][$lang] ?? null;
+$LBL ??= ['infos' => 'Informations personnelles', 'nom' => 'Nom', 'email' => 'Adresse e-mail', 'tel' => 'Téléphone', 'adr' => 'Adresse'];
+/** Coordonnées en fiche : libellé au-dessus, valeur en dessous (uniquement les champs renseignés ; repère grisé en aperçu si tout est vide). */
+$partInfos = static function (bool $withName = true) use ($s, $fullName, $cityLine, $LBL, $e, $preview): string {
+    $addr = trim($s['adresse'] . ($s['adresse'] !== '' && $cityLine !== '' ? ', ' : '') . $cityLine);
+    $h = '';
+    foreach ([['nom', $withName ? $fullName : ''], ['email', $s['email']], ['tel', $s['telephone']], ['adr', $addr]] as [$k, $v]) {
+        // Adresse e-mail : coupure possible avant « @ » (jamais au milieu d'un mot).
+        if ($v !== '') { $h .= '<div class="lt-info"><div class="lt-info-l">' . $e($LBL[$k]) . '</div><div class="lt-info-v">' . ($k === 'email' ? str_replace('@', '<wbr>@', $e($v)) : $e($v)) . '</div></div>'; }
+    }
+
+    return $h !== '' ? $h : ($preview ? '<div class="lt-ph">Adresse · e-mail · téléphone</div>' : '');
 };
 $partName = static fn (): string => $val($fullName, 'Votre nom');
 /** Emploi recherché affiché sous le nom, seulement si l'utilisateur l'a demandé (« En faire le titre de la lettre »). */

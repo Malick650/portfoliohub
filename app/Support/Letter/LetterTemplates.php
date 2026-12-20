@@ -30,6 +30,11 @@ final class LetterTemplates
         'classique' => ['name' => 'Classique', 'hint' => 'Sobre et lisible, filet de couleur', 'accent' => '#173dff', 'font' => 'sans'],
         'minimal' => ['name' => 'Minimal', 'hint' => "Beaucoup d'espace, très épuré", 'accent' => '#173dff', 'font' => 'sans'],
         'bandeau' => ['name' => 'Bandeau', 'hint' => 'En-tête plein format en couleur', 'accent' => '#0f2fcc', 'font' => 'humanist'],
+        // Quatre modèles ajoutés le 20/12/2026 (mises en page inspirées de la gamme de cv.fr, dessin et code propres à PortfolioHub).
+        'vertical' => ['name' => 'Vertical', 'hint' => 'Liseré de couleur, colonne teintée, coordonnées à gauche', 'accent' => '#9b2335', 'font' => 'arial'],
+        'horizontal' => ['name' => 'Horizontal', 'hint' => 'Bandes de couleur en haut et en bas, fiche à gauche', 'accent' => '#12946b', 'font' => 'arial'],
+        'informel' => ['name' => 'Informel', 'hint' => 'Colonne foncée, grand nom, fiche à libellés', 'accent' => '#2b4a7a', 'font' => 'arial'],
+        'metro' => ['name' => 'Metro', 'hint' => 'Grand nom en capitales, filet épais, sans aplat', 'accent' => '#111318', 'font' => 'arial'],
     ];
 
     /** Modèle des nouvelles lettres. */
@@ -75,8 +80,11 @@ final class LetterTemplates
 
     public const PAGES = ['a4' => 'A4', 'letter' => 'Lettre (US)'];
 
-    /** Modèles proposés dans le sélecteur (un seul pour l'instant) ; les autres fichiers restent pour les lettres qui les utilisent déjà. */
-    public const OFFERED = ['chrono'];
+    /**
+     * Modèles proposés dans le sélecteur : Chrono puis les quatre ajoutés le 20/12/2026 ; les autres fichiers restent pour les lettres
+     * qui les utilisent déjà (le modèle de la lettre ouverte reste affiché).
+     */
+    public const OFFERED = ['chrono', 'vertical', 'horizontal', 'informel', 'metro'];
 
     /** @return array<string,array> modèles affichés dans « Modèle » (+ celui de la lettre ouverte, s'il n'en fait pas partie) */
     public static function offered(?string $current = null): array

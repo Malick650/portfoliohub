@@ -38,6 +38,8 @@ return [
         'facebook' => [
             'client_id' => env('FACEBOOK_APP_ID'),
             'client_secret' => env('FACEBOOK_APP_SECRET') ?: \App\Support\LegacyBridge::get('FACEBOOK_APP_SECRET'),
+            // Version de la Graph API (v19.0 a cessé de fonctionner le 21/05/2026 ; v25.0 est maintenue jusqu'au 29/07/2028).
+            'version' => env('FACEBOOK_GRAPH_VERSION', 'v25.0'),
         ],
     ],
 

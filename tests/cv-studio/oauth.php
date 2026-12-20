@@ -1,0 +1,166 @@
+<?php
+/**
+ * Connexion / inscription Google et Facebook (20/12/2026, documentation officielle) : state, nonce, prompt, jeton d'identité vérifié,
+ * Graph API maintenue, /debug_token, appsecret_proof, e-mail refusé, confirmation avant toute création ou rattachement.
+ * Base SQLite en mémoire dédiée, fournisseurs simulés par Http::fake() : aucun appel réseau. Chargé par tests/cv-studio/run.php.
+ */
+
+use App\Http\Controllers\Auth\OAuthController;
+use App\Models\User;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+group('Connexion Google / Facebook — documentation officielle et confirmation', function () {
+    $root = dirname(__DIR__, 2);
+    $oldDb = config('database.default');
+    $oldOauth = config('portfoliohub.oauth');
+    config(['database.connections.oauth' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false], 'database.default' => 'oauth']);
+    DB::purge('oauth');
+    config(['portfoliohub.oauth' => [
+        'google' => ['client_id' => 'gid.apps.test', 'client_secret' => 'gsecret'],
+        'facebook' => ['client_id' => '4242', 'client_secret' => 'fbsecret', 'version' => 'v25.0'],
+    ]]);
+    $reset = function () {
+        app()->forgetInstance(Factory::class);
+        Http::clearResolvedInstance(Factory::class);
+    };
+    // Requête avec session réelle (tableau), comme après les middlewares web.
+    $session = app('session')->driver('array');
+    $req = function (string $uri, array $q = [], string $method = 'GET', array $post = []) use ($session) {
+        $r = Request::create($uri . ($q ? '?' . http_build_query($q) : ''), $method, $post);
+        $r->setLaravelSession($session);
+        app()->instance('request', $r);
+
+        return $r;
+    };
+    $jwt = static fn (array $c) => 'x.' . rtrim(strtr(base64_encode(json_encode($c)), '+/', '-_'), '=') . '.s';
+    $ctl = new OAuthController();
+    try {
+        (require $root . '/database/migrations/2026_11_07_000001_create_abonnements_table.php')->up();
+        (require $root . '/database/migrations/2026_11_07_000030_create_users_table.php')->up();
+        (require $root . '/database/migrations/2026_12_13_000006_users_visiteur.php')->up();
+        \Illuminate\Support\Facades\Schema::table('users', fn ($t) => $t->string('remember_token', 100)->nullable());   // ajoutée en production par harden_schema
+        DB::table('abonnements')->insert([['id' => 1, 'nom' => 'Gratuit', 'prix' => 0, 'duree_jours' => 30, 'nombre_portfolios_max' => 1], ['id' => 2, 'nom' => 'Pro', 'prix' => 3000, 'duree_jours' => 30, 'nombre_portfolios_max' => 1]]);
+
+        // — Départ vers Google : state, nonce, choix du compte ; consentement redemandé à l'inscription
+        $u = $ctl->redirect($req('/auth/google'), 'google')->getTargetUrl();
+        parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+        ok(str_starts_with($u, 'https://accounts.google.com/o/oauth2/v2/auth?') && $q['response_type'] === 'code' && $q['scope'] === 'openid email profile'
+            && strlen($q['state']) === 40 && strlen($q['nonce']) === 40 && $q['prompt'] === 'select_account', 'Google (connexion) : code, openid, state, nonce, choix du compte');
+        $u = $ctl->redirect($req('/auth/google', ['inscription' => 1, 'plan' => 2]), 'google')->getTargetUrl();
+        parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+        eq($q['prompt'], 'select_account consent', 'Google (inscription) : écran « Vous partagerez ces informations » de Google à chaque fois');
+        $ctx = $session->get('oauth_google');
+        eq([$ctx['inscription'], $ctx['plan']], [true, 2], 'inscription et offre choisie gardées pendant l\'aller-retour');
+
+        // — Retour : refus, state faux
+        $r = $ctl->callback($req('/auth/google/callback', ['error' => 'access_denied', 'state' => $q['state']]), 'google');
+        ok(str_contains($r->getTargetUrl(), '/register') && str_contains((string) session('errors')?->first(), 'annulée'), 'refus chez Google → retour à l\'inscription, message « annulée »');
+        $ctl->redirect($req('/auth/google'), 'google');
+        $r = $ctl->callback($req('/auth/google/callback', ['state' => 'faux', 'code' => 'c']), 'google');
+        ok(str_contains($r->getTargetUrl(), '/login') && User::count() === 0, 'state falsifié → refus, aucun compte');
+
+        // — Jeton d'identité : nonce, audience, émetteur contrôlés
+        $google = function (array $claims) use ($ctl, $req, $session, $reset, $jwt) {
+            $reset();
+            $u = $ctl->redirect($req('/auth/google', ['inscription' => 1, 'plan' => 2]), 'google')->getTargetUrl();
+            parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+            $claims += ['iss' => 'https://accounts.google.com', 'aud' => 'gid.apps.test', 'exp' => time() + 600, 'nonce' => $q['nonce'], 'sub' => '1100', 'email' => 'Awa@Exemple.com', 'email_verified' => true, 'name' => 'Awa Koné', 'picture' => 'https://lh3.googleusercontent.com/a/x'];
+            Http::fake(['oauth2.googleapis.com/token' => Http::response(['access_token' => 't', 'id_token' => $jwt(array_filter($claims, fn ($v) => $v !== null))])]);
+
+            return $ctl->callback($req('/auth/google/callback', ['state' => $q['state'], 'code' => 'code']), 'google');
+        };
+        foreach ([['nonce' => 'rejoue'], ['aud' => 'autre-appli'], ['iss' => 'https://pirate.example'], ['exp' => time() - 3600]] as $piege) {
+            $r = $google($piege);
+            ok(str_contains($r->getTargetUrl(), '/register') && ! $session->has('oauth_attente'), 'jeton d\'identité refusé : ' . array_key_first($piege) . ' incorrect');
+        }
+        $r = $google(['email_verified' => false]);
+        ok(! $session->has('oauth_attente') && str_contains((string) session('errors')?->first(), 'vérifiée'), 'e-mail non vérifié par Google → refus');
+
+        // — Nouveau compte : page de confirmation, rien n'est créé avant
+        $r = $google([]);
+        ok(str_ends_with($r->getTargetUrl(), '/auth/confirmer') && User::count() === 0, 'Google : nouvelle personne → page « Confirmer », aucun compte créé avant l\'accord');
+        $p = $session->get('oauth_attente');
+        eq([$p['id'], $p['email'], $p['nom'], $p['plan'], $p['lier']], ['1100', 'awa@exemple.com', 'Awa Koné', 2, null], 'profil en attente : sub (pas l\'e-mail) comme identifiant, e-mail en minuscules, offre');
+        $page = $ctl->confirmer($req('/auth/confirmer'))->getContent();
+        ok(str_contains($page, 'Créer votre compte') && str_contains($page, 'awa@exemple.com') && str_contains($page, 'name="cgu"') && str_contains($page, 'value="annuler"'), 'page Confirmer : e-mail, conditions d\'utilisation, Annuler');
+        try {
+            $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer', 'fullname' => 'Awa Koné']));
+            ok(false, 'sans accord aux conditions : refus');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            ok(isset($e->errors()['cgu']) && User::count() === 0, 'sans accord aux conditions d\'utilisation : refus, aucun compte');
+        }
+        $r = $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer', 'fullname' => '<b>Awa</b> Koné', 'cgu' => '1']));
+        $awa = User::where('email', 'awa@exemple.com')->first();
+        ok($awa && $awa->google_id === '1100' && $awa->auth_method === 'google' && $awa->fullname === 'Awa Koné' && $awa->email_verified_at !== null && (int) $awa->role === User::ROLE_USER,
+            'compte créé après confirmation : identifiant Google, nom nettoyé, e-mail vérifié, rôle utilisateur');
+        ok(str_ends_with($r->getTargetUrl(), '/utilisateur/paiement/2') && Auth::id() === $awa->id && ! $session->has('oauth_attente'), 'offre payante choisie → paiement, personne connectée');
+        Auth::logout();
+
+        // — Déjà reliée : connexion directe, sans page de confirmation
+        $r = $google([]);
+        ok(! str_contains($r->getTargetUrl(), '/auth/confirmer') && Auth::id() === $awa->id && User::count() === 1, 'personne déjà reliée à Google → connectée directement');
+        ok(str_contains((string) session('status'), 'déjà un compte'), 'inscription avec un compte Google déjà inscrit → message « vous aviez déjà un compte »');
+        Auth::logout();
+
+        // — Compte existant (inscription par e-mail) : rattachement seulement après confirmation
+        DB::table('users')->insert(['fullname' => 'Moussa', 'email' => 'moussa@exemple.com', 'username' => 'moussa', 'password' => 'x', 'auth_method' => 'form', 'role' => 0, 'is_active' => 1, 'is_blocked' => 0, 'plan' => 1]);
+        $r = $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
+        $page = $ctl->confirmer($req('/auth/confirmer'))->getContent();
+        ok(str_ends_with($r->getTargetUrl(), '/auth/confirmer') && str_contains($page, 'Relier votre compte Google') && User::where('email', 'moussa@exemple.com')->value('google_id') === null,
+            'même e-mail qu\'un compte existant → « Relier votre compte », rien de modifié avant l\'accord');
+        $r = $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'annuler']));
+        ok(User::where('email', 'moussa@exemple.com')->value('google_id') === null && ! $session->has('oauth_attente'), 'Annuler → rien de relié');
+        $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
+        $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer']));
+        ok(User::where('email', 'moussa@exemple.com')->value('google_id') === '2200' && User::count() === 2, 'Relier → compte existant relié, aucun doublon');
+        Auth::logout();
+        $session->put('oauth_attente', ['provider' => 'google', 'id' => '9', 'email' => 'x@exemple.com', 'nom' => 'X', 'photo' => '', 'lier' => null, 'plan' => 0, 'expire' => time() - 1]);
+        ok(str_contains($ctl->confirmer($req('/auth/confirmer'))->getTargetUrl(), '/login'), 'confirmation expirée → retour à la connexion');
+
+        // — Facebook : version maintenue, debug_token, appsecret_proof, e-mail refusé
+        $reset();
+        $u = $ctl->redirect($req('/auth/facebook', ['redemander' => 1]), 'facebook')->getTargetUrl();
+        parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+        ok(str_starts_with($u, 'https://www.facebook.com/v25.0/dialog/oauth?') && ! str_contains($u, 'v19.0') && $q['auth_type'] === 'rerequest' && $q['scope'] === 'email,public_profile',
+            'Facebook : Graph API v25.0 (v19.0 fermée le 21/05/2026), e-mail redemandé avec auth_type=rerequest');
+        $facebook = function (array $me, array $dbg = [], array $perms = []) use ($ctl, $req, $reset) {
+            $reset();
+            $u = $ctl->redirect($req('/auth/facebook'), 'facebook')->getTargetUrl();
+            parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+            Http::fake([
+                'graph.facebook.com/v25.0/oauth/access_token*' => Http::response(['access_token' => 'fbtok', 'token_type' => 'bearer']),
+                'graph.facebook.com/v25.0/debug_token*' => Http::response(['data' => $dbg + ['is_valid' => true, 'app_id' => '4242', 'user_id' => '77']]),
+                'graph.facebook.com/v25.0/me/permissions*' => Http::response(['data' => $perms]),
+                'graph.facebook.com/v25.0/me*' => Http::response($me + ['id' => '77', 'name' => 'Fatou Diop']),
+            ]);
+
+            return $ctl->callback($req('/auth/facebook/callback', ['state' => $q['state'], 'code' => 'c']), 'facebook');
+        };
+        $facebook(['email' => 'fatou@exemple.com'], ['app_id' => '9999']);
+        ok(! $session->has('oauth_attente') && str_contains((string) session('errors')?->first(), 'refusée'), 'jeton Facebook d\'une autre application → refus');
+        $facebook([], [], [['permission' => 'email', 'status' => 'declined']]);
+        ok(session('oauth_redemander') === true && str_contains((string) session('errors')?->first(), 'adresse e-mail'), 'e-mail refusé sur Facebook → message et bouton pour le redemander');
+        $facebook([], [], [['permission' => 'email', 'status' => 'granted']]);
+        ok(str_contains((string) session('errors')?->first(), 'pas d\'adresse e-mail') && ! session('oauth_redemander'), 'compte Facebook sans e-mail → proposer l\'e-mail ou Google');
+        $r = $facebook(['email' => 'moussa@exemple.com']);
+        ok(str_contains($r->getTargetUrl(), '/login') && ! $session->has('oauth_attente'), 'Facebook avec l\'e-mail d\'un compte existant → jamais relié automatiquement');
+        $r = $facebook(['email' => 'fatou@exemple.com']);
+        ok(str_ends_with($r->getTargetUrl(), '/auth/confirmer') && $session->get('oauth_attente.id') === '77', 'Facebook : nouvelle personne → page « Confirmer »');
+        $envoyes = collect(Http::recorded())->map(fn ($x) => $x[0]->url());
+        ok($envoyes->contains(fn ($x) => str_contains($x, '/me?') && str_contains($x, 'appsecret_proof=' . hash_hmac('sha256', 'fbtok', 'fbsecret'))), 'appels à la Graph API signés par appsecret_proof');
+        ok($envoyes->every(fn ($x) => ! str_contains($x, 'v19.0')), 'aucun appel à la version v19.0 fermée');
+
+        // — Charge utile d'un JWT malformé
+        eq([OAuthController::charge('pas-un-jwt'), OAuthController::charge('a.!!!.c')], [[], []], 'jeton malformé → aucune donnée');
+        $src = file_get_contents($root . '/resources/views/auth/register.php');
+        ok(substr_count($src, 'inscription=1') >= 2, 'boutons de la page d\'inscription : Google et Facebook en mode inscription');
+    } finally {
+        Auth::logout();
+        $reset();
+        config(['database.default' => $oldDb, 'portfoliohub.oauth' => $oldOauth]);
+    }
+});

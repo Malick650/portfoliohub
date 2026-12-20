@@ -1646,5 +1646,9 @@ setTimeout(function() {
 
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<?php if (is_string(session('status')) && session('status') !== ''): /* message après connexion Google / Facebook (« compte créé », « déjà un compte ») */ ?>
+<div id="phFlash" role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:#1f2430;color:#fff;font-size:.9rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25)"></div>
+<script>(function(){var d=document.getElementById('phFlash');d.textContent=<?= json_encode((string) session('status'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;setTimeout(function(){d.remove();},7000);})();</script>
+<?php endif; ?>
 </body>
 </html>

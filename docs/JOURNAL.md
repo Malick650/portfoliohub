@@ -19,6 +19,26 @@
 ```
 
 ---
+## 20/12/2026 — Lettres : quatre nouveaux modèles ; connexion Google / Facebook selon la documentation officielle, avec confirmation
+
+- **Demande** : ajouter 4 modèles de lettre de motivation en s'inspirant de cv.fr (travail soigné) ; revoir l'inscription Google / Facebook : l'écran de confirmation de Google n'apparaît jamais à l'inscription et la personne arrive directement au tableau de bord ; Facebook aussi a des problèmes ; lire les documentations officielles.
+- **Lettres** :
+  - cv.fr propose 12 modèles ; il en manquait 4 chez nous : **Vertical, Horizontal, Informel, Metro**. Mises en page inspirées de cv.fr, dessin et code propres au site, aucun fichier recopié (`resources/views/letter/templates/{vertical,horizontal,informel,metro}.php`).
+  - Sélecteur : Chrono + ces 4 (`LetterTemplates::OFFERED`) ; les 8 anciens restent pour les lettres qui les utilisent.
+  - Coquille commune : fiche « Informations personnelles » à libellés traduits dans les 6 langues (`$partInfos`, `$LBL`) ; adresse e-mail coupée avant « @ » seulement (avant : coupée au milieu d'un mot dans les colonnes étroites).
+  - Le connecteur Canva n'est pas autorisé dans cette session (`/mcp` pour l'autoriser) : rien n'a été pris dans Canva.
+- **Google / Facebook (D-061)** :
+  - Facebook appelait la Graph API **v19.0, fermée le 21/05/2026** : la connexion Facebook ne pouvait plus fonctionner. Passage à `FACEBOOK_GRAPH_VERSION` (défaut v25.0, maintenue jusqu'au 29/07/2028), jeton vérifié par `/debug_token`, `appsecret_proof`, e-mail refusé → bouton « Autoriser Facebook à transmettre mon e-mail » (`auth_type=rerequest`).
+  - Google : `nonce` + jeton d'identité vérifié (émetteur, destinataire, expiration, nonce), identifiant `sub` ; inscription : `prompt=select_account consent` (écran « Vous partagerez ces informations… » de Google à chaque inscription) ; connexion : choix du compte seulement.
+  - Plus aucune création ni aucun rattachement silencieux : page `/auth/confirmer` (Créer mon compte avec accord aux conditions d'utilisation, ou Relier et me connecter, ou Annuler). L'offre choisie sur la page d'inscription est gardée (avant : perdue avec Google / Facebook). Pseudonyme unique comme l'inscription par e-mail (avant : risque de doublon). Personne déjà inscrite qui repasse par « S'inscrire » → connectée avec le message « vous aviez déjà un compte » (affiché sur le tableau de bord).
+  - Messages d'erreur de la page de connexion désormais échappés.
+- **Fichiers** : `app/Http/Controllers/Auth/OAuthController.php`, `resources/views/auth/oauth-confirm.php` (nouveau), `resources/views/auth/{login,register}.php`, `resources/views/user/dashboard.php`, `routes/web.php`, `config/portfoliohub.php`, `app/Support/Letter/LetterTemplates.php`, `resources/views/letter/page.php`, `resources/views/letter/templates/{vertical,horizontal,informel,metro}.php` (nouveaux), `tests/cv-studio/{oauth,lettres_modeles}.php` (nouveaux), `tests/cv-studio/run.php`.
+- **Décisions** : D-061.
+- **Tests lancés** : `run.php` complet → 2322 réussis / 1 échoué (ancien contrôle « un seul modèle proposé », mis à jour) puis `.\\tools\\dev\\tests.ps1` → PHP 2323 / 0, JS 12/12 ; nouveaux groupes « nouveaux modèles » 46/0 et « Google / Facebook » 32/0 (fournisseurs simulés) ; « Lettres » 278/0. Site local : les 4 modèles (vignettes, éditeur, changement de modèle, couleur propre au modèle), pages « Créer votre compte » et « Relier votre compte » affichées, `/auth/confirmer` sans attente → retour à la connexion.
+- **Documentation mise à jour** : DECISIONS (D-061), ETAT_ACTUEL, ARCHITECTURE, LETTRES (§ 11), ce journal.
+- **Reste à faire / points d'attention** : Google et Facebook jamais essayés en réel (adresse de retour du site local non déclarée chez eux) : essai à faire en production. Console Google (écran de consentement / Marque) : nom, logo, liens vers `/confidentialite` et `/cgu` à renseigner pour qu'ils apparaissent sur l'écran de Google. Facebook : vérifier que l'application est « En ligne » et que `https://porfoliohub.alwaysdata.net/auth/facebook/callback` figure dans les adresses de redirection valides.
+
+---
 ## 20/12/2026 — Historique de paiement : volet simplifié côté utilisateur ; en-tête de l'accueil et pieds de page mis à jour
 
 - **Demande** : côté utilisateur, le détail d'un paiement ne montre que la date, le montant payé, le moyen de paiement et la référence (les détails Moneroo restent dans l'administration) ; mettre à jour l'en-tête de l'accueil et tous les pieds de page selon ce que propose la plateforme.

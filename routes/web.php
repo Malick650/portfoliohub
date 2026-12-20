@@ -81,6 +81,9 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->name('oauth.redirect');
     Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->where('provider', 'google|facebook')->name('oauth.callback');
+    // Confirmation avant de créer un compte (ou de relier un compte existant) avec Google / Facebook.
+    Route::get('/auth/confirmer', [OAuthController::class, 'confirmer'])->name('oauth.confirmer');
+    Route::post('/auth/confirmer', [OAuthController::class, 'valider'])->middleware(['throttle:register', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':16'])->name('oauth.valider');
 });
 
 // La déconnexion est en POST + CSRF (l'ancien GET /logout permettait de déconnecter quelqu'un via une simple image).
