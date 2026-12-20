@@ -265,6 +265,24 @@ textarea.form-control{resize:vertical;min-height:60px}
   .btn-new{width:100%;justify-content:center;margin-left:0}
   .action-btn .btn-lbl{display:none}
 }
+/* ── Palette sobre (20/12/2026, D-054) : une seule couleur d'accent (le bleu du site), étiquettes neutres avec un point de statut,
+      actions discrètes ; plus de violet / vert / jaune / rouge plein ni de dégradés sur les vignettes. ── */
+:root{--accent:#173dff;--accent-soft:rgba(23,61,255,.10);--purple:#173dff;--success:#16a34a;--danger:#dc2626;--danger-soft:rgba(220,38,38,.08);--warning:#a16207}
+.tab-btn.active,.filter-btn.active,.filter-btn.f-actif.active,.filter-btn.f-inactif.active,.filter-btn.f-gratuit.active{background:#173dff;border-color:#173dff;color:#fff;box-shadow:none}
+.btn-new,.tpl-overlay-btn.edit{background:#173dff;box-shadow:none}
+.btn-new:hover,.tpl-overlay-btn.edit:hover{background:#1230d6}
+.stat-icon{background:var(--accent-soft)}.stat-icon svg{stroke:#173dff}
+.tpl-thumb{background:var(--surface,rgba(127,127,127,.06))!important;border-bottom:1px solid var(--border,rgba(127,127,127,.18))}
+.tpl-thumb-placeholder svg{stroke:currentColor;opacity:.45}.tpl-thumb-placeholder span{color:inherit;opacity:.75}
+.tpl-badge,.tpl-badge.active,.tpl-badge.inactive,.tpl-badge.free,.tpl-badge.premium,.tpl-usage-badge{background:var(--bg-card,rgba(0,0,0,.55));color:inherit;border:1px solid var(--border,rgba(127,127,127,.3));backdrop-filter:none;font-weight:600}
+.tpl-badge.active svg,.tpl-badge.inactive svg{display:none}
+.tpl-badge.active::before,.tpl-badge.inactive::before{content:"";width:6px;height:6px;border-radius:50%;background:#16a34a}
+.tpl-badge.inactive::before{background:#9ca3af}
+.action-btn.toggle-on,.action-btn.toggle-off{background:transparent;color:inherit;border:1px solid var(--border,rgba(127,127,127,.3))}
+.action-btn.toggle-on:hover,.action-btn.toggle-off:hover{background:var(--accent-soft);color:#173dff;border-color:#173dff}
+.action-btn.del{background:transparent;color:#dc2626;border:1px solid rgba(220,38,38,.35)}
+.action-btn.del:hover{background:rgba(220,38,38,.08);color:#b91c1c}
+#toast.success svg{stroke:#16a34a}#toast.error svg{stroke:#dc2626}
 </style>
 </head>
 <body>

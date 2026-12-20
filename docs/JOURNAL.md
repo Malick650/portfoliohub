@@ -19,6 +19,24 @@
 ```
 
 ---
+## 20/12/2026 — Titres fixes dans le formulaire du portfolio, admin des modèles et réseau social sobres, support plus rapide
+
+- **Demande** : titres de section fixes au défilement dans le formulaire du portfolio (comme le CV) ; flèches des centres d'intérêt du CV au-dessus du champ ; « Mes outils » et « Aide » inutilisables sur la page des portfolios ; haut à gauche de l'éditeur du portfolio comme le CV ; admin des modèles trop colorée ; page « Réseau social » à rendre professionnelle (aspect « fait par une IA ») ; envoi trop lent dans le chat.
+- **Changements** :
+  - Portfolio : chaque section est regroupée (`.pfs-sec`) et son titre reste collé en haut de la colonne jusqu'à la fin de la section, avec une ombre quand il est collé (`.panel` en `overflow:clip`, qui ne casse pas `position:sticky`).
+  - Éditeur du portfolio : « ← Portfolio » à gauche et nom du portfolio au centre (mis à jour pendant la saisie), titre « Modifier Portfolio » retiré, comme l'éditeur de CV.
+  - Page « Mes portfolios » : la barre du haut était en `overflow:hidden` et coupait les menus « Mes outils » et « Aide » ; retiré sur ordinateur.
+  - CV, centres d'intérêt : poignée, flèches et corbeille sur une ligne au-dessus du champ, qui prend toute la largeur.
+  - Admin des modèles : une seule couleur d'accent (bleu du site), étiquettes neutres avec un point de statut, vignettes sans dégradé, « Désactiver » et « Supprimer » en boutons discrets.
+  - Réseau social : en-tête simple « Réseau social », cartes façon galerie (vignette 4:3, nom, métier · ville, j'aime et vues discrets, deux compétences sans émoji) ; même balisage côté serveur (`renderCard`) et côté navigateur (`buildCard`) ; messages sans émoji.
+  - Support : les courriels (aux administrateurs à l'envoi d'un message, à la personne quand l'équipe répond, rappels pendant l'actualisation) partent **après** la réponse (`Illuminate\Support\defer`) ; l'envoi n'attend plus le serveur SMTP.
+- **Fichiers** : `public/js/portfolio-editor-studio.js`, `resources/views/user/portfolio-editor.php`, `resources/views/user/cv-editor.php`, `app/Legacy/admin_templates_index.php`, `resources/views/user/social.php`, `app/Legacy/social.php`, `app/Http/Controllers/User/SupportController.php`, `app/Legacy/admin_support.php`, `app/Legacy/admin_api_admin_support_messages.php`, `tests/cv-studio/corrections_pro.php` (nouveau), `tests/cv-studio/run.php`.
+- **Décisions** : D-054.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 1985 réussis / 0 échoué, JS 10/10. Site local : titre « Coordonnées de contact » collé en haut pendant le défilement, flèches des centres d'intérêt au-dessus du champ, menu « Mes outils » entier, nom du portfolio au centre, admin des modèles (portfolios et CV), réseau social (recherche, j'aime ajouté puis retiré), envoi d'un message au support.
+- **Documentation mise à jour** : DECISIONS (D-054), ETAT_ACTUEL, JOURNAL.
+- **Reste à faire / points d'attention** : le gain du support ne se mesure pas sur le poste (le serveur PHP intégré ne libère pas la réponse avant les tâches différées) ; en production (PHP-FPM) la réponse part avant le courriel. Les vignettes du réseau social affichent la photo du portfolio, sinon les initiales.
+
+---
 ## 20/12/2026 — Éditeur du portfolio : défilement et modèles comme le CV, vidéos par lien seulement
 
 - **Demande** : que l'éditeur du portfolio se comporte comme celui du CV au défilement ; afficher les modèles comme pour le CV ; plus de bouton « Enregistrer » en bas du formulaire (boutons en haut) ; retirer partout l'envoi de fichiers vidéo, ne garder que les liens.

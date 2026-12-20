@@ -107,8 +107,31 @@
       }
       if (tools.childNodes.length) { title.appendChild(tools); title.classList.add('pfs-title'); }
     });
+    // Titre FIXE en haut tant qu'on est dans la section (comme les rubriques du CV) : position:sticky reste dans son parent,
+    // donc chaque section hors .pf-block (Informations personnelles, Coordonnées…) est regroupée dans un bloc .pfs-sec.
+    doc.querySelectorAll('.section-block-title').forEach(function (title) {
+      if (title.closest('.pf-block') || title.closest('.pfs-sec')) { return; }
+      var body = sectionBody(title);
+      var sec = doc.createElement('div'); sec.className = 'pfs-sec';
+      title.before(sec); sec.appendChild(title);
+      body.forEach(function (el) { sec.appendChild(el); });
+    });
   }
 
+  // ombre sous le titre quand il est collé en haut (après buildPreview : la zone qui défile n'est pas la même)
+  function ombres() {
+    var col = doc.body.classList.contains('pfs-split') ? doc.querySelector('.dash-grid>:first-child') : null;
+    var titres = [].slice.call(doc.querySelectorAll('.section-block-title.pfs-title'));
+    titres.forEach(function (t) { var s = doc.createElement('span'); s.className = 'pfs-sentinel'; s.setAttribute('aria-hidden', 'true'); t.before(s); });
+    var attente = false;
+    function maj() {
+      attente = false;
+      var haut = col ? col.getBoundingClientRect().top : 64;
+      titres.forEach(function (t) { var s = t.previousElementSibling; t.classList.toggle('is-stuck', !!s && s.getBoundingClientRect().top < haut - 1 && t.offsetParent !== null); });
+    }
+    (col || window).addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+    maj();
+  }
   /* ───────────── 2. aperçu en direct ───────────── */
   var pane = null, frame = null, holder = null, lastSent = '', timer = null, busy = false, again = false;
   var DEVICE = 'desktop';   // « Ordinateur » : rendu à 1024 px réduit à la largeur du panneau ; « Téléphone » : 390 px, taille réelle
@@ -259,6 +282,13 @@
     // la partie « Choisir un modèle » du formulaire : masquée (elle reste dans la page, l'enregistrement la lit)
     var t = grid.previousElementSibling;
     while (t && !t.classList.contains('section-block-title')) { t = t.previousElementSibling; }
+    var bloc = grid.closest('.pfs-sec');
+    if (bloc) {   // section regroupée (decorate) : on masque le bloc, sauf les boutons du bas (déjà masqués par la feuille de style)
+      var fa = bloc.querySelector('.form-actions'); if (fa) { bloc.after(fa); }
+      bloc.classList.add('pfs-off');
+      var dv = bloc.previousElementSibling; if (dv && dv.classList.contains('panel-divider')) { dv.classList.add('pfs-off'); }
+      t = null;
+    }
     if (t) {
       var n = t.previousElementSibling; if (n && n.classList.contains('panel-divider')) { n.classList.add('pfs-off'); }
       for (var e = t; e && !e.classList.contains('form-actions'); e = e.nextElementSibling) { if (e.tagName !== 'INPUT') { e.classList.add('pfs-off'); } }
@@ -267,9 +297,16 @@
   }
 
   ready(function () {
+    // nom du portfolio au centre de la barre du haut, mis à jour pendant la saisie (comme le nom du CV)
+    var nomTb = doc.getElementById('pfTbName');
+    if (nomTb) {
+      var majNom = function () { var p = (doc.getElementById('inp-firstname') || {}).value || '', n = (doc.getElementById('inp-lastname') || {}).value || ''; nomTb.textContent = (p + ' ' + n).trim() || 'Portfolio sans titre'; };
+      ['inp-firstname', 'inp-lastname'].forEach(function (id) { var el = doc.getElementById(id); if (el) { el.addEventListener('input', majNom); } });
+    }
     try { decorate(); } catch (e) { if (window.console) { console.warn('menus des sections :', e); } }
     if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) {
       try { buildPreview(); } catch (e) { if (window.console) { console.warn('aperçu en direct :', e); } }
     }
+    try { ombres(); } catch (e) { /* décoratif */ }
   });
 })();

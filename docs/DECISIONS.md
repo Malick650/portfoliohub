@@ -68,6 +68,7 @@
 | D-051 | « Mes portfolios » comme « Mes CV » (Cartes / Grille / Liste, menu ⋮), éditeurs sans « Mes outils » ni « Aide », taille de l'en-tête dans le formulaire du CV, recherches récentes complètes | Portfolios / CV / Offres | Active |
 | D-052 | Formulaire du portfolio comme le CV (menus ⋮ des sections, aperçu en direct à droite, sans barre latérale), boutons de l'admin des offres, mention légale des offres, recherches enregistrées seulement sur demande | Portfolios / Offres / Légal | Active |
 | D-053 | Éditeur du portfolio : défilement et modèles comme le CV (formulaire seul à défiler, barre « Modèles » sous l'aperçu), plus de boutons en bas, vidéos par lien seulement | Portfolios | Active |
+| D-054 | Titres fixes dans le formulaire du portfolio, éditeur du portfolio comme le CV en haut à gauche, admin des modèles et réseau social sobres, courriels du support après la réponse | Portfolios / CV / Admin / Social / Support | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -457,6 +458,12 @@
 - **Date** : 20/12/2026. **Statut** : Active.
 - **Décision** : sur ordinateur (≥ 1100 px), la page de l'éditeur ne défile pas : seul le formulaire défile, l'aperçu reste fixe. Les modèles se choisissent dans une barre « Modèles » sous l'aperçu (vignettes des `.template-item` du formulaire). Aucun bouton en bas du formulaire : « Prévisualiser » et « Enregistrer » sont en haut. Le formulaire n'envoie plus de fichiers vidéo : réalisations et témoignages prennent un lien. Les vidéos envoyées autrefois sont conservées (affichées, retirables), rien n'est supprimé.
 - **Pourquoi** : demande de l'utilisateur (même manière de travailler que le CV ; vidéos lourdes à stocker).
+
+### D-054 — Formulaires, pages sobres et support sans attente
+
+- **Date** : 20/12/2026. **Statut** : Active.
+- **Décision** : dans le formulaire du portfolio, le titre de chaque section reste collé en haut jusqu'à la fin de la section (comme le CV) ; l'éditeur du portfolio a « ← Portfolio » et le nom au centre comme le CV. Les pages d'administration des modèles et « Réseau social » suivent une palette sobre : une seule couleur d'accent (#173dff), étiquettes neutres, pas de dégradés ni d'émojis décoratifs, actions discrètes ; la page sociale est une galerie de cartes (vignette, auteur, compteurs). Les courriels du support sont envoyés après la réponse HTTP (`Illuminate\Support\defer`).
+- **Pourquoi** : demande de l'utilisateur (même manière de travailler que le CV, aspect professionnel plutôt que « généré », envoi instantané dans le chat).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
