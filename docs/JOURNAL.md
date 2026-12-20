@@ -19,6 +19,27 @@
 ```
 
 ---
+## 21/12/2026 — En-tête du CV (taille, gras, italique) dans le formulaire, barre du haut du portfolio comme le CV, réseau social, notifications sobres, thème sombre
+
+- **Demande** : réglages de l'en-tête du CV introuvables, et ajouter gras / italique ; fenêtre « CV enregistré » illisible en sombre ; zone blanche de la page des offres en sombre ; éditeur du portfolio : plus de « Prévisualiser », flèches annuler / rétablir, bouton de traduction qui liste les langues sans traduire, liste des modèles qui se ferme après choix ; réseau social : photos absentes, compétences mal présentées, recherche fixe au défilement ; notifications (utilisateur et administrateur) sobres.
+- **Changements** :
+  - CV : bloc « Taille et style de l'en-tête » directement sous « Informations personnelles » (curseurs nom / titre / coordonnées, boutons B et I, « Taille d'origine »). Nouvelles clés de réglage `bold_*` / `italic_*` (vraies ou absentes), nettoyées par `CvDesign::sanitize` et appliquées aux éléments de l'en-tête de chaque modèle (`font-weight:700` / `font-style:italic`).
+  - Fenêtre « CV enregistré » : texte, lien et bouton « Copier le lien » suivent les couleurs du thème.
+  - Offres : la liste et le message « Recherche des offres sur Internet… » sont noirs en thème sombre.
+  - Éditeur du portfolio : « Prévisualiser » et la cloche retirés de la barre ; Annuler / Rétablir (valeurs des champs, 80 étapes) ; bouton de langue « FR » qui liste sept langues avec la mention « Traduction automatique bientôt disponible » ; la liste des modèles se ferme après un choix.
+  - Réseau social : photo des cartes réparée (un chemin enregistré avec « / » en tête donnait « //uploads/… », image cassée ; repli sur la photo du compte) ; compétences sur une ligne « A · B · C » sans précisions entre parenthèses ; barre de recherche collée en haut au défilement (comme les offres), ombre quand elle est collée.
+  - Notifications : icônes et avatars neutres, bandeau de conservation discret, onglets et compteurs sobres ; côté administrateur, plus d'émojis dans les onglets ni de coche devant la date.
+  - CV, sauts de page : un clic sur l'espace d'un saut de page dans l'aperçu ouvre la section, amène sa ligne « Saut de page » du formulaire (mise en évidence) et place le curseur sur sa corbeille (`preview-bridge.js` envoie `breakIndex`).
+  - Aperçu du portfolio sans rechargement visible : le rendu est demandé par `fetch` et écrit dans une seconde iframe cachée (`srcdoc`), qui reprend la position de défilement puis prend la place de la première ; après le premier rendu, les animations d'apparition sont coupées dans l'aperçu.
+  - Administration : une seule couleur pour toutes les icônes de statistiques (`admin_layout.php`) ; la carte d'offre survolée ne devient plus blanche en thème sombre.
+  - Réseau social, photos : le chemin enregistré est utilisé comme sur la page publique du portfolio (`MediaStore::normalize`), sans exiger le fichier sur ce serveur ; si l'image ne se charge pas, les initiales restent visibles.
+- **Fichiers** : `public/js/cv-studio/studio.toolbar.js`, `public/css/cv-studio.css`, `app/Support/Cv/CvDesign.php`, `app/Legacy/user_offres_emploi.php`, `public/js/portfolio-editor-studio.js`, `resources/views/user/portfolio-editor.php`, `app/Legacy/social.php`, `resources/views/user/social.php`, `resources/views/user/notifications.php`, `app/Legacy/admin_notifications.php`, `public/js/cv-studio/preview-bridge.js`, `public/js/cv-studio/studio.preview.js`, `public/js/cv-studio/studio.sections.js`, `app/Legacy/admin_layout.php`, `app/Legacy/admin_offres_emploi.php`, `app/Legacy/admin_subscriptions_index.php`, `tests/cv-studio/corrections_pro.php`.
+- **Décisions** : D-055.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 2004 réussis / 0 échoué, JS 10/10. Site local : bloc de l'en-tête (curseur à 130 %, italique du nom présent dans la réponse de l'aperçu, puis CV de test remis comme avant), offres en sombre, éditeur du portfolio (Annuler / Rétablir sur le prénom, liste des langues, modèle choisi puis liste fermée), réseau social (photos, compétences, recherche collée à 60 px), notifications utilisateur et administrateur, saut de page désigné (ligne amenée, corbeille active, CV de test remis), aperçu du portfolio (bascule sans blanc, défilement conservé à 471 px), administration des offres (survol sombre, icônes d'une seule couleur).
+- **Documentation mise à jour** : DECISIONS (D-055), ETAT_ACTUEL, CV_STUDIO, JOURNAL.
+- **Reste à faire / points d'attention** : la traduction du portfolio n'est pas branchée (liste seulement). Le gras ne peut qu'imposer le gras : il ne retire pas celui d'un modèle dont le nom est déjà gras. Page d'accueil : grandes corrections à préparer avec l'utilisateur.
+
+---
 ## 20/12/2026 — Titres fixes dans le formulaire du portfolio, admin des modèles et réseau social sobres, support plus rapide
 
 - **Demande** : titres de section fixes au défilement dans le formulaire du portfolio (comme le CV) ; flèches des centres d'intérêt du CV au-dessus du champ ; « Mes outils » et « Aide » inutilisables sur la page des portfolios ; haut à gauche de l'éditeur du portfolio comme le CV ; admin des modèles trop colorée ; page « Réseau social » à rendre professionnelle (aspect « fait par une IA ») ; envoi trop lent dans le chat.

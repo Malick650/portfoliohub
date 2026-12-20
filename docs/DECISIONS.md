@@ -69,6 +69,7 @@
 | D-052 | Formulaire du portfolio comme le CV (menus ⋮ des sections, aperçu en direct à droite, sans barre latérale), boutons de l'admin des offres, mention légale des offres, recherches enregistrées seulement sur demande | Portfolios / Offres / Légal | Active |
 | D-053 | Éditeur du portfolio : défilement et modèles comme le CV (formulaire seul à défiler, barre « Modèles » sous l'aperçu), plus de boutons en bas, vidéos par lien seulement | Portfolios | Active |
 | D-054 | Titres fixes dans le formulaire du portfolio, éditeur du portfolio comme le CV en haut à gauche, admin des modèles et réseau social sobres, courriels du support après la réponse | Portfolios / CV / Admin / Social / Support | Active |
+| D-055 | En-tête du CV réglable dans le formulaire (taille, gras, italique), barre du haut du portfolio comme le CV (annuler / rétablir, langue en liste seule), réseau social et notifications sobres | CV / Portfolios / Social / Notifications | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -464,6 +465,12 @@
 - **Date** : 20/12/2026. **Statut** : Active.
 - **Décision** : dans le formulaire du portfolio, le titre de chaque section reste collé en haut jusqu'à la fin de la section (comme le CV) ; l'éditeur du portfolio a « ← Portfolio » et le nom au centre comme le CV. Les pages d'administration des modèles et « Réseau social » suivent une palette sobre : une seule couleur d'accent (#173dff), étiquettes neutres, pas de dégradés ni d'émojis décoratifs, actions discrètes ; la page sociale est une galerie de cartes (vignette, auteur, compteurs). Les courriels du support sont envoyés après la réponse HTTP (`Illuminate\Support\defer`).
 - **Pourquoi** : demande de l'utilisateur (même manière de travailler que le CV, aspect professionnel plutôt que « généré », envoi instantané dans le chat).
+
+### D-055 — En-tête du CV dans le formulaire, barre du portfolio, réseau social et notifications
+
+- **Date** : 21/12/2026. **Statut** : Active.
+- **Décision** : les réglages de l'en-tête du CV (taille du nom, du titre et des coordonnées, gras, italique) sont visibles dans le formulaire, sous « Informations personnelles », en plus du panneau « Police » et du menu ⋮ ; gras et italique sont des clés `bold_*` / `italic_*` du réglage, vraies ou absentes. L'éditeur du portfolio n'a plus de « Prévisualiser » (aperçu en direct) et reçoit Annuler / Rétablir et un bouton de langue qui, pour l'instant, liste les langues sans traduire. La page sociale garde la photo du portfolio (ou celle du compte), une ligne de compétences et une recherche collée en haut. Les pages de notifications et les icônes de statistiques de l'administration suivent la palette sobre de D-054 (une seule couleur). L'aperçu du portfolio se met à jour en double tampon, comme celui du CV : aucun rechargement visible. Un clic sur un saut de page de l'aperçu du CV amène sa ligne dans le formulaire.
+- **Pourquoi** : demande de l'utilisateur (réglages introuvables, même barre que le CV, aspect professionnel).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

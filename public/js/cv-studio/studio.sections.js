@@ -398,6 +398,12 @@ PHCvStudio.define('sections', function (Studio) {
       }
       // Champ précis (module « target ») si le clic en désigne un ; sinon premier champ de la section.
       var field = (detail && Studio.target && Studio.target.resolve(g, detail)) || firstField(g);
+      // clic sur un saut de page dans l'aperçu : on amène sa ligne « Saut de page » du formulaire (pour le déplacer ou le supprimer)
+      if (detail && detail.breakIndex >= 0 && g.def.list) {
+        var bl = U.$(g.def.list, col), rows = bl ? U.$$('.cvs-break-row', bl) : [];
+        var brow = rows[detail.breakIndex] || null;
+        if (brow) { field = brow.querySelector('.cvs-break-del') || brow; brow.classList.toggle('cvs-break-hit', false); void brow.offsetWidth; brow.classList.add('cvs-break-hit'); }
+      }
       if (field && field.scrollIntoView && col.scrollTo && !mobile) {
         var fr = field.getBoundingClientRect(), cr = col.getBoundingClientRect();
         col.scrollTo({ top: Math.max(0, col.scrollTop + (fr.top - cr.top) - col.clientHeight / 3), behavior: 'smooth' });

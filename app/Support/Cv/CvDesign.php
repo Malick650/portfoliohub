@@ -18,6 +18,7 @@ namespace App\Support\Cv;
  *   columns       'swap' (colonnes inversées)                       lang        code de langue
  *   date_format   'short' | 'numeric'                               page        'Letter' (A4 = d'origine)
  *   size_name | size_title | size_contact   coefficients de l'en-tête (nom et prénom, titre du poste, coordonnées), bornes config
+ *   bold_name | bold_title | bold_contact | italic_name | italic_title | italic_contact   true : gras / italique imposés (D-055)
  *
  * Toute valeur hors liste blanche est ignorée : aucune chaîne utilisateur n'atteint jamais le CSS.
  */
@@ -36,6 +37,12 @@ final class CvDesign
 
     /** Tailles de l'en-tête : clé stockée => rôle (config cv_studio.header_sizes, config cv_studio_templates.*.header). */
     public const HEADER_KEYS = ['size_name' => 'name', 'size_title' => 'title', 'size_contact' => 'contact'];
+
+    /** Gras / italique de l'en-tête (21/12/2026, D-055) : clé stockée => [rôle, déclaration CSS]. */
+    public const HEADER_STYLE_KEYS = [
+        'bold_name' => ['name', 'font-weight:700'], 'bold_title' => ['title', 'font-weight:700'], 'bold_contact' => ['contact', 'font-weight:700'],
+        'italic_name' => ['name', 'font-style:italic'], 'italic_title' => ['title', 'font-style:italic'], 'italic_contact' => ['contact', 'font-style:italic'],
+    ];
 
     /**
      * Décode ce qui est stocké en base (JSON ou tableau) puis nettoie. Ne lève jamais d'exception.
@@ -96,6 +103,12 @@ final class CvDesign
                 if (abs($v - 1.0) > 0.001) {
                     $out[$key] = $v;
                 }
+            }
+        }
+
+        foreach (array_keys(self::HEADER_STYLE_KEYS) as $key) {
+            if (isset($raw[$key]) && ($raw[$key] === true || $raw[$key] === 1 || $raw[$key] === '1')) {
+                $out[$key] = true;
             }
         }
 
@@ -244,6 +257,14 @@ final class CvDesign
         foreach (self::HEADER_KEYS as $key => $role) {
             if (isset($config[$key]) && $meta && ! empty($meta['header'][$role])) {
                 $css .= $meta['header'][$role] . '{zoom:' . self::num((float) $config[$key]) . "}\n";
+            }
+        }
+
+        // gras / italique de l'en-tête : sur l'élément et son contenu (les modèles mettent souvent le nom dans des <span>)
+        foreach (self::HEADER_STYLE_KEYS as $key => [$role, $decl]) {
+            if (! empty($config[$key]) && $meta && ! empty($meta['header'][$role])) {
+                $sel = implode(',', array_map(fn ($s) => trim($s) . ',' . trim($s) . ' *', explode(',', $meta['header'][$role])));
+                $css .= $sel . '{' . $decl . "!important}\n";
             }
         }
 

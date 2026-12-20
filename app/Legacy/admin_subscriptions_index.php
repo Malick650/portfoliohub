@@ -375,7 +375,7 @@ if (!empty($abonnements)) {
 @media(max-width:600px){.price-group{flex-direction:column} .plan-actions{flex-direction:column}}
 
 /* ── Overrides couleur violet pour cohérence avec dashboard ── */
-.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:#1230d6 !important;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+/* couleur unique : voir admin_layout.php (D-055) */
 .stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text)}
 .plan-meta-item svg{stroke:var(--accent) !important}
 .plan-meta-item.portfolio-price strong{color:var(--accent) !important}

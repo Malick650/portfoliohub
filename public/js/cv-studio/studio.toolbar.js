@@ -326,6 +326,47 @@ PHCvStudio.define('toolbar', function (Studio) {
   });
   window.addEventListener('resize', U.debounce(function () { if (openName) { var b = U.$('[data-studio="' + openName + '"]', bar); if (b) { position(b, current && current.wide); } } }, 100));
 
+  /* Taille de l'en-tête DANS LE FORMULAIRE (21/12/2026, D-055) : les mêmes curseurs que le panneau « Police » et le menu ⋮,
+     visibles directement sous « Informations personnelles » (avant, on ne les trouvait pas). */
+  var formHead = (function () {
+    var zone = document.querySelector('.cvopt-chips[data-cvopt-zone="perso"]');
+    if (!zone || !zone.parentNode) { return null; }
+    var hs = opts.headerSizes || {};
+    var rows = [['size_name', 'name', 'Nom et prénom'], ['size_title', 'title', 'Titre du poste'], ['size_contact', 'contact', 'Coordonnées']].map(function (h) {
+      var b = hs[h[1]] || { min: 0.7, max: 2, step: 0.05 };
+      var input = U.el('input', { type: 'range', class: 'cv-range', min: String(b.min), max: String(b.max), step: String(b.step), value: '1', 'aria-label': 'Taille : ' + h[2] });
+      var out = U.el('span', { class: 'cv-range-out', text: '100 %' });
+      input.addEventListener('input', function () { var v = parseFloat(input.value); out.textContent = Math.round(v * 100) + ' %'; D.set(h[0], Math.abs(v - 1) < 0.001 ? null : v); });
+      // gras / italique (D-055) : boutons B et I à côté du libellé
+      var role = h[0].replace('size_', '');
+      var fmt = [['bold_' + role, 'B', 'Gras'], ['italic_' + role, 'I', 'Italique']].map(function (s) {
+        var b = U.el('button', { type: 'button', class: 'cvs-hs-fmt cvs-hs-' + s[1].toLowerCase(), text: s[1], title: s[2] + ' : ' + h[2], 'aria-label': s[2] + ' : ' + h[2], 'aria-pressed': 'false' });
+        b.addEventListener('click', function (e) { e.preventDefault(); D.set(s[0], D.value(s[0]) ? null : true); });
+        return { key: s[0], el: b };
+      });
+      var head = U.el('div', { class: 'cvs-hs-top' }, [U.el('span', { class: 'cvs-hs-lbl', text: h[2] }), U.el('span', { class: 'cvs-hs-fmts' }, fmt.map(function (x) { return x.el; }))]);
+      return { key: h[0], input: input, out: out, fmt: fmt, el: U.el('div', { class: 'cvs-hs-row' }, [head, U.el('div', { class: 'cv-range-row' }, [input, out])]) };
+    });
+    var reset = U.el('button', { type: 'button', class: 'cvs-hs-reset', text: 'Taille d’origine' });
+    reset.addEventListener('click', function () { rows.forEach(function (r) { D.set(r.key, null); r.fmt.forEach(function (x) { D.set(x.key, null); }); }); });
+    var box = U.el('div', { class: 'cvs-headsize', role: 'group', 'aria-label': 'Taille de l’en-tête' }, [
+      U.el('div', { class: 'cvs-hs-head' }, [U.el('span', { class: 'cvs-hs-title', text: 'Taille de l’en-tête' }), reset]),
+    ].concat(rows.map(function (r) { return r.el; })));
+    zone.parentNode.insertBefore(box, zone.nextSibling);
+    function update() {
+      var any = false;
+      rows.forEach(function (r) {
+        var v = D.value(r.key) || 1; if (Math.abs(v - 1) > 0.001) { any = true; } r.input.value = String(v); r.out.textContent = Math.round(v * 100) + ' %';
+        r.fmt.forEach(function (x) { var on = !!D.value(x.key); if (on) { any = true; } x.el.classList.toggle('is-on', on); x.el.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      });
+      reset.hidden = !any;
+      box.querySelector('.cvs-hs-title').textContent = 'Taille et style de l’en-tête';
+    }
+    update();
+    return { update: update };
+  })();
+  if (formHead) { ['design:changed', 'template:changed', 'history:changed'].forEach(function (ev) { Studio.bus.on(ev, formHead.update); }); }
+
   // Garde le panneau ouvert synchronisé avec l'état (annuler/refaire, changement de modèle…).
   function refresh() { if (current && current.update) { current.update(); } }
   Studio.bus.on('design:changed', refresh);

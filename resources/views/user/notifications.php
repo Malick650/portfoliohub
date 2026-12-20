@@ -293,6 +293,25 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 
 
+/* ── Page sobre (21/12/2026, D-055) : une seule couleur d'accent, icônes neutres, pas de dégradés ── */
+.summary-icon{background:rgba(127,127,127,.1)!important;border-radius:10px}
+.summary-icon svg{stroke:var(--text-2,#6b7280)!important}
+.summary-val{color:var(--text)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.nt-retention{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;color:var(--text-2,#6b7280);font-size:.8rem;line-height:1.45}
+.nt-retention strong{color:var(--text);font-weight:600}
+.notif-tab.active{background:#173dff!important;box-shadow:none}
+.notif-tab:not(.active) .tab-count{background:rgba(127,127,127,.12);color:var(--text-2,#6b7280)}
+.notif-item:hover{transform:none;border-color:rgba(127,127,127,.35);box-shadow:none}
+.notif-item.unread{border-color:var(--border-card);background:rgba(23,61,255,.04)}
+.notif-item.unread::before{background:#173dff}
+.notif-avatar,.notif-avatar.like-av,.notif-avatar.visit-av{background:rgba(127,127,127,.14)!important;color:var(--text)!important;box-shadow:none!important}
+.notif-icon-badge{border-color:var(--bg-card,#fff)}
+.notif-icon-badge.like{background:#e11d48}.notif-icon-badge.visit{background:#173dff}
+.pf-name-tag{color:var(--text-2,#6b7280);background:transparent;border-color:var(--border-card,#e5e7eb)}
+.notif-pf-thumb{background:rgba(127,127,127,.14)!important;color:var(--text-2,#6b7280)!important}
+.vchip,.vchip-loc,.vchip-device,.vchip-browser,.vchip-os,.vchip-src,.vchip-isp{background:transparent!important;border:1px solid var(--border-card,#e5e7eb);color:var(--text-2,#6b7280)!important;font-weight:500}
+.notif-empty-icon{background:rgba(127,127,127,.1)!important;border-radius:14px}
+.notif-empty-icon svg{stroke:var(--text-2,#6b7280)!important;opacity:1}
 </style>
 </head>
 <body>
@@ -386,10 +405,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         </div>
 
         <!-- BANNIÈRE INFO 30 JOURS -->
-        <div style="display:flex;align-items:center;gap:10px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.18);border-radius:10px;padding:11px 16px;margin-bottom:18px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#173dff" stroke-width="2" width="17" height="17" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span style="font-size:.78rem;color:#173dff;font-weight:600;line-height:1.4;">
-                Vos notifications sont conservées pendant <strong>30&nbsp;jours</strong>. Passé ce délai, elles sont supprimées automatiquement. Pensez à les consulter régulièrement&nbsp;!
+        <div class="nt-retention">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>
+                Les notifications sont conservées <strong>30&nbsp;jours</strong>, puis supprimées automatiquement.
             </span>
         </div>
 

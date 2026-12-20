@@ -134,6 +134,7 @@
   }
   /* ───────────── 2. aperçu en direct ───────────── */
   var pane = null, frame = null, holder = null, lastSent = '', timer = null, busy = false, again = false;
+  var frames = [], first = true;   // double tampon (21/12/2026, D-055) : le rendu se prépare dans l'iframe cachée, puis on bascule sans effet visible
   var DEVICE = 'desktop';   // « Ordinateur » : rendu à 1024 px réduit à la largeur du panneau ; « Téléphone » : 390 px, taille réelle
   try { DEVICE = localStorage.getItem('ph_pf_preview_device') === 'mobile' ? 'mobile' : 'desktop'; } catch (e) { /* stockage indisponible */ }
 
@@ -147,11 +148,13 @@
     if (!frame || !holder) { return; }
     var W = DEVICE === 'mobile' ? 390 : 1024;
     var k = Math.min(1, (holder.clientWidth - (DEVICE === 'mobile' ? 24 : 0)) / W);
-    frame.style.width = W + 'px';
-    frame.style.height = Math.ceil((holder.clientHeight - (DEVICE === 'mobile' ? 24 : 0)) / k) + 'px';
-    frame.style.left = DEVICE === 'mobile' ? Math.max(0, (holder.clientWidth - W * k) / 2) + 'px' : '0';
-    frame.style.top = DEVICE === 'mobile' ? '12px' : '0';
-    frame.style.transform = 'scale(' + k + ')';
+    (frames.length ? frames : [frame]).forEach(function (fr) {
+      fr.style.width = W + 'px';
+      fr.style.height = Math.ceil((holder.clientHeight - (DEVICE === 'mobile' ? 24 : 0)) / k) + 'px';
+      fr.style.left = DEVICE === 'mobile' ? Math.max(0, (holder.clientWidth - W * k) / 2) + 'px' : '0';
+      fr.style.top = DEVICE === 'mobile' ? '12px' : '0';
+      fr.style.transform = 'scale(' + k + ')';
+    });
     holder.classList.toggle('is-mobile', DEVICE === 'mobile');
     if (pane) { pane.querySelectorAll('[data-pfs-dev]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pfs-dev') === DEVICE ? 'true' : 'false'); }); }
   }
@@ -159,22 +162,47 @@
     timer = null;
     if (!frame || typeof window.collectLivePreviewData !== 'function') { return; }
     var slug = slugDuModele(), vide = doc.getElementById('pfsEmpty');
-    if (!slug) { if (vide) { vide.hidden = false; } frame.hidden = true; return; }
-    if (vide) { vide.hidden = true; } frame.hidden = false;
+    if (!slug) { if (vide) { vide.hidden = false; } holder.classList.add('is-empty'); return; }
+    if (vide) { vide.hidden = true; } holder.classList.remove('is-empty');
     var data; try { data = window.collectLivePreviewData(); } catch (e) { return; }
     var json = JSON.stringify(data), cle = slug + '|' + json;
     if (cle === lastSent) { return; }
     if (busy) { again = true; return; }
     busy = true; lastSent = cle;
-    var f = doc.getElementById('pfsForm');
-    if (f) { f.remove(); }
-    f = doc.createElement('form'); f.id = 'pfsForm'; f.method = 'POST'; f.target = 'pfsFrame'; f.hidden = true;
-    f.action = BASE + '/template/' + encodeURIComponent(slug) + '/live';
-    var a = doc.createElement('input'); a.type = 'hidden'; a.name = 'form_data'; a.value = json; f.appendChild(a);
-    var t = doc.createElement('input'); t.type = 'hidden'; t.name = '_token'; t.value = (doc.querySelector('meta[name=csrf-token]') || {}).content || ''; f.appendChild(t);
-    doc.body.appendChild(f);
-    holder.classList.add('is-loading');
-    f.submit();
+    var token = (doc.querySelector('meta[name=csrf-token]') || {}).content || '';
+    var body = new URLSearchParams(); body.append('form_data', json); body.append('_token', token);
+    fetch(BASE + '/template/' + encodeURIComponent(slug) + '/live', { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token } })
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
+      .then(function (html) { afficher(html); })
+      .catch(function () { busy = false; lastSent = ''; if (again) { again = false; planifier(600); } });
+  }
+  /** Écrit le rendu dans l'iframe cachée ; à son chargement, même position de défilement que l'iframe visible, puis bascule. */
+  function afficher(html) {
+    var back = frames[0] === frame ? frames[1] : frames[0];
+    // Après le premier rendu : pas d'animations d'apparition (sinon chaque frappe referait l'entrée du site)
+    var calme = first ? '' : '<style id="pfs-calme">*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>';
+    html = String(html);
+    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, calme + '</head>') : calme + html;
+    back.onload = function () {
+      back.onload = null;
+      var y = 0;
+      try { y = frame.contentWindow ? (frame.contentWindow.scrollY || 0) : 0; } catch (e) { y = 0; }
+      try {
+        var d = back.contentDocument;
+        if (d) {
+          d.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });
+          d.querySelectorAll('.reveal,.reveal-l,.reveal-r,[data-aos],.fade-up,.animate').forEach(function (el) { el.classList.add('vis', 'visible', 'aos-animate'); });
+        }
+        if (y && back.contentWindow) { back.contentWindow.scrollTo(0, y); }
+      } catch (e) { /* autre origine */ }
+      // la bascule attend une image affichée : aucun blanc entre les deux rendus
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        back.classList.add('is-front'); frame.classList.remove('is-front');
+        frame = back; first = false; busy = false;
+        if (again) { again = false; planifier(300); }
+      }); });
+    };
+    back.srcdoc = html;
   }
   function planifier(delai) { if (timer) { clearTimeout(timer); } timer = setTimeout(envoyer, delai == null ? 1500 : delai); }
 
@@ -187,16 +215,12 @@
       + '<span class="pfs-dev" role="group" aria-label="Taille de l’écran"><button type="button" data-pfs-dev="desktop" aria-pressed="true">Ordinateur</button><button type="button" data-pfs-dev="mobile" aria-pressed="false">Téléphone</button></span>'
       + '<button type="button" class="pfs-btn pfs-full" aria-label="Ouvrir l’aperçu en grand" title="Ouvrir en grand"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button></div>'
       + '<div class="pfs-stage"><div class="pfs-empty" id="pfsEmpty" hidden><p>Choisissez un modèle dans le formulaire pour voir votre site ici, en direct.</p></div>'
-      + '<iframe name="pfsFrame" id="pfsFrame" title="Aperçu du portfolio" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div>';
+      + '<iframe name="pfsFrame" id="pfsFrame" class="is-front" title="Aperçu du portfolio" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>'
+      + '<iframe name="pfsFrame2" title="Aperçu du portfolio (préparation)" aria-hidden="true" tabindex="-1" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div>';
     if (url) { url.classList.add('pfs-url'); }
     buildModels(pane);
     old.replaceWith(pane);
-    frame = pane.querySelector('iframe'); holder = pane.querySelector('.pfs-stage');
-    frame.addEventListener('load', function () {
-      busy = false; holder.classList.remove('is-loading');
-      try { var d = frame.contentDocument; if (d) { d.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }); } } catch (e) { /* autre origine */ }
-      if (again) { again = false; planifier(300); }
-    });
+    frames = Array.prototype.slice.call(pane.querySelectorAll('.pfs-stage iframe')); frame = frames[0]; holder = pane.querySelector('.pfs-stage');
     pane.querySelectorAll('[data-pfs-dev]').forEach(function (b) {
       b.addEventListener('click', function () { DEVICE = b.getAttribute('data-pfs-dev'); try { localStorage.setItem('ph_pf_preview_device', DEVICE); } catch (e) { /* stockage indisponible */ } fit(); });
     });
@@ -268,6 +292,7 @@
         if (typeof window.pfUpdateSelectedSummary === 'function') { window.pfUpdateSelectedSummary(d.name); }
         if (typeof window.applyTemplateStyles === 'function') { try { window.applyTemplateStyles(d); } catch (e) { /* aperçu interne seulement */ } }
         courant(); planifier(100);
+        pop.hidden = true; btn.setAttribute('aria-expanded', 'false');   // la liste se ferme après le choix (21/12/2026)
       }
       c.addEventListener('click', choisir);
       c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(); } });
@@ -296,7 +321,59 @@
     courant();
   }
 
+  /* Barre du haut comme le CV (21/12/2026, D-055) : Annuler / Rétablir (valeurs des champs) et bouton de langue.
+     La langue ne fait que LISTER les langues pour l'instant : aucune traduction n'est lancée. */
+  function outils() {
+    var right = doc.querySelector('.topbar-right'), zone = doc.querySelector('.content');
+    if (!right || !zone) { return; }
+    var SEL = 'input:not([type=file]):not([type=hidden]):not([type=button]):not([type=submit]),textarea,select';
+    var pile = [], pos = -1, restaure = false, tmr = null;
+    function cliche() { return Array.prototype.map.call(zone.querySelectorAll(SEL), function (el) { return [el, (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value]; }); }
+    function pareil(a, b) { if (!a || a.length !== b.length) { return false; } for (var i = 0; i < a.length; i++) { if (a[i][0] !== b[i][0] || a[i][1] !== b[i][1]) { return false; } } return true; }
+    function noter() { var s = cliche(); if (pareil(pile[pos], s)) { return; } pile = pile.slice(0, pos + 1); pile.push(s); if (pile.length > 80) { pile.shift(); } pos = pile.length - 1; etat(); }
+    function appliquer(s) {
+      restaure = true;
+      s.forEach(function (p) {
+        var el = p[0]; if (!el.isConnected) { return; }
+        var cur = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+        if (cur === p[1]) { return; }
+        if (el.type === 'checkbox' || el.type === 'radio') { el.checked = p[1]; } else { el.value = p[1]; }
+        el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      restaure = false; etat();
+    }
+    function bouton(cls, titre, svg) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'pfs-tb-btn ' + cls; b.title = titre; b.setAttribute('aria-label', titre); b.innerHTML = svg; return b; }
+    var undo = bouton('pfs-undo', 'Annuler', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>');
+    var redo = bouton('pfs-redo', 'Rétablir', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>');
+    function etat() { undo.disabled = pos <= 0; redo.disabled = pos >= pile.length - 1; }
+    undo.addEventListener('click', function () { if (pos > 0) { pos--; appliquer(pile[pos]); } });
+    redo.addEventListener('click', function () { if (pos < pile.length - 1) { pos++; appliquer(pile[pos]); } });
+    ['input', 'change'].forEach(function (ev) { zone.addEventListener(ev, function () { if (restaure) { return; } clearTimeout(tmr); tmr = setTimeout(noter, 700); }, true); });
+
+    // Langue : liste seulement (la traduction viendra plus tard)
+    var LANGS = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ar', 'العربية']];
+    var wrap = doc.createElement('div'); wrap.className = 'pfs-lang';
+    var lb = bouton('pfs-lang-btn', 'Langue du portfolio', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg><span>FR</span>');
+    lb.setAttribute('aria-haspopup', 'listbox'); lb.setAttribute('aria-expanded', 'false');
+    var menu = doc.createElement('div'); menu.className = 'pfs-lang-menu'; menu.hidden = true; menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-label', 'Langues');
+    menu.innerHTML = '<div class="pfs-lang-note">Traduction automatique bientôt disponible.</div>' + LANGS.map(function (l) {
+      return '<div class="pfs-lang-item' + (l[0] === 'fr' ? ' is-on' : '') + '" role="option" aria-selected="' + (l[0] === 'fr') + '" aria-disabled="' + (l[0] !== 'fr') + '"><b>' + l[0].toUpperCase() + '</b><span>' + l[1] + '</span></div>';
+    }).join('');
+    function fermer() { menu.hidden = true; lb.setAttribute('aria-expanded', 'false'); }
+    lb.addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; lb.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true'); });
+    doc.addEventListener('click', function (e) { if (!wrap.contains(e.target)) { fermer(); } });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fermer(); } });
+    wrap.appendChild(lb); wrap.appendChild(menu);
+
+    var grp = doc.createElement('div'); grp.className = 'pfs-tb-group';
+    grp.appendChild(undo); grp.appendChild(redo);
+    var ancre = right.querySelector('.btn-publish') || null;
+    right.insertBefore(grp, ancre); right.insertBefore(wrap, ancre);
+    noter();
+  }
+
   ready(function () {
+    try { outils(); } catch (e) { if (window.console) { console.warn('barre du haut :', e); } }
     // nom du portfolio au centre de la barre du haut, mis à jour pendant la saisie (comme le nom du CV)
     var nomTb = doc.getElementById('pfTbName');
     if (nomTb) {

@@ -213,7 +213,7 @@ function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_pag
     $sql = "
         SELECT
             p.id, p.slug, p.prenom, p.nom, p.titre, p.localisation,
-            p.photo_path, p.competences, p.created_at, p.user_id AS owner_id,
+            p.photo_path, (SELECT u.avatar_url FROM users u WHERE u.id = p.user_id) AS avatar_url, p.competences, p.created_at, p.user_id AS owner_id,
             t.file_path AS template_file,
             COALESCE((SELECT COUNT(*) FROM portfolio_visites  v WHERE v.portfolio_id = p.id), 0) AS nb_visites,
             COALESCE((SELECT COUNT(*) FROM portfolio_likes    l WHERE l.portfolio_id = p.id), 0) AS nb_likes,
@@ -262,10 +262,7 @@ if ($isAjax) {
         $fullname  = trim($pf['prenom'] . ' ' . $pf['nom']);
         $initials2 = strtoupper(substr($pf['prenom'] ?? 'P', 0, 1) . substr($pf['nom'] ?? 'H', 0, 1));
         $c         = $pf['_colors'];
-        $photoUrl  = '';
-        if (!empty($pf['photo_path']) && file_exists(ph_public_file($pf['photo_path']))) {
-            $photoUrl = BASE_PATH . '/' . $pf['photo_path'];
-        }
+        $photoUrl  = html_entity_decode(social_photo($pf));   // JSON : adresse brute, échappée par buildCard()
         $skills = array_slice($pf['competences'], 0, 3);
         $more   = max(0, count($pf['competences']) - 3);
         $cards[] = [
@@ -295,6 +292,23 @@ if ($isAjax) {
         'page'        => $page,
     ]);
     ph_exit();
+}
+
+// ── Photo d'une carte (21/12/2026, D-055) : chemin avec ou sans « / » en tête (avant : « //uploads/… », image cassée),
+//    adresse complète acceptée, repli sur la photo du compte. Renvoie une adresse déjà échappée, ou ''.
+function social_photo(array $pf): string {
+        foreach ([$pf['photo_path'] ?? '', $pf['avatar_url'] ?? ''] as $p) {
+            $p = trim((string) $p);
+            if ($p === '') { continue; }
+            // même règle que la page publique du portfolio : on fait confiance au chemin enregistré (forme canonique « uploads/… »),
+            // sans exiger que le fichier soit sur ce serveur ; si l'image ne se charge pas, la carte affiche les initiales (onerror).
+            $n = \App\Services\MediaStore::normalize($p);
+            if ($n !== null) { return htmlspecialchars(BASE_PATH . '/' . $n); }
+            if (preg_match('#^https?://#i', $p)) { return htmlspecialchars($p); }
+            $rel = ltrim($p, '/');
+            if ($rel !== '' && !str_contains($rel, '..')) { return htmlspecialchars(BASE_PATH . '/' . $rel); }
+        }
+        return '';
 }
 
 // ── Fonctions de rendu HTML (PHP) ────────────────────────
@@ -334,14 +348,16 @@ function renderCard(array $d): string
 
     $likeOnClick = $isOwn ? '' : "onclick=\"toggleLike({$id})\"";
     $likeDisable = $isOwn ? 'disabled title="Votre propre portfolio"' : "title=\"" . ($liked ? 'Retirer le j’aime' : 'J’aime') . "\"";
-    $tags = '';
-    foreach (array_slice($d['skills'], 0, 2) as $sk) {
+    // Compétences (21/12/2026, D-055) : une ligne discrète « A · B · C », noms courts (sans émoji ni précisions entre parenthèses)
+    $noms = [];
+    foreach ($d['skills'] as $sk) {
         $lab = is_array($sk) ? ($sk['nom'] ?? '') : $sk;
-        $lab = trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', (string) $lab));   // sans émoji ni puce en tête
-        if ($lab === '') { continue; }
-        $tags .= '<span class="sc-tag">' . htmlspecialchars(mb_strimwidth($lab, 0, 34, '…')) . '</span>';
+        $lab = trim(preg_replace(['/^[^\p{L}\p{N}]+/u', '/\s*[\(\[].*$/u'], '', (string) $lab));
+        if ($lab !== '' && !in_array($lab, $noms, true)) { $noms[] = $lab; }
+        if (count($noms) >= 3) { break; }
     }
-    $shot = $photo ? "<img src=\"{$photo}\" alt=\"\" loading=\"lazy\">" : "<span class=\"sc-mono\">{$init}</span>";
+    $tags = $noms ? implode(' <span class="sc-dot">·</span> ', array_map('htmlspecialchars', $noms)) : '';
+    $shot = "<span class=\"sc-mono\">{$init}</span>" . ($photo ? "<img src=\"{$photo}\" alt=\"\" loading=\"lazy\" onerror=\"this.remove()\">" : '');
     $sub  = $titre . ($loc ? " <span class=\"sc-dot\">·</span> {$loc}" : '');
 
     // Carte sobre (20/12/2026, D-054) : vignette, auteur, compteurs ; le même balisage est produit par buildCard() (vue social.php).
@@ -357,7 +373,7 @@ function renderCard(array $d): string
       <span class=\"sc-views\" title=\"Vues\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>{$views}</span>
     </div>
   </div>
-  " . ($tags ? "<div class=\"sc-tags\">{$tags}</div>" : '') . "
+  " . ($tags ? "<p class=\"sc-skills\">{$tags}</p>" : '') . "
 </article>";
 }
 

@@ -607,6 +607,9 @@ html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-them
 .js-star:hover{color:#1f4fff;background:#eef2ff}
 .js-star.on{color:#f5a623}.js-star.on svg{fill:currentColor}
 .js-empty{padding:40px 24px;text-align:center;color:#6b7280;font-size:.92rem;background:#fff}
+/* Thème sombre (21/12/2026) : la liste et le message d'attente restaient blancs. */
+html[data-theme="dark"] .js-list{background:#0b0b0d;border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .js-empty{background:#0b0b0d;color:#a1a1aa}
 .js-skel{height:128px;border-top:1px solid #ececf2;background:#f6f6fa;background-size:400% 100%;animation:jssk 1.3s ease infinite}
 @keyframes jssk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .js-more[hidden]{display:none}

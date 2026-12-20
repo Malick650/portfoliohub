@@ -427,7 +427,9 @@
       text: hit.text,
       itemIndex: item ? item.index : -1,
       itemText: item ? clip(item.el.textContent) : '',
-      frac: r && r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0
+      frac: r && r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0,
+      // clic sur un saut de page (l'espace laissé jusqu'au bas de la feuille) : son rang dans la section (D-055)
+      breakIndex: (function () { var br = e.target && e.target.closest ? e.target.closest('.cvx-break') : null; return br && !loose ? Array.prototype.indexOf.call(s.querySelectorAll('.cvx-break'), br) : -1; })()
     });
   }, true);
 

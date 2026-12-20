@@ -36,3 +36,47 @@ group('Corrections du 20/12/2026 : formulaires, admin des modèles, réseau soci
     ok(str_contains($sup, '\Illuminate\Support\defer(fn () => $this->notifyAdmins(') && str_contains($sup, '\Illuminate\Support\defer(fn () => $this->notifyUserOfReplies('), 'support : courriels envoyés après la réponse (l\'envoi n\'attend plus le SMTP)');
     ok(str_contains($lire('app/Legacy/admin_support.php'), 'defer(fn () => sendAdminReplyEmailToUser(') && str_contains($lire('app/Legacy/admin_api_admin_support_messages.php'), 'defer(fn () => checkAndNotifyAdmin('), 'support (admin) : courriels envoyés après la réponse');
 });
+
+group('Lot du 21/12/2026 : en-tête du CV, éditeur du portfolio, réseau social, notifications, thème sombre (D-055)', function () {
+    $root = dirname(__DIR__, 2);
+    $lire = fn (string $f) => (string) file_get_contents($root . '/' . $f);
+
+    $tb = $lire('public/js/cv-studio/studio.toolbar.js');
+    ok(str_contains($tb, "class: 'cvs-headsize'") && str_contains($tb, '.cvopt-chips[data-cvopt-zone="perso"]'), 'CV : taille de l\'en-tête visible dans le formulaire, sous les informations personnelles');
+    ok(str_contains($tb, "'bold_' + role") && str_contains($tb, "'italic_' + role"), 'CV : boutons gras et italique pour le nom, le titre et les coordonnées');
+    $c = \App\Support\Cv\CvDesign::sanitize(['bold_title' => true, 'italic_name' => '1', 'bold_name' => 'oui', 'italic_contact' => false]);
+    ok(($c['bold_title'] ?? null) === true && ($c['italic_name'] ?? null) === true && ! isset($c['bold_name']) && ! isset($c['italic_contact']), 'CV : gras / italique enregistrés seulement s\'ils valent vrai');
+    $k = array_key_first(array_filter(config('cv_studio_templates'), fn ($t) => ! empty($t['header']['name'])));
+    $css = \App\Support\Cv\CvDesign::css(['italic_name' => true], $k);
+    ok($k !== null && str_contains($css, '{font-style:italic!important}'), 'CV : l\'italique du nom s\'applique au modèle');
+
+    $sav = $lire('public/css/cv-studio.css');
+    ok(str_contains($sav, '.cvsv-text{color:var(--text,#27272a)}'), 'fenêtre « CV enregistré » : couleurs lisibles en thème sombre');
+    ok(str_contains($lire('app/Legacy/user_offres_emploi.php'), 'html[data-theme="dark"] .js-empty{background:#0b0b0d'), 'offres : liste et message d\'attente noirs en thème sombre');
+
+    $js = $lire('public/js/portfolio-editor-studio.js');
+    $ed = $lire('resources/views/user/portfolio-editor.php');
+    ok(str_contains($js, "bouton('pfs-undo', 'Annuler'") && str_contains($js, "bouton('pfs-redo', 'Rétablir'"), 'portfolio : Annuler et Rétablir dans la barre du haut');
+    ok(str_contains($js, 'Traduction automatique bientôt disponible') && str_contains($js, "['en', 'English']"), 'portfolio : bouton de langue qui liste les langues (sans traduire)');
+    ok(str_contains($ed, 'body.pf-editor-mode #btnPreviewTop,body.pf-editor-mode #notifBtn{display:none!important}'), 'portfolio : plus de bouton « Prévisualiser » (aperçu en direct)');
+    ok(str_contains($js, "la liste se ferme après le choix"), 'portfolio : la liste des modèles se ferme après un choix');
+
+    $socl = $lire('app/Legacy/social.php');
+    $soc = $lire('resources/views/user/social.php');
+    ok(str_contains($socl, 'function social_photo(array $pf)') && str_contains($socl, "ltrim(\$p, '/')") && str_contains($soc, '$photoSrc = social_photo($pf);'), 'réseau social : photos réparées (chemin avec « / » en tête, repli sur la photo du compte)');
+    ok(str_contains($socl, 'class=\"sc-skills\"') && str_contains($soc, 'class="sc-skills"'), 'réseau social : compétences sur une ligne discrète');
+    ok(str_contains($soc, '.search-wrap{position:sticky'), 'réseau social : recherche fixe en haut au défilement');
+
+    ok(str_contains($lire('resources/views/user/notifications.php'), 'class="nt-retention"') && ! str_contains($lire('app/Legacy/admin_notifications.php'), '💳'), 'notifications (utilisateur et administrateur) : pages sobres, sans émojis');
+});
+
+group('Lot du 21/12/2026 (suite) : saut de page, aperçu du portfolio sans rechargement, admin sobre (D-055)', function () {
+    $root = dirname(__DIR__, 2);
+    $lire = fn (string $f) => (string) file_get_contents($root . '/' . $f);
+    ok(str_contains($lire('public/js/cv-studio/preview-bridge.js'), "closest('.cvx-break')") && str_contains($lire('public/js/cv-studio/studio.sections.js'), "classList.add('cvs-break-hit')"), 'CV : un clic sur un saut de page de l\'aperçu amène sa ligne dans le formulaire');
+    $js = $lire('public/js/portfolio-editor-studio.js');
+    ok(str_contains($js, 'function afficher(html)') && str_contains($js, 'back.srcdoc = html') && ! str_contains($js, "f.target = 'pfsFrame'"), 'portfolio : aperçu en double tampon (aucun rechargement visible, défilement conservé)');
+    ok(str_contains($lire('app/Legacy/admin_layout.php'), '.stat-mini-icon,.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:rgba(23,61,255,.1)}'), 'administration : une seule couleur pour les icônes de statistiques');
+    ok(! str_contains($lire('app/Legacy/admin_offres_emploi.php'), 'background:#fafbff'), 'administration des offres : plus de carte blanche au survol en thème sombre');
+    ok(str_contains($lire('app/Legacy/social.php'), 'MediaStore::normalize($p)') && str_contains($lire('resources/views/user/social.php'), 'onerror="this.remove()"'), 'réseau social : photo d\'après le chemin enregistré, initiales si l\'image manque');
+});
