@@ -37,14 +37,23 @@ group('Paiements D-060 — numéro complet et volet de détail', function () {
     $v = PaiementAffichage::volet($tx, false);
     $txt = json_encode($v, JSON_UNESCAPED_UNICODE);
     ok($v['montant'] === '3 125 XOF' && $v['ton'] === 'ok' && $v['statut'] === 'Réussi', 'volet : montant payé, statut, ton');
-    ok(str_contains($txt, 'Réussi (success)') && str_contains($txt, 'Live (réel)') && str_contains($txt, '+229 97123480') && str_contains($txt, '125 XOF'),
-        'volet : statut Moneroo brut, environnement, numéro complet, frais');
+    // Utilisateur (demande du 20/12/2026) : date, montant payé, moyen, référence ; aucun détail technique.
+    $libs = array_map(fn ($l) => $l[0], $v['sections'][0]['lignes'] ?? []);
+    eq($libs, ['Date du paiement', 'Montant payé', 'Moyen de paiement', 'Référence'], 'volet utilisateur : date, montant payé, moyen, référence seulement');
+    ok(! str_contains($txt, 'success)') && ! str_contains($txt, 'Live (réel)') && ! str_contains($txt, '+229') && ! str_contains($txt, 'Moneroo') && ! str_contains($txt, 'Frais'),
+        'volet utilisateur : ni statut Moneroo, ni environnement, ni numéro, ni frais');
     ok(! str_contains($txt, 'awa@example.test') && ! str_contains($txt, '203.0.113.9'), 'volet utilisateur : ni e-mail ni adresse IP (réservés à l\'administration)');
     $va = json_encode(PaiementAffichage::volet($tx, true), JSON_UNESCAPED_UNICODE);
     ok(str_contains($va, 'awa@example.test') && str_contains($va, '203.0.113.9') && str_contains($va, '"Client"'), 'volet administrateur : section Client (nom, e-mail, IP)');
-    $init = PaiementAffichage::volet(PaiementAffichage::completer(['statut' => 'pending', 'montant' => 20000, 'montant_paye' => 20000, 'moneroo_statut' => 'initiated', 'verifie_le' => '2026-12-20']), false);
-    ok(str_contains(json_encode($init, JSON_UNESCAPED_UNICODE), 'Montant demandé au client') && ! str_contains(json_encode($init, JSON_UNESCAPED_UNICODE), 'frais compris'),
+    ok(str_contains($va, 'Réussi (success)') && str_contains($va, 'Live (réel)') && str_contains($va, '+229 97123480') && str_contains($va, '125 XOF'),
+        'volet administrateur : statut Moneroo brut, environnement, numéro complet, frais');
+    $brut = ['statut' => 'pending', 'montant' => 20000, 'montant_paye' => 20000, 'moneroo_statut' => 'initiated', 'verifie_le' => '2026-12-20'];
+    $init = json_encode(PaiementAffichage::volet(PaiementAffichage::completer($brut), true), JSON_UNESCAPED_UNICODE);
+    ok(str_contains($init, 'Montant demandé au client') && ! str_contains($init, 'frais compris'),
         'volet : un paiement non abouti montre le montant demandé, jamais « payé »');
+    $initU = json_encode(PaiementAffichage::volet(PaiementAffichage::completer($brut), false), JSON_UNESCAPED_UNICODE);
+    ok(str_contains($initU, '"Montant"') && ! str_contains($initU, 'Montant payé') && str_contains($initU, 'Pas encore choisi'),
+        'volet utilisateur : paiement non abouti → « Montant », moyen « Pas encore choisi »');
     foreach ($v['sections'] as $s) {
         foreach ($s['lignes'] as $ligne) {
             if (trim((string) $ligne[1]) === '') {

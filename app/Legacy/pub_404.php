@@ -97,21 +97,6 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
         .floating-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;background:var(--bg-card);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);border:2px solid var(--accent)}
         .floating-icon svg{width:28px;height:28px;color:var(--accent)}
         
-        /* FOOTER (identique à l'accueil) */
-        footer{background:var(--dark-2);padding:60px 0 32px;margin-top:auto}
-        .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:32px}
-        .footer-brand p{font-size:.875rem;color:rgba(255,255,255,.4);line-height:1.7;margin-top:12px;max-width:280px}
-        .footer-col h4{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:16px}
-        .footer-links{list-style:none;display:flex;flex-direction:column;gap:10px}
-        .footer-links a{font-size:.875rem;color:rgba(255,255,255,.5);transition:var(--transition)}
-        .footer-links a:hover{color:#fff}
-        .footer-bottom{display:flex;align-items:center;justify-content:space-between}
-        .footer-copy{font-size:.78rem;color:rgba(255,255,255,.3)}
-        .footer-socials{display:flex;gap:12px}
-        .social-btn{width:34px;height:34px;background:rgba(255,255,255,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);transition:var(--transition)}
-        .social-btn:hover{background:rgba(255,255,255,.14);color:#fff}
-        .social-btn svg{width:15px;height:15px}
-
         /* MOBILE MENU */
         .mobile-menu{display:none;position:fixed;top:90px;left:24px;right:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;z-index:999;box-shadow:var(--shadow-lg)}
         .mobile-menu.open{display:block}
@@ -140,8 +125,6 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
             .error-title{font-size:2rem}
             .error-actions{flex-direction:column}
             .error-actions .btn{width:100%;justify-content:center}
-            .footer-grid{grid-template-columns:1fr}
-            .footer-bottom{flex-direction:column;gap:16px;text-align:center}
         }
     </style>
 </head>
@@ -292,58 +275,8 @@ $userName   = $isLoggedIn ? htmlspecialchars($_SESSION['user_name'] ?? 'Utilisat
     </div>
 </section>
 
-<!-- FOOTER (identique à l'accueil) -->
-<footer>
-    <div class="container">
-        <div class="footer-grid">
-            <div class="footer-brand">
-                <a href="<?= BASE_PATH ?>/" class="nav-logo" style="color:#fff;">
-                    <div class="nav-logo-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    </div>
-                    <?= APP_NAME ?>
-                </a>
-                <p>La plateforme de portfolio la plus simple et la plus puissante pour les créatifs et professionnels du monde entier.</p>
-            </div>
-            <div class="footer-col">
-                <h4>Produit</h4>
-                <ul class="footer-links">
-                    <li><a href="<?= BASE_PATH ?>/#demo-offres">Offres d'emploi</a></li>
-                    <li><a href="<?= BASE_PATH ?>/#tarifs">Tarifs</a></li>
-                    <li><a href="<?= BASE_PATH ?>/register">Inscription</a></li>
-                    <li><a href="<?= BASE_PATH ?>/login">Connexion</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Ressources</h4>
-                <ul class="footer-links">
-                    <li><a href="#">Guide débutant</a></li>
-                    <li><a href="#">Blog</a></li>
-                    <li><a href="#">Inspiration</a></li>
-                    <li><a href="#">Support</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Entreprise</h4>
-                <ul class="footer-links">
-                    <li><a href="#">À propos</a></li>
-                    <li><a href="#">Carrières</a></li>
-                    <li><a href="<?= BASE_PATH ?>/confidentialite">Confidentialité</a></li>
-                    <li><a href="<?= BASE_PATH ?>/cgu">CGU</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p class="footer-copy">© <?= date('Y') ?> <?= APP_NAME ?>. Tous droits réservés.</p>
-            <div class="footer-socials">
-                <a href="#" class="social-btn" aria-label="Twitter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg></a>
-                <a href="#" class="social-btn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
-                <a href="#" class="social-btn" aria-label="Instagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-                <a href="#" class="social-btn" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></a>
-            </div>
-        </div>
-    </div>
-</footer>
+<!-- Pied de page commun (liens : pub__liens_site.php) -->
+<?php require_once app_path('Legacy/pub__footer_public.php'); ?>
 
 <script>
 feather.replace({'stroke-width':1.8});
