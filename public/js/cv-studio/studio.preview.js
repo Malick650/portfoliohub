@@ -395,7 +395,8 @@ PHCvStudio.define('preview', function (Studio) {
         text: typeof d.text === 'string' ? d.text.slice(0, 600) : '',
         itemText: typeof d.itemText === 'string' ? d.itemText.slice(0, 600) : '',
         itemIndex: typeof d.itemIndex === 'number' ? d.itemIndex | 0 : -1,
-        frac: typeof d.frac === 'number' ? Math.max(0, Math.min(1, d.frac)) : 0
+        frac: typeof d.frac === 'number' ? Math.max(0, Math.min(1, d.frac)) : 0,
+        breakIndex: typeof d.breakIndex === 'number' ? d.breakIndex | 0 : -1
       });
     } else if (d.type === 'cv-studio:menu' && idx === front && typeof d.section === 'string' && d.anchor) {
       var an = d.anchor, num = function (v) { return typeof v === 'number' && isFinite(v) ? v : 0; };

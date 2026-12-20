@@ -147,6 +147,13 @@ try {
 .ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
+/* Page sobre (21/12/2026, D-055) : avatars neutres, étiquettes en contour, compteurs discrets */
+.ni-av,.ni-av.green{background:rgba(127,127,127,.14);color:var(--text)}
+.ni-type{background:transparent;border:1px solid var(--border);color:var(--text-2)}
+.ns-count{background:rgba(127,127,127,.12);color:var(--text-2)}
+.ntab:not(.active) .ntab-badge{background:rgba(127,127,127,.14);color:var(--text-2)}
+.ni-link{border-color:var(--border);background:transparent;color:var(--text)}
+.ni-link:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:6px}
 
 @media(max-width:600px){
@@ -167,10 +174,10 @@ try {
 
     <div class="notif-tabs">
         <button class="ntab active" onclick="switchTab('payments', this)">
-            💳 Paiements <span class="ntab-badge"><?= count($payments) ?></span>
+            Paiements <span class="ntab-badge"><?= count($payments) ?></span>
         </button>
         <button class="ntab" onclick="switchTab('support', this)">
-            💬 Support sans réponse <span class="ntab-badge"><?= count($unreadMessages) ?></span>
+            Support sans réponse <span class="ntab-badge"><?= count($unreadMessages) ?></span>
         </button>
     </div>
 
@@ -198,7 +205,7 @@ try {
                         <div class="ni-name"><?= htmlspecialchars($pay['fullname']?:'Utilisateur') ?></div>
                         <div class="ni-detail"><?= htmlspecialchars($pay['email']??'') ?></div>
                         <span class="ni-type"><?= htmlspecialchars($pay['type_label']??'Paiement') ?></span>
-                        <div class="ni-time">✓ <?= $pay['time_ago'] ?> · <?= date('d/m/Y H:i', strtotime($pay['created_at'])) ?></div>
+                        <div class="ni-time"><?= $pay['time_ago'] ?> · <?= date('d/m/Y H:i', strtotime($pay['created_at'])) ?></div>
                     </div>
                     <div class="ni-amount"><?= number_format((float)$pay['montant'],0,',',' ') ?><span class="ni-amount-devise"><?= htmlspecialchars($pay['devise']??'XOF') ?></span></div>
                 </div>

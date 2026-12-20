@@ -137,7 +137,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .ao-card{gap:16px;padding:18px 20px;border-radius:10px}
 .ao-logo{flex:0 0 46px;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:1.2rem}
 .ao-card .job-title{margin:0;font-size:1rem;font-weight:600;line-height:1.35}
-.ao-card{cursor:pointer;transition:background .15s,border-color .15s}.ao-card:hover,.ao-card:focus-visible{border-color:#c7d2fe;background:#fafbff;outline:none}
+.ao-card{cursor:pointer;transition:background .15s,border-color .15s}.ao-card:hover,.ao-card:focus-visible{border-color:rgba(23,61,255,.35);background:rgba(23,61,255,.03);outline:none}
 .ao-logo--img{background:#fff;border:1px solid var(--border);overflow:hidden}.ao-logo--img img{max-width:100%;max-height:100%;object-fit:contain}
 .ao-ov{position:fixed;inset:0;z-index:1200;background:rgba(17,17,30,0);transition:background .2s}.ao-ov.open{background:rgba(17,17,30,.45)}
 .ao-dr{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);display:flex;flex-direction:column;background:var(--surface);box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .16s cubic-bezier(.2,.8,.2,1)}

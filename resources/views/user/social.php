@@ -300,7 +300,7 @@ img{max-width:100%}
 .sc-card{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sc-shot{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg-card,#f4f4f5);color:var(--text)}
 .sc-shot::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--sc-accent,#173dff);opacity:.85}
-.sc-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .sc-mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:600;letter-spacing:.04em;color:var(--text-3,#9ca3af)}
 .sc-hover{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;padding:14px;height:55%;background:linear-gradient(to top,rgba(0,0,0,.6),transparent);color:#fff;font-size:.86rem;font-weight:600;opacity:0;transition:opacity .2s}
 .sc-shot:hover .sc-hover,.sc-shot:focus-visible .sc-hover{opacity:1}
@@ -317,7 +317,13 @@ img{max-width:100%}
 .sc-like[disabled]{cursor:default}
 .sc-like svg,.sc-views svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .sc-like.liked{color:#e11d48}.sc-like.liked svg{fill:currentColor}
-.sc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.sc-skills{margin:-2px 0 0;font-size:.78rem;color:var(--text-2,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Recherche fixe en haut au défilement, comme la page des offres (21/12/2026, D-055) */
+.search-wrap{position:sticky;top:var(--header-h,64px);z-index:40;margin-left:-28px;margin-right:-28px;padding:10px 28px;background:var(--bg,#f4f3ff);transition:box-shadow .15s}
+.search-wrap.is-stuck{box-shadow:0 1px 0 rgba(16,24,40,.08),0 6px 12px -8px rgba(16,24,40,.18)}
+html[data-theme="dark"] .search-wrap{background:#000}
+html[data-theme="dark"] .search-wrap.is-stuck{box-shadow:0 1px 0 rgba(255,255,255,.08)}
+@media(max-width:768px){.search-wrap{margin-left:-16px;margin-right:-16px;padding:8px 16px}}
 .sc-tag{font-size:.72rem;padding:3px 9px;border:1px solid var(--border-card,#e5e7eb);border-radius:999px;color:var(--text-2,#6b7280);white-space:nowrap}
 </style>
 </head>
@@ -468,8 +474,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       </div>
       <?php else: ?>
         <?php foreach ($portfolios as $pf):
-          $hasPhoto = !empty($pf['photo_path']) && file_exists(ph_public_file($pf['photo_path']));
-          $photoSrc = $hasPhoto ? BASE_PATH . '/' . htmlspecialchars($pf['photo_path']) : '';
+          $photoSrc = social_photo($pf);
           $c        = $pf['_colors'];
           echo renderCard([
             'id'      => $pf['id'],
@@ -717,13 +722,24 @@ function renderGrid(cards) {
   socialGrid.innerHTML = cards.map((c, i) => buildCard(c, i * 35)).join('');
 }
 
+// recherche fixe : ombre quand elle est collée en haut (D-055)
+(function () {
+  const w = document.querySelector('.search-wrap'); if (!w) return;
+  let raf = 0;
+  const maj = () => { raf = 0; const top = parseFloat(getComputedStyle(w).top) || 0; w.classList.toggle('is-stuck', w.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0); };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(maj); }, { passive: true });
+  maj();
+})();
+
 function buildCard(c, delay) {
   // même balisage que renderCard() (app/Legacy/social.php) — carte sobre, D-054
-  const shot = c.photo ? `<img src="${esc(c.photo)}" alt="" loading="lazy">` : `<span class="sc-mono">${esc(c.initials)}</span>`;
-  const tags = (c.skills || []).slice(0, 2).map(s => {
-    const lab = String((s && typeof s === 'object') ? (s.nom || '') : (s || '')).replace(/^[^\p{L}\p{N}]+/u, '').trim();
-    return lab ? `<span class="sc-tag">${esc(lab.length > 34 ? lab.slice(0, 33) + '…' : lab)}</span>` : '';
-  }).join('');
+  const shot = `<span class="sc-mono">${esc(c.initials)}</span>` + (c.photo ? `<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.remove()">` : '');
+  const noms = [];
+  (c.skills || []).forEach(s => {
+    const lab = String((s && typeof s === 'object') ? (s.nom || '') : (s || '')).replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s*[\(\[].*$/u, '').trim();
+    if (lab && noms.length < 3 && !noms.includes(lab)) noms.push(lab);
+  });
+  const tags = noms.map(esc).join(' <span class="sc-dot">·</span> ');
   const sub = esc(c.titre) + (c.loc ? ` <span class="sc-dot">·</span> ${esc(c.loc)}` : '');
   const lkOnClick = c.own ? '' : `onclick="toggleLike(${c.id})"`;
   const lkDisable = c.own ? 'disabled title="Votre portfolio"' : `title="${c.liked ? 'Retirer le j’aime' : 'J’aime'}"`;
@@ -741,7 +757,7 @@ function buildCard(c, delay) {
       <span class="sc-views" title="Vues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${views}</span>
     </div>
   </div>
-  ${tags ? `<div class="sc-tags">${tags}</div>` : ''}
+  ${tags ? `<p class="sc-skills">${tags}</p>` : ''}
 </article>`;
 }
 function updateResultsBar(total, query) {

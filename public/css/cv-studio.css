@@ -782,6 +782,17 @@ body.cv-editor-mode .cv-panel-models{display:none !important}
 .cvsv-copy:hover{background:#f4f4f5}
 .cvsv-copy:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:1px}
 .cvsv-copy.is-done{border-color:#16a34a;background:#f0fdf4;color:#15803d}
+/* Couleurs liées au thème (21/12/2026) : en thème sombre, le texte gris foncé et le lien étaient illisibles sur le fond noir. */
+.cvsv-text{color:var(--text,#27272a)}
+.cvsv-link{border-color:var(--border-card,#d4d4d8);background:rgba(127,127,127,.07)}
+.cvsv-linkico{color:var(--text-2,#71717a)}
+.cvsv-url{color:var(--text,#27272a)}
+.cvsv-copy{border-color:var(--border-card,#c4c7d0);background:var(--bg-card,#fff);color:var(--text,#27272a)}
+.cvsv-copy:hover{background:rgba(127,127,127,.14)}
+html[data-theme="dark"] .cvsv-ico.is-ok{background:rgba(34,197,94,.16);color:#4ade80}
+html[data-theme="dark"] .cvsv-ico.is-live{background:rgba(23,61,255,.22);color:#a5b4fc}
+html[data-theme="dark"] .cvsv-ico.is-warn{background:rgba(245,158,11,.16);color:#fbbf24}
+html[data-theme="dark"] .cvsv-copy.is-done{border-color:#16a34a;background:rgba(34,197,94,.14);color:#4ade80}
 .cvfr-dlg .cvai-btn{justify-content:center;text-decoration:none;white-space:nowrap}      /* lien « Payer… » = même gabarit que les boutons */
 @media(max-width:640px){
   .cvsv-link{flex-wrap:wrap;padding:8px}
@@ -1155,3 +1166,24 @@ html[data-theme="dark"] .cvi-one:hover{border-color:#7d93ff;background:rgba(23,6
 .cvm-range{padding:6px 16px 8px}.cvm-range-lbl{display:block;font-size:.85rem;font-weight:500;margin-bottom:4px}
 .cvm-range-row{display:flex;align-items:center;gap:10px}.cvm-range-in{flex:1;min-width:0;accent-color:#173dff}
 .cvm-range-out{min-width:44px;text-align:right;font-size:.8rem;color:var(--text-2,#6b7280);font-variant-numeric:tabular-nums}
+
+/* Taille de l'en-tête dans le formulaire (21/12/2026, D-055) */
+.cvs-headsize{margin:16px 0 4px;padding:14px 16px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+.cvs-hs-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cvs-hs-title{font-size:.86rem;font-weight:600;color:var(--text)}
+.cvs-hs-reset{border:0;background:none;padding:2px 0;font:inherit;font-size:.8rem;color:var(--accent,#173dff);cursor:pointer}
+.cvs-hs-reset:hover{text-decoration:underline}
+.cvs-hs-row{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cvs-hs-lbl{font-size:.78rem;color:var(--text-2,#6b7280)}
+.cvs-headsize .cv-range-row{gap:10px}.cvs-headsize .cv-range-out{min-width:40px}
+html[data-theme="dark"] .cvs-headsize .cv-range{background:rgba(255,255,255,.16)}
+@media (max-width:760px){.cvs-headsize{grid-template-columns:1fr}}
+.cvs-hs-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cvs-hs-fmts{display:inline-flex;gap:4px}
+.cvs-hs-fmt{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border-card,#e5e7eb);border-radius:5px;background:transparent;color:var(--text-2,#6b7280);font:inherit;font-size:.78rem;cursor:pointer;line-height:1}
+.cvs-hs-b{font-weight:600}.cvs-hs-i{font-style:italic;font-family:Georgia,serif}
+.cvs-hs-fmt:hover{color:var(--text)}
+.cvs-hs-fmt.is-on{background:var(--accent,#173dff);border-color:var(--accent,#173dff);color:#fff}
+/* saut de page désigné depuis l'aperçu (D-055) */
+.cvs-break-row.cvs-break-hit{animation:cvsBreakHit 1.6s ease}
+@keyframes cvsBreakHit{0%,40%{background:rgba(23,61,255,.14);box-shadow:0 0 0 2px rgba(23,61,255,.45)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}

@@ -3821,6 +3821,21 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
 <!-- D-052 : éditeur de portfolio disposé comme l'éditeur de CV (menus ⋮ des sections, aperçu en direct à droite) -->
 <style>
 /* comme l'éditeur de CV : sans barre latérale, flèche « Portfolios » en haut à gauche (ordinateur) */
+/* Barre du haut de l'éditeur du portfolio : Annuler / Rétablir et langue (21/12/2026, D-055) */
+.pfs-tb-group{display:inline-flex;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;overflow:hidden}
+.pfs-tb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:38px;padding:0 10px;border:0;background:transparent;color:var(--text,#1a1a2c);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.pfs-tb-group .pfs-tb-btn+.pfs-tb-btn{border-left:1px solid var(--border-card,#e5e7eb)}
+.pfs-tb-btn svg{width:17px;height:17px}
+.pfs-tb-btn:hover:not(:disabled){background:rgba(127,127,127,.1)}
+.pfs-tb-btn:disabled{opacity:.35;cursor:default}
+.pfs-lang{position:relative}
+.pfs-lang-btn{border:1px solid var(--border-card,#e5e7eb);border-radius:8px}
+.pfs-lang-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:300;width:220px;padding:6px;border:1px solid var(--border-card,#e5e7eb);border-radius:10px;background:var(--bg-card,#fff);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.pfs-lang-note{padding:6px 8px 8px;font-size:.76rem;color:var(--text-2,#6b7280);border-bottom:1px solid var(--border-card,#e5e7eb);margin-bottom:4px}
+.pfs-lang-item{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;font-size:.86rem;color:var(--text-2,#6b7280)}
+.pfs-lang-item b{width:24px;font-size:.74rem;color:var(--text-2,#6b7280)}
+.pfs-lang-item.is-on{color:var(--text,#1a1a2c);background:rgba(23,61,255,.08)}
+.pfs-lang-item.is-on b{color:#173dff}
 .pf-tb-back,.pf-tb-center{display:none}
 @media(min-width:1025px){
  body.pf-editor-mode .phs,body.pf-editor-mode .phs-bar,body.pf-editor-mode .phs-sheet,body.pf-editor-mode .phs-scrim,body.pf-editor-mode .phs-fab,body.pf-editor-mode .sidebar{display:none!important}
@@ -3833,6 +3848,8 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
  body.pf-editor-mode .pf-tb-back{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 14px;border:1px solid rgba(23,61,255,.3);border-radius:9px;color:var(--text,#1a1a2c);font-weight:600;font-size:.9rem;text-decoration:none;flex:0 0 auto}
  body.pf-editor-mode .pf-tb-back:hover{background:rgba(23,61,255,.08);color:#173dff}
  body.pf-editor-mode .pf-tb-back svg{width:18px;height:18px}
+ /* Barre du haut comme le CV (21/12/2026, D-055) : plus de « Prévisualiser » (l'aperçu est en direct), Annuler / Rétablir, langue */
+ body.pf-editor-mode #btnPreviewTop,body.pf-editor-mode #notifBtn{display:none!important}
 }
 .pfs-title{flex-wrap:nowrap}
 /* titre de section FIXE en haut jusqu'à la fin de la section (comme le CV) ; overflow:clip ne casse pas position:sticky */
@@ -3884,7 +3901,9 @@ body.pf-editor-mode .form-actions{display:none!important}
 .pfs-models-list .template-item{flex:0 0 150px;scroll-snap-align:start}
 .pfs-models-list .template-item:focus-visible{outline:2px solid #173dff;outline-offset:2px}
 .pfs-stage{position:relative;flex:1;overflow:hidden;background:#e9ebef}
-.pfs-stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.pfs-stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff;visibility:hidden}
+.pfs-stage iframe.is-front{visibility:visible}
+.pfs-stage.is-empty iframe{visibility:hidden}
 .pfs-stage.is-loading::after{content:"";position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(23,61,255,.25);border-top-color:#173dff;animation:pfsSpin .8s linear infinite}
 @keyframes pfsSpin{to{transform:rotate(360deg)}}
 .pfs-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:.9rem;color:#5b6070}

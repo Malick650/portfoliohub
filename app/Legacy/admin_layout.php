@@ -247,9 +247,11 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .stat-mini{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
 .stat-mini-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .stat-mini-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.stat-mini-icon.blue{background:#173dff}
-.stat-mini-icon.green{background:#06d6a0}
-.stat-mini-icon.orange{background:#f8961e}
+/* une seule couleur pour toutes les icônes de statistiques (21/12/2026, D-055 : palette sobre) */
+.stat-mini-icon,.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:rgba(23,61,255,.1)}
+.stat-mini-icon svg{stroke:#173dff}
+[data-theme="dark"] .stat-mini-icon,[data-theme="dark"] .stat-mini-icon.blue,[data-theme="dark"] .stat-mini-icon.green,[data-theme="dark"] .stat-mini-icon.orange{background:rgba(23,61,255,.2)}
+[data-theme="dark"] .stat-mini-icon svg{stroke:#a5b4fc}
 .stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text);line-height:1}
 .stat-mini-label{font-size:11px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-top:3px}
 
