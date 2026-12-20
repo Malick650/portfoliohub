@@ -173,6 +173,45 @@ class PaymentPagesController extends Controller
         return $this->render($request, $isCv ? 'user.payer-cv' : 'user.payer', $vars);
     }
 
+    // ───────────── Fin du paiement (adresse de retour donnée à Moneroo, D-059) ─────────────
+
+    /**
+     * /utilisateur/paiement/fin/{fenetre|onglet}?paymentId=… : aucune décision ici (le statut de l'adresse est ignoré).
+     * Onglet (téléphone) : renvoi vers la page de paiement, qui vérifie auprès du serveur puis ramène le client à sa page d'origine.
+     * Fenêtre (ordinateur) : petite page qui prévient la page de paiement restée ouverte, puis se ferme.
+     */
+    public function fin(Request $request, string $mode)
+    {
+        $ref = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($request->query('paymentId') ?? $request->query('monerooPaymentId') ?? $request->query('payment_id') ?? ''));
+        $ref = substr((string) $ref, 0, 191);
+        $page = $ref !== '' ? $this->pagePaiement($request->user()->id, $ref) : null;
+        if ($page === null) {   // référence inconnue ou d'un autre compte : renvoi neutre, sans rien répéter
+            return redirect('/utilisateur/transactions');
+        }
+        if ($mode !== 'fenetre') {
+            return redirect($page . (str_contains($page, '?') ? '&' : '?') . 'payment_return=1&paymentId=' . rawurlencode($ref));
+        }
+
+        return response()->view('user.paiement-fin', ['ref' => $ref, 'pageUrl' => $page])->header('Cache-Control', 'no-store');
+    }
+
+    /** Page de paiement d'origine d'une référence appartenant au client (abonnement, CV ou portfolio). */
+    private function pagePaiement(int $userId, string $ref): ?string
+    {
+        $ab = DB::table('paiements')->where(['user_id' => $userId, 'reference' => $ref])->value('abonnement_id');
+        if ($ab) {
+            return '/utilisateur/paiement/' . (int) $ab;
+        }
+        foreach (['paiement_cv' => ['cv_slug', '/utilisateur/payer_cv/'], 'paiement' => ['portfolio_slug', '/utilisateur/payer/']] as $t => [$col, $prefix]) {
+            $slug = DB::table($t)->where('user_id', $userId)->where(fn ($q) => $q->where('moneroo_payment_id', $ref)->orWhere('reference', $ref))->value($col);
+            if ($slug) {
+                return $prefix . rawurlencode((string) $slug);
+            }
+        }
+
+        return null;
+    }
+
     // ───────────── Communs ─────────────
 
     private function render(Request $request, string $view, array $vars)

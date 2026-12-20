@@ -181,13 +181,14 @@ try {
     $recentPayments = [];
     try {
         $rp = [];
-        try { $rows = $pdo->query("SELECT p.id,p.montant,p.statut,'portfolio' as type,p.created_at,u.fullname,u.email,u.avatar_url AS u_avatar FROM paiement p LEFT JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 4")->fetchAll(PDO::FETCH_ASSOC); foreach($rows as $r){$r['type_label']='Portfolio';$rp[]=$r;} } catch(Exception $e){}
-        try { $rows = $pdo->query("SELECT p.id,p.montant,p.statut,'cv' as type,p.created_at,u.fullname,u.email,u.avatar_url AS u_avatar FROM paiement_cv p LEFT JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC); foreach($rows as $r){$r['type_label']='CV';$rp[]=$r;} } catch(Exception $e){}
-        try { $rows = $pdo->query("SELECT p.id,p.montant,CASE p.statut WHEN 'succes' THEN 'success' ELSE p.statut END as statut,'abonnement' as type,p.created_at,u.fullname,u.email,u.avatar_url AS u_avatar FROM paiements p LEFT JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC); foreach($rows as $r){$r['type_label']='Abonnement';$rp[]=$r;} } catch(Exception $e){}
+        try { $rows = $pdo->query("SELECT p.id,p.montant,p.devise,p.statut,'portfolio' as type,p.created_at,u.fullname,u.email,u.avatar_url AS u_avatar, " . \App\Support\Paiement\PaiementAffichage::select('paiement') . " FROM paiement p LEFT JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 4")->fetchAll(PDO::FETCH_ASSOC); foreach($rows as $r){$r['type_label']='Portfolio';$rp[]=$r;} } catch(Exception $e){}
+        try { $rows = $pdo->query("SELECT p.id,p.montant,p.devise,p.statut,'cv' as type,p.created_at,u.fullname,u.email,u.avatar_url AS u_avatar, " . \App\Support\Paiement\PaiementAffichage::select('paiement_cv') . " FROM paiement_cv p LEFT JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC); foreach($rows as $r){$r['type_label']='CV';$rp[]=$r;} } catch(Exception $e){}
+        try { $rows = $pdo->query("SELECT p.id,p.montant,p.devise,CASE p.statut WHEN 'succes' THEN 'success' WHEN 'en_attente' THEN 'pending' WHEN 'echec' THEN 'failed' ELSE p.statut END as statut,'abonnement' as type,p.created_at,u.fullname,u.email,u.avatar_url AS u_avatar, " . \App\Support\Paiement\PaiementAffichage::select('paiements') . " FROM paiements p LEFT JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC); foreach($rows as $r){$r['type_label']='Abonnement';$rp[]=$r;} } catch(Exception $e){}
         usort($rp, fn($a,$b) => strtotime($b['created_at']) - strtotime($a['created_at']));
         $recentPayments = array_slice($rp, 0, 6);
         foreach ($recentPayments as &$p) {
             $p['initials'] = strtoupper(substr($p['fullname'] ?: $p['email'] ?: '?', 0, 1));
+            $p = \App\Support\Paiement\PaiementAffichage::completer($p);   // D-059 : montant payé, moyen réel, étape (initié, en cours…)
             $diff = time() - strtotime($p['created_at']);
             if ($diff < 3600)      $p['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
             elseif ($diff < 86400) $p['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
@@ -604,7 +605,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                     <div class="card-title">Paiements récents</div>
                     <?php if(adminCan('payment-history')): ?><a href="<?= BASE_PATH ?>/admin/payment-history" class="card-link">Tous voir →</a><?php endif; ?>
                 </div>
-                <div class="card-body">
+                <div class="card-body" id="phPaiementsRecents">
                     <?php if (empty($recentPayments)): ?>
                         <div class="empty-state">Aucun paiement</div>
                     <?php else: ?>
@@ -615,9 +616,9 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                             </div>
                             <div class="pay-info">
                                 <div class="pay-name"><?= htmlspecialchars($pay['fullname'] ?: 'Utilisateur') ?></div>
-                                <div class="pay-detail"><?= htmlspecialchars(ucfirst($pay['type'] ?? '—')) ?> · <?= $pay['time_ago'] ?></div>
+                                <div class="pay-detail"><?= htmlspecialchars(ucfirst($pay['type'] ?? '—')) ?> · <?= htmlspecialchars($pay['etape_libelle']) ?><?= $pay['moyen_libelle'] ? ' · ' . htmlspecialchars($pay['moyen_libelle']) : '' ?> · <?= $pay['time_ago'] ?></div>
                             </div>
-                            <div class="pay-amount"><?= number_format((float)$pay['montant'], 0, ',', ' ') ?> <span style="font-size:.72rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span></div>
+                            <div class="pay-amount"><?= number_format((float)$pay['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.72rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)"><?= htmlspecialchars($pay['devise_affichee']) ?></span></div>
                         </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -700,6 +701,28 @@ setTimeout(function(){
         }catch(e){}
     }
     check();setInterval(check,30000);
+})();
+/* D-059 : paiements récents en direct (initié, en cours, réussi, échoué) sans recharger le tableau de bord */
+(function(){
+    var dernier=null, zone=document.getElementById('phPaiementsRecents');
+    if(!zone) return;
+    function recharger(){
+        fetch(location.pathname+location.search,{credentials:'same-origin',cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest','X-PH-Live':'1','Accept':'text/html'}})
+            .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+            .then(function(html){
+                var n=new DOMParser().parseFromString(html,'text/html').getElementById('phPaiementsRecents');
+                if(n && n.innerHTML!==zone.innerHTML) zone.innerHTML=n.innerHTML;
+            }).catch(function(){});
+    }
+    function verifier(){
+        if(document.hidden) return;
+        fetch('<?= BASE_PATH ?>/api/admin/paiements/version',{credentials:'same-origin',cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest'}})
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(d){ if(!d||!d.success) return; if(dernier!==null && d.v!==dernier) recharger(); dernier=d.v; })
+            .catch(function(){});
+    }
+    verifier(); setInterval(verifier,5000);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) verifier(); });
 })();
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>

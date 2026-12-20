@@ -1,0 +1,30 @@
+/*
+ * PORTFOLIOHUB — parcours de paiement commun (D-059) : étape en direct, bandeau « Reprendre », retour à la page d'origine.
+ * Couleurs de la marque et neutres seulement (D-021, D-035).
+ */
+.ph-pay-etape {
+  margin-top: 14px; font-size: .8rem; color: var(--text-3, #667085); line-height: 1.45; text-align: center; min-height: 1em;
+}
+.ph-pay-bandeau {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9000;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 12px;
+  background: var(--surface, #fff); color: var(--text, #101828);
+  border: 1px solid var(--border, #e4e7ec); box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+  font-size: .85rem;
+}
+.ph-pay-bandeau-texte { font-weight: 500; }
+.ph-pay-bandeau .btn-sm {
+  padding: 8px 14px; border-radius: 8px; font-size: .8rem; font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--border, #e4e7ec); background: var(--bg, #f9fafb); color: var(--text-2, #344054);
+}
+.ph-pay-bandeau .btn-sm.primary { background: #173dff; border-color: transparent; color: #fff; }
+.ph-pay-bandeau .btn-sm:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
+.ph-pay-retour { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.ph-pay-retour-texte { flex-basis: 100%; margin: 0; font-size: .82rem; color: var(--text-3, #667085); text-align: center; }
+@media (max-width: 768px) {
+  .ph-pay-bandeau { bottom: 76px; }   /* au-dessus de la barre du bas mobile */
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-pay-bandeau { transition: none; }
+}

@@ -35,13 +35,20 @@ class MonerooClient
     /** @return array{status:string,data:array} */
     public function verify(string $paymentId): array
     {
-        $r = Http::withToken($this->apiKey)->acceptJson()->timeout(20)
+        if (! preg_match('/^[A-Za-z0-9_\-]{1,191}$/', $paymentId)) {
+            throw new RuntimeException('Identifiant de paiement Moneroo invalide.');
+        }
+        // Délai court : le webhook doit répondre à Moneroo en moins de quelques secondes (sinon Moneroo relance, ce qui reste sans effet double).
+        $r = Http::withToken($this->apiKey)->acceptJson()->connectTimeout(5)->timeout(10)
             ->get(rtrim(config('portfoliohub.moneroo.base_url'), '/') . '/payments/' . rawurlencode($paymentId) . '/verify');
 
         if ($r->status() !== 200) {
             throw new RuntimeException('Moneroo verify HTTP ' . $r->status());
         }
         $data = $r->json('data');
+        if (! is_array($data)) {
+            throw new RuntimeException('Réponse Moneroo invalide.');
+        }
 
         return ['status' => (string) ($data['status'] ?? 'failed'), 'data' => is_array($data) ? $data : []];
     }

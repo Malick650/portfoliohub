@@ -183,6 +183,8 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-checkout.js?v=<?= (int) @filemtime(public_path('js/ph-checkout.js')) ?>" defer></script>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-paiement.css?v=<?= (int) @filemtime(public_path('css/ph-paiement.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-paiement.js?v=<?= (int) @filemtime(public_path('js/ph-paiement.js')) ?>"></script>
 </head>
 <body>
 
@@ -262,7 +264,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   const box    = document.getElementById('returnStatus');
   // Clean URL
   history.replaceState(null, '', '<?= BASE_PATH ?>/utilisateur/payer_cv/<?= htmlspecialchars($slug) ?>');
-  let attempts = 0; const maxAttempts = 12;
+  let attempts = 0; const maxAttempts = 60;   // ≈ 4 min : le paiement peut attendre la validation sur le téléphone
 
   async function check() {
     attempts++;
@@ -278,8 +280,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       if (data.payment_status === 'success') {
         box.innerHTML = `<div class="status-icon success"><svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:#06d6a0;fill:none;stroke-width:2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
           <div class="status-title">Paiement confirmé !</div>
-          <div class="status-msg">Votre CV est maintenant publié. Redirection vers votre CV…</div>`;
-        setTimeout(() => { window.location.href = '<?= BASE_PATH ?>/cv/<?= addslashes($slug) ?>'; }, 2000);
+          <div class="status-msg">Votre CV est maintenant publié. Retour à votre page…</div>`;
+        // D-059 : retour à la page d'où le paiement a été lancé (adresse interne validée par le serveur), sinon le CV.
+        const cible = (typeof data.retour_url === 'string' && /^\/(?!\/)/.test(data.retour_url)) ? data.retour_url : '<?= BASE_PATH ?>/cv/<?= addslashes($slug) ?>';
+        setTimeout(() => { window.location.href = cible; }, 2000);
       } else if (data.payment_status === 'pending' && attempts < maxAttempts) {
         setTimeout(check, 3000);
       } else if (data.payment_status === 'failed') {
@@ -409,176 +413,41 @@ let paymentWindow    = null;
 let checkoutUrl      = null;
 let popupWatchTimer  = null;
 
-/* ── Mobile : paiement dans le même onglet ────────────────────
-   Sur téléphone, window.open() appelé après un await (donc hors du geste
-   tactile) est bloqué ou ouvert en arrière-plan : le modal restait sur le
-   spinner et le formulaire Moneroo n'apparaissait jamais. On redirige donc
-   l'onglet courant ; Moneroo revient sur la route /retour déjà gérée. */
-function isMobileCheckout() {
-    const ua = navigator.userAgent || '';
-    if (/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua)) return true;
-    if (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)) return true; // iPadOS
-    return !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches
-           && window.matchMedia('(pointer: coarse)').matches);
-}
-window.addEventListener('pageshow', function (e) {
-    // Retour arrière depuis la page de paiement (cache navigateur) : réactive le bouton
-    if (e.persisted && typeof resetPayBtn === 'function') resetPayBtn();
+/* ── Parcours de paiement commun (D-059) : public/js/ph-paiement.js ──────────
+   Lancer ou REPRENDRE le même paiement, fenêtre ouverte dès le clic, croix ≠ échec (paiement conservé, « Reprendre »),
+   suivi en direct par le serveur (qui interroge Moneroo), retour à la page d'origine après la confirmation. */
+let retourApresPaiement = null;
+const PAY = PHPaiement.creer({
+    base: BASE,
+    initUrl: '/api/utilisateur/payer_cv/init',
+    verifyUrl: '/api/utilisateur/payer_cv/verify',
+    initBody: () => ({ cv_id: CV_ID, cv_slug: CV_SLUG }),
+    verifyBody: ref => ({ transaction_ref: ref, cv_id: CV_ID, cv_slug: CV_SLUG }),
+    boutonPreparation: actif => {
+        const b = document.getElementById('btnPay');
+        if (!b) return;
+        if (actif) { b.disabled = true; b.innerHTML = '<span class="spin"></span> Préparation du paiement…'; }
+        else { resetPayBtn(); }
+    },
+    succes: d => { retourApresPaiement = d.retour_url || null; showResultSuccess(); },
+    echec: msg => showResultError(msg),
+    attente: () => showResultPending(),
 });
-
-/* ── Ouverture popup paiement ── */
-
-/* ── Ouvrir la popup paiement ── */
-async function initPayment() {
-  const btn = document.getElementById('btnPay');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span> Initialisation…';
-
-  try {
-    const res  = await fetch(BASE + '/api/utilisateur/payer_cv/init', {
-      method : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body   : JSON.stringify({ cv_id: CV_ID, cv_slug: CV_SLUG })
-    });
-    const data = await res.json();
-
-    if (!data.success) {
-      showResultError(data.message || "Impossible d'initialiser le paiement.");
-      resetPayBtn();
-      return;
-    }
-
-    transactionRef = data.transaction_ref;
-    checkoutUrl    = data.checkout_url;
-
-    if (isMobileCheckout()) {
-      window.location.href = checkoutUrl;
-      return;
-    }
-
-    // ── Ouvre la page de paiement Moneroo dans une VRAIE fenêtre (pas une iframe) :
-    // l'authentification 3-D Secure d'un paiement par carte bancaire est bloquée par
-    // les banques quand elle est chargée dans une iframe (X-Frame-Options), ce qui
-    // empêchait spécifiquement les paiements par carte d'aboutir. Le Mobile Money
-    // n'a pas cette étape de redirection, d'où le fait qu'il semblait fonctionner.
-    openCheckoutWindow(checkoutUrl);
-
-    document.getElementById('payModal').classList.add('open');
-    document.getElementById('payWaitFallback').style.display = 'none';
-    setTimeout(startPolling, 10000);
-
-  } catch (err) {
-    showResultError('Erreur réseau. Veuillez réessayer.');
-    resetPayBtn();
-  }
+function reopenPaymentWindow() { PAY.reprendre(); }
+function manualCheckPayment() { PAY.verifierMaintenant(true); }
+function closePayModal() { if (document.getElementById('payModal').classList.contains('open')) PAY.masquer(); }
+function handleBgClick(e) { if (e.target === document.getElementById('payModal')) closePayModal(); }
+function afficherRetour() {
+    if (retourApresPaiement) PHPaiement.proposerRetour(document.getElementById('resultBox'), retourApresPaiement, BASE, 5);
 }
 
-/* ── Ouvre / rouvre la fenêtre de paiement externe ── */
-function openCheckoutWindow(url) {
-  paymentWindow = window.open(url, 'monerooCheckout', 'width=480,height=760,noopener=0');
-  const fallback = document.getElementById('payWaitFallback');
-  if (!paymentWindow) {
-    fallback.innerHTML = "Votre navigateur a bloqué la fenêtre de paiement. Autorisez les pop-ups pour ce site, ou <a href=\"" + url + "\" target=\"_blank\" rel=\"noopener\">cliquez ici pour payer</a>.";
-    fallback.style.display = '';
-    return;
-  }
-  fallback.style.display = 'none';
-  clearInterval(popupWatchTimer);
-  popupWatchTimer = setInterval(() => {
-    if (paymentWindow && paymentWindow.closed) {
-      clearInterval(popupWatchTimer);
-      popupWatchTimer = null;
-      manualCheckPayment();
-    }
-  }, 1000);
-}
-function reopenPaymentWindow() {
-  if (!checkoutUrl) return;
-  openCheckoutWindow(checkoutUrl);
-}
-
-/* ── Vérification manuelle déclenchée par l'utilisateur ── */
-async function manualCheckPayment() {
-  const status = await callVerify();
-  if (status === 'success' || status === 'failed') {
-    stopPolling();
-    clearInterval(popupWatchTimer);
-    popupWatchTimer = null;
-    if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
-    document.getElementById('payModal').classList.remove('open');
-    if (status === 'success') showResultSuccess();
-    else showResultError("Le paiement n'a pas abouti. Vous pouvez réessayer.");
-  }
-}
+function initPayment() { PAY.lancer(); }
 
 function resetPayBtn() {
   const btn = document.getElementById('btnPay');
   if (!btn) return;
   btn.disabled = false;
   btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer et publier mon CV';
-}
-
-/* ── Fermer le modal de paiement ── */
-async function closePayModal() {
-  stopPolling();
-  clearInterval(popupWatchTimer);
-  popupWatchTimer = null;
-  document.getElementById('payModal').classList.remove('open');
-  if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
-  if (!transactionRef) return;
-  const status = await callVerify();
-  if (status === 'success')     showResultSuccess();
-  else if (status === 'failed') showResultError("Le paiement n'a pas abouti. Vous pouvez réessayer.");
-  else                          showResultPending();
-}
-
-function handleBgClick(e) {
-  if (e.target === document.getElementById('payModal')) closePayModal();
-}
-
-/* ── Polling ── */
-function startPolling() {
-  if (pollingTimer || !transactionRef) return;
-  pollingAttempts = 0;
-  pollingTimer = setInterval(async () => {
-    pollingAttempts++;
-    const status = await callVerify();
-    handleVerifyResult(status);
-    if (pollingAttempts >= MAX_ATTEMPTS) stopPolling();
-  }, 5000);
-}
-
-function stopPolling() {
-  clearInterval(pollingTimer);
-  pollingTimer = null;
-  pollingAttempts = 0;
-}
-
-function handleVerifyResult(status) {
-  if (status === 'success' || status === 'failed') {
-    stopPolling();
-    clearInterval(popupWatchTimer);
-    popupWatchTimer = null;
-    document.getElementById('payModal').classList.remove('open');
-    if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
-    if (status === 'success') showResultSuccess();
-    else showResultError("Le paiement n'a pas abouti. Vous pouvez réessayer.");
-  }
-}
-
-/* ── Appel API verify ── */
-async function callVerify() {
-  if (!transactionRef) return null;
-  try {
-    const res  = await fetch(BASE + '/api/utilisateur/payer_cv/verify', {
-      method : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body   : JSON.stringify({ transaction_ref: transactionRef, cv_id: CV_ID, cv_slug: CV_SLUG })
-    });
-    const data = await res.json();
-    if (!data.success) return null;
-    return data.payment_status;
-  } catch { return null; }
 }
 
 /* ── Succès ── */
@@ -609,6 +478,7 @@ function showResultSuccess() {
         Mes CV
       </a>
     </div>`;
+  afficherRetour();
   document.getElementById('resultModal').classList.add('open');
 }
 
@@ -655,17 +525,14 @@ function showResultPending() {
 }
 
 async function retryVerify() {
-  document.getElementById('resultBox').innerHTML = `
-    <div style="padding:30px 20px;text-align:center">
-      <span class="spin-dark"></span>
-      <p style="margin-top:16px;color:#94a3b8;font-size:.88rem">Vérification en cours…</p>
-    </div>`;
-  const status = await callVerify();
-  if (status === 'success')     showResultSuccess();
-  else if (status === 'failed') showResultError("Le paiement n'a pas abouti. Vous pouvez réessayer.");
-  else                          showResultPending();
+    document.getElementById('resultBox').innerHTML = `
+        <div style="padding:30px 20px;text-align:center">
+            <span class="spin-dark"></span>
+            <p style="margin-top:16px;color:var(--text-3);font-size:.88rem">Vérification en cours…</p>
+        </div>`;
+    const s = await PAY.verifierMaintenant(true);   // réussi / échoué : affiché par le parcours commun
+    if (s !== 'success' && s !== 'failed') showResultPending();
 }
-
 function closeResultModal() {
   document.getElementById('resultModal').classList.remove('open');
   transactionRef = null;
@@ -678,16 +545,6 @@ function copyLink(url, btn) {
     setTimeout(() => { btn.textContent = 'Copier'; }, 2000);
   });
 }
-
-/* ── Focus : vérification silencieuse ── */
-window.addEventListener('focus', async () => {
-  if (!transactionRef) return;
-  if (document.getElementById('resultModal').classList.contains('open')) return;
-  if (document.getElementById('payModal').classList.contains('open')) return;
-  const status = await callVerify();
-  if (status === 'success') showResultSuccess();
-  else if (status === 'failed') showResultError("Le paiement n'a pas abouti. Vous pouvez réessayer.");
-});
 
 /* ── Clavier ── */
 document.addEventListener('keydown', e => {

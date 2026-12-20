@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('ph:cron-cv-relance')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('ph:cron-portfolio-relance')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('ph:cron-job-import')->hourly()->withoutOverlapping()->onOneServer();
+// D-059 : re-vérifie auprès de Moneroo, toutes les 5 minutes, les paiements restés en attente (client parti, webhook perdu), sans double activation.
+Schedule::command('ph:paiements-relance')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 
 /*
  | Détecteur d'opportunités (spécification § 13.3). Les chasses ne partent QUE d'une recherche d'un utilisateur inscrit (R1) :

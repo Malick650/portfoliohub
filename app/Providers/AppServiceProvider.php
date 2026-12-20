@@ -88,6 +88,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('uploads', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('payments', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?: $r->ip()));
+        // D-059 : le suivi d'un paiement vérifie toutes les 3 à 15 s (et au retour sur l'onglet) ; lecture Moneroo limitée côté serveur.
+        RateLimiter::for('payments-verify', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('public-forms', fn (Request $r) => Limit::perMinutes(10, 5)->by($r->ip()));
         RateLimiter::for('global', fn (Request $r) => Limit::perMinute(240)->by($r->ip()));
     }
