@@ -19,6 +19,22 @@
 ```
 
 ---
+## 21/12/2026 — Page d'accueil : démonstrations animées des offres, du CV, du portfolio et de la lettre
+
+- **Demande** : supprimer tout le haut de la page d'accueil (de « Coach sportif, copywriter… » jusqu'aux tarifs) et le remplacer par des démonstrations qui ressemblent à une vidéo, comme la page d'accueil de SerpAPI : recherche d'offres réelles (Bénin d'abord, trois pays), puis les vrais formulaires du CV, du portfolio et de la lettre de motivation remplis tout seuls, avec aperçu en direct ; titres vendeurs et bouton d'action à la fin de chaque partie ; aucun fichier vidéo ; code bien rangé.
+- **Changements** :
+  - Retirés : en-tête avec carrousel, vitrines des modèles de CV et de portfolio (et leur fenêtre d'aperçu), carrousel des offres, portfolios publiés, visionneuse d'images, avec leur PHP, leur CSS et leur JavaScript (`pub_accueil.php` passe de 3 212 à 1 577 lignes). Le bouton « Voir les modèles » de l'appel final devient « Voir la démonstration ».
+  - Données : `App\Services\Accueil\Demonstrations` (offres actives réelles, seules les vraies offres, un métier et un pays différents par recherche, Bénin d'abord ; trois modèles de CV et de portfolio actifs), en cache 30 minutes.
+  - Vues : `resources/views/accueil/demos/{offres,cv,portfolio,lettre}.php`, répliques des vrais écrans (onglets, champs, filtres, métiers qui recrutent, cartes, fenêtre de détail ; barre du haut, cartes du formulaire, curseurs de l'en-tête, barre d'outils de l'aperçu). Rien n'est cliquable (`inert`) : c'est une démonstration.
+  - Lecture : `public/js/accueil-demos.js` (lecteur qui se met en pause hors écran ou onglet caché, curseur animé, frappe lettre par lettre). Le CV et le portfolio utilisent les VRAIS modèles (aperçus publics, même origine) mis à jour à chaque lettre ; taille et gras de l'en-tête, police, changement de modèle, vue téléphone, téléchargement. Lettre : choix du CV et de l'offre, texte de l'assistant écrit mot à mot, couleurs, modèle, signature. Les modèles ne se chargent qu'à l'approche de la section. « Animations réduites » : état final sans mouvement.
+  - Style : `public/css/accueil-demos.css` (une seule couleur d'accent, graisse au plus 600) ; téléphone : aperçu au-dessus, formulaire qui défile seul jusqu'au champ en cours.
+- **Fichiers** : `app/Legacy/pub_accueil.php`, `app/Services/Accueil/Demonstrations.php` (nouveau), `resources/views/accueil/demos/*.php` (nouveaux), `public/css/accueil-demos.css` (nouveau), `public/js/accueil-demos.js` (nouveau), `tests/cv-studio/run.php`.
+- **Décisions** : D-057.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 2007 réussis / 0 échoué, JS 10/10. Site local (1440×900 et téléphone 375×812) : recherche « Vendeuse en boutique » · Bénin puis « Comptable » · France, curseur, fenêtre de détail qui défile ; CV Moderne mis à jour lettre par lettre ; portfolio « clair » avec nom, titre, ville ; lettre remplie ; aucune erreur dans la console, aucun débordement horizontal.
+- **Documentation mise à jour** : DECISIONS (D-057), ETAT_ACTUEL, ARCHITECTURE, JOURNAL.
+- **Reste à faire / points d'attention** : le nombre de pays dépend des offres actives (au moins deux offres d'un même métier par pays) ; sans offre, la section garde le formulaire sans résultats.
+
+---
 ## 21/12/2026 — CV : sauts de page visibles sans déplier la rubrique
 
 - **Demande** : ne plus devoir déplier une rubrique du formulaire du CV pour voir (et gérer) ses sauts de page.
