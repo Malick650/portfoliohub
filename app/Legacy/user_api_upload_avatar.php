@@ -31,6 +31,11 @@ $mimeType = $finfo->file($file['tmp_name']);
 if (!in_array($mimeType, $allowed)) {
     echo json_encode(['success' => false, 'message' => 'Format non autorisé. Utilisez JPG, PNG, GIF ou WEBP.']); ph_exit();
 }
+// D-060 : l'image doit se décoder réellement (pas seulement commencer comme une image) ; dimensions plafonnées.
+$dim = @getimagesize($file['tmp_name']);
+if ($dim === false || ($dim[0] ?? 0) < 1 || ($dim[1] ?? 0) < 1 || $dim[0] * $dim[1] > 40000000) {
+    echo json_encode(['success' => false, 'message' => 'Image illisible ou trop grande. Utilisez une vraie photo JPG, PNG, GIF ou WEBP.']); ph_exit();
+}
 
 $ext      = match($mimeType) {
     'image/jpeg' => 'jpg',
@@ -48,8 +53,25 @@ if (!is_dir($uploadDir)) {
 $filename = 'avatar_' . $_SESSION['user_id'] . '_' . time() . '.' . $ext;
 $destPath = $uploadDir . $filename;
 
-if (!move_uploaded_file($file['tmp_name'], $destPath)) {
-    echo json_encode(['success' => false, 'message' => 'Impossible de sauvegarder le fichier.']); ph_exit();
+// D-060 : image réencodée par GD quand c'est possible (tout contenu caché après l'image est supprimé).
+$reencode = false;
+if (function_exists('imagecreatefromstring') && ($src = @imagecreatefromstring((string) file_get_contents($file['tmp_name']))) !== false) {
+    $reencode = match ($ext) {
+        'png'  => @imagepng($src, $destPath, 6),
+        'gif'  => @imagegif($src, $destPath),
+        'webp' => function_exists('imagewebp') ? @imagewebp($src, $destPath, 85) : false,
+        default => @imagejpeg($src, $destPath, 88),
+    };
+    imagedestroy($src);
+}
+if (!$reencode) {
+    if (!function_exists('imagecreatefromstring')) {
+        if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+            echo json_encode(['success' => false, 'message' => 'Impossible de sauvegarder le fichier.']); ph_exit();
+        }
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Image illisible. Utilisez une vraie photo JPG, PNG, GIF ou WEBP.']); ph_exit();
+    }
 }
 
 $avatarUrl = BASE_PATH . '/uploads/avatars/' . $filename;

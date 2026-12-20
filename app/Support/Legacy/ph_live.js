@@ -295,3 +295,89 @@
   window.phLiveSwap = function(sels, opt){ var o = {force: true}; for (var k in (opt||{})) o[k] = opt[k]; return swap(sels, o).catch(function(){ location.reload(); }); };
   window.PH_LIVE = {softNav: softNav, applyDoc: applyDoc, swap: swap, refresh: refresh, watch: watch, broadcast: broadcast, onMessage: onMessage, _patchDocument: patchDocument};
 })();
+/* ───────── D-060 : boutons verrouillés pendant leur action ─────────
+   Un bouton cliqué qui lance une requête d'écriture (POST, PUT, PATCH, DELETE) reste inactif jusqu'à la réponse
+   (60 s au plus) : un second clic est ignoré, pas de double création, de double paiement ni de double envoi.
+   Un formulaire envoyé normalement (sans JavaScript) ne part qu'une fois. Les clics qui ne lancent pas d'écriture
+   (onglets, fermer, annuler/rétablir, +/−) ne sont jamais bloqués. Exclusion : data-ph-libre sur le bouton ou un parent. */
+(function(){
+  if (window.__phVerrou) return;
+  window.__phVerrou = true;
+  var DUREE_MAX = 60000, FENETRE = 120, courant = null, courantT = 0;
+  var SEL = 'button, input[type=submit], input[type=button], [role=button]';
+
+  function occupe(b){ return b && b.getAttribute && b.getAttribute('data-ph-occupe') === '1'; }
+  function verrouiller(b){
+    if (!b || occupe(b)) return;
+    b.setAttribute('data-ph-occupe', '1'); b.setAttribute('aria-busy', 'true'); b.classList.add('ph-occupe');
+    b.__phN = 0; b.__phMax = setTimeout(function(){ liberer(b, true); }, DUREE_MAX);
+  }
+  function liberer(b, force){
+    if (!b) return;
+    if (!force && --b.__phN > 0) return;
+    clearTimeout(b.__phMax);
+    b.removeAttribute('data-ph-occupe'); b.removeAttribute('aria-busy'); b.classList.remove('ph-occupe');
+  }
+  function boutonDuClic(){ return courant && (Date.now() - courantT) < FENETRE && document.contains(courant) ? courant : null; }
+  function ecriture(m){ m = String(m || 'GET').toUpperCase(); return m !== 'GET' && m !== 'HEAD' && m !== 'OPTIONS'; }
+  function suivre(b){ verrouiller(b); b.__phN = (b.__phN || 0) + 1; var debut = Date.now();
+    return function(){ var reste = 250 - (Date.now() - debut); setTimeout(function(){ liberer(b); }, reste > 0 ? reste : 0); }; }
+
+  if (!document.getElementById('ph-verrou-css')) {
+    var st = document.createElement('style'); st.id = 'ph-verrou-css';
+    st.textContent = '.ph-occupe{cursor:progress!important;opacity:.65;pointer-events:none}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  // 1) Clic : un bouton occupé ignore les clics ; sinon il devient « le bouton du clic » pendant un court instant.
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!b) return;
+    if (occupe(b)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (b.closest('[data-ph-libre]') || b.disabled) return;
+    // Boutons faits pour être cliqués à la suite (annuler/rétablir, zoom, +/−, flèches) : jamais verrouillés.
+    var nom = ((b.id || '') + ' ' + (typeof b.className === 'string' ? b.className : '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '')).toLowerCase();
+    if (/(undo|redo|annuler|r[ée]tablir|zoom|incr|decr|plus|moins|monter|descendre|fl[eè]che|arrow|prev|next|suivant|pr[ée]c[ée]dent)/.test(nom) || /^[+−\-]$/.test((b.textContent || '').trim())) return;
+    courant = b; courantT = Date.now();
+  }, true);
+
+  // 2) fetch : une écriture lancée juste après le clic verrouille le bouton jusqu'à la réponse.
+  if (window.fetch) {
+    var f0 = window.fetch;
+    window.fetch = function(entree, opt){
+      var m = (opt && opt.method) || (entree && typeof entree === 'object' && entree.method) || 'GET';
+      var b = ecriture(m) ? boutonDuClic() : null;
+      var p = f0.apply(this, arguments);
+      if (b) { var fin = suivre(b); p.then(fin, fin); }
+      return p;
+    };
+  }
+  // 3) XMLHttpRequest (anciens scripts, envois de fichiers).
+  if (window.XMLHttpRequest) {
+    var o0 = XMLHttpRequest.prototype.open, s0 = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function(m){ this.__phM = m; return o0.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function(){
+      var b = ecriture(this.__phM) ? boutonDuClic() : null;
+      if (b) { var fin = suivre(b); this.addEventListener('loadend', fin); }
+      return s0.apply(this, arguments);
+    };
+  }
+  // 4) Formulaire envoyé sans JavaScript : un seul envoi (le bouton est verrouillé, un second envoi est ignoré).
+  document.addEventListener('submit', function(e){
+    var form = e.target;
+    if (!form || e.defaultPrevented || form.closest('[data-ph-libre]')) return;   // envoi pris en charge par un script
+    if (form.__phEnvoye && Date.now() - form.__phEnvoye < 15000) { e.preventDefault(); return; }
+    var b = e.submitter || form.querySelector('[type=submit]');
+    // Décision après la fin de l'événement : un script inscrit plus tard peut encore l'annuler (envoi en JavaScript).
+    setTimeout(function(){
+      if (e.defaultPrevented) return;
+      form.__phEnvoye = Date.now();
+      if (b) { verrouiller(b); setTimeout(function(){ liberer(b, true); }, 15000); }   // après le départ (la valeur du bouton est envoyée)
+    }, 0);
+  });
+  window.addEventListener('pageshow', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ph-occupe]'), function(b){ liberer(b, true); });
+    Array.prototype.forEach.call(document.forms, function(f){ f.__phEnvoye = 0; });
+  });
+  window.PHVerrou = { verrouiller: verrouiller, liberer: function(b){ liberer(b, true); } };
+})();

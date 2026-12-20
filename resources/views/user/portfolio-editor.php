@@ -838,6 +838,9 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 
 
 </style>
+<!-- D-060 : champs qui s'agrandissent quand le texte dépasse la largeur -->
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-champ-auto.css?v=<?= (int) @filemtime(public_path('css/ph-champ-auto.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-champ-auto.js?v=<?= (int) @filemtime(public_path('js/ph-champ-auto.js')) ?>" defer></script>
 </head>
 <?php $pfEditorMode = ((int) ($portfolioId ?? 0) > 0) || (string) request()->query('nouveau', '') !== ''; ?>
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= @filemtime(public_path('css/ph-buttons.css')) ?>">

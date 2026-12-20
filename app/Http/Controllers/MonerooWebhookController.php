@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Services\Payment\PaymentService;
 use Illuminate\Http\Request;
+use App\Support\Paiement\RetraitSuivi;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
@@ -32,7 +35,23 @@ class MonerooWebhookController extends Controller
         $payload = json_decode($body, true);
         $id = is_array($payload) ? (string) ($payload['data']['id'] ?? $payload['id'] ?? '') : '';
         $event = is_array($payload) ? (string) ($payload['event'] ?? '') : '';
-        // Seuls les événements de paiement nous concernent (les retraits « payout.* » ont leur propre suivi).
+        // D-060 : retraits « payout.* » : le contenu du webhook n'est pas cru, le retrait est relu chez Moneroo (GET /payouts/{id}/verify).
+        if (str_starts_with($event, 'payout.')) {
+            if (preg_match('/^[A-Za-z0-9_\-]{1,191}$/', $id)) {
+                $retrait = Schema::hasTable('retraits') ? DB::table('retraits')->where('moneroo_payout_id', $id)->first() : null;
+                if ($retrait) {
+                    $res = RetraitSuivi::verifier((array) $retrait);
+                    if (! $res['success']) {
+                        Log::error('[webhook] Retrait #' . $retrait->id . ' : ' . ($res['technique'] ?? ''));
+
+                        return response('Erreur de traitement', 500); // Moneroo réessaiera
+                    }
+                }
+            }
+
+            return response('OK', 200);
+        }
+        // Les autres événements (hors paiements) ne nous concernent pas.
         if ($event !== '' && ! str_starts_with($event, 'payment.')) {
             return response('OK', 200);
         }

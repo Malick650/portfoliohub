@@ -149,6 +149,35 @@ final class MonerooPaiement
         return is_scalar($p) ? self::masquerTelephone((string) $p) : null;
     }
 
+    /**
+     * D-060 : numéro complet qui a payé (Mobile Money), au format international « +229 97123480 », comme le tableau de bord
+     * Moneroo. Carte : null (Moneroo ne communique pas le numéro de carte).
+     */
+    public function payeurNumero(): ?string
+    {
+        if ($this->moyenType() === 'carte') {
+            return null;
+        }
+        $p = $this->d['capture']['phone_number'] ?? ($this->d['payment_phone_number'] ?? null);
+        if (is_array($p)) {
+            $p = $p['phone'] ?? ($p['number'] ?? ($p['national_number'] ?? null));
+        }
+
+        return is_scalar($p) ? self::formaterTelephone((string) $p) : null;
+    }
+
+    /** « 22997123480 » → « +229 97123480 » ; un numéro sans indicatif est gardé tel quel (chiffres seulement). */
+    public static function formaterTelephone(string $p): ?string
+    {
+        $d = preg_replace('/\D+/', '', $p) ?? '';
+        $n = strlen($d);
+        if ($n < 6 || $n > 18) {
+            return null;
+        }
+
+        return $n >= 11 ? '+' . substr($d, 0, 3) . ' ' . substr($d, 3) : $d;
+    }
+
     public function passerelle(): ?string
     {
         $g = $this->passerelleBrute();
@@ -200,6 +229,7 @@ final class MonerooPaiement
             'moyen_libelle' => $this->moyenLibelle(),
             'moyen_type' => $this->moyenType(),
             'payeur_masque' => $this->payeurMasque(),
+            'payeur_numero' => $this->payeurNumero(),
             'passerelle' => $this->passerelle(),
             'passerelle_ref' => $this->passerelleRef(),
             'moneroo_id' => $this->id() !== '' ? $this->id() : null,

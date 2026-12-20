@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'visiteur.limites' => \App\Http\Middleware\VisitorLimits::class,
             'plan.droit' => \App\Http\Middleware\PlanDroit::class,   // droits du plan d'abonnement (D-047)
             'guest' => \App\Http\Middleware\RedirectIfRealUser::class,
+            'anti.doublon' => \App\Http\Middleware\AntiDoublon::class,   // une même création envoyée deux fois n'est faite qu'une fois (D-060)
         ]);
 
         // Webhooks de paiement : authentifiés par signature HMAC, pas par jeton CSRF.

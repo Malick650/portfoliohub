@@ -144,9 +144,8 @@ try {
     $nbAttente  = count(array_filter($transactions, fn($t) => $t['statut']==='pending'));
     $nbEchec    = count(array_filter($transactions, fn($t) => $t['statut']==='failed'));
 
-    try { $totalEncaisse += (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiement WHERE statut='success'")->fetchColumn(); } catch(Exception $e){}
-    try { $totalEncaisse += (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiement_cv WHERE statut='success'")->fetchColumn(); } catch(Exception $e){}
-    try { $totalEncaisse += (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiements WHERE statut='succes'")->fetchColumn(); } catch(Exception $e){}
+    // D-060 : encaissé = montants réellement payés (vérifiés chez Moneroo, frais compris) des paiements réussis affichés.
+    $totalEncaisse = array_sum(array_map(fn ($t) => $t['statut'] === 'success' ? (float) $t['montant_affiche'] : 0.0, $transactions));
 
 } catch(Exception $e){ $transactions=[]; }
 
@@ -171,7 +170,7 @@ $txJson = json_encode(array_map(fn($t) => [
     'ip_payeur'   => $t['ip_payeur'] ?? '',
     '_table'      => $t['_table'] ?? '',
     'created_at'  => $t['created_at'] ?? '',
-] + \App\Support\Paiement\PaiementAffichage::json($t), $transactions), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP);
+] + \App\Support\Paiement\PaiementAffichage::json($t) + ['volet' => \App\Support\Paiement\PaiementAffichage::volet($t, true)], $transactions), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -341,6 +340,8 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
     .detail-grid{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-tx-volet.css?v=<?= (int) @filemtime(public_path('css/ph-tx-volet.css')) ?>">
+<script src="<?= BASE_PATH ?>/js/ph-tx-volet.js?v=<?= (int) @filemtime(public_path('js/ph-tx-volet.js')) ?>"></script>
 </head>
 <body>
 
@@ -431,7 +432,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
                     <tr><td colspan="8"><div class="empty-tx">Aucune transaction trouvée</div></td></tr>
                 <?php else: ?>
                     <?php foreach($transactions as $tx): ?>
-                    <tr class="tx-row"
+                    <tr class="tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
                         data-idx="<?= $tx['_idx'] ?>"
                         data-search="<?= strtolower(htmlspecialchars(($tx['user_fullname']?:'').($tx['user_email']?:'').($tx['reference']?:'').($tx['abonnement_nom']?:''))) ?>"
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
@@ -450,7 +451,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
                             </div>
                         </td>
                         <td><span class="amount"><?= number_format((float)$tx['montant_affiche'],0,',',' ') ?> <?= htmlspecialchars($tx['devise_affichee']) ?></span><?php if ($tx['frais'] !== null && $tx['frais'] > 0): ?><div class="tx-sub">dont <?= number_format((float)$tx['frais'],0,',',' ') ?> de frais · prix <?= number_format((float)$tx['prix'],0,',',' ') ?></div><?php elseif (! $tx['verifie']): ?><div class="tx-sub">prix enregistré, non vérifié</div><?php endif; ?></td>
-                        <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_masque'] !== '' || $tx['passerelle'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars(trim($tx['payeur_masque'] . ($tx['payeur_masque'] !== '' && $tx['passerelle'] !== '' ? ' · ' : '') . $tx['passerelle'])) ?></div><?php endif; ?></td>
+                        <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_affiche'] !== '' || $tx['passerelle'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars(trim($tx['payeur_affiche'] . ($tx['payeur_affiche'] !== '' && $tx['passerelle'] !== '' ? ' · ' : '') . $tx['passerelle'])) ?></div><?php endif; ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td>
                             <span class="type-badge <?= strtolower($tx['type_label']??'') ?>"><?= htmlspecialchars($tx['type_label']??'—') ?></span>
@@ -477,7 +478,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
     <!-- MOBILE CARDS -->
     <div class="mobile-list" id="mobileList">
         <?php foreach($transactions as $tx): ?>
-        <div class="m-card tx-row"
+        <div class="m-card tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
              data-idx="<?= $tx['_idx'] ?>"
              data-search="<?= strtolower(htmlspecialchars(($tx['user_fullname']?:'').($tx['user_email']?:'').($tx['reference']?:'').($tx['abonnement_nom']?:''))) ?>"
              data-statut="<?= htmlspecialchars($tx['statut']) ?>"
@@ -495,7 +496,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
                 <span class="type-badge <?= strtolower($tx['type_label']??'') ?>"><?= htmlspecialchars($tx['type_label']??'—') ?></span>
             </div>
             <div class="m-card-mid">
-                <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'],0,',',' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_masque'] !== '' ? ' · ' . $tx['payeur_masque'] : '')) ?></div></div>
+                <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'],0,',',' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_affiche'] !== '' ? ' · ' . $tx['payeur_affiche'] : '')) ?></div></div>
                 <span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span>
                 <?php if ($tx['mode_paiement'] === 'sandbox'): ?><span class="mode-badge sandbox"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;vertical-align:middle"><path d="M9 3h6M10 3v6.5L4.5 18a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3"/></svg> Sandbox</span>
                 <?php elseif ($tx['mode_paiement'] === 'live'): ?><span class="mode-badge live"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;vertical-align:middle"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg> Live</span>
@@ -516,20 +517,6 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
     </div>
 
 </div>
-</div>
-
-<!-- DETAIL MODAL -->
-<div class="detail-overlay" id="detailOverlay" onclick="handleOverlayClick(event)">
-    <div class="detail-modal" id="detailModal">
-        <div class="detail-handle"></div>
-        <div class="detail-header">
-            <div class="detail-title" id="detailTitle">Détails de la transaction</div>
-            <button class="detail-close" onclick="closeDetail()">
-                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-        </div>
-        <div class="detail-body" id="detailBody"></div>
-    </div>
 </div>
 
 <?php adminFooterScripts(); ?>
@@ -577,8 +564,8 @@ function filterTx() {
         row.style.display = show ? '' : 'none';
         if (show) {
             count++;
-            const montant = parseFloat(row.dataset.montant || '0');
-            cEncaisse += montant;
+            // D-060 : seul un paiement réussi est encaissé (montant réellement payé chez Moneroo, frais compris).
+            if (normalizeStatut(row.dataset.statut) === 'success') cEncaisse += parseFloat(row.dataset.montant || '0');
             if (norm==='success') cSucces++;
             else if (norm==='pending') cAttente++;
             else cEchec++;
@@ -629,121 +616,9 @@ function setRevMode(mode) { applyRevMode(mode, true); }
 document.addEventListener('DOMContentLoaded', filterTx);
 
 // ── DETAIL MODAL ─────────────────────────────────
-function openDetail(idx) {
-    const tx = TX_DATA[idx];
-    if (!tx) return;
-
-    const statusColors = {
-        success:  {bg:'var(--success-soft)',color:'var(--success)',label:'Réussi'},
-        pending:  {bg:'var(--warning-soft)',color:'var(--warning)',label:'En attente'},
-        failed:   {bg:'var(--danger-soft)', color:'var(--danger)', label:'Échoué'},
-        cancelled:{bg:'var(--danger-soft)', color:'var(--danger)', label:'Annulé'},
-    };
-    const sc = statusColors[tx.statut] || {bg:'var(--bg)',color:'var(--text-3)',label:tx.statut};
-
-    const typeColors = {portfolio:'var(--accent)',cv:'#0891b2',abonnement:'#059669'};
-    const tc = typeColors[tx.type_label?.toLowerCase()] || 'var(--accent)';
-
-    const avatarHtml = tx.user_avatar
-        ? `<img src="${escHtml(tx.user_avatar)}" alt="${escHtml(tx.initials)}" style="width:100%;height:100%;object-fit:cover">`
-        : `<span>${escHtml(tx.initials)}</span>`;
-
-    document.getElementById('detailTitle').textContent = 'Transaction #'+tx.id+' — '+tx.type_label;
-
-    document.getElementById('detailBody').innerHTML = `
-        <!-- User hero -->
-        <div class="detail-user-hero">
-            <div class="detail-hero-av">${avatarHtml}</div>
-            <div>
-                <div class="detail-hero-name">${escHtml(tx.user_fullname||'Anonyme')}</div>
-                <div class="detail-hero-email">${escHtml(tx.user_email||'—')}</div>
-            </div>
-        </div>
-
-        <!-- Amount hero -->
-        <div class="detail-amount-hero">
-            <div>
-                <div class="detail-amount-val">${Number(tx.montant_affiche).toLocaleString('fr-FR')}</div>
-                <div class="detail-amount-devise">${escHtml(tx.devise_affichee||'XOF')} · ${tx.verifie ? 'payé par le client, vérifié auprès de Moneroo' : 'prix enregistré, paiement non vérifié auprès de Moneroo'}</div>
-            </div>
-            <div style="text-align:right">
-                <span style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:50px;background:${sc.bg};color:${sc.color};font-weight:600;font-size:13px">
-                    <span style="width:7px;height:7px;border-radius:50%;background:${sc.color};display:inline-block"></span>
-                    ${escHtml(tx.etape || sc.label)}
-                </span>
-                <div style="margin-top:8px">
-                    <span style="padding:4px 12px;border-radius:50px;background:rgba(23,61,255,.1);color:${tc};font-size:12px;font-weight:600">${escHtml(tx.type_label)}</span>
-                    ${tx.mode_paiement === 'sandbox' ? `<span class="mode-badge sandbox" style="margin-left:6px"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;vertical-align:middle"><path d="M9 3h6M10 3v6.5L4.5 18a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3"/></svg> Sandbox</span>` : ''}
-                    ${tx.mode_paiement === 'live' ? `<span class="mode-badge live" style="margin-left:6px"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;vertical-align:middle"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg> Live</span>` : ''}
-                </div>
-            </div>
-        </div>
-
-        <!-- Detail grid -->
-        <div class="detail-grid">
-            <div class="detail-item">
-                <div class="detail-lbl">Date</div>
-                <div class="detail-val">${escHtml(tx.date_fmt||'—')}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">Type</div>
-                <div class="detail-val">${escHtml(tx.type_label||'—')}</div>
-            </div>
-            ${tx.reference ? `
-            <div class="detail-item full">
-                <div class="detail-lbl">Référence</div>
-                <div class="detail-val mono">${escHtml(tx.reference)}</div>
-            </div>` : ''}
-            ${tx.abonnement_nom ? `
-            <div class="detail-item full">
-                <div class="detail-lbl">${tx.type_label==='Abonnement' ? 'Plan' : 'Portfolio'}</div>
-                <div class="detail-val">${escHtml(tx.abonnement_nom)}</div>
-            </div>` : ''}
-            ${dItem('Moyen de paiement réel', tx.moyen + (tx.moyen_type && tx.moyen.indexOf(tx.moyen_type) < 0 ? ' (' + tx.moyen_type + ')' : '') + (tx.moyen_code ? ' · ' + tx.moyen_code : ''), true)}
-            ${dItem('Numéro ou carte (masqué)', tx.payeur)}
-            ${dItem('Passerelle', tx.passerelle)}
-            ${dItem('Montant payé (frais compris)', tx.verifie ? dMontant(tx.montant_affiche, tx.devise_affichee) : '')}
-            ${dItem('Frais', tx.frais !== null && tx.frais !== undefined ? dMontant(tx.frais, tx.devise_affichee) : (tx.verifie ? 'Non communiqués par Moneroo' : ''))}
-            ${dItem('Montant reçu (Moneroo)', tx.montant_recu !== null && tx.montant_recu !== undefined ? dMontant(tx.montant_recu, tx.devise_recue || tx.devise) : '')}
-            ${dItem('Prix enregistré', dMontant(tx.prix, tx.devise))}
-            ${dItem('Payé le', tx.paye_le)}
-            ${dItem('Vérifié auprès de Moneroo le', tx.verifie_le)}
-            ${dItem('Référence de la passerelle', tx.passerelle_ref, true, true)}
-            ${dItem('Motif du refus ou de l\'échec', tx.statut === 'failed' ? tx.motif_echec : '', true)}
-            ${tx.payment_gateway_id ? `
-            <div class="detail-item full">
-                <div class="detail-lbl">Référence Moneroo</div>
-                <div class="detail-val mono">${escHtml(tx.payment_gateway_id)}</div>
-            </div>` : ''}
-            <div class="detail-item">
-                <div class="detail-lbl">Table source</div>
-                <div class="detail-val muted">${escHtml(tx._table||'—')}</div>
-            </div>
-            <div class="detail-item">
-                <div class="detail-lbl">ID transaction</div>
-                <div class="detail-val muted">#${escHtml(String(tx.id))}</div>
-            </div>
-            ${tx.ip_payeur ? `
-            <div class="detail-item full">
-                <div class="detail-lbl">IP payeur</div>
-                <div class="detail-val mono">${escHtml(tx.ip_payeur)}</div>
-            </div>` : ''}
-        </div>
-    `;
-
-    document.getElementById('detailOverlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
-
-}
-
-
-
-// D-059 : cases de la fenêtre « Détails » (vides = non affichées).
-function dItem(label, val, full, mono) {
-    if (val === null || val === undefined || val === '') return '';
-    return `<div class="detail-item${full ? ' full' : ''}"><div class="detail-lbl">${escHtml(label)}</div><div class="detail-val${mono ? ' mono' : ''}">${escHtml(String(val))}</div></div>`;
-}
-function dMontant(n, dev) { return (n === null || n === undefined || n === '') ? '' : Number(n).toLocaleString('fr-FR') + ' ' + (dev || ''); }
+// D-060 : détail d'une transaction dans le volet latéral commun (même présentation que le détail d'une offre d'emploi).
+function openDetail(idx) { const tx = TX_DATA[idx]; if (tx && window.PHTxVolet) PHTxVolet.ouvrir(tx.volet); }
+if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const tx = TX_DATA[idx]; return tx ? tx.volet : null; });
 
 /* ── D-059 : paiements en direct — un paiement initié, en cours, réussi ou échoué apparaît sans recharger la page ── */
 (function () {
@@ -782,16 +657,7 @@ function dMontant(n, dev) { return (n === null || n === undefined || n === '') ?
     document.addEventListener('visibilitychange', function () { if (!document.hidden) verifier(); });
 })();
 
-function closeDetail() {
-    document.getElementById('detailOverlay').classList.remove('open');
-    document.body.style.overflow = '';
-}
-
-function handleOverlayClick(e) {
-    if (e.target === document.getElementById('detailOverlay')) closeDetail();
-}
-
-document.addEventListener('keydown', e => { if(e.key==='Escape') closeDetail(); });
+function closeDetail() { if (window.PHTxVolet) PHTxVolet.fermer(); }
 
 function escHtml(s) {
     if (!s && s!==0) return '';

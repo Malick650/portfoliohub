@@ -53,6 +53,9 @@ class SecurityHeaders
             $response->headers->set($name, $value);
         }
         $response->headers->remove('X-Powered-By');
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');   // ajouté par PHP lui-même (expose_php) : la version de PHP n'est jamais annoncée (D-060)
+        }
 
         // Pages privées : jamais mises en cache par un proxy ou le navigateur après déconnexion.
         if ($request->user()) {

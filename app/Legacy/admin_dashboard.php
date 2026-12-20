@@ -122,40 +122,15 @@ try {
     try { $totalCVs = (int)$pdo->query("SELECT COUNT(*) FROM cv c INNER JOIN users u ON u.id = c.user_id WHERE COALESCE(u.is_guest, 0) = 0")->fetchColumn(); } catch(Exception $e){}
     $totalTemplates  = (int)$pdo->query("SELECT COUNT(*) FROM templates")->fetchColumn();
 
-    try { $rev1 = (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiement WHERE statut='success'")->fetchColumn(); } catch(Exception $e){ $rev1=0; }
-    try { $rev2 = (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiement_cv WHERE statut='success'")->fetchColumn(); } catch(Exception $e){ $rev2=0; }
-    try { $rev3 = (float)$pdo->query("SELECT COALESCE(SUM(montant),0) FROM paiements WHERE statut='succes'")->fetchColumn(); } catch(Exception $e){ $rev3=0; }
-    $totalRevenue = $rev1 + $rev2 + $rev3;
-
-    // ── Répartition des paiements réussis par mode (Sandbox / Live) ───────
-    // Agrège les 3 tables de paiement (portfolio, CV, abonnement). Les
-    // anciens paiements portfolio/CV enregistrés avant l'ajout de la
-    // colonne "mode" n'ont pas de mode connu et ne sont comptés dans
-    // aucune des deux catégories (plutôt que d'être classés à tort).
-    $modeStats = [
-        'sandbox' => ['count' => 0, 'total' => 0.0],
-        'live'    => ['count' => 0, 'total' => 0.0],
-    ];
-    $modeSources = [
-        ['table' => 'paiement',    'statut' => 'success'],
-        ['table' => 'paiement_cv', 'statut' => 'success'],
-        ['table' => 'paiements',   'statut' => 'succes'],
-    ];
-    foreach ($modeSources as $src) {
-        try {
-            $stmtMode = $pdo->prepare("SELECT mode, COUNT(*) AS cnt, COALESCE(SUM(montant),0) AS tot FROM `{$src['table']}` WHERE statut = ? GROUP BY mode");
-            $stmtMode->execute([$src['statut']]);
-            foreach ($stmtMode->fetchAll(PDO::FETCH_ASSOC) as $mRow) {
-                $mKey = strtolower(trim((string)($mRow['mode'] ?? '')));
-                if ($mKey === 'sandbox' || $mKey === 'live') {
-                    $modeStats[$mKey]['count'] += (int)$mRow['cnt'];
-                    $modeStats[$mKey]['total'] += (float)$mRow['tot'];
-                }
-            }
-        } catch (Exception $e) {
-            // Table ou colonne "mode" indisponible : on ignore cette source.
-        }
+    // D-060 : revenus et soldes calculés comme sur la page Retraits (App\Support\Paiement\Soldes) : montants reçus des
+    // paiements vérifiés auprès de Moneroo (hors frais payés par les clients), par environnement Sandbox / Live.
+    $soldes = \App\Support\Paiement\Soldes::parMode();
+    $modeStats = [];
+    foreach (['sandbox', 'live'] as $m) {
+        $modeStats[$m] = ['count' => $soldes[$m]['nb'], 'total' => $soldes[$m]['recu'], 'paye' => $soldes[$m]['paye'], 'frais' => $soldes[$m]['frais'],
+            'retirable' => $soldes[$m]['retirable'], 'retire' => $soldes[$m]['retire'], 'en_cours' => $soldes[$m]['en_cours'], 'non_verifies' => $soldes[$m]['non_verifies']];
     }
+    $totalRevenue = $soldes['live']['recu'];
 
     $nb_notifs_support = (int)$pdo->query("SELECT COUNT(*) FROM support_messages WHERE sender='user' AND is_read=0")->fetchColumn();
 
@@ -561,7 +536,8 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                     <div class="stat-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
                     <div class="stat-content">
                         <div class="stat-value" id="revValue" style="font-size:1.55rem"><?= number_format($totalRevenue, 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span></div>
-                        <div class="stat-label">Revenus</div>
+                        <div class="stat-label">Revenus reçus</div>
+                        <div class="stat-sub" id="revSub" style="font-size:.72rem;color:var(--text-3);margin-top:2px"></div>
 
                     </div>
                 </div>
@@ -663,6 +639,11 @@ function applyRevMode(mode, save) {
     const switchEl = document.getElementById('revModeSwitch');
     const stats = REV_MODE_STATS[mode] || {count:0, total:0};
     valueEl.innerHTML = Math.round(stats.total).toLocaleString('fr-FR') + ' <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span>';
+    const sub = document.getElementById('revSub');
+    if (sub) {
+        const f = n => Math.round(n || 0).toLocaleString('fr-FR');
+        sub.textContent = 'Retirable : ' + f(stats.retirable) + ' XOF' + (stats.frais ? ' · frais clients : ' + f(stats.frais) : '') + (stats.non_verifies ? ' · ' + stats.non_verifies + ' non vérifié' + (stats.non_verifies > 1 ? 's' : '') : '');
+    }
 
     switchEl.querySelectorAll('.topbar-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
     if (save !== false) { try { localStorage.setItem(REV_MODE_STORAGE_KEY, mode); } catch(e){} }

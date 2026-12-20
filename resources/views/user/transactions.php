@@ -265,6 +265,8 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 
 
 </style>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-tx-volet.css?v=<?= (int) @filemtime(public_path('css/ph-tx-volet.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-tx-volet.js?v=<?= (int) @filemtime(public_path('js/ph-tx-volet.js')) ?>"></script>
 </head>
 <body>
 
@@ -377,14 +379,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     <?php if (empty($transactions)): ?>
                         <tr><td colspan="8"><div class="empty-tx">Aucune transaction trouvée</div></td></tr>
                     <?php else: foreach ($transactions as $tx): ?>
-                    <tr class="tx-row"
+                    <tr class="tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
                         data-idx="<?= $tx['_idx'] ?>"
                         data-search="<?= strtolower(htmlspecialchars(($tx['reference'] ?? '') . ' ' . ($tx['item_nom'] ?? ''))) ?>"
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                         data-type="<?= htmlspecialchars(strtolower($tx['type_label'] ?? '')) ?>"
                         data-montant="<?= (float)($tx['montant_affiche'] ?? 0) ?>">
                         <td><span class="amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:11px;color:var(--text-3);font-weight:600"><?= htmlspecialchars($tx['devise_affichee']) ?></span></span><?php if ($tx['frais'] !== null && $tx['frais'] > 0): ?><div class="tx-sub">dont <?= number_format((float)$tx['frais'], 0, ',', ' ') ?> de frais</div><?php elseif (! $tx['verifie']): ?><div class="tx-sub">prix enregistré</div><?php endif; ?></td>
-                        <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_masque'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars($tx['payeur_masque']) ?></div><?php endif; ?></td>
+                        <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_affiche'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars($tx['payeur_affiche']) ?></div><?php endif; ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td><span class="type-badge <?= strtolower($tx['type_label'] ?? '') ?>"><?= htmlspecialchars($tx['type_label'] ?? '—') ?></span></td>
                         <td style="font-size:12px;color:var(--text-3);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?= htmlspecialchars($tx['item_nom'] ?: '—') ?></td>
@@ -401,7 +403,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <!-- MOBILE CARDS -->
         <div class="mobile-list" id="mobileList">
             <?php foreach ($transactions as $tx): ?>
-            <div class="m-card tx-row"
+            <div class="m-card tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
                  data-idx="<?= $tx['_idx'] ?>"
                  data-search="<?= strtolower(htmlspecialchars(($tx['reference'] ?? '') . ' ' . ($tx['item_nom'] ?? ''))) ?>"
                  data-statut="<?= htmlspecialchars($tx['statut']) ?>"
@@ -415,7 +417,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     </div>
                 </div>
                 <div class="m-card-mid">
-                    <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_masque'] !== '' ? ' · ' . $tx['payeur_masque'] : '')) ?></div></div>
+                    <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_affiche'] !== '' ? ' · ' . $tx['payeur_affiche'] : '')) ?></div></div>
                     <span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span>
                 </div>
                 <div class="m-card-foot">
@@ -426,18 +428,6 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <?php endforeach; ?>
             <?php if (empty($transactions)): ?><div class="empty-tx">Aucune transaction trouvée</div><?php endif; ?>
         </div>
-    </div>
-</div>
-
-<!-- DETAIL MODAL -->
-<div class="detail-overlay" id="detailOverlay" onclick="handleOverlayClick(event)">
-    <div class="detail-modal" id="detailModal">
-        <div class="detail-handle"></div>
-        <div class="detail-header">
-            <div class="detail-title" id="detailTitle">Détails de la transaction</div>
-            <button class="detail-close" onclick="closeDetail()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-        </div>
-        <div class="detail-body" id="detailBody"></div>
     </div>
 </div>
 
@@ -532,70 +522,10 @@ document.getElementById('txSearch').addEventListener('input', filterTx);
 document.getElementById('txStatutFilter').addEventListener('change', filterTx);
 document.addEventListener('DOMContentLoaded', filterTx);
 
-function openDetail(idx){
-    const tx = TX_DATA[idx];
-    if(!tx) return;
-    // Couleurs selon statut (distinctes)
-    const sc = {
-        success:{bg:'rgba(5,150,105,.08)',border:'rgba(5,150,105,.25)',color:'var(--success)',label:'Réussi ✓'},
-        pending:{bg:'rgba(217,119,6,.08)',border:'rgba(217,119,6,.25)',color:'var(--warning)',label:'En attente ⏳'},
-        failed: {bg:'rgba(220,38,38,.08)',border:'rgba(220,38,38,.25)',color:'var(--danger)', label:'Échoué ✗'},
-    }[tx.statut]||{bg:'var(--bg)',border:'var(--border)',color:'var(--text-3)',label:tx.statut};
-
-    const tc = {portfolio:'var(--accent)',cv:'#0891b2',abonnement:'#059669'}[(tx.type_label||'').toLowerCase()]||'var(--accent)';
-    const statusClass = 's-'+(tx.statut||'');
-    const avatarHtml = USER_AVATAR
-        ? '<img src="'+escHtml(USER_AVATAR)+'" alt="'+escHtml(USER_INITIALS)+'" style="width:100%;height:100%;object-fit:cover">'
-        : '<span>'+escHtml(USER_INITIALS)+'</span>';
-
-    document.getElementById('detailTitle').textContent = 'Transaction #'+tx.id+' — '+tx.type_label;
-    document.getElementById('detailBody').innerHTML =
-        // En-tête utilisateur
-        '<div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:var(--radius);margin-bottom:14px">'
-        +'<div style="width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(23,61,255,.3)">'+avatarHtml+'</div>'
-        +'<div><div style="font-family:var(--font-display);font-size:15px;color:var(--text)">'+escHtml(USER_NAME||'Moi')+'</div>'
-        +'<div style="font-size:12px;color:var(--text-3);margin-top:2px">'+escHtml(USER_EMAIL||'—')+'</div></div>'
-        +'</div>'
-        // Montant + statut (fond coloré selon statut)
-        +'<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:'+sc.bg+';border:1px solid '+sc.border+';border-radius:var(--radius);margin-bottom:14px">'
-        +'<div><div style="font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);line-height:1">'+Number(tx.montant_affiche).toLocaleString('fr-FR')+'</div>'
-        +'<div style="font-size:12px;color:var(--text-3);font-weight:600;margin-top:3px">'+escHtml(tx.devise_affichee||'XOF')+' · '+(tx.verifie?'montant payé, vérifié auprès de Moneroo':'prix enregistré, paiement non vérifié')+'</div></div>'
-        +'<div style="text-align:right">'
-        +'<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:50px;background:'+sc.bg+';color:'+sc.color+';font-weight:600;font-size:12px;border:1px solid '+sc.border+'">'+sc.label+'</span>'
-        +'<div style="margin-top:8px"><span style="padding:3px 12px;border-radius:50px;font-size:11px;font-weight:600;background:rgba(0,0,0,.05);color:'+tc+'">'+escHtml(tx.type_label)+'</span></div>'
-        +'</div></div>'
-        // Grille de détails
-        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
-        +txPaiementReel(tx)
-        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Date</div><div style="font-size:13px;font-weight:600;color:var(--text)">'+escHtml(tx.date_fmt||'—')+'</div></div>'
-        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Type</div><div style="font-size:13px;font-weight:600;color:'+tc+'">'+escHtml(tx.type_label||'—')+'</div></div>'
-        +(tx.reference?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Référence</div><div style="font-size:12px;font-weight:600;color:var(--text-2);font-family:monospace;word-break:break-all">'+escHtml(tx.reference)+'</div></div>':'')
-        +(tx.item_nom?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">'+(tx.type_label==='Abonnement'?'Plan':'Objet')+'</div><div style="font-size:13px;font-weight:600;color:var(--text)">'+escHtml(tx.item_nom)+'</div></div>':'')
-        +(tx.payment_gateway_id?'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;grid-column:1/-1"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Référence Moneroo</div><div style="font-size:11.5px;font-weight:600;color:var(--text-2);font-family:monospace;word-break:break-all">'+escHtml(tx.payment_gateway_id)+'</div></div>':'')
-        +'<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">ID Transaction</div><div style="font-size:13px;font-weight:600;color:var(--text-3)">#'+escHtml(String(tx.id))+'</div></div>'
-        +'</div>';
-
-    document.getElementById('detailOverlay').classList.add('open');
-    document.body.style.overflow='hidden';
-}
-
-// D-059 : ce que Moneroo a réellement encaissé (montant payé frais compris, frais, prix, moyen réel, numéro masqué).
-function txCase(label,val,full){
-    if(val===null||val===undefined||val==='')return '';
-    return '<div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px'+(full?';grid-column:1/-1':'')+'"><div style="font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">'+escHtml(label)+'</div><div style="font-size:13px;font-weight:600;color:var(--text);word-break:break-word">'+escHtml(String(val))+'</div></div>';
-}
-function txMontant(n,dev){return (n===null||n===undefined)?'':Number(n).toLocaleString('fr-FR')+' '+(dev||'');}
-function txPaiementReel(tx){
-    var dev=tx.devise_affichee||'XOF';
-    return txCase('Moyen de paiement',tx.moyen+(tx.moyen_type&&tx.moyen.indexOf(tx.moyen_type)<0?' ('+tx.moyen_type+')':''),true)
-        +txCase('Numéro ou carte',tx.payeur)
-        +txCase('Frais',tx.frais!==null&&tx.frais!==undefined?txMontant(tx.frais,dev):(tx.verifie?'Non communiqués':''))
-        +txCase('Prix',txMontant(tx.prix,tx.devise))
-        +txCase('Payé le',tx.paye_le)
-        +txCase('Motif',tx.statut==='failed'?tx.motif_echec:'',true);
-}
-function closeDetail(){document.getElementById('detailOverlay').classList.remove('open');document.body.style.overflow='';}
-function handleOverlayClick(e){if(e.target===document.getElementById('detailOverlay'))closeDetail();}
+// D-060 : détail d'une transaction dans le volet latéral commun (même présentation que le détail d'une offre d'emploi).
+function openDetail(idx){ const tx = TX_DATA[idx]; if (tx && window.PHTxVolet) PHTxVolet.ouvrir(tx.volet); }
+function closeDetail(){ if (window.PHTxVolet) PHTxVolet.fermer(); }
+if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const tx = TX_DATA[idx]; return tx ? tx.volet : null; });
 
 function escHtml(s){if(!s&&s!==0)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 

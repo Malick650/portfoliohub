@@ -60,7 +60,7 @@ try {
     }
 
     // Déjà dans un état final → pas besoin d'interroger Moneroo
-    if (in_array($retrait['statut'], ['success', 'failed'])) {
+    if (in_array($retrait['statut'], ['success', 'failed'], true)) {
         echo json_encode(['success' => true, 'statut' => $retrait['statut']]);
         ph_exit();
     }
@@ -89,44 +89,13 @@ try {
         throw new Exception('Clé API introuvable pour la vérification.');
     }
 
-    $ch = curl_init('https://api.moneroo.io/v1/payouts/' . urlencode($retrait['moneroo_payout_id']));
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $apiKey,
-            'Accept: application/json',
-        ],
-        CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_SSL_VERIFYHOST => 2,
-        CURLOPT_TIMEOUT        => 20,
-    ]);
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $curlErr  = curl_error($ch);
-    curl_close($ch);
-
-    if ($curlErr)          throw new Exception('Erreur réseau : ' . $curlErr);
-    if ($httpCode !== 200) throw new Exception('Erreur Moneroo (' . $httpCode . ') : ' . $response);
-
-    $data       = json_decode($response, true);
-    $rawStatus  = $data['data']['status'] ?? 'pending';
-    $now        = date('Y-m-d H:i:s');
-
-    if ($rawStatus === 'success') {
-        $stmtUp = $pdo->prepare("UPDATE retraits SET statut='success', metadata=:meta, processed_at=:now, updated_at=:now WHERE id=:id");
-        $stmtUp->execute(['meta' => json_encode($data['data']), 'now' => $now, 'id' => $id]);
-        echo json_encode(['success' => true, 'statut' => 'success']);
-    } elseif (in_array($rawStatus, ['pending', 'initiated', 'processing'])) {
-        echo json_encode(['success' => true, 'statut' => 'pending']);
-    } else {
-        $failMsg = $data['data']['failure_message'] ?? ('Retrait ' . $rawStatus);
-        $stmtUp = $pdo->prepare("UPDATE retraits SET statut='failed', motif_echec=:motif, metadata=:meta, processed_at=:now, updated_at=:now WHERE id=:id");
-        $stmtUp->execute(['motif' => $failMsg, 'meta' => json_encode($data['data']), 'now' => $now, 'id' => $id]);
-        echo json_encode(['success' => true, 'statut' => 'failed', 'message' => $failMsg]);
-    }
+    // D-060 : GET /v1/payouts/{id}/verify (doc Moneroo) ; mise à jour commune avec le webhook payout.*.
+    $res = \App\Support\Paiement\RetraitSuivi::verifier($retrait, $apiKey);
+    echo json_encode($res);
 
 } catch (Exception $e) {
     error_log('[Admin/Retrait/Verify] ' . $e->getMessage());
     ph_status(500);
-    echo json_encode(['success' => false, 'message' => "Une erreur est survenue lors de la vérification. Veuillez réessayer."]);
+    echo json_encode(['success' => false, 'message' => 'Erreur technique lors de la vérification.',
+        'technique' => get_class($e) . ' : ' . mb_substr($e->getMessage(), 0, 500) . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')']);
 }

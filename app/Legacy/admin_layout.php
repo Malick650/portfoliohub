@@ -637,7 +637,9 @@ function showToast(msg,type='success'){
     t.className='toast '+type;
     icon.innerHTML=type==='success'?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>';
     t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),3500);
+    // D-060 : une erreur (souvent technique et détaillée) reste affichée le temps d'être lue.
+    clearTimeout(window.__phToastT);
+    window.__phToastT=setTimeout(()=>t.classList.remove('show'),type==='error'?Math.min(15000,4000+String(msg).length*45):3500);
 }
 
 // Afficher une notification si accès refusé

@@ -1,0 +1,42 @@
+/* PORTFOLIOHUB — volet « Détail de la transaction » (D-060), même structure que le détail d'une offre d'emploi :
+   panneau latéral à droite, barre de titre sombre, faits en grille sobre. Couleurs : neutres + bleu de la marque. */
+.txv-ov{position:fixed;inset:0;z-index:1200;background:rgba(17,17,30,0);transition:background .2s}
+.txv-ov[hidden]{display:none}
+.txv-ov.open{background:rgba(17,17,30,.45)}
+.txv-dr{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);display:flex;flex-direction:column;background:#fff;color:#1f2430;
+  box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .16s cubic-bezier(.2,.8,.2,1);font-family:inherit}
+.txv-ov.open .txv-dr{transform:none}
+.txv-h{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px 0 20px;background:#1f2430;color:#fff;font-weight:600;font-size:.9rem;flex-shrink:0}
+.txv-h span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txv-x{width:32px;height:32px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:none;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.txv-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.txv-b{flex:1;overflow-y:auto;padding:22px 26px}
+.txv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 18px}
+.txv-montant{margin:0;font-size:1.6rem;font-weight:600;line-height:1.15;color:#1f2430}
+.txv-sous{margin:4px 0 0;font-size:.84rem;color:#6b7280}
+.txv-statut{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid #e5e7eb;color:#374151;background:#f9fafb}
+.txv-statut::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ca3af}
+.txv-statut.ok::before{background:#059669}.txv-statut.ko::before{background:#dc2626}.txv-statut.attente::before{background:#d97706}
+.txv-sub{margin:0 0 8px;font-size:.92rem;font-weight:600;color:#1f2430}
+.txv-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 0 18px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#e5e7eb}
+.txv-fact{background:#fff;padding:9px 12px;min-width:0;margin:0}
+.txv-fact dt{font-size:.74rem;color:#6b7280;margin:0 0 2px}
+.txv-fact dd{margin:0;font-size:.88rem;font-weight:500;color:#1f2430;overflow-wrap:anywhere}
+.txv-fact dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem}
+.txv-fact.long{grid-column:1/-1}
+.txv-f{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid #ececf2;flex-shrink:0}
+.txv-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.86rem;color:#1f2430;cursor:pointer}
+.txv-btn.primaire{background:#1f4fff;border-color:#1f4fff;color:#fff}
+.txv-btn:focus-visible{outline:2px solid #1f4fff;outline-offset:2px}
+tr[data-tx-idx],.m-card[data-tx-idx],[data-tx-idx].tx-carte{cursor:pointer}
+tr[data-tx-idx]:focus-visible,[data-tx-idx]:focus-visible{outline:2px solid #1f4fff;outline-offset:-2px}
+html[data-theme="dark"] .txv-dr{background:#11141b;color:#e5e7eb}
+html[data-theme="dark"] .txv-montant,html[data-theme="dark"] .txv-sub,html[data-theme="dark"] .txv-fact dd{color:#e5e7eb}
+html[data-theme="dark"] .txv-facts{border-color:#2a2f3a;background:#2a2f3a}
+html[data-theme="dark"] .txv-fact{background:#161a22}
+html[data-theme="dark"] .txv-statut{background:#161a22;border-color:#2a2f3a;color:#cbd5e1}
+html[data-theme="dark"] .txv-f{border-color:#2a2f3a}
+html[data-theme="dark"] .txv-btn{background:#161a22;border-color:#2a2f3a;color:#e5e7eb}
+html[data-theme="dark"] .txv-btn.primaire{background:#1f4fff;border-color:#1f4fff;color:#fff}
+@media (max-width:480px){.txv-facts{grid-template-columns:1fr}.txv-b{padding:18px}}
+@media (prefers-reduced-motion:reduce){.txv-ov,.txv-dr{transition:none}}
