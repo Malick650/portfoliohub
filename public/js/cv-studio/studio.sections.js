@@ -484,14 +484,34 @@ PHCvStudio.define('sections', function (Studio) {
       if (!list) { return; }
       U.$$('.cvs-break-row', list).forEach(function (r) { r.parentNode.removeChild(r); });
       var key = menuKey(g), items = U.$$('.dyn-item', list), n = items.length;
+      // Sauts de page visibles AUSSI quand la rubrique est repliée (21/12/2026, D-056) : mêmes lignes (flèches, corbeille),
+      // dans un bloc placé sous le titre, hors du contenu replié ; masqué quand la rubrique est ouverte (les lignes sont alors dans la liste).
+      var fold = g.breakBox;
+      if (!fold) {
+        fold = g.breakBox = U.el('div', { class: 'cvs-break-folded', role: 'group', 'aria-label': 'Sauts de page de cette rubrique' });
+        var after = g.sub && g.sub.parentNode === g.panel ? g.sub : g.header;
+        g.panel.insertBefore(fold, after.nextSibling);
+      }
+      while (fold.firstChild) { fold.removeChild(fold.firstChild); }
       Studio.secopts.breaks(key).forEach(function (idx) {
         if (idx > n) { return; }
         var row = Studio.secopts.breakRow(key, idx, n);
         if (idx < n) { list.insertBefore(row, items[idx]); } else { list.appendChild(row); }
+        var copy = Studio.secopts.breakRow(key, idx, n);
+        var where = idx < n ? entryName(items[idx]) : '';
+        copy.querySelector('.cvs-break-lbl').textContent = idx < n ? (where ? 'Saut de page avant « ' + where + ' »' : 'Saut de page avant l’entrée ' + (idx + 1)) : 'Saut de page après la dernière entrée';
+        fold.appendChild(copy);
       });
+      fold.hidden = !fold.firstChild;
     });
   }
   var redrawBreaks = U.debounce(decorateBreaks, 40);
+  /** Premier texte saisi d'une entrée (intitulé, diplôme…), raccourci : sert à dire où se trouve le saut quand la rubrique est repliée. */
+  function entryName(item) {
+    var f = item ? U.$$('input[type=text],input:not([type]),textarea', item).filter(function (i) { return i.value.trim(); })[0] : null;
+    var t = f ? f.value.trim() : '';
+    return t.length > 40 ? t.slice(0, 39) + '…' : t;
+  }
   Studio.bus.on('form:changed', redrawBreaks);
   Studio.bus.on('secopts:changed', redrawBreaks);
   Studio.bus.on('secopts:restored', function () { redrawBreaks(); built.forEach(syncTitle); });

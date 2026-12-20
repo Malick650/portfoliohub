@@ -1187,3 +1187,7 @@ html[data-theme="dark"] .cvs-headsize .cv-range{background:rgba(255,255,255,.16)
 /* saut de page désigné depuis l'aperçu (D-055) */
 .cvs-break-row.cvs-break-hit{animation:cvsBreakHit 1.6s ease}
 @keyframes cvsBreakHit{0%,40%{background:rgba(23,61,255,.14);box-shadow:0 0 0 2px rgba(23,61,255,.45)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
+/* sauts de page visibles quand la rubrique est repliée (D-056) */
+.cvs-break-folded{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px}
+.cvs-break-folded[hidden],.cvs-acc-open>.cvs-break-folded{display:none}
+.cvs-break-folded .cvs-break-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}

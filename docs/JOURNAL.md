@@ -19,6 +19,17 @@
 ```
 
 ---
+## 21/12/2026 — CV : sauts de page visibles sans déplier la rubrique
+
+- **Demande** : ne plus devoir déplier une rubrique du formulaire du CV pour voir (et gérer) ses sauts de page.
+- **Changements** : chaque rubrique à entrées reçoit, sous son titre et hors du contenu replié, un bloc `.cvs-break-folded` avec les mêmes lignes « Saut de page » (flèches, Supprimer), libellées « Saut de page avant « intitulé de l'entrée » » ou « après la dernière entrée ». Le bloc n'apparaît que lorsque la rubrique est repliée ; ouverte, les lignes restent à leur place dans la liste. Redessiné avec les lignes existantes (`decorateBreaks`).
+- **Fichiers** : `public/js/cv-studio/studio.sections.js`, `public/css/cv-studio.css`, `tests/cv-studio/corrections_pro.php`.
+- **Décisions** : D-056.
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 2007 réussis / 0 échoué, JS 10/10. Site local : saut ajouté dans « Expériences professionnelles » repliée, ligne visible sous le titre, « Supprimer » efficace sans déplier (CV de test remis comme avant).
+- **Documentation mise à jour** : DECISIONS (D-056), CV_STUDIO, JOURNAL.
+- **Reste à faire / points d'attention** : les sauts placés avant une rubrique (menu ⋮ « Saut de page avant ») ne sont pas concernés.
+
+---
 ## 21/12/2026 — En-tête du CV (taille, gras, italique) dans le formulaire, barre du haut du portfolio comme le CV, réseau social, notifications sobres, thème sombre
 
 - **Demande** : réglages de l'en-tête du CV introuvables, et ajouter gras / italique ; fenêtre « CV enregistré » illisible en sombre ; zone blanche de la page des offres en sombre ; éditeur du portfolio : plus de « Prévisualiser », flèches annuler / rétablir, bouton de traduction qui liste les langues sans traduire, liste des modèles qui se ferme après choix ; réseau social : photos absentes, compétences mal présentées, recherche fixe au défilement ; notifications (utilisateur et administrateur) sobres.
