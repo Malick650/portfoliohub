@@ -25,17 +25,22 @@ class MonerooWebhookController extends Controller
 
         $body = $request->getContent();
         $expected = hash_hmac('sha256', $body, $secret);
-        if (! hash_equals($expected, (string) $request->header('X-Moneroo-Signature'))) {
+        if (! hash_equals($expected, strtolower(trim((string) $request->header('X-Moneroo-Signature'))))) {
             return response('Signature invalide', 403);
         }
 
         $payload = json_decode($body, true);
         $id = is_array($payload) ? (string) ($payload['data']['id'] ?? $payload['id'] ?? '') : '';
-        if ($id !== '' && strlen($id) <= 200) {
+        $event = is_array($payload) ? (string) ($payload['event'] ?? '') : '';
+        // Seuls les événements de paiement nous concernent (les retraits « payout.* » ont leur propre suivi).
+        if ($event !== '' && ! str_starts_with($event, 'payment.')) {
+            return response('OK', 200);
+        }
+        if (preg_match('/^[A-Za-z0-9_\-]{1,191}$/', $id)) {
             try {
                 $payments->verifyFromWebhook($id);
             } catch (Throwable $e) {
-                Log::error('[webhook] ' . $e->getMessage());
+                Log::error('[webhook] Vérification impossible : ' . $e->getMessage());
 
                 return response('Erreur de traitement', 500); // Moneroo réessaiera
             }

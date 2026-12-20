@@ -173,10 +173,13 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
 
     Route::middleware('throttle:payments')->group(function () {
         Route::post('/utilisateur/paiement/init', [User\PaymentController::class, 'initSubscription']);
-        Route::post('/utilisateur/paiement/verify', [User\PaymentController::class, 'verifySubscription']);
         Route::post('/api/utilisateur/payer/init', [User\PaymentController::class, 'initPortfolio']);
-        Route::post('/api/utilisateur/payer/verify', [User\PaymentController::class, 'verifyPortfolio']);
         Route::post('/api/utilisateur/payer_cv/init', [User\PaymentController::class, 'initCv']);
+    });
+    // D-059 : vérifications du suivi séparées des lancements (le suivi seul dépasserait 10 requêtes par minute).
+    Route::middleware('throttle:payments-verify')->group(function () {
+        Route::post('/utilisateur/paiement/verify', [User\PaymentController::class, 'verifySubscription']);
+        Route::post('/api/utilisateur/payer/verify', [User\PaymentController::class, 'verifyPortfolio']);
         Route::post('/api/utilisateur/payer_cv/verify', [User\PaymentController::class, 'verifyCv']);
     });
 
@@ -202,6 +205,8 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::get('/utilisateur/paiement', [User\PaymentPagesController::class, 'subscription']);
     Route::post('/utilisateur/paiement', [User\PaymentPagesController::class, 'activateFree']);
     Route::get('/utilisateur/paiement/retour', [User\PaymentPagesController::class, 'subscription'])->name('subscription.retour');
+    // D-059 : adresse de retour donnée à Moneroo (fenêtre d'ordinateur ou onglet de téléphone) ; ne décide jamais du statut.
+    Route::get('/utilisateur/paiement/fin/{mode}', [User\PaymentPagesController::class, 'fin'])->where('mode', 'fenetre|onglet')->name('paiement.fin');
     Route::get('/utilisateur/paiement/{id}', [User\PaymentPagesController::class, 'subscription'])->whereNumber('id');
     Route::get('/utilisateur/payer/{slug}', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer');
     Route::get('/utilisateur/payer/{slug}/retour', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer.retour');
@@ -234,4 +239,7 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
 });
 
 // ── Administration (portée depuis l'ancien site) ───────────────────────────────────────────────
+// D-059 : administration en direct des paiements (empreinte seulement), réservée au droit « historique des paiements ».
+Route::get('/api/admin/paiements/version', [\App\Http\Controllers\Admin\PaiementsLiveController::class, 'version'])
+    ->middleware(['auth', 'admin', 'can.admin:payment-history', 'throttle:120,1']);
 require __DIR__ . '/admin_legacy.php';

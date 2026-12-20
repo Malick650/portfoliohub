@@ -11,7 +11,11 @@ use App\Models\PaiementPortfolio;
 use App\Models\Portfolio;
 use App\Models\User;
 use App\Services\Billing\PlanService;
+use App\Support\Paiement\RetourPaiement;
 use App\Support\SecretVault;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -32,13 +36,24 @@ class PaymentService
 {
     public const KINDS = ['abonnement', 'portfolio', 'cv'];
 
+    /** Attente maximale (secondes) du verrou d'un lancement de paiement déjà en préparation. */
+    public int $attenteVerrou = 8;
+
     public function __construct(private PlanService $plans)
     {
     }
 
     // ───────────────────────────── Initialisation ─────────────────────────────
 
-    public function initSubscription(User $user, int $planId): array
+    /**
+     * Lance (ou REPREND) le paiement d'un abonnement — D-059.
+     * Un verrou par compte et par élément empêche deux paiements simultanés (double clic, deux onglets) ;
+     * un paiement récent encore ouvert chez Moneroo est repris (même lien) au lieu d'en créer un second.
+     *
+     * @param  string|null  $retour  page d'origine du client (validée : adresse interne seulement)
+     * @param  bool  $fenetre  paiement dans une fenêtre séparée (ordinateur) ; sinon dans le même onglet (téléphone)
+     */
+    public function initSubscription(User $user, int $planId, ?string $retour = null, bool $fenetre = false): array
     {
         $plan = Abonnement::find($planId);
         if (! $plan) {
@@ -48,31 +63,44 @@ class PaymentService
             return $this->fail("Ce plan est gratuit : aucun paiement n'est nécessaire.");
         }
 
-        [$moyen, $key, $err] = $this->activeMethod();
-        if ($err) {
-            return $this->fail($err);
-        }
+        return $this->verrouille("abonnement:{$user->id}:{$plan->id}", function () use ($user, $plan, $retour, $fenetre) {
+            [$moyen, $key, $err] = $this->activeMethod();
+            if ($err) {
+                return $this->fail($err);
+            }
+            $devise = $plan->devise ?: 'XOF';
+            $retour = RetourPaiement::valider($retour);
 
-        [$first, $last] = $this->names($user);
-        $created = $this->client($key)->initialize([
-            'amount' => (int) $plan->prix, 'currency' => $plan->devise ?: 'XOF',
-            'description' => 'Abonnement ' . $plan->nom,
-            'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
-            'return_url' => url('/utilisateur/paiement/retour?plan_id=' . $plan->id),
-            'metadata' => ['plan_id' => (string) $plan->id, 'user_id' => (string) $user->id],
-        ]);
+            $repris = $this->reprendre('abonnement', $user, PaiementAbonnement::where(['user_id' => $user->id, 'abonnement_id' => $plan->id, 'statut' => 'en_attente']),
+                (float) $plan->prix, $devise, $moyen, $retour);
+            if ($repris !== null) {
+                return $repris;
+            }
 
-        PaiementAbonnement::create([
-            'user_id' => $user->id, 'prenom' => mb_substr($first, 0, 30), 'nom' => mb_substr($last, 0, 30),
-            'abonnement_id' => $plan->id, 'moyen_paiement_id' => $moyen->id, 'reference' => $created['id'],
-            'montant' => $plan->prix, 'devise' => $plan->devise ?: 'XOF', 'mode' => $moyen->mode, 'statut' => 'en_attente',
-        ]);
+            [$first, $last] = $this->names($user);
+            $created = $this->client($key)->initialize([
+                'amount' => (int) $plan->prix, 'currency' => $devise,
+                'description' => 'Abonnement ' . $plan->nom,
+                'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
+                'return_url' => $this->urlFin($fenetre),
+                'metadata' => ['plan_id' => (string) $plan->id, 'user_id' => (string) $user->id],
+            ]);
 
-        return ['success' => true, 'checkout_url' => $created['checkout_url'], 'transaction_ref' => $created['id']];
+            PaiementAbonnement::create($this->colonnesExistantes('paiements', [
+                'user_id' => $user->id, 'prenom' => mb_substr($first, 0, 30), 'nom' => mb_substr($last, 0, 30),
+                'abonnement_id' => $plan->id, 'moyen_paiement_id' => $moyen->id, 'reference' => $created['id'],
+                'montant' => $plan->prix, 'devise' => $devise, 'mode' => $moyen->mode, 'statut' => 'en_attente',
+                'moneroo_id' => $created['id'], 'moneroo_statut' => 'initiated', 'initie_le' => now(),
+                'checkout_url' => $created['checkout_url'], 'retour_url' => $retour,
+            ]));
+            Log::info('[paiement] Paiement lancé', ['kind' => 'abonnement', 'user' => $user->id]);
+
+            return ['success' => true, 'checkout_url' => $created['checkout_url'], 'transaction_ref' => $created['id'], 'reprise' => false];
+        });
     }
 
     /** Paiement pour publier un portfolio / un CV (ou débloquer des modifications) — utilisateurs sans abonnement payant. */
-    public function initItem(User $user, string $kind, int $itemId, string $slug, string $ip): array
+    public function initItem(User $user, string $kind, int $itemId, string $slug, string $ip, ?string $retour = null, bool $fenetre = false): array
     {
         $isCv = $kind === 'cv';
         $item = $isCv ? Cv::where(['id' => $itemId, 'slug' => $slug])->first() : Portfolio::where(['id' => $itemId, 'slug' => $slug])->first();
@@ -80,6 +108,12 @@ class PaymentService
             return $this->fail($isCv ? 'CV introuvable.' : 'Portfolio introuvable.');
         }
 
+        return $this->verrouille("{$kind}:{$user->id}:{$itemId}", fn () => $this->initItemVerrouille($user, $kind, $item, $itemId, $slug, $ip, $retour, $fenetre));
+    }
+
+    private function initItemVerrouille(User $user, string $kind, Model $item, int $itemId, string $slug, string $ip, ?string $retour, bool $fenetre): array
+    {
+        $isCv = $kind === 'cv';
         $plan = $this->plans->forUser($user);
         $isOwner = (int) $item->user_id === $user->id;
         $collab = null;
@@ -129,14 +163,20 @@ class PaymentService
         if ($err) {
             return $this->fail($err);
         }
-        [$first, $last] = $this->names($user);
-        $retour = url(($isCv ? '/utilisateur/payer_cv/' : '/utilisateur/payer/') . $slug . '/retour');
+        $retour = RetourPaiement::valider($retour);
+        $model = $isCv ? PaiementCv::class : PaiementPortfolio::class;
+        $repris = $this->reprendre($kind, $user, $model::where(['user_id' => $user->id, ($isCv ? 'cv_id' : 'portfolio_id') => $itemId, 'statut' => 'pending'])
+            ->where(fn ($q) => $isOwner ? $q->whereNull('collab_user_id') : $q->where('collab_user_id', $user->id)), (float) $amount, (string) $currency, $moyen, $retour);
+        if ($repris !== null) {
+            return $repris;
+        }
 
+        [$first, $last] = $this->names($user);
         $created = $this->client($key)->initialize([
             'amount' => (int) $amount, 'currency' => $currency,
             'description' => ($isCv ? 'Publication CV ' : 'Publication portfolio ') . $slug,
             'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
-            'return_url' => $retour,
+            'return_url' => $this->urlFin($fenetre),
             'metadata' => [($isCv ? 'cv_id' : 'portfolio_id') => (string) $itemId, 'user_id' => (string) $user->id],
         ]);
 
@@ -145,56 +185,179 @@ class PaymentService
             ($isCv ? 'cv_id' : 'portfolio_id') => $itemId, ($isCv ? 'cv_slug' : 'portfolio_slug') => $slug,
             'montant' => $amount, 'devise' => $currency, 'mode' => $moyen->mode,
             'moneroo_payment_id' => $created['id'], 'checkout_url' => $created['checkout_url'], 'statut' => 'pending',
-            'metadata' => json_encode($created['raw']), 'ip_payeur' => $ip, 'reference' => $created['id'],
+            'metadata' => json_encode(['id' => $created['id']]), 'ip_payeur' => $ip, 'reference' => $created['id'],
+            'moneroo_id' => $created['id'], 'moneroo_statut' => 'initiated', 'initie_le' => now(), 'retour_url' => $retour,
         ];
-        $isCv ? PaiementCv::create($row) : PaiementPortfolio::create($row);
+        $model::create($this->colonnesExistantes($isCv ? 'paiement_cv' : 'paiement', $row));
+        Log::info('[paiement] Paiement lancé', ['kind' => $kind, 'user' => $user->id]);
 
-        return ['success' => true, 'checkout_url' => $created['checkout_url'], 'transaction_ref' => $created['id']];
+        return ['success' => true, 'checkout_url' => $created['checkout_url'], 'transaction_ref' => $created['id'], 'reprise' => false];
+    }
+
+    /**
+     * Reprise d'un paiement encore ouvert (fenêtre fermée par la croix, onglet rechargé, second clic) : le dernier paiement
+     * en attente du même compte, pour le même élément, le même montant, la même devise et le même mode, créé il y a moins
+     * de 30 minutes, est relu chez Moneroo. Encore « initié » ou « en cours » → même lien ; réussi → appliqué tout de suite ;
+     * échoué ou annulé → enregistré comme tel, et un nouveau paiement sera créé. @return array|null null = créer un nouveau paiement
+     */
+    private function reprendre(string $kind, User $user, $query, float $montant, string $devise, MoyenPaiement $moyen, ?string $retour): ?array
+    {
+        $p = $query->where('mode', $moyen->mode)->where('created_at', '>=', now()->subMinutes(30))->orderByDesc('id')->first();
+        if (! $p || (int) round((float) $p->montant) !== (int) round($montant) || strtoupper((string) $p->devise) !== strtoupper($devise)) {
+            return null;
+        }
+        $ref = (string) ($p->moneroo_payment_id ?? $p->reference ?? '');
+        $lien = (string) ($p->checkout_url ?? '');
+        if ($ref === '') {
+            return null;
+        }
+        $r = $this->verify($kind, $ref, $user->id);   // lecture serveur chez Moneroo + effets éventuels (une seule fois)
+        $statut = $r['payment_status'] ?? '';
+        if ($statut === 'success') {
+            return ['success' => true, 'payment_status' => 'success', 'deja_paye' => true, 'transaction_ref' => $ref, 'retour_url' => $this->retourDe($kind, $p->fresh() ?? $p)];
+        }
+        if ($statut !== 'pending' || ! $this->lienMoneroo($lien)) {
+            return null;
+        }
+        if ($retour !== null && ($p->retour_url ?? null) !== $retour && array_key_exists('retour_url', $p->getAttributes())) {
+            $p->forceFill(['retour_url' => $retour])->save();
+        }
+        Log::info('[paiement] Paiement repris', ['kind' => $kind, 'payment' => $p->id]);
+
+        return ['success' => true, 'checkout_url' => $lien, 'transaction_ref' => $ref, 'reprise' => true];
+    }
+
+    /** Lien de paiement acceptable pour une reprise : https, sur un domaine Moneroo. */
+    private function lienMoneroo(string $url): bool
+    {
+        $h = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return str_starts_with($url, 'https://') && ($h === 'moneroo.io' || str_ends_with($h, '.moneroo.io'));
+    }
+
+    /** Adresse de retour donnée à Moneroo : page légère qui prévient la page de départ (fenêtre) ou y renvoie (onglet). */
+    private function urlFin(bool $fenetre): string
+    {
+        return url('/utilisateur/paiement/fin/' . ($fenetre ? 'fenetre' : 'onglet'));
+    }
+
+    /** Page où renvoyer le client après le paiement : sa page d'origine enregistrée, sinon une page par défaut. */
+    public function retourDe(string $kind, Model $p): string
+    {
+        $r = RetourPaiement::valider($p->retour_url ?? null);
+
+        return $r ?? RetourPaiement::parDefaut($kind, $kind === 'cv' ? (int) $p->cv_id : ($kind === 'portfolio' ? (int) $p->portfolio_id : null));
+    }
+
+    /** Exécute $fn sous un verrou court (un seul lancement à la fois par compte et par élément). */
+    private function verrouille(string $cle, callable $fn): array
+    {
+        $lock = Cache::lock('ph-paiement:' . $cle, 30);
+        try {
+            $lock->block($this->attenteVerrou);
+        } catch (LockTimeoutException) {
+            return $this->fail('Un paiement est déjà en cours de préparation. Patientez quelques secondes.');
+        }
+        try {
+            return $fn();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function colonnesExistantes(string $table, array $row): array
+    {
+        static $cols = [];
+        $cols[$table] ??= array_flip(Schema::getColumnListing($table));
+
+        return array_intersect_key($row, $cols[$table]);
     }
 
     // ───────────────────────────── Vérification ─────────────────────────────
 
     /**
-     * @param  int|null  $onlyUserId  restreint au propriétaire du paiement (appel navigateur) ; null pour le webhook.
+     * Vérification SERVEUR auprès de Moneroo (retour du client, webhook signé, relance planifiée) — D-059.
+     * Le navigateur ne fournit que la référence : montant, devise, statut et moyen viennent toujours de Moneroo.
+     * À chaque vérification, ce que Moneroo a réellement encaissé est enregistré (montant payé, frais, moyen, numéro masqué…).
+     *
+     * @param  int|null  $onlyUserId  restreint au propriétaire du paiement (appel navigateur) ; null pour le webhook / la relance.
      * @return array{success:bool,payment_status?:string,message?:string,plan_end_date?:string}
      */
     public function verify(string $kind, string $reference, ?int $onlyUserId = null): array
+    {
+        $r = $this->verifier($kind, $reference, $onlyUserId);
+        // Appel du navigateur (propriétaire) : étape Moneroo pour l'affichage en direct et page où revenir après le paiement.
+        if ($onlyUserId !== null && ($r['success'] ?? false)) {
+            $p = $this->find($kind, $reference, $onlyUserId);
+            if ($p) {
+                $r['etape'] = (string) ($p->moneroo_statut ?? '');
+                $r['retour_url'] = $this->retourDe($kind, $p);
+            }
+        }
+
+        return $r;
+    }
+
+    private function verifier(string $kind, string $reference, ?int $onlyUserId): array
     {
         $payment = $this->find($kind, $reference, $onlyUserId);
         if (! $payment) {
             return $this->fail('Transaction introuvable.');
         }
-        if ($this->isSuccess($payment)) {
+        $dejaReussi = $this->isSuccess($payment);
+        if ($dejaReussi && $payment->verifie_le !== null && $payment->moneroo_statut === 'success') {
             return ['success' => true, 'payment_status' => 'success'];
         }
-        if ($this->isFailed($payment)) {
+        if ($this->isFailed($payment) && $payment->verifie_le !== null) {
             return ['success' => true, 'payment_status' => 'failed', 'message' => 'Ce paiement a déjà été marqué comme échoué.'];
         }
 
-        $moyen = MoyenPaiement::find($payment->moyen_paiement_id ?? null) ?? MoyenPaiement::where('active', 1)->first();
-        $key = $moyen ? SecretVault::decrypt($payment->mode === 'Live' ? $moyen->cle_live : $moyen->cle_sandbox) : null;
-        if (! $key) {
-            throw new RuntimeException('Clé API introuvable pour la vérification.');
+        // Suivi du navigateur (toutes les 3 s au plus) : une lecture Moneroo de moins de 3 s suffit. Le webhook et la relance
+        // ($onlyUserId null) interrogent toujours Moneroo.
+        if ($onlyUserId !== null && $payment->verifie_le !== null && ! $dejaReussi
+            && now()->diffInSeconds(\Illuminate\Support\Carbon::parse($payment->verifie_le), true) < 3) {
+            return ['success' => true, 'payment_status' => 'pending', 'message' => 'Paiement en attente de confirmation.'];
         }
 
-        $result = $this->client($key)->verify((string) ($payment->moneroo_payment_id ?? $payment->reference));
-        $status = $result['status'];
+        $lecture = $this->lire($payment);
+        $status = $lecture->statut();
+
+        // Paiement déjà appliqué (ancien enregistrement sans détails) : on complète seulement les informations réelles.
+        if ($dejaReussi) {
+            $this->enregistrer($payment, $lecture, true);
+
+            return ['success' => true, 'payment_status' => 'success'];
+        }
+        if ($this->isFailed($payment)) {
+            $this->enregistrer($payment, $lecture, true);
+
+            return ['success' => true, 'payment_status' => 'failed', 'message' => 'Ce paiement a déjà été marqué comme échoué.'];
+        }
 
         if ($status === 'success') {
-            if (! $this->amountMatches($payment, $result['data'])) {
-                Log::critical('[paiement] Montant/devise incohérent', ['kind' => $kind, 'payment' => $payment->id]);
-                $this->markFailed($kind, $payment, $result['data'], 'failed');
+            $refus = $this->controler($kind, $payment, $lecture);
+            if ($refus !== null) {
+                Log::critical('[paiement] Paiement refusé : ' . $refus, ['kind' => $kind, 'payment' => $payment->id]);
+                $this->markFailed($kind, $payment, $lecture, 'failed', 'Refusé par le site : ' . $refus);
 
-                return ['success' => true, 'payment_status' => 'failed', 'message' => 'Montant non conforme : paiement refusé.'];
+                return ['success' => true, 'payment_status' => 'failed', 'message' => 'Paiement non conforme : il n\'a pas été pris en compte. Contactez le support.'];
             }
 
-            return $this->apply($kind, $payment, $result['data']);
+            return $this->apply($kind, $payment, $lecture);
         }
-        if (in_array($status, ['pending', 'initiated', 'processing'], true)) {
+        if (in_array($status, ['pending', 'initiated'], true)) {
+            $this->enregistrer($payment, $lecture);
+
+            return ['success' => true, 'payment_status' => 'pending'];
+        }
+        if ($status === 'inconnu') {
+            Log::warning('[paiement] Statut Moneroo inattendu', ['kind' => $kind, 'payment' => $payment->id]);
+            $this->enregistrer($payment, $lecture);
+
             return ['success' => true, 'payment_status' => 'pending'];
         }
 
-        $this->markFailed($kind, $payment, $result['data'], $status === 'cancelled' ? 'cancelled' : 'failed');
+        $this->markFailed($kind, $payment, $lecture, $status === 'cancelled' ? 'cancelled' : 'failed');
 
         return ['success' => true, 'payment_status' => 'failed'];
     }
@@ -209,29 +372,117 @@ class PaymentService
                 return;
             }
         }
+        Log::info('[webhook] Paiement inconnu du site (ignoré).');
+    }
+
+    /**
+     * Relance planifiée (recommandée par Moneroo) : re-vérifie les paiements restés en attente depuis moins de $heures,
+     * par le même chemin sécurisé que le webhook. @return array{verifies:int,reussis:int,echoues:int,erreurs:int}
+     */
+    public function relancerEnAttente(int $heures = 48, int $max = 50): array
+    {
+        $bilan = ['verifies' => 0, 'reussis' => 0, 'echoues' => 0, 'erreurs' => 0];
+        $depuis = now()->subHours(max(1, $heures));
+        $sources = [
+            'abonnement' => [PaiementAbonnement::class, ['en_attente']],
+            'portfolio' => [PaiementPortfolio::class, ['pending']],
+            'cv' => [PaiementCv::class, ['pending']],
+        ];
+        foreach ($sources as $kind => [$model, $statuts]) {
+            $lignes = $model::query()->whereIn('statut', $statuts)->where('created_at', '>=', $depuis)
+                ->where('created_at', '<=', now()->subMinutes(2))->orderBy('id')->limit($max)->get();
+            foreach ($lignes as $p) {
+                $ref = (string) ($p->moneroo_payment_id ?? $p->reference ?? '');
+                if ($ref === '') {
+                    continue;
+                }
+                try {
+                    $r = $this->verify($kind, $ref, null);
+                    $bilan['verifies']++;
+                    $s = $r['payment_status'] ?? '';
+                    $s === 'success' ? $bilan['reussis']++ : ($s === 'failed' ? $bilan['echoues']++ : null);
+                } catch (\Throwable $e) {
+                    $bilan['erreurs']++;
+                    Log::warning('[paiement] Relance impossible : ' . $e->getMessage(), ['kind' => $kind, 'payment' => $p->id]);
+                }
+            }
+        }
+
+        return $bilan;
+    }
+
+    /** Lecture en lecture seule auprès de Moneroo, avec la clé du moyen ET du mode enregistrés avec le paiement. */
+    public function lire(Model $payment): MonerooPaiement
+    {
+        $moyen = MoyenPaiement::find($payment->moyen_paiement_id ?? null) ?? MoyenPaiement::where('active', 1)->orderBy('id')->first();
+        $key = $moyen ? SecretVault::decrypt($payment->mode === 'Live' ? $moyen->cle_live : $moyen->cle_sandbox) : null;
+        if (! $key) {
+            throw new RuntimeException('Clé API introuvable pour la vérification.');
+        }
+        $ref = (string) ($payment->moneroo_payment_id ?? $payment->reference);
+        $lecture = MonerooPaiement::depuis($this->client($key)->verify($ref)['data']);
+        if ($lecture->id() !== '' && $lecture->id() !== $ref) {
+            throw new RuntimeException('Moneroo a renvoyé une autre transaction que celle demandée.');
+        }
+
+        return $lecture;
     }
 
     // ───────────────────────────── Effets ─────────────────────────────
 
-    private function apply(string $kind, Model $payment, array $data): array
+    /**
+     * Contrôles avant toute activation : montant demandé = montant enregistré, devise identique (obligatoire),
+     * environnement Moneroo cohérent avec le mode enregistré, métadonnées envoyées à l'initialisation inchangées.
+     * @return string|null motif du refus, null si conforme
+     */
+    private function controler(string $kind, Model $payment, MonerooPaiement $l): ?string
     {
-        return DB::transaction(function () use ($kind, $payment, $data) {
+        $montant = $l->montant();
+        if ($montant === null || (int) round($montant) !== (int) round((float) $payment->montant)) {
+            return 'montant différent de celui attendu';
+        }
+        if ($l->devise() === null || $l->devise() !== strtoupper((string) ($payment->devise ?: 'XOF'))) {
+            return 'devise différente de celle attendue';
+        }
+        $env = $l->environnement();
+        if ($env !== null && ($payment->mode === 'Live') !== ($env === 'live')) {
+            return 'environnement Moneroo différent du mode enregistré';
+        }
+        $uid = $l->metadonnee('user_id');
+        if ($uid !== null && (int) $uid !== (int) $payment->user_id) {
+            return 'paiement fait pour un autre compte';
+        }
+        $champ = match ($kind) { 'abonnement' => ['plan_id', 'abonnement_id'], 'cv' => ['cv_id', 'cv_id'], default => ['portfolio_id', 'portfolio_id'] };
+        $meta = $l->metadonnee($champ[0]);
+        if ($meta !== null && (int) $meta !== (int) $payment->{$champ[1]}) {
+            return 'élément payé différent de celui enregistré';
+        }
+
+        return null;
+    }
+
+    private function apply(string $kind, Model $payment, MonerooPaiement $lecture): array
+    {
+        return DB::transaction(function () use ($kind, $payment, $lecture) {
             $locked = $payment::query()->lockForUpdate()->find($payment->id);
             if ($this->isSuccess($locked)) {
-                return ['success' => true, 'payment_status' => 'success']; // déjà appliqué (webhook + navigateur)
+                $this->enregistrer($locked, $lecture, true);
+
+                return ['success' => true, 'payment_status' => 'success']; // déjà appliqué (webhook + navigateur) : aucun second effet
             }
 
             $out = ['success' => true, 'payment_status' => 'success'];
+            $details = $this->details($locked, $lecture) + ['paye_le' => now()];
 
             if ($kind === 'abonnement') {
                 $plan = Abonnement::findOrFail($locked->abonnement_id); // le plan vient du paiement enregistré
                 $end = now()->addDays(max(1, (int) ($plan->duree_jours ?: 30)));
-                $locked->forceFill(['statut' => 'succes', 'date_paiement' => now(), 'metadata' => json_encode($data)])->save();
+                $locked->forceFill(['statut' => 'succes', 'date_paiement' => now()] + $details)->save();
                 User::whereKey($locked->user_id)->update(['plan' => $plan->id, 'plan_end_date' => $end]);
                 $out['plan_end_date'] = $end->toDateTimeString();
             } else {
                 $isCv = $kind === 'cv';
-                $locked->forceFill(['statut' => 'success', 'metadata' => json_encode($data)])->save();
+                $locked->forceFill(['statut' => 'success'] + $details)->save();
                 if ($locked->collab_user_id) {
                     DB::table('collaborateurs')->where(['item_type' => $kind, 'item_id' => $isCv ? $locked->cv_id : $locked->portfolio_id, 'user_id' => $locked->collab_user_id])
                         ->update(['nb_modifications' => 0]);
@@ -244,20 +495,55 @@ class PaymentService
             }
 
             DB::table('admin_payment_notifications')->insert([
-                'type' => $kind, 'user_id' => $locked->user_id, 'montant' => $locked->montant,
-                'devise' => $locked->devise ?: 'XOF', 'reference' => (string) ($locked->reference ?? ''), 'is_read' => 0, 'created_at' => now(),
+                'type' => $kind, 'user_id' => $locked->user_id, 'montant' => $locked->montant_paye ?? $locked->montant,
+                'devise' => $locked->devise_payee ?: ($locked->devise ?: 'XOF'), 'reference' => (string) ($locked->reference ?? ''), 'is_read' => 0, 'created_at' => now(),
             ]);
+            Log::info('[paiement] Paiement appliqué', ['kind' => $kind, 'payment' => $locked->id, 'moyen' => $lecture->moyenCode()]);
 
             return $out;
         });
     }
 
-    private function markFailed(string $kind, Model $payment, array $data, string $status): void
+    private function markFailed(string $kind, Model $payment, MonerooPaiement $lecture, string $status, ?string $motif = null): void
     {
-        $payment->forceFill([
-            'statut' => $kind === 'abonnement' ? 'echec' : $status,
-            'metadata' => json_encode($data),
-        ])->save();
+        DB::transaction(function () use ($kind, $payment, $lecture, $status, $motif) {
+            $locked = $payment::query()->lockForUpdate()->find($payment->id);
+            if ($this->isSuccess($locked)) {
+                return; // jamais rétrograder un paiement déjà appliqué
+            }
+            $cols = ['statut' => $kind === 'abonnement' ? 'echec' : $status] + $this->details($locked, $lecture);
+            if ($motif !== null) {
+                $cols['motif_echec'] = mb_substr($motif, 0, 255);
+            }
+            $locked->forceFill($cols)->save();
+        });
+    }
+
+    /**
+     * Enregistre les informations réelles sans toucher au statut ni aux effets.
+     * $garderMetadata : paiement déjà traité (ancien enregistrement) → sa colonne metadata existante n'est pas réécrite.
+     */
+    private function enregistrer(Model $payment, MonerooPaiement $lecture, bool $garderMetadata = false): void
+    {
+        $cols = $this->details($payment, $lecture);
+        if ($garderMetadata) {
+            unset($cols['metadata']);
+        }
+        if ($lecture->statut() === 'success' && $payment->paye_le === null && $this->isSuccess($payment)) {
+            $cols['paye_le'] = $payment->date_paiement ?? $payment->updated_at ?? now();
+        }
+        $payment->forceFill($cols)->save();
+    }
+
+    private function details(Model $payment, MonerooPaiement $lecture): array
+    {
+        $cols = $lecture->colonnes() + ['verifie_le' => now(), 'metadata' => json_encode($lecture->resume(), JSON_UNESCAPED_UNICODE)];
+        static $colonnes = [];
+        $table = $payment->getTable();
+        $colonnes[$table] ??= array_flip(\Illuminate\Support\Facades\Schema::getColumnListing($table));
+
+        // Colonnes absentes (migration pas encore passée) : on n'écrit que celles qui existent, le paiement reste traité.
+        return array_intersect_key($cols, $colonnes[$table]);
     }
 
     // ───────────────────────────── Utilitaires ─────────────────────────────
@@ -286,16 +572,6 @@ class PaymentService
     private function isFailed(Model $p): bool
     {
         return in_array($p->statut, ['failed', 'cancelled', 'echec', 'expire', 'invalidated'], true);
-    }
-
-    private function amountMatches(Model $payment, array $data): bool
-    {
-        if (isset($data['amount']) && (int) round((float) $data['amount']) !== (int) round((float) $payment->montant)) {
-            return false;
-        }
-        $cur = $data['currency']['code'] ?? ($data['currency'] ?? null);
-
-        return ! is_string($cur) || $cur === '' || strtoupper($cur) === strtoupper((string) $payment->devise);
     }
 
     /** @return array{0:?MoyenPaiement,1:?string,2:?string} */

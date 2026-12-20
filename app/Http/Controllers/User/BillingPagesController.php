@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\User\Concerns\BuildsShell;
+use App\Support\Paiement\PaiementAffichage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -61,18 +62,20 @@ class BillingPagesController extends Controller
             ->orderByDesc('p.created_at')->limit(200)
             ->get(['p.id', 'p.reference', 'p.montant', DB::raw("COALESCE(p.devise,'XOF') AS devise"), 'p.statut', 'p.created_at',
                 DB::raw("'Portfolio' AS type_label"), DB::raw("COALESCE(po.slug, p.portfolio_slug) AS item_nom"),
-                'p.moneroo_payment_id as payment_gateway_id', 'p.ip_payeur', DB::raw("'paiement' AS _table")]);
+                'p.moneroo_payment_id as payment_gateway_id', 'p.ip_payeur', DB::raw("'paiement' AS _table"), DB::raw(PaiementAffichage::select('paiement'))]);
         $cv = DB::table('paiement_cv as p')->where('p.user_id', $uid)->orderByDesc('p.created_at')->limit(200)
             ->get(['p.id', 'p.reference', 'p.montant', DB::raw("COALESCE(p.devise,'XOF') AS devise"), 'p.statut', 'p.created_at',
                 DB::raw("'CV' AS type_label"), DB::raw("COALESCE(p.cv_slug,'') AS item_nom"),
-                'p.moneroo_payment_id as payment_gateway_id', DB::raw('NULL AS ip_payeur'), DB::raw("'paiement_cv' AS _table")]);
+                'p.moneroo_payment_id as payment_gateway_id', DB::raw('NULL AS ip_payeur'), DB::raw("'paiement_cv' AS _table"), DB::raw(PaiementAffichage::select('paiement_cv'))]);
         $ab = DB::table('paiements as p')->leftJoin('abonnements as a', 'a.id', '=', 'p.abonnement_id')->where('p.user_id', $uid)
             ->orderByDesc('p.created_at')->limit(200)
             ->get(['p.id', 'p.reference', 'p.montant', DB::raw("COALESCE(p.devise,'XOF') AS devise"), 'p.statut',
                 DB::raw('COALESCE(p.date_paiement, p.created_at) AS created_at'), DB::raw("'Abonnement' AS type_label"),
-                DB::raw("COALESCE(a.nom,'') AS item_nom"), DB::raw('NULL AS payment_gateway_id'), DB::raw('NULL AS ip_payeur'), DB::raw("'paiements' AS _table")]);
+                DB::raw("COALESCE(a.nom,'') AS item_nom"), 'p.reference as payment_gateway_id', DB::raw('NULL AS ip_payeur'), DB::raw("'paiements' AS _table"),
+                DB::raw(PaiementAffichage::select('paiements'))]);
 
-        $all = collect([$pf, $cv, $ab])->flatten(1)->map(fn ($r) => (array) $r)
+        // D-059 : montant réellement payé (frais compris), moyen réel et numéro masqué quand Moneroo a été interrogé.
+        $all = collect([$pf, $cv, $ab])->flatten(1)->map(fn ($r) => PaiementAffichage::completer((array) $r))
             ->sortByDesc(fn ($t) => strtotime((string) $t['created_at']))->take(300)->values()->all();
 
         $nbSucces = $nbAttente = $nbEchec = 0;
@@ -86,7 +89,7 @@ class BillingPagesController extends Controller
             };
             if ($tx['statut'] === 'success') {
                 $nbSucces++;
-                $totalEncaisse += (float) $tx['montant'];
+                $totalEncaisse += (float) $tx['montant_affiche'];
             } elseif ($tx['statut'] === 'pending') {
                 $nbAttente++;
             } else {
@@ -104,7 +107,7 @@ class BillingPagesController extends Controller
             'idx' => $t['_idx'], 'id' => $t['id'], 'reference' => $t['reference'], 'montant' => $t['montant'] ?? 0,
             'devise' => $t['devise'] ?? 'XOF', 'statut' => $t['statut'], 'type_label' => $t['type_label'], 'item_nom' => $t['item_nom'],
             'date_fmt' => $t['date_fmt'], 'payment_gateway_id' => $t['payment_gateway_id'], 'ip_payeur' => $t['ip_payeur'], '_table' => $t['_table'] ?? '',
-        ], $all), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]';
+        ] + PaiementAffichage::json($t), $all), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]';
 
         return response()->view('user.transactions', $shell + [
             'user_initials' => $shell['initials'],

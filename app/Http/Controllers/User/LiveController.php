@@ -44,10 +44,11 @@ class LiveController extends Controller
                     ]));
                     break;
                 case 'transactions':
+                    // D-059 : updated_at inclus → chaque étape enregistrée (initié, en cours, moyen réel connu, réussi) rafraîchit l'historique.
                     $out['v']['transactions'] = md5(json_encode([
-                        DB::table('paiement')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut'])->all(),
-                        DB::table('paiement_cv')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut'])->all(),
-                        DB::table('paiements')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut'])->all(),
+                        DB::table('paiement')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut', 'updated_at'])->all(),
+                        DB::table('paiement_cv')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut', 'updated_at'])->all(),
+                        DB::table('paiements')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut', 'updated_at'])->all(),
                     ]));
                     break;
                 case 'portfolios':
