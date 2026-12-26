@@ -45,12 +45,12 @@ $demoLienPf = BASE_PATH . '/utilisateur/portfolios?nouveau=1';
 $demoLienLettre = BASE_PATH . '/utilisateur/lettres';
 
 // ── Témoignages ─────────────────────────────────────────────
+// Trois avis (26/12/2026), présentés comme sur les sites marchands : personne, étoiles, titre, texte.
+// « note » = note réelle donnée par la personne, de 1 à 5 ; null = inconnue, les étoiles ne s'affichent pas. Ne jamais inventer une note.
 $testimonials = [
-    ['text' => (defined('APP_NAME') ? APP_NAME : 'PortfolioHub') . ' a transformé ma recherche d\'emploi. En une semaine j\'avais déjà 3 entretiens grâce à mon nouveau portfolio.', 'name' => 'Amara Diallo',    'role' => 'Designer UI/UX · Freelance',    'avatar' => 'AD', 'color' => '#173dff'],
-    ['text' => 'Enfin un outil qui ne nécessite aucune compétence en code. Mon portfolio est propre, moderne et les recruteurs adorent.',    'name' => 'Lucas Moreau',    'role' => 'Développeur Full-Stack',        'avatar' => 'LM', 'color' => '#2563EB'],
-    ['text' => 'Les analytics sont incroyables. Je sais exactement quel projet intéresse le plus mes visiteurs. Un game-changer absolu.',    'name' => 'Sofia Reyes',     'role' => 'Photographe Professionnelle',   'avatar' => 'SR', 'color' => '#059669'],
-    ['text' => 'J\'ai migré depuis un autre outil en 10 minutes. L\'éditeur est fluide, les templates sont magnifiques. Je recommande à 100%.', 'name' => 'Karim Ndiaye', 'role' => 'Motion Designer',               'avatar' => 'KN', 'color' => '#DC2626'],
-    ['text' => 'Mon portfolio ' . (defined('APP_NAME') ? APP_NAME : 'PortfolioHub') . ' m\'a permis de décrocher mes 3 premiers clients freelance dès le premier mois. Merci !',          'name' => 'Chloé Dubois',   'role' => 'Rédactrice Web & Content',      'avatar' => 'CD', 'color' => '#D97706'],
+    ['note' => 5, 'titre' => 'Propre, moderne et sans coder', 'text' => 'Enfin un outil qui ne nécessite aucune compétence en code. Mon portfolio est propre, moderne et les recruteurs adorent.',    'name' => 'Lucas Moreau',    'role' => 'Développeur Full-Stack',        'avatar' => 'LM', 'color' => '#2563EB'],
+    ['note' => 5, 'titre' => 'Déjà 3 entretiens en une semaine', 'text' => (defined('APP_NAME') ? APP_NAME : 'PortfolioHub') . ' a transformé ma recherche d\'emploi. En une semaine j\'avais déjà 3 entretiens grâce à mon nouveau portfolio.', 'name' => 'Amara Diallo',    'role' => 'Designer UI/UX · Freelance',    'avatar' => 'AD', 'color' => '#173dff'],
+    ['note' => 5, 'titre' => 'Mes 3 premiers clients dès le premier mois', 'text' => 'Mon portfolio ' . (defined('APP_NAME') ? APP_NAME : 'PortfolioHub') . ' m\'a permis de décrocher mes 3 premiers clients freelance dès le premier mois. Merci !',          'name' => 'Chloé Dubois',   'role' => 'Rédactrice Web & Content',      'avatar' => 'CD', 'color' => '#D97706'],
 ];
 
 // ── Abonnements depuis la BDD ───────────────────────────────
@@ -790,7 +790,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         <div class="testimonials-grid">
             <?php foreach ($testimonials as $i => $t): ?>
             <div class="testi-card fade-up" style="transition-delay:<?= $i * 0.08 ?>s">
-                <p class="testi-quote">"<?= $t['text'] ?>"</p>
                 <div class="testi-author">
                     <div class="testi-avatar" style="background:<?= $t['color'] ?>"><?= $t['avatar'] ?></div>
                     <div>
@@ -798,6 +797,11 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
                         <div class="testi-role"><?= $t['role'] ?></div>
                     </div>
                 </div>
+<?php $n = (int) ($t['note'] ?? 0); if ($n >= 1 && $n <= 5): ?>
+                <div class="testi-note" role="img" aria-label="Note : <?= $n ?> sur 5"><?php for ($k = 1; $k <= 5; $k++): ?><svg viewBox="0 0 24 24" class="<?= $k <= $n ? 'plein' : '' ?>" aria-hidden="true"><path d="M12 2.2l3 6.3 6.8.9-5 4.8 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.8 6.8-.9z"/></svg><?php endfor; ?></div>
+<?php endif; ?>
+                <h3 class="testi-titre"><?= $t['titre'] ?></h3>
+                <p class="testi-quote">“<?= $t['text'] ?>”</p>
             </div>
             <?php endforeach; ?>
         </div>
@@ -969,6 +973,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 </script>
 </div>
 <script src="<?= BASE_PATH ?>/js/accueil-demos.js?v=<?= (int) @filemtime(public_path('js/accueil-demos.js')) ?>" defer></script>
+<script src="<?= BASE_PATH ?>/js/accueil-anim.js?v=<?= (int) @filemtime(public_path('js/accueil-anim.js')) ?>" defer></script>
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= (int) @filemtime(public_path('css/ph-buttons.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/user-abonnement.css?v=<?= (int) @filemtime(public_path('css/user-abonnement.css')) ?>">
 <style>

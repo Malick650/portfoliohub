@@ -328,7 +328,7 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 
 ✅ `cv-studio/studio.*.js` + `preview-bridge.js` (CV Studio, ordre de chargement fixé dans `views/user/partials/cv-studio-assets.php`, voir `CV_STUDIO.md` § 3),
 `letter/letter-editor.js`, `letter/letter-list.js`, `cv-section-move.js`, `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
-`ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
+`accueil-anim.js` (mouvements de l'accueil, D-064), `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
 
 ### 9.5 Application installable (PWA, D-062)
 
@@ -336,6 +336,8 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 (`ApplicationController::manifeste`), couleur, icônes `public/img/app/`, et `public/js/ph-installer.js` (enregistre `public/sw.js`, bouton « Installer l'application »,
 liens `href="#installer"`). `sw.js` ne met **rien** en cache sauf `hors-ligne.html` et deux icônes ; il ne répond qu'aux navigations, et seulement hors ligne.
 Depuis D-063, aussi sur `/portfolio/…`, `/cv/…` et dans les éditeurs ; jamais dans les aperçus, impressions et démonstrations. Tests : `tests/cv-studio/application.php`, `tests/cv-studio/js/application.test.cjs`.
+
+Suivi de l'installation (D-064) : `ph-installer.js` ouvre une fenêtre d'étapes après l'accord (`userChoice`) et la termine à l'événement `appinstalled`.
 
 ### 9.6 Notifications, limites de recherche et services ajoutés (D-063)
 

@@ -19,6 +19,12 @@ $__sections = [
     ['portfolio', 'Créateur de portfolio', 'Votre site en ligne', "aujourd'hui.", 'Sans écrire une ligne de code.', $demoLienPf, 'Créer mon portfolio', ['Un lien personnel', 'Ordinateur et téléphone']],
     ['lettre', 'Lettre de motivation', 'Une lettre sur mesure', 'pour chaque offre.', 'Rédigée avec vous, sans page blanche.', $demoLienLettre, 'Rédiger ma lettre', ['Adaptée à l\'offre choisie', 'Export PDF']],
 ];
+// Cartes du haut de page : [images, place (g = gauche, c = centre, d = droite), type, nom, détail, état]
+$__cartes = [
+    ['lettre', 'g', 'Lettre de motivation', 'Aïcha Dossou', 'Comptable', 'Enregistré'],
+    ['cv', 'c', 'CV', 'Jean Dupont', 'Développeur Web Full Stack', 'Enregistré'],
+    ['portfolio', 'd', 'Portfolio', 'Marie Kouassi', 'Designer UI/UX & Développeuse Front-End', 'Publié'],
+];
 $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
 ?>
 <section class="mq-hero">
@@ -30,29 +36,26 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
         <a class="btn mq-clair" href="#demo-offres">Voir la démonstration</a>
     </div>
     <small>Gratuit pour commencer · Sans carte bancaire</small>
-    <div class="mq-pile">
-        <article class="mq-f mq-g">
-            <span class="mq-tag">Lettre de motivation</span>
-            <b>Aïcha Dossou</b><small>Comptable · Akpakpa, Cotonou<br>aicha.dossou@email.com · +229 96 12 34 56</small>
-            <p class="mq-droite">Cabinet Lumière Audit<br>Mme Grâce Houngbo<br>Porto-Novo</p>
-            <p><strong>Objet : Candidature au poste de Comptable</strong></p>
-            <p>Madame, Monsieur,</p>
-            <p>Comptable rigoureuse, titulaire d'une licence en comptabilité, j'accompagne depuis trois ans les clients du Cabinet Alpha Conseil.</p>
-            <p>Votre offre a retenu toute mon attention : paie, trésorerie et bilans correspondent à mon expérience.</p>
-            <p>Je vous prie d'agréer l'expression de mes salutations distinguées.</p>
+    <?php /* Trois cartes en éventail, présentées comme dans la liste « Mes CV » affichée en « Grille » : la feuille, puis le nom, l'état et la date.
+             Images : vrais rendus des modèles du site (public/img/accueil/). Mouvement au défilement : public/js/accueil-anim.js. */ ?>
+    <div class="mq-scene"><div class="mq-fixe"><div class="mq-pile">
+<?php foreach ($__cartes as [$__cle, $__pos, $__type, $__nom, $__detail, $__etat]): ?>
+        <article class="mq-f mq-<?= $__pos ?>">
+            <div class="mq-feuille">
+<?php for ($__n = 1; $__n <= 3; $__n++): $__img = BASE_PATH . '/img/accueil/' . $__cle . '-' . $__n . '.webp?v=' . (int) @filemtime(public_path('img/accueil/' . $__cle . '-' . $__n . '.webp')); ?>
+                <img class="mq-vue<?= $__n === 1 ? ' est-vue' : '' ?>" <?= $__n === 1 ? 'src' : 'data-src' ?>="<?= htmlspecialchars($__img) ?>" alt="<?= $__n === 1 ? htmlspecialchars('Exemple : ' . $__type . ' de ' . $__nom) : '' ?>" width="720" height="1018" decoding="async">
+<?php endfor; ?>
+                <span class="mq-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></span>
+            </div>
+            <div class="mq-info">
+                <span class="mq-tag"><?= htmlspecialchars($__type) ?></span>
+                <b><?= htmlspecialchars($__nom) ?></b>
+                <p><?= htmlspecialchars($__detail) ?></p>
+                <p class="mq-meta"><span class="mq-etat"><?= $__etat ?></span> Modifié le <?= date('d/m/Y') ?></p>
+            </div>
         </article>
-        <article class="mq-f mq-c">
-            <div class="mq-cote"><em>JD</em><h4>Contact</h4><p>Cotonou, Bénin<br>jean.dupont@email.com<br>+229 97 00 00 00<br>jeandupont.dev</p><h4>Compétences</h4><p>PHP<br>JavaScript<br>Laravel<br>MySQL</p><h4>Langues</h4><p>Français<br>Anglais</p></div>
-            <div><span class="mq-tag">CV</span><b>Jean Dupont</b><strong>Développeur Web Full Stack</strong><h4>Profil</h4><p>Développeur passionné avec 5 ans d'expérience dans la création d'applications web modernes.</p><h4>Expérience</h4><p><strong>Développeur web</strong><br>Agence Numérique · 2022 – 2026<br>Applications en PHP et JavaScript.</p><p><strong>Développeur junior</strong><br>Studio Web · 2021 – 2022</p><h4>Formation</h4><p>Licence en informatique · 2021</p></div>
-        </article>
-        <article class="mq-f mq-d">
-            <span class="mq-tag">Portfolio</span>
-            <b>Marie Kouassi</b><small>Designer UI/UX &amp; Développeuse Front-End<br>Cotonou, Bénin</small>
-            <h3>Des projets qui parlent pour moi.</h3>
-            <div class="mq-projets"><div><u></u>Application de livraison</div><div><u></u>Site vitrine hôtel</div><div><u></u>Identité de marque</div><div><u></u>Tableau de bord</div></div>
-            <span class="mq-cta">Me contacter</span>
-        </article>
-    </div>
+<?php endforeach; ?>
+    </div></div></div>
 </section>
 <?php foreach ($__sections as $__i => [$__id, $__kicker, $__titre, $__bleu, $__sous, $__lien, $__bouton, $__points]): ?>
 <section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmT-<?= $__id ?>">

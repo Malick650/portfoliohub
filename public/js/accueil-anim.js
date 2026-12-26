@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Page d'accueil : mouvements au défilement (26/12/2026, D-064)
+   1. Ordinateur : les trois cartes montent, restent fixées au centre pendant que leur document change en fondu, puis s'inclinent
+      en s'écartant et partent vers le haut avec la page.
+   2. Grands titres : apparition lettre par lettre, de droite à gauche.
+   3. Écrans, textes, offres et témoignages : entrée en glissant quand ils arrivent à l'écran.
+   Rien n'est caché sans ce script. « Réduire les animations » (réglage de l'appareil) : aucun mouvement.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (!window.matchMedia || !window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+
+  function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ── 1. Les trois cartes ─────────────────────────────────────────────── */
+  var MENU = 70, MARGE = 50;                                   // place prise par le menu du haut ; air autour des cartes
+  var ETAPES = [[0.10, 0.52], [0.22, 0.64], [0.34, 0.76]];     // avancement où chaque carte change de document (lettre, CV, portfolio)
+  var PENCHE = 0.60;                                           // avancement où les cartes commencent à s'incliner
+
+  /** Document montré par la carte i (0, 1 ou 2) selon l'avancement p de la scène. */
+  function vue(i, p) { return p >= ETAPES[i][1] ? 2 : p >= ETAPES[i][0] ? 1 : 0; }
+
+  /** Position des cartes : t = 0 en éventail (comme à l'arrivée), t = 1 au moment de partir. */
+  function pose(i, t) {
+    if (i === 1) { return 'translateY(' + (-46 * t).toFixed(1) + 'px) scale(' + (1 - 0.05 * t).toFixed(4) + ')'; }
+    var s = i === 0 ? -1 : 1;
+    return 'translate(' + (s * 26 * t).toFixed(1) + 'px,' + (-14 * t).toFixed(1) + 'px) rotate(' + (s * (4 + 15 * t)).toFixed(2) + 'deg)';
+  }
+
+  function scene() {
+    var sc = document.querySelector('.mq-scene'); if (!sc) { return; }
+    var pile = sc.querySelector('.mq-pile'), cartes = Array.prototype.slice.call(sc.querySelectorAll('.mq-f'));
+    var large = window.matchMedia('(min-width: 1081px) and (min-height: 540px)');
+    var active = false, t = 0, but = 0, enCours = false, images = false;
+
+    function chargerImages() {
+      if (images) { return; } images = true;
+      sc.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+    }
+    function mesurer() {
+      active = large.matches;
+      sc.classList.toggle('est-fixe', active);
+      if (!active) {
+        sc.style.marginTop = ''; pile.style.transform = '';
+        cartes.forEach(function (c) { c.style.transform = ''; montrer(c, 0); });
+        return;
+      }
+      var h = window.innerHeight, haut = pile.offsetHeight, e = Math.min(1.2, (h - MENU - MARGE) / haut);
+      pile.style.transform = 'scale(' + e.toFixed(4) + ')';
+      sc.style.marginTop = Math.round(48 - MENU - (h - MENU - haut * e) / 2) + 'px';   // même écart sous le texte qu'avant
+      suivre(); t = but; peindre();
+    }
+    function montrer(c, n) { c.querySelectorAll('.mq-vue').forEach(function (v, k) { v.classList.toggle('est-vue', k === n); }); }
+    function peindre() { cartes.forEach(function (c, i) { c.style.transform = pose(i, t); }); }
+    function boucle() {
+      t += (but - t) * 0.16;
+      if (Math.abs(but - t) < 0.002) { t = but; enCours = false; } else { requestAnimationFrame(boucle); }
+      peindre();
+    }
+    function suivre() {
+      if (!active) { return; }
+      var r = sc.getBoundingClientRect(), p = -r.top / Math.max(1, r.height - window.innerHeight);
+      if (p > -0.3) { chargerImages(); }
+      cartes.forEach(function (c, i) { montrer(c, vue(i, p)); });
+      but = borne((p - PENCHE) / (1.25 - PENCHE), 0, 1);       // l'inclinaison continue pendant le départ vers le haut
+      if (!enCours && but !== t) { enCours = true; requestAnimationFrame(boucle); }
+    }
+    mesurer();
+    window.addEventListener('scroll', suivre, { passive: true });
+    window.addEventListener('resize', mesurer);
+    window.addEventListener('load', mesurer);
+  }
+
+  /* ── 2. Titres lettre par lettre ─────────────────────────────────────── */
+  function decouper(titre) {
+    var lignes = [], texte = titre.textContent.replace(/\s+/g, ' ').trim();
+    var noeuds = [];
+    Array.prototype.forEach.call(titre.childNodes, function (n) {
+      if (n.nodeType === 3 && n.nodeValue.trim()) { noeuds.push([n, n.nodeValue]); }
+      else if (n.nodeType === 1 && !n.children.length && n.textContent.trim()) { noeuds.push([n.firstChild, n.textContent]); }
+    });
+    if (!noeuds.length) { return false; }
+    noeuds.forEach(function (x) {
+      var ligne = document.createElement('i'), lettres = []; ligne.className = 'mq-ligne'; ligne.setAttribute('aria-hidden', 'true');
+      x[1].trim().split(/\s+/).forEach(function (mot, k) {
+        if (k) { ligne.appendChild(document.createTextNode(' ')); }
+        var m = document.createElement('i'); m.className = 'mq-mot';      // un mot n'est jamais coupé en fin de ligne
+        Array.from(mot).forEach(function (l) { var e = document.createElement('i'); e.className = 'mq-lettre-anim'; e.textContent = l; m.appendChild(e); lettres.push(e); });
+        ligne.appendChild(m);
+      });
+      x[0].parentNode.replaceChild(ligne, x[0]);
+      lignes.push(lettres);
+    });
+    lignes.forEach(function (l, k) { l.forEach(function (e, i) { e.style.transitionDelay = (k * 160 + (l.length - 1 - i) * 24) + 'ms'; }); });
+    // Lecteurs d'écran : le titre complet, une seule fois.
+    var lu = document.createElement('i'); lu.className = 'mq-lu'; lu.textContent = texte; titre.insertBefore(lu, titre.firstChild);
+    return true;
+  }
+
+  /* ── 3. Entrées ──────────────────────────────────────────────────────── */
+  function entrees() {
+    var titres = new IntersectionObserver(function (l) {
+      l.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('mq-ecrit'); titres.unobserve(x.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('.dm-title, .section-title, .cta-title').forEach(function (h) { if (decouper(h)) { h.classList.add('mq-a-ecrire'); titres.observe(h); } });
+
+    var entree = new IntersectionObserver(function (l) {
+      l.forEach(function (x) {
+        if (!x.isIntersecting) { return; }
+        entree.unobserve(x.target); x.target.style.opacity = '';
+        var d = x.target.__mq;
+        x.target.animate([{ opacity: 0, transform: d[0] }, { opacity: 1, transform: 'none' }], { duration: d[2] || 800, delay: d[1], easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    function entrer(e, depuis, retard, duree) { if (!e || !e.animate) { return; } e.__mq = [depuis, retard, duree]; e.style.opacity = '0'; entree.observe(e); }
+
+    document.querySelectorAll('.mq-grille').forEach(function (g, i) {
+      entrer(g.querySelector('.mq-ecran'), 'translateY(70px) scale(.94) rotate(' + (i % 2 ? '-1.5' : '1.5') + 'deg)', 0, 1000);
+      g.querySelectorAll('.dm-sub, .mq-texte li, .mq-texte .btn').forEach(function (e, k) { entrer(e, 'translateY(18px)', 150 + k * 80); });
+    });
+    // Cartes des offres et des témoignages : elles arrivent de la droite, l'une après l'autre.
+    ['#tarifs .ab-plan', '#temoignages .testi-card'].forEach(function (s) {
+      document.querySelectorAll(s).forEach(function (e, k) { e.classList.remove('fade-up'); e.style.transitionDelay = ''; entrer(e, 'translateX(' + (window.innerWidth > 760 ? 90 : 30) + 'px)', (k % 4) * 110); });
+    });
+  }
+
+  function lancer() { scene(); entrees(); }
+  window.PHAccueilAnim = { vue: vue, pose: pose };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', lancer); } else { lancer(); }
+})();

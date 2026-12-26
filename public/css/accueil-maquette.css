@@ -4,29 +4,53 @@ html body .nav{top:calc(var(--announce-h,0px) + 12px);left:50%;right:auto;transf
 html body .btn{border-radius:999px}
 html body .btn-primary{background:#1534d6;border-color:#1534d6;color:#fff}
 html body .mq-clair{background:#fff;color:#12100e;border:1px solid #e3e1dd}
-.mq-hero{text-align:center;padding:130px 16px 0;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#dcdef0,#f2f1ef 70%)}
+/* « clip » et non « hidden » : « hidden » empêcherait les cartes de rester fixées. */
+html body .page-overflow-clip{overflow:visible;overflow-x:clip}
+.mq-hero{text-align:center;padding:130px 16px 0;overflow:clip;background:radial-gradient(ellipse at 50% 100%,#dcdef0,#f2f1ef 70%)}
 .mq-hero h1{font-size:clamp(2.2rem,5.5vw,4.2rem);line-height:1.08;margin:12px auto 20px}
 html body :is(.mq-hero h1,.dm-title,.section-title,.cta-title) span{display:block;color:#1534d6}
 .mq-intro{max-width:460px;margin:0 auto 22px;color:#6b6863}
 .mq-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
 .mq-hero small{color:#6b6863}
 .mq-pile{display:flex;justify-content:center;align-items:flex-end;max-width:1040px;margin:48px auto 0;text-align:left}
-.mq-f{position:relative;flex:0 0 360px;height:460px;overflow:hidden;background:#fff;color:#12100e;border-radius:14px 14px 0 0;box-shadow:0 20px 50px rgba(0,0,0,.18);padding:22px;font-size:11px;line-height:1.45}
-.mq-f p{margin:0 0 8px}.mq-f b{display:block;font-size:20px;line-height:1.2}.mq-f small{display:block;font-size:10px;opacity:.7;margin:4px 0 10px}
-.mq-f h4{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#1534d6;margin:12px 0 4px}
-.mq-tag{display:inline-block;background:#1534d6;color:#fff;border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700;margin-bottom:10px}
-.mq-g{transform:rotate(-4deg);margin-right:-28px;height:440px}.mq-droite{text-align:right}
-.mq-c{z-index:2;flex-basis:380px;height:490px;padding:0;display:grid;grid-template-columns:36% 64%}
-.mq-c>div{padding:22px 16px}.mq-c strong{display:block;color:#1534d6}.mq-c p strong{color:#12100e}
-.mq-c .mq-cote{background:#0d0c0b;color:#e8e6e2;overflow-wrap:anywhere;font-size:10px}.mq-cote h4{color:#7d93ff}
-.mq-cote em{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#7d93ff;color:#fff;font:700 20px Inter,sans-serif}
-.mq-d{transform:rotate(4deg);margin-left:-28px;height:440px;background:#161411;color:#fff;padding-left:40px}
-.mq-d h3{font-size:19px;line-height:1.25;margin:14px 0;color:#fff}
-.mq-projets{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:10px}
-.mq-projets u{display:block;height:74px;border-radius:8px;margin-bottom:5px;background:linear-gradient(135deg,#1534d6,#7d93ff)}
-.mq-projets div:nth-child(2) u{background:linear-gradient(135deg,#efede9,#c9c6c0)}.mq-projets div:nth-child(3) u{background:linear-gradient(135deg,#3a342a,#6a604c)}
-.mq-g{padding-right:38px}
-.mq-cta{display:inline-block;margin-top:14px;background:#fff;color:#12100e;border-radius:99px;padding:7px 16px;font-weight:700}
+/* Cartes : présentation de la liste « Mes CV » en « Grille » (feuille, bouton ⋮, nom, état, date). Même éventail qu'avant. */
+.mq-f{position:relative;flex:0 0 360px;background:#eceef5;color:#12100e;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.18);padding:12px 12px 14px;font-size:12px;line-height:1.45}
+.mq-feuille{position:relative;aspect-ratio:210/297;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(26,26,46,.08),0 8px 22px rgba(26,26,46,.1)}
+.mq-vue{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .3s ease}
+.mq-vue.est-vue{opacity:1;transition:opacity .5s ease .18s}
+.mq-plus{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid rgba(26,26,46,.1);box-shadow:0 2px 8px rgba(26,26,46,.14)}
+.mq-info{position:relative;padding:10px 4px 0}.mq-info b{display:block;font-size:15px;font-weight:600;line-height:1.25}
+.mq-info p{margin:2px 0 0;color:#5b5d6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mq-info .mq-meta{margin-top:7px;font-size:11.5px}
+.mq-etat{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:99px;background:rgba(21,52,214,.1);color:#1534d6;font-weight:600}
+.mq-tag{position:absolute;right:4px;top:11px;background:#1534d6;color:#fff;border-radius:99px;padding:3px 10px;font-size:10.5px;font-weight:600}
+.mq-g{transform:rotate(-4deg);margin-right:-28px}
+.mq-c{z-index:2;flex-basis:380px}
+.mq-d{transform:rotate(4deg);margin-left:-28px}
+/* Les bords cachés par la carte du centre restent vides de texte. */
+@media(min-width:761px){.mq-g .mq-info{padding-right:44px}.mq-g .mq-tag{right:44px}.mq-d .mq-info{padding-left:52px}}
+/* À l'ouverture de la page : le texte monte, les cartes arrivent empilées au centre puis s'ouvrent en éventail. */
+@media (prefers-reduced-motion:no-preference){
+ .mq-hero>:not(.mq-scene){animation:mqMonte .7s cubic-bezier(.22,1,.36,1) backwards}
+ .mq-hero>h1{animation-delay:.06s}.mq-hero>.mq-intro{animation-delay:.14s}.mq-hero>.mq-actions{animation-delay:.22s}.mq-hero>small{animation-delay:.28s}
+ .mq-c{animation:mqPile .75s cubic-bezier(.22,1,.36,1) .25s backwards}
+ .mq-g{animation:mqGauche 1.35s cubic-bezier(.22,1,.36,1) .25s backwards}.mq-d{animation:mqDroite 1.35s cubic-bezier(.22,1,.36,1) .25s backwards}
+}
+@keyframes mqMonte{from{opacity:0;transform:translateY(24px)}}
+@keyframes mqPile{from{opacity:0;transform:translateY(160px) scale(.9)}}
+@keyframes mqGauche{0%{opacity:0;transform:translate(342px,160px) scale(.9)}45%{opacity:1;transform:translate(342px,10px) rotate(-1deg) scale(.96)}}
+@keyframes mqDroite{0%{opacity:0;transform:translate(-342px,160px) scale(.9)}45%{opacity:1;transform:translate(-342px,10px) rotate(1deg) scale(.96)}}
+@media(max-width:760px){.mq-g,.mq-c,.mq-d{animation-name:mqPile;animation-duration:.8s}.mq-c{animation-delay:.4s}.mq-d{animation-delay:.55s}}
+/* Ordinateur : la scène est plus haute que l'écran, les cartes y restent fixées (accueil-anim.js pose « est-fixe »). */
+.mq-scene.est-fixe{height:260vh;pointer-events:none}
+.est-fixe .mq-fixe{position:sticky;top:0;height:100vh;padding-top:70px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.est-fixe .mq-pile{flex:none;margin:0;width:1044px;max-width:none}
+.est-fixe .mq-f{will-change:transform}
+/* Titres lettre par lettre */
+.mq-ligne,.mq-mot,.mq-lettre-anim{font-style:normal}.mq-mot{white-space:nowrap}
+.mq-lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mq-a-ecrire .mq-lettre-anim{opacity:0;transition:opacity .5s ease}
+.mq-a-ecrire.mq-ecrit .mq-lettre-anim{opacity:1}
 html body .dm{padding:80px 0}
 .mq-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:56px;align-items:center}
 .mq-inverse .mq-grille{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
@@ -34,15 +58,21 @@ html body .dm{padding:80px 0}
 .mq-texte .dm-title{margin:8px 0 16px;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.15}
 .mq-texte ul{list-style:none;padding:0;margin:18px 0 24px}
 .mq-texte li{margin:8px 0}.mq-texte li::before{content:"✓";color:#1534d6;margin-right:10px;font-weight:700}
-.mq-ecran{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 25px 60px rgba(0,0,0,.16)}
-.mq-barre{padding:8px 14px;font-size:9px;letter-spacing:3px;color:#c9c6c0;background:#f7f6f4}
-.mq-ecran .dm-ecran{margin:0;border:0;border-radius:0;box-shadow:none;max-width:none;width:100%}
-html body .mq-cv{background:#0d0c0b;color:#fff}.mq-cv .dm-title{color:#fff}
-html body .mq-cv .dm-sub{color:#b9b6b0}
-html body .mq-cv .dm-title span,html body .mq-cv .dm-kicker,html body .mq-cv li::before{color:#7d93ff}
-html body .mq-lettre{background:#fff}
+/* Chaque démonstration est posée sur un cadre de couleur : l'outil est clair, le cadre le détache du fond de la page. */
+.mq-ecran{border-radius:24px;background:#1534d6;padding:clamp(10px,1.7vw,28px);box-shadow:0 25px 60px rgba(18,16,14,.18)}
+.mq-barre{padding:8px 14px;font-size:9px;letter-spacing:3px;color:#8f8c86;background:#fff;border-radius:12px 12px 0 0}
+.mq-ecran .dm-ecran{margin:0;border:0;border-radius:0 0 12px 12px;box-shadow:none;max-width:none;width:100%}
+html body :is(.mq-cv,.mq-lettre){background:#fff}
 html body #tarifs,html body #temoignages{background:#f2f1ef;padding:80px 0}
-html body .testi-card{background:#fff;border:0;border-radius:18px}
+/* Avis : personne, étoiles (seulement si la note est connue), titre, texte */
+html body .testi-card{position:relative;background:#fff;border:1px solid #e3e1dd;border-radius:16px;padding:24px;justify-content:flex-start;text-align:left}
+.testi-card::after{content:"\201D";position:absolute;top:14px;right:22px;font-size:76px;font-weight:700;line-height:1;color:#1534d6;opacity:.16;pointer-events:none}
+html body .testi-avatar{background:#1534d6!important;width:44px;height:44px;font-size:.8rem}
+html body .testi-name{font-size:.98rem}html body .testi-role{font-size:.84rem;color:#6b6863}
+.testi-note{display:flex;gap:2px;margin-top:16px}.testi-note svg{width:22px;height:22px;fill:#e3e1dd}.testi-note .plein{fill:#ffa41c}
+html body .testi-titre{font-size:1.12rem;line-height:1.35;margin:14px 0 6px;color:#12100e}.testi-note+.testi-titre{margin-top:8px!important}
+html body .testi-quote{font-size:.98rem;line-height:1.6;margin:0;color:#3d3b38}
+@media(max-width:900px){html body .testimonials-grid{grid-template-columns:1fr;gap:14px}}
 html body .cta-section{padding:20px 16px 70px;background:#f2f1ef}
 html body .cta-inner{max-width:1140px;margin:0 auto;padding:60px 20px;border-radius:24px;text-align:center;background:radial-gradient(ellipse at 50% 100%,#1534d6,#0d0c0b 70%)}
 html body .cta-title{color:#fff}html body .cta-title span{color:#7d93ff;margin-bottom:12px}
@@ -56,13 +86,19 @@ html body .cta-title{color:#fff}html body .cta-title span{color:#7d93ff;margin-b
  .mq-hero{padding-top:104px}
  .mq-pile{zoom:1;width:auto;margin:32px 0 0;flex-direction:column;align-items:center}
  .mq-f{flex:none;width:min(100%,360px);margin:0 0 -18px;transform:rotate(-2deg);border-radius:14px}
- .mq-c{order:0;transform:rotate(2deg)}.mq-d{margin-bottom:24px;padding-left:22px}.mq-g{height:420px}
+ .mq-c{order:0;transform:rotate(2deg)}
+ /* Téléphone : chaque carte s'arrête sous le menu et la suivante vient se poser dessus. */
+ .mq-f{position:sticky;top:84px;margin-bottom:20px}.mq-c{top:98px}.mq-d{top:112px;z-index:3;margin-bottom:28px}
+ .mq-feuille{aspect-ratio:210/245}
 }
 
-
-.mq-c p strong{display:inline}
-.mq-cote p{font-size:9px}
-html body .mq-d small{color:#c9c6c0;opacity:1}
+/* Ordinateur : l'écran animé prend le plus de place possible, le texte tient dans une colonne étroite. */
+@media(min-width:901px){
+ html body .container.mq-grille{max-width:1600px;width:calc(100% - clamp(32px,4vw,96px));padding-left:0;padding-right:0;gap:clamp(28px,3vw,52px);grid-template-columns:minmax(0,clamp(250px,21vw,330px)) minmax(0,1fr)}
+ html body .mq-inverse .container.mq-grille{grid-template-columns:minmax(0,1fr) minmax(0,clamp(250px,21vw,330px))}
+ .mq-texte .dm-title{font-size:clamp(1.6rem,2.35vw,2.4rem)}
+ html body .dm{padding:64px 0}
+}
 
 /* Largeurs moyennes : le menu reste dans la barre arrondie. */
 @media (min-width:769px) and (max-width:1060px){html body .nav-inner{padding:0 12px;gap:8px}html body .nav-links{gap:10px}html body .nav-links a{font-size:.74rem;padding-left:0;padding-right:0;white-space:nowrap}html body .nav-logo span{display:none}html body .nav-actions{gap:6px}html body .nav-actions .btn{padding:8px 12px;font-size:.76rem;white-space:nowrap}}
