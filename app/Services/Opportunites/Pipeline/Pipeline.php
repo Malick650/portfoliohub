@@ -11,6 +11,7 @@ use App\Services\Opportunites\Noyau\ResultatBrut;
 use App\Services\Opportunites\Noyau\Texte;
 use App\Services\Opportunites\Services\Registre as Services;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -74,9 +75,19 @@ final class Pipeline
             return $non('signal');
         }
 
+        // titre daté d'une année passée et d'aucune année en cours (« Bourse Eiffel 2024 ») : terminée (D-086)
+        if (self::anneePassee($titre)) {
+            return $non('ancienne');
+        }
+
         // une source structurée qui situe l'offre dans un AUTRE pays : pas pour cette chasse (correction 5, rien n'est rangé d'office)
         $paysAnnonce = trim((string) ($r->structure['pays_annonce'] ?? ''));
         if ($paysAnnonce !== '' && ($code = JobSearchEngine::resolveCountry($paysAnnonce)) !== null && $code !== $c->pays) {
+            return $non('autre_pays');
+        }
+
+        // site national d'un autre pays (« .be » en cherchant en Haïti) sans aucune mention du pays cherché (D-086)
+        if (in_array($r->chercheur, ['sites_web', 'linkedin'], true) && self::siteDAilleurs($r->url, $titre . ' ' . mb_substr($texte, 0, 1500), $c)) {
             return $non('autre_pays');
         }
 
@@ -103,23 +114,47 @@ final class Pipeline
                 $lieu = $ville[0];
             }
             $pays = $ville[1];
+        } elseif ($lieu === '' && ($autre = self::paysDuTitre($titre)) !== null) {
+            $pays = $autre;   // « Driver jobs in Kuwait » trouvée en cherchant en Inde : rangée au Koweït (D-086)
+        }
+        // offre à distance ouverte à plusieurs pays (D-086) : rangée pour tous ces pays, jamais dans une ville
+        $ouverts = (string) ($r->structure['pays_ouverts'] ?? '');
+        if ($ouverts !== '') {
+            $lieu = (string) ($ch['lieu'] ?? 'Télétravail');
+            $pays = preg_match('/^,([A-Z]{2}),$/', $ouverts, $un) ? $un[1] : null;
         }
         $champsService = Services::get($service)->champs($titre, $texte);
 
+        // bourse ouverte à l'Afrique ou à tous les pays : proposée dans tous ces pays (D-086)
+        $eligibles = $ouverts;
+        if ($service === 'bourse' && $eligibles === '') {
+            $eligibles = match ($champsService['ouvert_a'] ?? '') {
+                'tous' => '*',
+                'afrique' => ',' . implode(',', \App\Services\Opportunites\Noyau\Pays::afrique()) . ',',
+                default => '',
+            };
+        }
+
         // 4. dédoublonnage
         $empreinte = Dedoublonneur::empreinte($r->url, $r->structure, $titre, $employeur, $lieu);
-        $contenu = Dedoublonneur::empreinteContenu($titre, $employeur, $pays);
+        $contenu = Dedoublonneur::empreinteContenu($titre, $employeur, $pays ?? 'XX');
         $existe = Dedoublonneur::trouver($empreinte, $contenu, $employeur !== '');
         if ($existe) {
             Dedoublonneur::revue($existe, $r->canal, $r->url, $texte, $ch);
-            self::lier($chasseId, (int) $existe->id, $r->chercheur, false, null);
+            // offre déjà connue, mieux adaptée à cette recherche : sa note monte, jamais l'inverse (D-086)
+            $revue = Notation::noter($c, $titre, $texte, $ch, 0, $r->chercheur, self::fiabiliteSource($r->url, $c));
+            $avant = json_decode((string) DB::table('job_offers')->where('id', $existe->id)->value('note_details'), true);
+            if ($existe->note !== null && $revue['note'] > (int) $existe->note && $revue['details']['pertinence'] > (int) ($avant['pertinence'] ?? 0)) {
+                DB::table('job_offers')->where('id', $existe->id)->where('fiabilite_arnaque', '<', 40)->update(['note' => $revue['note']]);
+            }
+            self::lier($chasseId, (int) $existe->id, $r->chercheur, false, null, $r->formuleId);
 
             return ['valide' => true, 'motif' => 'deja_connue', 'offre_id' => (int) $existe->id, 'nouvelle' => false, 'note' => 0];
         }
 
         // 5. anti-arnaque
         $fiabilite = self::fiabiliteSource($r->url, $c);
-        $ar = AntiArnaque::evaluer($titre, $texte, $employeur ?: null, $ch['whatsapp'], $fiabilite, AntiArnaque::employeurAilleurs($employeur, $pays, $r->canal));
+        $ar = AntiArnaque::evaluer($titre, $texte, $employeur ?: null, $ch['whatsapp'], $fiabilite, AntiArnaque::employeurAilleurs($employeur, $pays ?? $c->pays, $r->canal));
         if ($ar['score'] >= Reglages::entier('arnaque_rejet')) {
             return $non('arnaque');
         }
@@ -135,7 +170,8 @@ final class Pipeline
             'description' => mb_substr($texte, 0, 20000), 'lien_source' => $r->url !== '' ? mb_substr($r->url, 0, 600) : null,
             'lien_origine' => $r->url !== '' ? mb_substr($r->url, 0, 600) : null,
             'teletravail' => ! empty($r->structure['teletravail']) ? 1 : 0,
-            'date_publication' => $ch['date_publication'] ?? date('Y-m-d'), 'date_limite' => $ch['date_limite'],
+            'date_publication' => $ch['date_publication'],   // inconnue = vide : jamais « aujourd'hui » inventé (D-086)
+            'date_limite' => $ch['date_limite'],
             'statut' => $ar['score'] >= Reglages::entier('arnaque_verifier') ? 'a_verifier' : 'actif',
             'empreinte' => $empreinte, 'empreinte_contenu' => $contenu, 'pays' => $pays, 'origine' => $r->chercheur,
             'external_id' => ($r->structure['job_id'] ?? '') !== '' ? mb_substr((string) $r->structure['job_id'], 0, 191) : null,
@@ -145,15 +181,57 @@ final class Pipeline
             'note' => $n['note'], 'note_details' => json_encode($n['details'] + ['canaux' => [$r->canal], 'source' => $r->source, 'signaux' => $ar['signaux']], JSON_UNESCAPED_UNICODE),
             'fiabilite_arnaque' => $ar['score'], 'champs_service' => $champsService ? json_encode($champsService, JSON_UNESCAPED_UNICODE) : null,
             'vue_le' => now(), 'ulid' => (string) Str::ulid(), 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        self::lier($chasseId, $id, $r->chercheur, true, $n['note']);
+        ] + ($eligibles !== '' && Schema::hasColumn('job_offers', 'pays_ouverts') ? ['pays_ouverts' => mb_substr($eligibles, 0, 900)] : []));
+        self::lier($chasseId, $id, $r->chercheur, true, $n['note'], $r->formuleId);
         // référentiel des intitulés (§ 10 ter) : intitulé connu, ou titre observé pour apprendre les nouveaux métiers
         try {
-            \App\Services\Opportunites\Classement\Intitules::classerOffre($id, $titre, $pays, $employeur, $r->url !== '' ? (string) parse_url($r->url, PHP_URL_HOST) : $r->canal);
+            \App\Services\Opportunites\Classement\Intitules::classerOffre($id, $titre, $pays ?? $c->pays, $employeur, $r->url !== '' ? (string) parse_url($r->url, PHP_URL_HOST) : $r->canal);
         } catch (\Throwable) {
         }
 
         return ['valide' => true, 'motif' => '', 'offre_id' => $id, 'nouvelle' => true, 'note' => $n['note']];
+    }
+
+    public static function anneePassee(string $titre): bool
+    {
+        if (! preg_match_all('/(?<!\d)20[12]\d(?!\d)/', $titre, $m)) {
+            return false;
+        }
+
+        return max(array_map('intval', $m[0])) < (int) date('Y');
+    }
+
+    private static function siteDAilleurs(string $url, string $texte, Contexte $c): bool
+    {
+        $dom = Texte::domaine($url);
+        $fin = strtoupper((string) substr((string) strrchr($dom, '.'), 1));
+        if (preg_match('/^([a-z]{2})\.linkedin\.com$/', $dom, $m)) {
+            $fin = strtoupper($m[1]);   // « in.linkedin.com » : offre publiée en Inde
+        }
+        $fin = $fin === 'UK' ? 'GB' : $fin;
+        // terminaisons de deux lettres vendues dans le monde entier : elles ne disent rien du pays
+        if (strlen($fin) !== 2 || $fin === $c->pays || in_array($fin, ['CO', 'IO', 'AI', 'ME', 'TV', 'CC', 'LY', 'EU', 'TO', 'GG', 'SO', 'FM', 'LA', 'GA', 'ML', 'CF', 'TK', 'WS', 'NU', 'SH'], true) && ! str_contains($dom, 'linkedin.')
+            || JobSearchEngine::countryName($fin) === $fin) {
+            return false;
+        }
+        $n = Texte::normaliser($texte);
+        foreach (array_merge([\App\Services\Opportunites\Noyau\Pays::nom($c->pays), \App\Services\Opportunites\Noyau\Pays::localisation($c->pays)], \App\Services\Opportunites\Noyau\Villes::duPays($c->pays)) as $nom) {
+            if (str_contains($n, Texte::normaliser($nom))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** Pays nommé après « in », « au », « jobs »… dans un titre ; null si aucun. */
+    private static function paysDuTitre(string $titre): ?string
+    {
+        if (! preg_match('/\b(?:in|au|aux|jobs?|vacancy|emplois?)\s+(?:the\s+)?(\p{Lu}[\p{L}\x27’-]+(?:\s\p{Lu}[\p{L}\x27’-]+){0,2})/u', $titre, $m)) {
+            return null;
+        }
+
+        return JobSearchEngine::resolveCountry($m[1]) ?? JobSearchEngine::resolveCountry(explode(' ', $m[1])[0]);
     }
 
     /** Fiabilité (0-100) de la source de cette offre dans le répertoire ; null si la source est nouvelle. */
@@ -168,11 +246,12 @@ final class Pipeline
         return $s ? (int) round((float) $s->fiabilite) : null;
     }
 
-    private static function lier(?int $chasseId, int $offreId, string $chercheur, bool $nouvelle, ?int $note): void
+    private static function lier(?int $chasseId, int $offreId, string $chercheur, bool $nouvelle, ?int $note, ?int $formuleId = null): void
     {
         if ($chasseId) {
             DB::table('chasse_offres')->insertOrIgnore(['chasse_id' => $chasseId, 'offre_id' => $offreId, 'chercheur' => $chercheur,
-                'nouvelle' => $nouvelle, 'note' => $note, 'created_at' => now()]);
+                'nouvelle' => $nouvelle, 'note' => $note, 'created_at' => now()]
+                + ($formuleId && Schema::hasColumn('chasse_offres', 'formule_id') ? ['formule_id' => $formuleId] : []));
         }
     }
 }

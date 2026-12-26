@@ -195,6 +195,7 @@ final class ProfilRecherche
         }
         self::ecrire($userId, $poids);
         self::apprendreSource($o, $type);
+        Apprentissage::retour($userId, (int) $o->id, $type);
     }
 
     /** Les clics, sauvegardes et candidatures nourrissent le rendement de la source ; un signalement baisse sa fiabilité. */
@@ -213,15 +214,65 @@ final class ProfilRecherche
         }
     }
 
+    /**
+     * Métier du profil auquel cette offre correspond : mêmes mots, ou même métier du référentiel (« Cheffe de projet digital » et
+     * « Project manager », « Junior Full Stack Web Developer » et « Développeur web »), D-087. @return array{l:string,p:float}|null
+     */
+    public static function metierDe(array $poids, string $titre, ?int $intituleId = null): ?array
+    {
+        $t = ' ' . Texte::normaliser($titre) . ' ';
+        $trouve = null;
+        $codeOffre = false;
+        foreach ($poids['metiers'] ?? [] as $k => $v) {
+            if ($v['p'] <= ($trouve['p'] ?? 0.0)) {
+                continue;
+            }
+            if (str_contains($t, ' ' . $k . ' ')) {
+                $trouve = $v;
+
+                continue;
+            }
+            self::$intitules[$k] ??= \App\Services\Opportunites\Classement\Intitules::trouver((string) $v['l']) ?? 0;
+            if (self::$intitules[$k] === 0) {
+                continue;
+            }
+            if ($codeOffre === false) {
+                $codeOffre = $intituleId ?: (\App\Services\Opportunites\Classement\Intitules::trouver($titre) ?? 0);
+            }
+            if (self::$intitules[$k] === (int) $codeOffre) {
+                $trouve = $v;
+            }
+        }
+
+        return $trouve;
+    }
+
+    /** @var array<string,int> métier du profil => intitulé du référentiel (0 : inconnu) */
+    private static array $intitules = [];
+
     /** Une recherche tapée : son métier entre dans le profil au poids 0,5 s'il n'y est pas. */
-    public static function recherche(int $userId, string $metier): void
+    public static function recherche(int $userId, string $metier, string $ville = ''): void
     {
         $k = Texte::normaliser($metier);
-        if ($k === '' || mb_strlen($k) > 80 || ($p = self::charger($userId)) === null || isset($p['poids']['metiers'][$k])) {
+        if ($k === '' || mb_strlen($k) > 80 || ! preg_match('/^\p{L}[\p{L}\d ]*$/u', $k) || ($p = self::charger($userId)) === null) {
             return;
         }
-        $p['poids']['metiers'][$k] = ['l' => mb_substr(trim($metier), 0, 80), 'p' => 0.5];
-        self::ecrire($userId, $p['poids']);
+        $avant = $p['poids'];
+        // chaque recherche du même métier le renforce un peu : ce qu'une personne cherche souvent compte autant que son CV (D-087)
+        // (une fois par jour et par métier au plus)
+        $neuf = \Illuminate\Support\Facades\Cache::add('profil:recherche:' . $userId . ':' . sha1($k), 1, 86400);
+        if (! isset($p['poids']['metiers'][$k])) {
+            $p['poids']['metiers'][$k] = ['l' => mb_substr(trim($metier), 0, 80), 'p' => 0.5];
+        } elseif ($neuf) {
+            $p['poids']['metiers'][$k]['p'] = round(min(self::MAX, max($p['poids']['metiers'][$k]['p'], 0.5) + 0.1), 3);
+        }
+        $v = Texte::normaliser($ville);
+        if ($v !== '' && mb_strlen($v) <= 60 && ! isset($p['poids']['villes'][$v])) {
+            $p['poids']['villes'][$v] = ['l' => mb_substr(trim($ville), 0, 60), 'p' => 0.5];
+        }
+        if ($p['poids'] !== $avant) {
+            self::ecrire($userId, $p['poids']);
+        }
     }
 
     /** Relance (« Chercher plus loin ») : les canaux des offres montrées aujourd'hui sans clic perdent 0,1. */

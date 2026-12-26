@@ -74,6 +74,18 @@ class InjectLiveScript
                     . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PortfolioHub">';
             }
         }
+        // Administration en direct entre appareils (D-082).
+        if ($request->user() && str_starts_with($p, 'admin/') && is_file($f = public_path('js/ph-admin-live.js'))) {
+            $apres[] = '/js/ph-admin-live.js?v=' . filemtime($f);
+        }
+        // Visites guidées propres à chaque page (D-084).
+        if (str_starts_with($p, 'utilisateur/') && self::installable($p) && is_file($f = public_path('js/ph-visite.js'))) {
+            $apres[] = '/js/ph-visite.js?v=' . filemtime($f);
+        }
+        // Photos lourdes acceptées et allégées sur l'appareil avant l'envoi (D-081), dans tous les formulaires.
+        if ($request->user() && self::installable($p) && is_file($f = public_path('js/ph-photo.js'))) {
+            $apres[] = '/js/ph-photo.js?v=' . filemtime($f);
+        }
         // Cloche de notification avec son : toutes les pages d'un compte connecté, sauf éditeurs et aperçus.
         if ($request->user() && self::installable($p) && ! self::editeur($p) && is_file($c = public_path('js/ph-cloche.js'))) {
             $apres[] = '/js/ph-cloche.js?v=' . filemtime($c);
@@ -95,9 +107,31 @@ class InjectLiveScript
 HTML;
             $body = substr_replace($body, $voile, $m[0][1] + strlen($m[0][0]), 0);
         }
-        $response->setContent($body);
+        $response->setContent(self::avecInstallation($p) ? self::imagesDifferees($body) : $body);
 
         return $response;
+    }
+
+    /**
+     * Images chargées au fil du défilement (D-081) : les 3 premières tout de suite, les autres à l'approche.
+     * Le contenu des scripts n'est jamais touché ; une image qui a déjà son réglage le garde.
+     */
+    public static function imagesDifferees(string $html): string
+    {
+        $morceaux = preg_split('#(<(script|template|textarea|noscript)\b.*?</\2>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($morceaux === false) {
+            return $html;
+        }
+        $n = 0;
+        $sortie = '';
+        for ($i = 0, $nb = count($morceaux); $i < $nb; $i += 3) {
+            $sortie .= preg_replace_callback('#<img\b(?![^>]*\bloading\s*=)#i', function () use (&$n) {
+                return ++$n <= 3 ? '<img decoding="async"' : '<img loading="lazy" decoding="async"';
+            }, $morceaux[$i]) ?? $morceaux[$i];
+            $sortie .= $morceaux[$i + 1] ?? '';
+        }
+
+        return $sortie;
     }
 
     /** Après la réponse : envoi des notifications (au plus toutes les 30 s), en complément de la tâche planifiée. */

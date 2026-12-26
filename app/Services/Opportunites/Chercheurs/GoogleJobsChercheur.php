@@ -18,6 +18,17 @@ use App\Services\Opportunites\Services\Service;
  */
 final class GoogleJobsChercheur implements Chercheur
 {
+    /**
+     * Pays que le service refuse en « gl » pour Google Jobs (liste officielle relevée le 26/12/2026) : la recherche partait et revenait vide.
+     * Elle est faite avec un autre « gl » et la position du pays, qui suffit (vérifié : 10 postes d'enseignant à Nairobi), D-086.
+     */
+    private const GL_REFUSES = [
+        'AD', 'AF', 'AL', 'AM', 'AU', 'AZ', 'BA', 'BB', 'BD', 'BG', 'BN', 'BT', 'BW', 'BY', 'CN', 'CY', 'CZ', 'EE', 'ER', 'ET', 'FI', 'FJ', 'GD', 'GE', 'GF', 'GN',
+        'GP', 'GQ', 'GW', 'HR', 'HU', 'IE', 'IL', 'IR', 'IS', 'KE', 'KG', 'KH', 'KM', 'KR', 'KZ', 'LA', 'LB', 'LC', 'LI', 'LR', 'LS', 'LT', 'LU', 'LV', 'MC', 'MD',
+        'ME', 'MG', 'MK', 'MM', 'MN', 'MQ', 'MR', 'MT', 'MV', 'MW', 'NC', 'NE', 'NO', 'NP', 'NZ', 'PF', 'PG', 'PL', 'RE', 'RO', 'RS', 'SC', 'SD', 'SE', 'SI', 'SK',
+        'SM', 'SO', 'SS', 'SY', 'SZ', 'TJ', 'TL', 'TM', 'TR', 'TZ', 'UA', 'UZ', 'VU', 'YE', 'YT',
+    ];
+
     public function cle(): string
     {
         return 'google_jobs';
@@ -45,8 +56,13 @@ final class GoogleJobsChercheur implements Chercheur
             return null;
         }
         $ville = $c->villeDuPalier();
-        $params = ['engine' => 'google_jobs', 'q' => $q, 'gl' => strtolower($c->pays), 'hl' => $c->langue,
+        $q .= $ville !== '' ? ' ' . $ville : '';   // la ville dans la recherche aussi : Google ne connaît pas la position des petites villes
+        $params = ['engine' => 'google_jobs', 'q' => $q, 'gl' => in_array($c->pays, self::GL_REFUSES, true) ? ($c->langue === 'fr' ? 'fr' : 'us') : strtolower($c->pays), 'hl' => $c->langue,
             'location' => $ville !== '' ? $ville . ', ' . Pays::localisation($c->pays) : Pays::localisation($c->pays)];
+        if (in_array($c->pays, ['CU', 'IR', 'SY'], true)) {
+            $params['q'] .= ' ' . Pays::localisation($c->pays);   // positions inconnues du service (« Cuba » y est une ville du Missouri)
+            unset($params['location']);
+        }
         // « Chercher plus loin » : la page suivante de la même recherche plutôt que la même première page (3 pages au plus en 12 h)
         $page = $c->palier >= 2 ? CacheRequetes::lire(self::clePage($c)) : null;
         if ($page !== null && (string) ($page['jeton'] ?? '') !== '' && (int) ($page['pages'] ?? 0) < 3) {
@@ -54,6 +70,20 @@ final class GoogleJobsChercheur implements Chercheur
         }
 
         return new Requete($this->cle(), $params, true, (int) $formule->id, (bool) $formule->exploration);
+    }
+
+    /** Hors de l'anglais, la date n'est donnée que dans les mentions affichées : « il y a 26 jours », « vor 5 Tagen »… (D-086). */
+    private static function datePubliee(array $detectees, array $mentions): string
+    {
+        $d = (string) ($detectees['posted_at'] ?? '');
+        foreach ($d === '' ? $mentions : [] as $m) {
+            if (is_string($m) && mb_strlen($m) <= 30 && preg_match('/^(il y a|vor|hace|há|\d+\+? \w+ (ago|fa|geleden)|un|een|gestern|hier|ayer|ontem|ieri|gisteren)\b/iu', trim($m))
+                && \App\Services\Opportunites\Pipeline\Extracteur::dateRelative($m) !== null) {
+                return $m;
+            }
+        }
+
+        return $d;
     }
 
     /** Jeton de la page suivante, gardé 12 h par recherche (pays, service, métier, ville). */
@@ -99,7 +129,7 @@ final class GoogleJobsChercheur implements Chercheur
                 'job_id' => (string) ($j['job_id'] ?? ''),
                 'employeur' => (string) ($j['company_name'] ?? ''),
                 'lieu' => (string) ($j['location'] ?? ''),
-                'date' => (string) ($de['posted_at'] ?? ''),
+                'date' => self::datePubliee($de, (array) ($j['extensions'] ?? [])),
                 'contrat' => (string) ($de['schedule_type'] ?? ''),
                 'teletravail' => ! empty($de['work_from_home']),
                 'logo' => (string) ($j['thumbnail'] ?? ''),

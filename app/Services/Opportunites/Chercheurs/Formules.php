@@ -81,11 +81,36 @@ final class Formules
         self::$semees = false;
     }
 
+    /** Mots français écrits dans les formules, remplacés hors des pays francophones (D-086). */
+    private static function localiser(string $modele, string $langue): string
+    {
+        if ($langue === 'fr') {
+            return $modele;
+        }
+        $stage = ['de' => 'Praktikum', 'es' => 'prácticas', 'pt' => 'estágio', 'it' => 'tirocinio', 'nl' => 'stage'][$langue] ?? 'internship';
+        $bourse = ['de' => 'Stipendium', 'es' => 'beca', 'pt' => 'bolsa', 'it' => 'borsa di studio', 'nl' => 'studiebeurs'][$langue] ?? 'scholarship';
+
+        return strtr($modele, [
+            '("offre de stage" OR "stagiaire" OR "stage professionnel")' => '({declencheurs_or})',
+            '("offre de stage" OR "stage académique")' => '({declencheurs_or})',
+            '(stage OR stagiaire)' => '({declencheurs_or})',
+            '(stage OR internship OR stagiaire)' => '(internship OR ' . $stage . ')',
+            '("bourse d\'études" OR "appel à candidatures" OR "entièrement financée")' => '({declencheurs_or})',
+            '("appel à candidatures" OR "bourse") {metier} "ressortissants"' => '({declencheurs_or}) {metier}',
+            '(bourse OR scholarship) ("{pays_nom}" OR Afrique)' => '(' . $bourse . ' OR scholarship) "{pays_nom}"',
+            '"#recrutement" OR "#emploi"' => '"#hiring" OR "#jobs"',
+            '(careers OR recrutement OR carrières)' => 'careers',
+            ' stage {metier}' => ' ' . $stage . ' {metier}',
+            ' bourse {metier}' => ' ' . $bourse . ' {metier}',
+        ] + ($modele === 'stage {metier}' ? ['stage {metier}' => $stage . ' {metier}'] : []));
+    }
+
     /** Remplace les repères ; null si un repère obligatoire n'a pas de valeur (ex. {site_or} sans site connu). */
     public static function remplir(string $modele, Contexte $c, Service $s, array $sitesConnus = []): ?string
     {
         $syn = $c->synonymesDuPalier();
-        $metier = trim($c->metier);
+        $metier = trim($c->metierLocal);
+        $modele = self::localiser($modele, $c->langue);
         $metierOr = $metier === '' ? '' : ($syn ? '("' . $metier . '" OR "' . implode('" OR "', $syn) . '")' : $metier);
         if (str_contains($modele, '{synonymes_or}') && $syn === []) {
             return null;
@@ -98,13 +123,13 @@ final class Formules
         $ville = $c->villeDuPalier();
         $q = strtr($modele, [
             '{declencheurs_or}' => \App\Services\Opportunites\Apprentissage\Declencheurs::or($s, $c),
-            '{pays_nom}' => Pays::nom($c->pays),
+            '{pays_nom}' => Pays::nomLocal($c->pays, $c->langue),
             '{pays_nom_en}' => Pays::localisation($c->pays),
-            '{ville_ou_pays}' => $ville !== '' ? $ville : Pays::nom($c->pays),
+            '{ville_ou_pays}' => $ville !== '' ? $ville : Pays::nomLocal($c->pays, $c->langue),
             '{metier_or}' => $metierOr !== '' ? $metierOr : $s->libelle(),
             '{metier}' => $metierOr,
             '{synonymes_or}' => '"' . implode('" OR "', $syn) . '"',
-            '{famille}' => $c->famille !== '' ? $c->famille : $metier,
+            '{famille}' => $c->famille !== '' ? str_replace('_', ' ', $c->famille) : $metier,
             '{site_or}' => implode(' OR ', array_map(fn ($d) => 'site:' . $d, array_slice($sitesConnus, 0, 6))),
             '{exclusions}' => implode(' ', array_map(fn ($d) => '-site:' . $d, $exclus)),
             '{annee}' => date('Y') . ' OR ' . (date('Y') + 1),

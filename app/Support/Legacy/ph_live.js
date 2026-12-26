@@ -134,11 +134,11 @@
     document.dispatchEvent(new CustomEvent('ph:livepatched'));
   }
   function initDoc(){
-    var p = location.pathname, m = p.match(/^(.*)\/(portfolio|portfolio-preview|cv)\/([^\/?#]+)\/?$/), im = p.match(/^(.*)\/utilisateur\/cv\/(\d+)\/preview\/?$/);
+    var p = location.pathname, m = p.match(/^(.*)\/(portfolio|portfolio-preview|cv)\/([^\/?#]+)\/?$/), im = p.match(/^(.*)\/utilisateur\/(?:cv|lettres)\/(\d+)\/preview\/?$/), lettre = /\/lettres\//.test(p);
     if (!m && !im) return;
     // Lien public (portfolio / CV) : actif pour TOUS les visiteurs ; l'aperçu par identifiant exige une session.
     if (im && !window.__PH_AUTH) return;
-    var basePath = m ? m[1] : im[1], kind = m ? (m[2] === 'cv' ? 'cv' : 'portfolio') : 'cv';
+    var basePath = m ? m[1] : im[1], kind = m ? (m[2] === 'cv' ? 'cv' : 'portfolio') : (lettre ? 'lettre' : 'cv');
     var slug = m ? decodeURIComponent(m[3]) : '', id = im ? im[2] : '';
     var lastV = null, base = null, busy = false, started = false, timer = null, lastChange = Date.now();
     function vurl(){ return basePath + '/api/live/version?k=' + kind + (slug ? '&s=' + encodeURIComponent(slug) : '&i=' + id); }
@@ -147,8 +147,17 @@
       return fetch(location.href, {credentials:'same-origin', cache:'no-store', headers:{'X-PH-Live':'1','Accept':'text/html'}})
         .then(function(r){ return r.text().then(function(h){ return {ok: r.ok, status: r.status, doc: new DOMParser().parseFromString(h, 'text/html')}; }); });
     }
-    /* Rythme : 3 s juste après un changement, puis 6 s, puis 15 s si rien ne bouge (ménage le serveur avec beaucoup de visiteurs). */
-    function delay(){ var idle = Date.now() - lastChange; return idle < 60000 ? 3000 : (idle < 300000 ? 6000 : 15000); }
+    /* Rythme : 2 s pendant 2 minutes, puis 4 s, puis 10 s si rien ne bouge (ménage le serveur avec beaucoup de visiteurs). */
+    function delay(){ var idle = Date.now() - lastChange; return idle < 120000 ? 2000 : (idle < 600000 ? 4000 : 10000); }
+    /* Page supprimée, dépubliée ou bloquée : son message prend la place du contenu, sans rechargement (D-082). */
+    function remplacer(nd){
+      var t = setTimeout(function(){}, 0); while (t > 0) { clearTimeout(t); clearInterval(t); t--; }   // animations de l'ancienne page
+      Array.prototype.forEach.call(document.querySelectorAll('head style, head link[rel="stylesheet"]'), function(e){ e.remove(); });
+      Array.prototype.forEach.call(nd.head.querySelectorAll('style:not(#ph-voile), link[rel="stylesheet"]'), function(e){ document.head.appendChild(document.importNode(e, true)); });
+      ['class', 'style', 'data-theme'].forEach(function(a){ [[document.documentElement, nd.documentElement], [document.body, nd.body]].forEach(function(c){
+        if (c[1].hasAttribute(a)) c[0].setAttribute(a, c[1].getAttribute(a)); else if (a !== 'data-theme') c[0].removeAttribute(a); }); });
+      document.body.innerHTML = nd.body.innerHTML; document.title = nd.title || document.title; window.scrollTo(0, 0);
+    }
     function schedule(){ clearTimeout(timer); timer = setTimeout(check, delay()); }
     function wake(){ lastChange = Date.now(); setTimeout(check, 150); }
     function check(){
@@ -159,8 +168,9 @@
         return getDoc().then(function(r){
           lastV = d.v; lastChange = Date.now();
           // La page est devenue indisponible (bloquée, dépubliée, supprimée) ou vient de redevenir disponible :
-          // la mise en page est entièrement différente, on recharge une seule fois.
-          if (!r.ok || base === null) { busy = false; location.reload(); return; }
+          // la mise en page est entièrement différente.
+          if (!r.ok) { base = null; remplacer(r.doc); busy = false; schedule(); return; }
+          if (base === null) { busy = false; location.reload(); return; }   // de nouveau en ligne : la page complète revient
           try { patchDocument(base, r.doc); } catch(e){ if (window.console) console.warn('live patch', e); }
           base = r.doc; busy = false; schedule();
         });
@@ -169,6 +179,7 @@
     Promise.all([getV(), getDoc()]).then(function(r){
       if (r[0] && r[0].success) lastV = r[0].v;
       base = r[1].ok ? r[1].doc : null;   // page « indisponible » : pas de fusion possible, on rechargera dès qu'elle change
+      if (!r[1].ok && r[1].doc.title !== document.title) remplacer(r[1].doc);   // supprimée pendant le chargement
       started = true; schedule();
     }).catch(function(){});
     onMessage(function(msg){

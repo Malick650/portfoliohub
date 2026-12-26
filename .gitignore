@@ -32,6 +32,9 @@ Thumbs.db
 !/public/uploads/.htaccess
 !/public/uploads/demo/
 !/public/uploads/connexion*.png
+# Versions légères des photos, fabriquées par le site
+/public/mini/*
+!/public/mini/.htaccess
 
 # Notes d'exploitation sensibles (accès à la production) : locales uniquement
 /docs/prive/
@@ -40,3 +43,6 @@ Thumbs.db
 /.claude/settings.local.json
 *.bak
 *.zip
+
+# Apprentissage livré dans le zip seulement (offres et contacts de recruteurs)
+/database/depart/

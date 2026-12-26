@@ -95,6 +95,14 @@
 | D-078 | Maintenance | Administration | Active |
 | D-079 | Pages communes et couleurs | Interface | Active |
 | D-080 | IA : clé suivante quand une clé est refusée | IA | Active |
+| D-081 | Images légères | Interface | Active |
+| D-082 | Synchronisation entre appareils sans rechargement | Interface | Active |
+| D-083 | Vitesse | Plateforme | Active |
+| D-084 | Visites guidées | Interface | Active |
+| D-085 | Apprentissage par pays et par métier | Détecteur | Active |
+| D-086 | Recherche dans tous les pays | Détecteur | Active |
+| D-087 | Lecture de Taf4all | Détecteur | Active |
+| D-088 | Offres pour chaque personne et apprentissage livré | Détecteur | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -672,6 +680,46 @@
 
 - **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
 - `ApiKeyStore::clesIa()` : clé en service, puis les autres clés actives (refus 401, 402, 403, 429). Durée totale bornée à 70 s. Le détail technique va au journal, jamais à l'utilisateur.
+
+### D-081 — Images légères
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Services\ImageLegere` : version WebP réduite de chaque photo envoyée, fabriquée une fois dans `public/mini/`, servie directement par le serveur web (`public/.htaccess`). L'original n'est jamais modifié ; la taille des photos envoyées reste libre.
+
+### D-082 — Synchronisation entre appareils sans rechargement
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `User\LiveController` et `resources/js/react/live.js` : une création, modification ou suppression faite sur un appareil apparaît sur les autres ; page des offres (`phOffresMaj`), page sociale (`phSocialMaj`) et cloche comprises.
+
+### D-083 — Vitesse
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Support\StructureEnMemoire` garde la structure des tables ; l'auto-réparation, les paiements en attente et les notifications ne retardent plus les pages (travail borné, après la réponse).
+
+### D-084 — Visites guidées
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `public/js/ph-visite.js` : une visite propre à chaque page de l'espace utilisateur (15 pages), relançable. Aucune visite dans l'administration.
+
+### D-085 — Apprentissage par pays et par métier
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- Les formules et les chercheurs sont notés par pays et famille de métiers (`formules_stats`, `stats_chercheurs`) d'après les offres valides, les offres gardées et les offres signalées. Un succès dans un pays n'est qu'un indice pour les autres.
+
+### D-086 — Recherche dans tous les pays
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- Langue du pays, métier traduit (`Noyau\Traduction`), villes sous toutes leurs écritures (`Noyau\Villes`), dates en plusieurs langues, position du pays quand Google Jobs refuse son code, offres à distance (`OffresMonde`), 185 sites d'emploi de 122 pays. `Pipeline\LectureReseaux` lit employeur, lieu et date dans ce que Google montre des réseaux : une valeur absente reste vide. La page des offres fait avancer la file (`Chasse::avancer`), même sans tâche planifiée. Ville demandée d'abord, reste du pays à part.
+
+### D-087 — Lecture de Taf4all
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `Chercheurs\SitesWeb\Taf4all` lit les pages publiques autorisées par le fichier robots du site (27 pays), avec un cache de 6 heures et un lien vers l'offre d'origine. Accord du créateur du site rapporté par le propriétaire le 26/12/2026 (aucune trace écrite dans le dépôt).
+
+### D-088 — Offres pour chaque personne et apprentissage livré
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- Le profil suit les CV et les recherches ; deux intitulés du même métier correspondent. La recherche du soir (`opportunites:veille`) alterne les dernières recherches et les métiers des CV des abonnés, dans la limite de leur plan ; la notification cite les offres trouvées (`Alertes::dernier`, `PushService::pour`). L'abonné est invité à activer les notifications (refusable). Les données apprises pendant les essais sont dans `database/depart/apprentissage.json.gz`, livré dans le zip et jamais publié ; la migration `000008` les ajoute sans rien modifier de déjà utilisé.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

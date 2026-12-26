@@ -519,6 +519,7 @@ html[data-theme="dark"] .js-combo-pop li[aria-selected="true"]{color:#9fb0ff}
 html[data-theme="dark"] .js-sugrow .js-top button,html[data-theme="dark"] .js-sugrow .js-recent button{border-color:#3a3f4b}
 html[data-theme="dark"] .js-sugrow .js-top button small{color:#9fb0ff}
 .js-horspays{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border:1px solid rgba(31,79,255,.25);border-radius:10px;background:rgba(31,79,255,.05);font-size:.9rem}
+.js-ailleurs{margin:18px 0 8px;font-size:14px;font-weight:600;color:var(--ph-text-2,#475569)}html[data-theme="dark"] .js-ailleurs{color:#b8c0d9}
 .js-horspays button{padding:7px 14px;border:0;border-radius:6px;background:#1f4fff;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 html[data-theme="dark"] .js-horspays{background:rgba(125,147,255,.08);border-color:rgba(125,147,255,.3)}
 @media (max-width:1100px){.js-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.js-form .js-go{grid-column:1/-1}}
@@ -1001,7 +1002,7 @@ function refreshNotifBadge(){
       + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + (o.score ? '<b>' + o.score + ' %</b> · ' : '') + esc(o.match) + '</p>' : '')
       + (o.resume ? '<p class="js-res">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
       + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
-      + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(ago(o.publie)) + '</span></div></div>'
+      + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(o.date_sure === false ? 'repérée ' + ago(o.publie) : ago(o.publie)) + '</span></div></div>'
       + '<button type="button" class="js-star' + (o.saved ? ' on' : '') + '" data-star aria-pressed="' + (o.saved ? 'true' : 'false') + '" aria-label="Sauvegarder l’offre">' + STAR + '</button></article>';
   }
   // « Métiers qui recrutent le plus en ce moment » (§ 10 ter) : un clic lance la recherche de ce métier
@@ -1017,26 +1018,36 @@ function refreshNotifBadge(){
     if (qi) { qi.value = b.getAttribute('data-top'); var f = qi.form; if (f && f.requestSubmit) { f.requestSubmit(); } else if (f) { f.dispatchEvent(new Event('submit', { cancelable: true })); } }
   });
   function render() {
-    var shown = S.offers.filter(visible);
+    var shown = S.offers.filter(visible), loin = !S.savedMode && !S.recoMode && S.page === 1 ? (S.ailleurs || []).filter(visible) : [];
     list.innerHTML = shown.map(card).join('');
     if (!shown.length && !status.textContent) {
       list.innerHTML = '<div class="js-empty">' + (S.savedMode ? 'Aucune offre sauvegardée pour l’instant.' : S.collecting ? ({ stage: 'Recherche des stages sur Internet (Google, sites de stages et d’emploi, organisations internationales, LinkedIn, Facebook)…', bourse: 'Recherche des bourses sur Internet (sites de bourses du monde et du pays, LinkedIn, Facebook)…' }[S.cat] || 'Recherche des offres sur Internet (Google, sites d’emploi du pays, LinkedIn, Facebook)…') + ' Les résultats arrivent dans quelques secondes.' : fouilleTxt()) + '</div>'
         + (!S.savedMode && !S.recoMode && !S.collecting && (S.sugg || []).length ? '<div class="js-sugg"><span>Essayez plutôt :</span>' + S.sugg.map(function (s) { return '<button type="button" data-sugg="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '');
+    }
+    // ville précisée : ses offres d'abord, puis celles du reste du pays, annoncées comme telles (D-086)
+    if (loin.length && (shown.length || !S.collecting)) {
+      list.insertAdjacentHTML('beforeend', '<div class="js-ailleurs">' + esc(!lieuIn.value.trim() ? 'Autres bourses ouvertes, toutes filières' : shown.length ? 'Ailleurs dans le pays et à distance' : 'Rien de récent à ' + lieuIn.value.trim() + '. Le plus proche : ailleurs dans le pays et à distance') + '</div>' + loin.map(card).join(''));
     }
     more.hidden = S.savedMode || S.offers.length >= S.total;
     // Les 3 premières offres : texte complet chargé d'avance, la fenêtre l'affiche sans attendre
     var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
     idle(function () { shown.slice(0, 3).forEach(function (o) { prefetch(o); }); });
   }
+  // Offre ajoutée ou retirée ailleurs (D-082) : première page relue sans effacer la liste, jamais pendant une lecture.
+  window.phOffresMaj = function () {
+    if (S.savedMode || S.page !== 1 || document.querySelector('[role="dialog"]:not([hidden])') && S.current) { return; }
+    S.silence = true; load(1);
+  };
   function load(page, then) {
     var my = ++S.seq;
     S.savedMode = false; savedBtn.setAttribute('aria-pressed', 'false'); savedBtn.classList.remove('on');
-    if (page === 1) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div><div class="js-skel"></div>'; }
+    var silence = S.silence; S.silence = false;
+    if (page === 1 && !silence) { list.innerHTML = '<div class="js-skel"></div><div class="js-skel"></div><div class="js-skel"></div>'; }
     var demande = page === 1 && S.demande; S.demande = false;   // h=1 : recherche demandée, gardée dans « Vos recherches » même sans métier (D-051)
     return fetch(API + 'recherche?' + params('page=' + page + (demande ? '&h=1' : '')), { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) { var e = new Error('http'); e.trop = r.status === 429; throw e; } return r.json(); }).then(function (d) {
       if (demande) { recentes(); }   // la recherche vient d'être gardée : « Vos recherches » à jour
       if (my !== S.seq) { return; }
-      S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []); S.sugg = d.suggestions || [];
+      if (page === 1) { S.ailleurs = d.ailleurs || []; } S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []); S.sugg = d.suggestions || [];
       if (page === 1) { recrutent(d.metiers_qui_recrutent || []); villes(d.villes); }
       if (d.lieu_hors_pays) {
         // « Togo » + « Cotonou » : on ne mélange pas les pays, on propose de chercher dans le bon (D-048)
@@ -1048,7 +1059,7 @@ function refreshNotifBadge(){
       status.textContent = '';
       render();
       if (then) { then(d); }
-    }).catch(function (e) { if (my === S.seq) { list.innerHTML = '<div class="js-empty">' + (e && e.trop ? 'Beaucoup de recherches en peu de temps. Patientez une minute, puis relancez.' : 'Impossible de charger les offres. Vérifiez votre connexion.') + '</div>'; } });
+    }).catch(function (e) { if (my === S.seq && !silence) { list.innerHTML = '<div class="js-empty">' + (e && e.trop ? 'Beaucoup de recherches en peu de temps. Patientez une minute, puis relancez.' : 'Impossible de charger les offres. Vérifiez votre connexion.') + '</div>'; } });
   }
   // Détecteur d'opportunités : la base répond tout de suite ; les chasses tournent sur le serveur (file d'attente, aucun appel
   // externe pendant la requête). La page interroge leur état toutes les 3 s (10 s après une minute) et recharge la liste
@@ -1093,6 +1104,16 @@ function refreshNotifBadge(){
     var ids = [], vus = {}, t0 = Date.now();
     chasses.forEach(function (c) { if (c && c.id) { ids.push(c.id); vus[c.id] = c.offres_nouvelles || 0; } });
     if (!ids.length) { fin(my, chasses); return; }
+    // la page fait avancer la recherche sur le serveur, sans attendre une tâche planifiée (D-086) : deux demandes à la fois
+    var arret = false, moteur = '';
+    chasses.forEach(function (c) { if (c && c.avancer) { moteur = c.avancer; } });
+    function pousser() {
+      if (arret || !moteur || my !== S.seq || Date.now() - t0 > 150000) { return; }
+      var d = Date.now();
+      var suite = function () { setTimeout(pousser, Math.max(400, 3000 - (Date.now() - d))); };
+      fetch(BASE + moteur, { method: 'POST', headers: { Accept: 'application/json' } }).then(suite, suite);
+    }
+    pousser(); setTimeout(pousser, 1500);
     (function tour() {
       if (my !== S.seq) { return; }
       Promise.all(ids.map(function (id) {
@@ -1106,7 +1127,7 @@ function refreshNotifBadge(){
           if ((e.offres_nouvelles || 0) > (vus[e.id] || 0)) { neuf = true; vus[e.id] = e.offres_nouvelles; }
           if (!e.termine) { fini = false; }
         });
-        if (fini || Date.now() - t0 > 150000) { fin(my, etats); return; }
+        if (fini || Date.now() - t0 > 150000) { arret = true; fin(my, etats); return; }
         status.innerHTML = '<span class="js-spin"></span> ' + esc('Je cherche pour toi' + (canaux.length ? ' sur ' + canaux.join(', ') : '') + '…');
         var next = function () { setTimeout(tour, Date.now() - t0 > 60000 ? 10000 : 3000); };
         if (neuf) { rafraichir(my).then(next, next); } else { next(); }
@@ -1118,7 +1139,7 @@ function refreshNotifBadge(){
     var url = S.recoMode ? API + 'recommandees?pays=' + encodeURIComponent(paysIn.value) : API + 'recherche?' + params('page=1');
     return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       if (my !== S.seq || !d || !d.offers) { return; }
-      S.page = 1; S.offers = d.offers; S.total = S.recoMode ? d.offers.length : (d.total || 0); if (!S.recoMode) { S.sugg = d.suggestions || []; }
+      S.ailleurs = S.recoMode ? [] : d.ailleurs || []; S.page = 1; S.offers = d.offers; S.total = S.recoMode ? d.offers.length : (d.total || 0); if (!S.recoMode) { S.sugg = d.suggestions || []; }
       render();
     });
   }
@@ -1398,7 +1419,7 @@ function refreshNotifBadge(){
     });
   });
 
-  function find(id) { for (var i = 0; i < S.offers.length; i++) { if (S.offers[i].id === id) { return S.offers[i]; } } return null; }
+  function find(id) { return S.offers.concat(S.ailleurs || []).filter(function (o) { return o.id === id; })[0] || null; }
   function toggleSave(o) {
     var fd = new FormData(); fd.append('offer_id', o.id);
     return fetch(SAVE, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
@@ -1415,7 +1436,7 @@ function refreshNotifBadge(){
   function facts(o) {
     var f = o.infos || {}, rows = [];
     function row(k, v) { if (v) { rows.push('<div class="js-fact"><dt>' + k + '</dt><dd>' + v + '</dd></div>'); } }
-    row('Source', esc(o.reseau || hostOf(o.lien)));
+    row('Source', o.source ? '<a href="' + esc(o.lien) + '" target="_blank" rel="noopener">' + esc(o.source) + '</a>' : esc(o.reseau || hostOf(o.lien)));
     row(o.reseau ? 'Publié par' : 'Entreprise', esc(o.employeur && o.employeur !== o.reseau ? o.employeur : ''));
     row('Lieu', esc([o.lieu, o.pays].filter(function (x, i, a) { return x && a.indexOf(x) === i && !(i && a[0].indexOf(x) >= 0); }).join(', ')));
     row('Contrat', esc(o.contrat || f.contrat || ''));

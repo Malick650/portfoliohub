@@ -68,7 +68,7 @@ class PushService
             $i += $len + 2;
         }
         $c = curl_init($url);
-        curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5,
+        curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_TIMEOUT => 4,
             CURLOPT_HTTPHEADER => ['Authorization: vapid t=' . $jwt . '.' . self::b64($sig) . ', k=' . $v['pub'], 'TTL: 86400', 'Urgency: high', 'Content-Length: 0']]);
         curl_exec($c);
         $code = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
@@ -128,7 +128,7 @@ class PushService
         // l'appareil pour « nouveau » à chaque page (confirmation en boucle).
         $connu = false;
         foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
-            $d = self::lire($k);
+        $d = self::lire($k);
             if (in_array($url, $d['appareils'] ?? [], true)) {
                 $connu = true;
                 if ($k === 'push_abo_' . $u->id) {
@@ -158,7 +158,7 @@ class PushService
     public static function message(string $appareil): array
     {
         foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
-            $d = self::lire($k);
+        $d = self::lire($k);
             if ($appareil !== '' && in_array($appareil, $d['appareils'] ?? [], true)) {
                 return $d['message'] ?? [];
             }
@@ -182,15 +182,31 @@ class PushService
 
     private static function parcourir(): void
     {
-        foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
-            $d = self::lire($k);
+        $debut = microtime(true);   // D-083 : 4 secondes au plus par passage, la suite 30 secondes après
+        foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->inRandomOrder()->pluck('setting_key') as $k) {
+            if (microtime(true) - $debut > 4) {
+                return;
+            }
+            self::traiter($k);
+        }
+    }
+
+    /** Notifie une seule personne, tout de suite (offres trouvées pour elle). */
+    public static function pour(int $uid): void
+    {
+        self::traiter('push_abo_' . $uid);
+    }
+
+    private static function traiter(string $k): void
+    {
+        $d = self::lire($k);
             $u = User::find((int) substr($k, 9));
             if (! $u || empty($d['appareils'])) {
-                continue;
+                return;
             }
             $e = self::etat($u);
             if (($e['prefs']['push'] ?? true) === false) {
-                continue;
+                return;
             }
             $admin = $u->isAdmin();
             $textes = [
@@ -199,7 +215,7 @@ class PushService
                     ? [self::texteAdmin($u), '/admin/notifications']
                     : [$e['paiement']['texte'] ?? '', $e['paiement']['url'] ?? '/utilisateur/notifications'],
                 'activite' => ['Nouvelle visite ou nouveau « j’aime ».', '/utilisateur/notifications'],
-                'offres' => ['De nouvelles offres d’emploi sont disponibles.', '/utilisateur/offres-emploi'],
+                'offres' => [($e['offre']['texte'] ?? '') !== '' ? $e['offre']['texte'] : 'De nouvelles offres correspondent à votre profil.', '/utilisateur/offres-emploi'],
                 'annonces' => ['Nouvelle annonce de PortfolioHub.', '/utilisateur/notifications'],
             ];
             $message = null;
@@ -215,6 +231,5 @@ class PushService
             }
             $d['repere'] = $e['ev'];
             $message ? self::pousser($u->id, $d, $message) : self::ecrire($k, $d);
-        }
     }
 }

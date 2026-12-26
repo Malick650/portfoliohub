@@ -95,6 +95,17 @@ final class TacheChercheur implements ShouldQueue
                 continue;
             }
             $resultats = $chercheur->interpreter($rep['reponse'], $req);
+            // rien dans la ville demandée : le pays entier tout de suite, sans attendre un second clic (D-086)
+            if ($resultats === [] && $this->chercheur === 'google_jobs' && $c->villeDuPalier() !== '') {
+                $large = clone $c;
+                $large->ville = '';
+                $req2 = $chercheur->requete($f, $large, $service);
+                $rep2 = $req2 ? SerpApiClient::chercher($req2, $this->chasseId, $ch->user_id ? (int) $ch->user_id : null) : ['reponse' => null];
+                if ($rep2['reponse'] !== null) {
+                    [$req, $rep] = [$req2, $rep2];
+                    $resultats = $chercheur->interpreter($rep['reponse'], $req);
+                }
+            }
             // publications de réseaux sans poste ni employeur : un seul appel d'IA pour 10 textes au plus, si le budget le permet
             $resultats = ExtracteurIA::completer($resultats, $this->chasseId);
             if (method_exists($chercheur, 'apresReponse')) {
@@ -104,7 +115,9 @@ final class TacheChercheur implements ShouldQueue
             $aVerifier = array_merge($aVerifier, Recolte::depuisReponse($rep['reponse'], (string) ($req->params['engine'] ?? 'google'), $c, $this->chasseId));
             $valides = 0;
             $bonnes = 0;
+            $nouvelles = 0;
             $trouvees = 0;
+            $min = \App\Services\Opportunites\Noyau\Reglages::entier('note_minimale_affichage');
             $parSource = array_fill_keys($req->sources, [0, 0]);
             foreach ($resultats as $r) {
                 $p = Pipeline::traiter($r, $c, $this->chasseId);
@@ -120,8 +133,11 @@ final class TacheChercheur implements ShouldQueue
                 if (! $p['valide']) {
                     continue;
                 }
-                $valides++;
+                // une offre trop mal notée n'est jamais montrée : elle ne compte pas comme une réussite pour apprendre (D-086)
+                $montree = ! $p['nouvelle'] || $p['note'] >= $min;
+                $valides += $montree ? 1 : 0;
                 $trouvees++;
+                $nouvelles += $p['nouvelle'] && $montree ? 1 : 0;
                 if ($p['nouvelle'] && $p['note'] >= 60) {
                     $bonnes++;
                 }
@@ -132,7 +148,7 @@ final class TacheChercheur implements ShouldQueue
                 Repertoire::apresPassage((int) $sid, $vus, $bons);
             }
             if (! $rep['cache']) {
-                Apprentissage::apresAppel($req->formuleId, $this->chercheur, $c->pays, $c->service, count($resultats), $valides, $bonnes);
+                Apprentissage::apresAppel($req->formuleId, $this->chercheur, $c->pays, $c->service, count($resultats), $valides, $bonnes, $nouvelles, $c->famille);
             }
         }
     }

@@ -62,7 +62,7 @@ class JobSearchController extends Controller
             Historique::enregistrer((int) $user->id, $q, $pays, $cat, $lieu, (int) ($res['total'] ?? 0));
         }
         if (! $visiteur && $page === 1 && $q !== '') {
-            ProfilRecherche::recherche((int) $user->id, $q);   // § 11 : le métier tapé entre dans le profil au poids 0,5
+            ProfilRecherche::recherche((int) $user->id, $q, $lieu);   // § 11 : le métier tapé entre dans le profil au poids 0,5
         }
         // recherche tapée classée pour la personne (§ 10 quater) : la 1re page est triée par le classement personnel, sans appel externe
         if (! $visiteur && $page === 1 && $q !== '' && count($res['offers'] ?? []) > 1 && \Illuminate\Support\Facades\Schema::hasTable('profils_recherche')) {

@@ -40,7 +40,7 @@ class MonerooClient
             throw new RuntimeException('Identifiant de paiement Moneroo invalide.');
         }
         // Délai court : le webhook doit répondre à Moneroo en moins de quelques secondes (sinon Moneroo relance, ce qui reste sans effet double).
-        $r = Http::withToken($this->apiKey)->acceptJson()->connectTimeout(5)->timeout(10)
+        $r = Http::withToken($this->apiKey)->acceptJson()->connectTimeout(3)->timeout(8)
             ->get(rtrim(config('portfoliohub.moneroo.base_url'), '/') . '/payments/' . rawurlencode($paymentId) . '/verify');
 
         if ($r->status() !== 200) {

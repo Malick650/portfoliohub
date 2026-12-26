@@ -52,6 +52,8 @@ Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['
 // Application installable (PWA) : description lue par le navigateur ; programme d'arrière-plan et icônes = fichiers de public/.
 // Retour de Moneroo vers l'application installée : sans connexion (le téléphone peut l'ouvrir dans son navigateur), page neutre (D-071).
 Route::get('/paiement/retour-application', [User\PaymentPagesController::class, 'retourApplication'])->middleware('throttle:60,1')->name('paiement.retour-app');
+// Photos envoyées (D-081) : version légère, fabriquée à la première demande ; ensuite le serveur web la donne sans passer par ici.
+Route::get('/uploads/{fichier}', [\App\Http\Controllers\ImageController::class, 'afficher'])->where('fichier', '.+\.(?:jpe?g|png|JPE?G|PNG)')->withoutMiddleware('web')->name('image.legere');
 Route::get('/manifest.webmanifest', [\App\Http\Controllers\ApplicationController::class, 'manifeste'])->middleware('throttle:120,1')->name('application.manifeste');
 
 // Détecteur d'opportunités, lot 6 (§ 12) : dépôt d'offres par les recruteurs (sans compte) et réception WhatsApp de l'administrateur
@@ -64,6 +66,9 @@ Route::middleware('throttle:global')->group(function () {
 Route::get('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudVerifier'])->middleware('throttle:60,1');
 Route::post('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudRecevoir'])->middleware('throttle:240,1');
 Route::post('/interne/whatsapp/message', [\App\Http\Controllers\WhatsAppController::class, 'pontMessage'])->middleware('throttle:240,1');
+// La page des offres fait avancer la file des recherches (D-086) : adresse signée, sans session.
+Route::post('/interne/opportunites/avancer', fn () => response()->json(['ok' => \App\Services\Opportunites\Orchestration\Chasse::avancer()])->header('Cache-Control', 'no-store'))
+    ->withoutMiddleware('web')->middleware(['signed:relative', 'throttle:40,1'])->name('opportunites.avancer');
 Route::post('/interne/whatsapp/etat', [\App\Http\Controllers\WhatsAppController::class, 'pontEtat'])->middleware('throttle:240,1');
 
 // ── Invités ────────────────────────────────────────────────────────────────────────────────────
@@ -231,7 +236,7 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::get('/utilisateur/payer_cv/{slug}/retour', [User\PaymentPagesController::class, 'cv'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer_cv.retour');
 
     Route::get('/utilisateur/notifications', [User\NotificationController::class, 'index'])->name('notifications');
-    Route::get('/api/utilisateur/live/summary', [User\LiveController::class, 'summary']);
+    Route::get('/api/utilisateur/live/summary', [User\LiveController::class, 'summary'])->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     Route::get('/api/utilisateur/notifications/count', [User\NotificationController::class, 'count'])->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     Route::post('/api/utilisateur/notifications/preferences', [User\NotificationController::class, 'preference']);
     Route::post('/api/utilisateur/notifications/mark-read', [User\NotificationController::class, 'markRead']);
@@ -259,6 +264,8 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
 
 // ── Administration (portée depuis l'ancien site) ───────────────────────────────────────────────
 // D-059 : administration en direct des paiements (empreinte seulement), réservée au droit « historique des paiements ».
+Route::get('/api/admin/direct/{page}', [\App\Http\Controllers\Admin\AdminLiveController::class, 'version'])->where('page', '[a-z-]+')
+    ->middleware(['auth', 'admin', 'throttle:120,1']);
 Route::get('/api/admin/paiements/version', [\App\Http\Controllers\Admin\PaiementsLiveController::class, 'version'])
     ->middleware(['auth', 'admin', 'can.admin:payment-history', 'throttle:120,1']);
 require __DIR__ . '/admin_legacy.php';

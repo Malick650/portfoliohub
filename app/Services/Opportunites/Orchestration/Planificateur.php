@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class Planificateur
 {
+    /** Poids de ce qui a été appris dans les autres pays. */
+    private const AILLEURS = 0.25;
+
     /** Générateur aléatoire remplaçable par les tests (renvoie un réel dans ]0, 1[). */
     public static ?\Closure $alea = null;
 
@@ -52,10 +55,17 @@ final class Planificateur
         }
         for ($i = 0; $i < $budgetSerp && $restantes !== []; $i++) {
             $dernier = $i === $budgetSerp - 1 || count($restantes) === 1;
-            if ($dernier && $explo < $voulu) {
-                // la dernière requête va au u le moins essayé (a_u + b_u le plus petit)
-                uasort($restantes, fn ($x, $y) => ($x['a'] + $x['b']) <=> ($y['a'] + $y['b']));
-                $k = (string) array_key_first($restantes);
+            if ($dernier && ($explo < $voulu || $budgetSerp >= 3)) {
+                // la dernière requête va au réseau le moins essayé DANS CE PAYS, puis à sa formule la moins essayée ; à égalité, au hasard
+                $k = '';
+                $min = null;
+                foreach ($restantes as $id => $u) {
+                    $rang = [$u['appels_reseau'] + 5 * count($plan[$u['chercheur']] ?? []), $u['essais'], self::u()];
+                    if ($min === null || $rang < $min) {
+                        $min = $rang;
+                        $k = (string) $id;
+                    }
+                }
             } else {
                 $best = null;
                 $k = '';
@@ -80,7 +90,7 @@ final class Planificateur
         return ['plan' => $plan, 'exploration' => $explo];
     }
 
-    /** @return array<string, array{id:int,chercheur:string,a:float,b:float,attendu:float,exploration:bool,essais:float,priorite:bool}> */
+    /** @return array<string, array{id:int,chercheur:string,a:float,b:float,attendu:float,exploration:bool,essais:float,appels_reseau:int,priorite:bool}> */
     public static function unites(Contexte $c): array
     {
         // chercheurs coupés en administration (partout ou pour ce pays) : jamais planifiés
@@ -94,6 +104,13 @@ final class Planificateur
             ->get()->keyBy('chercheur');
         $region = DB::table('stats_chercheurs')->whereIn('pays', self::paysDeLaRegion($c->pays))->where('service', $c->service)
             ->selectRaw('chercheur, SUM(appels) as appels, AVG(rendement) as rendement')->groupBy('chercheur')->get()->keyBy('chercheur');
+        // mémoire par pays (D-085) : ce qui a marché ici, pour ce métier d'abord ; les autres pays ne servent que d'indice
+        $locales = [];
+        if (\App\Services\Opportunites\Apprentissage\Apprentissage::parPays()) {
+            foreach (DB::table('formules_stats')->where('pays', $c->pays)->whereIn('famille', array_unique(['', $c->famille]))->get() as $l) {
+                $locales[(int) $l->formule_id][$l->famille === '' ? 'pays' : 'metier'] = $l;
+            }
+        }
         $out = [];
         $service = \App\Services\Opportunites\Services\Registre::get($c->service);
         foreach ($formules as $f) {
@@ -109,12 +126,20 @@ final class Planificateur
                 default => $ch->aPriori(),
             };
             $mu = min(0.95, max(0.02, $mu));
-            $succes = (float) $f->succes;
-            $echecs = (float) $f->echecs;
+            $ici = $locales[(int) $f->id]['pays'] ?? null;
+            $metier = $locales[(int) $f->id]['metier'] ?? null;
+            // sans aucune offre valide après 8 essais dans ce pays : mise de côté ici pendant 30 jours, puis réessayée
+            if ($ici && (int) $ici->appels >= 8 && (int) $ici->offres_valides === 0 && strtotime((string) $ici->maj_le) > strtotime('-30 days')) {
+                continue;
+            }
+            $essaisIci = $ici ? (float) $ici->succes + (float) $ici->echecs : 0.0;
+            $succes = ($ici ? (float) $ici->succes : 0) + ($metier ? (float) $metier->succes : 0) + self::AILLEURS * max(0, (float) $f->succes - ($ici ? (float) $ici->succes : 0));
+            $echecs = ($ici ? (float) $ici->echecs : 0) + ($metier ? (float) $metier->echecs : 0) + self::AILLEURS * max(0, (float) $f->echecs - ($ici ? (float) $ici->echecs : 0));
             $out[(string) $f->id] = [
                 'id' => (int) $f->id, 'chercheur' => (string) $f->chercheur,
                 'a' => $succes + $mu * 10, 'b' => $echecs + (1 - $mu) * 10,
-                'attendu' => (float) $f->offres_par_appel, 'exploration' => (bool) $f->exploration, 'essais' => $succes + $echecs,
+                'attendu' => (float) ($ici && (int) $ici->appels >= 3 ? $ici->offres_par_appel : $f->offres_par_appel), 'exploration' => (bool) $f->exploration, 'essais' => $essaisIci,
+                'appels_reseau' => (int) ($st->appels ?? 0),
                 'priorite' => str_contains((string) $f->modele, '{groupes_or}'),
             ];
         }

@@ -23,9 +23,10 @@ final class Contexte
         public array $motsIsoles = [],
         public string $famille = '',
         public string $ville = '',
-        public string $langue = 'fr',
+        public string $langue = '',   // vide = langue des annonces du pays (jamais « fr » d'office : le Nigeria était cherché en français)
         public int $palier = 1,
         public ?int $userId = null,
+        public string $metierLocal = '',   // métier dans la langue des annonces du pays (D-086)
     ) {
         if ($this->metier === '') {
             $this->metier = trim($requeteBrute);
@@ -35,6 +36,9 @@ final class Contexte
         }
         $this->synonymes = array_slice(array_values($this->synonymes), 0, 8);
         $this->langue = $langue !== '' ? $langue : Pays::langue($pays);
+        if ($this->metierLocal === '') {
+            $this->metierLocal = Traduction::metier($this->metier, $this->langue) ?? $this->metier;
+        }
     }
 
     public function cle(): string
@@ -55,7 +59,7 @@ final class Contexte
     /** Ville retirée à partir du palier 2 (pays entier). */
     public function villeDuPalier(): string
     {
-        return $this->palier <= 1 ? $this->ville : '';
+        return $this->palier <= 1 && trim($this->ville) !== '' ? Villes::ecritures($this->ville)[0] : '';
     }
 
     /** Fraîcheur Google : semaine aux paliers 1-2, mois à partir du palier 3. */
@@ -68,7 +72,7 @@ final class Contexte
     {
         return ['pays' => $this->pays, 'service' => $this->service, 'requete' => $this->requeteBrute, 'metier' => $this->metier,
             'synonymes' => $this->synonymes, 'mots_isoles' => $this->motsIsoles, 'famille' => $this->famille, 'ville' => $this->ville,
-            'langue' => $this->langue, 'palier' => $this->palier, 'user_id' => $this->userId];
+            'langue' => $this->langue, 'metier_local' => $this->metierLocal, 'palier' => $this->palier, 'user_id' => $this->userId];
     }
 
     public static function depuisTableau(array $a): self
@@ -77,7 +81,7 @@ final class Contexte
             (string) ($a['metier'] ?? ''), array_values(array_filter((array) ($a['synonymes'] ?? []), 'is_string')),
             array_values(array_filter((array) ($a['mots_isoles'] ?? []), 'is_string')), (string) ($a['famille'] ?? ''),
             (string) ($a['ville'] ?? ''), (string) ($a['langue'] ?? ''), (int) ($a['palier'] ?? 1),
-            isset($a['user_id']) ? (int) $a['user_id'] : null);
+            isset($a['user_id']) ? (int) $a['user_id'] : null, (string) ($a['metier_local'] ?? ''));
     }
 
     public function avecService(string $service): self

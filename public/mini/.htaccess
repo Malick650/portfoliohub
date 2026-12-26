@@ -1,0 +1,11 @@
+# Versions légères des photos (App\Services\ImageLegere) : images seulement.
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI
+AddType image/webp .webp
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Cache-Control "public, max-age=2592000"
+  Header set Vary "Accept"
+</IfModule>

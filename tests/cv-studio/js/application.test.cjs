@@ -23,7 +23,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     };
     let reseau = 'ok';
     const ctx = {
-      self: { addEventListener: (t, f) => { ecoute[t] = f; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
+      self: { addEventListener: (t, f) => { ecoute[t] = f; }, skipWaiting: async () => {}, clients: { claim: async () => {} }, registration: { navigationPreload: { enable: async () => { ecoute.precharge = true; } } } },
       caches, fetch: async (r) => { if (reseau === 'ko') { throw new TypeError('Failed to fetch'); } return { page: r.url }; }, Promise, console,
     };
     vm.runInNewContext(lire('public/sw.js'), ctx);

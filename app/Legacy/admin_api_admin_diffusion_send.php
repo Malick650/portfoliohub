@@ -63,7 +63,7 @@ if (!empty($_FILES['image']['tmp_name'])) {
     $allowed = ['image/jpeg','image/png','image/webp','image/gif'];
     $realMime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);   // type réel du contenu, pas celui déclaré par le navigateur
     if (!in_array($realMime, $allowed, true) || @getimagesize($file['tmp_name']) === false) jsonOut(false, 'Type de fichier non autorise. Utilisez JPG, PNG, WEBP ou GIF.');
-    if ($file['size'] > 5 * 1024 * 1024)      jsonOut(false, 'L\'image depasse 5 Mo.');
+    if ($file['size'] > 10 * 1024 * 1024)     jsonOut(false, 'Cette image est trop lourde. Essayez-en une autre.');
 
     $uploadDir = public_path('uploads/diffusion') . '/';
     if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);

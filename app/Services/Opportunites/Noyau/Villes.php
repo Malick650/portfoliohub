@@ -53,7 +53,133 @@ final class Villes
         'GB' => ['Londres', 'London', 'Manchester', 'Birmingham', 'Liverpool', 'Leeds', 'Glasgow', 'Édimbourg', 'Edinburgh', 'Bristol'],
         'DE' => ['Berlin', 'Hambourg', 'Munich', 'Cologne', 'Francfort', 'Stuttgart', 'Düsseldorf', 'Leipzig'],
         'AE' => ['Dubaï', 'Dubai', 'Abou Dabi', 'Abu Dhabi', 'Charjah', 'Sharjah', 'Ajman'],
+        // reste du monde (D-086)
+        'PT' => ['Lisboa', 'Porto', 'Braga', 'Coimbra', 'Faro', 'Setúbal'],
+        'ES' => ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Zaragoza', 'Málaga', 'Bilbao', 'Alicante', 'Murcia'],
+        'IT' => ['Roma', 'Milano', 'Napoli', 'Torino', 'Bologna', 'Firenze', 'Venezia', 'Genova', 'Palermo', 'Bari', 'Verona'],
+        'NL' => ['Amsterdam', 'Rotterdam', 'Den Haag', 'Utrecht', 'Eindhoven', 'Groningen'],
+        'IE' => ['Dublin', 'Cork', 'Galway', 'Limerick'],
+        'LU' => ['Luxembourg', 'Esch-sur-Alzette'],
+        'AT' => ['Wien', 'Graz', 'Linz', 'Salzburg', 'Innsbruck'],
+        'PL' => ['Warszawa', 'Kraków', 'Wrocław', 'Poznań', 'Gdańsk', 'Łódź', 'Katowice', 'Szczecin'],
+        'RO' => ['București', 'Cluj-Napoca', 'Timișoara', 'Iași', 'Constanța', 'Brașov'],
+        'CZ' => ['Praha', 'Brno', 'Ostrava', 'Plzeň'],
+        'SK' => ['Bratislava', 'Košice'],
+        'HU' => ['Budapest', 'Debrecen', 'Szeged'],
+        'GR' => ['Athens', 'Thessaloniki', 'Patras', 'Heraklion'],
+        'BG' => ['Sofia', 'Plovdiv', 'Varna', 'Burgas'],
+        'HR' => ['Zagreb', 'Split', 'Rijeka'],
+        'RS' => ['Beograd', 'Novi Sad', 'Niš'],
+        'UA' => ['Kyiv', 'Lviv', 'Odesa', 'Kharkiv', 'Dnipro'],
+        'SE' => ['Stockholm', 'Göteborg', 'Malmö', 'Uppsala'],
+        'NO' => ['Oslo', 'Bergen', 'Trondheim', 'Stavanger'],
+        'DK' => ['København', 'Aarhus', 'Odense', 'Aalborg'],
+        'FI' => ['Helsinki', 'Tampere', 'Turku', 'Espoo'],
+        'EE' => ['Tallinn', 'Tartu'],
+        'LV' => ['Riga'],
+        'LT' => ['Vilnius', 'Kaunas'],
+        'MT' => ['Valletta'],
+        'CY' => ['Nicosia', 'Limassol'],
+        'TR' => ['Istanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana', 'Gaziantep'],
+        'RU' => ['Москва', 'Санкт-Петербург', 'Екатеринбург', 'Казань', 'Новосибирск'],
+        'KZ' => ['Алматы', 'Астана'],
+        'SA' => ['Riyadh', 'Jeddah', 'Dammam', 'Mecca', 'Medina', 'Khobar'],
+        'QA' => ['Doha'],
+        'KW' => ['Kuwait City'],
+        'OM' => ['Muscat', 'Salalah'],
+        'BH' => ['Manama'],
+        'JO' => ['Amman', 'Irbid', 'Zarqa'],
+        'LB' => ['Beirut'],
+        'IQ' => ['Baghdad', 'Basra', 'Erbil'],
+        'LY' => ['Tripoli', 'Benghazi'],
+        'SD' => ['Khartoum'],
+        'IL' => ['Tel Aviv', 'Haifa', 'Jerusalem'],
+        'IN' => ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Ahmedabad', 'Jaipur', 'Noida', 'Gurgaon', 'Nagpur'],
+        'PK' => ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Peshawar'],
+        'BD' => ['Dhaka', 'Chittagong', 'Sylhet', 'Khulna'],
+        'LK' => ['Colombo', 'Kandy'],
+        'NP' => ['Kathmandu', 'Pokhara'],
+        'PH' => ['Manila', 'Quezon City', 'Makati', 'Cebu', 'Davao', 'Taguig'],
+        'ID' => ['Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Semarang', 'Denpasar', 'Makassar'],
+        'MY' => ['Kuala Lumpur', 'Penang', 'Johor Bahru', 'Petaling Jaya'],
+        'SG' => ['Singapore'],
+        'TH' => ['Bangkok', 'Chiang Mai', 'Phuket', 'Pattaya'],
+        'VN' => ['Hanoi', 'Ho Chi Minh City', 'Da Nang', 'Hai Phong'],
+        'KH' => ['Phnom Penh', 'Siem Reap'],
+        'MM' => ['Yangon', 'Mandalay'],
+        'JP' => ['Tokyo', 'Osaka', 'Kyoto', 'Yokohama', 'Nagoya', 'Fukuoka', 'Sapporo'],
+        'KR' => ['Seoul', 'Busan', 'Incheon'],
+        'CN' => ['Beijing', 'Shanghai', 'Shenzhen', 'Guangzhou', 'Chengdu'],
+        'TW' => ['Taipei', 'Kaohsiung', 'Taichung'],
+        'AU' => ['Sydney', 'Melbourne', 'Brisbane', 'Perth', 'Adelaide', 'Canberra'],
+        'NZ' => ['Auckland', 'Wellington', 'Christchurch'],
+        'BR' => ['São Paulo', 'Rio de Janeiro', 'Brasília', 'Salvador', 'Belo Horizonte', 'Curitiba', 'Fortaleza', 'Recife', 'Porto Alegre', 'Manaus'],
+        'MX' => ['Ciudad de México', 'Guadalajara', 'Monterrey', 'Puebla', 'Tijuana', 'Querétaro', 'Cancún', 'Mérida'],
+        'CO' => ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Cartagena', 'Bucaramanga'],
+        'AR' => ['Buenos Aires', 'Rosario', 'Mendoza', 'La Plata'],
+        'CL' => ['Santiago de Chile', 'Valparaíso', 'Antofagasta'],
+        'PE' => ['Lima', 'Arequipa', 'Trujillo', 'Cusco'],
+        'EC' => ['Quito', 'Guayaquil', 'Cuenca'],
+        'VE' => ['Caracas', 'Maracaibo'],
+        'BO' => ['La Paz', 'Santa Cruz de la Sierra', 'Cochabamba'],
+        'PY' => ['Asunción'],
+        'UY' => ['Montevideo'],
+        'CR' => ['San José'],
+        'PA' => ['Ciudad de Panamá'],
+        'GT' => ['Ciudad de Guatemala'],
+        'DO' => ['Santo Domingo', 'Punta Cana'],
+        'JM' => ['Kingston', 'Montego Bay'],
+        'UG' => ['Kampala', 'Entebbe', 'Gulu', 'Mbarara', 'Jinja'],
+        'TZ' => ['Dar es Salaam', 'Arusha', 'Dodoma', 'Mwanza', 'Zanzibar'],
+        'ZM' => ['Lusaka', 'Ndola', 'Kitwe', 'Livingstone'],
+        'ZW' => ['Harare', 'Bulawayo'],
+        'MW' => ['Lilongwe', 'Blantyre'],
+        'MZ' => ['Maputo', 'Beira', 'Nampula'],
+        'AO' => ['Luanda', 'Benguela', 'Lubango', 'Huambo'],
+        'NA' => ['Windhoek', 'Walvis Bay'],
+        'BW' => ['Gaborone', 'Francistown'],
+        'SL' => ['Freetown', 'Bo Town'],
+        'LR' => ['Monrovia'],
+        'GM' => ['Banjul', 'Serekunda'],
+        'GW' => ['Bissau'],
+        'CV' => ['Praia', 'Mindelo'],
+        'SO' => ['Mogadishu', 'Hargeisa'],
+        'SS' => ['Juba'],
+        'ER' => ['Asmara'],
+        'SC' => ['Victoria Mahé'],
+        'GQ' => ['Malabo'],
+        'ST' => ['São Tomé'],
+        'LS' => ['Maseru'],
+        'SZ' => ['Mbabane', 'Manzini'],
     ];
+
+    /** Mêmes villes, écrites autrement dans les annonces : la recherche accepte toutes les écritures (D-086). La première est celle du pays. */
+    private const ALIAS = [
+        ['Barcelona', 'Barcelone'], ['London', 'Londres'], ['Edinburgh', 'Édimbourg'], ['München', 'Munich'], ['Köln', 'Cologne'], ['Hamburg', 'Hambourg'],
+        ['Frankfurt', 'Francfort'], ['Brussels', 'Bruxelles', 'Brussel'], ['Antwerpen', 'Anvers'], ['Gent', 'Gand'], ['Brugge', 'Bruges'], ['Leuven', 'Louvain'],
+        ['Genève', 'Geneva', 'Genf'], ['Basel', 'Bâle'], ['Bern', 'Berne'], ['Zürich', 'Zurich'], ['Luzern', 'Lucerne'], ['Dubai', 'Dubaï'], ['Abu Dhabi', 'Abou Dabi'],
+        ['Sharjah', 'Charjah'], ['Cairo', 'Le Caire', 'Caire', 'القاهرة'], ['Alexandria', 'Alexandrie', 'الإسكندرية'], ['Giza', 'Gizeh'], ['Addis Ababa', 'Addis-Abeba', 'Addis Abeba'],
+        ['Lisboa', 'Lisbonne', 'Lisbon'], ['Roma', 'Rome'], ['Milano', 'Milan'], ['Napoli', 'Naples'], ['Torino', 'Turin'], ['Firenze', 'Florence'], ['Venezia', 'Venise'],
+        ['Madrid'], ['Sevilla', 'Séville'], ['Valencia', 'Valence'], ['Wien', 'Vienne', 'Vienna'], ['Warszawa', 'Varsovie', 'Warsaw'], ['Praha', 'Prague'],
+        ['København', 'Copenhague', 'Copenhagen'], ['Москва', 'Moscou', 'Moscow'], ['Beijing', 'Pékin'], ['Singapore', 'Singapour'], ['Riyadh', 'Riyad', 'الرياض'], ['Jeddah', 'Djeddah', 'جدة'],
+        ['São Paulo', 'Sao Paulo'], ['Ciudad de México', 'Mexico'], ['Tangier', 'Tanger'], ['Marrakech', 'Marrakesh'], ['Den Haag', 'La Haye', 'The Hague'],
+        ['Johannesburg', 'Joburg'], ['Cape Town', 'Le Cap'], ['Athens', 'Athènes'], ['Delhi', 'New Delhi'], ['Mumbai', 'Bombay'],
+    ];
+
+    /** Toutes les écritures d'une ville tapée, celle du pays en tête. @return list<string> */
+    public static function ecritures(string $ville): array
+    {
+        $k = Texte::normaliser($ville);
+        foreach (self::ALIAS as $g) {
+            foreach ($g as $v) {
+                if (Texte::normaliser($v) === $k) {
+                    return $g;
+                }
+            }
+        }
+
+        return [trim($ville)];
+    }
 
     /** @var array<string,string>|null  ville normalisée => code pays */
     private static ?array $index = null;
@@ -108,6 +234,16 @@ final class Villes
                     $idx[$k] = $code;
                 }
             }
+            // autres écritures : « Londres », « الرياض », « Varsovie » (D-086)
+            foreach (self::ALIAS as $g) {
+                $code = null;
+                foreach ($g as $v) {
+                    $code ??= $idx[Texte::normaliser(str_replace(['-', '\'', '’'], ' ', $v))] ?? null;
+                }
+                foreach ($code === null ? [] : $g as $v) {
+                    $idx[Texte::normaliser(str_replace(['-', '\'', '’'], ' ', $v))] ??= $code;
+                }
+            }
             // « Djibouti » (ville et pays), noms trop courants : retirés de la détection automatique
             foreach (array_merge(array_keys($doublons), ['man', 'san', 'ho']) as $k) {
                 unset($idx[$k]);
@@ -123,6 +259,16 @@ final class Villes
         foreach (self::LISTE[$code] as $v) {
             if (Texte::normaliser(str_replace(['-', '\'', '’'], ' ', $v)) === $cle) {
                 return $v;
+            }
+        }
+
+        foreach (self::ALIAS as $g) {   // autre écriture : nom de la ville dans la liste de son pays
+            if (in_array($cle, array_map(fn ($v) => Texte::normaliser(str_replace(['-', '\'', '’'], ' ', $v)), $g), true)) {
+                foreach (self::LISTE[$code] as $v) {
+                    if (in_array(Texte::normaliser($v), array_map([Texte::class, 'normaliser'], $g), true)) {
+                        return $v;
+                    }
+                }
             }
         }
 

@@ -37,7 +37,7 @@ final class Lancement
         $out = [];
         foreach ($services as $service => $part) {
             $b = $part >= 1.0 ? $budget : ($service === 'emploi' ? (int) ceil($budget * $part) : max(1, (int) round($budget * $part)));
-            $c = new Contexte($pays, $service, $q, ville: $ville, palier: $palier, userId: $userId);
+            $c = new Contexte($pays, $service, $q, famille: \App\Services\Opportunites\Classement\Intitules::famille($q), ville: $ville, palier: $palier, userId: $userId);
             $r = Chasse::declencher($c, $b);
             if ($r['ulid'] !== '') {
                 $out[] = Chasse::etat($r['ulid']) + ['service' => $service];

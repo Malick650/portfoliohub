@@ -49,7 +49,7 @@ abstract class Service
         $x = ' ' . Texte::normaliser(mb_substr($texte, 0, 2000)) . ' ';
         $score = 0;
         $vus = [];
-        foreach (['fr', 'en', 'pt', 'ar'] as $l) {
+        foreach (['fr', 'en', 'pt', 'ar', 'de', 'es', 'it', 'nl', 'tr', 'pl', 'ro', 'ru', 'id'] as $l) {
             foreach ($this->motsDeclencheurs($l) as $mot) {
                 $m = ' ' . Texte::normaliser($mot) . ' ';
                 if ($m === '  ' || isset($vus[$m])) {

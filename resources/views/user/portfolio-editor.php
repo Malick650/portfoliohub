@@ -1534,7 +1534,7 @@ function retirerPhoto(){
 }
 function handlePhotoUpload(input){
  const file = input.files[0]; if(!file) return;
- if(file.size > 5*1024*1024){ showToast(' Fichier trop volumineux (max 5 MB)','error'); return; }
+ if(file.size > 10*1024*1024){ showToast('Cette photo est trop lourde. Essayez-en une autre.','error'); return; }
  const reader = new FileReader();
  reader.onload = e => {
  photoDataUrl = e.target.result;

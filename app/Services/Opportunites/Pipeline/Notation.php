@@ -34,12 +34,16 @@ final class Notation
             $pert = 20;   // aucune phrase : offres du pays, pertinence neutre
         } else {
             $cherche($metier, 35);
+            $cherche(Texte::normaliser($c->metierLocal), 35);
             foreach ($c->synonymes as $s) {
                 $cherche(Texte::normaliser($s), 28);
             }
             foreach ($c->motsIsoles as $m) {
                 $cherche($m, 15);
             }
+        }
+        if ($c->service === 'bourse') {
+            $pert = max($pert, 22);   // beaucoup de bourses couvrent toutes les filières sans les citer (D-086)
         }
         $pub = $champs['date_publication'] ?? null;
         $age = $pub ? max(0, (int) floor((time() - strtotime((string) $pub)) / 86400)) : null;
@@ -48,7 +52,8 @@ final class Notation
         $compl = (($champs['email'] ?? null) || ($champs['tel'] ?? null) || ($champs['whatsapp'] ?? null) ? 6 : 0)
             + (($champs['employeur'] ?? null) ? 4 : 0) + (($champs['date_limite'] ?? null) ? 3 : 0) + (($champs['lieu'] ?? null) ? 2 : 0);
         $prox = 10;
-        if ($c->ville !== '' && str_contains(Texte::normaliser(($champs['lieu'] ?? '') . ' ' . $titre . ' ' . mb_substr($texte, 0, 400)), Texte::normaliser($c->ville))) {
+        $ou = Texte::normaliser(($champs['lieu'] ?? '') . ' ' . $titre . ' ' . mb_substr($texte, 0, 400));
+        if ($c->ville !== '' && array_filter(\App\Services\Opportunites\Noyau\Villes::ecritures($c->ville), fn ($v) => str_contains($ou, Texte::normaliser($v)))) {
             $prox = 15;
         }
         $bonus = 0;

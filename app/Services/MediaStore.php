@@ -223,6 +223,7 @@ class MediaStore
         $n = self::normalize($path);
         if ($n !== null && self::isOwnedPath($n, $userId)) {
             Storage::disk('uploads')->delete(substr($n, strlen('uploads/')));
+            ImageLegere::supprimer(substr($n, strlen('uploads/')));
         }
     }
 
@@ -231,6 +232,7 @@ class MediaStore
         $prefix = preg_replace('/[^a-z0-9_]/', '', strtolower($prefix)) ?: 'file';
         $name = $prefix . '_' . Str::random(24) . '.' . $ext;
         Storage::disk('uploads')->put($relDir . '/' . $name, $bytes);
+        app()->terminating(fn () => ImageLegere::chemin($relDir . '/' . $name));   // version légère prête avant le premier visiteur
 
         return 'uploads/' . $relDir . '/' . $name;
     }

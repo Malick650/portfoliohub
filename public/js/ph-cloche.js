@@ -42,7 +42,7 @@
   /* Paiements, offres, annonces : signale ce qui a augmenté ; rappels : une fois par jour. */
   function nouveautes(d) {
     var p = d.paiement || {};
-    var textes = { paiements: [p.texte, p.url || page], offres: ['De nouvelles offres d’emploi sont disponibles.', '/utilisateur/offres-emploi'], annonces: ['Nouvelle annonce de PortfolioHub.', page] };
+    var textes = { paiements: [p.texte, p.url || page], offres: [(d.offre && d.offre.texte) || 'De nouvelles offres correspondent à votre profil.', '/utilisateur/offres-emploi'], annonces: ['Nouvelle annonce de PortfolioHub.', page] };
     try {
       var k = cle + '-' + d.uid, vu = JSON.parse(localStorage.getItem(k) || '{}'), sonne = false;
       Object.keys(d.ev || {}).forEach(function (t) {
@@ -112,6 +112,7 @@
         if (!btn.contains(pastille)) btn.appendChild(pastille);
         ecrire(n);
         prefs = d.prefs || {};
+        veille(d);
         var deja = admin ? paiementAdmin(d) : nouveautes(d);
         if (!deja && avant !== null && avant !== undefined && n > avant) sonner();
       }).catch(function () {});
@@ -150,6 +151,29 @@
     document.body.appendChild(b);
   }
 
-  function demarrer() { push(); debloquer(); installer(); verifier(); setInterval(verifier, 15000); }
+  /* Abonné dont le plan cherche pour lui (D-087) : la recherche du soir ne sert que s'il est prévenu. Fenêtre claire, refusable, une fois tous les 3 jours. */
+  var veilleVue = false;
+  function veille(d) {
+    if (veilleVue || admin || !d.veille || !('PushManager' in window) || !window.Notification || Notification.permission !== 'default') return;
+    if (/\/edit$|[?&]nouveau=/.test(location.pathname + location.search)) return;
+    try { if (+localStorage.getItem('ph_veille_non') > Date.now()) return; } catch (e) {}
+    veilleVue = true;
+    var bulle = document.querySelector('[role=region][aria-label=Notifications]'); if (bulle) bulle.remove();
+    var f = document.createElement('dialog');
+    f.setAttribute('aria-labelledby', 'phVeilleT');
+    f.style.cssText = 'border:0;border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:#fff;color:#1f2430;font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    f.innerHTML = '<h2 id="phVeilleT" style="margin:0 0 8px;font-size:18px;font-weight:600">On cherche pour vous, même la nuit</h2>' +
+      '<p style="margin:0 0 16px">Votre abonnement utilise vos CV et vos recherches pour trouver de nouvelles offres. Activez les notifications pour être prévenu dès qu’une offre vous correspond.</p>' +
+      '<button type="button" data-oui style="width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Activer les notifications</button>' +
+      '<button type="button" data-non style="width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#5b6170;font:500 14px Inter,system-ui,sans-serif;cursor:pointer">Plus tard</button>';
+    function fermer() { try { f.close(); } catch (e) {} f.remove(); }
+    f.querySelector('[data-oui]').onclick = function () { fermer(); Notification.requestPermission().then(function (r) { if (r === 'granted') push(); }); };
+    f.querySelector('[data-non]').onclick = function () { fermer(); try { localStorage.setItem('ph_veille_non', Date.now() + 3 * 864e5); } catch (e) {} };
+    f.addEventListener('cancel', function () { f.querySelector('[data-non]').onclick(); });
+    document.body.appendChild(f);
+    if (f.showModal) f.showModal(); else fermer();
+  }
+
+  function demarrer() { push(); debloquer(); installer(); verifier(); setInterval(function () { if (!document.hidden) { verifier(); } }, 5000); setInterval(function () { if (document.hidden) { verifier(); } }, 20000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();

@@ -94,6 +94,53 @@ final class Chasse
         });
     }
 
+    /**
+     * Fait avancer la file pendant $secondes au plus, à la demande de la page des offres (D-086). La recherche ne dépend plus de la tâche
+     * planifiée de l'hébergeur : tant que quelqu'un attend des résultats, sa page fait travailler le serveur. $PLACES traitements au plus
+     * en même temps pour tout le site. Renvoie vrai si une place était libre.
+     */
+    public static function avancer(int $secondes = 15): bool
+    {
+        for ($i = 0; $i < self::PLACES; $i++) {
+            $place = \Illuminate\Support\Facades\Cache::lock('opp:travail:' . $i, 100);
+            if (! $place->get()) {
+                continue;
+            }
+            @set_time_limit(100);
+            ignore_user_abort(true);
+            try {
+                \Illuminate\Support\Facades\Artisan::call('queue:work', ['connection' => self::CONNEXION, '--queue' => self::FILE,
+                    '--stop-when-empty' => true, '--max-time' => $secondes, '--tries' => 2, '--timeout' => 50]);
+                // entretien habituellement confié à la tâche planifiée : une fois par heure et une fois par jour, quand le travail est fini
+                foreach (['opportunites:apprendre' => 3600, 'opportunites:expirer' => 86400, 'opportunites:veille' => 72000] as $commande => $duree) {
+                    if ($commande === 'opportunites:veille' && (int) date('G') < 20) {
+                        continue;   // recherche du soir : ce qui reste des appels du jour, jamais avant 20 h
+                    }
+                    if (\Illuminate\Support\Facades\Cache::add('opp:entretien:' . $commande, 1, $duree)) {
+                        \Illuminate\Support\Facades\Artisan::call($commande);
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Détecteur : avancement de la file impossible : ' . $e->getMessage());
+            } finally {
+                $place->release();
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private const PLACES = 4;
+
+    /** Adresse signée (10 minutes) que la page appelle pour faire avancer la file ; sans session, elle ne bloque aucune autre page. */
+    private static function adresseAvancer(): string
+    {
+        return \Illuminate\Support\Facades\Route::has('opportunites.avancer')
+            ? \Illuminate\Support\Facades\URL::temporarySignedRoute('opportunites.avancer', now()->addMinutes(10), [], false) : '';
+    }
+
     /** État pour le navigateur : aucun nom de fournisseur, aucune formule, aucun coût (§ 13.0). */
     public static function etat(string $ulid, ?string $depuis = null): ?array
     {
@@ -125,6 +172,7 @@ final class Chasse
             'offres_nouvelles' => (int) $ch->offres_nouvelles,
             'nouvelles_depuis' => (clone $q)->where('nouvelle', true)->count(),
             'budget_epuise' => $ch->motif_fin === 'budget' || Budget::epuiseAujourdhui(),
+            'avancer' => in_array($ch->statut, ['terminee', 'erreur'], true) ? '' : self::adresseAvancer(),
             'maintenant' => now()->format('Y-m-d H:i:s'),
         ];
     }
