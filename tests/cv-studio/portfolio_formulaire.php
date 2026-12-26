@@ -18,7 +18,7 @@ group('Formulaire du portfolio comme le CV, admin des offres, mention légale (D
     }
     ok(str_contains($ed, '.st-box>.st-toggle{display:none}') && str_contains($ed, '.pfs-title .pf-mv{display:none!important}'), 'portfolio : anciens boutons « Personnaliser le titre » et « Monter / Descendre » remplacés par le menu');
     ok(str_contains($js, "'/template/' + encodeURIComponent(slug) + '/live'") && str_contains($js, 'collectLivePreviewData'), 'aperçu en direct : vrai modèle rendu avec la saisie non enregistrée');
-    ok(str_contains($js, 'cle === lastSent') && str_contains($js, '1500'), 'aperçu en direct : envoi espacé et seulement si la saisie change (route limitée à 60 / min)');
+    ok(str_contains($js, 'cle === lastSent') && str_contains($js, 'delai == null ? 90 : delai'), 'aperçu en direct : regroupé sur 90 ms et seulement si la saisie change (D-073)');
     ok(str_contains($js, "'ph_pf_preview_device'") && str_contains($js, 'data-pfs-dev'), 'aperçu en direct : Ordinateur / Téléphone mémorisé');
     ok(str_contains($ed, 'body.pfs-split .main{box-sizing:border-box;height:100vh') && str_contains($ed, 'body.pfs-split .dash-grid>:first-child{height:100%;min-height:0;overflow-y:auto'), 'portfolio : la page ne défile pas, seul le formulaire défile, l\'aperçu reste fixe (comme le CV)');
     ok(! str_contains($ed, 'accept="video/*"') && ! str_contains($ed, 'Uploader une vidéo') && str_contains($ed, 'proj-video-link') && str_contains($ed, 'temo-video-link'), 'portfolio : plus d\'envoi de fichier vidéo, seulement des liens');

@@ -5,7 +5,7 @@ $activePage = 'settings';
 require_once app_path('Legacy/admin_layout.php');
 
 // Raccourcis locaux
-$isSuperAdmin = $GLOBALS['adminHasAllPerms'] ?? true;
+$isSuperAdmin = $GLOBALS['adminHasAllPerms'] ?? false;
 
 $success = $error = '';
 // Onglet affiché : celui du formulaire qui vient d'être envoyé (la page est relue sans rechargement)
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             }
             \Illuminate\Support\Facades\Cache::forget('ph.settings');   // le nom de la plateforme et les autres réglages s'appliquent tout de suite partout
             $success = 'Paramètres sauvegardés avec succès.';
-        } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+        } catch(Exception $e) { $error = phErreur($e); }
     }
 
     // Logo, WhatsApp, réseaux sociaux et section « Suivez-nous » — super-admin seulement (D-066)
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
         try {
             $idErr = \App\Support\Ui\Plateforme::enregistrer($_POST, request()->file('logo'));
             $idErr ? $error = implode(' · ', $idErr) : $success = 'Logo et réseaux enregistrés.';
-        } catch (Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+        } catch (Exception $e) { $error = phErreur($e); }
     }
 
     // Ajout admin — super-admin seulement
@@ -77,16 +77,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
         if (!$isSuperAdmin) {
             $error = 'Action non autorisée. Seul le super-administrateur peut ajouter un admin.';
         } else {
-            $fullname = trim($_POST['fullname'] ?? '');
+            $fullname = trim(strip_tags((string) ($_POST['fullname'] ?? '')));
             $email    = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
             $perms    = $_POST['permissions'] ?? [];
-            if (!$fullname || !$email || !$password) {
+            if (!array_intersect((array) $perms, array_keys($allPermissions))) {
+                $error = 'Cochez au moins un droit : un administrateur sans aucun droit coché aurait tous les droits.';
+            } elseif (!$fullname || !$email || !$password) {
                 $error = 'Tous les champs obligatoires doivent être remplis.';
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $error = 'Adresse email invalide.';
-            } elseif (strlen($password) < 6) {
-                $error = 'Le mot de passe doit contenir au moins 6 caractères.';
+            } elseif (strlen($password) < 10) {
+                $error = 'Le mot de passe doit contenir au moins 10 caractères.';
             } else {
                 try {
                     $chk = $pdo->prepare("SELECT id FROM users WHERE email=? LIMIT 1");
@@ -97,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                         $hashed   = password_hash($password, PASSWORD_DEFAULT);
                         $username = strtolower(explode('@',$email)[0]) . '_' . rand(100,999);
 
-                        $pdo->prepare("INSERT INTO users (fullname,email,username,password,admin_temp_password,role,is_active,auth_method,created_at) VALUES (?,?,?,?,?,0,1,'form',NOW())")->execute([$fullname,$email,$username,$hashed,encryptSecret($password)]);
+                        $pdo->prepare("INSERT INTO users (fullname,email,username,password,role,is_active,auth_method,created_at) VALUES (?,?,?,?,0,1,'email',NOW())")->execute([$fullname,$email,$username,$hashed]);
                         $newAdminId = (int)$pdo->lastInsertId();
                         if (!empty($perms) && count($perms) < count($allPermissions)) {
                             foreach ($perms as $perm) {
@@ -108,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                         }
                         $success = 'Administrateur créé avec succès.';
                     }
-                } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+                } catch(Exception $e) { $error = phErreur($e); }
             }
         }
     }
@@ -120,8 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
         } else {
             $targetId = (int)($_POST['admin_id'] ?? 0);
             $perms    = $_POST['permissions'] ?? [];
-            if ($targetId && $targetId !== $adminId) {
+            if (!array_intersect((array) $perms, array_keys($allPermissions))) {
+                $error = 'Cochez au moins un droit. Pour retirer tout accès, bloquez ou supprimez le compte.';
+            } elseif ($targetId && $targetId !== $adminId) {
                 try {
+                    $pdo->beginTransaction();   // jamais d'instant « sans aucun droit » (qui vaudrait tous les droits)
                     $pdo->prepare("DELETE FROM admin_permissions WHERE admin_id=?")->execute([$targetId]);
                     if (!empty($perms) && count($perms) < count($allPermissions)) {
                         foreach ($perms as $perm) {
@@ -130,8 +135,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                             }
                         }
                     }
+                    $pdo->commit();
+                    \App\Services\JournalSecurite::noter('admin_droits', 1, 'droits du compte n° ' . $targetId);
                     $success = 'Droits mis à jour avec succès.';
-                } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+                } catch(Exception $e) { if ($pdo->inTransaction()) $pdo->rollBack(); $error = phErreur($e); }
             } else { $error = 'Action non autorisée.'; }
         }
     }
@@ -139,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
     // Modifier son propre nom — tous les admins
     if ($action === 'change_own_name') {
         try {
-            $newName = trim($_POST['fullname'] ?? '');
+            $newName = trim(strip_tags((string) ($_POST['fullname'] ?? '')));
             if (!$newName) {
                 $error = 'Le nom ne peut pas être vide.';
             } else {
@@ -148,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 ph_header('Location: ' . BASE_PATH . '/admin/settings?success=name_changed#password');
                 ph_exit();
             }
-        } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+        } catch(Exception $e) { $error = phErreur($e); }
     }
 
     // Changement mot de passe — tous les admins
@@ -158,25 +165,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             $authRow->execute([$adminId]);
             $authData   = $authRow->fetch(PDO::FETCH_ASSOC);
             $authMethod = $authData['auth_method'] ?? 'email';
-            if ($authMethod !== 'email') {
+            if (in_array($authMethod, ['google', 'facebook'], true)) {
                 $error = 'Compte OAuth (' . ucfirst($authMethod) . ') — changement de mot de passe non disponible.';
             } else {
                 $old = $_POST['old_password'] ?? ''; $new = $_POST['new_password'] ?? ''; $confirm = $_POST['confirm_password'] ?? '';
                 if (!$old||!$new||!$confirm) { $error = 'Tous les champs sont requis.'; }
                 elseif ($new !== $confirm)   { $error = 'Les mots de passe ne correspondent pas.'; }
-                elseif (strlen($new) < 6)   { $error = 'Le nouveau mot de passe doit contenir au moins 6 caractères.'; }
+                elseif (strlen($new) < 10)   { $error = 'Le nouveau mot de passe doit contenir au moins 10 caractères.'; }
                 elseif (!password_verify($old, $authData['password']??'')) { $error = 'Mot de passe actuel incorrect.'; }
                 else {
-                    // Le mot de passe reste vérifié par son hash bcrypt (login inchangé).
-                    // Une copie chiffrée (réversible, AES-256-GCM, jamais en clair) est
-                    // conservée pour que le super-admin puisse la consulter depuis cette page.
-                    $pdo->prepare("UPDATE users SET password=?, admin_temp_password=? WHERE id=?")->execute([password_hash($new,PASSWORD_DEFAULT), encryptSecret($new), $adminId]);
+                    $pdo->prepare("UPDATE users SET password=?, admin_temp_password=NULL WHERE id=?")->execute([password_hash($new,PASSWORD_DEFAULT), $adminId]);
+                    motDePasseChange((int) $adminId);
                     // Rediriger vers l'onglet mot de passe avec message de succès
                     ph_header('Location: ' . BASE_PATH . '/admin/settings?success=password_changed#securite');
                     ph_exit();
                 }
             }
-        } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+        } catch(Exception $e) { $error = phErreur($e); }
     }
 
     // Modifier mot de passe d'un admin — super-admin seulement
@@ -191,8 +196,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 $error = 'Tous les champs sont requis.';
             } elseif ($newPwd !== $confirmPwd) {
                 $error = 'Les mots de passe ne correspondent pas.';
-            } elseif (strlen($newPwd) < 6) {
-                $error = 'Le mot de passe doit contenir au moins 6 caractères.';
+            } elseif (strlen($newPwd) < 10) {
+                $error = 'Le mot de passe doit contenir au moins 10 caractères.';
             } else {
                 // Vérifier que la cible est bien un admin (role=0)
                 $checkStmt = $pdo->prepare("SELECT id, auth_method FROM users WHERE id=? AND role=0 LIMIT 1");
@@ -201,14 +206,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 if (!$targetAdmin) {
                     $error = 'Administrateur introuvable.';
                 } else {
-                    // Copie chiffrée (réversible, AES-256-GCM) — jamais en clair — pour
-                    // consultation ultérieure par le super-admin depuis cette page.
-                    $pdo->prepare("UPDATE users SET password=?, admin_temp_password=? WHERE id=?")->execute([password_hash($newPwd, PASSWORD_DEFAULT), encryptSecret($newPwd), $targetId]);
+                    $pdo->prepare("UPDATE users SET password=?, admin_temp_password=NULL WHERE id=?")->execute([password_hash($newPwd, PASSWORD_DEFAULT), $targetId]);
+                    motDePasseChange($targetId);
                     ph_header('Location: ' . BASE_PATH . '/admin/settings?success=admin_password_changed#admins');
                     ph_exit();
                 }
             }
-        } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+        } catch(Exception $e) { $error = phErreur($e); }
     }
 }
 
@@ -216,9 +220,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
 try {
     /* DDL gere par les migrations */
     /* DDL gere par les migrations */
-    // Colonne de mot de passe consultable par le super-admin — contient
-    // désormais une valeur CHIFFRÉE (AES-256-GCM via encryptSecret()),
-    // jamais le mot de passe en clair.
     try { /* DDL gere par les migrations */ } catch(Exception $e){}
 } catch(Exception $e) {}
 
@@ -240,16 +241,13 @@ try { $r=$pdo->prepare("SELECT auth_method FROM users WHERE id=? LIMIT 1"); $r->
 $adminsList = [];
 if ($isSuperAdmin) {
     try {
-        $adminsList = $pdo->query("SELECT id,fullname,email,avatar_url,is_active,auth_method,created_at,admin_temp_password FROM users WHERE role=0 ORDER BY created_at ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $adminsList = $pdo->query("SELECT id,fullname,email,avatar_url,is_active,auth_method,created_at FROM users WHERE role=0 ORDER BY created_at ASC")->fetchAll(PDO::FETCH_ASSOC);
         foreach ($adminsList as &$a) {
             $a['initials'] = strtoupper(substr($a['fullname']?:$a['email'],0,1));
             $pr = $pdo->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
             $pr->execute([$a['id']]);
             $a['permissions'] = $pr->fetchAll(PDO::FETCH_COLUMN);
             $a['has_all']     = empty($a['permissions']);
-            // Déchiffrement à la volée pour affichage — la valeur en base reste
-            // chiffrée (AES-256-GCM) à tout moment, jamais en clair sur disque.
-            $a['pwd_display'] = decryptSecret($a['admin_temp_password']);
         }
         unset($a);
     } catch(Exception $e) {}
@@ -268,7 +266,7 @@ if ($isSuperAdmin) {
 <style>
 .settings-tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:0}
 .stab{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
-.stab:hover{color:var(--accent)}.stab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.stab:hover{color:var(--accent-texte, var(--accent))}.stab.active{color:var(--accent-texte, var(--accent));border-bottom-color:var(--accent)}
 .stab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .tab-panel{display:none}.tab-panel.active{display:block}
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -276,7 +274,7 @@ if ($isSuperAdmin) {
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .card-icon{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .card-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
-.card-icon.blue{background:var(--accent-soft);color:var(--accent)}.card-icon.green{background:var(--success-soft);color:var(--success)}
+.card-icon.blue{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}.card-icon.green{background:var(--success-soft);color:var(--success)}
 .card-icon.orange{background:var(--warning-soft);color:var(--warning)}.card-icon.red{background:var(--danger-soft);color:var(--danger)}
 .card-icon.purple{background:rgba(138,43,226,.1);color:#8a2be2}
 .card-title{font-family:var(--font-display-alt);font-size:14px;font-weight:600;color:var(--text)}
@@ -303,7 +301,7 @@ if ($isSuperAdmin) {
 .btn-save:hover{background:#3250d4}
 .btn-save svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
 .btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
-.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 .alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
 .alert svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
@@ -319,7 +317,7 @@ if ($isSuperAdmin) {
 .al-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-meta{font-size:11.5px;color:var(--text-3);margin-top:2px}
 .al-badge{font-size:10px;font-weight:600;padding:2px 9px;border-radius:8px;flex-shrink:0}
-.al-badge.you{background:var(--accent-soft);color:var(--accent)}
+.al-badge.you{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .al-badge.super{background:rgba(138,43,226,.1);color:#8a2be2}
 
 /* Credentials reveal */
@@ -330,7 +328,7 @@ if ($isSuperAdmin) {
 .cred-label{font-size:11.5px;font-weight:600;color:var(--text-2);width:72px;flex-shrink:0}
 .cred-value{flex:1;font-size:12px;font-family:monospace;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cred-eye{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .18s;color:var(--text-3)}
-.cred-eye:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.cred-eye:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .cred-eye svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
 .cred-copy{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .18s;color:var(--text-3)}
 .cred-copy:hover{border-color:var(--success);color:var(--success);background:var(--success-soft)}
@@ -346,7 +344,7 @@ if ($isSuperAdmin) {
 .perm-item svg{width:14px;height:14px;stroke:var(--text-3);fill:none;stroke-width:2;flex-shrink:0}
 .perm-item.checked svg{stroke:var(--accent)}
 .perm-label{font-size:12px;font-weight:600;color:var(--text-2);flex:1}
-.perm-item.checked .perm-label{color:var(--accent)}
+.perm-item.checked .perm-label{color:var(--accent-texte, var(--accent))}
 .perm-check{width:16px;height:16px;border-radius:4px;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s}
 .perm-item.checked .perm-check{background:var(--accent);border-color:var(--accent)}
 .perm-check-icon{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3;opacity:0;transition:opacity .18s}
@@ -460,7 +458,7 @@ if ($isSuperAdmin) {
         </div>
         <div class="card-body">
             <div class="sysrow"><span class="sysrow-l">Version PHP</span><span class="sysrow-r"><?= PHP_VERSION ?></span></div>
-            <div class="sysrow"><span class="sysrow-l">Environnement</span><span class="sysrow-r" style="color:var(--accent)"><?= APP_ENV ?></span></div>
+            <div class="sysrow"><span class="sysrow-l">Environnement</span><span class="sysrow-r" style="color:var(--accent-texte, var(--accent))"><?= APP_ENV ?></span></div>
             <div class="sysrow"><span class="sysrow-l">URL de base</span><span class="sysrow-r" style="font-size:11.5px"><?= APP_URL ?></span></div>
             <div class="sysrow"><span class="sysrow-l">Fuseau horaire</span><span class="sysrow-r">UTC</span></div>
             <div class="sysrow"><span class="sysrow-l">Date/Heure serveur</span><span class="sysrow-r"><?= date('d/m/Y H:i:s') ?></span></div>
@@ -498,7 +496,7 @@ if ($isSuperAdmin) {
                 </div>
                 <div class="form-group">
                     <label>Mot de passe *</label>
-                    <input type="password" name="password" id="newAdminPwd" placeholder="Minimum 6 caractères" required onkeyup="checkPwdStrength(this.value,'pwdBar1')">
+                    <input type="password" name="password" id="newAdminPwd" placeholder="Minimum 10 caractères" minlength="10" required onkeyup="checkPwdStrength(this.value,'pwdBar1')">
                     <div class="pwd-strength"><div class="pwd-bar" id="pwdBar1"></div></div>
                     <div class="form-hint">⚠️ Notez ce mot de passe — vous pourrez le consulter ensuite depuis la liste ci-dessous.</div>
                 </div>
@@ -557,20 +555,6 @@ if ($isSuperAdmin) {
                     <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                 </button>
             </div>
-            <div class="cred-row">
-                <span class="cred-label">Mot de passe</span>
-                <?php if (!empty($a['pwd_display'])): ?>
-                    <span class="cred-value" id="pwd-display-<?= $a['id'] ?>" data-pwd="<?= htmlspecialchars($a['pwd_display']) ?>">••••••••••</span>
-                    <button class="cred-eye" title="Afficher/masquer" onclick="togglePwd(<?= $a['id'] ?>)">
-                        <svg viewBox="0 0 24 24" id="eye-icon-<?= $a['id'] ?>"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
-                    <button class="cred-copy" title="Copier le mot de passe" onclick="copyText('pwd-display-<?= $a['id'] ?>', this, true)">
-                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                    </button>
-                <?php else: ?>
-                    <span class="cred-value no-pwd-note">Non disponible (compte OAuth, ou mot de passe inséré directement en base avant le chiffrement)</span>
-                <?php endif; ?>
-            </div>
         </div>
 
         <!-- Modifier les droits -->
@@ -611,7 +595,7 @@ if ($isSuperAdmin) {
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
                         <div class="form-group" style="margin:0">
                             <label style="font-size:12px">Nouveau mot de passe *</label>
-                            <input type="password" name="new_admin_password" placeholder="Min. 6 caractères" required style="font-size:12px;padding:8px 11px" onkeyup="checkPwdStrength(this.value,'pwdBar-<?= $a['id'] ?>')">
+                            <input type="password" name="new_admin_password" placeholder="Min. 10 caractères" minlength="10" required style="font-size:12px;padding:8px 11px" onkeyup="checkPwdStrength(this.value,'pwdBar-<?= $a['id'] ?>')">
                             <div class="pwd-strength"><div class="pwd-bar" id="pwdBar-<?= $a['id'] ?>"></div></div>
                         </div>
                         <div class="form-group" style="margin:0">
@@ -620,7 +604,7 @@ if ($isSuperAdmin) {
                         </div>
                     </div>
                     <div style="display:flex;justify-content:flex-end">
-                        <button type="submit" class="btn-secondary" style="font-size:12px;padding:8px 14px;color:var(--accent);border-color:var(--accent)">
+                        <button type="submit" class="btn-secondary" style="font-size:12px;padding:8px 14px;color:var(--accent-texte, var(--accent));border-color:var(--accent)">
                             <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
                             Enregistrer le mot de passe
                         </button>
@@ -693,7 +677,7 @@ if ($isSuperAdmin) {
             <div class="form-group"><label>Mot de passe actuel *</label><input type="password" name="old_password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required></div>
             <div class="form-group">
                 <label>Nouveau mot de passe *</label>
-                <input type="password" name="new_password" placeholder="Min. 6 caractères" required onkeyup="checkPwdStrength(this.value,'pwdBar2')">
+                <input type="password" name="new_password" placeholder="Min. 10 caractères" minlength="10" required onkeyup="checkPwdStrength(this.value,'pwdBar2')">
                 <div class="pwd-strength"><div class="pwd-bar" id="pwdBar2"></div></div>
             </div>
             <div class="form-group"><label>Confirmer le mot de passe *</label><input type="password" name="confirm_password" placeholder="Répéter le mot de passe" required></div>
@@ -742,22 +726,6 @@ function checkPwdStrength(val,barId){
 function togglePerm(el){
     const cb=el.querySelector('input[type=checkbox]');if(!cb)return;
     setTimeout(()=>el.classList.toggle('checked',cb.checked),0);
-}
-
-// Afficher/masquer le mot de passe
-function togglePwd(adminId){
-    const span = document.getElementById('pwd-display-'+adminId);
-    const icon = document.getElementById('eye-icon-'+adminId);
-    if (!span) return;
-    const pwd = span.getAttribute('data-pwd');
-    const isHidden = span.textContent.includes('•');
-    if (isHidden) {
-        span.textContent = pwd;
-        icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
-    } else {
-        span.textContent = '••••••••••';
-        icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
-    }
 }
 
 // Copier dans le presse-papier

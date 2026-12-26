@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission templates requise', 'code'=>403]); ph_exit();
     }
@@ -58,6 +58,11 @@ try {
     $fileName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $fileName);   // Translitération accents
     $fileName = preg_replace('/[^a-z0-9]+/', '-', $fileName);           // Remplacer tout sauf alphanum par -
     $fileName = trim($fileName, '-') . '.php';                          // Nettoyer les tirets en bord
+
+    if ($fileName === '.php') {
+        echo json_encode(['success' => false, 'message' => 'Le nom doit contenir des lettres ou des chiffres.']);
+        ph_exit();
+    }
 
     // Chemin relatif (stocké en BDD, depuis la racine du projet)
     $relPath  = 'pages/utilisateur/templates/' . $fileName;
@@ -126,8 +131,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= \$fullName ?> — Portfolio</title>
   <meta name="description" content="<?= htmlspecialchars(mb_substr(\$portfolio['bio'] ?? '', 0, 160)) ?>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="/css/polices.css?v=1" rel="stylesheet">
   <style>
     /* ── Variables & reset ── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -135,7 +139,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
       --primary: #667eea; --secondary: #764ba2;
       --grad: linear-gradient(135deg,#667eea,#764ba2);
       --bg: #f4f3ff; --card: #fff;
-      --text: #1a1a2c; --text-2: #4a5568; --text-3: #94a3b8;
+      --text: #1a1a2c; --text-2: #4a5568; --text-3: #64708a;
       --radius: 14px; --shadow: 0 4px 20px rgba(102,126,234,.10);
     }
     body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); }
@@ -153,7 +157,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
 
     /* ── Layout ── */
     .container { max-width:800px; margin:0 auto; padding:36px 20px 60px; }
-    .section-label { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--primary); display:flex; align-items:center; gap:8px; margin-bottom:14px; opacity:.8; }
+    .section-label { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-texte, var(--primary)); display:flex; align-items:center; gap:8px; margin-bottom:14px; opacity:.8; }
     .section-label::after { content:''; flex:1; height:1px; background:rgba(102,126,234,.15); }
     .section { margin-bottom:32px; }
     .card { background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); border:1px solid rgba(102,126,234,.08); }
@@ -164,12 +168,12 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     /* ── Stats ── */
     .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:32px; }
     .stat { flex:1; min-width:100px; background:var(--card); border-radius:var(--radius); padding:16px; text-align:center; box-shadow:var(--shadow); border:1px solid rgba(102,126,234,.08); }
-    .stat-val { font-family:var(--font-display-alt); font-size:1.5rem; font-weight:800; color:var(--primary); }
+    .stat-val { font-family:var(--font-display-alt); font-size:1.5rem; font-weight:800; color:var(--accent-texte, var(--primary)); }
     .stat-lbl { font-size:.68rem; color:var(--text-3); font-weight:600; margin-top:3px; }
 
     /* ── Tags ── */
     .tags { display:flex; flex-wrap:wrap; gap:7px; }
-    .tag { font-size:.75rem; background:rgba(102,126,234,.1); color:var(--primary); padding:5px 12px; border-radius:50px; font-weight:700; }
+    .tag { font-size:.75rem; background:rgba(102,126,234,.1); color:var(--accent-texte, var(--primary)); padding:5px 12px; border-radius:50px; font-weight:700; }
 
     /* ── Photos ── */
     .photos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:12px; }
@@ -178,8 +182,8 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     /* ── Contact ── */
     .contact-list { display:flex; flex-direction:column; gap:10px; }
     .contact-item { display:flex; align-items:center; gap:10px; font-size:.85rem; color:var(--text-2); transition:.18s; }
-    .contact-item:hover { color:var(--primary); }
-    .contact-item svg { width:16px; height:16px; color:var(--primary); flex-shrink:0; }
+    .contact-item:hover { color:var(--accent-texte, var(--primary)); }
+    .contact-item svg { width:16px; height:16px; color:var(--accent-texte, var(--primary)); flex-shrink:0; }
 
     /* ── Bouton ── */
     .btn-link { display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; padding:8px 16px; border-radius:50px; font-size:.78rem; font-weight:700; margin-top:10px; transition:.2s; }
@@ -316,7 +320,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
       <div class="card" style="margin-bottom:10px">
         <div class="card-title">📚 <?= htmlspecialchars(\$fp['titre']) ?></div>
         <?php if (!empty(\$fp['description'])): ?><div class="card-sub"><?= nl2br(htmlspecialchars(\$fp['description'])) ?></div><?php endif; ?>
-        <?php if (!empty(\$fp['prix'])): ?><div style="margin-top:8px;font-size:.82rem;font-weight:700;color:var(--primary)">💰 <?= htmlspecialchars(\$fp['prix']) ?></div><?php endif; ?>
+        <?php if (!empty(\$fp['prix'])): ?><div style="margin-top:8px;font-size:.82rem;font-weight:700;color:var(--accent-texte, var(--primary))">💰 <?= htmlspecialchars(\$fp['prix']) ?></div><?php endif; ?>
         <?php if (!empty(\$fp['lien_inscription'])): ?><a href="<?= htmlspecialchars(\$fp['lien_inscription']) ?>" target="_blank" rel="noopener" class="btn-link">S'inscrire</a><?php endif; ?>
       </div>
     <?php endforeach; ?>
@@ -368,7 +372,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
 
 </div>
 
-<div class="footer">Propulsé par <strong style="color:var(--primary)"><?= htmlspecialchars(defined('APP_NAME') ? (string) APP_NAME : 'PortfolioHub') ?></strong></div>
+<div class="footer">Propulsé par <strong style="color:var(--accent-texte, var(--primary))"><?= htmlspecialchars(defined('APP_NAME') ? (string) APP_NAME : 'PortfolioHub') ?></strong></div>
 
 </body>
 </html>
@@ -398,5 +402,5 @@ PHP;
     ]);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Erreur base de données : ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

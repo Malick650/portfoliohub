@@ -78,7 +78,9 @@ group('Recherche relancée, IA, admin des offres, saut de page, paiement (D-050,
 
     // ── administration des offres : comme le panneau utilisateur (logos, fenêtre de détail) ──
     $adm = $lire('app/Legacy/admin_offres_emploi.php');
-    ok(str_contains($adm, 'JobSearchEngine::presenter(') && str_contains($adm, 'ao-logo--img'), 'admin : logo de l\'entreprise (initiale si l\'image manque)');
+    $admApi = $lire('app/Legacy/admin_api_admin_offres_emploi_api.php');
+    ok(str_contains($admApi, "case 'offerRead'") && str_contains($admApi, 'JobSearchEngine::presenter(') && str_contains($adm, 'ao-logo--img'), 'admin : logo de l\'entreprise (initiale si l\'image manque), fiche complète lue à l\'ouverture');
+    ok(! str_contains($adm, "'description' => \$o['description']") && str_contains($adm, 'template data-reste') && str_contains($adm, 'if (id && !lue) return;'), 'admin : page légère (40 offres affichées, descriptions hors de la page), jamais de formulaire vide sur une offre existante');
     ok(str_contains($adm, 'class="ao-dr"') || str_contains($adm, "'ao-dr'") || str_contains($adm, 'aside class="ao-dr'), 'admin : fenêtre de détail au clic sur une offre');
     ok(str_contains($adm, 'document.body.appendChild(ov)'), 'fenêtre posée sur <body> (une transformation de la mise en page cassait position:fixed)');
     $det = $lire('public/js/admin-detecteur.js');

@@ -49,7 +49,7 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $u = $ctl->redirect($req('/auth/google'), 'google')->getTargetUrl();
         parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
         ok(str_starts_with($u, 'https://accounts.google.com/o/oauth2/v2/auth?') && $q['response_type'] === 'code' && $q['scope'] === 'openid email profile'
-            && strlen($q['state']) === 40 && strlen($q['nonce']) === 40 && $q['prompt'] === 'select_account', 'Google (connexion) : code, openid, state, nonce, choix du compte');
+            && strlen($q['state']) === 40 && strlen($q['nonce']) === 40 && $q['prompt'] === 'select_account consent' && $q['code_challenge_method'] === 'S256' && strlen($q['code_challenge']) === 43, 'Google (connexion) : code, openid, state, nonce, PKCE, choix du compte puis écran de confirmation de Google');
         $u = $ctl->redirect($req('/auth/google', ['inscription' => 1, 'plan' => 2]), 'google')->getTargetUrl();
         parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
         eq($q['prompt'], 'select_account consent', 'Google (inscription) : écran « Vous partagerez ces informations » de Google à chaque fois');
@@ -100,11 +100,17 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         ok(str_ends_with($r->getTargetUrl(), '/utilisateur/paiement/2') && Auth::id() === $awa->id && ! $session->has('oauth_attente'), 'offre payante choisie → paiement, personne connectée');
         Auth::logout();
 
-        // — Déjà reliée : connexion directe, sans page de confirmation
+        // — Déjà reliée : confirmée sur l'écran de Google → connexion, sans deuxième confirmation (D-070)
         $r = $google([]);
-        ok(! str_contains($r->getTargetUrl(), '/auth/confirmer') && Auth::id() === $awa->id && User::count() === 1, 'personne déjà reliée à Google → connectée directement');
+        ok(! str_contains($r->getTargetUrl(), '/auth/confirmer') && Auth::id() === $awa->id && User::count() === 1, 'personne déjà reliée, confirmée chez Google → connectée');
         ok(str_contains((string) session('status'), 'déjà un compte'), 'inscription avec un compte Google déjà inscrit → message « vous aviez déjà un compte »');
         Auth::logout();
+        DB::table('users')->where('id', $awa->id)->update(['is_blocked' => 1]);
+        $r = $google([]);
+        ok(Auth::guest() && ! $session->has('oauth_attente') && ! str_contains($r->getTargetUrl(), 'confirmer'), 'compte bloqué → jamais connecté par Google');
+        DB::table('users')->where('id', $awa->id)->update(['is_blocked' => 0]);
+        $envoi = collect(Http::recorded())->map(fn ($x) => $x[0]->data())->last();
+        ok(strlen((string) ($envoi['code_verifier'] ?? '')) === 64, 'PKCE : code de retour lié à la session');
 
         // — Compte existant (inscription par e-mail) : rattachement seulement après confirmation
         DB::table('users')->insert(['fullname' => 'Moussa', 'email' => 'moussa@exemple.com', 'username' => 'moussa', 'password' => 'x', 'auth_method' => 'form', 'email_verified_at' => null, 'role' => 0, 'is_active' => 1, 'is_blocked' => 0, 'plan' => 1]);
@@ -157,6 +163,24 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         ok(str_contains($r->getTargetUrl(), '/login') && ! $session->has('oauth_attente'), 'Facebook avec l\'e-mail d\'un compte existant → jamais relié automatiquement');
         $r = $facebook(['email' => 'fatou@exemple.com']);
         ok(str_ends_with($r->getTargetUrl(), '/auth/confirmer') && $session->get('oauth_attente.id') === '77', 'Facebook : nouvelle personne → page « Confirmer »');
+        DB::table('users')->where('id', $awa->id)->update(['facebook_id' => '77']);
+        $r = $facebook([], [], [['permission' => 'email', 'status' => 'declined']]);
+        ok(str_ends_with($r->getTargetUrl(), '/auth/confirmer') && $session->get('oauth_attente.connexion') === $awa->id, 'personne déjà reliée à Facebook sans e-mail partagé → peut quand même se connecter');
+        $page = $ctl->confirmer($req('/auth/confirmer'))->getContent();
+        ok(Auth::guest() && str_contains($page, 'Confirmer la connexion') && str_contains($page, 'Changer de compte Facebook') && ! str_contains($page, 'name="cgu"'), 'Facebook : page « Confirmer la connexion », pas encore connectée');
+        $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'annuler']));
+        ok(Auth::guest() && ! $session->has('oauth_attente'), 'Facebook : Annuler → aucune connexion');
+        $facebook(['email' => 'fatou@exemple.com']);
+        DB::table('users')->where('id', $awa->id)->update(['facebook_id' => null]);
+        $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer']));
+        ok(Auth::guest(), 'compte Facebook délié entre-temps → connexion refusée');
+        DB::table('users')->where('id', $awa->id)->update(['facebook_id' => '77']);
+        $facebook(['email' => 'fatou@exemple.com']);
+        $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer']));
+        ok(Auth::id() === $awa->id, 'Facebook : Me connecter → connectée');
+        Auth::logout();
+        $u = $ctl->redirect($req('/auth/facebook', ['autre' => 1]), 'facebook')->getTargetUrl();
+        ok(str_contains($u, 'auth_type=reauthenticate'), 'Changer de compte → Facebook redemande l\'identification');
         $envoyes = collect(Http::recorded())->map(fn ($x) => $x[0]->url());
         ok($envoyes->contains(fn ($x) => str_contains($x, '/me?') && str_contains($x, 'appsecret_proof=' . hash_hmac('sha256', 'fbtok', 'fbsecret'))), 'appels à la Graph API signés par appsecret_proof');
         ok($envoyes->every(fn ($x) => ! str_contains($x, 'v19.0')), 'aucun appel à la version v19.0 fermée');

@@ -37,7 +37,7 @@ final class CvPreviewService
             return ['success' => false, 'message' => "Le fichier du modèle « {$template->nom} » est introuvable"];
         }
 
-        $row = $this->buildRow($user, $payload, (int) $template->id);
+        $row = $this->buildRow($user, \App\Support\LienSur::nettoyer($payload), (int) $template->id);
 
         CvRender::setStudio(true);
         try {

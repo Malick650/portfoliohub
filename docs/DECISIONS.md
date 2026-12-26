@@ -37,7 +37,7 @@
 | D-020 | Nom de la plateforme jamais écrit en dur | interface | Active |
 | D-021 | Design system : Inter, une seule famille de couleurs, boutons `.phb` | design | Active |
 | D-022 | Photo de CV : `null` = inchangé, suppression explicite | CV / fichiers | Active |
-| D-023 | Lettres : téléchargement = impression du navigateur, dernière écriture gagnante | lettres | Active |
+| D-023 | Lettres : téléchargement = impression du navigateur, dernière écriture gagnante | lettres | Remplacée par D-068 (téléchargement) |
 | D-024 | Lien public du CV généré par le serveur | CV | Active |
 | D-025 | Import LinkedIn abandonné | CV Studio | Abandonnée |
 | D-026 | Géolocalisation des visiteurs désactivée par défaut | vie privée | Active |
@@ -81,6 +81,20 @@
 | D-064 | Accueil : cartes du haut présentées comme « Mes CV » en « Grille », animées au défilement ; suivi de l'installation en étapes, sans pourcentage inventé | Accueil / Interface | Active (précise D-058, D-063) |
 | D-065 | Portfolio : barre de personnalisation sous l'aperçu, cinq modèles refaits (Marron, Clair, Lima, Ras, Solo), formulaire présenté comme celui du CV | Portfolio | Active |
 | D-066 | Identité de la plateforme réglée par l'administration (logo, réseaux sociaux, « Suivez-nous »), paramètres en onglets, accueil sur téléphone sans noir | Accueil / administration | Active |
+| D-067 | Sécurité : tout est revérifié par le serveur | Sécurité | Active |
+| D-068 | CV et lettres : PDF à vrai texte, téléchargé directement ; 1 ou 2 pages | CV / lettres | Active |
+| D-069 | Filigrane « BROUILLON » sur les CV et lettres non payés | CV / lettres | Active |
+| D-070 | Google / Facebook : confirmation après le choix du compte | Comptes | Active |
+| D-071 | Retour du paiement dans l'application installée | Paiement | Active |
+| D-072 | Redirections : adresses du site ou liste fixe seulement | Sécurité | Active |
+| D-073 | Une seule police d'interface, polices hébergées, aperçus immédiats | Interface | Active |
+| D-074 | Formulaires ouverts à tous, brouillon privé au-delà de la formule | Abonnements | Active |
+| D-075 | Paiements : montants relus chez Moneroo, falsification déjouée | Paiement | Active |
+| D-076 | Rubriques du CV déplacées par le serveur | CV | Active |
+| D-077 | Volets côte à côte : défilement indépendant | Interface | Active |
+| D-078 | Maintenance | Administration | Active |
+| D-079 | Pages communes et couleurs | Interface | Active |
+| D-080 | IA : clé suivante quand une clé est refusée | IA | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -574,6 +588,90 @@
 - **Logo** : remplace le symbole du site partout (menus, connexion, pages légales, onglet du navigateur) ; retiré, le symbole d'origine revient. Les icônes de l'application installée (D-062) ne changent pas.
 - **Paramètres de l'utilisateur** : cinq onglets (profil, sécurité, apparence, notifications, compte) ; les anciens liens vers une partie de la page fonctionnent toujours.
 - **Accueil sur téléphone (modifie D-064)** : la scène des trois cartes se fixe et les cartes glissent vers la gauche au défilement ; contours bleus ; plus de fond noir (pied de page bleu nuit `#0b1f4b`).
+
+### D-067 — Sécurité : tout est revérifié par le serveur
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- **Entrées** : `App\Http\Middleware\EntreesPropres` passe avant tout contrôleur (texte illisible, champs démesurés, liste ou vrai / faux à la place d'un numéro ou d'un montant ; administration : numéros et prix strictement numériques) ; une liste envoyée à la place d'un texte donne une réponse 422, jamais une erreur interne. Chaque contrôleur garde ses propres règles.
+- **Liens saisis** : `App\Support\LienSur` (http, https, mailto, tel seulement), à l'enregistrement et à l'affichage.
+- **Scripts et styles** : hébergés par le site ; la politique de sécurité n'autorise plus aucun script extérieur. Ne pas ajouter de CDN.
+- **Administration** : un sous-administrateur n'agit pas sur un administrateur ; droits retirés ou illisibles = aucun droit ; mots de passe jamais relisibles, 10 caractères au moins ; aucun texte saisi n'est écrit tel quel dans un fichier PHP.
+- **Comptes** : changer d'e-mail demande le mot de passe ; changer de mot de passe coupe les autres connexions ; un CV non publié n'est visible que de son auteur et des personnes invitées.
+- **Trace** : `App\Services\JournalSecurite` (table `journal_securite`, une ligne par événement et par minute, sans paramètres d'adresse).
+- **Bibliothèques** : versions verrouillées par `composer.lock`, contrôlées avec `composer audit`.
+
+### D-068 — CV et lettres : PDF à vrai texte, téléchargé directement ; 1 ou 2 pages
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- **Remplace D-023.** `public/js/ph-pdf.js` : un clic enregistre le fichier, sans nouvel onglet ni impression. Chaque mot est du texte (copiable, convertible en Word, lu par les filtres ATS) ; seul le décor est une image.
+- **Deux pages** : un bloc qui ne tient pas passe entier à la page suivante. **« Tenir sur 1 page »** : tout est réduit jusqu'à tenir, quelle que soit la quantité.
+- Polices libres équivalentes dans `public/fonts/pdf/`.
+
+### D-069 — Filigrane « BROUILLON » sur les CV et lettres non payés
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Support\Filigrane` : écrit par le serveur dans l'aperçu et le document, pas seulement affiché par le navigateur.
+
+### D-070 — Google / Facebook : confirmation après le choix du compte
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- Précise D-061 : après le choix du compte, la page « Confirmer » permet de vérifier ou de changer l'adresse avant la création.
+
+### D-071 — Retour du paiement dans l'application installée
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `user/paiement-retour-app.php` : la page de retour ramène à l'application quand le paiement en est parti. Essai réel sur téléphone à faire par le propriétaire.
+
+### D-072 — Redirections : adresses du site ou liste fixe seulement
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Http\Middleware\RedirectionsSures` : toute redirection vers un domaine non prévu est remplacée par une page du site.
+
+### D-073 — Une seule police d'interface, polices hébergées, aperçus immédiats
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- Inter pour l'interface ; polices des documents dans `public/fonts/web/` (`public/css/polices.css`). Aucun appel à Google Fonts.
+- Scripts secondaires chargés après l'affichage (`InjectLiveScript`) ; css, js, images et polices gardés un an par le navigateur quand leur adresse porte une version (`public/.htaccess`).
+
+### D-074 — Formulaires ouverts à tous, brouillon privé au-delà de la formule
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Services\Billing\Brouillons` : règle unique. Un document non compris dans la formule se remplit et s'enregistre, mais seul son auteur le voit : ni page publique, ni téléchargement. Un document déjà en ligne le reste.
+- `abonnements.portfolios_inclus` / `cv_inclus` (cases dans Administration › Abonnements). Formule échue = droits de la formule gratuite. Limites comptées sous verrou.
+
+### D-075 — Paiements : montants relus chez Moneroo, falsification déjouée
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Services\Payment\IntegritePaiements` : montant, numéro et statut viennent de Moneroo et sont signés ; une ligne modifiée directement dans la base ne donne aucun droit et prévient l'administration.
+- **Changer `APP_KEY` annule les signatures** : ne jamais la changer.
+- Un paiement inférieur au prix n'ouvre aucun droit. Le changement manuel de statut est supprimé (P-22).
+
+### D-076 — Rubriques du CV déplacées par le serveur
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `App\Support\Cv\CvSections` / `CvSectionRender` écrivent la place des rubriques ; `cv-section-move.js` est supprimé : même résultat à l'écran, en PDF et en public, sans script.
+
+### D-077 — Volets côte à côte : défilement indépendant
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `public/js/ph-volets.js` : chaque volet de l'administration défile seul ; sur téléphone la page défile normalement.
+
+### D-078 — Maintenance
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `MaintenanceMode` : restent ouverts les administrateurs, la connexion, le mot de passe oublié, les notifications de Moneroo et le retour d'un paiement déjà lancé. Les appels d'API reçoivent une réponse 503 lisible.
+- La page se rouvre seule ; un bandeau rappelle à l'administrateur que le site est fermé, avec « Réouvrir le site ».
+
+### D-079 — Pages communes et couleurs
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- Pages juridiques : gabarit unique `app/Legacy/pub__juridique.php`, date réelle du texte (`$jurDate`, à changer avec le texte). Page introuvable, compte suspendu, maintenance : `app/Legacy/pub__message.php`.
+- Plus de violet hors des modèles : bleu `#173dff`. En mode sombre, le texte bleu utilise `--accent-texte` (`#8fa3ff`), jamais `--accent`, trop foncé sur noir.
+
+### D-080 — IA : clé suivante quand une clé est refusée
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- `ApiKeyStore::clesIa()` : clé en service, puis les autres clés actives (refus 401, 402, 403, 429). Durée totale bornée à 70 s. Le détail technique va au journal, jamais à l'utilisateur.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

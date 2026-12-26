@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission templates requise', 'code'=>403]); ph_exit();
     }
@@ -49,5 +49,5 @@ try {
     $stmt->execute([$nom, $slug, $filePath, $desc ?: null, $prevImg ?: null, $aboId, $isActive]);
     echo json_encode(['success'=>true,'id'=>(int)$pdo->lastInsertId()]);
 } catch (Exception $e) {
-    echo json_encode(['success'=>false,'message'=>$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>phErreur($e)]);
 }

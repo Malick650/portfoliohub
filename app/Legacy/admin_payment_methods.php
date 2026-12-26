@@ -45,7 +45,7 @@ $hasSandbox = !empty(array_filter($paymentMethods, fn($m) => strtolower($m['mode
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .card-header-icon{width:34px;height:34px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .card-header-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
-.card-header-icon.blue{background:var(--accent-soft);color:var(--accent)}
+.card-header-icon.blue{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .card-header-icon.green{background:var(--success-soft);color:var(--success)}
 .card-header-icon.orange{background:var(--warning-soft);color:var(--warning)}
 .card-title{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text)}
@@ -68,7 +68,7 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .status-badge.inactive{background:var(--danger-soft);color:var(--danger)}
 .action-btns{display:flex;gap:6px}
 .abtn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);cursor:pointer;transition:all .18s}
-.abtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.abtn:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .abtn.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
 .abtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
 .empty-methods{text-align:center;padding:30px;color:var(--text-3);font-size:13px}
@@ -83,9 +83,9 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .pm-secret{position:relative}
 .pm-secret input{padding-right:42px!important;font-family:monospace}
 .pm-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3);cursor:pointer}
-.pm-eye:hover{color:var(--accent);background:var(--bg)}
+.pm-eye:hover{color:var(--accent-texte, var(--accent));background:var(--bg)}
 .pm-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
-.pm-eye.on{color:var(--accent)}
+.pm-eye.on{color:var(--accent-texte, var(--accent))}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toggle-wrap{display:flex;align-items:center;gap:10px}
 .toggle{position:relative;width:42px;height:24px;flex-shrink:0}
@@ -99,7 +99,7 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .btn-primary:hover{background:#3250d4}
 .btn-primary svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
 .btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
-.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 
 /* Sandbox info box */

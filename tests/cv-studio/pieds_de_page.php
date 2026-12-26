@@ -48,8 +48,8 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
     }
     ok(str_contains($accueil, 'ph_liens_rubriques()') && str_contains($accueil, 'ph_liens_site(true)') && str_contains($accueil, 'ph_liens_legaux()'),
         'accueil : en-tête, menu mobile et pied de page lisent la liste commune');
-    ok(str_contains(file_get_contents($root . '/app/Legacy/pub_404.php'), "pub__footer_public.php"), 'page introuvable : pied de page commun');
-    foreach (['resources/views/auth/login.php', 'resources/views/auth/register.php', 'resources/views/auth/forgot.php', 'app/Legacy/pub_cgu.php'] as $f) {
+    ok(str_contains(file_get_contents($root . '/app/Legacy/pub__message.php'), "pub__footer_public.php") && str_contains(file_get_contents($root . '/app/Legacy/pub_404.php'), '$msgPiedDePage = true'), 'page introuvable : pied de page commun');
+    foreach (['resources/views/auth/login.php', 'resources/views/auth/register.php', 'resources/views/auth/forgot.php', 'app/Legacy/pub__juridique.php'] as $f) {
         ok(str_contains(file_get_contents($root . '/' . $f), 'pub__footer_public.php'), "$f : pied de page commun");
     }
 });

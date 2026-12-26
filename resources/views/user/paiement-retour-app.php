@@ -1,0 +1,58 @@
+<?php
+/**
+ * D-071 — Retour de Moneroo pour un paiement lancé depuis l'application installée. Page PUBLIQUE : le téléphone peut l'ouvrir dans son
+ * navigateur, où la personne n'est pas connectée. Elle ne confirme rien et ne montre aucune donnée : l'application, elle, vérifie
+ * auprès du serveur (qui interroge Moneroo).
+ *  - ouverte DANS l'application : elle continue aussitôt vers la page du paiement ;
+ *  - ouverte dans le navigateur : elle prévient l'application et propose d'y revenir.
+ * Variable : $suite (adresse interne de la page du paiement).
+ */
+$__h = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?><!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Retour à l'application</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f7fb;color:#101828}
+main{width:100%;max-width:380px;text-align:center}
+img{width:64px;height:64px;border-radius:16px;margin-bottom:18px}
+h1{font-size:1.2rem;font-weight:600;margin:0 0 8px}
+p{font-size:.95rem;color:#475467;line-height:1.55;margin:0 0 22px}
+a{display:block;padding:14px 18px;border-radius:12px;font-weight:600;font-size:.95rem;text-decoration:none}
+.fort{background:#173dff;color:#fff}
+.autre{margin-top:8px;color:#475467}
+[hidden]{display:none!important}
+@media (prefers-color-scheme:dark){body{background:#12141a;color:#eef0f5}p,.autre{color:#a3a9b8}}
+</style>
+</head>
+<body>
+<main hidden>
+  <img src="/img/app/icone-192.png" alt="">
+  <h1>Revenez dans l'application</h1>
+  <p id="aide">PortfolioHub vérifie votre paiement et affiche le résultat dans l'application.</p>
+  <a class="fort" id="ouvrir" href="<?= $__h($suite) ?>">Ouvrir l'application</a>
+  <a class="autre" href="<?= $__h($suite) ?>">Continuer dans ce navigateur</a>
+</main>
+<script>
+(function () {
+  var suite = <?= json_encode($suite, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) ?>, ua = navigator.userAgent || '';
+  if (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches)) { location.replace(suite); return; }
+  document.querySelector('main').hidden = false;
+  try { new BroadcastChannel('ph-paiement').postMessage({ type: 'ph-paiement-retour-app' }); } catch (e) {}
+  var ouvrir = document.getElementById('ouvrir'), aide = document.getElementById('aide');
+  if (/Android/.test(ua)) {
+    // Android remet l'adresse à l'application installée ; sans application, le navigateur continue.
+    ouvrir.href = 'intent://' + location.host + suite + '#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(location.origin + suite) + ';end';
+  } else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+    // Apple ne permet à aucun site d'ouvrir une application web installée.
+    ouvrir.hidden = true;
+    aide.textContent = 'Touchez « OK » ou « Terminé » en haut de l\'écran, ou rouvrez PortfolioHub depuis votre écran d\'accueil : le résultat du paiement s\'y affiche.';
+  }
+})();
+</script>
+</body>
+</html>

@@ -89,14 +89,17 @@ final class CvRender
      * Enveloppe le HTML d'une section : en mode studio, un conteneur « display:contents » portant la clé de section
      * (il n'ajoute aucune boîte, donc ne modifie pas la mise en page du modèle) ; sinon le HTML tel quel.
      */
-    public static function section(string $key, string $html): string
+    public static function section(string $key, string $html, bool $moved = false): string
     {
+        if (! $moved && CvSections::movedTo($key) !== null) {
+            return '';                                       // écrite dans l'autre colonne : voir CvSectionRender::extra()
+        }
         $cfg = CvSections::config();
         $o = $cfg['opts'][$key] ?? [];
         if (! empty($o['hide']) && $key !== 'identite') {   // option « Masquer la section » : rien n'est affiché (les données restent dans le formulaire)
             return '';
         }
-        $html = CvSectionRender::restyle($key, $html);      // inchangé tant qu'aucun style/option n'est choisi
+        $html = $moved ? $html : CvSectionRender::restyle($key, $html);      // inchangé tant qu'aucun style/option n'est choisi
         if (trim($html) !== '') {
             if (! empty($o['keep'])) {                        // option « Garder la section sur une seule page »
                 $html = '<div class="cvx-keep" style="break-inside:avoid;page-break-inside:avoid">' . $html . '</div>';
@@ -105,16 +108,12 @@ final class CvRender
                 $html = '<div class="cvx-break" aria-hidden="true"></div>' . $html;
             }
         }
-        $to = CvSections::movedTo($key);
-        $moved = $to !== null && trim($html) !== '';          // option « Section dans la barre latérale » / « Emplacement » : cv-section-move.js la déplace
-        $mv = $moved ? ' data-cvmv="' . htmlspecialchars($key, ENT_QUOTES) . '"' : '';
         if (! self::$studio || trim($html) === '') {
-            return $moved ? '<div' . $mv . ' style="display:contents">' . $html . '</div>' : $html;
+            return $html;
         }
 
-        // En mode studio, c'est le conteneur repéré (data-cv-section) qui se déplace : survol, clic et menu ⋮ de l'aperçu
-        // continuent ainsi de désigner la section là où elle s'affiche.
-        return '<div class="cv-sec" style="display:contents" data-cv-section="' . htmlspecialchars($key, ENT_QUOTES) . '"' . $mv . '>' . $html . '</div>';
+        // Repère de l'aperçu : survol, clic et menu ⋮ désignent la section là où elle s'affiche.
+        return '<div class="cv-sec" style="display:contents" data-cv-section="' . htmlspecialchars($key, ENT_QUOTES) . '">' . $html . '</div>';
     }
 
     /** Attribut de repère pour un élément fixe d'un modèle (ex. l'en-tête) ; vide hors mode studio. */
@@ -151,10 +150,6 @@ final class CvRender
     public static function head(array|object $cv, ?string $templateKey = null): string
     {
         $html = CvDesign::head($cv, $templateKey) . CvRichText::styleBlock() . CvSectionRender::css();
-        if (CvSections::hasMoves()) {
-            $b = defined('BASE_PATH') ? rtrim((string) BASE_PATH, '/') : '';
-            $html .= '<script src="' . $b . '/js/cv-section-move.js?v=' . (string) @filemtime(public_path('js/cv-section-move.js')) . '" defer></script>' . "\n";
-        }
         if (self::$studio) {
             // INTÉGRÉS dans la page, pas en <link>/<script src> : l'aperçu est un iframe isolé (sandbox sans allow-same-origin),
             // d'origine « opaque » ; la règle CSP 'self' n'y reconnaît plus le site et bloquait la feuille et le script de liaison

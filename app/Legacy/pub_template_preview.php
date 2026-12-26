@@ -12,8 +12,6 @@ $templateName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $templateName);
 $templateName = preg_replace('/[^a-z0-9_-]/', '-', $templateName);
 $templateName = trim($templateName, '-') ?: 'marron';
 $isDemo       = isset($_GET['demo']);
-$isPreview    = isset($_GET['preview']);
-$portfolioId  = (int)($_GET['portfolio_id'] ?? 0);
 
 // Données de démonstration
 // NB : les clés utilisées ici doivent correspondre exactement à celles produites
@@ -142,20 +140,6 @@ $demoData = [
     ],
 ];
 
-// Si c'est une prévisualisation avec un portfolio réel
-if ($isPreview && $portfolioId > 0) {
-    try {
-        $pdo  = getDB();
-        $stmt = $pdo->prepare("SELECT data FROM portfolios WHERE id = ? LIMIT 1");
-        $stmt->execute([$portfolioId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row && !empty($row['data'])) {
-            $realData = json_decode($row['data'], true);
-            if ($realData) $demoData = array_merge($demoData, $realData);
-        }
-    } catch (Exception $e) {}
-}
-
 // ── Aperçu EN DIRECT : utilise ce que l'utilisateur a réellement saisi
 // dans le formulaire (pages/utilisateur/portfolios.php), envoyé en POST
 // au clic sur un modèle, AVANT même l'enregistrement du portfolio.
@@ -218,7 +202,7 @@ if ($isLive) {
             unset($liveExp);
         }
 
-        $demoData = array_merge($demoData, $liveData);
+        $demoData = array_merge($demoData, \App\Support\LienSur::nettoyer($liveData));
     }
 }
 

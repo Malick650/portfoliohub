@@ -32,6 +32,8 @@ class ApplicationController extends Controller
             // Permet au navigateur de dire au site que l'application est déjà installée.
             'related_applications' => [['platform' => 'webapp', 'url' => url('/manifest.webmanifest')]],
             'display_override' => ['standalone', 'minimal-ui'],
+            // Un lien du site touché ailleurs s'ouvre dans l'application installée (retour de paiement compris).
+            'handle_links' => 'preferred',
             'orientation' => 'any',
             'background_color' => '#ffffff',
             'theme_color' => self::COULEUR,

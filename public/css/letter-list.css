@@ -112,3 +112,8 @@ html[data-theme="dark"] .ll .ll-open { border-color: rgba(255, 255, 255, .12); }
 
 /* Téléphone : les boutons des fenêtres passent à la ligne au lieu de se serrer */
 @media (max-width: 640px) { .ll-dlg-foot { flex-wrap: wrap; } .ll-dlg-foot .phb { flex: 1 1 130px; min-width: 0; min-height: 44px; } }
+
+/* Aperçu d'une lettre en mode sombre */
+html[data-theme="dark"] .ll-prev, html[data-theme="dark"] .ll-prev-frame { background: #1b1c20; }
+html[data-theme="dark"] .ll-prev-bar { background: #000; border-bottom-color: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] .ll-prev-ttl { color: #f4f4f5; }

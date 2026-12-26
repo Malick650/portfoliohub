@@ -129,7 +129,7 @@ html body .ab-plan.is-current { border: 2px solid #173dff; background: var(--sur
 .ab-plan-top { display: block; padding: 20px; border-bottom: 1px solid var(--border-card); }
 .ab-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ab-plan h3 { margin: 0; font-size: .95rem; font-weight: 600; color: var(--text-2); overflow-wrap: anywhere; }
-.ab-plan-tag { padding: 4px 10px; border-radius: 6px; background: rgba(23,61,255,.1); color: #173dff; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.ab-plan-tag { padding: 4px 10px; border-radius: 6px; background: rgba(23,61,255,.1); color:var(--accent-texte, #173dff); font-size: .76rem; font-weight: 600; white-space: nowrap; }
 .ab-plan-price { margin-top: 2px; font-size: 1.9rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
 .ab-plan-price small { font-size: .85rem; color: var(--text-3); }
 .ab-plan-desc { margin: 8px 0 0; font-size: .85rem; line-height: 1.5; color: var(--text-3); }
@@ -140,7 +140,7 @@ html body table.ab-t th, html body table.ab-t td { display: table-cell; padding:
 html body table.ab-t th[scope="row"] { width: 62%; font-weight: 500; color: var(--text-2); }
 html body table.ab-t td { width: 38%; border-left: 1px solid var(--border-card); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 html body table.ab-t .ab-g th { background: var(--bg, #f6f7fb); font-size: 12px; font-weight: 600; color: var(--text-3); padding: 8px 16px !important; }
-.ab-plan .am-oui { display: inline-flex; align-items: center; gap: 6px; color: #173dff; }
+.ab-plan .am-oui { display: inline-flex; align-items: center; gap: 6px; color:var(--accent-texte, #173dff); }
 .ab-plan .am-oui svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; }
 .ab-plan .am-non { color: var(--text-3); font-weight: 400; }
 .ab-plan-action { align-self: end; padding: 16px; }

@@ -2,7 +2,7 @@
 @media (min-width:861px){
  html body #detBody .det-nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;float:left;width:210px;gap:2px;margin:0;padding:6px;overflow:visible;background:var(--surface);border:1px solid var(--border);border-radius:12px}
  html body #detBody .det-nav .tab-btn{width:100%;text-align:left;white-space:normal;border:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;background:none}
- html body #detBody .det-nav .tab-btn.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent)}
+ html body #detBody .det-nav .tab-btn.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent-texte, var(--accent))}
 }
 html body #detBody .card-title{font-family:inherit;font-style:normal;font-weight:600;font-size:15px}
 html body #detBody .det-champ>span,html body #detBody .wa-secret label{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:3px}

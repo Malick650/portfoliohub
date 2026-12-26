@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission templates requise', 'code'=>403]); ph_exit();
     }
@@ -32,6 +32,11 @@ $prices = $data['prices'] ?? [];
 if (empty($prices) || !is_array($prices)) {
     echo json_encode(['success'=>false,'message'=>'Données de prix invalides']); ph_exit();
 }
+foreach ($prices as $aboId => $prix) {
+    if (!ctype_digit((string)$aboId) || !is_scalar($prix) || is_bool($prix) || !is_numeric($prix) || $prix < 0 || $prix > 100000000) {
+        ph_status(422); echo json_encode(['success'=>false,'message'=>'Chaque prix doit être un nombre positif.']); ph_exit();
+    }
+}
 try {
     $pdo  = getDB();
     $stmt = $pdo->prepare("UPDATE abonnements SET prix_creation_cv = ? WHERE id = ?");
@@ -40,5 +45,5 @@ try {
     }
     echo json_encode(['success'=>true]);
 } catch (Exception $e) {
-    echo json_encode(['success'=>false,'message'=>$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>phErreur($e)]);
 }

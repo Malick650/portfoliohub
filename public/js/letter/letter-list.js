@@ -128,7 +128,13 @@
   /* ───────────────────────────── actions simples ───────────────────────────── */
   function edit(d) { if (d.edit) { window.location.href = d.edit; } }
   function share(d) { if (typeof window.openCollabModal === 'function') { window.openCollabModal('lettre', d.id, d.name || 'Lettre'); } }
-  function download(d) { if (d.print) { window.open(d.print, '_blank', 'noopener'); } }
+  /** Le PDF s'enregistre directement (vrai texte, D-068) : ni onglet, ni fenêtre d'impression. */
+  function download(d) {
+    if (!d.print) { toast('Cette lettre est un brouillon privé. Choisissez une formule pour la télécharger.', 'error'); return; }
+    toast('Préparation du PDF…', 'success');
+    window.phPdf.telecharger(d.print).then(function () { toast('Votre lettre est téléchargée.', 'success'); })
+      .catch(function (e) { if (window.console) { console.error('PDF :', e); } toast('Le PDF n’a pas pu être préparé. Vérifiez votre connexion puis réessayez.', 'error'); });
+  }
 
   var busy = false;
   function duplicate(d) {
@@ -313,7 +319,7 @@
     ]);
     doc.body.appendChild(prev);
     close.addEventListener('click', closePreview);
-    prevPrint.addEventListener('click', function () { if (prev.getAttribute('data-print')) { window.open(prev.getAttribute('data-print'), '_blank', 'noopener'); } });
+    prevPrint.addEventListener('click', function () { download({ print: prev.getAttribute('data-print') }); });
   }
   function preview(d) {
     ensurePreview();

@@ -91,9 +91,7 @@ $svgIcons = [
 <meta name="base-path" content="<?= defined('BASE_PATH') ? htmlspecialchars(BASE_PATH) : '' ?>">
 <title><?= $fullName ?><?= $titre ? ' — '.$titre : '' ?></title>
 <meta name="description" content="<?= mb_substr(strip_tags($bio), 0, 160) ?>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="/css/polices.css?v=1" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════════
    MACK — VARIABLES & RESET
@@ -831,11 +829,12 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
         <a href="#projets" class="btn-outline">Voir mes projets</a>
         <?php endif; ?>
       </div>
-      <?php if($nbAns || $nbClients || $nbProjets): ?>
+      <?php $mkBonus = trim((string) ($portfolio['stat_custom'] ?? '')); if($nbAns || $nbClients || $nbProjets || $mkBonus !== ''): ?>
       <div class="mk-hero-stats mk-anim delay-4">
         <?php if($nbAns): ?><div class="mk-hero-stat"><div class="mk-hero-stat-num"><?= $nbAns ?><span>+</span></div><div class="mk-hero-stat-label">Années d'exp.</div></div><?php endif; ?>
         <?php if($nbClients): ?><div class="mk-hero-stat"><div class="mk-hero-stat-num"><?= $nbClients ?><span>+</span></div><div class="mk-hero-stat-label">Clients satisfaits</div></div><?php endif; ?>
         <?php if($nbProjets): ?><div class="mk-hero-stat"><div class="mk-hero-stat-num"><?= $nbProjets ?><span>+</span></div><div class="mk-hero-stat-label">Projets réalisés</div></div><?php endif; ?>
+        <?php if($mkBonus !== ''): ?><div class="mk-hero-stat"><div class="mk-hero-stat-num" style="font-size:1rem;line-height:1.35;white-space:normal"><?= htmlspecialchars($mkBonus) ?></div><div class="mk-hero-stat-label">Bonus</div></div><?php endif; ?>
       </div>
       <?php endif; ?>
       <div class="mk-hero-socials mk-anim delay-5">

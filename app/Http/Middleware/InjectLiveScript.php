@@ -42,16 +42,19 @@ class InjectLiveScript
         self::$script ??= (string) file_get_contents(app_path('Support/Legacy/ph_live.js'));
         $snippet = '<script>window.__PH_AUTH=' . ($request->user() ? '1' : '0') . ';</script><script>' . self::$script . '</script>';
 
+        // Scripts secondaires : chargés APRÈS l'affichage de la page, qu'ils retardaient de 1 à 2 secondes.
+        $apres = [];
         // Résultat d'un paiement, affiché sur la page d'où il a été lancé (quelle qu'elle soit).
         if ($request->user() && is_file($r = public_path('js/ph-resultat.js'))) {
-            $snippet .= '<script>window.__PH_CSRF=' . json_encode(csrf_token()) . ';</script><script src="/js/ph-resultat.js?v=' . filemtime($r) . '" defer></script>';
+            $snippet .= '<script>window.__PH_CSRF=' . json_encode(csrf_token()) . ';</script>';
+            $apres[] = '/js/ph-resultat.js?v=' . filemtime($r);
         }
         // Couche React « temps réel » : pages de l'espace utilisateur (hors aperçus / impression).
         $p = ltrim($request->path(), '/');
         if ($request->user() && preg_match('#^utilisateur/#', $p) && ! preg_match('#^utilisateur/(cv/(\d+/(preview|print)|preview-template)|lettres/\d+/(preview|print))#', $p)) {
             $f = public_path('js/ph-react.js');
             if (is_file($f)) {
-                $snippet .= '<script src="/js/ph-react.js?v=' . filemtime($f) . '" defer></script>';
+                $apres[] = '/js/ph-react.js?v=' . filemtime($f);
             }
         }
         // Application installable (PWA) : bouton « Installer l'application » sur tout le site, sauf aperçus,
@@ -60,7 +63,9 @@ class InjectLiveScript
         if (self::avecInstallation($p)) {
             $f = public_path('js/ph-installer.js');
             if (is_file($f)) {
-                $snippet .= '<script src="/js/ph-installer.js?v=' . filemtime($f) . '" defer></script>';
+                $apres[] = '/js/ph-installer.js?v=' . filemtime($f);
+                // L'événement d'installation du navigateur peut arriver avant le script : il est gardé pour lui.
+                $snippet .= "<script>addEventListener('beforeinstallprompt',function(e){if(!window.__phInstaller){e.preventDefault();window.__phBip=e}})</script>";
             }
             if (stripos($body, 'rel="manifest"') === false) {
                 $tete = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' . \App\Http\Controllers\ApplicationController::COULEUR . '">'
@@ -71,7 +76,11 @@ class InjectLiveScript
         }
         // Cloche de notification avec son : toutes les pages d'un compte connecté, sauf éditeurs et aperçus.
         if ($request->user() && self::installable($p) && ! self::editeur($p) && is_file($c = public_path('js/ph-cloche.js'))) {
-            $snippet .= '<script src="/js/ph-cloche.js?v=' . filemtime($c) . '" defer></script>';
+            $apres[] = '/js/ph-cloche.js?v=' . filemtime($c);
+        }
+        if ($apres) {
+            $snippet .= '<script>(function(l){function g(){requestAnimationFrame(function(){setTimeout(function(){l.forEach(function(u){var s=document.createElement("script");s.src=u;s.async=false;document.body.appendChild(s)})},0)})}'
+                . 'document.readyState==="loading"?document.addEventListener("DOMContentLoaded",g):g()})(' . json_encode($apres, JSON_UNESCAPED_SLASHES) . ')</script>';
         }
         $body = substr($body, 0, $pos) . $snippet . substr($body, $pos);
         $h = $tete !== '' ? stripos($body, '</head>') : false;

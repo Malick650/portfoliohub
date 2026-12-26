@@ -22,6 +22,8 @@ class PortfolioRenderer
             }
         }
 
+        $portfolio = \App\Support\LienSur::nettoyer($portfolio);   // données enregistrées avant D-067
+
         $data = [
             'prenom' => $portfolio['prenom'] ?? '', 'nom' => $portfolio['nom'] ?? '',
             'titre' => $portfolio['titre'] ?? '', 'bio' => $portfolio['bio'] ?? '',

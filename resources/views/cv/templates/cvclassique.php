@@ -8,7 +8,7 @@ function cc_a($cv,$k){$v=$cv[$k]??[];return is_array($v)?$v:(json_decode($v,true
 function cc_d($d){return cvBirthDate($d);}
 function cc_sm($v){return['celibataire'=>cvT('Célibataire'),'celibataire_sans_enfant'=>cvT('Célibataire sans enfant'),'celibataire_avec_enfant'=>cvT('Célibataire avec enfant'),'marie'=>cvT('Marié(e)'),'divorce'=>cvT('Divorcé(e)'),'veuf'=>cvT('Veuf/Veuve'),'concubinage'=>cvT('En concubinage'),'pacse'=>cvT('Pacsé(e)')][$v]??(is_string($v)?$v:'');}
 function cc_gn($v){return['homme'=>cvT('Homme'),'femme'=>cvT('Femme'),'autre'=>cvT('Autre')][$v]??'';}
-function cc_url($u){$u=trim($u);if($u==='')return'';return preg_match('#^https?://#i',$u)?$u:'https://'.$u;}
+function cc_url($u){$u=trim($u);if($u==='')return'';return htmlspecialchars(preg_match('#^https?://#i',$u)?$u:'https://'.$u,ENT_QUOTES,'UTF-8',false);}
 $prenom=cc_f($cv,'prenom');$nom=cc_f($cv,'nom');$titre=cc_f($cv,'titre_poste');
 $email=cc_f($cv,'email');$tel=cc_f($cv,'telephone');$wa=cc_f($cv,'whatsapp');
 $loc=cc_f($cv,'localisation');$nat=cc_f($cv,'nationalite');
@@ -33,7 +33,7 @@ $lvlLang=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','biling
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?=$nom?> <?=$prenom?></title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+@import url('/css/polices.css?v=1');
 :root{--ac:var(--cv-accent,#1a3a6c);--ac2:var(--cv-accent-l25,#2563eb);--ink:var(--cv-ink,#1a202c);--mu:var(--cv-ink-l35,#4a5568);--bd:#d1d5db;--lt:var(--cv-accent-l94,#eff6ff);--wh:var(--cv-paper,#fff)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--cv-font,'Source Sans 3',sans-serif);background:var(--cv-paper-d04,#f0f4f8);color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}

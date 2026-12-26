@@ -395,14 +395,15 @@ final class CvSections
             return $native;
         }
         $cols = array_values(array_unique(array_values(self::nativeCols())));
-        if ($side === true && in_array($native, self::MAIN_COLS, true)) {
+        // Les bandeaux (profil en pleine largeur du modèle Rouge, centres d'intérêt du modèle Navy) se déplacent aussi, des deux côtés.
+        if ($side === true && ! in_array($native, self::SIDE_COLS, true)) {
             foreach (self::SIDE_COLS as $c) {
                 if (in_array($c, $cols, true)) {
                     return $c;
                 }
             }
         }
-        if ($side === false && in_array($native, self::SIDE_COLS, true)) {
+        if ($side === false && ! in_array($native, self::MAIN_COLS, true)) {
             foreach (self::MAIN_COLS as $c) {
                 if (in_array($c, $cols, true)) {
                     return $c;
@@ -411,6 +412,28 @@ final class CvSections
         }
 
         return $native;
+    }
+
+    /** Colonne où s'affiche une section (native ou ajoutée) : 'side', 'main' ou celle du modèle. */
+    public static function columnOf(string $key): string
+    {
+        $native = self::nativeCols()[$key] ?? null;
+        if ($native !== null) {
+            return self::placement($key, $native);
+        }
+
+        return ! empty(self::$cfg['opts'][$key]['side']) && array_intersect(self::SIDE_COLS, self::nativeCols()) ? 'side' : 'main';
+    }
+
+    /** Titre affiché d'une section native : celui choisi par l'utilisateur, sinon celui du modèle (dans la langue du CV). */
+    public static function titleOf(string $key): string
+    {
+        $raw = self::$cv['section_config'] ?? null;
+        $raw = is_string($raw) ? json_decode($raw, true) : $raw;
+        $own = is_array($raw) && is_string($raw['titles'][$key] ?? null) ? self::text($raw['titles'][$key], 60) : '';
+        $lay = function_exists('cvLayouts') ? (cvLayouts()[self::$tpl] ?? []) : [];
+
+        return $own !== '' ? $own : CvLabels::translate((string) ($lay[$key]['label'] ?? ''), CvRender::language());
     }
 
     /** Colonne de destination d'une section native DÉPLACÉE (option barre latérale), sinon null. */
@@ -423,17 +446,6 @@ final class CvSections
         $to = self::placement($key, $native);
 
         return $to !== $native ? $to : null;
-    }
-
-    public static function hasMoves(): bool
-    {
-        foreach (array_keys(self::nativeCols()) as $key) {
-            if (self::movedTo($key) !== null) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -450,7 +462,7 @@ final class CvSections
         $out = [];
         foreach (self::nativeCols() as $key => $native) {
             if ($native !== $col && self::placement($key, $native) === $col) {
-                $out[] = 'mv:' . $key;            // emplacement : la section native est déplacée ici côté navigateur
+                $out[] = 'mv:' . $key;            // la section native est écrite ici (CvSectionRender::extra), et non à sa place d'origine
             }
         }
         // Sections ajoutées : colonne principale du modèle (ou latérale si l'option est cochée).

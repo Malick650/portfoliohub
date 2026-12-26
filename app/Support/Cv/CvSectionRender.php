@@ -18,8 +18,23 @@ final class CvSectionRender
 {
     private const VOID = ['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'wbr', 'col', 'area', 'base', 'embed', 'param', 'track'];
 
-    /** Balise + classe du titre de section du modèle (capturées sur la première section rencontrée). */
+    /** Balise + classe du titre de section du modèle (capturées sur la première section rencontrée) : modèle inconnu de COLONNES. */
     private static ?array $titleStyle = null;
+    /**
+     * Habillage des colonnes de chaque modèle : [classe du titre, classe de l'enveloppe, colonne sombre]. Une section déplacée ou ajoutée prend
+     * le titre, les marges et la couleur de texte de la colonne où elle s'affiche.
+     */
+    private const COLONNES = [
+        'cvclassique' => ['main' => ['sec-t', '', false], 'side' => ['s-sec-t', '', false]],
+        'cvgray' => ['main' => ['m-h', '', false], 'side' => ['s-h', '', false]],
+        'cvgreen' => ['main' => ['', '', false]],
+        'cvmoderne' => ['main' => ['', '', false], 'side' => ['s-lbl', '', true]],
+        'cvnavy' => ['main' => ['sec-ttl', '', false], 'side' => ['box-ttl', 'box', true]],
+        'cvorange' => ['main' => ['m-rb', '', false], 'side' => ['rb', '', true]],
+        'cvrouge' => ['main' => ['sec-title', '', false], 'side' => ['s-lbl', 's-sec', false]],
+        'cvteal' => ['main' => ['sec-hd', '', false], 'side' => ['sd-sec-title', 'sd-sec', true]],
+        'cvtwocol' => ['main' => ['sec-t', '', false], 'side' => ['s-lbl', '', false]],
+    ];
     private static bool $used = false;
 
     public static function reset(): void
@@ -57,7 +72,7 @@ final class CvSectionRender
         }
         $stack = [];
         $ti = null; $tStart = 0; $tTag = ''; $tClass = '';
-        $titleEnd = null; $bodyEnd = null; $children = [];
+        $titleEnd = null; $bodyEnd = null; $children = []; $decor = true;
         foreach ($m as $t) {
             $off = $t[0][1];
             $len = strlen($t[0][0]);
@@ -76,6 +91,7 @@ final class CvSectionRender
             if (! $closing) {
                 if ($titleEnd !== null && count($stack) === $ti) {
                     $children[] = $off;                       // enfant direct du parent du titre = une entrée
+                    $decor = $decor && $tag === 'svg';
                 }
                 if (! $selfClose) {
                     $cls = preg_match('/\sclass\s*=\s*"([^"]*)"/i', $t[3][0], $c) ? $c[1] : '';
@@ -85,6 +101,10 @@ final class CvSectionRender
                 array_pop($stack);
                 if ($ti !== null && $titleEnd === null && count($stack) === $ti) {
                     $titleEnd = $off + $len;
+                } elseif ($titleEnd !== null && count($stack) < $ti && $children && $decor && $ti > 1) {
+                    $ti--;                                     // titre entouré d'un simple décor (vague du modèle Teal) : le corps vient APRÈS ce cadre
+                    $titleEnd = $off + $len;
+                    $children = [];
                 } elseif ($titleEnd !== null && count($stack) < $ti) {
                     $bodyEnd = $off;
                     break;
@@ -136,7 +156,9 @@ final class CvSectionRender
             $gen = self::generate($key, $style, $o);
             if ($gen !== null) {
                 self::$used = true;
-                $body = $gen;
+                $side = in_array(CvSections::columnOf($key), ['side', 'left'], true);
+                $sombre = $side && (self::COLONNES[CvSections::template()]['side'][2] ?? false);
+                $body = $side && $gen !== '' ? '<div class="cvx-cote' . ($sombre ? ' cvx-nuit' : '') . '">' . $gen . '</div>' : $gen;
             }
         } elseif ($breaks && $parts['children']) {
             $body = self::insertBreaks($html, $parts, $breaks);
@@ -232,11 +254,17 @@ final class CvSectionRender
         $out = [];
         foreach (self::arr('certifications') as $c) {
             $out[] = ['title' => (string) ($c['nom'] ?? ''), 'sub' => (string) ($c['organisme'] ?? ''), 'loc' => '',
-                'date' => self::date((string) ($c['date'] ?? '')), 'desc' => CvRichText::render((string) ($c['description'] ?? '')),
+                'date' => self::date((string) ($c['date'] ?? '')), 'desc' => CvRichText::render((string) ($c['description'] ?? '')) . self::lien((string) ($c['url'] ?? '')),
                 'group' => (string) ($c['organisme'] ?? '')];
         }
 
         return $out;
+    }
+
+    /** Lien d'une certification (adresse http(s) seulement). */
+    private static function lien(string $url): string
+    {
+        return preg_match('#^https?://#i', $url) ? '<a class="cvx-u" href="' . self::e($url) . '" target="_blank" rel="noopener noreferrer">' . self::e($url) . '</a>' : '';
     }
 
     /** Niveau → 1…5 (valeurs numériques, ou libellés usuels des formulaires). */
@@ -288,6 +316,9 @@ final class CvSectionRender
         $h = '<div class="cvx cvx-sk cvx-sk-' . self::e($style) . '">';
         foreach ($items as $it) {
             $lbl = '<span class="cvx-l">' . self::e($it['label']) . '</span>';
+            if ($key === 'langues' && $it['text'] !== '' && $style !== 'text') {      // le niveau écrit (« C1-C2 », « Lu et parlé ») reste toujours visible
+                $lbl = '<span>' . $lbl . ' <span class="cvx-m">' . self::e($it['text']) . '</span></span>';
+            }
             $lv = $it['level'];
             switch ($style) {
                 case 'five':
@@ -316,7 +347,7 @@ final class CvSectionRender
                     $h .= '<div class="cvx-ringbox"><span class="cvx-ring" style="--p:' . ($lv * 20) . '"></span>' . $lbl . '</div>';
                     break;
                 case 'tags':
-                    $h .= '<span class="cvx-tag">' . self::e($it['label']) . '</span>';
+                    $h .= '<span class="cvx-tag">' . self::e($it['label'] . ($key === 'langues' && $it['text'] !== '' ? ' (' . $it['text'] . ')' : '')) . '</span>';
                     break;
                 default:   // classic (cas d'une option sans style) : étiquettes sobres
                     $h .= '<span class="cvx-tag cvx-tag-soft">' . self::e($it['label']) . '</span>';
@@ -411,7 +442,7 @@ final class CvSectionRender
     {
         if (str_starts_with($key, 'mv:')) {                 // emplacement d'une section native déplacée
             $k = substr($key, 3);
-            return preg_match('/^[a-z_]{3,20}$/', $k) ? '<div data-cvmv-slot="' . $k . '" style="display:contents"></div>' : '';
+            return self::moved($k);
         }
         $cfg = CvSections::config();
         if (! in_array($key, $cfg['added'] ?? [], true)) {
@@ -454,13 +485,48 @@ final class CvSectionRender
             return '';
         }
         self::$used = true;
-        $ts = self::$titleStyle ?? ['tag' => 'div', 'class' => ''];
-        $tHtml = ($title !== '' && $wrap === '')
-            ? '<' . $ts['tag'] . ($ts['class'] !== '' ? ' class="' . self::e($ts['class']) . '"' : ' style="font-weight:700;margin:14px 0 6px"') . '>' . self::e($title) . '</' . $ts['tag'] . '>' : '';
-
         $align = in_array($o['align'] ?? '', ['center', 'right'], true) ? ' cvx-al-' . $o['align'] : '';
 
-        return CvRender::section($key, '<div class="cvx-sec' . $align . '">' . $tHtml . $wrap . $body . '</div>');
+        return CvRender::section($key, self::box($key, $wrap === '' ? $title : '', $wrap . $body, $align));
+    }
+
+    /** Cadre d'une section déplacée ou ajoutée, habillé comme les autres sections de SA colonne. */
+    private static function box(string $key, string $title, string $body, string $class = ''): string
+    {
+        $side = in_array(CvSections::columnOf($key), ['side', 'left'], true);
+        [$cls, $cadre, $sombre] = self::COLONNES[CvSections::template()][$side ? 'side' : 'main'] ?? ['', '', false];
+        $tag = 'div';
+        if ($cls === '') {
+            $tag = self::$titleStyle['tag'] ?? 'div';
+            $cls = self::$titleStyle['class'] ?? '';
+        }
+        $h = $title === '' ? '' : '<' . $tag . ($cls !== '' ? ' class="' . self::e($cls) . '"' : ' style="font-weight:700;margin:14px 0 6px"') . '>' . self::e($title) . '</' . $tag . '>';
+
+        return '<div class="cvx-sec' . ($cadre !== '' ? ' ' . $cadre : '') . ($side ? ' cvx-cote' : '') . ($sombre ? ' cvx-nuit' : '') . $class . '">' . $h . $body . '</div>';
+    }
+
+    /** Section native affichée dans l'autre colonne : refaite à partir des données, avec l'habillage de la colonne d'arrivée. */
+    private static function moved(string $key): string
+    {
+        if (CvSections::movedTo($key) === null) {
+            return '';
+        }
+        $o = CvSections::config()['opts'][$key] ?? [];
+        if ($key === 'profil') {
+            $body = '';
+            foreach (['profil_resume', 'objectif_professionnel'] as $champ) {
+                $t = trim((string) (CvSections::cv()[$champ] ?? ''));
+                $body .= $t !== '' ? '<div class="cvx cvx-rich">' . CvRichText::render($t) . '</div>' : '';
+            }
+        } else {
+            $body = (string) self::generate($key, $o['style'] ?? ($key === 'langues' ? 'text' : null), $o);
+        }
+        if ($body === '') {
+            return '';
+        }
+        self::$used = true;
+
+        return CvRender::section($key, self::box($key, CvSections::titleOf($key), $body), true);
     }
 
     private static function ym(string $v): string
@@ -503,6 +569,11 @@ final class CvSectionRender
 
         return '<style id="cv-sections">'
             . '.cvx{font-size:.92em;line-height:1.45;color:inherit}.cvx *{box-sizing:border-box}.cvx-sec{margin-top:calc(14px*var(--cv-gs,1))}'
+            . '.cvx-u{color:inherit;word-break:break-all;font-size:.92em}.cvx-rich+.cvx-rich{margin-top:8px}'
+            // Dans la colonne latérale : une seule colonne de texte ; sur fond sombre : texte clair, signature sur fond blanc.
+            . '.cvx-cote{min-width:0;overflow-wrap:anywhere}.cvx-cote .cvx-e{grid-template-columns:minmax(0,1fr)!important;gap:3px!important}.cvx-cote .cvx-hd{flex-wrap:wrap;gap:2px 10px}.cvx-cote .cvx-sig{max-width:100%!important}'
+            . '.cvx-nuit{color:#fff}.cvx-nuit .cvx-tag{background:rgba(255,255,255,.18)}.cvx-nuit .cvx-sig{background:#fff;border-radius:6px;padding:5px}'
+            . '.box.cvx-cote>div:first-child{letter-spacing:.05em}.sd-sec .cvx{margin-left:22px;margin-right:22px}.sec-hd+.cvx{margin-top:12px}'   // modèles Navy et Teal
             . '.cvx-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 0}.cvx-col{display:block}.cvx-l{font-weight:600}.cvx-m{opacity:.7;font-size:.9em}'
             . '.cvx-dots{display:inline-flex;gap:3px;flex:none}.cvx-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;opacity:.4}.cvx-dot.on{background:currentColor;opacity:1}'
             . '.cvx-track{display:block;height:6px;border-radius:99px;background:rgba(128,128,128,.28);margin-top:4px;position:relative}.cvx-track b{display:block;height:100%;border-radius:99px;background:currentColor}'

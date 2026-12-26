@@ -54,7 +54,7 @@ try {
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .card-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .card-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-.card-icon.blue{background:var(--accent-soft);color:var(--accent)}
+.card-icon.blue{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .card-icon.green{background:var(--success-soft);color:var(--success)}
 .card-title{font-family:var(--font-display);font-size:16px;font-weight:400;font-style:italic;color:var(--text)}
 .card-sub{font-size:12px;color:var(--text-3);margin-top:1px}
@@ -76,7 +76,7 @@ try {
 /* Recipient selection */
 .recipient-toggle{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .rt-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;background:var(--surface);color:var(--text-2);transition:all .18s}
-.rt-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.rt-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .rt-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
 .user-select-wrap{display:none}
 .user-select-wrap.show{display:block}
@@ -114,7 +114,7 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
 .bi-title{font-family:var(--font-display);font-size:15px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bi-msg{font-size:12.5px;color:var(--text-3);line-height:1.55;margin-bottom:8px;word-break:break-word;overflow-wrap:break-word;white-space:pre-wrap}
 .bi-msg.collapsed{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.bi-expand{font-size:11.5px;color:var(--accent);cursor:pointer;background:none;border:none;padding:0;margin-bottom:8px;font-family:var(--font-body);display:none}
+.bi-expand{font-size:11.5px;color:var(--accent-texte, var(--accent));cursor:pointer;background:none;border:none;padding:0;margin-bottom:8px;font-family:var(--font-body);display:none}
 .bi-expand.visible{display:inline-block}
 .bi-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bi-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--text-3)}
@@ -122,7 +122,7 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
 .bi-img{width:60px;height:60px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
 .bi-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;align-items:flex-start;margin-top:2px}
 .ba-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid;transition:all .18s}
-.ba-btn.view{border-color:var(--border);color:var(--text-2);background:var(--bg)}.ba-btn.view:hover{border-color:var(--accent);color:var(--accent)}
+.ba-btn.view{border-color:var(--border);color:var(--text-2);background:var(--bg)}.ba-btn.view:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .ba-btn.resend{border-color:rgba(6,214,160,.3);color:var(--success);background:var(--success-soft)}.ba-btn.resend:hover{background:rgba(6,214,160,.2)}
 .ba-btn.delete{border-color:rgba(239,35,60,.25);color:var(--danger);background:var(--danger-soft)}.ba-btn.delete:hover{background:rgba(239,35,60,.18)}
 .ba-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
@@ -153,7 +153,7 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
 .ri-av{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
 .ri-info{flex:1;min-width:0}
 .ri-name{font-size:13px;font-weight:600;color:var(--text)}
-.ri-email{font-size:11.5px;color:var(--text-3)}
+.ri-email{font-size:11.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ri-date{font-size:11px;color:var(--text-3);white-space:nowrap;flex-shrink:0}
 .alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
 .alert svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
@@ -607,11 +607,12 @@ async function viewRecipients(id, title) {
             return;
         }
         document.getElementById('recipientsModalSub').textContent = d.recipients.length + ' destinataire(s)';
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   // noms saisis par les utilisateurs
         list.innerHTML = d.recipients.map(r2 => `
             <div class="recip-item">
-                <div class="ri-av">${r2.initial}</div>
-                <div class="ri-info"><div class="ri-name">${r2.fullname||'—'}</div><div class="ri-email">${r2.email}</div></div>
-                <div class="ri-date">${r2.sent_at}</div>
+                <div class="ri-av">${esc(r2.initial)}</div>
+                <div class="ri-info"><div class="ri-name">${esc(r2.fullname||'—')}</div><div class="ri-email">${esc(r2.email)}</div></div>
+                <div class="ri-date">${esc(r2.sent_at)}</div>
             </div>
         `).join('');
     } catch(e) { document.getElementById('recipientsList').innerHTML = '<div style="padding:20px;color:var(--danger)">Erreur de chargement</div>'; }

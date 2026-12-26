@@ -34,6 +34,7 @@ class PortfolioService
     /** @return array<string,mixed> réponse JSON (success / message / flags) */
     public function save(User $actor, array $data): array
     {
+        $data = \App\Support\LienSur::nettoyer($data);   // aucun lien « javascript: » en base (D-067)
         $slug = strtolower(trim((string) ($data['slug'] ?? '')));
         $templateId = (int) ($data['template_id'] ?? 0);
         $portfolioId = (int) ($data['portfolio_id'] ?? 0);
@@ -105,10 +106,11 @@ class PortfolioService
         $isCreation = $portfolioId === 0;
         $count = $isCreation ? Portfolio::where('user_id', $ownerId)->count() : 0;
 
-        if ($isCreation && $plan->portfolioMax > 0 && $count >= $plan->portfolioMax) {
-            return ['success' => false, 'quota_exceeded' => true, 'message' => $plan->portfolioMax === 1
-                ? 'Votre abonnement ne permet de créer qu’un seul portfolio. Modifiez votre portfolio existant ou passez à un abonnement supérieur.'
-                : "Votre abonnement permet de créer au maximum {$plan->portfolioMax} portfolio(s). Vous avez atteint cette limite."];
+        // D-074 : au-delà de la formule, le portfolio s'enregistre en brouillon privé ; seul un trop grand nombre de brouillons est refusé.
+        $horsFormule = \App\Services\Billing\Brouillons::horsFormule($owner, 'portfolio', $portfolioId);
+        if ($isCreation && \App\Services\Billing\Brouillons::plein($owner, 'portfolio')) {
+            return ['success' => false, 'quota_exceeded' => true,
+                'message' => 'Vous avez déjà ' . $count . ' portfolios, brouillons compris. Passez à une formule supérieure pour en créer d’autres.'];
         }
 
         $current = $isCreation ? null : Portfolio::where(['id' => $portfolioId, 'user_id' => $ownerId])->first();
@@ -118,11 +120,13 @@ class PortfolioService
         $templateChanged = $current && (int) $current->template_id !== $templateId;
         $wasPublished = $current && (int) $current->est_publie === 1;
 
-        $firstFree = $isCreation && $count === 0
+        $firstFree = $isCreation && $count === 0 && ! $horsFormule
             && ! (int) $owner->portfolio_gratuit_utilise
             && Setting::value('premier_portfolio_gratuit') === '1';
 
-        if ($plan->price > 0) {
+        if ($horsFormule) {
+            $estPublie = $isCreation || $templateChanged ? 0 : (int) $current->est_publie;   // jamais publié par l'enregistrement
+        } elseif ($plan->price > 0) {
             $estPublie = 1;
         } elseif ($firstFree) {
             $estPublie = 1;
@@ -191,7 +195,7 @@ class PortfolioService
 
         $counted = ! $isCreation && $this->alreadyCounted($data, $portfolioId);
 
-        return DB::transaction(function () use ($counted, $isCreation, $attributes, $ownerId, $portfolioId, $current, $wasPublished, $templateChanged, $collab, $plan, $firstFree, $owner, $templateId, $slug, $estPublie) {
+        return DB::transaction(function () use ($counted, $isCreation, $attributes, $ownerId, $portfolioId, $current, $wasPublished, $templateChanged, $collab, $plan, $firstFree, $owner, $templateId, $slug, $estPublie, $horsFormule) {
             $remaining = null;
 
             if ($isCreation) {
@@ -205,7 +209,7 @@ class PortfolioService
             } else {
                 $current->update($attributes);
                 if ($templateChanged && $wasPublished) {
-                    PaiementPortfolio::where(['portfolio_id' => $portfolioId, 'statut' => 'success'])->update(['statut' => 'invalidated']);
+                    PaiementPortfolio::where(['portfolio_id' => $portfolioId, 'statut' => 'success'])->update(['statut' => 'invalidated'] + (\Illuminate\Support\Facades\Schema::hasColumn('paiement', 'sceau') ? ['sceau' => null] : []));
                 }
                 if ($counted) {
                     // même session d'édition (enregistrement automatique)
@@ -227,7 +231,7 @@ class PortfolioService
 
             return [
                 'success' => true, 'slug' => $slug, 'portfolio_id' => $portfolioId,
-                'plan_paid' => (bool) $estPublie, 'template_changed' => $templateChanged,
+                'plan_paid' => (bool) $estPublie, 'brouillon' => $horsFormule && ! $estPublie, 'template_changed' => $templateChanged,
                 'nb_modifs_restantes' => $remaining,
             ];
         });
@@ -365,7 +369,7 @@ class PortfolioService
      */
     public function delete(User $actor, int $portfolioId): array
     {
-        if ($this->plans->forUser($actor)->price <= 0) {
+        if ($this->plans->forUser($actor)->price <= 0 && ! \App\Services\Billing\Brouillons::horsFormule($actor, 'portfolio', $portfolioId)) {
             return ['success' => false, 'message' => 'La suppression d’un portfolio est réservée aux formules payantes.'];
         }
         $pf = Portfolio::whereKey($portfolioId)->where('user_id', $actor->id)->first();

@@ -14,12 +14,13 @@ class EnsureAdmin
         $user = $request->user();
 
         if (! $user || ! $user->isAdmin()) {
+            \App\Services\JournalSecurite::noter('admin_interdit', 2, 'accès à l\'administration refusé');
             abort(404);
         }
 
         // Session admin plus courte : 2 h d'inactivité (réglable).
         $last = (int) $request->session()->get('admin_last_activity', time());
-        if (time() - $last > (int) env('ADMIN_IDLE_SECONDS', 7200)) {
+        if (time() - $last > (int) config('portfoliohub.admin.inactivite', 7200)) {
             auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

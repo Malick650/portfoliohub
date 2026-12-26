@@ -14,7 +14,7 @@ html body .content .btn-send{min-height:48px;justify-content:center;border-radiu
 .df-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
 html body .content .df-grid>.card{margin:0}
 .df-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-html body .content .df-chips button{padding:9px 14px;border:1px solid var(--border);border-radius:99px;background:var(--bg-card,#fff);color:#173dff;font-size:13.5px;font-weight:600;cursor:pointer}
+html body .content .df-chips button{padding:9px 14px;border:1px solid var(--border);border-radius:99px;background:var(--bg-card,#fff);color:var(--accent-texte, #173dff);font-size:13.5px;font-weight:600;cursor:pointer}
 .df-note{font-size:13px;color:var(--text-3);margin:6px 0 0}
 .df-prev{background:var(--bg-card,#fff);border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .df-prev h3{margin:0;padding:14px 18px;font-size:15px;font-weight:600;border-bottom:1px solid var(--border);color:var(--text)}
@@ -31,7 +31,7 @@ html body .content .btn-send{width:100%}
 html body .main,html body .main .content{overflow:visible!important;overflow-x:clip!important}
 .df-tabs{position:sticky;top:var(--topbar-h,68px);z-index:90;display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--border);background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
 html body .content .df-tabs button{padding:12px 16px;border:0;border-bottom:2px solid transparent;background:none;font-size:14.5px;font-weight:600;color:var(--text-2);cursor:pointer}
-html body .content .df-tabs button[aria-selected=true]{color:#173dff;border-bottom-color:#173dff}
+html body .content .df-tabs button[aria-selected=true]{color:var(--accent-texte, #173dff);border-bottom-color:#173dff}
 html body .content .df-off{display:none!important}
 html body .content .card{border:1px solid var(--border);border-radius:10px;overflow:hidden}
 html body .content .card-header{padding:15px 18px;border-bottom:1px solid var(--border)}
@@ -42,7 +42,7 @@ html body .content .user-list{margin-top:8px;border:1px solid var(--border);bord
 html body .content .user-item{min-height:56px}
 html body .content .ui-name{font-size:14px}
 html body .content .ui-email{font-size:12.5px}
-html body .content .select-counter{font-size:13.5px;font-weight:600;color:#173dff;margin-top:8px}
+html body .content .select-counter{font-size:13.5px;font-weight:600;color:var(--accent-texte, #173dff);margin-top:8px}
 html body .content .df-search{width:100%;min-height:44px;padding:0 14px;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card,#fff);font-size:14px;color:var(--text);box-sizing:border-box}
 html body .content #broadcastList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
 html body .content .broadcast-item{display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;margin:0;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card,#fff);min-width:0}

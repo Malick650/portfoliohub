@@ -34,7 +34,12 @@ final class PlanDroits
             $plan = \App\Models\Abonnement::orderBy('prix')->get()->first(fn ($p) => (float) $p->prix === 0.0) ?? $plan;
         }
         if (! $plan) {
-            return $tout;
+            // Compte sans plan reconnu : les droits du plan gratuit ; aucun plan gratuit non plus : aucun droit payant (jamais « tout permis »).
+            $plan = \App\Models\Abonnement::orderBy('prix')->get()->first(fn ($p) => (float) $p->prix === 0.0);
+        }
+        if (! $plan) {
+            return ['ia' => false, 'lettres_max' => 1, 'lettres_ia_mois' => 0, 'traductions_mois' => 0, 'offres_temps_reel' => false, 'offres_alertes' => false,
+                'appels_jour' => 0, 'appels_mois' => 0, 'gratuit' => true] + $tout;
         }
         $n = fn ($v) => $v === null ? null : max(0, (int) $v);
 
@@ -81,6 +86,33 @@ final class PlanDroits
         return $max === null ? null : max(0, $max - self::utilise((int) $user->id, $droit));
     }
 
+    /**
+     * Compte UNE utilisation AVANT l'action, seulement s'il en reste : mise à jour conditionnelle en base, donc plusieurs demandes
+     * envoyées en même temps ne peuvent pas dépasser la limite. rendre() la restitue si l'action échoue.
+     */
+    public static function reserver(User $user, string $droit): bool
+    {
+        $max = self::pour($user)[self::DROITS_COMPTES[$droit] ?? ''] ?? null;
+        if (! Schema::hasTable('usage_plan')) {
+            return true;
+        }
+        $cle = ['user_id' => (int) $user->id, 'droit' => $droit, 'periode' => date('Y-m')];
+        DB::table('usage_plan')->insertOrIgnore($cle + ['n' => 0]);
+        $q = DB::table('usage_plan')->where($cle);
+        if ($max !== null) {
+            $q->where('n', '<', $max);
+        }
+
+        return $q->update(['n' => DB::raw('n + 1')]) === 1;
+    }
+
+    public static function rendre(int $userId, string $droit, string $periode): void
+    {
+        if (Schema::hasTable('usage_plan')) {
+            DB::table('usage_plan')->where(['user_id' => $userId, 'droit' => $droit, 'periode' => $periode])->where('n', '>', 0)->update(['n' => DB::raw('n - 1')]);
+        }
+    }
+
     public static function consommer(int $userId, string $droit): void
     {
         if (! Schema::hasTable('usage_plan')) {
@@ -125,7 +157,7 @@ final class PlanDroits
     }
 
     /** Colonnes de droits réglables dans /admin/subscriptions : nom => type (bool, int ou null = illimité, prix). */
-    public const COLONNES = ['ia_active' => 'bool', 'lettres_max' => 'max', 'lettres_ia_mois' => 'max', 'traductions_mois' => 'max',
+    public const COLONNES = ['portfolios_inclus' => 'bool', 'cv_inclus' => 'bool', 'ia_active' => 'bool', 'lettres_max' => 'max', 'lettres_ia_mois' => 'max', 'traductions_mois' => 'max',
         'prix_traduction' => 'prix', 'offres_temps_reel' => 'bool', 'offres_alertes' => 'bool',
         'appels_jour' => 'max', 'appels_mois' => 'max'];
 

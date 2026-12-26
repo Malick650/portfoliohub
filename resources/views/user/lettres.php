@@ -18,7 +18,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
     --bg: #F4F3FF; --bg-card: #FFFFFF;
-    --text: #1a1a2c; --text-2: #4a5568; --text-3: #7c8aa0;
+    --text: #1a1a2c; --text-2: #4a5568; --text-3: #64708a;
     --accent: #173dff; --accent-2: #1230d6;
     --grad: #173dff;
     --grad-soft: rgba(23,61,255,.09);
@@ -37,7 +37,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .topbar-breadcrumb { margin-top: 3px; font-size: .75rem; color: var(--text-3); }
 .topbar-right { display: flex; align-items: center; gap: 8px; }
 .topbar-btn { position: relative; width: 40px; height: 40px; border-radius:8px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.14); display: flex; align-items: center; justify-content: center; color: var(--text-2); }
-.topbar-btn:hover { background: var(--grad-soft); color: var(--accent); }
+.topbar-btn:hover { background: var(--grad-soft); color:var(--accent-texte, var(--accent)); }
 .topbar-btn svg { width: 18px; height: 18px; }
 .notif-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; display: flex; align-items: center; justify-content: center; background: #ef4444; color: #fff; font-size: .62rem; font-weight: 600; border-radius:9px; }
 @media (max-width: 1024px) { .topbar { left: 0; padding: 0 16px; } .main { margin-left: 0; } }
@@ -96,6 +96,7 @@ $__boot = [
 <script>window.PH_LETTERS = <?= json_encode($__boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;</script>
 <script src="<?= $__base ?>/js/ph-toast.js?v=<?= $__v('js/ph-toast.js') ?>"></script>
 <script src="<?= $__base ?>/js/share-modal.js?v=<?= $__v('js/share-modal.js') ?>"></script>
+<script src="<?= $__base ?>/js/ph-pdf.js?v=<?= $__v('js/ph-pdf.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-list.js?v=<?= $__v('js/letter/letter-list.js') ?>"></script>
 <script>
 // Pastilles en direct (cloche + « Support » du menu) : le composant du menu recopie #supportBadgeSidebar vers la version mobile.

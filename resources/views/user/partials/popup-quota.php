@@ -20,7 +20,7 @@ html[data-theme="dark"] .ojq{--ojq-rouge:#ff8a8a;--ojq-fond:rgba(255,80,80,.14)}
 .ojq-bloc strong{display:block;margin-bottom:4px;font-size:.88rem}
 .ojq-bloc.non strong{color:var(--ojq-rouge)}
 .ojq .ojq-bloc p{margin:0;font-size:.84rem;color:var(--text)}
-.ojq-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:8px;padding:10px 16px;border-radius:50px;font-size:.9rem;font-weight:700;border:1px solid var(--accent);color:var(--accent)}
+.ojq-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:8px;padding:10px 16px;border-radius:50px;font-size:.9rem;font-weight:700;border:1px solid var(--accent);color:var(--accent-texte, var(--accent))}
 .ojq-btn[hidden]{display:none}
 .ojq-btn.main-cta{background:var(--accent);color:#fff}
 .ojq-btn:hover{filter:brightness(.92)}

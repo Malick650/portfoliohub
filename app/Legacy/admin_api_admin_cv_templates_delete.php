@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission templates requise', 'code'=>403]); ph_exit();
     }
@@ -38,8 +38,9 @@ try {
         echo json_encode(['success'=>false,'message'=>"Ce template est utilisé par {$count} CV(s). Impossible de le supprimer."]);
         ph_exit();
     }
-    $pdo->prepare("DELETE FROM cv_templates WHERE id = ?")->execute([$id]);
-    echo json_encode(['success'=>true]);
+    $sup = $pdo->prepare("DELETE FROM cv_templates WHERE id = ?");
+    $sup->execute([$id]);
+    echo json_encode($sup->rowCount() ? ['success'=>true] : ['success'=>false,'message'=>'Ce modèle n\'existe plus.']);
 } catch (Exception $e) {
-    echo json_encode(['success'=>false,'message'=>$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>phErreur($e)]);
 }

@@ -31,6 +31,7 @@ class LoginController extends Controller
         $ok = Hash::check($data['password'], $hash) && $user !== null && ! empty($user->password);
 
         if (! $ok) {
+            \App\Services\JournalSecurite::noter($user?->isAdmin() ? 'connexion_admin_echec' : 'connexion_echec', $user?->isAdmin() ? 3 : 1, $user ? 'compte n° ' . $user->id : 'e-mail inconnu');
             throw ValidationException::withMessages(['email' => 'Identifiants incorrects.']);
         }
 
@@ -41,6 +42,10 @@ class LoginController extends Controller
         $visitor = Auth::user();   // compte visiteur en cours (D-040) : son travail passe sur le compte qui se connecte
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate(); // anti « session fixation »
+
+        if ($user->isAdmin()) {
+            \App\Services\JournalSecurite::noter('connexion_admin', 1, 'compte n° ' . $user->id, $user->id);
+        }
 
         Visiteur::adopt(Visiteur::is($visitor) ? $visitor : null, $user);
 

@@ -50,6 +50,8 @@ Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newslet
 Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':512'])->name('webhooks.moneroo');
 
 // Application installable (PWA) : description lue par le navigateur ; programme d'arrière-plan et icônes = fichiers de public/.
+// Retour de Moneroo vers l'application installée : sans connexion (le téléphone peut l'ouvrir dans son navigateur), page neutre (D-071).
+Route::get('/paiement/retour-application', [User\PaymentPagesController::class, 'retourApplication'])->middleware('throttle:60,1')->name('paiement.retour-app');
 Route::get('/manifest.webmanifest', [\App\Http\Controllers\ApplicationController::class, 'manifeste'])->middleware('throttle:120,1')->name('application.manifeste');
 
 // Détecteur d'opportunités, lot 6 (§ 12) : dépôt d'offres par les recruteurs (sans compte) et réception WhatsApp de l'administrateur
@@ -212,7 +214,6 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::get('/utilisateur/offres-emploi', [PublicPagesController::class, 'page'])->defaults('script', 'user_offres_emploi')->name('offres');
     Route::post('/api/utilisateur/offres-emploi/{action}', [PublicPagesController::class, 'api'])->defaults('script', 'user_api_offres')->where('action', '[a-z\\-_]+')->middleware('throttle:60,1');
     Route::get('/utilisateur/cv/{cv_id}/preview', [PublicPagesController::class, 'page'])->defaults('script', 'user_cv_preview')->whereNumber('cv_id');
-    Route::get('/utilisateur/cv/{cv_id}/print', [PublicPagesController::class, 'page'])->defaults('script', 'user_cv_print')->whereNumber('cv_id');
     Route::get('/utilisateur/cv/preview-template/{slug}', [PublicPagesController::class, 'page'])->defaults('script', 'user_cv_template_preview')->where('slug', '[0-9A-Za-z%_\\-]+');
 
     Route::get('/utilisateur/abonnement', [User\BillingPagesController::class, 'subscription'])->name('subscription');
@@ -249,7 +250,7 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::post('/api/utilisateur/portfolio/like', [User\StatsController::class, 'like'])->middleware('throttle:60,1');
 
     Route::get('/template/{template}/preview/{portfolio_id}', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('preview', '1')->where('template', '[0-9A-Za-z%_\\-]+')->whereNumber('portfolio_id');
-    Route::post('/template/{template}/live', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('live', '1')->where('template', '[0-9A-Za-z%_\\-]+')->middleware('throttle:60,1');
+    Route::post('/template/{template}/live', [PublicPagesController::class, 'page'])->defaults('script', 'pub_template_preview')->defaults('live', '1')->where('template', '[0-9A-Za-z%_\\-]+')->middleware('throttle:600,1');
     Route::get('/api/offres-emploi/live', [PublicPagesController::class, 'api'])->defaults('script', 'pub_api_offres_live');
     Route::post('/api/ai/extract', [PublicPagesController::class, 'api'])->defaults('script', 'pub_api_ai_extract')->middleware(['plan.droit:ia', 'throttle:10,10']);
     Route::get('/api/ai/extract/progress', [User\AiProgressController::class, 'show'])->middleware('throttle:120,1');

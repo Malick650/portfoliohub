@@ -23,7 +23,7 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'plan_id manquant.']);
         }
 
-        return $this->run(fn () => $this->payments->initSubscription($request->user(), $planId, $this->retour($request), (bool) $request->json('fenetre', false)));
+        return $this->run(fn () => $this->payments->initSubscription($request->user(), $planId, $this->retour($request), (bool) $request->json('fenetre', false), (bool) $request->json('application', false)));
     }
 
     public function verifySubscription(Request $request)
@@ -84,7 +84,7 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Paramètres manquants.']);
         }
 
-        return $this->run(fn () => $this->payments->initItem($request->user(), $kind, $id, $slug, (string) $request->ip(), $this->retour($request), (bool) $request->json('fenetre', false)));
+        return $this->run(fn () => $this->payments->initItem($request->user(), $kind, $id, $slug, (string) $request->ip(), $this->retour($request), (bool) $request->json('fenetre', false), (bool) $request->json('application', false)));
     }
 
     private function verifyKind(Request $request, string $kind)

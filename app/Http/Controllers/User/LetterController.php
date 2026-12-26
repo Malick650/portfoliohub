@@ -32,7 +32,8 @@ class LetterController extends Controller
         $user = $request->user();
 
         return response()->view('user.lettres', $this->shell($user) + [
-            'userLetters' => $this->letters->listOwn($user),
+            'userLetters' => $lettres = $this->letters->listOwn($user),
+            'lettresBrouillon' => ($n = \App\Services\Billing\Brouillons::compris($user, 'lettre')) === null ? [] : array_slice(collect($lettres)->pluck('id')->sort()->values()->all(), $n),
             'sharedLetters' => $this->letters->listShared($user),
             'letterMax' => LetterService::MAX_PER_USER,
             'cvChoices' => $this->letters->cvChoices($user),
@@ -50,6 +51,8 @@ class LetterController extends Controller
             return redirect('/utilisateur/lettres');
         }
         $lettre = $acc['lettre'];
+        $hors = $this->letters->horsFormule($lettre);
+        $filigrane = $hors || $this->letters->filigrane((int) $lettre->user_id);
         $letter = [
             'id' => (int) $lettre->id,
             'doc_name' => $this->letters->summary($lettre)['doc_name'],
@@ -63,9 +66,11 @@ class LetterController extends Controller
         return response()->view('user.lettre-editor', $this->shell($user) + [
             'letter' => $letter,
             // Premier aperçu rendu côté serveur : la feuille est visible dès l'ouverture, sans attendre le JavaScript.
-            'previewHtml' => LetterTemplates::render($letter['content'], $letter['template'], $letter['design'], $letter['langue'], ['preview' => true]),
+            'previewHtml' => LetterTemplates::render($letter['content'], $letter['template'], $letter['design'], $letter['langue'], ['preview' => true, 'filigrane' => $filigrane]),
             'letterTexts' => array_map(static fn (string $code) => LetterContent::texts($code), array_combine(array_keys(LetterContent::LANGS), array_keys(LetterContent::LANGS))),
             'letterAccess' => $acc['access'],
+            'filigrane' => $filigrane,
+            'brouillon' => $hors, 'bpCompris' => \App\Services\Billing\Brouillons::compris(\App\Models\User::find($lettre->user_id), 'lettre'),
             'readOnly' => ! $this->letters->canEdit($acc),
             'cvChoices' => $this->letters->cvChoices($user),
             'letterTemplates' => LetterTemplates::offered($letter['template']),
@@ -116,9 +121,14 @@ class LetterController extends Controller
             abort(404);
         }
         $l = $acc['lettre'];
+        $hors = $this->letters->horsFormule($l);
+        if ($print && $hors) {
+            abort(403, 'Cette lettre est un brouillon privé : choisissez une formule pour la télécharger.');
+        }
         $html = LetterTemplates::render($this->letters->content($l), (string) $l->template, $this->letters->design($l), (string) $l->langue, [
             'print' => $print,
             'thumb' => $thumb,
+            'filigrane' => $hors || $this->letters->filigrane((int) $l->user_id),
             'title' => $this->letters->summary($l)['doc_name'],
         ]);
 

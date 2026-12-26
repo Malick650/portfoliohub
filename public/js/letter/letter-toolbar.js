@@ -47,8 +47,7 @@
   function loadWebFonts() {
     if (fontsLoaded) { return; }
     fontsLoaded = true;
-    var fam = (opts.fonts || []).filter(function (f) { return f.google; }).map(function (f) { return 'family=' + f.google; });
-    if (fam.length) { document.head.appendChild(el('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?' + fam.join('&') + '&display=swap' })); }
+    document.head.appendChild(el('link', { rel: 'stylesheet', href: '/css/polices.css?v=1' }));
   }
   function buildFont() {
     loadWebFonts();
@@ -206,6 +205,7 @@
     current.update(); position(btn);
     btn.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true');
   }
+  if (window.phFermerAuChoix) { window.phFermerAuChoix(pop, close); }   // un choix fait ferme la fenêtre
   buttons().forEach(function (b) {
     b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
     b.addEventListener('click', function (e) { e.stopPropagation(); open(b.getAttribute('data-ltb'), b); });

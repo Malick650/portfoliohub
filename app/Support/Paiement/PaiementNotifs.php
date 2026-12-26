@@ -88,6 +88,9 @@ final class PaiementNotifs
 
     private static function texteAdmin(object $n): string
     {
+        if ($n->type === 'alerte') {
+            return 'Alerte de sécurité : ' . $n->reference;   // D-075
+        }
         $abo = 0;
         if ($n->type === 'abonnement') {
             $q = DB::table('paiements')->where('user_id', $n->user_id);

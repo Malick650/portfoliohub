@@ -82,6 +82,43 @@ if (! function_exists('requireCsrfToken')) {
         // Le jeton CSRF est exigé pour TOUTE écriture par le middleware Laravel (en-tête X-CSRF-TOKEN ou champ _token).
     }
 }
+if (! function_exists('phErreur')) {
+    /** Message montré à l'écran : jamais le détail technique (requête SQL, chemins), qui part dans le journal du serveur (D-067). */
+    function phErreur(\Throwable $e): string
+    {
+        if (get_class($e) === \Exception::class) {
+            return $e->getMessage();   // message écrit par nos scripts, destiné à être lu
+        }
+        \Illuminate\Support\Facades\Log::error('[script hérité] ' . $e->getMessage(), ['fichier' => basename($e->getFile()) . ':' . $e->getLine()]);
+
+        return 'Une erreur est survenue. Réessayez ; si cela continue, contactez le support.';
+    }
+}
+if (! function_exists('adminProtegeCompte')) {
+    /** Un sous-administrateur ne peut ni modifier, ni bloquer, ni supprimer le compte d'un administrateur. */
+    function adminProtegeCompte(int $userId): void
+    {
+        $cible = \App\Models\User::find($userId);
+        $moi = auth()->user();
+        if ($cible?->isAdmin() && $cible->id !== $moi?->id && $moi?->permissions()->exists()) {
+            \App\Services\JournalSecurite::noter('admin_interdit', 3, 'action sur le compte administrateur n° ' . $userId);
+            ph_status(403);
+            echo json_encode(['success' => false, 'message' => 'Seul un super-administrateur peut modifier le compte d\'un administrateur.']);
+            ph_exit();
+        }
+    }
+}
+if (! function_exists('motDePasseChange')) {
+    /** Après un changement de mot de passe : toutes les autres connexions du compte sont coupées, celle-ci reste ouverte. */
+    function motDePasseChange(int $userId): void
+    {
+        \Illuminate\Support\Facades\DB::table('users')->where('id', $userId)->update(['remember_token' => \Illuminate\Support\Str::random(60)]);
+        if (auth()->id() === $userId) {
+            auth()->user()->refresh();
+        }
+        \App\Services\JournalSecurite::noter('mot_de_passe_change', 1, 'compte n° ' . $userId);
+    }
+}
 if (! function_exists('decryptSecret')) {
     function decryptSecret(?string $value): ?string
     {

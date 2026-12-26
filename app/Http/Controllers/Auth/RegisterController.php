@@ -29,7 +29,7 @@ class RegisterController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'fullname' => ['nullable', 'string', 'max:100'],
+            'fullname' => ['nullable', 'string', 'max:100', 'not_regex:/[<>]/'],
             'email' => ['required', 'string', 'email:rfc', 'max:191', 'unique:users,email'],
             'password' => ['required', 'string', 'max:255', Password::defaults(), 'confirmed'],
         ], ['email.unique' => 'Cet email est déjà utilisé.']);
@@ -141,6 +141,7 @@ class RegisterController extends Controller
         $user->is_active = true;
         $user->is_blocked = false;
         $user->save();
+        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
 
         $request->session()->forget('pending_register');
         Auth::login($user);

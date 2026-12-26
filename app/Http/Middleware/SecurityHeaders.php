@@ -13,20 +13,20 @@ class SecurityHeaders
     {
         $response = $next($request);
 
-        // Services externes réellement utilisés par les pages (inventaire du code) : graphiques (jsDelivr), icônes (cdnjs, Lordicon),
-        // animations (unpkg, LottieFiles), PDF (cdnjs), polices Google, vidéos intégrées (YouTube, Vimeo, TikTok, Dailymotion, Facebook, Instagram, Drive).
+        // Scripts, styles et polices : hébergés par le site, aucun service extérieur (D-067, D-073) ; une bibliothèque piratée chez un tiers
+        // ne peut donc rien exécuter ici, et une panne de ce tiers n'arrête aucune page. Restent extérieurs : les vidéos intégrées (YouTube, Vimeo, TikTok, Dailymotion, Facebook, Instagram, Drive).
         $csp = implode('; ', [
             "default-src 'self'",
             // accounts.google.com et connect.facebook.net retirés (D-063) : la connexion Google / Facebook est une redirection côté serveur, aucun de leurs scripts n'est chargé,
             // et ces deux domaines hébergent des points d'entrée connus pour contourner une politique de scripts.
             // 'unsafe-inline' reste nécessaire tant que les modèles de portfolio/CV contiennent du JS/CSS inline.
-            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.lordicon.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
-            "font-src 'self' data: https://fonts.gstatic.com",
+            "script-src 'self' 'unsafe-inline'",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",
             "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.dailymotion.com https://www.facebook.com https://www.instagram.com https://drive.google.com https://checkout.moneroo.io",
-            "connect-src 'self' https://cdn.lordicon.com https://assets2.lottiefiles.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com",
+            "connect-src 'self'",
             "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",

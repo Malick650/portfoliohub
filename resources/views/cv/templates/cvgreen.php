@@ -5,7 +5,7 @@
 if (!isset($cv)||empty($cv)){echo '<p style="color:red;text-align:center;padding:40px">Aucun CV fourni.</p>';return;}
 cvBegin($cv);
 function tgreen_f($cv,$k){return htmlspecialchars($cv[$k]??'',ENT_QUOTES,'UTF-8');}
-function tgreen_url($u){$u=trim($u);if($u==='')return'';return preg_match('#^https?://#i',$u)?$u:'https://'.$u;}
+function tgreen_url($u){$u=trim($u);if($u==='')return'';return htmlspecialchars(preg_match('#^https?://#i',$u)?$u:'https://'.$u,ENT_QUOTES,'UTF-8',false);}
 function tgreen_a($cv,$k){$v=$cv[$k]??[];return is_array($v)?$v:(json_decode($v,true)??[]);}
 function tgreen_d($d){return cvBirthDate($d);}
 function tgreen_sm($v){return['celibataire'=>cvT('Célibataire'),'celibataire_sans_enfant'=>cvT('Célibataire sans enfant'),'celibataire_avec_enfant'=>cvT('Célibataire avec enfant'),'marie'=>cvT('Marié(e)'),'divorce'=>cvT('Divorcé(e)'),'veuf'=>cvT('Veuf/Veuve'),'concubinage'=>cvT('En concubinage'),'pacse'=>cvT('Pacsé(e)')][$v]??(is_string($v)?$v:'');}
@@ -35,7 +35,7 @@ $civ=array_filter([$ddn?cvT('Naissance :').' '.$ddn:'',$lieu?cvT('Lieu :').' '.$
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?=$nom?> <?=$prenom?></title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('/css/polices.css?v=1');
 :root{--accent:var(--cv-accent,#1f1f1f);--ink:var(--cv-ink,#1f1f1f);--mu:var(--cv-ink-l35,#555b63);--box:var(--cv-paper-d04,#f3f3f3);--paper:var(--cv-paper,#fff);--line:#cfcfcf}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--cv-font,'Inter',Arial,sans-serif);background:#eceef0;color:var(--ink);font-size:calc(13.5px*var(--cv-fs,1));line-height:calc(1.55*var(--cv-lh,1))}

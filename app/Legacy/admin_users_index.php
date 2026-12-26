@@ -66,7 +66,7 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .u-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 .u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 .method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;text-transform:capitalize}
-.method-badge.email{background:var(--accent-soft);color:var(--accent)}
+.method-badge.email{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .method-badge.google{background:var(--danger-soft);color:var(--danger)}
 .method-badge.facebook{background:rgba(24,119,242,.1);color:#1877f2}
 .status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px}
@@ -74,7 +74,7 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .status-pill.inactive{background:var(--warning-soft);color:var(--warning)}
 .status-pill.blocked{background:var(--danger-soft);color:var(--danger)}
 .action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
-.action-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.action-btn:hover{background:var(--accent-soft);color:var(--accent-texte, var(--accent));border-color:var(--accent)}
 .action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .empty-state{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
 
@@ -111,7 +111,7 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .ud-avatar img{width:100%;height:100%;object-fit:cover}
 .ud-name{font-family:var(--font-display-alt);font-size:18px;font-weight:600;color:var(--text)}
 .ud-email{font-size:13px;color:var(--text-3);margin-top:2px}
-.ud-plan{font-size:12px;font-weight:600;color:var(--accent);margin-top:4px}
+.ud-plan{font-size:12px;font-weight:600;color:var(--accent-texte, var(--accent));margin-top:4px}
 .ud-section{margin-bottom:16px}
 .ud-section-label{font-size:10px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
 .ud-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px}
@@ -406,7 +406,7 @@ function showUserModal(userId) {
                 const nom = esc(`${p.prenom||''} ${p.nom||''}`.trim()) || esc(p.titre) || 'Sans titre';
                 const link = p.slug ? `<?= BASE_PATH ?>/portfolio/${esc(p.slug)}` : null;
                 const nomAttr = nom.replace(/'/g, "\\'");
-                return `<div class="ud-field"><span class="ud-field-label">${nom}${p.template_nom ? ' <span style="color:var(--text-3);font-weight:400">(' + esc(p.template_nom) + ')</span>' : ''}</span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--primary);cursor:pointer">Voir ↗</a>` : (p.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
+                return `<div class="ud-field"><span class="ud-field-label">${nom}${p.template_nom ? ' <span style="color:var(--text-3);font-weight:400">(' + esc(p.template_nom) + ')</span>' : ''}</span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (p.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
             }).join('') : '<div style="color:var(--text-3);font-size:13px;padding:4px 0">Aucun portfolio créé.</div>';
 
             const cvList = cvs.length ? cvs.map(c => {
@@ -414,7 +414,7 @@ function showUserModal(userId) {
                 const link = c.slug ? `<?= BASE_PATH ?>/cv/${esc(c.slug)}` : null;
                 const nomAttr = nom.replace(/'/g, "\\'");
                 const nbModif = c.nb_modifications || 0;
-                return `<div class="ud-field"><span class="ud-field-label">${nom}${c.titre_poste ? ' <span style="color:var(--text-3);font-weight:400">— ' + esc(c.titre_poste) + '</span>' : ''}<br><span style="color:var(--text-3);font-weight:400;font-size:11px">${nbModif} modification${nbModif>1?'s':''}</span></span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--primary);cursor:pointer">Voir ↗</a>` : (c.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
+                return `<div class="ud-field"><span class="ud-field-label">${nom}${c.titre_poste ? ' <span style="color:var(--text-3);font-weight:400">— ' + esc(c.titre_poste) + '</span>' : ''}<br><span style="color:var(--text-3);font-weight:400;font-size:11px">${nbModif} modification${nbModif>1?'s':''}</span></span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (c.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
             }).join('') : '<div style="color:var(--text-3);font-size:13px;padding:4px 0">Aucun CV créé.</div>';
 
             contentSection.innerHTML = `
@@ -568,7 +568,8 @@ document.getElementById('modalCloseBtnAlt').addEventListener('click', closeModal
 userModal.addEventListener('click', e => { if (e.target === userModal) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-function toggleBlock(userId, shouldBlock) {
+async function toggleBlock(userId, shouldBlock) {
+    if (shouldBlock && typeof customConfirm === 'function' && !await customConfirm('Cette personne sera déconnectée et ne pourra plus entrer dans son compte. Ses documents sont conservés.', { title: 'Bloquer ce compte ?', okText: 'Bloquer' })) { return; }
     const btn = document.getElementById('toggleBlockBtn');
     btn.classList.add('loading');
     btn.innerHTML = '<div class="spinner"></div> En cours…';

@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission users requise', 'code'=>403]); ph_exit();
     }
@@ -68,6 +68,8 @@ try {
 
     $pdo->prepare("UPDATE users SET plan = ?, plan_end_date = ?, updated_at = NOW() WHERE id = ?")
         ->execute([$planId, $planEndDate, $userId]);
+    \App\Services\Payment\IntegritePaiements::scellerFormule($userId);
+    \App\Services\JournalSecurite::noter('formule_offerte', 1, 'Formule n° ' . $planId . ' activée pour le compte n° ' . $userId);
 
     echo json_encode([
         'success'   => true,
@@ -78,5 +80,5 @@ try {
     ]);
 } catch (Exception $e) {
     ph_status(500);
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

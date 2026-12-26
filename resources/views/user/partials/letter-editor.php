@@ -149,6 +149,7 @@ $__langCode = strtoupper((string) $L['langue']);
         <!-- ═══ Formulaire ═══ -->
         <div class="le-form" id="leForm" role="tabpanel" aria-label="Formulaire de la lettre">
             <div class="le-form-in">
+                <?php if (! empty($brouillon)) { $bpType = 'lettre'; include resource_path('views/user/partials/brouillon-prive.php'); } ?>
                 <?php if ($ro): ?>
                     <p class="le-note" role="note">Vous consultez cette lettre en lecture seule : le propriétaire ne vous a pas donné le droit de la modifier. Vous pouvez l'imprimer ou l'enregistrer en PDF.</p>
                 <?php else: ?>

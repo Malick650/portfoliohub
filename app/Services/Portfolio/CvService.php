@@ -26,6 +26,7 @@ class CvService
 
     public function save(User $actor, array $data): array
     {
+        $data = \App\Support\LienSur::nettoyer($data);   // aucun lien « javascript: » en base (D-067)
         $templateId = (int) ($data['template_id'] ?? 0);
         $cvId = (int) ($data['cv_id'] ?? 0);
 
@@ -84,12 +85,16 @@ class CvService
         $templateAllowed = $tplPrice <= $plan->price;
 
         $count = $isCreation ? Cv::where('user_id', $ownerId)->count() : 0;
-        $firstFree = $isCreation && $count === 0 && ! (int) $owner->cv_gratuit_utilise && Setting::value('premier_cv_gratuit') === '1' && $templateAllowed;
+        $horsFormule = \App\Services\Billing\Brouillons::horsFormule($owner, 'cv', $cvId);   // D-074 : brouillon privé
+        if ($isCreation && \App\Services\Billing\Brouillons::plein($owner, 'cv')) {
+            return ['success' => false, 'limit_reached' => true, 'message' => 'Vous avez déjà ' . $count . ' CV, brouillons compris. Passez à une formule supérieure pour en créer d’autres.'];
+        }
+        $firstFree = $isCreation && $count === 0 && ! $horsFormule && ! (int) $owner->cv_gratuit_utilise && Setting::value('premier_cv_gratuit') === '1' && $templateAllowed;
 
         if ($isCreation) {
-            $estPublie = ($plan->price > 0 || $firstFree) && $templateAllowed ? 1 : 0;
+            $estPublie = ($plan->price > 0 || $firstFree) && $templateAllowed && ! $horsFormule ? 1 : 0;
         } else {
-            $estPublie = $plan->price > 0 ? 1 : (int) $current->est_publie;
+            $estPublie = $plan->price > 0 && ! $horsFormule && $templateAllowed ? 1 : (int) $current->est_publie;
         }
 
         // Modèle couvert par la publication. CV publiés avant le lot B (NULL) : leur modèle d'alors était payé / autorisé.
@@ -97,7 +102,7 @@ class CvService
         if (! $isCreation) {
             $modelePaye = $current->modele_paye_id !== null ? (int) $current->modele_paye_id : ((int) $current->est_publie === 1 ? (int) $current->template_id : null);
         }
-        if ($estPublie === 1 && $templateAllowed && ($isCreation || $plan->price > 0)) {
+        if ($estPublie === 1 && $templateAllowed && ! $horsFormule && ($isCreation || $plan->price > 0)) {
             $modelePaye = $templateId;   // formule payante (ou premier CV offert) : le modèle choisi est couvert
         }
 
@@ -231,12 +236,11 @@ class CvService
         $plan = $this->plans->forUser($owner);
         $upgrade = ['action_url' => '/utilisateur/abonnement', 'action_label' => 'Voir les formules'];
 
-        if ($plan->cvMax > 0) {
-            $rank = Cv::where('user_id', $owner->id)->where('id', '<=', $cv->id)->count();
-            if ($rank > $plan->cvMax) {
-                return ['success' => false, 'reason' => 'cv_limit',
-                    'message' => "Votre formule permet de télécharger {$plan->cvMax} CV. Passez à une formule supérieure pour télécharger celui-ci."] + $upgrade;
-            }
+        if (\App\Services\Billing\Brouillons::horsFormule($owner, 'cv', (int) $cv->id)) {
+            $nb = (int) \App\Services\Billing\Brouillons::compris($owner, 'cv');
+
+            return ['success' => false, 'reason' => 'cv_limit', 'message' => ($nb === 0 ? 'Votre formule ne comprend pas le téléchargement des CV.' : "Votre formule permet de télécharger {$nb} CV.")
+                . ' Passez à une formule supérieure pour télécharger celui-ci.'] + $upgrade;
         }
 
         $tpl = CvTemplate::find($cv->template_id);
@@ -325,15 +329,15 @@ class CvService
             return ['success' => false, 'message' => 'CV introuvable.'];
         }
         $plan = $this->plans->forUser($actor);
-        if ($plan->cvMax > 0 && Cv::where('user_id', $actor->id)->count() >= $plan->cvMax) {
+        if (\App\Services\Billing\Brouillons::plein($actor, 'cv')) {
             return ['success' => false, 'limit_reached' => true,
-                'message' => "Vous avez atteint la limite de {$plan->cvMax} CV pour votre abonnement. Améliorez votre plan pour en créer davantage."];
+                'message' => 'Vous avez trop de CV pour votre formule, brouillons compris. Passez à une formule supérieure pour en créer d’autres.'];
         }
 
         $slug = $this->uniqueSlug((string) $source->slug);
         $attributes = Arr::except($source->getAttributes(), ['id', 'created_at', 'updated_at', 'photo_path', 'nb_modifications', 'desactive_admin']);
         $attributes['slug'] = $slug;
-        $attributes['est_publie'] = $plan->price > 0 ? 1 : 0;
+        $attributes['est_publie'] = $plan->price > 0 && ! \App\Services\Billing\Brouillons::horsFormule($actor, 'cv') ? 1 : 0;
         $attributes['doc_name'] = self::cleanDocName(($source->doc_name ?: trim($source->prenom . ' ' . $source->nom)) . ' (copie)');
         $attributes['photo_path'] = $this->media->copyOwned($source->photo_path, $actor->id, "cv/{$actor->id}", 'photo_cv_' . $slug, MediaStore::knownPaths($source));
 
@@ -351,7 +355,7 @@ class CvService
      */
     public function delete(User $actor, int $cvId): array
     {
-        if ($this->plans->forUser($actor)->price <= 0) {
+        if ($this->plans->forUser($actor)->price <= 0 && ! \App\Services\Billing\Brouillons::horsFormule($actor, 'cv', $cvId)) {
             return ['success' => false, 'message' => 'La suppression d’un CV est réservée aux formules payantes.'];
         }
         $cv = Cv::whereKey($cvId)->where('user_id', $actor->id)->first();

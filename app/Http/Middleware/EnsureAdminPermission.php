@@ -17,6 +17,7 @@ class EnsureAdminPermission
         $perms = $request->user()->permissions()->pluck('permission');
 
         if ($perms->isNotEmpty() && ! $perms->contains($permission)) {
+            \App\Services\JournalSecurite::noter('admin_interdit', 2, 'droit manquant : ' . $permission);
             abort(403);
         }
 

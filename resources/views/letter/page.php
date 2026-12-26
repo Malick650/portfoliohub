@@ -137,10 +137,10 @@ $tplCss = '';
 $tplBody = '';
 include $tplFile;     // → $tplCss (feuille de style du modèle) et $tplBody (balisage de la page)
 ?><!DOCTYPE html>
-<html lang="<?= $e($lang) ?>"><head><meta charset="utf-8">
+<html lang="<?= $e($lang) ?>" data-page="<?= $e($dz['page']) ?>" data-pdf-nom="<?= $e($title) ?>" data-pdf-auteur="<?= $e($fullName) ?>"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $e($title) ?></title>
-<?php if (! empty($fontGoogle) && preg_match('/^[A-Za-z0-9+:;@,.]+$/', (string) $fontGoogle) === 1): ?><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=<?= $e($fontGoogle) ?>&amp;display=swap">
+<?php if (! empty($fontGoogle) && preg_match('/^[A-Za-z0-9+:;@,.]+$/', (string) $fontGoogle) === 1): ?><link rel="stylesheet" href="<?= $e($base) ?>/css/polices.css?v=1">
 <?php endif; ?>
 <style>
 @font-face{font-family:'Dancing Script';font-weight:100 900;font-display:swap;src:url(<?= $e($base) ?>/fonts/signature/dancing-script.woff2) format('woff2')}
@@ -188,8 +188,9 @@ html{overflow:hidden}.lt-ph{display:none}
 </head>
 <body class="lt lt-<?= $e($template) ?>"><div class="sheet">
 <?= $tplBody ?>
-</div>
-<?php if ($print): ?><script>window.addEventListener('load',function(){setTimeout(function(){window.print()},350)});</script>
+<?php if (! empty($filigrane)): ?><div class="lt-wm" aria-hidden="true" style="display:block!important;position:absolute;inset:0;z-index:500;pointer-events:none;background:url('<?= \App\Support\Filigrane::image() ?>') repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div>
+<?php endif; ?></div>
+<?php if ($print): /* « ?pdf=1 » : lue par ph-pdf.js, qui enregistre le fichier sans fenêtre d'impression (D-068) */ ?><script>if(!/[?&]pdf=1/.test(location.search))window.addEventListener('load',function(){setTimeout(function(){window.print()},350)});</script>
 <?php elseif (! $thumb): ?><script>/* Écran étroit (téléphone, panneau d'aperçu) : la feuille (<?= (int) $page['px'] ?> px) est réduite pour tenir en largeur, sans défilement horizontal. */
 (function(){var W=<?= (int) $page['px'] ?>;function fit(){var w=document.documentElement.clientWidth;if(w<50){return;}/* cadre masqué (largeur 0) : on garde le zoom précédent, jamais 0 */var k=Math.min(1,w/W);document.body.style.zoom=k<1?String(k):'';}fit();addEventListener('resize',fit);})();</script><?php endif; ?>
 </body></html>

@@ -55,6 +55,7 @@ class PaymentPagesController extends Controller
         DB::transaction(function () use ($user, $plan) {
             $end = ! empty($plan->duree_jours) ? now()->addDays((int) $plan->duree_jours) : null;
             DB::table('users')->where('id', $user->id)->update(['plan' => $plan->id, 'plan_end_date' => $end, 'updated_at' => now()]);
+            \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
 
             $tpl = DB::table('templates')->where('abonnement_id', $plan->id)->orderBy('nb_utilisations')->first();
             if (! $tpl) {
@@ -121,6 +122,9 @@ class PaymentPagesController extends Controller
         // jamais déclenchées par un lien venant d'un autre site (anti-CSRF).
         if ($this->navigationIsSafe($request)) {
             if ($plan->price > 0) {
+                if ($isOwner && \App\Services\Billing\Brouillons::horsFormule($user, $isCv ? 'cv' : 'portfolio', (int) $item->id)) {
+                    return redirect('/utilisateur/abonnement');
+                }
                 if ($isOwner) {
                     $item->forceFill(['est_publie' => 1])->save();
 
@@ -193,6 +197,17 @@ class PaymentPagesController extends Controller
         }
 
         return response()->view('user.paiement-fin', ['ref' => $ref, 'pageUrl' => $page])->header('Cache-Control', 'no-store');
+    }
+
+    /** Retour vers l'application installée (D-071) : page publique et neutre ; seule une personne connectée obtient sa page de paiement. */
+    public function retourApplication(Request $request)
+    {
+        $ref = substr((string) preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($request->query('paymentId') ?? $request->query('monerooPaymentId') ?? '')), 0, 191);
+        $page = $ref !== '' && $request->user() ? $this->pagePaiement((int) $request->user()->id, $ref) : null;
+
+        return response()->view('user.paiement-retour-app', [
+            'suite' => $page ? $page . '?payment_return=1&paymentId=' . rawurlencode($ref) : '/utilisateur/dashboard?source=application',
+        ])->header('Cache-Control', 'no-store');
     }
 
     /** Page de paiement d'origine d'une référence appartenant au client (abonnement, CV ou portfolio). */

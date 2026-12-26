@@ -85,7 +85,7 @@ if ($selectedUserId) {
 .user-panel{border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;overflow:hidden}
 .up-header{padding:14px;border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;background:var(--surface)}
 .up-header h3{font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px}
-.up-header h3 .count-num{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--accent)}
+.up-header h3 .count-num{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--accent-texte, var(--accent))}
 .up-search{position:relative}
 .up-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--text-3);fill:none;stroke-width:2}
 .up-search input{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:12px;color:var(--text);outline:none;background:var(--bg);transition:border-color .18s}
@@ -101,7 +101,7 @@ if ($selectedUserId) {
 .u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .u-counts{display:flex;gap:5px;margin-top:3px}
 .u-count{font-family:var(--font-display);font-size:11px;font-weight:400;padding:1px 6px;border-radius:50px}
-.u-count.pf{background:var(--accent-soft);color:var(--accent)}
+.u-count.pf{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .u-count.cv{background:var(--info-soft);color:var(--info)}
 .empty-panel{text-align:center;padding:30px 16px;color:var(--text-3);font-size:12.5px}
 
@@ -117,7 +117,7 @@ if ($selectedUserId) {
 .content-panel.is-loading{opacity:.55;pointer-events:none}
 .type-tabs{display:flex;gap:6px}
 .type-tab{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);text-decoration:none;transition:all .18s}
-.type-tab:hover{border-color:var(--accent);color:var(--accent)}
+.type-tab:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .type-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .type-tab svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .cp-body{flex:1;overflow-y:auto;padding:16px 20px;min-height:0}
@@ -143,7 +143,7 @@ if ($selectedUserId) {
 .status-badge.paid{background:var(--success-soft);color:var(--success)}
 .pf-actions{display:flex;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 .pf-action-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px;border-radius:var(--radius-sm);font-size:11.5px;font-weight:700;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);cursor:pointer;text-decoration:none;transition:all .18s}
-.pf-action-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.pf-action-btn:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .pf-action-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
 /* Modération : désactivation + affectation */
 .status-badge.off{background:var(--danger-soft);color:var(--danger)}
@@ -214,7 +214,7 @@ if ($selectedUserId) {
 
 /* Back button */
 .back-to-list{display:none;align-items:center;gap:8px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;margin:5px 0 5px 8px;flex-shrink:0;transition:color .18s,border-color .18s}
-.back-to-list:hover{color:var(--accent);border-color:var(--accent)}
+.back-to-list:hover{color:var(--accent-texte, var(--accent));border-color:var(--accent)}
 .back-to-list svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
 
 @media(max-width:1000px){.op-layout{grid-template-columns:220px 1fr}}
@@ -828,7 +828,7 @@ if ($selectedUserId) {
     transition: all .18s;
     flex-shrink: 0;
 }
-.op-preview-newtab:hover { border-color: var(--accent,#4361ee); color: var(--accent,#4361ee); background: var(--accent-soft,#eef2ff); }
+.op-preview-newtab:hover { border-color: var(--accent,#4361ee); color:var(--accent-texte, var(--accent,#4361ee)); background: var(--accent-soft,#eef2ff); }
 .op-preview-newtab svg { width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5; }
 .op-preview-close {
     display: inline-flex;

@@ -19,24 +19,6 @@
  */
 (function () {
   'use strict';
-  /**
-   * Option « Section dans la barre latérale » / « Emplacement » : la section [data-cvmv="clé"] prend la place du repère
-   * [data-cvmv-slot="clé"]. Fait ICI (et non par cv-section-move.js) : ce script-là n'est chargé que si un déplacement
-   * existait au premier rendu, alors que l'aperçu est ensuite mis à jour sur place sans recharger la page.
-   */
-  function moveSections() {
-    var movers = document.querySelectorAll('[data-cvmv]'), slots = document.querySelectorAll('[data-cvmv-slot]'), i, j;
-    for (i = 0; i < movers.length; i++) {
-      for (j = 0; j < slots.length; j++) {
-        if (movers[i].getAttribute('data-cvmv') === slots[j].getAttribute('data-cvmv-slot') && slots[j].parentNode) {
-          slots[j].parentNode.replaceChild(movers[i], slots[j]);
-          break;
-        }
-      }
-    }
-  }
-  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', moveSections); } else { moveSections(); }
-
   var LABELS = {
     identite: 'Informations personnelles', profil: 'Profil', experiences: 'Expériences professionnelles',
     formations: 'Formation', certifications: 'Certifications', competences: 'Compétences',
@@ -153,10 +135,11 @@
   function whenReady() {
     if (settled) { return; }
     settled = true;
-    var fonts = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 300); })]) : Promise.resolve();
+    var fonts = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 150); })]) : Promise.resolve();
     fonts.then(function () { ready(); });
   }
-  if (document.readyState === 'complete') { whenReady(); } else { window.addEventListener('load', whenReady); }
+  // Prêt dès que le document est lu : on n'attend ni les photos ni un service extérieur (une hauteur qui change ensuite est renvoyée ci-dessous).
+  if (document.readyState !== 'loading') { whenReady(); } else { document.addEventListener('DOMContentLoaded', whenReady); }
 
   // Les polices ou images tardives changent la hauteur : on la renvoie quand elle varie.
   var lastH = 0;
@@ -532,7 +515,6 @@
     for (var j = liveStyles.length - 1; j >= newStyles.length; j--) { liveStyles[j].parentNode.removeChild(liveStyles[j]); }
     syncAttrs(document.body, doc.body);
     morphKids(document.body, doc.body);
-    moveSections();    // re-déplace les sections choisies (barre latérale / emplacement)
     if (current && !document.body.contains(current)) { hide(); }
     if (photoEl) { hidePhoto(); }                              // la photo a pu changer ou disparaître
     return true;

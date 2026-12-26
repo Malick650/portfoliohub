@@ -41,7 +41,7 @@ foreach ((array)($portfolio['projets'] ?? []) as $__pzmP) {
 </div>
 <script>
 (function () {
-  var PROJ = <?= json_encode($__pzmData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  var PROJ = <?= json_encode($__pzmData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
   var ov = document.getElementById('pzmOverlay'); if (!ov) return;
   var im = document.getElementById('pzmImg'), cap = document.getElementById('pzmCap'), cnt = document.getElementById('pzmCount');
   var cur = null, idx = 0, prevOverflow = '';

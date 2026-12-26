@@ -25,11 +25,9 @@
 - La colonne `users.admin_temp_password` (mot de passe temporaire chiffré) est conservée : elle est remise à NULL dès que l'utilisateur change son mot de passe.
 
 ## Politique de sécurité du navigateur (CSP)
-Les en-têtes autorisent uniquement les services externes réellement utilisés par les pages (inventaire du code) :
-jsDelivr (graphiques), cdnjs (icônes, PDF), unpkg et Lordicon/LottieFiles (animations), polices Google, vidéos intégrées
-(YouTube, Vimeo, TikTok, Dailymotion, Facebook, Instagram, Google Drive), paiement Moneroo. Tout le reste est bloqué.
-Pistes de durcissement ultérieur : héberger ces bibliothèques sur votre domaine ou ajouter des empreintes d'intégrité (SRI),
-et remplacer les scripts inline des modèles par des scripts à « nonce » afin de retirer `unsafe-inline`.
+Les scripts, styles et polices viennent uniquement du site (D-067, D-073) : aucun service extérieur ne peut exécuter de code dans une page.
+Restent autorisés : les vidéos intégrées (YouTube, Vimeo, TikTok, Dailymotion, Facebook, Instagram, Google Drive) et le paiement Moneroo.
+Piste de durcissement ultérieur : remplacer les scripts inline des modèles par des scripts à « nonce » afin de retirer `unsafe-inline`.
 
 ## Complément (v57)
 - `eval()` supprimé (fonctions de compatibilité définies explicitement).

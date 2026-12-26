@@ -183,6 +183,8 @@ class MediaStore
         $isImage = isset(self::IMAGE_EXT[$mime]) && @getimagesize($file->getRealPath()) !== false;
 
         if (! $isImage && ! $isVideo) {
+            JournalSecurite::noter('fichier_refuse', JournalSecurite::SUSPECT, 'type de fichier refusé');
+
             return ['error' => 'Type de fichier non supporté'];
         }
         if ($file->getSize() > ($isVideo ? self::MAX_VIDEO : self::MAX_IMAGE)) {

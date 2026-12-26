@@ -16,6 +16,8 @@ $__v = static fn (string $f): string => (string) @filemtime(public_path($f));
 $__base = defined('BASE_PATH') ? rtrim((string) BASE_PATH, '/') : '';
 ?>
 <script>window.CV_STUDIO_BOOT = <?= json_encode($__studioBoot, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
+<script src="<?= $__base ?>/js/ph-choix.js?v=<?= $__v('js/ph-choix.js') ?>"></script>
+<script src="<?= $__base ?>/js/ph-pdf.js?v=<?= $__v('js/ph-pdf.js') ?>"></script>
 <?php foreach ($__modules as $__m): $__f = "js/cv-studio/studio.$__m.js"; if (! is_file(public_path($__f))) { continue; } ?>
 <script src="<?= $__base ?>/<?= $__f ?>?v=<?= $__v($__f) ?>"></script>
 <?php endforeach; ?>

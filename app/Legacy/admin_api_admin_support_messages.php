@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('support', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('support', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission support requise', 'code'=>403]); ph_exit();
     }
@@ -87,7 +87,7 @@ try {
     echo json_encode(['success'=>true,'messages'=>$msgs]);
 
 } catch(Exception $e) {
-    echo json_encode(['success'=>false,'messages'=>[],'error'=>$e->getMessage()]);
+    echo json_encode(['success'=>false,'messages'=>[],'error'=>phErreur($e)]);
 }
 
 // ─────────────────────────────────────────────────────────────

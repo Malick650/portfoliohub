@@ -11,8 +11,7 @@
  *
  * API (Studio.savedialog)
  *   show({ url, payUrl, published, templateChanged, printUrl })   url = adresse publique du CV, payUrl = page de paiement,
- *        printUrl = page d'impression (« Télécharger ») : bouton « Télécharger en PDF », imprimé DANS la page (cadre caché), sans nouvel onglet
- *   printInPage(url)   charge la page d'impression dans un cadre caché ; elle lance elle-même la fenêtre « Enregistrer en PDF »
+ *        printUrl = page d'impression (« Télécharger ») : bouton « Télécharger en PDF », fichier enregistré directement par ph-pdf.js (D-068), sans nouvel onglet
  *
  * Textes : écrits en français ; le module « i18n » les traduit tout seul (observateur du DOM), voir config/cv_studio_ui.php.
  *
@@ -57,19 +56,15 @@ PHCvStudio.define('savedialog', function (Studio) {
     return ok;
   }
 
-  /** Impression sans nouvel onglet : la page publique « ?print=1 » se charge dans un cadre caché et s'imprime elle-même. */
-  function printInPage(u) {
+  /** Un clic = le PDF s'enregistre (vrai texte, D-068) : ni onglet, ni redirection, ni fenêtre d'impression. */
+  function telecharger(u, bouton, fini) {
     u = safeUrl(u);
     if (!u) { return; }
-    // Téléphone : l'impression d'un cadre caché y est mal gérée (mise en page de l'éditeur imprimée) — on ouvre la page du CV.
-    if (window.matchMedia && window.matchMedia('(max-width:1024px) and (pointer:coarse)').matches) { window.location.href = u; return; }
-    var old = document.getElementById('cvPrintFrame');
-    if (old) { old.remove(); }
-    var f = U.el('iframe', { id: 'cvPrintFrame', title: 'Impression du CV', 'aria-hidden': 'true', tabindex: '-1',
-      style: 'position:fixed;right:0;bottom:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;z-index:-1' });
-    f.src = u;
-    document.body.appendChild(f);
-    U.toast('Préparation du PDF… la fenêtre d’impression va s’ouvrir.', 'success');
+    var texte = bouton.textContent;
+    bouton.disabled = true; bouton.classList.remove('ph-pulse'); bouton.setAttribute('aria-busy', 'true'); bouton.firstChild.textContent = 'Préparation du PDF…';
+    window.phPdf.telecharger(u).then(function () { U.toast('Votre CV est téléchargé.', 'success'); fini(); })
+      .catch(function (e) { if (window.console) { console.error('PDF :', e); } U.toast('Le PDF n’a pas pu être préparé. Vérifiez votre connexion puis réessayez.', 'error'); })
+      .finally(function () { bouton.disabled = false; bouton.removeAttribute('aria-busy'); bouton.firstChild.textContent = texte; });
   }
 
   function show(opts) {
@@ -145,12 +140,12 @@ PHCvStudio.define('savedialog', function (Studio) {
       main.className = 'cvai-btn';
       d.actions.appendChild(main);
       main = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary ph-pulse' }, [U.el('span', { text: 'Télécharger en PDF' })]);   // onde légère : « cliquez ici »
-      main.addEventListener('click', function () { d.close(); printInPage(opts.printUrl); });
+      main.addEventListener('click', function () { telecharger(opts.printUrl, main, d.close); });
     }
     if (main) { d.actions.appendChild(main); }
     setTimeout(function () { (main || close).focus(); }, 30);
     return d;
   }
 
-  return { show: show, safeUrl: safeUrl, printInPage: printInPage };
+  return { show: show, safeUrl: safeUrl };
 });

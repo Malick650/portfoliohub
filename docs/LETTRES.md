@@ -57,7 +57,7 @@ Chaque action revérifie les droits côté serveur (le masquage des boutons n'es
 * Assistant IA : seuls des faits de liste blanche partent chez le fournisseur (poste, entreprise, nom du candidat, titre / compétences / 4 expériences / 3 formations du CV **de l'utilisateur**) — jamais e-mail, téléphone, adresse. L'annonce collée est une donnée **non fiable** : encadrée par `<job_ad>`, avec l'ordre de ne suivre aucune instruction qu'elle contient. La réponse est validée (JSON, texte brut, ≥ 80 caractères, formule d'appel / de politesse retirées) ; rien n'est enregistré par l'assistant.
 
 ## 6. Télécharger = impression
-« Télécharger » ouvre `/utilisateur/lettres/{id}/print` : la lettre seule, en A4, qui lance `window.print()` → *Enregistrer au format PDF*. **Il n'y a pas de PDF généré par le serveur** (aucune dépendance ajoutée) ; un rendu serveur serait un lot à part.
+« Télécharger » enregistre directement un PDF à vrai texte (`public/js/ph-pdf.js`, D-068) : ni nouvel onglet, ni fenêtre d'impression. La formule gratuite porte le filigrane « BROUILLON » (D-069).
 L'aperçu (`/preview`) affiche la lettre ; sur écran étroit la feuille de 794 px est réduite pour tenir en largeur (pas de défilement horizontal).
 
 ## 7. Page liste

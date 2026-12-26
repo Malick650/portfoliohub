@@ -80,9 +80,7 @@ foreach ($portfolio['temoignages'] as $tv) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $fullName ?> — Portfolio</title>
   <meta name="description" content="<?= htmlspecialchars(mb_substr($portfolio['bio'] ?? '', 0, 160)) ?>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="/css/polices.css?v=1" rel="stylesheet">
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -160,7 +158,10 @@ foreach ($portfolio['temoignages'] as $tv) {
       color: var(--violet-dark);
       max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links { display: flex; gap: clamp(.7rem, 1.4vw, 2rem); align-items: center; white-space: nowrap; }
+    .nav-links a { flex: none; }
+    /* Toutes les rubriques remplies : le menu passe en bouton avant que le nom soit écrasé */
+    @media (max-width: 1360px) { .nav-links:has(a:nth-of-type(9)) { display: none; } .nav-links:has(a:nth-of-type(9)) ~ .nav-mobile-btn { display: flex; } }
     .nav-links a {
       font-size: .75rem; font-weight: 600; letter-spacing: .14em;
       text-transform: uppercase; color: var(--text-2);
@@ -1379,9 +1380,6 @@ foreach ($portfolio['temoignages'] as $tv) {
             <div class="timeline-dot"></div>
             <?php if (!empty($e['duree'])): ?><div class="timeline-period"><?= htmlspecialchars($e['duree']) ?></div><?php endif; ?>
             <div class="timeline-title"><?= htmlspecialchars($e['lieu']) ?></div>
-            <?php if (!empty($e['date_debut']) || !empty($e['date_fin'])): ?>
-            <div class="timeline-sub"><?= htmlspecialchars(trim(($e['date_debut'] ?? '') . ($e['date_fin'] ? ' → ' . $e['date_fin'] : ''))) ?></div>
-            <?php endif; ?>
             <?php if (!empty($e['attestation'])): ?><span class="timeline-badge">Attestation : <?= htmlspecialchars($e['attestation']) ?></span><?php endif; ?>
             <?php if (!empty($e['attestation_image'])): ?>
             <div class="timeline-diplome"><a href="/<?= htmlspecialchars($e['attestation_image']) ?>" onclick="event.preventDefault(); openDocModal(this.href, 'Attestation<?= !empty($e['attestation']) ? ' — '.htmlspecialchars($e['attestation'], ENT_QUOTES) : '' ?>')" title="Voir l'attestation"><img src="/<?= htmlspecialchars($e['attestation_image']) ?>" alt="Attestation" loading="lazy"></a></div>
@@ -1578,7 +1576,7 @@ foreach ($portfolio['temoignages'] as $tv) {
           <?php if ($tPhoto): ?><img class="testi-avatar" src="<?= htmlspecialchars($tPhoto) ?>" alt="<?= $tNom ?>">
           <?php else: ?><div class="testi-avatar testi-avatar-ph"><?= $tInit ?></div><?php endif; ?>
           <?php endif; ?>
-          <div class="testi-name"><?= $tNom ?></div>
+          <div class="testi-name"><?= $tNom ?><?php if (!empty($t['poste'])): ?><div style="font-weight:400;opacity:.75;font-size:.92em"><?= htmlspecialchars($t['poste']) ?></div><?php endif; ?></div>
         </div>
       </div>
       <?php endforeach; ?>

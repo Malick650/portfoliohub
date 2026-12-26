@@ -89,7 +89,7 @@ class CvController extends Controller
         $done = $cv ? ($collabEditor ? $collabMods : (int) ($cv['nb_modifications'] ?? 0)) : 0;
         $limitReached = $limit > 0 && $cv && $done >= $limit;
         $count = count($list);
-        $creationLimitReached = $cvId === 0 && $plan->cvMax > 0 && $count >= $plan->cvMax;
+        $brouillon = $access === 'owner' && (int) ($cv['est_publie'] ?? 0) !== 1 && \App\Services\Billing\Brouillons::horsFormule($user, 'cv', $cvId);   // D-074
         $readOnly = $access === 'view';
 
         $pf = $cv ?: [];
@@ -111,7 +111,8 @@ class CvController extends Controller
             'portfoliosJson' => json_encode($portfolios, $flags) ?: '[]',
             'premium_plan_id' => DB::table('abonnements')->orderByDesc('prix')->value('id'),
             'prix_creation_cv' => $plan->cvCreationPrice, 'devise_cv' => $plan->currency,
-            'nombre_cv_max' => $plan->cvMax, 'cv_count' => $count, 'cv_limit_reached' => $plan->cvMax > 0 && $count >= $plan->cvMax,
+            'nombre_cv_max' => $plan->cvMax, 'cv_count' => $count, 'cv_limit_reached' => \App\Services\Billing\Brouillons::plein($user, 'cv'),
+            'cvBrouillon' => $brouillon, 'bpCompris' => \App\Services\Billing\Brouillons::compris($user, 'cv'),
             'modif_limit_reached' => $limitReached, 'modifs_restantes' => $limit > 0 ? max(0, $limit - $done) : -1,
             // D-036 : le formulaire n'est plus jamais gelé par une limite (l'enregistrement est libre) ; seuls les partages en lecture seule le sont.
             'cvIsReadOnly' => $readOnly, 'cvFormFrozen' => $readOnly,

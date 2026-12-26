@@ -9,7 +9,7 @@
  * 3. Contrôles d'abonnement côté serveur : POST urls.download { cv_id } (CvService::prepareDownload) — nombre de CV, modèle de
  *    la formule, paiement, limite de versions téléchargées. Bloqué : fenêtre claire + bouton qui débloque (paiement / formules).
  * 4. Autorisé : AUCUN nouvel onglet. La fenêtre « CV publié ! » (lien public + Copier) s'affiche ; « Télécharger en PDF »
- *    charge la page d'impression dans un cadre caché (Studio.savedialog.printInPage), qui ouvre « Enregistrer en PDF ».
+ *    enregistre directement le fichier (ph-pdf.js, D-068), sans fenêtre d'impression.
  *
  * API (Studio.download) : start()  — appelé par studio.topbar.js (bouton Télécharger de la barre du haut et de l'écran Aperçu).
  * Aucun texte venant de l'utilisateur ou du serveur n'est inséré comme HTML (textContent uniquement).

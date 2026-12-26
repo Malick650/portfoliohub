@@ -66,13 +66,7 @@ try {
         }
     } catch (Exception $ePlanPv) {}
 
-    $wmText = 'OBTENTION ILLÉGALE DE CE CV   •   INTERDIT D\'UTILISER   •   ' . date('d/m/Y');
-    $wmSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240">'
-        . '<g transform="rotate(-28 280 120)">'
-        . '<text x="-60" y="70" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="rgba(20,20,50,0.10)">' . $wmText . '</text>'
-        . '<text x="220" y="190" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="rgba(20,20,50,0.10)">' . $wmText . '</text>'
-        . '</g></svg>';
-    $wmDataUri = 'data:image/svg+xml;base64,' . base64_encode($wmSvg);
+    $wmDataUri = \App\Support\Filigrane::image();
 
     $templateFilePath = $cv['template_file'] ?? '';
     $__v = \App\Services\Portfolio\TemplateResolver::cvView($templateFilePath, null)
@@ -101,7 +95,7 @@ try {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aperçu CV — <?= $cvNom ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="/css/polices.css?v=1" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -152,8 +146,8 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 .cv-btn-edit:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(34,197,94,.4)}
 .cv-btn-pay{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.35);text-decoration:none}
 .cv-btn-pay:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(220,38,38,.45)}
-.cv-btn-upgrade{background:linear-gradient(135deg,#7c3aed,#4338ca);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35);text-decoration:none}
-.cv-btn-upgrade:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(124,58,237,.45)}
+.cv-btn-upgrade{background:linear-gradient(135deg,#173dff,#1230d6);color:#fff;box-shadow:0 4px 14px rgba(23,61,255,.35);text-decoration:none}
+.cv-btn-upgrade:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(23,61,255,.45)}
 .cv-btn[disabled]{opacity:.6;cursor:wait;pointer-events:none}
 
 /* Labels masqués sur petit écran */
@@ -179,7 +173,7 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 
 /* ── BANNIÈRE LIMITE DE MODIFICATION (propriétaire) ── */
 .cv-modiflimit-banner{
-    background:linear-gradient(135deg,rgba(220,38,38,.14),rgba(124,58,237,.08));
+    background:linear-gradient(135deg,rgba(220,38,38,.14),rgba(23,61,255,.08));
     border-bottom:1px solid rgba(220,38,38,.28);
     padding:12px 20px;
     display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
@@ -198,8 +192,8 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 .cv-modiflimit-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;}
 .cv-modiflimit-btn.pay{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.35)}
 .cv-modiflimit-btn.pay:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(220,38,38,.45)}
-.cv-modiflimit-btn.upgrade{background:linear-gradient(135deg,#7c3aed,#4338ca);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35)}
-.cv-modiflimit-btn.upgrade:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,58,237,.45)}
+.cv-modiflimit-btn.upgrade{background:linear-gradient(135deg,#173dff,#1230d6);color:#fff;box-shadow:0 4px 14px rgba(23,61,255,.35)}
+.cv-modiflimit-btn.upgrade:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(23,61,255,.45)}
 @media(max-width:768px){
     .cv-modiflimit-banner{padding:10px 14px;gap:10px;}
     .cv-modiflimit-text{font-size:.74rem;flex-basis:100%;justify-content:center;text-align:center;}
@@ -226,7 +220,7 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 }
 .cv-watermark{
     position:absolute;inset:0;z-index:500;pointer-events:none;
-    background-repeat:repeat;background-size:280px 120px;
+    background-repeat:repeat;
 }
 .cv-locked-notice{
     display:none;
@@ -397,104 +391,22 @@ if (!CV_IS_PUBLISHED) {
     });
 }
 
-// ── Téléchargement PDF (uniquement si le CV est déjà payé/publié) ──
-// NOTE : capture html2canvas → PDF image, téléchargement automatique en 1
-// clic. Choix explicite de l'utilisateur : ce PDF n'est pas lisible par les
-// ATS (aucun texte extractible), au profit d'un téléchargement instantané
-// sans passer par la boîte de dialogue d'impression du navigateur.
-function loadScriptOncePreview(src) {
-    return new Promise(function(resolve, reject) {
-        var existing = document.querySelector('script[src="' + src + '"]');
-        if (existing) { existing.dataset.loaded === '1' ? resolve() : existing.addEventListener('load', resolve); return; }
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = function() { s.dataset.loaded = '1'; resolve(); };
-        s.onerror = reject;
-        document.head.appendChild(s);
-    });
-}
-function loadPdfLibsPreview() {
-    var jobs = [];
-    if (typeof window.html2canvas === 'undefined') {
-        jobs.push(loadScriptOncePreview('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'));
-    }
-    if (typeof window.jspdf === 'undefined') {
-        jobs.push(loadScriptOncePreview('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
-    }
-    return Promise.all(jobs);
-}
-async function downloadPreviewPdf() {
+// ── Téléchargement PDF (uniquement si le CV est déjà payé/publié) : vrai texte, en un clic (D-068) ──
+function downloadPreviewPdf() {
     if (!CV_IS_PUBLISHED) return;
-    var btn   = document.getElementById('cvBtnDownloadPreview');
-    var label = btn ? btn.querySelector('.cv-btn-label') : null;
-    var originalLabel = label ? label.textContent : '';
+    var btn = document.getElementById('cvBtnDownloadPreview'), label = btn ? btn.querySelector('.cv-btn-label') : null, avant = label ? label.textContent : '';
     if (btn) btn.disabled = true;
     if (label) label.textContent = 'Génération…';
-
-    var wrap  = document.getElementById('cvPreviewWrap');
-    var outer = document.getElementById('cvPreviewOuter');
-
-    try {
-        await loadPdfLibsPreview();
-
-        // Capture à la largeur native (960px), sans transform, pour un rendu net.
-        wrap.style.transform = 'none';
-        wrap.style.transformOrigin = 'top left';
-        wrap.style.width = '960px';
-        if (outer) { outer.style.height = ''; outer.style.overflow = 'visible'; }
-        await new Promise(function(r) { setTimeout(r, 60); });
-
-        const canvas = await html2canvas(wrap, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-            logging: false,
-            windowWidth: 960,
-            onclone: function(clonedDoc) {
-                // Correctif : html2canvas éclate les mots en majuscules quand
-                // un letter-spacing est appliqué (ex. "PROFIL PROFESSIONNEL"
-                // devenait "P ROFILP ROFESSIONNEL" dans le PDF téléchargé).
-                // On neutralise le letter-spacing uniquement sur le clone
-                // utilisé pour la capture, sans changer l'affichage à l'écran.
-                var all = clonedDoc.querySelectorAll('*');
-                for (var i = 0; i < all.length; i++) {
-                    all[i].style.letterSpacing = 'normal';
-                }
-            }
-        });
-
-        // Restaurer la mise à l'échelle normale de l'aperçu
-        if (typeof window.__cvApplyScale === 'function') window.__cvApplyScale();
-
-        const imgData = canvas.toDataURL('image/jpeg', 0.95);
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF('p', 'mm', 'a4');
-
-        // Toujours UNE seule page A4 obligatoire (210 x 297mm). On respecte
-        // le ratio réel de l'image (plus d'étirement qui déformait texte et
-        // photos) en l'ajustant pour qu'elle tienne entièrement dans la
-        // page, SANS la centrer : elle reste ancrée en haut à gauche (0,0),
-        // à sa position naturelle, comme une vraie page.
-        const pageW = 210, pageH = 297;
-        const ratioImg = canvas.width / canvas.height;
-        let imgW = pageW, imgH = pageW / ratioImg;
-        if (imgH > pageH) {
-            imgH = pageH;
-            imgW = pageH * ratioImg;
-        }
-
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
-        pdf.save('CV-<?= addslashes(preg_replace('/[^A-Za-z0-9\-_]/', '', trim(($cv['prenom'] ?? '').'-'.($cv['nom'] ?? '')))) ?>.pdf');
-    } catch (err) {
-        if (typeof window.__cvApplyScale === 'function') window.__cvApplyScale();
-        console.error('Erreur génération PDF :', err);
-        alert('Une erreur est survenue lors de la génération du PDF. Merci de réessayer.');
-    } finally {
+    window.phPdf.telecharger(<?= json_encode(BASE_PATH.'/cv/'.rawurlencode((string) ($cv['slug'] ?? '')), JSON_HEX_TAG | JSON_HEX_AMP) ?>).catch(function (err) {
+        console.error('PDF :', err);
+        alert('Le PDF n’a pas pu être préparé. Vérifiez votre connexion puis réessayez.');
+    }).finally(function () {
         if (btn) btn.disabled = false;
-        if (label) label.textContent = originalLabel;
-    }
+        if (label) label.textContent = avant;
+    });
 }
 </script>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-pdf.js?v=<?= (int) @filemtime(public_path('js/ph-pdf.js')) ?>"></script>
 <script>
 // Scale CV to fit viewport width AND fill full available screen height
 (function(){

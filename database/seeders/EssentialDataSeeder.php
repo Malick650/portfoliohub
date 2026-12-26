@@ -143,5 +143,6 @@ class EssentialDataSeeder extends Seeder
         $user->is_blocked = false;
         $user->email_verified_at = now();
         $user->save();
+        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
     }
 }

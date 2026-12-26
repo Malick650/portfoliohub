@@ -133,13 +133,8 @@ PHCvStudio.define('topbar', function (Studio) {
 
   function download() {
     // Lot B (D-036) : recommandations, enregistrement des dernières modifications et contrôles d'abonnement → studio.download.js.
-    if (Studio.download && Studio.download.start) { closeMenus(); Studio.download.start(); return; }
-    // Repli (module absent) : ancien comportement.
-    // Le lien public est généré par le serveur (CvSlug) ; il est connu dès que le CV est enregistré.
-    var slug = (boot.cv && boot.cv.slug) || (window.CvEditorState && window.CvEditorState.slug) || '';
-    if (!cvId() || !slug) { U.toast('Enregistrez d’abord votre CV pour le télécharger.', 'error'); return; }
-    if (Studio.form.isDirty()) { U.toast('Le téléchargement reprend la version enregistrée : enregistrez vos dernières modifications pour les inclure.', 'error'); }
-    window.open(urls.publicCv.replace('{slug}', encodeURIComponent(slug)) + '?print=1', '_blank', 'noopener');
+    closeMenus();
+    Studio.download.start();
   }
 
   /* ──────────────────────────── annuler / refaire ──────────────────────────── */

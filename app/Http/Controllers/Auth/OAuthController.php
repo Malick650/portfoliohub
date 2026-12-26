@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 /**
  * Connexion et inscription Google / Facebook (OAuth 2.0 « authorization code », documentation officielle relue le 20/12/2026).
  *
- * Google (OpenID Connect) : state + nonce ; choix du compte à chaque fois et, à l'INSCRIPTION, écran de Google
+ * Google (OpenID Connect) : state + nonce + PKCE ; à chaque fois (inscription ET connexion, D-070) choix du compte puis écran de Google
  * « Vous partagerez ces informations… » (`prompt=select_account consent` : sans « consent », Google ne le montre que la première fois). Identité lue dans
  * le jeton d'identité reçu directement de Google (iss, aud, exp, nonce vérifiés) ; `sub` est l'identifiant gardé, jamais l'e-mail.
  * Facebook : Graph API en version maintenue (`portfoliohub.oauth.facebook.version`, v19.0 a cessé de fonctionner le 21/05/2026),
@@ -23,7 +23,8 @@ use Illuminate\Support\Str;
  * la personne → bouton pour le redemander (`auth_type=rerequest`).
  *
  * Un compte n'est JAMAIS créé ni relié sans confirmation : la page « Confirmer » montre ce que le fournisseur a transmis
- * (nom, e-mail, photo) et demande l'accord aux conditions d'utilisation. Une personne déjà reliée se connecte directement.
+ * (nom, e-mail, photo) et demande l'accord aux conditions d'utilisation. Une personne déjà reliée confirme UNE fois (D-070) :
+ * sur l'écran de Google, toujours affiché ; avec Facebook, qui saute souvent le sien, sur la page « Confirmer la connexion » du site.
  */
 class OAuthController extends Controller
 {
@@ -35,10 +36,11 @@ class OAuthController extends Controller
         $this->config($provider);
         $state = Str::random(40);
         $nonce = Str::random(40);
+        $verif = Str::random(64);   // PKCE : un code de retour volé est inutilisable sans cette valeur, gardée dans la session
         $inscription = $request->boolean('inscription') || (int) $request->query('plan', 0) > 0;
         $plan = (int) $request->query('plan', 0);
         $request->session()->put("oauth_$provider", [
-            'state' => $state, 'nonce' => $nonce, 'inscription' => $inscription,
+            'state' => $state, 'nonce' => $nonce, 'verif' => $verif, 'inscription' => $inscription,
             'plan' => $plan > 0 && Abonnement::whereKey($plan)->exists() ? $plan : 0,
         ]);
         $id = config("portfoliohub.oauth.$provider.client_id");
@@ -52,10 +54,12 @@ class OAuthController extends Controller
                 'scope' => 'openid email profile',
                 'state' => $state,
                 'nonce' => $nonce,
-                // Inscription : choix du compte PUIS écran de Google « Vous partagerez ces informations… » (nom, photo, e-mail), même si
+                'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verif, true)), '+/', '-_'), '='),
+                'code_challenge_method' => 'S256',
+                // Choix du compte PUIS écran de Google « Vous partagerez ces informations… » (nom, photo, e-mail), même si
                 // l'accès a déjà été donné (sans « consent », Google ne le montre que la toute première fois et renvoie aussitôt sur le site).
-                // Connexion : choix du compte seulement.
-                'prompt' => $inscription ? 'select_account consent' : 'select_account',
+                // La personne peut alors confirmer ou revenir changer d'adresse, à l'inscription comme à la connexion (D-070).
+                'prompt' => 'select_account consent',
             ]));
         }
 
@@ -65,7 +69,8 @@ class OAuthController extends Controller
             'response_type' => 'code',
             'scope' => 'email,public_profile',
             'state' => $state,
-            'auth_type' => $request->boolean('redemander') ? 'rerequest' : null,
+            // « autre » : Facebook redemande l'identification, seul moyen de changer de compte chez lui.
+            'auth_type' => $request->boolean('autre') ? 'reauthenticate' : ($request->boolean('redemander') ? 'rerequest' : null),
         ])));
     }
 
@@ -107,8 +112,17 @@ class OAuthController extends Controller
         $col = $provider . '_id';
         $user = User::where($col, $profil['id'])->first();
         if ($user) {
-            // Inscription avec un compte déjà inscrit : connexion, avec un message plutôt qu'un passage muet au tableau de bord.
-            return $this->connecter($request, $user, 0, ! empty($ctx['inscription']) ? 'Vous aviez déjà un compte avec ce compte ' . $nom . ' : vous êtes connecté.' : null);
+            if ($user->is_blocked || ! $user->is_active) {
+                return redirect()->route('blocked');
+            }
+            if ($provider === 'google') {   // déjà confirmé sur l'écran de Google : pas de deuxième confirmation
+                return $this->connecter($request, $user, 0, ! empty($ctx['inscription']) ? 'Vous aviez déjà un compte avec ce compte Google : vous êtes connecté.' : null);
+            }
+            // Facebook n'affiche pas toujours son écran : la personne voit quel compte va s'ouvrir et confirme (D-070).
+            $request->session()->put('oauth_attente', $profil + ['provider' => $provider, 'lier' => null, 'connexion' => $user->id, 'plan' => 0,
+                'inscription' => ! empty($ctx['inscription']), 'expire' => time() + self::TTL]);
+
+            return redirect()->route('oauth.confirmer');
         }
 
         $existant = User::where('email', $profil['email'])->first();
@@ -143,11 +157,13 @@ class OAuthController extends Controller
         if (! $p) {
             return redirect()->route('login')->withErrors(['email' => 'Cette confirmation a expiré : recommencez la connexion.']);
         }
-        $lie = $p['lier'] ? User::find($p['lier']) : null;
+        $connexion = ! empty($p['connexion']);
+        $lie = $connexion ? User::find($p['connexion']) : ($p['lier'] ? User::find($p['lier']) : null);
 
         return response()->view('auth.oauth-confirm', [
             'p' => $p,
             'fournisseur' => ucfirst($p['provider']),
+            'connexion' => $connexion && $lie,
             'compteLie' => $lie ? (string) ($lie->fullname ?: $lie->username) : null,
         ])->header('Cache-Control', 'no-store');
     }
@@ -161,9 +177,19 @@ class OAuthController extends Controller
         if ($request->input('action') === 'annuler') {
             $request->session()->forget('oauth_attente');
 
-            return redirect()->route($p['lier'] ? 'login' : 'register')->with('status', 'Rien n\'a été créé ni modifié.');
+            return redirect()->route($p['lier'] || ! empty($p['connexion']) ? 'login' : 'register')->with('status', ! empty($p['connexion']) ? 'Connexion annulée.' : 'Rien n\'a été créé ni modifié.');
         }
         $col = $p['provider'] . '_id';
+
+        if (! empty($p['connexion'])) {
+            $request->session()->forget('oauth_attente');
+            $user = User::whereKey($p['connexion'])->where($col, $p['id'])->first();   // lien retiré entre-temps → refus
+            if (! $user) {
+                return redirect()->route('login')->withErrors(['email' => 'Cette confirmation a expiré : recommencez la connexion.']);
+            }
+
+            return $this->connecter($request, $user, 0, ! empty($p['inscription']) ? 'Vous aviez déjà un compte avec ce compte ' . ucfirst($p['provider']) . ' : vous êtes connecté.' : null);
+        }
 
         if ($p['lier']) {
             $user = User::find($p['lier']);
@@ -208,6 +234,7 @@ class OAuthController extends Controller
         $user->is_active = true;
         $user->is_blocked = false;
         $user->save();
+        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
         $request->session()->forget('oauth_attente');
 
         return $this->connecter($request, $user, (int) $p['plan'], 'Bienvenue ! Votre compte est créé.');
@@ -222,6 +249,7 @@ class OAuthController extends Controller
             'code' => $request->query('code'),
             'redirect_uri' => route('oauth.callback', 'google'),
             'grant_type' => 'authorization_code',
+            'code_verifier' => (string) ($ctx['verif'] ?? ''),
         ]);
         $jeton = (string) $resp->json('id_token', '');
         if (! $resp->successful() || $jeton === '') {
@@ -270,6 +298,11 @@ class OAuthController extends Controller
             throw new \RuntimeException('identifiant Facebook différent de celui du jeton');
         }
         $email = strtolower((string) ($me['email'] ?? ''));
+        // Personne déjà reliée : son identifiant Facebook suffit, même si elle ne partage plus son e-mail.
+        $deja = ! filter_var($email, FILTER_VALIDATE_EMAIL) ? User::where('facebook_id', (string) $me['id'])->first() : null;
+        if ($deja) {
+            $email = strtolower((string) $deja->email);
+        }
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $perms = Http::timeout(10)->get("https://graph.facebook.com/$v/me/permissions", ['access_token' => $jeton, 'appsecret_proof' => $preuve])->json('data') ?? [];
             $refuse = collect($perms)->contains(fn ($p) => ($p['permission'] ?? '') === 'email' && ($p['status'] ?? '') === 'declined');

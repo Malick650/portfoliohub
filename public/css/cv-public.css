@@ -26,11 +26,11 @@
 .cvp-brand-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .cvp-brand-name { display: block; min-width: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cvp-brand-tag { display: block; margin-top: 3px; min-width: 0; font-size: .72rem; font-weight: 500; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cvp-brand:hover .cvp-brand-name { color: #173dff; }
+.cvp-brand:hover .cvp-brand-name { color:var(--accent-texte, #173dff); }
 
 .cvp-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 /* Boutons de l'en-tête (fond blanc) : bleus. Principal = bleu plein ; secondaires (classe « glass », pensée pour fond sombre) = teinte bleue avec filet bleu. */
-.cvp-top .phb--glass { background: #eef2ff; border-color: rgba(23, 61, 255, .3); color: #173dff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.cvp-top .phb--glass { background: #eef2ff; border-color: rgba(23, 61, 255, .3); color:#173dff; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .cvp-top .phb--glass:hover { background: #e1e8ff; border-color: #173dff; }
 
 /* ── Plan de travail et CV ───────────────────────────────────────────── */

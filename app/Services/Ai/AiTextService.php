@@ -14,6 +14,9 @@ use Throwable;
  */
 class AiTextService
 {
+    /** Durée maximale de tous les essais réunis, en secondes. */
+    private const DELAI_TOTAL = 70;
+
     public function isConfigured(): bool
     {
         $key = (string) config('portfoliohub.openrouter.key');
@@ -37,14 +40,20 @@ class AiTextService
         if (count($models) === 1) {
             $models[] = $models[0];
         }
-        foreach ($models as $i => $model) {
+        $cles = \App\Services\ApiKeyStore::clesIa() ?: [(string) config('portfoliohub.openrouter.key')];
+        $fin = microtime(true) + self::DELAI_TOTAL;
+        foreach ($models as $model) {
             $essai = 0;
             reessai:
+            $reste = (int) floor($fin - microtime(true));
+            if ($reste < 5) {
+                break;   // service lent ou en panne : une réponse claire plutôt qu'une page qui attend plusieurs minutes
+            }
             try {
-                $response = Http::withToken((string) config('portfoliohub.openrouter.key'))
+                $response = Http::withToken($cles[0])
                     ->withHeaders(['HTTP-Referer' => (string) config('app.url'), 'X-Title' => (string) config('app.name', 'PortfolioHub')])
                     ->connectTimeout(8)
-                    ->timeout(40)
+                    ->timeout(min(40, $reste))
                     ->acceptJson()
                     ->post((string) config('portfoliohub.openrouter.url'), [
                         'model' => $model,
@@ -63,6 +72,10 @@ class AiTextService
                 continue;
             }
 
+            if (in_array($response->status(), [401, 402, 403, 429], true) && count($cles) > 1) {
+                array_shift($cles);   // clé refusée, crédit épuisé ou limite atteinte : clé suivante, même modèle
+                goto reessai;
+            }
             if (in_array($response->status(), [401, 403], true)) {
                 return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est mal configuré sur ce site."];   // la clé elle-même est refusée
             }

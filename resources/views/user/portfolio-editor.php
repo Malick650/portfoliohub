@@ -20,7 +20,7 @@
  --grad-orange:#173dff;
  --grad-blue:#4facfe;
  --bg:#F4F3FF;--bg-card:#FFFFFF;--sidebar:#12112a;--sidebar-2:#1c1b38;
- --text:#1a1a2c;--text-2:#4a5568;--text-3:#94a3b8;
+ --text:#1a1a2c;--text-2:#4a5568;--text-3:#64708a;
  --border:rgba(23,61,255,.15);--border-card:rgba(0,0,0,.07);
  --shadow:0 4px 24px rgba(23,61,255,.12);--shadow-lg:0 20px 60px rgba(23,61,255,.2);
  --radius:16px;--radius-sm:10px;--radius-lg:24px;
@@ -91,11 +91,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;padding-top:var(--header-h);}
 .topbar{height:var(--header-h);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;min-width:0}
 .topbar-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.topbar-title{font-family:var(--font-display);font-size:1.15rem;font-weight:400;font-style:italic;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title{font-family:var(--font-display);font-size:1.15rem;font-weight:400;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar-breadcrumb{font-size:.7rem;color:var(--text-3);margin-top:1px;white-space:nowrap}
 .topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .topbar-btn{width:38px;height:38px;border-radius:11px;background:var(--bg);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;flex-shrink:0}
-.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--primary)}
+.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent-texte, var(--primary))}
 .topbar-btn svg{width:18px;height:18px}
 .notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
@@ -105,7 +105,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-publish-icon{display:none;width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(16,24,40,.08);cursor:pointer;flex-shrink:0;transition:var(--transition)}
 .btn-publish-icon:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-publish-icon svg{width:18px;height:18px}
-.btn-preview-page{padding:8px 14px;border-radius:8px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.25);color:var(--primary);font-weight:600;font-size:.78rem;display:flex;align-items:center;gap:6px;transition:var(--transition);cursor:pointer;flex-shrink:0;text-decoration:none}
+.btn-preview-page{padding:8px 14px;border-radius:8px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.25);color:var(--accent-texte, var(--primary));font-weight:600;font-size:.78rem;display:flex;align-items:center;gap:6px;transition:var(--transition);cursor:pointer;flex-shrink:0;text-decoration:none}
 .btn-preview-page:hover{background:var(--grad-soft);border-color:var(--primary)}
 .btn-preview-page .preview-text{display:inline}
 
@@ -152,7 +152,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .panel-sub{font-size:.78rem;color:var(--text-3)}
 .panel-divider{height:1px;background:var(--border-card);margin:20px 0}
 .section-block-title{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:4px;flex-wrap:wrap}
-.section-block-title svg{width:18px;height:18px;color:var(--primary);flex-shrink:0}
+.section-block-title svg{width:18px;height:18px;color:var(--accent-texte, var(--primary));flex-shrink:0}
 .section-block-sub{font-size:.75rem;color:var(--text-3);margin-bottom:16px}
 
 /* Ring */
@@ -160,13 +160,13 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .ring-svg{transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:#f0efff;stroke-width:5}
 .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
-.ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:400;color:var(--primary);font-family:var(--font-display)}
+.ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:400;color:var(--accent-texte, var(--primary));font-family:var(--font-display)}
 
 /* Formulaire */
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0;max-width:100%}
 .form-group{margin-bottom:14px;min-width:0;max-width:100%}
 .form-label{display:flex;align-items:center;gap:6px;font-size:.77rem;font-weight:600;color:var(--text-2);margin-bottom:6px}
-.form-label svg{width:13px;height:13px;color:var(--primary)}
+.form-label svg{width:13px;height:13px;color:var(--accent-texte, var(--primary))}
 .form-label .req{color:#f87171;margin-left:2px}
 .form-input,.form-textarea,.form-select{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--radius-sm);font-size:.875rem;color:var(--text);outline:none;transition:var(--transition)}
 .slug-check-spinner{display:inline-block;width:9px;height:9px;border:2px solid rgba(23,61,255,.25);border-top-color:var(--primary);border-radius:50%;animation:slugSpin .6s linear infinite;vertical-align:middle}
@@ -178,7 +178,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-3);pointer-events:none}
 .input-group .form-input{padding-left:40px}
 .char-counter{text-align:right;font-size:.68rem;color:var(--text-3);margin-top:4px}
-.char-counter span{color:var(--primary);font-weight:600}
+.char-counter span{color:var(--accent-texte, var(--primary));font-weight:600}
 
 /* Photo upload */
 .photo-upload-area{display:flex;align-items:center;gap:18px;padding:16px;background:var(--bg);border-radius:var(--radius);border:2px dashed var(--border);margin-bottom:20px;transition:var(--transition);cursor:pointer}
@@ -217,7 +217,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-dyn-remove:hover{background:rgba(239,68,68,.12)}
 .btn-dyn-remove svg{width:13px;height:13px}
 .dyn-drag-handle{width:28px;height:28px;border-radius:7px;background:rgba(23,61,255,.06);display:flex;align-items:center;justify-content:center;color:var(--text-3);cursor:grab;transition:var(--transition);flex-shrink:0;touch-action:none}
-.dyn-drag-handle:hover{background:rgba(23,61,255,.14);color:var(--primary)}
+.dyn-drag-handle:hover{background:rgba(23,61,255,.14);color:var(--accent-texte, var(--primary))}
 .dyn-drag-handle:active{cursor:grabbing}
 .dyn-drag-handle svg{width:14px;height:14px;pointer-events:none}
 .dyn-move-btn{width:24px;height:24px;border-radius:7px;background:var(--primary);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:var(--transition);flex-shrink:0;padding:0;box-shadow:0 1px 2px rgba(16,24,40,.08)}
@@ -231,7 +231,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .dyn-item.dyn-drag-over{border-color:var(--primary)!important;background:rgba(23,61,255,.07)!important;box-shadow:0 0 0 2px rgba(23,61,255,.25);transform:translateY(-2px)}
 .dyn-item.dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;background:rgba(23,61,255,.06)!important;z-index:2;position:relative}
 .dyn-item.dyn-drag-over-above{border-top:5px solid var(--primary)!important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;background:rgba(23,61,255,.06)!important;z-index:2;position:relative}
-.dyn-drop-placeholder{height:72px;border:2.5px dashed var(--primary);border-radius:var(--radius);background:rgba(23,61,255,.1);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--primary);font-size:.85rem;font-weight:600;pointer-events:none;animation:placeholder-pulse .55s ease-in-out infinite alternate;box-shadow:0 0 0 5px rgba(23,61,255,.12),0 8px 24px rgba(23,61,255,.15);letter-spacing:.04em;transition:none}
+.dyn-drop-placeholder{height:72px;border:2.5px dashed var(--primary);border-radius:var(--radius);background:rgba(23,61,255,.1);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--accent-texte, var(--primary));font-size:.85rem;font-weight:600;pointer-events:none;animation:placeholder-pulse .55s ease-in-out infinite alternate;box-shadow:0 0 0 5px rgba(23,61,255,.12),0 8px 24px rgba(23,61,255,.15);letter-spacing:.04em;transition:none}
 .dyn-drag-over-above{border-top:5px solid var(--primary)!important;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;transform:translateY(-10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 .dyn-drag-over-below{border-bottom:5px solid var(--primary)!important;box-shadow:0 1px 2px rgba(16,24,40,.08) !important;transform:translateY(10px) scale(1.01);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
 @keyframes swapHighlight{0%{background:rgba(23,61,255,.08)}50%{background:rgba(23,61,255,.22)}100%{background:rgba(23,61,255,.08)}}
@@ -240,18 +240,18 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 @keyframes placeholder-pulse{from{background:rgba(23,61,255,.08);box-shadow:0 0 0 3px rgba(23,61,255,.1)}to{background:rgba(23,61,255,.16);box-shadow:0 0 0 6px rgba(23,61,255,.18),0 8px 28px rgba(23,61,255,.18)}}
 @keyframes placeholder-pulse{from{background:rgba(23,61,255,.06)}to{background:rgba(23,61,255,.13)}}
 #dyn-drag-ghost .dyn-item-header{background:rgba(23,61,255,.12)}
-#dyn-drag-ghost .dyn-drag-handle{background:rgba(23,61,255,.2);color:var(--primary)}
+#dyn-drag-ghost .dyn-drag-handle{background:rgba(23,61,255,.2);color:var(--accent-texte, var(--primary))}
 @keyframes placeholder-pulse{from{background:rgba(23,61,255,.05);border-color:rgba(23,61,255,.4)}to{background:rgba(23,61,255,.13);border-color:rgba(23,61,255,.75)}}
 .dyn-sort-hint{font-size:.65rem;color:var(--text-3);text-align:center;padding:6px 0 2px;letter-spacing:.06em;display:none}
 .dyn-sect-has-items .dyn-sort-hint{display:block}
-.btn-add-dyn{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;border:2px dashed rgba(23,61,255,.3);color:var(--primary);font-size:.8rem;font-weight:600;background:transparent;transition:var(--transition);width:100%;justify-content:center;margin-top:6px;cursor:pointer}
+.btn-add-dyn{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;border:2px dashed rgba(23,61,255,.3);color:var(--accent-texte, var(--primary));font-size:.8rem;font-weight:600;background:transparent;transition:var(--transition);width:100%;justify-content:center;margin-top:6px;cursor:pointer}
 .btn-add-dyn:hover{border-color:var(--primary);background:var(--grad-soft)}
 .btn-add-dyn svg{width:14px;height:14px}
 
 /* Media upload */
 .media-upload-zone{border:2px dashed rgba(23,61,255,.3);border-radius:var(--radius);padding:14px;background:var(--bg);transition:var(--transition);cursor:pointer;margin-top:8px}
 .media-upload-zone:hover{border-color:var(--primary);background:var(--grad-soft)}
-.media-upload-label{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--primary);pointer-events:none}
+.media-upload-label{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--accent-texte, var(--primary));pointer-events:none}
 .media-upload-label svg{width:16px;height:16px;flex-shrink:0}
 .media-upload-sub{font-size:.68rem;color:var(--text-3);margin-top:3px;pointer-events:none}
 .media-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:12px}
@@ -430,7 +430,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  transition: var(--transition);
  font-family: var(--font-body);
 }
-.tpl-preview-btn { background: rgba(23,61,255,.08); color: var(--primary); border: 1px solid rgba(23,61,255,.2) !important; }
+.tpl-preview-btn { background: rgba(23,61,255,.08); color:var(--accent-texte, var(--primary)); border: 1px solid rgba(23,61,255,.2) !important; }
 .tpl-preview-btn:hover { background: rgba(23,61,255,.16); }
 .tpl-select-btn { background: var(--grad); color: #fff; }
 .tpl-select-btn:hover { opacity: .88; }
@@ -534,11 +534,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
  text-overflow: ellipsis;
  flex: 1;
 }
-.template-item.selected .tpl-item-name { color: var(--primary); }
+.template-item.selected .tpl-item-name { color:var(--accent-texte, var(--primary)); }
 .tpl-chosen-tag {
  font-size: .58rem;
  font-weight: 600;
- color: var(--primary);
+ color:var(--accent-texte, var(--primary));
  background: rgba(23,61,255,.12);
  padding: 2px 7px;
  border-radius:8px;
@@ -554,7 +554,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-save:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-save svg{width:16px;height:16px}
 .btn-secondary{padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border-card);color:var(--text-2);font-weight:600;font-size:.85rem;transition:var(--transition);cursor:pointer}
-.btn-secondary:hover{border-color:var(--primary);color:var(--primary);background:var(--grad-soft)}
+.btn-secondary:hover{border-color:var(--primary);color:var(--accent-texte, var(--primary));background:var(--grad-soft)}
 .form-actions{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
 
 /* MODAL UPGRADE TEMPLATE */
@@ -566,11 +566,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .upgrade-tpl-icon svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.5}
 .upgrade-tpl-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .upgrade-tpl-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
-.upgrade-tpl-plan-name{display:inline-flex;align-items:center;gap:6px;background:rgba(23,61,255,.1);border:1px solid rgba(23,61,255,.3);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:600;color:#173dff;margin-bottom:20px}
+.upgrade-tpl-plan-name{display:inline-flex;align-items:center;gap:6px;background:rgba(23,61,255,.1);border:1px solid rgba(23,61,255,.3);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:600;color:var(--accent-texte, #173dff);margin-bottom:20px}
 .upgrade-tpl-actions{display:flex;flex-direction:column;gap:10px}
 .btn-upgrade-now{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:8px;background:#173dff;color:#fff;font-weight:600;font-size:.92rem;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);text-decoration:none;cursor:pointer;border:none}
 .btn-upgrade-now:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.btn-choose-other{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid rgba(23,61,255,.2);color:var(--primary);font-weight:600;font-size:.85rem;transition:var(--transition);cursor:pointer;border:none}
+.btn-choose-other{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid rgba(23,61,255,.2);color:var(--accent-texte, var(--primary));font-weight:600;font-size:.85rem;transition:var(--transition);cursor:pointer;border:none}
 .btn-choose-other:hover{background:var(--grad-soft);border-color:var(--primary)}
 .btn-close-sm{background:none;border:none;color:var(--text-3);font-size:.82rem;margin-top:8px;cursor:pointer;text-decoration:underline;padding:8px}
 .btn-close-sm:hover{color:var(--text)}
@@ -594,7 +594,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-tpl-select.locked-plan:hover{box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .tpl-device-wrap{display:flex;gap:2px;background:var(--bg);border:1px solid rgba(23,61,255,.18);border-radius:10px;padding:3px}
 .tpl-dev-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text-3);background:none;border:none;cursor:pointer;transition:var(--transition);touch-action:manipulation}
-.tpl-dev-btn:hover,.tpl-dev-btn:active{color:var(--primary);background:rgba(23,61,255,.08)}
+.tpl-dev-btn:hover,.tpl-dev-btn:active{color:var(--accent-texte, var(--primary));background:rgba(23,61,255,.08)}
 .tpl-dev-btn.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .tpl-dev-btn svg{width:14px;height:14px}
 .tpl-modal-urlbar{display:flex;align-items:center;gap:8px;padding:7px 16px;background:#f4f3ff;border-bottom:1px solid rgba(23,61,255,.12);flex-shrink:0}
@@ -623,11 +623,11 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .tpl-loading-text{font-size:.8rem;font-weight:600;color:var(--text-3)}
 .tpl-modal-bar{padding:8px 16px;background:var(--sidebar);font-size:.68rem;color:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;flex-wrap:wrap}
 .tpl-modal-bar-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tpl-modal-bar svg{width:11px;height:11px;color:var(--primary);flex-shrink:0}
+.tpl-modal-bar svg{width:11px;height:11px;color:var(--accent-texte, var(--primary));flex-shrink:0}
 .tpl-modal-bar strong{color:rgba(255,255,255,.7)}
 .tpl-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 1px 2px rgba(16,24,40,.08);flex-shrink:0}
 .tpl-bar-badge{background:rgba(23,61,255,.25);color:rgba(255,255,255,.6);font-size:.6rem;font-weight:600;padding:2px 7px;border-radius:8px;border:1px solid rgba(23,61,255,.3)}
-.tpl-locked-banner{background:rgba(23,61,255,.12);border:1px solid rgba(23,61,255,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:#173dff;font-weight:600;flex-shrink:0}
+.tpl-locked-banner{background:rgba(23,61,255,.12);border:1px solid rgba(23,61,255,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:var(--accent-texte, #173dff);font-weight:600;flex-shrink:0}
 .tpl-locked-banner.visible{display:flex}
 .tpl-locked-banner svg{width:14px;height:14px;flex-shrink:0}
 
@@ -645,8 +645,10 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .save-modal-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.5}
 .save-modal-title{font-family:var(--font-display);font-size:1.25rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .save-modal-sub{font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px}
-.save-modal-slug{display:inline-flex;align-items:center;gap:6px;background:var(--grad-soft);border:1px solid rgba(23,61,255,.2);border-radius:8px;padding:6px 14px;font-size:.76rem;font-weight:600;color:var(--primary);margin-bottom:20px;word-break:break-all;max-width:100%;flex-wrap:wrap;justify-content:center}
+.save-modal-slug{display:inline-flex;align-items:center;gap:6px;background:var(--grad-soft);border:1px solid rgba(23,61,255,.2);border-radius:8px;padding:6px 14px;font-size:.76rem;font-weight:600;color:var(--accent-texte, var(--primary));margin-bottom:20px;word-break:break-all;max-width:100%;flex-wrap:wrap;justify-content:center}
 .save-modal-actions{display:flex;flex-direction:column;gap:10px}
+.save-modal .save-modal-actions{flex-wrap:wrap}.save-modal-actions>*{white-space:normal}
+@media (min-width:641px){.save-modal .save-modal-actions>*{flex:1 1 210px}.save-modal .save-modal-actions>.btn-close-sm{flex-basis:100%}}
 /* Ordinateur (13/12/2026) : fenêtre centrée et boutons sur une seule ligne, au lieu d'une feuille pleine largeur aux boutons empilés */
 @media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px;border-radius:16px;margin:auto;padding:30px 28px}.upgrade-tpl-modal::before,.save-modal::before{display:none}.upgrade-tpl-actions,.save-modal-actions{flex-direction:row;flex-wrap:nowrap;align-items:center}.upgrade-tpl-modal .upgrade-tpl-actions>*,.save-modal .save-modal-actions>*{flex:1 1 auto;width:auto;min-width:0;white-space:nowrap;margin:0!important}}
 
@@ -656,7 +658,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-pay-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:8px;background:#22c55e;color:#fff;font-weight:600;font-size:.92rem;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08);text-decoration:none;cursor:pointer;border:none;touch-action:manipulation}
 .btn-pay-link:hover,.btn-pay-link:active{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-pay-link svg{width:18px;height:18px}
-.btn-preview-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid rgba(23,61,255,.2);color:var(--primary);font-weight:600;font-size:.85rem;transition:var(--transition);text-decoration:none;touch-action:manipulation}
+.btn-preview-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 20px;border-radius:8px;background:var(--bg);border:1.5px solid rgba(23,61,255,.2);color:var(--accent-texte, var(--primary));font-weight:600;font-size:.85rem;transition:var(--transition);text-decoration:none;touch-action:manipulation}
 .btn-preview-link:hover,.btn-preview-link:active{background:var(--grad-soft);border-color:var(--primary)}
 .btn-preview-link svg{width:16px;height:16px}
 
@@ -678,7 +680,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .preview-no-tpl svg{width:40px;height:40px;stroke:var(--primary);fill:none;opacity:.3}
 .preview-no-tpl p{font-size:.78rem;color:var(--text-3);line-height:1.6}
 .preview-url-bar{padding:7px 12px;background:var(--sidebar);display:flex;align-items:center;gap:6px;font-size:.62rem;color:rgba(255,255,255,.4);flex-shrink:0}
-.preview-url-bar svg{width:10px;height:10px;color:var(--primary)}
+.preview-url-bar svg{width:10px;height:10px;color:var(--accent-texte, var(--primary))}
 /* CAROUSEL PORTFOLIOS */
 .pf-carousel-section{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:20px 20px 16px;margin-bottom:20px;max-width:100%;overflow:hidden}
 .pf-carousel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
@@ -704,9 +706,9 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .btn-mini.share{flex:0 0 auto;width:26px;padding:5px;}
 .btn-mini.share span{display:none}
 .btn-mini.edit{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.btn-mini.view{background:var(--bg-card);border:1.5px solid rgba(23,61,255,.25);color:var(--primary);font-size:.65rem;gap:4px}
-.btn-mini.view:hover{border-color:var(--primary);color:var(--primary);background:var(--grad-soft)}
-.pf-card-mini-new{min-width:140px;max-width:140px;background:transparent;border:2px dashed rgba(23,61,255,.25);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 12px;cursor:pointer;transition:var(--transition);flex-shrink:0;text-decoration:none;color:var(--primary)}
+.btn-mini.view{background:var(--bg-card);border:1.5px solid rgba(23,61,255,.25);color:var(--accent-texte, var(--primary));font-size:.65rem;gap:4px}
+.btn-mini.view:hover{border-color:var(--primary);color:var(--accent-texte, var(--primary));background:var(--grad-soft)}
+.pf-card-mini-new{min-width:140px;max-width:140px;background:transparent;border:2px dashed rgba(23,61,255,.25);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 12px;cursor:pointer;transition:var(--transition);flex-shrink:0;text-decoration:none;color:var(--accent-texte, var(--primary))}
 .pf-card-mini-new:hover{border-color:var(--primary);background:var(--grad-soft)}
 .pf-card-mini-new svg{width:22px;height:22px;opacity:.6}
 /* « Mes portfolios » comme « Mes CV » (19/12/2026) : page liste (grille de cartes + « Créer ») puis formulaire, l'import en tête du formulaire */
@@ -746,7 +748,7 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 .prev-skills-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
 .prev-skill-pill{font-size:.58rem;background:var(--tpl-pill-bg);color:var(--tpl-primary);padding:3px 7px;border-radius:8px;font-weight:600;border:1px solid rgba(23,61,255,.12);transition:background .4s,color .4s}
 .prev-url-bar{padding:7px 12px;background:#f4f3ff;border-top:1px solid var(--border-card);display:flex;align-items:center;gap:6px;font-size:.64rem;color:var(--text-3)}
-.prev-url-bar svg{width:10px;height:10px;color:var(--primary)}
+.prev-url-bar svg{width:10px;height:10px;color:var(--accent-texte, var(--primary))}
 .prev-dyn-item{background:var(--tpl-pill-bg);border-radius:8px;padding:8px 10px;margin-bottom:6px;transition:background .4s}
 .prev-dyn-title{font-size:.68rem;font-weight:600;color:var(--tpl-primary);margin-bottom:2px;transition:color .4s}
 .prev-dyn-sub{font-size:.62rem;color:var(--text-3);line-height:1.5}
@@ -771,7 +773,7 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 .modal-box::before{display:none}
 .modal-icon{width:60px;height:60px;border-radius:18px;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
 .modal-icon svg{width:26px;height:26px;stroke:#dc2626;fill:none}
-.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:400;font-style:italic;color:var(--text);margin-bottom:8px}
+.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:400;color:var(--text);margin-bottom:8px}
 .modal-sub{font-size:.88rem;color:var(--text-3);line-height:1.65;margin-bottom:24px}
 .modal-actions{display:flex;gap:10px}
 .collab-modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,12,10,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center;padding:16px}
@@ -795,7 +797,7 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 .collab-list-label{font-size:.68rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-3);margin-bottom:8px}
 .collab-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-card)}
 .collab-item:last-child{border-bottom:none}
-.collab-av{width:34px;height:34px;border-radius:50%;background:var(--grad-soft);color:var(--accent);font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.collab-av{width:34px;height:34px;border-radius:50%;background:var(--grad-soft);color:var(--accent-texte, var(--accent));font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
 .collab-av img{width:100%;height:100%;object-fit:cover}
 .collab-info{flex:1;min-width:0}
 .collab-name{font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -803,23 +805,23 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 .collab-badge{font-size:.62rem;font-weight:600;padding:2px 9px;border-radius:8px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card);white-space:nowrap}
 .collab-remove{width:26px;height:26px;border-radius:50%;border:none;background:rgba(220,38,38,.08);color:#dc2626;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .collab-remove svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.3}
-.collab-edit{width:26px;height:26px;border-radius:50%;border:none;background:rgba(23,61,255,.1);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.collab-edit{width:26px;height:26px;border-radius:50%;border:none;background:rgba(23,61,255,.1);color:var(--accent-texte, var(--primary));display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .collab-edit svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.3}
 .collab-save{width:26px;height:26px;border-radius:50%;border:none;background:rgba(16,185,129,.12);color:#059669;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .collab-save svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.6}
 .collab-save:disabled{opacity:.6;cursor:default}
 .collab-edit-select{font-size:.7rem;font-weight:600;padding:4px 8px;border-radius:8px;border:1.5px solid var(--border-card);background:var(--bg);color:var(--text)}
 .collab-empty{font-size:.78rem;color:var(--text-3);text-align:center;padding:18px 0}
-.btn-mini.share{background:rgba(23,61,255,.1);color:#173dff;border:1px solid rgba(23,61,255,.2)}
+.btn-mini.share{background:rgba(23,61,255,.1);color:var(--accent-texte, #173dff);border:1px solid rgba(23,61,255,.2)}
 .btn-mini.share:hover{background:rgba(23,61,255,.18)}
 .pf-card-mini-top{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
-.pf-card-mini-avatar{width:38px;height:38px;border-radius:50%;background:var(--grad-soft);color:var(--accent);font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pf-card-mini-avatar{width:38px;height:38px;border-radius:50%;background:var(--grad-soft);color:var(--accent-texte, var(--accent));font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pf-card-mini-info{min-width:0}
 .pf-card-mini-info .pf-card-mini-name{font-size:.82rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-card-mini-meta{font-size:.65rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .btn-sm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:8px;font-size:.86rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;flex:1;touch-action:manipulation}
 .btn-sm.outline{background:var(--bg);border:1.5px solid var(--border-card);color:var(--text-2)}
-.btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--primary)}
+.btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--accent-texte, var(--primary))}
 .btn-sm.danger{background:#dc2626;color:#fff}
 .btn-sm.danger:hover{background:#b91c1c}
 
@@ -895,7 +897,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
 </div>
 </div><!-- SIDEBAR -->
 <?php $ph_nav_hide_mobile = false; include resource_path('views/user/partials/sidebar.php'); ?> <!-- MAIN -->
-<div class="main"> <header class="topbar"> <?php if ($pfEditorMode): ?><a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="pf-tb-back" title="Retour à mes portfolios"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> <span>Portfolio</span> </a><div class="pf-tb-center"><span id="pfTbName"><?= trim(($pfPrenom ?? '') . ' ' . ($pfNom ?? '')) ?: 'Portfolio sans titre' ?><?php /* déjà échappés par PortfolioController */ ?></span></div><?php endif; ?> <div class="topbar-left"><div style="min-width:0"> <div class="topbar-title"><?= $portfolioId > 0 ? 'Modifier Portfolio' : ($pfEditorMode ? 'Nouveau portfolio' : 'Mes portfolios') ?></div> <div class="topbar-breadcrumb">Accueil › <?= $portfolioId > 0 ? 'Modifier' : ($pfEditorMode ? 'Nouveau' : 'Mes portfolios') ?></div> </div> </div> <div class="topbar-right"> <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?> <span class="notif-badge" id="notifBadge"><?= $total_notif > 99 ? '99+' : $total_notif ?></span> <?php else: ?> <span class="notif-badge" id="notifBadge" style="display:none">0</span> <?php endif; ?> </a> <button class="btn-preview-page" id="btnPreviewTop" title="Prévisualiser mon portfolio" onclick="voirLePortfolio()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span class="preview-text">Prévisualiser</span> </button> <?php if (!$pfFormFrozen): ?> <button class="btn-publish" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> <span class="btn-publish-text">Enregistrer</span> </button> <button class="btn-publish-icon" onclick="saveProfile()" title="Enregistrer" aria-label="Enregistrer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> </button> <?php endif; ?> </div> </header> <div class="content"> <?php if ($pfCreationLimitReached): ?>
+<div class="main"> <header class="topbar"> <?php if ($pfEditorMode): ?><a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="pf-tb-back" title="Retour à mes portfolios"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> <span>Portfolio</span> </a><div class="pf-tb-center"><span id="pfTbName"><?= trim(($pfPrenom ?? '') . ' ' . ($pfNom ?? '')) ?: 'Portfolio sans titre' ?><?php /* déjà échappés par PortfolioController */ ?></span></div><?php endif; ?> <div class="topbar-left"><div style="min-width:0"> <div class="topbar-title"><?= $portfolioId > 0 ? 'Modifier Portfolio' : ($pfEditorMode ? 'Nouveau portfolio' : 'Mes portfolios') ?></div> <div class="topbar-breadcrumb">Accueil › <?= $portfolioId > 0 ? 'Modifier' : ($pfEditorMode ? 'Nouveau' : 'Mes portfolios') ?></div> </div> </div> <div class="topbar-right"> <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?> <span class="notif-badge" id="notifBadge"><?= $total_notif > 99 ? '99+' : $total_notif ?></span> <?php else: ?> <span class="notif-badge" id="notifBadge" style="display:none">0</span> <?php endif; ?> </a> <button class="btn-preview-page" id="btnPreviewTop" title="Prévisualiser mon portfolio" onclick="voirLePortfolio()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span class="preview-text">Prévisualiser</span> </button> <?php if (!$pfFormFrozen): ?> <button class="btn-publish" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> <span class="btn-publish-text">Enregistrer</span> </button> <button class="btn-publish-icon" onclick="saveProfile()" title="Enregistrer" aria-label="Enregistrer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> </button> <?php endif; ?> </div> </header> <div class="content"> <?php if (!empty($pfBrouillon) && !$pfCreationLimitReached && $pfEditorMode) { $bpType = 'portfolio'; include resource_path('views/user/partials/brouillon-prive.php'); } ?> <?php if ($pfCreationLimitReached): ?>
 <div class="limit-hero">
   <div class="limit-hero-icon">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -903,7 +905,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
   <div class="limit-hero-body">
     <h2 class="limit-hero-title">Limite de portfolios atteinte</h2>
     <p class="limit-hero-text">
-      Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> autorise au maximum <strong><?= $nb_portfolios_max ?> portfolio<?= $nb_portfolios_max > 1 ? 's' : '' ?></strong>, et vous en avez déjà créé <strong><?= $nb_portfolios ?></strong>. C'est pour ça que vous ne trouvez pas le formulaire de création plus bas : il n'est pas caché, il est simplement verrouillé tant que vous êtes sur ce plan.
+      Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> et vos brouillons privés sont complets : vous avez déjà <strong><?= $nb_portfolios ?></strong> portfolios.
     </p>
     <p class="limit-hero-text limit-hero-sub">
       Vous pouvez toujours consulter et gérer vos portfolios existants ci-dessous. Pour en créer un nouveau, passez à un plan supérieur.
@@ -914,8 +916,8 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
 <?php endif; ?>
 <?php if ($pfIsReadOnly): ?> <div class="plan-alert" style="background:rgba(23,61,255,.08);border-color:rgba(23,61,255,.25);color:#1230d6;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span>Mode lecture seule — ce portfolio a été partagé avec vous, vous ne pouvez pas le modifier.</span> </div> <?php endif; ?> <?php if ($jours_restants !== null && $jours_restants <= 7 && $jours_restants > 0): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Votre abonnement <strong><?= htmlspecialchars($user_plan_name) ?></strong> expire dans
  <strong><?= $jours_restants ?> jour<?= $jours_restants > 1 ? 's' : '' ?></strong>.
- <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Renouveler maintenant →</a> </div> <?php endif; ?> <?php if ($portfolioId > 0 && $nb_portfolios_max > 0 && $nb_portfolios >= $nb_portfolios_max): ?> <div class="plan-alert" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2);color:#7f1d1d;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#dc2626;flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Vous avez atteint la limite de <strong><?= $nb_portfolios_max ?> portfolio<?= $nb_portfolios_max > 1 ? 's' : '' ?></strong> pour votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>. Vous pouvez continuer à modifier ce portfolio, mais vous ne pourrez pas en créer de nouveau tant que vous n'aurez pas mis à niveau votre plan.
- <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:#dc2626">Améliorez votre abonnement pour en créer davantage →</a> </span> </div> <?php elseif ($nb_portfolios_max > 0 && ($nb_portfolios_max - $nb_portfolios) <= 1 && !$pfCreationLimitReached): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Attention : il vous reste <strong><?= $nb_portfolios_max - $nb_portfolios ?> portfolio<?= ($nb_portfolios_max - $nb_portfolios) > 1 ? 's' : '' ?> à créer</strong> sur votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>.
+ <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Renouveler maintenant →</a> </div> <?php endif; ?> <?php if (empty($pfBrouillon) && $portfolioId > 0 && $nb_portfolios_max > 0 && $nb_portfolios >= $nb_portfolios_max): ?> <div class="plan-alert" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2);color:#7f1d1d;"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#dc2626;flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Vous avez atteint la limite de <strong><?= $nb_portfolios_max ?> portfolio<?= $nb_portfolios_max > 1 ? 's' : '' ?></strong> pour votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>. Vous pouvez continuer à modifier ce portfolio, et en préparer d’autres en brouillon privé.
+ <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:#dc2626">Améliorez votre abonnement pour en créer davantage →</a> </span> </div> <?php elseif (empty($pfBrouillon) && $nb_portfolios_max > 0 && ($nb_portfolios_max - $nb_portfolios) <= 1 && !$pfCreationLimitReached): ?> <div class="plan-alert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Attention : il vous reste <strong><?= $nb_portfolios_max - $nb_portfolios ?> portfolio<?= ($nb_portfolios_max - $nb_portfolios) > 1 ? 's' : '' ?> à créer</strong> sur votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong>.
  <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Améliorez votre abonnement →</a> </span> </div> <?php endif; ?> <div id="pfModifAlertZone" data-live="pfLimitZone"><?php if ($portfolioId > 0 && $modif_limit_reached_pf): ?>
 <div class="limit-hero">
   <div class="limit-hero-icon">
@@ -950,7 +952,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
  </span> </div> <?php endif; ?> </div> <!-- MES PORTFOLIOS — liste comme « Mes CV » (D-051) : resources/views/user/partials/portfolio-list.php, public/css/cv-list.css, public/js/portfolio-list.js -->
 <?php if (! $pfEditorMode) { include resource_path('views/user/partials/portfolio-list.php'); } ?>
 
-<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(23,61,255,.35);background:rgba(23,61,255,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#173dff;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#173dff;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div class="ph-fix"> <div class="ph-tabs" style="display:flex;margin-bottom:16px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
+<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(23,61,255,.35);background:rgba(23,61,255,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:var(--accent-texte, #173dff);"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:var(--accent-texte, #173dff);"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div class="ph-fix"> <div class="ph-tabs" style="display:flex;margin-bottom:16px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
  </button> <button type="button" class="btn-ai-tab" id="tab-btn-text" onclick="switchAiTab('text')"> Coller du texte
  </button> </div> </div> <!-- Onglet fichier --> <div id="ai-tab-file"> <div id="ai-drop-zone" style="border:2px dashed rgba(23,61,255,.4);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(23,61,255,.03);"
  onclick="document.getElementById('ai-file-input').click()"
@@ -974,7 +976,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
 html[data-theme="dark"] .pfp-box{background:#23233a}
 </style> <!-- INFOS PERSONNELLES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Informations personnelles
  </div> <div class="section-block-sub">Nom complet, titre, localisation</div> <div class="form-row"> <div class="form-group"> <label class="form-label">Prénom(s) <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: Malick" id="inp-firstname" value="<?= $pfPrenom ?>" oninput="autoGenerateSlug();updatePreview()"> </div> <div class="form-group"> <label class="form-label">Nom <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: CHECK" id="inp-lastname" value="<?= $pfNom ?>" oninput="autoGenerateSlug();updatePreview()"> </div> </div> <div class="form-group"> <label class="form-label">Titre / Poste <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: Coach Sportif · Développeur Web · E-commerçant · Consultant" id="inp-title" value="<?= $pfTitre ?>" oninput="updatePreview()"> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Localisation</label> <input type="text" class="form-input" placeholder="Ex: Cotonou, Bénin" id="inp-location" value="<?= $pfLocalisation ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label">Adresse de votre site <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: malickcheck" id="inp-slug" value="<?= $pfSlug ?>" oninput="sanitizeSlug(this);updatePreview()"
- <?= $portfolioId > 0 ? 'style="background:#f4f3ff;color:var(--primary);font-weight:600"' : '' ?>> <div class="pff-aide" style="word-break:break-all">Votre lien : <strong id="slugPreviewUrl" style="color:var(--primary)"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<?= $pfSlug ?: 'votreSlug' ?></strong> </div> <div id="slugAvailability" style="font-size:.7rem;margin-top:5px;font-weight:600;display:none;align-items:center;gap:5px"></div> </div> </div> <div class="form-group"> <label class="form-label">Biographie <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(max 300 car.)</span></label> <textarea class="form-textarea" id="inp-bio" placeholder="Décrivez votre parcours..." maxlength="300" oninput="updateBioCounter();updatePreview()"><?= $pfBio ?></textarea> <div class="char-counter"><span id="bioCounter"><?= strlen($pfBio) ?></span>/300</div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Réalisations / Projets</label> <input type="number" class="form-input" placeholder="5" id="inp-projects" value="<?= $pfNbProjets ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label"> Clients / Participants satisfaits</label> <input type="number" class="form-input" placeholder="20" id="inp-clients" value="<?= $pfNbClients ?>" oninput="updatePreview()"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Années d'expérience</label> <input type="number" class="form-input" placeholder="3" id="inp-years" value="<?= $pfNbAnnees ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label">Une mention de votre choix</label> <input type="text" class="form-input" placeholder="Ex: 24h/7j disponible, 100% en ligne, Certifié RNCP…" id="inp-custom" value="<?= $pfStatCustom ?>" oninput="updatePreview()"> </div> </div> <div class="panel-divider"></div> <!-- COMPÉTENCES & LANGUES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg> Ce que vous savez faire &amp; Langues
+ <?= $portfolioId > 0 ? 'style="background:#f4f3ff;color:var(--primary);font-weight:600"' : '' ?>> <div class="pff-aide" style="word-break:break-all">Votre lien : <strong id="slugPreviewUrl" style="color:var(--accent-texte, var(--primary))"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<?= $pfSlug ?: 'votreSlug' ?></strong> </div> <div id="slugAvailability" style="font-size:.7rem;margin-top:5px;font-weight:600;display:none;align-items:center;gap:5px"></div> </div> </div> <div class="form-group"> <label class="form-label">Biographie <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(max 300 car.)</span></label> <textarea class="form-textarea" id="inp-bio" placeholder="Décrivez votre parcours..." maxlength="300" oninput="updateBioCounter();updatePreview()"><?= $pfBio ?></textarea> <div class="char-counter"><span id="bioCounter"><?= strlen($pfBio) ?></span>/300</div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Réalisations / Projets</label> <input type="number" class="form-input" placeholder="5" id="inp-projects" value="<?= $pfNbProjets ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label"> Clients / Participants satisfaits</label> <input type="number" class="form-input" placeholder="20" id="inp-clients" value="<?= $pfNbClients ?>" oninput="updatePreview()"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Années d'expérience</label> <input type="number" class="form-input" placeholder="3" id="inp-years" value="<?= $pfNbAnnees ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label">Une mention de votre choix</label> <input type="text" class="form-input" placeholder="Ex: 24h/7j disponible, 100% en ligne, Certifié RNCP…" id="inp-custom" value="<?= $pfStatCustom ?>" oninput="updatePreview()"> </div> </div> <div class="panel-divider"></div> <!-- COMPÉTENCES & LANGUES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg> Ce que vous savez faire &amp; Langues
  </div> <div class="section-block-sub">Ajoutez vos compétences et les langues que vous parlez, avec votre niveau de maîtrise pour chacune.</div> <div class="form-group"><label class="form-label">Vos compétences &amp; savoir-faire <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ex : coaching, vente en ligne, développement web, design, comptabilité…</span></label> <div class="dynamic-section" id="competenceSect"></div> <p class="dyn-sort-hint" id="competenceSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" type="button" onclick="addDynItem('competence')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une compétence</button> </div> <div class="form-group"><label class="form-label">Langues parlées <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ex : Français, Anglais, Fon…</span></label> <div class="dynamic-section" id="langueSect"></div> <p class="dyn-sort-hint" id="langueSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" type="button" onclick="addDynItem('langue')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une langue</button> </div> <div class="panel-divider"></div> <!-- CONTACT --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Coordonnées de contact
  </div> <div class="section-block-sub">Ces liens seront cliquables sur votre portfolio</div> <div class="form-row"> <div class="form-group"> <label class="form-label">Email <span class="req">*</span></label> <div class="input-group"> <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> <input type="email" class="form-input" placeholder="Ex: votre.nom@gmail.com" id="inp-email" value="<?= $pfEmail ?>" oninput="updatePreview()"> </div> <div class="pff-aide">Cette adresse s'ouvrira automatiquement dans la messagerie du visiteur qui clique dessus.</div> </div> <div class="form-group"> <label class="form-label">Numéro WhatsApp</label> <div class="input-group"> <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg> <input type="tel" class="form-input" placeholder="Ex: +229 97 12 34 56" id="inp-whatsapp" value="<?= $pfWhatsapp ?>" oninput="updatePreview()"> </div> <div class="pff-aide">Toujours avec l'indicatif du pays (ex: <strong>+229</strong> pour le Bénin), sinon le bouton WhatsApp ne pourra pas s'ouvrir correctement.</div> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Téléphone (appel)</label> <div class="input-group"> <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg> <input type="tel" class="form-input" placeholder="Ex: +229 97 12 34 56" id="inp-phone" value="<?= $pfTelephone ?>" oninput="updatePreview()"> </div> <div class="pff-aide">Avec l'indicatif du pays (ex: <strong>+229</strong>) pour que le bouton d'appel fonctionne sur mobile.</div> </div> <div class="form-group"> <label class="form-label">Facebook</label> <div class="input-group"> <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg> <input type="text" class="form-input" placeholder="Ex: https://facebook.com/votre.nom" id="inp-facebook" value="<?= $pfFacebook ?>" oninput="updatePreview()"> </div> <div class="pff-aide">Collez le lien complet de votre profil (ex: https://facebook.com/votre.nom).</div> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Instagram</label> <div class="input-group"> <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> <input type="text" class="form-input" placeholder="Ex: https://instagram.com/votre_compte" id="inp-instagram" value="<?= $pfInstagram ?>" oninput="updatePreview()"> </div> <div class="pff-aide">Lien complet de votre profil (ex: https://instagram.com/votre_compte), ou à défaut votre identifiant seul (ex: votre_compte).</div> </div> <div class="form-group"> <label class="form-label">LinkedIn</label> <div class="input-group"> <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> <input type="text" class="form-input" placeholder="Ex: https://linkedin.com/in/votre-nom" id="inp-linkedin" value="<?= $pfLinkedin ?>" oninput="updatePreview()"> </div> <div class="pff-aide">Lien complet de votre profil (ex: https://linkedin.com/in/votre-nom).</div> </div> </div> <div class="panel-divider"></div> <!-- POURQUOI ME CHOISIR --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Pourquoi me choisir ?
  </div> <div class="section-block-sub">Ce qui vous distingue — vos points forts, votre façon de travailler, votre engagement. Ex : <em>"Je livre en 48h"</em>, <em>"Je reste disponible après la vente"</em>…</div> <div class="dynamic-section" id="whySect"></div> <p class="dyn-sort-hint" id="whySect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" onclick="addDynItem('why')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un point fort</button> <div class="panel-divider"></div> <!-- FORMATION --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Votre parcours scolaire / académique
@@ -1019,7 +1021,7 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
    </div>
    <div style="flex:1;min-width:200px;">
      <div style="font-weight:600;font-size:.9rem;color:var(--text);margin-bottom:3px;">Témoignages clients & FAQ</div>
-     <div style="font-size:.78rem;color:var(--text-3);line-height:1.5;">Ces sections sont réservées au plan <strong style="color:#173dff"><?= htmlspecialchars($premium_plan_nom) ?></strong>. Passez à ce plan pour ajouter des avis clients et une FAQ à votre portfolio.</div>
+     <div style="font-size:.78rem;color:var(--text-3);line-height:1.5;">Ces sections sont réservées au plan <strong style="color:var(--accent-texte, #173dff)"><?= htmlspecialchars($premium_plan_nom) ?></strong>. Passez à ce plan pour ajouter des avis clients et une FAQ à votre portfolio.</div>
    </div>
    <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="display:inline-flex;align-items:center;gap:6px;background:#173dff;color:#fff;padding:9px 18px;border-radius:50px;font-size:.78rem;font-weight:600;text-decoration:none;flex-shrink:0;">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -1030,9 +1032,9 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
 <?php endif; ?>
 
 <!-- MODÈLE DE PORTFOLIO --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Choisir un modèle de portfolio
- </div> <div class="section-block-sub"> Les modèles <strong style="color:var(--primary)">disponibles</strong> pour votre plan <strong style="color:var(--primary)"><?= htmlspecialchars($user_plan_name) ?></strong> (<?= $user_plan_prix > 0 ? number_format($user_plan_prix, 0, ',', ' ') . ' FCFA' : 'Gratuit' ?>) sont accessibles directement.
+ </div> <div class="section-block-sub"> Les modèles <strong style="color:var(--accent-texte, var(--primary))">disponibles</strong> pour votre plan <strong style="color:var(--accent-texte, var(--primary))"><?= htmlspecialchars($user_plan_name) ?></strong> (<?= $user_plan_prix > 0 ? number_format($user_plan_prix, 0, ',', ' ') . ' FCFA' : 'Gratuit' ?>) sont accessibles directement.
  Les modèles nécessitant un abonnement plus cher sont verrouillés.
- </div> <?php if ($pfIsPublished && $user_plan_prix == 0): ?> <!-- Alerte visible uniquement pour plan gratuit avec portfolio déjà publié --> <div class="template-change-alert" id="templateChangeAlert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Votre portfolio est déjà publié. Changer de modèle nécessitera un <strong>nouveau paiement</strong> pour republier.</span> </div> <?php endif; ?> <input type="hidden" id="selectedTemplateId" value="<?= $pfTemplateId ?>"> <!-- Personnalisation (D-065) : champ texte masqué pour être suivi par l'aperçu, l'enregistrement et « Annuler » --> <input type="text" id="pfDesign" hidden aria-hidden="true" tabindex="-1" autocomplete="off" value="<?= htmlspecialchars((string) \App\Support\Portfolio\PortfolioDesign::encode($portfolio['design_config'] ?? null)) ?>"> <!-- Template d'origine (pour détecter les changements) --> <input type="hidden" id="originalTemplateId" value="<?= $pfCurrentTemplateId ?>"> <?php if (empty($templates)): ?> <div class="tpl-empty"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <p>Aucun modèle disponible pour le moment.</p> <p style="margin-top:6px;font-size:.75rem"><a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:var(--primary);font-weight:600">Améliorez votre abonnement</a> pour accéder aux modèles.</p> </div> <?php else: ?> <div class="template-row" id="templateGrid"> <?php foreach ($templates as $idx => $tpl):
+ </div> <?php if ($pfIsPublished && $user_plan_prix == 0): ?> <!-- Alerte visible uniquement pour plan gratuit avec portfolio déjà publié --> <div class="template-change-alert" id="templateChangeAlert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Votre portfolio est déjà publié. Changer de modèle nécessitera un <strong>nouveau paiement</strong> pour republier.</span> </div> <?php endif; ?> <input type="hidden" id="selectedTemplateId" value="<?= $pfTemplateId ?>"> <!-- Personnalisation (D-065) : champ texte masqué pour être suivi par l'aperçu, l'enregistrement et « Annuler » --> <input type="text" id="pfDesign" hidden aria-hidden="true" tabindex="-1" autocomplete="off" value="<?= htmlspecialchars((string) \App\Support\Portfolio\PortfolioDesign::encode($portfolio['design_config'] ?? null)) ?>"> <!-- Template d'origine (pour détecter les changements) --> <input type="hidden" id="originalTemplateId" value="<?= $pfCurrentTemplateId ?>"> <?php if (empty($templates)): ?> <div class="tpl-empty"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <p>Aucun modèle disponible pour le moment.</p> <p style="margin-top:6px;font-size:.75rem"><a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:var(--accent-texte, var(--primary));font-weight:600">Améliorez votre abonnement</a> pour accéder aux modèles.</p> </div> <?php else: ?> <div class="template-row" id="templateGrid"> <?php foreach ($templates as $idx => $tpl):
  $tplFilePath = resource_path('views/portfolio/templates/' . pathinfo((string) $tpl['file_path'], PATHINFO_FILENAME) . '.php');
  $palette = extractTemplateColors($tplFilePath);
  $slug_tpl = extractSlug($tpl['file_path']);
@@ -1091,7 +1093,7 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  <iframe class="inline-preview-frame" id="inlinePreviewFrame" src="" title="Aperçu"></iframe>
 </div>
 <!-- MODAL TEMPLATE -->
-<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#173dff;font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
+<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:var(--accent-texte, #173dff);font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
 </div> <!-- MODAL UPGRADE TEMPLATE -->
 <div class="upgrade-tpl-overlay" id="upgradeTplModal" role="dialog" aria-modal="true"> <div class="upgrade-tpl-modal"> <div class="upgrade-tpl-icon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> </div> <div class="upgrade-tpl-title">Modèle non disponible </div> <div class="upgrade-tpl-sub"> Le modèle <strong id="upgradeTplName">sélectionné</strong> n'est pas inclus dans votre abonnement actuel.<br> Pour l'utiliser, passez à un abonnement dont le prix est supérieur ou égal au prix requis.
  </div> <div class="upgrade-tpl-plan-name"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Plan requis : <strong id="upgradeTplPlanName">Premium</strong> </div> <div class="upgrade-tpl-actions"> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="btn-upgrade-now"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Améliorer mon abonnement
@@ -1183,8 +1185,6 @@ const PUBLIC_BASE_URL_JS = '<?= addslashes($publicBaseUrl) ?>';
 // (jamais figée : si le domaine change, ce code n'a pas besoin d'être touché).
 const SITE_BASE_URL = window.location.origin + BASE_PATH;
 const USER_PLAN_PRIX = <?= (float)$user_plan_prix ?>;
-const NB_PORTFOLIOS_MAX = <?= (int)$nb_portfolios_max ?>;
-const NB_PORTFOLIOS_CURRENT = <?= (int)$nb_portfolios ?>;
 const NB_TENTATIVES_MAX = <?= (int)$nb_tentatives_modification ?>;
 let NB_MODIFS_RESTANTES = <?= (int)$modifs_restantes_pf ?>;
 let MODIF_LIMIT_REACHED = <?= $modif_limit_reached_pf ? 'true' : 'false' ?>;
@@ -1530,7 +1530,6 @@ function retirerPhoto(){
  photoDataUrl = null; PF_REMOVE_PHOTO = true;
  document.getElementById('photoPreview').innerHTML = '';
  document.getElementById('photoInput').value = '';
- const av = document.getElementById('sidebarAvatar'); if(av) av.textContent = '';
  calcCompletion(); updatePreview();
 }
 function handlePhotoUpload(input){
@@ -1540,8 +1539,8 @@ function handlePhotoUpload(input){
  reader.onload = e => {
  photoDataUrl = e.target.result;
  PF_REMOVE_PHOTO = false;
- document.getElementById('sidebarAvatar').innerHTML = `<img src="${photoDataUrl}" alt="">`;
- document.getElementById('photoPreview').innerHTML = `<img src="${photoDataUrl}" alt="">`;
+ const apercuPhoto = document.getElementById('photoPreview');
+ if (apercuPhoto) { const im = document.createElement('img'); im.src = photoDataUrl; im.alt = ''; apercuPhoto.replaceChildren(im); }
  calcCompletion();
  updatePreview();
  };
@@ -1554,172 +1553,28 @@ function updateBioCounter(){ document.getElementById('bioCounter').textContent =
 function v(id){ return (document.getElementById(id)||{}).value||''; }
 function el(id){ return document.getElementById(id); }
 
-// Thème du template actuellement sélectionné (mémorisé pour réapplication en temps réel)
-let currentTplTheme = null;
 
+// L'aperçu est le vrai portfolio (public/js/portfolio-editor-studio.js) ; ici : adresse affichée et progression seulement.
 function updatePreview(){
- const fn=v('inp-firstname'),ln=v('inp-lastname'),title=v('inp-title');
  const slug=v('inp-slug')||'votreSlug';
- const fullname=(fn+' '+ln).trim()||'Votre nom complet';
- const bio=v('inp-bio')||'';
- const location=v('inp-location')||'';
- const email=v('inp-email')||'';
- const whatsapp=v('inp-whatsapp')||'';
- const phone=v('inp-phone')||'';
- const nbProj=v('inp-projects')||'';
- const nbClients=v('inp-clients')||'';
- const nbAnnees=v('inp-years')||'';
- const statCustom=v('inp-custom')||'';
-
- // URL bar
  const slugUrl=el('slugPreviewUrl'); if(slugUrl) slugUrl.textContent=SITE_BASE_URL+'/portfolio/'+slug;
- const slugBar=el('prev-slug-bar'); if(slugBar) slugBar.textContent=slug;
  calcCompletion();
-
- const tplId=el('selectedTemplateId')?.value||'';
- const noTpl=el('previewNoTpl');
- const liveCard=el('prevLiveCard');
- if(!liveCard) return;
-
- // Masquer/afficher la carte live
- if(!tplId||tplId==='0'){
- if(noTpl) noTpl.style.display='flex';
- liveCard.style.display='none';
- return;
- }
- if(noTpl) noTpl.style.display='none';
- liveCard.style.display='block';
-
- // Réappliquer le thème du template actif sur la preview card 
- // (indispensable : updatePreview() est appelée à chaque frappe,
- // il faut que les couleurs du template soient toujours en phase)
- if(currentTplTheme){
- _applyThemeToCard(liveCard, currentTplTheme);
- } else {
- // Fallback : lire le thème depuis le bouton .selected dans la grille
- const selBtn = document.querySelector('.template-item.selected');
- if(selBtn && selBtn.dataset.tpl){
- try{
- const d = JSON.parse(selBtn.dataset.tpl);
- currentTplTheme = d;
- _applyThemeToCard(liveCard, d);
- }catch(e){}
- }
- }
-
- // Avatar 
- const photoImg=document.querySelector('#photoPreview img');
- const photoSrc=photoDataUrl||(photoImg?photoImg.src:null);
- const prevAvatar=el('prevAvatar');
- if(prevAvatar){
- if(photoSrc){prevAvatar.innerHTML=`<img src="${photoSrc}" alt="">`;}
- else{const i1=fn?fn[0].toUpperCase():'';const i2=ln?ln[0].toUpperCase():'';prevAvatar.textContent=(i1+i2)||'U';}
- }
-
- // Nom & Titre 
- const prevName=el('prevName'); if(prevName) prevName.textContent=fullname;
- const prevTitleEl=el('prevTitleEl'); if(prevTitleEl) prevTitleEl.textContent=title||'Votre titre / poste';
-
- // Localisation 
- const prevLoc=el('prevLocation');
- if(prevLoc){if(location){prevLoc.textContent=' '+location;prevLoc.style.display='block';}else prevLoc.style.display='none';}
-
- // Tags compétences dans le hero (5 max) 
- const prevHeroSkills=el('prevHeroSkills');
- if(prevHeroSkills) prevHeroSkills.innerHTML=collectDynSection('competence').filter(x=>x.type!=='titre').slice(0,5).map(s=>`<span class="prev-tag">${s.nom}</span>`).join('');
-
- // Bio 
- const prevBioWrap=el('prevBioWrap'), prevBio=el('prevBio');
- if(prevBioWrap&&prevBio){
- if(bio){prevBio.textContent=bio.substring(0,220)+(bio.length>220?'…':'');prevBioWrap.style.display='block';}
- else prevBioWrap.style.display='none';
- }
-
- // Stats 
- const hasStats=nbProj||nbClients||nbAnnees||statCustom;
- const prevStats=el('prevStats'); if(prevStats) prevStats.style.display=hasStats?'flex':'none';
- if(el('prevStatProj')) el('prevStatProj').textContent=nbProj||'—';
- if(el('prevStatClients')) el('prevStatClients').textContent=nbClients||'—';
- if(el('prevStatAnnees')) el('prevStatAnnees').textContent=nbAnnees||'—';
- const scw=el('prevStatCustomWrap'),scl=el('prevStatCustomLbl');
- if(scw&&scl){if(statCustom){scl.textContent=statCustom.substring(0,18);scw.style.display='block';}else scw.style.display='none';}
-
- // Contact 
- const prevContactWrap=el('prevContactWrap'), prevContactRow=el('prevContactRow');
- if(prevContactWrap&&prevContactRow){
- const contacts=[];
- const icEmail=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`;
- const icWa=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>`;
- const icPh=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>`;
- if(email) contacts.push(`<span class="prev-contact-item">${icEmail}${email}</span>`);
- if(whatsapp) contacts.push(`<span class="prev-contact-item">${icWa}${whatsapp}</span>`);
- if(phone) contacts.push(`<span class="prev-contact-item">${icPh}${phone}</span>`);
- prevContactRow.innerHTML=contacts.join('');
- prevContactWrap.style.display=contacts.length?'block':'none';
- }
-
- // Compétences 
- const prevSkillsWrap=el('prevSkillsWrap'), prevSkillsPills=el('prevSkillsPills');
- const _compList = collectDynSection('competence').filter(x=>x.type!=='titre');
- if(prevSkillsWrap&&prevSkillsPills){
- if(_compList.length){prevSkillsPills.innerHTML=_compList.map(s=>`<span class="prev-skill-pill">${s.nom}</span>`).join('');prevSkillsWrap.style.display='block';}
- else prevSkillsWrap.style.display='none';
- }
-
- // Langues 
- const prevLangsWrap=el('prevLangsWrap'), prevLangsPills=el('prevLangsPills');
- const _langList = collectDynSection('langue').filter(x=>x.type!=='titre');
- if(prevLangsWrap&&prevLangsPills){
- if(_langList.length){prevLangsPills.innerHTML=_langList.map(s=>`<span class="prev-skill-pill" style="background:rgba(79,172,254,.1);color:#4facfe;border-color:rgba(79,172,254,.2)">${s.nom}</span>`).join('');prevLangsWrap.style.display='block';}
- else prevLangsWrap.style.display='none';
- }
-
- // Les sections dynamiques (why/formation/experience/projet/service) sont gérées par renderDynPreview()
-
- // Réappliquer les couleurs inline sur tous les éléments recréés 
- // (nécessaire car innerHTML recrée les nœuds DOM à chaque frappe)
- if(currentTplTheme){
- const lc = el('prevLiveCard');
- if(lc){
- lc.querySelectorAll('.prev-section-label').forEach(e=>{e.style.color=currentTplTheme.primary;});
- lc.querySelectorAll('.prev-stat-val').forEach(e=>{e.style.color=currentTplTheme.primary;});
- lc.querySelectorAll('.prev-stat-item').forEach(e=>{e.style.background=currentTplTheme.pillBg;});
- lc.querySelectorAll('.prev-skill-pill').forEach(e=>{
- e.style.background=currentTplTheme.pillBg;
- e.style.color=currentTplTheme.primary;
- e.style.borderColor=currentTplTheme.pillBg;
- });
- lc.querySelectorAll('.prev-contact-item').forEach(e=>{e.style.color=currentTplTheme.primary;});
- lc.querySelectorAll('.prev-contact-item svg').forEach(e=>{e.style.color=currentTplTheme.primary;});
- lc.querySelectorAll('.prev-dyn-item').forEach(e=>{e.style.background=currentTplTheme.pillBg;});
- lc.querySelectorAll('.prev-dyn-title').forEach(e=>{e.style.color=currentTplTheme.primary;});
- }
- }
 }
 
 // SECTIONS DYNAMIQUES
 const dynCounters = {why:0,formation:0,experience:0,projet:0,service:0,formationPropo:0,temoignage:0,faq:0,competence:0,langue:0};
 const sectMapping = {why:'whySect',formation:'formationSect',experience:'experienceSect',projet:'projetSect',service:'serviceSect',formationPropo:'formationPropoSect',temoignage:'temoignageSect',faq:'faqSect',competence:'competenceSect',langue:'langueSect'};
-const prevMapping = {
- why:{container:'prev-why',label:'prevWhyLabel'},formation:{container:'prev-formation',label:'prevFormLabel'},
- experience:{container:'prev-experience',label:'prevExpLabel'},projet:{container:'prev-projets',label:'prevProjLabel'},
- service:{container:'prev-services',label:'prevSrvLabel'},
- formationPropo:{container:'prev-formations-propo',label:'prevFormPropoLabel'},
- temoignage:{container:'prev-temoignages',label:'prevTemoLabel'},
- faq:{container:'prev-faq',label:'prevFaqLabel'}
-};
-
 const dynConfig = {
- why:{label:'Point fort',fields:()=>`<div class="form-group"><label class="form-label">Titre du point fort <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Livraison rapide, Disponible 7j/7, Résultats garantis…" oninput="renderDynPreview('why')"></div><div class="form-group"><label class="form-label">Explication <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— facultatif, mais recommandé</span></label><textarea class="form-textarea" style="min-height:60px" placeholder="Décrivez en quelques mots ce que ça veut dire pour le client…" oninput="renderDynPreview('why')"></textarea></div>`,previewRender:(item)=>{const title=item.querySelector('input')?.value||'';const desc=item.querySelector('textarea')?.value||'';if(!title)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title"> ${title}</div>${desc?`<div class="prev-dyn-sub">${desc}</div>`:''}</div>`;}},
- formation:{label:'Formation',fields:(idx)=>`<div class="form-row"><div class="form-group"><label class="form-label">Filière <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Développement Web" oninput="renderDynPreview('formation')"></div><div class="form-group"><label class="form-label">École / Université</label><input type="text" class="form-input" placeholder="Ex: UNSTIM" oninput="renderDynPreview('formation')"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Année académique</label><input type="text" class="form-input" placeholder="Ex: 2020–2023" oninput="renderDynPreview('formation')"></div><div class="form-group"><label class="form-label">Diplôme obtenu</label><input type="text" class="form-input" placeholder="Ex: Licence, BTS..." oninput="renderDynPreview('formation')"></div></div><div class="form-group"><label class="form-label">Image du diplôme</label><label class="media-upload-zone" for="diplome-img-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Ajouter une image du diplôme</div><div class="media-preview-grid" id="diplome-preview-${idx}"></div><input type="file" id="diplome-img-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'diplome-preview-${idx}','formation')"></label></div>`,previewRender:(item)=>{const inputs=item.querySelectorAll('input[type=text]');const filiere=inputs[0]?.value||'',ecole=inputs[1]?.value||'',annee=inputs[2]?.value||'',diplome=inputs[3]?.value||'';if(!filiere)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${filiere}</div><div class="prev-dyn-sub">${[ecole,annee,diplome].filter(Boolean).join(' · ')}</div></div>`;}},
- experience:{label:'Expérience',fields:(idx)=>`<div class="form-group"><label class="form-label">Lieu / Entreprise <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Agence XYZ" oninput="renderDynPreview('experience')"></div><div class="form-row"><div class="form-group"><label class="form-label">Date de début</label><input type="date" class="form-input date-debut" onchange="calcDuree(this);renderDynPreview('experience')"></div><div class="form-group"><label class="form-label">Date de fin</label><input type="date" class="form-input date-fin" onchange="calcDuree(this);renderDynPreview('experience')"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Durée <span style="color:var(--text-3);font-size:.7rem">(auto)</span></label><input type="text" class="form-input duree-field" placeholder="Calculée auto" readonly style="background:#f4f3ff;color:var(--primary);font-weight:600"></div><div class="form-group"><label class="form-label">Attestation obtenue</label><select class="form-select attest-select" onchange="toggleAttestUpload(this,'exp-attest-${idx}');renderDynPreview('experience')"><option value="">— Sélectionner —</option><option value="Oui">Oui</option><option value="Non">Non</option><option value="En attente">En attente</option></select></div></div><div id="exp-attest-${idx}" style="display:none"><label class="form-label">Joindre l'attestation</label><label class="media-upload-zone" for="attest-file-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Ajouter une image de l'attestation</div><div class="media-preview-grid" id="attest-preview-${idx}"></div><input type="file" id="attest-file-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'attest-preview-${idx}','experience')"></label></div>`,previewRender:(item)=>{const lieu=item.querySelector('input[type=text]')?.value||'';const duree=item.querySelector('.duree-field')?.value||'';const attest=item.querySelector('.attest-select')?.value||'';if(!lieu)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${lieu}</div><div class="prev-dyn-sub">${[duree,attest?'Attestation: '+attest:''].filter(Boolean).join(' · ')}</div></div>`;}},
- projet:{label:'Réalisation',fields:(idx)=>`<div class="form-group"><label class="form-label">Intitulé de la réalisation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Site e-commerce, Séance coaching, Vente record, Chantier livré..." oninput="renderDynPreview('projet')"></div><div class="form-group"><label class="form-label">Description / Résultats obtenus</label><textarea class="form-textarea" style="min-height:60px" placeholder="Ex: Détails, résultats, technologies utilisées, impact obtenu..." oninput="renderDynPreview('projet')"></textarea></div><div class="form-group"><label class="form-label"> Visuels / Photos de la réalisation <span class="req">*</span></label><label class="media-upload-zone" for="proj-photos-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Ajouter des photos</div><div class="media-upload-sub">JPG, PNG, WebP · ${USER_PLAN_PRIX>0?'Plusieurs fichiers acceptés':'Max 2 photos avec votre plan actuel'}</div><input type="file" id="proj-photos-${idx}" accept="image/*" multiple style="display:none" onchange="handleMediaUpload(this,'proj-photos-preview-${idx}','projet')"></label><div class="media-preview-grid" id="proj-photos-preview-${idx}"></div></div><div id="proj-video-player-${idx}"></div><div class="form-group" id="proj-video-link-wrap-${idx}"><label class="form-label">Lien vidéo <span style="">— YouTube, Facebook, Instagram, Google Drive ou Vimeo</span></label><input type="url" class="form-input proj-video-link" placeholder="https://youtube.com/..."></div><div class="form-group"><label class="form-label">Lien en ligne <span style="">— boutique, site, profil, fiche…</span></label><input type="url" class="form-input proj-lien-projet" placeholder="https://..."></div>`,previewRender:(item)=>{const title=item.querySelector('input[type=text]')?.value||'';const desc=item.querySelector('textarea')?.value||'';const grid=item.querySelector('[id^="proj-photos-preview-"]');const imgs=[...(grid?.querySelectorAll('.media-thumb img')||[])];const videoLink=item.querySelector('.proj-video-link')?.value||'';const vpWrap=item.querySelector('.video-player-wrap');const hasVideo=!!(videoLink||(vpWrap&&(vpWrap.dataset.videoPath||vpWrap.querySelector('video')?.src)));if(!title)return'';let mHtml='';if(imgs.length>0)mHtml=`<div class="prev-media-row">${imgs.slice(0,4).map(img=>`<img class="prev-media-thumb" src="${img.src}" alt="">`).join('')}</div>`;const vidBadge=hasVideo?`<span style="display:inline-flex;align-items:center;gap:3px;font-size:.62rem;font-weight:600;color:#173dff;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:100px;padding:2px 8px;margin-left:6px;">▶ Vidéo</span>`:'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${title}${vidBadge}</div>${desc?`<div class="prev-dyn-sub">${desc.substring(0,70)}${desc.length>70?'...':''}</div>`:''}${mHtml}</div>`;}},
- service:{label:'Service',fields:()=>`<div class="form-group"><label class="form-label">Nom du service <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Coaching individuel, Vente en ligne, Audit SEO, Développement web, Prestation traiteur…" oninput="renderDynPreview('service')"></div><div class="form-group"><label class="form-label">Description <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ce que le client reçoit concrètement</span></label><textarea class="form-textarea" style="min-height:60px" placeholder="Décrivez la prestation, le programme, le produit ou la mission, et à qui elle s'adresse…" oninput="renderDynPreview('service')"></textarea></div>`,previewRender:(item)=>{const title=item.querySelector('input')?.value||'';const desc=item.querySelector('textarea')?.value||'';if(!title)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${title}</div>${desc?`<div class="prev-dyn-sub">${desc.substring(0,70)}${desc.length>70?'...':''}</div>`:''}</div>`;}},
- formationPropo:{label:'Offre / Formation',fields:(idx)=>`<div class="form-group"><label class="form-label">Titre de l'offre ou formation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Robe sur mesure, Formation couture, Comptabilité PME…" oninput="renderDynPreview('formationPropo')"></div><div class="form-group"><label class="form-label">Photo ou affiche <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— JPG ou PNG recommandé</span></label><label class="media-upload-zone" for="fp-img-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Choisir une image</div><div class="media-upload-sub">Cliquez ici pour sélectionner une photo depuis votre appareil</div><input type="file" id="fp-img-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'fp-img-preview-${idx}','formationPropo')"></label><div class="media-preview-grid" id="fp-img-preview-${idx}"></div></div><div class="form-group"><label class="form-label">Description <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— détails, contenu, dimensions, avantages…</span></label><textarea class="form-textarea" style="min-height:70px" placeholder="Décrivez votre offre : ce que le client reçoit, les bénéfices, les détails importants…" oninput="renderDynPreview('formationPropo')"></textarea></div><div class="form-row"><div class="form-group"><label class="form-label">Prix <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— laissez vide si sur devis</span></label><input type="text" class="form-input" placeholder="Ex: 15 000 FCFA, À partir de 5 000…" oninput="renderDynPreview('formationPropo')"></div><div class="form-group"><label class="form-label">Lien pour commander / s'inscrire <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— facultatif</span></label><input type="url" class="form-input" placeholder="https://wa.me/votre-numero ou lien formulaire"></div></div>`,previewRender:(item)=>{const inputs=item.querySelectorAll('input[type=text]');const title=inputs[0]?.value||'';const prix=inputs[1]?.value||'';const grid=item.querySelector('[id^="fp-img-preview-"]');const img=grid?.querySelector('.media-thumb img');if(!title)return'';return`<div class="prev-dyn-item">${img?`<img class="prev-media-thumb" src="${img.src}" alt="" style="width:60px;height:40px;object-fit:cover;border-radius:4px;margin-bottom:6px;">`:''}<div class="prev-dyn-title">${title}</div>${prix?`<div class="prev-dyn-sub">${prix}</div>`:''}</div>`;} },
+ why:{label:'Point fort',fields:()=>`<div class="form-group"><label class="form-label">Titre du point fort <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Livraison rapide, Disponible 7j/7, Résultats garantis…"></div><div class="form-group"><label class="form-label">Explication <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— facultatif, mais recommandé</span></label><textarea class="form-textarea" style="min-height:60px" placeholder="Décrivez en quelques mots ce que ça veut dire pour le client…"></textarea></div>`},
+ formation:{label:'Formation',fields:(idx)=>`<div class="form-row"><div class="form-group"><label class="form-label">Filière <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Développement Web"></div><div class="form-group"><label class="form-label">École / Université</label><input type="text" class="form-input" placeholder="Ex: UNSTIM"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Année académique</label><input type="text" class="form-input" placeholder="Ex: 2020–2023"></div><div class="form-group"><label class="form-label">Diplôme obtenu</label><input type="text" class="form-input" placeholder="Ex: Licence, BTS..."></div></div><div class="form-group"><label class="form-label">Image du diplôme</label><label class="media-upload-zone" for="diplome-img-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Ajouter une image du diplôme</div><div class="media-preview-grid" id="diplome-preview-${idx}"></div><input type="file" id="diplome-img-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'diplome-preview-${idx}','formation')"></label></div>`},
+ experience:{label:'Expérience',fields:(idx)=>`<div class="form-group"><label class="form-label">Lieu / Entreprise <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Agence XYZ"></div><div class="form-row"><div class="form-group"><label class="form-label">Date de début</label><input type="date" class="form-input date-debut" onchange="calcDuree(this);"></div><div class="form-group"><label class="form-label">Date de fin</label><input type="date" class="form-input date-fin" onchange="calcDuree(this);"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Durée <span style="color:var(--text-3);font-size:.7rem">(auto)</span></label><input type="text" class="form-input duree-field" placeholder="Calculée auto" readonly style="background:#f4f3ff;color:var(--primary);font-weight:600"></div><div class="form-group"><label class="form-label">Attestation obtenue</label><select class="form-select attest-select" onchange="toggleAttestUpload(this,'exp-attest-${idx}');"><option value="">— Sélectionner —</option><option value="Oui">Oui</option><option value="Non">Non</option><option value="En attente">En attente</option></select></div></div><div id="exp-attest-${idx}" style="display:none"><label class="form-label">Joindre l'attestation</label><label class="media-upload-zone" for="attest-file-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Ajouter une image de l'attestation</div><div class="media-preview-grid" id="attest-preview-${idx}"></div><input type="file" id="attest-file-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'attest-preview-${idx}','experience')"></label></div>`},
+ projet:{label:'Réalisation',fields:(idx)=>`<div class="form-group"><label class="form-label">Intitulé de la réalisation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Site e-commerce, Séance coaching, Vente record, Chantier livré..."></div><div class="form-group"><label class="form-label">Description / Résultats obtenus</label><textarea class="form-textarea" style="min-height:60px" placeholder="Ex: Détails, résultats, technologies utilisées, impact obtenu..."></textarea></div><div class="form-group"><label class="form-label"> Visuels / Photos de la réalisation <span class="req">*</span></label><label class="media-upload-zone" for="proj-photos-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Ajouter des photos</div><div class="media-upload-sub">JPG, PNG, WebP · ${USER_PLAN_PRIX>0?'Plusieurs fichiers acceptés':'Max 2 photos avec votre plan actuel'}</div><input type="file" id="proj-photos-${idx}" accept="image/*" multiple style="display:none" onchange="handleMediaUpload(this,'proj-photos-preview-${idx}','projet')"></label><div class="media-preview-grid" id="proj-photos-preview-${idx}"></div></div><div id="proj-video-player-${idx}"></div><div class="form-group" id="proj-video-link-wrap-${idx}"><label class="form-label">Lien vidéo <span style="">— YouTube, Facebook, Instagram, Google Drive ou Vimeo</span></label><input type="url" class="form-input proj-video-link" placeholder="https://youtube.com/..."></div><div class="form-group"><label class="form-label">Lien en ligne <span style="">— boutique, site, profil, fiche…</span></label><input type="url" class="form-input proj-lien-projet" placeholder="https://..."></div>`},
+ service:{label:'Service',fields:()=>`<div class="form-group"><label class="form-label">Nom du service <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Coaching individuel, Vente en ligne, Audit SEO, Développement web, Prestation traiteur…"></div><div class="form-group"><label class="form-label">Description <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ce que le client reçoit concrètement</span></label><textarea class="form-textarea" style="min-height:60px" placeholder="Décrivez la prestation, le programme, le produit ou la mission, et à qui elle s'adresse…"></textarea></div>`},
+ formationPropo:{label:'Offre / Formation',fields:(idx)=>`<div class="form-group"><label class="form-label">Titre de l'offre ou formation <span class="req">*</span></label><input type="text" class="form-input" placeholder="Ex: Robe sur mesure, Formation couture, Comptabilité PME…"></div><div class="form-group"><label class="form-label">Photo ou affiche <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— JPG ou PNG recommandé</span></label><label class="media-upload-zone" for="fp-img-${idx}" style="display:block"><div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Choisir une image</div><div class="media-upload-sub">Cliquez ici pour sélectionner une photo depuis votre appareil</div><input type="file" id="fp-img-${idx}" accept="image/*" style="display:none" onchange="handleSingleMediaUpload(this,'fp-img-preview-${idx}','formationPropo')"></label><div class="media-preview-grid" id="fp-img-preview-${idx}"></div></div><div class="form-group"><label class="form-label">Description <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— détails, contenu, dimensions, avantages…</span></label><textarea class="form-textarea" style="min-height:70px" placeholder="Décrivez votre offre : ce que le client reçoit, les bénéfices, les détails importants…"></textarea></div><div class="form-row"><div class="form-group"><label class="form-label">Prix <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— laissez vide si sur devis</span></label><input type="text" class="form-input" placeholder="Ex: 15 000 FCFA, À partir de 5 000…"></div><div class="form-group"><label class="form-label">Lien pour commander / s'inscrire <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— facultatif</span></label><input type="url" class="form-input" placeholder="https://wa.me/votre-numero ou lien formulaire"></div></div>` },
  temoignage:{label:'Témoignage',fields:(idx)=>`
-  <div class="form-group"><label class="form-label">Nom du client <span class="req">*</span></label><input type="text" class="form-input temo-nom" placeholder="Ex: Jean Dupont" oninput="renderDynPreview('temoignage')"></div>
+  <div class="form-group"><label class="form-label">Nom du client <span class="req">*</span></label><input type="text" class="form-input temo-nom" placeholder="Ex: Jean Dupont"></div>
   <div class="form-group"><label class="form-label">Note <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— 1 à 5</span></label>
-    <select class="form-select temo-note" onchange="renderDynPreview('temoignage')">
+    <select class="form-select temo-note">
       <option value="">Choisir une note</option>
       <option value="5">5 étoiles sur 5</option>
       <option value="4">4 étoiles sur 5</option>
@@ -1728,7 +1583,7 @@ const dynConfig = {
       <option value="1">1 étoile sur 5</option>
     </select>
   </div>
-  <div class="form-group"><label class="form-label">Témoignage <span class="req">*</span></label><textarea class="form-textarea temo-texte" style="min-height:80px" placeholder="Ce que le client a dit de votre travail…" oninput="renderDynPreview('temoignage')"></textarea></div>
+  <div class="form-group"><label class="form-label">Témoignage <span class="req">*</span></label><textarea class="form-textarea temo-texte" style="min-height:80px" placeholder="Ce que le client a dit de votre travail…"></textarea></div>
   <div class="form-group"><label class="form-label">Photo du client <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— optionnel</span></label>
     <label class="media-upload-zone" for="temo-photo-${idx}" style="display:block">
       <div class="media-upload-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Photo du client</div>
@@ -1738,40 +1593,16 @@ const dynConfig = {
     <div class="media-preview-grid" id="temo-photo-preview-${idx}"></div>
   </div>
   <div class="form-group"><label class="form-label">Vidéo du témoignage <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— lien YouTube, Vimeo, Facebook, Instagram ou Google Drive</span></label>
-    <input type="url" class="form-input temo-video-link" placeholder="https://youtube.com/..." oninput="renderDynPreview('temoignage')">
+    <input type="url" class="form-input temo-video-link" placeholder="https://youtube.com/...">
   </div>
   <div id="temo-video-player-${idx}"></div>
- `,previewRender:(item)=>{
-  const nom=item.querySelector('.temo-nom')?.value||'';
-  const poste=item.querySelector('.temo-poste')?.value||'';
-  const note=parseInt(item.querySelector('.temo-note')?.value||'0');
-  const texte=item.querySelector('.temo-texte')?.value||'';
-  const photoGrid=item.querySelector('[id^="temo-photo-preview-"]');
-  const photoImg=photoGrid?.querySelector('.media-thumb img');
-  const stars=note>0?'★'.repeat(note)+'☆'.repeat(5-note):'';
-  if(!nom&&!texte)return'';
-  return`<div class="prev-dyn-item" style="display:flex;gap:10px;align-items:flex-start;">
-   ${photoImg?`<img src="${photoImg.src}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="">` :'<div style="width:36px;height:36px;border-radius:50%;background:var(--tpl-pill-bg,#f0efff);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;color:var(--tpl-primary,#173dff);">${nom?nom[0].toUpperCase():\'C\'}</div>'}
-   <div style="flex:1;min-width:0;">
-     ${stars?`<div style="font-size:.72rem;color:#f59e0b;margin-bottom:2px;">${stars}</div>`:''}
-     ${texte?`<div class="prev-dyn-sub" style="font-style:italic;">"${texte.substring(0,80)}${texte.length>80?'…':''}"</div>`:''}
-     <div class="prev-dyn-title" style="font-size:.72rem;margin-top:4px;">${nom}${poste?` · <span style="font-weight:400;opacity:.7;">${poste}</span>`:''}</div>
-   </div>
-  </div>`;
- }},
+ `},
  faq:{label:'Question',fields:()=>`
-  <div class="form-group"><label class="form-label">Question <span class="req">*</span></label><input type="text" class="form-input faq-question" placeholder="Ex: Quels sont vos délais de livraison ?" oninput="renderDynPreview('faq')"></div>
-  <div class="form-group"><label class="form-label">Réponse <span class="req">*</span></label><textarea class="form-textarea faq-reponse" style="min-height:80px" placeholder="Donnez une réponse claire et complète…" oninput="renderDynPreview('faq')"></textarea></div>
- `,previewRender:(item)=>{
-  const q=item.querySelector('.faq-question')?.value||'';
-  const r=item.querySelector('.faq-reponse')?.value||'';
-  if(!q)return'';
-  return`<div class="prev-dyn-item"><div class="prev-dyn-title">❓ ${q}</div>${r?`<div class="prev-dyn-sub">${r.substring(0,80)}${r.length>80?'…':''}</div>`:''}</div>`;
- }},
- competence:{label:'Compétence',fields:(idx)=>`<div class="form-group"><label class="form-label">Compétence <span class="req">*</span></label><input type="text" class="form-input comp-nom" placeholder="Ex: Photoshop, Négociation, Plomberie, Excel…" oninput="renderCompLangPreview()"></div>`,
-  previewRender:(item)=>{const nom=item.querySelector('.comp-nom')?.value||'';if(!nom)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${nom}</div></div>`;}},
- langue:{label:'Langue',fields:(idx)=>`<div class="form-group"><label class="form-label">Langue <span class="req">*</span></label><input type="text" class="form-input lang-nom" placeholder="Français, Anglais, Fon…" oninput="renderCompLangPreview()"></div>`,
-  previewRender:(item)=>{const nom=item.querySelector('.lang-nom')?.value||'';if(!nom)return'';return`<div class="prev-dyn-item"><div class="prev-dyn-title">${nom}</div></div>`;}}
+  <div class="form-group"><label class="form-label">Question <span class="req">*</span></label><input type="text" class="form-input faq-question" placeholder="Ex: Quels sont vos délais de livraison ?"></div>
+  <div class="form-group"><label class="form-label">Réponse <span class="req">*</span></label><textarea class="form-textarea faq-reponse" style="min-height:80px" placeholder="Donnez une réponse claire et complète…"></textarea></div>
+ `},
+ competence:{label:'Compétence',fields:(idx)=>`<div class="form-group"><label class="form-label">Compétence <span class="req">*</span></label><input type="text" class="form-input comp-nom" placeholder="Ex: Photoshop, Négociation, Plomberie, Excel…" oninput="renderCompLangPreview()"></div>`},
+ langue:{label:'Langue',fields:(idx)=>`<div class="form-group"><label class="form-label">Langue <span class="req">*</span></label><input type="text" class="form-input lang-nom" placeholder="Français, Anglais, Fon…" oninput="renderCompLangPreview()"></div>`}
 };
 
 function addDynItem(type, prefill=null){
@@ -1786,7 +1617,7 @@ function addDynItem(type, prefill=null){
  div.innerHTML = `<div class="dyn-item-header"><button class="dyn-drag-handle" type="button" title="Glisser pour réordonner" onmousedown="initDragFromHandle(event,this)" ontouchstart="initDragFromHandle(event,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="19" r="1.2" fill="currentColor"/><circle cx="15" cy="5" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="19" r="1.2" fill="currentColor"/></svg></button><button class="dyn-move-btn" type="button" title="Monter" onclick="movePfDynItem(this,'up')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="18 15 12 9 6 15"/></svg></button><button class="dyn-move-btn" type="button" title="Descendre" onclick="movePfDynItem(this,'down')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="6 9 12 15 18 9"/></svg></button><div class="dyn-item-title"><span class="dyn-item-num">${idx}</span>${conf.label} ${idx}</div><div class="dyn-item-actions"><button class="btn-dyn-remove" onclick="removeDynItem('${type}',${idx})" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div></div>${conf.fields(idx)}`;
  sect.appendChild(div);
  if(prefill) prefillItem(div, type, idx, prefill);
- renderDynPreview(type);
+ 
  updateSortHint(type);
 }
 
@@ -1865,7 +1696,7 @@ async function removeDynItem(type,idx){
  const el=document.getElementById(`dyn-${type}-${idx}`);
  if(!el)return;
  if(!(await confirmItemRemoval(el))||!el.isConnected)return;
- el.style.opacity='0';el.style.transform='translateX(-10px)';el.style.transition='.25s';setTimeout(()=>{el.remove();renderDynPreview(type);updateSortHint(type);},250);
+ el.style.opacity='0';el.style.transform='translateX(-10px)';el.style.transition='.25s';setTimeout(()=>{el.remove();updateSortHint(type);},250);
 }
 
 // 
@@ -2006,7 +1837,7 @@ function initDragSection(type) {
    i.classList.remove('dyn-drag-over', 'dyn-drag-over-above', 'dyn-drag-over-below'));
   _dragSrc = null;
   renumberDynItems(type);
-  renderDynPreview(type);
+  
  });
 
  sect.addEventListener('dragover', (e) => {
@@ -2079,7 +1910,7 @@ function initDragSection(type) {
    });
   }
   renumberDynItems(type);
-  renderDynPreview(type);
+  
  });
 
  enableTouchDrag(sect, type);
@@ -2128,7 +1959,6 @@ window.movePfDynItem = function movePfDynItem(btn, dir) {
  if (type) {
  renumberDynItems(type);
  updateSortHint(type);
- if (typeof renderDynPreview === 'function') { try { renderDynPreview(type); } catch(e) {} }
  }
 }
 
@@ -2263,7 +2093,7 @@ function enableTouchDrag(sect, type) {
    }
    cleanup();
    renumberDynItems(type);
-   renderDynPreview(type);
+   
  }, {passive: true});
 
  sect.addEventListener('touchcancel', () => {
@@ -2280,35 +2110,6 @@ document.addEventListener('DOMContentLoaded', () => {
  });
 });
 
-
-function renderDynPreview(type){
- const mapping=prevMapping[type]; if(!mapping) return;
- const sect=document.getElementById(sectMapping[type]);
- const items=sect.querySelectorAll('.dyn-item');
- let html='';
- items.forEach(item=>{ if(item.dataset && item.dataset.sep==='1') return; html+=dynConfig[type].previewRender(item); });
- const cont=document.getElementById(mapping.container);
- if(cont) cont.innerHTML=html;
- const lbl=document.getElementById(mapping.label);
- if(lbl) lbl.style.display=html?'flex':'none';
- // S'assurer que la carte live est visible si un template est sélectionné
- const tplId=el('selectedTemplateId')?.value||'';
- if(tplId&&tplId!=='0'){
- const liveCard=el('prevLiveCard');
- if(liveCard) liveCard.style.display='block';
- const noTpl=el('previewNoTpl');
- if(noTpl) noTpl.style.display='none';
- }
- // Réappliquer couleurs du thème sur les nouveaux éléments créés par innerHTML
- if(currentTplTheme){
- const liveCard=el('prevLiveCard');
- if(liveCard){
- liveCard.querySelectorAll('.prev-dyn-item').forEach(e=>{e.style.background=currentTplTheme.pillBg;});
- liveCard.querySelectorAll('.prev-dyn-title').forEach(e=>{e.style.color=currentTplTheme.primary;});
- liveCard.querySelectorAll('.prev-section-label').forEach(e=>{e.style.color=currentTplTheme.primary;});
- }
- }
-}
 
 // UPLOAD MÉDIAS
 // ── Pre-upload helper — évite les gros payloads base64 ──
@@ -2365,7 +2166,6 @@ function handleMediaUpload(input, previewId, dynType){
   const thumb=document.createElement('div'); thumb.className='media-thumb'; thumb.id=uid;
   thumb.innerHTML=`<img src="${localUrl}" alt="" data-path=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button" title="Retirer l’image" aria-label="Retirer l’image"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="media-type-badge">IMG</span><div class="media-upload-progress" id="${uid}-prog"><span class="media-upload-progress-pct" id="${uid}-pct">0%</span><div class="media-upload-progress-track"><div class="media-upload-progress-fill" id="${uid}-fill"></div></div></div>`;
   grid.appendChild(thumb);
-  if(dynType) renderDynPreview(dynType);
   const typeMap={projet:'projets',formationPropo:'formations_proposees',formation:'formations',experience:'experiences'};
   const res=await uploadMediaFile(file,typeMap[dynType]||'misc','photo',(pct)=>{
    const fillEl=document.getElementById(uid+'-fill'); if(fillEl) fillEl.style.width=pct+'%';
@@ -2391,7 +2191,6 @@ function handleSingleMediaUpload(input, previewId, dynType){
  const badge=(dynType==='formationPropo')?'IMG':'DOC';
  thumb.innerHTML=`<img src="${localUrl}" alt="" data-path=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button" title="Retirer l’image" aria-label="Retirer l’image"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="media-type-badge">${badge}</span><div class="media-upload-progress" id="${uid}-prog"><span class="media-upload-progress-pct" id="${uid}-pct">0%</span><div class="media-upload-progress-track"><div class="media-upload-progress-fill" id="${uid}-fill"></div></div></div>`;
  grid.appendChild(thumb);
- if(dynType) renderDynPreview(dynType);
  (async()=>{
   const serverType=typeMap[dynType]||'misc';
   const prefix=prefixMap[dynType]||'doc';
@@ -2411,7 +2210,6 @@ function handleSingleMediaUpload(input, previewId, dynType){
     thumb.style.border='2px dashed #f59e0b';
   }
   const progEl=document.getElementById(uid+'-prog'); if(progEl) progEl.remove();
-  if(dynType) renderDynPreview(dynType);
  })();
  input.value='';
 }
@@ -2465,7 +2263,7 @@ function vpUpdateProgress(id,video){const fill=document.getElementById(id+'-fill
 function fmtTime(s){if(isNaN(s))return'0:00';const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec;}
 function vpRemove(id,linkWrapId){const wrap=document.getElementById(id);if(wrap){const vv=wrap.querySelector('video');if(vv){vv.pause();URL.revokeObjectURL(vv.src);}wrap.parentElement.innerHTML='';}const lw=document.getElementById(linkWrapId);if(lw){lw.style.opacity='1';lw.style.pointerEvents='auto';}}
 function toggleVideoLinkField(input,fileWrapId){const fw=document.getElementById(fileWrapId);if(!fw)return;fw.style.opacity=input.value.trim()?'.4':'1';fw.style.pointerEvents=input.value.trim()?'none':'auto';}
-function removeMedia(uid,dynType){const el=document.getElementById(uid);if(el){el.remove();if(dynType)renderDynPreview(dynType);}}
+function removeMedia(uid,dynType){const el=document.getElementById(uid);if(el){el.remove();}}
 function toggleAttestUpload(select,wrapId){const wrap=document.getElementById(wrapId);if(!wrap)return;wrap.style.display=select.value==='Oui'?'block':'none';}
 
 function calcDuree(input){
@@ -2641,65 +2439,7 @@ function closeTemplateModal(){
 
 // Applique le thème du template directement sur la preview-card et tous ses sous-éléments
 // Double approche: CSS vars scopées + inline styles forcés = 100% fiable tous navigateurs
-function _applyThemeToCard(card, data){
- if(!card || !data) return;
-
- // 1. CSS vars scopées sur la card (héritage CSS)
- card.style.setProperty('--tpl-primary', data.primary);
- card.style.setProperty('--tpl-secondary', data.secondary);
- card.style.setProperty('--tpl-hero-bg', data.heroBg);
- card.style.setProperty('--tpl-pill-bg', data.pillBg);
- card.style.setProperty('--tpl-bg', data.bodyBg);
- card.style.setProperty('--tpl-card', data.cardBg);
- card.style.background = data.cardBg;
-
- // 2. Inline styles forcés sur chaque élément critique (garantie absolue)
- const hero = card.querySelector('.prev-hero');
- if(hero) hero.style.background = data.heroBg;
-
- const body = card.querySelector('.prev-body');
- if(body) body.style.background = data.bodyBg;
-
- // Stats pills
- card.querySelectorAll('.prev-stat-item').forEach(el=>{
- el.style.background = data.pillBg;
- });
- card.querySelectorAll('.prev-stat-val').forEach(el=>{
- el.style.color = data.primary;
- });
-
- // Section labels
- card.querySelectorAll('.prev-section-label').forEach(el=>{
- el.style.color = data.primary;
- });
-
- // Contact items & SVG
- card.querySelectorAll('.prev-contact-item').forEach(el=>{
- el.style.color = data.primary;
- });
- card.querySelectorAll('.prev-contact-item svg').forEach(el=>{
- el.style.color = data.primary;
- });
-
- // Skill pills
- card.querySelectorAll('.prev-skill-pill').forEach(el=>{
- el.style.background = data.pillBg;
- el.style.color = data.primary;
- });
-
- // Dyn items (sections dynamiques)
- card.querySelectorAll('.prev-dyn-item').forEach(el=>{
- el.style.background = data.pillBg;
- });
- card.querySelectorAll('.prev-dyn-title').forEach(el=>{
- el.style.color = data.primary;
- });
-}
-
 function applyTemplateStyles(data){
- // Mémoriser le thème pour réapplication à chaque updatePreview()
- currentTplTheme = data;
-
  // Appliquer sur :root (compatibilité CSS globale)
  const root = document.documentElement;
  root.style.setProperty('--tpl-primary', data.primary);
@@ -2708,10 +2448,6 @@ function applyTemplateStyles(data){
  root.style.setProperty('--tpl-pill-bg', data.pillBg);
  root.style.setProperty('--tpl-bg', data.bodyBg);
  root.style.setProperty('--tpl-card', data.cardBg);
-
- // Appliquer immédiatement sur la preview card (scope direct, sans délai)
- const card = document.getElementById('prevLiveCard');
- if(card) _applyThemeToCard(card, data);
 
  // Mettre à jour le badge de nom du template dans l'aperçu
  const tplName = document.getElementById('prevTplName');
@@ -2951,7 +2687,7 @@ async function removeSepItem(btn){
  if(!(await confirmItemRemoval(el)) || !el.isConnected) return;
  const type = el.dataset.sepType;
  el.remove();
- if(type){ updateSortHint(type); try{ renderDynPreview(type); }catch(e){} }
+ if(type){ updateSortHint(type); }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -3159,11 +2895,7 @@ async function saveProfile(previewAfter, opts){
  if(!slug){ showToast('Choisissez l’adresse de votre site.','error'); return; }
  if(!v('inp-firstname')||!v('inp-lastname')){ showToast(' Prénom et Nom sont obligatoires !','error'); return; }
 
- // Vérifier la limite de portfolios côté client (nouveau portfolio uniquement)
- if(!PORTFOLIO_ID && NB_PORTFOLIOS_MAX > 0 && NB_PORTFOLIOS_CURRENT >= NB_PORTFOLIOS_MAX){
- showToast(' Limite de ' + NB_PORTFOLIOS_MAX + ' portfolio(s) atteinte. Améliorez votre abonnement.','error');
- return;
- }
+ // Au-delà de la formule, le serveur enregistre un brouillon privé (D-074) ou refuse lui-même : pas de blocage ici.
 
  // Vérifier la limite de modifications (plan gratuit, portfolio existant)
  if(PORTFOLIO_ID && MODIF_LIMIT_REACHED){
@@ -3416,7 +3148,7 @@ function showSaveModal(slug, portfolioId, planPaid, templateChanged){
  icon.className = 'save-modal-icon success';
  icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
  title.textContent = 'Portfolio enregistré ! ';
- sub.textContent = 'Votre portfolio a été sauvegardé avec succès. Procédez au paiement pour le publier et le rendre accessible à vos visiteurs.';
+ sub.textContent = 'Vous seul le voyez pour le moment. Payez ce portfolio, ou choisissez une formule qui le comprend, pour le publier.';
  actions.innerHTML = `
  <a href="${payerUrl}" class="btn-get-link"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer mon portfolio
  </a> <button class="btn-preview-link" onclick="openInlinePreview('${previewUrl}','Prévisualiser mon portfolio')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Prévisualiser mon portfolio</button> <button class="btn-close-sm" onclick="closeSaveModal()">Non, merci, continuer à éditer</button> `;
@@ -3495,7 +3227,6 @@ document.addEventListener('DOMContentLoaded', function(){
  try{ pfInitBlockOrderUI(); }catch(e){ console.warn('ordre des sections :', e); }
 
  // Re-render les sections dynamiques dans l'aperçu après le pré-remplissage
- ['why','formation','experience','projet','service','formationPropo'].forEach(t=>renderDynPreview(t));
 
  calcCompletion();
  updatePreview();
@@ -3788,7 +3519,6 @@ function fillPortfolioForm(d) {
  });
  }
  });
- if (typeof renderDynPreview === 'function') renderDynPreview('experience');
  }
  }
 
@@ -3796,7 +3526,6 @@ function fillPortfolioForm(d) {
  if (typeof calcCompletion === 'function') calcCompletion();
  if (typeof updatePreview === 'function') updatePreview();
  ['projet','competence','langue','experience'].forEach(t => {
- if (typeof renderDynPreview === 'function') renderDynPreview(t);
  });
 
  // Scroll vers le début du formulaire
@@ -3859,7 +3588,7 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
 <style>
 #ai-import-panel.pfi-card{border:0!important;background:none!important;padding:0!important}
 .pfi-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 40px 8px 12px;position:relative;border:1.5px solid #173dff;border-radius:10px;background:#fff;color:#1230d6;font:inherit;font-size:.9rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.pfi-pick>svg{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:8px;background:rgba(23,61,255,.1);color:#173dff;flex:0 0 34px}
+.pfi-pick>svg{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:8px;background:rgba(23,61,255,.1);color:var(--accent-texte, #173dff);flex:0 0 34px}
 .pfi-pick::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid #173dff;border-width:0 2px 2px 0;transform:rotate(-45deg)}
 .pfi-pick:hover{background:#eef2ff}
 html[data-theme="dark"] .pfi-pick{background:#000;color:#e5e7eb;border-color:rgba(255,255,255,.14)}
@@ -3940,7 +3669,7 @@ $pfIaActive = app(\App\Services\Ai\AiTextService::class)->isConfigured()
 .pfs-lang-item{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;font-size:.86rem;color:var(--text-2,#6b7280)}
 .pfs-lang-item b{width:24px;font-size:.74rem;color:var(--text-2,#6b7280)}
 .pfs-lang-item.is-on{color:var(--text,#1a1a2c);background:rgba(23,61,255,.08)}
-.pfs-lang-item.is-on b{color:#173dff}
+.pfs-lang-item.is-on b{color:var(--accent-texte, #173dff)}
 .pf-tb-back,.pf-tb-center{display:none}
 @media(min-width:1025px){
  body.pf-editor-mode .phs,body.pf-editor-mode .phs-bar,body.pf-editor-mode .phs-sheet,body.pf-editor-mode .phs-scrim,body.pf-editor-mode .phs-fab,body.pf-editor-mode .sidebar{display:none!important}
@@ -3951,7 +3680,7 @@ $pfIaActive = app(\App\Services\Ai\AiTextService::class)->isConfigured()
  body.pf-editor-mode .pf-tb-center{position:absolute;left:50%;transform:translateX(-50%);max-width:40%;display:flex;align-items:center;font-weight:600;font-size:.95rem;color:var(--text,#1a1a2c)}
  body.pf-editor-mode .pf-tb-center span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body.pf-editor-mode .pf-tb-back{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 14px;border:1px solid rgba(23,61,255,.3);border-radius:9px;color:var(--text,#1a1a2c);font-weight:600;font-size:.9rem;text-decoration:none;flex:0 0 auto}
- body.pf-editor-mode .pf-tb-back:hover{background:rgba(23,61,255,.08);color:#173dff}
+ body.pf-editor-mode .pf-tb-back:hover{background:rgba(23,61,255,.08);color:var(--accent-texte, #173dff)}
  body.pf-editor-mode .pf-tb-back svg{width:18px;height:18px}
  /* Barre du haut comme le CV (21/12/2026, D-055) : plus de « Prévisualiser » (l'aperçu est en direct), Annuler / Rétablir, langue */
  body.pf-editor-mode #btnPreviewTop,body.pf-editor-mode #notifBtn{display:none!important}
@@ -3998,7 +3727,7 @@ body.pf-editor-mode .form-actions{display:none!important}
 /* barre sous l'aperçu (comme le CV) : « Modèles » + modèle choisi + adresse du site */
 .pfs-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--border-card,#e5e7eb);background:var(--bg-card,#fff);flex:0 0 auto}
 .pfs-models-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid rgba(23,61,255,.3);border-radius:9px;background:transparent;color:var(--text,#1a1a2c);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
-.pfs-models-btn:hover,.pfs-models-btn[aria-expanded="true"]{background:rgba(23,61,255,.08);color:#173dff}
+.pfs-models-btn:hover,.pfs-models-btn[aria-expanded="true"]{background:rgba(23,61,255,.08);color:var(--accent-texte, #173dff)}
 .pfs-models-cur{font-size:.8rem;color:var(--text-2,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfs-bar .pfs-url{margin-left:auto;background:transparent;padding:0;min-width:0;overflow:hidden;white-space:nowrap}
 .pfs-models{position:absolute;left:12px;right:12px;bottom:60px;z-index:20;padding:14px;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;background:var(--bg-card,#fff);box-shadow:0 18px 44px rgba(0,0,0,.28)}
@@ -4125,6 +3854,7 @@ body .media-thumb-remove,body .vp-remove{width:26px;height:26px;padding:0;backgr
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/portfolio-editor-formulaire.css?v=<?= @filemtime(public_path('css/portfolio-editor-formulaire.css')) ?>">
 <script>window.PH_PF_DESIGN = <?= json_encode(\App\Support\Portfolio\PortfolioDesign::editorConfig(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-studio.js?v=<?= @filemtime(public_path('js/portfolio-editor-studio.js')) ?>" defer></script>
+<script src="<?= BASE_PATH ?>/js/ph-choix.js?v=<?= @filemtime(public_path('js/ph-choix.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-design.js?v=<?= @filemtime(public_path('js/portfolio-editor-design.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-formulaire.js?v=<?= @filemtime(public_path('js/portfolio-editor-formulaire.js')) ?>" defer></script>
 <?php endif; ?>

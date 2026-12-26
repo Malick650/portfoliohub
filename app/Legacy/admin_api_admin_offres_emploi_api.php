@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('offres-emploi', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('offres-emploi', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['success'=>false,'message'=>'Accès refusé — permission « offres d\'emploi » requise.']); ph_exit();
     }
@@ -121,6 +121,15 @@ try {
                                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
             $st->execute(array_merge($vals, [$adminId]));
             jOut(true, 'Offre ajoutée.', ['id' => (int)$pdo->lastInsertId()]);
+        }
+
+        case 'offerRead': {
+            $st = $pdo->prepare("SELECT o.*, s.nom AS source_nom FROM job_offers o LEFT JOIN job_sources s ON s.id = o.source_id WHERE o.id = ?");
+            $st->execute([(int)($_POST['id'] ?? 0)]);
+            $o = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$o) jOut(false, 'Cette offre n\'existe plus.');
+            try { $vue = \App\Services\Jobs\JobSearchEngine::presenter((object) $o); } catch (\Throwable) { $vue = null; }
+            jOut(true, '', ['description' => (string) $o['description'], 'vue' => $vue]);
         }
 
         case 'offerDelete': {
@@ -258,5 +267,5 @@ try {
             jOut(false, 'Action inconnue.');
     }
 } catch (Exception $e) {
-    jOut(false, 'Erreur serveur : ' . $e->getMessage());
+    jOut(false, phErreur($e));
 }

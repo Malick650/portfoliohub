@@ -16,14 +16,22 @@ class PlanService
         $plans = Abonnement::orderBy('prix')->get();
         $plan = $plans->firstWhere('id', $user->plan) ?? $plans->first(fn ($p) => (float) $p->prix === 0.0);
         $premium = $plans->sortByDesc('prix')->first();
+        // D-075 : une formule payante écrite directement dans la base ne donne aucun droit.
+        if ($plan && (float) $plan->prix > 0 && ! \App\Services\Payment\IntegritePaiements::formuleValide((int) $user->id)) {
+            $plan = $plans->first(fn ($p) => (float) $p->prix === 0.0);
+        }
 
         $daysLeft = null;
         if ($user->plan_end_date && $plan && (int) $plan->duree_jours > 0) {
             $daysLeft = (int) ceil(($user->plan_end_date->getTimestamp() - time()) / 86400);
         }
 
-        $creationPrice = (float) ($plan->prix_creation_portfolio ?? 0);
-        $currency = $plan->devise ?? 'XOF';
+        // Formule échue : l'écran garde son nom et sa date, mais TOUS les droits (prix, nombres, publication) redeviennent ceux de la formule gratuite.
+        $expired = $daysLeft !== null && $daysLeft <= 0;
+        $droits = $expired ? $plans->first(fn ($p) => (float) $p->prix === 0.0) : $plan;
+
+        $creationPrice = (float) ($droits->prix_creation_portfolio ?? 0);
+        $currency = $droits->devise ?? $plan->devise ?? 'XOF';
         if ($creationPrice <= 0) {
             $fallback = $plans->where('prix_creation_portfolio', '>', 0)->sortBy('prix_creation_portfolio')->first();
             if ($fallback) {
@@ -36,17 +44,19 @@ class PlanService
             'plan' => $plan,
             'planId' => $plan?->id,
             'name' => $plan->nom ?? 'Gratuit',
-            'price' => (float) ($plan->prix ?? 0),
+            'price' => (float) ($droits->prix ?? 0),
             'currency' => $currency,
             'durationDays' => (int) ($plan->duree_jours ?? 0),
-            'portfolioMax' => (int) ($plan->nombre_portfolios_max ?? 0),
-            'cvMax' => (int) ($plan->nombre_cv_max ?? 0),
-            'modificationLimit' => (int) ($plan->nb_tentatives_modification ?? 0),
+            'portfolioMax' => (int) ($droits->nombre_portfolios_max ?? 0),
+            'cvMax' => (int) ($droits->nombre_cv_max ?? 0),
+            'portfoliosInclus' => $droits !== null && (bool) ($droits->portfolios_inclus ?? true),
+            'cvInclus' => $droits !== null && (bool) ($droits->cv_inclus ?? true),
+            'modificationLimit' => (int) ($droits->nb_tentatives_modification ?? 0),
             'portfolioCreationPrice' => $creationPrice,
-            'cvCreationPrice' => (float) ($plan->prix_creation_cv ?? 0),
+            'cvCreationPrice' => (float) ($droits->prix_creation_cv ?? 0),
             'daysLeft' => $daysLeft,
-            'expired' => $daysLeft !== null && $daysLeft <= 0,
-            'isPremium' => $premium && $plan && (int) $premium->id === (int) $plan->id,
+            'expired' => $expired,
+            'isPremium' => ! $expired && $premium && $plan && (int) $premium->id === (int) $plan->id,
             'premiumName' => $premium->nom ?? 'Premium',
         ];
     }

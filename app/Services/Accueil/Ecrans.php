@@ -197,7 +197,7 @@ final class Ecrans
         $config = CvDesign::decode(is_array($reglages) ? $reglages : []);
         $google = isset($config['font']) ? (CvStudioConfig::fonts()[$config['font']]['google'] ?? null) : null;
 
-        return ['css' => CvDesign::css($config, $cle), 'google' => $google ? 'https://fonts.googleapis.com/css2?family=' . $google . '&display=swap' : null];
+        return ['css' => CvDesign::css($config, $cle), 'google' => $google ? '/css/polices.css?v=1' : null];
     }
 
     /* ─────────────────────────── Lettre ─────────────────────────── */

@@ -13,7 +13,7 @@
 $__b = rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/');
 $__e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $__pfId = (int) ($portfolioId ?? 0);
-$__canNew = ((int) ($nb_portfolios_max ?? 0)) === 0 || ((int) ($nb_portfolios ?? 0)) < (int) ($nb_portfolios_max ?? 0);
+$__canNew = empty($pfCreationLimitReached);   // au-delà de la formule : brouillon privé (D-074)
 $__canDel = ((float) ($user_plan_prix ?? 0)) > 0;
 
 $__i = [

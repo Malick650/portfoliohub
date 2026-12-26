@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 if (!defined('OPENROUTER_API_KEY') || empty(OPENROUTER_API_KEY) || OPENROUTER_API_KEY === 'VOTRE_CLE_OPENROUTER_ICI') {
     ph_status(500);
-    echo json_encode(['success' => false, 'error' => 'Clé API OpenRouter non configurée.']);
+    echo json_encode(['success' => false, 'error' => 'L\'assistant IA n\'est pas disponible sur ce site pour le moment.']);
     ph_exit();
 }
 
@@ -392,6 +392,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
     $requestStartedAt = microtime(true);
     $maxTotalSeconds   = 45;
 
+    $cles = \App\Services\ApiKeyStore::clesIa() ?: [OPENROUTER_API_KEY];   // relève si la première clé est refusée ou épuisée
     $nbModels = max(1, count($freeModels));
     foreach (array_values($freeModels) as $mi => $model) {
         aiProgress('analysing', 48 + intdiv(40 * $mi, $nbModels), $mi === 0
@@ -405,6 +406,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
         $payload['model'] = $model;
         $jsonPayload      = json_encode($payload);
 
+        cleSuivante:
         $ch = curl_init();
         curl_setopt_array($ch, [
             CURLOPT_URL            => OPENROUTER_API_URL,
@@ -413,7 +415,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
             CURLOPT_POSTFIELDS     => $jsonPayload,
             CURLOPT_HTTPHEADER     => [
                 'Content-Type: application/json',
-                'Authorization: Bearer ' . OPENROUTER_API_KEY,
+                'Authorization: Bearer ' . $cles[0],
                 'HTTP-Referer: ' . (defined('APP_URL') ? APP_URL : 'https://localhost'),
                 'X-Title: ' . (defined('APP_NAME') ? APP_NAME : 'PortfolioHub'),
             ],
@@ -433,6 +435,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
 
         if ($httpCode !== 200) {
             $apiMsg = $decoded['error']['message'] ?? '';
+            if (in_array($httpCode, [401, 402, 403, 429], true) && count($cles) > 1) { array_shift($cles); goto cleSuivante; }
 
             // Modèle indisponible → essayer suivant
             if (stripos($apiMsg,'no endpoints')!==false || stripos($apiMsg,'not available')!==false ||
@@ -442,10 +445,10 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
             }
 
             if ($httpCode === 429) {
-                return ['terminal' => true, 'httpCode' => 429, 'error' => '⏳ Quota momentanément dépassé. Réessayez dans quelques secondes.', 'quota_exceeded' => true];
+                return ['terminal' => true, 'httpCode' => 429, 'error' => 'L\'assistant IA est très demandé en ce moment. Réessayez dans une minute.', 'quota_exceeded' => true];
             }
             if ($httpCode === 401 || $httpCode === 403) {
-                return ['terminal' => true, 'httpCode' => 403, 'error' => 'Clé API OpenRouter invalide.'];
+                return ['terminal' => true, 'httpCode' => 403, 'error' => 'L\'assistant IA est momentanément indisponible. Vous pouvez remplir le formulaire à la main.'];
             }
 
             // Modèle ne supporte pas les images → réessayer en texte seul
@@ -460,7 +463,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
                     curl_setopt_array($ch2, [
                         CURLOPT_URL=>OPENROUTER_API_URL,CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,
                         CURLOPT_POSTFIELDS=>$jsonPayload2,
-                        CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.OPENROUTER_API_KEY,'HTTP-Referer:'.(defined('APP_URL')?APP_URL:'https://localhost'),'X-Title:'.(defined('APP_NAME')?APP_NAME:'PortfolioHub')],
+                        CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.$cles[0],'HTTP-Referer:'.(defined('APP_URL')?APP_URL:'https://localhost'),'X-Title:'.(defined('APP_NAME')?APP_NAME:'PortfolioHub')],
                         CURLOPT_TIMEOUT=>35,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_SSL_VERIFYPEER=>true,
                     ]);
                     $resp2 = curl_exec($ch2);
@@ -486,7 +489,8 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
     }
 
     if ($finalResponse === null) {
-        return ['terminal' => true, 'httpCode' => 502, 'error' => '❌ Tous les modèles gratuits sont momentanément indisponibles. Réessayez dans quelques instants. Détail : ' . $lastError];
+        \Illuminate\Support\Facades\Log::warning('Import IA : aucun modèle n\'a répondu', ['detail' => mb_substr((string) $lastError, 0, 300)]);
+        return ['terminal' => true, 'httpCode' => 502, 'error' => 'L\'assistant IA n\'a pas pu répondre. Réessayez dans un instant ou remplissez le formulaire à la main.'];
     }
 
     return ['terminal' => false, 'response' => $finalResponse, 'model' => $modelUsed];
@@ -593,8 +597,7 @@ $attempt = callOpenRouterModels($messageContent, $hasImages, $freeModels, $maxTo
 if ($attempt['terminal']) {
     ph_status($attempt['httpCode']);
     $out = ['success' => false, 'error' => $attempt['error']];
-    if (!empty($attempt['quota_exceeded'])) { $out['quota_exceeded'] = true; $out['help'] = 'https://openrouter.ai/credits'; }
-    if ($attempt['httpCode'] === 403) { $out['help'] = 'https://openrouter.ai/keys'; }
+    if (!empty($attempt['quota_exceeded'])) { $out['quota_exceeded'] = true; }
     echo json_encode($out);
     ph_exit();
 }
@@ -604,7 +607,7 @@ $extractedData = parseAiJsonResponse($attempt['response']);
 $modelUsed     = $attempt['model'];
 
 if ($extractedData === null) {
-    echo json_encode(['success'=>false,'error'=>'Impossible de parser la réponse IA. Réessayez.']);
+    echo json_encode(['success'=>false,'error'=>'La réponse de l\'assistant IA est illisible. Réessayez.']);
     ph_exit();
 }
 

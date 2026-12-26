@@ -12,7 +12,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
             --bg: #F2F1EF; --bg-card: #FFFFFF; --dark: #0D0C0A;
-            --text: #1A1916; --text-muted: #6B6860; --text-light: #9E9C98;
+            --text: #1A1916; --text-muted: #6B6860; --text-light: #6B6860;
             --accent: #173dff; --accent-2: #1230d6; --accent-glow: rgba(23,61,255,.2);
             --border: rgba(0,0,0,.08); --error: #DC2626; --success: #059669;
             --radius: 16px; --radius-sm: 10px; --radius-lg: 28px;
@@ -50,19 +50,19 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .card-icon {
             width: 64px; height: 64px;
-            background: #F5F3FF;
+            background: #F1F4FF;
             border-radius: 18px;
             display: flex; align-items: center; justify-content: center;
             margin: 0 auto 24px;
-            border: 1px solid #DDD6FE;
+            border: 1px solid #CFD8FF;
         }
         .card-icon svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 2; }
         .card h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
         .card p { color: var(--text-muted); font-size: .9rem; line-height: 1.6; margin-bottom: 32px; }
         .email-badge {
             display: inline-flex; align-items: center; gap: 6px;
-            background: #F5F3FF; color: var(--accent);
-            border: 1px solid #DDD6FE; border-radius: 50px;
+            background: #F1F4FF; color: var(--accent);
+            border: 1px solid #CFD8FF; border-radius: 50px;
             padding: 5px 14px; font-size: .82rem; font-weight: 600;
             margin-bottom: 32px;
         }
@@ -90,7 +90,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: #fff;
             box-shadow: 0 0 0 3px var(--accent-glow);
         }
-        .otp-input.has-value { border-color: var(--accent); background: #F5F3FF; }
+        .otp-input.has-value { border-color: var(--accent); background: #F1F4FF; }
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
         /* TIMER */

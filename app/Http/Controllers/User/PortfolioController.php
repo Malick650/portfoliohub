@@ -86,7 +86,9 @@ class PortfolioController extends Controller
         $done = $portfolio ? ($collabEditor ? $collabMods : (int) ($portfolio['nb_modifications'] ?? 0)) : 0;
         $limitReached = $limit > 0 && $portfolio && $done >= $limit;
         $nbPortfolios = count($list);
-        $creationLimitReached = $portfolioId === 0 && $plan->portfolioMax > 0 && $nbPortfolios >= $plan->portfolioMax;
+        // D-074 : au-delà de la formule, le formulaire reste ouvert et le portfolio est un brouillon privé.
+        $brouillon = $access === 'owner' && (int) ($portfolio['est_publie'] ?? 0) !== 1 && \App\Services\Billing\Brouillons::horsFormule($user, 'portfolio', $portfolioId);
+        $creationLimitReached = $portfolioId === 0 && \App\Services\Billing\Brouillons::plein($user, 'portfolio');
         $readOnly = $access === 'view';
 
         $pf = $portfolio ?: [];
@@ -101,7 +103,7 @@ class PortfolioController extends Controller
             'premium_plan_id' => $plan->isPremium ? $plan->planId : DB::table('abonnements')->orderByDesc('prix')->value('id'),
             'modif_limit_reached_pf' => $limitReached,
             'modifs_restantes_pf' => $limit > 0 && $portfolio ? max(0, $limit - $done) : -1,
-            'pfIsReadOnly' => $readOnly, 'pfCreationLimitReached' => $creationLimitReached,
+            'pfIsReadOnly' => $readOnly, 'pfCreationLimitReached' => $creationLimitReached, 'pfBrouillon' => $brouillon, 'bpCompris' => \App\Services\Billing\Brouillons::compris($user, 'portfolio'),
             'pfFormFrozen' => $readOnly || $creationLimitReached || ($portfolioId > 0 && $limitReached),
             'pfAccessLevel' => $access,
             'pfSlug' => $h($pf['slug'] ?? ''), 'pfPrenom' => $h($pf['prenom'] ?? ''), 'pfNom' => $h($pf['nom'] ?? ''),

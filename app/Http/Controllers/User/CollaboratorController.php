@@ -35,6 +35,10 @@ class CollaboratorController extends Controller
             return response()->json(['success' => false, 'message' => "Vous n'êtes pas propriétaire de cet élément."], 403);
         }
 
+        if (\App\Services\Billing\Brouillons::horsFormule($owner, $type, $itemId)) {
+            return response()->json(['success' => false, 'message' => 'Ce document est un brouillon privé : choisissez une formule pour le partager.'], 403);
+        }
+
         $added = [];
         $errors = [];
         foreach ($emails as $email) {

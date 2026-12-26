@@ -17,7 +17,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --dark: #0D0C0A;
             --text: #1A1916;
             --text-muted: #6B6860;
-            --text-light: #9E9C98;
+            --text-light: #6B6860;
             --accent: #1230d6;
             --accent-2: #173dff;
             --accent-glow: rgba(23,61,255, .2);

@@ -186,7 +186,7 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
 <section class="sec" id="about"><div class="in">
   <h2 class="sec-title">Qui suis-je ?</h2>
   <div class="ab<?= $photo === '' ? ' sans' : '' ?>"><p class="ab-bio<?= $lb > 800 ? ' long' : ($lb > 340 ? ' moyen' : '') ?>" id="abBio"><?= nl2br($e($bio)) ?></p><?php if ($photo !== ''): ?><div class="ab-p" id="abP"><img src="<?= $e($photo) ?>" alt="<?= $e($plein) ?>"></div><?php endif; ?></div>
-  <?php if ($chiffres): ?><div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div><?php endif; ?>
+  <?php if ($chiffres): ?><div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div><?php endif; ?><?= $mention ?>
 </div></section>
 <?php endif; ?>
 

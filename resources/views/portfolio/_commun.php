@@ -53,6 +53,10 @@ foreach ([['nb_annees', "ans d'expérience", "an d'expérience"], ['nb_projets',
     if ($v > 0) $chiffres[] = [$v, $v > 1 ? $pl : $si];
 }
 
+/** « Statistique libre » du formulaire (ex. « 24 h / 7 j disponible »), sous les chiffres */
+$mention = trim((string) ($portfolio['stat_custom'] ?? ''));
+$mention = $mention === '' ? '' : '<p class="ab-mention" style="margin:18px 0 0;font-weight:600">' . $e($mention) . '</p>';
+
 /** Parcours, dans l'ordre du formulaire : date, titre, lignes de texte, image */
 $etapes = ['Expériences' => [], 'Formation' => []];
 foreach ($portfolio['experiences'] as $x) if (!empty($x['lieu'])) {
@@ -143,15 +147,13 @@ $navigation = function () use ($menu, $plein, $e) {
     ' . $l . '</div>
 ';
 };
-/** En-tête commun ; $police : famille(s) Google du modèle. La page s'affiche sans attendre Google (connexion lente ou coupée). */
+/** En-tête commun ; $police : famille(s) du modèle, servies par le site (D-073). */
 $entete = fn(string $police) => '<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>' . $e($plein) . ' — Portfolio</title>
 <meta name="description" content="' . $e(mb_substr($bio, 0, 160)) . '">
 <script>document.documentElement.classList.add("js");</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=' . $police . '&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'"><noscript><link href="https://fonts.googleapis.com/css2?family=' . $police . '&display=swap" rel="stylesheet"></noscript>
+<link href="/css/polices.css?v=1" rel="stylesheet">
 ';
 /** Fin de page : lecteur vidéo, scripts, agrandissement des photos */
 $scripts = function (string $modele, array $avant = []) {

@@ -10,6 +10,7 @@ ph_header('Content-Type: application/json');
 
 $raw  = file_get_contents('php://input');
 $data = json_decode($raw, true);
+if (is_array($data)) $data = array_filter($data, 'is_string');
 
 if (!$data) {
     echo json_encode(['success' => false, 'message' => 'Données invalides.']); ph_exit();
@@ -60,6 +61,7 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
     $hash = password_hash($newPw, PASSWORD_DEFAULT);
     $upd  = $pdo->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
     $upd->execute([$hash, $_SESSION['user_id']]);
+    motDePasseChange((int) $_SESSION['user_id']);   // les autres appareils connectés sont déconnectés
 
     echo json_encode(['success' => true, 'message' => 'Mot de passe mis à jour avec succès.']);
 

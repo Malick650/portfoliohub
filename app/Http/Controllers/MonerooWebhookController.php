@@ -29,6 +29,8 @@ class MonerooWebhookController extends Controller
         $body = $request->getContent();
         $expected = hash_hmac('sha256', $body, $secret);
         if (! hash_equals($expected, strtolower(trim((string) $request->header('X-Moneroo-Signature'))))) {
+            \App\Services\JournalSecurite::noter('webhook_faux', 3, 'signature de paiement invalide');
+
             return response('Signature invalide', 403);
         }
 

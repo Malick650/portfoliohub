@@ -304,7 +304,7 @@ final class CvDesign
         $html = '';
         $google = isset($config['font']) ? (CvStudioConfig::fonts()[$config['font']]['google'] ?? null) : null;
         if ($google) {
-            $html .= '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' . $google . '&display=swap">' . "\n";
+            $html .= '<link rel="stylesheet" href="/css/polices.css?v=1">' . "\n";
         }
 
         return $html . '<style id="cv-design">' . "\n" . $css . '</style>' . "\n";

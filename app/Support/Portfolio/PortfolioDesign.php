@@ -138,7 +138,7 @@ final class PortfolioDesign
         }
 
         $links = array_unique(array_filter($links));
-        $add = ($links ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' . implode('&amp;family=', $links) . '&amp;display=swap">' : '')
+        $add = ($links ? '<link rel="stylesheet" href="/css/polices.css?v=1">' : '')
             . ($css !== '' ? '<style id="pf-design">' . $css . '</style>' : '');
         $head = (int) stripos($html, '</head>');
 

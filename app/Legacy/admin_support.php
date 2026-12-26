@@ -77,7 +77,7 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
 
         $time = date('d/m/Y à H:i');
         $msgHtml = '<div style="background:#f4f3ff;border-left:4px solid #173dff;padding:12px 16px;margin:8px 0;border-radius:4px">'
-                 . '<div style="font-size:11px;color:#173dff;margin-bottom:6px">Support · ' . $time . '</div>'
+                 . '<div style="font-size:11px;color:var(--accent-texte, #173dff);margin-bottom:6px">Support · ' . $time . '</div>'
                  . '<div style="color:#1a1a2c;font-size:14px">' . nl2br(htmlspecialchars($message)) . '</div>'
                  . '</div>';
 
@@ -218,7 +218,7 @@ $totalUnread = count(array_filter(array_column($conversations, 'unread'))); // d
 .conv-item{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;cursor:pointer;border-bottom:1px solid rgba(0,0,0,.04);transition:background .15s;position:relative}
 .conv-item:hover{background:var(--bg)}
 .conv-item.active{background:var(--accent-soft)}
-.conv-item.active .conv-name{color:var(--accent)}
+.conv-item.active .conv-name{color:var(--accent-texte, var(--accent))}
 .conv-av{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:16px;color:#fff;flex-shrink:0;overflow:hidden;position:relative}
 .conv-av img{width:100%;height:100%;object-fit:cover}
 .conv-body{flex:1;min-width:0}
@@ -234,7 +234,7 @@ $totalUnread = count(array_filter(array_column($conversations, 'unread'))); // d
 .chat-header{padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
 .back-btn{display:none;width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .18s;flex-shrink:0}
 .back-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
-.back-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.back-btn:hover{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .chat-header-av{width:42px;height:42px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:15px;color:#fff;flex-shrink:0;overflow:hidden}
 .chat-header-av img{width:100%;height:100%;object-fit:cover}
 .chat-header-info{flex:1;min-width:0}
@@ -258,7 +258,7 @@ $totalUnread = count(array_filter(array_column($conversations, 'unread'))); // d
 .att-img{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--surface);line-height:0}
 .att-img img{display:block;max-width:240px;max-height:200px;object-fit:cover}
 .att-file{display:flex;align-items:center;gap:10px;max-width:280px;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;font-size:12.5px}
-.att-file:hover{border-color:var(--accent);color:var(--accent)}
+.att-file:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .att-file svg{flex-shrink:0}
 .att-file span{min-width:0;display:flex;flex-direction:column}
 .att-file b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -276,16 +276,16 @@ $totalUnread = count(array_filter(array_column($conversations, 'unread'))); // d
 .as-composer{position:relative;flex-direction:column;align-items:stretch!important;gap:8px}
 .as-quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.as-quick::-webkit-scrollbar{display:none}
 .as-quick button{flex:0 0 auto;padding:5px 11px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.as-quick button:hover{border-color:var(--accent);color:var(--accent)}
+.as-quick button:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .as-bar{display:flex;align-items:flex-end;gap:6px}
 .as-pill{flex:1;display:flex;align-items:flex-end;gap:2px;min-width:0}
 .as-pill .reply-input{flex:1;min-width:0;width:100%}
-.as-tool{flex:0 0 auto;width:38px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--accent);cursor:pointer}
+.as-tool{flex:0 0 auto;width:38px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--accent-texte, var(--accent));cursor:pointer}
 .as-tool:hover,.as-tool[aria-expanded=true]{background:var(--accent-soft)}
 .as-tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .send-btn .as-like{display:none}
 .send-btn[data-mode=like] .as-like{display:block;width:23px;height:23px;fill:currentColor;stroke:none}.send-btn[data-mode=like] .as-plane,.send-btn[data-mode=like] .as-send-t{display:none}
-.send-btn[data-mode=like]{width:42px;padding:0;justify-content:center;border-radius:50%;background:transparent;color:var(--accent)}.send-btn[data-mode=like]:hover{background:var(--accent-soft)}
+.send-btn[data-mode=like]{width:42px;padding:0;justify-content:center;border-radius:50%;background:transparent;color:var(--accent-texte, var(--accent))}.send-btn[data-mode=like]:hover{background:var(--accent-soft)}
 .as-tray{display:flex;flex-wrap:wrap;gap:6px}.as-tray[hidden]{display:none}
 .as-tray span{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 6px 5px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
 .as-tray span b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -537,7 +537,7 @@ function openConversation(item) {
 
     // Update header
     const chatAv = document.getElementById('chatHeaderAv');
-    chatAv.innerHTML = av ? `<img src="${av}" alt="" style="width:100%;height:100%;object-fit:cover">` : initials;
+    chatAv.innerHTML = av ? `<img src="${escHtml(av)}" alt="" style="width:100%;height:100%;object-fit:cover">` : escHtml(initials);
     document.getElementById('chatHeaderName').textContent = name;
     document.getElementById('chatHeaderEmail').textContent = email;
     document.getElementById('chatFooter').style.display = 'flex';

@@ -32,7 +32,6 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::match(['POST'], '/api/admin/payment_methods/delete', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_payment_methods_delete')->middleware('can.admin:payment-methods');
     Route::match(['POST'], '/api/admin/payment_methods/toggle', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_payment_methods_toggle')->middleware('can.admin:payment-methods');
     Route::match(['GET'], '/admin/payment-history', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_payment_history')->middleware('can.admin:payment-history');
-    Route::match(['POST'], '/api/admin/transactions/update-status', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_transactions_update_status')->middleware('can.admin:payment-history');
     Route::match(['GET'], '/admin/retrait', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_retrait')->middleware('can.admin:retrait');
     Route::match(['POST'], '/api/admin/retraits/create', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_retraits_create')->middleware('can.admin:retrait');
     Route::match(['POST'], '/api/admin/retraits/verify', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_retraits_verify')->middleware('can.admin:retrait');

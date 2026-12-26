@@ -68,9 +68,9 @@ try {
 :root{
   --bg:#f0f2f8;--surface:#fff;--border:#e4e8f0;
   --accent:#7b2fff;--accent-soft:rgba(123,47,255,.10);
-  --success:#06d6a0;--danger:#ef476f;--danger-soft:rgba(239,71,111,.10);
-  --warning:#ffd166;--purple:#7b2fff;
-  --text-1:#1e2d50;--text-2:#5e6e8c;--text-3:#9aa5bb;
+  --success:#047857;--danger:#ef476f;--danger-soft:rgba(239,71,111,.10);
+  --warning:#b45309;--purple:#7b2fff;
+  --text-1:#1e2d50;--text-2:#5e6e8c;--text-3:#64708a;
   --radius:14px;--radius-sm:10px;--radius-xs:6px;
   --shadow:0 2px 12px rgba(30,45,80,.08);--shadow-md:0 8px 32px rgba(30,45,80,.12);
   --sidebar-w:260px;
@@ -277,7 +277,7 @@ textarea.form-control{resize:vertical;min-height:60px}
 }
 /* ── Palette sobre (20/12/2026, D-054) : une seule couleur d'accent (le bleu du site), étiquettes neutres avec un point de statut,
       actions discrètes ; plus de violet / vert / jaune / rouge plein ni de dégradés sur les vignettes. ── */
-:root{--accent:#173dff;--accent-soft:rgba(23,61,255,.10);--purple:#173dff;--success:#16a34a;--danger:#dc2626;--danger-soft:rgba(220,38,38,.08);--warning:#a16207}
+:root{--accent:#173dff;--accent-soft:rgba(23,61,255,.10);--purple:#173dff;--success:#047857;--danger:#dc2626;--danger-soft:rgba(220,38,38,.08);--warning:#a16207}
 .tab-btn.active,.filter-btn.active,.filter-btn.f-actif.active,.filter-btn.f-inactif.active,.filter-btn.f-gratuit.active{background:#173dff;border-color:#173dff;color:#fff;box-shadow:none}
 .btn-new,.tpl-overlay-btn.edit{background:#173dff;box-shadow:none}
 .btn-new:hover,.tpl-overlay-btn.edit:hover{background:#1230d6}
@@ -286,7 +286,7 @@ textarea.form-control{resize:vertical;min-height:60px}
 .tpl-badge,.tpl-badge.active,.tpl-badge.inactive,.tpl-badge.free,.tpl-badge.premium,.tpl-usage-badge{background:var(--bg-card,rgba(0,0,0,.55));color:inherit;border:1px solid var(--border,rgba(127,127,127,.3));backdrop-filter:none;font-weight:600}
 .tpl-badge.active svg,.tpl-badge.inactive svg{display:none}
 .action-btn.toggle-on,.action-btn.toggle-off{background:transparent;color:inherit;border:1px solid var(--border,rgba(127,127,127,.3))}
-.action-btn.toggle-on:hover,.action-btn.toggle-off:hover{background:var(--accent-soft);color:#173dff;border-color:#173dff}
+.action-btn.toggle-on:hover,.action-btn.toggle-off:hover{background:var(--accent-soft);color:var(--accent-texte, #173dff);border-color:#173dff}
 .action-btn.del{background:transparent;color:#dc2626;border:1px solid rgba(220,38,38,.35)}
 .action-btn.del:hover{background:rgba(220,38,38,.08);color:#b91c1c}
 #toast.success svg{stroke:#16a34a}#toast.error svg{stroke:#dc2626}
@@ -297,7 +297,7 @@ html body .tab-panel>.tpl-toolbar{position:sticky;top:var(--topbar-h,68px);z-ind
 html body .tpl-toolbar .toolbar-search{flex:1 1 220px;max-width:none;min-width:0}
 html body .tpl-toolbar .toolbar-search input{height:38px;border-radius:8px;border:1px solid var(--border);font-size:14px;-webkit-appearance:none;appearance:none}
 .tf-chip{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-2);min-width:0;cursor:pointer}
-.tf-chip.on{border-color:#173dff;color:#173dff}
+.tf-chip.on{border-color:#173dff;color:var(--accent-texte, #173dff)}
 .tf-chip svg{flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tf-chip select{border:0;background:transparent;color:inherit;font-size:13px;font-weight:600;height:36px;outline:none;cursor:pointer;min-width:0;max-width:170px;text-overflow:ellipsis}
 .tf-chip:focus-within{outline:2px solid #173dff;outline-offset:1px}
@@ -307,7 +307,7 @@ html[data-theme="dark"] .tf-chip option{color:#f4f4f5;background:#17171c}
 html body .tpl-toolbar .btn-new{height:38px;width:auto;margin:0 0 0 auto;border-radius:8px;justify-content:center;white-space:nowrap}
 .tf-info{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--text-3)}
 .tf-info[hidden]{display:none}
-.tf-info button{color:#173dff;font-weight:600;font-size:13px;padding:2px 0}
+.tf-info button{color:var(--accent-texte, #173dff);font-weight:600;font-size:13px;padding:2px 0}
 @media(max-width:768px){
   html body .tab-panel>.tpl-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -14px 12px;padding:8px 14px}
   html body .tpl-toolbar .toolbar-search{grid-column:1/3;grid-row:1}

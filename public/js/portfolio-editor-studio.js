@@ -176,7 +176,7 @@
     fetch(BASE + '/template/' + encodeURIComponent(slug) + '/live', { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token } })
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
       .then(function (html) { afficher(html); })
-      .catch(function () { busy = false; lastSent = ''; if (again) { again = false; planifier(600); } });
+      .catch(function () { busy = false; lastSent = ''; if (again) { again = false; planifier(1000); } });
   }
   /** Écrit le rendu dans l'iframe cachée ; à son chargement, même position de défilement que l'iframe visible, puis bascule. */
   function afficher(html) {
@@ -185,8 +185,10 @@
     var calme = first ? '' : '<style id="pfs-calme">*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>';
     html = String(html);
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, calme + '</head>') : calme + html;
-    back.onload = function () {
-      back.onload = null;
+    var fait = false, avant = back.contentDocument;
+    function pret() {
+      if (fait) { return; }
+      fait = true; back.onload = null;
       var y = 0;
       try { y = frame.contentWindow ? (frame.contentWindow.scrollY || 0) : 0; } catch (e) { y = 0; }
       try {
@@ -201,12 +203,25 @@
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         back.classList.add('is-front'); frame.classList.remove('is-front');
         frame = back; first = false; busy = false;
-        if (again) { again = false; planifier(300); }
+        if (again) { again = false; planifier(0); }
       }); });
-    };
+    }
+    // Bascule dès que la page est lue et ses photos visibles prêtes (250 ms au plus) : on n'attend ni les vidéos ni les images du bas de page.
+    back.onload = pret;
     back.srcdoc = html;
+    (function guetter(n) {
+      if (fait) { return; }
+      var d = null;
+      try { d = back.contentDocument; } catch (e) { d = null; }
+      if (d && d !== avant && d.readyState !== 'loading' && d.body) {
+        var img = [].slice.call(d.images, 0, 6).filter(function (i) { return !i.complete && i.loading !== 'lazy'; });
+        if (!img.length || n >= 25) { pret(); return; }
+        n++;
+      }
+      setTimeout(function () { guetter(n); }, 10);
+    })(0);
   }
-  function planifier(delai) { if (timer) { clearTimeout(timer); } timer = setTimeout(envoyer, delai == null ? 1500 : delai); }
+  function planifier(delai) { if (timer) { clearTimeout(timer); } timer = setTimeout(envoyer, delai == null ? 90 : delai); }
 
   function buildPreview() {
     var grid = doc.querySelector('.dash-grid'), old = grid && grid.querySelector('.preview-panel');
@@ -236,12 +251,12 @@
     // toute saisie, tout ajout / retrait d'élément, tout changement de modèle relance l'aperçu
     var form = grid.firstElementChild;
     form.addEventListener('input', function () { planifier(); });
-    form.addEventListener('change', function () { planifier(600); });
-    form.addEventListener('click', function (e) { if (e.target.closest('button')) { planifier(800); } });
+    form.addEventListener('change', function () { planifier(0); });
+    form.addEventListener('click', function (e) { if (e.target.closest('button')) { planifier(60); } });
     new MutationObserver(function () { planifier(); }).observe(form, { childList: true, subtree: true });
     var sel = doc.getElementById('selectedTemplateId');
-    if (sel) { new MutationObserver(function () { planifier(200); }).observe(sel, { attributes: true, attributeFilter: ['value'] }); }
-    setInterval(function () { if (slugDuModele() && (lastSent.split('|')[0] !== slugDuModele())) { planifier(200); } }, 1500);
+    if (sel) { new MutationObserver(function () { planifier(0); }).observe(sel, { attributes: true, attributeFilter: ['value'] }); }
+    setInterval(function () { if (slugDuModele() && (lastSent.split('|')[0] !== slugDuModele())) { planifier(0); } }, 1000);
     planifier(300);
   }
 
@@ -292,7 +307,7 @@
         doc.getElementById('selectedTemplateId').value = d.id;
         if (typeof window.pfUpdateSelectedSummary === 'function') { window.pfUpdateSelectedSummary(d.name); }
         if (typeof window.applyTemplateStyles === 'function') { try { window.applyTemplateStyles(d); } catch (e) { /* aperçu interne seulement */ } }
-        courant(); planifier(100);
+        courant(); planifier(0);
         pop.hidden = true; btn.setAttribute('aria-expanded', 'false');   // la liste se ferme après le choix (21/12/2026)
       }
       c.addEventListener('click', choisir);
@@ -394,7 +409,7 @@
           var i = st.querySelector('input'); if (i) { i.focus(); }
         });
       }
-      function deplacer(sens) { window.pfMoveBlock(w, sens); panneauSections(corps); planifier(200); }
+      function deplacer(sens) { window.pfMoveBlock(w, sens); panneauSections(corps); planifier(0); }
       b('↑', 'Monter', function () { deplacer(-1); }, !up || up.disabled);
       b('↓', 'Descendre', function () { deplacer(1); }, !dn || dn.disabled);
       corps.appendChild(ligne);

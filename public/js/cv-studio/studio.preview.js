@@ -151,7 +151,7 @@ PHCvStudio.define('preview', function (Studio) {
 
   /* ───────────────── une requête à la fois, mise à jour en place, barre de chargement différée ───────────────── */
   var LOADING_DELAY = 1200;        // la barre n'apparaît que si le rendu est vraiment lent (jamais pour un rendu normal)
-  var MIN_GAP = 120;               // écart minimal entre deux requêtes (ménage le serveur, qui limite le débit)
+  var MIN_GAP = 100;               // écart minimal entre deux requêtes (ménage le serveur, qui limite le débit)
   var inflight = false, again = false, lastStart = 0, gapTimer = null, loadingTimer = null, patchSeq = 0;
 
   function loadingSoon() {
@@ -286,8 +286,8 @@ PHCvStudio.define('preview', function (Studio) {
     back.srcdoc = html;
   }
 
-  var renderTyping = U.debounce(render, 70);              // frappe : une très courte pause suffit (le texte tapé est aussi répercuté tout de suite)
-  var renderDesign = U.debounce(render, 40);              // réglage de design : quasi immédiat
+  var renderTyping = U.debounce(render, 40);              // frappe : une très courte pause suffit (le texte tapé est aussi répercuté tout de suite)
+  var renderDesign = U.debounce(render, 0);              // réglage de design : quasi immédiat
   /** Demande un rendu : refresh() = après une pause de frappe ; refresh('design') = rapide ; refresh(0) = tout de suite. */
   function refresh(mode) {
     if (mode === 0) { renderTyping.cancel(); renderDesign.cancel(); render(); }
@@ -419,7 +419,7 @@ PHCvStudio.define('preview', function (Studio) {
   });
 
   /* ─────────────────────────── déclencheurs de rendu ─────────────────────────── */
-  var immediate = U.debounce(function () { refresh(0); }, 60);
+  var immediate = U.debounce(function () { refresh(0); }, 0);
   Studio.bus.on('form:changed', function () { refresh(); });
   Studio.bus.on('template:changed', function () { immediate(); });
   Studio.bus.on('design:changed', function () { refresh('design'); });

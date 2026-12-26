@@ -47,6 +47,8 @@ $__boot = [
     'id' => (int) $letter['id'],
     'base' => $__base,
     'readOnly' => ! empty($readOnly),
+    'brouillon' => ! empty($brouillon),   // au-delà de la formule : pas de téléchargement (D-074)
+    'filigrane' => ! empty($filigrane),   // formule gratuite : mention « BROUILLON » (D-069)
     'access' => (string) ($letterAccess ?? 'owner'),
     'docName' => (string) $letter['doc_name'],
     'urls' => [
@@ -120,6 +122,8 @@ $__boot = [
 <?php /* Menu du bas sur téléphone (le même que sur les autres pages) ; la barre latérale reste masquée dans l’éditeur. */ $ph_nav_active = 'lettre'; include resource_path('views/user/partials/sidebar.php'); ?>
 <script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-i18n.js?v=<?= $__ver('js/letter/letter-i18n.js') ?>"></script>
+<script src="<?= $__base ?>/js/ph-choix.js?v=<?= $__ver('js/ph-choix.js') ?>"></script>
+<script src="<?= $__base ?>/js/ph-pdf.js?v=<?= $__ver('js/ph-pdf.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-editor.js?v=<?= $__ver('js/letter/letter-editor.js') ?>"></script>
 <!-- Après letter-editor.js : la barre lit window.PHLetter, exposé par l'éditeur -->
 <script src="<?= $__base ?>/js/letter/letter-toolbar.js?v=<?= $__ver('js/letter/letter-toolbar.js') ?>"></script>

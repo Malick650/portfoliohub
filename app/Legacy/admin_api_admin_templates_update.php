@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission templates requise', 'code'=>403]); ph_exit();
     }
@@ -100,6 +100,11 @@ try {
             mkdir($tplDir, 0755, true);
         }
 
+        // Jamais par-dessus un autre modèle livré avec le site, ni vers un nom sans lettre ni chiffre.
+        if ($newFileName === '.php' || (file_exists($newAbsPath) && $newAbsPath !== $oldAbsPath)) {
+            echo json_encode(['success' => false, 'message' => 'Ce nom est déjà pris par un autre modèle. Choisissez un autre nom.']);
+            ph_exit();
+        }
         if ($oldAbsPath && file_exists($oldAbsPath)) {
             // Renommer l'ancien fichier vers le nouveau nom
             if (!rename($oldAbsPath, $newAbsPath)) {
@@ -130,7 +135,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
 <!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= \$fullName ?> — Portfolio</title></head>
 <body><h1><?= \$fullName ?></h1><p><?= htmlspecialchars(\$portfolio['titre']??'') ?></p>
-<!-- TODO : personnaliser ce template ({$nom}) --></body></html>
+<!-- TODO : personnaliser ce template ({$nomSafe}) --></body></html>
 PHP;
             if (file_put_contents($newAbsPath, $stub) === false) {
                 echo json_encode(['success' => false, 'message' => 'Impossible de créer le fichier template : ' . $newFilePath]);
@@ -199,5 +204,5 @@ PHP;
     echo json_encode($response);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Erreur base de données : ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

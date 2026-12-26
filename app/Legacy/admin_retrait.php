@@ -155,11 +155,11 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 .dest-cell{display:flex;flex-direction:column;gap:1px}
 .dest-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .dest-sub{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.method-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.method-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent-texte, var(--accent));white-space:nowrap}
 .motif-echec-inline{display:block;font-size:11px;color:var(--danger);margin-top:3px;max-width:220px;white-space:normal;line-height:1.3}
 .empty-tx{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
 .btn-detail{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
-.btn-detail:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn-detail:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .btn-detail svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .btn-detail.verify:hover{border-color:var(--warning);color:var(--warning);background:var(--warning-soft)}
 
@@ -205,7 +205,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 .form-inp:focus,.form-select:focus{border-color:var(--accent)}
 .form-hint{font-size:11.5px;color:var(--text-3);margin-top:2px}
 .solde-info{background:var(--accent-soft);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.solde-info strong{color:var(--accent);font-family:var(--font-display);font-size:1.05rem;font-weight:400}
+.solde-info strong{color:var(--accent-texte, var(--accent));font-family:var(--font-display);font-size:1.05rem;font-weight:400}
 .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
 .btn-cancel{padding:10px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer}
 .btn-submit{padding:10px 20px;border-radius:var(--radius-sm);border:none;background:var(--grad);color:#fff;font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
