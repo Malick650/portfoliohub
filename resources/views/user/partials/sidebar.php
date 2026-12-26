@@ -86,7 +86,7 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
 <aside class="phs" id="sidebar" aria-label="Navigation principale">
     <a class="phs-brand" href="<?= $__phsB ?>/">
         <span class="phs-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <?= \App\Support\Ui\Plateforme::symbole() ?>
         </span>
         <span class="phs-brand-tx"><b><?= $__phsE($__phs['appName']) ?></b><small>Créez votre présence digitale</small></span>
     </a>

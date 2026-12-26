@@ -2496,6 +2496,7 @@ require __DIR__ . '/pieds_de_page.php';
 require __DIR__ . '/lettres_modeles.php';
 require __DIR__ . '/oauth.php';
 require __DIR__ . '/application.php';
+require __DIR__ . '/portfolio_design.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

@@ -406,6 +406,8 @@ function pfPrepareCustom(array &$portfolio, array &$data, ?array &$extra1 = null
         $custom['riches'] = pfRichesNettoyer(is_array($envoi) && array_key_exists('textes_riches', $envoi)
             ? $envoi['textes_riches']
             : ($portfolio['textes_riches'] ?? $data['textes_riches'] ?? null));
+        // Réglages de design (D-065) : ceux du formulaire envoyé pour l'aperçu en direct, sinon ceux enregistrés
+        $custom['design'] = \App\Support\Portfolio\PortfolioDesign::sanitize(is_array($envoi) ? ($envoi['design_config'] ?? null) : ($portfolio['design_config'] ?? $data['design_config'] ?? null));
         $custom['titles'] = pfLoadSectionTitles($portfolio, $data);
         $custom['order']  = pfLoadSectionOrder($portfolio, $data);
         foreach (pfGroupableLists() as $gk => $field) {
@@ -677,6 +679,13 @@ require_once __DIR__ . '/portfolio_riche.php';
 
 function pfApplyCustomization(string $html, array $custom): string
 {
+    if (!empty($custom['design']) && !empty($custom['modele'])) {
+        try {
+            $html = \App\Support\Portfolio\PortfolioDesign::apply($html, $custom['design'], (string)$custom['modele']);
+        } catch (Throwable $e) {
+            error_log('[PortfolioDesign] ' . $e->getMessage()); // le site s'affiche alors sans réglage
+        }
+    }
     $out = pfApplyCustomizationMarquee($html, $custom);
     return empty($custom['riches']) ? $out : pfRichesDemarquer($out);
 }

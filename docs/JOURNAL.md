@@ -19,6 +19,19 @@
 ```
 
 ---
+## 26/12/2026 — Portfolio : cinq modèles refaits, personnalisation, formulaire ; logo, réseaux et accueil sur téléphone
+
+- **Demande** : barre de personnalisation sous l'aperçu du portfolio comme pour le CV ; modèles Marron, Clair, Lima, Ras et Solo « ultra premium » et différents l'un de l'autre ; formulaire travaillé comme celui du CV ; logo et réseaux réglables par l'administration, section « Suivez-nous » en bas de l'accueil ; paramètres en onglets ; accueil sur téléphone sans noir, cartes qui glissent vers la gauche.
+- **Fait (D-065)** : barre de réglages avec aperçu en direct, enregistrement automatique, Annuler / Rétablir ; cinq modèles refaits, chacun avec sa mise en scène au défilement ; formulaire en sections repliables, aides sous les champs, bouton IA sur la ligne de mise en forme.
+- **Fait (D-066)** : formulaire « Logo et réseaux », icônes au pied de page, section « Suivez-nous », logo repris partout, cinq onglets de paramètres, accueil sur téléphone.
+- **Aussi** : les cinq modèles s'affichent sans attendre Google Fonts (constaté : page blanche quand Google ne répond pas) ; la démonstration de l'accueil ne reste plus bloquée dans ce cas ; images portfolio de l'accueil refaites avec les nouveaux modèles.
+- **Fichiers** : `config/portfolio_design.php`, `app/Support/Portfolio/PortfolioDesign.php`, `app/Support/Ui/Plateforme.php`, `app/Legacy/admin__identite.php`, `resources/views/portfolio/`, `resources/views/accueil/suivez.php`, `public/js/portfolio-*.js`, `public/css/portfolio-editor-*.css`, `public/js/lib/matter-0.20.0.min.js`, migration `2026_12_26_000001_portfolios_design_config.php` ; liste complète dans la demande de fusion.
+- **Décisions** : D-065, D-066 (modifie D-064).
+- **Tests lancés** : `.\tools\dev\tests.ps1 -Js` : 15 fichiers réussis sur 15. `-Php` : 2403 réussis, 1 échec (test de vitesse « moins de 500 ms », machine occupée par d'autres programmes) ; son groupe relancé seul : 60 réussis, 0 échec. Chrome sans fenêtre sur le site local en 1366 et 390 px : modèles, éditeur, accueil, administration, paramètres, sans débordement.
+- **Documentation mise à jour** : DECISIONS (D-065, D-066), ARCHITECTURE (§ 9.4, § 9.5 bis), ETAT_ACTUEL, ce journal.
+- **Reste à faire / points d'attention** : au déploiement, les portfolios en ligne qui utilisent l'un des cinq modèles changent d'apparence (contenu inchangé) ; la migration ajoute une colonne à `portfolios` au premier chargement ; logo et réseaux à renseigner dans Administration › Paramètres. Non essayé sur un vrai téléphone.
+
+---
 ## 26/12/2026 — Accueil : cartes animées au défilement, écrans plus grands, suivi de l'installation
 
 - **Demande** : garder l'éventail des trois cartes du haut de page mais leur donner la présentation de la liste « Mes CV » (« Grille ») ; sur ordinateur, reprendre le mouvement montré en vidéo (téléphones qui se fixent, s'inclinent et partent vers le haut) et les animations des sections, aux couleurs du site ; une animation à l'ouverture ; soigner téléphone et tablette ; trois avis convaincants ; écrans animés plus grands sur ordinateur ; montrer à l'utilisateur où en est l'installation de l'application.

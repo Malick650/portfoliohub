@@ -115,7 +115,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
     <div class="nav-inner">
         <a href="<?= BASE_PATH ?>/" class="nav-logo">
             <div class="nav-logo-icon">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <?= \App\Support\Ui\Plateforme::symbole() ?>
             </div>
             <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
         </a>

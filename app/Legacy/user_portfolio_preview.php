@@ -188,6 +188,7 @@ try {
     // la bannière juste après <body> plutôt que de modifier chaque template)
     $pfDataPv = [];
     $pfCustom = pfPrepareCustom($portfolio, $pfDataPv);
+    $pfCustom['modele'] = basename($templatePath, '.php');
     ob_start();
     require $templatePath;
     $templateHtml = pfApplyCustomization(ob_get_clean(), $pfCustom);

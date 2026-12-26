@@ -1,0 +1,54 @@
+<?php
+/**
+ * Personnalisation des portfolios (barre sous l'aperçu) et modèles refaits (D-065) ; identité de la plateforme : logo,
+ * réseaux sociaux, section « Suivez-nous », onglets des paramètres (D-066). Chargé par tests/cv-studio/run.php.
+ */
+
+use App\Support\Portfolio\PortfolioDesign;
+use App\Support\Ui\Plateforme;
+
+group('Portfolio — personnalisation du modèle (D-065, 26/12/2026)', function () {
+    $root = dirname(__DIR__, 2);
+    $p = PortfolioDesign::sanitize(['font_title' => 'inconnue', 'font_size' => 'l', 'gap' => 'm', 'corners' => 'round', 'buttons' => 'pill', 'motion' => 'x', 'line_height' => 9,
+        'colors' => ['accent' => '#7C3AED', 'paper' => 'red;}</style>'], 'autre' => 1]);
+    ok(! isset($p['font_title'], $p['gap'], $p['motion'], $p['autre']) && ! isset($p['gap']), 'réglages : valeurs inconnues et valeurs d\'origine ignorées');
+    ok(strtolower($p['colors']['accent']) === '#7c3aed' && ! isset($p['colors']['paper']), 'réglages : couleur invalide refusée (pas d\'injection de style)');
+    ok($p['line_height'] <= config('portfolio_design.line_height.max'), 'réglages : interligne borné');
+    ok(PortfolioDesign::encode([]) === null && PortfolioDesign::encode('n\'importe quoi') === null, 'réglages vides : rien à enregistrer');
+
+    $html = '<html><head><style>:root{--ac:#0b6b5f;--bg:#ffffff;--ink:#0f1413}.bt{border-radius:4px}</style></head><body></body></html>';
+    ok(PortfolioDesign::apply($html, null, 'clair') === $html, 'sans réglage : le modèle est rendu tel quel, au caractère près');
+    $r = PortfolioDesign::apply($html, ['colors' => ['accent' => '#7c3aed'], 'buttons' => 'pill'], 'clair');
+    ok(str_contains($r, '--ac:#7c3aed') && ! str_contains($r, '#0b6b5f') && str_contains($r, 'id="pf-design"'), 'couleur principale remplacée, forme des boutons ajoutée');
+
+    foreach (config('portfolio_design.templates') as $slug => $t) {
+        $src = (string) file_get_contents("$root/resources/views/portfolio/templates/$slug.php");
+        ok(stripos($src, $t['accent'][0]) !== false && str_contains($src, $t['paper'][0] . ':') && str_contains($src, $t['ink'][0] . ':'), "modèle $slug : ses couleurs déclarées existent dans sa feuille de style");
+    }
+    foreach (['marron', 'clair', 'lima', 'ras', 'solo'] as $slug) {
+        $src = (string) file_get_contents("$root/resources/views/portfolio/templates/$slug.php");
+        ok(is_file("$root/public/js/portfolio-$slug.js") && str_contains($src, "_commun.php"), "modèle $slug : données communes et animations propres");
+    }
+    $ed = (string) file_get_contents("$root/resources/views/user/portfolio-editor.php");
+    ok(str_contains($ed, 'id="pfDesign"') && str_contains($ed, 'portfolio-editor-design.js') && str_contains($ed, 'portfolio-editor-formulaire.js'), 'éditeur : barre de personnalisation et formulaire chargés');
+});
+
+group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066, 26/12/2026)', function () {
+    $root = dirname(__DIR__, 2);
+    ok(Plateforme::adresse('facebook', 'facebook.com/essai') === 'https://facebook.com/essai', 'réseau : https ajouté');
+    ok(Plateforme::adresse('youtube', 'http://www.youtube.com/@x') === 'https://www.youtube.com/@x', 'réseau : http devient https');
+    foreach (['https://exemple.com/x', 'javascript:alert(1)', 'https://facebook.com.exemple.com/x', 'https://faux-facebook.com/x', ''] as $v) {
+        ok(Plateforme::adresse('facebook', $v) === null, "réseau : « $v » refusé pour Facebook");
+    }
+    ok(Plateforme::adresse('inconnu', 'https://facebook.com/x') === null, 'réseau : seulement ceux de la liste');
+    $adm = (string) file_get_contents("$root/app/Legacy/admin_settings.php");
+    ok(str_contains($adm, 'save_identite') && str_contains($adm, 'admin__identite.php'), 'administration : formulaire « Logo et réseaux »');
+    ok(strpos((string) file_get_contents("$root/app/Legacy/pub_accueil.php"), 'accueil/suivez') < strpos((string) file_get_contents("$root/app/Legacy/pub_accueil.php"), '<footer'), 'accueil : section « Suivez-nous » juste avant le pied de page');
+    foreach (['pub_accueil.php', 'pub__footer_public.php'] as $f) {
+        ok(str_contains((string) file_get_contents("$root/app/Legacy/$f"), 'Plateforme::rangee(true)'), "$f : icônes des réseaux renseignés");
+    }
+    $par = (string) file_get_contents("$root/app/Legacy/user_parametres.php");
+    foreach (['profile', 'securite', 'apparence', 'notifs', 'compte'] as $o) {
+        ok(str_contains($par, 'data-onglet="' . $o . '"'), "paramètres : onglet $o");
+    }
+});

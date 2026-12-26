@@ -367,7 +367,7 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <a href="<?= BASE_PATH ?>/admin/dashboard" class="sidebar-logo">
-            <div class="logo-box"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+            <div class="logo-box"><?= \App\Support\Ui\Plateforme::symbole() ?></div>
             <div><?= htmlspecialchars($appName) ?><span class="logo-tagline">Espace Administration</span><span class="logo-badge"><?= ! empty($isSuperAdmin) ? 'Super Admin' : 'Admin' ?></span></div>
         </a>
     </div>

@@ -58,5 +58,12 @@
 .ph-pf-rte button{font-family:inherit;cursor:pointer}
 .ph-pf-note{margin:0 2px 8px;font-size:.78rem;line-height:1.4;color:var(--text-2)}
 .ph-pf-choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-@media(max-width:600px){.ph-pf-rte .cv-rte-sep{display:none}.ph-pf-rte .cv-rte-extra{flex:1 1 100%;margin:4px 0 0}.ph-pf-rte .cv-rte-extra .cv-rte-actiongroup{flex:1}.ph-pf-rte .cv-rte-extra .cv-rte-action{flex:1;height:42px;justify-content:center}}
+/* La barre tient toujours sur UNE ligne, bouton « Suggestions de l'IA » compris : elle se resserre selon la largeur du champ. */
+.ph-pf-rte{container-type:inline-size}
+.ph-pf-rte .cv-rte-extra .cv-rte-action{height:32px;padding:0 12px;font-size:.84rem;white-space:nowrap}
+.ph-pf-ia-c{display:none}
+@container (max-width:540px){.ph-pf-rte .cv-rte-sep{margin:0 2px}.ph-pf-rte .cv-rte-btn{width:27px}.ph-pf-rte .cv-rte-extra .cv-rte-action{padding:0 9px;font-size:.8rem;gap:5px}}
+@container (max-width:470px){.ph-pf-rte .cv-rte-sep{display:none}}
+@container (max-width:425px){.ph-pf-ia-l{display:none}.ph-pf-ia-c{display:inline}.ph-pf-rte .cv-rte-btn{width:30px;height:34px}.ph-pf-rte .cv-rte-extra .cv-rte-action{height:34px;padding:0 11px}}
+@container (max-width:380px){.ph-pf-rte .cv-rte-toolbar{gap:0;padding:6px 5px}.ph-pf-rte .cv-rte-btn{width:27px}.ph-pf-rte .cv-rte-extra .cv-rte-action{padding:0 8px}}
 .ph-pf-rte{--accent:var(--primary,#173dff)}

@@ -61,6 +61,8 @@ class PortfolioRenderer
             'user_avatar' => $portfolio['user_avatar'] ?? '',
         ])->render();
 
+        $custom['modele'] = substr($view, strrpos($view, '.') + 1);
+
         return pfApplyCustomization($html, $custom);
     }
 
