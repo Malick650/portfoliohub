@@ -77,10 +77,10 @@ group('Recherche par pays et par ville (D-048, 19/12/2026)', function () {
         'admin offres : cartes comme côté utilisateur, barre collante, filtre pays en noms complets, onglet « Sources » retiré');
     $sup = (string) file_get_contents($root . '/app/Legacy/admin_support.php');
     ok(str_contains($sup, 'id="asAttach"') && str_contains($sup, 'id="asPhoto"') && str_contains($sup, 'id="asEmojiBtn"') && str_contains($sup, 'SupportAttachments::store($user_id'), 'admin support : fichier, photo, emoji, pouce levé (mêmes règles que le formulaire des utilisateurs)');
-    ok(str_contains($sup, '}, 4000);') && str_contains($sup, '!loadBusy'), 'admin support : actualisation toutes les 4 s, jamais deux requêtes à la fois (plus de 429)');
+    ok(str_contains($sup, '}, 2000);') && str_contains($sup, '!loadBusy'), 'admin support : actualisation toutes les 2 s, jamais deux requêtes à la fois (plus de 429)');
     $set = (string) file_get_contents($root . '/app/Legacy/admin_settings.php');
     $sub = (string) file_get_contents($root . '/app/Legacy/admin_subscriptions_index.php');
-    ok(! str_contains($set, "'premier_cv_gratuit'        => isset") && str_contains($sub, 'data-pg="premier_cv_gratuit"'), 'gratuité du premier CV / portfolio : réglée dans Abonnements, plus écrasée par Paramètres');
+    ok(! str_contains($set, "'premier_cv_gratuit'        => isset") && str_contains($sub, 'data-pg="<?= $cle ?>"') && str_contains($sub, "'premier_cv_gratuit', 'Premier CV gratuit'"), 'gratuité du premier CV / portfolio : réglée dans Abonnements, plus écrasée par Paramètres');
 
     // ── portfolios ──
     $pf = (string) file_get_contents($root . '/resources/views/user/portfolio-editor.php');

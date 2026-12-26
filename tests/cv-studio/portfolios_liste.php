@@ -33,7 +33,7 @@ group('Mes portfolios comme Mes CV, en-tête du CV, recherches récentes (D-051,
     ok(str_contains($lire('database/migrations/2026_12_19_000007_portfolios_doc_name.php'), "hasColumn('portfolios', 'doc_name')"), 'migration idempotente : portfolios.doc_name');
 
     // ── import du portfolio : carte et fenêtre, textes du portfolio ──
-    ok(str_contains($ed, 'Importer mes documents') && str_contains($ed, 'nous remplissons votre portfolio') && ! str_contains($ed, 'Importer mon CV</button>'), 'portfolio : carte « Gagnez du temps » avec un bouton, textes propres au portfolio');
+    ok(str_contains($ed, 'Importer mes documents') && str_contains($ed, 'Remplir mon portfolio à partir de mes documents') && ! str_contains($ed, 'Importer mon CV</button>'), 'portfolio : bouton « Importer mes documents », textes propres au portfolio');
 
     // ── barre du haut des éditeurs : sans « Mes outils » ni « Aide » ──
     $sb = $lire('resources/views/user/partials/sidebar.php');

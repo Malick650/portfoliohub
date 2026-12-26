@@ -8,6 +8,8 @@
  *   xss     : noms et textes hostiles (tout doit être échappé)
  */
 $root = dirname(__DIR__, 3);
+if (! function_exists('resource_path')) { function resource_path(string $p = ''): string { return dirname(__DIR__, 3) . '/resources/' . $p; } }   // composant rendu sans Laravel
+if (! function_exists('public_path')) { function public_path(string $p = ''): string { return dirname(__DIR__, 3) . '/public/' . $p; } }
 define('BASE_PATH', '');
 $scn = $argv[1] ?? 'normal';
 $row = static fn (int $id, string $name, string $tpl, string $accent, string $poste, string $ent, string $lang = 'fr', string $date = '2026-12-06 10:00:00'): array => [

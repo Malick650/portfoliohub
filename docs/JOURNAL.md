@@ -19,6 +19,26 @@
 ```
 
 ---
+## 26/12/2026 — Corrections du 21 au 25/12/2026 (maquette v63, écrites par le propriétaire)
+
+- **Demande** : publier sur GitHub toutes les corrections faites par le propriétaire (`saas_maquette_v63.zip`) et mettre le dépôt à jour, sans rien oublier.
+- **Fait** : comparaison fichier par fichier avec `main` (165 fichiers modifiés, une soixantaine de nouveaux), copie sur la branche en fins de ligne LF. Détail de chaque correction, écrit par le propriétaire : `docs/NOTES_V63.md`. En résumé :
+  - recherche d'offres : limites d'appels par jour et par mois selon l'abonnement, ancien moteur payant fermé ;
+  - CV : adapter le CV à une offre, tenir sur une page ; lettres : traduction, tous les modèles activables par l'administration ;
+  - portfolio : mise en forme des textes, suggestions de l'IA, aperçu ;
+  - notifications sur l'appareil (push), son, préférences ; notifications de paiement ;
+  - paiement : fenêtre fermée = « Annulé » avec « Relancer », reçu PDF ;
+  - connexion Google / Facebook : aucun rattachement à un compte administrateur ni à un e-mail non vérifié ;
+  - bouton « Installer l'application » étendu, accueil refait, nombreuses corrections d'affichage sur téléphone.
+- **Non repris du paquet, volontairement** : `.env`, fichiers des utilisateurs (`uploads/`, `public/uploads/`), `storage/`, `bootstrap/cache/` ; `public/verif-7f3k9q.php` (diagnostic public marqué « à supprimer après usage ») ; `public/uploads/connexion2.png` et `connexion3.png` (images tronquées, référencées nulle part). `resources/views/user/paiement-confirm.blade.php`, absent du paquet mais encore appelé par `PaymentPagesController`, est conservé.
+- **Ajusté** : 11 attributs `on…=` sans effet retirés de `resources/views/accueil/ecrans/cv.html` (écran de démonstration) ; tests adaptés au nouveau comportement, contrôles ajoutés (refus de rattachement Google / Facebook, ancien moteur sans appel payant), contrôles de collecte de l'ancien moteur retirés.
+- **Fichiers** : voir la demande de fusion n° 69 ; tests `tests/cv-studio/{run,application,corrections_pro,cv_entete,lettres_modeles,oauth,opportunites,opportunites_pays,portfolio_formulaire,portfolios_liste,recherche_paliers}.php`, `tests/cv-studio/e2e/render_{cvlist,letterlist,letter_editor}.php`, `tests/cv-studio/js/{application,checkout,paiement}.test.cjs`.
+- **Décisions** : D-063 (modifie D-059 et D-062).
+- **Tests lancés** : `.\tools\dev\tests.ps1` → PHP 2366 / 0, JS 13/13 (le contrôle des traductions accepte le retard connu P-25). Site local : 77 pages et adresses en lecture sans erreur (comptes premium et administrateur), sauf `/api/push/cle` (P-26, propre au poste Windows) ; Chrome sans fenêtre : programme d'arrière-plan actif, 8 pages utilisateur sans erreur JavaScript, 7 d'entre elles sans débordement à 375 px.
+- **Documentation mise à jour** : DECISIONS (D-063), ARCHITECTURE (§ 9.5, § 9.6), ETAT_ACTUEL, README, `NOTES_V63.md` (nouveau), ce journal.
+- **Reste à faire / points d'attention** : pas essayé avec de vraies données : éditeurs ouverts sur un CV / une lettre / un portfolio existant, paiement réel, notification reçue sur un téléphone, connexion Google / Facebook réelle. Mise en production non faite : quatre migrations (`2026_12_23_000001` à `2026_12_25_000001`) s'appliqueront seules ; `2026_12_24_000001` supprime le réglage `lettre_templates_actifs`. Supprimer `verif-7f3k9q.php` du serveur s'il y est.
+
+---
 ## 20/12/2026 — Application installable (PWA)
 
 - **Demande** : proposer d'installer le site comme une application quand on le visite.

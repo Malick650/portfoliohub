@@ -1,7 +1,7 @@
 /**
  * Test unitaire (jsdom) : parcours de paiement commun public/js/ph-paiement.js (D-059).
  * Lancer : node tests/cv-studio/js/paiement.test.cjs   (ou .\tools\dev\tests.ps1 -Js -Filtre paiement)
- * Couvre : fenêtre ouverte dans le clic, croix ≠ échec (paiement conservé, « Reprendre » = même lien, aucun second lancement),
+ * Couvre : fenêtre ouverte dans le clic, croix ≠ échec (paiement annulé, « Relancer »),
  * messages d'un autre site ignorés, message de la page de fin → vérification serveur, page d'origine retenue, retour proposé.
  */
 const { JSDOM } = require('jsdom');
@@ -19,11 +19,11 @@ function page(referrer) {
     <div id="resultBox"></div></body>`, { url: 'https://site.test/utilisateur/payer_cv/mon-cv', ...(referrer ? { referrer } : {}), runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   const appels = [], fenetres = [];
-  let reponseInit = null, reponseVerif = { success: true, payment_status: 'pending', etape: 'initiated' };
+  let reponseAbandon = null, reponseInit = null, reponseVerif = { success: true, payment_status: 'pending', etape: 'initiated' };
   w.fetch = (url, o) => {
     const corps = JSON.parse(o.body);
     appels.push({ url, corps });
-    const r = url.endsWith('/init') ? reponseInit : reponseVerif;
+    const r = url.endsWith('/init') ? reponseInit : url.endsWith('/abandon') ? reponseAbandon : reponseVerif;
     return Promise.resolve({ json: () => Promise.resolve(typeof r === 'function' ? r(corps) : r) });
   };
   w.open = (u, nom) => {
@@ -38,7 +38,7 @@ function page(referrer) {
     initBody: () => ({ cv_id: 5, cv_slug: 'mon-cv' }), verifyBody: (ref) => ({ transaction_ref: ref, cv_id: 5 }),
     succes: (d) => resultats.succes.push(d), echec: (m) => resultats.echec.push(m), attente: () => { resultats.attente++; },
   });
-  return { w, PAY, appels, fenetres, resultats, setInit: (r) => { reponseInit = r; }, setVerif: (r) => { reponseVerif = r; } };
+  return { w, PAY, appels, fenetres, resultats, setInit: (r) => { reponseInit = r; }, setAbandon: (r) => { reponseAbandon = r; }, setVerif: (r) => { reponseVerif = r; } };
 }
 
 (async () => {
@@ -62,22 +62,24 @@ function page(referrer) {
   t('lancer : fenêtre « paiement en cours » affichée', P.w.document.getElementById('payModal').classList.contains('open'));
   t('suivi conservé (rechargement de la page)', /pay_1/.test(P.w.sessionStorage.getItem('ph-paiement-ref:/utilisateur/payer_cv/mon-cv') || ''));
 
-  /* 3. Croix de la fenêtre Moneroo : jamais un échec, « Reprendre » = même lien */
+  /* 3. Fenêtre Moneroo fermée : paiement annulé tout de suite, « Relancer » (21/12/2026) */
+  const abandons = () => P.appels.filter((a) => a.url.endsWith('/abandon'));
+  P.setAbandon({ success: true, payment_status: 'cancelled' });
+  await attendre(1600);   // une fenêtre fermée dans les 1,5 s n'est pas un geste du client
   P.fenetres[0].closed = true;
   await attendre(1000);
-  const titre = P.w.document.querySelector('.pay-wait-title').textContent;
-  t('croix : « Paiement non terminé » (pas d\'échec)', titre === 'Paiement non terminé' && P.resultats.echec.length === 0);
-  const boutons = Array.from(P.w.document.querySelectorAll('.pay-wait-actions button')).map((b) => b.textContent);
-  t('croix : boutons Reprendre / Vérifier / Fermer', boutons[0] === 'Reprendre le paiement' && boutons.length === 3);
-  const avant = P.appels.filter((a) => a.url.endsWith('/init')).length;
-  P.w.document.querySelector('.pay-wait-actions button').click();
-  t('reprendre : même lien Moneroo rouvert', P.fenetres.length === 2 && P.fenetres[1].url === 'https://checkout.moneroo.io/pay_1');
-  t('reprendre : aucun nouveau paiement demandé', P.appels.filter((a) => a.url.endsWith('/init')).length === avant);
+  const dlg = () => P.w.document.querySelector('.ph-pay-dlg');
+  t('croix : « Paiement annulé », jamais un échec', !!dlg() && dlg().querySelector('h2').textContent === 'Paiement annulé' && P.resultats.echec.length === 0);
+  t('croix : fenêtre d\'attente fermée, serveur prévenu une fois', !P.w.document.getElementById('payModal').classList.contains('open') && abandons().length === 1 && abandons()[0].url === '/api/utilisateur/payer_cv/abandon' && abandons()[0].corps.transaction_ref === 'pay_1');
+  t('croix : boutons Relancer / Fermer', Array.from(dlg().querySelectorAll('button')).map((b) => b.textContent).join('|') === 'Relancer|Fermer');
+  dlg().querySelector('button').click();
+  await attendre(30);
+  t('relancer : nouvelle fenêtre, même lien rendu par le serveur', P.fenetres.length === 2 && P.fenetres[1].url === 'https://checkout.moneroo.io/pay_1' && !dlg());
 
-  /* 4. Fermer la fenêtre « en cours » : bandeau « Reprendre », suivi continu */
+  /* 4. Fermer la fenêtre « en cours » : annulation aussi */
   P.PAY.masquer();
-  await attendre(1700);
-  t('fermer : bandeau « Paiement non terminé » avec Reprendre', !!P.w.document.querySelector('.ph-pay-bandeau') && /Reprendre/.test(P.w.document.querySelector('.ph-pay-bandeau').textContent));
+  await attendre(30);
+  t('fermer : paiement annulé, fenêtre Moneroo fermée, bouton libéré', !!dlg() && P.fenetres[1].closed && abandons().length === 2);
 
   /* 5. Messages : autre site ignoré ; page de fin du même site → vérification serveur → succès */
   const nbVerif = () => P.appels.filter((a) => a.url.endsWith('/verify')).length;
@@ -90,10 +92,10 @@ function page(referrer) {
   await attendre(20);
   t('message pour un autre paiement : ignoré', P.resultats.succes.length === 0);
   t('message pour un autre paiement : aucune vérification', nbVerif() === n0);
-  P.setVerif({ success: true, payment_status: 'success', retour_url: '/utilisateur/cv/5/edit' });
+  P.setVerif({ success: true, payment_status: 'success', recu: { ref: 'R1' }, retour_url: '/utilisateur/cv/5/edit' });
   P.w.dispatchEvent(new P.w.MessageEvent('message', { data: { type: 'ph-paiement-fin', ref: 'pay_1', statut: 'success' }, origin: 'https://site.test' }));
   await attendre(30);
-  t('page de fin : vérification SERVEUR puis succès affiché une seule fois', nbVerif() === n0 + 1 && P.resultats.succes.length === 1 && P.resultats.succes[0].retour_url === '/utilisateur/cv/5/edit');
+  t('page de fin (même après une annulation) : vérification SERVEUR puis succès affiché une seule fois', nbVerif() === n0 + 1 && P.resultats.succes.length === 1 && P.resultats.succes[0].retour_url === '/utilisateur/cv/5/edit');
   t('succès : fenêtre Moneroo fermée, bandeau retiré, suivi effacé', P.fenetres[1].closed && !P.w.document.querySelector('.ph-pay-bandeau') && !P.w.sessionStorage.getItem('ph-paiement-ref:/utilisateur/payer_cv/mon-cv'));
   P.w.dispatchEvent(new P.w.MessageEvent('message', { data: { type: 'ph-paiement-fin', ref: 'pay_1' }, origin: 'https://site.test' }));
   await attendre(30);
@@ -104,8 +106,7 @@ function page(referrer) {
   P.w.PHPaiement.proposerRetour(box, '/utilisateur/cv/5/edit', '', 5);
   const lien = box.querySelector('.ph-pay-retour a');
   t('retour : bouton « Revenir où j\'étais » vers la page d\'origine', lien && lien.getAttribute('href') === '/utilisateur/cv/5/edit');
-  box.querySelector('.ph-pay-retour button').click();
-  t('retour : « Rester sur cette page » annule la redirection', /restez/.test(box.querySelector('.ph-pay-retour-texte').textContent));
+  t('retour : jamais automatique (aucun compte à rebours)', !box.querySelector('.ph-pay-retour button') && !/setInterval/.test(src.slice(src.indexOf('function proposerRetour'), src.indexOf('function proposerRetour') + 900)));
   const box2 = P.w.document.createElement('div');
   P.w.PHPaiement.proposerRetour(box2, 'https://pirate.example/x', '', 5);
   t('retour : adresse d\'un autre site jamais proposée', !box2.querySelector('a'));

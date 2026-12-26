@@ -77,6 +77,7 @@
 | D-060 | Transparence des paiements (numéro complet, statuts bruts, volet de détail façon offres d'emploi), retraits Moneroo réparés avec soldes communs et erreurs techniques détaillées, boutons verrouillés pendant leur action et verrou anti-doublon côté serveur, champs qui s'agrandissent, audit de sécurité | Paiements / Sécurité / Formulaires | Active |
 | D-061 | Connexion et inscription Google / Facebook conformes à la documentation officielle (Graph API maintenue, jeton vérifié, écran de Google à l'inscription) et page « Confirmer » avant toute création ou tout rattachement de compte | Authentification | Active |
 | D-062 | Application installable (PWA) : manifeste, icônes, programme d'arrière-plan sans cache des données (page « Pas de connexion » seulement), bouton « Installer l'application » ; jamais sur les pages publiques des utilisateurs ni les aperçus | Interface / Temps réel | Active |
+| D-063 | Corrections v63 du propriétaire : limites de recherche par abonnement, paiement fermé = « Annulé » (réversible), bouton « Installer » aussi sur les pages publiques et les éditeurs, notifications sur l'appareil | Offres / Paiements / Interface | Active (modifie D-059, D-062) |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -538,6 +539,15 @@
   - rien sur les portfolios et CV publics des utilisateurs (`/portfolio/…`, `/cv/…`), les aperçus, impressions et démonstrations (cadres) : ce sont leurs pages, pas l'application ;
   - bouton : Chrome / Edge / Android → fenêtre d'installation du navigateur ; iPhone (Safari) → marche à suivre Partager → « Sur l'écran d'accueil » (Apple n'autorise rien d'autre) ; ✕ → plus proposé pendant 14 jours ; rien une fois installée ; pas de bouton flottant dans les éditeurs plein écran (entrée du menu seulement). Entrées « Installer l'application » : pied de page public (colonne Compte), menu du compte et volet « Plus ».
 - **Pourquoi** : demande de l'utilisateur du 20/12/2026 (« l'option installer comme application »).
+
+### D-063 — Corrections v63 : limites de recherche, paiement annulé à la fermeture, installation partout, notifications
+
+- **Date** : 26/12/2026 (corrections du 21 au 25/12/2026). **Statut** : Active. **Source** : code et notes du propriétaire (`docs/NOTES_V63.md`).
+- **Recherche d'offres** : chaque abonnement a un nombre d'appels par jour et par mois (`abonnements.appels_jour`, `appels_mois`), jamais au-dessus de la capacité des clés actives de la page « API ». Compté en base sous condition (`QuotaRecherche`, `Budget::reserverSerp`) : deux recherches simultanées ne dépassent pas la limite. L'ancien moteur SerpApi (`JobSearchEngine`) ne fait plus d'appel payant.
+- **Paiement (modifie D-059)** : fermer la fenêtre marque le paiement « Annulé » avec un bouton « Relancer », au lieu de le laisser « En attente » à reprendre. Le statut est d'abord relu chez Moneroo. L'annulation est **réversible** : si Moneroo confirme ensuite, l'achat est activé. Un paiement encore en cours chez l'opérateur est repris, jamais doublé. Les paiements ouverts depuis plus de 30 minutes sont soldés après une réponse, au plus une fois par minute, et jamais si Moneroo est illisible.
+- **Installation (modifie D-062)** : bouton présent aussi sur les portfolios et CV publics et dans les éditeurs ; ✕ le masque sur la page courante seulement, sauf bannière réglée par l'administration. `sw.js` ne garde toujours aucune page ni donnée.
+- **Notifications sur l'appareil** : Web Push sans bibliothèque (`PushService`) ; le message envoyé ne contient aucun texte, `sw.js` le lit ensuite sur le site. Services acceptés : Google, Mozilla, Apple, Microsoft seulement.
+- **Google / Facebook (précise D-061)** : pas de rattachement si l'e-mail du compte existant n'est pas vérifié ou si c'est un administrateur ; l'e-mail donné par Facebook n'est pas considéré comme vérifié.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

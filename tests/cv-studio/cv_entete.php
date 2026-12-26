@@ -23,14 +23,14 @@ group('CV : tailles de l\'en-tête réglables (19/12/2026)', function () {
         $src = (string) file_get_contents($f);
         foreach ($h as $sel) {
             foreach (explode(',', $sel) as $one) {
-                if (! str_contains($src, 'class="' . ltrim(trim($one), '.') . '"')) { $sans[] = "$k ($one)"; }
+                if (! preg_match('/class="(?:[^"]*\s)?' . preg_quote(ltrim(trim($one), '.'), '/') . '(?:\s[^"]*)?"/', $src)) { $sans[] = "$k ($one)"; }
             }
         }
     }
     eq($sans, [], 'chaque modèle désigne son nom, son titre et ses coordonnées, et ces classes existent dans le modèle');
 
     $css = CvDesign::css(['size_name' => 1.5, 'size_contact' => 1.2], 'cvclassique');
-    ok(str_contains($css, '.hd-name{zoom:1.5}') && str_contains($css, '.hd-c{zoom:1.2}') && ! str_contains($css, '.hd-tit{'), 'CSS : seuls les éléments réglés sont agrandis (zoom)');
+    ok(str_contains($css, '.hd-name{zoom:1.5}') && str_contains($css, '.hd-c,.civil-item{zoom:1.2}') && ! str_contains($css, '.hd-tit{'), 'CSS : seuls les éléments réglés sont agrandis (zoom)');
     eq(CvDesign::css([], 'cvclassique'), '', 'sans réglage : rendu strictement d\'origine');
     ok(isset(CvStudioConfig::headerSizes()['name']['max']), 'bornes transmises à l\'éditeur');
 

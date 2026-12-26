@@ -52,7 +52,7 @@ group('Recherche relancée, IA, admin des offres, saut de page, paiement (D-050,
     ok(str_contains($page, 'r.status === 429') && str_contains($page, 'patiente une minute'), 'refus du serveur annoncé au lieu d\'un silence');
     ok(str_contains($page, 'run(!!qIn.value.trim())'), 'pays choisi sans métier : affichage des offres du pays sans lancer de chasse');
     ok(str_contains($page, 'Je cherche plus loin que la dernière fois') && str_contains($page, 'S.dejaFouille'), 'messages du palier suivant et de la recherche déjà faite à fond');
-    ok(str_contains($lire('routes/web.php'), "'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1'])"), 'lancements limités à 12 par minute');
+    ok(str_contains($lire('routes/web.php'), "'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1,oj-offres-collecte-post'])"), 'lancements limités à 12 par minute');
 
     // ── IA : raisonnement désactivé, 2e essai quand la réponse est coupée vide ──
     config(['portfoliohub.openrouter.key' => 'test', 'portfoliohub.openrouter.url' => 'https://ai.test/x']);
@@ -81,8 +81,9 @@ group('Recherche relancée, IA, admin des offres, saut de page, paiement (D-050,
     ok(str_contains($adm, 'JobSearchEngine::presenter(') && str_contains($adm, 'ao-logo--img'), 'admin : logo de l\'entreprise (initiale si l\'image manque)');
     ok(str_contains($adm, 'class="ao-dr"') || str_contains($adm, "'ao-dr'") || str_contains($adm, 'aside class="ao-dr'), 'admin : fenêtre de détail au clic sur une offre');
     ok(str_contains($adm, 'document.body.appendChild(ov)'), 'fenêtre posée sur <body> (une transformation de la mise en page cassait position:fixed)');
-    ok(str_contains($adm, "if (!DET_VUE) { DET_VUE = 'accueil';"), 'détecteur rouvert par #detecteur : plus de « Section inconnue »');
-    ok(str_contains($adm, 'class="det-champ"') && str_contains($adm, 'DET_REGLAGES') && str_contains($adm, 'wa-secret'), 'détecteur : champs étiquetés, réglages en français, formulaires WhatsApp alignés');
+    $det = $lire('public/js/admin-detecteur.js');
+    ok(str_contains($adm, 'js/admin-detecteur.js') && str_contains($det, "var vue = 'accueil'") && str_contains($det, 'if (VUES.some(function (v) { return v[0] === v0; })) vue = v0;'), 'détecteur : section mémorisée reprise seulement si elle existe, sinon le tableau de bord');
+    ok(str_contains($det, 'dx-field') && str_contains($det, '<label for="') && str_contains($det, 'serp_par_chasse:[') && str_contains($det, 'var SECRETS = {'), 'détecteur : champs étiquetés, réglages en français, secrets WhatsApp nommés');
 
     // ── saut de page dans l'aperçu : deux feuilles séparées, comme cv.fr ──
     $bridge = $lire('public/js/cv-studio/preview-bridge.js');
