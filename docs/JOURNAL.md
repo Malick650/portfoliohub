@@ -19,6 +19,23 @@
 ```
 
 ---
+## 26/12/2026 — Accueil : cartes animées au défilement, écrans plus grands, suivi de l'installation
+
+- **Demande** : garder l'éventail des trois cartes du haut de page mais leur donner la présentation de la liste « Mes CV » (« Grille ») ; sur ordinateur, reprendre le mouvement montré en vidéo (téléphones qui se fixent, s'inclinent et partent vers le haut) et les animations des sections, aux couleurs du site ; une animation à l'ouverture ; soigner téléphone et tablette ; trois avis convaincants ; écrans animés plus grands sur ordinateur ; montrer à l'utilisateur où en est l'installation de l'application.
+- **Fait (D-064)** :
+  - cartes : feuille A4, bouton ⋮, nom, état, date ; images = vrais rendus des modèles du site (`public/img/accueil/`, 9 images) ;
+  - ouverture : cartes empilées au centre puis éventail ; ordinateur (à partir de 1081 px) : cartes fixées au centre, documents qui changent en fondu, inclinaison, départ vers le haut ; tablette : éventail simple ; téléphone : les cartes s'empilent en défilant ;
+  - grands titres écrits lettre par lettre de droite à gauche, entrée des écrans, des offres et des avis ;
+  - sections Offres, CV, Portfolio, Lettre : écran animé agrandi (cadre de 969 px de large à 1366, 1218 px à 1920) et posé sur un cadre bleu du site, le même pour les quatre sections (le fond noir de la section CV est retiré) pour ressortir du fond clair ; une bande de mots défilante, essayée avant les tarifs, a été retirée à la demande du propriétaire ;
+  - avis : trois des cinq avis déjà présents, textes inchangés, présentés comme sur les sites marchands (personne, étoiles, titre, texte entre guillemets) ; le propriétaire confirme que ces trois personnes sont de vrais utilisateurs et ont donné 5/5 chacune ; sans note renseignée (`note`), les étoiles ne s'affichent pas ;
+  - installation : fenêtre de suivi en trois étapes. Le navigateur ne donne aucun pourcentage : seulement « accepté » puis « installé ». L'application n'est retenue comme installée qu'à ce second signal (avant : dès l'accord).
+- **Fichiers** : `resources/views/accueil/demos.php`, `app/Legacy/pub_accueil.php`, `public/css/accueil-maquette.css`, `public/js/accueil-anim.js` (nouveau), `public/js/ph-installer.js`, `public/img/accueil/*` (nouveaux), `tests/cv-studio/js/accueil-anim.test.cjs` (nouveau).
+- **Décisions** : D-064.
+- **Tests lancés** : suite complète `.\tools\dev\tests.ps1` : PHP 2366 / 0, JS 14/14 ; nouveau fichier `accueil-anim.test.cjs` 12/0. Chrome sans fenêtre sur le site local : 1366, 1920, 1024, 820 et 375 px, sans erreur JavaScript ; sans débordement là où il a été mesuré (1366, 1920, 1024, 375).
+- **Documentation mise à jour** : DECISIONS (D-064), ARCHITECTURE (§ 9.4, § 9.5), ce journal.
+- **Reste à faire / points d'attention** : suivi de l'installation à essayer sur un vrai téléphone en ligne (HTTPS). Images des cartes à refaire si l'un de ces neuf modèles change d'aspect.
+
+---
 ## 26/12/2026 — Corrections du 21 au 25/12/2026 (maquette v63, écrites par le propriétaire)
 
 - **Demande** : publier sur GitHub toutes les corrections faites par le propriétaire (`saas_maquette_v63.zip`) et mettre le dépôt à jour, sans rien oublier.

@@ -78,6 +78,7 @@
 | D-061 | Connexion et inscription Google / Facebook conformes à la documentation officielle (Graph API maintenue, jeton vérifié, écran de Google à l'inscription) et page « Confirmer » avant toute création ou tout rattachement de compte | Authentification | Active |
 | D-062 | Application installable (PWA) : manifeste, icônes, programme d'arrière-plan sans cache des données (page « Pas de connexion » seulement), bouton « Installer l'application » ; jamais sur les pages publiques des utilisateurs ni les aperçus | Interface / Temps réel | Active |
 | D-063 | Corrections v63 du propriétaire : limites de recherche par abonnement, paiement fermé = « Annulé » (réversible), bouton « Installer » aussi sur les pages publiques et les éditeurs, notifications sur l'appareil | Offres / Paiements / Interface | Active (modifie D-059, D-062) |
+| D-064 | Accueil : cartes du haut présentées comme « Mes CV » en « Grille », animées au défilement ; suivi de l'installation en étapes, sans pourcentage inventé | Accueil / Interface | Active (précise D-058, D-063) |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -548,6 +549,13 @@
 - **Installation (modifie D-062)** : bouton présent aussi sur les portfolios et CV publics et dans les éditeurs ; ✕ le masque sur la page courante seulement, sauf bannière réglée par l'administration. `sw.js` ne garde toujours aucune page ni donnée.
 - **Notifications sur l'appareil** : Web Push sans bibliothèque (`PushService`) ; le message envoyé ne contient aucun texte, `sw.js` le lit ensuite sur le site. Services acceptés : Google, Mozilla, Apple, Microsoft seulement.
 - **Google / Facebook (précise D-061)** : pas de rattachement si l'e-mail du compte existant n'est pas vérifié ou si c'est un administrateur ; l'e-mail donné par Facebook n'est pas considéré comme vérifié.
+
+### D-064 — Accueil animé au défilement et suivi de l'installation
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demande du propriétaire, d'après sa vidéo.
+- **Règles** : couleurs du site seulement ; l'éventail des trois cartes (angles, largeurs, chevauchement) est conservé ; tout reste visible sans JavaScript et avec « Réduire les animations » ; les cartes ne se fixent qu'à partir de 1081 px de large.
+- **Images des cartes** : photographies des vrais modèles, pas des cadres : la première vue de la page reste légère.
+- **Installation** : trois étapes (acceptée, en cours, prête) d'après les signaux du navigateur ; jamais de pourcentage, il n'existe pas.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

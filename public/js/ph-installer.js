@@ -4,6 +4,8 @@
  *  - Chrome, Edge, Android : vraie fenêtre d'installation du navigateur (événement beforeinstallprompt) ;
  *  - iPhone / iPad (Safari) : Apple n'autorise pas l'installation directe → marche à suivre (Partager → Sur l'écran d'accueil) ;
  *  - autres navigateurs : marche à suivre générale, seulement depuis le lien « Installer l'application » (href="#installer").
+ * Suivi (26/12/2026) : après l'accord, une fenêtre montre les étapes (accord donné, installation en cours, application installée).
+ * Le navigateur ne communique aucun pourcentage : seulement « accepté » (userChoice) puis « installé » (appinstalled). Aucun chiffre inventé.
  * Rien dans un cadre (démonstrations de l'accueil), rien une fois l'application installée. Texte inséré avec textContent.
  */
 (function () {
@@ -15,6 +17,7 @@
   var fermee = false;   // croix : masque la pastille sur cette page seulement
   var evt = null;
   var pastille = null;
+  var suivi = null;     // fenêtre de suivi de l'installation
   var installee = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -69,6 +72,14 @@
       '.phi-box h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:10px}.phi-box h2 img{width:34px;height:34px;border-radius:9px}' +
       '.phi-box ol{margin:12px 0 16px;padding-left:20px}.phi-box li{margin:6px 0}' +
       '.phi-box button{width:100%;padding:12px;border:none;border-radius:12px;background:#1230d6;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}' +
+      '.phi-et{list-style:none;margin:16px 0;padding:0}.phi-box .phi-et li{display:flex;align-items:center;gap:12px;margin:0;padding:8px 0;opacity:.45}.phi-box .phi-et li.fait,.phi-box .phi-et li.encours{opacity:1}' +
+      '.phi-et li::before{content:"";flex:0 0 auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font:700 13px/20px system-ui,sans-serif;text-align:center}' +
+      '.phi-et li.encours::before{border-color:rgba(72,100,240,.3);border-top-color:#4864f0;animation:phiTour .9s linear infinite}' +
+      '.phi-et li.fait::before{content:"✓";background:#1230d6;border-color:#1230d6;color:#fff;line-height:18px}' +
+      '.phi-barre{height:6px;border-radius:6px;background:rgba(72,100,240,.18);overflow:hidden}.phi-barre i{display:block;height:100%;width:35%;border-radius:6px;background:#4864f0;animation:phiVa 1.5s ease-in-out infinite}' +
+      '.phi-fini .phi-barre i{width:100%;animation:none}.phi-note{margin:12px 0 16px;min-height:3em}' +
+      '@keyframes phiTour{to{transform:rotate(360deg)}}@keyframes phiVa{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}' +
+      '@media (prefers-reduced-motion:reduce){.phi-barre i{animation-duration:4s}}' +
       '@media (min-width:640px){.phi-ov{align-items:center}}' +
       '@media (prefers-color-scheme:dark){.phi-box{background:#1b1e26;color:#eef0f5}}' +
       '@media print{.phi-pill,.phi-ov{display:none!important}}';
@@ -99,13 +110,56 @@
     ok.focus();
   }
 
+  /* Fenêtre de suivi : ouverte dès l'accord, terminée par l'événement « appinstalled » du navigateur. */
+  function suivre() {
+    if (suivi) { return; }
+    styles();
+    var android = /Android/.test(ua), debut = Date.now(), mode = '';
+    var ov = el('div', 'phi-ov'), b = el('div', 'phi-box');
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Installation de l\'application');
+    var h = el('h2'), im = el('img'), titre = el('span', '', 'Installation en cours…'); im.src = '/img/app/icone-192.png'; im.alt = ''; h.appendChild(im); h.appendChild(titre);
+    var barre = el('div', 'phi-barre'); barre.setAttribute('role', 'progressbar'); barre.setAttribute('aria-label', 'Installation en cours'); barre.appendChild(el('i'));
+    var ol = el('ol', 'phi-et'), e1 = el('li', 'fait', 'Installation acceptée'), e2 = el('li', 'encours', 'Installation sur votre appareil'), e3 = el('li', '', 'Application prête');
+    ol.appendChild(e1); ol.appendChild(e2); ol.appendChild(e3);
+    var note = el('p', 'phi-note'); note.setAttribute('role', 'status');
+    var ok = el('button', '', 'Continuer sur le site'); ok.type = 'button'; ok.setAttribute('data-ph-libre', '');
+    [h, barre, ol, note, ok].forEach(function (x) { b.appendChild(x); });
+    ov.appendChild(b); document.body.appendChild(ov); ok.focus();
+
+    function dire(m, texte) { if (mode !== m) { mode = m; note.textContent = texte; } }
+    function etat() {
+      var s = (Date.now() - debut) / 1000;
+      if (s < 25) { dire('debut', 'Cela prend de quelques secondes à une minute selon votre connexion. Gardez cette page ouverte.'); }
+      else { dire('long', android
+        ? 'C\'est plus long que d\'habitude. Regardez les notifications de votre téléphone, puis la liste de vos applications : PortfolioHub y est peut-être déjà.'
+        : 'C\'est plus long que d\'habitude. Cherchez PortfolioHub dans vos applications : elle y est peut-être déjà.'); }
+    }
+    var minuteur = setInterval(etat, 1000); etat();
+    function fermer() { clearInterval(minuteur); ov.remove(); document.removeEventListener('keydown', echap); suivi = null; }
+    function echap(e) { if (e.key === 'Escape') { fermer(); } }
+    ok.addEventListener('click', fermer); document.addEventListener('keydown', echap);
+    suivi = {
+      terminer: function () {
+        clearInterval(minuteur); b.classList.add('phi-fini'); titre.textContent = 'Application installée';
+        e2.className = 'fait'; e3.className = 'fait'; barre.setAttribute('aria-valuenow', '100'); barre.setAttribute('aria-label', 'Installation terminée');
+        dire('fini', android ? 'Ouvrez-la avec l\'icône PortfolioHub, sur votre écran d\'accueil ou dans la liste de vos applications.'
+          : 'Ouvrez-la avec l\'icône PortfolioHub, dans vos applications ou sur le bureau.');
+        ok.textContent = 'Terminé';
+      }
+    };
+  }
+
   function installer() {
     if (evt) {
       var e = evt; evt = null;
       e.prompt();
-      e.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { installee = true; retenir(true); retirer(); } }).catch(function () {});
+      e.userChoice.then(function (c) {
+        // « accepté » n'est pas « installé » : l'application n'est retenue comme installée qu'à l'événement « appinstalled ».
+        if (c && c.outcome === 'accepted') { retirer(); fermee = true; if (!installee) { suivre(); } }
+      }).catch(function () {});
       return;
     }
+    if (suivi) { return; }
     aide();
   }
 
@@ -129,7 +183,7 @@
 
   // Le navigateur propose l'installation : l'application n'est donc pas (ou plus) installée.
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evt = e; installee = false; retenir(false); montrer(); });
-  window.addEventListener('appinstalled', function () { installee = true; evt = null; retenir(true); retirer(); });
+  window.addEventListener('appinstalled', function () { installee = true; evt = null; retenir(true); retirer(); if (!suivi) { suivre(); } suivi.terminer(); });
 
   // Liens « Installer l'application » (pied de page) : fenêtre du navigateur si possible, sinon marche à suivre.
   document.addEventListener('click', function (e) {
