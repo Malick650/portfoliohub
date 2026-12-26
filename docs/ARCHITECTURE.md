@@ -224,7 +224,7 @@ Les fichiers `.blade.php` se limitent aux layouts (`layouts/app`, `layouts/auth`
 |---|---|
 | `views/user/` | pages de l'espace utilisateur ; `partials/` : `sidebar.php`, `cv-list.php`, `cv-studio-assets.php` (ordre de chargement des modules JS du CV Studio), `letter-*.php`, `share-modal.php`, `cv-published-banner.php` |
 | `views/cv/templates/` | 9 modèles de CV : `cvclassique`, `cvgray`, `cvgreen`, `cvmoderne`, `cvnavy`, `cvorange`, `cvrouge`, `cvteal`, `cvtwocol` |
-| `views/portfolio/templates/` | modèles de portfolio (rendus par `PortfolioRenderer` / `TemplateResolver::portfolioView`) |
+| `views/portfolio/templates/` | modèles de portfolio (rendus par `PortfolioRenderer` / `TemplateResolver::portfolioView`) ; données communes des modèles Marron, Clair, Lima, Ras, Solo : `views/portfolio/_commun.php` ; réglages de l'utilisateur appliqués ensuite par `App\Support\Portfolio\PortfolioDesign` (`portfolios.design_config`, `config/portfolio_design.php`, D-065) |
 | `views/letter/` | `page.php` (coquille commune) + `templates/<clé>.php` |
 | `views/admin/` | **vide** : l'administration est entièrement rendue par les scripts `app/Legacy/admin_*.php` |
 
@@ -328,7 +328,9 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 
 ✅ `cv-studio/studio.*.js` + `preview-bridge.js` (CV Studio, ordre de chargement fixé dans `views/user/partials/cv-studio-assets.php`, voir `CV_STUDIO.md` § 3),
 `letter/letter-editor.js`, `letter/letter-list.js`, `cv-section-move.js`, `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
-`accueil-anim.js` (mouvements de l'accueil, D-064), `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
+`portfolio-editor-{studio,design,formulaire}.js` (éditeur de portfolio : disposition, barre de personnalisation, présentation du formulaire, D-065),
+`portfolio-scene.js` + `portfolio-{marron,clair,lima,ras,solo}.js` (animations des modèles publics), `lib/matter-0.20.0.min.js` (gravité, modèle Clair),
+`accueil-anim.js` (mouvements de l'accueil, D-064, D-066), `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
 
 ### 9.5 Application installable (PWA, D-062)
 
@@ -338,6 +340,11 @@ liens `href="#installer"`). `sw.js` ne met **rien** en cache sauf `hors-ligne.ht
 Depuis D-063, aussi sur `/portfolio/…`, `/cv/…` et dans les éditeurs ; jamais dans les aperçus, impressions et démonstrations. Tests : `tests/cv-studio/application.php`, `tests/cv-studio/js/application.test.cjs`.
 
 Suivi de l'installation (D-064) : `ph-installer.js` ouvre une fenêtre d'étapes après l'accord (`userChoice`) et la termine à l'événement `appinstalled`.
+
+### 9.5 bis Identité de la plateforme (D-066)
+
+✅ `App\Support\Ui\Plateforme` : logo (`settings.platform_logo`, fichier dans `public/uploads/plateforme/`), réseaux (`social_*`), section « Suivez-nous » (`suivez_*`, vue `accueil/suivez.php`).
+Formulaire : `app/Legacy/admin__identite.php`, inclus dans `admin_settings.php`. Tests : `tests/cv-studio/portfolio_design.php`.
 
 ### 9.6 Notifications, limites de recherche et services ajoutés (D-063)
 

@@ -276,6 +276,7 @@ if (!file_exists($templateFile)) {
 
 // Personnalisation (titres de sections / titres de groupe) : même traitement que la page publique
 $pfCustom = pfPrepareCustom($portfolio, $data, $demoData, $portfolioData);
+$pfCustom['modele'] = basename($templateFile, '.php');
 ob_start();
 require $templateFile;
 echo pfApplyCustomization(ob_get_clean(), $pfCustom);

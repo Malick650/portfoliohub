@@ -348,6 +348,9 @@ html body .set-layout { display: block; }
 <style>
 /* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
 html body nav.settings-tabs{position:sticky;top:var(--header-h);z-index:40;align-self:flex-start;width:100%;background:var(--bg)!important}
+.set-lien{color:var(--accent);font-size:.84rem;font-weight:600;width:fit-content}
+.set-lien:hover{text-decoration:underline}
+@media (max-width:860px){html body nav.settings-tabs{overflow-x:auto;scrollbar-width:none}html body nav.settings-tabs .tab-btn{flex:1 0 auto;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -427,39 +430,17 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
         <!-- NAVIGATION (texte seul) -->
         <nav class="settings-tabs" aria-label="Sections des paramètres">
-            <button type="button" class="tab-btn active" onclick="switchTab('profile',this)">Profil</button>
-            <button type="button" class="tab-btn" onclick="switchTab('notifs',this)">Notifications</button>
-            <button type="button" class="tab-btn is-danger" onclick="switchTab('danger',this)">Zone de danger</button>
+            <button type="button" class="tab-btn active" data-onglet="profile" onclick="switchTab('profile',this)">Profil</button>
+            <button type="button" class="tab-btn" data-onglet="securite" onclick="switchTab('securite',this)">Sécurité</button>
+            <button type="button" class="tab-btn" data-onglet="apparence" onclick="switchTab('apparence',this)">Apparence</button>
+            <button type="button" class="tab-btn" data-onglet="notifs" onclick="switchTab('notifs',this)">Notifications</button>
+            <button type="button" class="tab-btn" data-onglet="compte" onclick="switchTab('compte',this)">Compte</button>
         </nav>
 
         <div class="set-main">
 
         <!-- ══════════ PROFIL ══════════ -->
         <div class="tab-panel active" id="tab-profile">
-
-            <!-- Compte -->
-            <section class="set-card">
-                <div class="set-card-head">
-                    <div class="set-card-title">Informations du compte</div>
-                    <div class="set-card-sub">Ces informations ne sont pas modifiables ici.</div>
-                </div>
-                <div class="set-row">
-                    <div class="set-label"><span class="form-label">Membre depuis</span></div>
-                    <div class="set-field"><div class="set-value"><?= $member_since ?></div></div>
-                </div>
-                <div class="set-row">
-                    <div class="set-label"><span class="form-label">Abonnement</span></div>
-                    <div class="set-field"><div class="set-value"><?= htmlspecialchars($user_plan_name) ?></div></div>
-                </div>
-                <div class="set-row">
-                    <div class="set-label"><span class="form-label">Méthode de connexion</span></div>
-                    <div class="set-field"><div class="set-value"><?= match($user_data['auth_method'] ?? 'form') {
-                        'google'   => 'Google',
-                        'facebook' => 'Facebook',
-                        default    => 'E-mail et mot de passe',
-                    } ?></div></div>
-                </div>
-            </section>
 
             <!-- Profil -->
             <section class="set-card">
@@ -561,15 +542,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 </form>
             </section>
 
-            <!-- Thème (Système par défaut ; s'applique aussi au panneau d'administration) -->
-            <section class="set-card">
-                <div class="set-card-head">
-                    <div class="set-card-title">Thème</div>
-                    <div class="set-card-sub">Apparence de votre espace. « Système » suit le réglage clair ou sombre de votre appareil.</div>
-                </div>
-                <div class="set-row"><div class="set-field" style="max-width:none;grid-column:1/-1"><?= \App\Support\Ui\Theme::picker(false) ?></div></div>
-            </section>
+        </div><!-- /#tab-profile -->
 
+        <!-- ══════════ SÉCURITÉ ══════════ -->
+        <div class="tab-panel" id="tab-securite" role="tabpanel">
 
             <?php if ($is_oauth): ?>
             <div class="alert alert-info">
@@ -658,9 +634,24 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 </div>
             </section>
 
-        </div><!-- /#tab-profile -->
+        </div><!-- /#tab-securite -->
 
-        <!-- ══════════ ZONE DE DANGER ══════════ -->
+        <!-- ══════════ APPARENCE ══════════ -->
+        <div class="tab-panel" id="tab-apparence" role="tabpanel">
+
+            <!-- Thème (Système par défaut ; s'applique aussi au panneau d'administration) -->
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Thème</div>
+                    <div class="set-card-sub">Apparence de votre espace. « Système » suit le réglage clair ou sombre de votre appareil.</div>
+                </div>
+                <div class="set-row"><div class="set-field" style="max-width:none;grid-column:1/-1"><?= \App\Support\Ui\Theme::picker(false) ?></div></div>
+            </section>
+
+
+        </div><!-- /#tab-apparence -->
+
+        <!-- ══════════ NOTIFICATIONS ══════════ -->
         <div class="tab-panel" id="tab-notifs">
             <?php $np = \App\Support\Ui\NotifPrefs::lire((int) auth()->id()); ?>
             <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:14px;margin-bottom:14px;overflow:hidden}.np h3{margin:0;padding:12px 18px;font-size:.85rem;color:#173dff}.np label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.82rem}</style>
@@ -687,7 +678,33 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             </script>
         </div>
 
-        <div class="tab-panel" id="tab-danger">
+        <!-- ══════════ COMPTE ══════════ -->
+        <div class="tab-panel" id="tab-compte" role="tabpanel">
+
+            <!-- Compte -->
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Informations du compte</div>
+                    <div class="set-card-sub">Votre abonnement et la façon dont vous vous connectez.</div>
+                </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Membre depuis</span></div>
+                    <div class="set-field"><div class="set-value"><?= $member_since ?></div></div>
+                </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Abonnement</span></div>
+                    <div class="set-field"><div class="set-value"><?= htmlspecialchars($user_plan_name) ?></div><a class="set-lien" href="<?= BASE_PATH ?>/utilisateur/abonnement">Voir ou changer mon abonnement</a></div>
+                </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Méthode de connexion</span></div>
+                    <div class="set-field"><div class="set-value"><?= match($user_data['auth_method'] ?? 'form') {
+                        'google'   => 'Google',
+                        'facebook' => 'Facebook',
+                        default    => 'E-mail et mot de passe',
+                    } ?></div></div>
+                </div>
+            </section>
+
             <section class="set-card set-card--danger">
                 <div class="set-card-head">
                     <div class="set-card-title">Supprimer mon compte</div>
@@ -704,7 +721,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     <button type="button" class="btn btn-danger" onclick="openModal('deleteModal')">Supprimer définitivement mon compte</button>
                 </div>
             </section>
-        </div><!-- /#tab-danger -->
+        </div><!-- /#tab-compte -->
+
 
         </div><!-- /.set-main -->
         </div><!-- /.set-layout -->
@@ -719,6 +737,8 @@ function switchTab(name, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + name).classList.add('active');
     btn.classList.add('active');
+    btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (history.replaceState) history.replaceState(null, '', '#' + name);   // un lien ou un rechargement rouvre le même onglet
 }
 
 // ── Modals ────────────────────────────────────────────────────
@@ -945,9 +965,9 @@ function deleteAccount() {
 
 // ── Check URL for tab ─────────────────────────────────────────
 (function() {
-    const hash = window.location.hash;
-    if (hash === '#security') { const p = document.getElementById('current_password'); if (p) p.closest('.set-card').scrollIntoView(); }
-    else if (hash === '#danger') { document.querySelectorAll('.tab-btn')[1].click(); }
+    const alias = { security: 'securite', danger: 'compte', theme: 'apparence', profil: 'profile', notifications: 'notifs' };   // anciens liens
+    const nom = window.location.hash.slice(1), btn = document.querySelector('.tab-btn[data-onglet="' + CSS.escape(alias[nom] || nom) + '"]');
+    if (btn) btn.click();
 })();
 </script>
 <script>

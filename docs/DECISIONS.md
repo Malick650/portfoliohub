@@ -79,6 +79,8 @@
 | D-062 | Application installable (PWA) : manifeste, icônes, programme d'arrière-plan sans cache des données (page « Pas de connexion » seulement), bouton « Installer l'application » ; jamais sur les pages publiques des utilisateurs ni les aperçus | Interface / Temps réel | Active |
 | D-063 | Corrections v63 du propriétaire : limites de recherche par abonnement, paiement fermé = « Annulé » (réversible), bouton « Installer » aussi sur les pages publiques et les éditeurs, notifications sur l'appareil | Offres / Paiements / Interface | Active (modifie D-059, D-062) |
 | D-064 | Accueil : cartes du haut présentées comme « Mes CV » en « Grille », animées au défilement ; suivi de l'installation en étapes, sans pourcentage inventé | Accueil / Interface | Active (précise D-058, D-063) |
+| D-065 | Portfolio : barre de personnalisation sous l'aperçu, cinq modèles refaits (Marron, Clair, Lima, Ras, Solo), formulaire présenté comme celui du CV | Portfolio | Active |
+| D-066 | Identité de la plateforme réglée par l'administration (logo, réseaux sociaux, « Suivez-nous »), paramètres en onglets, accueil sur téléphone sans noir | Accueil / administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -556,6 +558,22 @@
 - **Règles** : couleurs du site seulement ; l'éventail des trois cartes (angles, largeurs, chevauchement) est conservé ; tout reste visible sans JavaScript et avec « Réduire les animations » ; les cartes ne se fixent qu'à partir de 1081 px de large.
 - **Images des cartes** : photographies des vrais modèles, pas des cadres : la première vue de la page reste légère.
 - **Installation** : trois étapes (acceptée, en cours, prête) d'après les signaux du navigateur ; jamais de pourcentage, il n'existe pas.
+
+### D-065 — Portfolio : personnalisation du modèle, cinq modèles refaits, formulaire comme le CV
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire (fond « lin clair » validé pour Marron, un univers différent par modèle).
+- **Barre sous l'aperçu** : couleurs, polices, taille, interligne, espacements, largeur, coins, boutons, animations. Enregistrée dans `portfolios.design_config` (JSON) ; valeurs autorisées dans `config/portfolio_design.php`, nettoyées par `PortfolioDesign::sanitize()`. **Sans réglage, le modèle est rendu au caractère près** : les autres portfolios ne changent pas. Texte corrigé si le contraste avec le fond est trop faible.
+- **Modèles Marron, Clair, Lima, Ras, Solo** : données préparées une seule fois (`portfolio/_commun.php`), socle d'animation `portfolio-scene.js`, une mise en scène par modèle (`portfolio-<modèle>.js`). Tout reste lisible sans JavaScript et avec « Réduire les animations ». Aucune bibliothèque extérieure, sauf Matter.js, livré avec le site.
+- **Conséquence** : un portfolio en ligne avec l'un de ces cinq modèles change d'apparence au déploiement ; son contenu ne change pas.
+- **Formulaire** : `portfolio-editor-formulaire.js` habille le formulaire existant (sections repliées avec leur nombre, monter / descendre / supprimer / replier, aides sous les champs) **sans changer les champs ni leur ordre**, sur lesquels l'enregistrement s'appuie. Bouton IA sur la ligne de la barre de mise en forme.
+
+### D-066 — Logo, réseaux sociaux, « Suivez-nous », paramètres en onglets, accueil sur téléphone
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- **Administration › Paramètres › Logo et réseaux** : `App\Support\Ui\Plateforme` lit et enregistre (table `settings`). Chaque adresse doit mener au bon site en https. Rien n'est affiché tant que rien n'est renseigné : ni icônes au pied de page, ni section « Suivez-nous » en bas de l'accueil.
+- **Logo** : remplace le symbole du site partout (menus, connexion, pages légales, onglet du navigateur) ; retiré, le symbole d'origine revient. Les icônes de l'application installée (D-062) ne changent pas.
+- **Paramètres de l'utilisateur** : cinq onglets (profil, sécurité, apparence, notifications, compte) ; les anciens liens vers une partie de la page fonctionnent toujours.
+- **Accueil sur téléphone (modifie D-064)** : la scène des trois cartes se fixe et les cartes glissent vers la gauche au défilement ; contours bleus ; plus de fond noir (pied de page bleu nuit `#0b1f4b`).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

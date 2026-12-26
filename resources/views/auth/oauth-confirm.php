@@ -52,7 +52,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(23,6
 </head>
 <body>
 <nav class="nav">
-  <a class="nav-logo" href="<?= $base ?>/"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i><?= $h($appName) ?></a>
+  <a class="nav-logo" href="<?= $base ?>/"><i><?= \App\Support\Ui\Plateforme::symbole() ?></i><?= $h($appName) ?></a>
 </nav>
 
 <main class="card">

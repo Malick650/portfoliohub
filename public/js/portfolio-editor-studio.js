@@ -77,6 +77,7 @@
           var items = [];
           if (stBox) {
             items.push(['Renommer la section', function () {
+              var pli = title.querySelector('.pfs-fold[aria-expanded="false"]'); if (pli) { pli.click(); }
               stBox.classList.add('open', 'pfs-open');
               var inp = stBox.querySelector('input'); if (inp) { inp.focus(); inp.select(); }
               try { stBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) { /* ancien navigateur */ }

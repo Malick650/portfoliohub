@@ -2,6 +2,7 @@
    Page d'accueil : mouvements au défilement (26/12/2026, D-064)
    1. Ordinateur : les trois cartes montent, restent fixées au centre pendant que leur document change en fondu, puis s'inclinent
       en s'écartant et partent vers le haut avec la page.
+   1 bis. Téléphone : la scène reste fixe, les cartes glissent vers la gauche l'une après l'autre au rythme du défilement (D-066).
    2. Grands titres : apparition lettre par lettre, de droite à gauche.
    3. Écrans, textes, offres et témoignages : entrée en glissant quand ils arrivent à l'écran.
    Rien n'est caché sans ce script. « Réduire les animations » (réglage de l'appareil) : aucun mouvement.
@@ -71,6 +72,53 @@
     window.addEventListener('load', mesurer);
   }
 
+  /* ── 1 bis. Téléphone : les cartes glissent vers la gauche ─────────────── */
+  /** Carte au centre (0 à n - 1, avec décimales) selon l'avancement p : un temps d'arrêt sur chacune, puis le passage à la suivante. */
+  function centre(p, n) {
+    var x = borne(p, 0, 1) * (n - 0.6), i = Math.min(n - 1, Math.floor(x)), f = i === n - 1 ? 0 : borne((x - i - 0.35) / 0.65, 0, 1);
+    return i + f * f * (3 - 2 * f);
+  }
+
+  function glisse() {
+    var sc = document.querySelector('.mq-scene'); if (!sc) { return; }
+    var fixe = sc.querySelector('.mq-fixe'), pile = sc.querySelector('.mq-pile'), cartes = Array.prototype.slice.call(sc.querySelectorAll('.mq-f')), n = cartes.length;
+    if (!fixe || n < 2) { return; }
+    var tel = window.matchMedia('(max-width: 760px) and (min-height: 480px)'), active = false, pos = 0, but = 0, enCours = false, points = null;
+
+    function peindre() {
+      var pas = cartes[1].offsetLeft - cartes[0].offsetLeft;
+      pile.style.transform = 'translate3d(' + (-pos * pas).toFixed(1) + 'px,0,0)';
+      cartes.forEach(function (c, i) {
+        var d = borne(i - pos, -1.2, 1.2);
+        c.style.transform = 'translateY(' + (Math.abs(d) * 22).toFixed(1) + 'px) rotate(' + (d * 7).toFixed(2) + 'deg) scale(' + (1 - Math.abs(d) * 0.08).toFixed(4) + ')';
+      });
+      Array.prototype.forEach.call(points.children, function (e, i) { e.classList.toggle('actif', i === Math.round(pos)); });
+    }
+    function boucle() {
+      pos += (but - pos) * 0.24;
+      if (Math.abs(but - pos) < 0.001) { pos = but; enCours = false; } else { requestAnimationFrame(boucle); }
+      if (active) { peindre(); }
+    }
+    function suivre() {
+      if (!active) { return; }
+      var r = sc.getBoundingClientRect();
+      but = centre(-r.top / Math.max(1, r.height - fixe.offsetHeight), n);
+      if (!enCours && but !== pos) { enCours = true; requestAnimationFrame(boucle); }
+    }
+    function mesurer() {
+      var avant = active; active = tel.matches;
+      sc.classList.toggle('est-glisse', active);
+      if (!active) { if (avant) { pile.style.transform = ''; cartes.forEach(function (c) { c.style.transform = ''; }); } return; }
+      sc.style.setProperty('--n', n);
+      if (!points) { points = document.createElement('div'); points.className = 'mq-points'; points.setAttribute('aria-hidden', 'true'); cartes.forEach(function () { points.appendChild(document.createElement('i')); }); fixe.appendChild(points); }
+      suivre(); pos = but; peindre();
+    }
+    mesurer();
+    window.addEventListener('scroll', suivre, { passive: true });
+    window.addEventListener('resize', mesurer);
+    window.addEventListener('load', mesurer);
+  }
+
   /* ── 2. Titres lettre par lettre ─────────────────────────────────────── */
   function decouper(titre) {
     var lignes = [], texte = titre.textContent.replace(/\s+/g, ' ').trim();
@@ -124,7 +172,7 @@
     });
   }
 
-  function lancer() { scene(); entrees(); }
-  window.PHAccueilAnim = { vue: vue, pose: pose };
+  function lancer() { scene(); glisse(); entrees(); }
+  window.PHAccueilAnim = { vue: vue, pose: pose, centre: centre };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', lancer); } else { lancer(); }
 })();

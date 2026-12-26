@@ -143,7 +143,7 @@ html,body{overflow-x:hidden;}
 <header class="cvp-top">
   <div class="cvp-top-in">
     <a href="<?= htmlspecialchars(BASE_PATH) ?>/" class="cvp-brand" title="<?= htmlspecialchars($appDisplayName) ?>">
-      <span class="cvp-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span class="cvp-logo" aria-hidden="true"><?= \App\Support\Ui\Plateforme::symbole() ?></span>
       <span class="cvp-brand-tx">
         <span class="cvp-brand-name"><?= htmlspecialchars($appDisplayName) ?></span>
         <?php if (!empty($appTagline)): ?><span class="cvp-brand-tag"><?= htmlspecialchars($appTagline) ?></span><?php endif; ?>

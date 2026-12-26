@@ -18,7 +18,7 @@ html body :is(.mq-hero h1,.dm-title,.section-title,.cta-title) span{display:bloc
 .mq-feuille{position:relative;aspect-ratio:210/297;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(26,26,46,.08),0 8px 22px rgba(26,26,46,.1)}
 .mq-vue{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .3s ease}
 .mq-vue.est-vue{opacity:1;transition:opacity .5s ease .18s}
-.mq-plus{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid rgba(26,26,46,.1);box-shadow:0 2px 8px rgba(26,26,46,.14)}
+.mq-plus{color:#12100e;position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid rgba(26,26,46,.1);box-shadow:0 2px 8px rgba(26,26,46,.14)}
 .mq-info{position:relative;padding:10px 4px 0}.mq-info b{display:block;font-size:15px;font-weight:600;line-height:1.25}
 .mq-info p{margin:2px 0 0;color:#5b5d6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mq-info .mq-meta{margin-top:7px;font-size:11.5px}
@@ -74,8 +74,10 @@ html body .testi-titre{font-size:1.12rem;line-height:1.35;margin:14px 0 6px;colo
 html body .testi-quote{font-size:.98rem;line-height:1.6;margin:0;color:#3d3b38}
 @media(max-width:900px){html body .testimonials-grid{grid-template-columns:1fr;gap:14px}}
 html body .cta-section{padding:20px 16px 70px;background:#f2f1ef}
-html body .cta-inner{max-width:1140px;margin:0 auto;padding:60px 20px;border-radius:24px;text-align:center;background:radial-gradient(ellipse at 50% 100%,#1534d6,#0d0c0b 70%)}
-html body .cta-title{color:#fff}html body .cta-title span{color:#7d93ff;margin-bottom:12px}
+html body .cta-inner{max-width:1140px;margin:0 auto;padding:60px 20px;border-radius:24px;text-align:center;background:#fff;border:clamp(8px,1vw,14px) solid #1534d6}
+html body .cta-inner::before{display:none}html body .cta-title{color:#12100e}html body .cta-title span{color:#1534d6;margin-bottom:12px}
+/* Pied de page : bleu nuit, plus de noir */
+html body>footer,html body footer:not(.ph-pied){background:#0b1f4b}html body footer :is(.footer-links a,.footer-brand p,h4,.footer-legal a,.footer-copy){color:rgba(255,255,255,.72)}html body footer .footer-links a:hover{color:#fff}
 @media(max-width:900px){
  .mq-grille,.mq-inverse .mq-grille{grid-template-columns:minmax(0,1fr);gap:32px}
  .mq-inverse .mq-texte{order:0}
@@ -90,6 +92,19 @@ html body .cta-title{color:#fff}html body .cta-title span{color:#7d93ff;margin-b
  /* Téléphone : chaque carte s'arrête sous le menu et la suivante vient se poser dessus. */
  .mq-f{position:sticky;top:84px;margin-bottom:20px}.mq-c{top:98px}.mq-d{top:112px;z-index:3;margin-bottom:28px}
  .mq-feuille{aspect-ratio:210/245}
+}
+/* Téléphone : la scène reste fixe pendant que les cartes glissent vers la gauche, puis la page continue (accueil-anim.js, glisse). */
+@media(max-width:760px){
+ .mq-f{background:#1534d6;padding:10px 10px 12px;color:#fff}
+ .mq-info p{color:rgba(255,255,255,.85)}.mq-etat{background:rgba(255,255,255,.18);color:#fff}.mq-tag{background:#fff;color:#1534d6}
+ .mq-hero:has(.est-glisse){overflow:clip}
+ .mq-scene.est-glisse{height:calc(100svh + (var(--n) - 1)*75svh);margin:0 -16px}
+ .est-glisse .mq-fixe{position:sticky;top:0;height:100svh;padding-top:76px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:22px;overflow:clip}
+ .est-glisse .mq-pile{--lc:min(78vw,calc((100svh - 250px)*.707));flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;width:max-content;margin:0;padding:0 calc(50vw - var(--lc)/2);will-change:transform}
+ .est-glisse .mq-f{position:relative;top:0;order:0;flex:none;width:var(--lc);margin:0;animation:none;will-change:transform}
+ .est-glisse .mq-feuille{aspect-ratio:210/297}
+ .mq-points{display:flex;justify-content:center;gap:8px}
+ .mq-points i{width:8px;height:8px;border-radius:9px;background:#1534d6;opacity:.25;transition:width .3s,opacity .3s}.mq-points .actif{width:26px;opacity:1}
 }
 
 /* Ordinateur : l'écran animé prend le plus de place possible, le texte tient dans une colonne étroite. */

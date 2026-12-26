@@ -171,10 +171,10 @@ document.body.classList.add('cvs-ready', 'pfs-ready');
     f.className = this.classe; f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true'); f.setAttribute('scrolling', 'no');
     var rec = { el: f, noeuds: [] };
     rec.pret = new Promise(function (ok) {
-      f.addEventListener('load', function () {
-        try { self.preparer(rec); } catch (e) { /* rendu montré tel quel */ }
-        ok(rec);
-      }, { once: true });
+      var fait = false;
+      function pret() { if (fait) { return; } fait = true; try { self.preparer(rec); } catch (e) { /* rendu montré tel quel */ } ok(rec); }
+      f.addEventListener('load', pret, { once: true });
+      setTimeout(function () { var d = f.contentDocument; if (d && d.body && d.readyState !== 'loading' && d.URL !== 'about:blank') { pret(); } }, 6000);   // une police ou une image qui n'arrive pas ne bloque pas la démonstration
     });
     this.cadres[url] = rec;
     f.src = url;

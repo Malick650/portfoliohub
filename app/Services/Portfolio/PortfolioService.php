@@ -98,7 +98,7 @@ class PortfolioService
             if ((int) $existing->user_id === $ownerId) {
                 $portfolioId = $existing->id;
             } elseif ((int) $existing->id !== $portfolioId) {
-                return ['success' => false, 'message' => 'Ce slug est déjà utilisé. Choisissez-en un autre.'];
+                return ['success' => false, 'message' => 'Cette adresse est déjà utilisée. Choisissez-en une autre.'];
             }
         }
 
@@ -183,6 +183,10 @@ class PortfolioService
         if (array_key_exists('textes_riches', $data) && \Illuminate\Support\Facades\Schema::hasColumn('portfolios', 'textes_riches')) {
             $riches = pfRichesNettoyer($data['textes_riches']);
             $attributes['textes_riches'] = $riches ? json_encode($riches, JSON_UNESCAPED_UNICODE) : null;
+        }
+
+        if (array_key_exists('design_config', $data) && \Illuminate\Support\Facades\Schema::hasColumn('portfolios', 'design_config')) {
+            $attributes['design_config'] = \App\Support\Portfolio\PortfolioDesign::encode($data['design_config']);
         }
 
         $counted = ! $isCreation && $this->alreadyCounted($data, $portfolioId);

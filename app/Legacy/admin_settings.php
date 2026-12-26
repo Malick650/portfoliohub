@@ -8,12 +8,22 @@ require_once app_path('Legacy/admin_layout.php');
 $isSuperAdmin = $GLOBALS['adminHasAllPerms'] ?? true;
 
 $success = $error = '';
+// Onglet affiché : celui du formulaire qui vient d'être envoyé (la page est relue sans rechargement)
+$onglet = match ($_POST['action'] ?? '') {
+    'save_identite' => 'identite',
+    'add_admin', 'update_permissions', 'change_admin_password' => 'admins',
+    'change_own_name' => 'password',
+    'change_password' => 'securite',
+    default => $isSuperAdmin ? 'general' : 'password',
+};
+$ongletActif = fn (string $o) => $o === $onglet ? ' active' : '';
 
 // Récupérer le message de succès depuis la redirection
 if (!empty($_GET['success'])) {
     if ($_GET['success'] === 'password_changed') $success = 'Mot de passe modifié avec succès.';
     if ($_GET['success'] === 'admin_password_changed') $success = 'Mot de passe de l\'administrateur modifié avec succès.';
     if ($_GET['success'] === 'name_changed') $success = 'Votre nom a été modifié avec succès.';
+    $onglet = ['password_changed' => 'securite', 'admin_password_changed' => 'admins', 'name_changed' => 'password'][$_GET['success']] ?? $onglet;
 }
 $pdo = getDB();
 
@@ -52,6 +62,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             \Illuminate\Support\Facades\Cache::forget('ph.settings');   // le nom de la plateforme et les autres réglages s'appliquent tout de suite partout
             $success = 'Paramètres sauvegardés avec succès.';
         } catch(Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
+    }
+
+    // Logo, WhatsApp, réseaux sociaux et section « Suivez-nous » — super-admin seulement (D-066)
+    if ($action === 'save_identite' && $isSuperAdmin) {
+        try {
+            $idErr = \App\Support\Ui\Plateforme::enregistrer($_POST, request()->file('logo'));
+            $idErr ? $error = implode(' · ', $idErr) : $success = 'Logo et réseaux enregistrés.';
+        } catch (Exception $e) { $error = 'Erreur : ' . $e->getMessage(); }
     }
 
     // Ajout admin — super-admin seulement
@@ -154,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                     // conservée pour que le super-admin puisse la consulter depuis cette page.
                     $pdo->prepare("UPDATE users SET password=?, admin_temp_password=? WHERE id=?")->execute([password_hash($new,PASSWORD_DEFAULT), encryptSecret($new), $adminId]);
                     // Rediriger vers l'onglet mot de passe avec message de succès
-                    ph_header('Location: ' . BASE_PATH . '/admin/settings?success=password_changed#password');
+                    ph_header('Location: ' . BASE_PATH . '/admin/settings?success=password_changed#securite');
                     ph_exit();
                 }
             }
@@ -360,7 +378,7 @@ if ($isSuperAdmin) {
 .access-restricted p{font-size:13px;color:var(--text-2);line-height:1.6}
 
 @media(max-width:900px){.settings-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.form-row{grid-template-columns:1fr}.stab span{display:none}.stab svg{width:18px;height:18px}.perm-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.settings-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stab{flex:0 0 auto;padding:10px 12px;white-space:nowrap}.perm-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -379,21 +397,27 @@ if ($isSuperAdmin) {
 <!-- Onglets : super-admin voit tout, admin normal voit seulement mot de passe -->
 <div class="settings-tabs">
     <?php if ($isSuperAdmin): ?>
-    <button class="stab active" onclick="switchTab('general',this)">
+    <button class="stab<?= $ongletActif('general') ?>" onclick="switchTab('general',this)">
         <span>Général</span>
     </button>
-    <button class="stab" onclick="switchTab('admins',this)">
+    <button class="stab<?= $ongletActif('identite') ?>" onclick="switchTab('identite',this)">
+        <span>Logo et réseaux</span>
+    </button>
+    <button class="stab<?= $ongletActif('admins') ?>" onclick="switchTab('admins',this)">
         <span>Administrateurs</span>
     </button>
     <?php endif; ?>
-    <button class="stab <?= !$isSuperAdmin ? 'active' : '' ?>" onclick="switchTab('password',this)">
+    <button class="stab<?= $ongletActif('password') ?>" onclick="switchTab('password',this)">
         <span>Mon compte</span>
+    </button>
+    <button class="stab<?= $ongletActif('securite') ?>" onclick="switchTab('securite',this)">
+        <span>Mot de passe</span>
     </button>
 </div>
 
 <!-- TAB GÉNÉRAL — super-admin uniquement -->
 <?php if ($isSuperAdmin): ?>
-<div class="tab-panel active" id="tab-general">
+<div class="tab-panel<?= $ongletActif('general') ?>" id="tab-general">
 <div class="settings-grid">
     <div class="card">
         <div class="card-header">
@@ -451,12 +475,13 @@ if ($isSuperAdmin) {
 </div>
 </div>
 <?php else: ?>
-<div class="tab-panel active" id="tab-general" style="display:none"></div>
+
 <?php endif; ?>
 
-<!-- TAB ADMINISTRATEURS — super-admin uniquement -->
+<!-- TAB LOGO ET RÉSEAUX, ADMINISTRATEURS — super-admin uniquement -->
 <?php if ($isSuperAdmin): ?>
-<div class="tab-panel" id="tab-admins">
+<div class="tab-panel<?= $ongletActif('identite') ?>" id="tab-identite"><?php include app_path('Legacy/admin__identite.php'); ?></div>
+<div class="tab-panel<?= $ongletActif('admins') ?>" id="tab-admins">
 
     <!-- Ajouter un admin -->
     <div class="card" style="margin-bottom:28px">
@@ -613,12 +638,12 @@ if ($isSuperAdmin) {
 <div class="tab-panel" id="tab-admins" style="display:none"></div>
 <?php endif; ?>
 
-<!-- TAB MOT DE PASSE — tous les admins -->
-<div class="tab-panel <?= !$isSuperAdmin ? 'active' : '' ?>" id="tab-password">
+<!-- TAB MON COMPTE — tous les admins -->
+<div class="tab-panel<?= $ongletActif('password') ?>" id="tab-password">
 <?php if (!$isSuperAdmin): ?>
 <div class="access-restricted">
     <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    <p>En tant qu'administrateur avec accès restreint, vous pouvez uniquement modifier votre mot de passe depuis cette page. Pour toute autre configuration, contactez le super-administrateur.</p>
+    <p>En tant qu'administrateur avec accès restreint, vous pouvez uniquement modifier votre nom, votre thème et votre mot de passe depuis cette page. Pour toute autre configuration, contactez le super-administrateur.</p>
 </div>
 <?php endif; ?>
 <div class="card" style="max-width:480px;margin-bottom:20px">
@@ -647,7 +672,10 @@ if ($isSuperAdmin) {
         </form>
     </div>
 </div>
+</div>
 
+<!-- TAB MOT DE PASSE — tous les admins -->
+<div class="tab-panel<?= $ongletActif('securite') ?>" id="tab-securite">
 <div class="card" style="max-width:480px">
     <div class="card-header">
         <div class="card-icon blue"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
@@ -689,6 +717,18 @@ function switchTab(name,btn){
     document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
     document.getElementById('tab-'+name).classList.add('active');
     btn.classList.add('active');
+}
+
+// Logo : aperçu avant l'enregistrement, retrait
+function idVoirLogo(i){
+    const f=i.files&&i.files[0],v=document.getElementById('idLogoV'),a=document.getElementById('idLogoAide');if(!f)return;
+    if(f.size>3*1024*1024){i.value='';a.textContent='Image trop lourde : 3 Mo au maximum.';a.style.color='var(--danger)';return;}
+    const m=document.createElement('img');m.src=URL.createObjectURL(f);m.alt='';m.style.cssText='width:100%;height:100%;object-fit:contain;background:#fff';
+    v.replaceChildren(m);document.getElementById('idRetirer').value='';a.style.color='';a.textContent=f.name+' — enregistrez pour l\'appliquer.';
+}
+function idRetirerLogo(b){
+    const v=document.getElementById('idLogoV');v.innerHTML=v.dataset.origine;document.getElementById('idLogo').value='';document.getElementById('idRetirer').value='1';
+    document.getElementById('idLogoAide').textContent='Logo retiré — enregistrez pour l\'appliquer.';b.remove();
 }
 
 function checkPwdStrength(val,barId){

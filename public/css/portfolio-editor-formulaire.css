@@ -1,0 +1,62 @@
+/* Éditeur de portfolio : formulaire disposé comme celui du CV (D-065). Comportement : public/js/portfolio-editor-formulaire.js. */
+.pff-aide{margin-top:6px;font-size:.78rem;font-weight:400;line-height:1.5;color:var(--text-3)}
+.pff-aide.en-haut{margin:-2px 0 10px}
+.pff-mention{font-size:.74rem;font-weight:400;color:var(--text-3)}
+body.pf-editor-mode .form-label{font-size:.84rem;margin-bottom:7px}
+body.pf-editor-mode .section-block-sub{font-size:.84rem;line-height:1.5;margin-bottom:16px;max-width:68ch}
+body.pf-editor-mode .section-block-sub em{font-style:normal}
+
+/* sections : une carte chacune */
+.panel.pff-panneau{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.pff-panneau>.panel-header,.pff-panneau>:is(.pfs-sec,.pf-block){background:var(--bg-card,#fff);border:1px solid var(--border-card,#e5e7eb);border-radius:18px;padding:14px 24px;margin:0 0 14px}
+.pff-panneau>.pfs-sec:not(:has(>:not(.pfs-off,.pfs-title,.pfs-sentinel,.panel-divider))){display:none}
+.pff-panneau>.panel-divider,.pff-panneau>.pf-block>.panel-divider:first-child{display:none}
+.pff-panneau .pf-block>.panel-divider{margin:14px 0 4px}
+body.pf-editor-mode .pff-panneau .section-block-title.pfs-title{font-size:1rem;margin-bottom:0;border-radius:18px;cursor:pointer}
+body.pf-editor-mode .pff-panneau .section-block-title.pfs-title.is-stuck{border-radius:0 0 14px 14px}
+.pff-panneau .pfs-title>svg{flex:none;width:19px;height:19px}
+.pff-panneau .pfs-tools[data-n]::before{content:attr(data-n);min-width:26px;height:24px;padding:0 8px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;background:rgba(23,61,255,.1);color:var(--primary,#173dff);font-size:.78rem;font-weight:600;margin-right:4px}
+
+/* photo à côté du nom */
+.pff-identite{display:grid;grid-template-columns:128px minmax(0,1fr);gap:22px;align-items:start;margin-bottom:14px}
+.pff-identite .pfp{margin:0}.pff-identite .pfp-box{height:138px;border-radius:12px}
+
+/* éléments répétables */
+.pff-panneau .dyn-item{padding:14px 16px 4px;border-radius:14px}
+.pff-panneau .dyn-item-header{justify-content:flex-start;gap:10px;margin-bottom:12px}
+.pff-panneau .dyn-drag-handle{width:26px;height:34px;background:transparent}
+.pff-id{flex:1;min-width:0;cursor:pointer;line-height:1.35}
+.pff-id .dyn-item-title{font-size:.9rem;color:var(--text)}
+.pff-id .dyn-item-num{display:none}
+.pff-nom{display:block;font-size:.8rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pff-nom:empty{display:none}
+.pff-outils{display:inline-flex;align-items:center;gap:6px;flex:none}
+.pff-outils button{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border-card,#e5e7eb);border-radius:9px;background:transparent;box-shadow:none;color:var(--text-2);cursor:pointer}
+.pff-outils button:hover:not(:disabled){border-color:var(--primary,#173dff);color:var(--primary,#173dff);background:transparent}
+.pff-outils button:focus-visible{outline:2px solid var(--primary,#173dff);outline-offset:2px}
+.pff-outils button:disabled{opacity:.3;cursor:default}
+.pff-outils .dyn-move-btn svg{stroke:currentColor;width:15px;height:15px}
+.pff-outils .btn-dyn-remove{color:#dc2626;border-color:rgba(220,38,38,.25)}
+.pff-outils .btn-dyn-remove:hover:not(:disabled){color:#dc2626;border-color:#dc2626;background:rgba(220,38,38,.07)}
+.pff-outils .btn-dyn-remove svg{width:17px;height:17px}
+.pff-pli svg{transition:transform .15s}.pff-replie .pff-pli svg{transform:rotate(180deg)}
+.pff-panneau .pff-replie>:not(.dyn-item-header){display:none!important}
+.pff-panneau .pff-replie .dyn-item-header{margin-bottom:10px}
+.pff-panneau .dyn-sort-hint{font-size:.76rem;letter-spacing:0}
+.pff-panneau .btn-add-dyn{min-height:44px;font-size:.88rem;border-width:1.5px;border-radius:11px}
+.pff-panneau .btn-add-sep{min-height:38px;border-color:transparent;font-size:.82rem;margin-top:2px}
+.pff-panneau .form-group:has(>.dynamic-section){margin-bottom:22px}
+.pff-panneau .media-upload-sub{font-size:.76rem}
+
+@media(max-width:768px){.pff-panneau .form-row{row-gap:0}}
+@media(max-width:600px){
+ .pff-panneau>.panel-header,.pff-panneau>:is(.pfs-sec,.pf-block){padding:12px;border-radius:16px}
+ .pff-identite{grid-template-columns:104px minmax(0,1fr);gap:14px}
+ .pff-identite .pfp-box{width:104px;height:120px}
+ .pff-panneau .dyn-item{padding:12px 12px 2px}
+ .pff-panneau .dyn-item-header{gap:6px}
+ .pff-outils{gap:4px}.pff-outils button{width:36px;height:38px}
+ .pff-panneau .dyn-drag-handle{width:22px}
+}
+@media(max-width:380px){.pff-outils button{width:32px}}
+.pff-panneau .ph-pf-rte:not(:focus-within){background:var(--bg,#f4f3ff)}

@@ -64,7 +64,7 @@ class InjectLiveScript
             }
             if (stripos($body, 'rel="manifest"') === false) {
                 $tete = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' . \App\Http\Controllers\ApplicationController::COULEUR . '">'
-                    . (stripos($body, 'rel="icon"') === false ? '<link rel="icon" href="/img/app/favicon-32.png" type="image/png" sizes="32x32">' : '')
+                    . (stripos($body, 'rel="icon"') === false ? (($logo = \App\Support\Ui\Plateforme::logo()) ? '<link rel="icon" href="' . e($logo) . '">' : '<link rel="icon" href="/img/app/favicon-32.png" type="image/png" sizes="32x32">') : '')
                     . '<link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
                     . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PortfolioHub">';
             }

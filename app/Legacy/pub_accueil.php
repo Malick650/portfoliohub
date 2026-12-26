@@ -651,8 +651,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             .cta-title      { font-size: 1.6rem; }
 
             /* Footer */
-            .footer-top         { grid-template-columns: 1fr; gap: 24px; }
-            .footer-brand       { grid-column: auto; }
+            .footer-top         { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+            .footer-brand       { grid-column: 1 / -1; }
             .footer-legal       { gap: 10px; }
             .footer-legal-sep   { display: none; }
         }
@@ -693,10 +693,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         <!-- Logo -->
         <a href="<?= BASE_PATH ?>/" class="nav-logo">
             <div class="nav-logo-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                    <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-                </svg>
+                <?= \App\Support\Ui\Plateforme::symbole() ?>
             </div>
             <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
         </a>
@@ -819,9 +816,11 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <section class="cta-section">
     <div class="cta-inner">
         <h2 class="cta-title">Présentez votre travail <span>avec un seul lien.</span></h2>
-        <a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn mq-clair"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?> →</a>
+        <a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn btn-primary"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?> →</a>
     </div>
 </section>
+
+<?php include resource_path('views/accueil/suivez.php'); ?>
 
 <!-- ============================================================
      FOOTER
@@ -835,14 +834,12 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             <div class="footer-brand">
                 <div class="footer-brand-logo">
                     <div class="nav-logo-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-                        </svg>
+                        <?= \App\Support\Ui\Plateforme::symbole() ?>
                     </div>
                     <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
                 </div>
                 <p><?= htmlspecialchars(ph_texte_pied()) ?></p>
+                <?= \App\Support\Ui\Plateforme::rangee(true) ?>
             </div>
 
 <?php foreach (ph_liens_site(true) as $phTitre => $phLiens): ?>
@@ -868,7 +865,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
 
 <script>
-feather.replace({ 'stroke-width': 1.8 });
+if (window.feather) { feather.replace({ 'stroke-width': 1.8 }); }
 
 // ============================================================
 // Synchronise la vraie hauteur du bandeau d'annonce avec la
