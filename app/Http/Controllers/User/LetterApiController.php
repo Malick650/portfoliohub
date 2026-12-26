@@ -88,6 +88,15 @@ class LetterApiController extends Controller
         return response()->json($r, $r['success'] ? 200 : (int) $r['status']);
     }
 
+    /** POST /api/utilisateur/lettres/ai/translate  { lang, fields:{…} } → { success, translations } (même quota que la traduction du CV) */
+    public function translate(Request $request, LetterAiService $ai): JsonResponse
+    {
+        $d = (array) $request->json()->all();
+        $r = $ai->translate((array) ($d['fields'] ?? []), (string) ($d['lang'] ?? ''));
+
+        return response()->json($r, $r['success'] ? 200 : (int) $r['status']);
+    }
+
     /** POST /api/utilisateur/lettres/ai/rewrite  { text, action, langue, poste? } → { success, text } (menu « Personnaliser avec l'IA ») */
     public function rewrite(Request $request, LetterAiService $ai): JsonResponse
     {

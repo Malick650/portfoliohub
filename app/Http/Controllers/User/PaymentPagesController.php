@@ -30,10 +30,10 @@ class PaymentPagesController extends Controller
         $plan = (array) $plan;
         $isFree = (float) $plan['prix'] === 0.0;
 
-        // Plan gratuit : l'activation modifie le compte => confirmation par formulaire POST protégé (CSRF),
+        // Plan gratuit : l'activation modifie le compte => fenêtre de confirmation + formulaire POST protégé (CSRF),
         // jamais par un simple lien (l'ancien site pouvait être « rétrogradé » via une image ou un lien piégé).
         if ($isFree) {
-            return response()->view('user.paiement-confirm', ['plan' => $plan]);
+            return redirect('/utilisateur/abonnement?activer=' . (int) $plan['id']);
         }
 
         return $this->render($request, 'user.paiement', [

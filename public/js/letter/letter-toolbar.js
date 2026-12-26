@@ -114,9 +114,9 @@
     }
     addBg('', 'Aucun motif', null);
     (opts.backgrounds || []).forEach(function (b) { addBg(b.id, b.label, b.thumb); });
-    var align = seg(opts.aligns, 'align'), page = seg(opts.pages, 'page');
+    var align = seg(opts.aligns, 'align'), page = seg({}, 'page');
     var box = el('div', {}, [title('Disposition des colonnes'), el('div', { class: 'cv-layoutrow' }, [native]), note, el('div', { class: 'cv-pop-sep' }), title('Motif de fond'), bgGrid,
-      el('div', { class: 'cv-pop-sep' }), title('Alignement du texte'), align.el, title('Format de page'), page.el]);
+      el('div', { class: 'cv-pop-sep' }), title('Alignement du texte'), align.el]);
     return { el: box, update: function () {
       var cur = d().bg || '';
       Object.keys(bgItems).forEach(function (k) { bgItems[k].classList.toggle('is-on', k === cur); });

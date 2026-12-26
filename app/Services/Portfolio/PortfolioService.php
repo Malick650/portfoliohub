@@ -25,6 +25,12 @@ class PortfolioService
     {
     }
 
+    /** Enregistrement automatique : modification déjà comptée pendant cette session d'édition (1 h d'inactivité). */
+    private function alreadyCounted(array $data, int $portfolioId): bool
+    {
+        return ! empty($data['auto']) && (int) session("pf_edit_$portfolioId", 0) > time() - 3600;
+    }
+
     /** @return array<string,mixed> réponse JSON (success / message / flags) */
     public function save(User $actor, array $data): array
     {
@@ -43,7 +49,7 @@ class PortfolioService
                     return ['success' => false, 'message' => "Vous n'avez pas la permission de modifier ce portfolio."];
                 }
                 $collabLimit = $this->plans->forUser($actor)->modificationLimit;
-                if ($collabLimit > 0 && (int) $collab->nb_modifications >= $collabLimit) {
+                if ($collabLimit > 0 && ! $this->alreadyCounted($data, $portfolioId) && (int) $collab->nb_modifications >= $collabLimit) {
                     return ['success' => false, 'limit_reached' => true,
                         'message' => "Vous avez atteint la limite de {$collabLimit} modification(s) autorisée(s) par votre abonnement pour les éléments partagés avec vous."];
                 }
@@ -71,7 +77,7 @@ class PortfolioService
         $owner = $ownerId === $actor->id ? $actor : User::findOrFail($ownerId);
         $plan = $this->plans->forUser($owner);
 
-        if (! $collab && $plan->modificationLimit > 0 && $portfolioId > 0) {
+        if (! $collab && $plan->modificationLimit > 0 && $portfolioId > 0 && ! $this->alreadyCounted($data, $portfolioId)) {
             $done = (int) Portfolio::where(['id' => $portfolioId, 'user_id' => $ownerId])->value('nb_modifications');
             if ($done >= $plan->modificationLimit) {
                 return ['success' => false, 'limit_reached' => true,
@@ -161,6 +167,9 @@ class PortfolioService
         ] + $lists;
         if ($photo) {
             $attributes['photo_path'] = $photo;
+        } elseif (! empty($data['remove_photo']) && $current?->photo_path) {
+            $this->media->deleteOwned($current->photo_path, $ownerId);
+            $attributes['photo_path'] = null;
         }
         if (array_key_exists('section_titles', $data)) {
             $clean = pfSanitizeSectionTitles($data['section_titles']);
@@ -171,7 +180,14 @@ class PortfolioService
             $attributes['section_order'] = $clean ? json_encode($clean) : null;
         }
 
-        return DB::transaction(function () use ($isCreation, $attributes, $ownerId, $portfolioId, $current, $wasPublished, $templateChanged, $collab, $plan, $firstFree, $owner, $templateId, $slug, $estPublie) {
+        if (array_key_exists('textes_riches', $data) && \Illuminate\Support\Facades\Schema::hasColumn('portfolios', 'textes_riches')) {
+            $riches = pfRichesNettoyer($data['textes_riches']);
+            $attributes['textes_riches'] = $riches ? json_encode($riches, JSON_UNESCAPED_UNICODE) : null;
+        }
+
+        $counted = ! $isCreation && $this->alreadyCounted($data, $portfolioId);
+
+        return DB::transaction(function () use ($counted, $isCreation, $attributes, $ownerId, $portfolioId, $current, $wasPublished, $templateChanged, $collab, $plan, $firstFree, $owner, $templateId, $slug, $estPublie) {
             $remaining = null;
 
             if ($isCreation) {
@@ -187,7 +203,9 @@ class PortfolioService
                 if ($templateChanged && $wasPublished) {
                     PaiementPortfolio::where(['portfolio_id' => $portfolioId, 'statut' => 'success'])->update(['statut' => 'invalidated']);
                 }
-                if ($collab) {
+                if ($counted) {
+                    // même session d'édition (enregistrement automatique)
+                } elseif ($collab) {
                     if ($plan->modificationLimit > 0) {
                         $collab->increment('nb_modifications');
                         $remaining = max(0, $plan->modificationLimit - (int) $collab->fresh()->nb_modifications);
@@ -196,8 +214,12 @@ class PortfolioService
                     $current->increment('nb_modifications');
                     $remaining = max(0, $plan->modificationLimit - (int) $current->fresh()->nb_modifications);
                 }
-                Template::whereKey($templateId)->increment('nb_utilisations');
+                if (! $counted || $templateChanged) {
+                    Template::whereKey($templateId)->increment('nb_utilisations');
+                }
             }
+
+            session(["pf_edit_$portfolioId" => time()]);
 
             return [
                 'success' => true, 'slug' => $slug, 'portfolio_id' => $portfolioId,

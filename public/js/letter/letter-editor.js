@@ -151,7 +151,6 @@
     if (!sec) { return; }
     var key = sec.getAttribute('data-sec'), body = $('#leB-' + key), btn = $('.le-sec-tgl', sec);
     if (open === undefined) { open = !sec.classList.contains('is-open'); }
-    if (open && MOBILE.matches) { $$('.le-sec.is-open', root).forEach(function (o) { if (o !== sec) { toggleSec(o, false, true); } }); }   // téléphone : une seule rubrique ouverte à la fois
     sec.classList.toggle('is-open', open);
     if (body) { body.hidden = !open; }
     if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
@@ -333,7 +332,7 @@
         setStatus('dirty', 'Non enregistré');
         clearTimeout(saveTimer); saveTimer = setTimeout(function () { save(false); }, 300);
       } else {
-        setStatus('saved', 'Enregistré à ' + hhmm());
+        setStatus('saved', tr('Enregistré à') + ' ' + hhmm());
         if (manual) { toast('Lettre enregistrée.', 'success'); }
       }
       broadcast();
@@ -396,7 +395,7 @@
     function close() { if (ov.parentNode) { ov.parentNode.removeChild(ov); } doc.removeEventListener('keydown', onKey); }
     function onKey(e) { if (e.key === 'Escape') { close(); } }
     var x = el('button', { type: 'button', class: 'le-btn', 'aria-label': 'Fermer', text: '✕' });
-    var later = el('button', { type: 'button', class: 'le-btn', text: 'Fermer et continuer à éditer' });
+    var later = el('button', { type: 'button', class: 'le-btn', text: 'Non, merci, continuer à éditer' });
     var go = el('button', { type: 'button', class: 'le-cta le-cta--dl le-pulse', text: 'Télécharger en PDF' });   // onde légère : « cliquez ici »
     x.addEventListener('click', close); later.addEventListener('click', close);
     go.addEventListener('click', function () { close(); printInPage(href); });
@@ -698,17 +697,17 @@
     designListeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignoré */ } });
   }
   var langCode = $('#leLangCode');
-  function paintLang() { if (langCode) { langCode.textContent = S.langue.toUpperCase(); } }
+  function paintLang() { if (langCode) { langCode.textContent = S.langue.toUpperCase(); } if (window.PHLetterI18n) { window.PHLetterI18n.apply(S.langue); } }
   var cvBtn = $('#leCvBtn'), cvBtnT = $('#leCvBtnT'), aiCv = $('#leAiCv'), cvNoneBtn = $('#leCvNoneBtn');
   function cvLabel(id) { var b = $('.le-cvc[data-cv="' + id + '"] .le-cvc-t b', doc); return b ? b.textContent : ''; }
   function paintCv() {
     var lab = S.cvId > 0 ? cvLabel(S.cvId) : '', imp = fv('ctx.cv_name').trim();
-    if (!lab && imp) { lab = 'CV importé : ' + imp; }
+    if (!lab && imp) { lab = tr('CV importé :') + ' ' + imp; }
     var ib = $('#leCvImp', doc), ibn = $('#leCvImpName', doc); if (ib) { ib.hidden = !imp; } if (ibn) { ibn.textContent = imp; }
-    if (cvBtnT) { cvBtnT.textContent = lab || 'Sélectionner un CV'; }
+    if (cvBtnT) { cvBtnT.textContent = lab || 'Importer mes informations'; }
     if (cvBtn) { cvBtn.setAttribute('data-set', lab ? '1' : '0'); }
     $$('.le-cvc', doc).forEach(function (b) { b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-cv'), 10) === S.cvId ? 'true' : 'false'); });
-    if (aiCv) { aiCv.textContent = lab ? 'CV utilisé par l’assistant : ' + lab + '.' : 'CV utilisé : aucun. Choisissez-en un avec « Sélectionner un CV » pour une lettre qui vous ressemble.'; }
+    if (aiCv) { aiCv.textContent = lab ? tr('CV utilisé par l’assistant :') + ' ' + lab + '.' : 'CV utilisé : aucun. Choisissez-en un avec « Sélectionner un CV » pour une lettre qui vous ressemble.'; }
     if (cvNoneBtn) { cvNoneBtn.hidden = S.cvId < 1; }
     var x = $('#leCvX'); if (x) { x.hidden = !lab; }
   }
@@ -790,6 +789,7 @@
       var k = b.getAttribute('data-cvtab');
       $$('.le-cvtab', doc).forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
       $$('[data-cvpane]', doc).forEach(function (p) { p.hidden = p.getAttribute('data-cvpane') !== k; });
+      $$('[data-cvsearch]', doc).forEach(function (s) { s.hidden = k !== 'mine'; });
     });
   });
   var cvFile = $('#leCvFile', doc), cvDrop = $('#leCvDrop', doc), cvErrEl = $('#leCvErr', doc);
@@ -970,7 +970,9 @@
 
   /* — langue */
   function setLang(code) {
-    if (!LANGS[code] || code === S.langue) { return; }
+    if (!LANGS[code]) { return; }
+    if (code === S.langue) { if (code !== 'fr') { offerTranslation(code); } return; }   // rechoisir la langue repropose la traduction
+    record();
     var A = TEXTS[S.langue] || {}, B = TEXTS[code] || {};
     // Les formules d'origine suivent la langue ; un texte modifié par l'utilisateur n'est jamais touché
     ['salutation', 'closing'].forEach(function (k) { if (fields[k] && A[k] && B[k] && fields[k].value === A[k]) { fields[k].value = B[k]; } });
@@ -978,6 +980,39 @@
     var poste = fv('ctx.poste').trim();
     if (fields.objet && poste && A.apply && B.apply && fields.objet.value === A.apply + poste) { fields.objet.value = B.apply + poste; }
     S.langue = code; paintLang(); changed();
+    offerTranslation(code);
+  }
+
+  /* — traduction du texte rédigé par l'IA (même principe que l'éditeur de CV) */
+  var ovTr = $('#leOvTr'), trGo = $('#leTrGo'), trKeep = $('#leTrKeep'), trErr = $('#leTrErr'), trCode = '';
+  var TR_KEYS = ['objet', 'salutation', 'body', 'sender.poste', 'recipient.fonction', 'closing', 'pj'];
+  var TR_FAIL = 'La traduction n’a pas abouti. Veuillez réessayer dans un instant.';
+  function tr(s) { return window.PHLetterI18n ? window.PHLetterI18n.t(s) : s; }
+  function trFields(code) {
+    var out = {}, T = TEXTS[code] || {};
+    TR_KEYS.forEach(function (k) { var v = fv(k); if (v.trim() && !((k === 'salutation' || k === 'closing') && v === T[k]) && !(k === 'pj' && v === T.cv)) { out[k] = v; } });
+    return out;
+  }
+  function offerTranslation(code) {
+    if (!ovTr || !Object.keys(trFields(code)).length) { return; }
+    trCode = code; trErr.hidden = true; trGo.disabled = false; trGo.textContent = 'Traduire avec l’IA';
+    $('#leTrT').textContent = tr('Traduire en {0} ?').replace('{0}', LANGS[code]);
+    openOv(ovTr);
+  }
+  if (trGo) {
+    trGo.addEventListener('click', function () {
+      var code = trCode, sent = trFields(code);
+      trGo.disabled = true; trGo.textContent = 'Traduction en cours…'; trErr.hidden = true;
+      function fail(msg) { trGo.disabled = false; trGo.textContent = 'Réessayer'; trErr.textContent = msg || tr(TR_FAIL); trErr.hidden = false; }
+      api('POST', URLS.translate, { lang: code, fields: sent }).then(function (r) {
+        if (!r.ok || !r.data || !r.data.success) { fail(r.data && (r.data.error || r.data.message)); return; }
+        if (ovCur !== ovTr || S.langue !== code) { return; }   // fenêtre fermée entre-temps : on ne touche à rien
+        record();
+        Object.keys(r.data.translations).forEach(function (k) { if (sent[k] !== undefined && fv(k) === sent[k]) { setField(k, r.data.translations[k]); } });
+        updateCount(); hideUndo(); changed(); record(); closeOv();
+        toast(tr('Texte traduit. Vous pouvez annuler avec le bouton ↶.'), 'success');
+      }).catch(function () { fail(); });
+    });
   }
 
   /* ───────────────────────────── choix du CV ───────────────────────────── */
@@ -1019,10 +1054,11 @@
   /* ───────────────────────────── choix d'une offre d'emploi ───────────────────────────── */
   var ovOffer = $('#leOvOffer'), offBtn = $('#leOfferBtn'), offBtnT = $('#leOfferBtnT'), offQ = $('#leOfferQ'), offList = $('#leOfferList'), offMsg = $('#leOfferMsg'), offSeq = 0, offTimer = null;
   function offerMsg(t) { if (offMsg) { offMsg.textContent = t || ''; } }
+  var offTab = 'enregistrees';
   function loadOffers(q) {
     var seq = ++offSeq;
     offerMsg('Recherche…');
-    api('GET', URLS.offers + '?q=' + encodeURIComponent(q || '')).then(function (r) {
+    api('GET', URLS.offerList + '?onglet=' + offTab + '&q=' + encodeURIComponent(q || '')).then(function (r) {
       if (seq !== offSeq) { return; }
       if (!r.ok || !r.data || !r.data.success) { throw new Error('Recherche impossible.'); }
       offList.textContent = '';
@@ -1034,10 +1070,45 @@
         ]);
         offList.appendChild(el('li', {}, [b]));
       });
-      offerMsg(rows.length ? '' : 'Aucune offre ne correspond.');
+      offerMsg(rows.length ? '' : (offTab === 'enregistrees' && !q ? 'Aucune offre enregistrée. Ouvrez « Autres offres » ou importez la vôtre.' : 'Aucune offre ne correspond.'));
     }).catch(function (e) { if (seq === offSeq) { offerMsg(e && e.message ? e.message : 'Recherche impossible.'); } });
   }
-  function openOffers() { openOv(ovOffer); if (offQ) { loadOffers(offQ.value); } }
+  function openOffers() { openOv(ovOffer); if (offQ) { selectOffTab(offTab); } }
+  function selectOffTab(k) {
+    offTab = k; offSeq++;
+    $$('.le-offtab', doc).forEach(function (t) { var on = t.getAttribute('data-offtab') === k; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $$('[data-offpane]', doc).forEach(function (p) { p.hidden = (p.getAttribute('data-offpane') === 'import') !== (k === 'import'); });
+    $$('[data-offsearch]', doc).forEach(function (s) { s.hidden = k === 'import'; });
+    if (k !== 'import') { offList.textContent = ''; loadOffers(offQ.value); }
+  }
+  $$('.le-offtab', doc).forEach(function (t) { t.addEventListener('click', function () { selectOffTab(t.getAttribute('data-offtab')); }); });
+  var offText = $('#leOfferText'), offTitle = $('#leOfferTitle'), offUse = $('#leOfferUse'), offImpMsg = $('#leOfferImpMsg');
+  function offReady() { offUse.disabled = offText.value.trim().length < 60; }
+  function readOffer(input) {
+    var f = input.files && input.files[0]; input.value = '';
+    if (!f) { return; }
+    var fd = new FormData(); fd.append('file', f);
+    offImpMsg.textContent = 'Lecture de l’offre…';
+    fetch(URLS.offerImport, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.success) { throw new Error((d && d.message) || ''); }
+        offText.value = d.texte; offImpMsg.textContent = 'Texte lu. Vérifiez-le puis continuez.'; offReady();
+      })
+      .catch(function (e) { offImpMsg.textContent = e.message || 'Lecture impossible. Collez le texte de l’offre.'; });
+  }
+  if (offUse) {
+    ['File', 'Cam'].forEach(function (k) {
+      var input = $('#leOffer' + k);
+      $('#leOffer' + k + 'Btn').addEventListener('click', function () { input.click(); });
+      input.addEventListener('change', function () { readOffer(input); });
+    });
+    offText.addEventListener('input', offReady);
+    offUse.addEventListener('click', function () {
+      var texte = offText.value.trim();
+      applyOffer({ titre: offTitle.value.trim() || texte.split('\n')[0].trim().slice(0, 70), annonce: texte }); closeOv();
+    });
+  }
   function applyOffer(o) {
     var T = TEXTS[S.langue] || {}, oldPoste = fv('ctx.poste').trim();
     if (o.employeur) { setField('recipient.entreprise', o.employeur); }
@@ -1047,7 +1118,7 @@
     if (o.titre && T.apply && (cur === '' || (oldPoste && cur === T.apply + oldPoste))) { setField('objet', T.apply + o.titre); }
     setField('ctx.offre', o.titre || ''); paintOffer();
     changed();
-    toast('Offre reprise : entreprise, poste et annonce sont remplis.', 'success');
+    toast('Offre reprise. Vérifiez le destinataire et l’objet.', 'success');
   }
   if (offBtn) { offBtn.addEventListener('click', openOffers); }
   if (offQ) { offQ.addEventListener('input', function () { clearTimeout(offTimer); offTimer = setTimeout(function () { loadOffers(offQ.value); }, 300); }); }
@@ -1111,7 +1182,7 @@
   }
   function applyBody(text, mode) {
     var cur = body.value, next = (mode === 'append' && cur.trim() !== '') ? cur.replace(/\s+$/, '') + '\n\n' + text : text;
-    if (next.length > MAXB) { toast('Le texte dépasserait ' + MAXB + ' caractères : raccourcissez-le d’abord.', 'error'); return; }
+    if (next.length > MAXB) { toast(tr('Limite de caractères atteinte.') + ' (' + MAXB + ')', 'error'); return; }
     undoBody = cur; body.value = next; updateCount();
     if (undoBtn) { undoBtn.hidden = false; }
     changed(); aiClose();
@@ -1306,7 +1377,7 @@
       }
       if (f.value.slice(s[0], s[1]) !== text) { toast('Le texte a changé entre-temps : sélectionnez de nouveau la phrase.', 'error'); return; }
       var next = f.value.slice(0, s[0]) + r.data.text + f.value.slice(s[1]);
-      if (next.length > MAXB) { toast('Le texte dépasserait ' + MAXB + ' caractères.', 'error'); return; }
+      if (next.length > MAXB) { toast(tr('Limite de caractères atteinte.') + ' (' + MAXB + ')', 'error'); return; }
       undoBody = f.value; f.value = next; updateCount(); if (undoBtn) { undoBtn.hidden = false; }
       changed();
       try { f.focus(); f.setSelectionRange(s[0], s[0] + r.data.text.length); } catch (x) { /* ignoré */ }

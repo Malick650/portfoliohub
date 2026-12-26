@@ -20,7 +20,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --text-light: #9E9C98;
             --accent: #1230d6;
             --accent-2: #173dff;
-            --accent-glow: rgba(109, 40, 217, .2);
+            --accent-glow: rgba(23,61,255, .2);
             --border: rgba(0, 0, 0, .08);
             --error: #DC2626;
             --success: #059669;
@@ -197,8 +197,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .panel-icon-circle {
             width: 100px; height: 100px;
-            background: rgba(109, 40, 217, .18);
-            border: 1px solid rgba(109, 40, 217, .35);
+            background: rgba(23,61,255, .18);
+            border: 1px solid rgba(23,61,255, .35);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -220,8 +220,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .step-num {
             width: 28px; height: 28px;
             border-radius: 50%;
-            background: rgba(109, 40, 217, .2);
-            border: 1px solid rgba(109, 40, 217, .35);
+            background: rgba(23,61,255, .2);
+            border: 1px solid rgba(23,61,255, .35);
             color: var(--accent);
             font-size: .75rem;
             font-weight: 600;
@@ -275,8 +275,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(109, 40, 217, .08);
-            border: 1px solid rgba(109, 40, 217, .18);
+            background: rgba(23,61,255, .08);
+            border: 1px solid rgba(23,61,255, .18);
             border-radius:8px;
             padding: 5px 12px;
             font-size: .75rem;
@@ -498,7 +498,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <?php $oauthLabel = $oauthMethod === 'google' ? 'Google' : 'Facebook'; ?>
             <!-- COMPTE SOCIAL : pas de mot de passe à réinitialiser -->
             <div class="success-state">
-                <div class="success-icon" style="background:rgba(109,40,217,.08);border-color:rgba(109,40,217,.25);">
+                <div class="success-icon" style="background:rgba(23,61,255,.08);border-color:rgba(23,61,255,.25);">
                     <svg viewBox="0 0 24 24" style="stroke:var(--accent);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </div>
                 <h3>Compte <?= $oauthLabel ?></h3>

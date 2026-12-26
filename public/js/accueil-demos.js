@@ -16,7 +16,7 @@
   function ajuster(boite) {
     var f = boite.querySelector('iframe'); if (!f) { return; }
     var W = +boite.getAttribute('data-w') || 1440, H = +boite.getAttribute('data-h') || 860, l = boite.clientWidth;
-    var tel = l < TELEPHONE, mode = tel ? 'tel' : 'ordi';
+    var tel = window.innerWidth < TELEPHONE, mode = tel ? 'tel' : 'ordi';
     if (tel) {
       f.style.width = l + 'px'; f.style.height = HAUT_TEL + 'px'; f.style.transform = 'none';
       boite.style.height = HAUT_TEL + 'px';

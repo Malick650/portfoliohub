@@ -68,7 +68,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     const { w, d, enregistre } = page(chrome);
     await attendre(900);
     t('programme d\'arrière-plan enregistré sur tout le site (/sw.js, portée /)', JSON.stringify(enregistre()) === '["/sw.js","/"]');
-    t('Chrome : pas de bouton tant que le navigateur ne propose pas l\'installation', !d.querySelector('.phi-pill'));
+    t('Chrome : bouton proposé dès l\'arrivée (22/12/2026)', !!d.querySelector('.phi-pill'));
     let demande = 0; const e = new w.Event('beforeinstallprompt', { cancelable: true });
     e.prompt = () => { demande++; }; e.userChoice = Promise.resolve({ outcome: 'accepted' });
     w.dispatchEvent(e);
@@ -82,9 +82,9 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     const e = new w.Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => {}; e.userChoice = Promise.resolve({ outcome: 'dismissed' });
     w.dispatchEvent(e);
     d.querySelector('.phi-x').click();
-    t('× : bouton retiré et plus proposé pendant 14 jours', !d.querySelector('.phi-pill') && Number(w.localStorage.getItem('ph_installer_masque')) > 0);
+    t('× : bouton retiré de la page', !d.querySelector('.phi-pill') && w.localStorage.getItem('ph_app_installee') === null);
     w.dispatchEvent(Object.assign(new w.Event('beforeinstallprompt', { cancelable: true }), { prompt() {}, userChoice: Promise.resolve({}) }));
-    t('× : pas de nouveau bouton à la visite suivante', !d.querySelector('.phi-pill'));
+    t('× : pas de nouveau bouton sur la même page', !d.querySelector('.phi-pill'));
   }
   {
     const { d } = page(iphone);
@@ -115,7 +115,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   {
     const { w, d } = page(chrome, { editeur: true });
     w.dispatchEvent(Object.assign(new w.Event('beforeinstallprompt', { cancelable: true }), { prompt() {}, userChoice: Promise.resolve({}) }));
-    t('éditeurs plein écran : pas de bouton par-dessus les boutons du bas', !d.querySelector('.phi-pill'));
+    t('éditeurs plein écran : bouton proposé, placé au-dessus de la barre du bas', !!d.querySelector('.phi-pill') && /function placer\(/.test(lire('public/js/ph-installer.js')));
   }
   {
     const src = lire('public/js/ph-installer.js');

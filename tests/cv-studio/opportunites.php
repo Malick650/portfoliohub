@@ -132,7 +132,7 @@ group('Détecteur d\'opportunités — socle, budget, chasses (lot 1, 19/12/2026
         }
     }
     eq($pris, 6, 'serp_par_chasse = 6 : jamais plus de 6 appels pour une chasse, même si les chercheurs en demandent plus (test 3)');
-    DB::table('api_usage_cles_jour')->insert(['api_key_id' => $ka, 'jour' => date('Y-m-d'), 'provider' => 'serpapi', 'appels' => 30, 'erreurs' => 0]);
+    DB::table('api_usage_cles_jour')->updateOrInsert(['api_key_id' => $ka, 'jour' => date('Y-m-d')], ['provider' => 'serpapi', 'appels' => 30, 'erreurs' => 0]);   // les réservations ci-dessus sont déjà comptées sur la clé
     eq(array_column(ComptesCles::utilisables('serpapi'), 'id'), [$kb], 'clé A à son plafond du jour (30) : la clé B reste utilisable (plafond PAR CLÉ, test 4)');
     DB::table('api_keys')->where('id', $kb)->update(['mois' => date('Y-m'), 'mois_appels' => 1000]);
     eq(ComptesCles::utilisables('serpapi'), [], 'clé B à son quota du mois : plus utilisée (test 4)');

@@ -6,13 +6,13 @@
  *
  * Ce que fait ce fichier :
  *   1. Menu du compte (bas de la barre latérale ordinateur) : ouverture/fermeture, clic extérieur, Échap.
- *   2. Feuilles du téléphone — « Plus » (menu) et « + » (création, si la page pose $ph_nav_fab) : ouverture, fermeture
+ *   2. Feuilles du téléphone — « Menu » (menu) et « + » (création, si la page pose $ph_nav_fab) : ouverture, fermeture
  *      (croix, fond, Échap, glissement vers le bas), blocage du défilement.
  *   3. Fenêtre de confirmation de déconnexion (remplace les anciennes fenêtres copiées dans chaque page) +
  *      compatibilité : openLogoutModal() / closeLogoutModal() continuent d'exister pour le code historique des pages.
  *   4. Entrées « bientôt disponible » (config : soon => true, href null) : message court au toucher/clic (aujourd'hui : « Lettre de motivation », le temps de finir l'éditeur).
  *   5. Recopie en direct du badge « Support » : les pages mettent à jour #supportBadgeSidebar (compteur de messages non lus) ;
- *      la version téléphone (pastille sur « Plus » + badge de la feuille) est synchronisée automatiquement.
+ *      la version téléphone (pastille sur « Menu » + badge de la feuille) est synchronisée automatiquement.
  *   5 bis. window.phsSetUser({name, email}) : met à jour le nom / l'e-mail affichés sans recharger la page.
  *   6. Clavier ouvert sur téléphone (saisie dans un champ) : la barre du bas s'efface pour ne pas masquer le champ.
  */
@@ -28,6 +28,8 @@
   var userMenu = $('phsUserMenu');
   var moreBtn = $('phsMoreBtn');
   var sheet = $('phsSheet');
+  // La fenêtre du menu et son fond sont rattachés à <body> : aucun conteneur de la page ne peut passer devant.
+  ['phsScrim', 'phsSheet', 'phsCreate'].forEach(function (id) { var el = document.getElementById(id); if (el) { document.body.appendChild(el); } });
   var scrim = $('phsScrim');
   var logout = $('phsLogout');
   var toast = $('phsToast');
@@ -94,6 +96,9 @@
     userMenu.classList.toggle('is-open', open);
     userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+  // Sous-menus « Langue » et « Aide » : se déplient dans la pop-up
+  if (userMenu && window.phFly) window.phFly(userMenu, 'data-phs-sub');
+  if (userMenu) userMenu.addEventListener('ph:choix', function () { setUserMenu(false); });
   if (userBtn) {
     userBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -104,7 +109,24 @@
     });
   }
 
-  /* ── 2. Feuilles du téléphone : « Plus » (menu) et « + » (création) ─────
+  // Même menu du compte dans la page « Menu » (téléphone) : il s'ouvre au toucher de l'e-mail.
+  var sheetUserBtn = $('phsSheetUserBtn');
+  var sheetMenu = $('phsSheetMenu');
+  function setSheetMenu(open) {
+    if (!sheetUserBtn || !sheetMenu) return;
+    sheetMenu.classList.toggle('is-open', open);
+    sheetUserBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (sheetMenu && window.phFly) window.phFly(sheetMenu, 'data-phs-sub');
+  if (sheetMenu) sheetMenu.addEventListener('ph:choix', function () { setSheetMenu(false); });
+  if (sheetUserBtn && sheet) {
+    sheetUserBtn.addEventListener('click', function () { setSheetMenu(!sheetMenu.classList.contains('is-open')); });
+    sheet.addEventListener('click', function (e) {
+      if (!sheetMenu.contains(e.target) && !sheetUserBtn.contains(e.target)) setSheetMenu(false);
+    });
+  }
+
+  /* ── 2. Feuilles du téléphone : « Menu » (menu) et « + » (création) ─────
    *   Chaque feuille = un bouton déclencheur + un panneau ; une seule ouverte à la fois, fond commun (#phsScrim). */
   var sheets = [];
   function registerSheet(btn, panel, closeBtn) {
@@ -118,6 +140,8 @@
     qsa('a', panel).forEach(function (a) { a.addEventListener('click', function () { setSheet(rec, false); }); });
     qsa('[data-phs-soon]', panel).forEach(function (b) { b.addEventListener('click', function () { setSheet(rec, false); }); });
 
+    // Page « Menu » plein écran : pas de glissement (il gênerait le défilement de la liste).
+    if (btn === moreBtn) return;
     // Glisser l'en-tête vers le bas ferme la feuille.
     var startY = null;
     panel.addEventListener('touchstart', function (e) {
@@ -142,9 +166,10 @@
     if (!rec || !scrim) return;
     if (open) { closeSheets(); lastFocus = doc.activeElement; }
     rec.panel.classList.toggle('is-open', open);
+    if (rec.btn === moreBtn && !open) setSheetMenu(false);
     rec.panel.setAttribute('aria-hidden', open ? 'false' : 'true');
     rec.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    // « Plus » ouvert : l'arche file vers lui ; refermé : elle revient à l'onglet de la page (sauf si on quitte la page par un lien de la feuille).
+    // « Menu » ouvert : l'arche file vers lui ; refermé : elle revient à l'onglet de la page (sauf si on quitte la page par un lien de la feuille).
     if (bar && rec.btn === moreBtn) showTab(open ? barN - 1 : (leavingIdx !== null ? leavingIdx : pageIdx));
     var any = anySheetOpen();
     scrim.classList.toggle('is-open', any);
@@ -229,26 +254,35 @@
   };
 
   /* ── 6. Clavier ouvert : la barre du bas s'efface ───────────────────── */
-  var typingTimer = null;
+  /* La barre ne s'efface que si le clavier est RÉELLEMENT ouvert : un champ qui garde le focus (liste déroulante, date,
+     clavier refermé avec « Retour », champ retiré de la page) ne doit plus la faire disparaître. */
+  var vv = window.visualViewport, fullH = 0, fullW = 0;
   function isField(el) {
-    if (!el || !el.tagName) return false;
+    if (!el || !el.tagName || el.readOnly || el.disabled) return false;
     var t = el.tagName;
-    if (t === 'TEXTAREA' || t === 'SELECT') return true;
-    if (t === 'INPUT') return !/^(button|submit|checkbox|radio|range|color|file|image|reset)$/i.test(el.type || 'text');
+    if (t === 'TEXTAREA') return true;
+    if (t === 'INPUT') return !/^(button|submit|checkbox|radio|range|color|file|image|reset|date|time|month|week|datetime-local|hidden)$/i.test(el.type || 'text');
     return el.isContentEditable === true;
   }
-  doc.addEventListener('focusin', function (e) {
-    if (isField(e.target)) { clearTimeout(typingTimer); root.classList.add('phs-typing'); }
-  });
-  doc.addEventListener('focusout', function () {
-    clearTimeout(typingTimer);
-    typingTimer = setTimeout(function () { if (!isField(doc.activeElement)) root.classList.remove('phs-typing'); }, 120);
-  });
+  function syncTyping() {
+    var h = vv ? vv.height * vv.scale : window.innerHeight;
+    if (window.innerWidth !== fullW) { fullW = window.innerWidth; fullH = 0; }   // rotation de l'écran
+    fullH = Math.max(fullH, h, isField(doc.activeElement) ? 0 : window.innerHeight);
+    root.classList.toggle('phs-typing', isField(doc.activeElement) && fullH - h > 150);
+  }
+  syncTyping();
+  doc.addEventListener('focusin', function () { setTimeout(syncTyping, 300); });
+  doc.addEventListener('focusout', function () { setTimeout(syncTyping, 120); });
+  doc.addEventListener('click', function () { setTimeout(syncTyping, 200); });
+  window.addEventListener('resize', syncTyping);
+  window.addEventListener('pageshow', syncTyping);
+  if (vv) vv.addEventListener('resize', syncTyping);
 
   /* ── Échap : ferme ce qui est ouvert, dans l'ordre (déconnexion > feuille > menu du compte) ── */
   doc.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (logout && logout.classList.contains('is-open')) return closeLogout();
+    if (sheetMenu && sheetMenu.classList.contains('is-open')) { setSheetMenu(false); if (sheetUserBtn) sheetUserBtn.focus(); return; }
     if (anySheetOpen()) return closeSheets();
     if (userMenu && userMenu.classList.contains('is-open')) { setUserMenu(false); if (userBtn) userBtn.focus(); }
   });

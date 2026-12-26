@@ -9,7 +9,7 @@ requireAdminPerm('portfolios');
 
 // Selected user
 $selectedUserId = isset($_GET['user_id']) ? (int)$_GET['user_id'] : null;
-$viewType = $_GET['type'] ?? 'portfolio'; // 'portfolio' or 'cv'
+$viewType = $_GET['type'] ?? ''; // 'portfolio' or 'cv'
 
 // Load users who have portfolios or CVs
 $usersWithContent = [];
@@ -76,6 +76,7 @@ if ($selectedUserId) {
 <script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
 
 <meta charset="UTF-8">
+<?php if ($viewType !== 'cv' && $viewType !== 'portfolio') $viewType = (empty($portfolios) && !empty($cvs)) ? 'cv' : 'portfolio'; ?>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>CV &amp; Portfolios — <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
 <?php adminCSS(); ?>
@@ -110,7 +111,11 @@ if ($selectedUserId) {
 .cp-user-info{flex:1;min-width:0}
 .cp-user-name{font-family:var(--font-display);font-size:18px;font-weight:400;font-style:italic;color:var(--text)}
 .cp-user-email{font-size:12px;color:var(--text-3);margin-top:1px}
-.type-tabs{display:flex;gap:6px;margin-left:auto}
+.op-bar{display:flex;align-items:stretch;flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border)}
+.op-bar .type-tabs{flex:1;min-width:0;border-bottom:0!important;padding:0 12px!important}
+.op-pane[hidden]{display:none}
+.content-panel.is-loading{opacity:.55;pointer-events:none}
+.type-tabs{display:flex;gap:6px}
 .type-tab{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);text-decoration:none;transition:all .18s}
 .type-tab:hover{border-color:var(--accent);color:var(--accent)}
 .type-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -208,7 +213,7 @@ if ($selectedUserId) {
 .asg-toast.err{background:#b91c1c}
 
 /* Back button */
-.back-to-list{display:none;align-items:center;gap:8px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;margin-bottom:12px;transition:all .18s}
+.back-to-list{display:none;align-items:center;gap:8px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;margin:5px 0 5px 8px;flex-shrink:0;transition:color .18s,border-color .18s}
 .back-to-list:hover{color:var(--accent);border-color:var(--accent)}
 .back-to-list svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
 
@@ -223,6 +228,15 @@ if ($selectedUserId) {
     .op-layout.user-selected .content-panel{display:flex}
     .op-layout.user-selected .back-to-list{display:flex}
     .items-grid{grid-template-columns:1fr 1fr}
+    /* La page défile : la barre « Retour / Portfolios / CV » reste collée sous la barre du haut.
+       « sticky » exige qu'aucun parent ne soit une zone de défilement (overflow hidden). */
+    html body .main,html body .main .content{overflow:visible!important}
+    html body .op-layout{overflow:visible;display:block}
+    html body .op-layout .content-panel{overflow:visible!important;height:auto}
+    html body .op-layout.user-selected .content-panel{display:flex}
+    html body .op-layout .cp-body{overflow:visible}
+    .op-bar{position:sticky;top:var(--topbar-h);z-index:50;border-radius:var(--radius) var(--radius) 0 0;box-shadow:0 6px 10px -8px rgba(16,24,40,.3)}
+    .op-layout:not(.user-selected) .user-panel{display:flex}
 }
 @media(max-width:480px){.items-grid{grid-template-columns:1fr}}
 
@@ -250,7 +264,7 @@ if ($selectedUserId) {
                     <div class="empty-panel">Aucun utilisateur avec du contenu</div>
                 <?php else: ?>
                     <?php foreach($usersWithContent as $u): ?>
-                    <a href="<?= BASE_PATH ?>/admin/ocean-portfolio?user_id=<?= $u['id'] ?>&type=portfolio"
+                    <a href="<?= BASE_PATH ?>/admin/ocean-portfolio?user_id=<?= $u['id'] ?>"
                        class="user-item<?= $selectedUserId==$u['id']?' active':'' ?>"
                        data-name="<?= htmlspecialchars($u['fullname']?:$u['email']) ?>"
                        onclick="handleUserClick(event, this)">
@@ -273,10 +287,18 @@ if ($selectedUserId) {
 
         <!-- Content panel -->
         <div class="content-panel">
-            <button class="back-to-list" onclick="backToList()">
-                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                Retour à la liste
-            </button>
+            <div class="op-bar">
+                <button type="button" class="back-to-list" onclick="backToList()" aria-label="Retour à la liste">
+                    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                    Retour
+                </button>
+                <?php if($selectedUserId && $selectedUser): ?>
+                <nav class="type-tabs" aria-label="Type de documents">
+                    <a href="?user_id=<?= $selectedUserId ?>&type=portfolio" data-type="portfolio" class="type-tab<?= $viewType==='portfolio'?' active':'' ?>">Portfolios (<?= count($portfolios) ?>)</a>
+                    <a href="?user_id=<?= $selectedUserId ?>&type=cv" data-type="cv" class="type-tab<?= $viewType==='cv'?' active':'' ?>">CV (<?= count($cvs) ?>)</a>
+                </nav>
+                <?php endif; ?>
+            </div>
             <?php if(!$selectedUserId || !$selectedUser): ?>
             <div class="cp-placeholder">
                 <div>
@@ -294,19 +316,9 @@ if ($selectedUserId) {
                     <div class="cp-user-name"><?= htmlspecialchars($selectedUser['fullname']?:'—') ?></div>
                     <div class="cp-user-email"><?= htmlspecialchars($selectedUser['email']) ?></div>
                 </div>
-                <div class="type-tabs">
-                    <a href="?user_id=<?= $selectedUserId ?>&type=portfolio" class="type-tab<?= $viewType==='portfolio'?' active':'' ?>">
-                        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Portfolios (<?= count($portfolios) ?>)
-                    </a>
-                    <a href="?user_id=<?= $selectedUserId ?>&type=cv" class="type-tab<?= $viewType==='cv'?' active':'' ?>">
-                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        CV (<?= count($cvs) ?>)
-                    </a>
-                </div>
             </div>
             <div class="cp-body">
-                <?php if ($viewType === 'portfolio'): ?>
+                <div class="op-pane" data-pane="portfolio"<?= $viewType==='portfolio'?'':' hidden' ?>>
                     <?php if(empty($portfolios)): ?>
                         <div class="cp-placeholder"><div>Aucun portfolio créé par cet utilisateur</div></div>
                     <?php else: ?>
@@ -329,7 +341,7 @@ if ($selectedUserId) {
                                     }
                                     ?>
                                     <?php if($photoSrc): ?>
-                                        <img src="<?= htmlspecialchars($photoSrc) ?>" alt="" onerror="this.parentElement.innerHTML='<div class=\'pf-photo-placeholder\'><svg viewBox=\'0 0 24 24\'><rect x=\'2\' y=\'3\' width=\'20\' height=\'14\' rx=\'2\'/><path d=\'M8 21h8M12 17v4\'/></svg></div>'">
+                                        <img src="<?= htmlspecialchars($photoSrc) ?>" alt="" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML='<div class=\'pf-photo-placeholder\'><svg viewBox=\'0 0 24 24\'><rect x=\'2\' y=\'3\' width=\'20\' height=\'14\' rx=\'2\'/><path d=\'M8 21h8M12 17v4\'/></svg></div>'">
                                     <?php else: ?>
                                         <div class="pf-photo-placeholder">
                                             <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -354,7 +366,7 @@ if ($selectedUserId) {
                                     <div>
                                         <span class="status-badge <?= $pf['est_publie']?'pub':'unpub' ?>"><?= $pf['est_publie']?'Publié':'Brouillon' ?></span>
                                         <?php if($pf['paiement_statut']==='success'): ?>
-                                        <span class="status-badge paid">✓ Payé</span>
+                                        <span class="status-badge paid">Payé</span>
                                         <?php endif; ?>
                                         <?php if(!empty($pf['desactive_admin'])): ?>
                                         <span class="status-badge off"><?= (int)$pf['desactive_admin'] === 2 ? '🙈 Masqué accueil &amp; communauté' : '⛔ Bloqué' ?></span>
@@ -391,7 +403,8 @@ if ($selectedUserId) {
                         <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
-                <?php else: ?>
+                </div>
+                <div class="op-pane" data-pane="cv"<?= $viewType==='cv'?'':' hidden' ?>>
                     <?php if(empty($cvs)): ?>
                         <div class="cp-placeholder"><div>Aucun CV créé par cet utilisateur</div></div>
                     <?php else: ?>
@@ -413,7 +426,7 @@ if ($selectedUserId) {
                                     }
                                     ?>
                                     <?php if($cvPhotoSrc): ?>
-                                        <img src="<?= htmlspecialchars($cvPhotoSrc) ?>" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<div class=\'pf-photo-placeholder\'><svg viewBox=\'0 0 24 24\' style=\'width:40px;height:40px;stroke:rgba(67,97,238,.25);fill:none;stroke-width:1.5\'><path d=\'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z\'/><polyline points=\'14 2 14 8 20 8\'/></svg></div>'">
+                                        <img src="<?= htmlspecialchars($cvPhotoSrc) ?>" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<div class=\'pf-photo-placeholder\'><svg viewBox=\'0 0 24 24\' style=\'width:40px;height:40px;stroke:rgba(67,97,238,.25);fill:none;stroke-width:1.5\'><path d=\'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z\'/><polyline points=\'14 2 14 8 20 8\'/></svg></div>'">
                                     <?php else: ?>
                                         <div class="pf-photo-placeholder">
                                             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -456,7 +469,7 @@ if ($selectedUserId) {
                         <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
-                <?php endif; ?>
+                </div>
             </div>
             <?php endif; ?>
         </div>
@@ -942,22 +955,49 @@ document.getElementById('userSearch').addEventListener('input', function(){
 
 // Mise à jour sur place de la liste des utilisateurs et du contenu affiché (sans rechargement).
 function phOceanRefresh(url) {
-    return phLiveSwap(['#userList', '.content-panel', '.count-num'], url ? {url: url} : {}).then(function () {
+    // Sans le script de mise à jour en direct, on charge la page normalement (jamais de clic sans effet).
+    if (typeof window.phLiveSwap !== 'function') { location.href = url || location.href; return Promise.resolve(); }
+    var panel = document.querySelector('.content-panel');
+    if (url && panel) panel.classList.add('is-loading');
+    return window.phLiveSwap(['#userList', '.content-panel', '.count-num'], url ? {url: url} : {}).then(function () {
+        if (panel) panel.classList.remove('is-loading');
         var si = document.getElementById('userSearch');
         if (si && si.value) si.dispatchEvent(new Event('input'));
     });
 }
-// Sélection d'un utilisateur / changement d'onglet (portfolios, CV) sans rechargement de page.
+// Onglets Portfolios / CV : les deux listes sont déjà dans la page, le changement est immédiat.
+function phShowType(type) {
+    var panel = document.querySelector('.content-panel');
+    panel.querySelectorAll('.type-tab').forEach(function (t) { t.classList.toggle('active', t.dataset.type === type); });
+    panel.querySelectorAll('.op-pane').forEach(function (p) { p.hidden = p.dataset.pane !== type; });
+    var body = panel.querySelector('.cp-body');
+    if (body) body.scrollTop = 0;
+    // Téléphone : si la page est déjà descendue, on revient au début de la liste choisie.
+    var bar = panel.querySelector('.op-bar');
+    if (bar && window.innerWidth <= 768) {
+        var haut = panel.getBoundingClientRect().top + window.scrollY - bar.getBoundingClientRect().top;
+        if (panel.getBoundingClientRect().top < bar.getBoundingClientRect().top - 1) window.scrollTo(0, Math.max(0, haut));
+    }
+}
 document.addEventListener('click', function (e) {
     var a = e.target.closest('a.user-item[href*="user_id"], a.type-tab[href*="user_id"]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
+    if (a.classList.contains('type-tab')) {
+        history.replaceState({}, '', a.href);
+        phShowType(a.dataset.type);
+        return;
+    }
     var layout = document.querySelector('.op-layout');
-    if (layout && window.innerWidth <= 768) layout.classList.add('user-selected');
+    if (layout && window.innerWidth <= 768) { layout.classList.add('user-selected'); window.scrollTo(0, 0); }
     history.pushState({}, '', a.href);
     phOceanRefresh(a.href);
 });
-window.addEventListener('popstate', function () { phOceanRefresh(location.href); });
+window.addEventListener('popstate', function () {
+    var layout = document.querySelector('.op-layout');
+    if (layout) layout.classList.toggle('user-selected', /[?&]user_id=/.test(location.search));
+    phOceanRefresh(location.href);
+});
 
 // Mobile: click user -> show content panel
 function handleUserClick(e, el) {
@@ -971,6 +1011,7 @@ function handleUserClick(e, el) {
 function backToList() {
     const layout = document.querySelector('.op-layout');
     if (layout) layout.classList.remove('user-selected');
+    window.scrollTo(0, 0);
     // On mobile, go back to user list
     if (window.innerWidth <= 768) {
         window.history.pushState({}, '', '<?= BASE_PATH ?>/admin/ocean-portfolio');

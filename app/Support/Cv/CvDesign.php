@@ -147,6 +147,10 @@ final class CvDesign
             $out['date_format'] = $df;
         }
 
+        if (! empty($raw['one_page'])) {
+            $out['one_page'] = 1;          // « Tenir sur 1 page » ; absent = autant de pages A4 que nécessaire
+        }
+
         if (($raw['page'] ?? null) === 'Letter' && isset(CvStudioConfig::pageSizes()['Letter'])) {
             $out['page'] = 'Letter';
         }
@@ -198,6 +202,9 @@ final class CvDesign
             }
         }
 
+        if (! empty($config['one_page'])) {
+            $t['--cv-one-page'] = '1';     // lu par public/js/cv-studio/cv-fit.js
+        }
         if (isset($config['font'])) {
             $t['--cv-font'] = CvStudioConfig::fonts()[$config['font']]['stack'];
         }

@@ -102,6 +102,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
     <?php if($photo):?><img src="<?=$photo?>" class="av" alt="Photo"><?php else:?><div class="av-i"><?=$init?></div><?php endif;?>
     <div class="ph-line"></div>
   </div>
+<div style="display:contents"<?=cvMark('identite')?>>
   <?php if($tel):?><div class="ct-row"><?=eo_ico('tel')?><a href="tel:<?=preg_replace('/\s+/','',$tel)?>"><?=$tel?></a></div><?php endif;?>
   <?php if($wa):?><div class="ct-row"><?=eo_ico('wa')?><a href="https://wa.me/<?=preg_replace('/[^0-9]+/','',$wa)?>" target="_blank" rel="noopener noreferrer"><?=$wa?></a></div><?php endif;?>
   <?php if($email):?><div class="ct-row"><?=eo_ico('mail')?><a href="mailto:<?=$email?>"><?=$email?></a></div><?php endif;?>
@@ -118,6 +119,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
   <?php if($genre):?><div class="civ"><strong><?=cvT('Genre :')?></strong> <?=$genre?></div><?php endif;?>
   <?php if($sm):?><div class="civ"><strong><?=cvT('Situation :')?></strong> <?=$sm?></div><?php endif;?>
   <?php endif;?>
+</div>
 
 <?php ob_start();?>
   <?php if(!empty($comp)):?>

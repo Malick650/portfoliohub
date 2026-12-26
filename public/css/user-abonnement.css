@@ -38,7 +38,6 @@
 .ab-current.is-expired .ab-cur-ic { background: #9aa3b5; box-shadow: none; }
 .ab-cur-tx { min-width: 0; }
 .ab-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius:8px; background: rgba(23,61,255, .12); color: #3f4fb8; font-size: .75rem; font-weight: 600; letter-spacing: .01em; }
-.ab-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .ab-status--off { background: rgba(220, 38, 38, .08); color: #b91c1c; }
 .ab-cur-name { margin-top: 8px; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--text); overflow-wrap: anywhere; }
 .ab-cur-price { margin-top: 3px; font-size: .9rem; color: var(--text-3); }
@@ -122,3 +121,32 @@
   .ab-plan, .ab-bar-fill { transition: none; }
   .ab-plan:hover { transform: none; }
 }
+
+/* ── Une carte par offre, avec son tableau (même présentation que l'administration) ── */
+.ab-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+html body .ab-plan { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--border-card); border-radius: 16px; background: var(--surface, #fff); color: var(--text); }
+html body .ab-plan.is-current { border: 2px solid #173dff; background: var(--surface, #fff); }
+.ab-plan-top { display: block; padding: 20px; border-bottom: 1px solid var(--border-card); }
+.ab-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ab-plan h3 { margin: 0; font-size: .95rem; font-weight: 600; color: var(--text-2); overflow-wrap: anywhere; }
+.ab-plan-tag { padding: 4px 10px; border-radius: 6px; background: rgba(23,61,255,.1); color: #173dff; font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.ab-plan-price { margin-top: 2px; font-size: 1.9rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+.ab-plan-price small { font-size: .85rem; color: var(--text-3); }
+.ab-plan-desc { margin: 8px 0 0; font-size: .85rem; line-height: 1.5; color: var(--text-3); }
+html body table.ab-t { display: table; width: 100%; min-width: 0; align-self: start; border-collapse: collapse; table-layout: fixed; font-size: .86rem; }
+html body table.ab-t tbody { display: table-row-group; }
+html body table.ab-t tr { display: table-row; }
+html body table.ab-t th, html body table.ab-t td { display: table-cell; padding: 11px 16px !important; border-bottom: 1px solid var(--border-card); text-align: left; vertical-align: middle; white-space: normal !important; text-transform: none; letter-spacing: 0; background: transparent; line-height: 1.35; }
+html body table.ab-t th[scope="row"] { width: 62%; font-weight: 500; color: var(--text-2); }
+html body table.ab-t td { width: 38%; border-left: 1px solid var(--border-card); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+html body table.ab-t .ab-g th { background: var(--bg, #f6f7fb); font-size: 12px; font-weight: 600; color: var(--text-3); padding: 8px 16px !important; }
+.ab-plan .am-oui { display: inline-flex; align-items: center; gap: 6px; color: #173dff; }
+.ab-plan .am-oui svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+.ab-plan .am-non { color: var(--text-3); font-weight: 400; }
+.ab-plan-action { align-self: end; padding: 16px; }
+.ab-plan-action .phb { width: 100%; justify-content: center; min-height: 44px; }
+
+/* « Inclus » : pleine largeur, un avantage par ligne. */
+.ab-fact--inclus{grid-column:1/-1}
+.ab-fact--inclus ul{list-style:none;margin:4px 0 0;padding:0}
+.ab-fact--inclus li{padding:2px 0}

@@ -51,6 +51,32 @@ class PaymentController extends Controller
         return $this->verifyKind($request, 'cv');
     }
 
+    /** Fenêtre de paiement fermée par le client : le paiement non abouti est marqué « Annulé ». */
+    public function abandonSubscription(Request $request)
+    {
+        return $this->abandonKind($request, 'abonnement');
+    }
+
+    public function abandonPortfolio(Request $request)
+    {
+        return $this->abandonKind($request, 'portfolio');
+    }
+
+    public function abandonCv(Request $request)
+    {
+        return $this->abandonKind($request, 'cv');
+    }
+
+    private function abandonKind(Request $request, string $kind)
+    {
+        $ref = trim((string) $request->json('transaction_ref', ''));
+        if ($ref === '') {
+            return response()->json(['success' => false, 'message' => 'Paramètres manquants.']);
+        }
+
+        return $this->run(fn () => $this->payments->abandonner($kind, $ref, $request->user()->id, (bool) $request->json('si_non_commence', false)));
+    }
+
     private function initItem(Request $request, string $kind, int $id, string $slug)
     {
         $slug = trim($slug);

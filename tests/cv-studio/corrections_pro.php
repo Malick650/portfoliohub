@@ -27,7 +27,7 @@ group('Corrections du 20/12/2026 : formulaires, admin des modèles, réseau soci
 
     $soc = $lire('resources/views/user/social.php');
     $socl = $lire('app/Legacy/social.php');
-    ok(! str_contains($soc, 'talents <span>inspirants</span> ✦') && str_contains($soc, '<h1>Réseau social</h1>'), 'réseau social : en-tête sobre');
+    ok(! str_contains($soc, 'talents <span>inspirants</span> ✦') && str_contains($soc, '<div class="topbar-breadcrumb">Communauté › Réseau social</div>'), 'réseau social : en-tête sobre, titre dans la barre du haut');
     ok(str_contains($soc, 'class="sc-card"') && str_contains($socl, 'class=\"sc-card\"'), 'réseau social : même carte sobre côté serveur et côté navigateur');
     ok(str_contains($soc, 'id="like-btn-${c.id}"') && str_contains($soc, 'like-val-${c.id}') && str_contains($socl, 'like-val-{$id}'), 'réseau social : les « J\'aime » gardent leurs repères');
     ok(! str_contains($soc, "'❤️ Portfolio liké !'"), 'réseau social : messages sans émoji');
@@ -76,7 +76,7 @@ group('Lot du 21/12/2026 (suite) : saut de page, aperçu du portfolio sans recha
     ok(str_contains($lire('public/js/cv-studio/preview-bridge.js'), "closest('.cvx-break')") && str_contains($lire('public/js/cv-studio/studio.sections.js'), "classList.add('cvs-break-hit')"), 'CV : un clic sur un saut de page de l\'aperçu amène sa ligne dans le formulaire');
     $js = $lire('public/js/portfolio-editor-studio.js');
     ok(str_contains($js, 'function afficher(html)') && str_contains($js, 'back.srcdoc = html') && ! str_contains($js, "f.target = 'pfsFrame'"), 'portfolio : aperçu en double tampon (aucun rechargement visible, défilement conservé)');
-    ok(str_contains($lire('app/Legacy/admin_layout.php'), '.stat-mini-icon,.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:rgba(23,61,255,.1)}'), 'administration : une seule couleur pour les icônes de statistiques');
+    ok(! str_contains($lire('app/Legacy/admin_layout.php'), 'stat-mini-icon'), 'administration : anciennes icônes de statistiques retirées');
     ok(! str_contains($lire('app/Legacy/admin_offres_emploi.php'), 'background:#fafbff'), 'administration des offres : plus de carte blanche au survol en thème sombre');
     ok(str_contains($lire('app/Legacy/social.php'), 'MediaStore::normalize($p)') && str_contains($lire('resources/views/user/social.php'), 'onerror="this.remove()"'), 'réseau social : photo d\'après le chemin enregistré, initiales si l\'image manque');
 });

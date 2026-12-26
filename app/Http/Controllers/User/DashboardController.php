@@ -30,6 +30,11 @@ class DashboardController extends Controller
         $cvList = DB::table('cv')->where('user_id', $user->id)->orderByDesc('updated_at')
             ->get(['id', 'slug', 'prenom', 'nom', 'doc_name', 'titre_poste', 'photo_path', 'est_publie', 'created_at', 'updated_at'])->map(fn ($r) => (array) $r)->all();
 
+        $lettres = DB::table('lettres')->where('user_id', $user->id)->orderByDesc('updated_at')->limit(8)
+            ->get(['id', 'doc_name', 'updated_at'])->map(fn ($r) => (array) $r)->all();
+
+        $nbLettres = DB::table('lettres')->where('user_id', $user->id)->count();   // total réel ($lettres est limité à 8)
+
         $sharedPf = DB::table('collaborateurs')->where(['item_type' => 'portfolio', 'user_id' => $user->id])->count();
         $sharedCv = DB::table('collaborateurs')->where(['item_type' => 'cv', 'user_id' => $user->id])->count();
 
@@ -58,9 +63,10 @@ class DashboardController extends Controller
             'plan_end_date' => $user->plan_end_date?->toDateTimeString(),
             'can_create_cv' => $shell['planInfo']->isPremium,
             'premium_plan_id' => DB::table('abonnements')->orderByDesc('prix')->value('id'),
-            'portfolios' => $portfolios, 'cvList' => $cvList,
+            'portfolios' => $portfolios, 'cvList' => $cvList, 'lettres' => $lettres,
             'nb_portfolios' => $nbPortfolios, 'nb_portfolios_partages' => $sharedPf, 'nb_portfolios_total' => $nbPortfolios + $sharedPf,
             'nb_cvs' => count($cvList), 'nb_cvs_partages' => $sharedCv, 'nb_cvs_total' => count($cvList) + $sharedCv,
+            'nb_lettres_total' => $nbLettres,
             'total_vues' => $totalVues, 'total_cv_vues' => $totalCvVues, 'total_pays' => $totalPays,
             'activites' => $activites, 'nb_payes' => $nbPayes,
             'pct_payes' => $nbPortfolios > 0 ? round($nbPayes / $nbPortfolios * 100) : 0,

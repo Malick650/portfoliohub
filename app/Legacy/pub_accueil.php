@@ -117,7 +117,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Créez votre portfolio professionnel en quelques minutes avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Modèles élégants, analytics, partage facile. Gratuit pour commencer.">
+    <meta name="description" content="Créez vos CV, lettres de motivation et portfolios et trouvez des offres d'emploi avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Modèles élégants, analytics, partage facile. Gratuit pour commencer.">
     <title><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> – <?= htmlspecialchars($dynamicAppTagline ?? APP_TAGLINE) ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -665,6 +665,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         }
 
     </style>
+<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:12.5px!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
 </head>
 <body>
 
@@ -712,7 +713,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         <!-- Boutons d'action desktop -->
         <div class="nav-actions">
             <?php if ($isLoggedIn): ?>
-                <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-outline">Mon Portfolio</a>
+                <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-outline">Mes créations</a>
                 <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-primary btn-arrow">Tableau de bord</a>
             <?php else: ?>
                 <a href="<?= $loginUrl ?>" class="btn btn-outline">Connexion</a>
@@ -738,7 +739,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
     </ul>
     <div class="mobile-menu-actions">
         <?php if ($isLoggedIn): ?>
-            <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-outline">Mon Portfolio</a>
+            <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-outline">Mes créations</a>
             <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-primary">Tableau de bord</a>
         <?php else: ?>
             <a href="<?= $loginUrl ?>"    class="btn btn-outline">Connexion</a>
@@ -759,109 +760,18 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
 <section id="tarifs">
     <div class="container">
-        <div class="text-center fade-up">
-            <p class="section-label">Tarifs</p>
-            <h2 class="section-title">Simple, transparent, sans surprise</h2>
-            <p class="section-sub">Commencez gratuitement. Passez à un plan supérieur quand vous êtes prêt. Tous les prix sont en <strong>Franc CFA (FCFA)</strong>.</p>
+        <div class="text-center">
+            <h2 class="section-title">Commencez gratuitement, <span>évoluez quand vous voulez.</span></h2>
+            <p class="section-sub">Vous pouvez commencer sans payer, puis changer de plan quand vos besoins évoluent.</p>
         </div>
-
-        <?php if (empty($pricing)): ?>
-            <div class="pricing-empty fade-up">
-                <p>Les plans tarifaires seront bientôt disponibles. Revenez vite !</p>
-            </div>
-        <?php else: ?>
-        <div class="pricing-grid count-<?= (int)$count ?>">
-            <?php foreach ($pricing as $i => $plan):
-                $isPopular    = ($i === $popularIndex);
-                $isFree       = (float)$plan['prix'] === 0.0;
-                $isPaid       = !$isFree;
-                $durée        = (int)$plan['duree_jours'];
-                $maxPortfolio = (int)$plan['nombre_portfolios_max'];
-                $prixCreation = (float)$plan['prix_creation_portfolio'];
-                $prixCv       = isset($plan['prix_creation_cv']) ? (float)$plan['prix_creation_cv'] : 500.0;
-                $devise       = htmlspecialchars($plan['devise']);
-
-                $feats = [];
-                $rawDesc = trim($plan['description'] ?? '');
-                if (!empty($rawDesc)) {
-                    // Chaque ligne de la description = un point de la liste
-                    foreach (explode("\n", $rawDesc) as $line) {
-                        $line = trim($line);
-                        if ($line !== '') $feats[] = $line;
-                    }
-                }
-                // Fallback si description vide : infos issues des colonnes DB
-                if (empty($feats)) {
-                    if ($maxPortfolio === 0) $feats[] = 'Portfolios illimités';
-                    else                     $feats[] = $maxPortfolio . ' portfolio' . ($maxPortfolio > 1 ? 's' : '');
-                    if ($durée === 0)         $feats[] = 'Durée illimitée';
-                    else                      $feats[] = $durée . ' jours d\'accès';
-                }
-
-                $ctaUrl   = $isLoggedIn
-                    ? BASE_PATH . '/utilisateur/paiement/' . $plan['id']
-                    : $registerUrl . '?plan=' . $plan['id'];
-                $ctaLabel = $isFree ? 'Commencer gratuitement' : ($isPopular ? 'Essayer maintenant' : 'Choisir ce plan');
-            ?>
-            <div class="price-card <?= $isPopular ? 'popular' : '' ?> fade-up" style="transition-delay:<?= $i * 0.1 ?>s">
-                <?php if ($isPopular): ?><div class="popular-badge" style="display:inline-flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Le plus populaire</div><?php endif; ?>
-
-                <div class="price-name"><?= htmlspecialchars($plan['nom']) ?></div>
-
-                <div class="price-value">
-                    <?php if ($isFree): ?>
-                        <span class="price-amount" style="font-size:2rem;">Gratuit</span>
-                    <?php else: ?>
-                        <span class="price-currency"><?= $devise ?></span>
-                        <span class="price-amount"><?= number_format((float)$plan['prix'], 0, ',', ' ') ?></span>
-                    <?php endif; ?>
-                </div>
-
-                <div class="price-period">
-                    <?php
-                    if ($isFree)          echo 'pour toujours';
-                    elseif ($durée === 0)  echo 'durée illimitée';
-                    elseif ($durée === 30) echo 'par mois';
-                    elseif ($durée === 365)echo 'par an';
-                    else                   echo 'pour ' . $durée . ' jours';
-                    ?>
-                </div>
-
-                <?php if (!empty($plan['description'])): ?>
-                    <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:16px;line-height:1.5;"><?= htmlspecialchars($plan['description']) ?></div>
-                <?php endif; ?>
-
-                <!-- Prix de création du portfolio -->
-                <div class="price-creation-badge">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                    <?php if ($isPaid || $prixCreation === 0.0): ?>
-                        Création portfolio : <strong>Gratuite</strong>
-                    <?php else: ?>
-                        Création portfolio : <strong><?= number_format($prixCreation, 0, ',', ' ') ?> <?= $devise ?></strong>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Prix de création du CV -->
-                <div class="price-creation-badge" style="margin-top:6px;background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3);color:#92400e;">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
-                    <?php if ($isPaid): ?>
-                        Création CV : <strong>Gratuite</strong>
-                    <?php else: ?>
-                        Création CV : <strong><?= number_format($prixCv, 0, ',', ' ') ?> <?= $devise ?></strong>
-                    <?php endif; ?>
-                </div>
-
-                <div class="price-divider"></div>
-                <ul class="price-features">
-                    <?php foreach ($feats as $feat): ?>
-                    <li><strong><?= htmlspecialchars($feat) ?></strong></li>
-                    <?php endforeach; ?>
-                </ul>
-                <a href="<?= $ctaUrl ?>" class="btn <?= $isPopular ? 'btn-primary' : 'btn-outline' ?>"><?= $ctaLabel ?></a>
-            </div>
-            <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
+<?php
+    $allPlans = $pricing; $currentSub = null;
+    $__base = rtrim((string) BASE_PATH, '/');
+    $__e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+    $__fmt = static fn ($n): string => number_format((float) $n, 0, ',', "\u{202F}");
+    $__lien = static fn (array $p): string => $isLoggedIn ? $__base . '/utilisateur/paiement/' . (int) $p['id'] : $registerUrl . '?plan=' . (int) $p['id'];
+    include resource_path('views/user/partials/plans-grille.php');
+?>
     </div>
 </section>
 
@@ -874,8 +784,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
     <div class="container">
         <div class="text-center fade-up">
             <p class="section-label">Témoignages</p>
-            <h2 class="section-title">Ce qu'en disent nos utilisateurs</h2>
-            <p class="section-sub">Des milliers de créatifs et professionnels ont déjà transformé leur carrière avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>.</p>
+            <h2 class="section-title">Avis d’utilisateurs</h2>
+            <p class="section-sub">Leur expérience avec la plateforme.</p>
         </div>
         <div class="testimonials-grid">
             <?php foreach ($testimonials as $i => $t): ?>
@@ -902,24 +812,10 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <!-- ============================================================
      CTA
 ============================================================ -->
-<section class="cta-section" style="padding-top:0;">
-    <div class="cta-inner fade-up">
-        <h2 class="cta-title">Chaque jour sans site pro,<br>c'est une opportunité <em>perdue</em></h2>
-        <p class="cta-sub">Coach, copywriter, trader, e-commerçant… Rejoignez <?= $stats['users'] ?> professionnels qui ont arrêté d'envoyer leur catalogue à la main. Votre site se crée en 5 minutes. Vos clients le trouvent en 30 secondes. Le regret de ne pas l'avoir fait avant, lui, dure bien plus longtemps.</p>
-        <div class="cta-actions">
-            <a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn btn-primary btn-arrow" style="font-size:1rem;padding:14px 28px;">Je me lance maintenant — c'est gratuit →</a>
-            <a href="#demo-cv" class="btn" style="color:rgba(255,255,255,.55);border:1.5px solid rgba(255,255,255,.18);padding:14px 28px;font-size:1rem;display:inline-flex;align-items:center;gap:8px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                Voir la démonstration
-            </a>
-        </div>
-        <p class="cta-note" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg> Gratuit pour commencer</span>
-          <span style="opacity:.4">·</span>
-          <span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg> Sans carte bancaire</span>
-          <span style="opacity:.4">·</span>
-          <span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg> Publié en 5 minutes</span>
-        </p>
+<section class="cta-section">
+    <div class="cta-inner">
+        <h2 class="cta-title">Présentez votre travail <span>avec un seul lien.</span></h2>
+        <a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn mq-clair"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?> →</a>
     </div>
 </section>
 
@@ -1073,5 +969,17 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 </script>
 </div>
 <script src="<?= BASE_PATH ?>/js/accueil-demos.js?v=<?= (int) @filemtime(public_path('js/accueil-demos.js')) ?>" defer></script>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= (int) @filemtime(public_path('css/ph-buttons.css')) ?>">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/user-abonnement.css?v=<?= (int) @filemtime(public_path('css/user-abonnement.css')) ?>">
+<style>
+/* Police du site sur tout l'accueil */
+:root{--font-display:'Inter',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif}
+html body, html body *:not(svg):not(path){font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;font-style:normal!important}
+html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
+#tarifs{--bg:#f4f3ff;--surface:#fff;--border-card:#e5e7eb;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64748b;--accent:#173dff}
+#tarifs .ab-plans{margin-top:40px;text-align:left}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-maquette.css?v=<?= (int) @filemtime(public_path('css/accueil-maquette.css')) ?>">
 </body>
 </html>

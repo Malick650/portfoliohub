@@ -182,11 +182,7 @@ PHCvStudio.define('topbar', function (Studio) {
     if (langPop) { closeLang(); return; }
     closeMenus();
     var lang = D.value('lang') || opts.defaultLanguage || 'fr';
-    var dateFmt = D.value('date_format') || '';
-    var page = D.value('page') || 'A4';
 
-    var dates = ['short', 'numeric'].map(function (k) { return option(dateExample(k, lang), dateFmt === k, function () { D.set('date_format', dateFmt === k ? null : k); rebuild(); }); });
-    var pages = Object.keys(opts.pageSizes || {}).map(function (k) { return option(opts.pageSizes[k], page === k, function () { D.set('page', k); rebuild(); }); });
     var langs = (opts.languages || []).map(function (l) {
       return option(l.name, l.code === lang, function () {
         var changed = l.code !== lang;
@@ -197,18 +193,44 @@ PHCvStudio.define('topbar', function (Studio) {
     });
 
     langPop = U.el('div', { class: 'cv-tb-pop cv-langpop', role: 'listbox' }, [
-      closeHead('Format de date', closeLang),              // téléphone : le premier titre et la croix sont sur la même ligne (le titre d'origine, ci-dessous, y est masqué)
-      U.el('div', { class: 'cv-pop-title cv-tb-dup', text: 'Format de date' }), U.el('div', {}, dates),
-      U.el('div', { class: 'cv-pop-title', text: 'Taille de la page' }), U.el('div', {}, pages),
-      U.el('div', { class: 'cv-pop-title', text: 'Langue du CV' }), U.el('div', { class: 'cv-langlist' }, langs),
+      closeHead('Langue du CV', closeLang),
+      U.el('div', { class: 'cv-pop-title cv-tb-dup', text: 'Langue du CV' }), U.el('div', { class: 'cv-langlist' }, langs),
     ]);
     btn.parentNode.appendChild(langPop);
     btn.setAttribute('aria-expanded', 'true'); btn.classList.add('is-open');
     var sel = langPop.querySelector('.cv-langlist .is-on');
     if (sel && sel.scrollIntoView) { sel.scrollIntoView({ block: 'nearest' }); }
-
-    function rebuild() { closeLang(); openLang(); }
   }
+
+  /* ───────── dans le formulaire : longueur du CV (en haut) et format des dates (Expériences, Formations) ───────── */
+  var syncers = [];
+  function choice(label, key, items) {
+    var btns = items.map(function (it) {
+      var b = U.el('button', { type: 'button', class: 'cvo-btn', text: it.text });
+      b.addEventListener('click', function (e) { e.preventDefault(); D.set(key, it.value); syncChoices(); });
+      syncers.push(function () { var on = (D.value(key) || it.def) === it.value; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      return b;
+    });
+    return U.el('div', { class: 'cvo' }, [U.el('span', { class: 'cvo-lbl', text: label }), U.el('div', { class: 'cvo-seg' }, btns)]);
+  }
+  function syncChoices() { syncers.forEach(function (f) { f(); }); }
+  function formOptions() {
+    var first = U.$('#inp-prenom'), host = first && first.closest('.section-block, .form-section, section');
+    var length = choice('Longueur du CV', 'one_page', [{ text: 'Plusieurs pages A4', value: null, def: null }, { text: 'Tenir sur 1 page', value: 1, def: null }]);
+    if (host) { host.parentNode.insertBefore(length, host); }
+    else if (first) { first.parentNode.parentNode.insertBefore(length, first.parentNode); }
+    // « Longueur du CV » en haut du formulaire (téléphone et ordinateur), juste après les boutons d'import et d'adaptation.
+    length.classList.add('cvo-longueur');
+    var col = U.$('.cv-form-col');
+    if (col) { var bar = col.querySelector('.cvi-bar'); col.insertBefore(length, bar ? bar.nextSibling : col.firstChild); }
+    var lang = D.value('lang') || opts.defaultLanguage || 'fr';
+    ['experienceSect', 'formationSect'].forEach(function (id) {
+      var list = document.getElementById(id);
+      if (list) { list.parentNode.insertBefore(choice('Format des dates', 'date_format', [{ text: dateExample('short', lang), value: 'short', def: null }, { text: dateExample('numeric', lang), value: 'numeric', def: null }]), list); }
+    });
+    syncChoices();
+  }
+  Studio.bus.on('design:changed', syncChoices);
 
   function syncLangButton() {
     var b = U.$('b', act('lang') || document.createElement('i'));
@@ -250,6 +272,7 @@ PHCvStudio.define('topbar', function (Studio) {
   Studio.bus.on('form:changed', syncSaveState);
   Studio.bus.on('form:saved', syncSaveState);
 
+  formOptions();
   renderTitle();
   syncLangButton();
   syncHistory();

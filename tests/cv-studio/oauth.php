@@ -107,7 +107,14 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         Auth::logout();
 
         // — Compte existant (inscription par e-mail) : rattachement seulement après confirmation
-        DB::table('users')->insert(['fullname' => 'Moussa', 'email' => 'moussa@exemple.com', 'username' => 'moussa', 'password' => 'x', 'auth_method' => 'form', 'role' => 0, 'is_active' => 1, 'is_blocked' => 0, 'plan' => 1]);
+        DB::table('users')->insert(['fullname' => 'Moussa', 'email' => 'moussa@exemple.com', 'username' => 'moussa', 'password' => 'x', 'auth_method' => 'form', 'email_verified_at' => null, 'role' => 0, 'is_active' => 1, 'is_blocked' => 0, 'plan' => 1]);
+        // Audit du 20/12/2026 : jamais de rattachement à un e-mail non vérifié ni à un compte administrateur
+        $r = $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
+        ok(str_ends_with($r->getTargetUrl(), '/login') && ! $session->has('oauth_attente') && User::where('email', 'moussa@exemple.com')->value('google_id') === null, 'e-mail du compte jamais vérifié → rattachement refusé');
+        DB::table('users')->where('email', 'moussa@exemple.com')->update(['email_verified_at' => now(), 'role' => User::ROLE_ADMIN]);
+        $r = $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
+        ok(str_ends_with($r->getTargetUrl(), '/login') && ! $session->has('oauth_attente'), 'compte administrateur → rattachement refusé');
+        DB::table('users')->where('email', 'moussa@exemple.com')->update(['role' => User::ROLE_USER]);
         $r = $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
         $page = $ctl->confirmer($req('/auth/confirmer'))->getContent();
         ok(str_ends_with($r->getTargetUrl(), '/auth/confirmer') && str_contains($page, 'Relier votre compte Google') && User::where('email', 'moussa@exemple.com')->value('google_id') === null,

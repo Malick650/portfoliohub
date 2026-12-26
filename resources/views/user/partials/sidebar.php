@@ -1,6 +1,6 @@
 <?php
 /**
- * MENU DE L'ESPACE UTILISATEUR — barre latérale (ordinateur) + barre du bas et feuille « Plus » (téléphone).
+ * MENU DE L'ESPACE UTILISATEUR — barre latérale (ordinateur) + barre du bas et feuille « Menu » (téléphone).
  *
  * UNE SEULE copie pour toutes les pages utilisateur. Inclusion (à la place de l'ancien <aside class="sidebar">) :
  *
@@ -36,8 +36,47 @@ $__phsBadge = static function (array $it, string $variant) use ($__phs, $__phsE)
 
     return $it['badge'] ? '<span class="phs-badge">'.$__phsE($it['badge']).'</span>' : '';
 };
+// Contenu du menu du compte : partagé par la barre latérale (ordinateur) et la page « Menu » (téléphone). $__p évite les id en double.
+$__phsCompte = static function (string $__p) use ($__phs, $__phsB, $__phsE, $__phsIc): void {
+?>
+            <?php if (! $__phs['guest'] && $__phs['user']['email'] !== ''): ?>
+            <div class="phs-menu-mail js-phs-email"><?= $__phsE($__phs['user']['email']) ?></div>
+            <?php endif; ?>
+            <?php if (! $__phs['guest']): ?>
+            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/utilisateur/parametres"><?= $__phsIc('settings') ?>Paramètres</a>
+            <?php endif; ?>
+            <button type="button" class="phs-menu-item" role="menuitem" data-phs-sub="<?= $__p ?>phsSubTheme" aria-expanded="false" aria-controls="<?= $__p ?>phsSubTheme"><svg class="phs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Thème<?= $__phsIc('chevron-right', 'phs-ic phs-menu-chev') ?></button>
+            <div class="phs-menu-sub" id="<?= $__p ?>phsSubTheme" hidden><button type="button" class="phs-menu-item" role="menuitemradio" data-fly-theme="system">Système<span class="phs-menu-end ph-fly-check">✓</span></button><button type="button" class="phs-menu-item" role="menuitemradio" data-fly-theme="light">Clair<span class="phs-menu-end ph-fly-check">✓</span></button><button type="button" class="phs-menu-item" role="menuitemradio" data-fly-theme="dark">Sombre<span class="phs-menu-end ph-fly-check">✓</span></button></div>
+            <button type="button" class="phs-menu-item" role="menuitem" data-phs-sub="<?= $__p ?>phsSubLang" aria-expanded="false" aria-controls="<?= $__p ?>phsSubLang"><?= $__phsIc('globe') ?>Langue<?= $__phsIc('chevron-right', 'phs-ic phs-menu-chev') ?></button>
+            <div class="phs-menu-sub" id="<?= $__p ?>phsSubLang" hidden>
+                <div class="phs-menu-item" aria-current="true">Français<span class="phs-menu-end">✓</span></div>
+                <div class="phs-menu-item is-soon" aria-disabled="true">English<span class="phs-badge phs-badge--soon">Bientôt</span></div>
+            </div>
+            <?php if ($__phs['aide']): ?>
+            <button type="button" class="phs-menu-item" role="menuitem" data-phs-sub="<?= $__p ?>phsSubAide" aria-expanded="false" aria-controls="<?= $__p ?>phsSubAide"><?= $__phsIc('help') ?>Aide<?= $__phsIc('chevron-right', 'phs-ic phs-menu-chev') ?></button>
+            <div class="phs-menu-sub" id="<?= $__p ?>phsSubAide" hidden>
+                <?php foreach ($__phs['aide'] as $__a): ?>
+                <a class="phs-menu-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= $__phsE($__a['label']) ?></a>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+            <div class="phs-menu-sep" role="separator"></div>
+            <?php if (! $__phs['guest']): ?>
+            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/utilisateur/abonnement"><?= $__phsIc('shield') ?>Abonnement actuel</a>
+            <?php endif; ?>
+            <a class="phs-menu-item" role="menuitem" href="#installer" data-ph-installer><?= $__phsIc('install') ?>Installer l'application</a>
+            <div class="phs-menu-sep" role="separator"></div>
+            <?php if ($__phs['guest']): ?>
+            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/register" data-ph-guest-signup><?= $__phsIc('sparkles') ?>Créer un compte</a>
+            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/login" data-ph-guest-login><?= $__phsIc('log-out') ?>Se connecter</a>
+            <?php else: ?>
+            <button type="button" class="phs-menu-item phs-menu-item--danger" role="menuitem" data-phs-logout><?= $__phsIc('log-out') ?>Se déconnecter</button>
+            <?php endif; ?>
+<?php
+};
 ?>
 <?= \App\Support\Ui\Theme::head() ?>
+<link rel="stylesheet" href="<?= $__phsB ?>/css/ph-entete.css?v=<?= (int) @filemtime(public_path('css/ph-entete.css')) ?>">
 <?php
 // Droits du plan d'abonnement (D-047) : l'interface masque ce que le plan n'inclut pas (le serveur refuse de toute façon, middleware plan.droit).
 $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('auth') ? auth()->user() : null);
@@ -69,10 +108,13 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
     </a>
     <?php endif; ?>
 
+    <?php /* Source du compteur Support : « Support » est dans « Mes outils », la bulle et les menus lisent cet élément. */ ?>
+    <span style="display:none"><?= $__phsBadge(['badge' => 'support', 'soon' => false], 'desktop') ?></span>
+
     <nav class="phs-nav" aria-label="Menu principal">
         <?php foreach ($__phs['groups'] as $__g):
             // ordinateur (19/12/2026) : seuls l'espace de travail et Paramètres restent ici ; le reste est dans « Mes outils » (barre du haut)
-            $__g['items'] = array_values(array_filter($__g['items'], fn ($i) => ! $i['outils']));
+            $__g['items'] = array_values(array_filter($__g['items'], fn ($i) => ! $i['outils'] && $i['key'] !== 'parametres')); // « Paramètres » est dans le menu du compte (en bas)
             if ($__g['items'] === []) { continue; } ?>
         <div class="phs-group" style="flex-grow:<?= max(1, count($__g['items'])) ?>">
             <div class="phs-label"><?= $__phsE($__g['label']) ?></div>
@@ -93,14 +135,7 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
 
     <div class="phs-foot">
         <div class="phs-menu" id="phsUserMenu" role="menu" aria-label="Compte">
-            <?php if ($__phs['guest']): ?>
-            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/register" data-ph-guest-signup><?= $__phsIc('sparkles') ?>Créer un compte</a>
-            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/login" data-ph-guest-login><?= $__phsIc('log-out') ?>Se connecter</a>
-            <?php else: ?>
-            <a class="phs-menu-item" role="menuitem" href="<?= $__phsB ?>/utilisateur/parametres"><?= $__phsIc('settings') ?>Paramètres</a>
-            <a class="phs-menu-item" role="menuitem" href="#installer" data-ph-installer><?= $__phsIc('install') ?>Installer l'application</a>
-            <button type="button" class="phs-menu-item phs-menu-item--danger" role="menuitem" data-phs-logout><?= $__phsIc('log-out') ?>Déconnexion</button>
-            <?php endif; ?>
+            <?php $__phsCompte(''); ?>
         </div>
         <button type="button" class="phs-user" id="phsUserBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="phsUserMenu">
             <?= $__phsAvatar($__phs['user'], 'phs-avatar') ?>
@@ -175,7 +210,7 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
 </script>
 <?php if (! $__phs['hideMobile']): ?>
 <?php
-// Rang de l'onglet « sous l'arche » (0 = premier ; « Plus » = dernier ; -1 = page sans onglet actif). Voir docs/SIDEBAR.md § Barre du bas.
+// Rang de l'onglet « sous l'arche » (0 = premier ; « Menu » = dernier ; -1 = page sans onglet actif). Voir docs/SIDEBAR.md § Barre du bas.
 $__phsN = count($__phs['bar']) + 1;
 $__phsAt = -1;
 foreach (array_values($__phs['bar']) as $__phsK => $__phsIt) {
@@ -207,7 +242,7 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
         <?php endif; ?>
     <?php endforeach; ?>
     <button type="button" class="phs-tab<?= $__phs['sheetActive'] ? ' is-active is-on' : '' ?>" data-i="<?= $__phsN - 1 ?>" id="phsMoreBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="phsSheet">
-        <span class="phs-tab-ic"><?= $__phsIc('grid-dots') ?><i class="phs-dot js-phs-support-dot"<?= $__phs['supportUnread'] > 0 ? '' : ' hidden' ?>></i></span><span class="phs-tab-tx">Plus</span>
+        <span class="phs-tab-ic"><?= $__phsIc('grid-dots') ?><i class="phs-dot js-phs-support-dot"<?= $__phs['supportUnread'] > 0 ? '' : ' hidden' ?>></i></span><span class="phs-tab-tx">Menu</span>
     </button>
 </nav>
 <script>
@@ -241,37 +276,44 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
 </script>
 
 <div class="phs-scrim" id="phsScrim"></div>
-<div class="phs-sheet" id="phsSheet" role="dialog" aria-modal="true" aria-label="Plus d'options" aria-hidden="true">
-    <div class="phs-grip" aria-hidden="true"></div>
-    <div class="phs-sheet-head">
-        <?= $__phsAvatar($__phs['user'], 'phs-avatar phs-avatar--lg') ?>
-        <span class="phs-user-tx"><b class="js-phs-name"><?= $__phs['guest'] ? 'Visiteur' : $__phsE($__phs['user']['name'] !== '' ? $__phs['user']['name'] : 'Mon compte') ?></b><small class="js-phs-email"><?= $__phs['guest'] ? 'Sans compte' : $__phsE($__phs['user']['email']) ?></small></span>
+<div class="phs-sheet phs-sheet--full" id="phsSheet" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+    <div class="phs-full-head">
+        <a class="phs-brand" href="<?= $__phsB ?>/">
+            <span class="phs-logo" aria-hidden="true"><?= $__phsIc('layout-grid') ?></span>
+            <span class="phs-brand-tx"><b><?= $__phsE($__phs['appName']) ?></b><small>Créez votre présence digitale</small></span>
+        </a>
         <button type="button" class="phs-close" id="phsSheetClose" aria-label="Fermer"><?= $__phsIc('x') ?></button>
     </div>
-    <a class="phs-planstrip" href="<?= $__phsB ?><?= $__phs['guest'] ? '/register' : '/utilisateur/abonnement' ?>"<?= $__phs['guest'] ? ' data-ph-guest-signup' : '' ?>>
+    <a class="phs-plan" href="<?= $__phsB ?><?= $__phs['guest'] ? '/register' : '/utilisateur/abonnement' ?>"<?= $__phs['guest'] ? ' data-ph-guest-signup' : '' ?>>
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
         <?php if ($__phs['guest']): ?><span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Gratuit · garde votre travail</small></span><?php else: ?>
         <span class="phs-plan-tx"><b>Plan <?= $__phsE($__phs['plan']['name']) ?></b><small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small></span><?php endif; ?>
         <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>
-    <div class="phs-grid">
-        <?php foreach ($__phs['sheet'] as $__it): ?>
-        <a class="phs-tile<?= $__it['active'] ? ' is-active' : '' ?>" href="<?= $__phsE($__it['href']) ?>"<?= $__it['active'] ? ' aria-current="page"' : '' ?>>
-            <span class="phs-tile-ic"><?= $__phsIc($__it['icon']) ?></span><span class="phs-tile-tx"><?= $__phsE($__it['label']) ?></span><?= $__phsBadge($__it, 'mobile') ?>
-        </a>
+    <nav class="phs-full-nav" aria-label="Toutes les options">
+        <?php foreach ($__phs['groups'] as $__g):
+            // tout ce que « Mes outils » liste sur ordinateur est ici ; « Paramètres » reste dans le menu du compte (en bas)
+            $__g['items'] = array_values(array_filter($__g['items'], fn ($i) => $i['key'] !== 'parametres'));
+            if ($__g['items'] === []) { continue; } ?>
+        <div class="phs-label"><?= $__phsE($__g['label']) ?></div>
+            <?php foreach ($__g['items'] as $__it): ?>
+                <?php if ($__it['href'] === null): ?>
+                <button type="button" class="phs-item is-soon" data-phs-soon><?= $__phsIc($__it['icon']) ?><span class="phs-item-tx"><?= $__phsE($__it['label']) ?></span><?= $__phsBadge($__it, 'mobile') ?></button>
+                <?php else: ?>
+                <a class="phs-item<?= $__it['active'] ? ' is-active' : '' ?>" href="<?= $__phsE($__it['href']) ?>"<?= $__it['active'] ? ' aria-current="page"' : '' ?>><?= $__phsIc($__it['icon']) ?><span class="phs-item-tx"><?= $__phsE($__it['label']) ?></span><?= $__phsBadge($__it, 'mobile') ?></a>
+                <?php endif; ?>
+            <?php endforeach; ?>
         <?php endforeach; ?>
-        <?php if ($__phs['guest']): ?>
-        <a class="phs-tile" href="<?= $__phsB ?>/login" data-ph-guest-login>
-            <span class="phs-tile-ic"><?= $__phsIc('log-out') ?></span><span class="phs-tile-tx">Se connecter</span>
-        </a>
-        <?php else: ?>
-        <a class="phs-tile" href="#installer" data-ph-installer>
-            <span class="phs-tile-ic"><?= $__phsIc('install') ?></span><span class="phs-tile-tx">Installer l'application</span>
-        </a>
-        <button type="button" class="phs-tile phs-tile--danger" data-phs-logout>
-            <span class="phs-tile-ic"><?= $__phsIc('log-out') ?></span><span class="phs-tile-tx">Déconnexion</span>
+    </nav>
+    <div class="phs-foot">
+        <div class="phs-menu phs-menu--sheet" id="phsSheetMenu" role="menu" aria-label="Compte">
+            <?php $__phsCompte('m-'); ?>
+        </div>
+        <button type="button" class="phs-user" id="phsSheetUserBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="phsSheetMenu">
+            <?= $__phsAvatar($__phs['user'], 'phs-avatar') ?>
+            <span class="phs-user-tx"><b class="js-phs-name"><?= $__phs['guest'] ? 'Visiteur' : $__phsE($__phs['user']['name'] !== '' ? $__phs['user']['name'] : 'Mon compte') ?></b><small class="js-phs-email"><?= $__phs['guest'] ? 'Sans compte' : $__phsE($__phs['user']['email']) ?></small></span>
+            <?= $__phsIc('chevrons', 'phs-ic phs-ic--sm phs-muted') ?>
         </button>
-        <?php endif; ?>
     </div>
 </div>
 <?php if (! empty($__phs['fab'])): ?>
@@ -290,7 +332,7 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
             <?php endif; ?>
         <?php endforeach; ?>
     </div>
-    <button type="button" class="phs-btn phs-btn--wide" id="phsCreateClose">Fermer</button>
+    <button type="button" class="phs-btn phs-btn--wide" id="phsCreateClose">Non, merci</button>
 </div>
 <?php endif; ?>
 <?php endif; ?>
@@ -316,3 +358,9 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
 <script>window.PH_GUEST = { base: <?= json_encode($__phsB) ?> };</script>
 <script src="<?= $__phsB ?>/js/ph-guest.js?v=<?= (int) @filemtime(public_path('js/ph-guest.js')) ?>" defer></script>
 <?php endif; ?>
+
+<?php include resource_path('views/user/partials/popups-assets.php'); ?>
+
+<?php /* messages d’abonnement fixes + fenêtres explicatives */ ?>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-bandeau-fixe.js?v=<?= (int) @filemtime(public_path('js/ph-bandeau-fixe.js')) ?>" defer></script>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-explique.js?v=<?= (int) @filemtime(public_path('js/ph-explique.js')) ?>" defer></script>

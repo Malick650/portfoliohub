@@ -1191,3 +1191,187 @@ html[data-theme="dark"] .cvs-headsize .cv-range{background:rgba(255,255,255,.16)
 .cvs-break-folded{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px}
 .cvs-break-folded[hidden],.cvs-acc-open>.cvs-break-folded{display:none}
 .cvs-break-folded .cvs-break-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+
+/* « Importer mon CV | Sélectionner une offre » : mêmes cases que l'éditeur de lettre */
+.cv-form-col .cvi-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0;border:0;background:transparent;box-shadow:none}
+.cvi-pick{display:flex;align-items:center;gap:10px;min-width:0;min-height:56px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:#f4f4f5;color:#4b5563;font-family:inherit;font-size:.9rem;font-weight:500;line-height:1.3;text-align:left;cursor:pointer}
+.cvi-pick:hover{background:#ebedf3}
+.cvi-pick-ico{flex:0 0 34px;width:34px;height:34px;padding:7px;border-radius:8px;background:#fff;color:#173dff;box-sizing:border-box}
+.cvi-pick-ico svg{display:block;width:20px;height:20px}
+.cvi-pick-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvi-offers{display:flex;flex-direction:column;gap:8px}
+.cvi-offer{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cvi-offer:hover{border-color:#173dff}
+.cvi-offer span{font-size:.82rem;opacity:.7}
+html[data-theme="dark"] .cvi-pick{background:#23233a;color:#e5e7eb}
+@media(max-width:520px){.cv-form-col .cvi-bar{grid-template-columns:minmax(0,1fr)}}
+
+/* « Importer mon CV » / « Sélectionner une offre » : mêmes boutons que ceux de la lettre de motivation, sur tous les écrans */
+:is(.cv-form-col,.cvi-orow) .cvi-pick{position:relative;margin:0;padding:8px 40px 8px 12px;border:1.5px solid #173dff;border-radius:10px;background:#fff;color:#1230d6;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:background-color .15s,border-color .15s,color .15s}
+:is(.cv-form-col,.cvi-orow) .cvi-pick-ico{background:rgba(23,61,255,.1);color:#173dff}
+:is(.cv-form-col,.cvi-orow) .cvi-pick-t{flex:1 1 auto}
+:is(.cv-form-col,.cvi-orow) .cvi-pick::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid #173dff;border-width:0 2px 2px 0;transform:rotate(-45deg);pointer-events:none}
+:is(.cv-form-col,.cvi-orow) .cvi-pick:hover{background:#eef2ff;border-color:#1230d6}
+:is(.cv-form-col,.cvi-orow) .cvi-pick:active{transform:scale(.985)}
+:is(.cv-form-col,.cvi-orow) .cvi-pick:focus-visible{outline:2px solid #173dff;outline-offset:2px}
+:is(.cv-form-col,.cvi-orow) .cvi-pick[data-set="1"]{background:#f3f6ff;color:#111827;padding-right:44px}
+:is(.cv-form-col,.cvi-orow) .cvi-pick[data-set="1"]::after{display:none}
+html[data-theme="dark"] :is(.cv-form-col,.cvi-orow) .cvi-pick{background:#000;color:var(--text,#e5e7eb);border-color:rgba(255,255,255,.14);box-shadow:none}
+html[data-theme="dark"] :is(.cv-form-col,.cvi-orow) .cvi-pick-ico{background:rgba(255,255,255,.08);color:var(--text-2,#cbd5e1)}
+html[data-theme="dark"] :is(.cv-form-col,.cvi-orow) .cvi-pick:hover{background:rgba(255,255,255,.08);color:var(--text,#e5e7eb)}
+html[data-theme="dark"] :is(.cv-form-col,.cvi-orow) .cvi-pick[data-set="1"]{background:rgba(23,61,255,.2)}
+
+/* Adapter le CV à une offre : croix, bouton « Adapter », choix copie / remplacement ; caméra d'ordinateur */
+.cvi-offerw{display:flex;gap:6px;min-width:0;align-items:stretch}
+.cvi-offerw .cvi-pick{flex:1 1 auto}
+.cvi-offer-x{flex:0 0 40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-card,#e5e7eb);border-radius:10px;background:var(--bg-card,#fff);color:inherit;cursor:pointer}
+.cvi-offer-x svg{width:16px;height:16px}
+.cvi-offer-x[hidden],.cvi-adapt[hidden],.cvi-video[hidden]{display:none!important}
+.cv-form-col .cvi-adapt{grid-column:1/-1;min-height:44px;justify-content:center}
+.cvi-modes{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.cvi-modes .cvai-btn{justify-content:center;min-height:46px}
+.cvi-video{width:100%;max-height:320px;border-radius:10px;background:#000;margin:10px 0}
+
+/* Choix de l'offre : trois onglets (enregistrées, autres, importer) */
+.cvi-otabs{display:flex;margin-bottom:12px;flex:0 0 auto}
+.cvi-oimp{display:flex;flex-direction:column;gap:10px}
+.cvi-oimp[hidden]{display:none}
+.cvi-orow{display:flex;flex-wrap:wrap;gap:8px}
+.cvi-orow .cvi-pick{flex:1 1 220px}
+.cvi-orow .cvi-pick-t{white-space:normal}
+.cvi-manque{margin:0;padding-left:18px;line-height:1.6}
+html body .cvi-otabs.ph-tabs>button{flex:1 1 0!important;white-space:normal!important;padding:9px 6px!important;line-height:1.3}
+.cvi-oimp .form-input,.cvi-oimp .form-textarea,.cvi-otabs~div>input.form-input{width:100%;box-sizing:border-box}
+
+/* ═══ Pop-up de formulaire : même gabarit que « Modifier le plan » (administration) ═══ */
+html body .cvai-overlay.cvd-overlay{padding:16px!important;align-items:center!important;justify-content:center!important}
+html body .cvd-overlay .cvd-dialog:not(.cvd-confirm){display:flex;flex-direction:column;width:100%!important;max-width:760px!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;margin:0;padding:0!important;overflow:hidden!important;border-radius:14px!important}
+html body .cvd-dialog:not(.cvd-confirm),html body .cvd-dialog:not(.cvd-confirm) :is(h2,h3,h4,p,span,label,a,div,button,input,select,textarea,li,small,strong){font-family:var(--ph-font,Inter,system-ui,sans-serif)!important;font-style:normal;letter-spacing:normal}
+html body .cvd-dialog:not(.cvd-confirm)>.cvai-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;margin:0;padding:10px 14px 10px 20px;background:#1f2430}
+html body .cvd-dialog:not(.cvd-confirm)>.cvai-head h2{margin:0;min-width:0;color:#fff!important;font-size:16px!important;font-weight:600}
+html body .cvd-dialog:not(.cvd-confirm)>.cvai-head .cvai-close{flex:none;color:#fff!important;background:rgba(255,255,255,.12)!important;border-color:transparent!important}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 22px 20px}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body>:first-child{margin-top:20px}
+/* Onglets photo / fichier / texte : ils montent avec le contenu puis restent fixés sous le titre */
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body>.ph-fix.ph-fix{position:sticky;top:0;z-index:8;flex:none;display:flex;flex-direction:column;gap:10px;margin:0 -22px;padding:12px 22px 10px;background:#fff}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body>.ph-fix>*{flex:none;margin:0}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body>.ph-fix>input{width:100%;box-sizing:border-box}
+html body .cvd-dialog>.cvd-body>.ph-fix:has(>[hidden]:only-child){display:none}
+html[data-theme="dark"] body .cvd-dialog:not(.cvd-confirm)>.cvd-body>.ph-fix.ph-fix{background:#0b0b0d}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-actions{flex:none;margin:0;padding:14px 22px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #e5e7eb}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-actions:empty{display:none}
+@media(max-width:700px){
+html body .cvai-overlay.cvd-overlay{padding:0!important}
+html body .cvd-overlay .cvd-dialog:not(.cvd-confirm){max-width:none!important;height:100vh;height:100dvh;max-height:none!important;border-radius:0!important}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body{padding:0 14px 14px}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-body>.ph-fix.ph-fix{margin:0 -14px;padding-left:14px;padding-right:14px}
+html body .cvd-dialog:not(.cvd-confirm)>.cvd-actions{padding-left:14px;padding-right:14px}
+}
+
+/* Libellés longs : passent à la ligne au lieu d'être coupés */
+:is(.cv-form-col,.cvi-orow) .cvi-pick .cvi-pick-t{white-space:normal;overflow:visible}
+
+/* Page immobile : seules les colonnes intérieures défilent (25/12/2026) */
+@media (min-width:1100px){
+ html:has(body.cv-editor-mode), html body.cv-editor-mode{height:100%!important;min-height:0!important;overflow:hidden!important}
+ html body.cv-editor-mode .main{position:fixed!important;top:0;right:0;bottom:0;left:0;margin:0!important;height:auto!important;min-height:0!important;overflow:hidden!important;overflow:clip!important}
+}
+
+/* Libellés à côté des icônes sur grand écran */
+@media (min-width:1100px){
+ body [data-studio-action="undo"],body [data-studio-action="redo"],body [data-studio-action="lang"]{width:auto!important;min-width:0;display:inline-flex!important;align-items:center;gap:6px;padding-left:12px!important;padding-right:12px!important;white-space:nowrap}
+ body [data-studio-action="undo"]::after{content:"Annuler"}
+ body [data-studio-action="redo"]::after{content:"Rétablir"}
+ body [data-studio-action="lang"]::after{content:"Traduire le CV";order:1}
+ body [data-studio-action="lang"]>:not(svg:first-child){order:2}
+ body [data-studio-action="undo"]::after,body [data-studio-action="redo"]::after,body [data-studio-action="lang"]::after{font-size:.84rem;font-weight:600;line-height:1}
+}
+@media (max-width:1099px){
+ body [data-studio-action="undo"],body [data-studio-action="redo"]{width:auto!important;min-width:48px!important;height:44px!important;padding:0 2px!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ body [data-studio-action="lang"]{width:auto!important;min-width:58px!important;height:44px!important;padding:0 4px!important;display:inline-grid!important;grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;column-gap:3px;row-gap:2px}
+ body [data-studio-action="undo"]::after{content:"Annuler"}
+ body [data-studio-action="redo"]::after{content:"Rétablir"}
+ body [data-studio-action="lang"]::after{content:"Traduire le CV";grid-column:1 / -1;text-align:center}
+ body [data-studio-action="lang"]>svg:not(:first-child){display:none!important}
+ body [data-studio-action="undo"]::after,body [data-studio-action="redo"]::after,body [data-studio-action="lang"]::after{font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+
+/* Téléphone : ni nuage ni trou après la flèche, « Télécharger » écrit (25/12/2026) */
+@media (max-width:1024px){
+ body.cv-editor-mode .cv-tb-center:not(.is-renaming){display:none}
+ body.cv-editor-mode .topbar-right{justify-content:space-between;gap:4px}
+ body.cv-editor-mode .cv-tb-tools{flex:1;justify-content:space-between;gap:4px}
+ body [data-studio-action="undo"],body [data-studio-action="redo"]{min-width:40px!important}
+ body.cv-editor-mode .cv-tb-dl{flex-direction:column;gap:2px;width:auto;min-width:56px;height:44px;padding:0 4px}
+ body.cv-editor-mode .cv-tb-dl span{display:block;font-size:.6rem;line-height:1;white-space:nowrap}
+ body.cv-editor-mode .cv-tb-dl svg{width:16px;height:16px}
+}
+@media (max-width:359px){
+ body [data-studio-action="lang"]::after,body.cv-editor-mode .cv-tb-dl span{font-size:.52rem!important}
+}
+
+/* Aperçu sur téléphone : « Retour » sous la flèche (25/12/2026) */
+@media (max-width:1024px){
+ body.cv-editor-mode .cv-mp-back{flex-direction:column;gap:1px;flex:0 0 auto;width:auto;min-width:48px;height:44px;padding:0 6px}
+ body.cv-editor-mode .cv-mp-back::after{content:"Retour";font-size:.62rem;font-weight:600;line-height:1}
+}
+
+/* Téléphone : « Retour » écrit sous la flèche du formulaire */
+@media (max-width:1024px){
+  html body.cv-editor-mode .topbar a.cv-tb-back{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:0 0 auto;width:auto;min-width:40px;height:44px;padding:0 3px;text-decoration:none}
+  html body.cv-editor-mode .topbar a.cv-tb-back span{display:none}
+  html body.cv-editor-mode .topbar a.cv-tb-back svg{width:18px;height:18px}
+  html body.cv-editor-mode .topbar a.cv-tb-back::after{content:"Retour";font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+@media (max-width:359px){html body.cv-editor-mode .topbar a.cv-tb-back{min-width:34px;padding:0 2px}html body.cv-editor-mode .topbar a.cv-tb-back::after{font-size:.52rem}}
+
+/* Petit téléphone : « FR » centré au-dessus de « Traduire le CV » */
+@media (max-width:359px){ html body.cv-editor-mode [data-studio-action="lang"] b{grid-column:1 / -1;justify-self:center} }
+
+/* Aperçu sur téléphone : même flèche « Retour » que le formulaire du CV */
+@media (max-width:1100px){
+ html body.cv-editor-mode .cv-mp-head button.cv-mp-back{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:0 0 auto;width:auto;min-width:40px;height:44px;padding:0 3px;border-radius:9px;border:1px solid var(--tb-line-btn);background:transparent;color:var(--tb-fg)}
+ html body.cv-editor-mode .cv-mp-head button.cv-mp-back svg{width:18px;height:18px}
+ html body.cv-editor-mode .cv-mp-head button.cv-mp-back::after{font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+@media (max-width:359px){html body.cv-editor-mode .cv-mp-head button.cv-mp-back{min-width:34px;padding:0 2px}html body.cv-editor-mode .cv-mp-head button.cv-mp-back::after{font-size:.52rem}}
+
+/* ═══ Fenêtre Photo adaptée au téléphone : recadrage et caméra selon la taille de l'écran (la hauteur du recadrage est calculée par studio.photo.js) ═══ */
+html body .cvp-dlg .cvp-cropview:not([hidden]){margin-top:20px}
+.cvp-dlg .cvp-stage{width:100%}
+.cvp-dlg .cvp-camarea{height:clamp(180px,52vh,420px);height:clamp(180px,52dvh,420px)}
+.cvp-dlg .cvp-video{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+/* téléphone couché : réglages sur une ligne, pour laisser la place à la photo */
+@media (max-height:500px){
+  .cvp-dlg .cvp-ctrls{grid-template-columns:auto auto auto minmax(0,1fr);column-gap:10px;margin-top:10px}
+  .cvp-dlg .cvp-ctrls>:nth-child(1){order:1}.cvp-dlg .cvp-ctrls>:nth-child(3){order:2}.cvp-dlg .cvp-ctrls>:nth-child(2){order:3}.cvp-dlg .cvp-ctrls>:nth-child(4){order:4}
+  .cvp-dlg .cvp-camarea{height:clamp(120px,calc(100dvh - 230px),420px)}
+  html body .cvd-dialog.cvp-dlg:not(.cvd-confirm)>.cvd-actions{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+}
+
+html body .cvd-dialog>.cvd-actions[hidden]{display:none!important}
+
+/* ── Options dans le formulaire : longueur du CV, format des dates ── */
+.cvo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+.cvo-lbl{font-size:.85rem;font-weight:600;color:var(--text,#111827)}
+.cvo-seg{display:flex;border:1px solid var(--border-card,#d4d4d8);border-radius:8px;overflow:hidden}
+.cvo-btn{min-height:38px;padding:6px 12px;border:0;background:transparent;font:inherit;font-size:.82rem;color:var(--text-2,#52525b);cursor:pointer}
+.cvo-btn.is-on{background:var(--accent,#173dff);color:#fff;font-weight:600}
+@media(max-width:640px){.cvo-seg{width:100%}.cvo-btn{flex:1 1 0;min-width:0}}
+/* ── Téléphone : fenêtres ouvertes après « Télécharger » ── */
+@media(max-width:640px){
+  html body .cvd-dialog{box-sizing:border-box;max-width:100vw!important;overflow-wrap:anywhere}
+  html body .cvd-dialog *{box-sizing:border-box;min-width:0}
+  html body .cvd-dialog:not(.cvd-confirm)>.cvd-actions{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  html body .cvd-dialog:not(.cvd-confirm)>.cvd-actions>*{width:100%!important;height:auto;min-height:44px;white-space:normal!important;justify-content:center;text-align:center}
+  .cvdl-item{grid-template-columns:1fr}
+  .cvdl-item-go{grid-column:1;grid-row:auto}
+}
+
+/* « Longueur du CV » : deux grands boutons bien visibles en haut du formulaire. */
+.cv-form-col .cvo-longueur{display:block;margin:4px 0 16px}
+.cvo-longueur .cvo-lbl{display:block;margin:0 0 8px;font-size:.95rem}
+.cvo-longueur .cvo-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;border:0;border-radius:0;overflow:visible}
+.cvo-longueur .cvo-btn{min-height:56px;padding:8px 10px;border:2px solid #173dff;border-radius:10px;font-size:.9rem;font-weight:600;color:#173dff;background:#fff}
+.cvo-longueur .cvo-btn.is-on{background:#173dff;color:#fff}
+html[data-theme="dark"] .cvo-longueur .cvo-btn:not(.is-on){background:#23233a;color:#e5e7eb}

@@ -42,6 +42,10 @@ class InjectLiveScript
         self::$script ??= (string) file_get_contents(app_path('Support/Legacy/ph_live.js'));
         $snippet = '<script>window.__PH_AUTH=' . ($request->user() ? '1' : '0') . ';</script><script>' . self::$script . '</script>';
 
+        // Résultat d'un paiement, affiché sur la page d'où il a été lancé (quelle qu'elle soit).
+        if ($request->user() && is_file($r = public_path('js/ph-resultat.js'))) {
+            $snippet .= '<script>window.__PH_CSRF=' . json_encode(csrf_token()) . ';</script><script src="/js/ph-resultat.js?v=' . filemtime($r) . '" defer></script>';
+        }
         // Couche React « temps réel » : pages de l'espace utilisateur (hors aperçus / impression).
         $p = ltrim($request->path(), '/');
         if ($request->user() && preg_match('#^utilisateur/#', $p) && ! preg_match('#^utilisateur/(cv/(\d+/(preview|print)|preview-template)|lettres/\d+/(preview|print))#', $p)) {
@@ -50,14 +54,13 @@ class InjectLiveScript
                 $snippet .= '<script src="/js/ph-react.js?v=' . filemtime($f) . '" defer></script>';
             }
         }
-        // Application installable (PWA) : description, icônes, bouton « Installer l'application ». Pas sur les pages publiques des
-        // utilisateurs (portfolio, CV), ni sur les aperçus, impressions, vignettes et démonstrations (cadres).
+        // Application installable (PWA) : bouton « Installer l'application » sur tout le site, sauf aperçus,
+        // impressions et démonstrations (cadres).
         $tete = '';
-        if (self::installable($p)) {
+        if (self::avecInstallation($p)) {
             $f = public_path('js/ph-installer.js');
             if (is_file($f)) {
-                $snippet .= (self::editeur($p) ? '<script>document.body.setAttribute("data-ph-sans-installer","")</script>' : '')
-                    . '<script src="/js/ph-installer.js?v=' . filemtime($f) . '" defer></script>';
+                $snippet .= '<script src="/js/ph-installer.js?v=' . filemtime($f) . '" defer></script>';
             }
             if (stripos($body, 'rel="manifest"') === false) {
                 $tete = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' . \App\Http\Controllers\ApplicationController::COULEUR . '">'
@@ -66,14 +69,48 @@ class InjectLiveScript
                     . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PortfolioHub">';
             }
         }
+        // Cloche de notification avec son : toutes les pages d'un compte connecté, sauf éditeurs et aperçus.
+        if ($request->user() && self::installable($p) && ! self::editeur($p) && is_file($c = public_path('js/ph-cloche.js'))) {
+            $snippet .= '<script src="/js/ph-cloche.js?v=' . filemtime($c) . '" defer></script>';
+        }
         $body = substr($body, 0, $pos) . $snippet . substr($body, $pos);
         $h = $tete !== '' ? stripos($body, '</head>') : false;
         if ($h !== false) {
             $body = substr($body, 0, $h) . $tete . substr($body, $h);
         }
+        // Anti « ancien affichage » : la page reste masquée tant que toutes les feuilles de style et les scripts
+        // de mise en forme ne sont pas appliqués (4 s au maximum, pour ne jamais rester blanche).
+        if (str_contains($body, 'ph-theme.css') && preg_match('#<head\b[^>]*>#i', $body, $m, PREG_OFFSET_CAPTURE)) {
+            $voile = <<<'HTML'
+<style id="ph-voile">html{opacity:0!important}</style><noscript><style>html{opacity:1!important}</style></noscript><script>(function(){var d=document;function voir(){var v=d.getElementById('ph-voile');if(v)v.remove();}setTimeout(voir,4000);d.addEventListener('DOMContentLoaded',function attendre(){var l=[].slice.call(d.querySelectorAll('link[rel="stylesheet"]'));if(l.some(function(x){return !x.sheet&&!x.disabled;}))return setTimeout(attendre,30);setTimeout(voir,0);});})();</script>
+HTML;
+            $body = substr_replace($body, $voile, $m[0][1] + strlen($m[0][0]), 0);
+        }
         $response->setContent($body);
 
         return $response;
+    }
+
+    /** Après la réponse : envoi des notifications (au plus toutes les 30 s), en complément de la tâche planifiée. */
+    public function terminate(Request $request, Response $response): void
+    {
+        try {
+            if (\Illuminate\Support\Facades\Cache::add('push-balayage', 1, 30)) {
+                \App\Services\PushService::balayer();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** Pages qui affichent le bouton d'installation : tout le site, y compris les portfolios et CV publics. */
+    public static function avecInstallation(string $p): bool
+    {
+        $p = ltrim($p, '/');
+
+        return ! preg_match('#^(portfolio-preview|accueil/demo)(/|$)#', $p)
+            && ! preg_match('#^utilisateur/(cv/preview-template|lettres/modele/)#', $p)
+            && ! preg_match('#(^|/)(preview|print|apercu)(/|$)#', $p);
     }
 
     /** Pages qui proposent l'application : le site et l'espace utilisateur ; jamais les pages publiques des utilisateurs ni les aperçus. */

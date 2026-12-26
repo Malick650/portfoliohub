@@ -122,19 +122,8 @@ $nbEchec   = count(array_filter($retraits, fn($r) => $r['statut']==='failed'));
 <style>
 /* ── STATS ────────────────────────────────────── */
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.scard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px}
-.scard-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.scard-icon.ic-revenue{background:#0891b2;box-shadow:0 6px 16px rgba(8,145,178,.3)}
-.scard-icon.ic-retire{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.scard-icon.ic-solde{background:#059669;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.scard-icon.ic-pending{background:#d97706;box-shadow:0 6px 16px rgba(217,119,6,.3)}
-.scard-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
-.scard-content{flex:1;min-width:0}
-.scard-val{font-family:var(--font-display);font-size:1.35rem;font-weight:400;color:var(--text);line-height:1;white-space:nowrap}
-.scard-val.green{color:var(--success)}.scard-val.orange{color:var(--warning)}
-.scard-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-top:5px}
 @media(max-width:1200px){.stats-row{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.stats-row{grid-template-columns:1fr 1fr}.scard{padding:14px}.scard-val{font-size:1.05rem}}
+@media(max-width:640px){.stats-row{grid-template-columns:1fr 1fr}}
 
 /* ── TOOLBAR / NEW WITHDRAWAL BUTTON ─────────────── */
 .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
@@ -157,7 +146,6 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 .tx-table tr:hover td{background:rgba(23,61,255,.02)}
 .amount{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--text);white-space:nowrap}
 .statut-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px}
-.statut-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .statut-pill.success{background:var(--success-soft);color:var(--success)}
 .statut-pill.pending,.statut-pill.processing{background:var(--warning-soft);color:var(--warning)}
 .statut-pill.failed{background:var(--danger-soft);color:var(--danger)}
@@ -237,21 +225,17 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 
     <!-- STATS -->
     <div class="stats-row">
-        <div class="scard">
-            <div class="scard-icon ic-revenue"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-            <div class="scard-content"><div class="scard-val" id="statRevenue">0 XOF</div><div class="scard-lbl" title="Montants des achats crédités par Moneroo (paiements réussis et vérifiés), hors frais payés par les clients">Montants reçus</div></div>
+        <div class="scard ph-kpi ph-ok">
+            <div class="scard-content"><div class="scard-val ph-v" id="statRevenue">0 XOF</div><div class="scard-lbl ph-l" title="Montants des achats crédités par Moneroo (paiements réussis et vérifiés), hors frais payés par les clients">Montants reçus</div></div>
         </div>
-        <div class="scard">
-            <div class="scard-icon ic-retire"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div>
-            <div class="scard-content"><div class="scard-val" id="statRetire">0 XOF</div><div class="scard-lbl">Retrait effectué</div></div>
+        <div class="scard ph-kpi ph-ok">
+            <div class="scard-content"><div class="scard-val ph-v" id="statRetire">0 XOF</div><div class="scard-lbl ph-l">Retrait effectué</div></div>
         </div>
-        <div class="scard">
-            <div class="scard-icon ic-solde"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
-            <div class="scard-content"><div class="scard-val green" id="statSolde">0 XOF</div><div class="scard-lbl">Solde disponible / retirable</div></div>
+        <div class="scard ph-kpi ph-ok">
+            <div class="scard-content"><div class="scard-val ph-v green" id="statSolde">0 XOF</div><div class="scard-lbl ph-l">Solde disponible / retirable</div></div>
         </div>
-        <div class="scard">
-            <div class="scard-icon ic-pending"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-            <div class="scard-content"><div class="scard-val orange" id="statAttente">0 XOF</div><div class="scard-lbl">En attente (<span id="statAttenteNb">0</span>)</div></div>
+        <div class="scard ph-kpi ph-ok">
+            <div class="scard-content"><div class="scard-val ph-v orange" id="statAttente">0 XOF</div><div class="scard-lbl ph-l">En attente (<span id="statAttenteNb">0</span>)</div></div>
         </div>
     </div>
 
@@ -318,10 +302,11 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                             <?php endif; ?>
                         </td>
                         <td style="white-space:nowrap;font-size:12px;color:var(--text-3)"><?= htmlspecialchars($r['date_fmt']) ?></td>
-                        <td style="display:flex;gap:6px;flex-wrap:wrap">
+                        <td>
+<div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">
                             <button class="btn-detail" onclick="openDetail(<?= $r['_idx'] ?>)">
-                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                                Détails
+                                Détail
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                             </button>
                             <?php if (in_array($r['statut'], ['pending','processing'], true)): ?>
                             <button class="btn-detail verify" onclick="verifyRetrait(<?= $r['id'] ?>, this)">
@@ -329,7 +314,8 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                                 Vérifier
                             </button>
                             <?php endif; ?>
-                        </td>
+                        </div>
+</td>
                     </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -369,7 +355,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                     <?php if (in_array($r['statut'], ['pending','processing'], true)): ?>
                     <button class="m-card-btn" onclick="verifyRetrait(<?= $r['id'] ?>, this)">Vérifier</button>
                     <?php endif; ?>
-                    <button class="m-card-btn" onclick="openDetail(<?= $r['_idx'] ?>)">Détails</button>
+                    <button class="m-card-btn" onclick="openDetail(<?= $r['_idx'] ?>)">Détail</button>
                 </div>
             </div>
         </div>
@@ -511,7 +497,6 @@ function applyRevMode(mode, save) {
 function setRevMode(mode) { applyRevMode(mode, true); }
 (function initRevMode(){
     let saved = 'live';
-    try { saved = localStorage.getItem(REV_MODE_STORAGE_KEY) || 'live'; } catch(e){}
     applyRevMode(saved, false);
 })();
 

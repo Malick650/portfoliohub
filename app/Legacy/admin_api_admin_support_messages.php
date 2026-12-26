@@ -112,7 +112,7 @@ function checkAndNotifyAdmin(PDO $pdo, int $userId): void {
                   AND sm.sender = 'user'
                   AND sm.is_read = 0
                   AND sm.email_sent = 0
-                  AND TIMESTAMPDIFF(SECOND, sm.created_at, NOW()) >= 22";
+                  AND TIMESTAMPDIFF(SECOND, sm.created_at, UTC_TIMESTAMP()) >= 22";
 
         if ($lastAdminAt) {
             $stmt = $pdo->prepare($sql . " AND sm.created_at > ? ORDER BY sm.created_at ASC LIMIT 5");

@@ -4,7 +4,7 @@
  * Seuls la page « Pas de connexion » et les icônes sont gardées, pour s'afficher quand le réseau manque.
  * Changer VERSION quand ces fichiers changent : l'ancien cache est alors supprimé.
  */
-var VERSION = 'ph-app-1';
+var VERSION = 'ph-app-3';
 var FICHIERS = ['/hors-ligne.html', '/img/app/icone-192.png', '/img/app/favicon-32.png'];
 
 self.addEventListener('install', function (e) {
@@ -22,4 +22,23 @@ self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || r.mode !== 'navigate') { return; }
   e.respondWith(fetch(r).catch(function () { return caches.match('/hors-ligne.html'); }));
+});
+
+// Notifications sur l'appareil : le signal arrive, le texte est lu sur le serveur.
+self.addEventListener('push', function (e) {
+  e.waitUntil(self.registration.pushManager.getSubscription()
+    .then(function (a) { return fetch('/api/push/message', { headers: { Accept: 'application/json', 'X-Appareil': a ? a.endpoint : '' } }); })
+    .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    .then(function (m) {
+      return self.registration.showNotification('PortfolioHub', { body: m.texte || 'Vous avez une nouvelle notification.', icon: '/img/app/icone-192.png', badge: '/img/app/icone-192.png', vibrate: [120, 60, 120], data: { url: m.url || '/' } });
+    }));
+});
+// Au toucher : revient dans l'application déjà ouverte, sinon l'ouvre.
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = new URL(e.notification.data.url, self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
+    if (!l.length) return self.clients.openWindow(url);
+    return l[0].focus().then(function (c) { return c.navigate(url); }).catch(function () { return self.clients.openWindow(url); });
+  }));
 });

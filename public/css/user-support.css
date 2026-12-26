@@ -303,3 +303,18 @@
   .sp-row, .sp-msgs, .sp-emoji, .sp-chipf, .sp-lb { animation: none; scroll-behavior: auto; }
   .sp-send svg, .sp-prog > span { transition: none; }
 }
+
+/* Téléphone : messages reçus collés à gauche, messages envoyés collés à droite */
+@media (max-width: 640px) {
+  html body .sp-content { padding: 0; margin: 0; }
+  html body .sp-msgs { padding: 10px 6px 8px; }
+  .sp-row .sp-av { display: none; }
+  .sp-row.is-admin { justify-content: flex-start; }
+  .sp-msg { max-width: 88%; }
+}
+
+/* Mode sombre : messages reçus, date et fichiers lisibles (fond foncé, texte clair) */
+html[data-theme="dark"] .sp-row.is-admin .sp-bubble,
+html[data-theme="dark"] .sp-day span,
+html[data-theme="dark"] .sp-file { background: #23233a; color: #f3f4f6; }
+html[data-theme="dark"] .sp-row.is-user .sp-file { background: #23233a; border-color: rgba(255,255,255,.14); }

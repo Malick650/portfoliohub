@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="<?= $__base ?>/css/signature-pad.css?v=<?= $__ver('css/signature-pad.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/letter-toolbar.css?v=<?= $__ver('css/letter-toolbar.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-uniform.css?v=<?= $__ver('css/ph-uniform.css') ?>">
+<link rel="stylesheet" href="<?= $__base ?>/css/ph-sidebar.css?v=<?= $__ver('css/ph-sidebar.css') ?>">
 <?= \App\Support\Ui\Theme::head() ?>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="<?= $__base ?>/fonts/signature/dancing-script.woff2">
 <style>
@@ -28,6 +29,7 @@
 <!-- D-060 : champs qui s'agrandissent quand le texte dépasse la largeur -->
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-champ-auto.css?v=<?= (int) @filemtime(public_path('css/ph-champ-auto.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-champ-auto.js?v=<?= (int) @filemtime(public_path('js/ph-champ-auto.js')) ?>" defer></script>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-popups.css?v=<?= @filemtime(public_path('css/ph-popups.css')) ?>">
 </head>
 <body class="cv-page lt-editor-page">
 <?php
@@ -52,8 +54,11 @@ $__boot = [
         'rename' => $__api . '/' . (int) $letter['id'] . '/rename',
         'preview' => $__api . '/preview',
         'generate' => $__api . '/ai/generate',
+        'translate' => $__api . '/ai/translate',
         'offers' => $__api . '/offres',
         'offer' => $__api . '/offres/{id}',
+        'offerList' => $__base . '/api/utilisateur/cv/offres',
+        'offerImport' => $__base . '/api/utilisateur/cv/offre-import',
         'cv' => $__api . '/cv/{id}',
         'photo' => $__api . '/photo',
             'cvImport' => $__api . '/cv-import',
@@ -72,6 +77,7 @@ $__boot = [
     ],
     'templates' => array_map(static fn ($t) => ['name' => (string) $t['name'], 'accent' => (string) $t['accent'], 'font' => (string) $t['font']], (array) $letterTemplates),
     'langs' => (array) $letterLangs,
+    'ui' => array_combine(array_keys((array) $letterLangs), array_map([\App\Support\Letter\LetterContent::class, 'ui'], array_keys((array) $letterLangs))),
     'texts' => (array) ($letterTexts ?? []),
     'maxBody' => (int) ($maxBody ?? 6000),
 ];
@@ -111,7 +117,9 @@ $__boot = [
   }, 2500);
 })();
 </script>
+<?php /* Menu du bas sur téléphone (le même que sur les autres pages) ; la barre latérale reste masquée dans l’éditeur. */ $ph_nav_active = 'lettre'; include resource_path('views/user/partials/sidebar.php'); ?>
 <script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
+<script src="<?= $__base ?>/js/letter/letter-i18n.js?v=<?= $__ver('js/letter/letter-i18n.js') ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-editor.js?v=<?= $__ver('js/letter/letter-editor.js') ?>"></script>
 <!-- Après letter-editor.js : la barre lit window.PHLetter, exposé par l'éditeur -->
 <script src="<?= $__base ?>/js/letter/letter-toolbar.js?v=<?= $__ver('js/letter/letter-toolbar.js') ?>"></script>

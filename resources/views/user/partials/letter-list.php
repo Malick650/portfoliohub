@@ -66,8 +66,9 @@ $__thumb = static function (int $id, array $r) use ($__b, $__e): string {
         . '<iframe class="ll-frame" src="' . $__e($__b . '/utilisateur/lettres/' . $id . '/preview?thumb=1') . '" loading="lazy" tabindex="-1" sandbox="allow-same-origin" referrerpolicy="no-referrer" title=""></iframe></span>';
 };
 ?>
+<?php $__lsPlaceholder = 'Rechercher une lettre par nom…'; include resource_path('views/user/partials/list-search.php'); ?>
 <section class="cvl ll" data-live="letterList" aria-label="Mes lettres de motivation">
-<script>try{var __m=localStorage.getItem('ph_letter_view');__m={cards:'cards',tiles:'tiles',rows:'rows'}[__m]||'cards';document.body.classList.add('cvl-mode-'+__m);}catch(e){document.body.classList.add('cvl-mode-cards');}</script>
+<script>try{var __m=localStorage.getItem('ph_letter_view');__m={cards:'cards',tiles:'tiles',rows:'rows'}[__m]||'tiles';document.body.classList.add('cvl-mode-'+__m);}catch(e){document.body.classList.add('cvl-mode-tiles');}</script>
  <div class="cvl-head">
   <div class="cvl-head-txt">
    <h2 class="cvl-title"><?= $__svg('doc', 20) ?> <span class="cvl-count"><?= count($userLetters ?? []) ?></span> <span><?= count($userLetters ?? []) > 1 ? 'Lettres' : 'Lettre' ?></span></h2>
@@ -75,8 +76,8 @@ $__thumb = static function (int $id, array $r) use ($__b, $__e): string {
   </div>
   <div class="cvl-tools">
    <div class="cvl-switch ll-switch" role="group" aria-label="Affichage de la liste">
-    <button type="button" data-view="cards" aria-pressed="true" title="Cartes"><?= $__svg('cards', 17) ?><span>Cartes</span></button>
-    <button type="button" data-view="tiles" aria-pressed="false" title="Grille"><?= $__svg('tiles', 17) ?><span>Grille</span></button>
+    <button type="button" data-view="cards" aria-pressed="false" title="Cartes"><?= $__svg('cards', 17) ?><span>Cartes</span></button>
+    <button type="button" data-view="tiles" aria-pressed="true" title="Grille"><?= $__svg('tiles', 17) ?><span>Grille</span></button>
     <button type="button" data-view="rows" aria-pressed="false" title="Liste"><?= $__svg('rows', 17) ?><span>Liste</span></button>
    </div>
    <?php if (empty($limitReached)): ?>

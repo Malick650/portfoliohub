@@ -46,7 +46,7 @@
     return location.search || '?';
   }
   function blocked() {
-    if (document.querySelector('.modal-overlay.open, .modal-bg.open, .preview-overlay.open, #previewModal.open, #deleteModal.open')) { return true; }
+    if (document.querySelector('.modal-overlay.open, .modal-bg.open, .preview-overlay.open, #previewModal.open, #deleteModal.open, .ph-sheet.open')) { return true; }
     var a = document.activeElement;
     return !!(a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'));
   }

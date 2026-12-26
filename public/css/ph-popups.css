@@ -1,0 +1,30 @@
+/* Pop-up de formulaire (lettre et portfolio) : gabarit de « Modifier le plan » (administration) */
+html body .le-ov,html body .pfi-ov{padding:16px!important;align-items:center!important;justify-content:center!important}
+html body .le-ov .le-dlg:not(.le-dlg--sm),html body .pfi-ov .pfi-dlg{width:100%!important;max-width:760px!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;margin:0;border-radius:14px!important}
+html body .le-dlg:not(.le-dlg--sm),html body .le-dlg:not(.le-dlg--sm) :is(h2,h3,p,span,label,a,div,button,input,select,textarea,li,small,strong),html body .pfi-dlg,html body .pfi-dlg :is(h2,h3,p,span,label,a,div,button,input,select,textarea,li,small,strong){font-family:var(--ph-font,Inter,system-ui,sans-serif)!important;letter-spacing:normal}
+
+html body .le-dlg:not(.le-dlg--sm){display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}
+html body .le-dlg:not(.le-dlg--sm)>.le-dlg-h{flex:none;min-height:54px;margin:0;padding:10px 14px 10px 20px;background:#1f2430}
+html body .le-dlg:not(.le-dlg--sm)>.le-dlg-h :is(h2,button){color:#fff!important}
+html body .le-dlg:not(.le-dlg--sm)>.le-dlg-h h2{font-size:16px!important}
+html body .le-dlg:not(.le-dlg--sm)>.le-dlg-b{flex:1 1 auto;min-height:0;overflow-y:auto;padding-top:0}
+html body .le-dlg-b>:first-child{margin-top:16px}
+/* Onglets + recherche : un seul bloc opaque, fixé sous le titre */
+html body .le-dlg-b>.ph-fix{position:sticky;top:0;z-index:8;flex:none;display:flex;flex-direction:column;gap:10px;margin:0 -20px;padding:12px 20px 10px;background:#fff}
+html body .le-dlg-b>.ph-fix>*{flex:none;margin:0}
+html body .le-dlg-b>.ph-fix>.le-search[hidden]{display:none}
+html[data-theme="dark"] body .le-dlg-b>.ph-fix{background:#000}
+
+html body .pfi-ov .pfi-dlg{display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}
+html body .pfi-dlg>.pfi-dlg-h{flex:none;min-height:54px;margin:0;padding:10px 14px 10px 20px;background:#1f2430}
+html body .pfi-dlg>.pfi-dlg-h :is(h2,button){color:#fff!important}
+html body .pfi-dlg>.pfi-dlg-h h2{font-size:16px!important}
+html body .pfi-dlg #ai-import-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 20px 20px!important}
+html body .pfi-dlg .ph-fix{position:sticky;top:0;z-index:8;margin:0 -20px 6px;padding:12px 20px 10px;background:var(--surface,#fff)}
+html body .pfi-dlg .ph-fix>.ph-tabs{margin:0!important}
+html[data-theme="dark"] body .pfi-dlg .ph-fix{background:var(--surface,#0b0b0d)}
+
+@media(max-width:700px){
+html body .le-ov,html body .pfi-ov{padding:0!important}
+html body .le-ov .le-dlg:not(.le-dlg--sm),html body .pfi-ov .pfi-dlg{max-width:none!important;height:100vh;height:100dvh;max-height:none!important;border-radius:0!important}
+}

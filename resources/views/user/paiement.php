@@ -190,9 +190,6 @@
         @keyframes payspin { to { transform: rotate(360deg); } }
         .pay-wait-title { font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; color: var(--text); }
         .pay-wait-sub { font-size: .85rem; color: var(--text-3); max-width: 380px; line-height: 1.5; }
-        .pay-wait-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
-        .pay-wait-actions .btn-sm { padding: 9px 16px; border-radius: 8px; font-size: .82rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2); }
-        .pay-wait-actions .btn-sm.primary { background: var(--accent, #173dff); border-color: transparent; color: #fff; }
         .pay-wait-fallback { font-size: .8rem; color: var(--text-3); margin-top: 4px; }
         .pay-wait-fallback a { color: var(--accent, #173dff); font-weight: 600; }
 
@@ -312,6 +309,7 @@
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-checkout.js?v=<?= (int) @filemtime(public_path('js/ph-checkout.js')) ?>" defer></script>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-paiement.css?v=<?= (int) @filemtime(public_path('css/ph-paiement.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-facture.js?v=<?= (int) @filemtime(public_path('js/ph-facture.js')) ?>"></script>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-paiement.js?v=<?= (int) @filemtime(public_path('js/ph-paiement.js')) ?>"></script>
 </head>
 <body>
@@ -527,22 +525,14 @@
     <div class="modal-frame">
         <div class="modal-frame-header">
             <div class="modal-frame-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <rect x="1" y="4" width="22" height="16" rx="2"/>
-                    <line x1="1" y1="10" x2="23" y2="10"/>
-                </svg>
-                Paiement sécurisé — <?= htmlspecialchars($plan['nom']) ?>
+                Paiement sécurisé
             </div>
-            <button class="modal-frame-close" onclick="closePayModal()" title="Fermer et vérifier le statut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            <button class="modal-frame-close" onclick="closePayModal()" title="Fermer et annuler le paiement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
         <div class="pay-wait" id="payWait">
             <div class="pay-wait-spinner"></div>
             <div class="pay-wait-title">Fenêtre de paiement ouverte</div>
             <div class="pay-wait-sub">Terminez votre paiement (carte bancaire, Mobile Money…) dans la nouvelle fenêtre. Cette page se met à jour automatiquement dès la confirmation.</div>
-            <div class="pay-wait-actions">
-                <button type="button" class="btn-sm" onclick="reopenPaymentWindow()">Rouvrir la fenêtre</button>
-                <button type="button" class="btn-sm primary" onclick="manualCheckPayment()">J'ai terminé mon paiement</button>
-            </div>
             <div class="pay-wait-fallback" id="payWaitFallback" style="display:none"></div>
         </div>
     </div>
@@ -620,12 +610,12 @@ function resetPayBtn() {
 /* ── Parcours de paiement commun (D-059) : public/js/ph-paiement.js ──────────
    Lancer ou REPRENDRE le même paiement, fenêtre ouverte dès le clic, croix ≠ échec (paiement conservé, « Reprendre »),
    suivi en direct par le serveur (qui interroge Moneroo), retour à la page d'origine après la confirmation. */
-let retourApresPaiement = null;
 const PAY = PHPaiement.creer({
     base: BASE,
     initUrl: '/utilisateur/paiement/init',
     verifyUrl: '/utilisateur/paiement/verify',
     initBody: () => ({ plan_id: PLAN_ID }),
+    resultat: () => ({ titre: 'Paiement confirmé !', texte: 'Votre abonnement ' + <?= json_encode((string) $plan['nom'], JSON_HEX_TAG) ?> + ' est désormais actif. Merci pour votre confiance.' }),
     verifyBody: ref => ({ transaction_ref: ref, plan_id: PLAN_ID }),
     boutonPreparation: actif => {
         const b = document.getElementById('btnPay');
@@ -633,18 +623,12 @@ const PAY = PHPaiement.creer({
         if (actif) { b.disabled = true; b.innerHTML = '<span class="spin"></span> Préparation du paiement…'; }
         else { resetPayBtn(); }
     },
-    succes: d => { emailVerificationRequired = !!d.email_verification_required; retourApresPaiement = d.retour_url || null; showResultSuccess(); },
+    succes: d => { emailVerificationRequired = !!d.email_verification_required; showResultSuccess(); },
     echec: msg => showResultError(msg),
     attente: () => showResultPending(),
 });
-function reopenPaymentWindow() { PAY.reprendre(); }
-function manualCheckPayment() { PAY.verifierMaintenant(true); }
 function closePayModal() { if (document.getElementById('payModal').classList.contains('open')) PAY.masquer(); }
-function handleBgClick(e) { if (e.target === document.getElementById('payModal')) closePayModal(); }
-function afficherRetour() {
-    if (retourApresPaiement) PHPaiement.proposerRetour(document.getElementById('resultBox'), retourApresPaiement, BASE, 5);
-}
-
+function handleBgClick(e) { /* un clic à côté n'annule pas le paiement : seule la croix le fait */ }
 function openPaymentPopup() { PAY.lancer(); }
 
 /* ── Affichage résultats ──────────────────────────────────── */
@@ -684,16 +668,8 @@ function showResultSuccess() {
             Merci pour votre confiance.
         </p>
         <div class="result-actions">
-            <a href="${BASE}/utilisateur/dashboard" class="btn-res primary">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                Tableau de bord
-            </a>
-            <a href="${BASE}/utilisateur/transactions" class="btn-res secondary">
-                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                Mes transactions
-            </a>
+          <button type="button" onclick="closeResultModal()" class="btn-res secondary">Fermer</button>
         </div>`;
-    afficherRetour();
     document.getElementById('resultModal').classList.add('open');
 }
 
@@ -748,7 +724,8 @@ async function retryVerify() {
             <p style="margin-top:16px;color:var(--text-3);font-size:.88rem">Vérification en cours…</p>
         </div>`;
     const s = await PAY.verifierMaintenant(true);   // réussi / échoué : affiché par le parcours commun
-    if (s !== 'success' && s !== 'failed') showResultPending();
+    if (s === 'cancelled') closeResultModal();
+    else if (s !== 'success' && s !== 'failed') showResultPending();
 }
 function closeResultModal() {
     document.getElementById('resultModal').classList.remove('open');

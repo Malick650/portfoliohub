@@ -32,7 +32,8 @@ PHCvStudio.define('photo', function (Studio) {
   function has() { return !!(Studio.form.photoDataUrl() || S().existingPhotoPath); }
   var OK_TYPES = /^image\/(jpeg|png|webp)$/;
   var MAX_BYTES = 10 * 1024 * 1024, MAX_PIXELS = 60e6, WORK_MAX = 2000;
-  var VW = 472, VH = 238, FS = 238;                 // zone de recadrage (px logiques, = cv.fr) et côté du cadre carré (toute la hauteur)
+  // Zone de recadrage en px écran : adaptée à la largeur de la fenêtre et à la hauteur disponible (voir fit()). Cadre carré = toute la hauteur.
+  var VW = 472, VH = 238, FS = 238;
 
   /* ───────────────────────────── image : chargement sûr ───────────────────────────── */
   /** Charge une source (File, Blob ou URL) et renvoie { cv: canvas ≤ 2000 px, w, h }. */
@@ -70,7 +71,7 @@ PHCvStudio.define('photo', function (Studio) {
     if (current) { return; }
     var stream = null, tab = 'import', view = 'tabs';
     var img = null, rot = 0, zoom = 1, offX = 0, offY = 0;
-    var win = D.open({ title: 'Photo', label: 'Photo', cls: 'cvfr-dlg cvp-dlg', onClose: function () { stopCamera(); current = null; } });
+    var win = D.open({ title: 'Photo', label: 'Photo', cls: 'cvfr-dlg cvp-dlg', onClose: function () { window.removeEventListener('resize', fit); stopCamera(); current = null; } });
     current = win;
 
     var err = U.el('div', { class: 'cvai-error', role: 'alert', hidden: '' });
@@ -106,7 +107,7 @@ PHCvStudio.define('photo', function (Studio) {
     var tabsView = U.el('div', { class: 'cvp-tabsview' }, [tabsBar, paneImport, paneCam, panePro]);
 
     /* ———— vue 2 : recadrage ———— */
-    var stage = U.el('canvas', { class: 'cvp-stage', width: String(VW * 2), height: String(VH * 2), tabindex: '0',
+    var stage = U.el('canvas', { class: 'cvp-stage', tabindex: '0',
       'aria-label': 'Zone de recadrage : glissez pour cadrer, flèches pour déplacer, + et − pour zoomer' });
     var ctx = stage.getContext('2d');
     var rotBtn = U.el('button', { type: 'button', class: 'cvp-rot', 'aria-label': 'Pivoter de 90 degrés', title: 'Pivoter', html: I.rotate });
@@ -135,7 +136,7 @@ PHCvStudio.define('photo', function (Studio) {
       if (!img) { return; }
       clamp();
       var d = dims(), x0 = (VW - FS) / 2;
-      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.setTransform(stage.width / VW, 0, 0, stage.height / VH, 0, 0);
       ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, VW, VH);                 // fond gris uni (comme cv.fr)
       function paint() { ctx.save(); ctx.translate(VW / 2 + offX, VH / 2 + offY); ctx.rotate(rot * Math.PI / 2); ctx.scale(d.k, d.k); ctx.drawImage(img.cv, -img.w / 2, -img.h / 2); ctx.restore(); }
       paint();
@@ -147,9 +148,28 @@ PHCvStudio.define('photo', function (Studio) {
       for (var i = 0; i <= 3; i++) { var gx = Math.min(x0 + FS - .5, x0 + .5 + (FS - 1) * i / 3), gy = Math.min(VH - .5, .5 + (VH - 1) * i / 3); ctx.moveTo(gx, 0); ctx.lineTo(gx, VH); ctx.moveTo(x0, gy); ctx.lineTo(x0 + FS, gy); }   // bords du cadre + grille des tiers
       ctx.stroke();
     }
+    /** Dimensionne la zone selon l'écran (téléphone, paysage, ordinateur) pour que photo, réglages et boutons tiennent ensemble. */
+    function fit() {
+      if (!img || view !== 'crop') { return; }
+      var w = stage.parentNode.clientWidth;
+      if (!w) { return; }
+      var ctrls = cropView.querySelector('.cvp-ctrls'), head = win.body.previousElementSibling;
+      var reserve = (head ? head.offsetHeight : 54) + win.actions.offsetHeight + ctrls.offsetHeight
+        + (parseFloat(getComputedStyle(ctrls).marginTop) || 0) + 40 + (window.innerWidth > 700 ? 34 : 0);
+      var h = Math.round(Math.max(120, Math.min(w, 420, window.innerHeight - reserve)));
+      var k = h / FS;
+      offX *= k; offY *= k;
+      VW = w; VH = FS = h;
+      var ratio = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+      stage.width = Math.round(VW * ratio); stage.height = Math.round(VH * ratio);
+      stage.style.height = VH + 'px';
+      draw();
+    }
+    window.addEventListener('resize', fit);
+
     function setImage(im) {
       img = im; rot = 0; zoom = 1; offX = 0; offY = 0; range.value = '100';
-      setView('crop'); draw(); stage.focus({ preventScroll: true });
+      setView('crop'); fit(); stage.focus({ preventScroll: true });
     }
     function setView(v) {
       view = v;

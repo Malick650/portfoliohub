@@ -39,3 +39,13 @@ body.dm-offres .js-card.dm-in { animation: dmCarte .35s ease both; }
 @media (prefers-reduced-motion: reduce) {
   .dm-cursor { transition: none; }
 }
+
+/* Démo CV : mêmes champs et même marge haute que le vrai éditeur. */
+
+
+@media (min-width:761px){body.dm-cv .main{padding-top:68px!important}}
+
+/* Démo offres : menu latéral sur ordinateur seulement, comme la vraie page. */
+@media (max-width:1024px){body.dm-offres .phs{display:none!important}}
+
+@media (min-width:1025px){body.dm-offres .main{margin-left:256px!important}body.dm-offres .topbar{left:256px!important}}

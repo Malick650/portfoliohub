@@ -1,0 +1,115 @@
+/* Onglet « Détecteur » de /admin/offres-emploi. Modèle visuel : le formulaire de CV (panneaux, champs, petits encadrés).
+   Ordre sur chaque écran : sections (fixes) → filtres (fixes) → données → formulaires en bas. */
+#detBody{--dx-line:var(--border-card,rgba(0,0,0,.08));--dx-h:calc(var(--topbar-h,68px) + var(--ao-tabs-h,60px));font-family:var(--ph-font,Inter,system-ui,sans-serif);min-width:0}
+#detBody *{box-sizing:border-box}
+#detBody [hidden]{display:none!important}
+
+/* sections */
+.dx-nav,.dx-tools{position:sticky;background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
+.dx-nav{top:var(--dx-h);z-index:80;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--dx-line)}
+.dx-nav::-webkit-scrollbar{display:none}
+.dx-nav button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;font:600 13.5px/1 inherit;font-family:inherit;color:var(--text-2,#5a6282);cursor:pointer;white-space:nowrap}
+.dx-nav button:hover{color:var(--text,#111827)}
+.dx-nav button[aria-selected=true]{color:var(--accent,#173dff);border-bottom-color:var(--accent,#173dff)}
+
+/* barre de filtres */
+.dx-tools{top:calc(var(--dx-h) + var(--dx-nav-h,45px));z-index:70;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+.dx-tools:empty{display:none}
+.dx-tools .dx-in{width:auto;min-height:40px;background:var(--bg-card,#fff)}
+.dx-tools .dx-search{flex:2 1 180px;min-width:0}
+.dx-tools select.dx-in{flex:1 1 130px;min-width:0;max-width:190px}
+.dx-add{gap:0}
+.dx-hint .dx-btn{min-height:28px;padding:0 10px;font-size:12px}
+.dx-filters{display:contents}
+.dx-toggle{display:none!important}
+
+/* panneaux */
+.dx-view{min-width:0;padding-top:14px}
+.dx-intro{margin:0 0 16px;max-width:75ch;font-size:13.5px;line-height:1.6;color:var(--text-2,#5a6282)}
+.dx-panel{background:var(--bg-card,#fff);border:1px solid var(--dx-line);border-radius:16px;padding:22px;margin:0 0 16px;scroll-margin-top:calc(var(--dx-h) + 100px)}
+.dx-panel>h3{margin:0 0 3px;font-size:1rem;font-weight:600;color:var(--text,#111827)}
+.dx-sub{margin:0 0 16px;font-size:12.5px;line-height:1.55;color:var(--text-3,#6b7280)}
+.dx-h{margin:22px 0 10px;font-size:14px;font-weight:600;color:var(--text,#111827)}
+
+/* champs */
+.dx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.dx-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dx-field.dx-wide{grid-column:1/-1}
+.dx-field label{font-size:12.5px;font-weight:600;color:var(--text-2,#5a6282)}
+.dx-in{width:100%;min-height:44px;padding:9px 13px;border:1.5px solid var(--dx-line);border-radius:10px;background:var(--bg,#f6f7fb);color:var(--text,#111827);font:inherit;font-size:14px;outline:none}
+.dx-in:focus{border-color:var(--accent,#173dff);box-shadow:0 0 0 3px rgba(23,61,255,.12)}
+.dx-hint{font-size:11.5px;line-height:1.5;color:var(--text-3,#6b7280);overflow-wrap:anywhere}
+.dx-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+
+/* boutons */
+.dx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border:1.5px solid var(--dx-line);border-radius:10px;background:var(--bg-card,#fff);color:var(--text,#111827);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.dx-btn:hover{border-color:var(--accent,#173dff);color:var(--accent,#173dff)}
+.dx-btn.dx-primary{background:var(--accent,#173dff);border-color:var(--accent,#173dff);color:#fff}
+.dx-btn.dx-danger{color:#dc2626;border-color:rgba(220,38,38,.35)}
+.dx-btn:focus-visible,.dx-nav button:focus-visible{outline:2px solid var(--accent,#173dff);outline-offset:2px}
+.dx-btn:disabled{opacity:.55;cursor:wait}
+
+/* chiffres */
+.dx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.dx-kpi{background:var(--bg-card,#fff);border:1px solid var(--dx-line);border-radius:12px;padding:14px 16px;min-width:0}
+.dx-kpi span{display:block;font-size:12px;color:var(--text-3,#6b7280)}
+.dx-kpi b{display:block;margin-top:4px;font-size:1.5rem;font-weight:600;color:var(--text,#111827)}
+.dx-chips{display:flex;flex-wrap:wrap;gap:8px}
+.dx-chip{padding:6px 11px;border:1px solid var(--dx-line);border-radius:99px;font-size:12.5px;color:var(--text-2,#5a6282);overflow-wrap:anywhere}
+
+/* éléments d'une liste : un encadré par élément */
+.dx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:10px;margin:0 0 16px}
+.dx-item{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;background:var(--bg-card,#fff);border:1px solid var(--dx-line);border-radius:14px}
+.dx-panel .dx-list{margin:0}
+.dx-panel .dx-item{background:var(--bg,#f6f7fb)}
+.dx-top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.dx-name{min-width:0;font-size:14px;font-weight:600;line-height:1.45;color:var(--text,#111827);overflow-wrap:anywhere}
+.dx-badge{flex:0 0 auto;max-width:55%;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:rgba(107,114,128,.14);color:var(--text-2,#4b5563);overflow-wrap:anywhere}
+.dx-badge.ok{background:rgba(22,163,74,.13);color:#15803d}
+.dx-badge.warn{background:rgba(217,119,6,.14);color:#b45309}
+.dx-badge.bad{background:rgba(220,38,38,.12);color:#dc2626}
+.dx-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px 12px;margin:0}
+.dx-facts div{min-width:0}
+.dx-facts div.dx-wide{grid-column:1/-1}
+.dx-facts dt{font-size:11.5px;color:var(--text-3,#6b7280)}
+.dx-facts dd{margin:1px 0 0;font-size:13px;font-weight:600;color:var(--text,#111827);overflow-wrap:anywhere}
+.dx-text{margin:0;font-size:13px;line-height:1.55;color:var(--text-2,#4b5563);white-space:pre-line;overflow-wrap:anywhere}
+.dx-item .dx-actions{margin-top:auto;padding-top:2px}
+.dx-item .dx-actions>.dx-btn{flex:1 1 110px}
+.dx-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 0;border-top:1px solid var(--dx-line);font-size:13px;color:var(--text,#111827)}
+.dx-row:first-of-type{border-top:0}
+.dx-row>:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.dx-empty{padding:28px 18px;border:1.5px dashed var(--dx-line);border-radius:14px;text-align:center;font-size:13.5px;line-height:1.6;color:var(--text-3,#6b7280);margin:0 0 16px}
+.dx-panel .dx-empty{margin:0}
+.dx-more{display:flex;justify-content:center;margin:0 0 16px}
+
+/* réglages : barre d'enregistrement fixée en bas */
+.dx-save{position:sticky;bottom:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg-card,#fff);border:1px solid var(--dx-line);border-radius:14px;box-shadow:0 -6px 20px rgba(15,23,42,.08);font-size:13px;font-weight:600;color:var(--text,#111827)}
+.dx-field.changed .dx-in{border-color:#d97706}
+
+/* WhatsApp */
+.dx-choice{display:flex;gap:10px;align-items:flex-start;padding:14px;border:1.5px solid var(--dx-line);border-radius:12px;cursor:pointer;font-size:13px;color:var(--text,#111827)}
+.dx-choice:has(input:checked){border-color:var(--accent,#173dff);background:rgba(23,61,255,.06)}
+.dx-choice small{display:block;margin-top:2px;color:var(--text-3,#6b7280)}
+.dx-inline{display:flex;gap:8px}.dx-inline .dx-in{flex:1;min-width:0}
+.dx-qr{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:14px}.dx-qr img{background:#fff;padding:8px;border-radius:10px;max-width:100%;height:auto}
+#detBody code{overflow-wrap:anywhere}
+
+@media (max-width:1100px){.dx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .dx-panel{padding:14px;border-radius:12px;margin-bottom:12px}
+  .dx-grid{grid-template-columns:minmax(0,1fr)}
+  .dx-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dx-kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .dx-in{font-size:16px}
+  .dx-tools{gap:6px;padding:8px 0}
+  .dx-tools .dx-search{flex:1 1 0}
+  .dx-toggle{display:inline-flex!important}
+  .dx-filters{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+  .dx-filters.open{display:grid}
+  .dx-tools .dx-filters select.dx-in{width:100%}
+  .dx-tools>.dx-add{padding:0 12px}
+  .dx-tools>.dx-toggle{padding:0 12px}
+  .dx-long{display:none}
+  .dx-actions>.dx-btn{flex:1 1 140px}
+}

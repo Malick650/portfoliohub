@@ -20,14 +20,14 @@
   --grad-soft:rgba(23,61,255,.09);
   --grad-green:#11998e;
   --grad-orange:#173dff;
-  --grad-blue:#4facfe;
+  --grad-blue:#173dff;
   --grad-teal:#43e97b;
   --green:#059669;--orange:#d97706;
   --border:rgba(23,61,255,.15);--border-card:rgba(0,0,0,.07);
   --shadow:0 4px 24px rgba(23,61,255,.12);--shadow-lg:0 20px 60px rgba(23,61,255,.2);
   --radius:16px;--radius-sm:10px;--radius-lg:24px;
   --sidebar-w:268px;--header-h:68px;
-  --font-display:'Instrument Serif',Georgia,serif;--font-body:'Nunito',sans-serif;
+  --font-display:var(--ph-font,Inter,system-ui,sans-serif);--font-body:var(--ph-font,Inter,system-ui,sans-serif);
   --ease:cubic-bezier(.4,0,.2,1);--transition:all .25s var(--ease);
 }
 html{height:100%}
@@ -78,7 +78,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 /* MAIN */
 .main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));overflow-x:hidden;padding-top:var(--header-h);}
-.topbar{height:var(--header-h);background:rgba(244,243,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position: fixed; top: 0; left: var(--sidebar-w); right: 0;z-index:100;width:100%}
+.topbar{height:var(--header-h);background:rgba(244,243,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position: fixed; top: 0; left: var(--sidebar-w); right: 0;z-index:100;width:auto}
 .topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
 .topbar-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:var(--text);line-height:1}
 .topbar-breadcrumb{font-size:.72rem;color:var(--text-3);margin-top:3px}
@@ -101,16 +101,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 /* GLOBAL STATS */
 .global-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
-.gstat-card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);padding:20px 18px;display:flex;align-items:center;gap:14px;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.gstat-card:hover{box-shadow:var(--shadow);transform:none}
-.gstat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.gstat-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
-.gstat-icon.purple { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.gstat-icon.blue { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.gstat-icon.orange { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.gstat-icon.green { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.gstat-val{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text);line-height:1}
-.gstat-label{font-size:.75rem;color:var(--text-3);margin-top:4px;font-weight:600}
 
 /* TABS */
 .tabs-bar{display:flex;align-items:center;gap:6px;margin-bottom:22px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);padding:6px;width:fit-content}
@@ -171,8 +161,8 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 /* CV LIST */
 .cv-list{display:flex;flex-direction:column;gap:10px}
-.cv-list-card{background:var(--bg-card);border:1.5px solid var(--border-card);border-radius:var(--radius);padding:14px 15px;transition:var(--transition);display:flex;align-items:flex-start;gap:11px;color:inherit;box-shadow:0 2px 8px rgba(79,172,254,.04)}
-.cv-list-card:hover{border-color:#4facfe;box-shadow:0 4px 20px rgba(79,172,254,.14)}
+.cv-list-card{background:var(--bg-card);border:1.5px solid var(--border-card);border-radius:var(--radius);padding:14px 15px;transition:var(--transition);display:flex;align-items:flex-start;gap:11px;color:inherit;box-shadow:0 2px 8px rgba(23,61,255,.04)}
+.cv-list-card:hover{border-color:#173dff;box-shadow:0 4px 20px rgba(23,61,255,.14)}
 .cv-thumb{width:44px;height:44px;border-radius:11px;background:var(--grad-blue);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:600;font-size:.9rem;color:#fff}
 .cv-thumb svg{width:20px;height:20px;stroke:#fff;fill:none}
 .cv-thumb img{width:100%;height:100%;object-fit:cover}
@@ -182,13 +172,13 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .cv-list-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .cv-list-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .cv-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 12px;border-radius:8px;font-size:.7rem;font-weight:600;border:1px solid var(--border-card);background:var(--bg);color:var(--text-2);transition:var(--transition);text-decoration:none;cursor:pointer;font-family:var(--font-body);flex:1 1 auto}
-.cv-action-btn:hover{border-color:#4facfe;color:#4facfe;background:rgba(79,172,254,.06)}
+.cv-action-btn:hover{border-color:#173dff;color:#173dff;background:rgba(23,61,255,.06)}
 .cv-action-btn svg{width:11px;height:11px;flex-shrink:0}
 .cv-list-actions .btn-delete{flex:1 1 auto;justify-content:center}
 .list-icon-row{display:flex;gap:5px;flex-shrink:0}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:8px;border:1px solid var(--border-card);background:var(--bg);color:var(--text-2);flex-shrink:0;transition:var(--transition);cursor:pointer;text-decoration:none;padding:0}
 .icon-btn svg{width:12px;height:12px;flex-shrink:0}
-.icon-btn.view:hover{border-color:#4facfe;color:#4facfe;background:rgba(79,172,254,.08)}
+.icon-btn.view:hover{border-color:#173dff;color:#173dff;background:rgba(23,61,255,.08)}
 .icon-btn.edit:hover{border-color:#173dff;color:#173dff;background:rgba(23,61,255,.08)}
 .icon-btn.delete{border-color:rgba(220,38,38,.15);color:#dc2626;background:rgba(220,38,38,.07)}
 .icon-btn.delete:hover{background:rgba(220,38,38,.14);border-color:rgba(220,38,38,.3)}
@@ -339,7 +329,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 }
 @media(max-width:768px){
   .global-stats{grid-template-columns:repeat(2,1fr);gap:12px}
-  .gstat-val{font-size:1.45rem}
   .detail-grid{grid-template-columns:1fr}
   .pf-list{grid-template-columns:1fr}
   .cv-list{grid-template-columns:1fr}
@@ -355,16 +344,14 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 }
 @media(max-width:520px){
   .content{padding:14px}.topbar{padding:0 14px}
-  .global-stats{gap:10px}.gstat-card{padding:13px 11px;gap:10px}
-  .gstat-icon{width:40px;height:40px;border-radius:11px}.gstat-icon svg{width:16px;height:16px}
-  .gstat-val{font-size:1.25rem}
+  .global-stats{gap:10px}
   .chart-wrap{height:175px}
   .modal-box{padding:28px 20px}
   .vtable th:nth-child(3),.vtable td:nth-child(3){display:none}
   .btn-new-pf span{display:none}
   .tab-btn{padding:9px 14px;font-size:.8rem}
 }
-@media(max-width:380px){.global-stats{gap:8px}.gstat-card{padding:11px 9px}.gstat-val{font-size:1.1rem}
+@media(max-width:380px){.global-stats{gap:8px}
   .cv-action-btn,.cv-list-actions .btn-delete{padding:6px 6px;font-size:.65rem;gap:3px}
   .cv-action-btn svg,.cv-list-actions .btn-delete svg{width:10px;height:10px}
 }
@@ -425,6 +412,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-stats.css?v=<?= (int) @filemtime(public_path('css/ph-stats.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-stats-live.js?v=<?= (int) @filemtime(public_path('js/ph-stats-live.js')) ?>" defer></script>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-stats-ui.js?v=<?= (int) @filemtime(public_path('js/ph-stats-ui.js')) ?>" defer></script>
 </head>
 <body>
 
@@ -523,40 +511,25 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
         <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?><span class="notif-badge" id="notifBadge"><?= $total_notif > 99 ? '99+' : $total_notif ?></span><?php else: ?><span class="notif-badge" id="notifBadge" style="display:none">0</span><?php endif; ?>
       </a>
-      <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-new-pf">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>Nouveau portfolio</span>
-      </a>
     </div>
   </header>
 
   <div class="content">
 
-    <!-- PAGE HEADER -->
-    <div class="page-header">
-      <div>
-        <h1>Analytics <span>&amp; Statistiques</span></h1>
-        <p>Suivez les performances de vos portfolios et CV en temps r&eacute;el</p>
-      </div>
-    </div>
 
     <!-- GLOBAL STATS -->
     <div class="global-stats">
-      <div class="gstat-card">
-        <div class="gstat-icon purple"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-        <div><div class="gstat-val"><?= $global_portfolios ?></div><div class="gstat-label">Portfolios cr&eacute;&eacute;s</div></div>
+      <div class="gstat-card ph-kpi ph-ok">
+        <div><div class="gstat-val ph-v"><?= $global_portfolios ?></div><div class="gstat-label ph-l">Portfolios cr&eacute;&eacute;s</div></div>
       </div>
-      <div class="gstat-card">
-        <div class="gstat-icon blue"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-        <div><div class="gstat-val"><?= number_format($global_vues,0,',',' ') ?></div><div class="gstat-label">Vues totales</div></div>
+      <div class="gstat-card ph-kpi ph-ok">
+        <div><div class="gstat-val ph-v"><?= number_format($global_vues,0,',',' ') ?></div><div class="gstat-label ph-l">Vues totales</div></div>
       </div>
-      <div class="gstat-card">
-        <div class="gstat-icon orange"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>
-        <div><div class="gstat-val"><?= number_format($global_likes,0,',',' ') ?></div><div class="gstat-label">Likes totaux</div></div>
+      <div class="gstat-card ph-kpi ph-ok">
+        <div><div class="gstat-val ph-v"><?= number_format($global_likes,0,',',' ') ?></div><div class="gstat-label ph-l">Likes totaux</div></div>
       </div>
-      <div class="gstat-card">
-        <div class="gstat-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg></div>
-        <div><div class="gstat-val"><?= $global_pays ?></div><div class="gstat-label">Pays visiteurs</div></div>
+      <div class="gstat-card ph-kpi ph-ok">
+        <div><div class="gstat-val ph-v"><?= $global_pays ?></div><div class="gstat-label ph-l">Pays visiteurs</div></div>
       </div>
     </div>
 
@@ -572,31 +545,37 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
     </div>
     <?php else: ?>
 
-    <!-- TABS -->
+    <!-- ONGLETS + RECHERCHE + FILTRES (restent visibles au défilement) -->
+    <div class="st-sticky">
     <div class="tabs-bar">
       <button type="button" class="tab-btn <?= $active_tab==='portfolios'?'active':'' ?>" onclick="switchStatsTab('portfolios')" id="tabBtnPortfolios">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         Portfolios
-        <span class="tab-count"><?= $global_portfolios ?></span>
       </button>
       <button type="button" class="tab-btn <?= $active_tab==='cv'?'active':'' ?>" onclick="switchStatsTab('cv')" id="tabBtnCv">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         Mes CV
-        <span class="tab-count"><?= $global_cvs ?></span>
       </button>
     </div>
-
-    <!-- ==================== TAB PORTFOLIOS ==================== -->
-    <?php if ($active_tab === 'portfolios'): ?>
-
-    <!-- SORT BAR -->
-    <div class="section-hdr">
-      <div class="section-title">
-        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        Mes portfolios
-      </div>
-      <div class="sort-bar">
-        <span class="sort-bar-label">Trier par :</span>
+    <div class="st-tools" data-tab="<?= $active_tab ?>">
+      <label class="st-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        <input type="search" id="stQ" autocomplete="off" aria-label="Rechercher" placeholder="<?= $active_tab==='cv' ? 'Rechercher par nom ou poste' : 'Rechercher par nom ou modèle' ?>">
+      </label>
+      <button type="button" class="st-fbtn" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>Filtres
+      </button>
+      <div class="st-filters">
+        <div class="st-seg" role="group" aria-label="Statut">
+          <button type="button" data-statut="" class="active">Tous</button>
+          <button type="button" data-statut="pub">Publiés</button>
+          <button type="button" data-statut="brouillon">Brouillons</button>
+        </div>
+        <?php if ($active_tab === 'cv'): ?>
+        <div class="st-seg" role="group" aria-label="Trier par">
+          <button type="button" data-tri="vues" class="active">Vues</button>
+          <button type="button" data-tri="date">Date</button>
+        </div>
+        <?php else: ?>
+      <div class="st-seg sort-bar" role="group" aria-label="Trier par">
         <button type="button" onclick="applySortFilter('vues')" class="sort-btn <?= $sort==='vues'?'active':'' ?>" id="sortVues">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Vues
         </button>
@@ -607,6 +586,17 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Date
         </button>
       </div>
+        <?php endif; ?>
+      </div>
+    </div>
+    </div>
+
+    <!-- ==================== TAB PORTFOLIOS ==================== -->
+    <?php if ($active_tab === 'portfolios'): ?>
+
+    <!-- SORT BAR -->
+    <div class="section-hdr">
+      <h2 class="st-titre">Mes portfolios</h2>
     </div>
 
     <?php if (empty($portfolios)): ?>
@@ -634,7 +624,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
               }
           }
         ?>
-        <a href="javascript:void(0)" onclick="selectPortfolio(<?= $pf['id'] ?>)" class="pf-list-card <?= $isSel?'selected':'' ?>" data-pfid="<?= $pf['id'] ?>">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()" onclick="selectPortfolio(<?= $pf['id'] ?>)" class="pf-list-card <?= $isSel?'selected':'' ?>" data-pfid="<?= $pf['id'] ?>" data-q="<?= htmlspecialchars($pf['nom'].' '.$pf['prenom'].' '.($pf['titre']??'').' '.($pf['template_nom']??'')) ?>" data-statut="<?= $pf['est_publie'] ? 'pub' : 'brouillon' ?>">
           <div class="pf-thumb">
             <?php if ($photoSrc): ?><img src="<?= htmlspecialchars($photoSrc) ?>" alt=""><?php else: ?><?= htmlspecialchars($pfInitials) ?><?php endif; ?>
           </div>
@@ -657,18 +647,18 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
           </div>
           <div class="list-icon-row">
             <a href="<?= BASE_PATH ?>/utilisateur/portfolios/<?= (int)$pf['id'] ?>/edit" onclick="event.stopPropagation()" class="icon-btn edit" title="Modifier">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Modifier</span>
             </a>
             <a href="#" onclick="event.stopPropagation();openPreviewModal('<?= BASE_PATH ?>/portfolio<?= $pf['est_publie'] ? '' : '-preview' ?>/<?= rawurlencode($pf['slug']) ?>', 'Portfolio — <?= htmlspecialchars(addslashes($pf['nom'].' '.$pf['prenom']), ENT_QUOTES) ?>', '<?= BASE_PATH ?>/portfolio<?= $pf['est_publie'] ? '' : '-preview' ?>/<?= rawurlencode($pf['slug']) ?>'); return false;" class="icon-btn view" title="Voir">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Voir</span>
             </a>
             <?php if ($can_delete): ?>
             <button class="icon-btn delete" title="Supprimer" onclick="askDeletePortfolio(event, <?= (int)$pf['id'] ?>, '<?= htmlspecialchars(addslashes($pf['nom'].' '.$pf['prenom']), ENT_QUOTES) ?>')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>Supprimer</span>
             </button>
             <?php endif; ?>
           </div>
-        </a>
+        </div>
         <?php endforeach; ?>
       </div>
 
@@ -728,7 +718,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         </div>
 
         <!-- DATE FILTER -->
-        <div class="date-filter-bar">
+        <div class="date-filter-bar st-dates">
           <span class="date-filter-label">P&eacute;riode :</span>
           <div class="preset-btns" id="presetBtns">
             <?php
@@ -742,9 +732,8 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
           </div>
           <span class="date-sep">ou personnalis&eacute;</span>
           <div class="date-inputs">
-            <input type="date" id="dateFrom" value="<?= htmlspecialchars($date_from) ?>" class="date-input">
-            <span style="color:var(--text-3)">&#8594;</span>
-            <input type="date" id="dateTo" value="<?= htmlspecialchars($date_to) ?>" class="date-input">
+            <label class="st-date"><span>Du</span><input type="date" id="dateFrom" value="<?= htmlspecialchars($date_from) ?>" class="date-input"></label>
+            <label class="st-date"><span>Au</span><input type="date" id="dateTo" value="<?= htmlspecialchars($date_to) ?>" class="date-input"></label>
             <button type="button" class="btn-apply" onclick="applyDateFilter()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               Appliquer
@@ -757,7 +746,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         <div class="chart-card">
           <div class="chart-card-header">
             <div>
-              <div class="chart-title">&#128200; &Eacute;volution des vues</div>
+              <div class="chart-title">&Eacute;volution des vues</div>
               <div class="chart-subtitle">Du <?= date('d/m/Y',strtotime($date_from)) ?> au <?= date('d/m/Y',strtotime($date_to)) ?></div>
             </div>
             <div class="chart-summary">
@@ -825,7 +814,6 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
               <span class="bar-count"><?= $d['nb'] ?></span>
             </div>
             <?php endforeach; ?>
-            <div style="margin-top:14px;display:flex;justify-content:center"><canvas id="deviceDonut" width="160" height="80"></canvas></div>
             <?php else: ?>
             <div class="no-data" style="padding:12px 0">Aucune donn&eacute;e</div>
             <?php endif; ?>
@@ -886,53 +874,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
             <?php endif; ?>
           </div>
 
-          <!-- CLASSEMENT VUES -->
-          <div class="dcard">
-            <div class="dcard-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 20 22 16 18 12"/><line x1="2" y1="16" x2="22" y2="16"/><polyline points="6 4 2 8 6 12"/><line x1="22" y1="8" x2="2" y2="8"/></svg> Classement — Vues</div>
-            <?php
-            $pfV=$portfolios; usort($pfV,fn($a,$b)=>(int)$b['nb_visites']<=>(int)$a['nb_visites']);
-            $mxV=max(1,(int)($pfV[0]['nb_visites']??1));
-            $rC=['','gr','bl','or','tl'];
-            foreach (array_slice($pfV,0,5) as $rk=>$pf):
-              $pct=round((int)$pf['nb_visites']/$mxV*100);
-              $isCur=((int)$pf['id']===$selected_pf_id);
-            ?>
-            <div class="bar-row" style="<?= $isCur?'background:var(--grad-soft);border-radius:8px;padding:2px 6px;margin-left:-6px;margin-right:-6px;':'' ?>">
-              <span style="font-size:.68rem;font-weight:600;color:var(--text-3);min-width:18px;flex-shrink:0;">#<?= $rk+1 ?></span>
-              <span class="bar-label" style="min-width:72px;max-width:72px;"><span><?= htmlspecialchars($pf['nom'].' '.$pf['prenom']) ?></span></span>
-              <div class="bar-wrap"><div class="bar-fill <?= $rC[$rk%5] ?>" style="width:<?= $pct ?>%"></div></div>
-              <span class="bar-count"><?= number_format((int)$pf['nb_visites'],0,',',' ') ?></span>
-            </div>
-            <?php endforeach; ?>
-          </div>
-
-        </div><!-- /detail-grid -->
-
-        <!-- CLASSEMENT LIKES -->
-        <div class="dcard" style="margin-top:0">
-          <div class="dcard-title" style="margin-bottom:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg> Classement — Plus de likes</div>
-          <?php
-          $pfL=$portfolios; usort($pfL,fn($a,$b)=>(int)$b['nb_likes']<=>(int)$a['nb_likes']);
-          $rnkColors=['#f59e0b','#94a3b8','#cd7c3e','#94a3b8','#94a3b8','#94a3b8'];
-          ?>
-          <div class="rank-likes-grid">
-            <?php foreach (array_slice($pfL,0,6) as $rk=>$pf):
-              $isCur=((int)$pf['id']===$selected_pf_id);
-            ?>
-            <a href="javascript:void(0)" onclick="selectPortfolio(<?= $pf['id'] ?>)" class="rank-card <?= $isCur?'current':'' ?>" data-pfid="<?= $pf['id'] ?>">
-              <span class="rank-num" style="color:<?= $rnkColors[$rk]??'var(--text-3)' ?>">#<?= $rk+1 ?></span>
-              <div class="rank-info">
-                <div class="rank-name"><?= htmlspecialchars($pf['nom'].' '.$pf['prenom']) ?></div>
-                <div class="rank-tpl"><?= htmlspecialchars($pf['template_nom']??'-') ?></div>
-              </div>
-              <div class="rank-score">
-                <div class="rank-score-val"><?= (int)$pf['nb_likes'] ?></div>
-                <div class="rank-score-lbl">likes</div>
-              </div>
-            </a>
-            <?php endforeach; ?>
-          </div>
-        </div>
+          </div><!-- /detail-grid -->
 
         <!-- VISITES RECENTES -->
         <div class="visits-card">
@@ -1019,7 +961,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         data:{labels:displayLabels,datasets:[{label:'Vues',data:data,borderColor:'#173dff',backgroundColor:g,borderWidth:2.5,fill:true,tension:0.38,pointRadius:labels.length>60?0:labels.length>30?2:4,pointHoverRadius:6,pointBackgroundColor:'#173dff',pointBorderColor:'#fff',pointBorderWidth:2}]},
         options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
           plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',borderColor:'rgba(23,61,255,.3)',borderWidth:1,padding:12,cornerRadius:10,callbacks:{title:function(it){return labels[it[0].dataIndex]||''},label:function(it){return ' '+it.raw+' vue'+(it.raw>1?'s':'')}}}},
-          scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:"'Nunito',sans-serif",weight:'600'},maxRotation:0}},y:{grid:{color:'rgba(23,61,255,.08)',lineWidth:1},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:"'Nunito',sans-serif",weight:'600'},stepSize:1,callback:function(v){return Number.isInteger(v)?v:''}},beginAtZero:true}}}
+          scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:'Inter,sans-serif',weight:'600'},maxRotation:0}},y:{grid:{color:'rgba(23,61,255,.08)',lineWidth:1},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:'Inter,sans-serif',weight:'600'},stepSize:1,callback:function(v){return Number.isInteger(v)?v:''}},beginAtZero:true}}}
       });
     })();
     <?php endif; ?>
@@ -1030,11 +972,11 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
       if(!ctx)return;
       var labels=<?= json_encode(array_map(fn($d)=>ucfirst($d['device_type']??'Inconnu'),$top_devices)) ?>;
       var values=<?= json_encode(array_column($top_devices,'nb')) ?>;
-      var colors=['#173dff','#4facfe','#38ef7d','#173dff'];
+      var colors=['#173dff','#173dff','#38ef7d','#173dff'];
       new Chart(ctx.getContext('2d'),{
         type:'doughnut',
         data:{labels:labels,datasets:[{data:values,backgroundColor:colors,borderWidth:0,hoverOffset:4}]},
-        options:{responsive:false,plugins:{legend:{position:'right',labels:{color:'#4a5568',font:{size:11,family:"'Nunito',sans-serif",weight:'600'},padding:8,boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle'}},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',cornerRadius:8,padding:10,callbacks:{label:function(it){var t=it.dataset.data.reduce(function(a,b){return a+b},0);var p=t>0?Math.round(it.raw/t*100):0;return ' '+it.raw+' ('+p+'%)'}}}},cutout:'65%'}
+        options:{responsive:false,plugins:{legend:{position:'right',labels:{color:'#4a5568',font:{size:11,family:'Inter,sans-serif',weight:'600'},padding:8,boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle'}},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',cornerRadius:8,padding:10,callbacks:{label:function(it){var t=it.dataset.data.reduce(function(a,b){return a+b},0);var p=t>0?Math.round(it.raw/t*100):0;return ' '+it.raw+' ('+p+'%)'}}}},cutout:'65%'}
       });
     })();
     <?php endif; ?>
@@ -1047,11 +989,8 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
     <?php elseif ($active_tab === 'cv'): ?>
 
     <div class="section-hdr">
-      <div class="section-title">
-        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        Mes CV
-      </div>
-      <a href="<?= BASE_PATH ?>/utilisateur/cv?nouveau=1" style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:50px;background:var(--grad);color:#fff;font-size:.8rem;font-weight:600;box-shadow:0 4px 14px rgba(23,61,255,.3);">
+      <h2 class="st-titre">Mes CV</h2>
+      <a href="<?= BASE_PATH ?>/utilisateur/cv?nouveau=1" class="st-new">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Cr&eacute;er un CV
       </a>
@@ -1082,7 +1021,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
               }
           }
         ?>
-        <a href="javascript:void(0)" onclick="selectCv(<?= (int)$cv['id'] ?>)" class="pf-list-card <?= $isSelCv?'selected':'' ?>" data-cvid="<?= (int)$cv['id'] ?>">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()" onclick="selectCv(<?= (int)$cv['id'] ?>)" class="pf-list-card <?= $isSelCv?'selected':'' ?>" data-cvid="<?= (int)$cv['id'] ?>" data-q="<?= htmlspecialchars($cvFullname.' '.($cv['titre_poste']??'')) ?>" data-statut="<?= $isPublie ? 'pub' : 'brouillon' ?>" data-vues="<?= (int)$cv['nb_visites'] ?>" data-date="<?= (int)strtotime((string)($cv['created_at']??'')) ?>">
           <div class="cv-thumb"><?php if ($cvPhotoSrc): ?><img src="<?= htmlspecialchars($cvPhotoSrc) ?>" alt=""><?php else: ?><?= htmlspecialchars($cvInitials) ?><?php endif; ?></div>
           <div class="pf-list-info">
             <div class="pf-list-name"><?= htmlspecialchars($cvFullname ?: 'CV sans nom') ?></div>
@@ -1099,24 +1038,24 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
           </div>
           <div class="list-icon-row">
             <a href="<?= BASE_PATH ?>/utilisateur/cv/<?= (int)$cv['id'] ?>/edit" onclick="event.stopPropagation()" class="icon-btn edit" title="Modifier">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Modifier</span>
             </a>
             <?php if ($isPublie && !empty($cv['slug'])): ?>
             <a href="#" onclick="event.stopPropagation();openPreviewModal('<?= BASE_PATH ?>/cv/<?= rawurlencode($cv['slug']) ?>', 'CV — <?= htmlspecialchars(addslashes($cvFullname ?: 'Aper&ccedil;u'), ENT_QUOTES) ?>', '<?= BASE_PATH ?>/cv/<?= rawurlencode($cv['slug']) ?>'); return false;" class="icon-btn view" title="Voir">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Voir</span>
             </a>
             <?php else: ?>
             <a href="#" onclick="event.stopPropagation();openPreviewModal('<?= BASE_PATH ?>/utilisateur/cv/<?= (int)$cv['id'] ?>/preview', 'CV — <?= htmlspecialchars(addslashes($cvFullname ?: 'Aper&ccedil;u'), ENT_QUOTES) ?>', '<?= BASE_PATH ?>/utilisateur/cv/<?= (int)$cv['id'] ?>/preview'); return false;" class="icon-btn view" title="Voir">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Voir</span>
             </a>
             <?php endif; ?>
             <?php if ($can_delete): ?>
             <button class="icon-btn delete" title="Supprimer" onclick="askDeleteCv(event, <?= (int)$cv['id'] ?>, '<?= htmlspecialchars(addslashes($cvFullname ?: 'CV'), ENT_QUOTES) ?>')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>Supprimer</span>
             </button>
             <?php endif; ?>
           </div>
-        </a>
+        </div>
         <?php endforeach; ?>
       </div>
 
@@ -1174,7 +1113,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         </div>
 
         <!-- DATE FILTER -->
-        <div class="date-filter-bar">
+        <div class="date-filter-bar st-dates">
           <span class="date-filter-label">P&eacute;riode :</span>
           <div class="preset-btns">
             <?php
@@ -1188,9 +1127,8 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
           </div>
           <span class="date-sep">ou personnalis&eacute;</span>
           <div class="date-inputs">
-            <input type="date" id="dateFrom" value="<?= htmlspecialchars($date_from) ?>" class="date-input">
-            <span style="color:var(--text-3)">&#8594;</span>
-            <input type="date" id="dateTo" value="<?= htmlspecialchars($date_to) ?>" class="date-input">
+            <label class="st-date"><span>Du</span><input type="date" id="dateFrom" value="<?= htmlspecialchars($date_from) ?>" class="date-input"></label>
+            <label class="st-date"><span>Au</span><input type="date" id="dateTo" value="<?= htmlspecialchars($date_to) ?>" class="date-input"></label>
             <button type="button" class="btn-apply" onclick="applyDateFilter()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               Appliquer
@@ -1202,7 +1140,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         <div class="chart-card">
           <div class="chart-card-header">
             <div>
-              <div class="chart-title">&#128200; &Eacute;volution des vues</div>
+              <div class="chart-title">&Eacute;volution des vues</div>
               <div class="chart-subtitle">Du <?= date('d/m/Y',strtotime($date_from)) ?> au <?= date('d/m/Y',strtotime($date_to)) ?></div>
             </div>
             <div class="chart-summary">
@@ -1270,7 +1208,6 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
               <span class="bar-count"><?= $d['nb'] ?></span>
             </div>
             <?php endforeach; ?>
-            <div style="margin-top:14px;display:flex;justify-content:center"><canvas id="deviceDonutCv" width="160" height="80"></canvas></div>
             <?php else: ?>
             <div class="no-data" style="padding:12px 0">Aucune donn&eacute;e</div>
             <?php endif; ?>
@@ -1331,28 +1268,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
             <?php endif; ?>
           </div>
 
-          <!-- CLASSEMENT VUES -->
-          <div class="dcard">
-            <div class="dcard-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 20 22 16 18 12"/><line x1="2" y1="16" x2="22" y2="16"/><polyline points="6 4 2 8 6 12"/><line x1="22" y1="8" x2="2" y2="8"/></svg> Classement — Vues</div>
-            <?php
-            $cvV=$cvList; usort($cvV,fn($a,$b)=>(int)$b['nb_visites']<=>(int)$a['nb_visites']);
-            $mxVCv=max(1,(int)($cvV[0]['nb_visites']??1));
-            $rCCv=['','gr','bl','or','tl'];
-            foreach (array_slice($cvV,0,5) as $rk=>$cv):
-              $pct=round((int)$cv['nb_visites']/$mxVCv*100);
-              $isCurCv=((int)$cv['id']===$selected_cv_id);
-              $cvRankName = trim(($cv['nom'] ?? '').' '.($cv['prenom'] ?? '')) ?: 'CV';
-            ?>
-            <div class="bar-row" style="<?= $isCurCv?'background:var(--grad-soft);border-radius:8px;padding:2px 6px;margin-left:-6px;margin-right:-6px;':'' ?>">
-              <span style="font-size:.68rem;font-weight:600;color:var(--text-3);min-width:18px;flex-shrink:0;">#<?= $rk+1 ?></span>
-              <span class="bar-label" style="min-width:72px;max-width:72px;"><span><?= htmlspecialchars($cvRankName) ?></span></span>
-              <div class="bar-wrap"><div class="bar-fill <?= $rCCv[$rk%5] ?>" style="width:<?= $pct ?>%"></div></div>
-              <span class="bar-count"><?= number_format((int)$cv['nb_visites'],0,',',' ') ?></span>
-            </div>
-            <?php endforeach; ?>
-          </div>
-
-        </div><!-- /detail-grid -->
+          </div><!-- /detail-grid -->
 
         <!-- VISITES RECENTES -->
         <div class="visits-card">
@@ -1423,14 +1339,14 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         var ctx=document.getElementById('viewsChartCv');
         if(!ctx)return;
         var g=ctx.getContext('2d').createLinearGradient(0,0,0,210);
-        g.addColorStop(0,'rgba(79,172,254,0.26)');
-        g.addColorStop(1,'rgba(0,242,254,0.02)');
+        g.addColorStop(0,'rgba(23,61,255,0.26)');
+        g.addColorStop(1,'rgba(23,61,255,0.02)');
         new Chart(ctx,{
           type:'line',
-          data:{labels:displayLabels,datasets:[{label:'Vues',data:data,borderColor:'#4facfe',backgroundColor:g,borderWidth:2.5,fill:true,tension:0.38,pointRadius:labels.length>60?0:labels.length>30?2:4,pointHoverRadius:6,pointBackgroundColor:'#4facfe',pointBorderColor:'#fff',pointBorderWidth:2}]},
+          data:{labels:displayLabels,datasets:[{label:'Vues',data:data,borderColor:'#173dff',backgroundColor:g,borderWidth:2.5,fill:true,tension:0.38,pointRadius:labels.length>60?0:labels.length>30?2:4,pointHoverRadius:6,pointBackgroundColor:'#173dff',pointBorderColor:'#fff',pointBorderWidth:2}]},
           options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-            plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',borderColor:'rgba(79,172,254,.3)',borderWidth:1,padding:12,cornerRadius:10,callbacks:{title:function(it){return labels[it[0].dataIndex]||''},label:function(it){return ' '+it.raw+' vue'+(it.raw>1?'s':'')}}}},
-            scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:"'Nunito',sans-serif",weight:'600'},maxRotation:0}},y:{grid:{color:'rgba(79,172,254,.08)',lineWidth:1},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:"'Nunito',sans-serif",weight:'600'},stepSize:1,callback:function(v){return Number.isInteger(v)?v:''}},beginAtZero:true}}}
+            plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',borderColor:'rgba(23,61,255,.3)',borderWidth:1,padding:12,cornerRadius:10,callbacks:{title:function(it){return labels[it[0].dataIndex]||''},label:function(it){return ' '+it.raw+' vue'+(it.raw>1?'s':'')}}}},
+            scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:'Inter,sans-serif',weight:'600'},maxRotation:0}},y:{grid:{color:'rgba(23,61,255,.08)',lineWidth:1},border:{display:false},ticks:{color:'#94a3b8',font:{size:11,family:'Inter,sans-serif',weight:'600'},stepSize:1,callback:function(v){return Number.isInteger(v)?v:''}},beginAtZero:true}}}
         });
       })();
       <?php endif; ?>
@@ -1441,11 +1357,11 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         if(!ctx)return;
         var labels=<?= json_encode(array_map(fn($d)=>ucfirst($d['device_type']??'Inconnu'),$top_devices_cv)) ?>;
         var values=<?= json_encode(array_column($top_devices_cv,'nb')) ?>;
-        var colors=['#4facfe','#173dff','#38ef7d','#173dff'];
+        var colors=['#173dff','#173dff','#38ef7d','#173dff'];
         new Chart(ctx.getContext('2d'),{
           type:'doughnut',
           data:{labels:labels,datasets:[{data:values,backgroundColor:colors,borderWidth:0,hoverOffset:4}]},
-          options:{responsive:false,plugins:{legend:{position:'right',labels:{color:'#4a5568',font:{size:11,family:"'Nunito',sans-serif",weight:'600'},padding:8,boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle'}},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',cornerRadius:8,padding:10,callbacks:{label:function(it){var t=it.dataset.data.reduce(function(a,b){return a+b},0);var p=t>0?Math.round(it.raw/t*100):0;return ' '+it.raw+' ('+p+'%)'}}}},cutout:'65%'}
+          options:{responsive:false,plugins:{legend:{position:'right',labels:{color:'#4a5568',font:{size:11,family:'Inter,sans-serif',weight:'600'},padding:8,boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle'}},tooltip:{backgroundColor:'rgba(18,17,42,.9)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.7)',cornerRadius:8,padding:10,callbacks:{label:function(it){var t=it.dataset.data.reduce(function(a,b){return a+b},0);var p=t>0?Math.round(it.raw/t*100):0;return ' '+it.raw+' ('+p+'%)'}}}},cutout:'65%'}
         });
       })();
       <?php endif; ?>

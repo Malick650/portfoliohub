@@ -335,7 +335,14 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 ✅ `InjectLiveScript` ajoute aux pages du site et de l'espace utilisateur (`InjectLiveScript::installable()`) : `<link rel="manifest" href="/manifest.webmanifest">`
 (`ApplicationController::manifeste`), couleur, icônes `public/img/app/`, et `public/js/ph-installer.js` (enregistre `public/sw.js`, bouton « Installer l'application »,
 liens `href="#installer"`). `sw.js` ne met **rien** en cache sauf `hors-ligne.html` et deux icônes ; il ne répond qu'aux navigations, et seulement hors ligne.
-Jamais sur `/portfolio/…`, `/cv/…`, aperçus, impressions, démonstrations. Tests : `tests/cv-studio/application.php`, `tests/cv-studio/js/application.test.cjs`.
+Depuis D-063, aussi sur `/portfolio/…`, `/cv/…` et dans les éditeurs ; jamais dans les aperçus, impressions et démonstrations. Tests : `tests/cv-studio/application.php`, `tests/cv-studio/js/application.test.cjs`.
+
+### 9.6 Notifications, limites de recherche et services ajoutés (D-063)
+
+✅ Notifications sur l'appareil : `App\Services\PushService` (clés VAPID et abonnements dans `settings` : `push_vapid`, `push_abo_<id>`), `public/js/ph-cloche.js`, `public/sw.js`,
+routes `/api/push/*` ; préférences `App\Support\Ui\NotifPrefs`, notifications de paiement `App\Support\Paiement\PaiementNotifs`.
+✅ Limites de recherche : `App\Services\Billing\QuotaRecherche`, `PlanDroits`. ✅ CV adapté à une offre : `CvAdaptService` ; une page : `cv-fit.js`.
+✅ Portfolio : `PortfolioAiController` / `PortfolioAiService`, textes mis en forme `portfolio_riche.php`. ✅ Paiement fermé : routes `/abandon`, `PaymentService::abandonner()` et `solderAbandons()`.
 
 ---
 

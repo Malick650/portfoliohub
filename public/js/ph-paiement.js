@@ -5,8 +5,8 @@
  *   • LANCER : le serveur crée le paiement Moneroo… ou REPREND celui qui est encore ouvert (même lien, aucun doublon) ;
  *   • FENÊTRE : sur ordinateur, la page Moneroo s'ouvre dans une vraie fenêtre (3-D Secure des cartes), ouverte dès le clic
  *     pour ne pas être bloquée ; sur téléphone, dans le même onglet ;
- *   • CROIX : fermer la fenêtre n'est jamais un échec — le serveur est interrogé, le paiement reste conservé et peut être
- *     REPRIS (même lien) ; la surveillance continue en arrière-plan, la page se met à jour seule ;
+ *   • CROIX / fenêtre fermée : le bouton redevient cliquable tout de suite, le serveur marque le paiement « Annulé »
+ *     (sauf s'il a réussi) ; relancer reprend le même paiement ; une confirmation tardive est quand même prise en compte ;
  *   • FIN : la page légère /utilisateur/paiement/fin prévient cette page (message du même site uniquement, ou canal
  *     BroadcastChannel) ; le message ne décide de rien : il déclenche une vérification par le serveur (qui interroge Moneroo) ;
  *   • RETOUR : après la confirmation, le client revient à la page d'où il est parti (adresse interne validée par le serveur).
@@ -91,7 +91,8 @@
    * }
    */
   function creer(cfg) {
-    var etat = { ref: null, lien: null, fenetre: null, veille: null, minuteur: null, debut: 0, fini: false, enVerif: false, derniereVerif: 0, occupe: false };
+    var etat = { ref: null, lien: null, fenetre: null, veille: null, minuteur: null, debut: 0, fini: false, enVerif: false, derniereVerif: 0, occupe: false,
+      etape: null, ouverteLe: 0, finRecue: false, abandonne: false, abandon: null };
     var cleRef = CLE_REF + location.pathname;
     var retour = retourOrigine();
     var modal = document.querySelector(cfg.modal || '#payModal');
@@ -107,13 +108,12 @@
 
     // ── Fenêtre « paiement en cours » (états affichés sans HTML venant du serveur) ──
     function zone() { return modal ? modal.querySelector('.pay-wait') : null; }
-    function afficherEtat(titre, texte, actions) {
+    function afficherEtat(titre, texte) {   // texte seul : aucune action dans cette fenêtre
       var z = zone();
       if (!z) { return; }
-      var t = z.querySelector('.pay-wait-title'), s = z.querySelector('.pay-wait-sub'), a = z.querySelector('.pay-wait-actions');
+      var t = z.querySelector('.pay-wait-title'), s = z.querySelector('.pay-wait-sub');
       if (t) { t.textContent = titre; }
       if (s) { s.textContent = texte; }
-      if (a) { a.textContent = ''; actions.forEach(function (b) { a.appendChild(b); }); }
       var sp = z.querySelector('.pay-wait-spinner');
       if (sp) { sp.style.display = titre.indexOf('non terminé') > -1 ? 'none' : ''; }
     }
@@ -131,26 +131,65 @@
 
     function etatFenetreOuverte(reprise) {
       afficherEtat(reprise ? 'Paiement repris' : 'Fenêtre de paiement ouverte',
-        (reprise ? 'Vous reprenez votre paiement là où vous l\'aviez laissé. ' : '') + 'Terminez-le (carte bancaire, Mobile Money…) dans la fenêtre Moneroo. Cette page se met à jour automatiquement.',
-        [bouton('Rouvrir la fenêtre', '', function () { reprendre(); }), bouton('J\'ai terminé mon paiement', 'primary', function () { verifierMaintenant(true); })]);
+        (reprise ? 'Vous reprenez votre paiement là où vous l\'aviez laissé. ' : '') + 'Terminez-le (carte bancaire, Mobile Money…) dans la fenêtre Moneroo. Cette page se met à jour automatiquement. Fermer la fenêtre annule le paiement.');
     }
-    function etatInterrompu() {
-      afficherEtat('Paiement non terminé',
-        'La fenêtre de paiement a été fermée avant la fin. Votre paiement est conservé : reprenez-le là où vous en étiez. Si vous avez déjà payé, la confirmation arrivera ici automatiquement.',
-        [bouton('Reprendre le paiement', 'primary', function () { reprendre(); }), bouton('J\'ai payé, vérifier', '', function () { verifierMaintenant(true); }), bouton('Fermer', '', function () { masquer(); })]);
+    // ── Téléphone : écran qui reste derrière la page Moneroo (application installée : elle s'ouvre par-dessus) ──
+    function etatMobile() {
+      afficherEtat('Paiement en attente',
+        'Terminez votre paiement sur la page Moneroo ; la confirmation s\'affiche automatiquement. Si la page reste bloquée, fermez-la, fermez cette fenêtre puis relancez le paiement.');
     }
 
-    // ── Bandeau discret quand la fenêtre est masquée mais le paiement toujours ouvert ──
-    function bandeau() {
-      if (etat.fini || !etat.ref || document.querySelector('.ph-pay-bandeau')) { return; }
+    // ── Fenêtre « paiement annulé » (même gabarit que la fenêtre de déconnexion) ──
+    function avisAnnule(enCours) {
+      retirerBandeau();
       var b = el('div', 'ph-pay-bandeau');
-      b.setAttribute('role', 'status');
-      b.appendChild(el('span', 'ph-pay-bandeau-texte', 'Paiement non terminé — il reste conservé.'));
-      b.appendChild(bouton('Reprendre', 'primary', function () { reprendre(); }));
-      b.appendChild(bouton('Vérifier', '', function () { verifierMaintenant(true); }));
+      var boite = el('div', 'ph-pay-dlg');
+      boite.setAttribute('role', 'alertdialog');
+      boite.setAttribute('aria-modal', 'true');
+      boite.setAttribute('aria-label', 'Paiement annulé');
+      var tete = el('div', 'ph-pay-dlg-tete');
+      tete.appendChild(el('span', 'ph-pay-dlg-ic', '✕'));
+      tete.appendChild(el('h2', '', 'Paiement annulé'));
+      boite.appendChild(tete);
+      boite.appendChild(el('p', 'ph-pay-bandeau-texte', enCours
+        ? 'Paiement annulé sur le site. Si une demande de confirmation arrive sur votre téléphone, refusez-la : la valider débiterait votre compte.'
+        : 'Votre paiement n\'a pas été terminé. Vous pouvez le relancer.'));
+      var actions = el('div', 'ph-pay-dlg-actions');
+      var relancer = bouton('Relancer', 'primary', function () { retirerBandeau(); lancer(); });
+      actions.appendChild(relancer);
+      actions.appendChild(bouton('Fermer', '', retirerBandeau));
+      boite.appendChild(actions);
+      b.appendChild(boite);
+      b.addEventListener('keydown', function (e) { if (e.key === 'Escape') { retirerBandeau(); } });
       document.body.appendChild(b);
+      relancer.focus({ preventScroll: true });
     }
     function retirerBandeau() { var b = document.querySelector('.ph-pay-bandeau'); if (b) { b.remove(); } }
+
+    /**
+     * Fermeture par le client : la page est libérée IMMÉDIATEMENT, puis le serveur met l'historique à jour.
+     * seulementNonCommence : retour depuis Moneroo sans avoir rien lancé (ne touche pas un paiement en cours).
+     */
+    function annuler(seulementNonCommence) {
+      if (!etat.ref || etat.fini) { return; }
+      var ref = etat.ref;
+      clearInterval(etat.veille);
+      etat.veille = null;
+      try { if (etat.fenetre && !etat.fenetre.closed) { etat.fenetre.close(); } } catch (e) {}
+      etat.fenetre = null;
+      etat.abandonne = true;
+      memoriser();
+      fermerModal();
+      preparation(false);
+      avisAnnule(etat.etape === 'pending');
+      var corps = cfg.verifyBody(ref);
+      corps.si_non_commence = !!seulementNonCommence;
+      etat.abandon = postJson(cfg.abandonUrl || cfg.verifyUrl.replace(/verify$/, 'abandon'), corps).then(function (d) {
+        if (!d || !d.success || etat.ref !== ref) { return; }
+        if (d.payment_status === 'success' || d.payment_status === 'failed') { terminer(d.payment_status, d); }
+        else if (d.payment_status === 'cancelled' && (d.en_cours || document.querySelector('.ph-pay-bandeau'))) { avisAnnule(!!d.en_cours); }   // ne rouvre pas une fenêtre déjà fermée
+      }).catch(function () {}).then(function () { etat.abandon = null; });
+    }
 
     function preparation(actif) { if (typeof cfg.boutonPreparation === 'function') { cfg.boutonPreparation(actif); } }
 
@@ -163,7 +202,11 @@
           clearInterval(etat.veille);
           etat.veille = null;
           etat.fenetre = null;
-          verifierMaintenant(false).then(function (s) { if (s !== 'success' && s !== 'failed' && !etat.fini) { ouvrirModal(); etatInterrompu(); } });
+          // Fermée dès l'ouverture : certains navigateurs « perdent » la fenêtre, ce n'est pas un geste du client.
+          if (Date.now() - etat.ouverteLe < 1500) { return; }
+          // Fermée par la page de fin Moneroo : on laisse la vérification décider.
+          if (etat.finRecue) { verifierMaintenant(true); return; }
+          annuler(false);
         }
       }, 800);
     }
@@ -173,6 +216,8 @@
         if (w) { w.location.href = lien; } else { w = window.open(lien, NOM_FENETRE, OPTIONS_FENETRE); }
       } catch (e) { w = null; }
       etat.fenetre = w;
+      etat.ouverteLe = Date.now();
+      etat.finRecue = false;
       var fb = modal ? modal.querySelector('#payWaitFallback') : null;
       if (!w) {
         if (fb) {
@@ -205,12 +250,17 @@
       if (!d) { return; }
       etat.minuteur = setTimeout(function () { verifierMaintenant(false).then(planifier); }, d);
     }
+    function memoriser() {
+      stocker(cleRef, JSON.stringify({ ref: etat.ref, lien: etat.lien, t: etat.debut, abandonne: etat.abandonne }));
+    }
     function surveiller(ref, lien) {
+      if (ref !== etat.ref) { etat.etape = null; etat.lien = null; }
       etat.ref = ref;
       if (lien) { etat.lien = lien; }
       etat.fini = false;
-      if (!etat.debut) { etat.debut = Date.now(); }
-      stocker(cleRef, JSON.stringify({ ref: ref, lien: etat.lien, t: Date.now() }));
+      etat.abandonne = false;
+      etat.debut = Date.now();
+      memoriser();
       planifier();
     }
 
@@ -222,9 +272,11 @@
       return postJson(cfg.verifyUrl, cfg.verifyBody(etat.ref)).then(function (d) {
         etat.enVerif = false;
         if (!d || !d.success) { return null; }
-        if (d.etape && LIBELLES_ETAPE[d.etape]) { ligneEtape(LIBELLES_ETAPE[d.etape]); }
+        if (d.etape) { etat.etape = d.etape; }
+        if (d.retour_url) { etat.retourUrl = d.retour_url; }
+        if (!etat.abandonne && d.etape && LIBELLES_ETAPE[d.etape]) { ligneEtape(LIBELLES_ETAPE[d.etape]); }
         if (d.payment_status === 'success' || d.payment_status === 'failed') { terminer(d.payment_status, d); }
-        else if (parUtilisateur) { ligneEtape('Paiement pas encore confirmé par Moneroo — terminez-le dans la fenêtre, la page se mettra à jour seule.'); }
+        else if (parUtilisateur && !etat.abandonne) { ligneEtape('Paiement pas encore confirmé par Moneroo — terminez-le dans la fenêtre, la page se mettra à jour seule.'); }
         return d.payment_status || null;
       }).catch(function () { etat.enVerif = false; return null; });
     }
@@ -240,8 +292,50 @@
       fermerModal();
       retirerBandeau();
       preparation(false);
-      if (statut === 'success') { cfg.succes(d || {}); }
-      else { cfg.echec((d && d.message) || 'Le paiement n\'a pas abouti. Vous pouvez réessayer.', d || {}); }
+      d = d || {};
+      var message = d.message || 'Le paiement n\'a pas abouti. Vous pouvez réessayer.';
+      // Retour à la page d'où le paiement a été lancé : la fenêtre de résultat s'affiche là-bas (ph-resultat.js).
+      if (statut === 'success' && !d.recu) {   // confirmation arrivée par un autre chemin : on demande le reçu avant de partir
+        postJson(cfg.verifyUrl, cfg.verifyBody(etat.ref)).then(function (x) { if (x) { d.recu = x.recu; d.retour_url = d.retour_url || x.retour_url; } })
+          .catch(function () {}).then(function () { if (!retourner(statut, d, message)) { cfg.succes(d); } });
+        return;
+      }
+      if (retourner(statut, d, message)) { return; }
+      if (statut === 'success') { cfg.succes(d); ajouterRecu(d); }
+      else { cfg.echec(message, d); }
+    }
+
+    // ── Reçu PDF dans la fenêtre « paiement réussi » (la page vient d'écrire son contenu dans #resultBox) ──
+    function ajouterRecu(d) {
+      var poser = function (recu) {
+        var zone = document.querySelector('#resultBox .result-actions');
+        if (!zone || !recu || !window.PHFacture || zone.querySelector('.ph-recu')) { return; }
+        var b = el('button', 'btn-res primary ph-recu', 'Télécharger le reçu');
+        b.type = 'button';
+        b.addEventListener('click', function () { window.PHFacture(recu); });
+        zone.insertBefore(b, zone.firstChild);
+      };
+      if (d.recu) { poser(d.recu); return; }
+      if (!etat.ref) { return; }
+      // Confirmation arrivée par un autre chemin (abandon tardif) : on demande le reçu au serveur.
+      postJson(cfg.verifyUrl, cfg.verifyBody(etat.ref)).then(function (r) { if (r) { poser(r.recu); } }).catch(function () {});
+    }
+
+    /** Range le résultat puis ramène le client à sa page d'origine. false = impossible, on affiche sur place. */
+    function retourner(statut, d, message) {
+      var cible = adresseInterne(d.retour_url) || adresseInterne(etat.retourUrl) || retour;
+      if (!cible || typeof cfg.resultat !== 'function') { return false; }
+      var r = cfg.resultat(statut === 'success');
+      if (statut !== 'success') {
+        var annule = statut === 'cancelled';
+        r = { titre: annule ? 'Paiement annulé' : 'Paiement échoué', texte: message, liens: [{ texte: annule ? 'Relancer' : 'Réessayer', href: location.pathname, fort: true }] };
+      }
+      r.statut = statut;
+      r.recu = d.recu || null;
+      r.t = Date.now();
+      try { sessionStorage.setItem('ph-paiement-resultat', JSON.stringify(r)); } catch (e) { return false; }
+      location.assign(cible);
+      return true;
     }
 
     // ── Actions ──
@@ -256,10 +350,12 @@
         try { if (pre && pre.document && pre.document.body && !pre.document.body.childNodes.length) { pre.document.title = 'Paiement sécurisé'; pre.document.body.textContent = 'Préparation de votre paiement sécurisé…'; } } catch (e) {}
       }
       preparation(true);
+      retirerBandeau();
       var corps = cfg.initBody();
       corps.retour = retour;
       corps.fenetre = !mobile;
-      postJson(cfg.initUrl, corps).then(function (d) {
+      // Attendre la fin d'une annulation en cours, pour qu'elle n'annule pas le paiement relancé.
+      (etat.abandon || Promise.resolve()).then(function () { return postJson(cfg.initUrl, corps); }).then(function (d) {
         etat.occupe = false;
         if (!d || !d.success) {
           try { if (pre) { pre.close(); } } catch (e) {}
@@ -271,14 +367,22 @@
         if (d.payment_status === 'success') {
           try { if (pre) { pre.close(); } } catch (e) {}
           etat.ref = d.transaction_ref || etat.ref;
+          etat.fini = false;
           terminer('success', d);
           return;
         }
         surveiller(d.transaction_ref, d.checkout_url);
-        if (mobile) { location.href = d.checkout_url; return; }
+        if (mobile) {
+          preparation(false);   // application installée : cette page reste ouverte, le bouton ne doit pas rester bloqué
+          ouvrirModal();
+          etatMobile();
+          location.href = d.checkout_url;
+          return;
+        }
         ouvrirModal();
         etatFenetreOuverte(!!d.reprise);
         ouvrirFenetre(d.checkout_url, pre);
+        preparation(false);   // la fenêtre est ouverte : le bouton redevient cliquable
       }).catch(function () {
         etat.occupe = false;
         try { if (pre) { pre.close(); } } catch (e) {}
@@ -291,7 +395,7 @@
     function reprendre() {
       if (etat.fini) { return; }
       if (!etat.lien) { lancer(); return; }
-      if (estMobile()) { location.href = etat.lien; return; }
+      if (estMobile()) { ouvrirModal(); etatMobile(); location.href = etat.lien; return; }
       ouvrirModal();
       etatFenetreOuverte(true);
       ouvrirFenetre(etat.lien, null);
@@ -299,20 +403,28 @@
       planifier();
     }
 
-    /** Croix de la fenêtre « paiement en cours » : on masque, le paiement reste suivi (bandeau « Reprendre »). */
+    /** Croix de la fenêtre « paiement en cours » : le paiement est annulé. */
     function masquer() {
-      fermerModal();
-      if (!etat.ref || etat.fini) { return; }
-      verifierMaintenant(true).then(function (s) { if (s !== 'success' && s !== 'failed') { bandeau(); } });
+      if (!etat.ref || etat.fini) { fermerModal(); preparation(false); return; }
+      annuler(false);
     }
 
     /** Retour depuis Moneroo dans le même onglet (téléphone) ou sans page de départ ouverte. */
     function retourMoneroo(ref, cheminPropre) {
       if (cheminPropre) { try { history.replaceState(null, '', cheminPropre); } catch (e) {} }
-      etat.debut = Date.now();
       surveiller(ref, null);
       return verifierMaintenant(true).then(function (s) {
-        if (s !== 'success' && s !== 'failed' && typeof cfg.attente === 'function') { cfg.attente({}); }
+        if (s === 'cancelled' || (s === 'pending' && etat.etape === 'initiated')) {
+          var enCours = etat.etape === 'pending';
+          annuler(true);
+          // Une demande encore en cours chez l'opérateur reste sur cette page (avertissement de ne pas la valider).
+          if (!enCours) {
+            (etat.abandon || Promise.resolve()).then(function () {
+              if (!etat.fini) { retourner('cancelled', {}, 'Le paiement a été annulé ou n\'a pas été terminé.'); }
+            });
+          }
+        }
+        else if (s !== 'success' && s !== 'failed' && typeof cfg.attente === 'function') { cfg.attente({}); }
         return s;
       });
     }
@@ -321,55 +433,50 @@
     function surMessage(data) {
       if (!data || data.type !== 'ph-paiement-fin' || typeof data.ref !== 'string' || data.ref !== etat.ref) { return; }
       if (canal) { try { canal.postMessage({ type: 'ph-paiement-recu', ref: data.ref }); } catch (e) {} }
-      verifierMaintenant(true);
+      etat.finRecue = true;
+      verifierMaintenant(true).then(function (s) { if (s === 'pending' && etat.etape === 'initiated') { annuler(true); } });
     }
     window.addEventListener('message', function (e) { if (e.origin === location.origin) { surMessage(e.data); } });
     if (canal) { canal.onmessage = function (e) { surMessage(e.data); }; }
     window.addEventListener('focus', function () { verifierMaintenant(false); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { verifierMaintenant(false); } });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { etat.occupe = false; preparation(false); } });
+    // Téléphone : retour arrière depuis Moneroo (page restaurée par le navigateur) = paiement abandonné.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { etat.occupe = false; preparation(false); if (estMobile()) { annuler(false); } } });
 
     // ── Rechargement de la page pendant un paiement : le suivi reprend tout seul ──
     (function reprendreSuivi() {
-      var s = null;
+      var s = null, retourPaiement = /[?&](payment_return|paymentId)=/.test(location.search);
       try { s = JSON.parse(lire(cleRef) || 'null'); } catch (e) { s = null; }
       if (s && typeof s.ref === 'string' && /^[A-Za-z0-9_\-]{1,191}$/.test(s.ref) && Date.now() - (s.t || 0) < DUREE_REPRISE) {
+        etat.ref = s.ref;
         etat.lien = typeof s.lien === 'string' && s.lien.indexOf('https://') === 0 ? s.lien : null;
         etat.debut = s.t;
-        surveiller(s.ref, etat.lien);
-        verifierMaintenant(false).then(function (st) { if (st !== 'success' && st !== 'failed') { bandeau(); } });
+        etat.abandonne = !!s.abandonne;
+        planifier();
+        if (!retourPaiement && !etat.abandonne) { annuler(false); }   // page rouverte ou retour arrière sans avoir payé
       } else if (s) {
         stocker(cleRef, null);
       }
     })();
 
     return {
-      lancer: lancer, reprendre: reprendre, masquer: masquer, verifierMaintenant: verifierMaintenant, retourMoneroo: retourMoneroo,
+      lancer: lancer, reprendre: reprendre, masquer: masquer, annuler: annuler, verifierMaintenant: verifierMaintenant, retourMoneroo: retourMoneroo,
       retour: function () { return retour; }, ref: function () { return etat.ref; }, _etat: etat
     };
   }
 
   /**
-   * Après la confirmation : bouton « Revenir … » et retour automatique après quelques secondes (annulable).
+   * Après la confirmation : bouton « Revenir où j'étais ». Aucun retour automatique : la fenêtre reste affichée
+   * tant que la personne ne choisit pas (le temps de télécharger son reçu).
    * @param conteneur élément où ajouter le bloc ; url adresse interne renvoyée par le serveur
    */
-  function proposerRetour(conteneur, url, base, secondes) {
+  function proposerRetour(conteneur, url) {
     var cible = adresseInterne(url);
     if (!conteneur || !cible) { return; }
-    var n = secondes || 5;
     var bloc = el('div', 'ph-pay-retour');
-    var texte = el('p', 'ph-pay-retour-texte', 'Retour à votre page dans ' + n + ' s…');
-    var aller = el('a', 'btn-res primary', 'Revenir où j\'étais');
+    var aller = el('a', 'btn-res secondary', 'Revenir où j\'étais');
     aller.href = cible;
-    var rester = el('button', 'btn-res secondary', 'Rester sur cette page');
-    rester.type = 'button';
-    var minuteur = setInterval(function () {
-      n--;
-      if (n <= 0) { clearInterval(minuteur); location.href = cible; return; }
-      texte.textContent = 'Retour à votre page dans ' + n + ' s…';
-    }, 1000);
-    rester.addEventListener('click', function () { clearInterval(minuteur); texte.textContent = 'Vous restez sur cette page.'; rester.remove(); });
-    bloc.appendChild(texte); bloc.appendChild(aller); bloc.appendChild(rester);
+    bloc.appendChild(aller);
     conteneur.appendChild(bloc);
   }
 

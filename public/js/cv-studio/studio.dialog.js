@@ -68,6 +68,17 @@ PHCvStudio.define('dialog', function (Studio) {
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
     }
     closeBtn.addEventListener('click', close);
+    /* Onglets (.cvd-seg) : placés dans un bloc opaque qui reste fixé sous le titre, dans toutes les fenêtres. */
+    var fixer = new MutationObserver(function () {
+      U.$$('.cvd-seg', body).forEach(function (seg) {
+        if (seg.closest('.ph-fix')) { return; }
+        var top = seg; while (top.parentNode !== body) { top = top.parentNode; }
+        if (top !== seg) { if (top.children.length === 1) { top.classList.add('ph-fix'); } return; }
+        var box = U.el('div', { class: 'ph-fix' });
+        body.insertBefore(box, seg); box.appendChild(seg);
+      });
+    });
+    fixer.observe(body, { childList: true, subtree: true });
     overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) { close(); } });
     document.addEventListener('keydown', onKey, true);
     document.body.classList.add('cvai-open');

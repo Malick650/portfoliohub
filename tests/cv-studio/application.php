@@ -39,10 +39,10 @@ group('Application installable — manifeste, icônes, pages concernées', funct
 
     // Pages concernées.
     foreach (['', 'login', 'register', 'tarifs', 'utilisateur/dashboard', 'utilisateur/cv', 'utilisateur/offres-emploi', 'utilisateur/cv/12/edit', 'publier-une-offre'] as $p) {
-        ok(InjectLiveScript::installable($p), "application proposée : /$p");
+        ok(InjectLiveScript::installable($p) && InjectLiveScript::avecInstallation($p), "application proposée : /$p");
     }
     foreach (['portfolio/mon-site', 'cv/abc123', 'accueil/demo/cv', 'utilisateur/cv/12/preview', 'utilisateur/cv/12/print', 'utilisateur/lettres/3/preview', 'utilisateur/cv/preview-template', 'utilisateur/portfolios/4/preview', 'recruteur/' . str_repeat('a', 32)] as $p) {
-        ok(! InjectLiveScript::installable($p), "jamais sur /$p (page publique d'un utilisateur, aperçu ou démonstration)");
+        ok(! InjectLiveScript::installable($p), "pas de cloche sur /$p (page publique d'un utilisateur, aperçu ou démonstration)");
     }
     ok(InjectLiveScript::editeur('utilisateur/cv/12/edit') && InjectLiveScript::editeur('utilisateur/lettres/3/edit') && ! InjectLiveScript::editeur('utilisateur/cv'), 'éditeurs plein écran repérés (pas de bouton flottant)');
 
@@ -57,9 +57,11 @@ group('Application installable — manifeste, icônes, pages concernées', funct
     ok(str_contains($h, '<link rel="manifest" href="/manifest.webmanifest">') && strpos($h, 'rel="manifest"') < strpos($h, '</head>'), 'page du site : description de l\'application dans <head>');
     ok(str_contains($h, 'rel="apple-touch-icon"') && str_contains($h, 'name="theme-color"') && str_contains($h, '/js/ph-installer.js?v='), 'page du site : icône iPhone, couleur, bouton d\'installation');
     $h = $html('/portfolio/mon-site');
-    ok(! str_contains($h, 'manifest') && ! str_contains($h, 'ph-installer'), 'portfolio public d\'un utilisateur : rien d\'ajouté');
+    ok(str_contains($h, 'ph-installer.js') && ! str_contains($h, 'ph-cloche.js'), 'portfolio public : bouton d\'installation (demande du 22/12/2026), jamais la cloche de notification');
+    $h = $html('/utilisateur/cv/12/preview');
+    ok(! str_contains($h, 'manifest') && ! str_contains($h, 'ph-installer'), 'aperçu : rien d\'ajouté');
     $h = $html('/utilisateur/cv/12/edit');
-    ok(str_contains($h, 'data-ph-sans-installer') && str_contains($h, 'ph-installer.js'), 'éditeur : lien du menu seulement, pas de bouton flottant');
+    ok(str_contains($h, 'ph-installer.js'), 'éditeur : bouton d\'installation proposé aussi');
 
     require_once $root . '/app/Legacy/pub__liens_site.php';
     $liens = array_merge(...array_values(ph_liens_site(false)));

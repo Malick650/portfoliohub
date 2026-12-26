@@ -13,7 +13,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         :root {
             --bg: #F2F1EF; --bg-card: #FFFFFF;
             --text: #1A1916; --text-muted: #6B6860; --text-light: #9E9C98;
-            --accent: #1230d6; --accent-2: #173dff; --accent-glow: rgba(109,40,217,.2);
+            --accent: #1230d6; --accent-2: #173dff; --accent-glow: rgba(23,61,255,.2);
             --border: rgba(0,0,0,.08); --error: #DC2626; --success: #059669;
             --radius: 16px; --radius-sm: 10px; --radius-lg: 28px;
             --font-body: 'DM Sans', sans-serif;

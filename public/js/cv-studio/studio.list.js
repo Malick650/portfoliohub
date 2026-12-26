@@ -30,8 +30,8 @@ PHCvStudio.define('list', function (Studio) {
   if (!doc.querySelector('.cvl')) { return {}; }   // pas la page « Mes CV »
 
   /* ───────────────────────────── présentation ───────────────────────────── */
-  function norm(v) { v = LEGACY[v] || v; return MODES.indexOf(v) > -1 ? v : 'cards'; }
-  function read() { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'cards'; } }
+  function norm(v) { v = LEGACY[v] || v; return MODES.indexOf(v) > -1 ? v : 'tiles'; }
+  function read() { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'tiles'; } }
   function write(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* stockage indisponible : on ignore */ } }
 
   function apply(mode) {
@@ -298,3 +298,20 @@ PHCvStudio.define('list', function (Studio) {
   apply(read());
   return { mode: mode, setMode: setMode, apply: apply, closeMenu: closeMenu };
 });
+
+/* Vignettes « Grille » : réduit chaque CV (960 px) à la largeur de sa feuille, y compris après un rafraîchissement en direct. */
+(function () {
+  'use strict';
+  function fit() {
+    Array.prototype.forEach.call(document.querySelectorAll('.cvl-thumb'), function (box) {
+      var f = box.firstElementChild, w = box.clientWidth;
+      if (f && w) { f.style.transform = 'scale(' + (w / 960) + ')'; f.style.visibility = 'visible'; }
+    });
+  }
+  var pending = 0;
+  function later() { if (!pending) { pending = window.requestAnimationFrame(function () { pending = 0; fit(); }); } }
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  window.addEventListener('resize', later);
+  window.addEventListener('load', later);
+  later();
+}());

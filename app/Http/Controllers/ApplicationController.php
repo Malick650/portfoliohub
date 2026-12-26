@@ -29,6 +29,8 @@ class ApplicationController extends Controller
             'start_url' => '/utilisateur/dashboard?source=application',
             'scope' => '/',
             'display' => 'standalone',
+            // Permet au navigateur de dire au site que l'application est déjà installée.
+            'related_applications' => [['platform' => 'webapp', 'url' => url('/manifest.webmanifest')]],
             'display_override' => ['standalone', 'minimal-ui'],
             'orientation' => 'any',
             'background_color' => '#ffffff',

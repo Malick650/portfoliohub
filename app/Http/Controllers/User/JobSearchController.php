@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Services\Billing\QuotaRecherche;
 use App\Services\Jobs\JobSearchEngine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -83,6 +84,12 @@ class JobSearchController extends Controller
             $res['stale'] = false;
             $res['plan_limite'] = true;
             $res['invitation'] = 'Résultats de la base de la plateforme. Avec un abonnement payant, la plateforme cherche aussi en direct pour toi sur Internet, Facebook, Telegram et les sites locaux.';
+            $res['quota'] = QuotaRecherche::etat($user);
+        } else {
+            $res['quota'] = QuotaRecherche::etat($user);
+            if ($res['quota']['motif'] !== null) {
+                $res['stale'] = false;   // limite atteinte : résultats déjà enregistrés seulement
+            }
         }
 
         return response()->json(['success' => true] + $res);
@@ -108,7 +115,8 @@ class JobSearchController extends Controller
             $nouvelle = $nouvelle || ! in_array($ch['statut'] ?? '', ['terminee'], true);
         }
 
-        return response()->json(['success' => true, 'chasses' => $chasses, 'palier' => $palier, 'deja_fouille' => ! $nouvelle && $chasses !== []]
+        return response()->json(['success' => true, 'chasses' => $chasses, 'palier' => $palier, 'deja_fouille' => ! $nouvelle && $chasses !== [],
+            'quota' => QuotaRecherche::etat($request->user())]
             + JobSearchEngine::search($q, $lieu, $pays, 1, $uid, $cat));
     }
 
@@ -143,5 +151,13 @@ class JobSearchController extends Controller
     public function saved(Request $request): JsonResponse
     {
         return response()->json(['success' => true, 'offers' => JobSearchEngine::saved((int) $request->user()->id)]);
+    }
+
+    /** Enregistre, une fois, l'acceptation de l'avis de vigilance. */
+    public function accepterAlerte(): JsonResponse
+    {
+        \Illuminate\Support\Facades\DB::table('consentements_alerte')->insertOrIgnore(['user_id' => (int) auth()->id()]);
+
+        return response()->json(['success' => true]);
     }
 }

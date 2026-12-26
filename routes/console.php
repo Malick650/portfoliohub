@@ -13,11 +13,15 @@ Schedule::command('ph:cron-job-import')->hourly()->withoutOverlapping()->onOneSe
 Schedule::command('ph:paiements-relance')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 
 /*
- | Détecteur d'opportunités (spécification § 13.3). Les chasses ne partent QUE d'une recherche d'un utilisateur inscrit (R1) :
- | ces tâches traitent la file des chasses déjà demandées et entretiennent la base, sans jamais lancer de recherche d'elles-mêmes.
+ | Détecteur d'opportunités (spécification § 13.3). Les chasses partent d'une recherche d'un utilisateur inscrit,
+ | plus la recherche du soir des abonnés (opportunites:veille). Toujours dans la limite d'appels du plan.
  | File en base de données (table jobs) : n'importe quel serveur peut la traiter, ce qui prépare l'arrivée de répartiteurs de charge.
  */
 Schedule::command('queue:work database --queue=opportunites --stop-when-empty --max-time=55 --tries=2 --timeout=50')
     ->everyMinute()->withoutOverlapping(2)->runInBackground();
 Schedule::command('opportunites:apprendre')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('opportunites:expirer')->dailyAt('03:00')->withoutOverlapping()->onOneServer();
+// Recherche du soir pour les abonnés (seule recherche lancée sans clic), avec les appels du jour non utilisés
+Schedule::command('opportunites:veille')->dailyAt('23:00')->withoutOverlapping()->onOneServer();
+
+\Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushService::balayer())->name('push-balayage')->withoutOverlapping()->everyMinute();

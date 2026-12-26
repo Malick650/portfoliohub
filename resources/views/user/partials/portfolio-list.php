@@ -59,8 +59,9 @@ foreach (($templates ?? []) as $__t) {
     }
 }
 ?>
+<?php $__lsPlaceholder = 'Rechercher un portfolio par nom…'; include resource_path('views/user/partials/list-search.php'); ?>
 <section class="cvl cvl--pf" data-live="pfCarousel" aria-label="Mes portfolios">
-<script>try{var __m=localStorage.getItem('ph_pf_view');__m={cards:'cards',tiles:'tiles',rows:'rows'}[__m]||'cards';document.body.classList.add('cvl-mode-'+__m);}catch(e){document.body.classList.add('cvl-mode-cards');}</script>
+<script>try{var __m=localStorage.getItem('ph_pf_view');__m={cards:'cards',tiles:'tiles',rows:'rows'}[__m]||'tiles';document.body.classList.add('cvl-mode-'+__m);}catch(e){document.body.classList.add('cvl-mode-tiles');}</script>
  <div class="cvl-head">
   <div class="cvl-head-txt">
    <h2 class="cvl-title"><?= $__svg('pf', 20) ?> <span class="cvl-count"><?= (int) ($nb_portfolios_total ?? 0) ?></span> <span>Portfolio<?= ((int) ($nb_portfolios_total ?? 0)) > 1 ? 's' : '' ?></span></h2>
@@ -68,8 +69,8 @@ foreach (($templates ?? []) as $__t) {
   </div>
   <div class="cvl-tools">
    <div class="cvl-switch" role="group" aria-label="Affichage de la liste">
-    <button type="button" data-view="cards" aria-pressed="true" title="Cartes"><?= $__svg('cards', 17) ?><span>Cartes</span></button>
-    <button type="button" data-view="tiles" aria-pressed="false" title="Grille"><?= $__svg('tiles', 17) ?><span>Grille</span></button>
+    <button type="button" data-view="cards" aria-pressed="false" title="Cartes"><?= $__svg('cards', 17) ?><span>Cartes</span></button>
+    <button type="button" data-view="tiles" aria-pressed="true" title="Grille"><?= $__svg('tiles', 17) ?><span>Grille</span></button>
     <button type="button" data-view="rows" aria-pressed="false" title="Liste"><?= $__svg('rows', 17) ?><span>Liste</span></button>
    </div>
    <?php if ($__canNew): ?>

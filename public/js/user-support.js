@@ -206,6 +206,25 @@
   }
 
   /* ── 3. Mise en page : séparateurs de jour, groupes, heures ─────────── */
+  var skew = window.PH_SUPPORT && window.PH_SUPPORT.now ? window.PH_SUPPORT.now * 1000 - Date.now() : 0;   // horloge du serveur
+  function timeLabel(d) {
+    var s = Math.floor((Date.now() + skew - d.getTime()) / 1000);
+    if (s < 60) return "À l'instant";
+    if (s < 3600) return 'Il y a ' + Math.floor(s / 60) + ' min';
+    if (s < 86400) return 'Il y a ' + Math.floor(s / 3600) + ' h';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());          // le jour est donné par le séparateur
+  }
+  var today = new Date().toDateString();
+  function refreshTimes() {
+    if (new Date().toDateString() !== today) { today = new Date().toDateString(); layout(); return; }   // passage de minuit
+    Array.prototype.forEach.call(list.querySelectorAll('.sp-row'), function (row) {
+      var t = row.querySelector('.sp-time');
+      if (t) t.textContent = timeLabel(parseUtc(row.getAttribute('data-ts')));
+    });
+  }
+  setInterval(refreshTimes, 10000);
+  doc.addEventListener('visibilitychange', function () { if (!doc.hidden) refreshTimes(); });
+
   function layout() {
     Array.prototype.slice.call(list.querySelectorAll('.sp-day')).forEach(function (d) { d.remove(); });
     var rows = Array.prototype.slice.call(list.querySelectorAll('.sp-row'));
@@ -224,7 +243,7 @@
       var last = !next || sender !== (next.classList.contains('is-user') ? 'user' : 'admin') || dayKey(parseUtc(next.getAttribute('data-ts'))) !== k;
       row.classList.toggle('is-last', last);
       var t = row.querySelector('.sp-time');
-      if (t) { t.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); t.title = d.toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }); }
+      if (t) { t.textContent = timeLabel(d); t.title = d.toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }); }
       prevDay = k; prevSender = sender;
     });
     var empty = $('chatEmpty');
@@ -412,8 +431,10 @@
   });
 
   /* ── 6. Réception en direct ──────────────────────────────────────────── */
+  var polling = false; // jamais deux requêtes en même temps
   function poll() {
-    if (doc.hidden) return;
+    if (doc.hidden || polling) return;
+    polling = true;
     fetch(base + '/api/utilisateur/support/messages?after=' + lastMessageId, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
@@ -427,9 +448,10 @@
         if (!added) return;
         layout();
         if (wasStuck) scrollToBottom(true); else { unseen += added; updateDown(); }
-      }).catch(function () { /* silencieux : on réessaie au prochain passage */ });
+      }).catch(function () { /* silencieux : on réessaie au prochain passage */ })
+      .then(function () { polling = false; });
   }
-  setInterval(poll, 2500);
+  setInterval(poll, 2000);
   doc.addEventListener('visibilitychange', function () { if (!doc.hidden) poll(); });
 
   /* ── 7. Saisie ───────────────────────────────────────────────────────── */

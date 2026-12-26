@@ -104,12 +104,16 @@ class PasswordResetController extends Controller
         $data = $request->validate(['password' => ['required', 'string', 'max:255', Password::defaults(), 'confirmed']]);
 
         $user = User::where('email', $request->session()->get('pending_reset.email'))->firstOrFail();
-        $user->forceFill([
+        // Le code reçu par e-mail prouve que la personne possède l'adresse : e-mail confirmé. Si l'adresse n'avait jamais été confirmée,
+        // un lien Facebook posé avant (e-mail non garanti par Facebook) est retiré : seul le vrai propriétaire de l'adresse garde l'accès.
+        $nonVerifie = $user->email_verified_at === null;
+        $user->forceFill(array_merge([
             'password' => $data['password'],
             'reset_token' => null,
             'reset_token_expires_at' => null,
             'admin_temp_password' => null,
-        ])->save();
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ], $nonVerifie ? ['facebook_id' => null] : []))->save();
 
         $request->session()->forget('pending_reset');
 

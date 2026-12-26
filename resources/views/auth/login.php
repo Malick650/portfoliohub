@@ -20,7 +20,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --text-light: #9E9C98;
             --accent: #1230d6;
             --accent-2: #173dff;
-            --accent-glow: rgba(109, 40, 217, .2);
+            --accent-glow: rgba(23,61,255, .2);
             --border: rgba(0, 0, 0, .08);
             --error: #DC2626;
             --success: #059669;
@@ -245,7 +245,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             position: absolute;
             top: -100px; left: -100px;
             width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(109, 40, 217, .35) 0%, transparent 65%);
+            background: radial-gradient(circle, rgba(23,61,255, .35) 0%, transparent 65%);
             pointer-events: none;
         }
         .panel-left::after {
@@ -312,7 +312,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: #fff; display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: background .2s ease;
         }
-        .panel-carousel-arrow:hover { background: rgba(109, 40, 217, .55); }
+        .panel-carousel-arrow:hover { background: rgba(23,61,255, .55); }
         .panel-carousel-arrow svg { width: 15px; height: 15px; }
         .panel-carousel-arrow.prev { left: 8px; }
         .panel-carousel-arrow.next { right: 8px; }
@@ -393,16 +393,16 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .preview-card:nth-child(1) { top: 0;   left: 16px; animation: float1 6s ease-in-out infinite; }
         .preview-card:nth-child(2) { top: 58px; left: 0;    animation: float2 7s ease-in-out infinite; z-index: 2; }
-        .preview-card:nth-child(3) { top: 116px; left: 26px; animation: float3 8s ease-in-out infinite; z-index: 3; background: rgba(109,40,217,.25); border-color: rgba(109,40,217,.4); }
+        .preview-card:nth-child(3) { top: 116px; left: 26px; animation: float3 8s ease-in-out infinite; z-index: 3; background: rgba(23,61,255,.25); border-color: rgba(23,61,255,.4); }
         @keyframes float1 { 0%,100% { transform: rotate(-4deg) translateY(0); }   50% { transform: rotate(-4deg) translateY(-8px); } }
         @keyframes float2 { 0%,100% { transform: rotate(2deg) translateY(0); }    50% { transform: rotate(2deg) translateY(-12px); } }
         @keyframes float3 { 0%,100% { transform: rotate(-1deg) translateY(0); }   50% { transform: rotate(-1deg) translateY(-6px); } }
         .card-avatar { width: 34px; height: 34px; border-radius: 50%; margin-bottom: 10px; }
         .card-line { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .15); margin-bottom: 6px; }
-        .card-line.accent { background: rgba(109, 40, 217, .5); width: 60%; }
+        .card-line.accent { background: rgba(23,61,255, .5); width: 60%; }
         .card-line.w-80 { width: 80%; } .card-line.w-50 { width: 50%; } .card-line.w-70 { width: 70%; }
         .card-tags { display: flex; gap: 6px; margin-top: 12px; }
-        .card-tag { padding: 3px 10px; border-radius:8px; font-size: .63rem; font-weight: 600; background: rgba(109, 40, 217, .3); color: rgba(180, 147, 255, 1); border: 1px solid rgba(109, 40, 217, .4); }
+        .card-tag { padding: 3px 10px; border-radius:8px; font-size: .63rem; font-weight: 600; background: rgba(23,61,255, .3); color: rgba(180, 147, 255, 1); border: 1px solid rgba(23,61,255, .4); }
 
         /* Quote */
         .panel-quote { position: relative; z-index: 1; }
@@ -527,7 +527,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: var(--text); cursor: pointer;
             transition: var(--transition);
         }
-        .btn-social:hover { border-color: rgba(109,40,217,.3); background: #fff; transform:none; }
+        .btn-social:hover { border-color: rgba(23,61,255,.3); background: #fff; transform:none; }
 
         .register-link { text-align: center; margin-top: 24px; font-size: .83rem; color: var(--text-muted); }
         .register-link a { color: var(--accent); font-weight: 600; }
@@ -551,7 +551,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             content: '';
             position: absolute; top: -40px; left: -40px;
             width: 200px; height: 200px;
-            background: radial-gradient(circle, rgba(109,40,217,.4) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(23,61,255,.4) 0%, transparent 70%);
             pointer-events: none;
         }
         .mpb-inner { position: relative; z-index: 1; display: flex; gap: 12px; align-items: center; }
@@ -564,10 +564,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             padding: 8px 6px;
             display: flex; flex-direction: column; gap: 4px;
         }
-        .mpb-card:last-child { background: rgba(109,40,217,.3); border-color: rgba(109,40,217,.5); }
+        .mpb-card:last-child { background: rgba(23,61,255,.3); border-color: rgba(23,61,255,.5); }
         .mpb-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.2); }
         .mpb-line { height: 4px; border-radius: 2px; background: rgba(255,255,255,.15); }
-        .mpb-line.a { background: rgba(109,40,217,.6); width: 70%; }
+        .mpb-line.a { background: rgba(23,61,255,.6); width: 70%; }
         .mpb-line.b { width: 90%; } .mpb-line.c { width: 60%; }
         .mpb-text { flex: 1; }
         .mpb-text blockquote { font-family: var(--font-display); font-size: .82rem; font-style: italic; color: rgba(255,255,255,.7); line-height: 1.5; margin-bottom: 8px; }
@@ -719,7 +719,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <!-- Tagline dans le panel gauche à la place du logo (déjà dans la nav) -->
         <div class="panel-tagline">
             <p>Rejoignez la plateforme</p>
-            <h2>Votre portfolio <em>professionnel,</em><br>en quelques minutes</h2>
+            <h2>CV, lettres et portfolio <em>professionnels,</em><br>en quelques minutes</h2>
         </div>
 
         <!-- DEBUG connexion carousel : <?= count($loginCarouselImages) ?> image(s) détectée(s) dans /uploads<?= !empty($loginCarouselImages) ? ' -> ' . implode(', ', $loginCarouselImages) : ' (AUCUNE — vérifier le nom exact des fichiers connexionN.png sur le serveur)' ?> -->

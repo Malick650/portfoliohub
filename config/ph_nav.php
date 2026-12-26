@@ -20,7 +20,7 @@
  |   icon     nom d'une icône de « icons »
  |   group    clé d'un groupe de « groups » (sections du menu bureau)
  |   match    débuts de chemins qui rendent l'élément « actif » (ex. /utilisateur/cv/12/edit => cv)
- |   bar      rang (1, 2, 3…) dans la barre du bas sur téléphone ; absent => dans la feuille « Plus »
+ |   bar      rang (1, 2, 3…) dans la barre du bas sur téléphone ; absent => dans la feuille « Menu »
  |   barLabel libellé court de la barre du bas (les libellés du bureau sont trop longs pour 5 colonnes)
  |   badge    'support' (compteur de messages non lus, mis à jour en direct) | texte fixe | null
  |   soon     true => fonctionnalité annoncée mais pas encore livrée
@@ -45,7 +45,7 @@ return [
             'group' => 'workspace', 'bar' => 1, 'match' => ['/utilisateur/cv', '/utilisateur/payer_cv/'],
         ],
         'offres' => [
-            'label' => "Offres d'emploi", 'desc' => 'Offres trouvées pour vous, alertes', 'barLabel' => 'Offres', 'href' => '/utilisateur/offres-emploi', 'icon' => 'briefcase',
+            'label' => "Offres d'emploi", 'desc' => 'Offres trouvées pour vous, alertes', 'barLabel' => 'Emploi', 'href' => '/utilisateur/offres-emploi', 'icon' => 'briefcase',
             'group' => 'workspace', 'bar' => 3, 'match' => ['/utilisateur/offres-emploi'],
         ],
         'lettre' => [
@@ -54,11 +54,6 @@ return [
             'group' => 'workspace', 'bar' => 4, 'match' => ['/utilisateur/lettres'],
         ],
 
-        // Retour à la page d'accueil du site (13/12/2026) : bureau = en tête de « Vue d'ensemble » ; téléphone = feuille « Plus ».
-        'accueil' => [
-            'label' => 'Accueil', 'outils' => true, 'desc' => 'Page d’accueil du site', 'href' => '/', 'icon' => 'home',
-            'group' => 'overview', 'match' => [],
-        ],
         'dashboard' => [
             'label' => 'Tableau de bord', 'outils' => true, 'desc' => 'Vue d’ensemble de votre activité', 'href' => '/utilisateur/dashboard', 'icon' => 'layout-grid',
             'group' => 'overview', 'match' => ['/utilisateur/dashboard'],
@@ -114,6 +109,7 @@ return [
      | Elles sont écrites ici une seule fois ; le gabarit les insère telles quelles (contenu de confiance, jamais saisi par un utilisateur).
      */
     'icons' => [
+        'globe' => '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20z"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
         'home' => '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/>',
         'monitor' => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',

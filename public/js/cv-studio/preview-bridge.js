@@ -129,6 +129,7 @@
     var root = cvRoot(), i;
     for (i = 0; i < stretched.length; i++) { stretched[i].style.removeProperty('min-height'); }   // mesure sans notre hauteur forcée, sinon l'aperçu ne rétrécirait plus
     stretched = [];
+    if (window.cvFitOnePage && window.cvFitOnePage(root)) { drawPages(pageH()); return pageH(); }
     paginate();
     var t = paged(natural());
     if (root) {
@@ -177,6 +178,19 @@
   }
 
   /** Rectangle d'une section ; un conteneur « display:contents » n'a pas de boîte : on réunit celles de ses enfants. */
+  /** Coordonnées et état civil que certains modèles placent HORS de l'en-tête repéré : la ligne est rattachée à « identite ». */
+  function contactOf(e) {
+    var n = e.target && e.target.closest ? e.target.closest('.hd-c,.s-row,.ct-row,.civ') : null;
+    if (!n) {
+      var t = textAt(e.clientX, e.clientY, e.target);
+      if (!t || t === document.body || !document.querySelector('[data-cv-section="identite"]')) { return null; }
+      n = t;
+    }
+    n.setAttribute('data-cv-section', 'identite');
+    n.setAttribute('data-cv-loose', '1');
+    return n;
+  }
+  var lastTap = null;
   function rectOf(el) {
     var r = el.getBoundingClientRect();
     if (r.width || r.height) { return r; }
@@ -267,7 +281,7 @@
   }
   document.addEventListener('mouseover', function (e) {
     if (dragging || box.contains(e.target) || pbox.contains(e.target)) { return; }     // sur la barre d'actions : on garde le cadre
-    var s = sectionOf(e.target);
+    var s = sectionOf(e.target) || contactOf(e);
     if (!s) { if (!touch) { hide(); } return; }          // mobile : le cadre reste tant qu'on n'a pas touché ailleurs
     showSection(s);
   });
@@ -287,7 +301,9 @@
   tag.addEventListener('click', function (e) {
     if (!touch || !current) { return; }
     e.preventDefault(); e.stopPropagation();
-    post({ type: 'cv-studio:click', section: current.getAttribute('data-cv-section'), text: '', itemIndex: -1, itemText: '', frac: 0 });
+    // « Modifier » mène au champ de la ligne touchée (e-mail, téléphone…), pas au premier champ de la section.
+    var key = current.getAttribute('data-cv-section');
+    post(lastTap && lastTap.section === key ? lastTap : { type: 'cv-studio:click', section: key, text: '', itemIndex: -1, itemText: '', frac: 0 });
   });
   function setTouch(on) {
     touch = on === true;
@@ -396,22 +412,9 @@
     return found;
   }
 
-  document.addEventListener('click', function (e) {
-    if (box.contains(e.target) || pbox.contains(e.target)) { return; }   // clics des barres d'actions : gérés par leurs propres écouteurs
-    if (touch) {
-      e.preventDefault(); e.stopPropagation();
-      var picked = sectionOf(e.target), img = e.target && e.target.closest ? e.target.closest(PHOTO_SEL) : null;
-      if (img) { showPhoto(img); } else { hidePhoto(); }
-      if (picked) { showSection(picked); }
-      else if (current) { hide(); }                                      // un appui dans le vide désélectionne…
-      else { post({ type: 'cv-studio:blank' }); }                        // …et, sans sélection, bascule « page entière »
-      return;
-    }
-    var s = sectionOf(e.target), loose = false;
-    if (!s && textAt(e.clientX, e.clientY, e.target)) { s = identityEl(); loose = !!s; }     // texte hors section = identité du CV
-    if (!s) { post({ type: 'cv-studio:blank' }); return; }      // clic dans le vide : le parent bascule « page entière » / vue normale
-    e.preventDefault();     // les liens du CV ne doivent pas s'ouvrir dans l'aperçu
-    e.stopPropagation();
+  /** Détail envoyé au formulaire pour un clic ou un appui sur la section s. */
+  function detailOf(e, s) {
+    var loose = s.hasAttribute('data-cv-loose');
     var hit = clickedText(e.target, loose ? document.body : s);
     var item = loose ? null : itemOf(e.target, s);
     // Position du clic dans le TEXTE (pas dans la boîte de l'élément : un bloc plus large que son texte fausserait « début / fin »).
@@ -421,7 +424,7 @@
       r = rg.getBoundingClientRect();
       if (!r || !r.width) { r = hit.el.getBoundingClientRect(); }
     } catch (err) { r = hit.el && hit.el.getBoundingClientRect ? hit.el.getBoundingClientRect() : null; }
-    post({
+    return {
       type: 'cv-studio:click',
       section: s.getAttribute('data-cv-section'),
       text: hit.text,
@@ -430,7 +433,26 @@
       frac: r && r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0,
       // clic sur un saut de page (l'espace laissé jusqu'au bas de la feuille) : son rang dans la section (D-055)
       breakIndex: (function () { var br = e.target && e.target.closest ? e.target.closest('.cvx-break') : null; return br && !loose ? Array.prototype.indexOf.call(s.querySelectorAll('.cvx-break'), br) : -1; })()
-    });
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    if (box.contains(e.target) || pbox.contains(e.target)) { return; }   // clics des barres d'actions : gérés par leurs propres écouteurs
+    if (touch) {
+      e.preventDefault(); e.stopPropagation();
+      var picked = sectionOf(e.target) || contactOf(e), img = e.target && e.target.closest ? e.target.closest(PHOTO_SEL) : null;
+      lastTap = picked ? detailOf(e, picked) : null;
+      if (img) { showPhoto(img); } else { hidePhoto(); }
+      if (picked) { showSection(picked); }
+      else if (current) { hide(); }                                      // un appui dans le vide désélectionne…
+      else { post({ type: 'cv-studio:blank' }); }                        // …et, sans sélection, bascule « page entière »
+      return;
+    }
+    var s = sectionOf(e.target) || contactOf(e);
+    if (!s) { post({ type: 'cv-studio:blank' }); return; }      // clic dans le vide : le parent bascule « page entière » / vue normale
+    e.preventDefault();     // les liens du CV ne doivent pas s'ouvrir dans l'aperçu
+    e.stopPropagation();
+    post(detailOf(e, s));
   }, true);
 
   /* ─────────────── mise à jour « en place » : patch (rendu serveur) et écho (texte tapé) ─────────────── */

@@ -78,8 +78,8 @@
   };
 
   /* ───────────────────────────── présentation ───────────────────────────── */
-  function norm(v) { return MODES.indexOf(v) > -1 ? v : 'cards'; }
-  function read() { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'cards'; } }
+  function norm(v) { return MODES.indexOf(v) > -1 ? v : 'tiles'; }
+  function read() { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'tiles'; } }
   function write(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* stockage indisponible : on ignore */ } }
   function apply(mode) {
     mode = norm(mode);

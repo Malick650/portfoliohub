@@ -151,7 +151,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
   <div class="cv-body">
     <!-- LEFT SIDEBAR -->
     <aside class="sd">
-      <div class="s-sec">
+      <div class="s-sec"<?=cvMark('identite')?>>
         <div class="s-lbl"><?=cvT('Contact')?></div>
         <?php if($tel):?><div class="s-row"><div class="s-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 013 5.18 2 2 0 015 3h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 10.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 17.92z"/></svg></div><span class="s-val"><a href="tel:<?=preg_replace('/\s+/','',$tel)?>" style="color:inherit;text-decoration:none"><?=$tel?></a></span></div><?php endif;?>
         <?php if($email):?><div class="s-row"><div class="s-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><span class="s-val"><a href="mailto:<?=$email?>" style="color:inherit;text-decoration:none"><?=$email?></a></span></div><?php endif;?>
@@ -164,13 +164,13 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
         <?php if($porturl):?><div class="s-row"><div class="s-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><span class="s-val"><a href="<?=trouge_url($porturl)?>"><?=$porturl?></a></span></div><?php endif;?>
       </div>
       <?php if($ddn||$genre||$sm||$lieu):?>
-      <div class="s-sec">
+      <div class="s-sec"<?=cvMark('identite')?>>
         <div class="s-lbl"><?=cvT('Informations')?></div>
-        <?php if($ddn):?><div class="info-it"><span class="info-lb"><?=cvT('Naissance :')?> </span><?=$ddn?></div><?php endif;?>
-        <?php if($lieu):?><div class="info-it"><span class="info-lb"><?=cvT('Lieu de naissance :')?> </span><?=$lieu?></div><?php endif;?>
-        <?php if($nat):?><div class="info-it"><span class="info-lb"><?=cvT('Nationalité :')?> </span><?=$nat?></div><?php endif;?>
-        <?php if($genre):?><div class="info-it"><span class="info-lb"><?=cvT('Genre :')?> </span><?=$genre?></div><?php endif;?>
-        <?php if($sm):?><div class="info-it"><span class="info-lb"><?=cvT('Situation :')?> </span><?=$sm?></div><?php endif;?>
+        <?php if($ddn):?><div class="info-it civ-it"><span class="info-lb"><?=cvT('Naissance :')?> </span><?=$ddn?></div><?php endif;?>
+        <?php if($lieu):?><div class="info-it civ-it"><span class="info-lb"><?=cvT('Lieu de naissance :')?> </span><?=$lieu?></div><?php endif;?>
+        <?php if($nat):?><div class="info-it civ-it"><span class="info-lb"><?=cvT('Nationalité :')?> </span><?=$nat?></div><?php endif;?>
+        <?php if($genre):?><div class="info-it civ-it"><span class="info-lb"><?=cvT('Genre :')?> </span><?=$genre?></div><?php endif;?>
+        <?php if($sm):?><div class="info-it civ-it"><span class="info-lb"><?=cvT('Situation :')?> </span><?=$sm?></div><?php endif;?>
       </div>
       <?php endif;?>
 <?php ob_start();?>

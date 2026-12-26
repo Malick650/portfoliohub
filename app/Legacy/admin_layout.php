@@ -108,12 +108,14 @@ if (!function_exists('requireAdminPerm')) {
 
 // ── Support count (badge dans la sidebar) ────────────────────
 $nb_unread_support = 0;
+$nb_support_convs = 0; // discussions non lues (une par utilisateur), pour la pastille « Support »
 $nb_notifs_payments = 0;
 $totalNotifs = 0;
 $navItems = []; // Variable requise par adminSidebar() — toujours initialisée ici
 try {
     if (!isset($pdo)) $pdo = getDB();
     $nb_unread_support = (int)$pdo->query("SELECT COUNT(*) FROM support_messages WHERE sender='user' AND is_read=0")->fetchColumn();
+    $nb_support_convs = (int)$pdo->query("SELECT COUNT(DISTINCT sm.user_id) FROM support_messages sm JOIN users u ON u.id=sm.user_id WHERE sm.sender='user' AND sm.is_read=0")->fetchColumn();
     // Paiements non vus via la nouvelle table dédiée
     $nb_notifs_payments = 0;
     try {
@@ -216,7 +218,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .admin-chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-card);cursor:default}
 .chip-avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:11px;color:#fff;overflow:hidden;flex-shrink:0;position:relative}
 .chip-avatar img{width:100%;height:100%;object-fit:cover}
-.chip-avatar::after{content:'';position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid var(--bg-card)}
 .chip-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.2}
 .chip-role{font-size:10px;color:var(--text-3);margin-top:1px}
 .mobile-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border-card);color:var(--text-2);cursor:pointer;flex-shrink:0}
@@ -243,17 +244,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .modal-acts .btn-sm.danger:hover{background:#dc2626}
 
 /* ── STATS MINI ICONS ───────────────────────── */
-.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-.stat-mini{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
-.stat-mini-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.stat-mini-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* une seule couleur pour toutes les icônes de statistiques (21/12/2026, D-055 : palette sobre) */
-.stat-mini-icon,.stat-mini-icon.blue,.stat-mini-icon.green,.stat-mini-icon.orange{background:rgba(23,61,255,.1)}
-.stat-mini-icon svg{stroke:#173dff}
-[data-theme="dark"] .stat-mini-icon,[data-theme="dark"] .stat-mini-icon.blue,[data-theme="dark"] .stat-mini-icon.green,[data-theme="dark"] .stat-mini-icon.orange{background:rgba(23,61,255,.2)}
-[data-theme="dark"] .stat-mini-icon svg{stroke:#a5b4fc}
-.stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text);line-height:1}
-.stat-mini-label{font-size:11px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-top:3px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}/* une seule couleur pour toutes les icônes de statistiques (21/12/2026, D-055 : palette sobre) */
 
 /* ── NOTIFICATION BELL ───────────────────────── */
 .topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;cursor:pointer;flex-shrink:0}
@@ -261,7 +252,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* ── TOAST ───────────────────────────────────── */
-.toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--text);color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9999;transform:translateY(20px);opacity:0;transition:all .3s ease;max-width:340px}
+.toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--text);color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9999;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .3s ease;max-width:340px}
 .toast.show{transform:translateY(0);opacity:1}
 .toast.success{background:#0f9b6e}
 .toast.error{background:#c92335}
@@ -304,9 +295,9 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 // ── adminSidebar ──────────────────────────────────────────────
 function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvatar=null, $adminName='Admin', $adminEmail='', $adminId=0, $totalNotifs=0) {
-    global $nb_unread_support, $dynamicAppName;
+    global $nb_support_convs, $dynamicAppName;
     $isSuperAdmin = ! empty($GLOBALS['adminHasAllPerms']);
-    $nb_support = $nb_unread_support ?? 0;
+    $nb_support = $nb_support_convs ?? 0;
     $appName    = $dynamicAppName ?? APP_NAME;
     echo \App\Support\Ui\Theme::head();
     ?>
@@ -338,6 +329,23 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
 .sidebar .nav-item.danger{color:var(--phs-danger,#dc2626)}
 .sidebar .nav-item.danger:hover{background:rgba(220,38,38,.08);color:var(--phs-danger,#dc2626)}
 .sidebar-footer{background:var(--phs-bg,#f4f7fa);border-top:1px solid var(--phs-border,#dbdee2);padding:8px 8px 12px}
+.sidebar-footer{position:relative}
+.am-user{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:10px;background:none;color:var(--phs-text,#1f2430);font:inherit;text-align:left;cursor:pointer}
+.am-user:hover,.am-user[aria-expanded="true"]{background:var(--phs-hover,rgba(15,23,42,.05))}
+.am-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--phs-accent,#173dff);color:#fff;font-size:13px;font-weight:600}
+.am-avatar img{width:100%;height:100%;object-fit:cover}
+.am-mail{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.am-menu{position:absolute;left:8px;right:8px;bottom:calc(100% + 4px);max-height:calc(100vh - 90px);overflow-y:auto;padding:6px;border-radius:8px;background:var(--bg-card,#fff);border:1px solid var(--phs-border,#dbdee2);box-shadow:0 12px 32px rgba(15,23,42,.14);z-index:5}
+.am-menu[hidden],.am-sub[hidden]{display:none}
+.am-item{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--phs-text-2,#2b3040);font:inherit;font-size:13.5px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
+.am-item:hover,.am-item.active{background:var(--phs-hover,rgba(15,23,42,.05))}
+.am-item svg,.am-user svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.am-item .am-chev,.am-end{margin-left:auto}
+.am-item[aria-expanded="true"] .am-chev{transform:rotate(90deg)}
+.am-sub .am-item{padding-left:34px;cursor:default}
+.am-soon{opacity:.6}
+.am-sep{height:1px;margin:5px 2px;background:var(--phs-border,#dbdee2)}
+.am-danger{color:var(--phs-danger,#dc2626)}
 </style>
 
 <!-- LOGOUT MODAL -->
@@ -353,6 +361,7 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
         </div>
     </div>
 </div>
+<?php include resource_path('views/user/partials/popups-assets.php'); ?>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -361,17 +370,6 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
             <div class="logo-box"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
             <div><?= htmlspecialchars($appName) ?><span class="logo-tagline">Espace Administration</span><span class="logo-badge"><?= ! empty($isSuperAdmin) ? 'Super Admin' : 'Admin' ?></span></div>
         </a>
-    </div>
-    <div class="sidebar-user">
-        <div class="s-user-avatar">
-            <?php if($adminAvatar): ?><img src="<?= htmlspecialchars($adminAvatar) ?>" alt="" onerror="this.style.display='none'"><?php else: ?><?= htmlspecialchars($adminInitials) ?><?php endif; ?>
-        </div>
-        <div class="s-user-info">
-            <div class="s-user-name"><?= htmlspecialchars($adminName) ?></div>
-            <div class="s-user-email"><?= htmlspecialchars($adminEmail) ?></div>
-            <div class="admin-badge-pill"><?= ! empty($isSuperAdmin) ? 'Super-administrateur' : 'Administrateur' ?></div>
-        </div>
-        <div class="s-online" title="En ligne"></div>
     </div>
     <div class="sidebar-scroll">
         <nav class="sidebar-nav">
@@ -438,7 +436,7 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
                 <span class="nav-item-text">Templates</span>
             </a>
             <?php endif; ?>
-            <?php if(adminCan('diffusion') || adminCan('support') || adminCan('settings')): ?>
+            <?php if(adminCan('diffusion') || adminCan('support')): ?>
             <div class="nav-section-label" style="margin-top:8px">Système</div>
             <?php endif; ?>
             <?php if(adminCan('diffusion')): ?>
@@ -454,21 +452,48 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
                 <span class="nav-badge" id="sidebarSupportBadge" style="display:<?= $nb_support>0?'inline-block':'none' ?>"><?= $nb_support>99?'99+':$nb_support ?></span>
             </a>
             <?php endif; ?>
-            <?php if(adminCan('settings')): ?>
-            <a href="<?= BASE_PATH ?>/admin/settings" class="nav-item <?= $activePage==='settings'?'active':'' ?>">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-                <span class="nav-item-text">Paramètres</span>
-            </a>
-            <?php endif; ?>
         </nav>
     </div>
     <div class="sidebar-footer">
-        <button class="nav-item danger" onclick="openLogoutModal()" style="width:100%;text-align:left;">
-            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span class="nav-item-text">Déconnexion</span>
+        <?php $amEmail = (string) ($adminEmail !== '' ? $adminEmail : ($_SESSION['user_email'] ?? $adminName)); ?>
+        <div class="am-menu" id="amMenu" hidden>
+            <?php if(adminCan('settings')): ?>
+            <a class="am-item<?= $activePage==='settings'?' active':'' ?>" href="<?= BASE_PATH ?>/admin/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Paramètres</a>
+            <?php endif; ?>
+            <button type="button" class="am-item" data-am-sub="amTheme" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Thème<svg class="am-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            <div class="am-sub" id="amTheme" hidden><button type="button" class="am-item" role="menuitemradio" data-fly-theme="system">Système<span class="am-end ph-fly-check">✓</span></button><button type="button" class="am-item" role="menuitemradio" data-fly-theme="light">Clair<span class="am-end ph-fly-check">✓</span></button><button type="button" class="am-item" role="menuitemradio" data-fly-theme="dark">Sombre<span class="am-end ph-fly-check">✓</span></button></div>
+            <button type="button" class="am-item" data-am-sub="amLang" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20z"/></svg>Langue<svg class="am-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            <div class="am-sub" id="amLang" hidden>
+                <div class="am-item" aria-current="true">Français<span class="am-end">✓</span></div>
+                <div class="am-item am-soon">English<span class="am-end">Bientôt</span></div>
+            </div>
+            <?php if(adminCan('support')): ?>
+            <a class="am-item" href="<?= BASE_PATH ?>/admin/support"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Aide et support</a>
+            <?php endif; ?>
+            <div class="am-sep"></div>
+            <a class="am-item" href="#installer" data-ph-installer><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>Installer l'application</a>
+            <div class="am-sep"></div>
+            <button type="button" class="am-item am-danger" onclick="openLogoutModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button>
+        </div>
+        <button type="button" class="am-user" id="amBtn" aria-expanded="false" aria-controls="amMenu">
+            <span class="am-avatar"><?php if($adminAvatar): ?><img src="<?= htmlspecialchars($adminAvatar) ?>" alt="" onerror="this.remove()"><?php else: ?><?= htmlspecialchars($adminInitials) ?><?php endif; ?></span>
+            <span class="am-mail"><?= htmlspecialchars($amEmail) ?></span>
+            <svg class="am-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>
         </button>
     </div>
 </aside>
+<script>
+(function () {
+    var b = document.getElementById('amBtn'), m = document.getElementById('amMenu');
+    if (!b || !m) return;
+    function set(o) { m.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(m.hidden); });
+    document.addEventListener('click', function (e) { if (!m.contains(e.target) && !b.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    m.addEventListener('ph:choix', function () { set(false); });
+    document.addEventListener('DOMContentLoaded', function () { if (window.phFly) window.phFly(m, 'data-am-sub'); });
+})();
+</script>
 <?php }
 
 // ── adminTopbar ───────────────────────────────────────────────
@@ -485,7 +510,6 @@ function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adm
         </button>
         <div>
             <div class="topbar-title"><?= $pageTitle ?></div>
-            <div class="topbar-breadcrumb"><?= $breadcrumb ?></div>
         </div>
     </div>
     <div class="topbar-right">
@@ -499,15 +523,6 @@ function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adm
             <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
             <?php if($total > 0): ?><span class="notif-badge" id="adminNotifCount"><?= $total > 99 ? '99+' : $total ?></span><?php endif; ?>
         </a>
-        <div class="admin-chip">
-            <div class="chip-avatar">
-                <?php if($adminAvatar): ?><img src="<?= htmlspecialchars($adminAvatar) ?>" alt=""><?php else: ?><?= htmlspecialchars($adminInitials) ?><?php endif; ?>
-            </div>
-            <div>
-                <div class="chip-name"><?= htmlspecialchars($adminName) ?></div>
-                <div class="chip-role">Administrateur</div>
-            </div>
-        </div>
     </div>
 </header>
 <?php }
@@ -596,10 +611,12 @@ function closeLogoutModal(){document.getElementById('logoutModal').classList.rem
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLogoutModal()});
 
-// Notification + Support badge polling (toutes les 10 s, onglet visible)
+// Notification + Support badge polling (toutes les 2 s, onglet visible)
 function markNotifSeen(){}
 (function pollAdminNotifs(){
+    let enCours=false; // jamais deux requêtes en même temps
     async function check(){
+        if(enCours)return; enCours=true;
         try{
             const r=await fetch(BASE_PATH+'/api/admin/notifications/count',{cache:'no-store'});
             if(!r.ok)return;
@@ -620,10 +637,11 @@ function markNotifSeen(){}
                 else{sb.style.display='none';}
             }
         }catch(e){}
+        finally{enCours=false;}
     }
     check();
-    // 10 s quand l'onglet est visible (et tout de suite au retour) : 1 requête par seconde chargeait le serveur pour rien.
-    setInterval(function(){ if(!document.hidden) check(); },10000);
+    // 2 s quand l'onglet est visible (et tout de suite au retour).
+    setInterval(function(){ if(!document.hidden) check(); },2000);
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
 })();
 

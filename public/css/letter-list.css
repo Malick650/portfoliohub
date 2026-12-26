@@ -16,8 +16,8 @@
  */
 
 /* ═══════════════ 1. PAGE GRISE ═══════════════ */
-body.lt-list-page { --bg: #f3f2ef; background: #f3f2ef; }
-body.lt-list-page .topbar { background: rgba(243, 242, 239, .94); border-bottom-color: rgba(26, 26, 46, .08); }
+body.lt-list-page { --bg: #F4F3FF; background: #F4F3FF; }
+body.lt-list-page .topbar { background: rgba(244, 243, 255, .94); border-bottom-color: rgba(23, 61, 255, .1); }
 .lt-content { flex: 1; width: 100%; min-width: 0; padding: 24px 32px 56px; }
 @media (max-width: 1024px) { .lt-content { padding: 18px 16px 36px; } }
 @media (max-width: 600px) { .lt-content { padding: 14px 12px 28px; } }
@@ -109,3 +109,6 @@ html[data-theme="dark"] .ll .ll-open { border-color: rgba(255, 255, 255, .12); }
 
 /* Pas d'animation si « réduire les animations » */
 @media (prefers-reduced-motion: reduce) { .ll .cvl-new { transition: none !important; } }
+
+/* Téléphone : les boutons des fenêtres passent à la ligne au lieu de se serrer */
+@media (max-width: 640px) { .ll-dlg-foot { flex-wrap: wrap; } .ll-dlg-foot .phb { flex: 1 1 130px; min-width: 0; min-height: 44px; } }

@@ -35,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Pays du compte : détecté à chaque connexion (donc dès l'inscription) tant qu'il est vide.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\PaysInscription::remplir($e->user));
+
         // Clé OpenRouter : celle saisie dans l'administration (page « API », table api_keys) passe avant celle du .env.
         try {
             $row = \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->first();
@@ -83,9 +86,31 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinutes(15, 5)->by('email:' . strtolower((string) $r->input('email'))),
         ]);
         RateLimiter::for('register', fn (Request $r) => Limit::perHour(6)->by($r->ip()));
-        RateLimiter::for('otp', fn (Request $r) => Limit::perMinutes(15, 10)->by($r->ip() . '|' . $r->session()->getId()));
-        RateLimiter::for('forgot', fn (Request $r) => Limit::perHour(6)->by($r->ip()));
+        // Codes à usage unique (D-063) : en plus de la limite par adresse + session, une limite PAR ADRESSE E-MAIL CIBLÉE. Les essais comptés dans la
+        // seule session ne protègent pas : un robot repart d'une session neuve. L'e-mail vient de la session (inscription ou réinitialisation en cours).
+        RateLimiter::for('otp', function (Request $r) {
+            $limites = [Limit::perMinutes(15, 10)->by($r->ip() . '|' . $r->session()->getId())];
+            $cible = strtolower(trim((string) ($r->session()->get('pending_reset.email') ?? $r->session()->get('pending_register.email') ?? '')));
+            if ($cible !== '') {
+                $limites[] = Limit::perMinutes(30, 10)->by('otp-email:' . $cible);
+            }
+
+            return $limites;
+        });
+        // Demandes de code : par adresse IP ET par adresse e-mail visée (chaque demande renouvelle le code et envoie un e-mail à la personne visée : D-063).
+        // Sans e-mail dans la requête (renvoi du code d'inscription), seule la limite par adresse IP s'applique.
+        RateLimiter::for('forgot', function (Request $r) {
+            $limites = [Limit::perHour(6)->by('ip:' . $r->ip())];
+            $cible = strtolower(trim((string) $r->input('email')));
+            if ($cible !== '') {
+                $limites[] = Limit::perHour(5)->by('email:' . $cible);
+            }
+
+            return $limites;
+        });
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
+        // Vérifications « en direct » toutes les 2 s (notifications et support de l'administration), plusieurs onglets possibles.
+        RateLimiter::for('direct', fn (Request $r) => Limit::perMinute(300)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('uploads', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('payments', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?: $r->ip()));
         // D-059 : le suivi d'un paiement vérifie toutes les 3 à 15 s (et au retour sur l'onglet) ; lecture Moneroo limitée côté serveur.

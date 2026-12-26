@@ -44,7 +44,7 @@ trait BuildsShell
             'dynamicAppName' => Setting::platformName(),
             'publicBaseUrl' => url('/'),
             'mediaBaseUrl' => '/',
-            'nb_notifs_unread' => PortfolioNotification::where(['user_id' => $user->id, 'is_read' => 0])->count(),
+            'nb_notifs_unread' => PortfolioNotification::where(['user_id' => $user->id, 'is_read' => 0])->count() + \App\Support\Paiement\PaiementNotifs::nonLues((int) $user->id),
             'nb_support_unread' => SupportMessage::where(['user_id' => $user->id, 'sender' => 'admin', 'is_read' => 0])->count(),
         ];
     }

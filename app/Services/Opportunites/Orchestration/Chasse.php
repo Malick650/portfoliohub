@@ -40,6 +40,7 @@ final class Chasse
             }
             // 2. terminée il y a moins de cache_heures ET elle a trouvé quelque chose (correction 3 : un résultat vide ne bloque pas 12 h)
             $recente = DB::table('chasses')->where('cle', $cle)->where('statut', 'terminee')->where('offres_trouvees', '>', 0)
+                ->where(fn ($q) => $q->whereNull('motif_fin')->orWhere('motif_fin', '<>', 'compte'))   // coupée par la limite d'un compte : incomplète
                 ->where('fin_le', '>=', now()->subHours(max(1, Reglages::entier('cache_heures'))))->orderByDesc('id')->first(['id', 'ulid', 'statut']);
             if ($recente) {
                 return ['id' => (int) $recente->id, 'ulid' => (string) $recente->ulid, 'statut' => 'terminee', 'reprise' => true];
@@ -118,7 +119,7 @@ final class Chasse
             'palier' => (int) $ch->palier,
             'canaux_en_cours' => array_values(array_map(fn ($k) => Chercheurs::libelle((string) $k), (array) ($canaux['en_cours'] ?? []))),
             // un canal n'est « fouillé » que si la chasse a vraiment pu chercher (pas quand le budget du jour était déjà épuisé)
-            'canaux_fouilles' => $ch->motif_fin === 'budget' && (int) $ch->appels_serp === 0 ? []
+            'canaux_fouilles' => in_array($ch->motif_fin, ['budget', 'compte'], true) && (int) $ch->appels_serp === 0 ? []
                 : array_values(array_map(fn ($k) => Chercheurs::libelle((string) $k), (array) ($canaux['finis'] ?? []))),
             'offres_trouvees' => (int) $ch->offres_trouvees,
             'offres_nouvelles' => (int) $ch->offres_nouvelles,
@@ -133,7 +134,7 @@ final class Chasse
         // un budget épuisé pendant la chasse reste le motif affiché (« je reprends demain »), même si la chasse finit normalement
         $avant = (string) DB::table('chasses')->where('id', $id)->value('motif_fin');
         $fait = DB::table('chasses')->where('id', $id)->whereIn('statut', ['attente', 'en_cours'])
-            ->update(['statut' => 'terminee', 'motif_fin' => $avant === 'budget' && $motif === 'fini' ? 'budget' : $motif, 'fin_le' => now(), 'updated_at' => now()]);
+            ->update(['statut' => 'terminee', 'motif_fin' => $avant === 'compte' || ($avant === 'budget' && $motif === 'fini') ? $avant : $motif, 'fin_le' => now(), 'updated_at' => now()]);
         if ($fait === 1) {
             Apprentissage::apresChasse($id);
             // § 12.1 : les offres nouvelles de la chasse alertent les profils qui correspondent (tâche à part, sans appel externe)

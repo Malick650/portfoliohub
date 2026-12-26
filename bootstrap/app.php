@@ -48,6 +48,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Trop de requêtes : message en français, jamais « Too Many Attempts. ».
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, \Illuminate\Http\Request $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.'], 429, $e->getHeaders());
+            }
+        });
         // Aucune trace technique n'est jamais montrée au visiteur (APP_DEBUG=false en production).
         // Jeton CSRF expiré (page restée ouverte, session perdue) : plus de page d'erreur « 419 ».
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {

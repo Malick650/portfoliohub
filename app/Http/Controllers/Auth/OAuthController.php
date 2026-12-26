@@ -76,6 +76,11 @@ class OAuthController extends Controller
         $nom = ucfirst($provider);
         $retour = is_array($ctx) && ! empty($ctx['inscription']) ? 'register' : 'login';
 
+        foreach (['state', 'code', 'error'] as $k) {
+            if ($request->query->has($k) && ! is_string($request->query($k))) {
+                return redirect()->route($retour)->withErrors(['email' => "Connexion $nom expirée ou invalide : recommencez."]);
+            }
+        }
         if ($request->query('error')) {
             // access_denied : la personne a fermé la fenêtre ou refusé (documentation Google et Facebook).
             return redirect()->route($retour)->withErrors(['email' => "Connexion $nom annulée : rien n'a été créé ni modifié."]);
@@ -110,6 +115,15 @@ class OAuthController extends Controller
         if ($existant && $provider !== 'google') {
             // Facebook ne garantit pas que l'e-mail a été vérifié : pas de rattachement, même confirmé (prise de contrôle impossible).
             return redirect()->route('login')->withErrors(['email' => 'Un compte existe déjà avec l\'e-mail ' . $profil['email'] . ' : connectez-vous avec votre mot de passe (ou avec Google).']);
+        }
+
+        if ($existant && ($existant->email_verified_at === null || $existant->isAdmin())) {
+            // Pas de rattachement automatique (audit du 20/12/2026) :
+            //  - e-mail du compte jamais vérifié : quelqu'un a pu créer ce compte avec l'adresse d'un autre et garder son mot de passe ;
+            //  - compte administrateur : connexion par mot de passe uniquement.
+            return redirect()->route('login')->withErrors(['email' => $existant->isAdmin()
+                ? 'Ce compte se connecte uniquement avec son mot de passe.'
+                : 'Un compte existe déjà avec cet e-mail : connectez-vous avec votre mot de passe (ou « Mot de passe oublié » pour le confirmer), puis Google pourra y être relié.']);
         }
 
         $request->session()->put('oauth_attente', $profil + [
@@ -153,7 +167,8 @@ class OAuthController extends Controller
 
         if ($p['lier']) {
             $user = User::find($p['lier']);
-            if (! $user || strtolower((string) $user->email) !== $p['email'] || ($user->$col && $user->$col !== $p['id'])) {
+            if (! $user || strtolower((string) $user->email) !== $p['email'] || ($user->$col && $user->$col !== $p['id'])
+                || $user->email_verified_at === null || $user->isAdmin() || $p['provider'] !== 'google') {
                 $request->session()->forget('oauth_attente');
 
                 return redirect()->route('login')->withErrors(['email' => 'Rattachement impossible : connectez-vous avec votre mot de passe.']);
@@ -186,7 +201,8 @@ class OAuthController extends Controller
             $col => $p['id'],
             'avatar_url' => $p['photo'] ?: null,
             'plan' => Abonnement::orderBy('prix')->value('id') ?? 0,
-            'email_verified_at' => now(),
+            // Google garantit l'e-mail (email_verified) ; Facebook non : l'adresse sera confirmée par « Mot de passe oublié » (code par e-mail).
+            'email_verified_at' => $p['provider'] === 'google' ? now() : null,
         ]);
         $user->role = User::ROLE_USER;
         $user->is_active = true;
@@ -282,7 +298,7 @@ class OAuthController extends Controller
             return redirect('/utilisateur/paiement/' . $plan)->with('status', $message);
         }
 
-        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('dashboard'))->with('status', $message);
+        return redirect(\App\Support\RedirectionApresConnexion::pour($request, $user))->with('status', $message);
     }
 
     private function attente(Request $request): ?array

@@ -122,9 +122,6 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 @keyframes payspin{to{transform:rotate(360deg)}}
 .pay-wait-title{font-family:var(--font-display);font-size:1.02rem;font-weight:600;color:var(--text)}
 .pay-wait-sub{font-size:.85rem;color:var(--text-3, var(--text-2));max-width:380px;line-height:1.5}
-.pay-wait-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.pay-wait-actions .btn-sm{padding:9px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2)}
-.pay-wait-actions .btn-sm.primary{background:var(--accent,#173dff);border-color:transparent;color:#fff}
 .pay-wait-fallback{font-size:.8rem;color:var(--text-3, var(--text-2));margin-top:4px}
 .pay-wait-fallback a{color:var(--accent,#173dff);font-weight:600}
 /* MODAL RÉSULTAT */
@@ -180,11 +177,17 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 
 
 
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:10px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+html body .main{padding-top:92px}
+@media(max-width:1024px){.topbar{left:0}}
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-checkout.js?v=<?= (int) @filemtime(public_path('js/ph-checkout.js')) ?>" defer></script>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-paiement.css?v=<?= (int) @filemtime(public_path('css/ph-paiement.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-facture.js?v=<?= (int) @filemtime(public_path('js/ph-facture.js')) ?>"></script>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-paiement.js?v=<?= (int) @filemtime(public_path('js/ph-paiement.js')) ?>"></script>
+<style>html body .main > .content{width:100%;padding:0}@media(max-width:640px){html body .main{padding-left:14px;padding-right:14px}}</style>
 </head>
 <body>
 
@@ -195,9 +198,15 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 </script>
 
 
-<header class="topbar-mobile">
-  <span class="topbar-mobile-title"><?= htmlspecialchars(APP_NAME) ?></span>
-  <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications" style="width:40px;height:40px;border-radius:11px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:var(--text-2);position:relative;text-decoration:none;">
+<header class="topbar">
+  <div class="topbar-left">
+    <div>
+      <div class="topbar-title">Publier mon CV</div>
+      <div class="topbar-breadcrumb">Accueil &rsaquo; CV &rsaquo; Publication</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications" style="width:40px;height:40px;border-radius:11px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:var(--text-2);position:relative;text-decoration:none;">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
       <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
       <path d="M13.73 21a2 2 0 01-3.46 0"/>
@@ -208,24 +217,26 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       <span id="notifBadge" style="display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:999px;padding:0 4px;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none;">0</span>
     <?php endif; ?>
   </a>
+  </div>
 </header>
 
 <?php include resource_path('views/user/partials/sidebar.php'); ?>
 
 <main class="main">
 
-<?php if ($alreadyPaid): ?>
+<?php /* Retour de paiement : toujours la page complète (fenêtre « réussi » + reçu), même si le paiement est déjà appliqué. */ ?>
+<?php if ($alreadyPaid && ! ($paymentReturn && $transactionRef)): ?>
 <!-- ═══ RIEN À PAYER ═══ -->
 <div class="pay-card">
   <div class="pay-card-header">
     <div class="pay-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-    <div class="pay-title"><?= $isOwnerCv ? 'CV déjà publié !' : 'Rien à payer pour le moment' ?></div>
+    <div class="pay-title"><?= $isOwnerCv ? 'CV déjà enregistré !' : 'Rien à payer pour le moment' ?></div>
     <div class="pay-sub"><?= htmlspecialchars($cvNom) ?></div>
   </div>
   <div class="pay-card-body">
     <div class="status-box">
       <div class="status-icon success"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-      <div class="status-title"><?= $isOwnerCv ? 'Déjà publié' : 'Limite non atteinte' ?></div>
+      <div class="status-title"><?= $isOwnerCv ? 'Déjà enregistré' : 'Limite non atteinte' ?></div>
       <div class="status-msg"><?= $isOwnerCv
         ? 'Votre CV est en ligne. Vous pouvez le modifier ou le consulter à tout moment.'
         : "Vous n'avez pas encore atteint votre limite de modifications sur ce CV partagé. Vous pouvez continuer à le modifier normalement." ?></div>
@@ -240,136 +251,55 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   </div>
 </div>
 
-<?php elseif ($paymentReturn && $transactionRef): ?>
-<!-- ═══ RETOUR PAIEMENT ═══ -->
-<div class="pay-card" id="returnCard">
-  <div class="pay-card-header">
-    <div class="pay-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
-    <div class="pay-title">Vérification du paiement…</div>
-    <div class="pay-sub">Merci de patienter quelques instants</div>
-  </div>
-  <div class="pay-card-body">
-    <div class="status-box" id="returnStatus">
-      <div class="status-icon pending"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-      <div class="status-title">Vérification en cours…</div>
-      <div class="status-msg">Nous contactons notre partenaire de paiement.</div>
-    </div>
-  </div>
-</div>
-<script>
-(async function verifyOnLoad() {
-  const ref    = '<?= htmlspecialchars($transactionRef) ?>';
-  const cvId   = <?= $cvId ?>;
-  const cvSlug = '<?= htmlspecialchars($slug) ?>';
-  const box    = document.getElementById('returnStatus');
-  // Clean URL
-  history.replaceState(null, '', '<?= BASE_PATH ?>/utilisateur/payer_cv/<?= htmlspecialchars($slug) ?>');
-  let attempts = 0; const maxAttempts = 60;   // ≈ 4 min : le paiement peut attendre la validation sur le téléphone
-
-  async function check() {
-    attempts++;
-    try {
-      const res  = await fetch('<?= BASE_PATH ?>/api/utilisateur/payer_cv/verify', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ transaction_ref: ref, cv_id: cvId, cv_slug: cvSlug })
-      });
-      const data = await res.json();
-
-      if (!data.success) { showErr(data.message || 'Erreur de vérification'); return; }
-
-      if (data.payment_status === 'success') {
-        box.innerHTML = `<div class="status-icon success"><svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:#06d6a0;fill:none;stroke-width:2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-          <div class="status-title">Paiement confirmé !</div>
-          <div class="status-msg">Votre CV est maintenant publié. Retour à votre page…</div>`;
-        // D-059 : retour à la page d'où le paiement a été lancé (adresse interne validée par le serveur), sinon le CV.
-        const cible = (typeof data.retour_url === 'string' && /^\/(?!\/)/.test(data.retour_url)) ? data.retour_url : '<?= BASE_PATH ?>/cv/<?= addslashes($slug) ?>';
-        setTimeout(() => { window.location.href = cible; }, 2000);
-      } else if (data.payment_status === 'pending' && attempts < maxAttempts) {
-        setTimeout(check, 3000);
-      } else if (data.payment_status === 'failed') {
-        showErr(data.message || 'Paiement échoué ou annulé.');
-      } else {
-        if (attempts < maxAttempts) setTimeout(check, 4000);
-        else showErr('Impossible de confirmer votre paiement. Contactez le support.');
-      }
-    } catch(e) {
-      if (attempts < maxAttempts) setTimeout(check, 4000);
-      else showErr('Erreur réseau. Veuillez réessayer.');
-    }
-  }
-
-  function showErr(msg) {
-    box.innerHTML = `<div class="status-icon error"><svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:#ef233c;fill:none;stroke-width:2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
-      <div class="status-title">Paiement non confirmé</div>
-      <div class="status-msg">${msg}</div>
-      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= htmlspecialchars($slug) ?>" class="btn-solid primary" style="margin:0 auto">Réessayer</a>`;
-  }
-
-  setTimeout(check, 1500);
-})();
-</script>
-
 <?php else: ?>
 <!-- ═══ FORMULAIRE DE PAIEMENT ═══ -->
-<div class="pay-card">
-  <div class="pay-card-header">
-    <div class="pay-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
-    <div class="pay-title">Publier mon CV</div>
-    <div class="pay-sub"><?= htmlspecialchars($cvNom) ?> — <?= htmlspecialchars($cvTitre) ?></div>
-  </div>
-  <div class="pay-card-body">
-    <!-- Informations utilisateur -->
-    <div style="background:rgba(23,61,255,.05);border:1.5px solid rgba(23,61,255,.12);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
-      <div style="font-size:.78rem;font-weight:600;color:var(--text-3);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-        <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--primary);fill:none;stroke-width:2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Informations du payeur
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;">
-        <div>
-          <div style="font-size:.68rem;font-weight:600;color:var(--text-3);margin-bottom:2px;">Prénom</div>
-          <div style="font-size:.88rem;font-weight:600;color:var(--text);"><?= !empty($firstName) ? htmlspecialchars($firstName) : '<em style="color:var(--text-3);font-weight:400;">Non renseigné</em>' ?></div>
+<div class="content">
+    <div class="page-inner">
+        <div class="recap">
+            <div class="recap-head">
+                <div>
+                    <div class="recap-kicker">Publication du CV</div>
+                    <div class="recap-nom"><?= htmlspecialchars($cvNom) ?></div>
+                    <?php if (!empty($cvTitre)): ?><div class="recap-sous"><?= htmlspecialchars($cvTitre) ?></div><?php endif; ?>
+                    <div class="recap-sous">Paiement unique, CV enregistré définitivement</div>
+                </div>
+            </div>
+            <div class="recap-total">
+                <span>Total à payer</span>
+                <strong><?= number_format($prixCv, 0, ',', ' ') ?> <?= htmlspecialchars($devise) ?></strong>
+            </div>
         </div>
-        <div>
-          <div style="font-size:.68rem;font-weight:600;color:var(--text-3);margin-bottom:2px;">Nom</div>
-          <div style="font-size:.88rem;font-weight:600;color:var(--text);"><?= !empty($lastName) ? htmlspecialchars($lastName) : '<em style="color:var(--text-3);font-weight:400;">Non renseigné</em>' ?></div>
+
+        <div class="user-info-card">
+            <div class="user-info-title">Informations de facturation</div>
+            <div class="user-info-grid">
+                    <div class="user-info-item">
+                        <span class="user-info-label">Prénom</span>
+                        <span class="user-info-value"><?= !empty($firstName) ? htmlspecialchars($firstName) : 'Non renseigné' ?></span>
+                    </div>
+                    <div class="user-info-item">
+                        <span class="user-info-label">Nom</span>
+                        <span class="user-info-value"><?= !empty($lastName) ? htmlspecialchars($lastName) : 'Non renseigné' ?></span>
+                    </div>
+                    <div class="user-info-item">
+                        <span class="user-info-label">Adresse e-mail</span>
+                        <span class="user-info-value"><?= !empty($email) ? htmlspecialchars($email) : 'Non renseigné' ?></span>
+                    </div>
+            </div>
         </div>
-        <div style="grid-column:1/-1;">
-          <div style="font-size:.68rem;font-weight:600;color:var(--text-3);margin-bottom:2px;">Adresse e-mail</div>
-          <div style="font-size:.88rem;font-weight:600;color:var(--text);"><?= !empty($email) ? htmlspecialchars($email) : '<em style="color:var(--text-3);font-weight:400;">Non renseigné</em>' ?></div>
+
+        <div class="pay-box">
+            <?php if (!$activeMoyen): ?>
+            <div class="no-pay-alert">Aucun moyen de paiement actif. Contactez l'administrateur.</div>
+            <?php endif; ?>
+            <button class="btn-pay" id="btnPay" onclick="initPayment()" <?= !$activeMoyen ? 'disabled' : '' ?>>
+                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Payer mon CV
+            </button>
+            <div class="secure-note">Paiement sécurisé</div>
+            <a href="<?= BASE_PATH ?>/utilisateur/cv/<?= $cvId ?>/edit" class="btn-back">← Retour à l'édition du CV</a>
         </div>
-      </div>
     </div>
-
-    <div class="pay-detail">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      <div class="pay-detail-text">
-        <div class="label">CV à publier</div>
-        <div class="value"><?= htmlspecialchars($cvNom) ?></div>
-      </div>
-    </div>
-
-
-    <div class="price-big">
-      <div class="price-amount"><?= number_format($prixCv, 0, ',', ' ') ?></div>
-      <div class="price-devise"><?= htmlspecialchars($devise) ?></div>
-      <div class="price-desc">Paiement unique — CV publié définitivement</div>
-    </div>
-
-    <?php if(!$activeMoyen): ?>
-    <div style="text-align:center;color:#ef4444;font-size:.85rem;font-weight:600;padding:12px;background:rgba(239,35,60,.06);border-radius:10px;margin-bottom:16px">
-      Aucun moyen de paiement actif. Contactez l'administrateur.
-    </div>
-    <?php endif; ?>
-
-    <button class="btn-pay" id="btnPay" onclick="initPayment()" <?= !$activeMoyen ? 'disabled' : '' ?>>
-      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-      Payer et publier mon CV
-    </button>
-
-    <a href="<?= BASE_PATH ?>/utilisateur/cv/<?= $cvId ?>/edit" class="btn-back">
-      ← Retour à l'édition du CV
-    </a>
-  </div>
 </div>
 
 <!-- ── MODAL IFRAME PAIEMENT ── -->
@@ -377,19 +307,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
   <div class="modal-frame">
     <div class="modal-frame-header">
       <div class="modal-frame-title">
-        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-        Paiement sécurisé — Publication CV
+                Paiement sécurisé
       </div>
-      <button class="modal-frame-close" onclick="closePayModal()" title="Fermer et vérifier le statut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <button class="modal-frame-close" onclick="closePayModal()" title="Fermer et annuler le paiement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div class="pay-wait" id="payWait">
       <div class="pay-wait-spinner"></div>
       <div class="pay-wait-title">Fenêtre de paiement ouverte</div>
       <div class="pay-wait-sub">Terminez votre paiement (carte bancaire, Mobile Money…) dans la nouvelle fenêtre. Cette page se met à jour automatiquement dès la confirmation.</div>
-      <div class="pay-wait-actions">
-        <button type="button" class="btn-sm" onclick="reopenPaymentWindow()">Rouvrir la fenêtre</button>
-        <button type="button" class="btn-sm primary" onclick="manualCheckPayment()">J'ai terminé mon paiement</button>
-      </div>
       <div class="pay-wait-fallback" id="payWaitFallback" style="display:none"></div>
     </div>
   </div>
@@ -416,8 +341,8 @@ let popupWatchTimer  = null;
 /* ── Parcours de paiement commun (D-059) : public/js/ph-paiement.js ──────────
    Lancer ou REPRENDRE le même paiement, fenêtre ouverte dès le clic, croix ≠ échec (paiement conservé, « Reprendre »),
    suivi en direct par le serveur (qui interroge Moneroo), retour à la page d'origine après la confirmation. */
-let retourApresPaiement = null;
 const PAY = PHPaiement.creer({
+    resultat: () => ({ titre: 'CV enregistré !', texte: 'Votre CV est maintenant accessible publiquement.' }),
     base: BASE,
     initUrl: '/api/utilisateur/payer_cv/init',
     verifyUrl: '/api/utilisateur/payer_cv/verify',
@@ -429,56 +354,32 @@ const PAY = PHPaiement.creer({
         if (actif) { b.disabled = true; b.innerHTML = '<span class="spin"></span> Préparation du paiement…'; }
         else { resetPayBtn(); }
     },
-    succes: d => { retourApresPaiement = d.retour_url || null; showResultSuccess(); },
+    succes: () => showResultSuccess(),
     echec: msg => showResultError(msg),
     attente: () => showResultPending(),
 });
-function reopenPaymentWindow() { PAY.reprendre(); }
-function manualCheckPayment() { PAY.verifierMaintenant(true); }
 function closePayModal() { if (document.getElementById('payModal').classList.contains('open')) PAY.masquer(); }
-function handleBgClick(e) { if (e.target === document.getElementById('payModal')) closePayModal(); }
-function afficherRetour() {
-    if (retourApresPaiement) PHPaiement.proposerRetour(document.getElementById('resultBox'), retourApresPaiement, BASE, 5);
-}
-
+function handleBgClick(e) { /* un clic à côté n'annule pas le paiement : seule la croix le fait */ }
 function initPayment() { PAY.lancer(); }
 
 function resetPayBtn() {
   const btn = document.getElementById('btnPay');
   if (!btn) return;
   btn.disabled = false;
-  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer et publier mon CV';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer mon CV';
 }
 
 /* ── Succès ── */
 function showResultSuccess() {
-  const cvPublicUrl = window.location.origin + BASE + '/cv/' + encodeURIComponent(CV_SLUG) + '?print=1';
-  const cvViewUrl   = window.location.origin + BASE + '/cv/' + encodeURIComponent(CV_SLUG);
   document.getElementById('resultBox').innerHTML = `
     <div class="result-icon-wrap success">
       <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
     </div>
-    <div class="result-title">CV publié !</div>
-    <p class="result-text">Votre CV est maintenant accessible publiquement.<br>Cliquez ci-dessous pour l'imprimer en PDF ou le partager.</p>
-    <div class="result-link-box">
-      <span class="result-link-url">${cvViewUrl}</span>
-      <button class="btn-copy" onclick="copyLink('${cvViewUrl}',this)">Copier</button>
-    </div>
+    <div class="result-title">CV enregistré !</div>
+    <p class="result-text">Votre CV est maintenant accessible publiquement.</p>
     <div class="result-actions">
-      <a href="${cvPublicUrl}" class="btn-res success-btn">
-        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        Imprimer / PDF
-      </a>
-      <a href="${cvViewUrl}" target="_blank" rel="noopener" class="btn-res primary">
-        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        Voir mon CV
-      </a>
-      <a href="${BASE}/utilisateur/cv" class="btn-res secondary">
-        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        Mes CV
-      </a>
+      <button type="button" onclick="closeResultModal()" class="btn-res secondary">Fermer</button>
     </div>`;
-  afficherRetour();
   document.getElementById('resultModal').classList.add('open');
 }
 
@@ -531,7 +432,8 @@ async function retryVerify() {
             <p style="margin-top:16px;color:var(--text-3);font-size:.88rem">Vérification en cours…</p>
         </div>`;
     const s = await PAY.verifierMaintenant(true);   // réussi / échoué : affiché par le parcours commun
-    if (s !== 'success' && s !== 'failed') showResultPending();
+    if (s === 'cancelled') closeResultModal();
+    else if (s !== 'success' && s !== 'failed') showResultPending();
 }
 function closeResultModal() {
   document.getElementById('resultModal').classList.remove('open');
@@ -545,6 +447,13 @@ function copyLink(url, btn) {
     setTimeout(() => { btn.textContent = 'Copier'; }, 2000);
   });
 }
+
+/* ── Retour depuis Moneroo (téléphone, ou fenêtre sans page de départ) : vérification serveur ── */
+document.addEventListener('DOMContentLoaded', () => {
+<?php if ($paymentReturn && $transactionRef): ?>
+  PAY.retourMoneroo(<?= json_encode((string) $transactionRef) ?>, BASE + '/utilisateur/payer_cv/' + encodeURIComponent(CV_SLUG));
+<?php endif; ?>
+});
 
 /* ── Clavier ── */
 document.addEventListener('keydown', e => {

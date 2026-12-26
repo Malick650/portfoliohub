@@ -6,8 +6,8 @@
  *
  * Trois situations (comme avant, seul l'affichage change) :
  *   • published       le CV est en ligne            → « CV publié ! » + [Voir mon CV en ligne]
- *   • templateChanged l'abonnement est gratuit et le modèle a changé → « Modèle changé — Paiement requis » + [Payer pour republier mon CV]
- *   • sinon           enregistré, pas encore publié → « CV enregistré ! » + [Payer pour publier mon CV]
+ *   • templateChanged l'abonnement est gratuit et le modèle a changé → « Modèle changé — Paiement requis » + [Payer mon CV]
+ *   • sinon           enregistré, pas encore publié → « CV enregistré ! » + [Payer mon CV]
  *
  * API (Studio.savedialog)
  *   show({ url, payUrl, published, templateChanged, printUrl })   url = adresse publique du CV, payUrl = page de paiement,
@@ -61,6 +61,8 @@ PHCvStudio.define('savedialog', function (Studio) {
   function printInPage(u) {
     u = safeUrl(u);
     if (!u) { return; }
+    // Téléphone : l'impression d'un cadre caché y est mal gérée (mise en page de l'éditeur imprimée) — on ouvre la page du CV.
+    if (window.matchMedia && window.matchMedia('(max-width:1024px) and (pointer:coarse)').matches) { window.location.href = u; return; }
     var old = document.getElementById('cvPrintFrame');
     if (old) { old.remove(); }
     var f = U.el('iframe', { id: 'cvPrintFrame', title: 'Impression du CV', 'aria-hidden': 'true', tabindex: '-1',
@@ -82,11 +84,11 @@ PHCvStudio.define('savedialog', function (Studio) {
     } else if (opts.templateChanged) {
       state = 'warn'; title = 'Modèle changé — Paiement requis';
       text = 'Votre CV a été mis à jour avec le nouveau modèle. Un nouveau paiement est nécessaire pour republier votre CV.';
-      primary = { label: 'Payer pour republier mon CV', icon: ICON.card, href: payUrl };
+      primary = { label: 'Payer mon CV', icon: ICON.card, href: payUrl };
     } else {
       state = 'ok'; title = 'CV enregistré !';
       text = 'Votre CV a été sauvegardé. Procédez au paiement pour le publier.';
-      primary = { label: 'Payer pour publier mon CV', icon: ICON.card, href: payUrl };
+      primary = { label: 'Payer mon CV', icon: ICON.card, href: payUrl };
     }
 
     var dl = !!(opts.printUrl && safeUrl(opts.printUrl));            // fenêtre du bouton « Télécharger »
@@ -122,7 +124,7 @@ PHCvStudio.define('savedialog', function (Studio) {
     }
 
     /* Boutons : [Fermer et continuer à éditer]  [action principale] */
-    var close = U.el('button', { type: 'button', class: 'cvai-btn' }, [U.el('span', { text: 'Fermer et continuer à éditer' })]);
+    var close = U.el('button', { type: 'button', class: 'cvai-btn' }, [U.el('span', { text: 'Non, merci, continuer à éditer' })]);
     close.addEventListener('click', d.close);
     d.actions.appendChild(close);
 

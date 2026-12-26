@@ -17,8 +17,10 @@ class SecurityHeaders
         // animations (unpkg, LottieFiles), PDF (cdnjs), polices Google, vidéos intégrées (YouTube, Vimeo, TikTok, Dailymotion, Facebook, Instagram, Drive).
         $csp = implode('; ', [
             "default-src 'self'",
+            // accounts.google.com et connect.facebook.net retirés (D-063) : la connexion Google / Facebook est une redirection côté serveur, aucun de leurs scripts n'est chargé,
+            // et ces deux domaines hébergent des points d'entrée connus pour contourner une politique de scripts.
             // 'unsafe-inline' reste nécessaire tant que les modèles de portfolio/CV contiennent du JS/CSS inline.
-            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.lordicon.com https://accounts.google.com https://connect.facebook.net",
+            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.lordicon.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https:",
@@ -40,7 +42,7 @@ class SecurityHeaders
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
-            'Permissions-Policy' => 'camera=(self), microphone=(), geolocation=(), payment=()',
+            'Permissions-Policy' => 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()',
             'Cross-Origin-Opener-Policy' => 'same-origin-allow-popups',
             'X-Permitted-Cross-Domain-Policies' => 'none',
         ];

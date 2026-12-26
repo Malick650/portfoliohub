@@ -77,7 +77,7 @@ $letterTexts = array_map(static fn (string $c) => LetterContent::texts($c), arra
 // middleware InjectLiveScript en production, le moteur PH_LIVE et la couche ph-react. Sert à vérifier la page telle que l'utilisateur la reçoit.
 if (($argv[2] ?? '') === 'real') {
     defined('APP_NAME') or define('APP_NAME', 'PortfolioHub');
-    app()->instance('session', new \Illuminate\Session\Store('t', new \Illuminate\Session\ArraySessionHandler(10)));
+    config(['session.driver' => 'array']);
     $html = view('user.lettre-editor', compact('letter', 'previewHtml', 'readOnly', 'letterAccess', 'cvChoices', 'letterTemplates', 'letterFonts', 'letterAccents', 'letterLangs', 'signatureFonts', 'letterTexts', 'maxBody', 'maxAnnonce'))->render();
     $live = (string) file_get_contents($root . '/app/Support/Legacy/ph_live.js');
     $snippet = '<script>window.__PH_AUTH=1;</script><script>' . $live . '</script><script src="/js/ph-react.js" defer></script>';

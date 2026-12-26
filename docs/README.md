@@ -29,6 +29,7 @@
 | Document | Contenu |
 |---|---|
 | [`MIGRATION_STATUS.md`](MIGRATION_STATUS.md) | historique de la reconstruction Laravel, v45 → v58 et état de décembre 2026. **Gelé** : les nouvelles évolutions vont dans `JOURNAL.md`. |
+| [`NOTES_V63.md`](NOTES_V63.md) | notes du propriétaire sur ses corrections du 21 au 25/12/2026 (maquette v63). **Archive** : résumé dans `JOURNAL.md`, choix dans D-063. |
 
 ## Quel document pour quelle intervention ?
 

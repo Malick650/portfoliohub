@@ -103,6 +103,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
     </div>
 
     <?php if($tel||$wa||$email||$loc||$linkedin||$github||$porturl||$siteweb||$ddn||$lieu||$nat||$genre||$sm):?>
+<div style="display:contents"<?=cvMark('identite')?>>
     <div class="s-h"><?=cvT('Informations personnelles')?></div>
     <?php if($email):?><div class="s-row"><?=tgray_ico('mail')?><a href="mailto:<?=$email?>"><?=$email?></a></div><?php endif;?>
     <?php if($tel):?><div class="s-row"><?=tgray_ico('tel')?><a href="tel:<?=preg_replace('/\s+/','',$tel)?>"><?=$tel?></a></div><?php endif;?>
@@ -117,6 +118,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
     <?php if($nat):?><div class="civ"><strong><?=cvT('Nationalité :')?></strong> <?=$nat?></div><?php endif;?>
     <?php if($genre):?><div class="civ"><strong><?=cvT('Genre :')?></strong> <?=$genre?></div><?php endif;?>
     <?php if($sm):?><div class="civ"><strong><?=cvT('Situation :')?></strong> <?=$sm?></div><?php endif;?>
+</div>
     <?php endif;?>
 
 <?php ob_start();?>

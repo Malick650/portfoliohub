@@ -29,9 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
             // Insérer la réponse admin
             if ($__att) {
-                $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, attachments, is_read, email_sent, created_at) VALUES (?, 'admin', ?, ?, 0, 0, NOW())")->execute([$user_id, $message, $__att]);
+                $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, attachments, is_read, email_sent, created_at) VALUES (?, 'admin', ?, ?, 0, 0, UTC_TIMESTAMP())")->execute([$user_id, $message, $__att]);
             } else {
-                $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, is_read, email_sent, created_at) VALUES (?, 'admin', ?, 0, 0, NOW())")->execute([$user_id, $message]);
+                $pdo->prepare("INSERT INTO support_messages (user_id, sender, message, is_read, email_sent, created_at) VALUES (?, 'admin', ?, 0, 0, UTC_TIMESTAMP())")->execute([$user_id, $message]);
             }
             $newId = (int)$pdo->lastInsertId();
 
@@ -183,7 +183,7 @@ try {
     unset($c);
 } catch(Exception $e) { $conversations = []; }
 
-$totalUnread = array_sum(array_column($conversations, 'unread'));
+$totalUnread = count(array_filter(array_column($conversations, 'unread'))); // discussions non lues
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -192,7 +192,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 <script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, interactive-widget=resizes-content">
 <title>Support — <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
@@ -279,12 +279,13 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 .as-quick button:hover{border-color:var(--accent);color:var(--accent)}
 .as-bar{display:flex;align-items:flex-end;gap:6px}
 .as-pill{flex:1;display:flex;align-items:flex-end;gap:2px;min-width:0}
-.as-pill .reply-input{flex:1}
+.as-pill .reply-input{flex:1;min-width:0;width:100%}
 .as-tool{flex:0 0 auto;width:38px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--accent);cursor:pointer}
 .as-tool:hover,.as-tool[aria-expanded=true]{background:var(--accent-soft)}
 .as-tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.send-btn .as-like{display:none;font-size:20px;line-height:1}
-.send-btn[data-mode=like] .as-like{display:inline}.send-btn[data-mode=like] svg,.send-btn[data-mode=like] .as-send-t{display:none}
+.send-btn .as-like{display:none}
+.send-btn[data-mode=like] .as-like{display:block;width:23px;height:23px;fill:currentColor;stroke:none}.send-btn[data-mode=like] .as-plane,.send-btn[data-mode=like] .as-send-t{display:none}
+.send-btn[data-mode=like]{width:42px;padding:0;justify-content:center;border-radius:50%;background:transparent;color:var(--accent)}.send-btn[data-mode=like]:hover{background:var(--accent-soft)}
 .as-tray{display:flex;flex-wrap:wrap;gap:6px}.as-tray[hidden]{display:none}
 .as-tray span{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 6px 5px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
 .as-tray span b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -335,7 +336,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
     .chat-footer{
         flex-shrink:0 !important;
         display:flex !important;
-        align-items:flex-end !important;
+        align-items:stretch !important;
         position:relative;
         z-index:10;
         background:var(--surface);
@@ -346,11 +347,12 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
     .support-wrap.chat-open #chatFooter{
         display:flex !important;
         flex-shrink:0 !important;
-        align-items:flex-end !important;
+        align-items:stretch !important;
     }
 
     /* Prevent iOS keyboard zoom */
     .reply-input{font-size:16px}
+    .send-btn .as-send-t{display:none}
 }
 @media(max-width:640px){
     .content{padding:0!important}
@@ -365,7 +367,9 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
     .chat-footer{padding:10px 12px}
     .conv-header{padding:12px}
     .chat-messages{padding:12px 14px}
-    .msg-row{max-width:90%}
+    .msg-row{max-width:88%}
+    html body .chat-messages{padding:10px 6px!important}
+    .msg-row .msg-av{display:none}
 }
 </style>
 </head>
@@ -376,7 +380,7 @@ $totalUnread = array_sum(array_column($conversations, 'unread'));
 <div class="main">
 <?php
 $titleHtml = '<span>Support</span>';
-if($totalUnread>0) $titleHtml .= ' <span style="background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:50px;margin-left:6px">'.$totalUnread.' non lu'.($totalUnread>1?'s':'').'</span>';
+if($totalUnread>0) $titleHtml .= ' <span style="background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:50px;margin-left:6px">'.$totalUnread.' non lue'.($totalUnread>1?'s':'').'</span>';
 adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInitials,$adminAvatar,$adminName);
 ?>
 
@@ -419,7 +423,7 @@ adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInit
                         <div class="conv-body">
                             <div class="conv-top-row">
                                 <span class="conv-name"><?= htmlspecialchars($c['fullname']?:$c['email']) ?></span>
-                                <span class="conv-time"><?= $c['last_time'] ?></span>
+                                <span class="conv-time" data-ts="<?= htmlspecialchars((string) $c['last_msg_at']) ?>"><?= $c['last_time'] ?></span>
                                 <?php if($c['unread']>0): ?>
                                 <span class="conv-badge" id="badge-<?= $c['id'] ?>"><?= $c['unread'] ?></span>
                                 <?php else: ?>
@@ -472,8 +476,8 @@ adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInit
                         <button type="button" class="as-tool as-emo" id="asEmojiBtn" title="Emoji" aria-label="Choisir un emoji" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
                     </div>
                     <button class="send-btn" id="sendBtn" onclick="sendReply()" data-mode="like" aria-label="Envoyer un pouce levé">
-                        <span class="as-like" aria-hidden="true">👍</span>
-                        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <svg class="as-like" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h4V9H2v12zm20-11a2 2 0 00-2-2h-6.3l.95-4.57.03-.32a1.5 1.5 0 00-.44-1.06L13.17 1 6.59 7.59A2 2 0 006 9v10a2 2 0 002 2h9a2 2 0 001.84-1.22l3.02-7.05A2 2 0 0022 12v-2z"/></svg>
+                        <svg class="as-plane" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                         <span class="as-send-t">Envoyer</span>
                     </button>
                 </div>
@@ -559,10 +563,10 @@ function openConversation(item) {
 
     // Start polling
     if (pollInterval) clearInterval(pollInterval);
-    // toutes les 4 s, jamais deux requêtes en même temps, en pause quand l'onglet est caché (une par seconde déclenchait le 429)
+    // toutes les 2 s, jamais deux requêtes en même temps, en pause quand l'onglet est caché
     pollInterval = setInterval(() => {
         if (currentUserId && !document.hidden && !loadBusy) loadMessages(currentUserId, false);
-    }, 4000);
+    }, 2000);
 }
 
 function closeChat() {
@@ -597,6 +601,8 @@ function loadMessages(userId, fullReload) {
         lastMsgId = lastId;
 
         renderMessages(msgs);
+        const ligne = document.querySelector(`.conv-item[data-user-id="${requestedUserId}"] .conv-time`);
+        if (ligne) { ligne.dataset.ts = msgs[msgs.length-1].created_at; ligne.textContent = formatListTime(ligne.dataset.ts); }
     })
     .catch(() => {
         if (currentUserId !== requestedUserId) return;
@@ -604,10 +610,28 @@ function loadMessages(userId, fullReload) {
     });
 }
 
+// Temps écoulé recalculé en continu, sur l'horloge du serveur (dates en UTC).
+const PH_SKEW = <?= time() ?> * 1000 - Date.now();
+function phAge(dateStr) { return Math.floor((Date.now() + PH_SKEW - new Date(dateStr.replace(' ','T')+'Z').getTime()) / 1000); }
+function formatListTime(dateStr) {
+    const s = phAge(dateStr);
+    if (s < 60) return 'maintenant';
+    if (s < 3600) return Math.floor(s/60) + 'min';
+    if (s < 86400) return Math.floor(s/3600) + 'h';
+    if (s < 172800) return 'Hier';
+    return new Date(dateStr.replace(' ','T')+'Z').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+}
+function refreshTimes() {
+    document.querySelectorAll('.ph-rel[data-ts]').forEach(e => { e.textContent = formatRelTime(e.dataset.ts); });
+    document.querySelectorAll('.conv-time[data-ts]').forEach(e => { e.textContent = formatListTime(e.dataset.ts); });
+}
+setInterval(refreshTimes, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTimes(); });
+
 function formatRelTime(dateStr) {
     if (!dateStr) return '';
     const utcStr = dateStr.replace(' ','T')+'Z';
-    const diff = Math.floor((Date.now() - new Date(utcStr).getTime()) / 1000);
+    const diff = phAge(dateStr);
     if (diff < 60)     return "À l'instant";
     if (diff < 3600)   return 'Il y a ' + Math.floor(diff/60) + ' min';
     if (diff < 86400)  return 'Il y a ' + Math.floor(diff/3600) + 'h';
@@ -642,7 +666,7 @@ function renderMessages(messages) {
                 ? `<div class="msg-av"><img src="${escHtml(userAv)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>`
                 : `<div class="msg-av">${escHtml(userIni)}</div>`);
         const senderLbl = isAdmin ? escHtml(currentAdminName||'Admin') : escHtml(userName);
-        const timeStr = m.time_ago || formatRelTime(m.created_at) || '';
+        const timeStr = `<span class="ph-rel" data-ts="${escHtml(m.created_at||'')}">${formatRelTime(m.created_at)}</span>`;
         return `${dateSep}<div class="msg-row${isAdmin?' from-admin':''}">
             ${avHtml}
             <div class="msg-content">
@@ -744,5 +768,22 @@ document.getElementById('replyInput').addEventListener('keydown', function(e){
 });
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<script>
+/* Téléphone : la discussion suit la hauteur réellement visible quand le clavier est ouvert */
+(function(){
+  var vv = window.visualViewport, w = document.querySelector('.support-wrap');
+  if (!vv || !w) return;
+  function fit(){
+    var a = document.activeElement, typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && w.contains(a);
+    if (window.innerWidth > 900 || !typing) { w.style.height = ''; return; }
+    window.scrollTo(0, 0);
+    w.style.height = Math.max(200, vv.height - w.getBoundingClientRect().top) + 'px';
+    var m = document.getElementById('chatMessages'); if (m && a.id === 'replyInput') m.scrollTop = m.scrollHeight;
+  }
+  vv.addEventListener('resize', fit);
+  w.addEventListener('focusin', function(){ setTimeout(fit, 250); });
+  w.addEventListener('focusout', function(){ setTimeout(fit, 100); });
+})();
+</script>
 </body>
 </html>

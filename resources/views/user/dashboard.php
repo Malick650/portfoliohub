@@ -206,32 +206,8 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     gap: 16px;
     margin-bottom: 22px;
 }
-.stat-card {
-    background: var(--bg-card); border: 1px solid var(--border-card);
-    border-radius:var(--radius-lg); padding: 22px;
-    transition: var(--transition); overflow: hidden;
-}
-.stat-card:hover { transform:none; box-shadow: var(--shadow); }
-.stat-card-inner { display: flex; align-items: flex-start; gap: 16px; }
-.stat-icon { width: 50px; height: 50px; border-radius:8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.stat-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
-.stat-content { flex: 1; }
-.stat-value { font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; color: var(--text); line-height: 1; font-variant-numeric: tabular-nums; }
-.stat-value .unit { font-size: .85rem; font-weight: 500; color: var(--text-3); margin-left: 3px; }
-.stat-label { font-size: .75rem; color: var(--text-3); font-weight: 600; text-transform:none; letter-spacing: .04em; margin-top: 5px; }
 .stat-bar { height: 3px; background: var(--bg); border-radius:2px; margin-top: 18px; overflow: hidden; }
 .stat-bar-fill { height: 100%; border-radius:2px; transition: width 1.1s cubic-bezier(.4,0,.2,1); width: 0; }
-
-.stat-card.purple .stat-icon,
-.stat-card.blue   .stat-icon,
-.stat-card.green  .stat-icon,
-.stat-card.orange .stat-icon { background: #1230d6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.stat-card.teal   .stat-icon  { background: #0d9488; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.stat-card.purple .stat-bar-fill,
-.stat-card.blue   .stat-bar-fill,
-.stat-card.green  .stat-bar-fill,
-.stat-card.orange .stat-bar-fill { background: #1230d6; }
-.stat-card.teal   .stat-bar-fill  { background: #0d9488; }
 
 .create-cta-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0 26px; }
 .create-cta-card { display: flex; align-items: center; gap: 13px; padding: 18px; border-radius:var(--radius); background: var(--bg-card); border: 1.5px solid var(--border-card); text-decoration: none; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); }
@@ -944,11 +920,6 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 @media (max-width: 768px) {
     .stats-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .stat-card { padding: 16px 14px; }
-    .stat-card-inner { gap: 10px; flex-direction: column; }
-    .stat-icon { width: 42px; height: 42px; }
-    .stat-icon svg { width: 18px; height: 18px; }
-    .stat-value { font-size: 1.7rem; }
     .stat-bar { margin-top: 12px; }
     .dash-welcome-text h1 { font-size: 1.65rem; }
     .plan-info-sep { display: none; }
@@ -974,13 +945,6 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     .topbar { padding: 0 14px; }
     .topbar-title { font-size: 1.1rem; }
     .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .stat-card { padding: 13px 11px; }
-    .stat-card-inner { flex-direction: column; gap: 8px; }
-    .stat-icon { width: 38px; height: 38px; border-radius:11px; }
-    .stat-icon svg { width: 16px; height: 16px; }
-    .stat-value { font-size: 1.45rem; }
-    .stat-value .unit { font-size: .72rem; }
-    .stat-label { font-size: .62rem; }
     .stat-bar { margin-top: 10px; }
     .pf-meta-item { font-size: .68rem; }
     .btn-new-pf span { display: none; }
@@ -1005,8 +969,6 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 @media (max-width: 380px) {
     .stats-row { gap: 8px; }
-    .stat-card { padding: 10px 9px; }
-    .stat-value { font-size: 1.25rem; }
 }
 
 /* ═══════════════════════════════════════════
@@ -1285,6 +1247,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 
 </style>
+<style>body{--k-ok:#173dff}html[data-theme="dark"] body{--k-ok:#6f86ff}</style>
 </head>
 <body>
 
@@ -1370,12 +1333,6 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
                     <span class="notif-badge" id="notifBadge" style="display:none">0</span>
                 <?php endif; ?>
             </a>
-            <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-new-pf">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                <span>Nouveau portfolio</span>
-            </a>
         </div>
     </header>
 
@@ -1383,19 +1340,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
         <div class="dash-welcome">
             <div class="dash-welcome-text">
-                <h1>Salut, <span><?= htmlspecialchars($user_prenom) ?></span> &#128075;</h1>
-                <p>Votre espace de creation de portfolios professionnels et CV professionnel <span class="live-dot"></span></p>
-            </div>
-            <div class="welcome-date">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span id="todayDate"></span>
+                <h1>Salut, <span><?= htmlspecialchars($user_prenom) ?></span></h1>
+                <p>Votre espace pour créer vos CV, lettres de motivation et portfolios, et trouver des offres d'emploi</p>
             </div>
         </div>
 
-<script type="application/json" id="ph-dash-init"><?= json_encode(['nb_portfolios'=>(int)$nb_portfolios,'nb_portfolios_total'=>(int)$nb_portfolios_total,'nb_cvs_total'=>(int)$nb_cvs_total,'nb_portfolios_max'=>(int)$nb_portfolios_max,'plan_name'=>(string)$user_plan_name,'jours_restants'=>$jours_restants,'expired'=>false], JSON_HEX_TAG|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/json" id="ph-dash-init"><?= json_encode(['nb_portfolios'=>(int)$nb_portfolios,'nb_portfolios_total'=>(int)$nb_portfolios_total,'nb_cvs_total'=>(int)$nb_cvs_total,'nb_lettres_total'=>(int)($nb_lettres_total ?? 0),'nb_portfolios_max'=>(int)$nb_portfolios_max,'plan_name'=>(string)$user_plan_name,'jours_restants'=>$jours_restants,'expired'=>false], JSON_HEX_TAG|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE) ?></script>
 <div id="ph-react-dashboard">
         <?php if ($jours_restants !== null && $jours_restants <= 7 && $jours_restants > 0): ?>
         <div class="plan-alert">
@@ -1410,33 +1360,38 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
         <?php endif; ?>
 
         <div class="stats-row">
-            <div class="stat-card purple">
+            <div class="stat-card ph-kpi ph-ok purple">
                 <div class="stat-card-inner">
-                    <div class="stat-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                    </div>
                     <div class="stat-content">
-                        <div class="stat-value" id="statPortfolios">
+                        <div class="stat-value ph-v" id="statPortfolios">
                             <?= $nb_portfolios_total ?><span class="unit"> portfolio<?= $nb_portfolios_total > 1 ? 's' : '' ?></span>
                         </div>
-                        <div class="stat-label">Total portfolios</div>
+                        <div class="stat-label ph-l">Total portfolios</div>
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= min(100, $nb_portfolios_total * 20) ?>%"></div></div>
             </div>
-            <div class="stat-card orange">
+            <div class="stat-card ph-kpi ph-ok orange">
                 <div class="stat-card-inner">
-                    <div class="stat-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    </div>
                     <div class="stat-content">
-                        <div class="stat-value" id="statCV">
+                        <div class="stat-value ph-v" id="statCV">
                             <?= $nb_cvs_total ?><span class="unit"> CV</span>
                         </div>
-                        <div class="stat-label">Total CV</div>
+                        <div class="stat-label ph-l">Total CV</div>
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $nb_cvs_total > 0 ? min(100, $nb_cvs_total * 20) : 5 ?>%"></div></div>
+            </div>
+            <div class="stat-card ph-kpi ph-ok purple">
+                <div class="stat-card-inner">
+                    <div class="stat-content">
+                        <div class="stat-value ph-v" id="statLettres">
+                            <?= (int) ($nb_lettres_total ?? 0) ?><span class="unit"> lettre<?= ($nb_lettres_total ?? 0) > 1 ? 's' : '' ?></span>
+                        </div>
+                        <div class="stat-label ph-l">Lettres de motivation</div>
+                    </div>
+                </div>
+                <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= min(100, (int) ($nb_lettres_total ?? 0) * 20) ?>%"></div></div>
             </div>
         </div>
 
@@ -1508,7 +1463,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 </div><!-- /#ph-react-dashboard (rendu React, mis à jour en direct) -->
 
-        <!-- ═══ TÉLÉPHONE : mes documents en rangées (CV, portfolios) — masqué sur ordinateur ═══ -->
+        <!-- ═══ Mes documents en rangées (CV, lettres, portfolios) : téléphone et ordinateur ═══ -->
         <?php
         $__dmB = rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/');
         $__dmE = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -1525,9 +1480,23 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
                     <a class="dm-new" href="<?= $__dmB ?>/utilisateur/cv?nouveau=1"><span>Créer un nouveau CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
                     <?php foreach (array_slice($cvList ?? [], 0, 8) as $__cv): $__ph = $__dmPhoto($__cv['photo_path'] ?? ''); $__nm = trim(($__cv['doc_name'] ?? '') ?: trim(($__cv['prenom'] ?? '').' '.($__cv['nom'] ?? ''))) ?: 'CV sans nom'; ?>
                     <a class="dm-card" href="<?= $__dmB ?>/utilisateur/cv/<?= (int) $__cv['id'] ?>/edit">
-                        <span class="dm-thumb"><?= $__ph !== '' ? '<img src="'.$__dmE($__ph).'" alt="" loading="lazy" onerror="this.remove()">' : '<b>'.$__dmE($__dmInit($__cv['prenom'] ?? '', $__cv['nom'] ?? '')).'</b>' ?><i class="dm-chip <?= ! empty($__cv['est_publie']) ? 'is-on' : '' ?>"><?= ! empty($__cv['est_publie']) ? 'Publié' : 'Brouillon' ?></i></span>
+                        <span class="dm-thumb"><?= $__ph !== '' ? '<img src="'.$__dmE($__ph).'" alt="" loading="lazy" onerror="this.remove()">' : '<b>'.$__dmE($__dmInit($__cv['prenom'] ?? '', $__cv['nom'] ?? '')).'</b>' ?><i class="dm-chip <?= ! empty($__cv['est_publie']) ? 'is-on' : '' ?>"><?= ! empty($__cv['est_publie']) ? 'Enregistré' : 'Brouillon' ?></i></span>
                         <span class="dm-name"><?= $__dmE($__nm) ?></span>
                         <span class="dm-sub">Modifié <time data-dm-ago="<?= $__dmE($__cv['updated_at'] ?? '') ?>"></time></span>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+
+            <section class="dm-row" aria-labelledby="dmLmTitle">
+                <div class="dm-head"><h2 id="dmLmTitle">Lettres de motivation</h2><a class="dm-more" href="<?= $__dmB ?>/utilisateur/lettres" aria-label="Voir toutes mes lettres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a></div>
+                <div class="dm-scroll">
+                    <a class="dm-new" href="<?= $__dmB ?>/utilisateur/lettres"><span>Créer une nouvelle lettre</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>
+                    <?php foreach ($lettres ?? [] as $__lm): $__nm = trim((string) ($__lm['doc_name'] ?? '')) ?: 'Lettre sans nom'; ?>
+                    <a class="dm-card" href="<?= $__dmB ?>/utilisateur/lettres/<?= (int) $__lm['id'] ?>/edit">
+                        <span class="dm-thumb"><b>LM</b></span>
+                        <span class="dm-name"><?= $__dmE($__nm) ?></span>
+                        <span class="dm-sub">Modifié <time data-dm-ago="<?= $__dmE($__lm['updated_at'] ?? '') ?>"></time></span>
                     </a>
                     <?php endforeach; ?>
                 </div>
@@ -1555,11 +1524,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 // ── Date ─────────────────────────────────────────────────────
 const DAYS   = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const MONTHS = ['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
-(function() {
-    const d = new Date();
-    document.getElementById('todayDate').textContent =
-        DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
-})();
+
 
 // ── Rangées mobiles : « Modifié il y a … » (dates en UTC en base, affichées dans le fuseau du navigateur) ──
 (function () {

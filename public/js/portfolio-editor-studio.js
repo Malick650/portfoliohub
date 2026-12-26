@@ -17,7 +17,8 @@
   var doc = document, BASE = ((window.PH_PFS || {}).base || '');   // BASE_PATH de la page est une constante (pas sur window)
   if (!doc.body.classList.contains('pf-editor-mode')) { return; }
 
-  function ready(fn) { if (doc.readyState === 'complete') { setTimeout(fn, 0); } else { window.addEventListener('load', function () { setTimeout(fn, 0); }); } }
+  // Dès que le HTML est prêt (sans attendre les images) ; enregistré après les scripts de la page, donc exécuté après eux.
+  function ready(fn) { if (doc.readyState === 'complete') { setTimeout(fn, 0); } else { doc.addEventListener('DOMContentLoaded', fn); } }
   function txt(el) { return (el && el.textContent || '').replace(/\s+/g, ' ').trim(); }
 
   /* ───────────── 1. menus ⋮ des sections ───────────── */
@@ -120,7 +121,7 @@
 
   // ombre sous le titre quand il est collé en haut (après buildPreview : la zone qui défile n'est pas la même)
   function ombres() {
-    var col = doc.body.classList.contains('pfs-split') ? doc.querySelector('.dash-grid>:first-child') : null;
+    var col = doc.body.classList.contains('pfs-split') && !doc.body.classList.contains('pfs-mob') ? doc.querySelector('.dash-grid>:first-child') : null;
     var titres = [].slice.call(doc.querySelectorAll('.section-block-title.pfs-title'));
     titres.forEach(function (t) { var s = doc.createElement('span'); s.className = 'pfs-sentinel'; s.setAttribute('aria-hidden', 'true'); t.before(s); });
     var attente = false;
@@ -160,7 +161,7 @@
   }
   function envoyer() {
     timer = null;
-    if (!frame || typeof window.collectLivePreviewData !== 'function') { return; }
+    if (!frame || typeof window.collectLivePreviewData !== 'function' || (doc.body.classList.contains('pfs-mob') && !ouvert)) { return; }
     var slug = slugDuModele(), vide = doc.getElementById('pfsEmpty');
     if (!slug) { if (vide) { vide.hidden = false; } holder.classList.add('is-empty'); return; }
     if (vide) { vide.hidden = true; } holder.classList.remove('is-empty');
@@ -225,8 +226,7 @@
       b.addEventListener('click', function () { DEVICE = b.getAttribute('data-pfs-dev'); try { localStorage.setItem('ph_pf_preview_device', DEVICE); } catch (e) { /* stockage indisponible */ } fit(); });
     });
     pane.querySelector('.pfs-full').addEventListener('click', function () {
-      var b = doc.getElementById('btnPreviewTop') || doc.querySelector('.btn-preview-page');
-      if (b) { b.click(); }
+      window.voirLePortfolio();
     });
     doc.body.classList.add('pfs-split');
     fit();
@@ -284,7 +284,7 @@
       var c = orig.cloneNode(true);
       c.removeAttribute('id'); c.removeAttribute('onclick'); c.dataset.for = orig.id; c.setAttribute('role', 'option'); c.tabIndex = 0;
       function choisir() {
-        if (orig.classList.contains('locked')) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); orig.click(); return; }
+        if (orig.classList.contains('locked')) { doc.dispatchEvent(new Event('pfs:fermer')); pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); orig.click(); return; }
         var d; try { d = JSON.parse(orig.dataset.tpl || '{}'); } catch (e) { return; }
         grid.querySelectorAll('.template-item').forEach(function (t) { t.classList.remove('selected'); });
         orig.classList.add('selected');
@@ -343,8 +343,8 @@
       restaure = false; etat();
     }
     function bouton(cls, titre, svg) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'pfs-tb-btn ' + cls; b.title = titre; b.setAttribute('aria-label', titre); b.innerHTML = svg; return b; }
-    var undo = bouton('pfs-undo', 'Annuler', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>');
-    var redo = bouton('pfs-redo', 'Rétablir', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>');
+    var undo = bouton('pfs-undo', 'Annuler', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>');
+    var redo = bouton('pfs-redo', 'Rétablir', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 014-4h12"/></svg>');
     function etat() { undo.disabled = pos <= 0; redo.disabled = pos >= pile.length - 1; }
     undo.addEventListener('click', function () { if (pos > 0) { pos--; appliquer(pile[pos]); } });
     redo.addEventListener('click', function () { if (pos < pile.length - 1) { pos++; appliquer(pile[pos]); } });
@@ -372,6 +372,87 @@
     noter();
   }
 
+  /* ───────────── 4. téléphone et tablette : écran « Aperçu » plein écran, comme le CV ───────────── */
+  var ouvert = false, pousse = false;
+  function panneauSections(corps) {
+    corps.textContent = '';
+    var blocs = [].slice.call(doc.querySelectorAll('.pf-block[data-movable="1"]'));
+    blocs.forEach(function (w) {
+      var t = w.querySelector('.section-block-title');
+      var nom = txt(t).replace(/(Section \d+ \/ \d+|▲ Monter|▼ Descendre)/g, '').trim();
+      var ligne = doc.createElement('div'); ligne.className = 'pfs-sl';
+      var n = doc.createElement('span'); n.textContent = nom; ligne.appendChild(n);
+      function b(label, titre, action, off) {
+        var x = doc.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', titre + ' : ' + nom); x.disabled = !!off;
+        x.addEventListener('click', function (e) { e.stopPropagation(); action(); }); ligne.appendChild(x);
+      }
+      var up = w.querySelector('.pf-mv-up'), dn = w.querySelector('.pf-mv-down'), st = w.querySelector('.st-box');
+      if (st) {
+        b('✎', 'Renommer', function () {
+          fermerApercu(); st.classList.add('open', 'pfs-open'); st.scrollIntoView({ block: 'center' });
+          var i = st.querySelector('input'); if (i) { i.focus(); }
+        });
+      }
+      function deplacer(sens) { window.pfMoveBlock(w, sens); panneauSections(corps); planifier(200); }
+      b('↑', 'Monter', function () { deplacer(-1); }, !up || up.disabled);
+      b('↓', 'Descendre', function () { deplacer(1); }, !dn || dn.disabled);
+      corps.appendChild(ligne);
+    });
+    if (!blocs.length) { corps.textContent = 'Aucune section à réorganiser.'; }
+  }
+  function fermerPanneaux() { [].forEach.call(pane.querySelectorAll('.pfs-models,.pfs-secs'), function (x) { x.hidden = true; }); }
+  function fermerApercu(depuisRetour) {
+    if (!ouvert) { return; }
+    ouvert = false; fermerPanneaux(); doc.body.classList.remove('pfs-mob-open');
+    if (pousse && depuisRetour !== true) { pousse = false; window.history.back(); }
+    pousse = false;
+  }
+  function ouvrirApercu() {
+    if (ouvert) { return; }
+    ouvert = true; doc.body.classList.add('pfs-mob-open');
+    try { window.history.pushState({ pfsApercu: 1 }, ''); pousse = true; } catch (e) { pousse = false; }
+    fit(); planifier(50);
+  }
+  function ecranMobile() {
+    try { if (!localStorage.getItem('ph_pf_preview_device')) { DEVICE = 'mobile'; } } catch (e) { DEVICE = 'mobile'; }
+    doc.body.classList.add('pfs-mob');
+    buildPreview();
+    if (!pane) { return; }
+    doc.body.appendChild(pane);
+    pane.setAttribute('role', 'dialog');
+    var tete = doc.createElement('div'); tete.className = 'pfs-mhead';
+    tete.innerHTML = '<button type="button" class="pfs-mback" aria-label="Retour au formulaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><b>Aperçu</b>';
+    pane.insertBefore(tete, pane.firstChild);
+    tete.querySelector('.pfs-mback').addEventListener('click', function () { fermerApercu(); });
+    var secs = doc.createElement('div'); secs.className = 'pfs-secs'; secs.hidden = true;
+    secs.innerHTML = '<b>Sections du portfolio</b><div></div>';
+    pane.appendChild(secs);
+    var bar = pane.querySelector('.pfs-bar'), bs = doc.createElement('button');
+    bs.type = 'button'; bs.className = 'pfs-models-btn'; bs.textContent = 'Sections';
+    if (bar) {
+      var modeles = bar.querySelector('.pfs-models-btn');
+      bar.insertBefore(bs, modeles ? modeles.nextSibling : null);
+      if (modeles) { modeles.addEventListener('click', function () { secs.hidden = true; }); }
+    }
+    bs.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var voirSecs = secs.hidden; fermerPanneaux(); secs.hidden = !voirSecs;
+      if (voirSecs) { panneauSections(secs.lastChild); }
+    });
+
+    var dock = doc.createElement('div'); dock.className = 'pfs-dock';
+    dock.innerHTML = '<div class="pfs-bar"><button type="button" class="pfs-models-btn">Modèles</button><button type="button" class="pfs-view-btn">Voir le portfolio</button></div>';
+    doc.body.appendChild(dock);
+    dock.querySelector('.pfs-view-btn').addEventListener('click', ouvrirApercu);
+    dock.querySelector('.pfs-models-btn').addEventListener('click', function (e) {
+      e.stopPropagation(); ouvrirApercu();
+      var m = pane.querySelector('.pfs-bar .pfs-models-btn'); if (m) { m.click(); }
+    });
+    window.addEventListener('popstate', function () { fermerApercu(true); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fermerApercu(); } });
+    doc.addEventListener('pfs:fermer', function () { fermerApercu(); });
+  }
+
   ready(function () {
     try { outils(); } catch (e) { if (window.console) { console.warn('barre du haut :', e); } }
     // nom du portfolio au centre de la barre du haut, mis à jour pendant la saisie (comme le nom du CV)
@@ -382,8 +463,11 @@
     }
     try { decorate(); } catch (e) { if (window.console) { console.warn('menus des sections :', e); } }
     if (window.matchMedia && window.matchMedia('(min-width:1100px)').matches) {
-      try { buildPreview(); } catch (e) { if (window.console) { console.warn('aperçu en direct :', e); } }
+      try { buildPreview(); if (pane) {} } catch (e) { if (window.console) { console.warn('aperçu en direct :', e); } }
+    } else {
+      try { ecranMobile(); } catch (e) { if (window.console) { console.warn('écran mobile :', e); } }
     }
     try { ombres(); } catch (e) { /* décoratif */ }
+    doc.body.classList.add('pfs-ready');
   });
 })();

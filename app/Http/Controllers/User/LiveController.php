@@ -21,12 +21,13 @@ class LiveController extends Controller
         $uid = (int) $user->id;
         $topics = array_values(array_filter(array_map('trim', explode(',', (string) $request->query('t', '')))));
 
-        $notif = (int) DB::table('portfolio_notifications')->where(['user_id' => $uid, 'is_read' => 0])->count();
+        $notif = (int) DB::table('portfolio_notifications')->where(['user_id' => $uid, 'is_read' => 0])->count()
+            + \App\Support\Paiement\PaiementNotifs::nonLues($uid);
         $support = (int) DB::table('support_messages')->where(['user_id' => $uid, 'sender' => 'admin', 'is_read' => 0])->count();
 
         $out = [
             'success' => true,
-            'badges' => ['notif' => $notif, 'support' => $support, 'total' => $notif + $support],
+            'badges' => ['notif' => $notif, 'support' => min(1, $support), 'total' => $notif + $support],
             'v' => [],
         ];
 
@@ -38,12 +39,14 @@ class LiveController extends Controller
                     break;
                 case 'notifications':
                     $out['v']['notifications'] = md5(json_encode([
+                        \App\Support\Paiement\PaiementNotifs::liste($uid)[0]['maj'] ?? 0,
                         DB::table('portfolio_notifications')->where('user_id', $uid)->selectRaw('COUNT(*) c, COALESCE(MAX(id),0) m')->first(),
                         DB::table('portfolio_visites as v')->join('portfolios as p', 'p.id', '=', 'v.portfolio_id')->where('p.user_id', $uid)->selectRaw('COUNT(*) c, COALESCE(MAX(v.id),0) m')->first(),
                         DB::table('cv_visites as v')->join('cv as c', 'c.id', '=', 'v.cv_id')->where('c.user_id', $uid)->selectRaw('COUNT(*) c, COALESCE(MAX(v.id),0) m')->first(),
                     ]));
                     break;
                 case 'transactions':
+                    \App\Services\Payment\PaymentService::programmerBalayage();
                     // D-059 : updated_at inclus → chaque étape enregistrée (initié, en cours, moyen réel connu, réussi) rafraîchit l'historique.
                     $out['v']['transactions'] = md5(json_encode([
                         DB::table('paiement')->where('user_id', $uid)->orderBy('id')->get(['id', 'statut', 'updated_at'])->all(),
@@ -88,6 +91,7 @@ class LiveController extends Controller
             'nb_portfolios' => $nbPf,
             'nb_portfolios_total' => $nbPf + $sharedPf,
             'nb_cvs_total' => $nbCv + $sharedCv,
+            'nb_lettres_total' => (int) DB::table('lettres')->where('user_id', $uid)->count(),
             'nb_portfolios_max' => $plan->portfolioMax,
             'plan_name' => $plan->name,
             'jours_restants' => $plan->daysLeft,

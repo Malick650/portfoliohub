@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Opportunites\Recherche;
 
+use App\Models\User;
+use App\Services\Billing\QuotaRecherche;
 use App\Services\Opportunites\Budget\Budget;
 use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Noyau\Pays;
@@ -25,6 +27,9 @@ final class Lancement
     {
         if ($userId <= 0 || $pays === Pays::TOUS || $pays === '' || self::visiteur($userId)) {
             return [];
+        }
+        if (QuotaRecherche::reste(User::find($userId)) <= 0) {
+            return [];   // limite du plan atteinte : aucune nouvelle recherche en direct
         }
         $palier = max(1, min(Reglages::entier('paliers_max') ?: 4, $palier));
         $budget = Budget::ouvrirChasse($palier);
@@ -61,6 +66,7 @@ final class Lancement
                 return $p;   // la même recherche tourne déjà à ce palier : on la suit
             }
             $finie = DB::table('chasses')->where('cle', $cle)->where('statut', 'terminee')
+                ->where(fn ($q) => $q->whereNull('motif_fin')->orWhere('motif_fin', '<>', 'compte'))
                 ->where('fin_le', '>=', now()->subHours(max(1, Reglages::entier('cache_heures'))))->exists();
             if (! $finie) {
                 return $p;

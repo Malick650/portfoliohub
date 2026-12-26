@@ -78,23 +78,52 @@ final class LetterTemplates
 
     public const ALIGNS = ['left' => 'Aligné à gauche', 'justify' => 'Justifié'];
 
-    public const PAGES = ['a4' => 'A4', 'letter' => 'Lettre (US)'];
-
-    /**
-     * Modèles proposés dans le sélecteur : Chrono puis les quatre ajoutés le 20/12/2026 ; les autres fichiers restent pour les lettres
-     * qui les utilisent déjà (le modèle de la lettre ouverte reste affiché).
-     */
-    public const OFFERED = ['chrono', 'vertical', 'horizontal', 'informel', 'metro'];
+    public const PAGES = ['a4' => 'A4'];
 
     /** @return array<string,array> modèles affichés dans « Modèle » (+ celui de la lettre ouverte, s'il n'en fait pas partie) */
     public static function offered(?string $current = null): array
     {
-        $keys = self::OFFERED;
+        $keys = self::actifs();
         if ($current !== null && isset(self::TEMPLATES[$current]) && ! in_array($current, $keys, true)) {
             $keys[] = $current;
         }
 
         return array_intersect_key(self::TEMPLATES, array_flip($keys));
+    }
+
+    /** Modèles activés par l'administrateur (page Templates) ; sans réglage enregistré : tous les modèles. */
+    public static function actifs(): array
+    {
+        try {
+            $v = json_decode((string) \Illuminate\Support\Facades\DB::table('settings')->where('setting_key', 'lettre_templates_actifs')->value('setting_value'), true);
+        } catch (\Throwable) {
+            $v = null;
+        }
+        $v = is_array($v) ? array_values(array_intersect(array_keys(self::TEMPLATES), $v)) : [];
+
+        return $v ?: array_keys(self::TEMPLATES);
+    }
+
+    /** Active ou désactive un modèle ; au moins un modèle reste actif. */
+    public static function activer(string $cle, bool $actif): bool
+    {
+        $liste = array_values(array_diff(self::actifs(), [$cle]));
+        if ($actif) {
+            $liste[] = $cle;
+        }
+        if (! isset(self::TEMPLATES[$cle]) || ! $liste) {
+            return false;
+        }
+        \Illuminate\Support\Facades\DB::table('settings')->updateOrInsert(['setting_key' => 'lettre_templates_actifs'], ['setting_value' => json_encode($liste)]);
+
+        return true;
+    }
+
+    public static function defaut(): string
+    {
+        $a = self::actifs();
+
+        return in_array(self::DEFAULT_TEMPLATE, $a, true) ? self::DEFAULT_TEMPLATE : $a[0];
     }
 
     public static function key(mixed $k): string

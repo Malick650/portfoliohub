@@ -10,8 +10,8 @@ use App\Support\Letter\LetterTemplates;
 group('Lettres — quatre nouveaux modèles (Vertical, Horizontal, Informel, Metro)', function () {
     $root = dirname(__DIR__, 2);
     $nouveaux = ['vertical', 'horizontal', 'informel', 'metro'];
-    eq(LetterTemplates::OFFERED, ['chrono', 'vertical', 'horizontal', 'informel', 'metro'], 'sélecteur : Chrono puis les quatre nouveaux modèles');
-    eq(array_keys(LetterTemplates::offered()), LetterTemplates::OFFERED, 'offered() : les cinq modèles, dans l\'ordre');
+    ok(array_diff(array_merge(['chrono'], $nouveaux), array_keys(LetterTemplates::offered())) === [], 'sélecteur : Chrono et les quatre nouveaux modèles proposés');
+    eq(array_keys(LetterTemplates::offered()), array_keys(LetterTemplates::TEMPLATES), 'offered() : tous les modèles tant que l\'administrateur n\'en désactive aucun');
     ok(array_key_exists('luxe', LetterTemplates::offered('luxe')), 'une lettre au modèle Luxe garde son modèle dans le sélecteur');
 
     $c = LetterTemplates::sample('fr');

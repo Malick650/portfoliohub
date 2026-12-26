@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Support\Ui;
+
+use App\Services\Billing\PlanDroits;
+use App\Support\Paiement\PaiementNotifs;
+use Illuminate\Support\Facades\DB;
+
+/** Préférences de notification d'un utilisateur (table settings, tout activé par défaut). */
+class NotifPrefs
+{
+    public const GROUPES = [
+        'Alertes' => ['push' => 'Notifications sur l’appareil (application fermée)', 'son' => 'Son', 'vibration' => 'Vibration sur téléphone', 'message' => 'Message à l’écran'],
+        'Activité' => ['support' => 'Réponses du support', 'likes' => 'Nouveaux « j’aime »', 'visites_portfolio' => 'Visites de mes portfolios', 'visites_cv' => 'Visites de mes CV'],
+        'Compte et offres' => ['paiements' => 'Mes paiements (réussis ou non)', 'offres' => 'Nouvelles offres d’emploi (selon le plan)', 'annonces' => 'Annonces de la plateforme'],
+        'Rappels' => ['rappel_cv' => 'Créer mon premier CV', 'rappel_portfolio' => 'Créer mon premier portfolio', 'rappel_lettre' => 'Créer ma première lettre de motivation'],
+    ];
+
+    public static function lire(int $uid): array
+    {
+        $defaut = [];
+        foreach (self::GROUPES as $options) {
+            $defaut += array_fill_keys(array_keys($options), true);
+        }
+        $v = json_decode((string) DB::table('settings')->where('setting_key', 'notif_prefs_' . $uid)->value('setting_value'), true);
+
+        return array_map('boolval', array_intersect_key((array) $v, $defaut)) + $defaut;
+    }
+
+    public static function changer(int $uid, string $cle, bool $actif): bool
+    {
+        $p = self::lire($uid);
+        if (! array_key_exists($cle, $p)) {
+            return false;
+        }
+        $p[$cle] = $actif;
+        DB::table('settings')->updateOrInsert(['setting_key' => 'notif_prefs_' . $uid], ['setting_value' => json_encode($p)]);
+
+        return true;
+    }
+
+    /** Données lues par la cloche : compteur filtré, nouveautés et rappels. */
+    public static function etat($user): array
+    {
+        $uid = (int) $user->id;
+        $p = self::lire($uid);
+        $types = array_keys(array_filter(['like' => $p['likes'], 'visit' => $p['visites_portfolio'], 'cv_visit' => $p['visites_cv']]));
+        $n = DB::table('portfolio_notifications')->where(['user_id' => $uid, 'is_read' => 0])->whereIn('type', $types)->count();
+        $s = $p['support'] ? DB::table('support_messages')->where(['user_id' => $uid, 'sender' => 'admin', 'is_read' => 0])->count() : 0;
+
+        $ev = [];
+        $paiement = null;
+        if ($p['paiements']) {
+            $paiement = PaiementNotifs::liste($uid)[0] ?? null;
+            $ev['paiements'] = (int) ($paiement['maj'] ?? 0);
+            $n += PaiementNotifs::nonLues($uid);
+        }
+        if ($p['offres'] && PlanDroits::pour($user)['offres_alertes']) {
+            $ev['offres'] = (int) DB::table('job_offers')->max('id');
+        }
+        if ($p['annonces']) {
+            $ev['annonces'] = (int) DB::table('broadcast_recipients')->where('user_id', $uid)->max('id');
+        }
+
+        $rappels = [];
+        foreach ([['rappel_cv', 'cv', 'Votre CV n’est pas encore créé.'], ['rappel_portfolio', 'portfolios', 'Vous n’avez pas encore de portfolio.'], ['rappel_lettre', 'lettres', 'Créez votre première lettre de motivation.']] as [$cle, $table, $texte]) {
+            if ($p[$cle] && ! DB::table($table)->where('user_id', $uid)->exists()) {
+                $rappels[] = $texte;
+            }
+        }
+
+        return ['success' => true, 'uid' => $uid, 'count' => $n + $s, 'notif' => $n, 'support' => min(1, $s), 'prefs' => $p, 'ev' => $ev, 'paiement' => $paiement, 'rappels' => $rappels];
+    }
+}

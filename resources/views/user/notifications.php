@@ -129,17 +129,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
     gap:14px;
     margin-bottom:26px;
 }
-.summary-card{
-    background:var(--bg-card);border:1px solid var(--border-card);
-    border-radius:var(--radius-lg);padding:18px 16px;
-    display:flex;align-items:center;gap:12px;
-    transition:var(--transition);min-width:0;
-}
-.summary-card:hover{transform:none;box-shadow:var(--shadow)}
-.summary-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.summary-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
-.summary-val{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text);line-height:1;white-space:nowrap}
-.summary-lbl{font-size:.68rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ═══════════════════════════════════════════
    TABS
@@ -253,11 +242,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 /* Sur tablette : summary en 3 colonnes compactes */
 @media(max-width:900px){
     .notif-summary{gap:10px}
-    .summary-val{font-size:1.35rem}
-    .summary-lbl{font-size:.62rem}
-    .summary-icon{width:38px;height:38px;border-radius:11px}
-    .summary-icon svg{width:17px;height:17px}
-    .summary-card{padding:14px 12px;gap:10px}
 }
 
 /* Mobile : summary toujours sur 1 ligne (3 colonnes) mais très compact */
@@ -266,11 +250,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
     .topbar{padding:0 12px}
     /* On garde 3 colonnes mais on adapte */
     .notif-summary{grid-template-columns:repeat(3,1fr);gap:8px}
-    .summary-card{padding:12px 8px;gap:8px;flex-direction:column;align-items:center;text-align:center}
-    .summary-icon{width:36px;height:36px;border-radius:10px}
-    .summary-icon svg{width:16px;height:16px}
-    .summary-val{font-size:1.2rem}
-    .summary-lbl{font-size:.58rem;letter-spacing:0}
     .notif-tabs{width:100%}
     .notif-tab{flex:1;justify-content:center;padding:9px 10px;font-size:.78rem}
     .notif-item{padding:12px 14px;gap:10px}
@@ -282,21 +261,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 @media(max-width:380px){
     .notif-summary{gap:6px}
-    .summary-card{padding:10px 6px}
-    .summary-val{font-size:1.05rem}
-    .summary-icon{width:30px;height:30px}
-    .summary-icon svg{width:13px;height:13px}
-}
-
-
-
-
-
-
-/* ── Page sobre (21/12/2026, D-055) : une seule couleur d'accent, icônes neutres, pas de dégradés ── */
-.summary-icon{background:rgba(127,127,127,.1)!important;border-radius:10px}
-.summary-icon svg{stroke:var(--text-2,#6b7280)!important}
-.summary-val{color:var(--text)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+}/* ── Page sobre (21/12/2026, D-055) : une seule couleur d'accent, icônes neutres, pas de dégradés ── */
 .nt-retention{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;color:var(--text-2,#6b7280);font-size:.8rem;line-height:1.45}
 .nt-retention strong{color:var(--text);font-weight:600}
 .notif-tab.active{background:#173dff!important;box-shadow:none}
@@ -312,7 +277,24 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .vchip,.vchip-loc,.vchip-device,.vchip-browser,.vchip-os,.vchip-src,.vchip-isp{background:transparent!important;border:1px solid var(--border-card,#e5e7eb);color:var(--text-2,#6b7280)!important;font-weight:500}
 .notif-empty-icon{background:rgba(127,127,127,.1)!important;border-radius:14px}
 .notif-empty-icon svg{stroke:var(--text-2,#6b7280)!important;opacity:1}
+/* ── Lisibilité : textes plus épais et un peu plus grands ── */
+html body .notif-body h4{font-size:15px;font-weight:600;line-height:1.4}
+html body .notif-body p{font-size:13.5px;font-weight:500;color:var(--text-2,#4a5568)}
+html body .pf-name-tag{font-size:12.5px;font-weight:600}
+html body .notif-link{font-size:13px;font-weight:600}
+html body .notif-time{font-size:12px!important;font-weight:600!important;color:var(--text-2,#4a5568)}
+html body :is(.vchip,.device-chip,.country-chip){font-size:12px;font-weight:600}
+html body .nt-retention{font-size:13.5px;font-weight:500}
+html body :is(.notif-tab,.btn-clear-history){font-size:14px;font-weight:600}
+html body .notif-tab-panel .panel-header span{font-size:13.5px!important;color:var(--text-2,#4a5568)!important}
+html body .content{font-weight:500}
 </style>
+<style>
+/* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
+.nt-barre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;position:sticky;top:var(--header-h);z-index:40;background:var(--bg)}
+@media(max-width:760px){.nt-barre{display:contents}.nt-barre .notif-tabs{position:sticky;top:var(--header-h);z-index:40;width:100%;margin-bottom:12px!important;background:var(--bg)!important}.nt-barre .btn-clear-history{display:flex;width:fit-content;margin:0 0 16px auto}}
+</style>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-notifs.css?v=<?= (int) @filemtime(public_path('css/ph-notifs.css')) ?>">
 </head>
 <body>
 
@@ -365,41 +347,42 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     <span class="notif-badge" id="notifBadge" style="display:none">0</span>
                 <?php endif; ?>
             </a>
-            <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="topbar-btn" title="Tableau de bord">
-                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            </a>
         </div>
     </header>
 
     <div class="content">
+        <?php if (! empty($paiementNotifs)): ?>
+        <section class="nf-pay" data-url="<?= BASE_PATH ?>/api/utilisateur/notifications/paiement/masquer">
+            <h2>Mes paiements</h2>
+            <?php foreach (array_slice($paiementNotifs, 0, 10) as $pn): ?>
+            <div class="nf-item<?= $pn['ok'] ? '' : ' ko' ?>">
+                <?= htmlspecialchars($pn['texte']) ?>
+                <small><?= date('d/m/Y à H:i', strtotime($pn['date'])) ?></small>
+                <?php if (! $pn['ok']): ?><a class="nf-btn" href="<?= htmlspecialchars(BASE_PATH . $pn['url']) ?>">Relancer le paiement</a><?php endif; ?>
+                <button type="button" class="nf-x" data-id="<?= htmlspecialchars($pn['cle']) ?>" aria-label="Retirer cette notification">&times;</button>
+            </div>
+            <?php endforeach; ?>
+        </section>
+        <?php endif; ?>
 
         <!-- SUMMARY CARDS — 3 colonnes même sur mobile -->
         <div class="notif-summary">
-            <div class="summary-card">
-                <div class="summary-icon" style="background:var(--grad)">
-                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-                </div>
+            <div class="summary-card ph-kpi ph-ok">
                 <div style="min-width:0">
-                    <div class="summary-val"><?= number_format($nb_notifs_total_count + $nb_visits_total + $nb_cv_visits_total, 0, ',', ' ') ?></div>
-                    <div class="summary-lbl">Total notifs</div>
+                    <div class="summary-val ph-v"><?= number_format($nb_notifs_total_count + $nb_visits_total + $nb_cv_visits_total, 0, ',', ' ') ?></div>
+                    <div class="summary-lbl ph-l">Total notifs</div>
                 </div>
             </div>
-            <div class="summary-card">
-                <div class="summary-icon" style="background:var(--grad)">
-                    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-                </div>
+            <div class="summary-card ph-kpi ph-ok">
                 <div style="min-width:0">
-                    <div class="summary-val"><?= $nb_likes_total ?></div>
-                    <div class="summary-lbl">Likes reçus</div>
+                    <div class="summary-val ph-v"><?= $nb_likes_total ?></div>
+                    <div class="summary-lbl ph-l">Likes reçus</div>
                 </div>
             </div>
-            <div class="summary-card">
-                <div class="summary-icon" style="background:var(--grad)">
-                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                </div>
+            <div class="summary-card ph-kpi ph-ok">
                 <div style="min-width:0">
-                    <div class="summary-val"><?= number_format($nb_visits_total + $nb_cv_visits_total, 0, ',', ' ') ?></div>
-                    <div class="summary-lbl">Visites totales</div>
+                    <div class="summary-val ph-v"><?= number_format($nb_visits_total + $nb_cv_visits_total, 0, ',', ' ') ?></div>
+                    <div class="summary-lbl ph-l">Visites totales</div>
                 </div>
             </div>
         </div>
@@ -413,23 +396,19 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         </div>
 
         <!-- TABS + BOUTONS SUPPRIMER -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
-            <div class="notif-tabs" style="margin-bottom:0;">
-                <button class="notif-tab active" onclick="switchTab('likes', this)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-                    Notifications <span class="tab-count"><?= count($notifications) ?></span>
+        <div class="api-tabs">
+                <button class="api-tab active" onclick="switchTab('likes', this)">
+                    Notifications
                 </button>
-                <button class="notif-tab" onclick="switchTab('visites', this)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Portfolios <span class="tab-count"><?= number_format($nb_visits_total, 0, ",", " ") ?></span>
+                <button class="api-tab" onclick="switchTab('visites', this)">
+                    Portfolios
                 </button>
-                <button class="notif-tab" onclick="switchTab('visites-cv', this)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    CV <span class="tab-count"><?= number_format($nb_cv_visits_total, 0, ",", " ") ?></span>
+                <button class="api-tab" onclick="switchTab('visites-cv', this)">
+                    CV
                 </button>
             </div>
-            <!-- Bouton supprimer contextuel selon l'onglet actif -->
-            <button class="btn-clear-history" id="btnClearActive" onclick="clearActiveTab()">
+        <div class="nf-actions">
+            <button type="button" class="nf-btn danger" id="btnClearActive" onclick="clearActiveTab()">
                 <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
                 Supprimer l'historique
             </button>
@@ -467,7 +446,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             <?php if ($notifType === 'payment'): ?>
                                 <p>Votre portfolio a été publié avec succès !</p>
                             <?php elseif ($notifType === 'payment_cv'): ?>
-                                <p>Votre CV a été publié avec succès !</p>
+                                <p>Votre CV a été enregistré avec succès !</p>
                             <?php elseif ($notifType === 'payment_subscription'): ?>
                                 <p>Votre abonnement a été activé avec succès !</p>
                             <?php endif; ?>
@@ -741,8 +720,9 @@ var _activeTab = 'likes';
 
 function switchTab(name, btn) {
     _activeTab = name;
+    document.getElementById('btnClearActive').style.display = '';
     document.querySelectorAll('.notif-tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.notif-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.api-tab').forEach(b => b.classList.remove('active'));
     document.getElementById('panel-' + name)?.classList.add('active');
     btn.classList.add('active');
 }
@@ -853,15 +833,16 @@ function confirmClearHistory() {
                 if (btnA) btnA.style.display = 'none';
             }
         } else {
-            alert('Une erreur est survenue : ' + (d.error || 'Veuillez réessayer.'));
+            (window.showToast || alert)('Une erreur est survenue : ' + (d.error || 'Veuillez réessayer.'), 'error');
         }
     })
-    .catch(function() { alert('Erreur réseau. Veuillez réessayer.'); })
+    .catch(function() { (window.showToast || alert)('Erreur réseau. Veuillez réessayer.', 'error'); })
     .finally(function() { btn.disabled = false; btn.textContent = 'Supprimer'; });
 }
 
 
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-notifs.js?v=<?= (int) @filemtime(public_path('js/ph-notifs.js')) ?>"></script>
 </body>
 </html>

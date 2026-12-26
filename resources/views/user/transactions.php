@@ -42,42 +42,6 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* ── SIDEBAR ─────────────────────────────────── */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ── MAIN ────────────────────────────────────── */
 .main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;min-width:0;overflow-x:hidden;padding-top:var(--header-h)}
 .topbar{height:var(--header-h);background:rgba(244,243,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100}
@@ -107,19 +71,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .tab-btn:not(.active) .tab-count{background:rgba(23,61,255,.1);color:var(--accent)}
 
 /* ── STATS ───────────────────────────────────── */
-.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
-.scard{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
-.scard-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.scard-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-bottom:20px}
+
 /* Couleurs distinctes par carte */
-.scard-icon.ic-total{background:var(--grad);box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.scard-icon.ic-success{background:#059669;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.scard-icon.ic-pending{background:#d97706;box-shadow:0 6px 16px rgba(217,119,6,.3)}
-.scard-icon.ic-failed{background:#dc2626;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.scard-icon.ic-money{background:#0891b2;box-shadow:0 6px 16px rgba(8,145,178,.3)}
-.scard-content{flex:1;min-width:0}
-.scard-val{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text);line-height:1}
-.scard-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-top:5px}
 
 /* ── TOOLBAR ─────────────────────────────────── */
 .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
@@ -141,7 +95,6 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .amount{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--text);white-space:nowrap}
 /* Pills de statut avec couleurs distinctes */
 .statut-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px}
-.statut-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .statut-pill.success{background:var(--success-soft);color:var(--success)}
 .statut-pill.pending{background:var(--warning-soft);color:var(--warning)}
 .statut-pill.failed,.statut-pill.cancelled{background:var(--danger-soft);color:var(--danger)}
@@ -222,50 +175,94 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .btn-sm.danger:hover{background:#b91c1c;transform:none}
 .btn-sm svg{width:13px;height:13px}
 
-/* ── RESPONSIVE ──────────────────────────────── */
+/* ── RESPONSIVE (refonte) ────────────────────── */
+/* Éléments qui avaient des styles « en ligne » : désormais pilotés par la feuille de style */
+
+.amount-cur{font-family:var(--font-body);font-size:11px;color:var(--text-3);font-weight:600}
+.tx-cell-ell{font-size:12px;color:var(--text-3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-cell-ref{font-family:monospace;font-size:11px;color:var(--text-3);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-cell-date{white-space:nowrap;font-size:12px;color:var(--text-3)}
+.mobile-list{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.m-card{min-width:0}
+.m-card-info,.m-card-amount{min-width:0}
+.m-card-amount{font-size:clamp(1.15rem,4.6vw,1.4rem);overflow-wrap:anywhere}
+.m-card-mid{gap:10px;flex-wrap:wrap}
+.m-card-foot{gap:10px}
+
+.detail-overlay{padding:0}
+
 @media(min-width:640px){
     .detail-overlay{align-items:center;padding:16px}
     .detail-modal{border-radius:20px;max-height:88vh}
     @keyframes slideUp{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
     .detail-handle{display:none}
 }
-@media(max-width:1200px){.stats-row{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:900px){.toolbar{flex-direction:column;align-items:stretch}.search-wrap{max-width:none}.fsel{width:100%}.tx-count{margin-left:0}.stats-row{grid-template-columns:repeat(3,1fr)}}
-/* Sidebar responsive — doit être avant le masquage de la table */
+/* Grands écrans à barre latérale (1025 – 1280 px) : on retire d'abord les colonnes secondaires au lieu de faire défiler le tableau */
+@media(max-width:1280px){.col-ref{display:none}table.tx-table{min-width:0}}
 @media(max-width:1024px){
-    
-    
     .main{margin-left:0}
-    .topbar{left:0!important;right:0!important;padding:0 18px;}
-    
+    .topbar{left:0!important;right:0!important;padding:0 18px}
+    .content{padding:22px 18px}
 }
-@media(max-width:768px){
-    
-    
-    .main{margin-left:0}
-    .topbar{left:0!important;right:0!important;padding:0 14px;}
-    
-    .content{padding:16px}
-    /* Masquer la table et afficher les cards mobiles dès 768px */
+@media(max-width:900px){
+    .toolbar{flex-direction:column;align-items:stretch}
+    .search-wrap{max-width:none;min-width:0;width:100%}
+    .fsel{width:100%}
+    .tx-count{margin-left:0}
+}
+/* Tablette et téléphone : le tableau laisse la place aux cartes */
+@media(max-width:820px){
     .table-card{display:none}
-    .mobile-list{display:flex}
-    .stats-row{grid-template-columns:repeat(2,1fr)}
+    .mobile-list{display:grid}
+    .topbar{padding:0 14px!important}
+    .content{padding:16px 14px}
+}
+@media(max-width:600px){
+    .page-header{margin-bottom:18px}
+    .page-header h1{font-size:1.6rem}
+    .page-header p{font-size:.85rem}
+    .tabs-wrap{margin-left:-2px;margin-right:-2px}
+    .tab-btn{padding:9px 13px}
+    .stats-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+    .search-inp,.fsel{font-size:16px}
+    .mobile-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:480px){
-    .stats-row{grid-template-columns:1fr 1fr}
     .detail-grid{grid-template-columns:1fr}
     .content{padding:12px}
-    .page-header h1{font-size:1.5rem}
     .m-card{padding:12px}
+    .m-card-foot{flex-wrap:wrap}
+    .m-card-btn{flex:1 1 auto;justify-content:center;min-height:38px}
+    .modal-box{padding:26px 18px}
+    .modal-actions{flex-direction:column-reverse}
+}
+@media(max-width:340px){
+    .stats-row{grid-template-columns:minmax(0,1fr)}
+    .topbar-title{font-size:1.05rem}
+    .topbar-breadcrumb{display:none}
 }
 
-
-
-
-
-
+/* ── TÉLÉPHONE : aucun défilement horizontal ── */
+/* Sans cette ligne, la marge par défaut du navigateur (8px) s'ajoute à width:100% et la page dépasse l'écran */
+html,body{margin:0;padding-left:0;padding-right:0}
+@media(max-width:600px){
+    /* les 4 onglets sur 2 lignes au lieu d'une rangée qui défile */
+    .tabs-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin-left:0;margin-right:0}
+    .tab-btn{justify-content:center;min-width:0;padding:10px 6px}
+}
+/* La barre de recherche se fixe sous la barre du haut (« clip » et non « hidden » sur les conteneurs) */
+html,body{overflow-x:clip!important}
+html body{overflow-y:visible!important}
+html body .main,html body .main .content{overflow:visible!important}
+html body .toolbar:not(.ph-fixe)>#txTypeFilter{display:none!important}
+@media(max-width:640px){
+    /* recherche sur toute la largeur ; statuts seuls au repos, statuts + type côte à côte une fois la barre fixée */
+    html body .content .toolbar:not(.ph-fixe)>#txStatutFilter{grid-column:1/-1}
+}
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-tx-volet.css?v=<?= (int) @filemtime(public_path('css/ph-tx-volet.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-facture.js?v=<?= (int) @filemtime(public_path('js/ph-facture.js')) ?>"></script>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-tx-volet.js?v=<?= (int) @filemtime(public_path('js/ph-tx-volet.js')) ?>"></script>
 </head>
 <body>
@@ -295,57 +292,38 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     </header>
 
     <div class="content">
-        <div class="page-header">
-            <h1>Historique de <span>paiement</span></h1>
-            <p>Consultez toutes vos transactions et paiements effectués sur la plateforme.</p>
-        </div>
 
         <!-- TABS -->
         <div class="tabs-wrap">
             <button class="tab-btn active" id="tab-all" onclick="switchTab('all')">
-                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                Toutes <span class="tab-count" id="cnt-all"><?= $totalTx ?></span>
+                Toutes
             </button>
             <button class="tab-btn" id="tab-portfolio" onclick="switchTab('portfolio')">
-                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                Portfolios <span class="tab-count" id="cnt-portfolio"><?= count(array_filter($transactions, fn($t) => strtolower($t['type_label'] ?? '') === 'portfolio')) ?></span>
+                Portfolios
             </button>
             <button class="tab-btn" id="tab-cv" onclick="switchTab('cv')">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                CV <span class="tab-count" id="cnt-cv"><?= count(array_filter($transactions, fn($t) => strtolower($t['type_label'] ?? '') === 'cv')) ?></span>
+                CV
             </button>
             <button class="tab-btn" id="tab-abonnement" onclick="switchTab('abonnement')">
-                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Abonnements <span class="tab-count" id="cnt-abonnement"><?= count(array_filter($transactions, fn($t) => strtolower($t['type_label'] ?? '') === 'abonnement')) ?></span>
+                Abonnements
             </button>
         </div>
 
-        <!-- STATS — couleurs distinctes par carte -->
+        <!-- STATS -->
         <div class="stats-row">
-            <div class="scard">
-                <div class="scard-icon ic-total"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
-                <div class="scard-content"><div class="scard-val" id="statTotal"><?= number_format($totalTx) ?></div><div class="scard-lbl">Total</div></div>
+            <div class="scard ph-kpi<?= $totalTx > 0 ? ' ph-ok' : '' ?>">
+                <div class="scard-content"><div class="scard-val ph-v" id="statTotal"><?= number_format($totalTx) ?></div><div class="scard-lbl ph-l">Total</div></div>
             </div>
-            <div class="scard">
-                <div class="scard-icon ic-success"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <div class="scard-content"><div class="scard-val" id="statSucces"><?= number_format($nbSucces) ?></div><div class="scard-lbl">Réussis</div></div>
+            <div class="scard ph-kpi<?= $nbSucces > 0 ? ' ph-ok' : '' ?>">
+                <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format($nbSucces) ?></div><div class="scard-lbl ph-l">Réussis</div></div>
             </div>
-            <div class="scard">
-                <div class="scard-icon ic-pending"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-                <div class="scard-content"><div class="scard-val" id="statAttente"><?= number_format($nbAttente) ?></div><div class="scard-lbl">En attente</div></div>
-            </div>
-            <div class="scard">
-                <div class="scard-icon ic-failed"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
-                <div class="scard-content"><div class="scard-val" id="statEchec"><?= number_format($nbEchec) ?></div><div class="scard-lbl">Échoués</div></div>
-            </div>
-            <div class="scard">
-                <div class="scard-icon ic-money"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
-                <div class="scard-content"><div class="scard-val" id="statEncaisse" style="font-size:1.1rem;white-space:nowrap"><?= number_format($totalEncaisse, 0, ',', ' ') ?> XOF</div><div class="scard-lbl">Payé</div></div>
+            <div class="scard scard--money ph-kpi<?= $totalEncaisse > 0 ? ' ph-ok' : '' ?>">
+                <div class="scard-content"><div class="scard-val scard-val--money ph-v" id="statEncaisse"><?= number_format($totalEncaisse, 0, ',', ' ') ?> XOF</div><div class="scard-lbl ph-l">Payé</div></div>
             </div>
         </div>
 
         <!-- TOOLBAR -->
-        <div class="toolbar">
+        <div class="toolbar ph-tous">
             <div class="search-wrap">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" class="search-inp" id="txSearch" placeholder="Référence, objet…">
@@ -354,7 +332,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <option value="">Tous les statuts</option>
                 <option value="success">Réussis</option>
                 <option value="pending">En attente</option>
-                <option value="failed">Échoués</option>
+                <option value="failed">Échoués / annulés</option>
+            </select>
+            <!-- Visible seulement quand la barre est fixée au défilement : reprend les onglets du haut -->
+            <select class="fsel" id="txTypeFilter" aria-label="Type de paiement" onchange="switchTab(this.value)">
+                <option value="all">Tous types</option>
+                <option value="portfolio">Portfolios</option>
+                <option value="cv">CV</option>
+                <option value="abonnement">Abonnements</option>
             </select>
             <span class="tx-count" id="txCount"><?= $totalTx ?> transaction<?= $totalTx > 1 ? 's' : '' ?></span>
         </div>
@@ -369,15 +354,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             <th>Moyen</th>
                             <th>Statut</th>
                             <th>Type</th>
-                            <th>Info / Objet</th>
-                            <th>Référence</th>
+                            <th class="col-ref">Référence</th>
                             <th>Date</th>
-                            <th>Détails</th>
+                            <th>Détail</th>
                         </tr>
                     </thead>
                     <tbody id="txTableBody">
                     <?php if (empty($transactions)): ?>
-                        <tr><td colspan="8"><div class="empty-tx">Aucune transaction trouvée</div></td></tr>
+                        <tr><td colspan="7"><div class="empty-tx">Aucune transaction trouvée</div></td></tr>
                     <?php else: foreach ($transactions as $tx): ?>
                     <tr class="tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
                         data-idx="<?= $tx['_idx'] ?>"
@@ -385,14 +369,13 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                         data-type="<?= htmlspecialchars(strtolower($tx['type_label'] ?? '')) ?>"
                         data-montant="<?= (float)($tx['montant_affiche'] ?? 0) ?>">
-                        <td><span class="amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:11px;color:var(--text-3);font-weight:600"><?= htmlspecialchars($tx['devise_affichee']) ?></span></span></td>
+                        <td><span class="amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span class="amount-cur"><?= htmlspecialchars($tx['devise_affichee']) ?></span></span></td>
                         <td class="tx-moyen"><?= htmlspecialchars($tx['moyen_client']) ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td><span class="type-badge <?= strtolower($tx['type_label'] ?? '') ?>"><?= htmlspecialchars($tx['type_label'] ?? '—') ?></span></td>
-                        <td style="font-size:12px;color:var(--text-3);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?= htmlspecialchars($tx['item_nom'] ?: '—') ?></td>
-                        <td style="font-family:monospace;font-size:11px;color:var(--text-3);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="<?= htmlspecialchars($tx['reference'] ?? '') ?>"><?= htmlspecialchars($tx['reference'] ?: '—') ?></td>
-                        <td style="white-space:nowrap;font-size:12px;color:var(--text-3)"><?= htmlspecialchars($tx['date_fmt']) ?></td>
-                        <td><button class="btn-detail" onclick="openDetail(<?= $tx['_idx'] ?>)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Détails</button></td>
+                        <td class="col-ref tx-cell-ref" title="<?= htmlspecialchars($tx['reference'] ?? '') ?>"><?= htmlspecialchars($tx['reference'] ?: '—') ?></td>
+                        <td class="tx-cell-date"><?= htmlspecialchars($tx['date_fmt']) ?></td>
+                        <td><button class="btn-detail" onclick="openDetail(<?= $tx['_idx'] ?>)">Détail <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></td>
                     </tr>
                     <?php endforeach; endif; ?>
                     </tbody>
@@ -409,20 +392,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                  data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                  data-type="<?= htmlspecialchars(strtolower($tx['type_label'] ?? '')) ?>"
                  data-montant="<?= (float)($tx['montant_affiche'] ?? 0) ?>">
-                <div class="m-card-top">
-                    <span class="type-badge <?= strtolower($tx['type_label'] ?? '') ?>"><?= htmlspecialchars($tx['type_label'] ?? '—') ?></span>
-                    <div class="m-card-info">
-                        <div class="m-card-type"><?= htmlspecialchars($tx['item_nom'] ?: ($tx['type_label'] ?? '—')) ?></div>
-                        <div class="m-card-ref"><?= htmlspecialchars($tx['reference'] ?: '—') ?></div>
-                    </div>
-                </div>
-                <div class="m-card-mid">
-                    <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_client']) ?></div></div>
+                <div class="pc-head">
+                    <div class="pc-service"><?= htmlspecialchars(($tx['item_nom'] ?? '') ?: ($tx['type_label'] ?? '—')) ?><small><?= htmlspecialchars($tx['type_label'] ?? '') ?></small></div>
                     <span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span>
                 </div>
+                <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span class="amount-cur"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_client']) ?></div></div>
                 <div class="m-card-foot">
                     <span class="m-card-date"><?= htmlspecialchars($tx['date_fmt']) ?></span>
-                    <button class="m-card-btn" onclick="openDetail(<?= $tx['_idx'] ?>)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Voir détails</button>
+                    <button class="m-card-btn" onclick="openDetail(<?= $tx['_idx'] ?>)">Détail <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -467,6 +444,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeLogout
 
 function switchTab(tab) {
     currentTab = tab;
+    document.getElementById('txTypeFilter').value = tab;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     filterTx();
@@ -513,8 +491,6 @@ function filterTx(){
     document.getElementById('txCount').textContent    = count+' transaction'+(count>1?'s':'');
     document.getElementById('statTotal').textContent   = count;
     document.getElementById('statSucces').textContent  = cSucces;
-    document.getElementById('statAttente').textContent = cAttente;
-    document.getElementById('statEchec').textContent   = cEchec;
     document.getElementById('statEncaisse').textContent = fmtMontant(cEncaisse);
 }
 

@@ -23,7 +23,7 @@ try {
     // Table paiement (portfolio) — pas de colonne type
     try {
         $rows = $pdo->query("
-            SELECT p.id, p.montant, p.statut, 'portfolio' as type, p.created_at, 'portfolio' as source,
+            SELECT p.*, 'portfolio' as type, p.created_at, 'portfolio' as source,
                 u.fullname, u.email, u.avatar_url
             FROM paiement p
             LEFT JOIN users u ON u.id=p.user_id
@@ -36,7 +36,7 @@ try {
     // Table paiement_cv (CV)
     try {
         $rows = $pdo->query("
-            SELECT p.id, p.montant, p.statut, 'paiement_cv' as type, p.created_at, 'cv' as source,
+            SELECT p.*, 'paiement_cv' as type, p.created_at, 'cv' as source,
                 u.fullname, u.email, u.avatar_url
             FROM paiement_cv p
             LEFT JOIN users u ON u.id=p.user_id
@@ -49,14 +49,15 @@ try {
     // Table paiements (abonnements)
     try {
         $rows = $pdo->query("
-            SELECT p.id, p.montant, p.statut, 'abonnement' as type, p.created_at, 'abonnement' as source,
+            SELECT p.*, 'abonnement' as type, p.created_at, 'abonnement' as source, a.nom as abo_nom,
                 u.fullname, u.email, u.avatar_url
             FROM paiements p
+            LEFT JOIN abonnements a ON a.id=p.abonnement_id
             LEFT JOIN users u ON u.id=p.user_id
             WHERE p.statut='succes'
             ORDER BY p.created_at DESC LIMIT 30
         ")->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($rows as $r) { $r['type_label'] = 'Abonnement'; $allPayments[] = $r; }
+        foreach ($rows as $r) { $r['type_label'] = trim('Abonnement ' . preg_replace('/^abonnement\s+/iu', '', (string) $r['abo_nom'])); $allPayments[] = $r; }
     } catch(Exception $e){}
 
     // Trier par date DESC
@@ -115,30 +116,22 @@ try {
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
 <style>
-.notif-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-.ntab{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .18s;white-space:nowrap;flex-shrink:0}
-.ntab:hover{border-color:var(--accent);color:var(--accent)}
-.ntab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.ntab-badge{background:rgba(255,255,255,.3);padding:1px 7px;border-radius:8px;font-size:11px;font-weight:600}
-.ntab.active .ntab-badge{background:rgba(255,255,255,.25)}
-.ntab:not(.active) .ntab-badge{background:var(--danger);color:#fff}
-
 .notif-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
 .ns-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ns-title{font-family:var(--font-display-alt);font-size:14px;font-weight:600;color:var(--text)}
+.ns-title{font-family:inherit;font-size:14px;font-weight:600;color:var(--text)}
 .ns-count{background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:600;padding:2px 8px;border-radius:50px}
 
 .notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
 .notif-item:last-child{border-bottom:none}
 .notif-item:hover{background:var(--bg)}
-.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden}
+.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:600;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden}
 .ni-av img{width:100%;height:100%;object-fit:cover}
 .ni-av.green{background:var(--success)}
 .ni-info{flex:1;min-width:0}
 .ni-name{font-size:13px;font-weight:600;color:var(--text)}
 .ni-detail{font-size:12.5px;color:var(--text-2);margin-top:3px;line-height:1.5}
 .ni-time{font-size:11px;color:var(--text-3);margin-top:4px}
-.ni-amount{font-family:var(--font-display);font-size:15px;font-weight:400;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
+.ni-amount{font-family:inherit;font-size:14px;font-weight:600;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
 .ni-amount-devise{font-size:11px;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
 .ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);margin-top:4px}
 .empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
@@ -157,11 +150,15 @@ try {
 .notif-new-badge{background:var(--success);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:6px}
 
 @media(max-width:600px){
+    .ni-info{flex-basis:calc(100% - 52px)}
+    .ni-amount,.ni-link{margin-left:52px}
+    .ni-detail{overflow-wrap:anywhere}
     .notif-item{flex-wrap:wrap;gap:8px}
     .ni-amount,.ni-link{align-self:flex-start}
     .ns-header{flex-direction:column;align-items:flex-start}
 }
 </style>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-notifs.css?v=<?= (int) @filemtime(public_path('css/ph-notifs.css')) ?>">
 </head>
 <body>
 
@@ -172,13 +169,9 @@ try {
 
 <div class="content">
 
-    <div class="notif-tabs">
-        <button class="ntab active" onclick="switchTab('payments', this)">
-            Paiements <span class="ntab-badge"><?= count($payments) ?></span>
-        </button>
-        <button class="ntab" onclick="switchTab('support', this)">
-            Support sans réponse <span class="ntab-badge"><?= count($unreadMessages) ?></span>
-        </button>
+    <div class="api-tabs">
+        <button type="button" class="api-tab active" onclick="switchTab('payments', this)">Paiements</button>
+        <button type="button" class="api-tab" onclick="switchTab('support', this)">Support sans réponse</button>
     </div>
 
     <!-- Payments panel -->
@@ -188,7 +181,7 @@ try {
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" width="18" height="18"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                 <div class="ns-title">Tous les paiements réussis</div>
                 <span class="ns-count"><?= count($payments) ?></span>
-                <a href="<?= BASE_PATH ?>/admin/payment-history" style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600;text-decoration:none">Voir tout →</a>
+                <a href="<?= BASE_PATH ?>/admin/payment-history" class="nf-btn" style="margin-left:auto">Voir tout</a>
             </div>
             <?php if(empty($payments)): ?>
                 <div class="empty-notif">
@@ -196,18 +189,13 @@ try {
                     <div>Aucun paiement enregistré</div>
                 </div>
             <?php else: ?>
-                <?php foreach($payments as $pay): ?>
-                <div class="notif-item">
-                    <div class="ni-av green">
-                        <?php if(!empty($pay['avatar_url'])): ?><img src="<?= htmlspecialchars($pay['avatar_url']) ?>" alt=""><?php else: ?><?= $pay['initials'] ?><?php endif; ?>
-                    </div>
-                    <div class="ni-info">
-                        <div class="ni-name"><?= htmlspecialchars($pay['fullname']?:'Utilisateur') ?></div>
-                        <div class="ni-detail"><?= htmlspecialchars($pay['email']??'') ?></div>
-                        <span class="ni-type"><?= htmlspecialchars($pay['type_label']??'Paiement') ?></span>
-                        <div class="ni-time"><?= $pay['time_ago'] ?> · <?= date('d/m/Y H:i', strtotime($pay['created_at'])) ?></div>
-                    </div>
-                    <div class="ni-amount"><?= number_format((float)$pay['montant'],0,',',' ') ?><span class="ni-amount-devise"><?= htmlspecialchars($pay['devise']??'XOF') ?></span></div>
+                <?php foreach($payments as $pay):
+                    $objet = $pay['source'] === 'abonnement' ? 'l’' . lcfirst($pay['type_label']) : 'la publication de ' . ($pay['source'] === 'cv' ? 'CV' : 'portfolio');
+                    $somme = number_format((float) ($pay['montant_paye'] ?? $pay['montant']), 0, ',', ' ') . ' ' . (($pay['devise_payee'] ?? '') ?: (($pay['devise'] ?? '') ?: 'XOF'));
+                ?>
+                <div class="nf-item">
+                    <?= htmlspecialchars('Vous avez reçu un nouveau paiement : ' . $somme . ' de ' . ($pay['fullname'] ?: ($pay['email'] ?: 'un client')) . ' pour ' . $objet . '.') ?>
+                    <small><?= date('d/m/Y à H:i', strtotime($pay['created_at'])) ?></small>
                 </div>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -221,7 +209,7 @@ try {
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" width="18" height="18"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
                 <div class="ns-title">Messages support sans réponse</div>
                 <span class="ns-count"><?= count($unreadMessages) ?></span>
-                <a href="<?= BASE_PATH ?>/admin/support" style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600;text-decoration:none">Répondre →</a>
+                <a href="<?= BASE_PATH ?>/admin/support" class="nf-btn" style="margin-left:auto">Répondre</a>
             </div>
             <?php if(empty($unreadMessages)): ?>
                 <div class="empty-notif">
@@ -239,7 +227,7 @@ try {
                         <div class="ni-detail"><?= htmlspecialchars(mb_substr($msg['message']??'',0,100)) ?><?= mb_strlen($msg['message'])>100?'…':'' ?></div>
                         <div class="ni-time"><?= $msg['time_ago'] ?></div>
                     </div>
-                    <a href="<?= BASE_PATH ?>/admin/support?user_id=<?= $msg['user_id'] ?>" class="ni-link">
+                    <a href="<?= BASE_PATH ?>/admin/support?user_id=<?= $msg['user_id'] ?>" class="nf-btn ni-link">
                         <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                         Répondre
                     </a>
@@ -256,7 +244,7 @@ try {
 <script>
 function switchTab(name, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.api-tab').forEach(t => t.classList.remove('active'));
     document.getElementById('tab-' + name).classList.add('active');
     btn.classList.add('active');
 }

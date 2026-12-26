@@ -183,9 +183,6 @@
         @keyframes payspin { to { transform: rotate(360deg); } }
         .pay-wait-title { font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; color: var(--text); }
         .pay-wait-sub { font-size: .85rem; color: var(--text-3); max-width: 380px; line-height: 1.5; }
-        .pay-wait-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
-        .pay-wait-actions .btn-sm { padding: 9px 16px; border-radius: 8px; font-size: .82rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2); }
-        .pay-wait-actions .btn-sm.primary { background: var(--accent, #173dff); border-color: transparent; color: #fff; }
         .pay-wait-fallback { font-size: .8rem; color: var(--text-3); margin-top: 4px; }
         .pay-wait-fallback a { color: var(--accent, #173dff); font-weight: 600; }
 
@@ -291,6 +288,7 @@
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-checkout.js?v=<?= (int) @filemtime(public_path('js/ph-checkout.js')) ?>" defer></script>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-paiement.css?v=<?= (int) @filemtime(public_path('css/ph-paiement.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-facture.js?v=<?= (int) @filemtime(public_path('js/ph-facture.js')) ?>"></script>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-paiement.js?v=<?= (int) @filemtime(public_path('js/ph-paiement.js')) ?>"></script>
 </head>
 <body>
@@ -330,24 +328,22 @@
     <div class="content">
         <div class="page-inner">
 
-            <!-- Récapitulatif portfolio -->
-            <div class="portfolio-card">
-                <div class="pf-icon">
-                    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                </div>
-                <div style="flex:1;min-width:0">
-                    <div class="pf-name"><?= htmlspecialchars(($portfolio['prenom'] ?? '') . ' ' . ($portfolio['nom'] ?? '')) ?></div>
-                    <?php if (!empty($portfolio['titre'])): ?>
-                    <div class="pf-role"><?= htmlspecialchars($portfolio['titre']) ?></div>
-                    <?php endif; ?>
-                    <div class="pf-slug">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
-                        <?= htmlspecialchars(APP_NAME) ?>/portfolio/<?= htmlspecialchars($slug) ?>
+            <!-- Récapitulatif de la commande -->
+            <div class="recap">
+                <div class="recap-head">
+                    <div>
+                        <div class="recap-kicker">Publication du portfolio</div>
+                        <div class="recap-nom"><?= htmlspecialchars(($portfolio['prenom'] ?? '') . ' ' . ($portfolio['nom'] ?? '')) ?></div>
+                        <?php if (!empty($portfolio['titre'])): ?><div class="recap-sous"><?= htmlspecialchars($portfolio['titre']) ?></div><?php endif; ?>
+                        <div class="recap-sous"><?= htmlspecialchars(APP_NAME) ?>/portfolio/<?= htmlspecialchars($slug) ?></div>
                     </div>
-                    <?php if (!$alreadyPaid): ?>
-                    <div class="pf-price"><?= number_format($prixPortfolio, 0, ',', ' ') ?> <small><?= htmlspecialchars($devise) ?></small></div>
-                    <?php endif; ?>
                 </div>
+                <?php if (!$alreadyPaid): ?>
+                <div class="recap-total">
+                    <span>Total à payer</span>
+                    <strong><?= number_format($prixPortfolio, 0, ',', ' ') ?> <?= htmlspecialchars($devise) ?></strong>
+                </div>
+                <?php endif; ?>
             </div>
 
             <!-- Informations de facturation -->
@@ -413,16 +409,10 @@
                         accessible publiquement dès confirmation du paiement.
                     </p>
 
-                    <div class="price-summary">
-                        <div class="price-summary-label">Montant à payer</div>
-                        <div class="price-summary-amount"><?= number_format($prixPortfolio, 0, ',', ' ') ?> <small><?= htmlspecialchars($devise) ?></small></div>
-                    </div>
-
-
                     <div class="action-center">
                         <button class="btn-pay" id="btnPay" onclick="openPaymentPopup()">
                             <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                            Payer et publier mon portfolio
+                            Payer mon portfolio
                         </button>
                         <div class="status-msg" id="pollMsg"></div>
                         <div class="secure-note">
@@ -443,19 +433,14 @@
     <div class="modal-frame">
         <div class="modal-frame-header">
             <div class="modal-frame-title">
-                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                Paiement sécurisé — Publication portfolio
+                Paiement sécurisé
             </div>
-            <button class="modal-frame-close" onclick="closePayModal()" title="Fermer et vérifier le statut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            <button class="modal-frame-close" onclick="closePayModal()" title="Fermer et annuler le paiement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
         <div class="pay-wait" id="payWait">
             <div class="pay-wait-spinner"></div>
             <div class="pay-wait-title">Fenêtre de paiement ouverte</div>
             <div class="pay-wait-sub">Terminez votre paiement (carte bancaire, Mobile Money…) dans la nouvelle fenêtre. Cette page se met à jour automatiquement dès la confirmation.</div>
-            <div class="pay-wait-actions">
-                <button type="button" class="btn-sm" onclick="reopenPaymentWindow()">Rouvrir la fenêtre</button>
-                <button type="button" class="btn-sm primary" onclick="manualCheckPayment()">J'ai terminé mon paiement</button>
-            </div>
             <div class="pay-wait-fallback" id="payWaitFallback" style="display:none"></div>
         </div>
     </div>
@@ -523,15 +508,15 @@ function resetPayBtn() {
             <rect x="1" y="4" width="22" height="16" rx="2"/>
             <line x1="1" y1="10" x2="23" y2="10"/>
         </svg>
-        Payer et publier mon portfolio`;
+        Payer mon portfolio`;
 }
 
 
 /* ── Parcours de paiement commun (D-059) : public/js/ph-paiement.js ──────────
    Lancer ou REPRENDRE le même paiement, fenêtre ouverte dès le clic, croix ≠ échec (paiement conservé, « Reprendre »),
    suivi en direct par le serveur (qui interroge Moneroo), retour à la page d'origine après la confirmation. */
-let retourApresPaiement = null;
 const PAY = PHPaiement.creer({
+    resultat: () => ({ titre: 'Portfolio publié !', texte: 'Votre portfolio est maintenant accessible publiquement.' }),
     base: BASE,
     initUrl: '/api/utilisateur/payer/init',
     verifyUrl: '/api/utilisateur/payer/verify',
@@ -543,47 +528,27 @@ const PAY = PHPaiement.creer({
         if (actif) { b.disabled = true; b.innerHTML = '<span class="spin"></span> Préparation du paiement…'; }
         else { resetPayBtn(); }
     },
-    succes: d => { retourApresPaiement = d.retour_url || null; showResultSuccess(); },
+    succes: () => showResultSuccess(),
     echec: msg => showResultError(msg),
     attente: () => showResultPending(),
 });
-function reopenPaymentWindow() { PAY.reprendre(); }
-function manualCheckPayment() { PAY.verifierMaintenant(true); }
 function closePayModal() { if (document.getElementById('payModal').classList.contains('open')) PAY.masquer(); }
-function handleBgClick(e) { if (e.target === document.getElementById('payModal')) closePayModal(); }
-function afficherRetour() {
-    if (retourApresPaiement) PHPaiement.proposerRetour(document.getElementById('resultBox'), retourApresPaiement, BASE, 5);
-}
-
+function handleBgClick(e) { /* un clic à côté n'annule pas le paiement : seule la croix le fait */ }
 function openPaymentPopup() { PAY.lancer(); }
 
 /* ── Affichage résultat succès ── */
 function showResultSuccess() {
-    const portfolioUrl = window.location.origin + BASE + '/portfolio/' + encodeURIComponent(PORTFOLIO_SLUG);
     document.getElementById('resultBox').innerHTML = `
         <div class="result-icon-wrap success">
             <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <div class="result-title">Portfolio publié !</div>
         <p class="result-text">
-            Votre portfolio est maintenant accessible publiquement.<br>
-            Partagez le lien à vos clients et recruteurs !
+            Votre portfolio est maintenant accessible publiquement.
         </p>
-        <div class="result-link-box">
-            <span class="result-link-url">${portfolioUrl}</span>
-            <button class="btn-copy" onclick="copyLink('${portfolioUrl}', this)">Copier</button>
-        </div>
         <div class="result-actions">
-            <a href="${portfolioUrl}" target="_blank" rel="noopener" class="btn-res success-btn">
-                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                Voir mon portfolio
-            </a>
-            <a href="${BASE}/utilisateur/transactions" class="btn-res secondary">
-                <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                Mes transactions
-            </a>
+          <button type="button" onclick="closeResultModal()" class="btn-res secondary">Fermer</button>
         </div>`;
-    afficherRetour();
     document.getElementById('resultModal').classList.add('open');
 }
 
@@ -640,7 +605,8 @@ async function retryVerify() {
             <p style="margin-top:16px;color:var(--text-3);font-size:.88rem">Vérification en cours…</p>
         </div>`;
     const s = await PAY.verifierMaintenant(true);   // réussi / échoué : affiché par le parcours commun
-    if (s !== 'success' && s !== 'failed') showResultPending();
+    if (s === 'cancelled') closeResultModal();
+    else if (s !== 'success' && s !== 'failed') showResultPending();
 }
 function closeResultModal() {
     document.getElementById('resultModal').classList.remove('open');

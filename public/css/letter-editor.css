@@ -333,10 +333,10 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
   .le-tpl, .le-th { width: 124px; }
 }
 @media (max-width: 360px) {   /* très petits écrans (320 px) : tout tient sur une ligne */
-  .le-top { gap: 4px; padding: 0 8px; }
+  .le-top { gap: 6px; padding: 0 6px; }
   .le-btn, .le-ico, .le-pair .le-btn { height: 38px; }
   .le-btn.le-save, .le-btn.le-dl, .le-btn.le-back, .le-ico, .le-pair .le-btn { width: 36px; }
-  .le-top-r { gap: 4px; }
+  .le-top-r { gap: 6px; }
   .le-lang { padding: 0 8px; }
   .le-title { min-width: 0; overflow: hidden; }
   .le-name { display: none; }
@@ -381,7 +381,7 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-cvtab { flex: 1 1 0; height: 42px; margin: 0; padding: 0 8px; border: 0; border-left: 1px solid #d4d4d8; background: #fff; font: inherit; font-size: .92rem; font-weight: 500; color: #111827; cursor: pointer; }
 .le-cvtab:first-child { border-left: 0; }
 .le-cvtab:hover:not(.is-on) { background: #f4f4f5; }
-.le-cvtab.is-on { background: var(--b); color: #fff; font-weight: 600; }
+.le-cvtab.is-on { background: var(--b, #173dff); color: #fff; font-weight: 600; }
 [data-cvpane][hidden] { display: none !important; }
 .le-cvdrop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 200px; padding: 20px; border: 1px dashed var(--b); border-radius:4px; background: #fbfbff; text-align: center; color: var(--b); cursor: pointer; }
 .le-cvdrop p { margin: 0; max-width: 280px; font-size: .9rem; font-weight: 600; line-height: 1.5; }
@@ -423,3 +423,134 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: lePulse 1.8s ease-out infinite; }
 @keyframes lePulse { 0% { box-shadow: 0 0 0 0 rgba(23, 61, 255, .45); } 70% { box-shadow: 0 0 0 10px rgba(23, 61, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(23, 61, 255, 0); } }
 @media (prefers-reduced-motion: reduce) { .le-pulse::after { animation: none; } }
+
+/* ═══════════════ 7. CORRECTIFS (22/12/2026) : boutons « Sélectionner… », champs en colonne et boutons du bas sur téléphone, comme l'éditeur de CV ═══════════════ */
+/* « Sélectionner un CV » / « Sélectionner une offre » : de vrais boutons (cadre bleu, ombre, flèche) pour que l'on pense à cliquer */
+.le-pick { border: 1.5px solid var(--b); background: #fff; color: var(--b2); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); padding-right: 40px; position: relative; }
+.le-pick > svg { background: var(--bs); }
+.le-pick::after { content: ""; position: absolute; right: 14px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--b); border-width: 0 2px 2px 0; transform: rotate(-45deg); pointer-events: none; }
+.le-pick:hover { background: #eef2ff; border-color: var(--b2); }
+.le-pick:active { transform: scale(.985); }
+.le-pick[data-set="1"] { background: #f3f6ff; color: #111827; padding-right: 44px; }
+.le-pick[data-set="1"]::after { display: none; }
+.le-pick[data-set="1"] .le-pick-t { font-weight: 600; }
+
+@media (max-width: 1024px) {
+  /* Rangée du bas : « Modèles » à gauche, « Voir la lettre » à droite ; rectangulaires, sans icône, 44 px (mêmes dimensions que « Modèles » / « Voir le CV ») */
+  .le-form { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .le-dock { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; gap: 10px; padding: 0; }
+  .le-dockb { flex: 0 0 auto; max-width: none; height: 44px; min-width: 128px; padding: 0 18px; border-radius: 10px; font-size: .9rem; line-height: 1; touch-action: manipulation; }
+  .le-dockb svg { display: none; }
+  .le-dockb:active { transform: scale(.96); filter: none; }
+  .le.le-typing .le-dock { display: none; }   /* clavier ouvert : les boutons ne gênent pas la saisie */
+}
+@media (max-width: 640px) {
+  /* Champs alignés l'un sous l'autre, comme le formulaire du CV : une seule colonne, la photo en pleine largeur au-dessus du prénom */
+  .le-grid2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .le-perso { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .le-photo-f { min-width: 0; }
+  .le-photo { width: 100%; height: 150px; }
+  .le-photo img { object-position: center 25%; }
+  .le-perso-names { grid-template-columns: minmax(0, 1fr); }
+  .le-sigbox { width: 100%; }
+  .le-dock { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .le-dockb { min-width: 0; flex: 1 1 0; padding: 0 8px; font-size: .86rem; }
+}
+
+/* Téléphone : « Télécharger » en haut à droite de « Voir la lettre » */
+.le .le-prev-dl, .le-prev-dl { display: none; }
+@media (max-width: 1024px) {
+  .le-prev-top .le-btn.le-dl.le-prev-dl { display: inline-flex; width: auto; margin-left: auto; padding: 0 14px; gap: 6px; }
+  .le-prev-top .le-btn.le-dl.le-prev-dl span { display: inline; }
+}
+
+/* ═══ 8. Champs, onglets « offre » (22/12/2026) ═══ */
+.le textarea.le-in.ph-champ-auto, .le-ov textarea.le-in.ph-champ-auto { min-height: 48px; padding: 12px 14px; line-height: 22px; font-size: 16px; }
+[data-offpane] { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
+[data-offpane][hidden] { display: none !important; }
+[data-offpane] > .le-in, [data-offpane] > .le-btn { flex: 0 0 auto; }
+[data-offpane] > textarea.le-in { min-height: 150px; }
+.le-hint:empty { display: none; }
+.le-offpick { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 14px; border: 1.5px solid #173dff; border-radius: 10px; background: #fff; color: #1230d6; font: inherit; font-weight: 600; cursor: pointer; }
+.le-offpick--cam { display: none; }
+@media (pointer: coarse) { .le-offpick--cam { display: flex; } }
+.le-offtab { flex: 1 1 0; font: inherit; }
+html body .le-ov .le-cvtabs > .le-offtab { flex: 1 1 0 !important; white-space: normal !important; padding: 9px 4px !important; line-height: 1.3; }
+html body .le-ov .le-search input { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+/* Annuler / Rétablir : mêmes dimensions que dans l'éditeur de CV */
+.le-top .le-pair{border-color:rgba(23,61,255,.3);border-radius:9px}
+.le-top .le-pair .le-btn{width:40px;height:38px;border-radius:0}
+.le-top .le-pair .le-btn+.le-btn{border-left:1px solid rgba(23,61,255,.3)}
+.le-top .le-pair .le-btn svg{width:18px;height:18px}
+@media(max-width:1024px){.le-top .le-pair .le-btn{width:32px;height:36px}.le-top .le-pair .le-btn svg{width:17px;height:17px}}
+
+/* Page immobile : seules les colonnes intérieures défilent (25/12/2026) */
+@media (min-width:1100px){
+ html:has(body.lt-editor-page), html body.lt-editor-page{height:100%!important;min-height:0!important;overflow:hidden!important}
+}
+
+/* Libellés à côté des icônes sur grand écran */
+@media (min-width:1100px){
+ body #leUndoAll,body #leRedoAll,body #leLangBtn{width:auto!important;min-width:0;display:inline-flex!important;align-items:center;gap:6px;padding-left:12px!important;padding-right:12px!important;white-space:nowrap}
+ body #leUndoAll::after{content:"Annuler"}
+ body #leRedoAll::after{content:"Rétablir"}
+ body #leLangBtn::after{content:"Traduire la lettre";order:1}
+ body #leLangBtn>:not(svg:first-child){order:2}
+ body #leUndoAll::after,body #leRedoAll::after,body #leLangBtn::after{font-size:.84rem;font-weight:600;line-height:1}
+}
+@media (max-width:1099px){
+ body #leUndoAll,body #leRedoAll{width:auto!important;min-width:48px!important;height:44px!important;padding:0 2px!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ body #leLangBtn{width:auto!important;min-width:58px!important;height:44px!important;padding:0 4px!important;display:inline-grid!important;grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;column-gap:3px;row-gap:2px}
+ body #leUndoAll::after{content:"Annuler"}
+ body #leRedoAll::after{content:"Rétablir"}
+ body #leLangBtn::after{content:"Traduire la lettre";grid-column:1 / -1;text-align:center}
+ body #leLangBtn>svg:not(:first-child){display:none!important}
+ body #leUndoAll::after,body #leRedoAll::after,body #leLangBtn::after{font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+
+/* Téléphone : ni nuage ni trou après la flèche, « Télécharger » écrit (25/12/2026) */
+@media (max-width:1024px){
+ html body .le-top .le-title{display:none}
+ html body .le-top .le-top-r{flex:1 1 0;min-width:0;justify-content:space-between;gap:4px}
+ body #leUndoAll,body #leRedoAll{min-width:40px!important}
+ html body .le-top .le-btn.le-dl{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:auto;min-width:56px;height:44px;padding:0 4px}
+ html body .le-top .le-btn.le-dl span{display:block;font-size:.6rem;line-height:1;white-space:nowrap}
+}
+
+/* Aperçu sur téléphone : « Retour » sous la flèche, puis « Aperçu » (25/12/2026) */
+.le-prev-ttl{display:none}
+@media (max-width:1024px){
+ html body .le-prev-top .le-btn.le-prev-back{flex-direction:column;justify-content:center;align-items:center;gap:1px;width:auto;min-width:48px;height:44px;padding:0 6px}
+ html body .le-prev-top .le-btn.le-prev-back span{display:block;font-size:.62rem;font-weight:600;line-height:1}
+}
+@media (max-width:1024px){ .le-prev-ttl{display:block;font-size:1.02rem;font-weight:600} .le-prev-top .le-pill{display:none} }
+
+/* Téléphone : « Retour » écrit sous la flèche du formulaire */
+@media (max-width: 1100px) {
+  html body .le-top a.le-btn.le-back { flex-direction: column; justify-content: center; gap: 2px; flex: 0 0 auto; width: auto; min-width: 40px; height: 44px; padding: 0 3px; }
+  html body .le-top a.le-btn.le-back svg { width: 18px; height: 18px; }
+  html body .le-top a.le-btn.le-back::after { content: "Retour"; font-size: .6rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+}
+@media (max-width:359px){html body .le-top a.le-btn.le-back{min-width:34px;padding:0 2px}html body .le-top a.le-btn.le-back::after{font-size:.52rem}}
+@media (max-width:359px){.le-top{gap:4px;padding:0 4px}.le-top .le-pair{flex-shrink:0}.le-top .le-lang{padding:0 4px;min-width:0;max-width:72px;overflow:hidden}.le-top .le-lang span{font-size:.6rem}}
+
+/* Téléphone : « FR » centré et « Traduire la lettre » entier, même à 320 px */
+@media (max-width:1024px){ html body #leLangBtn b{grid-column:1 / -1;justify-self:center} }
+@media (max-width:359px){
+  html body .le-top .le-btn.le-lang{max-width:none;overflow:visible;min-width:0!important;padding:0 3px!important}
+  html body #leLangBtn::after{font-size:.5rem}
+}
+
+/* Aperçu sur téléphone : même flèche « Retour » que le formulaire du CV */
+@media (max-width:1100px){
+ html body .le-prev-top button.le-btn.le-prev-back{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:0 0 auto;width:auto;min-width:40px;height:44px;padding:0 3px;border-radius:9px;border:1px solid rgba(23,61,255,.3)}
+ html body .le-prev-top button.le-btn.le-prev-back svg{width:18px;height:18px}
+ html body .le-prev-top button.le-btn.le-prev-back span{font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+@media (max-width:359px){html body .le-prev-top button.le-btn.le-prev-back{min-width:34px;padding:0 2px}html body .le-prev-top button.le-btn.le-prev-back span{font-size:.52rem}}
+
+/* Téléphone : fenêtre « Télécharger » de la lettre */
+@media(max-width:640px){.le-dlg-f{display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px}.le-dlg-f>*{width:100%;box-sizing:border-box;min-height:44px;margin:0;justify-content:center;text-align:center;white-space:normal}.le-dlg-b{overflow-wrap:anywhere}.le-dlg-f~*,.le-dlg-b{max-height:60vh;overflow:auto}}

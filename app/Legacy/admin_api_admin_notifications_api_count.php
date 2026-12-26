@@ -38,8 +38,11 @@ try {
     // Compter les messages support non lus
     $support = (int)$pdo->query("SELECT COUNT(*) FROM support_messages WHERE sender='user' AND is_read=0")->fetchColumn();
 
+    // Pastille « Support » : une discussion compte pour 1, quel que soit son nombre de messages
+    $conversations = (int)$pdo->query("SELECT COUNT(DISTINCT sm.user_id) FROM support_messages sm JOIN users u ON u.id=sm.user_id WHERE sm.sender='user' AND sm.is_read=0")->fetchColumn();
+
     // Compter les notifications de paiement non lues (nouvelle table fiable)
     $payments = (int)$pdo->query("SELECT COUNT(*) FROM admin_payment_notifications WHERE is_read=0")->fetchColumn();
 
-    echo json_encode(['total'=>$support+$payments,'support'=>$support,'payments'=>$payments]);
+    echo json_encode(['total'=>$support+$payments,'support'=>$conversations,'payments'=>$payments,'dernier'=>\App\Support\Paiement\PaiementNotifs::dernierAdmin()]);
 } catch(Exception $e) { echo json_encode(['total'=>0,'support'=>0,'payments'=>0]); }

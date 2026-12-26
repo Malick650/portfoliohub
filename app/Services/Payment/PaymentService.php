@@ -11,6 +11,8 @@ use App\Models\PaiementPortfolio;
 use App\Models\Portfolio;
 use App\Models\User;
 use App\Services\Billing\PlanService;
+use App\Support\Paiement\PaiementAffichage;
+use App\Support\Paiement\PaiementNotifs;
 use App\Support\Paiement\RetourPaiement;
 use App\Support\SecretVault;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -35,6 +37,9 @@ use RuntimeException;
 class PaymentService
 {
     public const KINDS = ['abonnement', 'portfolio', 'cv'];
+
+    /** Début du motif d'un paiement annulé par le client (fenêtre fermée) : annulation RÉVERSIBLE si Moneroo confirme ensuite. */
+    public const MOTIF_ABANDON = 'Abandonné par le client';
 
     /** Attente maximale (secondes) du verrou d'un lancement de paiement déjà en préparation. */
     public int $attenteVerrou = 8;
@@ -71,7 +76,7 @@ class PaymentService
             $devise = $plan->devise ?: 'XOF';
             $retour = RetourPaiement::valider($retour);
 
-            $repris = $this->reprendre('abonnement', $user, PaiementAbonnement::where(['user_id' => $user->id, 'abonnement_id' => $plan->id, 'statut' => 'en_attente']),
+            $repris = $this->reprendre('abonnement', $user, PaiementAbonnement::where(['user_id' => $user->id, 'abonnement_id' => $plan->id]),
                 (float) $plan->prix, $devise, $moyen, $retour);
             if ($repris !== null) {
                 return $repris;
@@ -165,7 +170,7 @@ class PaymentService
         }
         $retour = RetourPaiement::valider($retour);
         $model = $isCv ? PaiementCv::class : PaiementPortfolio::class;
-        $repris = $this->reprendre($kind, $user, $model::where(['user_id' => $user->id, ($isCv ? 'cv_id' : 'portfolio_id') => $itemId, 'statut' => 'pending'])
+        $repris = $this->reprendre($kind, $user, $model::where(['user_id' => $user->id, ($isCv ? 'cv_id' : 'portfolio_id') => $itemId])
             ->where(fn ($q) => $isOwner ? $q->whereNull('collab_user_id') : $q->where('collab_user_id', $user->id)), (float) $amount, (string) $currency, $moyen, $retour);
         if ($repris !== null) {
             return $repris;
@@ -202,6 +207,15 @@ class PaymentService
      */
     private function reprendre(string $kind, User $user, $query, float $montant, string $devise, MoyenPaiement $moyen, ?string $retour): ?array
     {
+        $attente = $kind === 'abonnement' ? 'en_attente' : 'pending';
+        $avecMotif = $this->aColonneMotif($kind);
+        // En attente, ou annulé par le client : on reprend alors le MÊME paiement (jamais deux demandes de débit).
+        $query->where(function ($q) use ($attente, $avecMotif) {
+            $q->where('statut', $attente);
+            if ($avecMotif) {
+                $q->orWhere('motif_echec', 'like', self::MOTIF_ABANDON . '%');
+            }
+        });
         $p = $query->where('mode', $moyen->mode)->where('created_at', '>=', now()->subMinutes(30))->orderByDesc('id')->first();
         if (! $p || (int) round((float) $p->montant) !== (int) round($montant) || strtoupper((string) $p->devise) !== strtoupper($devise)) {
             return null;
@@ -214,10 +228,20 @@ class PaymentService
         $r = $this->verify($kind, $ref, $user->id);   // lecture serveur chez Moneroo + effets éventuels (une seule fois)
         $statut = $r['payment_status'] ?? '';
         if ($statut === 'success') {
-            return ['success' => true, 'payment_status' => 'success', 'deja_paye' => true, 'transaction_ref' => $ref, 'retour_url' => $this->retourDe($kind, $p->fresh() ?? $p)];
+            return ['success' => true, 'payment_status' => 'success', 'deja_paye' => true, 'transaction_ref' => $ref, 'recu' => $r['recu'] ?? null, 'retour_url' => $this->retourDe($kind, $p->fresh() ?? $p)];
         }
-        if ($statut !== 'pending' || ! $this->lienMoneroo($lien)) {
+        // « cancelled » n'est renvoyé que pour un abandon encore ouvert chez Moneroo (un échec définitif renvoie « failed »).
+        if (! in_array($statut, ['pending', 'cancelled'], true) || ! $this->lienMoneroo($lien)) {
             return null;
+        }
+        // Fermé sans que rien n'ait été commencé : aucun débit possible, on repart avec un lien neuf (l'ancienne page
+        // Moneroo, rouverte sur téléphone, peut rester bloquée sur le chargement).
+        if ($statut === 'cancelled' && empty($r['en_cours'])) {
+            return null;
+        }
+        if ($statut === 'cancelled') {
+            $p = $p->fresh();
+            $p->forceFill(['statut' => $attente, 'motif_echec' => null])->save();
         }
         if ($retour !== null && ($p->retour_url ?? null) !== $retour && array_key_exists('retour_url', $p->getAttributes())) {
             $p->forceFill(['retour_url' => $retour])->save();
@@ -292,10 +316,35 @@ class PaymentService
             if ($p) {
                 $r['etape'] = (string) ($p->moneroo_statut ?? '');
                 $r['retour_url'] = $this->retourDe($kind, $p);
+                if (($r['payment_status'] ?? '') === 'success') {
+                    $r['recu'] = $this->recu($kind, $p);
+                }
             }
         }
 
         return $r;
+    }
+
+    /** Données du reçu PDF proposé dans la fenêtre « paiement réussi » (même contenu que dans l'historique). */
+    private function recu(string $kind, Model $p): array
+    {
+        $t = $p->getAttributes();
+        $t['statut'] = 'success';
+        $t['type_label'] = ['abonnement' => 'Abonnement', 'portfolio' => 'Portfolio', 'cv' => 'CV'][$kind];
+        $t['item_nom'] = (string) match ($kind) {
+            'abonnement' => Abonnement::whereKey($p->abonnement_id)->value('nom'),
+            'portfolio' => $p->portfolio_slug,
+            default => $p->cv_slug,
+        };
+        $t = PaiementAffichage::completer($t);
+        $u = User::find($p->user_id);
+
+        return PaiementAffichage::volet($t, false) + ['facture' => [
+            'base' => rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/'),
+            'plateforme' => (string) (defined('APP_NAME') ? APP_NAME : config('app.name')), 'site' => (string) request()->getHost(),
+            'client' => (string) ($u->fullname ?? ''), 'email' => (string) ($u->email ?? ''), 'pays' => (string) ($u->country ?? ''),
+            'objet' => trim($t['type_label'].($t['item_nom'] !== '' ? ' - '.$t['item_nom'] : '')),
+        ]];
     }
 
     private function verifier(string $kind, string $reference, ?int $onlyUserId): array
@@ -308,7 +357,8 @@ class PaymentService
         if ($dejaReussi && $payment->verifie_le !== null && $payment->moneroo_statut === 'success') {
             return ['success' => true, 'payment_status' => 'success'];
         }
-        if ($this->isFailed($payment) && $payment->verifie_le !== null) {
+        $abandon = $this->estAbandonne($payment);
+        if ($this->isFailed($payment) && ! $abandon && $payment->verifie_le !== null) {
             return ['success' => true, 'payment_status' => 'failed', 'message' => 'Ce paiement a déjà été marqué comme échoué.'];
         }
 
@@ -316,7 +366,8 @@ class PaymentService
         // ($onlyUserId null) interrogent toujours Moneroo.
         if ($onlyUserId !== null && $payment->verifie_le !== null && ! $dejaReussi
             && now()->diffInSeconds(\Illuminate\Support\Carbon::parse($payment->verifie_le), true) < 3) {
-            return ['success' => true, 'payment_status' => 'pending', 'message' => 'Paiement en attente de confirmation.'];
+            return $abandon ? $this->reponseAbandon($payment)
+                : ['success' => true, 'payment_status' => 'pending', 'message' => 'Paiement en attente de confirmation.'];
         }
 
         $lecture = $this->lire($payment);
@@ -328,7 +379,7 @@ class PaymentService
 
             return ['success' => true, 'payment_status' => 'success'];
         }
-        if ($this->isFailed($payment)) {
+        if ($this->isFailed($payment) && ! $abandon) {
             $this->enregistrer($payment, $lecture, true);
 
             return ['success' => true, 'payment_status' => 'failed', 'message' => 'Ce paiement a déjà été marqué comme échoué.'];
@@ -344,6 +395,11 @@ class PaymentService
             }
 
             return $this->apply($kind, $payment, $lecture);
+        }
+        if ($abandon && in_array($status, ['pending', 'initiated', 'inconnu'], true)) {
+            $this->enregistrer($payment, $lecture);
+
+            return $this->reponseAbandon($payment);
         }
         if (in_array($status, ['pending', 'initiated'], true)) {
             $this->enregistrer($payment, $lecture);
@@ -389,8 +445,17 @@ class PaymentService
             'cv' => [PaiementCv::class, ['pending']],
         ];
         foreach ($sources as $kind => [$model, $statuts]) {
-            $lignes = $model::query()->whereIn('statut', $statuts)->where('created_at', '>=', $depuis)
-                ->where('created_at', '<=', now()->subMinutes(2))->orderBy('id')->limit($max)->get();
+            $avecMotif = $this->aColonneMotif($kind);
+            // Les abandons récents sont relus aussi : une confirmation tardive sur le téléphone doit activer l'achat.
+            $lignes = $model::query()
+                ->where(function ($q) use ($statuts, $avecMotif) {
+                    $q->whereIn('statut', $statuts);
+                    if ($avecMotif) {
+                        $q->orWhere('motif_echec', 'like', self::MOTIF_ABANDON . '%');
+                    }
+                })
+                ->where('created_at', '>=', $depuis)->where('created_at', '<=', now()->subMinutes(2))
+                ->orderBy($avecMotif ? 'verifie_le' : 'id')->limit($max)->get();
             foreach ($lignes as $p) {
                 $ref = (string) ($p->moneroo_payment_id ?? $p->reference ?? '');
                 if ($ref === '') {
@@ -409,6 +474,108 @@ class PaymentService
         }
 
         return $bilan;
+    }
+
+    // ───────────────────────────── Abandon par le client ─────────────────────────────
+
+    /**
+     * Le client a fermé le paiement. Moneroo n'offre aucune annulation par API : on relit d'abord le statut (un paiement
+     * réussi est appliqué), sinon le site marque « Annulé ». Si Moneroo confirme ensuite (validation sur le téléphone),
+     * le paiement repasse en « Réussi » et l'achat est activé.
+     *
+     * @param  bool  $seulementNonCommence  ne pas annuler un paiement déjà en cours chez l'opérateur
+     * @param  bool  $exigerLecture  ne rien annuler si Moneroo n'a pas pu être lu (balayage automatique)
+     */
+    public function abandonner(string $kind, string $reference, ?int $userId, bool $seulementNonCommence = false, bool $exigerLecture = false): array
+    {
+        $p = $this->find($kind, $reference, $userId);
+        if (! $p) {
+            return $this->fail('Transaction introuvable.');
+        }
+        if (! $this->isSuccess($p) && ! $this->isFailed($p)) {
+            try {
+                $this->verify($kind, $reference, null);
+            } catch (\Throwable $e) {
+                Log::warning('[paiement] Lecture impossible à la fermeture : ' . $e->getMessage(), ['kind' => $kind, 'payment' => $p->id]);
+                if ($exigerLecture) {
+                    return ['success' => true, 'payment_status' => 'pending'];
+                }
+            }
+        }
+
+        $p = DB::transaction(function () use ($kind, $p, $seulementNonCommence) {
+            $locked = $p::query()->lockForUpdate()->find($p->id);
+            if ($this->isSuccess($locked) || $this->isFailed($locked) || ! $this->aColonneMotif($kind)
+                || ($seulementNonCommence && $locked->moneroo_statut === 'pending')) {
+                return $locked;
+            }
+            $locked->forceFill([
+                'statut' => $kind === 'abonnement' ? 'echec' : 'cancelled',
+                'motif_echec' => self::MOTIF_ABANDON . ($locked->moneroo_statut === 'pending' ? ' (une confirmation sur téléphone reste possible)' : ''),
+            ])->save();
+            PaiementNotifs::noter($kind, $locked, false);
+            Log::info('[paiement] Paiement abandonné par le client', ['kind' => $kind, 'payment' => $locked->id]);
+
+            return $locked;
+        });
+
+        if ($this->isSuccess($p)) {
+            return ['success' => true, 'payment_status' => 'success', 'retour_url' => $this->retourDe($kind, $p)];
+        }
+        if ($this->estAbandonne($p)) {
+            return $this->reponseAbandon($p);
+        }
+
+        return ['success' => true, 'payment_status' => $this->isFailed($p) ? 'failed' : 'pending'];
+    }
+
+    /** Après la réponse HTTP, au plus une fois par minute : solde les paiements laissés ouverts (sans dépendre d'un cron). */
+    public static function programmerBalayage(): void
+    {
+        if (Cache::add('ph-balayage', 1, 60)) {
+            app()->terminating(function () {
+                try {
+                    app(self::class)->solderAbandons();
+                } catch (\Throwable $e) {
+                    Log::warning('[paiement] Balayage impossible : ' . $e->getMessage());
+                }
+            });
+        }
+    }
+
+    /** Paiements ouverts depuis plus de $minutes : relus chez Moneroo, puis appliqués ou marqués abandonnés. */
+    public function solderAbandons(int $minutes = 30, int $max = 5): int
+    {
+        $traites = 0;
+        $sources = ['abonnement' => [PaiementAbonnement::class, 'en_attente'], 'portfolio' => [PaiementPortfolio::class, 'pending'], 'cv' => [PaiementCv::class, 'pending']];
+        foreach ($sources as $kind => [$model, $statut]) {
+            $lignes = $model::query()->where('statut', $statut)->where('created_at', '<=', now()->subMinutes($minutes))->orderByDesc('id')->limit(50)->get();
+            foreach ($lignes as $p) {
+                $ref = (string) ($p->moneroo_payment_id ?? $p->reference ?? '');
+                if ($traites >= $max || $ref === '' || ! Cache::add("ph-solde:{$kind}:{$p->id}", 1, 600)) {
+                    continue;
+                }
+                $this->abandonner($kind, $ref, null, false, true);
+                $traites++;
+            }
+        }
+
+        return $traites;
+    }
+
+    private function estAbandonne(Model $p): bool
+    {
+        return $this->isFailed($p) && str_starts_with((string) ($p->motif_echec ?? ''), self::MOTIF_ABANDON);
+    }
+
+    private function reponseAbandon(Model $p): array
+    {
+        return ['success' => true, 'payment_status' => 'cancelled', 'en_cours' => $p->moneroo_statut === 'pending'];
+    }
+
+    private function aColonneMotif(string $kind): bool
+    {
+        return Schema::hasColumn(['abonnement' => 'paiements', 'portfolio' => 'paiement', 'cv' => 'paiement_cv'][$kind], 'motif_echec');
     }
 
     /** Lecture en lecture seule auprès de Moneroo, avec la clé du moyen ET du mode enregistrés avec le paiement. */
@@ -498,6 +665,7 @@ class PaymentService
                 'type' => $kind, 'user_id' => $locked->user_id, 'montant' => $locked->montant_paye ?? $locked->montant,
                 'devise' => $locked->devise_payee ?: ($locked->devise ?: 'XOF'), 'reference' => (string) ($locked->reference ?? ''), 'is_read' => 0, 'created_at' => now(),
             ]);
+            PaiementNotifs::noter($kind, $locked, true);
             Log::info('[paiement] Paiement appliqué', ['kind' => $kind, 'payment' => $locked->id, 'moyen' => $lecture->moyenCode()]);
 
             return $out;
@@ -516,6 +684,7 @@ class PaymentService
                 $cols['motif_echec'] = mb_substr($motif, 0, 255);
             }
             $locked->forceFill($cols)->save();
+            PaiementNotifs::noter($kind, $locked, false);
         });
     }
 
@@ -526,6 +695,9 @@ class PaymentService
     private function enregistrer(Model $payment, MonerooPaiement $lecture, bool $garderMetadata = false): void
     {
         $cols = $this->details($payment, $lecture);
+        if ($this->estAbandonne($payment) && $lecture->statut() !== 'success') {
+            unset($cols['motif_echec']);   // le motif marque l'abandon : on le garde
+        }
         if ($garderMetadata) {
             unset($cols['metadata']);
         }

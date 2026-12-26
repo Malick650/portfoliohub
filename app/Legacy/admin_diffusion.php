@@ -92,10 +92,13 @@ try {
 .ui-info{flex:1;min-width:0}
 .ui-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ui-email{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ui-check{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s}
-.user-item.selected .ui-check{background:var(--accent);border-color:var(--accent)}
-.ui-check svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:3;opacity:0}
-.user-item.selected .ui-check svg{opacity:1}
+/* Destinataires : interrupteur en forme de pilule */
+.ui-check{position:relative;width:46px;height:26px;border-radius:999px;background:#cbd0da;flex-shrink:0;transition:background .2s}
+.ui-check::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.user-item.selected .ui-check{background:var(--accent)}
+.user-item.selected .ui-check::after{transform:translateX(20px)}
+.ui-check svg{display:none}
+html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
 .select-counter{font-size:12px;color:var(--text-3);margin-top:8px;font-weight:600}
 /* Send button */
 .btn-send{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(16,24,40,.08)}
@@ -246,20 +249,20 @@ try {
         </div>
         <div>
             <div class="card-title">Nouveau message de diffusion</div>
-            <div class="card-sub">Redigez et envoyez un message par email a vos utilisateurs</div>
+            <div class="card-sub">Rédigez et envoyez un message par email à vos utilisateurs</div>
         </div>
     </div>
     <div class="card-body">
         <div class="form-group">
             <label>Titre du message *</label>
-            <input type="text" id="msgTitle" placeholder="Ex: Mise a jour importante, Nouvelle fonctionnalite...">
+            <input type="text" id="msgTitle" placeholder="Ex : Mise à jour importante">
         </div>
         <div class="form-group">
             <label>Contenu du message *</label>
-            <textarea id="msgBody" placeholder="Redigez votre message ici...&#10;&#10;Vous pouvez utiliser du texte simple ou HTML."></textarea>
+            <textarea id="msgBody" placeholder="Rédigez votre message ici...&#10;&#10;Vous pouvez utiliser du texte simple ou HTML."></textarea>
         </div>
         <div class="form-group">
-            <label>Image en piece jointe <span style="font-weight:400;color:var(--text-3)">(optionnel)</span></label>
+            <label>Image en pièce jointe <span style="font-weight:400;color:var(--text-3)">(optionnel)</span></label>
             <div class="file-upload-zone" id="dropZone">
                 <input type="file" id="msgImage" accept="image/*" onchange="previewImage(this)">
                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -283,7 +286,7 @@ try {
                 </button>
                 <button type="button" class="rt-btn" id="btnSelect" onclick="setMode('select')">
                     <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                    Selectionner des utilisateurs
+                    Sélectionner des utilisateurs
                 </button>
             </div>
             <div class="user-select-wrap" id="userSelectWrap">
@@ -304,7 +307,7 @@ try {
                     <div style="text-align:center;padding:20px;color:var(--text-3);font-size:13px">Aucun utilisateur disponible</div>
                     <?php endif; ?>
                 </div>
-                <div class="select-counter" id="selectCounter">0 utilisateur(s) selectionne(s)</div>
+                <div class="select-counter" id="selectCounter">0 utilisateur(s) sélectionné(s)</div>
             </div>
         </div>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
@@ -327,14 +330,14 @@ try {
         </div>
         <div>
             <div class="card-title">Historique des diffusions</div>
-            <div class="card-sub"><?= count($broadcasts) ?> message(s) envoye(s)</div>
+            <div class="card-sub"><?= count($broadcasts) ?> message(s) envoyé(s)</div>
         </div>
     </div>
     <div class="card-body" style="padding:16px">
         <?php if (empty($broadcasts)): ?>
         <div class="no-data">
             <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <p>Aucun message de diffusion envoye pour l'instant</p>
+            <p>Aucun message de diffusion envoyé pour l'instant</p>
         </div>
         <?php else: ?>
         <div id="broadcastList">
@@ -421,7 +424,7 @@ try {
                     </div>
                     <?php endforeach; ?>
                 </div>
-                <div class="select-counter" id="resendCounter">0 selectionne(s)</div>
+                <div class="select-counter" id="resendCounter">0 sélectionné(s)</div>
             </div>
         </div>
         <div class="modal-acts">
@@ -516,7 +519,7 @@ function toggleUser(el) {
 
 function updateCounter() {
     const n = document.querySelectorAll('#userList .user-item.selected').length;
-    document.getElementById('selectCounter').textContent = n + ' utilisateur(s) selectionne(s)';
+    document.getElementById('selectCounter').textContent = n + ' utilisateur(s) sélectionné(s)';
 }
 
 function filterUsers(q) {
@@ -641,7 +644,7 @@ function setResendMode(mode) {
 function toggleResendUser(el) {
     el.classList.toggle('selected');
     const n = document.querySelectorAll('#resendUserList .user-item.selected').length;
-    document.getElementById('resendCounter').textContent = n + ' selectionne(s)';
+    document.getElementById('resendCounter').textContent = n + ' sélectionné(s)';
 }
 
 function filterResendUsers(q) {
@@ -726,5 +729,7 @@ document.querySelectorAll('.modal-overlay').forEach(m => {
     <span id="diffusion-toast-msg"></span>
 </div>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-diffusion.css?v=<?= (int) @filemtime(public_path('css/ph-diffusion.css')) ?>">
+<script src="<?= BASE_PATH ?>/js/ph-diffusion.js?v=<?= (int) @filemtime(public_path('js/ph-diffusion.js')) ?>" defer></script>
 </body>
 </html>

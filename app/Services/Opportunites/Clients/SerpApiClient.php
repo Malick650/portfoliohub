@@ -39,14 +39,16 @@ final class SerpApiClient
         try {
             $res = Http::timeout(25)->get(self::URL, $r->params + ['api_key' => $cle['cle']]);
         } catch (\Throwable $e) {
-            ComptesCles::compter(Budget::SERP, $cle['id'], true);
+            ComptesCles::erreur(Budget::SERP, $cle['id']);
             Log::warning('Détecteur : service de recherche injoignable (' . $r->chercheur . ').');
 
             return ['reponse' => null, 'cache' => false, 'erreur' => 'injoignable'];
         }
         $err = (string) ($res->json('error') ?? '');
         $vide = $res->ok() && $err !== '' && preg_match('/hasn.t returned any results|no results/i', $err);
-        ComptesCles::compter(Budget::SERP, $cle['id'], ! $res->ok() || ($err !== '' && ! $vide));
+        if (! $res->ok() || ($err !== '' && ! $vide)) {
+            ComptesCles::erreur(Budget::SERP, $cle['id']);
+        }
         if ($vide) {
             CacheRequetes::ecrire($hash, []);
 

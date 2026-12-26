@@ -122,7 +122,7 @@ class RegisterController extends Controller
                 return redirect('/utilisateur/paiement/' . $planId);
             }
 
-            return redirect()->intended(route('dashboard'));
+            return redirect(\App\Support\RedirectionApresConnexion::pour($request, Auth::user()));
         }
 
         $plan = Abonnement::orderBy('prix')->first();
@@ -151,7 +151,7 @@ class RegisterController extends Controller
             return redirect('/utilisateur/paiement/' . $planId);
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect(\App\Support\RedirectionApresConnexion::pour($request, Auth::user()));
     }
 
     public function resend(Request $request)

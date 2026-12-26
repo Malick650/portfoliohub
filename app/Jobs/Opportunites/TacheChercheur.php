@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Jobs\Opportunites;
 
+use App\Models\User;
+use App\Services\Billing\QuotaRecherche;
 use App\Services\Opportunites\Apprentissage\Apprentissage;
 use App\Services\Opportunites\Apprentissage\Declencheurs;
 use App\Services\Opportunites\Chercheurs\Registre as Chercheurs;
@@ -85,7 +87,7 @@ final class TacheChercheur implements ShouldQueue
             $rep = SerpApiClient::chercher($req, $this->chasseId, $ch->user_id ? (int) $ch->user_id : null);
             if ($rep['erreur'] === 'budget') {
                 // budget payant épuisé : ce chercheur s'arrête, les lectures gratuites de la chasse continuent
-                DB::table('chasses')->where('id', $this->chasseId)->whereIn('statut', ['attente', 'en_cours'])->update(['motif_fin' => 'budget']);
+                DB::table('chasses')->where('id', $this->chasseId)->whereIn('statut', ['attente', 'en_cours'])->update(['motif_fin' => $ch->user_id && QuotaRecherche::reste(User::find($ch->user_id)) <= 0 ? 'compte' : 'budget']);
 
                 return;
             }

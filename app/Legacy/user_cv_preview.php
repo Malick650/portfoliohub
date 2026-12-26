@@ -12,6 +12,7 @@ if (empty($_SESSION['user_id'])) {
 
 $cvId  = (int)($_GET['cv_id'] ?? 0);
 $userId = (int)$_SESSION['user_id'];
+$isThumb = !empty($_GET['thumb']); // vignette de la liste « Mes CV » : le CV seul, sans barre ni scripts
 
 if (!$cvId) {
     ph_status(400);
@@ -288,8 +289,8 @@ html,body{overflow-x:hidden;}
     :root{--toolbar-h:56px}
     .cv-toolbar{padding:0 10px;gap:6px}
     .cv-btn{padding:7px 10px;font-size:.72rem;gap:4px}
-    .cv-toolbar-back span{display:none}
-    .cv-toolbar-back{padding:7px 9px}
+    .cv-toolbar-back span{display:block;font-size:.62rem;line-height:1}
+    .cv-toolbar-back{flex-direction:column;align-items:center;gap:1px;padding:5px 8px}
     .cv-toolbar-logo{display:none}
     /* Sur mobile : le JS scale le CV pour tenir dans la largeur */
     .cv-preview-wrap{margin:0;border-radius:0}
@@ -299,9 +300,11 @@ html,body{overflow-x:hidden;}
     .cv-btn{padding:6px 8px}
     .cv-toolbar-info{display:none}
 }
+<?php if ($isThumb): ?>body{padding:0;min-height:0;background:#fff;overflow:hidden}.cv-preview-wrap{width:960px;margin:0;border-radius:0;box-shadow:none}.cv-preview-wrap .cv,.cv-preview-wrap .page{min-height:1358px;margin:0}<?php endif; ?>
 </style>
 </head>
 <body<?= $isPublished ? '' : ' class="cv-nocopy"' ?>>
+<?php if (!$isThumb): ?>
 
 <!-- ═══ TOOLBAR ACTIONS ═══ -->
 <div class="cv-toolbar">
@@ -361,6 +364,7 @@ html,body{overflow-x:hidden;}
 </div>
 <?php endif; ?>
 
+<?php endif; ?>
 <!-- ═══ CV CONTENT ═══ -->
 <div class="cv-preview-outer" id="cvPreviewOuter">
 <div class="cv-preview-wrap" id="cvPreviewWrap">
@@ -371,6 +375,7 @@ html,body{overflow-x:hidden;}
 </div>
 </div>
 
+<?php if (!$isThumb): ?>
 <script>
 var CV_IS_PUBLISHED = <?= $isPublished ? 'true' : 'false' ?>;
 
@@ -573,6 +578,8 @@ style.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
 document.head.appendChild(style);
 
 </script>
+<?php endif; ?>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-bandeau-fixe.js?v=<?= (int) @filemtime(public_path('js/ph-bandeau-fixe.js')) ?>" defer></script>
 </body>
 </html>

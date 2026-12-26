@@ -13,6 +13,8 @@
  */
 define('BASE_PATH', '');
 $root = dirname(__DIR__, 3);
+if (! function_exists('resource_path')) { function resource_path(string $p = ''): string { return dirname(__DIR__, 3) . '/resources/' . $p; } }   // composant rendu sans Laravel
+if (! function_exists('public_path')) { function public_path(string $p = ''): string { return dirname(__DIR__, 3) . '/public/' . $p; } }
 $scenario = $argv[1] ?? 'normal';
 
 $nb_tentatives_modification = 5;

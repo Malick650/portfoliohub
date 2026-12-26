@@ -24,6 +24,7 @@ a{display:inline-block;padding:10px 18px;border-radius:10px;background:#173dff;c
 .spin{width:28px;height:28px;margin:0 auto 16px;border:3px solid #d0d5dd;border-top-color:#173dff;border-radius:50%;animation:t .8s linear infinite}
 @keyframes t{to{transform:rotate(360deg)}}
 </style>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css">
 </head>
 <body>
 <main>

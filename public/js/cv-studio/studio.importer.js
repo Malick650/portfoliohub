@@ -62,26 +62,210 @@ PHCvStudio.define('importer', function (Studio) {
   var ICON_MAGIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/><path d="M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M5 9l.7 1.3L7 11l-1.3.7L5 13l-.7-1.3L3 11l1.3-.7z"/><path d="M17 15l.7 1.3L19 17l-1.3.7L17 19l-.7-1.3L15 17l1.3-.7z"/></svg>';
 
   /* ───────────────────────────────────────── bloc du haut ───────────────────────────────────────── */
-  var bar = U.el('section', { class: 'cvi-bar', 'aria-label': 'Importer mon CV' });
-  bar.appendChild(U.el('div', { class: 'cvi-intro' }, [
-    U.el('span', { class: 'cvi-intro-ico', html: ICON_MAGIC, 'aria-hidden': 'true' }),
-    U.el('div', { class: 'cvi-intro-txt' }, [
-      U.el('h2', { class: 'cvi-title', text: 'Gagnez du temps : ne retapez rien' }),
-      U.el('p', { class: 'cvi-intro-sub', text: 'Vous avez déjà un CV ? Ajoutez-le et nous remplissons le formulaire à votre place. Vous pourrez tout vérifier et corriger avant d’enregistrer.' }),
-    ]),
-  ]));
-  // L'UNIQUE bouton : une phrase qui parle (importer / photo / coller), et le conseil pour ceux qui ont déjà le texte de leur CV.
-  var bImport = U.el('button', { type: 'button', class: 'cvi-btn cvi-one', 'data-import': 'open', 'aria-haspopup': 'dialog' }, [
-    U.el('span', { class: 'cvi-ico', html: I.upload, 'aria-hidden': 'true' }),
-    U.el('span', { class: 'cvi-txt' }, [
-      U.el('span', { class: 'cvi-lbl', text: 'Importez votre ancien CV, prenez-le en photo ou collez ses informations' }),
-      U.el('span', { class: 'cvi-sub', text: 'Si vous avez les informations de votre CV, collez-les ici.' }),
-    ]),
-    // appel à l'action visible sans survol : la zone entière reste cliquable, ce bouton dit quoi faire (13/12/2026)
-    U.el('span', { class: 'cvi-cta', 'aria-hidden': 'true', html: I.upload + '<span>Importer mon CV</span>' }),
-  ]);
+  var bar = U.el('section', { class: 'cvi-bar', 'aria-label': 'Importer les informations du CV' });
+  var ICON_JOB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
+  function pick(icon, label, attrs) {
+    var t = U.el('span', { class: 'cvi-pick-t', text: label });
+    attrs.type = 'button'; attrs.class = 'cvi-pick'; attrs['aria-haspopup'] = 'dialog';
+    return U.el('button', attrs, [U.el('span', { class: 'cvi-pick-ico', html: icon, 'aria-hidden': 'true' }), t]);
+  }
+  var bImport = pick(I.upload, 'Importer les informations du CV', { 'data-import': 'open' });
+  var LIB = 'Adapter le CV à une offre d’emploi';
+  var offre = null;
+  var bOffer = pick(ICON_JOB, LIB, {});
+  var bClear = U.el('button', { type: 'button', class: 'cvi-offer-x', 'aria-label': 'Retirer l’offre choisie', title: 'Retirer l’offre choisie', hidden: '', html: I.close });
+  var bAdapt = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary cvi-adapt', text: 'Adapter', hidden: '' });
   bar.appendChild(bImport);
+  bar.appendChild(U.el('div', { class: 'cvi-offerw' }, [bOffer, bClear]));
+  bar.appendChild(bAdapt);
+  bOffer.addEventListener('click', openOffers);
+  bClear.addEventListener('click', function () { setOffer(null); });
+  bAdapt.addEventListener('click', askMode);
+
+  function setOffer(o) {
+    offre = o;
+    bOffer.querySelector('.cvi-pick-t').textContent = o ? o.titre : LIB;
+    if (o) { bOffer.setAttribute('data-set', '1'); } else { bOffer.removeAttribute('data-set'); }
+    bClear.hidden = !o; bAdapt.hidden = !o;
+  }
+
+  function base() { return String(typeof BASE_PATH !== 'undefined' ? BASE_PATH : '').replace(/\/$/, ''); }
+
+  /** Copie du CV, ou remplacement dans le CV actuel ? */
+  function askMode() {
+    if (!offre) { return; }
+    var saved = Studio.form.collect({ photo: 'mode' }).cv_id > 0;
+    var win = D.open({ title: 'Adapter le CV', label: 'Adapter le CV' });
+    var msg = U.el('p', { class: 'cvi-lead', role: 'status', text: Studio.i18n.t('Poste :') + ' ' + offre.titre + '. ' + Studio.i18n.t('Le titre visé, le profil, l’objectif, les expériences et l’ordre des compétences sont adaptés.') });
+    var err = U.el('div', { class: 'cvai-error', role: 'alert', hidden: '' });
+    var copy = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: 'Créer une copie adaptée' });
+    var replace = U.el('button', { type: 'button', class: 'cvai-btn' + (saved ? '' : ' cvai-primary'), text: 'Remplacer dans ce CV' });
+    var row = U.el('div', { class: 'cvi-modes' }, saved ? [copy, replace] : [replace]);
+    win.body.appendChild(msg); win.body.appendChild(row); win.body.appendChild(err);
+    copy.addEventListener('click', function () { run(true); });
+    replace.addEventListener('click', function () { run(false); });
+
+    /** Fin : ce que l'offre demande et qui manque au CV est montré avant de continuer. */
+    function done(r, url) {
+      var manque = r.manquants || [];
+      win.setBusy(false);
+      if (!manque.length) {
+        if (url) { window.location.href = url; } else { win.close(); U.toast('CV adapté à l’offre. Relisez-le avant de l’envoyer.'); }
+        return;
+      }
+      msg.textContent = 'CV adapté. L’offre demande aussi ceci, absent de votre CV. Ajoutez-le seulement si c’est vrai :';
+      var ok = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: url ? 'Ouvrir la copie' : 'Non, merci' });
+      ok.addEventListener('click', function () { if (url) { window.location.href = url; } else { win.close(); } });
+      row.textContent = '';
+      row.appendChild(U.el('ul', { class: 'cvi-manque' }, manque.map(function (m) { return U.el('li', { text: m }); })));
+      row.appendChild(ok);
+    }
+
+    function run(asCopy) {
+      var sent = Studio.form.collect({ photo: 'mode' });
+      err.hidden = true; win.setBusy(true); copy.disabled = replace.disabled = true;
+      msg.textContent = 'Adaptation en cours… (jusqu’à une minute)';
+      U.postJson(base() + '/api/utilisateur/cv/ai/adapt', offre.texte ? { offre_titre: offre.titre, offre_texte: offre.texte, cv: sent } : { offre_id: offre.id, cv: sent })
+        .then(function (r) {
+          if (!r || !r.success) { throw new Error((r && r.message) || 'L’adaptation a échoué. Réessayez.'); }
+          if (!asCopy) {
+            var snap = Studio.form.snapshot();
+            apply(snap, r);
+            Studio.form.restore(snap);
+            Studio.bus.emit('form:changed', { source: 'import' });      // une seule entrée d'historique : « Annuler » revient en arrière
+            done(r, null);
+            return null;
+          }
+          msg.textContent = 'Création de la copie…';
+          return createCopy(r).then(function (id) { done(r, base() + '/utilisateur/cv/' + id + '/edit'); });
+        })
+        .catch(function (e) {
+          win.setBusy(false); copy.disabled = replace.disabled = false;
+          msg.textContent = Studio.i18n.t('Poste :') + ' ' + offre.titre;
+          err.textContent = e.message || 'Erreur réseau. Réessayez.'; err.hidden = false;
+        });
+    }
+  }
+
+  function apply(data, r) {
+    Object.keys(r.map || {}).forEach(function (path) {
+      var p = path.split('.');
+      if (p.length === 1) { data[p[0]] = r.map[path]; } else if (data[p[0]] && data[p[0]][p[1]]) { data[p[0]][p[1]][p[2]] = r.map[path]; }
+    });
+    [['competences', r.competences], ['projets', r.logiciels]].forEach(function (p) {
+      var old = data[p[0]];
+      if (Array.isArray(old) && Array.isArray(p[1])) { data[p[0]] = p[1].map(function (i) { return old[i]; }).filter(Boolean); }
+    });
+  }
+
+  /** Copie serveur (photo et réglages compris), puis écriture des textes adaptés dans la copie : l'original ne change pas. */
+  function createCopy(r) {
+    var data = Studio.form.collect({ photo: 'data' });
+    var design = Studio.design && Studio.design.toPayload ? Studio.design.toPayload() : null;
+    return U.postJson(base() + '/api/utilisateur/cv/duplicate', { cv_id: data.cv_id }).then(function (d) {
+      if (!d || !d.success) { throw new Error((d && d.message) || 'La copie n’a pas pu être créée.'); }
+      apply(data, r);
+      data.cv_id = d.cv_id;
+      // photo déjà enregistrée : la copie a son propre fichier ; une photo nouvellement choisie est envoyée
+      if (String(data.photo_data || '').indexOf('data:image') !== 0) { data.photo_data = null; }
+      if (design) { data.design = design; }
+      data.doc_name = ('CV — ' + offre.titre).slice(0, 80);
+      return U.postJson(base() + '/api/utilisateur/cv/save', data).then(function (s) {
+        if (!s || !s.success) { throw new Error((s && s.message) || 'La copie n’a pas pu être enregistrée.'); }
+        return d.cv_id;
+      });
+    });
+  }
+
+  /** Choisir une offre : mes offres enregistrées, les autres offres, ou une offre importée (fichier, photo, texte collé). */
+  function openOffers() {
+    var win = D.open({ title: 'Choisir une offre d’emploi', label: 'Choisir une offre d’emploi' });
+    var tabs = U.el('div', { class: 'ph-tabs cvi-otabs', role: 'tablist' });
+    var q = U.el('input', { type: 'search', class: 'form-input', placeholder: 'Poste ou entreprise…', 'aria-label': 'Rechercher une offre' });
+    var msg = U.el('p', { class: 'cvi-lead', role: 'status' });
+    var list = U.el('div', { class: 'cvi-offers' });
+    var browse = U.el('div', {}, [msg, list]);
+    var fix = U.el('div', { class: 'ph-fix' }, [tabs, q]);   // onglets + recherche : fixes pendant le défilement
+
+    var titre = U.el('input', { type: 'text', class: 'form-input', maxlength: '120', placeholder: 'Intitulé du poste (facultatif)', 'aria-label': 'Intitulé du poste' });
+    var picker = U.el('input', { type: 'file', accept: '.pdf,.docx,.txt,.jpg,.jpeg,.png,.webp', hidden: '' });
+    var camera = U.el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: '' });
+    var bFile = pick(I.upload, 'Importer un fichier ou une photo', {});
+    bFile.removeAttribute('aria-haspopup');
+    var bCam = pick(I.camera, 'Prendre une photo', {});
+    bCam.removeAttribute('aria-haspopup');
+    var ta = U.el('textarea', { class: 'form-textarea cvi-text', rows: '8', maxlength: '8000', 'aria-label': 'Texte de l’offre', placeholder: 'Collez ici le texte de l’offre : poste, missions, profil recherché…' });
+    var imsg = U.el('p', { class: 'cvi-hint', role: 'status', text: 'PDF, Word, texte ou photo (5 Mo au plus). Vérifiez le texte lu avant de continuer.' });
+    var use = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: 'Utiliser cette offre', disabled: '' });
+    var imp = U.el('div', { class: 'cvi-oimp', hidden: '' }, [U.el('div', { class: 'cvi-orow' }, TOUCH ? [bFile, bCam] : [bFile]), picker, camera, imsg, titre, ta, use]);
+
+    var tab = 'enregistrees', seq = 0, timer = null, btns = {};
+    [['enregistrees', 'Offres enregistrées'], ['autres', 'Autres offres'], ['import', 'Importer une offre']].forEach(function (t) {
+      var b = U.el('button', { type: 'button', role: 'tab', text: t[1] });
+      b.addEventListener('click', function () { select(t[0]); });
+      btns[t[0]] = b; tabs.appendChild(b);
+    });
+    function select(k) {
+      tab = k;
+      Object.keys(btns).forEach(function (n) { btns[n].setAttribute('aria-selected', n === k ? 'true' : 'false'); });
+      browse.hidden = q.hidden = k === 'import'; imp.hidden = k !== 'import';
+      if (k !== 'import') { list.textContent = ''; search(); }
+    }
+    function search() {
+      var n = ++seq;
+      msg.textContent = 'Recherche…';
+      fetch(base() + '/api/utilisateur/cv/offres?onglet=' + tab + '&q=' + encodeURIComponent(q.value), { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); })
+        .then(function (d) {
+          if (n !== seq) { return; }
+          list.textContent = '';
+          var rows = d.offres || [];
+          msg.textContent = rows.length ? '' : (tab === 'enregistrees' && !q.value ? 'Aucune offre enregistrée. Ouvrez « Autres offres » ou importez la vôtre.' : 'Aucune offre ne correspond.');
+          rows.forEach(function (o) {
+            var b = U.el('button', { type: 'button', class: 'cvi-offer' }, [U.el('strong', { text: o.titre }), U.el('span', { text: [o.employeur, o.lieu].filter(Boolean).join(', ') })]);
+            b.addEventListener('click', function () { setOffer(o); win.close(); });
+            list.appendChild(b);
+          });
+        })
+        .catch(function () { if (n === seq) { msg.textContent = 'Recherche impossible. Réessayez.'; } });
+    }
+    function ready() { use.disabled = ta.value.trim().length < 60; }
+    function read(input) {
+      var f = input.files && input.files[0]; input.value = '';
+      if (!f) { return; }
+      var fd = new FormData(), meta = document.querySelector('meta[name="csrf-token"]');
+      var headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+      if (meta) { headers['X-CSRF-TOKEN'] = meta.getAttribute('content'); }
+      fd.append('file', f);
+      bFile.disabled = bCam.disabled = true; imsg.textContent = 'Lecture de l’offre…';
+      fetch(base() + '/api/utilisateur/cv/offre-import', { method: 'POST', credentials: 'same-origin', headers: headers, body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.success) { throw new Error((d && d.message) || ''); }
+          ta.value = d.texte; imsg.textContent = 'Texte lu. Vérifiez-le puis continuez.'; ready();
+        })
+        .catch(function (e) { imsg.textContent = e.message || 'Lecture impossible. Collez le texte de l’offre.'; })
+        .then(function () { bFile.disabled = bCam.disabled = false; });
+    }
+    bFile.addEventListener('click', function () { picker.click(); });
+    bCam.addEventListener('click', function () { camera.click(); });
+    picker.addEventListener('change', function () { read(picker); });
+    camera.addEventListener('change', function () { read(camera); });
+    ta.addEventListener('input', ready);
+    use.addEventListener('click', function () {
+      var texte = ta.value.trim();
+      var nom = titre.value.trim() || texte.split('\n')[0].trim().slice(0, 70);
+      setOffer({ titre: nom, texte: texte });
+      win.close();
+    });
+    q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 300); });
+    [fix, browse, imp].forEach(function (e) { win.body.appendChild(e); });
+    select('enregistrees');
+  }
   col.insertBefore(bar, col.firstChild);
+  // « Longueur du CV » vient juste après ce bloc.
+  var longueur = col.querySelector('.cvo-longueur');
+  if (longueur) { col.insertBefore(longueur, bar.nextSibling); }
   bImport.addEventListener('click', function () { open(); });       // sans onglet imposé : « photo » sur téléphone, « fichier » sur ordinateur (voir open())
 
   /* ───────────────────────────────────────── utilitaires ───────────────────────────────────────── */
@@ -104,7 +288,7 @@ PHCvStudio.define('importer', function (Studio) {
     var fill = U.el('span', { class: 'cvip-fill' });
     var track = U.el('div', { class: 'cvip-track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': 'Progression de l’analyse' }, [fill]);
     var pctEl = U.el('span', { class: 'cvip-pct', text: '0 %' });
-    var timeEl = U.el('span', { class: 'cvip-time', text: 'Temps écoulé : 0:00' });
+    var timeEl = U.el('span', { class: 'cvip-time', text: Studio.i18n.t('Temps écoulé :') + ' 0:00' });
     var msg = U.el('p', { class: 'cvip-msg', role: 'status', 'aria-live': 'polite', text: '' });
     var note = U.el('p', { class: 'cvip-note', text: 'L’analyse peut prendre jusqu’à une minute. Ne fermez pas cette fenêtre — vous pouvez l’annuler à tout moment.' });
     var items = STEPS.map(function (t) { return U.el('li', { class: 'cvip-step', 'data-state': 'todo' }, [U.el('span', { class: 'cvip-dot', 'aria-hidden': 'true' }), U.el('span', { class: 'cvip-steptx', text: t })]); });
@@ -119,7 +303,7 @@ PHCvStudio.define('importer', function (Studio) {
     }
     return {
       root: root,
-      reset: function () { shown = 0; step = 0; fill.style.width = '0%'; track.setAttribute('aria-valuenow', '0'); pctEl.textContent = '0 %'; msg.textContent = ''; timeEl.textContent = 'Temps écoulé : 0:00'; paintSteps(false); },
+      reset: function () { shown = 0; step = 0; fill.style.width = '0%'; track.setAttribute('aria-valuenow', '0'); pctEl.textContent = '0 %'; msg.textContent = ''; timeEl.textContent = Studio.i18n.t('Temps écoulé :') + ' 0:00'; paintSteps(false); },
       /** pct : 0–100 (ne recule jamais) · text : message · st : numéro d'étape (0–3, ne recule jamais) */
       set: function (pct, text, st) {
         shown = Math.max(shown, Math.max(0, Math.min(100, Math.round(pct))));
@@ -129,7 +313,7 @@ PHCvStudio.define('importer', function (Studio) {
         paintSteps(false);
       },
       finish: function (text) { shown = 100; fill.style.width = '100%'; track.setAttribute('aria-valuenow', '100'); pctEl.textContent = '100 %'; if (text) { msg.textContent = text; } paintSteps(true); },
-      elapsed: function (sec) { timeEl.textContent = 'Temps écoulé : ' + clock(sec); },
+      elapsed: function (sec) { timeEl.textContent = Studio.i18n.t('Temps écoulé :') + ' ' + clock(sec); },
       value: function () { return shown; },
     };
   }
@@ -152,7 +336,8 @@ PHCvStudio.define('importer', function (Studio) {
   function open(start) {
     if (current) { return; }
     var tab = 'paste', files = [], shots = [], busy = false, xhr = null, pollTimer = null, clockTimer = null;
-    var win = D.open({ title: 'Importer mon CV', label: 'Importer mon CV', cls: 'cvi-dlg', onClose: function () {
+    var win = D.open({ title: 'Importer les informations du CV', label: 'Importer les informations du CV', cls: 'cvi-dlg', onClose: function () {
+      closed = true; stopCam();
       stopTimers();
       if (xhr) { try { xhr.abort(); } catch (e) { /* déjà terminée */ } }      // fenêtre fermée pendant l'analyse : on abandonne la requête
       revokeShots(); current = null;
@@ -184,7 +369,7 @@ PHCvStudio.define('importer', function (Studio) {
     var native = U.el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: '', tabindex: '-1', 'aria-hidden': 'true' });
     var gallery = U.el('input', { type: 'file', accept: 'image/*', multiple: '', hidden: '', tabindex: '-1', 'aria-hidden': 'true' });
     var shoot = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary cvi-big' }, [U.el('span', { class: 'cvi-ico', html: I.camera, 'aria-hidden': 'true' }), U.el('span', { text: 'Prendre une photo' })]);
-    var pick = U.el('button', { type: 'button', class: 'cvai-btn cvi-big' }, [U.el('span', { class: 'cvi-ico', html: ICON_IMAGE, 'aria-hidden': 'true' }), U.el('span', { text: 'Choisir dans ma galerie' })]);
+    var pick = U.el('button', { type: 'button', class: 'cvai-btn cvi-big' }, [U.el('span', { class: 'cvi-ico', html: ICON_IMAGE, 'aria-hidden': 'true' }), U.el('span', { text: 'Importer une photo' })]);
     var thumbs = U.el('div', { class: 'cvi-thumbs', 'aria-label': 'Photos ajoutées' });
     var paneCam = U.el('div', { class: 'cvi-pane' }, [
       U.el('p', { class: 'cvi-lead', text: 'Photographiez votre CV papier, une page à la fois. Posez-le à plat, bien éclairé : le texte doit être lisible.' }),
@@ -234,7 +419,30 @@ PHCvStudio.define('importer', function (Studio) {
         thumbs.appendChild(U.el('div', { class: 'cvi-thumb' }, [img, rm]));
       });
     }
-    shoot.addEventListener('click', function () { native.click(); });
+    // Téléphone : appareil photo du système. Ordinateur : caméra affichée dans la fenêtre (à défaut, choix d'un fichier image).
+    var video = U.el('video', { class: 'cvi-video', playsinline: '', muted: '', hidden: '' });
+    var snapBtn = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: 'Capturer', hidden: '' });
+    var stream = null, closed = false;
+    paneCam.insertBefore(video, thumbs); paneCam.insertBefore(snapBtn, thumbs);
+    function stopCam() {
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+      video.hidden = true; snapBtn.hidden = true;
+    }
+    shoot.addEventListener('click', function () {
+      if (TOUCH || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { native.click(); return; }
+      if (stream) { return; }
+      showErr('');
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } }).then(function (s) {
+        if (closed || tab !== 'camera' || stream) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; video.srcObject = s; video.hidden = false; snapBtn.hidden = false; video.play();
+      }).catch(function () { showErr('Caméra indisponible ou non autorisée. Utilisez « Importer une photo ».'); });
+    });
+    snapBtn.addEventListener('click', function () {
+      if (!video.videoWidth) { return; }
+      var c = U.el('canvas', { width: String(video.videoWidth), height: String(video.videoHeight) });
+      c.getContext('2d').drawImage(video, 0, 0);
+      c.toBlob(function (b) { if (b) { stopCam(); addShots([new File([b], 'photo.jpg', { type: 'image/jpeg' })]); } }, 'image/jpeg', 0.9);
+    });
     pick.addEventListener('click', function () { gallery.click(); });
     native.addEventListener('change', function () { var l = [].slice.call(native.files || []); native.value = ''; addShots(l); });
     gallery.addEventListener('change', function () { var l = [].slice.call(gallery.files || []); gallery.value = ''; addShots(l); });
@@ -280,12 +488,10 @@ PHCvStudio.define('importer', function (Studio) {
 
     /* — onglets — */
     var panes = { paste: paneTxt, camera: paneCam, file: paneFile };
-    // Téléphone : photo, fichier, texte. Ordinateur : fichier (ou photo : un fichier image), texte.
-    var seg = segmented(TOUCH ? [['camera', 'Prendre une photo'], ['file', 'Importer un fichier'], ['paste', 'Coller du texte']]
-                              : [['file', 'Importer un fichier ou une photo'], ['paste', 'Coller du texte']], select);
+    var seg = segmented([['camera', 'Prendre une photo'], ['file', 'Importer un fichier'], ['paste', 'Coller du texte']], select);
     function select(k) {
       if (busy) { return; }
-      if (k === 'camera' && !TOUCH) { k = 'file'; }          // pas d'appareil photo sur ordinateur : on importe l'image
+      if (k !== 'camera') { stopCam(); }
       tab = k; seg.select(k); showErr('');
       Object.keys(panes).forEach(function (n) { panes[n].hidden = n !== k; });
       refreshGo();
@@ -328,6 +534,7 @@ PHCvStudio.define('importer', function (Studio) {
     function stopTimers() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
 
     function setBusy(on) {
+      if (on) { stopCam(); }
       busy = on; win.setBusy(on); ta.disabled = on; seg.classList.toggle('is-busy', on);
       // Pendant l'analyse : on remplace les onglets par le panneau de progression ; au retour (erreur) on remet tout.
       seg.hidden = on; how.hidden = on; [paneTxt, paneCam, paneFile].forEach(function (p) { p.hidden = on || p !== panes[tab]; });

@@ -7,7 +7,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const lis = () => [...d.querySelectorAll('.ph-steps li')];
   t('3 étapes', lis().length === 3); t('étape 1', lis()[0].classList.contains('is-current'));
-  t('pastilles de confiance', d.querySelectorAll('.ph-trust span').length === 3);
+  t('bloc « Paiement sécurisé »', !!d.querySelector('.secure-note .ph-secu-tete') && d.querySelectorAll('.secure-note li').length === 3);
   d.getElementById('payModal').classList.add('open'); await sleep(20);
   t('étape 2', lis()[0].classList.contains('is-done') && lis()[1].classList.contains('is-current'));
   d.getElementById('payModal').classList.remove('open');
