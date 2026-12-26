@@ -29,6 +29,8 @@ final class Comprehension
                 $syn = [];
             }
         }
+        // le même métier en anglais (des annonces en anglais existent partout) puis dans la langue du pays, avant les synonymes de l'IA
+        array_unshift($syn, ...array_filter([Traduction::metier($q, $c->langue), Traduction::metier($q, 'en')]));
         $propres = [];
         $metierN = Texte::normaliser($c->metier);
         foreach ($syn as $s) {
@@ -36,6 +38,10 @@ final class Comprehension
             if ($v !== null && Texte::normaliser($v) !== $metierN && ! in_array($v, $propres, true)) {
                 $propres[] = $v;
             }
+        }
+        // métier absent du tableau de traduction, pays d'une autre langue : le premier intitulé donné par l'IA est celui des annonces du pays
+        if ($c->langue !== 'fr' && Traduction::metier($q, $c->langue) === null && $propres !== []) {
+            $c->metierLocal = $propres[0];
         }
         $c->synonymes = array_slice($propres, 0, 8);
 

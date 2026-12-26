@@ -30,7 +30,7 @@ final class Correspondance
         if (! ProfilRecherche::pret() || ! Schema::hasColumn('profils_recherche', 'alertes_actives')) {
             return [];
         }
-        $o = DB::table('job_offers')->where('id', $offreId)->first(['id', 'titre', 'description', 'lieu', 'ville', 'pays', 'note', 'statut']);
+        $o = DB::table('job_offers')->where('id', $offreId)->first(array_merge(['id', 'titre', 'description', 'lieu', 'ville', 'pays', 'note', 'statut', 'date_publication'], Schema::hasColumn('job_offers', 'intitule_id') ? ['intitule_id'] : []));
         if (! $o || (string) $o->statut !== 'actif' || (string) $o->pays === '') {
             return [];
         }
@@ -57,15 +57,7 @@ final class Correspondance
     /** Note de l'offre pour ce profil, ou null si aucun métier du profil ne figure dans le titre. */
     public static function noter(object $o, array $p): ?array
     {
-        $titre = ' ' . Texte::normaliser((string) $o->titre) . ' ';
-        $metier = null;
-        $meilleur = 0.0;
-        foreach ($p['poids']['metiers'] as $k => $v) {
-            if ($v['p'] > $meilleur && str_contains($titre, ' ' . $k . ' ')) {
-                $meilleur = $v['p'];
-                $metier = $v['l'];
-            }
-        }
+        $metier = ProfilRecherche::metierDe($p['poids'], (string) $o->titre, isset($o->intitule_id) ? (int) $o->intitule_id : null)['l'] ?? null;
         if ($metier === null) {
             return null;
         }
@@ -84,7 +76,9 @@ final class Correspondance
                 break;
             }
         }
-        $note = min(100, ($o->note !== null ? (int) $o->note : 50) + min(10, 4 * $comp) + ($ville ? 5 : 0));
+        // la note gardée vient de la recherche qui a trouvé l'offre ; ici le métier correspond : au moins 60, puis compétences et ville (D-087)
+        $base = max(60, $o->note !== null ? (int) $o->note : 50);
+        $note = min(100, $base + min(10, 4 * $comp) + ($ville ? 5 : 0));
 
         return ['note' => $note, 'metier' => $metier];
     }

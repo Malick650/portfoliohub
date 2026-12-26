@@ -549,11 +549,18 @@ class PaymentService
     /** Après la réponse HTTP, au plus une fois par minute : solde les paiements laissés ouverts (sans dépendre d'un cron). */
     public static function programmerBalayage(): void
     {
-        if (Cache::add('ph-balayage', 1, 60)) {
+        // D-083 : un seul paiement relu par passage, jamais deux passages à la fois, et 10 minutes de pause si Moneroo répond lentement :
+        // ce travail caché ne doit jamais occuper le serveur pendant que des visiteurs attendent.
+        if (! Cache::has('ph-balayage-pause') && Cache::add('ph-balayage', 1, 30)) {
             app()->terminating(function () {
                 try {
-                    app(self::class)->solderAbandons();
-                    app(self::class)->controlerReussis();
+                    $debut = microtime(true);
+                    if (app(self::class)->solderAbandons(30, 1) === 0) {
+                        app(self::class)->controlerReussis(1);
+                    }
+                    if (microtime(true) - $debut > 4) {
+                        Cache::put('ph-balayage-pause', 1, 600);
+                    }
                 } catch (\Throwable $e) {
                     Log::warning('[paiement] Balayage impossible : ' . $e->getMessage());
                 }

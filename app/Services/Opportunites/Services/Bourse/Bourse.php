@@ -14,7 +14,16 @@ final class Bourse extends Service
         'fr' => ['bourse d etudes', 'bourse', 'appel a candidatures', 'entierement financee', 'bourse de master', 'bourse doctorale', 'programme de mobilite'],
         'en' => ['scholarship', 'fully funded', 'fellowship', 'call for applications', 'grant', 'phd position'],
         'pt' => ['bolsa de estudo', 'bolsas', 'candidaturas abertas'],
+        'de' => ['stipendium', 'stipendien', 'forderprogramm'],
+        'es' => ['beca', 'becas', 'convocatoria de becas'],
+        'it' => ['borsa di studio', 'borse di studio', 'bando'],
+        'nl' => ['studiebeurs', 'beurs', 'beurzen'],
         'ar' => ['منحة', 'scholarship'],
+        'tr' => ['burs', 'scholarship'],
+        'pl' => ['stypendium', 'scholarship'],
+        'ro' => ['bursă', 'scholarship'],
+        'ru' => ['стипендия', 'scholarship'],
+        'id' => ['beasiswa', 'scholarship'],
     ];
 
     public function cle(): string
@@ -29,7 +38,7 @@ final class Bourse extends Service
 
     public function motsDeclencheurs(string $langue): array
     {
-        return self::DECLENCHEURS[$langue] ?? self::DECLENCHEURS['fr'];
+        return self::DECLENCHEURS[$langue] ?? self::DECLENCHEURS['en'];
     }
 
     public function motsExclusion(): array

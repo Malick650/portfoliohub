@@ -4,6 +4,17 @@ const store = { data: null, subs: new Set(), topics: new Set(), busy: false, aga
 
 function topicsParam() { return Array.from(store.topics).join(','); }
 
+/* Maintenance activée pendant que la page est ouverte : prévenue tout de suite, le travail affiché n'est pas perdu. */
+function maintenance(on) {
+  let b = document.getElementById('ph-maint');
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('div'); b.id = 'ph-maint'; b.setAttribute('role', 'status');
+  b.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);z-index:2147482000;background:#173dff;color:#fff;border-radius:12px;padding:12px 18px;font:600 14px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)';
+  b.textContent = 'Le site est en maintenance. Gardez cette page ouverte : elle reprendra toute seule.';
+  document.body.appendChild(b);
+}
+
 export function poll() {
   if (store.busy) { store.again = true; return Promise.resolve(); }
   store.busy = true;
@@ -11,7 +22,12 @@ export function poll() {
     credentials: 'same-origin', cache: 'no-store',
     headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
   })
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((r) => {
+      // Compte bloqué, supprimé ou déconnecté par l'administration : la page ouverte s'arrête aussitôt (D-082).
+      if (r.redirected || r.status === 401) { location.replace(/\/bloque$/.test(r.url) ? '/bloque' : '/login'); return Promise.reject(401); }
+      maintenance(r.status === 503);
+      return r.ok ? r.json() : Promise.reject(r.status);
+    })
     .then((d) => { if (d && d.success) { const v = JSON.stringify([d.v, d.badges]); if (v !== store.v) { store.v = v; store.vif = Date.now(); } store.data = d; store.subs.forEach((f) => { try { f(d); } catch (e) { console.warn('ph-react', e); } }); } })
     .catch(() => {})
     .then(() => { store.busy = false; if (store.again) { store.again = false; poll(); } });
@@ -45,6 +61,7 @@ export function start() {
   window.fetch = function (u, o) {
     const m = ((o && o.method) || (u && u.method) || 'GET').toUpperCase();
     const p = orig.apply(this, arguments);
+    p.then((r) => { if (r && r.redirected && /\/bloque$/.test(r.url)) location.replace('/bloque'); }).catch(() => {});
     if (m !== 'GET' && m !== 'HEAD' && String(u && u.url ? u.url : u).indexOf(URL_SUMMARY) < 0) {
       p.then((r) => { if (r && r.ok) soon(350); }).catch(() => {});
     }

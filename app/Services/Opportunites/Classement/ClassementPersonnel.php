@@ -138,13 +138,7 @@ final class ClassementPersonnel
                     $comp[] = $v['l'];
                 }
             }
-            $meilleur = 0.0;
-            foreach ($poids['metiers'] as $k => $v) {
-                if ($v['p'] > $meilleur && str_contains($titre, ' ' . $k . ' ')) {
-                    $meilleur = $v['p'];
-                    $metier = $v['l'];
-                }
-            }
+            $metier = ProfilRecherche::metierDe($poids, (string) $r->titre, isset($r->intitule_id) ? (int) $r->intitule_id : null)['l'] ?? null;
             foreach ($poids['villes'] as $k => $v) {
                 if ($v['p'] > 0 && str_contains($lieu . $titre, ' ' . $k . ' ')) {
                     $ville = $v['l'];
@@ -153,6 +147,9 @@ final class ClassementPersonnel
             }
         }
         $bonus = min(10, 4 * count($comp)) + ($ville !== null ? 5 : 0);
+        if ($metier !== null) {
+            $note = max($note, 65);   // trouvée par la recherche de quelqu'un d'autre, mais c'est le métier de cette personne (D-087)
+        }
         $N = max(0, min(100, $note + $bonus)) / 100;
         if ($metier !== null) {
             $apports[] = [0.45 * 0.35, 'Correspond à ton métier : ' . $metier];
@@ -191,7 +188,9 @@ final class ClassementPersonnel
         $V = $cliquee ? 0.2 : ($dejaVue ? 0.4 : 1.0);
         $pub = $r->date_publication ?: $r->created_at;
         $age = $pub ? max(0, (int) floor((time() - strtotime((string) $pub)) / 86400)) : null;
-        if ($age !== null && $V === 1.0) {
+        // les plus récentes d'abord : la nouveauté baisse avec l'âge de l'offre, jamais lue seulement comme une phrase (D-087)
+        $V *= $age === null ? 0.5 : max(0.1, 1 - $age / 30);
+        if ($age !== null && ! $cliquee && ! $dejaVue) {
             $apports[] = [0.10 * max(0, 1 - $age / 14), $age === 0 ? 'Publiée aujourd\'hui' : 'Publiée il y a ' . $age . ' jour' . ($age > 1 ? 's' : '')];
         }
 
@@ -222,6 +221,9 @@ final class ClassementPersonnel
         }
 
         $pen = 0.0;
+        if (! empty($r->teletravail) && (string) ($r->pays ?? '') === '') {
+            $pen += 0.06;   // à distance depuis l'étranger : après les offres du pays (D-087)
+        }
         if ((string) $r->statut === 'a_verifier') {
             $pen += 0.20;
         }

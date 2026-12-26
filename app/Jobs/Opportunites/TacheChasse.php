@@ -41,6 +41,12 @@ final class TacheChasse implements ShouldQueue
         }
         try {
             $ch = DB::table('chasses')->where('id', $this->chasseId)->first();
+            // recherche restée des heures en attente (tâche planifiée arrêtée) : personne ne l'attend plus, aucun crédit dépensé pour elle
+            if (strtotime((string) $ch->created_at) < time() - 7200) {
+                Chasse::terminer($this->chasseId, 'delai');
+
+                return;
+            }
             $c = Comprehension::completer(Contexte::depuisTableau(json_decode((string) $ch->contexte, true) ?: []), $this->chasseId);
             $p = Planificateur::repartir($c, (int) $ch->budget_serp);
             $plan = $p['plan'];
@@ -51,10 +57,6 @@ final class TacheChasse implements ShouldQueue
                 'plan' => json_encode(['requetes' => array_map('count', $plan), 'exploration' => $p['exploration'], 'lectures' => $lectures]),
                 'taches_restantes' => count($plan) + ($lectures ? 1 : 0), 'updated_at' => now(),
             ]);
-            if ($lectures) {
-                Chasse::canal($this->chasseId, TacheLectures::CLE, false);
-                TacheLectures::dispatch($this->chasseId)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
-            }
             // éclaireur (§ 8.2) : tâche à part, la chasse ne l'attend pas ; passage noté tout de suite (un seul serveur le lance)
             if (\App\Services\Opportunites\Eclaireur\Eclaireur::doitTourner($c)) {
                 \App\Services\Opportunites\Eclaireur\Eclaireur::noterPassage($c);
@@ -68,6 +70,11 @@ final class TacheChasse implements ShouldQueue
             foreach ($plan as $chercheur => $formules) {
                 Chasse::canal($this->chasseId, (string) $chercheur, false);
                 TacheChercheur::dispatch($this->chasseId, (string) $chercheur, $formules)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
+            }
+            // après les recherches rapides : les premières offres arrivent en quelques secondes (D-086)
+            if ($lectures) {
+                Chasse::canal($this->chasseId, TacheLectures::CLE, false);
+                TacheLectures::dispatch($this->chasseId)->onConnection(Chasse::CONNEXION)->onQueue(Chasse::FILE);
             }
         } catch (\Throwable $e) {
             Log::error('Détecteur : chasse #' . $this->chasseId . ' en erreur : ' . $e->getMessage());

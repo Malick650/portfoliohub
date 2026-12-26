@@ -16,7 +16,7 @@ final class Texte
     /** minuscules, accents retirés, ponctuation → espace, espaces réduits */
     public static function normaliser(string $s): string
     {
-        $s = mb_strtolower(trim($s));
+        $s = mb_strtolower(trim(self::lettresSimples($s)));
         $s = strtr($s, ['œ' => 'oe', 'æ' => 'ae', 'ß' => 'ss']);
         if (class_exists(\Normalizer::class)) {
             $s = (string) \Normalizer::normalize($s, \Normalizer::FORM_D);
@@ -27,6 +27,27 @@ final class Texte
         $s = (string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $s);
 
         return trim((string) preg_replace('/\s+/', ' ', $s));
+    }
+
+    /** Lettres décoratives des publications (« 𝙧𝙚𝙘𝙧𝙪𝙩𝙚 ») remises en lettres ordinaires, pour être lues et cherchées (D-086). */
+    public static function lettresSimples(string $s): string
+    {
+        if (! preg_match('/[\x{1D400}-\x{1D7FF}]/u', $s)) {
+            return $s;
+        }
+
+        return (string) preg_replace_callback('/[\x{1D400}-\x{1D7FF}]/u', function ($m) {
+            $c = mb_ord($m[0]);
+            if ($c >= 0x1D7CE) {
+                return (string) (($c - 0x1D7CE) % 10);
+            }
+            if ($c >= 0x1D6A4) {
+                return $m[0];   // lettres grecques
+            }
+            $i = ($c - 0x1D400) % 52;
+
+            return chr($i < 26 ? 65 + $i : 71 + $i);
+        }, $s);
     }
 
     /** Mots de 3 lettres et plus, hors mots vides, sans doublon. @return list<string> */
@@ -97,7 +118,7 @@ final class Texte
     /** Titre en casse normale si tout est en majuscules. */
     public static function casse(string $t): string
     {
-        $t = trim(preg_replace('/\s+/u', ' ', $t) ?? '');
+        $t = trim(preg_replace('/\s+/u', ' ', self::lettresSimples($t)) ?? '');
         $lettres = preg_replace('/[^\p{L}]/u', '', $t) ?? '';
         if ($lettres !== '' && mb_strtoupper($lettres) === $lettres && mb_strlen($lettres) > 6) {
             $t = mb_convert_case(mb_strtolower($t), MB_CASE_TITLE);

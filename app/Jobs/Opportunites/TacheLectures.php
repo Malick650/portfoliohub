@@ -7,7 +7,9 @@ namespace App\Jobs\Opportunites;
 use App\Services\Opportunites\Chercheurs\SitesWeb\Ats;
 use App\Services\Opportunites\Chercheurs\Telegram\LectureTelegram;
 use App\Services\Opportunites\Chercheurs\SitesWeb\LectureDirecte;
+use App\Services\Opportunites\Chercheurs\SitesWeb\OffresMonde;
 use App\Services\Opportunites\Chercheurs\SitesWeb\ReliefWeb;
+use App\Services\Opportunites\Chercheurs\SitesWeb\Taf4all;
 use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Noyau\Reglages;
 use App\Services\Opportunites\Noyau\ResultatBrut;
@@ -45,7 +47,7 @@ final class TacheLectures implements ShouldQueue
     /** Y a-t-il quelque chose à lire gratuitement pour ce contexte ? */
     public static function aFaire(Contexte $c): bool
     {
-        return Repertoire::telegram($c, 1) !== [] || Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c)
+        return Repertoire::telegram($c, 1) !== [] || Repertoire::aLire($c, 1) !== [] || Repertoire::ats($c, 1) !== [] || ReliefWeb::disponible($c) || OffresMonde::disponible($c) || Taf4all::disponible($c)
             || \App\Services\Opportunites\Sources\PagesListe::aDecouvrir($c, 1) !== [];   // D-048 : sites connus sans page de liste
     }
 
@@ -69,6 +71,16 @@ final class TacheLectures implements ShouldQueue
         $c = Contexte::depuisTableau(json_decode((string) $ch->contexte, true) ?: []);
         $fin = microtime(true) + max(5, Reglages::entier('lecture_duree_max_s'));
         $aVerifier = [];
+
+        // 27 pays d'Afrique : jusqu'à 100 offres propres par lecture, avec l'accord du site (D-087)
+        if (Taf4all::disponible($c)) {
+            $this->traiter(Taf4all::lire($c), $c);
+        }
+
+        // offres à distance ouvertes à ce pays : une seule lecture gratuite, de vraies offres pour n'importe quel pays (D-086)
+        if (OffresMonde::disponible($c)) {
+            $this->traiter(OffresMonde::lire($c) ?? [], $c);
+        }
 
         // 0. chaînes Telegram publiques (t.me/s/<nom>) : les actives d'abord, puis les candidates (actives après 2 offres valides)
         foreach (Repertoire::telegram($c, Reglages::entier('telegram_max_canaux')) as $s) {

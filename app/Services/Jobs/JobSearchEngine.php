@@ -255,11 +255,7 @@ class JobSearchEngine
 
     public static function norm(string $s): string
     {
-        $s = mb_strtolower(trim($s), 'UTF-8');
-        $s = strtr($s, ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'œ' => 'oe', '’' => "'"]);
-        $s = preg_replace('/[^a-z0-9\s]/', ' ', $s) ?? '';
-
-        return trim(preg_replace('/\s+/', ' ', $s) ?? '');
+        return \App\Services\Opportunites\Noyau\Texte::normaliser($s);   // toutes les écritures gardées : arabe, cyrillique… (D-086)
     }
 
     /** Mots tapés + intitulés de la même famille de métiers (ex. « administrateur réseau » → « technicien réseau »…). */
@@ -270,6 +266,12 @@ class JobSearchEngine
             return [];
         }
         $out = [$n => true];
+        // le même métier dans la langue du pays et en anglais (« comptable » en Allemagne : « Buchhalter »), D-086
+        foreach (array_unique([\App\Services\Opportunites\Noyau\Pays::langue($pays !== '' ? $pays : 'BJ'), 'en']) as $l) {
+            if (($tr = \App\Services\Opportunites\Noyau\Traduction::metier($q, $l)) !== null) {
+                $out[self::norm($tr)] = true;
+            }
+        }
         foreach (self::synonyms($q, $pays !== '' ? $pays : 'BJ') as $syn) {   // synonymes déjà demandés à l'IA pour ce pays (jamais d'appel ici)
             $out[$syn] = true;
         }
@@ -347,7 +349,13 @@ class JobSearchEngine
         self::filtreCategorie($qb, $cat);
         if (! $all && Schema::hasColumn('job_offers', 'pays')) {
             // correction 5 (détecteur, 19/12/2026) : une offre sans pays n'est plus rangée d'office au Bénin ; elle n'apparaît que dans « Tous les pays »
-            $qb->where('o.pays', $pays);
+            // plus les offres à distance ouvertes à ce pays (D-086)
+            $qb->where(function ($w) use ($pays) {
+                $w->where('o.pays', $pays);
+                if (Schema::hasColumn('job_offers', 'pays_ouverts')) {
+                    $w->orWhere('o.pays_ouverts', '*')->orWhere('o.pays_ouverts', 'like', '%,' . $pays . ',%');
+                }
+            });
         }
         if (Schema::hasColumn('job_offers', 'note')) {
             // offres notées sous le seuil d'affichage : stockées, jamais montrées (§ 10 étape 6)
@@ -355,16 +363,22 @@ class JobSearchEngine
             $qb->where(fn ($w) => $w->whereNull('o.note')->orWhere('o.note', '>=', $min));
         }
         $vars = self::variants($q, $all ? 'BJ' : $pays);
+        // offres ramenées par Google Jobs pour ce même métier, même si leur titre emploie d'autres mots (« فني كهرباء » pour « électricien »), D-086
+        $parentes = $vars && ! $all && $cat !== 'bourse' ? self::offresParentes($q, $pays) : [];
         if ($vars) {
-            $qb->where(function ($w) use ($vars) {
+            $qb->where(function ($w) use ($vars, $cat, $parentes) {
+                if ($parentes !== []) {
+                    $w->whereIn('o.id', $parentes);
+                }
                 foreach ($vars as $v) {
                     $words = array_filter(explode(' ', $v), fn ($x) => strlen($x) >= 3);
                     if (! $words) {
                         continue;
                     }
-                    $w->orWhere(function ($a) use ($words) {
+                    $w->orWhere(function ($a) use ($words, $cat) {
                         foreach ($words as $word) {
-                            $a->where(fn ($b) => $b->where('o.titre', 'like', '%' . $word . '%')->orWhere('o.employeur', 'like', '%' . $word . '%'));
+                            $a->where(fn ($b) => $b->where('o.titre', 'like', '%' . $word . '%')->orWhere('o.employeur', 'like', '%' . $word . '%')
+                                ->when($cat === 'bourse', fn ($z) => $z->orWhere('o.description', 'like', '%' . $word . '%')));   // la filière est rarement dans le titre d'une bourse
                         }
                     });
                 }
@@ -373,10 +387,17 @@ class JobSearchEngine
         $lieuN = trim($lieu);
         if ($lieuN !== '') {
             // ville cherchée dans le lieu OU dans le titre (« Comptable – Lomé » sans lieu renseigné), D-048
-            $l = '%' . mb_substr($lieuN, 0, 60) . '%';
-            $qb->where(fn ($w) => $w->where('o.lieu', 'like', $l)->orWhere('o.titre', 'like', $l));
+            $qb->where(function ($w) use ($lieuN) {
+                foreach (\App\Services\Opportunites\Noyau\Villes::ecritures($lieuN) as $e) {   // « Barcelone » trouve « Barcelona » (D-086)
+                    $l = '%' . mb_substr($e, 0, 60) . '%';
+                    $w->orWhere('o.lieu', 'like', $l)->orWhere('o.titre', 'like', $l);
+                }
+            });
         }
         $total = (clone $qb)->count();
+        if (! $all) {
+            $qb->orderByRaw('CASE WHEN o.pays = ? THEN 0 ELSE 1 END', [$pays]);   // les offres sur place d'abord, puis le télétravail ouvert au pays
+        }
         $qb->orderByRaw('COALESCE(o.date_publication, DATE(o.created_at)) DESC')->orderByDesc('o.id');
         if ($all && $page === 1) {
             // Tous les pays : 1re page en alternant les pays (les plus récentes de chacun), pour sentir plusieurs pays dès l'arrivée
@@ -414,13 +435,41 @@ class JobSearchEngine
                 return $v !== null && $v[1] !== $pays;
             });
         }
+        if ($cat === 'bourse') {   // « Ministère de l'enseignement supérieur », « Bourse 2024 » : ni une bourse, ni une bourse ouverte
+            $rows = $rows->reject(fn ($r) => \App\Services\Opportunites\Pipeline\Pipeline::anneePassee((string) $r->titre)
+                || ! preg_match('/bours|scholar|fellow|stipend|beca|bolsa|grant|award|prix|master|licence|doctor|phd|mba|programme|program|appel|call|candidat|concours|erasmus|financ|funded/i', (string) $r->titre));
+        }
         $rows = $rows->reject(fn ($r) => self::listingTitle((string) $r->titre) || self::notAnOffer((string) $r->titre))
             ->unique(fn ($r) => self::norm($r->titre . ' | ' . $r->employeur))->values();   // même offre enregistrée deux fois : une seule carte
         $offers = $rows->map(fn ($r) => self::present($r, isset($saved[$r->id])))->all();
 
-        return ['offers' => $offers, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays, $cat), 'categorie' => $cat,
+        $ailleurs = [];
+        if ($lieuN !== '' && ! $all && $page === 1 && count($offers) < self::PER_PAGE) {
+            $deja = array_column($offers, 'id');
+            $ailleurs = array_slice(array_values(array_filter(self::search($q, '', $pays, 1, $userId, $cat)['offers'], fn ($o) => ! in_array($o['id'], $deja, true))), 0, 10);
+        }
+
+        // une bourse couvre souvent toutes les filières : celles qui ne citent pas le domaine cherché sont proposées à part (D-086)
+        if ($cat === 'bourse' && $page === 1 && trim($q) !== '' && $ailleurs === [] && count($offers) < self::PER_PAGE) {
+            $deja = array_column($offers, 'id');
+            $ailleurs = array_slice(array_values(array_filter(self::search('', '', $pays, 1, $userId, $cat)['offers'], fn ($o) => ! in_array($o['id'], $deja, true))), 0, 10);
+        }
+
+        return ['offers' => $offers, 'ailleurs' => $ailleurs, 'total' => $total, 'stale' => self::needsCollect($q, $lieu, $pays, $cat), 'categorie' => $cat,
             'villes' => $all ? [] : \App\Services\Opportunites\Noyau\Villes::duPays($pays),
             'suggestions' => $total === 0 ? self::suggestions($q, $pays) : []];
+    }
+
+    /** Offres trouvées par Google Jobs (déjà triées par Google) lors des recherches du même métier dans ce pays. @return list<int> */
+    private static function offresParentes(string $q, string $pays): array
+    {
+        if (! Schema::hasTable('chasse_offres') || ! Schema::hasTable('chasses')) {
+            return [];
+        }
+
+        return DB::table('chasse_offres as co')->join('chasses as c', 'c.id', '=', 'co.chasse_id')->where('c.pays', $pays)->where('c.requete', trim($q))
+            ->where('co.chercheur', 'google_jobs')->where('c.created_at', '>', now()->subDays(30))->orderByDesc('co.id')->limit(300)->distinct()->pluck('co.offre_id')
+            ->map(fn ($v) => (int) $v)->all();
     }
 
     /** Date (Y-m-d) avant laquelle une offre sans date limite n'est plus d'actualité. */
@@ -556,7 +605,8 @@ class JobSearchEngine
                 $villes[self::norm($loc[0])] = $loc[0];
             }
             if ($pays === null && ($loc[0] ?? '') !== '') {
-                $pays = self::resolveCountry((string) end($loc)) ?? (count($loc) > 1 ? self::resolveCountry($loc[0]) : null);
+                $pays = self::resolveCountry((string) end($loc)) ?? (count($loc) > 1 ? self::resolveCountry($loc[0]) : null)
+                    ?? (\App\Services\Opportunites\Noyau\Villes::detecter((string) $r->localisation)[1] ?? null);   // « Cotonou » seul : Bénin (D-087)
             }
             $list = json_decode((string) ($r->competences ?? ''), true);
             if (! is_array($list)) {
@@ -902,9 +952,11 @@ class JobSearchEngine
             'resume' => mb_substr($desc, 0, 260), 'description' => mb_substr(self::toText((string) $r->description), 0, 12000),
             'logo' => preg_match('#^https://#', (string) ($r->logo ?? '')) ? (string) $r->logo : '',
             'lien' => preg_match('#^https?://#i', $link) ? $link : '', 'teletravail' => (int) ($r->teletravail ?? 0) === 1,
+            'date_sure' => ! empty($r->date_publication),
             'publie' => (string) ($r->date_publication ?: substr((string) $r->created_at, 0, 10)), 'saved' => $saved,
             'pays' => ($r->pays ?? '') !== '' ? self::countryName((string) $r->pays) : '',
             'domaine' => \App\Services\Opportunites\Administration\Sections::domaineDe((object) ['titre' => (string) $r->titre, 'description' => $desc, 'domaine' => $r->domaine ?? null]),
+            'source' => str_contains($link, '://himalayas.app/') ? \App\Services\Opportunites\Chercheurs\SitesWeb\OffresMonde::SOURCE : '',
             'infos' => self::facts((string) $r->titre . ' ' . $desc),
             'reseau' => in_array((string) ($r->origine ?? ''), ['linkedin', 'facebook'], true) || self::isSocialLink($link)
                 ? (str_contains($link, 'facebook.com') ? 'Facebook' : 'LinkedIn') : '',
@@ -1189,7 +1241,7 @@ class JobSearchEngine
     public static function isListingPage(string $title, string $url): bool
     {
         $t = self::norm($title);
-        if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+(offres|emplois|jobs|annonces|postes)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', $t)) {
+        if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+([\p{L}]+\s+){0,3}(offres|emplois|jobs|annonces|postes|vacancies|empleos|vagas|vacatures|stellenangebote)\b|\b(jobs|vacancies|stellenangebote|empleos|vagas|vacatures) (in|at|near|en|em)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', $t)) {
             return true;
         }
         $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
@@ -1205,7 +1257,7 @@ class JobSearchEngine
      */
     public static function listingTitle(string $title): bool
     {
-        if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+(offres|emplois|jobs|annonces|postes)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', self::norm($title))) {
+        if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+([\p{L}]+\s+){0,3}(offres|emplois|jobs|annonces|postes|vacancies|empleos|vagas|vacatures|stellenangebote)\b|\b(jobs|vacancies|stellenangebote|empleos|vagas|vacatures) (in|at|near|en|em)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', self::norm($title))) {
             return true;
         }
 
@@ -1217,6 +1269,11 @@ class JobSearchEngine
     public static function notAnOffer(string $title): bool
     {
         $t = self::norm($title);
+        // une personne qui CHERCHE du travail (« Am an ECD teacher, any job »), pas un employeur (D-086)
+        if (preg_match('/^(hi |hello |bonjour |salut )?(i am|i m|am an?|je suis|je cherche|soy|busco|sou|procuro|ich bin|ich suche|suche arbeit|sono|cerco lavoro) (?!recruit|hiring|recrut)/', $t)
+            || preg_match('/\b(any job|need (a |of )?(\w+ )?job|looking for (a |any )?(\w+ )?job|disponible immediatement|a la recherche d un (emploi|stage))\b/', $t)) {
+            return true;
+        }
         if (preg_match('/\b(h f|f h|recrute|recrutement|cdi|cdd|stage|stagiaire|poste a pourvoir|hiring|we are hiring|vacancy)\b/', $t)) {
             return false;
         }
@@ -1284,13 +1341,19 @@ class JobSearchEngine
      */
     public static function socialFields(array $res, string $net): array
     {
-        $raw = trim((string) ($res['title'] ?? ''));
+        // marques invisibles de sens d'écriture (« Développeur‏ في ‏Enda Tech ») retirées, « في » (chez) lu comme les autres langues (D-086)
+        $raw = trim((string) preg_replace('/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{FEFF}]/u', '', (string) ($res['title'] ?? '')));
         $raw = trim((string) preg_replace('/\s*[|·]\s*(LinkedIn|Facebook)\s*$/i', '', $raw));
         $link = (string) ($res['link'] ?? '');
         $titre = $raw;
         $emp = '';
         $lieu = '';
-        if (preg_match('/^(.{2,80}?)\s+(?:is\s+)?(?:hiring|recrute(?:\s+(?:un|une|des))?)\s*:?\s+(.{3,120}?)(?:\s+(?:in|à|a)\s+(.{2,80}))?$/iu', $raw, $m)) {
+        $raw = trim((string) preg_replace('/\s*[|–—-]\s*LinkedIn(\s+Jobs?)?\s*$/iu', '', $raw));
+        if (preg_match('#linkedin\.com/jobs/view#i', $link) && preg_match('/^(.{3,140}?)\s+(?:bei|chez|at|en|em|presso|bij|na|la|в|w firmie|в компании|в компанию|la firma|في|şirketinde)\s+((?:\p{Lu}|\p{Arabic}|\d)[^|–—]{1,80}?)(?:\s*[|–—]\s*(.{2,60}))?$/u', $raw, $m)) {
+            [$titre, $emp, $lieu] = [trim($m[1]), trim($m[2]), trim($m[3] ?? '')];   // « Buchhalter (m/w/d) bei Acme — Berlin » (D-086)
+        } elseif (preg_match('/^(.{2,80}?)\s+(?:is\s+)?(?:hiring|recrute(?:\s+(?:un|une|des))?)\s*:?\s+(.{3,120}?)(?:\s+(?:in|à|a)\s+(.{2,80}))?$/iu', $raw, $m)
+            // « Nurse hiring for Saudi Arabia in Manila » : « Nurse » est le métier, pas l'employeur (D-086)
+            && preg_match('/^\p{Lu}/u', trim($m[2])) && ! preg_match('/^for\b/i', trim($m[2])) && \App\Services\Opportunites\Classement\Intitules::reperer($m[1]) === null) {
             [$emp, $titre, $lieu] = [trim($m[1]), trim($m[2]), trim($m[3] ?? '')];   // « Acme hiring Comptable in Cotonou »
         } elseif (preg_match('/^(.{2,80}?)\s+(?:on|sur)\s+LinkedIn\s*:\s*(.+)$/iu', $raw, $m)) {
             [$emp, $titre] = [trim($m[1]), trim($m[2], " \"«»")];   // « Awa K. on LinkedIn: Nous recrutons… »

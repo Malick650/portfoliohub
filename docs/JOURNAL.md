@@ -19,6 +19,17 @@
 ```
 
 ---
+## 26/12/2026 — Vitesse, synchronisation, offres dans tous les pays, zip complet
+
+- **Demande** : site rapide partout, modifications visibles sans rechargement, visites guidées par page, moteur d'offres efficace dans tous les pays et sur tous les réseaux, offres choisies selon les CV et les recherches, notifications pour les abonnés, puis un premier zip complet à mettre en ligne.
+- **Changements** : voir les fiches D-081 à D-088.
+- **Fichiers** : `app/Services/Opportunites/` (dont `Pipeline/LectureReseaux.php`, `Noyau/Traduction.php`, `Chercheurs/SitesWeb/Taf4all.php`, `Chercheurs/SitesWeb/OffresMonde.php`, nouveaux), `app/Services/Jobs/JobSearchEngine.php`, `app/Services/PushService.php`, `app/Support/StructureEnMemoire.php`, `app/Support/Ui/NotifPrefs.php`, `public/js/ph-visite.js`, `public/js/ph-cloche.js`, `public/sw.js`, migrations `2026_12_26_000005` à `000008`, tests `opportunites_apprentissage.php`, `opportunites_monde.php`, `vitesse_visites.php`, `visite.test.cjs`, `application.test.cjs`.
+- **Décisions** : D-081 à D-088.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 2637 réussis, 0 échec (puis groupes « Vitesse » et « Détecteur » relancés après la correction de la première ouverture : 331 réussis, 0 échec) ; `node tools/dev/js-tests.mjs` : 17 fichiers réussis sur 17. Vraies recherches sur la base locale dans plus de 35 pays.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE (§ 11), ETAT_ACTUEL (P-22), ce journal.
+- **Reste à faire / points d'attention** : `connexion1.png`, retirée lors de l'intervention précédente, est remise. Offres faibles constatées : Japon, stages en Inde ; publications Facebook souvent sans employeur ni lieu écrits. Notifications, Moneroo, Google, Facebook, e-mails et IA non essayés en conditions réelles. À faire : formulaire des recruteurs et saisie de l'administrateur, essais poussés des CV, lettres, portfolios, imports et adaptation à une offre, page Statistiques, administration sur téléphone.
+
+---
 ## 26/12/2026 — Audit complet : sécurité, paiements, PDF à vrai texte, brouillons privés, mode sombre, maintenance
 
 - **Demande** : contrôler tout le site avant l'ouverture (sécurité, paiements, formulaires sans navigateur, boutons, mode sombre, ancien affichage), PDF à vrai texte téléchargé directement, filigrane « BROUILLON », brouillon privé hors formule, aperçus immédiats, une seule police, page de maintenance aux couleurs du site.

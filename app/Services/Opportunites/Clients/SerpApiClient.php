@@ -37,7 +37,18 @@ final class SerpApiClient
             return ['reponse' => null, 'cache' => false, 'erreur' => 'budget'];
         }
         try {
-            $res = Http::timeout(25)->get(self::URL, $r->params + ['api_key' => $cle['cle']]);
+            $params = $r->params;
+            $res = Http::timeout(25)->get(self::URL, $params + ['api_key' => $cle['cle']]);
+            // ville ou pays que Google ne sait pas placer (réponse refusée, non facturée) : le pays seul, puis sans position (gl suffit)
+            for ($i = 0; $i < 2 && isset($params['location']) && preg_match('/location/i', (string) ($res->json('error') ?? '')); $i++) {
+                $pays = trim((string) strrchr(',' . $params['location'], ','), ', ');
+                if ($i === 0 && $pays !== $params['location']) {
+                    $params['location'] = $pays;
+                } else {
+                    unset($params['location']);
+                }
+                $res = Http::timeout(25)->get(self::URL, $params + ['api_key' => $cle['cle']]);
+            }
         } catch (\Throwable $e) {
             ComptesCles::erreur(Budget::SERP, $cle['id']);
             Log::warning('Détecteur : service de recherche injoignable (' . $r->chercheur . ').');

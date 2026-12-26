@@ -28,7 +28,7 @@ final class LecteurWeb
     private static array $derniere = [];
 
     /**
-     * @param  array{robots?:bool, etag?:string, modifie?:string, accepte?:string}  $options
+     * @param  array{robots?:bool, delai?:int, etag?:string, modifie?:string, accepte?:string}  $options
      * @return array{code:int, url:string, corps:string, type:string, etag:string, modifie:string}|null  null si refusé ou injoignable
      */
     public static function lire(string $url, array $options = []): ?array
@@ -54,7 +54,7 @@ final class LecteurWeb
             $max = max(10_000, Reglages::entier('lecture_taille_max'));
             try {
                 $res = Http::withHeaders($entetes)
-                    ->timeout(max(2, Reglages::entier('lecture_timeout_s')))->connectTimeout(4)
+                    ->timeout(max(2, (int) ($options['delai'] ?? 0), Reglages::entier('lecture_timeout_s')))->connectTimeout(4)
                     ->withoutRedirecting()
                     ->withOptions([
                         'curl' => [CURLOPT_RESOLVE => [$cible['hote'] . ':' . $cible['port'] . ':' . $cible['ip']]],

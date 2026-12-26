@@ -15,10 +15,28 @@ final class Pays
     public const TOUS = 'ALL';
 
     private const LANGUE = [
-        'en' => ['NG', 'GH', 'KE', 'ZA', 'UG', 'TZ', 'ZM', 'ZW', 'RW', 'SL', 'LR', 'GM', 'BW', 'NA', 'MW', 'ET', 'SS', 'GB', 'US', 'IE', 'IN', 'AU', 'NZ'],
-        'pt' => ['AO', 'MZ', 'CV', 'GW', 'ST', 'BR', 'PT'],
-        'ar' => ['EG', 'SA', 'AE', 'QA', 'KW', 'OM', 'BH', 'JO', 'LB', 'IQ', 'LY', 'SD'],
+        'fr' => ['BJ', 'TG', 'CI', 'SN', 'BF', 'ML', 'NE', 'GN', 'CM', 'GA', 'CG', 'CD', 'TD', 'CF', 'BI', 'MG', 'KM', 'DJ', 'MA', 'TN', 'DZ', 'MR', 'HT',
+            'FR', 'BE', 'CH', 'LU', 'MC', 'CA', 'RE', 'GP', 'MQ', 'GF', 'YT', 'NC', 'PF', 'WF', 'PM', 'BL', 'MF'],
+        'pt' => ['AO', 'MZ', 'CV', 'GW', 'ST', 'BR', 'PT', 'TL'],
+        // Golfe : les annonces y sont surtout en anglais (langue par défaut)
+        'ar' => ['EG', 'SA', 'JO', 'LB', 'IQ', 'LY', 'SD', 'YE', 'SY', 'PS'],
+        'es' => ['ES', 'MX', 'CO', 'AR', 'PE', 'CL', 'EC', 'VE', 'BO', 'PY', 'UY', 'CR', 'PA', 'GT', 'HN', 'SV', 'NI', 'DO', 'CU', 'PR', 'GQ'],
+        'de' => ['DE', 'AT', 'LI'],
+        'it' => ['IT', 'SM', 'VA'],
+        'nl' => ['NL', 'SR'],
+        'tr' => ['TR'],
+        'pl' => ['PL'],
+        'ro' => ['RO', 'MD'],
+        'ru' => ['RU', 'BY', 'KZ', 'KG'],
+        'id' => ['ID'],
     ];
+
+    /** Noms écrits dans la langue du pays quand ils diffèrent de l'anglais (l'extension intl n'est pas toujours là). */
+    private const LOCAUX = ['DE' => 'Deutschland', 'AT' => 'Österreich', 'ES' => 'España', 'MX' => 'México', 'PE' => 'Perú', 'PA' => 'Panamá',
+        'DO' => 'República Dominicana', 'IT' => 'Italia', 'NL' => 'Nederland', 'BR' => 'Brasil', 'MZ' => 'Moçambique', 'CV' => 'Cabo Verde',
+        'GW' => 'Guiné-Bissau', 'ST' => 'São Tomé', 'GQ' => 'Guinea Ecuatorial',
+        'TR' => 'Türkiye', 'PL' => 'Polska', 'RO' => 'România', 'RU' => 'Россия', 'BY' => 'Беларусь', 'KZ' => 'Казахстан', 'EG' => 'مصر', 'SA' => 'السعودية',
+        'JO' => 'الأردن', 'LB' => 'لبنان', 'IQ' => 'العراق', 'LY' => 'ليبيا', 'SD' => 'السودان', 'YE' => 'اليمن', 'SY' => 'سوريا', 'PS' => 'فلسطين'];
 
     private const REGION = [
         'afrique_ouest' => ['BJ', 'CI', 'SN', 'TG', 'BF', 'ML', 'NE', 'GN', 'GH', 'NG', 'SL', 'LR', 'GM', 'GW', 'CV', 'MR'],
@@ -65,7 +83,7 @@ final class Pays
         return JobSearchEngine::locationName($code);
     }
 
-    /** Langue des formules : fr par défaut (Afrique francophone, France), en / pt / ar selon le pays. Cameroun et Maroc : fr. */
+    /** Langue des annonces du pays (D-086) ; anglais pour tout pays absent du tableau. */
     public static function langue(string $code): string
     {
         foreach (self::LANGUE as $l => $codes) {
@@ -74,7 +92,32 @@ final class Pays
             }
         }
 
-        return 'fr';
+        return 'en';
+    }
+
+    /** Nom du pays dans la langue de ses annonces (« Deutschland », « España ») ; à défaut le nom anglais. */
+    public static function nomLocal(string $code, string $langue): string
+    {
+        if ($langue === 'fr') {
+            return self::nom($code);
+        }
+        if (isset(self::LOCAUX[$code])) {
+            return self::LOCAUX[$code];
+        }
+        $n = class_exists(\Locale::class) ? (string) \Locale::getDisplayRegion('-' . $code, $langue) : '';
+
+        return $n !== '' && $n !== $code ? $n : self::localisation($code);
+    }
+
+    /** Pays africains (bourses « ouvertes aux Africains »). @return list<string> */
+    public static function afrique(): array
+    {
+        $a = [];
+        foreach (['afrique_ouest', 'afrique_centre', 'maghreb', 'afrique_est', 'afrique_sud'] as $r) {
+            $a = array_merge($a, self::REGION[$r]);
+        }
+
+        return array_values(array_unique(array_merge($a, ['ER', 'SS', 'SD'])));
     }
 
     public static function region(string $code): string

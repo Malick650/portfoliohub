@@ -65,6 +65,13 @@
         });
       });
     }
+    // Éditeurs sur téléphone : au-dessus des boutons « Modèles » et « Voir », jamais dessous.
+    if (window.innerWidth < 900) {
+      document.querySelectorAll('#cvMpModels,#cvMpFab,.pfs-view-btn,#leDock').forEach(function (n) {
+        var r = n.getBoundingClientRect();
+        if (r.height > 0 && r.height < 120 && r.top > window.innerHeight * 0.6) { bas = Math.max(bas, window.innerHeight - r.top); }
+      });
+    }
     pastille.style.bottom = (bas ? bas + 10 : 16) + 'px';
     pastille.style.display = document.querySelector('.phs-scrim.is-open') ? 'none' : '';
   }

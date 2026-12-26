@@ -25,6 +25,32 @@ class OpportunitesVeille extends Command
 
     protected $description = 'Lance la recherche du soir pour les abonnés (dans la limite de leurs appels)';
 
+    /**
+     * Ce que cette personne cherche : ses 5 dernières recherches différentes, puis les métiers de ses CV (dans son pays et sa ville).
+     *
+     * @return list<array{0:string,1:string,2:string,3:string}>
+     */
+    public static function pistes(int $id): array
+    {
+        $out = [];
+        foreach (DB::table('recherches_historique')->where('user_id', $id)->where('requete', '<>', '')->where('pays', '<>', 'ALL')->orderByDesc('id')->limit(40)->get() as $h) {
+            $cle = JobSearchEngine::norm($h->requete . ' ' . $h->ville) . $h->pays;
+            if (count($out) < 5 && preg_match('/^\p{L}/u', (string) $h->requete)) {
+                $out[$cle] ??= [(string) $h->requete, (string) $h->ville, (string) $h->pays, (string) $h->service];
+            }
+        }
+        $p = JobSearchEngine::profile($id);
+        $pays = (string) ($p['pays'] ?? '') ?: (string) (reset($out)[2] ?? '');
+        foreach ($pays !== '' ? array_slice(array_values($p['titres']), 0, 3) : [] as $t) {
+            // « RESPONSABLE COMMUNICATION & MARKETING DIGITAL » : l'intitulé reconnu suffit, une phrase entière ne trouve rien
+            $code = \App\Services\Opportunites\Classement\Intitules::reperer($t)['code'] ?? null;
+            $q = str_word_count(JobSearchEngine::norm($t)) > 3 && $code ? \App\Services\Opportunites\Classement\Intitules::BASE[$code][1] : $t;
+            $out[JobSearchEngine::norm($q) . $pays] ??= [$q, '', $pays, 'emploi'];
+        }
+
+        return array_values($out);
+    }
+
     public function handle(): int
     {
         if (! Schema::hasTable('users') || ! Schema::hasTable('recherches_historique') || ! Schema::hasTable('chasses')) {
@@ -63,17 +89,12 @@ class OpportunitesVeille extends Command
                 if (QuotaRecherche::utilise($id)['mois'] >= QuotaRecherche::limites($user, $cap)['mois'] * $part) {
                     continue;
                 }
-                $h = DB::table('recherches_historique')->where('user_id', $id)->where('requete', '<>', '')->where('pays', '<>', 'ALL')
-                    ->orderByDesc('id')->first();
-                if ($h) {
-                    [$q, $ville, $pays, $cat] = [(string) $h->requete, (string) $h->ville, (string) $h->pays, (string) $h->service];
-                } else {
-                    $p = JobSearchEngine::profile($id);
-                    [$q, $ville, $pays, $cat] = [(string) (reset($p['titres']) ?: ''), '', (string) ($p['pays'] ?? ''), 'emploi'];
-                }
-                if ($q === '' || $pays === '' || $pays === 'ALL') {
+                $pistes = self::pistes($id);
+                if ($pistes === []) {
                     continue;
                 }
+                // une piste différente chaque soir : ses dernières recherches ET les métiers de ses CV sont tous servis (D-087)
+                [$q, $ville, $pays, $cat] = $pistes[(int) date('z') % count($pistes)];
                 $palier = Lancement::palierSuivant($q, $ville, $pays, $cat);
                 $n += Lancement::chasses($id, $q, $ville, $pays, $cat, $palier) === [] ? 0 : 1;
             } catch (\Throwable $e) {

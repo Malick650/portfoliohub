@@ -378,6 +378,7 @@ la confirmation des paiements repose alors sur la vérification au retour du cli
 
 ✅ `routes/console.php` : `ph:cron-cv-relance`, `ph:cron-portfolio-relance`, `ph:cron-job-import`, chacune **toutes les heures**, `withoutOverlapping()->onOneServer()`.
 ✅ Détecteur d'opportunités (D-041) : `queue:work database --queue=opportunites --stop-when-empty --max-time=55` **chaque minute** (chasses en attente), `opportunites:apprendre` chaque heure, `opportunites:expirer` chaque nuit à 03:00. Aucune de ces tâches n'appelle de service externe de sa propre initiative : seules les chasses déclenchées par un utilisateur le font.
+✅ Sans tâche planifiée, la page des offres fait avancer la file par une adresse signée (`opportunites.avancer`, 4 traitements au plus à la fois), avec l'entretien horaire et quotidien (D-086).
 Une seule entrée cron sur le serveur : `php /chemin/artisan schedule:run` chaque minute (`LISEZMOI.txt`). ❓ Activation réelle de cette tâche sur alwaysdata non vérifiable depuis le code.
 
 ---

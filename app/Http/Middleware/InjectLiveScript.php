@@ -78,6 +78,10 @@ class InjectLiveScript
         if ($request->user() && str_starts_with($p, 'admin/') && is_file($f = public_path('js/ph-admin-live.js'))) {
             $apres[] = '/js/ph-admin-live.js?v=' . filemtime($f);
         }
+        // Visites guidées propres à chaque page (D-084).
+        if (str_starts_with($p, 'utilisateur/') && self::installable($p) && is_file($f = public_path('js/ph-visite.js'))) {
+            $apres[] = '/js/ph-visite.js?v=' . filemtime($f);
+        }
         // Photos lourdes acceptées et allégées sur l'appareil avant l'envoi (D-081), dans tous les formulaires.
         if ($request->user() && self::installable($p) && is_file($f = public_path('js/ph-photo.js'))) {
             $apres[] = '/js/ph-photo.js?v=' . filemtime($f);

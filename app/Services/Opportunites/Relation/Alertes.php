@@ -84,6 +84,11 @@ final class Alertes
         $gid = (int) DB::table('alertes_groupes')->insertGetId(['user_id' => $userId, 'nb' => count($attente), 'offres' => json_encode($attente), 'lu' => false, 'created_at' => now()]);
         DB::table('alertes_envoyees')->where('user_id', $userId)->whereNull('groupe_id')->whereIn('offre_id', $attente)->update(['groupe_id' => $gid]);
         self::courriel($userId, $gid, $attente);
+        try {
+            \App\Services\PushService::pour($userId);   // sur le téléphone tout de suite, application fermée (D-087)
+        } catch (\Throwable $e) {
+            Log::notice('[alertes] notification : ' . $e->getMessage());
+        }
 
         return $gid;
     }
@@ -124,6 +129,21 @@ final class Alertes
         } catch (\Throwable $e) {
             Log::notice('[alertes] ' . $e->getMessage());
         }
+    }
+
+    /** Dernier message d'alertes : numéro et texte de la notification (« 3 offres pour vous : Comptable à Lomé, … »). @return array{id:int,texte:string} */
+    public static function dernier(int $userId): array
+    {
+        $g = self::pret() ? DB::table('alertes_groupes')->where('user_id', $userId)->orderByDesc('id')->first(['id', 'offres']) : null;
+        if (! $g) {
+            return ['id' => 0, 'texte' => ''];
+        }
+        $ids = array_map('intval', (array) json_decode((string) $g->offres, true));
+        $o = DB::table('job_offers')->whereIn('id', array_slice($ids, 0, 3))->where('statut', 'actif')->get(['id', 'titre', 'lieu'])->sortBy(fn ($x) => array_search((int) $x->id, $ids, true))
+            ->map(fn ($x) => mb_strimwidth((string) $x->titre, 0, 48, '…') . ((string) $x->lieu !== '' ? ' (' . mb_strimwidth((string) $x->lieu, 0, 24, '…') . ')' : ''))->take(2)->implode(', ');
+        $n = count($ids);
+
+        return ['id' => (int) $g->id, 'texte' => ($n > 1 ? $n . ' nouvelles offres pour vous' : 'Une nouvelle offre pour vous') . ($o !== '' ? ' : ' . $o : '') . '.'];
     }
 
     /** Messages non lus de l'utilisateur, pour la page des offres. */

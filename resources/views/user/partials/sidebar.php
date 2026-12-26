@@ -55,6 +55,7 @@ $__phsCompte = static function (string $__p) use ($__phs, $__phsB, $__phsE, $__p
             <?php if ($__phs['aide']): ?>
             <button type="button" class="phs-menu-item" role="menuitem" data-phs-sub="<?= $__p ?>phsSubAide" aria-expanded="false" aria-controls="<?= $__p ?>phsSubAide"><?= $__phsIc('help') ?>Aide<?= $__phsIc('chevron-right', 'phs-ic phs-menu-chev') ?></button>
             <div class="phs-menu-sub" id="<?= $__p ?>phsSubAide" hidden>
+                <button type="button" class="phs-menu-item" role="menuitem" data-ph-visite>Visite guidée de cette page</button>
                 <?php foreach ($__phs['aide'] as $__a): ?>
                 <a class="phs-menu-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= $__phsE($__a['label']) ?></a>
                 <?php endforeach; ?>
@@ -171,6 +172,10 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
     <div class="pht-dd">
         <button type="button" class="pht-btn" aria-haspopup="menu" aria-expanded="false" data-pht="aide"><?= $__phsIc('help', 'pht-ic') ?><span>Aide</span></button>
         <div class="pht-menu pht-menu--right" role="menu" aria-label="Aide" hidden>
+            <button type="button" class="pht-item" role="menuitem" data-ph-visite style="width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer">
+                <span class="pht-item-ic"><?= $__phsIc('sparkles', 'pht-ic') ?></span>
+                <span class="pht-item-tx"><b>Visite guidée de cette page</b><small>Les boutons utiles, montrés un par un</small></span>
+            </button>
             <?php foreach ($__phs['aide'] as $__a): ?>
             <a class="pht-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                 <span class="pht-item-ic"><?= $__phsIc($__a['icon'], 'pht-ic') ?></span>

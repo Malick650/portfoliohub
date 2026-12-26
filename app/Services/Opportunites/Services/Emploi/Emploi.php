@@ -14,7 +14,16 @@ final class Emploi extends Service
             'poste a pourvoir', 'nous recrutons', 'cdi', 'cdd', 'h f', 'f h', 'consultant', 'vacancy', 'we are hiring'],
         'en' => ['vacancy', 'we are hiring', 'hiring', 'job opening', 'now recruiting', 'recruitment', 'apply now', 'position', 'job offer', 'full time'],
         'pt' => ['vaga', 'recrutamento', 'oferta de emprego', 'estamos a recrutar', 'contratamos'],
-        'ar' => ['توظيف', 'وظيفة', 'hiring'],
+        'de' => ['stellenangebot', 'wir suchen', 'm w d', 'stellenanzeige', 'vollzeit', 'teilzeit', 'mitarbeiter gesucht'],
+        'es' => ['oferta de empleo', 'se busca', 'estamos contratando', 'vacante', 'se necesita', 'tiempo completo', 'buscamos'],
+        'it' => ['offerta di lavoro', 'cercasi', 'stiamo assumendo', 'assunzione', 'ricerchiamo', 'tempo pieno'],
+        'nl' => ['vacature', 'wij zoeken', 'gezocht', 'fulltime', 'parttime'],
+        'ar' => ['مطلوب', 'وظيفة', 'توظيف', 'وظائف', 'hiring'],
+        'tr' => ['iş ilanı', 'aranıyor', 'personel alımı', 'eleman aranıyor', 'tam zamanlı'],
+        'pl' => ['oferta pracy', 'zatrudnię', 'szukamy', 'praca od zaraz', 'pełny etat'],
+        'ro' => ['angajăm', 'loc de muncă', 'angajez', 'căutăm', 'full time'],
+        'ru' => ['вакансия', 'требуется', 'ищем', 'приглашаем на работу'],
+        'id' => ['lowongan kerja', 'loker', 'dibutuhkan', 'dicari'],
     ];
 
     public function cle(): string
@@ -29,13 +38,14 @@ final class Emploi extends Service
 
     public function motsDeclencheurs(string $langue): array
     {
-        return self::DECLENCHEURS[$langue] ?? self::DECLENCHEURS['fr'];
+        return self::DECLENCHEURS[$langue] ?? self::DECLENCHEURS['en'];
     }
 
     public function motsExclusion(): array
     {
         return ['formation payante', 'cours en ligne', 'astuces', 'conseils pour', 'comment trouver', 'salaire moyen', 'top 10', 'webinaire',
-            'stage', 'stagiaire', 'internship', 'bourse d etudes', 'scholarship', 'demande d emploi', 'je cherche un emploi', 'cv disponible'];
+            'stage', 'stagiaire', 'internship', 'bourse d etudes', 'scholarship', 'demande d emploi', 'je cherche un emploi', 'need of', 'need a job', 'i need job', 'looking for a job', 'looking for job', 'busco trabajo', 'busco empleo', 'suche arbeit',
+            'suche job', 'procuro emprego', 'cerco lavoro', 'je cherche du travail', 'cv disponible'];
     }
 
     public function chercheursActifs(): array

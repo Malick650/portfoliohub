@@ -13,7 +13,16 @@ final class Stage extends Service
         'fr' => ['offre de stage', 'stage', 'stagiaire', 'stage professionnel', 'stage academique', 'alternance', 'stage de fin d etudes'],
         'en' => ['internship', 'intern', 'trainee', 'graduate program', 'apprenticeship'],
         'pt' => ['estagio', 'estagiario'],
+        'de' => ['praktikum', 'praktikant', 'werkstudent', 'ausbildung'],
+        'es' => ['practicas', 'pasantia', 'becario', 'practicante'],
+        'it' => ['tirocinio', 'stagista', 'tirocinante', 'apprendistato'],
+        'nl' => ['stageplaats', 'stagiair', 'afstudeerstage'],
         'ar' => ['تدريب', 'internship'],
+        'tr' => ['staj', 'stajyer', 'internship'],
+        'pl' => ['staż', 'praktyki', 'internship'],
+        'ro' => ['stagiu', 'internship', 'practică'],
+        'ru' => ['стажировка', 'стажер', 'internship'],
+        'id' => ['magang', 'internship', 'pkl'],
     ];
 
     public function cle(): string
@@ -28,7 +37,7 @@ final class Stage extends Service
 
     public function motsDeclencheurs(string $langue): array
     {
-        return self::DECLENCHEURS[$langue] ?? self::DECLENCHEURS['fr'];
+        return self::DECLENCHEURS[$langue] ?? self::DECLENCHEURS['en'];
     }
 
     public function motsExclusion(): array

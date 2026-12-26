@@ -4,7 +4,7 @@
  * Seuls la page « Pas de connexion » et les icônes sont gardées, pour s'afficher quand le réseau manque.
  * Changer VERSION quand ces fichiers changent : l'ancien cache est alors supprimé.
  */
-var VERSION = 'ph-app-4';
+var VERSION = 'ph-app-5';
 var FICHIERS = ['/hors-ligne.html', '/img/app/icone-192.png', '/img/app/favicon-32.png'];
 
 self.addEventListener('install', function (e) {
@@ -14,6 +14,9 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (cles) {
     return Promise.all(cles.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () {
+    // La page est demandée au serveur pendant le réveil de l'application : ouverture plus rapide sur téléphone (D-083).
+    return self.registration.navigationPreload ? self.registration.navigationPreload.enable() : null;
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -21,7 +24,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || r.mode !== 'navigate') { return; }
-  e.respondWith(fetch(r).catch(function () { return caches.match('/hors-ligne.html'); }));
+  e.respondWith(Promise.resolve(e.preloadResponse).then(function (p) { return p || fetch(r); }).catch(function () { return caches.match('/hors-ligne.html'); }));
 });
 
 // Notifications sur l'appareil : le signal arrive, le texte est lu sur le serveur.

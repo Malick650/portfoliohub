@@ -71,9 +71,21 @@ class LiveController extends Controller
                         DB::table('lettres')->where('user_id', $uid)->orderBy('id')->get(['id', 'doc_name', 'template', 'updated_at'])->all()
                     ));
                     break;
+                case 'social':   // portfolios publiés, retirés, modifiés ou aimés : la page « Explorer » suit
+                    $out['v']['social'] = \Illuminate\Support\Facades\Cache::remember('direct:social', 5, fn () => md5(json_encode([
+                        DB::table('portfolios')->selectRaw('COUNT(*) n, COALESCE(MAX(id),0) m, MAX(updated_at) u')->first(),
+                        DB::table('portfolio_likes')->selectRaw('COUNT(*) n, COALESCE(MAX(id),0) m')->first(),
+                    ])));
+                    break;
+                case 'offres':   // offres ajoutées, modifiées ou retirées par l'administration ou la collecte
+                    $out['v']['offres'] = \Illuminate\Support\Facades\Cache::remember('direct:offres', 5, fn () => md5(json_encode(
+                        DB::table('job_offers')->selectRaw("COUNT(*) n, COALESCE(MAX(id),0) m, SUM(statut = 'actif') a, MAX(updated_at) u")->first())));
+                    break;
                 case 'plan':
                     $out['user'] = ['name' => $user->fullname, 'email' => $user->email, 'avatar' => (string) $user->avatar_url, 'plan_name' => app(PlanService::class)->forUser($user)->name];
-                    $out['v']['plan'] = md5(json_encode([$user->plan, (string) $user->plan_end_date, $out['user']]));
+                    $out['v']['plan'] = md5(json_encode([$user->plan, (string) $user->plan_end_date, $out['user'],
+                        DB::table('abonnements')->orderBy('id')->get()->all()]));   // prix ou droits changés par l'administration
+
                     break;
             }
             // D-082 : documents partagés avec moi compris ; « ids » = documents encore accessibles (un éditeur ouvert ailleurs prévient).

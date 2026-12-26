@@ -39,7 +39,7 @@ function Badges() {
 
 /* ── Abonnement : le contenu se met à jour quand le plan change ── */
 function PlanPage() {
-  useTopic('plan', () => { if (window.PH_LIVE) window.PH_LIVE.swap(['.content'], { force: false }).catch(() => {}); });
+  useTopic('plan', () => { if (window.PH_LIVE) window.PH_LIVE.swap(['.ab-content'], { force: false }).catch(() => {}); });
   return null;
 }
 
@@ -61,6 +61,18 @@ function Carousels() {
   useTopic('portfolios', refresh);
   useTopic('cv', refresh);
   useTopic('plan', refresh);
+  return null;
+}
+
+/* ── Offres d'emploi : la liste suit, sauf pendant la lecture d'une offre ── */
+function Offres() {
+  useTopic('offres', () => { if (window.phOffresMaj) window.phOffresMaj(); });
+  return null;
+}
+
+/* ── Explorer les portfolios : la grille suit les publications, retraits et « J'aime » ── */
+function Social() {
+  useTopic('social', () => { if (window.phSocialMaj) window.phSocialMaj(); });
   return null;
 }
 
@@ -238,6 +250,8 @@ function boot() {
   if (path === '/utilisateur/transactions') parts.push(<TransactionsPage key="t" />);
   if (path === '/utilisateur/portfolios' || /^\/utilisateur\/portfolios\/\d+\/edit$/.test(path) || path === '/utilisateur/cv' || /^\/utilisateur\/cv\/\d+\/edit$/.test(path)) parts.push(<Carousels key="c" />);
   if (/^\/utilisateur\/lettres(\/\d+\/edit)?$/.test(path)) parts.push(<Lettres key="l" />);
+  if (path === '/utilisateur/offres-emploi') parts.push(<Offres key="o" />);
+  if (path === '/utilisateur/social') parts.push(<Social key="s" />);
   const doc = path.match(/^\/utilisateur\/(cv|portfolios|lettres)\/(\d+)\/edit$/);
   if (doc) { parts.push(<DocumentOuvert key="d" type={doc[1]} id={Number(doc[2])} />); host.style.display = ''; }
   mount(host, <>{parts}</>);

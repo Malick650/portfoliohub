@@ -655,6 +655,18 @@ function clearSearch() {
   searchInput.focus();
 }
 
+// Publication, retrait ou « J'aime » fait ailleurs (D-082) : même page, même recherche, relue sans effacer la grille.
+window.phSocialMaj = async function () {
+  if (document.querySelector('#pfPreviewModal.open, .search-spinner') || searchInput.value.trim() !== (currentQuery || '')) return;
+  try {
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.searchParams.set('ajax', '1'); url.searchParams.set('q', currentQuery || ''); url.searchParams.set('page', String(currentPage || 1));
+    const d = await (await fetch(url.toString())).json();
+    if (!d.success) return;
+    renderGrid(d.cards); updateResultsBar(d.total, currentQuery || ''); renderPaginJS(d.total_pages, currentPage || 1, currentQuery || ''); updateHero(d.total, d.cards); totalPages = d.total_pages;
+  } catch (e) { /* prochaine fois */ }
+};
+
 async function doSearch(query, page) {
   currentQuery = query;
   currentPage  = page;

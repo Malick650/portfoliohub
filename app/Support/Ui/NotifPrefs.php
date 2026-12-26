@@ -50,13 +50,16 @@ class NotifPrefs
 
         $ev = [];
         $paiement = null;
+        $alerte = null;
         if ($p['paiements']) {
             $paiement = PaiementNotifs::liste($uid)[0] ?? null;
             $ev['paiements'] = (int) ($paiement['maj'] ?? 0);
             $n += PaiementNotifs::nonLues($uid);
         }
         if ($p['offres'] && PlanDroits::pour($user)['offres_alertes']) {
-            $ev['offres'] = (int) DB::table('job_offers')->max('id');
+            // ses offres à lui (CV, recherches), plus « de nouvelles offres sont disponibles » pour tout le monde (D-087)
+            $alerte = \App\Services\Opportunites\Relation\Alertes::dernier($uid);
+            $ev['offres'] = $alerte['id'];
         }
         if ($p['annonces']) {
             $ev['annonces'] = (int) DB::table('broadcast_recipients')->where('user_id', $uid)->max('id');
@@ -69,6 +72,6 @@ class NotifPrefs
             }
         }
 
-        return ['success' => true, 'uid' => $uid, 'count' => $n + $s, 'notif' => $n, 'support' => min(1, $s), 'prefs' => $p, 'ev' => $ev, 'paiement' => $paiement, 'rappels' => $rappels];
+        return ['success' => true, 'uid' => $uid, 'count' => $n + $s, 'notif' => $n, 'support' => min(1, $s), 'prefs' => $p, 'ev' => $ev, 'paiement' => $paiement, 'offre' => $alerte, 'veille' => PlanDroits::pour($user)['offres_alertes'] && PlanDroits::pour($user)['offres_temps_reel'], 'rappels' => $rappels];
     }
 }

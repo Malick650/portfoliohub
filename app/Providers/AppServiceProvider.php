@@ -13,6 +13,24 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Structure de la base gardée en mémoire (D-083) : jusqu'à vingt questions de moins à la base par page.
+        $this->app->bind('db.schema', function ($app) {
+            $c = $app['db']->connection();
+            if (! in_array($c->getDriverName(), ['mysql', 'mariadb'], true)) {
+                return $c->getSchemaBuilder();
+            }
+            $c->getSchemaBuilder();   // prépare la grammaire de la connexion
+
+            return $c->getDriverName() === 'mariadb'
+                ? new class($c) extends \Illuminate\Database\Schema\MariaDbBuilder { use \App\Support\StructureEnMemoire; }
+                : new class($c) extends \Illuminate\Database\Schema\MySqlBuilder { use \App\Support\StructureEnMemoire; };
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsStarted::class, fn () => $this->app->instance('ph.structure.directe', true));
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsEnded::class, function () {
+            $this->app->forgetInstance('ph.structure.directe');
+            \Illuminate\Support\Facades\Cache::forget('ph-structure');
+            \Illuminate\Support\Facades\Cache::forever('ph-structure:n', bin2hex(random_bytes(6)));
+        });
         // Les modèles hérités construisent leurs URLs avec BASE_PATH (le site est servi à la racine du domaine).
         if (! defined('BASE_PATH')) {
             define('BASE_PATH', '');

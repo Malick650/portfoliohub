@@ -66,6 +66,9 @@ Route::middleware('throttle:global')->group(function () {
 Route::get('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudVerifier'])->middleware('throttle:60,1');
 Route::post('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudRecevoir'])->middleware('throttle:240,1');
 Route::post('/interne/whatsapp/message', [\App\Http\Controllers\WhatsAppController::class, 'pontMessage'])->middleware('throttle:240,1');
+// La page des offres fait avancer la file des recherches (D-086) : adresse signée, sans session.
+Route::post('/interne/opportunites/avancer', fn () => response()->json(['ok' => \App\Services\Opportunites\Orchestration\Chasse::avancer()])->header('Cache-Control', 'no-store'))
+    ->withoutMiddleware('web')->middleware(['signed:relative', 'throttle:40,1'])->name('opportunites.avancer');
 Route::post('/interne/whatsapp/etat', [\App\Http\Controllers\WhatsAppController::class, 'pontEtat'])->middleware('throttle:240,1');
 
 // ── Invités ────────────────────────────────────────────────────────────────────────────────────

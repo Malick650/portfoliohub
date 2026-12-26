@@ -43,3 +43,6 @@ Thumbs.db
 /.claude/settings.local.json
 *.bak
 *.zip
+
+# Apprentissage livré dans le zip seulement (offres et contacts de recruteurs)
+/database/depart/

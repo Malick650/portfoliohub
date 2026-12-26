@@ -79,7 +79,7 @@ final class Intitules
         'frigoriste' => ['industrie', 'Frigoriste et climatisation', ['frigoriste', 'froid et climatisation', 'climatisation', 'hvac technician']],
         'couturier' => ['artisanat', 'Couturier', ['couturier', 'couturiere', 'couture', 'tailleur', 'tailor', 'styliste', 'modeliste']],
         'coiffeur' => ['artisanat', 'Coiffeur et esthétique', ['coiffeur', 'coiffeuse', 'hairdresser', 'estheticienne', 'esthetique', 'maquilleuse', 'barbier']],
-        'ingenieur_genie_civil' => ['btp', 'Ingénieur génie civil', ['ingenieur genie civil', 'genie civil', 'civil engineer', 'conducteur de travaux', 'chef de chantier', 'topographe', 'dessinateur projeteur']],
+        'ingenieur_genie_civil' => ['btp', 'Ingénieur génie civil', ['ingenieur genie civil', 'ingenieur civil', 'genie civil', 'civil engineer', 'conducteur de travaux', 'chef de chantier', 'topographe', 'dessinateur projeteur']],
         'technicien_maintenance' => ['industrie', 'Technicien de maintenance', ['technicien de maintenance', 'maintenance technician', 'agent de maintenance', 'electromecanicien']],
         'operateur_production' => ['industrie', 'Opérateur de production', ['operateur de production', 'production operator', 'ouvrier', 'manutentionnaire', 'agent de production']],
         // proximité, hôtellerie, transport, sécurité
@@ -135,22 +135,28 @@ final class Intitules
                 'variantes' => json_encode(array_values(array_unique(array_map([Texte::class, 'normaliser'], [$libelle, ...$variantes]))), JSON_UNESCAPED_UNICODE)];
         }
         DB::table('intitules')->insertOrIgnore($lignes);
-        Cache::forget('opp:intitules');
+        Cache::forget('opp:intitules2');
     }
 
     /** Index des variantes : forme normalisée => [id, nb de mots], les plus longues d'abord (« developpeur web » avant « developpeur »). */
     private static function index(): array
     {
-        return Cache::remember('opp:intitules', 600, function () {
+        return Cache::remember('opp:intitules2', 600, function () {
             self::semer();
             $idx = [];
-            foreach (DB::table('intitules')->where('statut', '!=', 'rejete')->get(['id', 'variantes']) as $i) {
+            $etrangers = [];
+            foreach (DB::table('intitules')->where('statut', '!=', 'rejete')->get(['id', 'code', 'variantes']) as $i) {
                 foreach ((array) json_decode((string) $i->variantes, true) as $v) {
                     if (is_string($v) && $v !== '' && ! isset($idx[$v])) {
-                        $idx[$v] = (int) $i->id;
+                        $idx[$v] = [(int) $i->id, (string) $i->code];
                     }
                 }
+                // le même métier dans les autres langues (« Buchhalter », « contable »…), D-086
+                foreach (\App\Services\Opportunites\Noyau\Traduction::termes((string) $i->code) as $v) {
+                    $etrangers[Texte::normaliser($v)] ??= [(int) $i->id, (string) $i->code];
+                }
             }
+            $idx += $etrangers;
             uksort($idx, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
 
             return $idx;
@@ -159,23 +165,37 @@ final class Intitules
 
     public static function oublierCache(): void
     {
-        Cache::forget('opp:intitules');
+        Cache::forget('opp:intitules2');
     }
 
     /** Intitulé d'un titre (variante trouvée en mots entiers dans le titre normalisé), ou null. */
     public static function trouver(string $titre): ?int
     {
+        return self::reperer($titre)['id'] ?? null;
+    }
+
+    /** Intitulé repéré dans un texte, avec la variante lue. @return array{id:int,code:string,variante:string}|null */
+    public static function reperer(string $titre): ?array
+    {
         if (! self::pret()) {
             return null;
         }
         $t = ' ' . Texte::normaliser($titre) . ' ';
-        foreach (self::index() as $v => $id) {
+        foreach (self::index() as $v => $i) {
             if (str_contains($t, ' ' . $v . ' ')) {
-                return $id;
+                return ['id' => $i[0], 'code' => $i[1], 'variante' => (string) $v];
             }
         }
 
         return null;
+    }
+
+    /** Famille de métiers d'une recherche (« comptable » → finance), ou '' : elle oriente les sites et les formules (D-085). */
+    public static function famille(string $metier): string
+    {
+        $id = trim($metier) !== '' ? self::trouver($metier) : null;
+
+        return $id ? (string) (DB::table('intitules')->where('id', $id)->value('famille') ?? '') : '';
     }
 
     /** Clé d'un titre inconnu : mots utiles triés, sans genre (h/f), lieu entre parenthèses, niveau ni mots vides. */
