@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission users requise', 'code'=>403]); ph_exit();
     }
@@ -37,11 +37,12 @@ try {
     }
     
     $userId = (int) $input['user_id'];
+    adminProtegeCompte((int) $userId);   // le compte d'un administrateur n'est modifiable que par un super-administrateur (D-067)
     // Validation côté serveur (ajoutée à la migration Laravel)
     if (isset($input['email']) && (!filter_var($input['email'], FILTER_VALIDATE_EMAIL) || strlen($input['email']) > 191)) {
         ph_status(422); echo json_encode(['success' => false, 'message' => 'Adresse email invalide']); ph_exit();
     }
-    if (isset($input['fullname']) && (trim((string)$input['fullname']) === '' || mb_strlen((string)$input['fullname']) > 100)) {
+    if (isset($input['fullname']) && (trim((string)$input['fullname']) === '' || preg_match('/[<>]/', (string)$input['fullname']) || mb_strlen((string)$input['fullname']) > 100)) {
         ph_status(422); echo json_encode(['success' => false, 'message' => 'Nom invalide']); ph_exit();
     }
     if (isset($input['plan'])) {
@@ -56,8 +57,13 @@ try {
     foreach ($allowedFields as $field) {
         if (isset($input[$field])) {
             $updateData[] = "$field = ?";
-            $params[] = $input[$field];
+            $params[] = is_scalar($input[$field]) ? $input[$field] : '';
         }
+    }
+    if (isset($input['email'])) {
+        // Adresse changée : elle n'est plus confirmée (pas de rattachement Google automatique).
+        array_unshift($updateData, 'email_verified_at = IF(email = ?, email_verified_at, NULL)');
+        array_unshift($params, $input['email']);
     }
     
     if (empty($updateData)) {
@@ -70,10 +76,14 @@ try {
     $query = "UPDATE users SET " . implode(', ', $updateData) . " WHERE id = ?";
     $stmt = $pdo->prepare($query);
     $stmt->execute($params);
+    if (isset($input['plan'])) {
+        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $userId);   // D-075
+        \App\Services\JournalSecurite::noter('formule_offerte', 1, 'Formule n° ' . $input['plan'] . ' donnée au compte n° ' . (int) $userId);
+    }
     
     echo json_encode(['success' => true, 'message' => 'Utilisateur mis à jour']);
     
 } catch (Exception $e) {
     ph_status(500);
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

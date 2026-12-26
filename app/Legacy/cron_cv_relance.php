@@ -75,7 +75,7 @@ function cv_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $cv):
 
         <!-- Header dégradé violet -->
         <tr>
-          <td style="background:linear-gradient(135deg,#6D28D9 0%,#7C3AED 60%,#8B5CF6 100%);padding:36px 40px;text-align:center">
+          <td style="background:linear-gradient(135deg,#173dff 0%,#3a5bff 60%,#3a5bff 100%);padding:36px 40px;text-align:center">
             <div>
               <span style="color:#fff;font-size:22px;font-weight:700;letter-spacing:-.3px">📄 ' . htmlspecialchars($appName) . '</span>
             </div>
@@ -94,9 +94,9 @@ function cv_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $cv):
             </p>
 
             <!-- Bloc "avantages" -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3ff;border-radius:14px;padding:20px 24px;margin-bottom:24px">
+            <table width="100%" cellpadding="0" cellspacing="0" style="background:#F1F4FF;border-radius:14px;padding:20px 24px;margin-bottom:24px">
               <tr><td>
-                <p style="font-size:14px;font-weight:700;color:#6D28D9;margin:0 0 12px">✨ Ce que vous obtenez en publiant :</p>
+                <p style="font-size:14px;font-weight:700;color:#173dff;margin:0 0 12px">✨ Ce que vous obtenez en publiant :</p>
                 <p style="font-size:14px;color:#374151;margin:0 0 8px">✅ &nbsp;Un lien unique partageable partout</p>
                 <p style="font-size:14px;color:#374151;margin:0 0 8px">✅ &nbsp;Un CV professionnel visible par les recruteurs</p>
                 <p style="font-size:14px;color:#374151;margin:0 0 8px">✅ &nbsp;Des statistiques de visites en temps réel</p>
@@ -108,7 +108,7 @@ function cv_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $cv):
             <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px">
               <tr><td align="center">
                 <a href="' . htmlspecialchars($payUrl) . '"
-                   style="display:inline-block;background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:12px;text-decoration:none;letter-spacing:-.2px">
+                   style="display:inline-block;background:linear-gradient(135deg,#173dff,#3a5bff);color:#fff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:12px;text-decoration:none;letter-spacing:-.2px">
                   🚀 Publier mon CV maintenant
                 </a>
               </td></tr>
@@ -126,7 +126,7 @@ function cv_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $cv):
 
             <p style="font-size:13px;color:#9ca3af;margin:0">
               Si vous avez déjà effectué le paiement, ignorez cet email. Des questions ? Contactez notre
-              <a href="' . APP_URL . '/utilisateur/support" style="color:#6D28D9">support</a>.
+              <a href="' . APP_URL . '/utilisateur/support" style="color:#173dff">support</a>.
             </p>
           </td>
         </tr>

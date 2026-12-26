@@ -7,7 +7,7 @@
 .cv-rte:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none}
 .cv-rte ul,.cv-rte ol{margin:.3em 0;padding-left:1.4em}
 .cv-rte ul{list-style:disc}.cv-rte ol{list-style:decimal}
-.cv-rte a{color:var(--accent);text-decoration:underline}
+.cv-rte a{color:var(--accent-texte, var(--accent));text-decoration:underline}
 .cv-rte-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 8px;border-top:1px solid var(--border-card)}
 .cv-rte-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text-2);transition:background .12s,color .12s}
 .cv-rte-btn svg{width:16px;height:16px}
@@ -35,7 +35,7 @@
 .cvai-suggestions{display:flex;flex-direction:column;gap:8px}
 .cvai-card{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--border-card);border-radius:10px;background:#fff;text-align:left;color:var(--text);transition:border-color .12s,background .12s,box-shadow .12s}
 .cvai-card:hover,.cvai-card:focus-visible{border-color:var(--accent);background:#f5f8ff;box-shadow:0 0 0 3px rgba(23,61,255,.12);outline:none}
-.cvai-card:hover .cvai-plus{color:var(--accent)}
+.cvai-card:hover .cvai-plus{color:var(--accent-texte, var(--accent))}
 .cvai-text{font-size:.9rem;font-weight:600;line-height:1.5;color:var(--text)}
 .cvai-text ul,.cvai-text ol{margin:.3em 0;padding-left:1.3em}.cvai-text ul{list-style:disc}
 .cvai-note{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-card);border-radius:10px;font-size:.9rem;font-weight:500;color:var(--text)}

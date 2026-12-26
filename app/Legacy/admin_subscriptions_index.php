@@ -144,7 +144,7 @@ if (!empty($abonnements)) {
             background: var(--bg); color: var(--text-2); font-family: var(--font-body);
             font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
         }
-        .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-cancel:hover { border-color: var(--accent); color:var(--accent-texte, var(--accent)); }
         .btn-save {
             padding: 10px 24px; border-radius: var(--radius-sm); border: none;
             background: #1230d6; color: #fff;
@@ -299,11 +299,11 @@ html body table.am .am-groupe th{background:var(--bg)!important;font-size:12px!i
 .am-actions{display:flex;gap:8px;margin-top:14px}
 html body .am-actions .action-btn{width:auto;height:36px;min-width:36px;padding:0 14px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600}
 html body .am-actions .action-btn.edit{flex:1}
-html body .am-actions .action-btn.edit:hover{border-color:#173dff;color:#173dff}
+html body .am-actions .action-btn.edit:hover{border-color:#173dff;color:var(--accent-texte, #173dff)}
 html body .am-actions .action-btn.delete{padding:0;width:36px;color:var(--text-3)}
 html body .am-actions .action-btn.delete:hover{border-color:#dc2626;color:#dc2626;background:rgba(220,38,38,.07)}
 html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.am-oui{display:inline-flex;align-items:center;gap:6px;color:#173dff}.am-oui svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6}
+.am-oui{display:inline-flex;align-items:center;gap:6px;color:var(--accent-texte, #173dff)}.am-oui svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6}
 .am-non{color:var(--text-3);font-weight:400}
 .am-tabs{display:none;gap:6px;padding:10px;overflow-x:auto;border-bottom:1px solid var(--border-card)}
 .am-tabs button{flex:1 0 auto;padding:9px 14px;border-radius:9px;font-size:.84rem;font-weight:600;color:var(--text-2)}
@@ -315,7 +315,7 @@ html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:cu
 .am-saisie{position:relative}.am-saisie span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:.75rem;font-weight:600;color:var(--text-3);pointer-events:none}
 .am-saisie input{width:100%;height:40px;padding:0 48px 0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-weight:600}
 .am-saisie input:focus{outline:2px solid #173dff;outline-offset:1px}
-.am-appliquer{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:8px;border:1px solid #173dff;color:#173dff;font-size:.84rem;font-weight:600}
+.am-appliquer{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:8px;border:1px solid #173dff;color:var(--accent-texte, #173dff);font-size:.84rem;font-weight:600}
 .am-appliquer:hover{background:#173dff;color:#fff}.am-appliquer:disabled{opacity:.6;cursor:wait}
 .am-inter{display:flex;align-items:center;gap:10px;justify-self:end;font-size:.86rem;font-weight:500;color:var(--text);cursor:pointer}
 .am-inter input{position:absolute;opacity:0;width:1px;height:1px}
@@ -343,7 +343,7 @@ html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:cu
 .am-fx-t b,.am-fx-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .am-fx-t b{font-size:.86rem;font-weight:600}.am-fx-t span{font-size:.78rem;color:var(--text-3)}
 .am-fx-m{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
-.am-fx-m:hover{border-color:#173dff;color:#173dff}
+.am-fx-m:hover{border-color:#173dff;color:var(--accent-texte, #173dff)}
 @media(max-width:760px){
   .am-fixe{gap:8px;padding:8px}
   .am-fx{flex:1 0 108px;flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px;border:1px solid var(--border-card);border-radius:10px}
@@ -427,8 +427,8 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     $grille = [
         'Limites' => [
             'Durée' => fn ($p) => (int) $p['duree_jours'] === 0 ? 'Illimitée' : (int) $p['duree_jours'] . ' jours',
-            'Portfolios' => fn ($p) => $limite($p['nombre_portfolios_max']),
-            'CV' => fn ($p) => $limite($p['nombre_cv_max'] ?? 0),
+            'Portfolios' => fn ($p) => isset($p['portfolios_inclus']) && ! (int) $p['portfolios_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_portfolios_max']),
+            'CV' => fn ($p) => isset($p['cv_inclus']) && ! (int) $p['cv_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_cv_max'] ?? 0),
             'Modifications par CV ou portfolio' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
             'Appels de recherche par jour' => fn ($p) => $appels($p, 'jour'),
             'Appels de recherche par mois' => fn ($p) => $appels($p, 'mois'),
@@ -473,7 +473,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         <button type="button" onclick="document.getElementById('cardsGrid').dataset.col='<?= $i ?>'"><?= htmlspecialchars($plan['nom']) ?></button>
         <?php endforeach; ?>
     </div>
-    <style><?php foreach ($abonnements as $i => $plan): ?>html body .am-cmp[data-col="<?= $i ?>"] .am-tabs>button:nth-child(<?= $i + 1 ?>):nth-child(n){color:#173dff!important;border-bottom-color:#173dff!important}@media(max-width:760px){.am-cmp[data-col="<?= $i ?>"] .am-c<?= $i ?>{display:table-cell!important}}<?php endforeach; ?></style>
+    <style><?php foreach ($abonnements as $i => $plan): ?>html body .am-cmp[data-col="<?= $i ?>"] .am-tabs>button:nth-child(<?= $i + 1 ?>):nth-child(n){color:var(--accent-texte, #173dff)!important;border-bottom-color:#173dff!important}@media(max-width:760px){.am-cmp[data-col="<?= $i ?>"] .am-c<?= $i ?>{display:table-cell!important}}<?php endforeach; ?></style>
     <div class="am-scroll">
     <table class="am" style="--n:<?= count($abonnements) ?>">
         <thead>
@@ -611,6 +611,8 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             <!-- Droits du plan (D-047) : IA, lettres, traductions, offres d'emploi -->
             <div class="form-group" style="margin-top:6px">
                 <div class="form-label" style="margin-bottom:8px">Droits du plan</div>
+                <label class="pd-check"><input type="checkbox" role="switch" id="planPfInclus" checked> <span><b>Portfolios</b><small>Décoché : le client peut remplir un portfolio, mais il reste un brouillon privé que lui seul voit.</small></span></label>
+                <label class="pd-check"><input type="checkbox" role="switch" id="planCvInclus" checked> <span><b>CV</b><small>Décoché : le client peut remplir un CV, mais il ne peut ni le télécharger ni le partager.</small></span></label>
                 <label class="pd-check"><input type="checkbox" role="switch" id="planIa" checked> <span><b>Intelligence artificielle</b><small>Assistant du CV, import par IA, lettres générées, traductions. Décoché : les boutons IA disparaissent partout.</small></span></label>
                 <label class="pd-check"><input type="checkbox" role="switch" id="planTempsReel" checked> <span><b>Recherche d'offres en direct sur Internet</b><small>Décoché : la recherche lit seulement les offres déjà dans la base (pas de chasse, pas de « Chercher plus loin »).</small></span></label>
                 <label class="pd-check"><input type="checkbox" role="switch" id="planAlertes" checked> <span><b>Alertes de nouvelles offres</b><small>Notifications quand une offre correspond au profil de recherche, et une recherche automatique chaque soir avec les appels du jour non utilisés.</small></span></label>
@@ -756,6 +758,8 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     function pdRemplir(p) {
         const b = (v) => v === undefined || v === null ? true : (v === true || v === 1 || v === '1');
         const n = (v) => v === undefined || v === null ? '' : String(v);
+        document.getElementById('planPfInclus').checked = b(p.portfolios_inclus);
+        document.getElementById('planCvInclus').checked = b(p.cv_inclus);
         document.getElementById('planIa').checked = b(p.ia_active);
         document.getElementById('planTempsReel').checked = b(p.offres_temps_reel);
         document.getElementById('planAlertes').checked = b(p.offres_alertes);
@@ -822,6 +826,8 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             nombre_portfolios_max: parseInt(portfolios),
             nombre_cv_max: parseInt(cvMax),
             nb_tentatives_modification: Math.max(0, parseInt(tentatives || 0) || 0),
+            portfolios_inclus: document.getElementById('planPfInclus').checked,
+            cv_inclus: document.getElementById('planCvInclus').checked,
             ia_active: document.getElementById('planIa').checked,
             offres_temps_reel: document.getElementById('planTempsReel').checked,
             offres_alertes: document.getElementById('planAlertes').checked,

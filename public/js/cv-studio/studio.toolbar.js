@@ -93,8 +93,7 @@ PHCvStudio.define('toolbar', function (Studio) {
   function loadWebFonts() {
     if (fontsLoaded) { return; }
     fontsLoaded = true;
-    var fam = (opts.fonts || []).filter(function (f) { return f.google; }).map(function (f) { return 'family=' + f.google; });
-    if (fam.length) { document.head.appendChild(U.el('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?' + fam.join('&') + '&display=swap' })); }
+    document.head.appendChild(U.el('link', { rel: 'stylesheet', href: '/css/polices.css?v=1' }));
   }
 
   function buildFont() {
@@ -304,6 +303,7 @@ PHCvStudio.define('toolbar', function (Studio) {
     btn.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true');
   }
 
+  if (window.phFermerAuChoix) { window.phFermerAuChoix(pop, close); }   // un choix fait ferme la fenêtre
   buttons().forEach(function (b) {
     var name = b.getAttribute('data-studio');
     if (name === 'full') { b.addEventListener('click', function () { document.body.classList.toggle('cv-pane-full'); close(); }); return; }

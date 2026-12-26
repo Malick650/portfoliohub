@@ -1,5 +1,5 @@
 <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden">
-  <div style="background:#667eea;color:#fff;padding:18px 24px"><strong>{{ \App\Models\Setting::platformName() }}</strong> — {{ $kind === 'newsletter' ? 'Newsletter' : 'Formulaire de contact' }}</div>
+  <div style="background:#173dff;color:#fff;padding:18px 24px"><strong>{{ \App\Models\Setting::platformName() }}</strong> — {{ $kind === 'newsletter' ? 'Newsletter' : 'Formulaire de contact' }}</div>
   <table style="width:100%;padding:16px 24px;border-collapse:collapse">
     @foreach ($fields as $label => $value)
       @if (trim((string) $value) !== '')

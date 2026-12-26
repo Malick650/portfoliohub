@@ -135,10 +135,18 @@
       }).catch(function (e) { console.warn('push', e); });
     }
     if (Notification.permission === 'granted') { abonner(); return; }
-    var b = document.createElement('button');
-    b.type = 'button'; b.textContent = 'Activer les notifications sur cet appareil';
-    b.style.cssText = 'position:fixed;z-index:901;left:12px;right:12px;margin:auto;max-width:360px;bottom:calc(140px + env(safe-area-inset-bottom,0px));padding:13px 16px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 14px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer';
-    b.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner(); }); };
+    if (/\/edit$|[?&]nouveau=/.test(location.pathname + location.search)) return;   // jamais par-dessus les outils d'un éditeur : proposée sur les autres pages
+    // Proposition discrète et refusable : « × » la masque 7 jours sur cet appareil.
+    try { if (+localStorage.getItem('ph_push_non') > Date.now()) return; } catch (e) {}
+    var b = document.createElement('div'), oui = document.createElement('button'), non = document.createElement('button');
+    b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Notifications');
+    b.style.cssText = 'position:fixed;z-index:880;left:12px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);bottom:' + (innerWidth < 900 ? 'calc(140px + env(safe-area-inset-bottom,0px))' : '16px') + ';display:flex;align-items:center;border-radius:12px;background:#173dff;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)';
+    oui.type = non.type = 'button'; oui.textContent = 'Activer les notifications sur cet appareil'; non.textContent = '×'; non.setAttribute('aria-label', 'Plus tard');
+    oui.style.cssText = 'padding:11px 4px 11px 16px;border:0;background:none;color:#fff;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer';
+    non.style.cssText = 'width:38px;height:38px;border:0;background:none;color:#fff;font:400 20px/1 system-ui,sans-serif;cursor:pointer';
+    oui.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner(); }); };
+    non.onclick = function () { b.remove(); try { localStorage.setItem('ph_push_non', Date.now() + 7 * 864e5); } catch (e) {} };
+    b.appendChild(oui); b.appendChild(non);
     document.body.appendChild(b);
   }
 

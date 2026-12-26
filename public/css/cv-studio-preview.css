@@ -41,7 +41,7 @@ html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-t
   box-shadow: 0 calc(1px * var(--cvk)) calc(6px * var(--cvk)) rgba(17, 24, 39, .22);
 }
 #cv-studio-hover .cvh-btn svg, #cv-studio-photo .cvh-btn svg { width: calc(18px * var(--cvk)); height: calc(18px * var(--cvk)); }
-#cv-studio-hover .cvh-btn:hover, #cv-studio-hover .cvh-btn.is-open { border-color: #173dff; color: #173dff; }
+#cv-studio-hover .cvh-btn:hover, #cv-studio-hover .cvh-btn.is-open { border-color: #173dff; color:var(--accent-texte, #173dff); }
 #cv-studio-hover .cvh-grip { cursor: grab; touch-action: none; }
 /* Photo du CV : cadre au survol et ⋮ (posé par preview-bridge.js ; le cadre ne capte pas la souris, seul le ⋮ le fait).
    Mesures de cv.fr : cadre arrondi à 6 px autour de la photo (marge posée par le pont), voile clair, filet d'accent d'1 px ;
@@ -56,7 +56,7 @@ html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-t
   border: calc(1px * var(--cvk)) solid transparent; border-radius: calc(4px * var(--cvk)); background: #fff; color: #27272a; cursor: pointer;
   box-shadow: 0 calc(1px * var(--cvk)) calc(6px * var(--cvk)) rgba(17, 24, 39, .22);
 }
-#cv-studio-photo .cvh-btn:hover, #cv-studio-photo .cvh-btn.is-open { border-color: #173dff; color: #173dff; }
+#cv-studio-photo .cvh-btn:hover, #cv-studio-photo .cvh-btn.is-open { border-color: #173dff; color:var(--accent-texte, #173dff); }
 #cv-studio-photo.is-small .cvh-btn { right: calc(4px * var(--cvk)); top: calc(4px * var(--cvk)); width: calc(26px * var(--cvk)); height: calc(26px * var(--cvk)); }
 @media print { #cv-studio-hover, #cv-studio-photo { display: none !important; } }
 

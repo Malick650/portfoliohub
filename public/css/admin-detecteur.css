@@ -10,7 +10,7 @@
 .dx-nav::-webkit-scrollbar{display:none}
 .dx-nav button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;font:600 13.5px/1 inherit;font-family:inherit;color:var(--text-2,#5a6282);cursor:pointer;white-space:nowrap}
 .dx-nav button:hover{color:var(--text,#111827)}
-.dx-nav button[aria-selected=true]{color:var(--accent,#173dff);border-bottom-color:var(--accent,#173dff)}
+.dx-nav button[aria-selected=true]{color:var(--accent-texte, var(--accent,#173dff));border-bottom-color:var(--accent,#173dff)}
 
 /* barre de filtres */
 .dx-tools{top:calc(var(--dx-h) + var(--dx-nav-h,45px));z-index:70;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
@@ -43,7 +43,7 @@
 
 /* boutons */
 .dx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border:1.5px solid var(--dx-line);border-radius:10px;background:var(--bg-card,#fff);color:var(--text,#111827);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
-.dx-btn:hover{border-color:var(--accent,#173dff);color:var(--accent,#173dff)}
+.dx-btn:hover{border-color:var(--accent,#173dff);color:var(--accent-texte, var(--accent,#173dff))}
 .dx-btn.dx-primary{background:var(--accent,#173dff);border-color:var(--accent,#173dff);color:#fff}
 .dx-btn.dx-danger{color:#dc2626;border-color:rgba(220,38,38,.35)}
 .dx-btn:focus-visible,.dx-nav button:focus-visible{outline:2px solid var(--accent,#173dff);outline-offset:2px}

@@ -52,14 +52,12 @@ $_navMid   = $_nLen > 2 ? mb_substr($_nameRaw, 1, $_nLen - 2) : '';
 $_navLast  = $_nLen > 1 ? mb_substr($_nameRaw, -1) : '';
 // LordIcon icon pool for atouts
 $_whyIcons = [
-  'https://cdn.lordicon.com/kkvxgpti.json',
-  'https://cdn.lordicon.com/lupuorrc.json',
-  'https://cdn.lordicon.com/gjjvytyq.json',
-  'https://cdn.lordicon.com/hpivxauj.json',
-  'https://cdn.lordicon.com/fhtaaxkp.json',
-  'https://cdn.lordicon.com/dwoxxgps.json',
-  'https://cdn.lordicon.com/oqdgtaxg.json',
-  'https://cdn.lordicon.com/msoeawqm.json',
+  '<path d="m12 2 3 6.5 7 .8-5.200 4.700 1.400 7L12 17.500 5.800 21l1.400-7L2 9.300l7-.8z"/>',
+  '<path d="M13 2 3 14h8l-1 8 11-13h-8z"/>',
+  '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  '<path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.500" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/>',
+  '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
 ];
 // Gradient palettes for cards
 $_cardGrads = [
@@ -79,13 +77,7 @@ $_cardGrads = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $fullName ?> — Portfolio</title>
   <meta name="description" content="<?= htmlspecialchars(mb_substr($portfolio['bio'] ?? '', 0, 160)) ?>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <!-- LordIcon animated icons -->
-  <script src="https://cdn.lordicon.com/lordicon.js"></script>
-  <!-- Lottie Player (LottieFiles) -->
-  <script src="https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js"></script>
+  <link href="/css/polices.css?v=1" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════
    NOVA VIP — Norali.fr Style
@@ -121,13 +113,6 @@ a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
 ::-webkit-scrollbar{width:3px}
 ::-webkit-scrollbar-thumb{background:var(--ac);border-radius:2px}
-
-/* ── LOTTIE hero overlay ── */
-.lottie-hero-bg{
-  position:absolute;top:0;left:0;width:100%;height:100%;
-  pointer-events:none;z-index:1;opacity:.55;overflow:hidden;
-}
-.lottie-hero-bg lottie-player{width:100%;height:100%;object-fit:cover}
 
 /* ── Texte hero animé ── */
 .hero-name-wrap{position:relative;display:inline-block}
@@ -1267,16 +1252,6 @@ img{max-width:100%;display:block}
 
 <!-- ══════════ HERO ══════════ -->
 <section class="hero" id="hero">
-  <!-- Lottie particules/étoiles en fond -->
-  <div class="lottie-hero-bg">
-    <lottie-player
-      src="https://assets2.lottiefiles.com/packages/lf20_u4yrau84.json"
-      background="transparent"
-      speed="0.7"
-      loop autoplay
-      style="width:100%;height:100%;position:absolute;top:0;left:0;opacity:.6">
-    </lottie-player>
-  </div>
   <div class="hero-layout">
     <!-- Colonne photo (affichée en premier sur mobile) -->
     <div class="hero-photo-col">
@@ -1547,13 +1522,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
       ?>
       <div class="why-card reveal d<?= min($i+1,5) ?>" style="background:<?= $wGrad ?>;animation-delay:<?= $delay ?>ms">
         <div class="why-card-icon">
-          <lord-icon
-            src="<?= $wIcon ?>"
-            trigger="loop"
-            delay="<?= 600 + $i * 200 ?>"
-            colors="primary:#ffffff,secondary:rgba(255,255,255,.65)"
-            style="width:44px;height:44px">
-          </lord-icon>
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $wIcon ?></svg>
         </div>
         <div class="why-card-glow"></div>
         <div class="why-card-content">
@@ -1828,13 +1797,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
       ?>
       <div class="svc-card reveal d<?= min($si+1,5) ?>" style="background:<?= $sGrad ?>">
         <div class="svc-card-icon">
-          <lord-icon
-            src="<?= $sIcon ?>"
-            trigger="loop"
-            delay="<?= 800 + $si * 250 ?>"
-            colors="primary:#ffffff,secondary:rgba(255,255,255,.65)"
-            style="width:40px;height:40px">
-          </lord-icon>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $sIcon ?></svg>
         </div>
         <div class="svc-card-glow"></div>
         <div class="svc-card-num"><?= str_pad($si+1,2,'0',STR_PAD_LEFT) ?></div>
@@ -2013,15 +1976,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
         <div class="contact-methods-h">
           <?php if(!empty($portfolio['telephone'])): ?>
           <a class="c-card" href="tel:<?= htmlspecialchars($portfolio['telephone']) ?>">
-            <!-- LordIcon : jeune homme qui passe un appel -->
-            <lord-icon
-              src="https://cdn.lordicon.com/tftaqjwp.json"
-              trigger="loop"
-              delay="500"
-              colors="primary:#8b29f0,secondary:#b06dff"
-              class="c-card-illus"
-              style="width:64px;height:64px">
-            </lord-icon>
+            <svg class="c-card-illus" style="color:#8b29f0;padding:12px" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
             <div>
               <div class="c-card-lbl">Téléphone</div>
               <div class="c-card-val"><?= htmlspecialchars($portfolio['telephone']) ?></div>
@@ -2031,15 +1986,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
 
           <?php if(!empty($portfolio['email'])): ?>
           <a class="c-card" href="mailto:<?= htmlspecialchars($portfolio['email']) ?>">
-            <!-- LordIcon : jeune homme qui écrit un email -->
-            <lord-icon
-              src="https://cdn.lordicon.com/diihvcfp.json"
-              trigger="loop"
-              delay="800"
-              colors="primary:#8b29f0,secondary:#b06dff"
-              class="c-card-illus"
-              style="width:64px;height:64px">
-            </lord-icon>
+            <svg class="c-card-illus" style="color:#8b29f0;padding:12px" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
             <div>
               <div class="c-card-lbl">Email</div>
               <div class="c-card-val"><?= htmlspecialchars($portfolio['email']) ?></div>
@@ -2061,15 +2008,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
 
           <?php if(!empty($portfolio['instagram'])): $instU=str_starts_with($portfolio['instagram'],'http')?$portfolio['instagram']:'https://'.$portfolio['instagram']; ?>
           <a class="c-card" href="<?= htmlspecialchars($instU) ?>" target="_blank" rel="noopener">
-            <!-- LordIcon : jeune homme sur Instagram -->
-            <lord-icon
-              src="https://cdn.lordicon.com/iifryyua.json"
-              trigger="loop"
-              delay="1600"
-              colors="primary:#e1306c,secondary:#833ab4"
-              class="c-card-illus"
-              style="width:64px;height:64px">
-            </lord-icon>
+            <svg class="c-card-illus" style="color:#e1306c;padding:12px" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
             <div>
               <div class="c-card-lbl">Instagram</div>
               <div class="c-card-val"><?= htmlspecialchars($portfolio['instagram']) ?></div>

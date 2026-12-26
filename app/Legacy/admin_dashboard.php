@@ -199,7 +199,7 @@ $perms        = $GLOBALS['adminPermissions'] ?? [];
     --bg:#F0F2F8;--bg-card:#FFFFFF;
     --sidebar:#1a1f36;--sidebar-2:#252d4a;--sidebar-active:#2e3a5e;
     --sidebar-border:rgba(255,255,255,.05);
-    --text:#1a1f36;--text-2:#5a6282;--text-3:#9ba3bf;
+    --text:#1a1f36;--text-2:#5a6282;--text-3:#64708a;
     --accent:#173dff;--accent-2:#3a0ca3;
     --grad:#173dff;
     --grad-soft:rgba(23,61,255,.09);
@@ -207,7 +207,7 @@ $perms        = $GLOBALS['adminPermissions'] ?? [];
     --grad-orange:#f8961e;
     --grad-blue:#4cc9f0;
     --grad-red:#ef233c;
-    --success:#06d6a0;--warning:#f8961e;--danger:#ef233c;
+    --success:#047857;--warning:#b45309;--danger:#ef233c;
     --border:rgba(23,61,255,.15);--border-card:rgba(0,0,0,.07);
     --shadow:0 4px 24px rgba(23,61,255,.12);--shadow-lg:0 20px 60px rgba(23,61,255,.18);
     --radius:16px;--radius-sm:10px;--radius-lg:22px;
@@ -267,7 +267,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .topbar-breadcrumb{font-size:.7rem;color:var(--text-3);margin-top:3px}
 .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;cursor:pointer;flex-shrink:0}
-.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent)}
+.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent-texte, var(--accent))}
 .topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 .notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .admin-chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-card);cursor:default}
@@ -282,21 +282,21 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .content{padding:28px;flex:1;width:100%;max-width:100%;overflow-x:hidden}
 .dash-welcome{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 .dash-welcome-text h1{font-family:var(--font-display);font-size:1.85rem;font-weight:400;font-style:italic;color:var(--text);line-height:1.1}
-.dash-welcome-text h1 span{color:var(--accent)}
+.dash-welcome-text h1 span{color:var(--accent-texte, var(--accent))}
 .dash-welcome-text p{font-size:.88rem;color:var(--text-3);margin-top:5px}
 .welcome-date{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--text-3);background:var(--bg-card);border:1px solid var(--border-card);padding:8px 16px;border-radius:8px;white-space:nowrap;flex-shrink:0}
 .welcome-date svg{width:13px;height:13px;stroke:var(--accent);fill:none;stroke-width:2;flex-shrink:0}
 @keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;animation:livePulse 2s infinite;margin-left:5px;vertical-align:middle}
 .alert-banner{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);margin-bottom:14px;font-size:.875rem;font-weight:600}
-.alert-banner.support{background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);color:var(--accent)}
+.alert-banner.support{background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);color:var(--accent-texte, var(--accent))}
 .alert-banner.payments{background:rgba(6,214,160,.07);border:1px solid rgba(6,214,160,.25);color:#0a7a60}
 .alert-banner svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .alert-banner a{margin-left:auto;font-size:.78rem;padding:5px 12px;border-radius:8px;border:1.5px solid currentColor;color:inherit;text-decoration:none;white-space:nowrap;transition:var(--transition);flex-shrink:0}
 .alert-banner a:hover{background:currentColor;color:#fff}
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
 .stat-trend{display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:600;padding:2px 7px;border-radius:8px;margin-top:6px}
-.stat-trend.up{background:rgba(23,61,255,.12);color:#173dff}
+.stat-trend.up{background:rgba(23,61,255,.12);color:var(--accent-texte, #173dff)}
 .stat-bar{height:3px;background:var(--bg);border-radius:2px;margin-top:16px;overflow:hidden}
 .stat-bar-fill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);width:0;background:#1230d6}
 
@@ -311,7 +311,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);overflow:hidden}
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border-card);display:flex;align-items:center;justify-content:space-between}
 .card-title{font-family:var(--font-display);font-size:.95rem;font-weight:600;color:var(--text)}
-.card-link{font-size:.75rem;color:var(--accent);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;transition:gap .15s}
+.card-link{font-size:.75rem;color:var(--accent-texte, var(--accent));font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;transition:gap .15s}
 .card-link:hover{gap:7px}
 .card-body{padding:0}
 .user-row{display:flex;align-items:center;gap:11px;padding:11px 20px;border-bottom:1px solid rgba(0,0,0,.04);transition:background .15s}
@@ -330,7 +330,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .pay-row:hover{background:rgba(23,61,255,.03)}
 .pay-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pay-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
-.pay-icon.success{background:rgba(23,61,255,.12);color:#173dff}
+.pay-icon.success{background:rgba(23,61,255,.12);color:var(--accent-texte, #173dff)}
 .pay-icon.pending{background:rgba(248,150,30,.12);color:#c2710c}
 .pay-icon.failed{background:rgba(239,35,60,.12);color:#ef233c}
 .pay-info{flex:1;min-width:0}
@@ -341,14 +341,14 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .sum-item{background:var(--bg);border-radius:var(--radius-sm);padding:14px 12px;text-align:center}
 .sum-val{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--text)}
 .sum-lbl{font-size:.7rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:4px}
-.sum-item.active .sum-val{color:#173dff}.sum-item.inactive .sum-val{color:#c2710c}.sum-item.blocked .sum-val{color:var(--danger)}
+.sum-item.active .sum-val{color:var(--accent-texte, #173dff)}.sum-item.inactive .sum-val{color:#c2710c}.sum-item.blocked .sum-val{color:var(--danger)}
 .empty-state{text-align:center;padding:30px 20px;color:var(--text-3);font-size:.82rem}
 
 /* Permission banner */
 .perm-banner{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:var(--radius);background:rgba(23,61,255,.06);border:1px solid rgba(23,61,255,.18);color:var(--text-2);font-size:.82rem;margin-bottom:18px}
 .perm-banner svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2;flex-shrink:0}
 .perm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.perm-tag{font-size:.65rem;font-weight:600;padding:2px 8px;border-radius:8px;background:rgba(23,61,255,.12);color:var(--accent);text-transform:none;letter-spacing:0}
+.perm-tag{font-size:.65rem;font-weight:600;padding:2px 8px;border-radius:8px;background:rgba(23,61,255,.12);color:var(--accent-texte, var(--accent));text-transform:none;letter-spacing:0}
 
 /* Modal */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center}
@@ -418,6 +418,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             </a>
         </div>
     </header>
+<?php bandeauMaintenance(); ?>
 
     <div class="content">
 
@@ -517,7 +518,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                         <div class="user-row">
                             <div class="mini-av">
                                 <?php if (!empty($u['avatar_url'])): ?>
-                                    <img src="<?= htmlspecialchars($u['avatar_url']) ?>" alt="" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+                                    <img src="<?= htmlspecialchars($u['avatar_url']) ?>" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
                                     <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center"><?= $u['initials'] ?></span>
                                 <?php else: ?><?= $u['initials'] ?><?php endif; ?>
                             </div>

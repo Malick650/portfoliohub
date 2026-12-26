@@ -391,6 +391,30 @@ function pfExtractSeparators($items): array
     return [$clean, $seps];
 }
 
+/** Date du formulaire (AAAA-MM-JJ) en toutes lettres : « janv. 2017 » ; '' si elle n'est pas valide. */
+function pfMois($v): string
+{
+    if (!is_string($v) || !preg_match('/^(\d{4})-(0[1-9]|1[0-2])/', $v, $m)) return '';
+    return ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][(int)$m[2] - 1] . ' ' . $m[1];
+}
+
+/** Expériences : la période affichée par tous les modèles réunit les dates et la durée saisies (« janv. 2017 – janv. 2019 · 2 ans »). */
+function pfPeriodes(array &$portfolio): void
+{
+    $l = $portfolio['experiences'] ?? null;
+    if (is_string($l)) $l = json_decode($l, true);
+    if (!is_array($l)) return;
+    foreach ($l as &$x) {
+        if (!is_array($x) || !empty($x['_periode'])) continue;
+        $a = pfMois($x['date_debut'] ?? ''); $b = pfMois($x['date_fin'] ?? '');
+        $p = $a !== '' && $b !== '' ? ($a === $b ? $a : "$a – $b") : ($a !== '' ? "Depuis $a" : ($b !== '' ? "Jusqu’à $b" : ''));
+        $x['duree'] = implode(' · ', array_filter([$p, trim((string)($x['duree'] ?? ''))], 'strlen'));
+        $x['_periode'] = true;
+    }
+    unset($x);
+    $portfolio['experiences'] = $l;
+}
+
 /**
  * À appeler juste AVANT d'inclure le modèle. Retire les séparateurs des listes
  * (les modèles ne voient donc que de vrais éléments : numérotation, galeries et
@@ -400,6 +424,10 @@ function pfExtractSeparators($items): array
 function pfPrepareCustom(array &$portfolio, array &$data, ?array &$extra1 = null, ?array &$extra2 = null): array
 {
     $custom = ['titles' => [], 'groups' => [], 'order' => []];
+    foreach ([&$portfolio, &$data, &$extra1, &$extra2] as &$arrX) {
+        if (is_array($arrX)) pfPeriodes($arrX);
+    }
+    unset($arrX);
     try {
         // Aperçu en direct : les textes mis en forme arrivent dans le formulaire envoyé (form_data)
         $envoi = isset($_POST['form_data']) && is_string($_POST['form_data']) ? json_decode($_POST['form_data'], true) : null;
@@ -656,7 +684,9 @@ function doGroup(g){
     for(var a=k-1;a>=0;a--){ if(els[a]){ref=els[a];break;} }
     if(!ref){ for(var c=k+1;c<els.length;c++){ if(els[c]){ref=els[c];break;} } }
     var card=ref?cardOf(els[k],ref,sec):null;
-    if(card && card.parentElement && card.parentElement!==sec && flowSafe(card.parentElement)){
+    var seul=!ref&&heading;                          /* un seul élément dans la liste : le titre se place au-dessus d'elle */
+    if(seul) card=cardOf(els[k],heading,sec);
+    if(card && card.parentElement && (seul || card.parentElement!==sec) && flowSafe(card.parentElement)){
       card.parentElement.insertBefore(makeHeading(heading,sep),card);
     } else if(els[k] && els[k].parentElement){
       els[k].parentElement.insertBefore(makeBadge(sep),els[k]);   /* repli sûr : simple étiquette */

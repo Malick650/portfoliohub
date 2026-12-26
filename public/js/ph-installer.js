@@ -2,7 +2,8 @@
  * PortfolioHub — application installable (PWA, 20/12/2026).
  * Enregistre le programme d'arrière-plan (/sw.js) et propose « Installer l'application » :
  *  - Chrome, Edge, Android : vraie fenêtre d'installation du navigateur (événement beforeinstallprompt) ;
- *  - iPhone / iPad (Safari) : Apple n'autorise pas l'installation directe → marche à suivre (Partager → Sur l'écran d'accueil) ;
+ *  - iPhone / iPad : Apple n'autorise pas l'installation directe → marche à suivre (Partager → Sur l'écran d'accueil) ;
+ *  - Safari sur Mac, Firefox sur ordinateur, navigateur intégré à WhatsApp ou Facebook : marche à suivre propre à chacun ;
  *  - autres navigateurs : marche à suivre générale, seulement depuis le lien « Installer l'application » (href="#installer").
  * Suivi (26/12/2026) : après l'accord, une fenêtre montre les étapes (accord donné, installation en cours, application installée).
  * Le navigateur ne communique aucun pourcentage : seulement « accepté » (userChoice) puis « installé » (appinstalled). Aucun chiffre inventé.
@@ -21,11 +22,23 @@
   var installee = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  var safariIos = ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  var interne = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|musical_ly|TikTok|LinkedInApp|; wv\)/.test(ua);   // navigateur intégré à une autre application
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
     // Pas d'attente de « load » : sur l'accueil, les démonstrations chargent en continu et « load » peut ne jamais arriver.
     setTimeout(function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); }, 800);
+  }
+
+  /* Application rouverte après un paiement (D-071) : reprise sur la page du paiement, qui vérifie auprès du serveur. */
+  if (installee && /[?&]source=application/.test(location.search)) {
+    try {
+      var pay = JSON.parse(localStorage.getItem('ph-paiement-app') || 'null');
+      localStorage.removeItem('ph-paiement-app');
+      if (pay && /^[A-Za-z0-9_-]{1,191}$/.test(pay.ref) && /^\/utilisateur\/(paiement\/\d+|payer(_cv)?\/[^\/?#]+)$/.test(pay.page) && Date.now() - pay.t < 1800000) {
+        location.replace(pay.page + '?payment_return=1&paymentId=' + pay.ref);
+        return;
+      }
+    } catch (e) {}
   }
 
   /* Application déjà installée, même si le site est ouvert dans un onglet du navigateur. */
@@ -81,7 +94,7 @@
       '@keyframes phiTour{to{transform:rotate(360deg)}}@keyframes phiVa{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}' +
       '@media (prefers-reduced-motion:reduce){.phi-barre i{animation-duration:4s}}' +
       '@media (min-width:640px){.phi-ov{align-items:center}}' +
-      '@media (prefers-color-scheme:dark){.phi-box{background:#1b1e26;color:#eef0f5}}' +
+      'html[data-theme="dark"] .phi-box,html[data-theme="dark"] .phi-pill{background:#101218;color:#eef0f5}html[data-theme="dark"] .phi-x{color:#c3c7d2}' +   // thème choisi sur le site, pas celui de l'appareil
       '@media print{.phi-pill,.phi-ov{display:none!important}}';
     document.head.appendChild(s);
   }
@@ -92,11 +105,16 @@
     var b = el('div', 'phi-box');
     var h = el('h2'); var im = el('img'); im.src = '/img/app/icone-192.png'; im.alt = ''; h.appendChild(im); h.appendChild(document.createTextNode('Installer PortfolioHub'));
     b.appendChild(h);
-    var etapes = safariIos
-      ? ['Touchez le bouton Partager (le carré avec une flèche vers le haut), en bas ou en haut de Safari.', 'Choisissez « Sur l\'écran d\'accueil ».', 'Touchez « Ajouter » : l\'icône PortfolioHub apparaît sur votre écran d\'accueil.']
+    var android = /Android/.test(ua), firefox = /Firefox\//.test(ua), safariMac = /Macintosh/.test(ua) && !ios && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
+    var etapes = interne
+      ? ['Vous êtes dans le navigateur d\'une autre application (WhatsApp, Facebook, Instagram…), qui ne permet pas l\'installation.', 'Ouvrez son menu (⋮ ou …) puis « Ouvrir dans ' + (ios ? 'Safari' : 'Chrome') + ' » ou « Ouvrir dans le navigateur ».', 'Touchez de nouveau « Installer l\'application ».']
       : ios
-        ? ['Ouvrez ce site dans Safari (Apple n\'autorise l\'installation que depuis Safari).', 'Touchez Partager, puis « Sur l\'écran d\'accueil ».']
-        : ['Ouvrez le menu du navigateur (⋮ ou …).', 'Choisissez « Installer PortfolioHub », « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', 'Validez : l\'application s\'ouvre ensuite depuis son icône, en plein écran.'];
+        ? ['Touchez le bouton Partager (le carré avec une flèche vers le haut).', 'Choisissez « Sur l\'écran d\'accueil » (faites défiler la liste si besoin). Absent ? Ouvrez ce site dans Safari.', 'Touchez « Ajouter » : l\'icône PortfolioHub apparaît sur votre écran d\'accueil.']
+        : safariMac
+          ? ['Dans la barre de menus, ouvrez « Fichier ».', 'Choisissez « Ajouter au Dock », puis « Ajouter ». Absent ? Ouvrez ce site dans Chrome ou Edge.']
+          : firefox && !android
+            ? ['Firefox ne permet pas d\'installer une application sur ordinateur.', 'Ouvrez ce site dans Chrome ou Edge, puis cliquez sur « Installer l\'application ».']
+            : ['Ouvrez le menu du navigateur (⋮ ou …).', 'Choisissez « Installer PortfolioHub », « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', 'Validez : l\'application s\'ouvre ensuite depuis son icône, en plein écran.'];
     b.appendChild(el('p', '', 'L\'application s\'ouvre depuis une icône, en plein écran, toujours à jour.'));
     var ol = el('ol'); etapes.forEach(function (t) { ol.appendChild(el('li', '', t)); }); b.appendChild(ol);
     var ok = el('button', '', 'J\'ai compris'); ok.type = 'button'; b.appendChild(ok);
@@ -182,7 +200,8 @@
   }
 
   // Le navigateur propose l'installation : l'application n'est donc pas (ou plus) installée.
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evt = e; installee = false; retenir(false); montrer(); });
+  function proposer(e) { e.preventDefault(); evt = e; installee = false; retenir(false); montrer(); }
+  window.addEventListener('beforeinstallprompt', proposer);
   window.addEventListener('appinstalled', function () { installee = true; evt = null; retenir(true); retirer(); if (!suivi) { suivre(); } suivi.terminer(); });
 
   // Liens « Installer l'application » (pied de page) : fenêtre du navigateur si possible, sinon marche à suivre.
@@ -203,6 +222,7 @@
       setInterval(placer, 1000);
     });
   }
+  if (window.__phBip) { proposer(window.__phBip); window.__phBip = null; }   // arrivé avant le chargement de ce script
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pret); } else { pret(); }
 
   window.PHInstaller = { installer: installer, montrer: montrer };

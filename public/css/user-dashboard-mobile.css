@@ -41,7 +41,7 @@
   .dm-rows { margin: 28px 0 0; }
   .dm-head { padding: 0; }
   .dm-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); overflow: visible; padding: 0; }
-  .dm-new:hover { border-color: #173dff; color: #173dff; }
+  .dm-new:hover { border-color: #173dff; color:var(--accent-texte, #173dff); }
 }
 
 @media (max-width: 1024px) {

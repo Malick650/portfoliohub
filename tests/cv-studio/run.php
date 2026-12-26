@@ -149,7 +149,7 @@ group('CvDesign — CSS', function () {
     has($css, '.main-col{background-image:url("data:image/svg+xml,', 'motif de fond sur la zone de contenu du modèle');
     ok(CvBackgrounds::exists('dots') && ! CvBackgrounds::exists('../etc/passwd'), 'motifs : liste blanche');
     $head = CvDesign::headFromConfig(['font' => 'poppins', 'colors' => ['accent' => '#112233']], 'cvgray');
-    has($head, 'fonts.googleapis.com/css2?family=Poppins', 'police Google chargée');
+    has($head, '/css/polices.css', 'police du CV chargée depuis le site, jamais depuis Google (D-073)');
     has($head, '<style id="cv-design">', 'bloc de style identifié');
 });
 
@@ -652,15 +652,12 @@ group('CvSections — rendu sur les 9 modèles', function () {
         $side = $render($tpl, ['opts' => ['profil' => ['side' => true]]]);
         $nat = (cvLayouts()[$tpl]['profil']['col'] ?? '');
         $hasSide = (bool) array_intersect(array_column(cvLayouts()[$tpl] ?? [], 'col'), ['side', 'left']);
-        if (in_array($nat, ['main', 'right'], true) && ! $hasSide) {
-            lacks($side, 'data-cvmv', "$tpl : modèle à une seule colonne → la section reste à sa place");
-        } elseif (in_array($nat, ['main', 'right'], true)) {
-            has($side, 'data-cvmv="profil"', "$tpl : profil marqué pour déplacement vers la barre latérale");
-            has($side, 'data-cvmv-slot="profil"', "$tpl : emplacement créé dans la colonne latérale");
-            has($side, 'cv-section-move.js', "$tpl : script de déplacement chargé");
+        if ($hasSide) {
+            has($side, ' cvx-cote', "$tpl : profil écrit par le serveur dans la barre latérale");
         } else {
-            lacks($side, 'data-cvmv', "$tpl : profil hors colonnes (pleine largeur) → pas de déplacement");
+            lacks($side, ' cvx-cote', "$tpl : modèle à une seule colonne → la section reste à sa place");
         }
+        lacks($side, '<script', "$tpl : déplacement sans script");
         eq(substr_count($side, 'Profil texte.'), 1, "$tpl : profil affiché une seule fois");
     }
     // Masquer / garder ensemble / saut de page avant (opt-in : sans option, rien ne change)
@@ -686,9 +683,12 @@ group('CvSections — rendu sur les 9 modèles', function () {
     $brk = $render('cvclassique', ['breaks' => ['experiences' => [1]]]);
     has($brk, 'cvx-break', 'classique : saut de page inséré avant la 2e expérience');
     $html = $render('cvclassique', ['opts' => ['langues' => ['side' => false]]]);
-    has($html, 'data-cvmv="langues"', 'classique : langues marquées pour la colonne principale');
-    has($html, 'data-cvmv-slot="langues"', 'classique : emplacement dans la colonne principale');
-    lacks($render('cvclassique', null), 'data-cvmv', 'classique : sans option, aucun marqueur');
+    has($html, '<div class="cvx-sec"><div class="sec-t">Langues</div>', 'classique : langues dans la colonne principale, avec le titre de cette colonne');
+    // Un style de section remplace le corps du modèle : jamais les deux à la fois
+    foreach (glob($root . '/resources/views/cv/templates/*.php') as $f) {
+        $tpl = basename($f, '.php');
+        eq(substr_count($render($tpl, ['opts' => ['experiences' => ['style' => 'cards']]]), 'Livraison'), substr_count($render($tpl, null), 'Livraison'), "$tpl : style de section, aucune entrée en double");
+    }
 });
 
 /* ───────────────────────────── Menu utilisateur (barre latérale + barre du bas) ───────────────────────────── */
@@ -982,8 +982,8 @@ group('Aperçu du CV — script de liaison intégré, barre latérale, pages A4 
     ok(! str_contains($render, "preview-bridge.js?v=") && str_contains($render, 'id="cv-studio-bridge-js"') && str_contains($render, 'id="cv-studio-preview-css"'),
         'mode studio : le script de liaison et sa feuille sont INTÉGRÉS à la page (pas de fichier externe bloqué par la CSP)');
     ok(str_contains($render, "'</script', '<\\/script'"), 'le script intégré ne peut pas fermer la balise <script> prématurément');
-    ok(str_contains($bridge, 'function moveSections()') && str_contains($bridge, 'moveSections();    // re-déplace'),
-        '« Section dans la barre latérale » : la liaison déplace elle-même la section, au chargement et après chaque mise à jour');
+    ok(! str_contains($bridge, 'moveSections') && ! is_file($root . '/public/js/cv-section-move.js') && is_file($root . '/app/Support/Cv/CvSectionRender.php'),
+        '« Section dans la barre latérale » : la section est écrite à sa place par le serveur, aucun script ne la déplace après coup (D-076)');
     ok(str_contains($bridge, 'function paginate()') && str_contains($bridge, ".cvx-break") && str_contains($bridge, "box.id = 'cv-studio-pages'"),
         'aperçu paginé : un saut de page pousse la suite sur la page suivante et la limite de chaque page est tracée');
     ok(str_contains($bridge, "height: layoutPages() }") && str_contains($pcss, '.cv-studio-pageline'), 'la hauteur renvoyée est un nombre entier de pages A4');
@@ -1285,7 +1285,7 @@ group('Lettres de motivation — contenu, modèles, assistant IA, liste (#33/#37
     ok(substr_count($h, '<script>') === 1, 'une seule balise <script> : celle de la page (ajustement à la largeur)');
     ok(str_contains($h, '--accent:' . $T::TEMPLATES['bandeau']['accent'] . ';'), 'couleur d\'accent hostile → couleur du modèle');
     $viaCli = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/tests/cv-studio/e2e/render_letter.php') . ' elegant xss en 2>&1');
-    ok(str_contains($viaCli, '<html lang="en">') && ! str_contains($viaCli, '<img src=x'), 'banc de rendu : lettre hostile en anglais, échappée');
+    ok(str_contains($viaCli, '<html lang="en"') && ! str_contains($viaCli, '<img src=x'), 'banc de rendu : lettre hostile en anglais, échappée');
 
     // — Assistant IA : seul le CORPS est écrit ; formules retirées ; rien n'est envoyé sans poste ni CV
     $ai = new \App\Services\Letter\LetterAiService(new AiTextService());
@@ -1827,8 +1827,8 @@ group('Lot A — lisibilité et finitions (12/12/2026)', function () {
         ok(! preg_match('/font-weight:\s*(700|750|800|900)\b/', $src), "$name : graisses plafonnées (plus de 700 / 800, comme la barre latérale)");
     }
     ok(preg_match('/\.form-label\s*\{[^}]*font-weight:\s*600/', $view) === 1, 'libellés des champs en graisse 600');
-    ok(str_contains($studio, 'body.cv-editor-mode .section-block-title{font-size:1rem}') && str_contains($studio, 'body.cv-editor-mode .form-label{font-size:.85rem'), 'téléphone : titres de section et libellés ramenés à une taille normale');
-    ok(str_contains($studio, 'body.cv-editor-mode .form-input,body.cv-editor-mode .form-select{min-height:46px;padding:11px 13px;font-size:1rem}'), 'téléphone : champs à 16 px (pas de zoom iOS), moins hauts');
+    ok(! preg_match('/font-size:\s*\d*\.\d+(rem|px)/', $studio) && ! preg_match('/::placeholder[^}]*italic/', $studio), 'une seule échelle de texte : tailles entières, aucun exemple en italique');
+    ok(preg_match('/@media\(max-width:760px\)\{body\.cv-editor-mode [^}]*font-size:16px!important/', $studio) === 1, 'téléphone : champs à 16 px (pas de zoom iOS)');
     ok(preg_match('/\.dyn-item-num\s*\{\s*display:\s*none/', $view) === 1, 'pastille numérotée bleue masquée (le titre « Expérience 2 » suffit)');
     ok(preg_match('/\.cvl-sheet-band \{[^}]*background: #f4f5f9/', $list) === 1 && ! preg_match('/\.cvl-sheet-band \{[^}]*var\(--cvl-grad\)/', $list), 'Mes CV : bandeau des cartes neutre (plus de fond bleu)');
     ok(str_contains($tb, "close();   // choix fait") && preg_match("/D\.set\('columns', 'swap'\); close\(\);/", $tb) === 1, 'panneaux Modèles et Disposition : refermés dès le choix');
@@ -1903,9 +1903,11 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
         DB::table('users')->insert([['id' => 1], ['id' => 2], ['id' => 3]]);
         $e = $mk(['user_id' => 1, 'template_id' => 1]);
         $r = $svc->delete($free, $e);
-        ok(! $r['success'] && DB::table('cv')->where('id', $e)->exists(), 'supprimer : refusé avec une formule gratuite');
-        $r = $svc->delete($pro, $e);
-        ok(! $r['success'] && DB::table('cv')->where('id', $e)->exists(), 'supprimer : refusé sur le CV d’un autre');
+        ok($r['success'] && ! DB::table('cv')->where('id', $e)->exists(), 'supprimer : un brouillon privé (au-delà de la formule) peut être supprimé (D-074)');
+        $r = $svc->delete($free, $a);
+        ok(! $r['success'] && DB::table('cv')->where('id', $a)->exists(), 'supprimer : refusé avec une formule gratuite');
+        $r = $svc->delete($pro, $a);
+        ok(! $r['success'] && DB::table('cv')->where('id', $a)->exists(), 'supprimer : refusé sur le CV d’un autre');
         $f = $mk(['user_id' => 2, 'template_id' => 2]);
         DB::table('collaborateurs')->insert([['item_type' => 'cv', 'item_id' => $f, 'user_id' => 3], ['item_type' => 'cv', 'item_id' => $f, 'user_id' => 99]]);
         $r = $svc->delete($pro, $f);
@@ -1922,7 +1924,7 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     $root = dirname(__DIR__, 2);
     $svcSrc = (string) file_get_contents($root . '/app/Services/Portfolio/CvService.php');
     $saveSrc = substr($svcSrc, (int) strpos($svcSrc, 'public function save('), (int) strpos($svcSrc, 'public function prepareDownload(') - (int) strpos($svcSrc, 'public function save('));
-    ok(! str_contains($saveSrc, "increment('nb_modifications')") && ! str_contains($saveSrc, "'invalidated'") && ! str_contains($saveSrc, 'limit_reached'), 'enregistrement : ne compte rien, n\'annule aucun paiement, ne bloque pas sur la limite');
+    ok(! str_contains($saveSrc, "increment('nb_modifications')") && ! str_contains($saveSrc, "'invalidated'") && substr_count($saveSrc, 'limit_reached') === 1 && str_contains($saveSrc, 'Brouillons::plein('), 'enregistrement : ne compte rien, n\'annule aucun paiement ; seul un excès de brouillons est refusé');
     ok(str_contains((string) file_get_contents($root . '/app/Http/Controllers/PublicCvController.php'), "COALESCE(c.modele_paye_id, c.template_id)"), 'page publique : modèle payé affiché');
     $view = (string) file_get_contents($root . '/resources/views/user/cv-editor.php');
     ok(str_contains($view, '#btnSaveTop, #btnSaveTopIcon, .form-actions .btn-save { display: none !important; }'), 'plus de bouton « Enregistrer »');
@@ -1936,11 +1938,11 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     ok(! str_contains($dl, 'sessionStorage') && str_contains($dl, 'if (list.length) { showRecommendations(list); return; }') && str_contains($dl, 'function filled(item)'), 'recommandations avant téléchargement : à CHAQUE téléchargement tant qu\'il manque un élément ; un bloc vide ne compte pas');
     ok(str_contains((string) file_get_contents($root . '/public/css/ph-theme.css'), 'html[data-theme="dark"] .cvai-dialog { background: #0b0b0d'), 'fenêtres du studio lisibles en mode sombre');
     $sd = (string) file_get_contents($root . '/public/js/cv-studio/studio.savedialog.js');
-    ok(str_contains($sd, 'function printInPage(u)') && str_contains($sd, "'Télécharger en PDF'"), 'fenêtre : bouton « Télécharger en PDF » qui imprime dans un cadre caché');
+    ok(str_contains($sd, 'phPdf.telecharger(') && ! str_contains($sd, 'print(') && str_contains($sd, "'Télécharger en PDF'"), 'fenêtre : « Télécharger en PDF » enregistre le fichier, sans impression (D-068)');
     $scss = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($sd, "primary.label = 'Voir mon CV'") && str_contains($sd, 'ph-pulse') && str_contains($scss, '.cvfr-dlg.cvsv-dlg.cvsv-dl .cvd-actions{flex-wrap:nowrap}') && str_contains($scss, '@keyframes phPulse') && str_contains($scss, 'prefers-reduced-motion'), 'fenêtre de téléchargement : 3 boutons sur une ligne (ordinateur), « Voir mon CV », onde légère sur le bouton principal');
     $le = (string) file_get_contents($root . '/public/js/letter/letter-editor.js');
-    ok(! str_contains($le, "window.open('', '_blank')") && str_contains($le, 'function readyDialog(href)') && str_contains($le, 'function printInPage(href)'), 'lettre : « Télécharger » sans nouvel onglet (fenêtre + impression dans la page)');
+    ok(! str_contains($le, "window.open('', '_blank')") && str_contains($le, 'function readyDialog(href)') && str_contains($le, 'phPdf.telecharger('), 'lettre : « Télécharger » enregistre le fichier, sans nouvel onglet (D-068)');
 });
 
 group('Lot C — abonnement et limites en temps réel (12/12/2026)', function () {
@@ -2492,11 +2494,14 @@ require __DIR__ . '/portfolio_formulaire.php';
 require __DIR__ . '/corrections_pro.php';
 require __DIR__ . '/paiements_moneroo.php';
 require __DIR__ . '/paiements_d060.php';
+require __DIR__ . '/integrite.php';
+require __DIR__ . '/variables.php';
 require __DIR__ . '/pieds_de_page.php';
 require __DIR__ . '/lettres_modeles.php';
 require __DIR__ . '/oauth.php';
 require __DIR__ . '/application.php';
 require __DIR__ . '/portfolio_design.php';
+require __DIR__ . '/securite.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

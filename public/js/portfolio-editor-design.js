@@ -53,7 +53,7 @@
     if (policesChargees) { return; }
     policesChargees = true;
     var l = el('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?' + O.fonts.filter(function (f) { return f.google; }).map(function (f) { return 'family=' + f.google; }).join('&') + '&display=swap';
+    l.href = '/css/polices.css?v=1';
     doc.head.appendChild(l);
   }
 
@@ -62,7 +62,7 @@
       chargerPolices();
       var d = el('div'), role = 'font_title', liste = el('div', 'pfd-fonts'), items = {}, onglets = el('div', 'pfd-seg'), ob = {};
       [['font_title', 'Titres'], ['font_body', 'Texte']].forEach(function (o) {
-        var b = el('button', '', o[1]); b.addEventListener('click', function () { role = o[0]; majP(); }); ob[o[0]] = b; onglets.appendChild(b);
+        var b = el('button', '', o[1]); b.setAttribute('role', 'tab'); b.addEventListener('click', function () { role = o[0]; majP(); }); ob[o[0]] = b; onglets.appendChild(b);
       });
       function ajouter(cle, label, pile) {
         var b = el('button', 'pfd-font', label); if (pile) { b.style.fontFamily = pile; }
@@ -92,7 +92,7 @@
     couleurs: function () {
       var d = el('div'), cle = 'accent', onglets = el('div', 'pfd-seg'), ob = {}, nu = el('div', 'pfd-sw'), pick = el('input', 'pfd-pick'), hex = el('input', 'pfd-hex'), orig = el('button', 'pfd-link', 'Couleur du modèle'), note = el('p', 'pfd-note');
       [['accent', 'Principale'], ['paper', 'Fond'], ['ink', 'Texte']].forEach(function (o) {
-        var b = el('button', '', o[1]); b.addEventListener('click', function () { cle = o[0]; majC(); }); ob[o[0]] = b; onglets.appendChild(b);
+        var b = el('button', '', o[1]); b.setAttribute('role', 'tab'); b.addEventListener('click', function () { cle = o[0]; majC(); }); ob[o[0]] = b; onglets.appendChild(b);
       });
       pick.type = 'color'; pick.setAttribute('aria-label', 'Choisir une couleur');
       hex.type = 'text'; hex.maxLength = 7; hex.setAttribute('aria-label', 'Code de la couleur');
@@ -178,6 +178,7 @@
     corps = el('div'); pied = el('button', 'pfd-link pfd-reset', 'Revenir à l’original');
     pied.addEventListener('click', function () { ecrire({}); });
     pop.appendChild(corps); pop.appendChild(pied); pane.appendChild(pop);
+    if (window.phFermerAuChoix) { window.phFermerAuChoix(pop, fermer); }   // un choix fait ferme la fenêtre
     doc.addEventListener('pointerdown', function (e) { if (ouvert && !pop.contains(e.target) && !(e.target.closest && e.target.closest('[data-pfd]'))) { fermer(); } }, true);
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fermer(); } });
     champ.addEventListener('change', maj);   // Annuler / Rétablir

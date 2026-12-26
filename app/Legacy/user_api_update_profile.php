@@ -15,9 +15,12 @@ if (!$data) {
     echo json_encode(['success' => false, 'message' => 'Données invalides.']); ph_exit();
 }
 
-$fullname = trim($data['fullname'] ?? '');
+foreach (['fullname', 'username', 'email', 'phone', 'country', 'current_password'] as $k) {
+    if (isset($data[$k]) && !is_string($data[$k])) { echo json_encode(['success' => false, 'message' => 'Données invalides.']); ph_exit(); }
+}
+$fullname = trim(strip_tags($data['fullname'] ?? ''));
 $username = strtolower(trim($data['username'] ?? ''));
-$email    = trim($data['email']    ?? '');
+$email    = strtolower(trim($data['email'] ?? ''));
 $phone    = trim($data['phone']    ?? '');
 $country  = trim($data['country']  ?? '');
 
@@ -27,6 +30,12 @@ if (empty($fullname)) {
 }
 if (strlen($fullname) > 100) {
     echo json_encode(['success' => false, 'message' => 'Le nom complet est trop long (max 100 caractères).']); ph_exit();
+}
+if (mb_strlen($phone) > 30 || !preg_match('/^[0-9+().\s\-]*$/', $phone)) {
+    echo json_encode(['success' => false, 'message' => 'Numéro de téléphone invalide.']); ph_exit();
+}
+if (mb_strlen($country) > 100 || $country !== strip_tags($country)) {
+    echo json_encode(['success' => false, 'message' => 'Pays invalide.']); ph_exit();
 }
 if (!preg_match('/^[a-z0-9_\-]{3,20}$/', $username)) {
     echo json_encode(['success' => false, 'message' => 'Nom d\'utilisateur invalide (3-20 caractères : lettres, chiffres, _ ou -).']); ph_exit();
@@ -38,7 +47,7 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
     $pdo = getDB();
 
     // Récupérer l'utilisateur pour vérifier la méthode d'auth
-    $stmtUser = $pdo->prepare("SELECT auth_method, email FROM users WHERE id = ? LIMIT 1");
+    $stmtUser = $pdo->prepare("SELECT auth_method, email, password FROM users WHERE id = ? LIMIT 1");
     $stmtUser->execute([$_SESSION['user_id']]);
     $currentUser = $stmtUser->fetch(PDO::FETCH_ASSOC);
 
@@ -50,7 +59,7 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
 
     // Validation email seulement si pas OAuth
     if (!$is_oauth) {
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (empty($email) || strlen($email) > 191 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             echo json_encode(['success' => false, 'message' => 'Adresse e-mail invalide.']); ph_exit();
         }
         // Vérifier unicité email
@@ -59,8 +68,16 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
         if ($stmtCheck->fetch()) {
             echo json_encode(['success' => false, 'message' => 'Cette adresse e-mail est déjà utilisée.']); ph_exit();
         }
+        // Changer d'adresse donne accès au compte : mot de passe exigé, et la nouvelle adresse n'est plus « confirmée » (D-067).
+        // Sans cela, on pouvait inscrire l'e-mail d'une autre personne et récupérer son compte Google au moment de sa connexion.
+        $emailChange = $email !== strtolower((string) $currentUser['email']);
+        if ($emailChange && !password_verify((string) ($data['current_password'] ?? ''), (string) $currentUser['password'])) {
+            echo json_encode(['success' => false, 'field' => 'profil_mot_de_passe', 'message' => empty($data['current_password'])
+                ? 'Saisissez votre mot de passe pour changer d\'adresse e-mail.' : 'Mot de passe incorrect.']); ph_exit();
+        }
     } else {
         $email = $currentUser['email']; // Conserver l'email actuel
+        $emailChange = false;
     }
 
     // Vérifier unicité username
@@ -83,6 +100,12 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
         $country ?: null,
         $_SESSION['user_id']
     ]);
+
+    if ($emailChange) {
+        // Un code de réinitialisation demandé avec l'ancienne adresse ne sert plus.
+        $pdo->prepare("UPDATE users SET email_verified_at = NULL, reset_token = NULL, reset_token_expires_at = NULL WHERE id = ?")->execute([$_SESSION['user_id']]);
+        \App\Services\JournalSecurite::noter('email_change', 1);
+    }
 
     // Mettre à jour la session
     $_SESSION['user_name']  = $fullname;

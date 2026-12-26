@@ -3,7 +3,7 @@
 if (!isset($cv)||empty($cv)){echo '<p style="color:red;text-align:center;padding:40px">Aucun CV fourni.</p>';return;}
 cvBegin($cv);
 function trouge_f($cv,$k){return htmlspecialchars($cv[$k]??'',ENT_QUOTES,'UTF-8');}
-function trouge_url($u){$u=trim($u);if($u==='')return'';return preg_match('#^https?://#i',$u)?$u:'https://'.$u;}
+function trouge_url($u){$u=trim($u);if($u==='')return'';return htmlspecialchars(preg_match('#^https?://#i',$u)?$u:'https://'.$u,ENT_QUOTES,'UTF-8',false);}
 function trouge_a($cv,$k){$v=$cv[$k]??[];return is_array($v)?$v:(json_decode($v,true)??[]);}
 function trouge_d($d){return cvBirthDate($d);}
 function trouge_sm($v){return['celibataire'=>cvT('Célibataire'),'celibataire_sans_enfant'=>cvT('Célibataire sans enfant'),'celibataire_avec_enfant'=>cvT('Célibataire avec enfant'),'marie'=>cvT('Marié(e)'),'divorce'=>cvT('Divorcé(e)'),'veuf'=>cvT('Veuf/Veuve'),'concubinage'=>cvT('En concubinage'),'pacse'=>cvT('Pacsé(e)')][$v]??(is_string($v)?$v:'');}
@@ -34,7 +34,7 @@ $blk=[];
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?=$nom?> <?=$prenom?></title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap');
+@import url('/css/polices.css?v=1');
 :root{--navy:var(--cv-accent,#2d3e54);--navy2:var(--cv-accent-d20,#1c2a3a);--acc:var(--cv-accent,#2d3e54);--light:var(--cv-accent-l94,#f4f6f8);--ink:var(--cv-ink,#1c2a3a);--mu:var(--cv-ink-l35,#5a6a7a);--bd:#dde2e8;--wh:var(--cv-paper,#ffffff);--dot:var(--cv-accent,#2d3e54)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accent-l88,#e8ecf0);color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}
@@ -209,8 +209,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
       <?php if(!empty($ref)):?>
       <div class="s-sec">
         <div class="s-lbl"><?=$stt('references','Références')?></div>
-        <div class="ref-val"><?=cvT('Sur demande')?></div>
-        <?php foreach($ref as $r):?><div class="info-it" style="margin-top:6px"><div class="info-lb"><?=htmlspecialchars($r['nom']??'')?></div><div><?=htmlspecialchars($r['poste']??'')?><?=!empty($r['entreprise'])?', '.htmlspecialchars($r['entreprise']):''?></div><?php if(!empty($r['telephone'])):?><div><?=htmlspecialchars($r['telephone'])?></div><?php endif;?></div><?php endforeach;?>
+        <?php foreach($ref as $r):?><div class="info-it" style="margin-top:6px"><div class="info-lb"><?=htmlspecialchars($r['nom']??'')?></div><div><?=htmlspecialchars($r['poste']??'')?><?=!empty($r['entreprise'])?', '.htmlspecialchars($r['entreprise']):''?></div><?php foreach(['telephone','email'] as $__c)if(!empty($r[$__c])):?><div style="overflow-wrap:anywhere"><?=htmlspecialchars($r[$__c])?></div><?php endif;?></div><?php endforeach;?>
       </div>
       <?php endif;?>
 <?php $blk['references']=cvSec('references',ob_get_clean());?>
@@ -247,10 +246,11 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
           <div><div class="edu-dot"></div></div>
           <div class="edu-body">
             <div class="edu-hdr">
-              <div class="edu-deg"><?=htmlspecialchars($f['diplome']??'')?><?=!empty($f['filiere'])?(' ('.$f['filiere'].')'):''?></div>
+              <div class="edu-deg"><?=htmlspecialchars($f['diplome']??'')?><?=!empty($f['filiere'])?(' ('.htmlspecialchars($f['filiere']).')'):''?></div>
               <?php if(!empty($f['annee_debut'])||!empty($fFin)):?><div class="edu-yr"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?'–'.htmlspecialchars($fFin):''?></div><?php endif;?>
             </div>
             <div class="edu-spec"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?>, <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?></div>
+            <?php if(!empty($f['description'])):?><div class="tl-desc"><?=cvRich($f['description'])?></div><?php endif;?>
           </div>
         </div>
         <?php endforeach;?>

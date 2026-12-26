@@ -197,8 +197,7 @@ function cvSectionsOfColumn(array $cfg, string $col, ?array $keys = null): array
         $keys = [];
         foreach (cvSectionDefs() as $k => $d) if ($d['col'] === $col) $keys[] = $k;
     }
-    // Option « Section dans la barre latérale » : les sections natives déplacées laissent un EMPLACEMENT (mv:clé) ici ;
-    // le petit script cv-section-move.js y déplace la section (sans script, elle reste à sa place d'origine).
+    // Sections natives venues d'une autre colonne (mv:clé) et sections ajoutées : écrites ici par le serveur (CvSectionRender::extra).
     foreach (\App\Support\Cv\CvSections::incoming($col) as $k) if (!in_array($k, $keys, true)) $keys[] = $k;
     $order = array_values(array_filter($cfg['order'] ?? [], fn($k) => in_array($k, $keys, true)));
     foreach ($keys as $k) if (!in_array($k, $order, true)) $order[] = $k;

@@ -112,9 +112,7 @@ $svgIcons = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= $fullName ?> — Portfolio</title>
   <meta name="description" content="<?= htmlspecialchars(mb_substr($portfolio['bio'] ?? '', 0, 160)) ?>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="/css/polices.css?v=1" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -159,7 +157,9 @@ img{max-width:100%;display:block;}
 .nav.scrolled{box-shadow:0 2px 18px rgba(100,70,20,.10);}
 .nav-logo{font-family:var(--fd);font-size:1.12rem;font-weight:700;color:var(--dark);letter-spacing:.01em;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1;}
 .nav-logo em{font-style:italic;color:var(--gold);}
-.nav-links{display:flex;gap:28px;align-items:center;}
+.nav-links{display:flex;gap:clamp(11px,1.5vw,28px);align-items:center;white-space:nowrap;}
+.nav-links a{flex:none;}
+@media(max-width:1360px){.nav-links:has(a:nth-of-type(9)){display:none;}.nav-links:has(a:nth-of-type(9)) ~ .nav-burger{display:flex;}}  /* toutes les rubriques remplies : menu en bouton */
 .nav-links a{font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);transition:color .2s;}
 .nav-links a:hover,.nav-links a.nav-active{color:var(--gold);}
 .nav-cta{padding:9px 24px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);color:#fff !important;border-radius:50px;font-size:.76rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 4px 16px rgba(184,144,42,.3);transition:transform .2s,box-shadow .2s !important;}
@@ -829,7 +829,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
         <a href="#projets" class="btn-outline-gold">Voir mes projets <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
         <?php endif; ?>
       </div>
-      <?php $stats=array_filter([!empty($nbAns)?['n'=>(int)$nbAns.'+','l'=>"Ans d'exp."]:null,!empty($nbProjets)?['n'=>(int)$nbProjets.'+','l'=>'Projets']:null,!empty($nbClients)?['n'=>(int)$nbClients.'+','l'=>'Clients']:null]); if($stats): ?>
+      <?php $stats=array_filter([!empty($nbAns)?['n'=>(int)$nbAns.'+','l'=>"Ans d'exp."]:null,!empty($nbProjets)?['n'=>(int)$nbProjets.'+','l'=>'Projets']:null,!empty($nbClients)?['n'=>(int)$nbClients.'+','l'=>'Clients']:null,trim((string)($portfolio['stat_custom']??''))!==''?['n'=>'<span style="font-size:.55em;line-height:1.3;display:inline-block">'.htmlspecialchars($portfolio['stat_custom']).'</span>','l'=>'Bonus']:null]); if($stats): ?>
       <div class="dk-hero-stats dk-anim d5">
         <?php foreach($stats as $s): ?><div><div class="dk-hero-stat-num"><?= $s['n'] ?></div><div class="dk-hero-stat-lbl"><?= $s['l'] ?></div></div><?php endforeach; ?>
       </div>

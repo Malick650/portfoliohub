@@ -171,7 +171,7 @@ html:not(.m-full) .hero{height:auto}
 <?php if ($bio !== ''): ?>
 <section class="sec" id="about"<?= $photo === '' ? ' data-p="noeud" data-a=".45"' : '' ?>><div class="in">
   <div class="ab<?= $photo === '' ? ' sans' : '' ?>"><div><h2 class="sec-title">Qui suis-je ?</h2><p class="ab-bio rv<?= mb_strlen($bio) > 500 ? ' long' : '' ?>"><?= nl2br($e($bio)) ?></p></div><?php if ($photo !== ''): ?><div class="ab-p" id="abP" data-p="portrait" data-suit><img src="<?= $e($photo) ?>" alt="<?= $e($plein) ?>"></div><?php endif; ?></div>
-  <?php if ($chiffres): ?><div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div><?php endif; ?>
+  <?php if ($chiffres): ?><div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div><?php endif; ?><?= $mention ?>
 </div></section>
 <?php endif; ?>
 

@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission users requise', 'code'=>403]); ph_exit();
     }
@@ -44,6 +44,11 @@ try {
     if ((int)$userId === (int)$_SESSION['user_id']) {
         ph_status(422); echo json_encode(['success' => false, 'message' => 'Vous ne pouvez pas bloquer votre propre compte.']); ph_exit();
     }
+    $existe = $pdo->prepare('SELECT 1 FROM users WHERE id = ?'); $existe->execute([(int) $userId]);
+    if (!$existe->fetchColumn()) {
+        ph_status(404); echo json_encode(['success' => false, 'message' => 'Ce compte n\'existe plus.']); ph_exit();
+    }
+    adminProtegeCompte((int) $userId);   // le compte d'un administrateur n'est modifiable que par un super-administrateur (D-067)
     $stmt = $pdo->prepare("UPDATE users SET is_blocked = ? WHERE id = ?");
     $result = $stmt->execute([(int)$isBlocked, (int)$userId]);
     
@@ -57,5 +62,5 @@ try {
     }
 } catch (Exception $e) {
     ph_status(500);
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

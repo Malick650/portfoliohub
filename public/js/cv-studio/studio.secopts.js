@@ -155,9 +155,13 @@ PHCvStudio.define('secopts', function (Studio) {
     if (!layout() || !has(SIDE_COLS)) { return false; }
     var nat = nativeCol(key);
     if (nat === null) { return isExtra(key); }
-    return (SIDE_COLS.indexOf(nat) >= 0 && has(MAIN_COLS)) || (MAIN_COLS.indexOf(nat) >= 0);
+    return MAIN_COLS.indexOf(nat) >= 0 || has(MAIN_COLS);
   }
   function defaultSide(key) { var nat = nativeCol(key); return nat !== null && SIDE_COLS.indexOf(nat) >= 0; }
+  /** Section d'un bandeau (profil du modèle Rouge, centres d'intérêt du modèle Navy) : ni colonne principale, ni barre latérale. */
+  function isBand(key) { var nat = nativeCol(key); return nat !== null && SIDE_COLS.indexOf(nat) < 0 && MAIN_COLS.indexOf(nat) < 0; }
+  /** Colonne choisie par l'utilisateur : true (latérale), false (principale) ou null (place d'origine). */
+  function sideChoice(key) { var o = st.opts[key]; return o && typeof o.side === 'boolean' ? o.side : null; }
   function isSide(key) { var o = st.opts[key]; return o && typeof o.side === 'boolean' ? o.side : defaultSide(key); }
 
   /* ───────────────────────────────────── lecture / écriture ───────────────────────────────────── */
@@ -186,7 +190,7 @@ PHCvStudio.define('secopts', function (Studio) {
       if (patch.style === ids[0]) { delete o.style; } else { o.style = patch.style; }
     }
     if ('side' in patch && canSide(key)) {
-      if (!!patch.side === defaultSide(key)) { delete o.side; } else { o.side = !!patch.side; }
+      if (patch.side === null || (!isBand(key) && !!patch.side === defaultSide(key))) { delete o.side; } else { o.side = !!patch.side; }
     }
     ['group', 'logos'].forEach(function (n) { if (n in patch) { if (patch[n]) { o[n] = true; } else { delete o[n]; } } });
     if (key !== 'identite') {
@@ -553,7 +557,7 @@ PHCvStudio.define('secopts', function (Studio) {
 
   return {
     openMenu: openMenu, closeMenu: closeMenu, toConfig: toConfig, restore: restore, get: get, set: set, setInfo: setInfo,
-    isSide: isSide, canSide: canSide, added: function () { return st.added.slice(); }, has: function (k) { return st.added.indexOf(k) >= 0; },
+    isSide: isSide, canSide: canSide, sideChoice: sideChoice, added: function () { return st.added.slice(); }, has: function (k) { return st.added.indexOf(k) >= 0; },
     addSection: addSection, removeSection: removeSection, moveAdded: moveAdded, extra: extra, setExtra: setExtra, nextCustom: nextCustom,
     label: function (k) { return known(k) ? CAT[base(k)].label : ''; },
     known: known, isExtra: isExtra, catalog: CAT,

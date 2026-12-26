@@ -1,14 +1,17 @@
 <?php
 /**
- * Confirmation avant de créer un compte (ou de relier un compte existant) avec Google / Facebook.
- * Variables : $p (profil transmis : provider, email, nom, photo, lier), $fournisseur (« Google » / « Facebook »), $compteLie (nom du compte existant ou null).
+ * Confirmation avant de se connecter, de créer un compte ou de relier un compte existant avec Google / Facebook.
+ * Variables : $p (profil transmis : provider, email, nom, photo, lier), $fournisseur (« Google » / « Facebook »), $compteLie (nom du compte existant ou null),
+ * $connexion (vrai : compte déjà relié, il reste à confirmer la connexion).
  * Tout est échappé ; la photo est une adresse https vérifiée par OAuthController::photo().
  */
 $h = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $base = rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/');
 $appName = function_exists('getAppName') ? getAppName() : APP_NAME;
 $erreurs = isset($errors) ? $errors->all() : [];
-$lier = $compteLie !== null;
+$connexion = ! empty($connexion);
+$lier = ! $connexion && $compteLie !== null;
+$creer = ! $connexion && ! $lier;
 $nomSaisi = old('fullname', $p['nom'] ?? '');
 ?><!DOCTYPE html>
 <html lang="fr">
@@ -16,7 +19,7 @@ $nomSaisi = old('fullname', $p['nom'] ?? '');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= $lier ? 'Relier votre compte' : 'Créer votre compte' ?> – <?= $h($appName) ?></title>
+<title><?= $connexion ? 'Confirmer la connexion' : ($lier ? 'Relier votre compte' : 'Créer votre compte') ?> – <?= $h($appName) ?></title>
 <link rel="stylesheet" href="<?= $base ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -27,11 +30,11 @@ a{color:inherit}
 .nav-logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.05rem;text-decoration:none}
 .nav-logo i{width:34px;height:34px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center}
 .card{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:0 16px 64px rgba(0,0,0,.08);padding:40px 40px 32px;width:100%;max-width:470px}
-.prov{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:50px;background:#F5F3FF;border:1px solid #DDD6FE;color:var(--accent);font-size:.8rem;font-weight:600;margin-bottom:18px}
+.prov{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:50px;background:#F1F4FF;border:1px solid #CFD8FF;color:var(--accent);font-size:.8rem;font-weight:600;margin-bottom:18px}
 h1{font-size:1.45rem;font-weight:700;margin-bottom:8px}
 .intro{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:22px}
 .who{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:16px;background:#FAFAF9;margin-bottom:22px}
-.who img,.who .ini{width:52px;height:52px;border-radius:50%;flex:0 0 auto;object-fit:cover;background:#EDE9FE;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem}
+.who img,.who .ini{width:52px;height:52px;border-radius:50%;flex:0 0 auto;object-fit:cover;background:#E6EBFF;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem}
 .who b{display:block;font-size:.98rem}
 .who span{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 label.f{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px}
@@ -65,28 +68,31 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(23,6
     Avec <?= $h($fournisseur) ?>
   </div>
 
-  <h1><?= $lier ? 'Relier votre compte ' . $h($fournisseur) : 'Créer votre compte' ?></h1>
-  <p class="intro"><?= $lier
+  <h1><?= $connexion ? 'Confirmer la connexion' : ($lier ? 'Relier votre compte ' . $h($fournisseur) : 'Créer votre compte') ?></h1>
+  <p class="intro"><?= $connexion
+      ? 'Vous allez ouvrir ce compte ' . $h($appName) . ' avec ' . $h($fournisseur) . '. Vérifiez que c\'est bien le vôtre.'
+      : ($lier
       ? 'Un compte ' . $h($appName) . ' existe déjà avec cette adresse e-mail. Confirmez pour le relier à ' . $h($fournisseur) . ' : vous pourrez ensuite vous connecter en un clic.'
-      : 'Vérifiez les informations transmises par ' . $h($fournisseur) . ', puis confirmez. Aucun mot de passe à retenir : vous vous connecterez avec ' . $h($fournisseur) . '.' ?></p>
+      : 'Vérifiez les informations transmises par ' . $h($fournisseur) . ', puis confirmez. Aucun mot de passe à retenir : vous vous connecterez avec ' . $h($fournisseur) . '.') ?></p>
 
   <?php if ($erreurs): ?><div class="alert" role="alert"><?= $h(implode(' ', $erreurs)) ?></div><?php endif; ?>
 
   <div class="who">
     <?php if (! empty($p['photo'])): ?><img src="<?= $h($p['photo']) ?>" alt="" referrerpolicy="no-referrer"><?php else: ?><span class="ini" aria-hidden="true"><?= $h(mb_strtoupper(mb_substr((string) ($p['nom'] ?? '?'), 0, 1))) ?></span><?php endif; ?>
-    <div><b><?= $h($lier ? $compteLie : ($p['nom'] ?? '')) ?></b><span><?= $h($p['email'] ?? '') ?></span></div>
+    <div><b><?= $h($compteLie !== null ? $compteLie : ($p['nom'] ?? '')) ?></b><span><?= $h($p['email'] ?? '') ?></span></div>
   </div>
 
   <form method="POST" action="<?= $base ?>/auth/confirmer">
     <?= csrf_field() ?>
-    <?php if (! $lier): ?>
+    <?php if ($creer): ?>
     <label class="f" for="fullname">Nom affiché</label>
     <input type="text" id="fullname" name="fullname" value="<?= $h($nomSaisi) ?>" maxlength="100" required autocomplete="name">
     <label class="chk"><input type="checkbox" name="cgu" value="1" required>
       <span>J'accepte les <a href="<?= $base ?>/cgu" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="<?= $base ?>/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
     <?php endif; ?>
-    <button type="submit" class="btn btn-p" name="action" value="confirmer" style="<?= $lier ? 'margin-top:4px' : '' ?>"><?= $lier ? 'Relier et me connecter' : 'Créer mon compte' ?></button>
+    <button type="submit" class="btn btn-p" name="action" value="confirmer" style="<?= $creer ? '' : 'margin-top:4px' ?>"><?= $connexion ? 'Me connecter' : ($lier ? 'Relier et me connecter' : 'Créer mon compte') ?></button>
     <button type="submit" class="btn btn-s" name="action" value="annuler" formnovalidate>Annuler</button>
+    <a class="btn btn-s" style="display:block;text-align:center;text-decoration:none" href="<?= $base ?>/auth/<?= $h($p['provider']) ?>?autre=1<?= $creer ? '&amp;inscription=1' . (! empty($p['plan']) ? '&amp;plan=' . (int) $p['plan'] : '') : '' ?>">Changer de compte <?= $h($fournisseur) ?></a>
   </form>
 
   <p class="note">Seuls votre nom, votre adresse e-mail et votre photo de profil sont reçus de <?= $h($fournisseur) ?>. Rien n'est publié sur votre compte <?= $h($fournisseur) ?>.</p>

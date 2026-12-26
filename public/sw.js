@@ -4,7 +4,7 @@
  * Seuls la page « Pas de connexion » et les icônes sont gardées, pour s'afficher quand le réseau manque.
  * Changer VERSION quand ces fichiers changent : l'ancien cache est alors supprimé.
  */
-var VERSION = 'ph-app-3';
+var VERSION = 'ph-app-4';
 var FICHIERS = ['/hors-ligne.html', '/img/app/icone-192.png', '/img/app/favicon-32.png'];
 
 self.addEventListener('install', function (e) {
@@ -36,7 +36,8 @@ self.addEventListener('push', function (e) {
 // Au toucher : revient dans l'application déjà ouverte, sinon l'ouvre.
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var url = new URL(e.notification.data.url, self.location.origin).href;
+  var url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
+  url = url.origin === self.location.origin ? url.href : self.location.origin + '/';   // jamais vers un autre site
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
     if (!l.length) return self.clients.openWindow(url);
     return l[0].focus().then(function (c) { return c.navigate(url); }).catch(function () { return self.clients.openWindow(url); });

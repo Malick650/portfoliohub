@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('users', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission users requise', 'code'=>403]); ph_exit();
     }
@@ -31,6 +31,8 @@ ph_header('Content-Type: application/json');
 try {
     $pdo = getDB();
     $userId = $_GET['id'] ?? null;
+    // Jamais d'empreinte de mot de passe, de jeton ni de code de réinitialisation dans une réponse (D-067).
+    $sansSecrets = fn (array $u) => array_diff_key($u, array_flip(['password', 'remember_token', 'reset_token', 'reset_token_expires_at', 'admin_temp_password', 'google_id', 'facebook_id']));
 
     if ($userId) {
         $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
@@ -43,13 +45,13 @@ try {
             ph_exit();
         }
         
-        echo json_encode(['success' => true, 'data' => $user]);
+        echo json_encode(['success' => true, 'data' => $sansSecrets($user)]);
     } else {
         $stmt = $pdo->query("SELECT * FROM users WHERE COALESCE(is_guest, 0) = 0 ORDER BY created_at DESC LIMIT 100");
         $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        echo json_encode(['success' => true, 'data' => $users]);
+        echo json_encode(['success' => true, 'data' => array_map($sansSecrets, $users)]);
     }
 } catch (Exception $e) {
     ph_status(500);
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

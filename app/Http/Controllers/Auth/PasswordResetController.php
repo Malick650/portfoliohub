@@ -104,11 +104,18 @@ class PasswordResetController extends Controller
         $data = $request->validate(['password' => ['required', 'string', 'max:255', Password::defaults(), 'confirmed']]);
 
         $user = User::where('email', $request->session()->get('pending_reset.email'))->firstOrFail();
+        // Le code vérifié n'ouvre le changement que pendant sa durée de vie, et une seule fois (D-067).
+        if (! $user->reset_token || ! $user->reset_token_expires_at?->isFuture()) {
+            $request->session()->forget('pending_reset');
+
+            return redirect()->route('password.forgot')->withErrors(['email' => 'Ce code a expiré : demandez-en un nouveau.']);
+        }
         // Le code reçu par e-mail prouve que la personne possède l'adresse : e-mail confirmé. Si l'adresse n'avait jamais été confirmée,
         // un lien Facebook posé avant (e-mail non garanti par Facebook) est retiré : seul le vrai propriétaire de l'adresse garde l'accès.
         $nonVerifie = $user->email_verified_at === null;
         $user->forceFill(array_merge([
             'password' => $data['password'],
+            'remember_token' => \Illuminate\Support\Str::random(60),   // les connexions « se souvenir de moi » sont coupées
             'reset_token' => null,
             'reset_token_expires_at' => null,
             'admin_temp_password' => null,
@@ -116,6 +123,7 @@ class PasswordResetController extends Controller
         ], $nonVerifie ? ['facebook_id' => null] : []))->save();
 
         $request->session()->forget('pending_reset');
+        \App\Services\JournalSecurite::noter('mot_de_passe_change', 1, 'compte n° ' . $user->id . ' (mot de passe oublié)', $user->id);
 
         return redirect()->route('login')->with('status', 'Mot de passe modifié. Connectez-vous.');
     }

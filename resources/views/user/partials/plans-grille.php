@@ -12,8 +12,8 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
     $grille = [
         'Limites' => [
             'Durée' => fn ($p) => (int) $p['duree_jours'] === 0 ? 'Illimitée' : (int) $p['duree_jours'] . ' jours',
-            'Portfolios' => fn ($p) => $limite($p['nombre_portfolios_max']),
-            'CV' => fn ($p) => $limite($p['nombre_cv_max'] ?? 0),
+            'Portfolios' => fn ($p) => isset($p['portfolios_inclus']) && ! (int) $p['portfolios_inclus'] ? $non : $limite($p['nombre_portfolios_max']),
+            'CV' => fn ($p) => isset($p['cv_inclus']) && ! (int) $p['cv_inclus'] ? $non : $limite($p['nombre_cv_max'] ?? 0),
             'Modifications par CV ou portfolio' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
             'Recherche d’offres : appels par jour' => fn ($p) => (string) $appels($p)['jour'],
             'Recherche d’offres : appels par mois' => fn ($p) => (string) $appels($p)['mois'],

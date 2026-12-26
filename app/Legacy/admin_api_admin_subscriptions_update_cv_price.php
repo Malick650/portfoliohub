@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('subscriptions', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('subscriptions', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission subscriptions requise', 'code'=>403]); ph_exit();
     }
@@ -56,7 +56,7 @@ if (isset($input['premiers_gratuits']) && is_array($input['premiers_gratuits']))
         \Illuminate\Support\Facades\Cache::forget('ph.settings');
         jsonOutCv(['success' => true, 'message' => 'Réglage enregistré.']);
     } catch (Exception $e) {
-        jsonOutCv(['success' => false, 'message' => $e->getMessage()], 500);
+        jsonOutCv(['success' => false, 'message' => phErreur($e)], 500);
     }
 }
 
@@ -72,5 +72,5 @@ try {
     $stmt->execute([$prix]);
     jsonOutCv(['success' => true, 'message' => 'Prix CV mis à jour sur tous les abonnements.', 'rows' => $stmt->rowCount()]);
 } catch (Exception $e) {
-    jsonOutCv(['success' => false, 'message' => $e->getMessage()], 500);
+    jsonOutCv(['success' => false, 'message' => phErreur($e)], 500);
 }

@@ -2,26 +2,26 @@
 // cvgreen.php — v2 pro : poste avant nom, dates à droite (éducation/expérience), sidebar restructurée, badges niveaux
 if (!isset($cv)||empty($cv)){echo '<p style="color:red;text-align:center;padding:40px">Aucun CV fourni.</p>';return;}
 cvBegin($cv);
-function tgreen_f($cv,$k){return htmlspecialchars($cv[$k]??'',ENT_QUOTES,'UTF-8');}
-function tteal_url($u){$u=trim($u);if($u==='')return'';return preg_match('#^https?://#i',$u)?$u:'https://'.$u;}
-function tgreen_a($cv,$k){$v=$cv[$k]??[];return is_array($v)?$v:(json_decode($v,true)??[]);}
-function tgreen_d($d){return cvBirthDate($d);}
-function tgreen_sm($v){return['celibataire'=>cvT('Célibataire'),'celibataire_sans_enfant'=>cvT('Célibataire sans enfant'),'celibataire_avec_enfant'=>cvT('Célibataire avec enfant'),'marie'=>cvT('Marié(e)'),'divorce'=>cvT('Divorcé(e)'),'veuf'=>cvT('Veuf/Veuve'),'concubinage'=>cvT('En concubinage'),'pacse'=>cvT('Pacsé(e)')][$v]??(is_string($v)?$v:'');}
-function tgreen_gn($v){return['homme'=>cvT('Homme'),'femme'=>cvT('Femme'),'autre'=>cvT('Autre')][$v]??'';}
-$prenom=tgreen_f($cv,'prenom');$nom=tgreen_f($cv,'nom');$titre=tgreen_f($cv,'titre_poste');
-$email=tgreen_f($cv,'email');$tel=tgreen_f($cv,'telephone');$wa=tgreen_f($cv,'whatsapp');
-$loc=tgreen_f($cv,'localisation');$nat=tgreen_f($cv,'nationalite');
-$ddn=tgreen_d($cv['date_naissance']??'');$lieu=tgreen_f($cv,'lieu_naissance');
-$genre=tgreen_gn(tgreen_f($cv,'genre'));$sm=tgreen_sm(tgreen_f($cv,'situation_matrimoniale'));
-$linkedin=tgreen_f($cv,'linkedin');$github=tgreen_f($cv,'github');
-$porturl=tgreen_f($cv,'portfolio_url');$siteweb=tgreen_f($cv,'site_web');
+function tteal_f($cv,$k){return htmlspecialchars($cv[$k]??'',ENT_QUOTES,'UTF-8');}
+function tteal_url($u){$u=trim($u);if($u==='')return'';return htmlspecialchars(preg_match('#^https?://#i',$u)?$u:'https://'.$u,ENT_QUOTES,'UTF-8',false);}
+function tteal_a($cv,$k){$v=$cv[$k]??[];return is_array($v)?$v:(json_decode($v,true)??[]);}
+function tteal_d($d){return cvBirthDate($d);}
+function tteal_sm($v){return['celibataire'=>cvT('Célibataire'),'celibataire_sans_enfant'=>cvT('Célibataire sans enfant'),'celibataire_avec_enfant'=>cvT('Célibataire avec enfant'),'marie'=>cvT('Marié(e)'),'divorce'=>cvT('Divorcé(e)'),'veuf'=>cvT('Veuf/Veuve'),'concubinage'=>cvT('En concubinage'),'pacse'=>cvT('Pacsé(e)')][$v]??(is_string($v)?$v:'');}
+function tteal_gn($v){return['homme'=>cvT('Homme'),'femme'=>cvT('Femme'),'autre'=>cvT('Autre')][$v]??'';}
+$prenom=tteal_f($cv,'prenom');$nom=tteal_f($cv,'nom');$titre=tteal_f($cv,'titre_poste');
+$email=tteal_f($cv,'email');$tel=tteal_f($cv,'telephone');$wa=tteal_f($cv,'whatsapp');
+$loc=tteal_f($cv,'localisation');$nat=tteal_f($cv,'nationalite');
+$ddn=tteal_d($cv['date_naissance']??'');$lieu=tteal_f($cv,'lieu_naissance');
+$genre=tteal_gn(tteal_f($cv,'genre'));$sm=tteal_sm(tteal_f($cv,'situation_matrimoniale'));
+$linkedin=tteal_f($cv,'linkedin');$github=tteal_f($cv,'github');
+$porturl=tteal_f($cv,'portfolio_url');$siteweb=tteal_f($cv,'site_web');
 $profil=cvRich($cv['profil_resume']??'');
 $objectif=cvRich($cv['objectif_professionnel']??'');
 $photo=cvPhoto($cv);
 $init=strtoupper(mb_substr($nom,0,1).mb_substr($prenom,0,1));
-$comp=tgreen_a($cv,'competences');$lang=tgreen_a($cv,'langues');$form=tgreen_a($cv,'formations');
-$exp=tgreen_a($cv,'experiences');$proj=tgreen_a($cv,'projets');$cert=tgreen_a($cv,'certifications');
-$int_=tgreen_a($cv,'centres_interet');$ref=tgreen_a($cv,'references_pro');
+$comp=tteal_a($cv,'competences');$lang=tteal_a($cv,'langues');$form=tteal_a($cv,'formations');
+$exp=tteal_a($cv,'experiences');$proj=tteal_a($cv,'projets');$cert=tteal_a($cv,'certifications');
+$int_=tteal_a($cv,'centres_interet');$ref=tteal_a($cv,'references_pro');
 $lvlDots=['1'=>1,'2'=>2,'3'=>3,'4'=>4,'5'=>5];
 $lvlLang=['debutant'=>1,'intermediaire'=>2,'avance'=>3,'bilingue'=>4,'natif'=>5];
 if(!function_exists('cvLoadSectionConfig')){$__h=__DIR__.'/../../../config/cv_custom.php';if(is_file($__h))require_once $__h;}
@@ -35,7 +35,7 @@ $blk=[];
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?=$nom?> <?=$prenom?></title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+@import url('/css/polices.css?v=1');
 :root{
   --teal:var(--cv-accent,#4a8fa3);--teal-mid:var(--cv-accent-d10,#3d7d92);--teal-dark:var(--cv-accent-d20,#2f6478);--teal-deep:var(--cv-accent-d32,#1f4a5c);--teal-night:var(--cv-accent-d45,#163845);
   --ink:var(--cv-ink,#1e2c39);--mu:var(--cv-ink-l35,#5a6a7e);--light:var(--cv-accent-l94,#eef6f8);--bd:#dde7ec;--wh:var(--cv-paper,#fff)

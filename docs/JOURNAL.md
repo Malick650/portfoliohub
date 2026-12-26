@@ -19,6 +19,17 @@
 ```
 
 ---
+## 26/12/2026 — Audit complet : sécurité, paiements, PDF à vrai texte, brouillons privés, mode sombre, maintenance
+
+- **Demande** : contrôler tout le site avant l'ouverture (sécurité, paiements, formulaires sans navigateur, boutons, mode sombre, ancien affichage), PDF à vrai texte téléchargé directement, filigrane « BROUILLON », brouillon privé hors formule, aperçus immédiats, une seule police, page de maintenance aux couleurs du site.
+- **Changements** : voir les fiches D-067 à D-080. Aussi : bibliothèques PHP mises à jour ; administration des offres d'emploi deux fois plus légère ; profil de recherche d'emploi de nouveau lu ; fenêtre « Portfolio enregistré » qui débordait ; barre « Activer les notifications » retirée des éditeurs, où elle couvrait les outils ; confirmation avant de bloquer un compte ; icônes animées extérieures du modèle Nova remplacées par des dessins hébergés.
+- **Fichiers supprimés** : `cv-section-move.js`, `user_cv_print.php`, `admin_api_admin_transactions_update_status.php`, `user_portfolio_preview.php`, `paiement-confirm.blade.php`, `letter-thumb.css`, `ph-offres.css`, `connexion1.png`, neuf modèles Eloquent jamais utilisés. Liste complète des fichiers dans la demande de fusion.
+- **Décisions** : D-067 à D-080 ; D-023 remplacée pour le téléchargement.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 2528 réussis, 0 échec ; `node tools/dev/js-tests.mjs` : 16 fichiers réussis sur 16 ; `composer audit` : aucune faille connue. Site local : données fausses envoyées sans navigateur à toutes les adresses, en visiteur, utilisateur et administrateur : aucune erreur interne ; déplacement des rubriques sur les 9 modèles de CV ; contraste contrôlé en sombre.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL (P-22, P-27, P-28, P-29), CV_STUDIO, LETTRES, SECURITY, ce journal.
+- **Reste à faire / points d'attention** : `vendor/` à remplacer sur le serveur ; trois migrations au premier chargement ; ne jamais changer `APP_KEY` ; supprimer du serveur `public/verif-7f3k9q.php` et `public/js/cv-section-move.js`. Non essayé en réel : paiement Moneroo, connexion Google / Facebook, installation sur téléphone. `npm audit` : une alerte modérée sur esbuild, outil de compilation du poste, jamais livré.
+
+---
 ## 26/12/2026 — Portfolio : cinq modèles refaits, personnalisation, formulaire ; logo, réseaux et accueil sur téléphone
 
 - **Demande** : barre de personnalisation sous l'aperçu du portfolio comme pour le CV ; modèles Marron, Clair, Lima, Ras et Solo « ultra premium » et différents l'un de l'autre ; formulaire travaillé comme celui du CV ; logo et réseaux réglables par l'administration, section « Suivez-nous » en bas de l'accueil ; paramètres en onglets ; accueil sur téléphone sans noir, cartes qui glissent vers la gauche.
@@ -102,7 +113,7 @@
 - **Décisions** : D-061.
 - **Tests lancés** : `run.php` complet → 2322 réussis / 1 échoué (ancien contrôle « un seul modèle proposé », mis à jour) puis `.\\tools\\dev\\tests.ps1` → PHP 2323 / 0, JS 12/12 ; nouveaux groupes « nouveaux modèles » 46/0 et « Google / Facebook » 32/0 (fournisseurs simulés) ; « Lettres » 278/0. Site local : les 4 modèles (vignettes, éditeur, changement de modèle, couleur propre au modèle), pages « Créer votre compte » et « Relier votre compte » affichées, `/auth/confirmer` sans attente → retour à la connexion.
 - **Documentation mise à jour** : DECISIONS (D-061), ETAT_ACTUEL, ARCHITECTURE, LETTRES (§ 11), ce journal.
-- **Reste à faire / points d'attention** : Google et Facebook jamais essayés en réel (adresse de retour du site local non déclarée chez eux) : essai à faire en production. Console Google (écran de consentement / Marque) : nom, logo, liens vers `/confidentialite` et `/cgu` à renseigner pour qu'ils apparaissent sur l'écran de Google. Facebook : vérifier que l'application est « En ligne » et que `https://porfoliohub.alwaysdata.net/auth/facebook/callback` figure dans les adresses de redirection valides.
+- **Reste à faire / points d'attention** : Google et Facebook jamais essayés en réel (adresse de retour du site local non déclarée chez eux) : essai à faire en production. Console Google (écran de consentement / Marque) : nom, logo, liens vers `/confidentialite` et `/cgu` à renseigner pour qu'ils apparaissent sur l'écran de Google. Facebook : vérifier que l'application est « En ligne » et que `https://votre-site.alwaysdata.net/auth/facebook/callback` figure dans les adresses de redirection valides.
 
 ---
 ## 20/12/2026 — Historique de paiement : volet simplifié côté utilisateur ; en-tête de l'accueil et pieds de page mis à jour
@@ -344,7 +355,7 @@
 - **Décisions** : D-048 créée.
 - **Tests lancés** : `.\tools\dev\tests.ps1` → PHP **1864 / 0** (27 nouveaux), JS 10/10. Site local (base `portfoliohub_local`) : chasse réelle « comptable · Togo » plafonnée à 12 appels SerpApi / 20 IA → 7 appels, 29 offres (Lomé) ; Togo tapé « tog » + Entrée → villes du Togo proposées ; « Cotonou » refusé avec proposition « Chercher au Bénin » ; « Lomé » → offres de Lomé ; en-tête collant vérifié ; admin : filtre « Togo (58) », barre collante ; support : photo et pouce levé envoyés puis messages de test supprimés ; Abonnements : réglage basculé puis rétabli ; portfolio créé depuis la liste puis supprimé.
 - **Documentation mise à jour** : DECISIONS (D-048), ARCHITECTURE (§ 13), ETAT_ACTUEL.
-- **Reste à faire / points d'attention** : la base pointée par le `.env` local (`porfoliohub_passe`) n'a que 43 migrations (dernière du 13/12) : le site en ligne utilise une autre base ; vérifier sur alwaysdata la tâche `* * * * * php artisan schedule:run` (sans elle, aucune chasse n'est traitée). Plusieurs sites d'emploi du Togo refusent les robots (emploi.tg : 403) : lus seulement par Google. Liste des villes à compléter au fil des pays.
+- **Reste à faire / points d'attention** : la base pointée par le `.env` local (base du poste) n'a que 43 migrations (dernière du 13/12) : le site en ligne utilise une autre base ; vérifier sur alwaysdata la tâche `* * * * * php artisan schedule:run` (sans elle, aucune chasse n'est traitée). Plusieurs sites d'emploi du Togo refusent les robots (emploi.tg : 403) : lus seulement par Google. Liste des villes à compléter au fil des pays.
 
 ---
 

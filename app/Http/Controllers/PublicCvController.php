@@ -36,6 +36,12 @@ class PublicCvController extends Controller
             return response()->view('portfolio.unavailable', ['reason' => 'admin', 'label' => 'CV'], 403);
         }
 
+        // D-074 : un CV non publié n'est visible que par son auteur, les personnes avec qui il l'a partagé et l'administration.
+        if (! $isPaid && ! $isOwner && ! $isAdminViewer
+            && ! ($viewer && \App\Models\Collaborateur::where(['item_type' => 'cv', 'item_id' => $cv->id, 'user_id' => $viewer->id])->exists())) {
+            return response()->view('portfolio.unavailable', ['reason' => 'unpaid', 'label' => 'CV'], 403);
+        }
+
         $templateView = TemplateResolver::cvView($row->template_file, $row->template_slug);
         abort_if($templateView === null, 404);
 
@@ -50,15 +56,10 @@ class PublicCvController extends Controller
             }
         }
 
-        // Filigrane « interdit d'utiliser » tant que le CV n'est pas publié (payé).
-        $wmDataUri = '';
-        if (! $isPaid) {
-            $text = e('OBTENTION ILLÉGALE DE CE CV   •   INTERDIT D’UTILISER   •   ' . now()->format('d/m/Y'));
-            $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240"><g transform="rotate(-28 280 120)">'
-                . '<text x="-60" y="70" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="rgba(20,20,50,0.10)">' . $text . '</text>'
-                . '<text x="220" y="190" font-family="Nunito, sans-serif" font-size="21" font-weight="800" fill="rgba(20,20,50,0.10)">' . $text . '</text></g></svg>';
-            $wmDataUri = 'data:image/svg+xml;base64,' . base64_encode($svg);
-        }
+        $cvRow = \App\Support\LienSur::nettoyer($cvRow);   // données enregistrées avant D-067
+
+        // Filigrane « BROUILLON » tant que le CV n'est pas publié (payé).
+        $wmDataUri = $isPaid ? '' : \App\Support\Filigrane::image();
 
         $photo = ! empty($cvRow['photo_path']) ? url('/' . ltrim($cvRow['photo_path'], '/')) : '';
 

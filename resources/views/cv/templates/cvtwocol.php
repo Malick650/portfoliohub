@@ -7,7 +7,7 @@ function tc_a($cv,$k){$v=$cv[$k]??[];return is_array($v)?$v:(json_decode($v,true
 function tc_d($d){return cvBirthDate($d);}
 function tc_sm($v){return['celibataire'=>cvT('Célibataire'),'celibataire_sans_enfant'=>cvT('Célibataire sans enfant'),'celibataire_avec_enfant'=>cvT('Célibataire avec enfant'),'marie'=>cvT('Marié(e)'),'divorce'=>cvT('Divorcé(e)'),'veuf'=>cvT('Veuf/Veuve'),'concubinage'=>cvT('En concubinage'),'pacse'=>cvT('Pacsé(e)')][$v]??(is_string($v)?$v:'');}
 function tc_gn($v){return['homme'=>cvT('Homme'),'femme'=>cvT('Femme'),'autre'=>cvT('Autre')][$v]??'';}
-function tc_url($u){$u=trim($u);if($u==='')return'';return preg_match('#^https?://#i',$u)?$u:'https://'.$u;}
+function tc_url($u){$u=trim($u);if($u==='')return'';return htmlspecialchars(preg_match('#^https?://#i',$u)?$u:'https://'.$u,ENT_QUOTES,'UTF-8',false);}
 $prenom=tc_f($cv,'prenom');$nom=tc_f($cv,'nom');$titre=tc_f($cv,'titre_poste');
 $email=tc_f($cv,'email');$tel=tc_f($cv,'telephone');$wa=tc_f($cv,'whatsapp');
 $loc=tc_f($cv,'localisation');$nat=tc_f($cv,'nationalite');
@@ -34,7 +34,7 @@ $blk=[];
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?=$nom?> <?=$prenom?></title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('/css/polices.css?v=1');
 :root{--c1:var(--cv-accent,#0f766e);--c2:var(--cv-accent-l10,#0d9488);--ac:var(--cv-accent-l25,#14b8a6);--grad:linear-gradient(135deg,var(--cv-accent,#0f766e),var(--cv-accent-l10,#0d9488));--lt:var(--cv-accent-l94,#f0fdfa);--ink:var(--cv-ink,#134e4a);--mu:var(--cv-accent-l50,#5eead4);--mu2:var(--cv-ink-l35,#64748b);--bd:var(--cv-accent-l88,#ccfbf1);--wh:var(--cv-paper,#fff)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:112%}

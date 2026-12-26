@@ -9,7 +9,7 @@ Banc d'essai : `tests/cv-studio/e2e/browser/` — `page.html` (formulaire minima
 (sert `public/` et rend l'aperçu avec les VRAIS modèles PHP via `render_cfg.php`). Aucune base de données requise.
 1. `node tests/cv-studio/e2e/browser/server.cjs` (port 8791)
 2. `cp tests/cv-studio/e2e/browser/sections.cjs /tmp/pt/ && cd /tmp/pt && node sections.cjs` (puppeteer-core + @sparticuz/chromium installés dans /tmp/pt ; `SHOT_DIR=…` pour choisir où écrire les captures cvs-t1..t6.png)
-Vérifie : menu ⋮ du formulaire, déplacement de sections entre colonnes (cv-section-move.js), rubrique « Stages » ajoutée, signature dessinée → PNG → aperçu,
+Vérifie : menu ⋮ du formulaire, déplacement de sections entre colonnes (rendu du serveur, D-076), rubrique « Stages » ajoutée, signature dessinée → PNG → aperçu,
 saut de page rendu et envoyé au serveur, clic dans le vide = page entière puis retour. Dernier résultat : 12 réussis, 0 échoués.
 Limite assumée : ce banc n'est PAS l'éditeur Laravel réel (pas de session, pas de base) ; il valide les scripts et les modèles, pas l'enregistrement en base.
 

@@ -210,7 +210,7 @@ $txJson = json_encode(array_map(fn($t) => [
 .tab-btn:hover{color:var(--text-2);background:var(--bg)}
 .tab-btn.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .tab-count{display:inline-flex;background:rgba(255,255,255,.25);color:inherit;font-size:.64rem;font-weight:600;padding:1px 6px;border-radius:50px;margin-left:1px}
-.tab-btn:not(.active) .tab-count{background:rgba(23,61,255,.1);color:var(--accent)}
+.tab-btn:not(.active) .tab-count{background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent))}
 
 /* ── STATS ────────────────────────────────────── */
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
@@ -244,15 +244,15 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .statut-pill.success{background:var(--success-soft);color:var(--success)}
 .statut-pill.pending{background:var(--warning-soft);color:var(--warning)}
 .statut-pill.failed,.statut-pill.cancelled{background:var(--danger-soft);color:var(--danger)}
-.type-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.type-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent-texte, var(--accent));white-space:nowrap}
 .type-badge.cv{background:rgba(76,201,240,.12);color:#0891b2}
-.type-badge.portfolio{background:rgba(23,61,255,.1);color:var(--accent)}
+.type-badge.portfolio{background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent))}
 .type-badge.abonnement{background:rgba(6,214,160,.12);color:#059669}
 .empty-tx{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
 
 /* ── DETAIL BUTTON ────────────────────────────── */
 .btn-detail{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
-.btn-detail:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn-detail:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .btn-detail svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
 /* ── MOBILE CARDS ─────────────────────────────── */
@@ -273,7 +273,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .m-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
 .m-card-date{font-size:11px;color:var(--text-3);font-weight:600}
 .m-card-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s}
-.m-card-btn:hover,.m-card-btn:active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.m-card-btn:hover,.m-card-btn:active{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .m-card-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* ── DETAIL MODAL ─────────────────────────────── */

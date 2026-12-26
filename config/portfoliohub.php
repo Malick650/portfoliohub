@@ -19,6 +19,7 @@ return [
         'email' => env('ADMIN_EMAIL'),
         'password' => env('ADMIN_PASSWORD'),
         'fullname' => env('ADMIN_FULLNAME', 'Administrateur'),
+        'inactivite' => (int) env('ADMIN_IDLE_SECONDS', 7200),   // déconnexion automatique d'un administrateur inactif (secondes)
     ],
 
     // Clés API de paiement injectées (chiffrées) dans moyens_paiements si la table est vide.
@@ -42,6 +43,12 @@ return [
             'version' => env('FACEBOOK_GRAPH_VERSION', 'v25.0'),
         ],
     ],
+
+    // Sceaux des paiements et des formules (D-075) : toujours actifs, seuls les tests les coupent.
+    'integrite' => true,
+
+    // Seuls autres sites où le navigateur peut être envoyé par une redirection (D-072) ; le paiement s'ouvre à part, chez moneroo.io.
+    'redirections' => ['accounts.google.com', 'www.facebook.com'],
 
     'openrouter' => [
         'key' => env('OPENROUTER_API_KEY') ?: \App\Support\LegacyBridge::get('OPENROUTER_API_KEY'),

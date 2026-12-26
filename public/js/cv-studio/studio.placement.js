@@ -71,6 +71,10 @@ PHCvStudio.define('placement', function (Studio) {
       if (nat === null) { return SO().isSide(k) ? (sideCol || mainCol) : (mainCol || sideCol); }       // section ajoutée
       if (MAIN.indexOf(nat) >= 0 && sideCol && SO().isSide(k)) { return sideCol; }
       if (SIDE.indexOf(nat) >= 0 && mainCol && !SO().isSide(k)) { return mainCol; }
+      if (MAIN.indexOf(nat) < 0 && SIDE.indexOf(nat) < 0) {            // bandeau en pleine largeur : déplaçable des deux côtés
+        var c = SO().sideChoice(k);
+        return (c === true && sideCol) || (c === false && mainCol) || nat;
+      }
       return nat;
     };
     var lists = {};
@@ -109,14 +113,16 @@ PHCvStudio.define('placement', function (Studio) {
     var cl = columnLists();
     if (!cl) { return null; }
     var cur = cl.eff(key), list = cl.lists[cur];
-    if (!list) { return null; }                                       // section hors colonnes (bandeau, pleine largeur)
-    var both = !!(cl.main && cl.side), canSide = both && SO().canSide(key);
+    var both = !!(cl.main && cl.side), canSide = both && SO().canSide(key), nat = SO().nativeColOf(key);
+    var band = nat !== null && MAIN.indexOf(nat) < 0 && SIDE.indexOf(nat) < 0;
+    if (!list) { if (!band || !canSide) { return null; } list = [key]; }
     var others = columnLists(key);
     var cols = [];
     [cl.main, cl.side].forEach(function (c) {
       if (!c || (!canSide && c !== cur)) { return; }
       cols.push({ id: c, label: colLabel(c, both), items: (others.lists[c] || []).map(function (k) { return { key: k, title: titleOf(k) }; }) });
     });
+    if (band && canSide) { cols.unshift({ id: nat, label: 'Pleine largeur', items: [] }); }      // place d'origine de la section
     var i = list.indexOf(key);
     return { key: key, title: titleOf(key), canSide: canSide, cols: cols, current: { col: cur, after: i > 0 ? list[i - 1] : '' } };
   }
@@ -133,6 +139,7 @@ PHCvStudio.define('placement', function (Studio) {
     if (col === cl.side || col === cl.main) {
       if (SO().canSide(key) && cl.eff(key) !== col) { SO().set(key, { side: col === cl.side }); }
     }
+    else if (col === SO().nativeColOf(key)) { SO().set(key, { side: null }); }
     SO().setPlace(key, null, true);
     var nat = columnLists(), list = nat && nat.lists[nat.eff(key)] || [], i = list.indexOf(key);
     var natural = i > 0 ? list[i - 1] : '';

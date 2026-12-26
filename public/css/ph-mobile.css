@@ -12,7 +12,7 @@
 @media (max-width:760px){
   html body .main .content :is(.tabs-wrap,.tabs,.tabs-bar,.settings-tabs,.notif-tabs,.type-tabs,.js-tabs,.ph-tabs){display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important}
   html body .main .content :is(.tabs-wrap,.tabs,.tabs-bar,.settings-tabs,.notif-tabs,.type-tabs,.js-tabs,.ph-tabs)>:is(button,a){width:auto!important;background:none!important;color:var(--text-2,#4b5563)!important}
-  html body .main .content :is(.tabs-wrap,.tabs,.tabs-bar,.settings-tabs,.notif-tabs,.type-tabs,.js-tabs,.ph-tabs)>:is(button,a):is(.active,.on,[aria-selected="true"]){color:var(--accent,#173dff)!important;border-bottom-color:var(--accent,#173dff)!important}
+  html body .main .content :is(.tabs-wrap,.tabs,.tabs-bar,.settings-tabs,.notif-tabs,.type-tabs,.js-tabs,.ph-tabs)>:is(button,a):is(.active,.on,[aria-selected="true"]){color:var(--accent-texte, var(--accent,#173dff))!important;border-bottom-color:var(--accent,#173dff)!important}
   html body .content .api-tabs>.api-tab{flex:1 1 0!important;min-width:0!important;white-space:normal!important;text-align:center;line-height:1.25;font-size:12px!important}
   html body .content :is(.plan-alert,.js-head,.search-wrap,.notif-link,.dm-rows){max-width:100%!important;min-width:0!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}
   html body .content .plan-alert{flex-wrap:wrap;padding-left:10px!important;padding-right:10px!important}

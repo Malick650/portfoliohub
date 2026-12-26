@@ -212,7 +212,7 @@ final class LetterTemplates
      *
      * @param array $content  contenu normalisé (LetterContent::normalize)
      * @param array $opts     preview (bool : indications grisées pour les champs vides, jamais imprimées) · print (bool : lance l'impression à l'ouverture)
-     *                        thumb (bool : vignette de la liste, sans repères grisés ni ajustement à l'écran) · title (titre de l'onglet) · base (préfixe d'URL du site, pour les polices)
+     *                        thumb (bool : vignette de la liste, sans repères grisés ni ajustement à l'écran) · filigrane (bool : formule non payée, D-069) · title (titre de l'onglet) · base (préfixe d'URL du site, pour les polices)
      */
     public static function render(array $content, string $template, mixed $design, string $lang, array $opts = []): string
     {
@@ -223,6 +223,7 @@ final class LetterTemplates
         $preview = ! empty($opts['preview']) && empty($opts['thumb']);
         $print = ! empty($opts['print']);
         $thumb = ! empty($opts['thumb']);
+        $filigrane = ! empty($opts['filigrane']);
         $title = LetterContent::line($opts['title'] ?? 'Lettre de motivation', 120);
         $base = rtrim((string) ($opts['base'] ?? (defined('BASE_PATH') ? BASE_PATH : '')), '/');
         $T = LetterContent::texts($lang);

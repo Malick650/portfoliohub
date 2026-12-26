@@ -9,8 +9,8 @@ $ojcvBase = rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/'); ?>
 .ojcv-txt{padding:28px 22px 18px;text-align:center}
 .ojcv h2{margin:0 0 10px;font-size:1.3rem;line-height:1.3;font-weight:700}
 .ojcv p{margin:0 0 10px;font-size:.9rem;line-height:1.55;color:var(--text-2)}
-.ojcv .ojcv-plus{font-size:.8rem;font-weight:600;color:var(--accent);margin-bottom:18px}
-.ojcv-btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:10px 16px;border-radius:50px;font-size:.9rem;font-weight:700;border:1px solid var(--accent);color:var(--accent)}
+.ojcv .ojcv-plus{font-size:.8rem;font-weight:600;color:var(--accent-texte, var(--accent));margin-bottom:18px}
+.ojcv-btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:10px 16px;border-radius:50px;font-size:.9rem;font-weight:700;border:1px solid var(--accent);color:var(--accent-texte, var(--accent))}
 .ojcv-btn.main-cta{background:var(--accent);color:#fff}
 .ojcv-btn:hover{filter:brightness(.92)}
 .ojcv-later{margin-top:8px;padding:8px 14px;font-size:.8rem;color:var(--text-3);text-decoration:underline}

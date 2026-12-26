@@ -16,9 +16,9 @@ call_user_func(function() {
             $GLOBALS['adminHasAllPerms'] = empty($rows);
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
-        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = true; }
+        } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
     }
-    if (!($GLOBALS['adminHasAllPerms'] ?? true) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
+    if (!($GLOBALS['adminHasAllPerms'] ?? false) && !in_array('templates', $GLOBALS['adminPermissions'] ?? [], true)) {
         ph_header('Content-Type: application/json'); ph_status(403);
         echo json_encode(['error'=>'Acces refuse - permission templates requise', 'code'=>403]); ph_exit();
     }
@@ -32,6 +32,9 @@ $active = isset($data['is_active']) ? (int)$data['is_active'] : 0;
 if (!$id) { echo json_encode(['success'=>false,'message'=>'ID manquant']); ph_exit(); }
 try {
     $pdo = getDB();
+    $existe = $pdo->prepare("SELECT 1 FROM cv_templates WHERE id = ?");
+    $existe->execute([$id]);
+    if (!$existe->fetchColumn()) { echo json_encode(['success'=>false,'message'=>'Ce modèle n\'existe plus.']); ph_exit(); }
 
     // Empêcher la désactivation d'un template encore utilisé par des CV
     if ($active === 0) {
@@ -56,5 +59,5 @@ try {
     $pdo->prepare("UPDATE cv_templates SET is_active = ? WHERE id = ?")->execute([$active, $id]);
     echo json_encode(['success'=>true]);
 } catch (Exception $e) {
-    echo json_encode(['success'=>false,'message'=>$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>phErreur($e)]);
 }

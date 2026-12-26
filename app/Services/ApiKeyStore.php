@@ -221,6 +221,21 @@ class ApiKeyStore
 
         return $done;
     }
+    /** Clés IA à essayer dans l'ordre : celle en service, puis les autres clés actives (relève si la première est refusée ou épuisée). @return list<string> */
+    public static function clesIa(): array
+    {
+        $l = [(string) config('portfoliohub.openrouter.key')];
+        try {
+            foreach (self::ready() ? DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->pluck('key_enc') : [] as $enc) {
+                $l[] = (string) SecretVault::decrypt($enc);
+            }
+        } catch (\Throwable) {
+            // base indisponible : la clé en service suffit
+        }
+
+        return array_values(array_unique(array_filter($l, fn ($k) => $k !== '' && $k !== 'VOTRE_CLE_OPENROUTER_ICI')));
+    }
+
     /** Première clé active et lisible du service, ou null. */
     public static function active(string $provider): ?string
     {

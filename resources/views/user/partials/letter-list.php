@@ -106,7 +106,7 @@ $__thumb = static function (int $id, array $r) use ($__b, $__e): string {
       $__print = $__b . '/utilisateur/lettres/' . $__id . '/print';
       [$__agoTxt, $__agoIso] = $__ago($__r);
   ?>
-  <li class="cvl-item ll-item" data-lt-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-edit="<?= $__e($__edit) ?>" data-view="<?= $__e($__view) ?>" data-print="<?= $__e($__print) ?>" data-can-dup="<?= empty($limitReached) ? '1' : '0' ?>">
+  <li class="cvl-item ll-item" data-lt-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-edit="<?= $__e($__edit) ?>" data-view="<?= $__e($__view) ?>" data-print="<?= in_array((int) $__id, $lettresBrouillon ?? [], true) ? '' : $__e($__print) ?>" data-can-dup="<?= empty($limitReached) ? '1' : '0' ?>">
    <div class="cvl-media ll-media"><span class="ll-open"><?= $__thumb($__id, $__r) ?></span></div>
    <div class="cvl-body">
     <h3 class="cvl-name ll-name"><a href="<?= $__e($__edit) ?>" title="<?= $__e($__nm) ?>"><?= $__e($__nm) ?></a></h3>
@@ -142,7 +142,7 @@ $__thumb = static function (int $id, array $r) use ($__b, $__e): string {
       [$__agoTxt, $__agoIso] = $__ago($__r);
       $__rights = $__canEdit ? 'Modification' : 'Lecture seule';
   ?>
-  <li class="cvl-item cvl-item--shared ll-item ll-item--shared" data-lt-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-shared="1" data-edit="<?= $__canEdit ? $__e($__edit) : '' ?>" data-view="<?= $__e($__view) ?>" data-print="<?= $__e($__print) ?>">
+  <li class="cvl-item cvl-item--shared ll-item ll-item--shared" data-lt-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-shared="1" data-edit="<?= $__canEdit ? $__e($__edit) : '' ?>" data-view="<?= $__e($__view) ?>" data-print="<?= in_array((int) $__id, $lettresBrouillon ?? [], true) ? '' : $__e($__print) ?>">
    <div class="cvl-media ll-media"><span class="ll-open"><?= $__thumb($__id, $__r) ?></span></div>
    <div class="cvl-body">
     <h3 class="cvl-name ll-name"><?php if ($__canEdit): ?><a href="<?= $__e($__edit) ?>" title="<?= $__e($__nm) ?>"><?= $__e($__nm) ?></a><?php else: ?><a href="<?= $__e($__view) ?>" data-ll-act="view" title="<?= $__e($__nm) ?>"><?= $__e($__nm) ?></a><?php endif; ?></h3>

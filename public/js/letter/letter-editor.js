@@ -377,19 +377,7 @@
       setTimeout(tick, 80);
     })();
   }
-  /**
-   * « Télécharger » : AUCUN nouvel onglet (comme le CV). Après l'enregistrement, une fenêtre « Votre lettre est prête » s'affiche ;
-   * « Télécharger en PDF » charge la page d'impression dans un cadre caché, qui ouvre elle-même « Enregistrer en PDF ».
-   */
-  function printInPage(href) {
-    var old = doc.getElementById('lePrintFrame');
-    if (old) { old.parentNode.removeChild(old); }
-    var f = el('iframe', { id: 'lePrintFrame', title: 'Impression de la lettre', 'aria-hidden': 'true', tabindex: '-1',
-      style: 'position:fixed;right:0;bottom:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;z-index:-1' });
-    f.src = href;
-    doc.body.appendChild(f);
-    toast('Préparation du PDF… la fenêtre d’impression va s’ouvrir.', 'success');
-  }
+  /** « Télécharger » : après l'enregistrement, un clic dans la fenêtre enregistre le PDF (vrai texte, D-068), sans onglet ni impression. */
   function readyDialog(href) {
     var ov = el('div', { class: 'le-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Votre lettre est prête' });
     function close() { if (ov.parentNode) { ov.parentNode.removeChild(ov); } doc.removeEventListener('keydown', onKey); }
@@ -398,11 +386,16 @@
     var later = el('button', { type: 'button', class: 'le-btn', text: 'Non, merci, continuer à éditer' });
     var go = el('button', { type: 'button', class: 'le-cta le-cta--dl le-pulse', text: 'Télécharger en PDF' });   // onde légère : « cliquez ici »
     x.addEventListener('click', close); later.addEventListener('click', close);
-    go.addEventListener('click', function () { close(); printInPage(href); });
+    go.addEventListener('click', function () {
+      go.disabled = true; go.classList.remove('le-pulse'); go.setAttribute('aria-busy', 'true'); go.textContent = 'Préparation du PDF…';
+      window.phPdf.telecharger(href).then(function () { toast('Votre lettre est téléchargée.', 'success'); close(); })
+        .catch(function (e) { if (window.console) { console.error('PDF :', e); } toast('Le PDF n’a pas pu être préparé. Vérifiez votre connexion puis réessayez.', 'error'); })
+        .finally(function () { go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'Télécharger en PDF'; });
+    });
     ov.addEventListener('click', function (e) { if (e.target === ov) { close(); } });
     ov.appendChild(el('div', { class: 'le-dlg le-dlg--sm le-dlg--dl' }, [
       el('div', { class: 'le-dlg-h' }, [el('h2', { text: 'Votre lettre est prête' }), x]),
-      el('div', { class: 'le-dlg-b' }, [el('p', { text: 'Votre lettre est enregistrée. Téléchargez-la en PDF : dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».' })]),
+      el('div', { class: 'le-dlg-b' }, [el('p', { text: 'Votre lettre est enregistrée. Le PDF contient du vrai texte : il se copie et passe les filtres de recrutement (ATS).' }), CFG.filigrane ? el('p', { class: 'le-dlg-note' }, [el('span', { text: 'Avec la formule gratuite, la lettre porte la mention « BROUILLON ». ' }), el('a', { href: BASE + '/utilisateur/abonnement', text: 'Choisir une formule' })]) : null].filter(Boolean)),
       el('div', { class: 'le-dlg-f' }, [later, go])
     ]));
     doc.body.appendChild(ov);
@@ -416,6 +409,7 @@
       e.preventDefault();
       var href = a.getAttribute('href');
       if (id === 'lePrevOpen') { href = href.replace(/\/preview$/, '/print'); }
+      if (CFG.brouillon) { toast('Cette lettre est un brouillon privé. Choisissez une formule pour la télécharger.', 'error'); return; }
       whenSettled(function (okSaved) { if (okSaved) { readyDialog(href); } });
     });
   });
@@ -425,21 +419,33 @@
   function swapFrames(html) {
     var y = 0, nb = back, old = front;
     try { y = old.contentWindow.pageYOffset || 0; } catch (e) { /* iframe pas encore prête */ }
-    nb.onload = function () {
-      nb.onload = null;
+    var fait = false, avant = null;
+    try { avant = nb.contentDocument; } catch (e) { /* ignoré */ }
+    function pret() {
+      if (fait || nb !== back) { return; }
+      fait = true; nb.onload = null;
       try { nb.contentWindow.scrollTo(0, y); } catch (e) { /* ignoré */ }
       try { pvDecorate(nb.contentDocument); } catch (e) { /* aperçu sans liaison : rien de grave */ }
       nb.classList.add('is-front'); nb.removeAttribute('aria-hidden'); nb.removeAttribute('tabindex');
       old.classList.remove('is-front'); old.setAttribute('aria-hidden', 'true'); old.setAttribute('tabindex', '-1');
       front = nb; back = old;
-    };
+    }
+    nb.onload = pret;
     nb.srcdoc = html;
+    // Bascule dès que la page est lue : on n'attend pas les images
+    (function guetter(n) {
+      if (fait || n > 200) { return; }
+      var d = null;
+      try { d = nb.contentDocument; } catch (e) { d = null; }
+      if (d && d !== avant && d.readyState !== 'loading' && d.body) { pret(); return; }
+      setTimeout(function () { guetter(n + 1); }, 10);
+    })(0);
   }
   function renderPreview() {
     var seq = ++pvSeq;
     if (pvCtl && pvCtl.abort) { try { pvCtl.abort(); } catch (e) { /* ignoré */ } }
     pvCtl = window.AbortController ? new window.AbortController() : null;
-    var o = { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'text/html' }, body: JSON.stringify(collect()) };
+    var o = { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'text/html' }, body: JSON.stringify(Object.assign({ id: CFG.id || 0 }, collect())) };
     if (pvCtl) { o.signal = pvCtl.signal; }
     fetch(URLS.preview, o).then(function (r) {
       if (!r.ok) { throw new Error('HTTP ' + r.status); }
@@ -453,7 +459,7 @@
       if (seq === pvSeq && prevErr) { prevErr.hidden = false; }
     });
   }
-  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 180); }
+  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 50); }
 
   /* ───────────────────────────── annuler / rétablir ───────────────────────────── */
   var hist = [], hi = -1, recTimer = null, restoring = false, undoAll = $('#leUndoAll'), redoAll = $('#leRedoAll');
@@ -913,6 +919,7 @@
       }
     }
   }
+  if (window.phFermerAuChoix) { Object.keys(pops).forEach(function (k) { window.phFermerAuChoix(pops[k], closePops); }); }
   $$('[data-pop]', root).forEach(function (b) { b.addEventListener('click', function () { togglePop(b.getAttribute('data-pop'), b, b); }); });
   var dockTpl = $('#leDockTpl');
   if (dockTpl) { dockTpl.addEventListener('click', function () { togglePop('tpl', dockTpl, null); }); }
@@ -929,14 +936,14 @@
   window.addEventListener('resize', function () { if (openPop) { var b = $('[data-pop][aria-expanded="true"]', root); placePop(openPop, b); if (openPop === 'tpl') { fitThumbs(); } } });
 
   function applyTemplate(key) {
-    if (!TPL[key] || key === S.tpl) { return; }
+    if (!TPL[key]) { return; }
+    if (key === S.tpl) { closePops(); return; }
     var a = TPL[S.tpl] || {}, b = TPL[key] || {}, d = S.design, oldAlign = defaultAlign(S.tpl);
     // La couleur, la police et l'alignement suivent le modèle chacun de leur côté, et seulement si l'utilisateur ne les avait pas personnalisés
     if (a.accent && b.accent && d.accent === String(a.accent).toLowerCase()) { d.accent = String(b.accent).toLowerCase(); }
     if (a.font && b.font && d.font === a.font) { d.font = b.font; }
     if (d.align === oldAlign) { d.align = defaultAlign(key); }
-    S.tpl = key; paintTpl(); paintDesign(); changed();
-    if (MOBILE.matches) { closePops(); }
+    S.tpl = key; paintTpl(); paintDesign(); changed(); closePops();
   }
   doc.addEventListener('click', function (e) {
     var t = e.target, b;

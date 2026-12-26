@@ -16,6 +16,9 @@ html[data-theme="dark"] {
   --border-card: rgba(255, 255, 255, .12);
   --grad-soft: rgba(23,61,255, .16);
   --accent-soft: rgba(23,61,255, .18);
+  --accent-texte: #8fa3ff;   /* bleu lisible sur noir : textes et icônes (6,9:1), jamais les fonds */
+  --success: #34d399;
+  --warning: #fbbf24;
   --success-soft: rgba(16, 185, 129, .14);
   --warning-soft: rgba(245, 158, 11, .14);
   --danger-soft: rgba(239, 68, 68, .14);
@@ -409,3 +412,26 @@ html[data-theme="dark"] body.cvl-mode-tiles .cvl-item--new { background: transpa
 html[data-theme="dark"] body.cvl-mode-tiles .cvl-pay { border-color: rgba(125, 147, 255, .35) !important; }
 html[data-theme="dark"] .cvl-sheet-band { background: #2a2a33 !important; border-bottom-color: rgba(255, 255, 255, .08) !important; }
 html[data-theme="dark"] body.cvl-mode-tiles .cvl-avatar { border-color: #1d1d24 !important; }
+
+/* Contrastes relevés par le contrôle automatique : bleu trop sombre sur fond noir */
+html[data-theme="dark"] .tab-btn.active, html[data-theme="dark"] .ph-occupe:not(.btn-primary), html[data-theme="dark"] .shr-sub span { color: #a9b8ff; }
+/* Vert clair du mode sombre : le texte posé dessus est foncé */
+html[data-theme="dark"] .ubtn.success, html[data-theme="dark"] .notif-new-badge, html[data-theme="dark"] .btn-view-portfolio, html[data-theme="dark"] .msg-av.admin-av,
+html[data-theme="dark"] .ni-av.green, html[data-theme="dark"] .action-btn.toggle-on:hover { color: #04261a; }
+/* Fenêtres du bas des aperçus (Modèles, Police, Espacement, Mise en page, Couleurs) : la version claire l'emportait sur les règles ci-dessus */
+html[data-theme="dark"] .le-preview { --text: #f4f4f5; --text-2: #c4c4cc; --border-card: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] body .cv-pop:not([hidden]) { background: #101114; color: var(--text); border-color: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] body .cv-pop .cv-tab:not(.is-on), html[data-theme="dark"] body .cv-pop .cv-bgitem, html[data-theme="dark"] body .cv-pop .cv-layoutcard, html[data-theme="dark"] body .cv-pop .cv-hexinput { background: #1b1c20 !important; color: var(--text) !important; border-color: rgba(255, 255, 255, .18) !important; }
+html[data-theme="dark"] body .cv-pop .cv-pop-reset, html[data-theme="dark"] body .cv-pop .cv-pop-resetall { color: #a9b8ff; }
+html[data-theme="dark"] body .cv-pop .cv-range { background: rgba(255, 255, 255, .22) !important; }
+html[data-theme="dark"] .le .cv-pop .cv-tab.is-on { background: var(--accent) !important; color: #fff !important; }
+html[data-theme="dark"] .sgp-head h2, html[data-theme="dark"] .le-ainote span { color: #f4f4f5; }
+html[data-theme="dark"] .sp-aside-head { background: rgba(0, 0, 0, .95); }
+html[data-theme="dark"] .le-tpl b { color: #c4c4cc; }
+/* Fenêtre de signature : cadre sombre ; la zone de dessin reste claire (encre foncée) */
+html[data-theme="dark"] body .sgp-dlg { background: #101114; color: #f4f4f5; border: 1px solid rgba(255, 255, 255, .14); }
+html[data-theme="dark"] body .sgp-dlg :is(.sgp-seg, .sgp-seg-btn:not(.is-on), .sgp-btn, .sgp-fontbtn, .sgp-fontlist, .sgp-x) { background: #1b1c20; color: #f4f4f5; border-color: rgba(255, 255, 255, .18); }
+html[data-theme="dark"] body .sgp-dlg :is(.sgp-seg-btn:hover:not(.is-on), .sgp-btn:hover, .sgp-fontbtn:hover, .sgp-fontopt:hover, .sgp-fontopt:focus, .sgp-x:hover) { background: #26282e; }
+html[data-theme="dark"] body .sgp-dlg .sgp-text { background: transparent !important; }
+html[data-theme="dark"] body .sgp-drop p { color: #a9b8ff; }
+html[data-theme="dark"] body .sp-aside { background: #000; }

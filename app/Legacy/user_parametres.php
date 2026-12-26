@@ -101,7 +101,7 @@ $is_oauth = in_array($user_data['auth_method'] ?? 'form', ['google', 'facebook']
     --sidebar-border: rgba(255,255,255,.04);
     --text: #1a1a2c;
     --text-2: #4a5568;
-    --text-3: #94a3b8;
+    --text-3: #64708a;
     --accent: #173dff;
     --accent-2: #1230d6;
     --accent-glow: rgba(23,61,255,.22);
@@ -182,7 +182,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .topbar-breadcrumb { font-size: .72rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; }
 .topbar-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.12); display: flex; align-items: center; justify-content: center; color: var(--text-2); transition: var(--transition); position: relative; text-decoration: none; cursor: pointer; }
-.topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color: var(--accent); }
+.topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color:var(--accent-texte, var(--accent)); }
 .topbar-btn svg { width: 18px; height: 18px; }
 .notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
@@ -199,8 +199,8 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .settings-tabs { display: flex; margin-bottom: 18px; }
 html body .set-layout { display: block; }
 .tab-btn { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 0; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; background: none; color: var(--text-2); font-size: .9rem; font-weight: 600; line-height: 1.3; transition: var(--transition); }
-.tab-btn:hover { color: var(--accent); background: rgba(23,61,255,.06); }
-.tab-btn.active { color: var(--accent); background: var(--grad-soft); border-left-color: var(--accent); }
+.tab-btn:hover { color:var(--accent-texte, var(--accent)); background: rgba(23,61,255,.06); }
+.tab-btn.active { color:var(--accent-texte, var(--accent)); background: var(--grad-soft); border-left-color: var(--accent); }
 .tab-btn.is-danger.active { color: var(--red); background: rgba(220,38,38,.07); border-left-color: var(--red); }
 .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -214,6 +214,7 @@ html body .set-layout { display: block; }
 .set-card-sub { font-size: .84rem; color: var(--text-3); line-height: 1.55; margin-top: 4px; }
 .set-row { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 8px 32px; align-items: start; padding: 18px 24px; border-bottom: 1px solid var(--border-card); }
 .set-row:last-child { border-bottom: 0; }
+.set-row[hidden] { display: none; }
 .set-label { min-width: 0; }
 .set-label .form-label { display: block; }
 .set-help { font-size: .78rem; color: var(--text-3); line-height: 1.5; margin-top: 3px; }
@@ -235,7 +236,7 @@ html body .set-layout { display: block; }
 
 /* Champs */
 .form-label { font-size: .85rem; font-weight: 600; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.4; }
-.form-label .badge-oauth { font-size: .65rem; font-weight: 600; background: rgba(23,61,255,.1); color: var(--accent); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
+.form-label .badge-oauth { font-size: .65rem; font-weight: 600; background: rgba(23,61,255,.1); color:var(--accent-texte, var(--accent)); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
 .form-label .opt { font-weight: 400; color: var(--text-3); font-size: .75rem; }
 .input-wrap { position: relative; width: 100%; }
 .form-input { display: block; width: 100%; min-width: 0; height: 44px; padding: 0 14px; background: var(--bg); border: 1.5px solid var(--border-card); border-radius: 8px; font-family: var(--font-body); font-size: .9rem; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s, background-color .15s; }
@@ -256,7 +257,7 @@ html body .set-layout { display: block; }
 .pw-seg.medium { background: #f59e0b; }
 .pw-seg.strong { background: var(--green); }
 .pw-strength-label { font-size: .72rem; color: var(--text-3); }
-.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--accent); font-size: .78rem; font-weight: 600; transition: var(--transition); }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color:var(--accent-texte, var(--accent)); font-size: .78rem; font-weight: 600; transition: var(--transition); }
 .pw-toggle:hover { background: var(--grad-soft); }
 
 /* Boutons */
@@ -265,7 +266,7 @@ html body .set-layout { display: block; }
 .btn-primary:hover { filter: brightness(.94); }
 .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
 .btn-outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
-.btn-outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
+.btn-outline:hover { border-color: rgba(23,61,255,.3); color:var(--accent-texte, var(--accent)); }
 .btn-danger { background: rgba(220,38,38,.08); border: 1.5px solid rgba(220,38,38,.2); color: var(--red); }
 .btn-danger:hover { background: rgba(220,38,38,.14); }
 .btn-danger:disabled { opacity: .5; cursor: not-allowed; }
@@ -275,7 +276,7 @@ html body .set-layout { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
-.btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
+.btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color:var(--accent-texte, var(--accent)); }
 .btn-sm.danger { background: #dc2626; color: #fff; }
 .btn-sm.danger:hover { background: #b91c1c; }
 
@@ -348,7 +349,7 @@ html body .set-layout { display: block; }
 <style>
 /* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
 html body nav.settings-tabs{position:sticky;top:var(--header-h);z-index:40;align-self:flex-start;width:100%;background:var(--bg)!important}
-.set-lien{color:var(--accent);font-size:.84rem;font-weight:600;width:fit-content}
+.set-lien{color:var(--accent-texte, var(--accent));font-size:.84rem;font-weight:600;width:fit-content}
 .set-lien:hover{text-decoration:underline}
 @media (max-width:860px){html body nav.settings-tabs{overflow-x:auto;scrollbar-width:none}html body nav.settings-tabs .tab-btn{flex:1 0 auto;white-space:nowrap}}
 </style>
@@ -514,6 +515,15 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             <?php endif; ?>
                         </div>
                     </div>
+                    <?php if (! $is_oauth): ?>
+                    <div class="set-row" id="profilMdpLigne" hidden>
+                        <div class="set-label"><label class="form-label" for="profil_mot_de_passe">Votre mot de passe</label></div>
+                        <div class="set-field">
+                            <input class="form-input" type="password" id="profil_mot_de_passe" autocomplete="current-password" maxlength="255">
+                            <span class="form-hint">Demandé pour changer d'adresse e-mail.</span>
+                        </div>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="set-row">
                         <div class="set-label"><label class="form-label" for="phone">Téléphone <span class="opt">(optionnel)</span></label></div>
@@ -654,7 +664,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <!-- ══════════ NOTIFICATIONS ══════════ -->
         <div class="tab-panel" id="tab-notifs">
             <?php $np = \App\Support\Ui\NotifPrefs::lire((int) auth()->id()); ?>
-            <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:14px;margin-bottom:14px;overflow:hidden}.np h3{margin:0;padding:12px 18px;font-size:.85rem;color:#173dff}.np label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.82rem}</style>
+            <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:14px;margin-bottom:14px;overflow:hidden}.np h3{margin:0;padding:12px 18px;font-size:.85rem;color:var(--accent-texte, #173dff)}.np label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.82rem}</style>
             <p id="npEtat" role="status"></p>
             <?php foreach (\App\Support\Ui\NotifPrefs::GROUPES as $titre => $options): ?>
             <div class="np">
@@ -855,6 +865,13 @@ function removeAvatar() {
 }
 
 // ── Save profile ──────────────────────────────────────────────
+// Le mot de passe n'est demandé que si l'adresse e-mail change.
+function profilEmailChange() {
+    const l = document.getElementById('profilMdpLigne'), e = document.getElementById('email');
+    if (l) l.hidden = e.value.trim().toLowerCase() === e.defaultValue.trim().toLowerCase();
+}
+document.getElementById('email').addEventListener('input', profilEmailChange);
+
 function saveProfile(e) {
     e.preventDefault();
     const btn = document.getElementById('saveProfileBtn');
@@ -867,6 +884,8 @@ function saveProfile(e) {
         phone:    document.getElementById('phone').value.trim(),
         country:  document.getElementById('country').value.trim(),
     };
+    const mdp = document.getElementById('profil_mot_de_passe');
+    if (mdp && mdp.value) data.current_password = mdp.value;
 
     fetch('<?= BASE_PATH ?>/api/utilisateur/parametres/update-profile', {
         method: 'POST',
@@ -877,6 +896,7 @@ function saveProfile(e) {
     .then(d => {
         if (d.success) {
             showToast('Profil mis à jour avec succès !');
+            if (mdp) { document.getElementById('email').defaultValue = data.email; mdp.value = ''; profilEmailChange(); }
             // Mettre à jour l'affichage sidebar
             if (window.phsSetUser) window.phsSetUser({ name: data.fullname, email: data.email });   // composant partagé : public/js/ph-sidebar.js
         } else { showToast(d.message || 'Erreur lors de la mise à jour', 'error'); }

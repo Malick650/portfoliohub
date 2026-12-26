@@ -75,7 +75,7 @@ function pf_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $port
 
         <!-- Header dégradé violet -->
         <tr>
-          <td style="background:linear-gradient(135deg,#0ea5e9 0%,#6D28D9 60%,#8B5CF6 100%);padding:36px 40px;text-align:center">
+          <td style="background:linear-gradient(135deg,#0ea5e9 0%,#173dff 60%,#3a5bff 100%);padding:36px 40px;text-align:center">
             <div>
               <span style="color:#fff;font-size:22px;font-weight:700;letter-spacing:-.3px">🌐 ' . htmlspecialchars($appName) . '</span>
             </div>
@@ -108,7 +108,7 @@ function pf_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $port
             <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px">
               <tr><td align="center">
                 <a href="' . htmlspecialchars($payUrl) . '"
-                   style="display:inline-block;background:linear-gradient(135deg,#0ea5e9,#6D28D9);color:#fff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:12px;text-decoration:none;letter-spacing:-.2px">
+                   style="display:inline-block;background:linear-gradient(135deg,#0ea5e9,#173dff);color:#fff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:12px;text-decoration:none;letter-spacing:-.2px">
                   🚀 Publier mon Portfolio maintenant
                 </a>
               </td></tr>
@@ -126,7 +126,7 @@ function pf_sendRelanceEmail(PDO $pdo, string $appName, array $user, array $port
 
             <p style="font-size:13px;color:#9ca3af;margin:0">
               Si vous avez déjà effectué le paiement, ignorez cet email. Des questions ? Contactez notre
-              <a href="' . APP_URL . '/utilisateur/support" style="color:#6D28D9">support</a>.
+              <a href="' . APP_URL . '/utilisateur/support" style="color:#173dff">support</a>.
             </p>
           </td>
         </tr>

@@ -37,7 +37,7 @@
 .sp-head-sub b { font-weight: 600; color: #16a34a; flex-shrink: 0; }
 .sp-head-sub span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sp-head-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border-card); background: #fff; color: var(--text-2); display: grid; place-items: center; flex-shrink: 0; transition: background .15s, color .15s, border-color .15s; }
-.sp-head-btn:hover { background: var(--grad-soft); color: var(--accent); border-color: var(--border); }
+.sp-head-btn:hover { background: var(--grad-soft); color:var(--accent-texte, var(--accent)); border-color: var(--border); }
 .sp-head-btn svg { width: 18px; height: 18px; }
 .sp-help-btn { display: none; }
 
@@ -109,7 +109,7 @@
 .sp-file-tx { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .sp-file-tx b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-file-tx i { font-style: normal; font-size: 11.5px; color: var(--text-3); }
-.sp-file-dl { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); flex-shrink: 0; }
+.sp-file-dl { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color:var(--accent-texte, var(--accent)); flex-shrink: 0; }
 .sp-file-dl svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Envoi en cours / échec */
@@ -120,7 +120,7 @@
 .sp-fail { display: none; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: #b91c1c; }
 .sp-row.is-failed .sp-fail { display: flex; }
 .sp-row.is-failed .sp-bubble, .sp-row.is-failed .sp-media, .sp-row.is-failed .sp-files { opacity: .8; }
-.sp-fail button { padding: 0; font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.sp-fail button { padding: 0; font-size: 12px; font-weight: 600; color:var(--accent-texte, var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
 .sp-fail button:hover { color: #4a5bd1; }
 
 .sp-meta { display: none; align-items: center; gap: 5px; padding: 0 2px; font-size: 11px; color: var(--text-3); }
@@ -131,7 +131,7 @@
 
 /* État vide */
 .sp-empty { margin: auto; max-width: 480px; text-align: center; padding: 24px 8px; }
-.sp-empty-ic { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 20px; background: var(--grad-soft); display: grid; place-items: center; color: var(--accent); }
+.sp-empty-ic { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 20px; background: var(--grad-soft); display: grid; place-items: center; color:var(--accent-texte, var(--accent)); }
 .sp-empty-ic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .sp-empty h3 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; color: var(--text); margin-bottom: 6px; }
 .sp-empty p { font-size: 14px; line-height: 1.6; color: var(--text-3); }
@@ -150,7 +150,7 @@
 .sp-drop { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(244, 243, 255, .92); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .sp-drop[hidden] { display: none; }
 .sp-drop-in { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px; padding: 34px 26px; width: calc(100% - 36px); max-width: 420px; text-align: center; border: 2px dashed rgba(23,61,255, .6); border-radius: 22px; background: #fff; color: var(--text-2); }
-.sp-drop-in svg { width: 38px; height: 38px; color: var(--accent); margin-bottom: 4px; }
+.sp-drop-in svg { width: 38px; height: 38px; color:var(--accent-texte, var(--accent)); margin-bottom: 4px; }
 .sp-drop-in b { font-size: 16px; font-weight: 600; color: var(--text); }
 .sp-drop-in span { font-size: 12.5px; color: var(--text-3); }
 
@@ -163,7 +163,7 @@
 .sp-composer { position: relative; flex-shrink: 0; padding: 8px 14px 12px; background: #fff; }
 .sp-bar { display: flex; align-items: flex-end; gap: 4px; }
 .sp-tools { display: flex; align-items: center; flex-shrink: 0; }
-.sp-tool { width: 38px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); flex-shrink: 0; transition: background .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.sp-tool { width: 38px; height: 40px; border-radius: 50%; display: grid; place-items: center; color:var(--accent-texte, var(--accent)); flex-shrink: 0; transition: background .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
 .sp-tool:hover { background: var(--grad-soft); }
 .sp-tool:active { transform: scale(.92); }
 .sp-tool svg { width: 22px; height: 22px; }
@@ -173,12 +173,12 @@
 #messageInput { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; resize: none; padding: 8px 0; min-height: 22px; max-height: 140px; font: inherit; font-size: 14.5px; line-height: 1.45; color: var(--text); scrollbar-width: none; align-self: center; }
 #messageInput::-webkit-scrollbar { display: none; }
 #messageInput::placeholder { color: var(--text-3); }
-.sp-emoji-btn { width: 32px; height: 36px; display: grid; place-items: center; color: var(--accent); flex-shrink: 0; border-radius: 50%; }
+.sp-emoji-btn { width: 32px; height: 36px; display: grid; place-items: center; color:var(--accent-texte, var(--accent)); flex-shrink: 0; border-radius: 50%; }
 .sp-emoji-btn:hover, .sp-emoji-btn[aria-expanded="true"] { background: var(--grad-soft); }
 .sp-emoji-btn svg { width: 22px; height: 22px; }
 
 /* Bouton d'envoi : 👍 quand rien n'est écrit, flèche sur fond dégradé dès qu'il y a du texte ou un fichier */
-.sp-send { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; color: var(--accent); background: transparent; transition: background .18s, color .18s, transform .15s, box-shadow .18s; -webkit-tap-highlight-color: transparent; }
+.sp-send { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; color:var(--accent-texte, var(--accent)); background: transparent; transition: background .18s, color .18s, transform .15s, box-shadow .18s; -webkit-tap-highlight-color: transparent; }
 .sp-send svg { position: absolute; width: 23px; height: 23px; fill: currentColor; transition: opacity .15s, transform .18s; }
 .sp-send .ic-send { opacity: 0; transform: scale(.6) rotate(-20deg); }
 .sp-send[data-mode="send"] { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }

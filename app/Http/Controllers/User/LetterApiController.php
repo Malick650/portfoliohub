@@ -68,7 +68,10 @@ class LetterApiController extends Controller
     {
         $d = (array) $request->json()->all();
         $lang = LetterContent::lang($d['langue'] ?? 'fr');
-        $html = LetterTemplates::render(LetterContent::normalize($d['content'] ?? [], $lang), (string) ($d['template'] ?? ''), $d['design'] ?? [], $lang, ['preview' => true]);
+        // Lettre partagée : la formule du propriétaire décide ; adresse sans lettre accessible → formule de la personne connectée.
+        $acc = $this->letters->access($request->user(), (int) ($d['id'] ?? 0));
+        $filigrane = $this->letters->filigrane((int) ($acc['lettre']->user_id ?? $request->user()->id)) || (! empty($acc['lettre']) && $this->letters->horsFormule($acc['lettre']));
+        $html = LetterTemplates::render(LetterContent::normalize($d['content'] ?? [], $lang), (string) ($d['template'] ?? ''), $d['design'] ?? [], $lang, ['preview' => true, 'filigrane' => $filigrane]);
 
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=utf-8',

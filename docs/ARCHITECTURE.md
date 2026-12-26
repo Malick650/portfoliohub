@@ -214,6 +214,8 @@ forcée si c'était `/logout`) ; 404 HTML → rendu du script hérité `pub_404`
 
 ---
 
+Ajoutés le 26/12/2026 (D-067, D-072) : `EntreesPropres` (données illisibles ou fausses refusées avant tout contrôleur) et `RedirectionsSures` (aucune redirection hors du site ou de la liste fixe), pour toutes les requêtes.
+
 ## 6. Vues
 
 ✅ La majorité des vues sont des **fichiers `.php` purs, pas Blade** : `resources/views/user/*.php` (éditeurs de CV, de portfolio, de lettres, tableau de bord…),
@@ -327,7 +329,7 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 ### 9.4 Scripts par page (`public/js/`)
 
 ✅ `cv-studio/studio.*.js` + `preview-bridge.js` (CV Studio, ordre de chargement fixé dans `views/user/partials/cv-studio-assets.php`, voir `CV_STUDIO.md` § 3),
-`letter/letter-editor.js`, `letter/letter-list.js`, `cv-section-move.js`, `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
+`letter/letter-editor.js`, `letter/letter-list.js`, `ph-pdf.js` (PDF à vrai texte, D-068), `ph-choix.js` (fenêtres du bas des éditeurs), `ph-volets.js` (D-077), `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
 `portfolio-editor-{studio,design,formulaire}.js` (éditeur de portfolio : disposition, barre de personnalisation, présentation du formulaire, D-065),
 `portfolio-scene.js` + `portfolio-{marron,clair,lima,ras,solo}.js` (animations des modèles publics), `lib/matter-0.20.0.min.js` (gravité, modèle Clair),
 `accueil-anim.js` (mouvements de l'accueil, D-064, D-066), `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
@@ -363,7 +365,7 @@ routes `/api/push/*` ; préférences `App\Support\Ui\NotifPrefs`, notifications 
 | OpenRouter | IA : import de CV, suggestions, traductions, lettres | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | ✅ code ; ❓ non testé réellement |
 | Google / Facebook | connexion et inscription OAuth (D-061 : `state`, `nonce`, jeton d'identité vérifié, Graph API `FACEBOOK_GRAPH_VERSION`, `/debug_token`, `appsecret_proof`, page `/auth/confirmer`) | `GOOGLE_*`, `FACEBOOK_*` | ❓ non testé réellement |
 | SMTP alwaysdata | OTP, support, notifications visiteurs, diffusion | `MAIL_*` | ❓ non testé réellement |
-| CDN (jsDelivr, cdnjs, unpkg, Lordicon, LottieFiles, Google Fonts) | graphiques, icônes, animations, PDF | liste blanche CSP dans `SecurityHeaders` | ✅ |
+| CDN | aucun : scripts, styles et polices sont hébergés par le site (`public/js/lib`, `public/fonts`, D-067, D-073) | la CSP de `SecurityHeaders` refuse tout script extérieur | ✅ |
 | SerpApi | chasses du détecteur d'opportunités (Google, Google Jobs) | clés **chiffrées en base** (`api_keys`, administration › API), repli `SERPAPI_API_KEY` ; budget dans `config/opportunites.php` | ✅ code et tests simulés ; appelé seulement depuis la file d'attente |
 | ip-api.com | géolocalisation des visiteurs | `PH_GEOIP=false` (désactivée) | ✅ |
 

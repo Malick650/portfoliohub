@@ -120,16 +120,13 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
     <meta name="description" content="Créez vos CV, lettres de motivation et portfolios et trouvez des offres d'emploi avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Modèles élégants, analytics, partage facile. Gratuit pour commencer.">
     <title><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> – <?= htmlspecialchars($dynamicAppTagline ?? APP_TAGLINE) ?></title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
     <link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-demos.css?v=<?= (int) @filemtime(public_path('css/accueil-demos.css')) ?>">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap');
+        @import url('/css/polices.css?v=1');
         @keyframes floatUp { 0%{opacity:0;transform:translateY(40px)} 100%{opacity:1;transform:none} }
-        @keyframes pulseGlow { 0%,100%{box-shadow:0 0 0 0 rgba(109,40,217,0)} 50%{box-shadow:0 0 30px 8px rgba(109,40,217,.15)} }
+        @keyframes pulseGlow { 0%,100%{box-shadow:0 0 0 0 rgba(23, 61, 255,0)} 50%{box-shadow:0 0 30px 8px rgba(23, 61, 255,.15)} }
         /* ===== RESET & BASE ===== */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -140,10 +137,10 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             --dark-2: #161410;
             --text: #1A1916;
             --text-muted: #6B6860;
-            --text-light: #9E9C98;
+            --text-light: #6B6860;
             --accent: #1230d6;
             --accent-2: #173dff;
-            --accent-glow: rgba(109, 40, 217, .25);
+            --accent-glow: rgba(23, 61, 255, .25);
             --border: rgba(0, 0, 0, .08);
             --radius: 16px;
             --radius-sm: 10px;
@@ -422,7 +419,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             font-size: .95rem;
         }
         .mobile-menu a:hover { background: var(--bg); color: var(--text); }
-        .mobile-menu a.active { background: rgba(109,40,217,.08); color: var(--accent); font-weight: 600; }
+        .mobile-menu a.active { background: rgba(23, 61, 255,.08); color: var(--accent); font-weight: 600; }
 
         /* Boutons CTA dans le menu mobile */
         .mobile-menu-actions {
@@ -493,7 +490,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .formation-card-wow .btn { margin:0 28px 28px; display:block; text-align:center; }
         .formation-card-wow .price-name { font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:4px; }
         .fade-up.formation-card-wow { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
-        .price-card.popular { border-color: var(--accent); background: rgba(109, 40, 217, .04); box-shadow: 0 0 0 4px rgba(109, 40, 217, .08); }
+        .price-card.popular { border-color: var(--accent); background: rgba(23, 61, 255, .04); box-shadow: 0 0 0 4px rgba(23, 61, 255, .08); }
         .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .7rem; font-weight: 600; padding: 4px 14px; border-radius:8px; white-space: nowrap; letter-spacing: .04em; }
         .price-name { font-size: .85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform:none; letter-spacing:0; }
         .price-value { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
@@ -506,8 +503,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(109, 40, 217, .07);
-            border: 1px solid rgba(109, 40, 217, .16);
+            background: rgba(23, 61, 255, .07);
+            border: 1px solid rgba(23, 61, 255, .16);
             border-radius: 8px;
             padding: 7px 11px;
             margin-bottom: 16px;
@@ -522,7 +519,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .price-divider { height: 1px; background: var(--border); margin-bottom: 20px; }
         .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
         .price-features li { display: flex; align-items: flex-start; gap: 10px; font-size: .88rem; line-height: 1.5; }
-        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(109, 40, 217, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 600; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
+        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(23, 61, 255, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 600; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
         .price-features li strong { font-weight: 600; color: var(--text); }
         .price-card .btn { width: 100%; }
         .pricing-empty { text-align: center; color: var(--text-muted); padding: 60px 0; font-size: .95rem; }
@@ -532,7 +529,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         ============================================================ */
         .cta-section { padding: 0 16px 72px; }
         .cta-inner { background: var(--dark); border-radius: 28px; padding: 72px 32px; text-align: center; position: relative; overflow: hidden; }
-        .cta-inner::before { content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(109, 40, 217, .35) 0%, transparent 65%); pointer-events: none; }
+        .cta-inner::before { content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(23, 61, 255, .35) 0%, transparent 65%); pointer-events: none; }
         .cta-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3.5rem); color: #fff; margin-bottom: 16px; position: relative; z-index: 1; }
         .cta-title em { font-style: italic; color: rgba(180, 147, 255, 1); }
         .cta-sub { color: rgba(255, 255, 255, .5); font-size: .95rem; max-width: 480px; margin: 0 auto 32px; position: relative; z-index: 1; }
@@ -865,7 +862,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
 
 <script>
-if (window.feather) { feather.replace({ 'stroke-width': 1.8 }); }
 
 // ============================================================
 // Synchronise la vraie hauteur du bandeau d'annonce avec la
@@ -981,7 +977,7 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 #tarifs{--bg:#f4f3ff;--surface:#fff;--border-card:#e5e7eb;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64748b;--accent:#173dff}
 #tarifs .ab-plans{margin-top:40px;text-align:left}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/polices.css?v=1">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-maquette.css?v=<?= (int) @filemtime(public_path('css/accueil-maquette.css')) ?>">
 </body>
 </html>

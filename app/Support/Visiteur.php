@@ -110,6 +110,7 @@ final class Visiteur
         $u->is_blocked = false;
         $u->forceFill(['is_guest' => 1]);
         $u->save();
+        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $u->id);
 
         Auth::login($u, true);
         $r->session()->regenerate();

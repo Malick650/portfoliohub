@@ -133,7 +133,7 @@ function adminCSS() { echo \App\Support\Ui\Theme::head(); ?>
 :root{
     --bg:#F0F2F8;--bg-card:#FFFFFF;
     --sidebar:#1a1f36;--sidebar-2:#252d4a;--sidebar-active:#2e3a5e;
-    --text:#1a1f36;--text-2:#5a6282;--text-3:#9ba3bf;
+    --text:#1a1f36;--text-2:#5a6282;--text-3:#64708a;
     --accent:#173dff;--accent-2:#3a0ca3;
     --grad:#173dff;
     --grad-soft:rgba(23,61,255,.09);
@@ -141,8 +141,8 @@ function adminCSS() { echo \App\Support\Ui\Theme::head(); ?>
     --grad-orange:#f8961e;
     --grad-blue:#4cc9f0;
     --grad-red:#ef233c;
-    --success:#06d6a0;--success-soft:rgba(6,214,160,.10);
-    --warning:#f8961e;--warning-soft:rgba(248,150,30,.10);
+    --success:#047857;--success-soft:rgba(6,214,160,.10);
+    --warning:#b45309;--warning-soft:rgba(248,150,30,.10);
     --danger:#ef233c;--danger-soft:rgba(239,35,60,.10);
     --info:#4cc9f0;--info-soft:rgba(76,201,240,.10);
     --border:rgba(23,61,255,.15);--border-card:rgba(0,0,0,.07);
@@ -211,7 +211,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .topbar-breadcrumb{font-size:.7rem;color:var(--text-3);margin-top:3px}
 .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;cursor:pointer;flex-shrink:0}
-.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent)}
+.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent-texte, var(--accent))}
 .topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 .notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .notif-count{position:absolute;top:5px;right:5px;min-width:16px;height:16px;background:#ef4444;color:#fff;font-size:.52rem;font-weight:600;border-radius:50px;padding:0 3px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1}
@@ -248,7 +248,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 /* ── NOTIFICATION BELL ───────────────────────── */
 .topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;cursor:pointer;flex-shrink:0}
-.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent)}
+.topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent-texte, var(--accent))}
 .topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* ── TOAST ───────────────────────────────────── */
@@ -497,6 +497,13 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
 <?php }
 
 // ── adminTopbar ───────────────────────────────────────────────
+/** Rappel tant que le site est fermé aux utilisateurs : à appeler sous l'en-tête de chaque page. */
+function bandeauMaintenance() { ?>
+<?php if (\App\Models\Setting::value('maintenance_mode') === '1'): ?>
+<div role="status" style="margin:16px 28px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--warning,#f59e0b);color:var(--text);font-size:13.5px">Le site est en maintenance : seuls les administrateurs y ont accès. <a href="<?= BASE_PATH ?>/admin/settings" style="color:var(--accent-texte, var(--accent,#173dff));font-weight:600">Réouvrir le site</a></div>
+<?php endif; ?>
+<?php }
+
 function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adminAvatar, $adminName, $showRevModeSwitch = false) {
     global $nb_unread_support, $nb_notifs_payments, $dynamicAppName;
     // Use totalNotifs param which includes both support + payment notifs
@@ -525,10 +532,12 @@ function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adm
         </a>
     </div>
 </header>
+<?php bandeauMaintenance(); ?>
 <?php }
 
 // ── adminFooterScripts ────────────────────────────────────────
 function adminFooterScripts() { ?>
+<script src="<?= BASE_PATH ?>/js/ph-volets.js?v=<?= (int) @filemtime(public_path('js/ph-volets.js')) ?>" defer></script>
 <div id="adminToast" class="toast">
     <svg class="toast-icon" id="adminToastIcon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="adminToastMsg"></span>
@@ -608,7 +617,7 @@ function toggleSidebar(){
 }
 function openLogoutModal(){document.getElementById('logoutModal').classList.add('open')}
 function closeLogoutModal(){document.getElementById('logoutModal').classList.remove('open')}
-document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal()});
+document.getElementById('logoutModal')?.addEventListener('click',function(e){if(e.target===this)closeLogoutModal()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLogoutModal()});
 
 // Notification + Support badge polling (toutes les 2 s, onglet visible)

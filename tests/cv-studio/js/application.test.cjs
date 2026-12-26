@@ -43,7 +43,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ── 2) Bouton « Installer l'application » ──
   const page = (ua, opts = {}) => {
-    const dom = new JSDOM(`<body${opts.editeur ? ' data-ph-sans-installer' : ''}><footer><ul><li><a href="#installer">Installer l'application</a></li></ul></footer></body>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://porfoliohub.alwaysdata.net/' });
+    const dom = new JSDOM(`<body${opts.editeur ? ' data-ph-sans-installer' : ''}><footer><ul><li><a href="#installer">Installer l'application</a></li></ul></footer></body>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://votre-site.alwaysdata.net/' });
     const w = dom.window;
     Object.defineProperty(w.navigator, 'userAgent', { value: ua, configurable: true });
     w.matchMedia = (q) => ({ matches: !!opts.installee && q.includes('standalone') });
@@ -100,7 +100,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   {
     const { d } = page('Mozilla/5.0 (Windows NT 10.0) Gecko/20100101 Firefox/133.0');
     d.querySelector('a[href="#installer"]').click();
-    t('autre navigateur : le lien du pied de page ouvre la marche à suivre générale', d.querySelector('.phi-ov') && d.querySelector('.phi-ov').textContent.includes('menu du navigateur'));
+    t('autre navigateur : le lien du pied de page ouvre la marche à suivre générale', d.querySelector('.phi-ov') && d.querySelector('.phi-ov').textContent.includes('Chrome ou Edge'));
   }
   {
     const { d } = page(iphone, { installee: true });

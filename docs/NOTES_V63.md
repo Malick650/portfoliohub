@@ -385,7 +385,7 @@ Aucune migration, base inchangée. Le .env est celui de la v1.25.1.
      un robot repartait d'une session neuve pour obtenir de nouveaux essais sur la même victime.
   3. POLITIQUE DE SÉCURITÉ DU NAVIGATEUR (CSP) : retrait de accounts.google.com et connect.facebook.net des scripts autorisés (jamais chargés par
      le site, et connus pour servir à contourner une CSP) ; Permissions-Policy étendue (USB, Bluetooth, capteurs, etc. refusés).
-  4. APP_URL renseigné dans le .env (https://porfoliohub.alwaysdata.net). Il était vide : les e-mails de relance envoyés par les tâches
+  4. APP_URL renseigné dans le .env (https://votre-site.alwaysdata.net). Il était vide : les e-mails de relance envoyés par les tâches
      planifiées contenaient des liens sans adresse de site, donc inutilisables. SI VOTRE SITE EST SUR UN AUTRE NOM DE DOMAINE, corrigez cette ligne.
   Vérifié : adresse IP des visiteurs (un « X-Forwarded-For » falsifié est déjà sans effet avec le réglage actuel, testé sur le noyau réel),
   injections SQL, XSS, redirections, envois de fichiers, signature du webhook, accès aux fichiers d'autrui, mass-assignment : rien à corriger.
@@ -568,7 +568,7 @@ Aucune migration, base inchangée. Le .env est celui de la v1.25.1.
      en attente (client parti avant la fin, réseau coupé). Sans elle, un paiement réussi dont le client a fermé la
      page n'est activé qu'à sa prochaine visite de la page de paiement.
   b) Webhook Moneroo : le secret que vous avez choisi est déjà dans le .env de ce dossier (MONEROO_WEBHOOK_SECRET) ;
-     l'adresse déclarée chez Moneroo doit être  https://porfoliohub.alwaysdata.net/webhooks/moneroo  (même secret).
+     l'adresse déclarée chez Moneroo doit être  https://votre-site.alwaysdata.net/webhooks/moneroo  (même secret).
      Vérification : ouvrir cette adresse dans le navigateur doit répondre « 405 » (méthode refusée), pas « 503 ».
      Si vous changez le secret chez Moneroo, changez-le aussi dans le .env du serveur. Webhook Sandbox : seulement si
      vous testez en mode Sandbox, avec la même adresse et le même secret.

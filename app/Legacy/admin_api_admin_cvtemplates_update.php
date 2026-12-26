@@ -42,5 +42,5 @@ try {
     echo json_encode(['success' => true, 'message' => 'Template CV mis à jour.']);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Erreur base de données : ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => phErreur($e)]);
 }

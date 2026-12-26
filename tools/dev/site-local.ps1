@@ -73,7 +73,7 @@ if (-not $SansChasses) {
 Set-Location (Join-Path $Racine 'public')
 # Délai porté à 120 s : le premier chargement peut appliquer des migrations et reprendre des fichiers (UploadsMigrator).
 try {
-    & php -d max_execution_time=120 -S $Ecoute (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')
+    & php -d zend_extension=opcache -d opcache.enable=1 -d opcache.validate_timestamps=1 -d opcache.revalidate_freq=0 -d max_execution_time=120 -S $Ecoute (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')
 } finally {
     if ($Planif -and -not $Planif.HasExited) {
         # schedule:work lance des sous-processus (queue:work) : on arrête l'arbre entier

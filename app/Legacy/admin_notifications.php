@@ -119,7 +119,7 @@ try {
 .notif-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
 .ns-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ns-title{font-family:inherit;font-size:14px;font-weight:600;color:var(--text)}
-.ns-count{background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:600;padding:2px 8px;border-radius:50px}
+.ns-count{background:var(--accent-soft);color:var(--accent-texte, var(--accent));font-size:11px;font-weight:600;padding:2px 8px;border-radius:50px}
 
 .notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
 .notif-item:last-child{border-bottom:none}
@@ -133,9 +133,9 @@ try {
 .ni-time{font-size:11px;color:var(--text-3);margin-top:4px}
 .ni-amount{font-family:inherit;font-size:14px;font-weight:600;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
 .ni-amount-devise{font-size:11px;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
-.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);margin-top:4px}
+.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-texte, var(--accent));margin-top:4px}
 .empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
-.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
+.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--accent-texte, var(--accent));text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
 .ni-link:hover{background:var(--accent);color:#fff}
 .ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}

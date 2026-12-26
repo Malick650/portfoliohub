@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-pdf-nom="<?= htmlspecialchars('CV-'.trim(($cvRow['prenom'] ?? '').'-'.($cvRow['nom'] ?? ''), ' -'), ENT_QUOTES) ?>" data-pdf-auteur="<?= htmlspecialchars(trim(($cvRow['prenom'] ?? '').' '.($cvRow['nom'] ?? '')), ENT_QUOTES) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -101,7 +101,7 @@ html,body{overflow-x:hidden;}
 /* ── FILIGRANE (CV non publié) ──────────────────────────────── */
 .cv-watermark{
     position:absolute;inset:0;z-index:500;pointer-events:none;
-    background-repeat:repeat;background-size:280px 120px;
+    background-repeat:repeat;
 }
 
 /* ── TOAST ───────────────────────────────────────────────── */
@@ -230,12 +230,12 @@ html,body{overflow-x:hidden;}
   </div>
 </div>
 
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-pdf.js?v=<?= (int) @filemtime(public_path('js/ph-pdf.js')) ?>"></script>
 <script>
 // ── Variables depuis PHP ──────────────────────────────────
 var CV_IS_PAID  = <?= $isPaid  ? 'true' : 'false' ?>;
 var CV_IS_OWNER = <?= $isOwner ? 'true' : 'false' ?>;
 var CV_SLUG     = '<?= addslashes(htmlspecialchars($slug, ENT_QUOTES)) ?>';
-var CV_FILENAME = '<?= addslashes(htmlspecialchars(trim(($cvRow['prenom'] ?? '').'-'.($cvRow['nom'] ?? '')), ENT_QUOTES)) ?>';
 var BASE        = '<?= addslashes(BASE_PATH) ?>';
 var AUTO_PRINT  = <?= $autoPrint ? 'true' : 'false' ?>;
 
@@ -243,34 +243,8 @@ function closePayGate() {
     document.getElementById('payGateModal').classList.remove('open');
 }
 
-// ── Téléchargement PDF (format A4, une seule page, toutes couleurs) ──
-// NOTE : capture html2canvas → PDF image, téléchargement automatique en 1
-// clic. Choix explicite de l'utilisateur : ce PDF n'est pas lisible par les
-// ATS (aucun texte extractible), au profit d'un téléchargement instantané
-// sans passer par la boîte de dialogue d'impression du navigateur.
-function loadScriptOnce(src) {
-    return new Promise(function(resolve, reject) {
-        var existing = document.querySelector('script[src="' + src + '"]');
-        if (existing) { existing.dataset.loaded === '1' ? resolve() : existing.addEventListener('load', resolve); return; }
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = function() { s.dataset.loaded = '1'; resolve(); };
-        s.onerror = reject;
-        document.head.appendChild(s);
-    });
-}
-function loadPdfLibs() {
-    var jobs = [];
-    if (typeof window.html2canvas === 'undefined') {
-        jobs.push(loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'));
-    }
-    if (typeof window.jspdf === 'undefined') {
-        jobs.push(loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
-    }
-    return Promise.all(jobs);
-}
-
-async function handleDownloadPdf() {
+// ── Téléchargement PDF : vrai texte (copiable, lu par les filtres ATS), en un clic — public/js/ph-pdf.js (D-068) ──
+function handleDownloadPdf() {
     // Même logique de droits que l'impression
     if (!CV_IS_PAID) {
         if (CV_IS_OWNER) {
@@ -280,110 +254,22 @@ async function handleDownloadPdf() {
         }
         return;
     }
-
-    var btn = document.getElementById('cvBtnDownload');
-    var label = btn ? btn.querySelector('.btn-label') : null;
-    var originalLabel = label ? label.textContent : '';
+    var btn = document.getElementById('cvBtnDownload'), label = btn ? btn.querySelector('.btn-label') : null, avant = label ? label.textContent : '';
     if (btn) btn.disabled = true;
     if (label) label.textContent = 'Génération…';
-
-    var root = document.getElementById('cv-scale-root');
-    var prevTransform = root ? root.style.transform : '';
-    var prevWidth = root ? root.style.width : '';
-    var prevMargin = root ? root.style.marginLeft : '';
-
-    try {
-        await loadPdfLibs();
-
-        // Capture toujours à la largeur native (960px), sans le scale mobile,
-        // pour un rendu identique et net quel que soit l'appareil utilisé.
-        if (root) {
-            root.style.transform = 'none';
-            root.style.width = '960px';
-            root.style.marginLeft = '0';
-        }
-        var onePage = window.cvFitOnePage(root, 960);
-    await new Promise(function(r) { setTimeout(r, 60); });
-
-        const canvas = await html2canvas(root, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-            logging: false,
-            windowWidth: 960,
-            onclone: function(clonedDoc) {
-                // Correctif : html2canvas éclate les mots en majuscules quand
-                // un letter-spacing est appliqué (ex. "PROFIL PROFESSIONNEL"
-                // devenait "P ROFILP ROFESSIONNEL" dans le PDF téléchargé).
-                // On neutralise le letter-spacing uniquement sur le clone
-                // utilisé pour la capture, sans changer l'affichage à l'écran.
-                var all = clonedDoc.querySelectorAll('*');
-                for (var i = 0; i < all.length; i++) {
-                    all[i].style.letterSpacing = 'normal';
-                }
-            }
-        });
-
-        if (root) {
-            root.style.transform = prevTransform;
-            root.style.width = prevWidth;
-            root.style.marginLeft = prevMargin;
-        }
-
-        const imgData = canvas.toDataURL('image/jpeg', 0.95);
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF('p', 'mm', 'a4');
-
-        // « Tenir sur 1 page » : une seule feuille. Sinon : découpage en pages A4, en coupant dans un espace vide.
-    if (onePage) {
-      var h1 = Math.min(297, 210 * canvas.height / canvas.width);
-      pdf.addImage(imgData, 'JPEG', 0, 0, 297 * canvas.width / canvas.height < 210 && h1 === 297 ? 297 * canvas.width / canvas.height : 210, h1);
-      ['zoom','width','min-height'].forEach(function(p){ root.style.removeProperty(p); });
-      delete root.dataset.cvFit; window.dispatchEvent(new Event('resize'));
-    } else {
-      var pageHpx = Math.floor(canvas.width * 297 / 210), ctx = canvas.getContext('2d'), y = 0, first = true;
-      var busy = function (row) {
-        var d = ctx.getImageData(0, row, canvas.width, 1).data, n = 0;
-        for (var i = 16; i < d.length; i += 16) { if (Math.abs(d[i] - d[i-16]) + Math.abs(d[i+1] - d[i-15]) > 40) n++; }
-        return n;
-      };
-      while (canvas.height - y > 8) {
-        var cut = Math.min(pageHpx, canvas.height - y);
-        if (y + pageHpx < canvas.height) {
-          var best = Infinity;
-          for (var r = pageHpx; r > pageHpx * 0.85; r -= 3) { var b = busy(y + r); if (b < best) { best = b; cut = r; } }
-        }
-        var part = document.createElement('canvas');
-        part.width = canvas.width; part.height = cut;
-        part.getContext('2d').drawImage(canvas, 0, y, canvas.width, cut, 0, 0, canvas.width, cut);
-        if (!first) pdf.addPage();
-        pdf.addImage(part.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 210 * cut / canvas.width);
-        y += cut; first = false;
-      }
-    }
-    pdf.save('CV-' + (CV_FILENAME || 'document') + '.pdf');
-    } catch (err) {
-        if (root) {
-            root.style.transform = prevTransform;
-            root.style.width = prevWidth;
-            root.style.marginLeft = prevMargin;
-        }
-        console.error('Erreur génération PDF :', err);
-        alert('Une erreur est survenue lors de la génération du PDF. Merci de réessayer.');
-    } finally {
+    window.phPdf.creer(window).catch(function (err) {
+        console.error('PDF :', err);
+        alert('Le PDF n’a pas pu être préparé. Vérifiez votre connexion puis réessayez.');
+    }).finally(function () {
         if (btn) btn.disabled = false;
-        if (label) label.textContent = originalLabel;
-    }
+        if (label) label.textContent = avant;
+    });
 }
 
-// ── Auto-impression après retour paiement ─────────────────
-if (AUTO_PRINT) {
-    // Nettoyer l'URL (retirer ?print=1)
+// ── Retour de paiement (?print=1) : le PDF s'enregistre tout seul ─────────────────
+if (AUTO_PRINT && !/[?&]pdf=1/.test(location.search)) {
     history.replaceState(null, '', BASE + '/cv/' + encodeURIComponent(CV_SLUG));
-    // Déclencher l'impression après chargement complet
-    window.addEventListener('load', function() {
-        setTimeout(function() { window.print(); }, 900);
-    });
+    window.addEventListener('load', handleDownloadPdf);
 }
 
 // ── Fermer modal avec Escape ──────────────────────────────

@@ -167,7 +167,7 @@ html:not(.m-full) .hero{height:auto}
 
 <?php if ($bio !== ''): ?>
 <section class="sec vue-ciel" id="about"><div class="in">
-  <div class="ab<?= $photo === '' ? ' sans' : '' ?>"><?php if ($photo !== ''): ?><div class="ab-p" id="abP"><img src="<?= $e($photo) ?>" alt="<?= $e($plein) ?>"></div><?php endif; ?><div><h2 class="sec-title">Qui suis-je ?</h2><p class="ab-bio rv<?= mb_strlen($bio) > 500 ? ' long' : '' ?>"><?= nl2br($e($bio)) ?></p><?php if ($chiffres): ?><div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div><?php endif; ?></div></div>
+  <div class="ab<?= $photo === '' ? ' sans' : '' ?>"><?php if ($photo !== ''): ?><div class="ab-p" id="abP"><img src="<?= $e($photo) ?>" alt="<?= $e($plein) ?>"></div><?php endif; ?><div><h2 class="sec-title">Qui suis-je ?</h2><p class="ab-bio rv<?= mb_strlen($bio) > 500 ? ' long' : '' ?>"><?= nl2br($e($bio)) ?></p><?php if ($chiffres): ?><div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div><?php endif; ?><?= $mention ?></div></div>
 </div></section>
 <?php endif; ?>
 

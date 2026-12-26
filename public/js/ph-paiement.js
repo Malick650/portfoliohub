@@ -23,6 +23,16 @@
   var DUREE_REPRISE = 30 * 60 * 1000;
   var INTERDITS = ['/utilisateur/paiement', '/utilisateur/payer', '/api/', '/webhooks/', '/logout', '/login', '/register', '/verify-email'];
 
+  /** Application installée (D-071) : la référence est gardée au-delà de la page, le téléphone pouvant fermer l'application pendant le paiement. */
+  var CLE_APP = 'ph-paiement-app';
+  function estApplication() { return navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches); }
+  function retenirApp(ref) {
+    try {
+      if (ref) { if (estApplication()) { localStorage.setItem(CLE_APP, JSON.stringify({ ref: ref, page: location.pathname, t: Date.now() })); } }
+      else { localStorage.removeItem(CLE_APP); }
+    } catch (e) {}
+  }
+
   function estMobile() {
     var ua = navigator.userAgent || '';
     if (/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua)) { return true; }
@@ -40,6 +50,11 @@
       for (var i = 0; i < INTERDITS.length; i++) { if (p.indexOf(INTERDITS[i]) === 0) { return null; } }
       return u.pathname + u.search;
     } catch (e) { return null; }
+  }
+
+  /** Page de paiement : uniquement chez Moneroo, en https (D-072). */
+  function lienPaiement(a) {
+    try { var u = new URL(a); return u.protocol === 'https:' && !u.username && /(^|\.)moneroo\.io$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
   }
 
   function stocker(cle, val) { try { if (val === null) { sessionStorage.removeItem(cle); } else { sessionStorage.setItem(cle, val); } } catch (e) {} }
@@ -178,6 +193,7 @@
       try { if (etat.fenetre && !etat.fenetre.closed) { etat.fenetre.close(); } } catch (e) {}
       etat.fenetre = null;
       etat.abandonne = true;
+      retenirApp(null);
       memoriser();
       fermerModal();
       preparation(false);
@@ -289,6 +305,7 @@
       try { if (etat.fenetre && !etat.fenetre.closed) { etat.fenetre.close(); } } catch (e) {}
       etat.fenetre = null;
       stocker(cleRef, null);
+      retenirApp(null);
       fermerModal();
       retirerBandeau();
       preparation(false);
@@ -354,6 +371,7 @@
       var corps = cfg.initBody();
       corps.retour = retour;
       corps.fenetre = !mobile;
+      corps.application = estApplication();
       // Attendre la fin d'une annulation en cours, pour qu'elle n'annule pas le paiement relancé.
       (etat.abandon || Promise.resolve()).then(function () { return postJson(cfg.initUrl, corps); }).then(function (d) {
         etat.occupe = false;
@@ -363,7 +381,7 @@
           cfg.echec((d && d.message) || 'Impossible de lancer le paiement.', { init: true });
           return;
         }
-        if (d.redirect_url) { try { if (pre) { pre.close(); } } catch (e) {} location.href = (cfg.base || '') + d.redirect_url; return; }
+        if (d.redirect_url) { try { if (pre) { pre.close(); } } catch (e) {} location.href = adresseInterne((cfg.base || '') + d.redirect_url) || '/utilisateur/dashboard'; return; }
         if (d.payment_status === 'success') {
           try { if (pre) { pre.close(); } } catch (e) {}
           etat.ref = d.transaction_ref || etat.ref;
@@ -371,11 +389,19 @@
           terminer('success', d);
           return;
         }
+        d.checkout_url = lienPaiement(d.checkout_url);
+        if (!d.checkout_url) {
+          try { if (pre) { pre.close(); } } catch (e) {}
+          preparation(false);
+          cfg.echec('Adresse de paiement refusée : elle ne vient pas de notre service de paiement.', { init: true });
+          return;
+        }
         surveiller(d.transaction_ref, d.checkout_url);
         if (mobile) {
           preparation(false);   // application installée : cette page reste ouverte, le bouton ne doit pas rester bloqué
           ouvrirModal();
           etatMobile();
+          retenirApp(d.transaction_ref);
           location.href = d.checkout_url;
           return;
         }
@@ -395,7 +421,7 @@
     function reprendre() {
       if (etat.fini) { return; }
       if (!etat.lien) { lancer(); return; }
-      if (estMobile()) { ouvrirModal(); etatMobile(); location.href = etat.lien; return; }
+      if (estMobile()) { ouvrirModal(); etatMobile(); retenirApp(etat.ref); location.href = etat.lien; return; }
       ouvrirModal();
       etatFenetreOuverte(true);
       ouvrirFenetre(etat.lien, null);
@@ -437,11 +463,11 @@
       verifierMaintenant(true).then(function (s) { if (s === 'pending' && etat.etape === 'initiated') { annuler(true); } });
     }
     window.addEventListener('message', function (e) { if (e.origin === location.origin) { surMessage(e.data); } });
-    if (canal) { canal.onmessage = function (e) { surMessage(e.data); }; }
+    if (canal) { canal.onmessage = function (e) { if (e.data && e.data.type === 'ph-paiement-retour-app') { verifierMaintenant(false); return; } surMessage(e.data); }; }
     window.addEventListener('focus', function () { verifierMaintenant(false); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { verifierMaintenant(false); } });
     // Téléphone : retour arrière depuis Moneroo (page restaurée par le navigateur) = paiement abandonné.
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { etat.occupe = false; preparation(false); if (estMobile()) { annuler(false); } } });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { etat.occupe = false; preparation(false); if (estMobile()) { if (estApplication() && etat.ref) { retourMoneroo(etat.ref); } else { annuler(false); } } } });
 
     // ── Rechargement de la page pendant un paiement : le suivi reprend tout seul ──
     (function reprendreSuivi() {
@@ -449,11 +475,12 @@
       try { s = JSON.parse(lire(cleRef) || 'null'); } catch (e) { s = null; }
       if (s && typeof s.ref === 'string' && /^[A-Za-z0-9_\-]{1,191}$/.test(s.ref) && Date.now() - (s.t || 0) < DUREE_REPRISE) {
         etat.ref = s.ref;
-        etat.lien = typeof s.lien === 'string' && s.lien.indexOf('https://') === 0 ? s.lien : null;
+        etat.lien = lienPaiement(s.lien);
         etat.debut = s.t;
         etat.abandonne = !!s.abandonne;
         planifier();
-        if (!retourPaiement && !etat.abandonne) { annuler(false); }   // page rouverte ou retour arrière sans avoir payé
+        if (!retourPaiement && !etat.abandonne && estApplication()) { retourMoneroo(s.ref); }   // application rouverte : on vérifie d'abord, on n'annule que si rien n'a commencé
+        else if (!retourPaiement && !etat.abandonne) { annuler(false); }   // page rouverte ou retour arrière sans avoir payé
       } else if (s) {
         stocker(cleRef, null);
       }

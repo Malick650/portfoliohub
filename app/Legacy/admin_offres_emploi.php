@@ -45,11 +45,10 @@ $offersJs = array_map(function ($o) {
         'experience_min' => $o['experience_min'] === null ? '' : (int)$o['experience_min'],
         'competences' => implode(', ', array_map('jobsLabelOf', offJson($o['competences']))),
         'langues' => implode(', ', array_map('jobsLabelOf', offJson($o['langues']))),
-        'description' => $o['description'], 'lien_source' => $o['lien_source'],
+        'lien_source' => $o['lien_source'],
         'teletravail' => (int)$o['teletravail'], 'date_publication' => $o['date_publication'],
         'date_limite' => $o['date_limite'], 'statut' => $o['statut'] === 'masque' ? 'masque' : 'actif',
-        // fenêtre de l'offre, comme côté utilisateur (19/12/2026)
-        'vue' => (function () use ($o) { try { return \App\Services\Jobs\JobSearchEngine::presenter((object) $o); } catch (\Throwable) { return null; } })(),
+        // la description et la fiche complète sont lues à l'ouverture (offerRead) : la page passe de 3,4 Mo à quelques centaines de Ko
         'etat' => (string) $o['statut'], 'clics' => (int) $o['clics'], 'enreg' => (int) $o['enregistrements'],
     ];
 }, $offers);
@@ -85,7 +84,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .stats-row{grid-template-columns:repeat(4,1fr)}
 .tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
 .tab-btn{padding:10px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--text-2);cursor:pointer}
-.tab-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.tab-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .tab-pane{display:none}.tab-pane.active{display:block}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .toolbar input[type=text],.toolbar select{padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);outline:none}
@@ -95,10 +94,11 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .btn-main:disabled{opacity:.6;cursor:not-allowed}
 .btn-main svg,.btn-ghost svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4}
 .btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;background:var(--surface);color:var(--text-2);border:1.5px solid var(--border);border-radius:9px;font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .btn-ghost.danger:hover{border-color:var(--danger);color:var(--danger)}
 .job-row{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface)}
 .job-row.off{opacity:.62}
+#offList .job-row{content-visibility:auto;contain-intrinsic-size:auto 190px}
 /* cartes identiques à la page des offres des utilisateurs (19/12/2026, D-048) */
 #pane-offres>.card{overflow:visible}
 /* Onglets fixés sous la barre du haut, comme sur la page API. « clip » (et non « hidden ») : sinon « sticky » ne marche pas. */
@@ -122,7 +122,7 @@ html body .content>.tabs{position:sticky;top:var(--topbar-h);z-index:90;margin:0
 .ao-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 0 18px;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--border)}
 .ao-fact{background:var(--surface);padding:9px 12px;min-width:0}.ao-fact dt{font-size:.74rem;color:var(--text-3);margin:0 0 2px}.ao-fact dd{margin:0;font-size:.88rem;font-weight:500;color:var(--text);overflow-wrap:anywhere}
 .ao-fact:last-child:nth-child(odd){grid-column:1/-1}
-.ao-fact a{color:#173dff;text-decoration:none}.ao-fact a:hover{text-decoration:underline}
+.ao-fact a{color:var(--accent-texte, #173dff);text-decoration:none}.ao-fact a:hover{text-decoration:underline}
 .ao-dr-sub{margin:0 0 8px;font-size:.92rem;font-weight:600;color:var(--text)}
 .ao-desc-full{overflow-wrap:anywhere;font-size:.92rem;line-height:1.65;color:var(--text)}.ao-desc-full p{margin:0 0 .7em}
 .ao-dr-f{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface)}.ao-dr-f .sp{flex:1}
@@ -140,7 +140,7 @@ html body .content>.tabs{position:sticky;top:var(--topbar-h);z-index:90;margin:0
 .job-main{flex:1;min-width:0}
 .job-title{font-size:14.5px;font-weight:600;color:var(--text);word-break:break-word}
 .job-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;font-size:12px;color:var(--text-2)}
-.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .chip.green{background:var(--success-soft);color:#059669}.chip.orange{background:var(--warning-soft);color:#c26a00}.chip.red{background:var(--danger-soft);color:var(--danger)}.chip.grey{background:rgba(0,0,0,.06);color:var(--text-2)}
 .job-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .empty{padding:34px 12px;text-align:center;color:var(--text-3);font-size:13.5px}
@@ -338,6 +338,7 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
             <div class="empty">Aucune offre pour l'instant. Cliquez sur « Ajouter une offre » pour publier la première.</div>
         <?php endif; ?>
         <?php foreach ($offers as $i => $o):
+            if ($i === 40) { echo '<template data-reste>'; }   // la suite n'est affichée qu'à la demande : la page s'ouvre tout de suite
             $st = $o['statut'];
             $label = $st === 'actif' ? 'Active' : ($st === 'masque' ? 'Masquée' : 'Expirée');
             $cls = $st === 'actif' ? 'green' : ($st === 'masque' ? 'orange' : 'grey');
@@ -383,8 +384,9 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
                 </div>
             </div>
         </article>
-        <?php endforeach; ?>
+        <?php endforeach; if (count($offers) > 40) { echo '</template>'; } ?>
         </div>
+        <button type="button" class="btn-ghost" id="offPlus" onclick="suiteOffres(60)" style="margin:4px auto 0;display:<?= count($offers) > 40 ? 'flex' : 'none' ?>">Afficher plus d'offres</button>
         <div class="empty" id="offNoResult" style="display:none">Aucune offre ne correspond à votre recherche.</div>
     </div>
 </div>
@@ -413,7 +415,7 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
             <div class="job-main">
                 <div class="job-title"><?= htmlspecialchars($s['nom']) ?></div>
                 <div class="job-meta">
-                    <a href="<?= htmlspecialchars($s['url']) ?>" target="_blank" rel="noopener noreferrer" style="color:var(--accent);word-break:break-all"><?= htmlspecialchars($s['url']) ?></a>
+                    <a href="<?= htmlspecialchars($s['url']) ?>" target="_blank" rel="noopener noreferrer" style="color:var(--accent-texte, var(--accent));word-break:break-all"><?= htmlspecialchars($s['url']) ?></a>
                 </div>
                 <div class="job-meta">
                     <span class="chip <?= $s['type'] === 'rss' ? '' : 'grey' ?>"><?= $s['type'] === 'rss' ? 'Lecture automatique' : 'Lien à consulter' ?></span>
@@ -467,8 +469,8 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
   function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
   function fr(d) { if (!d) { return ''; } var m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(d); }
   function desc(t) { return String(t).split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
-  function open(id) {
-    var o = data().filter(function (x) { return x.id === id; })[0]; if (!o) { return; }
+  async function open(id) {
+    var o = await lireOffre(id); if (!o) { return; }
     var v = o.vue || { titre: o.titre, employeur: o.employeur, lieu: o.lieu, description: o.description, lien: o.lien_source, infos: {} }, f = v.infos || {}, rows = [];
     function row(k, val) { if (val) { rows.push('<div class="ao-fact"><dt>' + k + '</dt><dd>' + val + '</dd></div>'); } }
     row('Source', esc(v.reseau || host(v.lien)));
@@ -641,7 +643,18 @@ async function post(action, data){
 
 // ── Filtre offres ──
 function normTxt(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+// Sort de la réserve les offres suivantes (toutes si nb est absent).
+function suiteOffres(nb){
+  const res = document.querySelector('#offList template[data-reste]');
+  if (res) {
+    const l = [...res.content.children];
+    l.slice(0, nb || l.length).forEach(function(c){ res.before(c); });
+    if (!res.content.children.length) res.remove();
+  }
+  document.getElementById('offPlus').style.display = document.querySelector('#offList template[data-reste]') ? 'flex' : 'none';
+}
 function filterOffers(){
+  if (document.getElementById('offSearch').value.trim() || document.getElementById('offFilter').value || (document.getElementById('offPays') || {}).value) suiteOffres();
   const q = normTxt(document.getElementById('offSearch').value.trim());
   const f = document.getElementById('offFilter').value;
   const p = (document.getElementById('offPays') || {}).value || '';
@@ -655,8 +668,19 @@ function filterOffers(){
 }
 
 // ── Offres ──
-function openOffer(id){
-  const o = OFFERS.find(function(x){ return x.id===id; }) || {id:0,titre:'',employeur:'',lieu:'',type_contrat:'',domaine:'',niveau_etudes:'',experience_min:'',competences:'',langues:'',description:'',lien_source:'',teletravail:0,date_publication:'',date_limite:'',statut:'actif'};
+// Fiche complète d'une offre (description comprise), lue une seule fois.
+async function lireOffre(id){
+  const o = OFFERS.find(function(x){ return x.id===id; });
+  if (!o || o.description !== undefined) return o;
+  const j = await post('offerRead', {id:id});
+  if (!j || !j.success) { showToast((j && j.message) || 'Offre illisible pour le moment.','error'); return null; }
+  o.description = j.description || ''; o.vue = j.vue || null;
+  return o;
+}
+async function openOffer(id){
+  const lue = id ? await lireOffre(id) : null;
+  if (id && !lue) return;   // jamais de formulaire vide sur une offre existante : l'enregistrer effacerait sa description
+  const o = lue || {id:0,titre:'',employeur:'',lieu:'',type_contrat:'',domaine:'',niveau_etudes:'',experience_min:'',competences:'',langues:'',description:'',lien_source:'',teletravail:0,date_publication:'',date_limite:'',statut:'actif'};
   document.getElementById('offerModalTitle').textContent = id ? 'Modifier l\'offre' : 'Ajouter une offre';
   document.getElementById('of_id').value = o.id;
   document.getElementById('of_titre').value = o.titre||'';

@@ -25,7 +25,8 @@ class MonerooClient
         if (! is_array($data) || empty($data['id']) || empty($data['checkout_url'])) {
             throw new RuntimeException('Réponse Moneroo invalide.');
         }
-        if (! str_starts_with((string) $data['checkout_url'], 'https://')) {
+        $hote = strtolower((string) parse_url((string) $data['checkout_url'], PHP_URL_HOST));
+        if (! str_starts_with((string) $data['checkout_url'], 'https://') || ($hote !== 'moneroo.io' && ! str_ends_with($hote, '.moneroo.io'))) {
             throw new RuntimeException('URL de paiement non sécurisée.');
         }
 

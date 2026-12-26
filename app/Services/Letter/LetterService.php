@@ -50,6 +50,20 @@ class LetterService
         return $acc !== null && in_array($acc['access'], ['owner', 'edit'], true);
     }
 
+    /** Filigrane tant que le PROPRIÉTAIRE de la lettre n'a pas de formule payante en cours (D-069) ; un collaborateur voit la même chose que lui. */
+    public function filigrane(int $ownerId): bool
+    {
+        return \App\Services\Billing\PlanDroits::pour(User::find($ownerId))['gratuit'];
+    }
+
+    /** D-074 : lettre au-delà de la formule de son propriétaire = brouillon privé, sans téléchargement. */
+    public function horsFormule(Lettre $l): bool
+    {
+        $u = User::find($l->user_id);
+
+        return $u !== null && \App\Services\Billing\Brouillons::horsFormule($u, 'lettre', (int) $l->id);
+    }
+
     /* ─────────────────────────────── lecture ─────────────────────────────── */
 
     /**
@@ -177,6 +191,9 @@ class LetterService
      */
     public function create(User $user, array $opts): array
     {
+        if (\App\Services\Billing\Brouillons::plein($user, 'lettre')) {
+            return ['success' => false, 'limit_reached' => true, 'message' => 'Vous avez trop de lettres pour votre formule, brouillons compris. Passez à une formule supérieure pour en créer d’autres.'];
+        }
         if (Lettre::where('user_id', $user->id)->count() >= self::MAX_PER_USER) {
             return ['success' => false, 'limit_reached' => true, 'message' => 'Vous avez atteint la limite de ' . self::MAX_PER_USER . ' lettres. Supprimez-en une pour en créer une nouvelle.'];
         }
@@ -434,6 +451,9 @@ class LetterService
         $src = Lettre::where(['id' => $id, 'user_id' => $user->id])->first();
         if (! $src) {
             return ['success' => false, 'message' => 'Lettre introuvable.'];
+        }
+        if (\App\Services\Billing\Brouillons::plein($user, 'lettre')) {
+            return ['success' => false, 'limit_reached' => true, 'message' => 'Vous avez trop de lettres pour votre formule, brouillons compris. Passez à une formule supérieure pour en créer d’autres.'];
         }
         if (Lettre::where('user_id', $user->id)->count() >= self::MAX_PER_USER) {
             return ['success' => false, 'limit_reached' => true, 'message' => 'Vous avez atteint la limite de ' . self::MAX_PER_USER . ' lettres.'];

@@ -303,7 +303,7 @@ ul,ol{list-style:none}
     <p class="ab-bio<?= $lb > 900 ? ' long' : ($lb > 320 ? ' moyen' : '') ?>" id="abBio"><?= nl2br($e($bio)) ?></p>
     <?php if ($chiffres): ?>
     <div class="ab-n rv"><?php foreach ($chiffres as [$v, $l]): ?><div><b><?= $v ?></b><span><?= $l ?></span></div><?php endforeach; ?></div>
-    <?php endif; ?>
+    <?php endif; ?><?= $mention ?>
   </div>
 </section>
 <?php endif; ?>

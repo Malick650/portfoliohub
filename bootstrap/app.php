@@ -11,6 +11,7 @@ use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,7 +21,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Hébergement derrière proxy (alwaysdata) : IP et https réels. Restreindre TRUSTED_PROXIES en production si connu.
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
+        // X-Forwarded-Host n'est PAS accepté : un visiteur pouvait faire écrire un autre domaine dans les liens et redirections (D-067).
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'), headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+        // Aucune redirection vers une adresse que nous n'avons pas prévue (D-072).
+        $middleware->append(\App\Http\Middleware\RedirectionsSures::class);
+        // Données illisibles ou démesurées : refusées avant tout traitement (D-067).
+        $middleware->append(\App\Http\Middleware\EntreesPropres::class);
+        // Mot de passe changé : toutes les autres connexions du compte sont coupées (D-067).
+        $middleware->authenticateSessions();
 
         $middleware->web(prepend: [ForceHttps::class, EnsureDatabaseHealthy::class]);
         $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, MaintenanceMode::class]);
@@ -50,13 +58,27 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Trop de requêtes : message en français, jamais « Too Many Attempts. ».
         $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, \Illuminate\Http\Request $request) {
+            \App\Services\JournalSecurite::noter('trop_de_requetes', $request->is('login', 'verify-reset', 'verify-email', 'reset-password') ? 3 : 2);
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['success' => false, 'message' => 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.'], 429, $e->getHeaders());
+            }
+        });
+        // Une liste envoyée à la place d'un texte (outil d'attaque) : refus propre, jamais d'erreur interne (D-067).
+        $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
+            if (($e instanceof \ErrorException || $e instanceof \TypeError) && ! $request->isMethod('GET')
+                && preg_match('/Array to string conversion|array given|of type string, array|Cannot access offset of type|Illegal offset type/', $e->getMessage())
+                && array_filter($request->all(), 'is_array') !== []) {
+                \App\Services\JournalSecurite::noter('entree_invalide', 2, 'liste envoyée à la place d\'un texte');
+
+                return $request->expectsJson() || $request->is('api/*')
+                    ? response()->json(['success' => false, 'message' => 'Données non valides : rechargez la page puis réessayez.'], 422)
+                    : redirect()->back(fallback: '/')->withErrors(['email' => 'Données non valides. Vérifiez le formulaire puis réessayez.']);
             }
         });
         // Aucune trace technique n'est jamais montrée au visiteur (APP_DEBUG=false en production).
         // Jeton CSRF expiré (page restée ouverte, session perdue) : plus de page d'erreur « 419 ».
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            \App\Services\JournalSecurite::noter('jeton_invalide', 1, 'jeton CSRF absent ou expiré');
             if ($request->is('logout')) {
                 auth()->logout();
                 $request->session()->invalidate();
@@ -74,6 +96,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Page 404 : mise en page d'origine du site.
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, \Illuminate\Http\Request $request) {
+            \App\Services\JournalSecurite::introuvable($request);
             if ($request->expectsJson() || $request->is('api/*')) {
                 return null;
             }

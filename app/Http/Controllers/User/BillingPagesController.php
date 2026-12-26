@@ -28,7 +28,7 @@ class BillingPagesController extends Controller
         if ($plan->plan) {
             $currentSub = [
                 'subscription_id' => $plan->planId, 'plan_end_date' => $user->plan_end_date?->toDateTimeString(),
-                'id' => $plan->planId, 'name' => $plan->name, 'price' => $plan->price, 'currency' => $plan->currency,
+                'id' => $plan->planId, 'name' => $plan->name, 'price' => (float) $plan->plan->prix, 'currency' => $plan->currency,
                 'duration_days' => $plan->durationDays, 'max_portfolios' => $plan->portfolioMax,
                 'description' => $plan->plan->description, 'portfolio_creation_price' => $plan->portfolioCreationPrice,
                 // État affiché par la carte « Mon abonnement » : actif ou expiré, date d'échéance, part de la période déjà écoulée.

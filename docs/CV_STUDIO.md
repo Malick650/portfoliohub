@@ -87,7 +87,7 @@ Chaque fichier commence par un en-tête qui décrit son rôle, ses données, son
 | `studio.mobile.js` | **Téléphone et tablette (≤ 1024 px)** : boutons flottants « Modèles » (feuille à défilement horizontal) et « Voir le CV » → écran « Aperçu » plein écran (flèche retour, Télécharger, barre d'outils en bas, panneaux en feuille). Voir § 23 ci-dessous. |
 | `studio.i18n.js` | Interface dans la langue du CV : traduit tous les textes du formulaire (§ 16). **Chargé en dernier.** |
 | `preview-bridge.js` | Tourne **dans** l'iframe : hauteur, survol, clic, cadre + ⋮ de la photo, **mise à jour en place** (§ 13). |
-| `public/js/cv-section-move.js` | Déplacement des sections entre colonnes dans l'aperçu (marqueurs `data-cvmv`). |
+| `App\Support\Cv\CvSectionRender` | Place des rubriques, écrite par le serveur (D-076, sans script dans l'aperçu). |
 
 Événements du bus (`Studio.bus`) : `form:changed`, `template:changed`, `design:changed`, `preview:rendered`, `section:focus` (avec détail du clic), `section:hover`,
 `section:menu`, `section:move`, `secopts:changed`, `secopts:restored`, `history:changed`, `photo:menu`, `richtext:enhanced`, `ui:dismiss` (un appui dans l'aperçu ferme les menus ouverts),
@@ -288,7 +288,7 @@ existantes) pour `ui/`, `labels/` et `months.php`. Le test « toutes les langues
   `studio.secopts.js` en est la source côté navigateur ; **`App\Support\Cv\CvSections::sanitize` la re-valide entièrement** (listes blanches, longueurs, images) — les deux listes doivent rester identiques.
 * **Rendu serveur** : `CvSections` produit le HTML / CSS des styles ; `cvApplyPlacement` (`Support/Legacy/cv_custom.php`) applique colonne + position (`place[clé]` = clé de la section qui
   *précède*, `''` = tout en haut ; une ancre absente place la section en fin de colonne, jamais d'erreur).
-* **Aperçu** : chaque section est enveloppée par `cvSec()` (`data-cv-section`) ; `data-cvmv` sur le conteneur permet à `cv-section-move.js` de la déplacer entre colonnes.
+* **Aperçu** : chaque section est enveloppée par `cvSec()` (`data-cv-section`) ; le serveur écrit directement chaque section dans sa colonne (D-076).
 * **Fenêtre « Emplacement… »** (`studio.placement.js`, menu ⋮ › Options de mise en page) : colonne + « Tout en haut / Après … / Tout en bas ». Le module ne fait que présenter ; le rendu serveur reste la référence.
 * **Ajouter une option de section** : (1) clé dans la liste blanche de `CvSections` + son rendu, (2) clé dans `secopts` (`get/set/toConfig/hydrate`) et son entrée dans le menu, (3) texte français → § 16,
   (4) test dans `tests/cv-studio/js/secopts.test.cjs` et `run.php` (groupe « CvSections »), (5) test navigateur si elle change l'aperçu.
