@@ -18,11 +18,11 @@ if (empty($_FILES['avatar']) || $_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
 }
 
 $file     = $_FILES['avatar'];
-$maxSize  = 2 * 1024 * 1024; // 2 Mo
+$maxSize  = 10 * 1024 * 1024; // photo déjà allégée sur l'appareil (public/js/ph-photo.js)
 $allowed  = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
 if ($file['size'] > $maxSize) {
-    echo json_encode(['success' => false, 'message' => 'Le fichier dépasse la taille maximale autorisée (2 Mo).']); ph_exit();
+    echo json_encode(['success' => false, 'message' => 'Cette photo est trop lourde. Essayez-en une autre.']); ph_exit();
 }
 
 // Vérification MIME réelle

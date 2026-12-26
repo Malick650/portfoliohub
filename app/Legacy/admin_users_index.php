@@ -295,6 +295,15 @@ const modalActions  = document.getElementById('modalActions');
 
 function esc(str){ return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+// Compte ajouté, modifié ou supprimé ailleurs (D-082) : la liste suit, recherche et filtres gardés.
+window.phMajUtilisateurs = function () {
+    return fetch(location.href, {credentials: 'same-origin', cache: 'no-store', headers: {'X-Requested-With': 'XMLHttpRequest', 'X-PH-Live': '1', Accept: 'text/html'}})
+        .then(r => r.text()).then(html => {
+            const m = html.match(/const allUsers = (\[.*\]);\n/);
+            if (m) { allUsers.splice(0, allUsers.length, ...JSON.parse(m[1])); filterUsers(); }
+        });
+};
+
 function filterUsers() {
     const s = searchInput.value.toLowerCase().trim();
     const sv = statusFilter.value;

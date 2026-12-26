@@ -22,6 +22,16 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Photos envoyées (D-081) : version légère si elle existe, sinon fabriquée une fois par le site ; l'original pour un navigateur sans WebP.
+    RewriteCond %{HTTP_ACCEPT} image/webp
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{DOCUMENT_ROOT}/mini/$1.webp -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public/mini/$1.webp -f
+    RewriteRule ^uploads/(.+\.(?:jpe?g|png))$ mini/$1.webp [L,NC]
+    RewriteCond %{HTTP_ACCEPT} image/webp
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^uploads/(.+\.(?:jpe?g|png))$ index.php [L,NC]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

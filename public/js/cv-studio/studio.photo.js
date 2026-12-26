@@ -31,7 +31,7 @@ PHCvStudio.define('photo', function (Studio) {
   function S() { return window.CvEditorState || {}; }
   function has() { return !!(Studio.form.photoDataUrl() || S().existingPhotoPath); }
   var OK_TYPES = /^image\/(jpeg|png|webp)$/;
-  var MAX_BYTES = 10 * 1024 * 1024, MAX_PIXELS = 60e6, WORK_MAX = 2000;
+  var MAX_BYTES = 40 * 1024 * 1024, MAX_PIXELS = 60e6, WORK_MAX = 2000;
   // Zone de recadrage en px écran : adaptée à la largeur de la fenêtre et à la hauteur disponible (voir fit()). Cadre carré = toute la hauteur.
   var VW = 472, VH = 238, FS = 238;
 
@@ -59,7 +59,7 @@ PHCvStudio.define('photo', function (Studio) {
   function checkFile(f) {
     if (!f) { return 'Aucun fichier.'; }
     if (!OK_TYPES.test(f.type)) { return 'Format non pris en charge. Utilisez une image JPG, PNG ou WebP.'; }
-    if (f.size > MAX_BYTES) { return 'Image trop volumineuse (10 Mo maximum).'; }
+    if (f.size > MAX_BYTES) { return 'Cette photo est trop lourde. Essayez-en une autre.'; }
     if (f.size === 0) { return 'Le fichier est vide.'; }
     return '';
   }

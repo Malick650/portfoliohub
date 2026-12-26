@@ -453,7 +453,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <div class="set-row">
                     <div class="set-label">
                         <span class="form-label">Photo de profil</span>
-                        <p class="set-help">JPG, PNG ou GIF, 2 Mo au maximum.</p>
+                        <p class="set-help">JPG, PNG, WebP ou GIF. Les photos lourdes sont allégées automatiquement.</p>
                     </div>
                     <div class="set-field">
                         <div class="avatar-section">
@@ -817,7 +817,7 @@ function checkConfirmPw(val) {
 function uploadAvatar(input) {
     if (!input.files || !input.files[0]) return;
     const file = input.files[0];
-    if (file.size > 2 * 1024 * 1024) { showToast('Image trop volumineuse (max 2 Mo)', 'error'); return; }
+    if (file.size > 10 * 1024 * 1024) { showToast('Cette photo est trop lourde. Essayez-en une autre.', 'error'); return; }
 
     const reader = new FileReader();
     reader.onload = e => {

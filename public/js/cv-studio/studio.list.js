@@ -103,11 +103,13 @@ PHCvStudio.define('list', function (Studio) {
     ask.then(function (yes) {
       if (!yes) { return; }
       busy = true;
+      var cartes = [].filter.call(doc.querySelectorAll('[data-cv-id="' + d.id + '"]'), function (c) { return c.style.display !== 'none'; });
+      cartes.forEach(function (c) { c.style.display = 'none'; });   // disparaît au clic ; revient si le serveur refuse
       return U.postJson(urls['delete'], { cv_id: d.id }).then(function (r) {
         if (!r || !r.success) { throw new Error((r && r.message) || U.tr('Échec')); }
         U.toast(U.tr('CV supprimé.'), 'success');
         refreshList();
-      }).catch(function (e) { U.toast(e.message || U.tr('Échec'), 'error'); })
+      }).catch(function (e) { cartes.forEach(function (c) { c.style.display = ''; }); U.toast(e.message || U.tr('Échec'), 'error'); })
         .then(function () { busy = false; });
     });
   }

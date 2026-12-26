@@ -2,6 +2,7 @@
 /**
  * GET /api/live/version?k=portfolio|cv&s=<slug>      (lien public — visiteurs compris)
  *     /api/live/version?k=cv&i=<id>                  (aperçu du propriétaire / administrateur)
+ *     /api/live/version?k=lettre&i=<id>              (aperçu d'une lettre : propriétaire et personnes avec qui elle est partagée)
  *
  * Renvoie une empreinte du contenu : elle change dès que le portfolio / CV, son modèle, son propriétaire
  * (nom, e-mail, photo, abonnement) ou sa visibilité (publié, désactivé par l'administration) change.
@@ -58,6 +59,13 @@ try {
         if ($row && $slug === '' && (int)$row['user_id'] !== $uid && !$isAdm) $row = null;
         // Mêmes règles que PublicCvController (le CV non payé reste visible, filigrané).
         if ($row) $blocked = ((int)$row['desactive_admin'] === 1 && !$isAdm);
+    }
+
+    if ($k === 'lettre' && $id > 0) {
+        $st = $pdo->prepare("SELECT l.*, u.fullname AS _un, u.avatar_url AS _av FROM lettres l JOIN users u ON u.id = l.user_id WHERE l.id = ?
+                             AND (l.user_id = ? OR EXISTS (SELECT 1 FROM collaborateurs c WHERE c.item_type = 'lettre' AND c.item_id = l.id AND c.user_id = ?)) LIMIT 1");
+        $st->execute([$id, $uid, $uid]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
     }
 
     if (!$row) {

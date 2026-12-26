@@ -58,10 +58,12 @@
     if (busy) { return; }
     confirmDlg('Supprimer ce portfolio ?', '« ' + (d.name || 'Portfolio') + ' » sera supprimé définitivement, avec son lien public et ses statistiques. Cette action est irréversible.', 'Supprimer', function () {
       busy = true;
+      var cartes = [].filter.call(doc.querySelectorAll('[data-pf-id="' + d.id + '"]'), function (c) { return c.style.display !== 'none'; });
+      cartes.forEach(function (c) { c.style.display = 'none'; });   // disparaît au clic ; revient si le serveur refuse
       post('/api/utilisateur/portfolio/delete', { portfolio_id: d.id }).then(function (r) {
         if (!r || !r.success) { throw new Error((r && r.message) || 'Échec de la suppression.'); }
         toast('Portfolio supprimé.'); refresh();
-      }).catch(function (e) { toast(e.message, 'error'); }).then(function () { busy = false; });
+      }).catch(function (e) { cartes.forEach(function (c) { c.style.display = ''; }); toast(e.message, 'error'); }).then(function () { busy = false; });
     });
   }
 

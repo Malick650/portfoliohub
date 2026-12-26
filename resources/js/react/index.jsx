@@ -28,6 +28,8 @@ function Badges() {
     if (d.user) {
       const n = document.querySelector('.s-user-name'); if (n && n.textContent !== d.user.name) n.textContent = d.user.name;
       const e = document.querySelector('.s-user-email'); if (e && e.textContent !== d.user.email) e.textContent = d.user.email;
+      const av = document.getElementById('avatarImg');
+      if (av && d.user.avatar && !av.src.startsWith('data:') && av.src.split('/').pop().split('?')[0] !== d.user.avatar.split('/').pop()) av.src = '/' + d.user.avatar.replace(/^\/+/, '');
       const p = document.querySelector('.plan-badge'); const t = '\u2726 ' + d.user.plan_name;
       if (p && p.textContent.trim() !== t) p.textContent = t;
     }
@@ -41,15 +43,55 @@ function PlanPage() {
   return null;
 }
 
+/* Suppression faite pendant le chargement de cette page : un élément affiché qui n'existe plus fait relire la liste. */
+function useIds(topic, attr, fn) {
+  useEffect(() => subscribe([topic], (d) => {
+    const l = d.ids && d.ids[topic];
+    if (l && Array.from(document.querySelectorAll('[' + attr + ']')).some((e) => l.indexOf(Number(e.getAttribute(attr))) < 0)) fn();
+  }), []);
+}
+
 /* ── Éditeurs : cartes « Mes portfolios » / « Mes CV » + bandeaux de limite ──
    Lot C (12/12/2026) : un changement d'abonnement (fait dans un autre navigateur ou appareil) met aussi à jour les zones data-live
    de l'éditeur — dont les bandeaux de limite (cvLimitZone, pfLimitZone) — sans recharger la page. */
 function Carousels() {
   const refresh = () => { if (window.PH_LIVE) window.PH_LIVE.refresh(); };
+  useIds('portfolios', 'data-pf-id', refresh);
+  useIds('cv', 'data-cv-id', refresh);
   useTopic('portfolios', refresh);
   useTopic('cv', refresh);
   useTopic('plan', refresh);
   return null;
+}
+
+/* ── Lettres : liste, partages ── */
+function Lettres() {
+  const refresh = () => { if (window.PH_LIVE) window.PH_LIVE.refresh(); };
+  useIds('lettres', 'data-lt-id', refresh);
+  useTopic('lettres', refresh);
+  useTopic('plan', refresh);
+  return null;
+}
+
+/* ── Document ouvert dans l'éditeur, supprimé (ou plus partagé) depuis un autre appareil : prévenir, ne rien perdre en silence ── */
+const TITRES = { cv: ['Ce CV n’existe plus', 'Voir mes CV'], portfolios: ['Ce portfolio n’existe plus', 'Voir mes portfolios'], lettres: ['Cette lettre n’existe plus', 'Voir mes lettres'] };
+function DocumentOuvert({ type, id }) {
+  const [parti, setParti] = useState(false);
+  useEffect(() => { let vu = false; return subscribe([type], (d) => {
+    const l = d.ids && d.ids[type]; if (!l) return;
+    if (l.indexOf(id) > -1) { vu = true; setParti(false); } else if (vu) setParti(true);
+  }); }, [type, id]);
+  if (!parti) return null;
+  const [titre, bouton] = TITRES[type];
+  return (
+    <div role="alertdialog" aria-label={titre} style={{ position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(8,12,28,.6)', display: 'grid', placeItems: 'center', padding: 20 }}>
+      <div style={{ background: '#fff', color: '#14172b', borderRadius: 16, padding: 24, maxWidth: 380, width: '100%', textAlign: 'center' }}>
+        <h2 style={{ margin: '0 0 8px', fontSize: 19 }}>{titre}</h2>
+        <p style={{ margin: '0 0 18px', fontSize: 14.5, lineHeight: 1.5 }}>Il a été supprimé, ou n’est plus partagé avec vous, depuis un autre appareil.</p>
+        <a href={'/utilisateur/' + type} style={{ display: 'inline-block', background: '#173dff', color: '#fff', padding: '11px 20px', borderRadius: 10, fontWeight: 600, textDecoration: 'none' }}>{bouton}</a>
+      </div>
+    </div>
+  );
 }
 
 /* ── Notifications : listes + compteurs ── */
@@ -195,6 +237,9 @@ function boot() {
   if (path === '/utilisateur/notifications') parts.push(<NotificationsPage key="n" />);
   if (path === '/utilisateur/transactions') parts.push(<TransactionsPage key="t" />);
   if (path === '/utilisateur/portfolios' || /^\/utilisateur\/portfolios\/\d+\/edit$/.test(path) || path === '/utilisateur/cv' || /^\/utilisateur\/cv\/\d+\/edit$/.test(path)) parts.push(<Carousels key="c" />);
+  if (/^\/utilisateur\/lettres(\/\d+\/edit)?$/.test(path)) parts.push(<Lettres key="l" />);
+  const doc = path.match(/^\/utilisateur\/(cv|portfolios|lettres)\/(\d+)\/edit$/);
+  if (doc) { parts.push(<DocumentOuvert key="d" type={doc[1]} id={Number(doc[2])} />); host.style.display = ''; }
   mount(host, <>{parts}</>);
 
   const dash = document.getElementById('ph-react-dashboard');
@@ -206,7 +251,7 @@ function boot() {
       subscribe(['dashboard'], () => {});
     }
   }
-  start(8000);
+  start();
   window.PH_REACT = { refresh: () => soon(0) };
 }
 

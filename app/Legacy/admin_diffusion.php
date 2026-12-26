@@ -267,7 +267,7 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
                 <input type="file" id="msgImage" accept="image/*" onchange="previewImage(this)">
                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 <div class="fuz-label">Cliquez ou glissez une image ici</div>
-                <div class="fuz-sub">PNG, JPG, WEBP &mdash; max 5 Mo</div>
+                <div class="fuz-sub">PNG, JPG, WebP. Les images lourdes sont allégées automatiquement.</div>
             </div>
             <div id="filePreview">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">

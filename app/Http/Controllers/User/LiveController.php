@@ -66,10 +66,23 @@ class LiveController extends Controller
                         DB::table('cv')->where('user_id', $uid)->orderBy('id')->get(['id', 'slug', 'est_publie', 'template_id', 'nb_modifications', 'modele_paye_id', 'updated_at'])->all()
                     ));
                     break;
+                case 'lettres':
+                    $out['v']['lettres'] = md5(json_encode(
+                        DB::table('lettres')->where('user_id', $uid)->orderBy('id')->get(['id', 'doc_name', 'template', 'updated_at'])->all()
+                    ));
+                    break;
                 case 'plan':
-                    $out['user'] = ['name' => $user->fullname, 'email' => $user->email, 'plan_name' => app(PlanService::class)->forUser($user)->name];
+                    $out['user'] = ['name' => $user->fullname, 'email' => $user->email, 'avatar' => (string) $user->avatar_url, 'plan_name' => app(PlanService::class)->forUser($user)->name];
                     $out['v']['plan'] = md5(json_encode([$user->plan, (string) $user->plan_end_date, $out['user']]));
                     break;
+            }
+            // D-082 : documents partagés avec moi compris ; « ids » = documents encore accessibles (un éditeur ouvert ailleurs prévient).
+            if ($modele = ['portfolios' => ['portfolio', 'portfolios'], 'cv' => ['cv', 'cv'], 'lettres' => ['lettre', 'lettres']][$t] ?? null) {
+                $partages = DB::table('collaborateurs as c')->leftJoin($modele[1] . ' as d', 'd.id', '=', 'c.item_id')
+                    ->where(['c.item_type' => $modele[0], 'c.user_id' => $uid])->orderBy('c.id')->get(['c.item_id', 'c.access_level', 'd.id', 'd.updated_at']);
+                $donnes = DB::table('collaborateurs')->where(['item_type' => $modele[0], 'owner_id' => $uid])->orderBy('id')->get(['id', 'access_level']);
+                $out['v'][$t] = md5($out['v'][$t] . json_encode([$partages, $donnes]));
+                $out['ids'][$t] = DB::table($modele[1])->where('user_id', $uid)->pluck('id')->merge($partages->pluck('id')->filter())->map(fn ($i) => (int) $i)->values();
             }
         }
 

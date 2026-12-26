@@ -296,12 +296,14 @@
   function submitDelete() {
     var s = dlgState; if (!s || s.ok.disabled) { return; }
     s.ok.disabled = true;
+    var cartes = [].filter.call(document.querySelectorAll('[data-lt-id="' + s.d.id + '"]'), function (c) { return c.style.display !== 'none'; });
+    cartes.forEach(function (c) { c.style.display = 'none'; });   // disparaît au clic ; revient si le serveur refuse
+    closeDlg();
     api('POST', url(URLS.remove, s.d.id), {}).then(function (r) {
       if (!r || !r.success) { throw new Error((r && r.message) || 'Échec'); }
-      closeDlg();
       toast('Lettre supprimée.', 'success');
       refreshList();
-    }).catch(function (e) { if (dlgState === s) { s.err.textContent = 'Impossible de supprimer : ' + e.message; s.ok.disabled = false; } });
+    }).catch(function (e) { cartes.forEach(function (c) { c.style.display = ''; }); toast('Impossible de supprimer : ' + e.message, 'error'); });
   }
 
   /* ───────────────────────────── aperçu ───────────────────────────── */

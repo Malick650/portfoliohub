@@ -2502,6 +2502,7 @@ require __DIR__ . '/oauth.php';
 require __DIR__ . '/application.php';
 require __DIR__ . '/portfolio_design.php';
 require __DIR__ . '/securite.php';
+require __DIR__ . '/images_direct.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

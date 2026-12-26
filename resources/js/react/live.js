@@ -1,6 +1,6 @@
 /* Couche « temps réel » partagée : une seule boucle d'interrogation pour toute la page. */
 const URL_SUMMARY = '/api/utilisateur/live/summary';
-const store = { data: null, subs: new Set(), topics: new Set(), busy: false, again: false, timer: null, t: 0 };
+const store = { data: null, subs: new Set(), topics: new Set(), busy: false, again: false, timer: null, t: 0, vif: Date.now(), v: '' };
 
 function topicsParam() { return Array.from(store.topics).join(','); }
 
@@ -12,7 +12,7 @@ export function poll() {
     headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
   })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((d) => { if (d && d.success) { store.data = d; store.subs.forEach((f) => { try { f(d); } catch (e) { console.warn('ph-react', e); } }); } })
+    .then((d) => { if (d && d.success) { const v = JSON.stringify([d.v, d.badges]); if (v !== store.v) { store.v = v; store.vif = Date.now(); } store.data = d; store.subs.forEach((f) => { try { f(d); } catch (e) { console.warn('ph-react', e); } }); } })
     .catch(() => {})
     .then(() => { store.busy = false; if (store.again) { store.again = false; poll(); } });
 }
@@ -26,9 +26,14 @@ export function subscribe(topics, fn) {
   return () => { store.subs.delete(fn); };
 }
 
-export function start(interval) {
+/* Rythme (D-082) : 3 s tant que la personne agit ou que quelque chose change, puis 6 s, puis 15 s. */
+function rythme() { const t = Date.now() - store.vif; return t < 120000 ? 3000 : (t < 600000 ? 6000 : 15000); }
+function boucle() { store.timer = setTimeout(() => { if (!document.hidden) poll(); boucle(); }, rythme()); }
+
+export function start() {
   if (store.timer) return;
-  store.timer = setInterval(() => { if (!document.hidden) poll(); }, interval || 8000);
+  boucle();
+  ['pointerdown', 'keydown'].forEach((n) => document.addEventListener(n, () => { store.vif = Date.now(); }, { passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   window.addEventListener('focus', () => poll());
   window.addEventListener('online', () => poll());
