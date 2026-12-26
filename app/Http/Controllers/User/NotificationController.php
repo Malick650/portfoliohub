@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\User\Concerns\BuildsShell;
+use App\Support\Paiement\PaiementNotifs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -42,7 +43,11 @@ class NotificationController extends Controller
             ->get(['v.id', 'v.ip', 'v.user_agent', 'v.referer', DB::raw('COALESCE(v.visited_at, v.visite_date) AS visited_at'), 'v.device_type', 'v.navigateur', 'v.browser_version', 'v.os', 'v.os_version', 'v.phone_model', 'v.pays_nom', 'v.pays_code', 'v.ville', 'v.region', 'v.traffic_source', 'v.isp', 'v.langue_navigateur', 'c.slug as cv_slug', 'c.prenom', 'c.nom', 'c.titre_poste', 'c.photo_path'])
             ->map(fn ($r) => (array) $r)->all();
 
+        $paiementNotifs = PaiementNotifs::visibles($uid);
+        PaiementNotifs::marquerLues($uid);
+
         return response()->view('user.notifications', $shell + [
+            'paiementNotifs' => $paiementNotifs,
             'user_initials' => $shell['initials'], 'notifications' => $notifications,
             'recent_visits' => $visits, 'recent_cv_visits' => $cvVisits,
             'unreadIdsBeforeVisit' => $unreadIds, 'total_notif_tp' => $shell['nb_support_unread'],
@@ -56,11 +61,23 @@ class NotificationController extends Controller
 
     public function count(Request $request)
     {
-        $uid = $request->user()->id;
-        $n = DB::table('portfolio_notifications')->where(['user_id' => $uid, 'is_read' => 0])->count();
-        $s = DB::table('support_messages')->where(['user_id' => $uid, 'sender' => 'admin', 'is_read' => 0])->count();
+        // Bulle de support (toutes les 2 s) : seulement le nombre de réponses non lues, deux requêtes légères.
+        if ($request->boolean('support')) {
+            $uid = (int) $request->user()->id;
+            $n = \App\Support\Ui\NotifPrefs::lire($uid)['support']
+                ? DB::table('support_messages')->where(['user_id' => $uid, 'sender' => 'admin', 'is_read' => 0])->count() : 0;
 
-        return response()->json(['success' => true, 'count' => $n + $s, 'notif' => $n, 'support' => $s]);
+            return response()->json(['success' => true, 'support' => $n]);
+        }
+
+        return response()->json(\App\Support\Ui\NotifPrefs::etat($request->user()));
+    }
+
+    public function preference(Request $request)
+    {
+        $ok = \App\Support\Ui\NotifPrefs::changer((int) $request->user()->id, (string) $request->input('cle'), $request->boolean('actif'));
+
+        return response()->json(['success' => $ok], $ok ? 200 : 422);
     }
 
     public function markRead(Request $request)
@@ -68,9 +85,19 @@ class NotificationController extends Controller
         $uid = $request->user()->id;
         $id = (int) $request->json('id', 0);
         $q = DB::table('portfolio_notifications')->where('user_id', $uid);
+        if ($id <= 0) {
+            PaiementNotifs::marquerLues($uid);
+        }
         $id > 0 ? $q->where('id', $id)->update(['is_read' => 1]) : $q->where('is_read', 0)->update(['is_read' => 1]);
 
         return response()->json(['success' => true, 'message' => 'Notifications marquées comme lues']);
+    }
+
+    public function hidePayment(Request $request)
+    {
+        PaiementNotifs::masquer((int) $request->user()->id, (string) $request->input('id'));
+
+        return response()->json(['success' => true]);
     }
 
     public function clearHistory(Request $request)
@@ -81,6 +108,7 @@ class NotificationController extends Controller
 
         if ($type === 'notifs') {
             $deleted += DB::table('portfolio_notifications')->where('user_id', $uid)->delete();
+            $deleted += PaiementNotifs::vider($uid);
         }
         if (in_array($type, ['portfolio', 'all'], true)) {
             $deleted += DB::table('portfolio_visites as v')->join('portfolios as p', 'p.id', '=', 'v.portfolio_id')->where('p.user_id', $uid)->delete();

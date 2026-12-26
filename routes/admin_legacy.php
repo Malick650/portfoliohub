@@ -22,7 +22,7 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::match(['GET'], '/admin/portfolios', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_ocean_portfolio')->middleware('can.admin:portfolios');
     Route::match(['GET'], '/admin/ocean-portfolio', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_ocean_portfolio')->middleware('can.admin:portfolios');
     Route::match(['GET'], '/admin/notifications', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_notifications')->middleware('can.admin:dashboard');
-    Route::match(['GET'], '/api/admin/notifications/count', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_notifications_api_count')->middleware('can.admin:dashboard');
+    Route::match(['GET'], '/api/admin/notifications/count', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_notifications_api_count')->middleware('can.admin:dashboard')->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     Route::match(['POST'], '/api/admin/subscriptions/update-portfolio-price', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_update_portfolio_price')->middleware('can.admin:subscriptions');
     Route::match(['GET'], '/admin/payment-methods', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_payment_methods')->middleware('can.admin:payment-methods');
     Route::match(['GET'], '/api/admin/payment-methods', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_payment_methods_get')->middleware('can.admin:payment-methods');
@@ -42,7 +42,7 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::match(['POST'], '/api/admin/subscriptions/create', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_create')->middleware('can.admin:subscriptions');
     Route::match(['POST'], '/api/admin/subscriptions/update', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_update')->middleware('can.admin:subscriptions');
     Route::match(['POST'], '/api/admin/subscriptions/delete', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_delete')->middleware('can.admin:subscriptions');
-    Route::match(['GET'], '/admin/templates', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_templates_index')->middleware('can.admin:templates');
+    Route::match(['GET', 'POST'], '/admin/templates', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_templates_index')->middleware('can.admin:templates');
     Route::match(['POST'], '/api/admin/templates/create', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_templates_create')->middleware('can.admin:templates');
     Route::match(['POST'], '/api/admin/templates/update', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_templates_update')->middleware('can.admin:templates');
     Route::match(['POST'], '/api/admin/templates/delete', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_templates_delete')->middleware('can.admin:templates');
@@ -58,7 +58,7 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::match(['POST'], '/admin/support', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_support')->middleware('can.admin:support');
     // AJOUT MANUEL (hors table générée) : pièces jointes de la conversation Support — voir App\Support\Chat\SupportAttachments.
     Route::get('/admin/support/fichier/{id}/{index}', [\App\Http\Controllers\Admin\SupportFileController::class, 'show'])->where(['id' => '[0-9]+', 'index' => '[0-9]+'])->middleware('can.admin:support')->name('admin.support.file');
-    Route::match(['GET'], '/api/admin/support/messages', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_support_messages')->middleware('can.admin:support');
+    Route::match(['GET'], '/api/admin/support/messages', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_support_messages')->middleware('can.admin:support')->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     // Page « API » : clés OpenRouter, SerpApi, état des clés de paiement (super-admin)
     Route::match(['GET', 'POST'], '/admin/api', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_api')->middleware(['can.admin:settings', 'throttle:30,1']);
     Route::match(['GET'], '/admin/settings', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_settings')->middleware('can.admin:settings');

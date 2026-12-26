@@ -1085,35 +1085,13 @@ class JobSearchEngine
 
     /** Vrai pendant les passages légers de « Tout » (stages et bourses ajoutés à une recherche d'emploi). */
     private static bool $leger = false;
-    /** Appel SerpApi avec la première clé utilisable ; clé refusée ou épuisée → suivante. @return array{0:?array,1:string} */
+    /**
+     * Ancien appel direct à SerpApi : FERMÉ (23/12/2026). Il ne comptait pas les appels des comptes.
+     * Le seul point d'appel est SerpApiClient (limites du plan et de la page « API »). @return array{0:?array,1:string}
+     */
     private static function serp(array $params): array
     {
-        $msg = 'Aucune clé SerpApi active : ajoutez-en une dans Administration › API.';
-        foreach (self::usableKeys('serpapi') as [, $key]) {
-            try {
-                $r = Http::timeout(25)->get('https://serpapi.com/search.json', $params + ['api_key' => $key]);
-            } catch (\Throwable) {
-                self::count('serpapi', true);
-                $msg = 'SerpApi injoignable.';
-                continue;
-            }
-            self::count('serpapi', ! $r->ok());
-            $err = (string) ($r->json('error') ?? '');
-            if ($r->ok() && $err === '') {
-                return [(array) $r->json(), ''];
-            }
-            // « Google n'a rien trouvé » arrive en HTTP 200 avec un champ error : ce n'est PAS une clé refusée.
-            // Avant le 13/12/2026, ce cas arrêtait toute la collecte (et la recherche sur les sites du pays n'était jamais lancée).
-            if ($r->ok() && preg_match('/hasn.t returned any results|no results/i', $err)) {
-                return [[], 'Aucun résultat Google pour cette requête.'];
-            }
-            $msg = 'SerpApi : ' . mb_substr($err !== '' ? $err : 'erreur', 0, 160) . ' (' . $r->status() . ').';
-            if ($r->status() === 400) {
-                break;   // requête refusée (ex. jeton expiré) : inutile d'user une autre clé
-            }
-        }
-
-        return [null, $msg];
+        return [null, 'SerpApi : ancien moteur désactivé, la recherche en direct passe par le détecteur.'];
     }
 
     /**

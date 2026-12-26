@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use App\Support\Paiement\PaiementNotifs;
+use App\Support\Ui\NotifPrefs;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+
+/** Notifications « Web Push » sans bibliothèque : signal signé (VAPID), le texte est lu ensuite par sw.js. */
+class PushService
+{
+    private const HOTES = '#(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$#';
+
+    private static function lire(string $k): array
+    {
+        return (array) json_decode((string) DB::table('settings')->where('setting_key', $k)->value('setting_value'), true);
+    }
+
+    private static function ecrire(string $k, array $v): void
+    {
+        DB::table('settings')->updateOrInsert(['setting_key' => $k], ['setting_value' => json_encode($v)]);
+    }
+
+    private static function b64(string $s): string
+    {
+        return rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
+    }
+
+    /** Paire de clés créée au premier usage (clé privée chiffrée avec APP_KEY). */
+    public static function cles(): array
+    {
+        $v = self::lire('push_vapid');
+        if (empty($v['pub'])) {
+            $k = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+            openssl_pkey_export($k, $pem);
+            $ec = openssl_pkey_get_details($k)['ec'];
+            $pub = "\x04" . str_pad($ec['x'], 32, "\0", STR_PAD_LEFT) . str_pad($ec['y'], 32, "\0", STR_PAD_LEFT);
+            $v = ['pub' => self::b64($pub), 'prive' => Crypt::encryptString($pem)];
+            self::ecrire('push_vapid', $v);
+        }
+
+        return $v;
+    }
+
+    private static function contact(): string
+    {
+        $url = (string) config('app.url');
+
+        return str_starts_with($url, 'https://') && ! str_contains($url, 'localhost') ? $url : 'mailto:' . config('mail.from.address');
+    }
+
+    private static function envoyer(string $url): int
+    {
+        $v = self::cles();
+        $p = parse_url($url);
+        $jwt = self::b64(json_encode(['typ' => 'JWT', 'alg' => 'ES256'])) . '.' . self::b64(json_encode(['aud' => 'https://' . $p['host'], 'exp' => time() + 3600, 'sub' => self::contact()]));
+        openssl_sign($jwt, $der, Crypt::decryptString($v['prive']), OPENSSL_ALGO_SHA256);
+        // Signature DER → r||s (64 octets)
+        $i = 3;
+        $sig = '';
+        for ($n = 0; $n < 2; $n++) {
+            $len = ord($der[$i]);
+            $sig .= str_pad(ltrim(substr($der, $i + 1, $len), "\0"), 32, "\0", STR_PAD_LEFT);
+            $i += $len + 2;
+        }
+        $c = curl_init($url);
+        curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5,
+            CURLOPT_HTTPHEADER => ['Authorization: vapid t=' . $jwt . '.' . self::b64($sig) . ', k=' . $v['pub'], 'TTL: 86400', 'Urgency: high', 'Content-Length: 0']]);
+        curl_exec($c);
+        $code = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        curl_close($c);
+        if ($code < 200 || $code >= 300) {
+            Log::warning('Push refusé', ['service' => $p['host'], 'code' => $code]);
+        }
+
+        return $code;
+    }
+
+    /** Montant et nom réservés aux administrateurs qui ont accès au tableau de bord. */
+    private static function texteAdmin(User $u): string
+    {
+        $droits = DB::table('admin_permissions')->where('admin_id', $u->id)->pluck('permission')->all();
+
+        return (! $droits || in_array('dashboard', $droits, true)) && ($t = PaiementNotifs::dernierAdmin()['texte']) !== ''
+            ? $t : 'Vous avez reçu un nouveau paiement.';
+    }
+
+    private static function etat(User $u): array
+    {
+        if ($u->isAdmin()) {
+            return ['ev' => ['support' => (int) DB::table('support_messages')->where('sender', 'user')->max('id'),
+                'paiements' => (int) DB::table('admin_payment_notifications')->max('id')], 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
+        }
+        $e = NotifPrefs::etat($u);
+        $p = $e['prefs'];
+        $types = array_keys(array_filter(['like' => $p['likes'], 'visit' => $p['visites_portfolio'], 'cv_visit' => $p['visites_cv']]));
+        $e['ev']['activite'] = (int) DB::table('portfolio_notifications')->where('user_id', $u->id)->whereIn('type', $types)->max('id');
+        if ($p['support']) {
+            $e['ev']['support'] = (int) DB::table('support_messages')->where(['user_id' => $u->id, 'sender' => 'admin'])->max('id');
+        }
+
+        return $e;
+    }
+
+    private static function pousser(int $uid, array $d, array $message): void
+    {
+        $d['message'] = $message;
+        self::ecrire('push_abo_' . $uid, $d);
+        foreach ($d['appareils'] as $i => $url) {
+            if (in_array(self::envoyer($url), [404, 410], true)) {
+                unset($d['appareils'][$i]);
+                self::ecrire('push_abo_' . $uid, $d);
+            }
+        }
+    }
+
+    public static function abonner(User $u, string $url): bool
+    {
+        $p = parse_url($url);
+        if (($p['scheme'] ?? '') !== 'https' || isset($p['port']) || ! preg_match(self::HOTES, $p['host'] ?? '') || strlen($url) > 1000) {
+            return false;
+        }
+        // Un appareil n'appartient qu'au dernier compte qui l'a activé. Le compte courant est exclu : s'y retirer faisait passer
+        // l'appareil pour « nouveau » à chaque page (confirmation en boucle).
+        $connu = false;
+        foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
+            $d = self::lire($k);
+            if (in_array($url, $d['appareils'] ?? [], true)) {
+                $connu = true;
+                if ($k === 'push_abo_' . $u->id) {
+                    continue;
+                }
+                $d['appareils'] = array_values(array_diff($d['appareils'], [$url]));
+                self::ecrire($k, $d);
+            }
+        }
+        $d = self::lire('push_abo_' . $u->id);
+        $d['appareils'] = array_slice(array_values(array_unique(array_merge($d['appareils'] ?? [], [$url]))), -5);
+        $d['repere'] ??= self::etat($u)['ev'];
+        $d['rappel'] ??= time();
+        // Confirmation une seule fois par appareil, envoyée à lui seul (pas aux autres appareils du compte).
+        if (! $connu) {
+            $d['message'] = ['texte' => 'Les notifications sont activées sur cet appareil.', 'url' => '/'];
+        }
+        self::ecrire('push_abo_' . $u->id, $d);
+        if (! $connu) {
+            self::envoyer($url);
+        }
+
+        return true;
+    }
+
+    /** L'adresse de l'appareil, connue de lui seul, sert de clé : pas besoin de session ouverte. */
+    public static function message(string $appareil): array
+    {
+        foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
+            $d = self::lire($k);
+            if ($appareil !== '' && in_array($appareil, $d['appareils'] ?? [], true)) {
+                return $d['message'] ?? [];
+            }
+        }
+
+        return [];
+    }
+
+    public static function balayer(): void
+    {
+        $verrou = Cache::lock('push-verrou', 300);
+        if (! $verrou->get()) {
+            return;
+        }
+        try {
+            self::parcourir();
+        } finally {
+            $verrou->release();
+        }
+    }
+
+    private static function parcourir(): void
+    {
+        foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
+            $d = self::lire($k);
+            $u = User::find((int) substr($k, 9));
+            if (! $u || empty($d['appareils'])) {
+                continue;
+            }
+            $e = self::etat($u);
+            if (($e['prefs']['push'] ?? true) === false) {
+                continue;
+            }
+            $admin = $u->isAdmin();
+            $textes = [
+                'support' => [$admin ? 'Nouveau message au support.' : 'Le support vous a répondu.', $admin ? '/admin/support' : '/utilisateur/support'],
+                'paiements' => $admin
+                    ? [self::texteAdmin($u), '/admin/notifications']
+                    : [$e['paiement']['texte'] ?? '', $e['paiement']['url'] ?? '/utilisateur/notifications'],
+                'activite' => ['Nouvelle visite ou nouveau « j’aime ».', '/utilisateur/notifications'],
+                'offres' => ['De nouvelles offres d’emploi sont disponibles.', '/utilisateur/offres-emploi'],
+                'annonces' => ['Nouvelle annonce de PortfolioHub.', '/utilisateur/notifications'],
+            ];
+            $message = null;
+            foreach ($e['ev'] as $t => $n) {
+                if ($n > ($d['repere'][$t] ?? $n)) {
+                    $message = ['texte' => trim(($message['texte'] ?? '') . ' ' . $textes[$t][0]), 'url' => $message['url'] ?? $textes[$t][1]];
+                }
+            }
+            // Rappel : au plus une fois tous les 3 jours.
+            if (! $message && $e['rappels'] && time() - ($d['rappel'] ?? 0) > 259200) {
+                $message = ['texte' => $e['rappels'][0], 'url' => '/utilisateur/dashboard'];
+                $d['rappel'] = time();
+            }
+            $d['repere'] = $e['ev'];
+            $message ? self::pousser($u->id, $d, $message) : self::ecrire($k, $d);
+        }
+    }
+}

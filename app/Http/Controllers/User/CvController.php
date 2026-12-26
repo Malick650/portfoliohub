@@ -23,7 +23,7 @@ class CvController extends Controller
         $cvId = $id ?? (int) $request->query('cv_id', 0);
 
         $list = DB::table('cv')->where('user_id', $user->id)->orderByDesc('updated_at')
-            ->get(['id', 'slug', 'doc_name', 'prenom', 'nom', 'titre_poste', 'est_publie', 'photo_path', 'updated_at', 'created_at', 'nb_modifications'])
+            ->get(['id', 'slug', 'doc_name', 'prenom', 'nom', 'titre_poste', 'est_publie', 'photo_path', 'updated_at', 'created_at', 'nb_modifications', 'template_id'])
             ->map(fn ($r) => (array) $r)->all();
 
         $shared = DB::table('collaborateurs as col')->join('cv as c', 'c.id', '=', 'col.item_id')->join('users as u', 'u.id', '=', 'col.owner_id')

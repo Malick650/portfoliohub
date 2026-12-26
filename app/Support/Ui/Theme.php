@@ -26,6 +26,17 @@ final class Theme
         $v = (int) @filemtime(public_path('css/ph-theme.css'));
 
         return '<link rel="stylesheet" href="'.$base.'/css/ph-theme.css?v='.$v.'">'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-chat.css?v='.(int) @filemtime(public_path('css/ph-chat.css')).'">'
+            .'<script src="'.$base.'/js/ph-chat.js?v='.(int) @filemtime(public_path('js/ph-chat.js')).'"></script>'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-cards.css?v='.(int) @filemtime(public_path('css/ph-cards.css')).'">'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-filtres.css?v='.(int) @filemtime(public_path('css/ph-filtres.css')).'">'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-onglets.css?v='.(int) @filemtime(public_path('css/ph-onglets.css')).'">'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-mobile.css?v='.(int) @filemtime(public_path('css/ph-mobile.css')).'">'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-polices.css?v='.(int) @filemtime(public_path('css/ph-polices.css')).'">'
+            .'<script src="'.$base.'/js/ph-cartes.js?v='.(int) @filemtime(public_path('js/ph-cartes.js')).'"></script>'
+            .'<script defer src="'.$base.'/js/ph-filtres.js?v='.(int) @filemtime(public_path('js/ph-filtres.js')).'"></script>'
+            .'<link rel="stylesheet" href="'.$base.'/css/ph-flyout.css?v='.(int) @filemtime(public_path('css/ph-flyout.css')).'">'
+            .'<script src="'.$base.'/js/ph-flyout.js?v='.(int) @filemtime(public_path('js/ph-flyout.js')).'"></script>'
             .'<script>(function(){var d=document.documentElement,m=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;'
             .'function pref(){var c=document.cookie.match(/(?:^|; )ph_theme=(light|dark|system)/);return c?c[1]:"system";}'
             .'function apply(){var p=pref();d.setAttribute("data-theme",p==="dark"||(p==="system"&&m&&m.matches)?"dark":"light");d.setAttribute("data-theme-pref",p);}'
@@ -36,7 +47,7 @@ final class Theme
     }
 
     /** Sélecteur Système / Clair / Sombre (pages Paramètres). Annonce le changement par la notification de la page (showToast). */
-    public static function picker(): string
+    public static function picker(bool $icons = true): string
     {
         $ic = [
             'system' => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -47,7 +58,7 @@ final class Theme
         $html = '<div class="ph-theme-pick" role="radiogroup" aria-label="Thème">';
         foreach ($opts as $k => [$label, $sub]) {
             $html .= '<button type="button" class="ph-theme-opt" role="radio" aria-checked="false" data-theme-opt="'.$k.'">'
-                .'<svg viewBox="0 0 24 24" aria-hidden="true">'.$ic[$k].'</svg><span><b>'.$label.'</b><small>'.$sub.'</small></span></button>';
+                .($icons ? '<svg viewBox="0 0 24 24" aria-hidden="true">'.$ic[$k].'</svg>' : '').'<span><b>'.$label.'</b><small>'.$sub.'</small></span></button>';
         }
         $html .= '</div>';
 

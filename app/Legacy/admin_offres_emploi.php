@@ -72,41 +72,11 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <title>Offres d'emploi &mdash; <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
 <?php adminCSS(); ?>
 <style>
-/* sous-onglets du détecteur (§ 14.1) */
-.det-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-/* Onglet Détecteur (19/12/2026) : marges intérieures, champs alignés, valeurs en français, boutons compacts */
-#detBody .card{padding-bottom:6px}
-#detBody .card > :not(.card-header):not(.det-body){margin-left:20px;margin-right:20px}
-#detBody .card > .stats-row{margin-top:16px}
-#detBody .card > .card-sub:last-child{margin-bottom:14px}
-.det-body{padding:14px 20px 10px}
-.det-liens{margin:0 0 12px}.det-liens a{text-decoration:none}
-.det-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:0 0 14px}
-.det-ajout{padding:14px;border:1px dashed var(--border);border-radius:10px}
-.det-champ{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1 1 140px;max-width:220px}
-.det-champ--large{flex:2 1 240px;max-width:420px}
-.det-champ span{font-size:12px;font-weight:600;color:var(--text-2)}
-.det-form input,.det-form select,.det-table input,.wa-secret input{height:36px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;width:100%;box-sizing:border-box}
-.det-form input:focus,.det-form select:focus,.det-table input:focus,.wa-secret input:focus{outline:none;border-color:var(--accent)}
-.det-ok{height:36px}
-.det-inline{display:flex;gap:6px;align-items:center}.det-inline input{width:auto;min-width:0;flex:1 1 90px;max-width:140px}
-.det-act{white-space:nowrap;text-align:right;position:sticky;right:0;background:var(--surface);box-shadow:-8px 0 8px -8px rgba(0,0,0,.25)}.det-act:empty{box-shadow:none}.det-act .btn-ghost,.det-inline .btn-ghost{padding:5px 10px;font-size:12px}.det-act > * + *{margin-left:6px}.det-act .det-inline{display:inline-flex}
-.wa-etat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;margin:0 0 10px}.wa-etat span{color:var(--text-2);font-size:13px}.wa-etat .btn-ghost{margin-left:auto}
-.wa-pastille{width:10px;height:10px;border-radius:50%;background:#9ca3af;display:inline-block}.wa-pastille.ok{background:#16a34a}.wa-pastille.ko{background:#dc2626}
-.wa-erreur{color:#dc2626;font-size:13px;margin:0 0 10px}.wa-qr{display:flex;gap:16px;align-items:center;margin:0 0 14px}.wa-qr img{background:#fff;padding:8px;border-radius:8px}
-.wa-titre{font-size:13px;font-weight:600;color:var(--text);margin:18px 0 8px}
-.wa-choix{display:flex;flex-wrap:wrap;gap:10px}.wa-opt{display:flex;gap:10px;align-items:flex-start;flex:1 1 240px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
-.wa-opt:has(input:checked){border-color:var(--accent);background:rgba(23,61,255,.06)}.wa-opt input{margin-top:3px;accent-color:var(--accent)}.wa-opt span{display:flex;flex-direction:column;gap:2px;font-size:13px}.wa-opt small{color:var(--text-3);font-size:12px}
-.wa-secrets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.wa-secret label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin:0 0 4px}
-.wa-secret em{font-style:normal;font-weight:500;color:var(--text-3);margin-left:4px}.wa-secret em.ok{color:#16a34a}.wa-secret .det-inline input{max-width:none;flex:1}
-.wa-liste{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:8px}.wa-ligne{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:13px;border-top:1px solid var(--border)}.wa-ligne:first-child{border-top:0}.wa-ligne > span:first-child{flex:1;min-width:0}
-.wa-etat-txt{color:var(--text-3);font-size:12px}.wa-ligne .btn-ghost{padding:5px 10px;font-size:12px}
-.det-reg{font-weight:600;color:var(--text)}.det-reg-aide{font-size:12px;color:var(--text-3);margin-top:2px;white-space:normal;max-width:420px}.det-reg-aide code{font-size:11px;opacity:.75}
-@media (max-width:760px){.det-champ,.det-champ--large{max-width:none;flex:1 1 100%}.det-body{padding:12px 14px}}
-.det-table-wrap{overflow-x:auto;margin-top:8px}
-.det-table{width:100%;border-collapse:collapse;font-size:13px}
-.det-table th,.det-table td{text-align:left;padding:9px 8px;border-top:1px solid var(--border);vertical-align:middle}
-.det-table th{font-weight:600;color:var(--text-2);white-space:nowrap}
+@media (min-width:861px){
+}
+@media (max-width:860px){
+}
+
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card-title{font-family:var(--font-display);font-size:16px;font-style:italic;color:var(--text)}
@@ -131,8 +101,10 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 .job-row.off{opacity:.62}
 /* cartes identiques à la page des offres des utilisateurs (19/12/2026, D-048) */
 #pane-offres>.card{overflow:visible}
-@supports (overflow:clip){body,.main,.content{overflow:visible;overflow-x:clip}}   /* « hidden » empêche position:sticky */
-.ao-bar{position:sticky;top:var(--ao-top,68px);z-index:30;margin:-18px -20px 16px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);border-radius:0}
+/* Onglets fixés sous la barre du haut, comme sur la page API. « clip » (et non « hidden ») : sinon « sticky » ne marche pas. */
+html body .main,html body .main .content{overflow:visible!important;overflow-x:clip!important}
+html body .content>.tabs{position:sticky;top:var(--topbar-h);z-index:90;margin:0 0 8px!important;padding:10px 0;background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
+.ao-bar{position:sticky;top:calc(var(--topbar-h,68px) + var(--ao-tabs-h,41px));z-index:30;margin:-18px -20px 16px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);border-radius:0}
 .ao-bar select{min-width:150px}
 .ao-card{gap:16px;padding:18px 20px;border-radius:10px}
 .ao-logo{flex:0 0 46px;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:1.2rem}
@@ -199,7 +171,124 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
   .job-actions{justify-content:flex-start}
   .fm-overlay{padding:0}.fm-box{border-radius:0;min-height:100vh}
 }
+
+/* ═══ Responsive complet (21/12/2026) : tous les formats d'écran, sans débordement horizontal ═══ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%}
+.main,.content,.tab-pane,.card,.card-body,#offList,#detBody,.job-row,.job-main,.toolbar>*{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+.job-title,.ao-emp,.ao-lieu,.job-meta>*,.det-reg-aide,.wa-ligne>span,.card-sub,.card-title{overflow-wrap:anywhere}
+.ao-dr{max-width:100vw}.fm-box{max-width:min(720px,100%)}
+.ao-dr-f .btn-main,.ao-dr-f .btn-ghost{max-width:100%}
+/* tablette et en dessous : la page occupe 100 % de la largeur */
+@media (max-width:1024px){
+  .main{width:100%;max-width:100%;margin-left:0}
+  .content{width:100%}
+}
+/* téléphone / petite tablette */
+@media (max-width:760px){
+  .content{padding:10px}
+  #pane-offres>.card,#detBody .card,#pane-sources>.card{border-radius:12px;margin-bottom:14px}
+  .card-header{padding:12px 14px}
+  .card-body{padding:12px}
+  .ao-bar{margin:-12px -12px 12px;padding:10px 12px;gap:8px}
+  .ao-bar input[type=text],.toolbar input[type=text]{min-width:0}
+  .ao-bar select{flex:1 1 calc(50% - 4px);min-width:0;width:auto}
+  .tabs{gap:6px}.tab-btn{flex:1 1 auto;padding:10px 12px;text-align:center}
+  /* carte d'offre : logo + titre en haut, tout le reste sur TOUTE la largeur */
+  .job-row.ao-card{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:start;padding:12px}
+  .ao-card .job-main{display:contents}
+  .ao-card .ao-logo{grid-column:1;grid-row:1 / span 2}
+  .ao-card .job-title,.ao-card .ao-emp{grid-column:2;min-width:0}
+  .ao-card .ao-desc,.ao-card .job-meta,.ao-card .job-actions{grid-column:1 / -1;min-width:0}
+  .ao-card .job-actions.ao-acts{margin-top:10px}
+  .ao-card .job-actions .btn-ghost{flex:1 1 calc(50% - 4px);justify-content:center}
+  .job-row:not(.ao-card){flex-direction:column;align-items:stretch}
+  .job-row:not(.ao-card) .job-actions{justify-content:flex-start}
+  .stats-row{gap:10px}
+  .ao-dr{width:100%}.ao-dr-head{padding-left:14px}.ao-dr-b{padding:16px}.ao-dr-f{padding:10px 14px}
+  .ao-dr-f .btn-main,.ao-dr-f .btn-ghost{flex:1 1 calc(50% - 4px);justify-content:center}.ao-dr-f .sp{display:none}
+  .fm-head{padding:14px 16px}.fm-body{padding:16px}.fm-foot{padding:12px 16px 18px;flex-wrap:wrap}.fm-foot>*{flex:1 1 auto;justify-content:center}
+}
+/* très petits écrans (≤ 400 px) */
+@media (max-width:400px){
+  .stats-row,.stats-grid{grid-template-columns:minmax(0,1fr)!important}
+  .ao-bar select{flex:1 1 100%}
+  .ao-card .job-actions .btn-ghost{flex:1 1 100%}
+  .ao-dr-f .btn-main,.ao-dr-f .btn-ghost{flex:1 1 100%}
+  .card-title{font-size:15px}
+}
+/* grands écrans : tout l'espace disponible est utilisé */
+/* ═══ Affichage adaptatif (22/12/2026) : comme la page des offres des utilisateurs ═══ */
+html body .content .ao-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html body .content .ao-bar :is(input,select,.btn-main){height:38px;min-height:38px;margin:0;border-radius:8px;font-size:14px;box-sizing:border-box}
+html body .content .ao-bar .btn-main{justify-content:center;white-space:nowrap}
+@media (max-width:860px){
+}
+@media (max-width:760px){
+  html body .content [data-live="admStats"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  html body .content [data-live="admStats"]>*{min-width:0;margin:0;padding:10px 12px}
+  html body .content .tabs{flex-wrap:nowrap}
+  html body .content .tabs .tab-btn{flex:1 1 0;min-width:0}
+  #pane-offres .card-header .card-sub{display:none}
+  /* barre : recherche sur toute la largeur, puis statut, pays et « Ajouter » sur une ligne */
+  html body .content #pane-offres .card-body{padding:12px}
+  html body .content .ao-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;margin:-12px -12px 12px;padding:10px 12px}
+  html body .content .ao-bar input[type=text]{grid-column:1/-1;width:100%;min-width:0}
+  html body .content .ao-bar select{width:100%;min-width:0;padding:0 8px;font-size:13px;text-overflow:ellipsis}
+  html body .content .ao-bar .btn-main{width:auto;padding:0 12px;font-size:13px}
+  .ao-add-suite{display:none}
+  /* boutons des annonces : deux par ligne, sur toute la largeur de la carte */
+  html body .content .ao-card .ao-acts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+  html body .content .ao-card .ao-acts>*{width:100%;min-width:0;min-height:36px;margin:0;justify-content:center;box-sizing:border-box}
+  html body .ao-dr-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px}
+  html body .ao-dr-f>*{width:100%;min-width:0;margin:0;justify-content:center;box-sizing:border-box}
+  html body .ao-dr-f .sp{display:none}
+  /* formulaire « Ajouter / Modifier » : une colonne, titre et boutons toujours visibles */
+  .fm-overlay{padding:0}
+  .fm-box{border-radius:0;min-height:100dvh;margin:0;display:flex;flex-direction:column}
+  .fm-box .fm-head{position:sticky;top:0;z-index:2;background:var(--bg-card);padding:12px 16px}
+  .fm-box .fm-body{flex:1;padding:16px}
+  .fm-box .form-grid{grid-template-columns:minmax(0,1fr)}
+  .fm-box .fm-foot{position:sticky;bottom:0;z-index:2;background:var(--bg-card);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fm-box .fm-foot>*{justify-content:center;margin:0;min-height:40px}
+  html body .fm-box input:not([type=checkbox]),html body .fm-box select,html body .fm-box textarea{font-size:16px}
+}
+@media (max-width:400px){
+  html body .content .ao-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html body .content .ao-bar .btn-main{grid-column:1/-1;width:100%}
+}
+/* tableau qui ne tient pas dans la page (téléphone, ou beaucoup de colonnes) : une carte par ligne */
+/* ordinateur / tablette : boutons de ligne empilés, la colonne d'actions ne cache plus les autres colonnes */
+@media (min-width:761px){
+}
+@media (min-width:761px){
+}
+/* ═══ Boutons des offres (23/12/2026) ═══ */
+.ao-ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* carte : Voir, Modifier, Masquer groupés à gauche, Supprimer seul à droite */
+#offList .ao-card .ao-acts{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+#offList .ao-card .ao-acts>*{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:36px;margin:0;padding:0 14px;border-radius:8px;font-size:12.5px;box-sizing:border-box;white-space:nowrap}
+#offList .ao-card .ao-acts>.danger{margin-left:auto;background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+/* fenêtre d'une offre : Modifier et Supprimer tout en bas, aux deux côtés opposés */
+#aoDrF:empty{display:none!important}
+#aoDrP{justify-content:space-between;border-bottom:0;border-top:1px solid var(--border);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#aoDrP>*{min-width:130px;min-height:42px;justify-content:center}
+#aoDrP>[data-ao-act=delete]{margin-left:auto;background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+@media (max-width:760px){
+  /* Voir, Modifier, Masquer sur la même ligne ; Supprimer en dessous */
+  #offList .ao-card .ao-acts{gap:6px}
+  #offList .ao-card .ao-acts>*{flex:1 1 0;min-width:0;padding:0 6px;gap:4px;font-size:12px}
+  #offList .ao-card .ao-acts>.danger{flex:1 0 100%;margin-left:0}
+  #aoDrF,#aoDrP{display:flex!important;gap:8px}
+  #aoDrF>*{flex:1 1 0;min-width:0;justify-content:center}
+  #aoDrP>*{flex:0 1 46%;min-width:0;width:auto}
+}
+/* Barre fixe : fond opaque sur toute la largeur. */
+html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
 </style>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/admin-detecteur.css?v=<?= (int) @filemtime(public_path('css/admin-detecteur.css')) ?>">
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-detecteur.css?v=<?= (int) @filemtime(public_path('css/ph-detecteur.css')) ?>">
 </head>
 <body>
 <?php adminSidebar($activePage, $navItems ?? [], $adminInitials, $adminAvatar, $adminName, $adminEmail, $adminId, $totalNotifs); ?>
@@ -212,26 +301,23 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
 <?php endif; ?>
 
 <div class="stats-row" data-live="admStats">
-    <div class="stat-mini"><div class="stat-mini-icon green"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['actives'] ?></div><div style="font-size:12px;color:var(--text-3)">Offres actives</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon orange"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['masquees'] + $stats['expirees'] ?></div><div style="font-size:12px;color:var(--text-3)">Masquées / expirées</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= count($ojPaysPresents) ?></div><div style="font-size:12px;color:var(--text-3)">Pays couverts</div></div></div>
-    <div class="stat-mini"><div class="stat-mini-icon blue"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div style="font-size:1.35rem;font-weight:600"><?= $stats['clics'] ?></div><div style="font-size:12px;color:var(--text-3)">Clics « Postuler » · <?= $stats['enregistrees'] ?> enreg.</div></div></div>
+    <div class="stat-mini ph-kpi ph-ok"><div><div class="stat-mini-val ph-v"><?= $stats['actives'] ?></div><div class="stat-mini-lbl ph-l">Offres actives</div></div></div>
+    <div class="stat-mini ph-kpi ph-ok"><div><div class="stat-mini-val ph-v"><?= $stats['masquees'] + $stats['expirees'] ?></div><div class="stat-mini-lbl ph-l">Masquées / expirées</div></div></div>
+    <div class="stat-mini ph-kpi ph-ok"><div><div class="stat-mini-val ph-v"><?= count($ojPaysPresents) ?></div><div class="stat-mini-lbl ph-l">Pays couverts</div></div></div>
+    <div class="stat-mini ph-kpi ph-ok"><div><div class="stat-mini-val ph-v"><?= $stats['clics'] ?></div><div class="stat-mini-lbl ph-l">Clics « Postuler » · <?= $stats['enregistrees'] ?> enreg.</div></div></div>
 </div>
 
 <div class="tabs">
-    <button type="button" class="tab-btn active" id="tabBtn-offres" onclick="switchTab('offres')">Offres (<span data-live="cntOffers"><?= count($offers) ?></span>)</button>
+    <button type="button" class="tab-btn active" id="tabBtn-offres" onclick="switchTab('offres')">Offres</button>
     <button type="button" class="tab-btn" id="tabBtn-detecteur" onclick="switchTab('detecteur')">Détecteur</button>
 </div>
 
 <!-- ═════════ DÉTECTEUR (lot 6 : tableau de bord, à vérifier, WhatsApp) ═════════ -->
-<div class="tab-pane" id="pane-detecteur"><div id="detBody"><div class="card"><div class="card-sub">Chargement…</div></div></div></div>
+<div class="tab-pane" id="pane-detecteur"><div id="detBody"></div></div>
 
 <!-- ═════════ OFFRES ═════════ -->
 <div class="tab-pane active" id="pane-offres">
 <div class="card">
-    <div class="card-header">
-        <div><div class="card-title">Offres d'emploi</div><div class="card-sub">Toutes les offres publiées sur la plateforme, comme les voient les utilisateurs</div></div>
-    </div>
     <div class="card-body">
         <div class="toolbar ao-bar">
             <input type="text" id="offSearch" placeholder="Rechercher un titre, un employeur, une ville…" oninput="filterOffers()">
@@ -245,7 +331,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
                 <option value="">Tous les pays</option>
                 <?php foreach ($ojPaysPresents as $pc => $pn): ?><option value="<?= htmlspecialchars($pc) ?>"><?= htmlspecialchars(\App\Services\Opportunites\Noyau\Pays::nom($pc)) ?> (<?= (int) $pn ?>)</option><?php endforeach; ?>
             </select>
-            <button type="button" class="btn-main" onclick="openOffer(0)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une offre</button>
+            <button type="button" class="btn-main" onclick="openOffer(0)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Ajouter<span class="ao-add-suite"> une offre</span></span></button>
         </div>
         <div id="offList" data-live="offList">
         <?php if (!$offers): ?>
@@ -288,12 +374,12 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
                     <?php if ($aoDate): ?><span class="ao-date"><?= htmlspecialchars(date('d/m/Y', strtotime((string) $aoDate))) ?></span><?php endif; ?>
                 </div>
                 <div class="job-actions ao-acts">   <!-- D-052 : boutons juste sous l'annonce -->
-                    <?php if (!empty($o['lien_source'])): ?><a class="btn-ghost" href="<?= htmlspecialchars($o['lien_source']) ?>" target="_blank" rel="noopener noreferrer nofollow">Voir</a><?php endif; ?>
-                    <button type="button" class="btn-ghost" onclick="openOffer(<?= (int)$o['id'] ?>)">Modifier</button>
+                    <?php if (!empty($o['lien_source'])): ?><a class="btn-ghost" href="<?= htmlspecialchars($o['lien_source']) ?>" target="_blank" rel="noopener noreferrer nofollow"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir</a><?php endif; ?>
+                    <button type="button" class="btn-ghost" onclick="openOffer(<?= (int)$o['id'] ?>)"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Modifier</button>
                     <?php if ($st !== 'expire'): ?>
-                    <button type="button" class="btn-ghost" onclick="toggleOfferStatus(<?= (int)$o['id'] ?>,'<?= $st === 'actif' ? 'masque' : 'actif' ?>')"><?= $st === 'actif' ? 'Masquer' : 'Afficher' ?></button>
+                    <button type="button" class="btn-ghost" onclick="toggleOfferStatus(<?= (int)$o['id'] ?>,'<?= $st === 'actif' ? 'masque' : 'actif' ?>')"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><?php if ($st === 'actif'): ?><path d="M4 4l16 16"/><?php endif; ?></svg><?= $st === 'actif' ? 'Masquer' : 'Afficher' ?></button>
                     <?php endif; ?>
-                    <button type="button" class="btn-ghost danger" onclick="deleteOffer(<?= (int)$o['id'] ?>)">Supprimer</button>
+                    <button type="button" class="btn-ghost danger" onclick="deleteOffer(<?= (int)$o['id'] ?>)"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Supprimer</button>
                 </div>
             </div>
         </article>
@@ -361,6 +447,7 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
         <div class="ao-dr-head"><span id="aoDrT"></span><button type="button" class="ao-dr-x" data-ao-close aria-label="Fermer">&times;</button></div>
         <div class="ao-dr-f" id="aoDrF"></div>   <!-- D-052 : actions en haut de la fenêtre, visibles sans défiler -->
         <div class="ao-dr-b" id="aoDrB"></div>
+        <div class="ao-dr-f" id="aoDrP"></div>
     </aside>
 </div>
 <script>
@@ -401,9 +488,9 @@ $sourcesJson = json_encode($sourcesJs, $J); if (!is_string($sourcesJson) || $sou
       + '<dl class="ao-facts">' + rows.join('') + '</dl><h3 class="ao-dr-sub">Description</h3>'
       + '<div class="ao-desc-full" id="aoDesc">' + desc(v.description || o.description || 'Pas de description enregistrée.') + '</div>';
     F.innerHTML = (v.lien ? '<a class="btn-main" href="' + esc(v.lien) + '" target="_blank" rel="noopener noreferrer nofollow">Voir l’offre</a>' : '')
-      + '<button type="button" class="btn-ghost" data-ao-act="edit">Modifier</button>'
-      + (o.etat !== 'expire' ? '<button type="button" class="btn-ghost" data-ao-act="toggle">' + (o.etat === 'actif' ? 'Masquer' : 'Afficher') + '</button>' : '')
-      + '<span class="sp"></span><button type="button" class="btn-ghost danger" data-ao-act="delete">Supprimer</button>';
+      + (o.etat !== 'expire' ? '<button type="button" class="btn-ghost" data-ao-act="toggle">' + (o.etat === 'actif' ? 'Masquer' : 'Afficher') + '</button>' : '');
+    document.getElementById('aoDrP').innerHTML = '<button type="button" class="btn-ghost" data-ao-act="edit">Modifier</button>'
+      + '<button type="button" class="btn-ghost danger" data-ao-act="delete">Supprimer</button>';
     F.setAttribute('data-id', String(o.id)); F.setAttribute('data-etat', o.etat);
     ov.hidden = false; document.body.style.overflow = 'hidden'; void ov.offsetWidth; ov.classList.add('open');
     // seul un extrait est connu : le texte complet est lu sur la page d'origine (même service que côté utilisateur)
@@ -519,164 +606,17 @@ function switchTab(t){
     document.getElementById('tabBtn-'+k).classList.toggle('active', k===t);
   });
   try{ history.replaceState(null,'','#'+t); }catch(e){}
-  if (t === 'detecteur') detCharger();
+  if (t === 'detecteur' && window.detCharger) detCharger();
 }
 if (location.hash === '#detecteur') switchTab('detecteur');
-
-// ── Onglet Détecteur (lot 6) : rendu côté navigateur, textes échappés, aucune valeur secrète reçue ──
-function detEsc(s){ return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-const DET_ETATS = {deconnecte:'Déconnecté', qr:'En attente du scan du code QR', connecte:'Connecté', reconnexion:'Reconnexion…', bloque:'Bloqué par WhatsApp', erreur:'Erreur'};
-const DET_SECRETS = {pont_secret:'Secret du pont (code QR)', cloud_jeton_verification:'Jeton de vérification du webhook Cloud', cloud_secret_app:'Secret de l\u2019application Meta (Cloud)', cloud_jeton_acces:'Jeton d\u2019acc\u00e8s Cloud (t\u00e9l\u00e9chargement des images et PDF)'};
-// sous-onglets (§ 14.1) : « accueil » = tableau de bord, à vérifier et WhatsApp ; les autres sont rendus par detSection()
-var DET_VUE = 'accueil', DET_FILTRES = {};
-var DET_VUES = [['accueil','Tableau de bord'],['cles','Clés API'],['reglages','Réglages'],['sources','Sources'],['formules','Formules'],['chercheurs','Chercheurs'],['chasses','Chasses'],['eclaireur','Éclaireur'],['catalogue','Catalogue']];
-function detNav(){
-  return '<div class="det-nav" role="tablist" aria-label="Sections du détecteur">' + DET_VUES.map(function(v){
-    return '<button type="button" role="tab" aria-selected="' + (v[0] === DET_VUE) + '" class="tab-btn' + (v[0] === DET_VUE ? ' active' : '') + '" onclick="detVue(\'' + v[0] + '\')">' + v[1] + '</button>';
-  }).join('') + '</div>';
-}
-function detVue(v){ DET_VUE = v; DET_FILTRES = {}; detCharger(); }
-async function detCharger(){
-  if (!DET_VUE) { DET_VUE = 'accueil'; DET_FILTRES = {}; }   // page rouverte sur #detecteur : appelé avant la déclaration des variables (« Section inconnue »)
-  if (DET_VUE !== 'accueil') return detSection();
-  const j = await post('detecteur', {});
-  const el = document.getElementById('detBody');
-  if (!j || !j.success) { el.innerHTML = '<div class="card"><div class="card-sub">' + detEsc((j && j.message) || 'Chargement impossible.') + '</div></div>'; return; }
-  const d = j.donnees, t = d.tableau, w = d.whatsapp;
-  let h = '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">Aujourd\u2019hui</div></div></div><div class="stats-row">'
-    + [['Chasses', t.chasses_jour], ['Offres nouvelles', t.offres_nouvelles_jour], ['Alertes envoyées', t.alertes_jour], ['Offres déposées', t.depots_jour], ['À vérifier', t.a_verifier], ['Appels Google', t.serp_jour], ['Appels IA', t.ia_jour]]
-      .map(function(x){ return '<div class="stat-mini"><div><div style="font-size:1.25rem;font-weight:600">' + detEsc(x[1]) + '</div><div style="font-size:12px;color:var(--text-3)">' + x[0] + '</div></div></div>'; }).join('')
-    + '</div>' + (t.recherches.length ? '<div class="card-sub" style="margin-top:10px">Recherches les plus fréquentes (7 jours) : ' + t.recherches.map(function(r){ return detEsc(r.requete) + ' (' + detEsc(r.pays) + ', ' + r.n + ')'; }).join(' · ') + '</div>' : '') + '</div>';
-  h += '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">À vérifier (' + d.a_verifier.length + ')</div><div class="card-sub">Offres déposées par des recruteurs ou reçues par WhatsApp que l\u2019anti-arnaque ou le pays deviné envoient en relecture.</div></div></div>'
-    + (d.a_verifier.length ? d.a_verifier.map(function(o){
-        return '<div style="border-top:1px solid var(--border);padding:12px 0"><b>' + detEsc(o.titre) + '</b> · ' + detEsc(o.employeur || '') + ' · ' + detEsc(o.lieu || '') + ' ' + detEsc(o.pays || '')
-          + ' <span style="font-size:12px;color:var(--text-3)">(' + detEsc(o.canal || '') + (o.arnaque != null ? ', risque ' + o.arnaque + '/100' : '') + ')</span>'
-          + '<div style="font-size:13px;color:var(--text-2);white-space:pre-line;margin:6px 0">' + detEsc(o.extrait) + '</div>'
-          + '<button type="button" class="btn-main" onclick="detDecider(' + o.id + ',\'publier\')">Publier</button> <button type="button" class="tab-btn" onclick="detDecider(' + o.id + ',\'rejeter\')">Rejeter</button></div>';
-      }).join('') : '<div class="card-sub">Rien à vérifier.</div>') + '</div>';
-  if (w.pret) {
-    const etatCls = w.etat === 'connecte' ? 'ok' : (w.etat === 'bloque' || w.etat === 'erreur' ? 'ko' : '');
-    h += '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">WhatsApp de l\u2019administrateur</div><div class="card-sub">Un numéro dédié qui reçoit seulement les offres que vous y transférez : aucune réponse, aucun envoi, aucun groupe lu.</div></div></div><div class="det-body">'
-      + '<div class="wa-etat"><span class="wa-pastille ' + etatCls + '"></span><b>' + detEsc(DET_ETATS[w.etat] || w.etat) + '</b>' + (w.numero ? '<span>' + detEsc(w.numero) + '</span>' : '') + (w.dernier_message_le ? '<span>dernier message ' + detEsc(detVal(w.dernier_message_le)) + '</span>' : '')
-      + (w.etat !== 'deconnecte' ? '<button type="button" class="btn-ghost" onclick="detDeconnecter()">Déconnecter</button>' : '') + '</div>'
-      + (w.erreur ? '<p class="wa-erreur">' + detEsc(w.erreur) + '</p>' : '')
-      + (w.qr && /^data:image\/png;base64,[A-Za-z0-9+\/]+={0,2}$/.test(w.qr) ? '<div class="wa-qr"><img src="' + w.qr + '" alt="Code QR à scanner avec WhatsApp" width="220" height="220"><div class="card-sub">Sur le téléphone : WhatsApp → Appareils connectés → Connecter un appareil, puis scanner ce code (il change toutes les 20 s).</div></div>' : '')
-      + '<div class="wa-titre">Passerelle</div><div class="wa-choix">'
-      + '<label class="wa-opt"><input type="radio" name="detPas" value="qr"' + (w.passerelle === 'qr' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"><span><b>Code QR</b><small>Pont <code>whatsapp-pont/</code> sur un serveur Node</small></span></label>'
-      + '<label class="wa-opt"><input type="radio" name="detPas" value="cloud"' + (w.passerelle === 'cloud' ? ' checked' : '') + ' onchange="detPasserelle(this.value)"><span><b>API officielle WhatsApp Cloud</b><small>Compte Meta for Developers</small></span></label></div>'
-      + (w.passerelle === 'cloud' ? '<p class="card-sub">Adresse du webhook à déclarer chez Meta : <code>' + detEsc(w.webhook) + '</code></p>' : '')
-      + '<div class="wa-titre">Secrets</div><div class="wa-secrets">' + Object.keys(DET_SECRETS).map(function(k){
-          return '<div class="wa-secret"><label for="detS-' + k + '">' + DET_SECRETS[k] + ' <em class="' + (w.secrets[k] ? 'ok' : '') + '">' + (w.secrets[k] ? 'défini' : 'non défini') + '</em></label>'
-            + '<div class="det-inline"><input type="password" id="detS-' + k + '" autocomplete="new-password" placeholder="Nouvelle valeur"><button type="button" class="btn-ghost" onclick="detSecret(\'' + k + '\')">Enregistrer</button></div></div>'; }).join('') + '</div>'
-      + '<div class="wa-titre">Expéditeurs autorisés</div><div class="card-sub">Seuls ces numéros sont lus ; les autres messages sont ignorés sans réponse. Les numéros sont stockés hachés.</div>'
-      + (w.expediteurs.length ? '<div class="wa-liste">' + w.expediteurs.map(function(x){ return '<div class="wa-ligne"><span><b>' + detEsc(x.numero_masque) + '</b> ' + detEsc(x.libelle || '') + '</span><span class="wa-etat-txt">' + (x.actif ? 'actif' : 'désactivé') + '</span>'
-          + '<button type="button" class="btn-ghost" onclick="detExpActif(' + x.id + ',' + (x.actif ? 0 : 1) + ')">' + (x.actif ? 'Désactiver' : 'Réactiver') + '</button></div>'; }).join('') + '</div>' : '')
-      + '<div class="det-form" style="margin-top:10px"><label class="det-champ"><span>Numéro</span><input type="tel" id="detNum" placeholder="+229 …"></label><label class="det-champ"><span>Nom (facultatif)</span><input type="text" id="detLib" maxlength="80"></label><button type="button" class="btn-main det-ok" onclick="detExpAjouter()">Autoriser</button></div>'
-      + '<div class="wa-titre">Messages reçus</div>'
-      + (w.messages.length ? '<div class="wa-liste">' + w.messages.map(function(m){ return '<div class="wa-ligne"><span>' + detEsc(detVal(m.recu_le)) + ' · ' + detEsc(m.type) + ' · <b>' + detEsc(m.statut) + '</b>' + (m.motif ? ' (' + detEsc(m.motif) + ')' : '')
-          + (m.statut === 'traite' ? ' · ' + m.offres_creees + ' créée(s), ' + m.offres_fusionnees + ' fusionnée(s), ' + m.offres_a_verifier + ' à vérifier' : '') + '</span></div>'; }).join('') + '</div>' : '<div class="card-sub">Aucun message reçu.</div>')
-      + '</div></div>';
-  }
-  el.innerHTML = detNav() + h;
-}
-async function detSection(){
-  const el = document.getElementById('detBody');
-  const j = await post('detSection', {nom: DET_VUE, filtres: JSON.stringify(DET_FILTRES)});
-  if (!j || !j.success) { el.innerHTML = detNav() + '<div class="card"><div class="card-sub">' + detEsc((j && j.message) || 'Chargement impossible.') + '</div></div>'; return; }
-  const s = j.section;
-  window.DET_LIGNES = s.lignes;
-  let h = '<div class="card"><div class="card-header"><div style="flex:1"><div class="card-title">' + detEsc(s.titre) + '</div><div class="card-sub">' + detEsc(s.aide) + '</div></div></div><div class="det-body">';
-  (s.liens || []).forEach(function(l){ h += '<p class="det-liens"><a class="btn-main" href="' + detEsc(BASE_PATH + l.url) + '">' + detEsc(l.libelle) + '</a></p>'; });
-  // filtres : libellé en français, liste des valeurs connues (ou présentes dans le tableau), saisie libre pour le pays
-  if (s.filtres) {
-    h += '<div class="det-form det-filtres">' + s.filtres.map(function(k){
-      const choix = detChoix(k, s.lignes), lib = DET_NOMS[k] || k, cur = DET_FILTRES[k] || '';
-      if (choix.length) return '<label class="det-champ"><span>' + detEsc(lib) + '</span><select id="detF-' + k + '"><option value="">Tous</option>' + choix.map(function(v){ return '<option value="' + detEsc(v) + '"' + (v === cur ? ' selected' : '') + '>' + detEsc(detVal(v)) + '</option>'; }).join('') + '</select></label>';
-      return '<label class="det-champ"><span>' + detEsc(lib) + '</span><input type="text" id="detF-' + k + '" placeholder="' + (k === 'pays' ? 'BJ, TG, SN…' : 'Tous') + '" value="' + detEsc(cur) + '" maxlength="20"></label>';
-    }).join('') + '<button type="button" class="btn-ghost det-ok" onclick="detFiltrer()">Filtrer</button>' + (Object.keys(DET_FILTRES).length ? '<button type="button" class="btn-ghost det-ok" onclick="DET_FILTRES={};detSection()">Effacer</button>' : '') + '</div>';
-  }
-  // formulaire d'ajout : un champ à choix quand le libellé donne la liste « (a, b, c) »
-  if (s.formulaire && s.formulaire.champs.length) {
-    h += '<div class="det-form det-ajout">' + s.formulaire.champs.map(function(c){
-      const m = /\(([^)]*)\)\s*$/.exec(c[1]), lib = c[1].replace(/\s*\([^)]*\)\s*$/, '');
-      let liste = m ? m[1].split(',').map(function(x){ return x.trim(); }).filter(Boolean) : [];
-      if (liste.length < 2 || !liste.every(function(x){ return /^[a-z0-9_]+$/.test(x); })) liste = [];   // seulement une vraie liste de valeurs (emploi, stage, bourse)
-      if (liste.length) return '<label class="det-champ"><span>' + detEsc(lib) + '</span><select id="detA-' + c[0] + '">' + liste.map(function(v){ return '<option value="' + detEsc(v) + '">' + detEsc(detVal(v)) + '</option>'; }).join('') + '</select></label>';
-      return '<label class="det-champ det-champ--large"><span>' + detEsc(lib) + '</span><input type="text" id="detA-' + c[0] + '" placeholder="' + detEsc(m ? m[1] : '') + '"></label>';
-    }).join('') + '<button type="button" class="btn-main det-ok" onclick="detAjouter()">' + detEsc(s.formulaire.bouton) + '</button></div>';
-  }
-  h += '<div class="det-table-wrap"><table class="det-table"><thead><tr>' + s.colonnes.map(function(c){ return '<th>' + detEsc(c[1]) + '</th>'; }).join('') + '<th class="det-act-h"></th></tr></thead><tbody>';
-  if (!s.lignes.length) h += '<tr><td colspan="' + (s.colonnes.length + 1) + '" class="card-sub">Rien à afficher pour le moment.</td></tr>';
-  s.lignes.forEach(function(l, i){
-    h += '<tr>' + s.colonnes.map(function(c){
-      if (c[0] === 'valeur' && l._modifiable) return '<td><div class="det-inline"><input type="text" id="detR-' + i + '" value="' + detEsc(l.valeur) + '"><button type="button" class="btn-ghost" onclick="detReglage(' + i + ')">Enregistrer</button></div></td>';
-      if (c[0] === 'cle' && DET_REGLAGES[l.cle]) return '<td><div class="det-reg">' + detEsc(DET_REGLAGES[l.cle][0]) + '</div><div class="det-reg-aide">' + detEsc(DET_REGLAGES[l.cle][1]) + ' <code>' + detEsc(l.cle) + '</code></div></td>';
-      return '<td>' + detEsc(detVal(l[c[0]])) + '</td>';
-    }).join('') + '<td class="det-act">' + (l._actions || []).map(function(a, k){
-      if (a.demande) return '<div class="det-inline">' + Object.keys(a.demande).map(function(d){ return '<input type="text" id="detD-' + i + '-' + d + '" placeholder="' + detEsc(a.demande[d]) + '" title="' + detEsc(a.demande[d]) + '">'; }).join('') + '<button type="button" class="btn-ghost" onclick="detLigne(' + i + ',' + k + ')">' + detEsc(a.libelle) + '</button></div>';
-      return '<button type="button" class="btn-ghost" onclick="detLigne(' + i + ',' + k + ')">' + detEsc(a.libelle) + '</button>';
-    }).join('') + '</td></tr>';
-  });
-  el.innerHTML = detNav() + h + '</tbody></table></div></div></div>';
-}
-// Libellés en français des valeurs techniques (affichage seulement : la valeur envoyée au serveur ne change pas)
-const DET_NOMS = {canal:'Canal', pays:'Pays', service:'Service', statut:'Statut', chercheur:'Chercheur', origine:'Origine'};
-const DET_VALEURS = {decouverte:'Découverte', depart:'Liste de départ', admin:'Administrateur', eclaireur:'Éclaireur IA', candidat:'À vérifier', actif:'Active', active:'Active', pause:'En pause', rejete:'Rejetée', rejetee:'Rejetée', coupe:'Coupé',
-  terminee:'Terminée', en_cours:'En cours', attente:'En attente', erreur:'Erreur', delai:'Délai dépassé', duree:'Durée maximale atteinte', fini:'Tout fouillé', objectif:'Objectif atteint', budget:'Budget épuisé', admin_valide:'Validée par l’administrateur', observee:'Observée', emploi:'Emploi', stage:'Stage', bourse:'Bourse', tout:'Tout', web:'Site web', facebook:'Facebook', telegram:'Telegram', linkedin:'LinkedIn',
-  whatsapp:'WhatsApp', instagram:'Instagram', tiktok:'TikTok', x:'X', ats:'Page carrières', reliefweb:'ReliefWeb', google:'Google', inactive:'Inactive', oui:'Oui', non:'Non', base:'De base', apprise:'Apprise', google_jobs:'Google Jobs', google_web:'Google', sites:'Sites du pays', lecture:'Lecture directe', ia:'IA'};
-function detVal(v){
-  if (v == null) return ''; const k = String(v);
-  if (Object.prototype.hasOwnProperty.call(DET_VALEURS, k)) return DET_VALEURS[k];
-  let m = /^([a-z_]+) \(([a-z_]+)\)$/.exec(k);   // « terminee (duree) »
-  if (m) return detVal(m[1]) + ' (' + detVal(m[2]).toLowerCase() + ')';
-  m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(k);   // date et heure : 19/12 19:03
-  if (m) return m[3] + '/' + m[2] + ' ' + m[4];
-  return k;
-}
-const DET_CHOIX = {statut:['actif','candidat','pause','rejete'], service:['emploi','stage','bourse']};
-function detChoix(k, lignes){
-  const vus = {}; (DET_CHOIX[k] || []).forEach(function(v){ vus[v] = 1; });
-  if (k !== 'pays') (lignes || []).forEach(function(l){ if (l[k] != null && l[k] !== '' && String(l[k]).length <= 20) vus[String(l[k])] = 1; });
-  return k === 'pays' ? [] : Object.keys(vus).sort();
-}
-const DET_REGLAGES = {
-  cache_heures:['Réutiliser une chasse identique (heures)','Une même recherche ne relance pas les appels payants pendant ce délai ; refaite, elle va un palier plus loin.'],
-  chasse_duree_max_s:['Durée maximale d’une chasse (secondes)',''], chasse_objectif_offres:['Offres visées par chasse','La chasse s’arrête quand ce nombre de bonnes offres est atteint.'],
-  serp_par_chasse:['Appels Google par chasse',''], serp_par_palier_suivant:['Appels Google en plus par palier',''], serp_par_utilisateur_jour:['Appels Google par utilisateur et par jour',''],
-  serp_global_jour:['Appels Google par jour (tout le site)','Plafond de sécurité des dépenses.'], ia_par_chasse:['Appels IA par chasse',''], ia_global_jour:['Appels IA par jour (tout le site)',''],
-  exploration_part:['Part d’exploration','Part du budget gardée pour essayer de nouvelles sources (0,2 = 20 %).'], visiteur_recherches_ip_jour:['Recherches par jour d’un visiteur sans compte',''],
-  paliers_max:['Paliers de recherche','Nombre de fois qu’une recherche peut aller plus loin (synonymes, pays entier, autres réseaux).'], note_minimale_affichage:['Note minimale pour afficher une offre','Sur 100.'],
-  duree_vie_offre_jours:['Durée de vie d’une offre sans date limite (jours)',''], cache_requetes_heures:['Réutiliser une même requête Google (heures)',''], historique_max_par_utilisateur:['Recherches gardées par utilisateur',''],
-  telegram_max_canaux:['Chaînes Telegram lues par chasse',''], lecture_directe_max:['Sites lus directement par chasse',''], liste_decouverte_max:['Pages de liste cherchées par chasse',''],
-  liste_reessai_jours:['Nouvel essai de page de liste (jours)',''], lecture_offres_par_source:['Offres lues par source et par chasse',''], lecture_delai_ms:['Délai entre deux lectures d’un même site (ms)',''],
-  lecture_timeout_s:['Attente maximale d’une page (secondes)',''], lecture_duree_max_s:['Temps de lecture gratuite par chasse (secondes)',''], ats_max_par_chasse:['Pages carrières lues par chasse',''],
-  recolte_max_par_chasse:['Nouvelles sources notées par chasse',''], verification_max_par_chasse:['Sources vérifiées par chasse',''], rejet_jours:['Mise à l’écart d’une source rejetée (jours)',''],
-  reexamen_jours:['Nouvel essai d’une source en pause (jours)',''], solde_relecture_minutes:['Relecture du solde de la clé Google (minutes)',''], whatsapp_pays_defaut:['Pays par défaut des offres WhatsApp','Code pays, ex. BJ.'],
-  whatsapp_pont_ips:['Adresses autorisées du pont WhatsApp','Séparées par des virgules.'], reliefweb_appname:['Nom d’application ReliefWeb','Vide = ReliefWeb non lu.']
-};
-async function detAgir(quoi, params){ const j = await post('detAgir', {quoi: quoi, params: JSON.stringify(params)}); showToast(j.message, j.success ? 'success' : 'error'); detCharger(); }
-function detLigne(i, k){
-  const a = DET_LIGNES[i]._actions[k], p = Object.assign({}, a);
-  delete p.action; delete p.libelle; delete p.demande;
-  if (a.demande) Object.keys(a.demande).forEach(function(d){ p[d] = document.getElementById('detD-' + i + '-' + d).value; });
-  detAgir(a.action, p);
-}
-function detReglage(i){ detAgir('reglage', {cle: DET_LIGNES[i].cle, valeur: document.getElementById('detR-' + i).value}); }
-function detFiltrer(){ DET_FILTRES = {}; document.querySelectorAll('[id^="detF-"]').forEach(function(x){ if (x.value.trim()) DET_FILTRES[x.id.slice(5)] = x.value.trim(); }); detSection(); }
-function detAjouter(){
-  const p = {}; let action = '';
-  document.querySelectorAll('[id^="detA-"]').forEach(function(x){ p[x.id.slice(5)] = x.value.trim(); });
-  const actions = {sources:'sourceAjouter', formules:'formuleAjouter', catalogue:'catalogueReclasser'};
-  action = actions[DET_VUE] || '';
-  if (action) detAgir(action, p);
-}
-async function detAction(action, data){ const j = await post(action, data); showToast(j.message, j.success ? 'success' : 'error'); detCharger(); return j; }
-function detDecider(id, decision){ detAction('aVerifier', {id:id, decision:decision}); }
-function detPasserelle(p){ detAction('waPasserelle', {passerelle:p}); }
-function detSecret(k){ const i = document.getElementById('detS-' + k); detAction('waSecret', {nom:k, valeur:i.value}); i.value = ''; }
-function detDeconnecter(){ detAction('waDeconnecter', {}); }
-function detExpActif(id, actif){ detAction('waExpediteurActif', {id:id, actif:actif}); }
-function detExpAjouter(){ detAction('waExpediteur', {numero:document.getElementById('detNum').value, libelle:document.getElementById('detLib').value}); }
+// Hauteur réelle des onglets fixes : la barre de recherche et le sous-menu du détecteur se placent juste dessous.
+(function(){
+  var t = document.querySelector('.content>.tabs');
+  if (!t) return;
+  var poser = function(){ document.documentElement.style.setProperty('--ao-tabs-h', t.offsetHeight + 'px'); };
+  poser();
+  if (window.ResizeObserver) new ResizeObserver(poser).observe(t); else window.addEventListener('resize', poser);
+})();
 
 function closeFm(id){ document.getElementById(id).classList.remove('open'); }
 document.querySelectorAll('.fm-overlay').forEach(function(m){
@@ -827,6 +767,7 @@ async function importSource(id){
   liveRefresh();
 }
 </script>
+<script src="<?= BASE_PATH ?>/js/admin-detecteur.js?v=<?= (int) @filemtime(public_path('js/admin-detecteur.js')) ?>"></script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 </body>
 </html>

@@ -89,3 +89,23 @@
 /* l'aperçu laisse la place à la barre flottante */
 .le-preview .le-cvbar{margin:0}
 @media(max-width:760px){.le-preview .cv-prev-toolbar{left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.le-preview .cv-pt-btn{padding:9px 8px}}
+
+/* ═══ TÉLÉPHONE / TABLETTE : même barre du bas que le CV (cv-studio.css, .cv-mob-prev) ═══
+   Les boutons se partagent la largeur (icône + libellé) : aucun ne sort de l'écran. */
+@media (max-width:1024px){
+  .le-preview.le-preview .cv-prev-toolbar{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 auto;width:100%;box-sizing:border-box;align-items:stretch;gap:2px;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--border-card);border-radius:0;box-shadow:0 -6px 24px rgba(15,23,42,.08)}
+  .le-preview.le-preview .cv-pt-spacer,.le-preview.le-preview .le-cvbar .cv-pt-btn.cv-pt-full,.le-preview.le-preview .cv-pt-chev{display:none}
+  .le-preview.le-preview .le-cvbar .cv-pt-btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:10px;font-size:.66rem;line-height:1.1;text-align:center;color:var(--text-2)}
+  .le-preview.le-preview .le-cvbar .cv-pt-btn svg{width:22px;height:22px;margin:0}
+  .le-preview.le-preview .le-cvbar .cv-pt-btn span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .le-preview.le-preview .cv-pt-aa{display:block;height:22px;font-size:1.25rem;line-height:22px}
+  .le-preview.le-preview .le-cvbar .cv-pt-btn.is-open,.le-preview.le-preview .le-cvbar .cv-pt-btn.is-open svg{color:var(--accent)}
+  /* Police, Espacement, Mise en page, Couleurs : feuille qui monte au-dessus de la barre */
+  .le-preview.le-preview .cv-pop:not([hidden]){position:fixed;left:0 !important;right:0 !important;bottom:calc(60px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:58vh;max-height:58dvh;padding:14px 16px 18px;border:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(15,23,42,.24);z-index:30;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:359px){
+  .le-preview.le-preview .le-cvbar .cv-pt-btn{font-size:.56rem;letter-spacing:-.02em;padding-left:0;padding-right:0}
+}
+@media (min-width:360px) and (max-width:420px){
+  .le-preview.le-preview .le-cvbar .cv-pt-btn{font-size:.6rem;letter-spacing:-.01em;padding-left:0;padding-right:0}
+}

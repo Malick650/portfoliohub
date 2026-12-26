@@ -84,7 +84,7 @@ PHCvStudio.define('download', function (Studio) {
       other.addEventListener('click', function () { d.close(); Studio.toolbar.open('models'); });
       d.actions.appendChild(other);
     } else {
-      var close = U.el('button', { type: 'button', class: 'phb phb--line', text: U.tr('Fermer') });
+      var close = U.el('button', { type: 'button', class: 'phb phb--line', text: U.tr('Non, merci') });
       close.addEventListener('click', function () { d.close(); });
       d.actions.appendChild(close);
     }

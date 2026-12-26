@@ -1,0 +1,7 @@
+html body .ph-fly{position:fixed;z-index:200;width:220px;box-sizing:border-box;padding:6px;border-radius:10px;background:var(--bg-card,#fff);border:1px solid var(--phs-border,#dbdee2);box-shadow:0 12px 32px rgba(15,23,42,.18)}
+html body .ph-fly[hidden]{display:none}
+html body .ph-fly>*{padding-left:10px;padding-right:10px}
+html body [data-fly-theme]{cursor:pointer}
+html body [data-fly-theme] .ph-fly-check{visibility:hidden}
+html body [data-fly-theme][aria-checked="true"] .ph-fly-check{visibility:visible}
+html body :is(.phs-menu,.am-menu) [aria-expanded="true"] :is(.phs-menu-chev,.am-chev){transform:none}

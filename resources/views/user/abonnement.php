@@ -76,11 +76,6 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
 
     <main class="ab-content">
 
-        <div class="ab-head">
-            <h1>Mon abonnement</h1>
-            <p>Gérez votre plan et accédez à toutes les fonctionnalités de <?= $__e($dynamicAppName ?? APP_NAME) ?>.</p>
-        </div>
-
         <?php if ($__isExpired): ?>
         <div class="ab-alert ab-alert--expired" role="alert">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
@@ -118,7 +113,11 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
                     <div class="ab-fact"><dt>Jours restants</dt><dd><?= (int) $daysLeft ?> jour<?= $daysLeft > 1 ? 's' : '' ?></dd></div>
                     <?php endif; ?>
                     <?php if (! empty($currentSub['description'])): ?>
-                    <div class="ab-fact"><dt>Inclus</dt><dd><?= $__e($currentSub['description']) ?></dd></div>
+                    <div class="ab-fact ab-fact--inclus"><dt>Inclus</dt><dd><ul>
+                        <?php foreach (preg_split('/[;\r\n]+|(?<!\d),|,(?!\d)/u', (string) $currentSub['description']) as $__item): ?>
+                            <?php if (trim($__item) !== ''): ?><li><?= $__e(trim($__item)) ?></li><?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul></dd></div>
                     <?php endif; ?>
                 </dl>
 
@@ -142,88 +141,10 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
         <section id="plans-section" aria-labelledby="plansTitle">
             <div class="ab-sec-head">
                 <h2 id="plansTitle">Choisir un abonnement</h2>
-                <p>Sélectionnez le plan qui correspond à vos besoins et souscrivez en un clic.</p>
+                <p>Choisissez l’offre qui vous convient.</p>
             </div>
-
-            <?php if (! empty($allPlans)): ?>
-            <div class="ab-plans">
-                <?php
-                $totalPlans = count($allPlans);
-                foreach ($allPlans as $i => $plan):
-                    $planId       = (int) $plan['id'];
-                    $planPrix     = (float) $plan['prix'];
-                    $isCurrent    = $currentSub && ! empty($currentSub['id']) && (int) $currentSub['id'] === $planId && ($currentSub['is_active'] ?? false);
-                    $isPopular    = ($planPrix > 0 && $i > 0 && $i < $totalPlans - 1);
-                    $isFree       = ($planPrix == 0);
-                    $isPaid       = ! $isFree;
-                    $prixCreation = (float) ($plan['prix_creation_portfolio'] ?? 0);
-                    $prixCv       = isset($plan['prix_creation_cv']) ? (float) $plan['prix_creation_cv'] : 500.0;
-                    $devise       = $__e($plan['devise'] ?? 'FCFA');
-                    $duree        = (int) ($plan['duree_jours'] ?? 0);
-                    $maxPf        = (int) ($plan['nombre_portfolios_max'] ?? 0);
-                    $nbModif      = (int) ($plan['nb_tentatives_modification'] ?? 0);
-                    $classes      = 'ab-plan' . ($isCurrent ? ' is-current' : '') . ($isPopular && ! $isCurrent ? ' is-popular' : '');
-                ?>
-                <article class="<?= $classes ?>">
-                    <div class="ab-plan-top">
-                        <h3 class="ab-plan-name"><?= $__e($plan['nom']) ?></h3>
-                        <?php if ($isCurrent): ?><span class="ab-pill">Plan actuel</span><?php elseif ($isPopular): ?><span class="ab-pill ab-pill--pop">Populaire</span><?php endif; ?>
-                    </div>
-
-                    <div class="ab-price">
-                        <?php if ($planPrix > 0): ?>
-                            <span class="ab-price-amt"><?= $__fmt($planPrix) ?></span><span class="ab-price-cur"><?= $devise ?></span>
-                        <?php else: ?>
-                            <span class="ab-price-amt">Gratuit</span>
-                        <?php endif; ?>
-                    </div>
-                    <p class="ab-per"><?php
-                        if ($isFree)            echo 'pour toujours';
-                        elseif ($duree === 0)   echo 'durée illimitée';
-                        elseif ($duree === 30)  echo 'par mois';
-                        elseif ($duree === 365) echo 'par an';
-                        else                    echo 'pour ' . $duree . ' jours';
-                    ?></p>
-
-                    <dl class="ab-kv">
-                        <div><dt>Création d'un portfolio</dt>
-                            <?php if ($isPaid || $prixCreation === 0.0): ?><dd class="is-free">Gratuit</dd><?php else: ?><dd><?= $__fmt($prixCreation) ?> <?= $devise ?></dd><?php endif; ?>
-                        </div>
-                        <div><dt>Création d'un CV</dt>
-                            <?php if ($isPaid): ?><dd class="is-free">Gratuit</dd><?php else: ?><dd><?= $__fmt($prixCv) ?> <?= $devise ?></dd><?php endif; ?>
-                        </div>
-                    </dl>
-
-                    <ul class="ab-feat">
-                        <li><?= $maxPf === 0 ? 'Portfolios illimités' : $maxPf . ' portfolio(s)' ?></li>
-                        <li>Extraction IA incluse (tous les plans)</li>
-                        <li><?= $nbModif > 0 ? $nbModif . ' modification(s) CV/Portfolio' : 'Modifications CV/Portfolio illimitées' ?></li>
-                        <?php if (! empty($plan['description'])): ?><li><?= $__e($plan['description']) ?></li><?php endif; ?>
-                        <?php if ($isPaid): ?>
-                        <li>Tous les templates inclus</li>
-                        <li>Analytics avancés</li>
-                        <li>Support prioritaire</li>
-                        <?php endif; ?>
-                    </ul>
-
-                    <?php if ($isCurrent): ?>
-                        <button type="button" class="phb phb--soft" disabled>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Plan actuel
-                        </button>
-                    <?php elseif ($isFree): ?>
-                        <a href="<?= $__base ?>/utilisateur/paiement/<?= $planId ?>" class="phb phb--line">Activer gratuitement</a>
-                    <?php else: ?>
-                        <a href="<?= $__base ?>/utilisateur/paiement/<?= $planId ?>" class="phb <?= ($isPopular || $planId == $premium_plan_id) ? 'phb--primary' : 'phb--soft' ?>">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Souscrire
-                        </a>
-                    <?php endif; ?>
-                </article>
-                <?php endforeach; ?>
-            </div>
-            <?php else: ?>
-                <div class="ab-empty"><div><h2>Aucun plan disponible</h2><p>Aucun plan n'est proposé pour le moment. Revenez bientôt.</p></div></div>
-            <?php endif; ?>
-        </section>
+<?php include resource_path('views/user/partials/plans-grille.php'); ?>
+</section>
 
     </main>
 </div>
@@ -250,6 +171,57 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     setInterval(function () { if (!document.hidden) refreshBadges(); }, 15000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshBadges(); });
+})();
+</script>
+<?php /* Activation d'un plan gratuit : même fenêtre que les autres confirmations du site. */ ?>
+<div class="modal-overlay" id="freeModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="freeTitle" aria-describedby="freeText">
+        <div class="modal-icon fm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="modal-title" id="freeTitle">Activer le plan gratuit ?</div>
+        <div class="modal-sub" id="freeText">Vous allez passer au plan <strong id="freeName"></strong>, sans aucun paiement.<?php if ($currentSub && ($currentSub['is_active'] ?? false) && (float) ($currentSub['price'] ?? 0) > 0): ?> Il remplacera votre plan <strong><?= $__e($currentSub['name']) ?></strong> en cours.<?php endif; ?></div>
+        <form method="POST" action="<?= $__base ?>/utilisateur/paiement" class="modal-actions fm-actions">
+            <?= csrf_field() ?>
+            <input type="hidden" name="plan_id" id="freePlanId">
+            <button type="button" class="phb phb--line" data-free-close>Annuler</button>
+            <button type="submit" class="phb phb--primary primary">Activer</button>
+        </form>
+    </div>
+</div>
+<style>
+#freeModal{display:none;position:fixed;inset:0;z-index:9999}
+#freeModal.open{display:flex}
+#freeModal .modal-box{background:#fff}
+#freeModal .fm-icon{background:rgba(23,61,255,.09)}
+#freeModal .fm-icon svg{width:28px;height:28px;fill:none;stroke:#173dff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#freeModal .modal-title{color:#1a1a2c}
+#freeModal .modal-sub{margin-bottom:24px;overflow-wrap:anywhere}
+#freeModal .fm-actions{display:flex;gap:10px}
+#freeModal .fm-actions .phb{flex:1;min-width:0}
+@media (max-width:420px){html body #freeModal .modal-box{padding:28px 20px!important}}
+</style>
+<script>
+// « Activer gratuitement » ouvre la fenêtre ; ?activer=ID (lien venu d'une autre page) l'ouvre aussi.
+(function () {
+    var modal = document.getElementById('freeModal'), last = null;
+    function open(link) {
+        last = link;
+        document.getElementById('freePlanId').value = link.dataset.freeId;
+        document.getElementById('freeName').textContent = link.dataset.freeName;
+        modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+        modal.querySelector('[data-free-close]').focus();
+    }
+    function close() {
+        modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+        if (last) { last.focus(); }
+    }
+    document.querySelectorAll('[data-free-id]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); open(a); });
+    });
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-free-close]')) { close(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) { close(); } });
+    var wanted = new URLSearchParams(location.search).get('activer');
+    var link = wanted && /^\d+$/.test(wanted) && document.querySelector('[data-free-id="' + wanted + '"]');
+    if (link) { open(link); history.replaceState(null, '', location.pathname); }
 })();
 </script>
 <form id="ph-logout-form" method="POST" action="<?= $__base ?>/logout" style="display:none"><?= csrf_field() ?></form>

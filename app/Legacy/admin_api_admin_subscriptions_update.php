@@ -61,6 +61,9 @@ if ($duree_jours === null || $duree_jours < 0) jsonOut(['success' => false, 'mes
 if ($nombre_portfolios_max === null || $nombre_portfolios_max < 0)
                                                jsonOut(['success' => false, 'message' => 'Le nombre de portfolios est invalide.'], 422);
 
+// Appels de recherche du plan : obligatoires et jamais au-dessus des limites de la page « API »
+if ($refus = \App\Services\Billing\QuotaRecherche::validerPlan($input)) jsonOut(['success' => false, 'message' => $refus], 422);
+
 $devisesAutorisees = ['XOF', 'EUR', 'USD', 'GNF', 'MAD', 'NGN'];
 if (!in_array($devise, $devisesAutorisees))    jsonOut(['success' => false, 'message' => 'Devise non autorisée.'], 422);
 

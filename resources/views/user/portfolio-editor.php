@@ -1,3 +1,4 @@
+<?php $pfEditorMode = ((int) ($portfolioId ?? 0) > 0) || (string) request()->query('nouveau', '') !== ''; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -709,7 +710,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .pf-card-mini-new:hover{border-color:var(--primary);background:var(--grad-soft)}
 .pf-card-mini-new svg{width:22px;height:22px;opacity:.6}
 /* « Mes portfolios » comme « Mes CV » (19/12/2026) : page liste (grille de cartes + « Créer ») puis formulaire, l'import en tête du formulaire */
-body.pf-list-mode .dash-grid,body.pf-list-mode .btn-preview-page,body.pf-list-mode .btn-publish,body.pf-list-mode #pfModifAlertZone{display:none!important}
+body.pf-list-mode .dash-grid,body.pf-list-mode .btn-preview-page,body.pf-list-mode .btn-publish,body.pf-list-mode .btn-publish-icon,body.pf-list-mode #pfModifAlertZone{display:none!important}
 body.pf-editor-mode .pf-carousel-section{display:none}
 body.pf-list-mode .pf-carousel-section{padding:22px 22px 20px;overflow:visible}
 body.pf-list-mode .pf-carousel-title{font-family:inherit;font-size:1.05rem}
@@ -841,8 +842,17 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
 <!-- D-060 : champs qui s'agrandissent quand le texte dépasse la largeur -->
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-champ-auto.css?v=<?= (int) @filemtime(public_path('css/ph-champ-auto.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-champ-auto.js?v=<?= (int) @filemtime(public_path('js/ph-champ-auto.js')) ?>" defer></script>
+<?php if ($pfEditorMode): ?><style>
+body.pf-editor-mode .preview-panel{display:none}
+/* Rien n'apparaît avant la mise en page finale : un indicateur de chargement, puis le formulaire d'un seul coup */
+body.pf-editor-mode:not(.pfs-ready) .main{visibility:hidden;animation:pfsSecours 0s 12s forwards}
+body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px;border:4px solid rgba(23,61,255,.2);border-top-color:#173dff;border-radius:50%;animation:pfsTourne .8s linear infinite,pfsCache 0s 12s forwards}
+@keyframes pfsTourne{to{transform:rotate(360deg)}}
+@keyframes pfsCache{to{visibility:hidden}}
+@keyframes pfsSecours{to{visibility:visible}}
+</style><?php endif; ?>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-popups.css?v=<?= @filemtime(public_path('css/ph-popups.css')) ?>">
 </head>
-<?php $pfEditorMode = ((int) ($portfolioId ?? 0) > 0) || (string) request()->query('nouveau', '') !== ''; ?>
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= @filemtime(public_path('css/ph-buttons.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/cv-list.css?v=<?= @filemtime(public_path('css/cv-list.css')) ?>">
 <body class="<?= $pfEditorMode ? 'pf-editor-mode' : 'pf-list-mode' ?>"> <!-- LOGOUT MODAL -->
@@ -884,7 +894,7 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
     </div>
 </div>
 </div><!-- SIDEBAR -->
-<?php include resource_path('views/user/partials/sidebar.php'); ?> <!-- MAIN -->
+<?php $ph_nav_hide_mobile = false; include resource_path('views/user/partials/sidebar.php'); ?> <!-- MAIN -->
 <div class="main"> <header class="topbar"> <?php if ($pfEditorMode): ?><a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="pf-tb-back" title="Retour à mes portfolios"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> <span>Portfolio</span> </a><div class="pf-tb-center"><span id="pfTbName"><?= trim(($pfPrenom ?? '') . ' ' . ($pfNom ?? '')) ?: 'Portfolio sans titre' ?><?php /* déjà échappés par PortfolioController */ ?></span></div><?php endif; ?> <div class="topbar-left"><div style="min-width:0"> <div class="topbar-title"><?= $portfolioId > 0 ? 'Modifier Portfolio' : ($pfEditorMode ? 'Nouveau portfolio' : 'Mes portfolios') ?></div> <div class="topbar-breadcrumb">Accueil › <?= $portfolioId > 0 ? 'Modifier' : ($pfEditorMode ? 'Nouveau' : 'Mes portfolios') ?></div> </div> </div> <div class="topbar-right"> <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?> <span class="notif-badge" id="notifBadge"><?= $total_notif > 99 ? '99+' : $total_notif ?></span> <?php else: ?> <span class="notif-badge" id="notifBadge" style="display:none">0</span> <?php endif; ?> </a> <button class="btn-preview-page" id="btnPreviewTop" title="Prévisualiser mon portfolio" onclick="voirLePortfolio()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span class="preview-text">Prévisualiser</span> </button> <?php if (!$pfFormFrozen): ?> <button class="btn-publish" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> <span class="btn-publish-text">Enregistrer</span> </button> <button class="btn-publish-icon" onclick="saveProfile()" title="Enregistrer" aria-label="Enregistrer"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v13a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> </button> <?php endif; ?> </div> </header> <div class="content"> <?php if ($pfCreationLimitReached): ?>
 <div class="limit-hero">
   <div class="limit-hero-icon">
@@ -940,9 +950,9 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
  </span> </div> <?php endif; ?> </div> <!-- MES PORTFOLIOS — liste comme « Mes CV » (D-051) : resources/views/user/partials/portfolio-list.php, public/css/cv-list.css, public/js/portfolio-list.js -->
 <?php if (! $pfEditorMode) { include resource_path('views/user/partials/portfolio-list.php'); } ?>
 
-<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(23,61,255,.35);background:rgba(23,61,255,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#173dff;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#173dff;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border-card);padding-bottom:12px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
+<div class="dash-grid" <?= $pfFormFrozen ? 'style="pointer-events:none;opacity:.6;user-select:none;"' : '' ?>> <!-- FORMULAIRE --> <div> <!-- --> <!-- BLOC IA — IMPORT & EXTRACTION AUTOMATIQUE (OpenRouter) --> <!-- --> <div class="panel" id="ai-import-panel" style="border:2px solid rgba(23,61,255,.35);background:rgba(23,61,255,.05);margin-bottom:20px;"> <div class="panel-header" style="cursor:pointer;user-select:none;" onclick="toggleAiPanel()"> <div style="display:flex;align-items:center;gap:10px;"> <span style="width:36px;height:36px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"> <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> </span> <div> <div class="panel-title" style="color:#173dff;"> Pré-remplissage automatique par IA</div> <div class="panel-sub">Importez un fichier ou collez votre texte — nous extrayons vos infos en 1 clic</div> </div> </div> <span id="ai-panel-chevron" style="transition:.3s;font-size:1.2rem;color:#173dff;"></span> </div> <div id="ai-import-body" style="padding-top:16px;"> <!-- Onglets --> <div class="ph-fix"> <div class="ph-tabs" style="display:flex;margin-bottom:16px;"> <button type="button" class="btn-ai-tab active" id="tab-btn-file" onclick="switchAiTab('file')"> Importer un fichier
  </button> <button type="button" class="btn-ai-tab" id="tab-btn-text" onclick="switchAiTab('text')"> Coller du texte
- </button> </div> <!-- Onglet fichier --> <div id="ai-tab-file"> <div id="ai-drop-zone" style="border:2px dashed rgba(23,61,255,.4);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(23,61,255,.03);"
+ </button> </div> </div> <!-- Onglet fichier --> <div id="ai-tab-file"> <div id="ai-drop-zone" style="border:2px dashed rgba(23,61,255,.4);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:rgba(23,61,255,.03);"
  onclick="document.getElementById('ai-file-input').click()"
  ondragover="event.preventDefault();this.style.borderColor='#173dff';this.style.background='rgba(23,61,255,.08)'"
  ondragleave="this.style.borderColor='rgba(23,61,255,.4)';this.style.background='rgba(23,61,255,.03)'"
@@ -953,7 +963,16 @@ body.pf-list-mode .pf-carousel-track>div[style*="text-align:center"]{grid-column
  #btn-ai-extract:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none;}
  .ai-file-chip{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:1.5px solid #e0e4f0;border-radius:10px;font-size:.85rem;color:var(--text);margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);box-sizing:border-box;width:100%;overflow:hidden;}
  #ai-file-list{width:100%;box-sizing:border-box;overflow:visible;}.ai-chip-remove{flex-shrink:0!important;background:#ef4444!important;border:none!important;cursor:pointer!important;color:#fff!important;width:28px!important;height:28px!important;min-width:28px!important;border-radius:6px!important;font-size:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;pointer-events:all!important;}.ai-chip-remove:hover,.ai-chip-remove:active{background:#dc2626!important;}
- </style> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Mon Profil</div> <div class="panel-sub">Ces informations apparaîtront sur votre portfolio</div> </div> <div class="completion-ring" title="Complétion du profil"> <svg width="56" height="56" class="ring-svg" viewBox="0 0 60 60"> <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#173dff"/><stop offset="100%" style="stop-color:#1230d6"/></linearGradient></defs> <circle class="ring-bg" cx="30" cy="30" r="26"/> <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/> </svg> <div class="ring-text" id="ringPct">0%</div> </div> </div> <!-- Photo --> <label class="photo-upload-area" for="photoInput"> <div class="photo-preview" id="photoPreview"> <?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""> <?php else: ?><?= htmlspecialchars($initials) ?> <?php endif; ?> <div class="photo-edit-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div> </div> <div class="photo-info"> <h4>Photo de profil</h4> <p>JPG, PNG ou WebP · Max 5 MB</p> <span class="btn-change">Changer la photo</span> </div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </label> <!-- INFOS PERSONNELLES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Informations personnelles
+ </style> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Mon Profil</div> <div class="panel-sub">Ces informations apparaîtront sur votre portfolio</div> </div> <div class="completion-ring" title="Complétion du profil"> <svg width="56" height="56" class="ring-svg" viewBox="0 0 60 60"> <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#173dff"/><stop offset="100%" style="stop-color:#1230d6"/></linearGradient></defs> <circle class="ring-bg" cx="30" cy="30" r="26"/> <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/> </svg> <div class="ring-text" id="ringPct">0%</div> </div> </div> <!-- Photo --> <div class="pfp"> <span class="form-label">Photo</span> <div class="pfp-box"> <label for="photoInput" class="pfp-add" title="Ajouter ou changer la photo" aria-label="Ajouter ou changer la photo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></label> <div id="photoPreview"><?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""><?php endif; ?></div> <button type="button" class="pfp-del" title="Retirer la photo" aria-label="Retirer la photo" onclick="retirerPhoto()">×</button> </div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </div>
+<style>
+.pfp{margin-bottom:20px}.pfp-box{position:relative;width:128px;height:124px;border-radius:4px;background:#f1f1f1;overflow:hidden}
+.pfp-add{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8b8b95;cursor:pointer;z-index:1}
+.pfp-box #photoPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.pfp-box:has(img) .pfp-add{opacity:0}.pfp-del{position:absolute;right:6px;top:6px;z-index:2;width:28px;height:28px;border:0;border-radius:50%;background:rgba(26,26,44,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:none}
+.pfp-box:has(img) .pfp-del{display:block}
+@media(max-width:520px){.pfp-box{width:100%;height:150px}}
+html[data-theme="dark"] .pfp-box{background:#23233a}
+</style> <!-- INFOS PERSONNELLES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Informations personnelles
  </div> <div class="section-block-sub">Nom complet, titre, localisation</div> <div class="form-row"> <div class="form-group"> <label class="form-label">Prénom(s) <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: Malick" id="inp-firstname" value="<?= $pfPrenom ?>" oninput="autoGenerateSlug();updatePreview()"> </div> <div class="form-group"> <label class="form-label">Nom <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: CHECK" id="inp-lastname" value="<?= $pfNom ?>" oninput="autoGenerateSlug();updatePreview()"> </div> </div> <div class="form-group"> <label class="form-label">Titre / Poste <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: Coach Sportif · Développeur Web · E-commerçant · Consultant" id="inp-title" value="<?= $pfTitre ?>" oninput="updatePreview()"> </div> <div class="form-row"> <div class="form-group"> <label class="form-label">Localisation</label> <input type="text" class="form-input" placeholder="Ex: Cotonou, Bénin" id="inp-location" value="<?= $pfLocalisation ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label">Slug (identifiant unique) <span class="req">*</span></label> <input type="text" class="form-input" placeholder="Ex: malickcheck" id="inp-slug" value="<?= $pfSlug ?>" oninput="sanitizeSlug(this);updatePreview()"
  <?= $portfolioId > 0 ? 'style="background:#f4f3ff;color:var(--primary);font-weight:600"' : '' ?>> <div style="font-size:.68rem;color:var(--text-3);margin-top:4px;word-break:break-all"> URL : <strong id="slugPreviewUrl" style="color:var(--primary)"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<?= $pfSlug ?: 'votreSlug' ?></strong> </div> <div id="slugAvailability" style="font-size:.7rem;margin-top:5px;font-weight:600;display:none;align-items:center;gap:5px"></div> </div> </div> <div class="form-group"> <label class="form-label">Biographie <span style="color:var(--text-3);font-weight:400;font-size:.7rem">(max 300 car.)</span></label> <textarea class="form-textarea" id="inp-bio" placeholder="Décrivez votre parcours..." maxlength="300" oninput="updateBioCounter();updatePreview()"><?= $pfBio ?></textarea> <div class="char-counter"><span id="bioCounter"><?= strlen($pfBio) ?></span>/300</div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Réalisations / Projets</label> <input type="number" class="form-input" placeholder="5" id="inp-projects" value="<?= $pfNbProjets ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label"> Clients / Participants satisfaits</label> <input type="number" class="form-input" placeholder="20" id="inp-clients" value="<?= $pfNbClients ?>" oninput="updatePreview()"> </div> </div> <div class="form-row"> <div class="form-group"> <label class="form-label"> Années d'expérience</label> <input type="number" class="form-input" placeholder="3" id="inp-years" value="<?= $pfNbAnnees ?>" oninput="updatePreview()"> </div> <div class="form-group"> <label class="form-label"> Stat perso</label> <input type="text" class="form-input" placeholder="Ex: 24h/7j disponible, 100% en ligne, Certifié RNCP…" id="inp-custom" value="<?= $pfStatCustom ?>" oninput="updatePreview()"> </div> </div> <div class="panel-divider"></div> <!-- COMPÉTENCES & LANGUES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg> Ce que vous savez faire &amp; Langues
  </div> <div class="section-block-sub">Ajoutez vos compétences et les langues que vous parlez, avec votre niveau de maîtrise pour chacune.</div> <div class="form-group"><label class="form-label">Vos compétences &amp; savoir-faire <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ex : coaching, vente en ligne, développement web, design, comptabilité…</span></label> <div class="dynamic-section" id="competenceSect"></div> <p class="dyn-sort-hint" id="competenceSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" type="button" onclick="addDynItem('competence')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une compétence</button> </div> <div class="form-group"><label class="form-label">Langues parlées <span style="color:var(--text-3);font-weight:400;font-size:.72rem">— ex : Français, Anglais, Fon…</span></label> <div class="dynamic-section" id="langueSect"></div> <p class="dyn-sort-hint" id="langueSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" type="button" onclick="addDynItem('langue')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une langue</button> </div> <div class="panel-divider"></div> <!-- CONTACT --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Coordonnées de contact
@@ -1049,7 +1068,7 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
         echo htmlspecialchars($__pfDefTplName);
       ?></strong></span>
     </div> <div class="form-actions" style="margin-top:24px"> <button class="btn-save" id="btnSaveMain" onclick="saveProfile()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Enregistrer les modifications
- </button> <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div> <!-- APERÇU EN TEMPS RÉEL (HTML LIVE) --> <div class="preview-panel"> <div class="preview-header"> <div class="preview-title"><div class="live-badge"></div>Aperçu en temps réel</div> <div style="display:flex;align-items:center;gap:6px"> <span id="prevTplName" style="font-size:.68rem;background:var(--grad-soft);color:var(--primary);padding:2px 9px;border-radius:50px;font-weight:600;border:1px solid rgba(23,61,255,.2)">Sélectionnez un modèle</span> </div> </div> <div class="preview-body"> <div class="prev-live-scroll" id="prevLiveScroll"> <!-- Placeholder avant sélection de template --> <div class="preview-no-tpl" id="previewNoTpl"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="44" height="44"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <p>Choisissez un modèle<br>et remplissez le formulaire<br>pour voir l'aperçu en temps réel</p> </div> <!-- Carte de preview live --> <div class="preview-card" id="prevLiveCard" style="display:none"> <div class="prev-hero"> <div class="prev-avatar" id="prevAvatar">U</div> <div class="prev-name" id="prevName">Votre nom complet</div> <div class="prev-title-p" id="prevTitleEl">Votre titre / poste</div> <div class="prev-title-p" id="prevLocation" style="font-size:.6rem;opacity:.75;display:none"></div> <div class="prev-tags" id="prevHeroSkills"></div> </div> <div class="prev-body"> <!-- Bio --> <div id="prevBioWrap" style="display:none"> <div class="prev-section-label">À propos</div> <div class="prev-bio" id="prevBio"></div> </div> <!-- Stats --> <div class="prev-stat-row" id="prevStats" style="display:none"> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatProj">—</div><div class="prev-stat-lbl">Projets</div></div> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatClients">—</div><div class="prev-stat-lbl">Clients</div></div> <div class="prev-stat-item"><div class="prev-stat-val" id="prevStatAnnees">—</div><div class="prev-stat-lbl">Années</div></div> <div class="prev-stat-item" id="prevStatCustomWrap" style="display:none"><div class="prev-stat-val"></div><div class="prev-stat-lbl" id="prevStatCustomLbl"></div></div> </div> <!-- Contact --> <div id="prevContactWrap" style="display:none"> <div class="prev-section-label">Contact</div> <div class="prev-contact-row" id="prevContactRow"></div> </div> <!-- Compétences --> <div id="prevSkillsWrap" style="display:none"> <div class="prev-section-label">Compétences</div> <div class="prev-skills-wrap" id="prevSkillsPills"></div> </div> <!-- Langues --> <div id="prevLangsWrap" style="display:none"> <div class="prev-section-label">Langues</div> <div class="prev-skills-wrap" id="prevLangsPills"></div> </div> <!-- Pourquoi moi --> <div class="prev-section-label" id="prevWhyLabel" style="display:none">Pourquoi me choisir</div> <div id="prev-why"></div> <!-- Formations académiques --> <div class="prev-section-label" id="prevFormLabel" style="display:none">Formation</div> <div id="prev-formation"></div> <!-- Expériences --> <div class="prev-section-label" id="prevExpLabel" style="display:none">Expérience</div> <div id="prev-experience"></div> <!-- Projets --> <div class="prev-section-label" id="prevProjLabel" style="display:none">Projets</div> <div id="prev-projets"></div> <!-- Services --> <div class="prev-section-label" id="prevSrvLabel" style="display:none">Services</div> <div id="prev-services"></div> <!-- Formations proposées --> <div class="prev-section-label" id="prevFormPropoLabel" style="display:none">Offres &amp; Formations</div> <div id="prev-formations-propo"></div> <!-- Témoignages clients --> <div class="prev-section-label" id="prevTemoLabel" style="display:none">Témoignages</div> <div id="prev-temoignages"></div> <!-- FAQ --> <div class="prev-section-label" id="prevFaqLabel" style="display:none">FAQ</div> <div id="prev-faq"></div> </div> </div> </div> </div> <div class="preview-url-bar"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<span id="prev-slug-bar"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div> </div> </div>
+ </button> <a href="<?= BASE_PATH ?>/utilisateur/portfolios" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a> </div> </div> </div> <!-- APERÇU EN TEMPS RÉEL (HTML LIVE) --> <div class="preview-panel"> <div class="preview-url-bar"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> <?= htmlspecialchars($publicBaseUrl) ?>/portfolio/<span id="prev-slug-bar"><?= $pfSlug ?: 'votreSlug' ?></span> </div> </div> </div> </div>
 </div>
 
 <!-- INLINE PREVIEW MODAL (Voir en ligne / Prévisualiser) -->
@@ -1072,12 +1091,12 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  <iframe class="inline-preview-frame" id="inlinePreviewFrame" src="" title="Aperçu"></iframe>
 </div>
 <!-- MODAL TEMPLATE -->
-<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#173dff;font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-dots"><div class="tpl-urlbar-dot"></div><div class="tpl-urlbar-dot"></div><div class="tpl-urlbar-dot"></div></div> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
+<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:#173dff;font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
 </div> <!-- MODAL UPGRADE TEMPLATE -->
 <div class="upgrade-tpl-overlay" id="upgradeTplModal" role="dialog" aria-modal="true"> <div class="upgrade-tpl-modal"> <div class="upgrade-tpl-icon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> </div> <div class="upgrade-tpl-title">Modèle non disponible </div> <div class="upgrade-tpl-sub"> Le modèle <strong id="upgradeTplName">sélectionné</strong> n'est pas inclus dans votre abonnement actuel.<br> Pour l'utiliser, passez à un abonnement dont le prix est supérieur ou égal au prix requis.
  </div> <div class="upgrade-tpl-plan-name"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Plan requis : <strong id="upgradeTplPlanName">Premium</strong> </div> <div class="upgrade-tpl-actions"> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="btn-upgrade-now"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Améliorer mon abonnement
  </a> <button class="btn-choose-other" onclick="closeUpgradeTplModal()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg> Choisir un autre modèle
- </button> <button class="btn-close-sm" onclick="closeUpgradeTplModal()">Fermer</button> </div> </div>
+ </button> <button class="btn-close-sm" onclick="closeUpgradeTplModal()">Non, merci</button> </div> </div>
 </div> <!-- MODAL SUCCÈS SAUVEGARDE -->
 <div class="save-modal-overlay" id="saveModal" role="dialog" aria-modal="true"> <div class="save-modal"> <div class="save-modal-icon" id="saveModalIcon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> </div> <div class="save-modal-title" id="saveModalTitle">Portfolio enregistré ! </div> <div class="save-modal-sub" id="saveModalSub">Votre portfolio a été sauvegardé avec succès.</div> <div class="save-modal-slug"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> <span id="saveModalSlugText">votreSlug</span> </div> <div class="save-modal-actions" id="saveModalActions"> <!-- Boutons injectés dynamiquement --> </div> </div>
 </div> <!-- TOAST -->
@@ -1506,14 +1525,23 @@ function normalizeCompLangData(d) {
 
 // PHOTO
 let photoDataUrl = null;
+let PF_REMOVE_PHOTO = false;
+function retirerPhoto(){
+ photoDataUrl = null; PF_REMOVE_PHOTO = true;
+ document.getElementById('photoPreview').innerHTML = '';
+ document.getElementById('photoInput').value = '';
+ const av = document.getElementById('sidebarAvatar'); if(av) av.textContent = '';
+ calcCompletion(); updatePreview();
+}
 function handlePhotoUpload(input){
  const file = input.files[0]; if(!file) return;
  if(file.size > 5*1024*1024){ showToast(' Fichier trop volumineux (max 5 MB)','error'); return; }
  const reader = new FileReader();
  reader.onload = e => {
  photoDataUrl = e.target.result;
+ PF_REMOVE_PHOTO = false;
  document.getElementById('sidebarAvatar').innerHTML = `<img src="${photoDataUrl}" alt="">`;
- document.getElementById('photoPreview').innerHTML = `<img src="${photoDataUrl}" alt=""><div class="photo-edit-overlay"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>`;
+ document.getElementById('photoPreview').innerHTML = `<img src="${photoDataUrl}" alt="">`;
  calcCompletion();
  updatePreview();
  };
@@ -1785,7 +1813,7 @@ function prefillItem(div, type, idx, data){
   if(container){
    const vpId='vp-saved-'+idx+'-'+Date.now();
    const videoUrl='/'+data.video_path;
-   container.innerHTML=`<div class="video-player-wrap paused" id="${vpId}" data-video-path="${data.video_path}"><video src="${videoUrl}" preload="metadata" playsinline></video><div class="vp-play-overlay"><div class="vp-play-big"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="vp-controls"><div class="vp-progress" id="${vpId}-prog" onclick="vpSeek(event,'${vpId}')"><div class="vp-progress-fill" id="${vpId}-fill"></div></div><div class="vp-bottom"><button class="vp-btn" onclick="vpToggle('${vpId}')" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><span class="vp-time" id="${vpId}-time">0:00 / 0:00</span></div></div><button class="vp-remove" onclick="vpRemove('${vpId}','${linkWrapId}')" type="button"></button></div>`;
+   container.innerHTML=`<div class="video-player-wrap paused" id="${vpId}" data-video-path="${data.video_path}"><video src="${videoUrl}" preload="metadata" playsinline></video><div class="vp-play-overlay"><div class="vp-play-big"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="vp-controls"><div class="vp-progress" id="${vpId}-prog" onclick="vpSeek(event,'${vpId}')"><div class="vp-progress-fill" id="${vpId}-fill"></div></div><div class="vp-bottom"><button class="vp-btn" onclick="vpToggle('${vpId}')" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><span class="vp-time" id="${vpId}-time">0:00 / 0:00</span></div></div><button class="vp-remove" onclick="vpRemove('${vpId}','${linkWrapId}')" type="button" title="Retirer la vidéo" aria-label="Retirer la vidéo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
    const wrap=div.querySelector(`#${vpId}`);
    const video=wrap?.querySelector('video');
    if(video){video.addEventListener('timeupdate',()=>vpUpdateProgress(vpId,video));video.addEventListener('click',()=>vpToggle(vpId));}
@@ -1818,7 +1846,7 @@ function addSavedMediaThumb(gridId, savedPath, dynType, typeLabel){
  const uid='saved-'+Date.now()+'-'+Math.random().toString(36).substr(2,5);
  const thumb=document.createElement('div'); thumb.className='media-thumb'; thumb.id=uid;
  const imgSrc=MEDIA_BASE+String(savedPath).replace(/^\/+/,'');   // un chemin enregistré avec « / » initial ne doit pas devenir « //uploads/… »
- thumb.innerHTML=`<img src="${imgSrc}" data-path="${savedPath}" alt=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button"></button><span class="media-type-badge">${typeLabel}</span>`;
+ thumb.innerHTML=`<img src="${imgSrc}" data-path="${savedPath}" alt=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button" title="Retirer l’image" aria-label="Retirer l’image"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="media-type-badge">${typeLabel}</span>`;
  grid.appendChild(thumb);
 }
 
@@ -2335,7 +2363,7 @@ function handleMediaUpload(input, previewId, dynType){
   const uid='img-'+Date.now()+'-'+fi+'-'+Math.random().toString(36).substr(2,5);
   const localUrl=URL.createObjectURL(file);
   const thumb=document.createElement('div'); thumb.className='media-thumb'; thumb.id=uid;
-  thumb.innerHTML=`<img src="${localUrl}" alt="" data-path=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button"></button><span class="media-type-badge">IMG</span><div class="media-upload-progress" id="${uid}-prog"><span class="media-upload-progress-pct" id="${uid}-pct">0%</span><div class="media-upload-progress-track"><div class="media-upload-progress-fill" id="${uid}-fill"></div></div></div>`;
+  thumb.innerHTML=`<img src="${localUrl}" alt="" data-path=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button" title="Retirer l’image" aria-label="Retirer l’image"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="media-type-badge">IMG</span><div class="media-upload-progress" id="${uid}-prog"><span class="media-upload-progress-pct" id="${uid}-pct">0%</span><div class="media-upload-progress-track"><div class="media-upload-progress-fill" id="${uid}-fill"></div></div></div>`;
   grid.appendChild(thumb);
   if(dynType) renderDynPreview(dynType);
   const typeMap={projet:'projets',formationPropo:'formations_proposees',formation:'formations',experience:'experiences'};
@@ -2361,7 +2389,7 @@ function handleSingleMediaUpload(input, previewId, dynType){
  const typeMap={formation:'formations',experience:'experiences',formationPropo:'formations_proposees',temoignage:'temoignages'};
  const prefixMap={formation:'diplome',experience:'attest',formationPropo:'fp_img',temoignage:'temoin'};
  const badge=(dynType==='formationPropo')?'IMG':'DOC';
- thumb.innerHTML=`<img src="${localUrl}" alt="" data-path=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button"></button><span class="media-type-badge">${badge}</span><div class="media-upload-progress" id="${uid}-prog"><span class="media-upload-progress-pct" id="${uid}-pct">0%</span><div class="media-upload-progress-track"><div class="media-upload-progress-fill" id="${uid}-fill"></div></div></div>`;
+ thumb.innerHTML=`<img src="${localUrl}" alt="" data-path=""><button class="media-thumb-remove" onclick="removeMedia('${uid}','${dynType}')" type="button" title="Retirer l’image" aria-label="Retirer l’image"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="media-type-badge">${badge}</span><div class="media-upload-progress" id="${uid}-prog"><span class="media-upload-progress-pct" id="${uid}-pct">0%</span><div class="media-upload-progress-track"><div class="media-upload-progress-fill" id="${uid}-fill"></div></div></div>`;
  grid.appendChild(thumb);
  if(dynType) renderDynPreview(dynType);
  (async()=>{
@@ -2395,7 +2423,7 @@ function handleVideoUpload(input,playerId,linkWrapId,dynType){
  if(lw){const li=lw.querySelector('input[type=url]');if(li)li.value='';lw.style.opacity='.4';lw.style.pointerEvents='none';}
  const url=URL.createObjectURL(file);
  const vpId='vp-'+Date.now();
- container.innerHTML=`<div class="video-player-wrap paused" id="${vpId}" data-video-path=""><video src="${url}" preload="metadata" playsinline></video><div class="vp-play-overlay"><div class="vp-play-big"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="vp-controls"><div class="vp-progress" id="${vpId}-prog" onclick="vpSeek(event,'${vpId}')"><div class="vp-progress-fill" id="${vpId}-fill"></div></div><div class="vp-bottom"><button class="vp-btn" onclick="vpToggle('${vpId}')" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><span class="vp-time" id="${vpId}-time">0:00 / 0:00</span></div></div><button class="vp-remove" onclick="vpRemove('${vpId}','${linkWrapId}')" type="button"></button><div class="vp-upload-progress" id="${vpId}-uprog"><span class="vp-upload-progress-label">Envoi en cours</span><span class="vp-upload-progress-pct" id="${vpId}-upct">0%</span><div class="vp-upload-progress-track"><div class="vp-upload-progress-fill" id="${vpId}-ufill"></div></div></div></div>`;
+ container.innerHTML=`<div class="video-player-wrap paused" id="${vpId}" data-video-path=""><video src="${url}" preload="metadata" playsinline></video><div class="vp-play-overlay"><div class="vp-play-big"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="vp-controls"><div class="vp-progress" id="${vpId}-prog" onclick="vpSeek(event,'${vpId}')"><div class="vp-progress-fill" id="${vpId}-fill"></div></div><div class="vp-bottom"><button class="vp-btn" onclick="vpToggle('${vpId}')" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><span class="vp-time" id="${vpId}-time">0:00 / 0:00</span></div></div><button class="vp-remove" onclick="vpRemove('${vpId}','${linkWrapId}')" type="button" title="Retirer la vidéo" aria-label="Retirer la vidéo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="vp-upload-progress" id="${vpId}-uprog"><span class="vp-upload-progress-label">Envoi en cours</span><span class="vp-upload-progress-pct" id="${vpId}-upct">0%</span><div class="vp-upload-progress-track"><div class="vp-upload-progress-fill" id="${vpId}-ufill"></div></div></div></div>`;
  const wrap=document.getElementById(vpId);
  const video=wrap.querySelector('video');
  video.addEventListener('timeupdate',()=>vpUpdateProgress(vpId,video));
@@ -2558,6 +2586,7 @@ function collectLivePreviewData(){
   formations_proposees: collectDynSection('formationPropo'),
   section_titles: collectSectionTitles(),
   section_order: collectSectionOrder(),
+  textes_riches: window.phPfRiches ? window.phPfRiches() : undefined,
   temoignages: isPremium ? collectDynSection('temoignage') : [],
   faq: isPremium ? collectDynSection('faq') : [],
  };
@@ -3119,7 +3148,10 @@ function collectDynSection(type){
 // 
 // SAUVEGARDE
 // 
-async function saveProfile(previewAfter){
+async function saveProfile(previewAfter, opts){
+ opts = opts || {};
+ const silent = !!opts.silent;
+ const showToast = silent ? function(){} : window.showToast;
  previewAfter = !!previewAfter;
  const slug = v('inp-slug').trim();
  if(!slug){ showToast(' Le slug est obligatoire !','error'); return; }
@@ -3137,10 +3169,12 @@ async function saveProfile(previewAfter){
  return;
  }
 
- const tplId = parseInt(document.getElementById('selectedTemplateId').value);
+ let tplId = parseInt(document.getElementById('selectedTemplateId').value);
+ if(silent && PF_SAVED_TPL && !USER_TEMPLATE_IDS.includes(tplId)) tplId = PF_SAVED_TPL;
  if(!tplId){ showToast(' Veuillez choisir un modèle de portfolio !','error'); return; }
 
  if(!USER_TEMPLATE_IDS.includes(tplId)){
+ if(silent) return false;
  const selectedBtn = document.getElementById('tpl-btn-'+tplId);
  const tplData = selectedBtn ? JSON.parse(selectedBtn.dataset.tpl) : null;
  document.getElementById('upgradeTplName').textContent = tplData ? '"'+tplData.name+'"' : 'sélectionné';
@@ -3172,6 +3206,7 @@ async function saveProfile(previewAfter){
  instagram : v('inp-instagram'),
  linkedin : v('inp-linkedin'),
  photo_data : photoDataUrl||null,
+ remove_photo : PF_REMOVE_PHOTO,
  pourquoi_moi : collectDynSection('why'),
  formations : collectDynSection('formation'),
  experiences : collectDynSection('experience'),
@@ -3180,9 +3215,16 @@ async function saveProfile(previewAfter){
  formations_proposees : collectDynSection('formationPropo'),
  section_titles : collectSectionTitles(),
  section_order : collectSectionOrder(),
+ textes_riches : window.phPfRiches ? window.phPfRiches() : undefined,
  temoignages : IS_PREMIUM_PLAN ? collectDynSection('temoignage') : [],
  faq : IS_PREMIUM_PLAN ? collectDynSection('faq') : [],
  };
+
+ const sig = JSON.stringify(payload);
+ if(opts.baseline){ PF_LAST = sig; PF_SENT_PHOTO = payload.photo_data; return true; }
+ if(silent && sig === PF_LAST) return true;
+ if(payload.photo_data === PF_SENT_PHOTO) payload.photo_data = null;
+ payload.auto = true;
 
  // ── Vérifier qu'aucun upload n'est encore en cours ──
  // 1. Barres de progression encore visibles sur les thumbs d'images (hors vidéo-player)
@@ -3193,6 +3235,7 @@ async function saveProfile(previewAfter){
    .filter(w => { const v=w.querySelector('video'); return v && v.src && v.src.startsWith('blob:') && !w.dataset.videoPath; });
  const pendingTotal = imgDots.length + pendingVids.length;
  if (pendingTotal > 0) {
+   if(silent) pfSchedule();
    showToast(`⏳ ${pendingTotal} fichier(s) encore en cours d'envoi — patientez quelques secondes puis réessayez.`, 'error');
    return;
  }
@@ -3211,14 +3254,17 @@ async function saveProfile(previewAfter){
  const res = await fetch(BASE_PATH+'/api/utilisateur/portfolio/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
  const data = await res.json();
 
+ if(silent && !data.success){ window.showToast(data.message || 'Modifications non enregistrées', 'error'); return false; }
  if(data.success){
+ PF_LAST = sig; PF_SAVED_TPL = tplId;
+ if (JSON.parse(sig).photo_data) PF_SENT_PHOTO = JSON.parse(sig).photo_data;
  if (!PORTFOLIO_ID && data.portfolio_id) {
   window.history.replaceState({}, '', BASE_PATH + '/utilisateur/portfolios?portfolio_id=' + data.portfolio_id);
   PORTFOLIO_ID = data.portfolio_id; // le portfolio vient d'être créé : les prochains clics doivent modifier, pas recréer
  }
  // Notifier des modifications restantes (plan gratuit) et mettre à jour
  // immédiatement le bandeau + l'état de blocage (sans reload)
- if(data.nb_modifs_restantes !== null && data.nb_modifs_restantes !== undefined){
+ if(!silent && data.nb_modifs_restantes !== null && data.nb_modifs_restantes !== undefined){
  updatePfModifAlertZone(data.nb_modifs_restantes);
  if(data.nb_modifs_restantes === 0){
  showToast(' Vous avez utilisé toutes vos tentatives de modification. Passez à un plan payant.','error');
@@ -3232,7 +3278,10 @@ async function saveProfile(previewAfter){
  if (window.PH_LIVE) { PH_LIVE.refresh(); PH_LIVE.broadcast({kind:'portfolio', slug: data.slug || _phOldSlug, old: _phOldSlug}); }
  if (typeof data.plan_paid !== 'undefined') PF_EST_PUBLIE_JS = !!data.plan_paid;
 
- if (previewAfter) {
+ if (silent) { pfState('Enregistré'); return true; }
+ if (previewAfter && !PF_EST_PUBLIE_JS) {
+ showSaveModal(data.slug||slug, data.portfolio_id, data.plan_paid, data.template_changed||false);
+ } else if (previewAfter) {
  const freshSlug = data.slug || PF_SLUG_JS || slug;
  let previewUrl;
  if (PF_EST_PUBLIE_JS && freshSlug) {
@@ -3270,6 +3319,36 @@ async function saveProfile(previewAfter){
  }
 }
 
+// Enregistrement automatique
+let PF_LAST = '', PF_SENT_PHOTO = null, pfTimer = null, pfBusy = Promise.resolve();
+let PF_SAVED_TPL = 0;
+const PF_FREE_PLAN = <?= $user_plan_prix == 0 ? 'true' : 'false' ?>;
+function pfState(t){ const n = document.getElementById('pfTbName'); if(n) n.parentNode.title = t; }
+function pfSchedule(){ clearTimeout(pfTimer); pfTimer = setTimeout(pfRun, 2000); }
+function pfRun(){
+  clearTimeout(pfTimer); pfTimer = null;
+  pfBusy = pfBusy.then(async function(){
+    const sel = document.getElementById('selectedTemplateId'), id = parseInt(sel.value);
+    if(PF_FREE_PLAN && PF_EST_PUBLIE_JS && PF_SAVED_TPL && id !== PF_SAVED_TPL && USER_TEMPLATE_IDS.includes(id)){
+      const ok = await customConfirm('Changer de modèle annule le paiement de ce portfolio : il faudra payer à nouveau pour le publier. Continuer ?', {title:'Changer de modèle', okText:'Changer'});
+      if(!ok){ sel.value = PF_SAVED_TPL; document.querySelectorAll('.template-item').forEach(function(t){ t.classList.toggle('selected', t.id === 'tpl-btn-' + PF_SAVED_TPL); }); }
+    }
+    return saveProfile(false, {silent:true});
+  }).catch(function(){ return false; });
+  return pfBusy;
+}
+window.addEventListener('load', function(){ setTimeout(function(){
+  const form = document.querySelector('.dash-grid > :first-child'), sel = document.getElementById('selectedTemplateId');
+  if(!form || !sel || !document.body.classList.contains('pf-editor-mode') || <?= $pfFormFrozen ? 'true' : 'false' ?>) return;
+  PF_SAVED_TPL = PORTFOLIO_ID ? parseInt(sel.value) || 0 : 0;
+  saveProfile(false, {silent:true, baseline:true});
+  ['input','change','click','drop','touchend'].forEach(function(e){ form.addEventListener(e, pfSchedule); });
+  new MutationObserver(pfSchedule).observe(form, {childList:true, subtree:true});
+  document.addEventListener('click', function(e){ if(e.target.closest('.pfs-models, .pfs-tb-btn')) pfSchedule(); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden' && pfTimer) pfRun(); });
+  window.addEventListener('beforeunload', function(e){ if(pfTimer){ pfRun(); e.preventDefault(); e.returnValue = ''; } });
+}, 800); });
+
 // "Prévisualiser" (topbar) : enregistre automatiquement le formulaire en cours, puis ouvre l'aperçu
 function voirLePortfolio(){
     // Si le quota de modifications gratuit est déjà épuisé, saveProfile(true)
@@ -3282,7 +3361,12 @@ function voirLePortfolio(){
         openInlinePreview(BASE_PATH + '/portfolio/' + encodeURIComponent(PF_SLUG_JS) + '?_=' + Date.now(), 'Voir mon portfolio');
         return;
     }
-    saveProfile(true);
+    clearTimeout(pfTimer); pfTimer = null;
+    pfBusy = pfBusy.then(function(){ return saveProfile(true); }).catch(function(){ return false; }).then(function(ok){
+        if (ok === false) return;   // le motif est déjà affiché
+        if (!PORTFOLIO_ID || !PF_SLUG_JS) { window.showToast('Renseignez le prénom, le nom et le modèle pour voir le portfolio.', 'error'); return; }
+        openInlinePreview(BASE_PATH + (PF_EST_PUBLIE_JS ? '/portfolio/' : '/portfolio-preview/') + encodeURIComponent(PF_SLUG_JS) + '?_=' + Date.now(), 'Voir mon portfolio');
+    });
 }
 
 // 
@@ -3314,7 +3398,7 @@ function showSaveModal(slug, portfolioId, planPaid, templateChanged){
  sub.textContent = 'Votre portfolio est en ligne et accessible à vos visiteurs. Partagez votre lien dès maintenant !';
  actions.innerHTML = `
  <button class="btn-get-link" onclick="openInlinePreview('${portfolioUrl}','Voir mon portfolio en ligne')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Voir mon portfolio en ligne</button> <button class="btn-preview-link" onclick="navigator.clipboard&&navigator.clipboard.writeText('${portfolioUrl}').then(()=>showToast('Lien copié !'))"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copier le lien
- </button> <button class="btn-close-sm" onclick="closeSaveModal()">Fermer et continuer à éditer</button> `;
+ </button> <button class="btn-close-sm" onclick="closeSaveModal()">Non, merci, continuer à éditer</button> `;
  } else if(!planPaid && templateChanged){
  // CAS 3 : Plan gratuit, template changé → repaiement requis 
  icon.className = 'save-modal-icon warning';
@@ -3322,8 +3406,8 @@ function showSaveModal(slug, portfolioId, planPaid, templateChanged){
  title.textContent = 'Modèle changé — Paiement requis ';
  sub.textContent = 'Votre portfolio a été mis à jour avec le nouveau modèle. Comme vous avez changé de template, un nouveau paiement est nécessaire pour republier votre portfolio.';
  actions.innerHTML = `
- <a href="${payerUrl}" class="btn-pay-link"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer pour republier mon portfolio
- </a> <button class="btn-preview-link" onclick="openInlinePreview('${previewUrl}','Prévisualiser avec le nouveau modèle')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Prévisualiser avec le nouveau modèle</button> <button class="btn-close-sm" onclick="closeSaveModal()">Fermer et continuer à éditer</button> `;
+ <a href="${payerUrl}" class="btn-pay-link"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer mon portfolio
+ </a> <button class="btn-preview-link" onclick="openInlinePreview('${previewUrl}','Prévisualiser avec le nouveau modèle')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Prévisualiser avec le nouveau modèle</button> <button class="btn-close-sm" onclick="closeSaveModal()">Non, merci, continuer à éditer</button> `;
  } else {
  // CAS 4 : Plan gratuit, premier enregistrement sans publication 
  icon.className = 'save-modal-icon success';
@@ -3331,8 +3415,8 @@ function showSaveModal(slug, portfolioId, planPaid, templateChanged){
  title.textContent = 'Portfolio enregistré ! ';
  sub.textContent = 'Votre portfolio a été sauvegardé avec succès. Procédez au paiement pour le publier et le rendre accessible à vos visiteurs.';
  actions.innerHTML = `
- <a href="${payerUrl}" class="btn-get-link"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer pour publier mon portfolio
- </a> <button class="btn-preview-link" onclick="openInlinePreview('${previewUrl}','Prévisualiser mon portfolio')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Prévisualiser mon portfolio</button> <button class="btn-close-sm" onclick="closeSaveModal()">Fermer et continuer à éditer</button> `;
+ <a href="${payerUrl}" class="btn-get-link"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer mon portfolio
+ </a> <button class="btn-preview-link" onclick="openInlinePreview('${previewUrl}','Prévisualiser mon portfolio')"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Prévisualiser mon portfolio</button> <button class="btn-close-sm" onclick="closeSaveModal()">Non, merci, continuer à éditer</button> `;
  }
 
  const overlay = document.getElementById('saveModal');
@@ -3539,6 +3623,7 @@ async function launchAiExtraction(formType) {
  const AI_ERROR_FALLBACK_MSG = 'Une erreur est survenue lors de l\'analyse. Veuillez cliquer sur le bouton pour réessayer ou remplissez le formulaire manuellement.';
 
  const resp = await fetch('<?= BASE_PATH ?>/api/ai/extract', { method: 'POST', body: fd });
+ if (resp.status === 429) { showAiResult(' Trop de demandes : patientez quelques minutes puis réessayez.', 'error'); return; }
  const rawText = await resp.text();
  let json;
  try { json = JSON.parse(rawText); } catch (parseErr) {
@@ -3769,7 +3854,12 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
 <!-- IMPORT (D-051) : comme l'éditeur de CV, une carte « Gagnez du temps » et un bouton ; le formulaire d'import d'origine
      (#ai-import-body, ses onglets, l'analyse) est déplacé tel quel dans une fenêtre : ses identifiants et ses fonctions ne changent pas. -->
 <style>
-#ai-import-panel.pfi-card{border:1px solid var(--border-card,#e5e7eb)!important;background:var(--surface,#fff)!important;border-radius:14px;padding:18px 20px!important}
+#ai-import-panel.pfi-card{border:0!important;background:none!important;padding:0!important}
+.pfi-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 40px 8px 12px;position:relative;border:1.5px solid #173dff;border-radius:10px;background:#fff;color:#1230d6;font:inherit;font-size:.9rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.pfi-pick>svg{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:8px;background:rgba(23,61,255,.1);color:#173dff;flex:0 0 34px}
+.pfi-pick::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid #173dff;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.pfi-pick:hover{background:#eef2ff}
+html[data-theme="dark"] .pfi-pick{background:#000;color:#e5e7eb;border-color:rgba(255,255,255,.14)}
 #ai-import-panel.pfi-card>.panel-header{display:none!important}
 .pfi-top{display:flex;gap:12px;align-items:flex-start}
 .pfi-ic{width:36px;height:36px;border-radius:10px;background:#173dff;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -3794,10 +3884,7 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
     if (!panel || !body || panel.classList.contains('pfi-card')) return;
     panel.classList.add('pfi-card');
     var carte = document.createElement('div');
-    carte.innerHTML = '<div class="pfi-top"><span class="pfi-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>'
-      + '<div><p class="pfi-t">Gagnez du temps : ne retapez rien</p><p class="pfi-s">Ajoutez un CV, vos diplômes ou une présentation de votre activité : nous remplissons votre portfolio à votre place (profil, compétences, expériences, projets). Vous pourrez tout vérifier et corriger avant de publier.</p></div></div>'
-      + '<div class="pfi-box"><span class="pfi-box-tx"><b>Importez vos documents, prenez-les en photo ou collez votre texte</b>CV, diplômes, attestations, plaquette : PDF, Word, images ou texte</span>'
-      + '<button type="button" class="pfi-btn" data-pfi-open><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Importer mes documents</button></div>';
+    carte.innerHTML = '<button type="button" class="pfi-pick" data-pfi-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Importer mes documents</span></button>';
     panel.appendChild(carte);
     var ov = document.createElement('div');
     ov.className = 'pfi-ov'; ov.hidden = true;
@@ -3818,6 +3905,13 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
 })();
 </script>
+<?php
+// Comme dans l'éditeur de CV : l'IA est proposée seulement si elle est configurée ET incluse dans le plan.
+$pfIaActive = app(\App\Services\Ai\AiTextService::class)->isConfigured()
+    && \App\Services\Billing\PlanDroits::pour(auth()->user())['ia'];
+?>
+<script>window.PH_PF_IA = <?= $pfIaActive ? 'true' : 'false' ?>;</script>
+<?php if (! $pfIaActive): ?><style>#ai-import-panel,#ai-import-body{display:none!important}</style><?php endif; ?>
 <?php if (! $pfEditorMode): ?><script>window.PH_PFL = { base: <?= json_encode(rtrim((string) BASE_PATH, '/')) ?>, csrf: <?= json_encode(csrf_token()) ?> };</script>
 <script src="<?= BASE_PATH ?>/js/portfolio-list.js?v=<?= @filemtime(public_path('js/portfolio-list.js')) ?>"></script><?php endif; ?>
 <?php if ($pfEditorMode): ?>
@@ -3828,7 +3922,12 @@ if (_ip) _ip.addEventListener('click', function(e){ if (e.target === this) close
 .pfs-tb-group{display:inline-flex;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;overflow:hidden}
 .pfs-tb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:38px;padding:0 10px;border:0;background:transparent;color:var(--text,#1a1a2c);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 .pfs-tb-group .pfs-tb-btn+.pfs-tb-btn{border-left:1px solid var(--border-card,#e5e7eb)}
-.pfs-tb-btn svg{width:17px;height:17px}
+.pfs-tb-btn svg{width:18px;height:18px}
+.pfs-tb-group{border-color:rgba(23,61,255,.3);border-radius:9px}
+.pfs-tb-group .pfs-tb-btn{width:40px;height:38px;min-width:0;padding:0}
+.pfs-tb-group .pfs-tb-btn+.pfs-tb-btn{border-left-color:rgba(23,61,255,.3)!important}
+.pfs-tb-group .pfs-tb-btn:hover:not(:disabled){background:#eef2ff;color:#173dff}
+@media(max-width:1024px){.pfs-tb-group .pfs-tb-btn{width:32px;height:36px}.pfs-tb-group .pfs-tb-btn svg{width:17px;height:17px}}
 .pfs-tb-btn:hover:not(:disabled){background:rgba(127,127,127,.1)}
 .pfs-tb-btn:disabled{opacity:.35;cursor:default}
 .pfs-lang{position:relative}
@@ -3877,7 +3976,10 @@ body.pf-editor-mode .section-block-title.pfs-title.is-stuck{border-bottom-color:
 .pfs-sep{height:1px;margin:4px 6px;background:var(--border-card,#e5e7eb)}
 /* comme l'éditeur de CV (cv-studio.css) : la page ne défile pas ; barre du haut et aperçu fixes, seul le formulaire défile dans sa colonne */
 @media(min-width:1100px){
- body.pfs-split .main{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ /* La page elle-même ne défile pas : seul le formulaire défile, comme sur le CV */
+ html:has(body.pfs-split),body.pfs-split{height:100%;min-height:0;overflow:hidden}
+ body.pfs-split .main{box-sizing:border-box;height:100vh;height:100dvh;min-height:0;overflow:hidden;overflow:clip}
+ body.pfs-split .dash-grid{grid-template-rows:minmax(0,1fr)}
  body.pfs-split .content{padding:0;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
  body.pfs-split .content>:not(.dash-grid){flex:0 0 auto}
  body.pfs-split .content>:not(.dash-grid):not(:empty){margin:12px 28px 0}
@@ -3916,8 +4018,120 @@ body.pf-editor-mode .form-actions{display:none!important}
 .pfs-dev button{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-2,#6b7280);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
 .pfs-dev button[aria-pressed="true"]{background:#173dff;color:#fff}
 </style>
+<style>
+body.pf-editor-mode #btnPreviewTop,body.pf-editor-mode .btn-publish,body.pf-editor-mode .btn-publish-icon{display:none!important}
+.pfs-view-btn{height:36px;padding:0 14px;border:0;border-radius:9px;background:#173dff;color:#fff;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.pfs-dock{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60}
+.pfs-dock .pfs-bar{border:0;padding:0;background:none;gap:8px}
+.pfs-dock .pfs-models-cur,.pfs-dock .pfs-url{display:none}
+.pfs-dock .pfs-models-btn,.pfs-dock .pfs-view-btn{height:44px;min-width:120px;justify-content:center;background:#173dff;color:#fff}
+.pfs-dock .pfs-models{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow-y:auto}
+/* Téléphone et tablette, comme le CV : « Modèles » en bas à gauche, « Voir le portfolio » en bas à droite */
+.pfs-dock{left:12px;z-index:900}
+.pfs-dock .pfs-bar{justify-content:space-between}
+.pfs-dock .pfs-models-btn svg{display:none}
+html.phs-typing .pfs-dock{display:none}
+/* Écran « Aperçu » sur téléphone et tablette */
+body.pfs-mob .pfs-pane{display:none}
+body.pfs-mob.pfs-mob-open{overflow:hidden}
+body.pfs-mob.pfs-mob-open .pfs-pane{display:flex;flex-direction:column;position:fixed;inset:0;z-index:1500;height:100vh;height:100dvh;background:var(--bg-card,#fff)}
+body.pfs-mob-open .pfs-dock,body.pfs-mob-open .phs-bar,body.pfs-mob-open .phs-fab{display:none!important}
+.pfs-mhead{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid var(--border-card,#e5e7eb)}
+.pfs-mhead b{flex:1}
+.pfs-mback,.pfs-msave{height:38px;min-width:38px;padding:0 12px;border:1px solid var(--border-card,#e5e7eb);border-radius:10px;background:transparent;color:var(--text,#111827);font:inherit;font-weight:600;cursor:pointer}
+.pfs-msave{border:0;background:#173dff;color:#fff}
+body.pfs-mob .pfs-pane-h b,body.pfs-mob .pfs-pane-s,body.pfs-mob .pfs-full,body.pfs-mob .pfs-pane .pfs-url,body.pfs-mob .pfs-pane .pfs-models-cur{display:none}
+body.pfs-mob .pfs-pane-h{justify-content:center}
+body.pfs-mob .pfs-pane>.pfs-bar{justify-content:center;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.pfs-mob .pfs-pane>.pfs-bar .pfs-models-btn{flex:1;justify-content:center;height:44px}
+body.pfs-mob .pfs-models,body.pfs-mob .pfs-secs{bottom:calc(64px + env(safe-area-inset-bottom,0px));max-height:60%;overflow-y:auto}
+.pfs-secs{position:absolute;left:12px;right:12px;z-index:20;padding:14px;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;background:var(--bg-card,#fff);box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.pfs-secs[hidden]{display:none}
+.pfs-sl{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border-card,#e5e7eb)}
+.pfs-sl span{flex:1;min-width:0;font-size:.9rem}
+.pfs-sl button{width:38px;height:38px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;background:transparent;color:var(--text,#111827);cursor:pointer}
+.pfs-sl button:disabled{opacity:.35}
+@media(max-width:1024px){
+ body.pf-editor-mode .phs-fab{display:none!important}
+ body.pf-editor-mode .topbar{left:0!important;right:0!important;width:auto;gap:8px}
+ body.pf-editor-mode .topbar-left,body.pf-editor-mode #notifBtn{display:none!important}
+ body.pf-editor-mode .pf-tb-back{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 auto;border:1px solid rgba(23,61,255,.3);border-radius:9px;color:var(--text,#1a1a2c)}
+ body.pf-editor-mode .pf-tb-back svg{width:18px;height:18px}
+ body.pf-editor-mode .pf-tb-back span{display:none}
+ body.pf-editor-mode .topbar-right{margin-left:auto}
+}
+@media(max-width:1099px){body.pf-editor-mode .content{padding-bottom:84px}}
+@media(max-width:768px){body.pf-editor-mode{--header-h:56px}}
+@media(max-width:600px){body.pf-editor-mode .section-block-title.pfs-title{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
+/* Téléphone : « Retour » écrit sous la flèche du formulaire, comme le CV */
+@media (max-width:1024px){
+ html body.pf-editor-mode .topbar a.pf-tb-back{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:0 0 auto;width:auto;min-width:40px;height:44px;padding:0 3px;text-decoration:none}
+ html body.pf-editor-mode .topbar a.pf-tb-back::after{content:"Retour";font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+@media (max-width:359px){html body.pf-editor-mode .topbar a.pf-tb-back{min-width:34px;padding:0 2px}html body.pf-editor-mode .topbar a.pf-tb-back::after{font-size:.52rem}}
+</style>
+<style>
+@media (min-width:1100px){
+ html:has(body.pfs-split), html body.pfs-split{height:100%!important;min-height:0!important;overflow:hidden!important}
+ html body.pfs-split .main{position:fixed!important;top:0;right:0;bottom:0;left:0;margin:0!important;height:auto!important;min-height:0!important;overflow:hidden!important;overflow:clip!important}
+ html body.pfs-split .content, html body.pfs-split .dash-grid{overflow:hidden!important;overflow:clip!important}
+}
+</style>
+<style>
+/* Croix de suppression toujours visible sur les images et les videos */
+body .media-thumb-remove,body .vp-remove{width:26px;height:26px;padding:0;background:#dc2626;color:#fff;border:2px solid #fff;opacity:1}
+</style>
+<style>
+@media (min-width:1100px){
+ body .pfs-undo,body .pfs-redo,body .pfs-lang-btn{width:auto!important;min-width:0;display:inline-flex!important;align-items:center;gap:6px;padding-left:12px!important;padding-right:12px!important;white-space:nowrap}
+ body .pfs-undo::after{content:"Annuler"}
+ body .pfs-redo::after{content:"Rétablir"}
+ body .pfs-lang-btn::after{content:"Traduction";order:1}
+ body .pfs-lang-btn>:not(svg:first-child){order:2}
+ body .pfs-undo::after,body .pfs-redo::after,body .pfs-lang-btn::after{font-size:.84rem;font-weight:600;line-height:1}
+}
+</style>
+<style>
+@media (max-width:1099px){
+ body .pfs-undo,body .pfs-redo{width:auto!important;min-width:48px!important;height:44px!important;padding:0 2px!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ body .pfs-lang-btn{width:auto!important;min-width:58px!important;height:44px!important;padding:0 4px!important;display:inline-grid!important;grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;column-gap:3px;row-gap:2px}
+ body .pfs-undo::after{content:"Annuler"}
+ body .pfs-redo::after{content:"Rétablir"}
+ body .pfs-lang-btn::after{content:"Traduction";grid-column:1 / -1;text-align:center}
+ body .pfs-lang-btn>svg:not(:first-child){display:none!important}
+ body .pfs-undo::after,body .pfs-redo::after,body .pfs-lang-btn::after{font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+}
+</style>
 <script>window.PH_PFS = { base: <?= json_encode(rtrim((string) BASE_PATH, '/')) ?> };</script>
+<style>
+/* Fenêtres sur téléphone : hauteur réelle de l'écran (dvh, barres du navigateur comprises) pour que les boutons du bas restent visibles */
+.tpl-modal{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
+.tpl-modal-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.save-modal,.upgrade-tpl-modal{box-sizing:border-box;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){
+ .save-modal,.upgrade-tpl-modal{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:600px){
+ .tpl-modal{height:94vh;height:94dvh;max-height:94dvh;align-self:flex-end}
+}
+</style>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-portfolio-texte.css?v=<?= @filemtime(public_path('css/ph-portfolio-texte.css')) ?>">
+<script>window.PH_PF_RICHES = <?= json_encode(pfRichesNettoyer($portfolio['textes_riches'] ?? null), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;</script>
+<script src="<?= BASE_PATH ?>/js/ph-portfolio-texte.js?v=<?= @filemtime(public_path('js/ph-portfolio-texte.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-studio.js?v=<?= @filemtime(public_path('js/portfolio-editor-studio.js')) ?>" defer></script>
 <?php endif; ?>
 </body>
-</html>
+</html><style>
+/* Téléphone : pas de trou après la flèche de retour */
+@media (max-width:1099px){
+ body.pf-editor-mode .topbar .topbar-right{flex:1 1 0;min-width:0;justify-content:space-between;margin-left:6px}
+}
+</style>
+<style>
+/* Aperçu sur téléphone : « Retour » sous la flèche */
+.pfs-mhead .pfs-mback{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:44px;min-width:48px;padding:0 6px;line-height:1;font-size:1.1rem}
+.pfs-mhead .pfs-mback::after{content:"Retour";font-size:.6rem;font-weight:600;line-height:1;white-space:nowrap}
+html body .pfs-mhead button.pfs-mback{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;flex:0 0 auto;width:auto;min-width:40px;height:44px;padding:0 3px;border-radius:9px;border:1px solid rgba(23,61,255,.3)}
+html body .pfs-mhead button.pfs-mback svg{width:18px;height:18px}
+@media (max-width:359px){html body .pfs-mhead button.pfs-mback{min-width:34px;padding:0 2px}html body .pfs-mhead button.pfs-mback::after{font-size:.52rem}}
+</style>

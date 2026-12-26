@@ -47,6 +47,17 @@ final class LetterContent
         'it' => ['subject' => 'Oggetto:', 'salutation' => 'Gentili signori,', 'closing' => 'Distinti saluti,', 'pj' => 'Allegato: ', 'on' => '', 'apply' => 'Candidatura per la posizione di ', 'cv' => 'CV'],
     ];
 
+    /** Dictionnaire de l'éditeur pour une langue : texte français => traduction (vide en français). @return array<string,string> */
+    public static function ui(string $lang): array
+    {
+        $i = array_search($lang, ['en', 'es', 'de', 'pt', 'it'], true);
+        if ($i === false) {
+            return [];
+        }
+
+        return array_map(static fn (string $v): string => explode('|', $v)[$i], require resource_path('lettre-ui.php'));
+    }
+
     public static function lang(mixed $code): string
     {
         $c = strtolower(substr((string) $code, 0, 2));

@@ -20,7 +20,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --text-light: #9E9C98;
             --accent: #1230d6;
             --accent-2: #173dff;
-            --accent-glow: rgba(109, 40, 217, .2);
+            --accent-glow: rgba(23,61,255, .2);
             --border: rgba(0, 0, 0, .08);
             --error: #DC2626;
             --success: #059669;
@@ -241,7 +241,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             position: absolute;
             top: -80px; right: -80px;
             width: 500px; height: 500px;
-            background: radial-gradient(circle, rgba(109, 40, 217, .3) 0%, transparent 65%);
+            background: radial-gradient(circle, rgba(23,61,255, .3) 0%, transparent 65%);
             pointer-events: none;
         }
         .panel-left::after {
@@ -302,7 +302,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: #fff; display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: background .2s ease;
         }
-        .panel-carousel-arrow:hover { background: rgba(109, 40, 217, .55); }
+        .panel-carousel-arrow:hover { background: rgba(23,61,255, .55); }
         .panel-carousel-arrow svg { width: 15px; height: 15px; }
         .panel-carousel-arrow.prev { left: 8px; }
         .panel-carousel-arrow.next { right: 8px; }
@@ -483,7 +483,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .82rem;
             font-weight: 500; color: var(--text); cursor: pointer; transition: var(--transition);
         }
-        .btn-social:hover { border-color: rgba(109,40,217,.3); background: #fff; transform:none; }
+        .btn-social:hover { border-color: rgba(23,61,255,.3); background: #fff; transform:none; }
 
         .login-link { text-align: center; margin-top: 20px; font-size: .83rem; color: var(--text-muted); }
         .login-link a { color: var(--accent); font-weight: 600; }
@@ -507,7 +507,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             content: '';
             position: absolute; top: -70px; right: -70px;
             width: 300px; height: 300px;
-            background: radial-gradient(circle, rgba(109, 40, 217, .35) 0%, transparent 65%);
+            background: radial-gradient(circle, rgba(23,61,255, .35) 0%, transparent 65%);
             pointer-events: none;
         }
         .mobile-dark-panel::after {
@@ -694,7 +694,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <!-- Tagline en haut à la place du logo (déjà dans la nav) -->
         <div class="panel-tagline">
             <p>Rejoignez la plateforme</p>
-            <h2>Votre portfolio <em>professionnel,</em><br>en quelques minutes</h2>
+            <h2>CV, lettres et portfolio <em>professionnels,</em><br>en quelques minutes</h2>
         </div>
 
         <?php if (!empty($registerCarouselImages)): ?>
@@ -736,7 +736,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <!-- MOBILE ONLY: panel sombre -->
             <div class="mobile-dark-panel">
                 <div class="mdp-dots"></div>
-                <p class="mdp-title">Votre portfolio professionnel<br>en quelques minutes</p>
+                <p class="mdp-title">CV, lettres et portfolio professionnels<br>en quelques minutes</p>
 
                 <?php if (!empty($registerCarouselImages)): ?>
                 <div class="mdp-carousel panel-carousel" id="mdpCarousel">
@@ -778,7 +778,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </div>
 
             <?php if ($selectedPlan): ?>
-            <div style="margin-bottom:20px;padding:14px 16px;background:rgba(109,40,217,.08);border:1px solid rgba(109,40,217,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="margin-bottom:20px;padding:14px 16px;background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
                     <div style="font-size:.68rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Plan sélectionné</div>
                     <div style="font-size:.95rem;font-weight:600;color:var(--text)"><?= htmlspecialchars($selectedPlan['nom']) ?></div>
@@ -897,7 +897,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <p class="login-link">Déjà un compte ? <a href="<?= BASE_PATH ?>/login">Se connecter →</a></p>
 
-            <div style="margin-top:20px;padding:14px 16px;background:rgba(109,40,217,.07);border:1px solid rgba(109,40,217,.15);border-radius:14px;text-align:center">
+            <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
               <div style="font-size:.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir avant de créer un compte</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Des centaines de portfolios professionnels vous attendent. Explorez la communauté — c'est gratuit et sans inscription !</div>
               <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">

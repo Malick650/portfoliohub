@@ -273,7 +273,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .admin-chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-card);cursor:default}
 .chip-avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:11px;color:#fff;overflow:hidden;flex-shrink:0;position:relative}
 .chip-avatar img{width:100%;height:100%;object-fit:cover}
-.chip-avatar::after{content:'';position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid var(--bg-card)}
 .chip-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.2}
 .chip-role{font-size:10px;color:var(--text-3);margin-top:1px}
 .mobile-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border-card);color:var(--text-2);cursor:pointer;flex-shrink:0}
@@ -296,16 +295,8 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .alert-banner a{margin-left:auto;font-size:.78rem;padding:5px 12px;border-radius:8px;border:1.5px solid currentColor;color:inherit;text-decoration:none;white-space:nowrap;transition:var(--transition);flex-shrink:0}
 .alert-banner a:hover{background:currentColor;color:#fff}
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
-.stat-card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:20px;transition:var(--transition);overflow:hidden;cursor:default}
-.stat-card:hover{transform:none;box-shadow:var(--shadow)}
-.stat-card-inner{display:flex;align-items:flex-start;gap:14px}
-.stat-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.stat-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
-.stat-content{flex:1;min-width:0}
-.stat-value{font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);line-height:1}
-.stat-label{font-size:.72rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:5px}
 .stat-trend{display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:600;padding:2px 7px;border-radius:8px;margin-top:6px}
-.stat-trend.up{background:rgba(6,214,160,.12);color:#059669}
+.stat-trend.up{background:rgba(23,61,255,.12);color:#173dff}
 .stat-bar{height:3px;background:var(--bg);border-radius:2px;margin-top:16px;overflow:hidden}
 .stat-bar-fill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);width:0;background:#1230d6}
 
@@ -339,20 +330,18 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .pay-row:hover{background:rgba(23,61,255,.03)}
 .pay-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pay-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
-.pay-icon.success{background:rgba(6,214,160,.12);color:#059669}
+.pay-icon.success{background:rgba(23,61,255,.12);color:#173dff}
 .pay-icon.pending{background:rgba(248,150,30,.12);color:#c2710c}
 .pay-icon.failed{background:rgba(239,35,60,.12);color:#ef233c}
 .pay-info{flex:1;min-width:0}
 .pay-name{font-size:.82rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pay-detail{font-size:.7rem;color:var(--text-3);margin-top:1px}
 .pay-amount{font-family:var(--font-display);font-size:.82rem;font-weight:600;color:var(--text);flex-shrink:0;white-space:nowrap}
-.summary-card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);padding:18px 20px;margin-bottom:18px}
-.summary-card-title{font-family:var(--font-display);font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:14px}
 .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .sum-item{background:var(--bg);border-radius:var(--radius-sm);padding:14px 12px;text-align:center}
 .sum-val{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--text)}
 .sum-lbl{font-size:.7rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:4px}
-.sum-item.active .sum-val{color:#059669}.sum-item.inactive .sum-val{color:#c2710c}.sum-item.blocked .sum-val{color:var(--danger)}
+.sum-item.active .sum-val{color:#173dff}.sum-item.inactive .sum-val{color:#c2710c}.sum-item.blocked .sum-val{color:var(--danger)}
 .empty-state{text-align:center;padding:30px 20px;color:var(--text-3);font-size:.82rem}
 
 /* Permission banner */
@@ -387,23 +376,19 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
     .two-col{grid-template-columns:1fr}
 }
 @media(max-width:768px){
-    .stats-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-    .stat-card{padding:16px 14px}.stat-card-inner{flex-direction:column;gap:10px}
-    .stat-icon{width:42px;height:42px}.stat-icon svg{width:18px;height:18px}
-    .stat-value{font-size:1.7rem}.stat-bar{margin-top:12px}
+    .stats-grid{grid-template-columns:repeat(2,1fr);gap:12px}.stat-bar{margin-top:12px}
     .dash-welcome-text h1{font-size:1.5rem}.welcome-date{display:none}
 }
 @media(max-width:520px){
     .content{padding:14px}.topbar{padding:0 14px}.topbar-title{font-size:1rem}
     .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-    .stat-card{padding:13px 11px}.stat-card-inner{flex-direction:column;gap:8px}
-    .stat-icon{width:38px;height:38px;border-radius:11px}.stat-icon svg{width:16px;height:16px}
-    .stat-value{font-size:1.45rem}.stat-label{font-size:.62rem}
     .dash-welcome-text h1{font-size:1.3rem}.modal-box{padding:28px 18px}
     .chip-name,.chip-role{display:none}.admin-chip{padding:5px 7px}
 }
-@media(max-width:380px){.stats-grid{gap:8px}.stat-card{padding:11px 9px}.stat-value{font-size:1.25rem}.summary-grid{grid-template-columns:1fr}}
+@media(max-width:380px){.stats-grid{gap:8px}.summary-grid{grid-template-columns:1fr}}
 </style>
+<?= \App\Support\Ui\Theme::head() ?>
+<style>body{--k-ok:#173dff}html[data-theme="dark"] body{--k-ok:#6f86ff}</style>
 </head>
 <body>
 
@@ -420,7 +405,6 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             </button>
             <div>
                 <div class="topbar-title">Tableau de bord</div>
-                <div class="topbar-breadcrumb">Administration &rsaquo; Tableau de bord</div>
             </div>
         </div>
         <div class="topbar-right">
@@ -432,19 +416,6 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                 <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
                 <?php if ($nb_notifs_total > 0): ?><span class="notif-badge" id="adminNotifCount"><?= $nb_notifs_total > 99 ? '99+' : $nb_notifs_total ?></span><?php endif; ?>
             </a>
-            <div class="admin-chip">
-                <div class="chip-avatar">
-                    <?php if (!empty($admin_avatar_url)): ?>
-                        <img src="<?= htmlspecialchars($admin_avatar_url) ?>" alt="" onerror="this.style.display='none'">
-                    <?php else: ?>
-                        <?= htmlspecialchars($admin_initials) ?>
-                    <?php endif; ?>
-                </div>
-                <div>
-                    <div class="chip-name"><?= htmlspecialchars($admin_prenom) ?></div>
-                    <div class="chip-role"><?= $isSuperAdmin ? 'Super Admin' : 'Admin' ?></div>
-                </div>
-            </div>
         </div>
     </header>
 
@@ -454,15 +425,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
         <div class="dash-welcome">
             <div class="dash-welcome-text">
                 <h1>Bonjour, <span><?= htmlspecialchars($admin_prenom) ?></span>
-                    <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#1230d6;border-radius:10px;margin-left:8px;vertical-align:middle;box-shadow:0 4px 12px rgba(109,40,217,.3);">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0V14.76a4.5 4.5 0 105 0z"/></svg>
-                    </span>
                 </h1>
-                <p>Bienvenue dans l'administration de <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> <span class="live-dot"></span></p>
-            </div>
-            <div class="welcome-date">
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span id="todayDate"></span>
             </div>
         </div>
 
@@ -500,45 +463,39 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
 
         <!-- Stats -->
         <div class="stats-grid">
-            <div class="stat-card blue">
+            <div class="stat-card ph-kpi ph-ok blue">
                 <div class="stat-card-inner">
-                    <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
                     <div class="stat-content">
-                        <div class="stat-value"><?= number_format($totalUsers) ?></div>
-                        <div class="stat-label">Utilisateurs</div>
+                        <div class="stat-value ph-v"><?= number_format($totalUsers) ?></div>
+                        <div class="stat-label ph-l">Utilisateurs</div>
                         <?php if ($newToday > 0): ?><div class="stat-trend up">+<?= $newToday ?> aujourd'hui</div><?php endif; ?>
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $activePct ?>%"></div></div>
             </div>
-            <div class="stat-card purple">
+            <div class="stat-card ph-kpi ph-ok purple">
                 <div class="stat-card-inner">
-                    <div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
                     <div class="stat-content">
-                        <div class="stat-value"><?= number_format($totalPortfolios) ?></div>
-                        <div class="stat-label">Portfolios</div>
+                        <div class="stat-value ph-v"><?= number_format($totalPortfolios) ?></div>
+                        <div class="stat-label ph-l">Portfolios</div>
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $totalPortfolios > 0 ? min(100, $totalPortfolios / 2) : 5 ?>%"></div></div>
             </div>
-            <div class="stat-card orange">
+            <div class="stat-card ph-kpi ph-ok orange">
                 <div class="stat-card-inner">
-                    <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
                     <div class="stat-content">
-                        <div class="stat-value"><?= number_format($totalCVs) ?></div>
-                        <div class="stat-label">CV créés</div>
+                        <div class="stat-value ph-v"><?= number_format($totalCVs) ?></div>
+                        <div class="stat-label ph-l">CV créés</div>
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $totalCVs > 0 ? min(100, $totalCVs * 5) : 5 ?>%"></div></div>
             </div>
-            <div class="stat-card green">
+            <div class="stat-card ph-kpi ph-ok green">
                 <div class="stat-card-inner">
-                    <div class="stat-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
                     <div class="stat-content">
-                        <div class="stat-value" id="revValue" style="font-size:1.55rem"><?= number_format($totalRevenue, 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span></div>
-                        <div class="stat-label">Revenus reçus</div>
-                        <div class="stat-sub" id="revSub" style="font-size:.72rem;color:var(--text-3);margin-top:2px"></div>
-
+                        <div class="stat-value ph-v" id="revValue" style="font-size:1.55rem"><?= number_format($totalRevenue, 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span></div>
+                        <div class="stat-label ph-l">Revenus reçus</div>
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $totalRevenue > 0 ? '72%' : '5%' ?>"></div></div>
@@ -568,7 +525,6 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                                 <div class="user-name"><?= htmlspecialchars($u['fullname'] ?: '—') ?></div>
                                 <div class="user-email"><?= htmlspecialchars($u['email']) ?></div>
                             </div>
-                            <div class="status-dot <?= $u['is_blocked'] ? 'blocked' : ($u['is_active'] ? 'active' : 'inactive') ?>"></div>
                             <div class="user-time"><?= $u['time_ago'] ?></div>
                         </div>
                         <?php endforeach; ?>
@@ -602,26 +558,10 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             </div>
         </div>
 
-        <!-- Synthèse -->
-        <div class="summary-card">
-            <div class="summary-card-title">Synthèse des comptes</div>
-            <div class="summary-grid">
-                <div class="sum-item active"><div class="sum-val"><?= $activeUsers ?></div><div class="sum-lbl">Actifs</div></div>
-                <div class="sum-item inactive"><div class="sum-val"><?= $inactiveUsers ?></div><div class="sum-lbl">Inactifs</div></div>
-                <div class="sum-item blocked"><div class="sum-val"><?= $blockedUsers ?></div><div class="sum-lbl">Bloqués</div></div>
-            </div>
-        </div>
-
     </div><!-- /content -->
 </div><!-- /main -->
 
 <script>
-(function(){
-    const D=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
-    const M=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-    const d=new Date(),el=document.getElementById('todayDate');
-    if(el) el.textContent=D[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear();
-})();
 function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('show');}
 function openLogoutModal(){document.getElementById('logoutModal').classList.add('open')}
 function closeLogoutModal(){document.getElementById('logoutModal').classList.remove('open')}
@@ -639,11 +579,6 @@ function applyRevMode(mode, save) {
     const switchEl = document.getElementById('revModeSwitch');
     const stats = REV_MODE_STATS[mode] || {count:0, total:0};
     valueEl.innerHTML = Math.round(stats.total).toLocaleString('fr-FR') + ' <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span>';
-    const sub = document.getElementById('revSub');
-    if (sub) {
-        const f = n => Math.round(n || 0).toLocaleString('fr-FR');
-        sub.textContent = 'Retirable : ' + f(stats.retirable) + ' XOF' + (stats.frais ? ' · frais clients : ' + f(stats.frais) : '') + (stats.non_verifies ? ' · ' + stats.non_verifies + ' non vérifié' + (stats.non_verifies > 1 ? 's' : '') : '');
-    }
 
     switchEl.querySelectorAll('.topbar-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
     if (save !== false) { try { localStorage.setItem(REV_MODE_STORAGE_KEY, mode); } catch(e){} }
@@ -653,7 +588,6 @@ function setRevMode(mode) { applyRevMode(mode, true); }
 // Applique le mode déjà choisi (ex. depuis la page Historique paiements), sinon "live" par défaut
 (function initRevMode(){
     let saved = 'live';
-    try { saved = localStorage.getItem(REV_MODE_STORAGE_KEY) || 'live'; } catch(e){}
     applyRevMode(saved, false);
 })();
 

@@ -1102,7 +1102,7 @@ button{font-family:var(--ff);cursor:pointer;}
           <div class="proj-thumb-ovl">
             <button class="proj-ovl-btn p" onclick='openProjectModal(<?= $pData ?>)' type="button">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              Voir détails
+              Détail
             </button>
           </div>
         </div>

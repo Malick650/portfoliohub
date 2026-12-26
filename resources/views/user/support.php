@@ -36,7 +36,7 @@ $__chips = [
 <script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Support — <?= $__e($dynamicAppName ?? APP_NAME) ?></title>
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-sidebar.css?v=<?= (int) @filemtime(public_path('css/ph-sidebar.css')) ?>">
@@ -228,6 +228,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 window.PH_SUPPORT = <?= json_encode([
     'base' => $__base,
     'lastId' => $__lastId,
+    'now' => time(),
     'messages' => array_map(static fn ($m) => [
         'id' => (int) $m['id'], 'sender' => (string) $m['sender'], 'message' => (string) $m['message'],
         'created_at' => (string) $m['created_at'], 'attachments' => $m['attachments'] ?? [],

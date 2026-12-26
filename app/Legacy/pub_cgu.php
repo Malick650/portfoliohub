@@ -48,6 +48,7 @@
         .update-date { text-align: center; font-size: .8rem; color: var(--text-muted); margin: 32px 0 16px; }
         @media (max-width: 600px) { .page-hero h1 { font-size: 1.9rem; } .legal-card { padding: 24px 20px; } }
     </style>
+<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:12.5px!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
 </head>
 <body>
 
@@ -119,6 +120,11 @@
         <p>Les offres affichées dans la rubrique « Offres d'emploi » sont, pour l'essentiel, <strong>recherchées et collectées automatiquement sur Internet</strong>, à partir de sources accessibles publiquement : sites d'emploi, flux publics, pages et publications ouvertes à tous, sites d'organismes. D'autres sont déposées directement par des recruteurs. Chaque offre indique, lorsqu'elle est connue, sa source et un lien vers l'annonce d'origine.</p>
         <p><?= APP_NAME ?> n'est ni l'employeur ni l'auteur de ces offres et n'intervient pas dans les recrutements. Les offres sont reprises à titre d'information : <?= APP_NAME ?> ne garantit ni leur exactitude, ni leur disponibilité, ni leur sérieux, et ne saurait être tenu responsable de leur contenu, des décisions prises sur leur fondement ou des échanges entre candidats et recruteurs. Vérifiez toujours l'offre auprès de sa source. <strong>Un recrutement sérieux ne demande jamais d'argent pour postuler</strong> : signalez-nous toute offre suspecte.</p>
         <p>Le titulaire des droits sur une annonce, ou toute personne citée dans une annonce, peut en demander la correction ou le retrait via <a href="<?= BASE_PATH ?>/support" style="color:var(--accent);">notre page support</a> ; la demande est traitée dans les meilleurs délais.</p>
+    </div>
+
+    <div class="legal-card" id="alerte">
+        <h2>Avis très important : recrutement et arnaques</h2>
+        <?php include resource_path('views/user/partials/alerte-texte.php'); ?>
     </div>
 
     <div class="legal-card">

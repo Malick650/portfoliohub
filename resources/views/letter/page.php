@@ -11,13 +11,16 @@
  * Les repères grisés (.lt-ph) n'existent qu'en aperçu et ne s'impriment jamais.
  */
 $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+/** Repères grisés de l'aperçu dans la langue de la lettre. */
+$__ui = \App\Support\Letter\LetterContent::ui((string) $lang);
+$tr = static fn (string $fr): string => $__ui[$fr] ?? $fr;
 // Valeur affichée ; en aperçu, un repère grisé remplace un champ vide.
-$val = static function (string $v, string $hint) use ($e, $preview): string {
+$val = static function (string $v, string $hint) use ($e, $preview, $tr): string {
     if ($v !== '') {
         return $e($v);
     }
 
-    return $preview ? '<span class="lt-ph">' . $e($hint) . '</span>' : '';
+    return $preview ? '<span class="lt-ph">' . $e($tr($hint)) . '</span>' : '';
 };
 $s = $c['sender'];
 $r = $c['recipient'];
@@ -51,14 +54,14 @@ $contacts = static function () use ($s, $fullName, $cityLine): array {
     return $out;
 };
 /** Coordonnées en ligne (icône + texte), ou repère grisé en aperçu. */
-$partContacts = static function (bool $withName = true) use ($contacts, $ico, $e, $preview): string {
+$partContacts = static function (bool $withName = true) use ($contacts, $ico, $e, $preview, $tr): string {
     $h = '';
     foreach ($contacts() as [$ic, $tx]) {
         if (! $withName && $ic === 'user') { continue; }
         $h .= '<span class="lt-ci">' . $ico($ic) . '<span>' . ($ic === 'mail' ? str_replace('@', '<wbr>@', $e($tx)) : $e($tx)) . '</span></span>';
     }
 
-    return $h !== '' ? $h : ($preview ? '<span class="lt-ph">Adresse · e-mail · téléphone</span>' : '');
+    return $h !== '' ? $h : ($preview ? '<span class="lt-ph">' . $e($tr('Adresse · e-mail · téléphone')) . '</span>' : '');
 };
 /** Libellés des coordonnées présentées en fiche (modèles Vertical, Horizontal, Informel), dans la langue de la lettre. */
 $LBL = [
@@ -71,7 +74,7 @@ $LBL = [
 ][$lang] ?? null;
 $LBL ??= ['infos' => 'Informations personnelles', 'nom' => 'Nom', 'email' => 'Adresse e-mail', 'tel' => 'Téléphone', 'adr' => 'Adresse'];
 /** Coordonnées en fiche : libellé au-dessus, valeur en dessous (uniquement les champs renseignés ; repère grisé en aperçu si tout est vide). */
-$partInfos = static function (bool $withName = true) use ($s, $fullName, $cityLine, $LBL, $e, $preview): string {
+$partInfos = static function (bool $withName = true) use ($s, $fullName, $cityLine, $LBL, $e, $preview, $tr): string {
     $addr = trim($s['adresse'] . ($s['adresse'] !== '' && $cityLine !== '' ? ', ' : '') . $cityLine);
     $h = '';
     foreach ([['nom', $withName ? $fullName : ''], ['email', $s['email']], ['tel', $s['telephone']], ['adr', $addr]] as [$k, $v]) {
@@ -79,46 +82,46 @@ $partInfos = static function (bool $withName = true) use ($s, $fullName, $cityLi
         if ($v !== '') { $h .= '<div class="lt-info"><div class="lt-info-l">' . $e($LBL[$k]) . '</div><div class="lt-info-v">' . ($k === 'email' ? str_replace('@', '<wbr>@', $e($v)) : $e($v)) . '</div></div>'; }
     }
 
-    return $h !== '' ? $h : ($preview ? '<div class="lt-ph">Adresse · e-mail · téléphone</div>' : '');
+    return $h !== '' ? $h : ($preview ? '<div class="lt-ph">' . $e($tr('Adresse · e-mail · téléphone')) . '</div>' : '');
 };
-$partName = static fn (): string => $val($fullName, 'Votre nom');
+$partName = static fn (): string => $val($fullName, $tr('Votre nom'));
 /** Emploi recherché affiché sous le nom, seulement si l'utilisateur l'a demandé (« En faire le titre de la lettre »). */
-$partTitle = static fn (): string => ($s['poste_titre'] === '1' && $s['poste'] !== '') ? '<div class="lt-jobtitle">' . $e($s['poste']) . '</div>' : '';
+$partTitle = static fn (): string => '';
 /** Photo ronde (rien si pas de photo : le modèle s'adapte). */
 $partPhoto = static fn (string $cls = ''): string => $photoUrl !== ''
     ? '<span class="lt-photo ' . $e($cls) . '"><img src="' . $e($photoUrl) . '" alt=""></span>' : '';
 
-$partRecipient = static function () use ($r, $rCityLine, $e, $preview): string {
+$partRecipient = static function () use ($r, $rCityLine, $e, $preview, $tr): string {
     $lines = [];
     foreach ([['entreprise', 'Entreprise'], ['nom', 'Personne à contacter'], ['fonction', 'Fonction'], ['adresse', 'Adresse']] as [$k, $hint]) {
         if ($r[$k] !== '') { $lines[] = '<div>' . ($k === 'entreprise' ? '<b>' . $e($r[$k]) . '</b>' : $e($r[$k])) . '</div>'; }
-        elseif ($preview && $k !== 'fonction') { $lines[] = '<div class="lt-ph">' . $e($hint) . '</div>'; }
+        elseif ($preview && $k !== 'fonction') { $lines[] = '<div class="lt-ph">' . $e($tr($hint)) . '</div>'; }
     }
     if ($rCityLine !== '') { $lines[] = '<div>' . $e($rCityLine) . '</div>'; }
-    elseif ($preview) { $lines[] = '<div class="lt-ph">Code postal, ville</div>'; }
+    elseif ($preview) { $lines[] = '<div class="lt-ph">' . $e($tr('Code postal, ville')) . '</div>'; }
 
     return $lines ? '<div class="lt-recipient">' . implode('', $lines) . '</div>' : '';
 };
-$partPlace = static fn (): string => ($place !== '' || $preview) ? '<p class="lt-place">' . ($place !== '' ? $e($place) : '<span class="lt-ph">Lieu, date</span>') . '</p>' : '';
-$partSubject = static fn (): string => ($c['objet'] !== '' || $preview) ? '<p class="lt-subject">' . $e($T['subject']) . ' ' . $val($c['objet'], 'Objet de votre lettre') . '</p>' : '';
+$partPlace = static fn (): string => ($place !== '' || $preview) ? '<p class="lt-place">' . ($place !== '' ? $e($place) : '<span class="lt-ph">' . $e($tr('Lieu, date')) . '</span>') . '</p>' : '';
+$partSubject = static fn (): string => ($c['objet'] !== '' || $preview) ? '<p class="lt-subject">' . $e($T['subject']) . ' ' . $val($c['objet'], $tr('Objet de votre lettre')) . '</p>' : '';
 $partSalut = static fn (): string => $c['salutation'] !== '' ? '<p class="lt-salut">' . $e($c['salutation']) . '</p>' : '';
-$partBody = static function () use ($paras, $e, $preview): string {
+$partBody = static function () use ($paras, $e, $preview, $tr): string {
     $h = '<div class="lt-body">';
     if ($paras) { foreach ($paras as $p) { $h .= \App\Support\Letter\LetterContent::blocksHtml($e($p)); } }
-    elseif ($preview) { $h .= '<p class="lt-ph">Écrivez ici le corps de votre lettre : pourquoi ce poste, pourquoi cette entreprise, ce que vous apportez.</p>'; }
+    elseif ($preview) { $h .= '<p class="lt-ph">' . $e($tr('Écrivez ici le corps de votre lettre : pourquoi ce poste, pourquoi cette entreprise, ce que vous apportez.')) . '</p>'; }
 
     return $h . '</div>';
 };
 // Plus de champ « Formule de politesse » : la formule fait partie du texte de la lettre (proposé par l'IA).
 $partClosing = static fn (): string => '';
-$partSign = static function () use ($c, $sigName, $e, $preview): string {
+$partSign = static function () use ($c, $sigName, $e, $preview, $tr): string {
     if ($c['signature']['mode'] === 'aucune') { return ''; }
     // Signature dessinée / tapée / importée (fenêtre identique à celle du CV) : PNG validé par LetterContent::normalize.
     if ($c['signature']['mode'] === 'image' && $c['signature']['image'] !== '') {
         return '<div class="lt-sign"><img class="lt-sigimg" alt="Signature" src="' . $e($c['signature']['image']) . '"></div>';
     }
 
-    return '<div class="lt-sign">' . ($sigName !== '' ? '<span class="lt-sig">' . $e($sigName) . '</span>' : ($preview ? '<span class="lt-ph">Signature</span>' : '')) . '</div>';
+    return '<div class="lt-sign">' . ($sigName !== '' ? '<span class="lt-sig">' . $e($sigName) . '</span>' : ($preview ? '<span class="lt-ph">' . $e($tr('Signature')) . '</span>' : '')) . '</div>';
 };
 // Plus de ligne « Pièce jointe » en bas de la lettre (retirée à la demande de l'utilisateur).
 $partPj = static fn (): string => '';

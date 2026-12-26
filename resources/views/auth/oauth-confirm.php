@@ -20,7 +20,7 @@ $nomSaisi = old('fullname', $p['nom'] ?? '');
 <link rel="stylesheet" href="<?= $base ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#F2F1EF;--card:#fff;--text:#1A1916;--muted:#6B6860;--light:#9E9C98;--accent:#6D28D9;--accent-2:#7C3AED;--border:rgba(0,0,0,.08);--error:#B91C1C}
+:root{--bg:#F2F1EF;--card:#fff;--text:#1A1916;--muted:#6B6860;--light:#9E9C98;--accent:#173dff;--accent-2:#1230d6;--border:rgba(0,0,0,.08);--error:#B91C1C}
 body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 16px 40px}
 a{color:inherit}
 .nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:1080px;height:64px;background:rgba(242,241,239,.88);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:28px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:10}
@@ -36,12 +36,12 @@ h1{font-size:1.45rem;font-weight:700;margin-bottom:8px}
 .who span{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 label.f{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px}
 input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font:inherit;font-size:.95rem;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
-input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(109,40,217,.15)}
+input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(23,61,255,.15)}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:18px 0 22px;font-size:.85rem;color:var(--muted);line-height:1.5;cursor:pointer}
 .chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
 .chk a{color:var(--accent);font-weight:600}
 .btn{width:100%;padding:14px;border-radius:50px;border:none;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-.btn-p{background:var(--accent);color:#fff;box-shadow:0 4px 20px rgba(109,40,217,.3)}
+.btn-p{background:var(--accent);color:#fff;box-shadow:0 4px 20px rgba(23,61,255,.3)}
 .btn-p:hover{background:var(--accent-2);transform:translateY(-1px)}
 .btn-s{background:transparent;color:var(--muted);margin-top:10px;font-weight:600;font-size:.9rem}
 .btn-s:hover{color:var(--text);background:rgba(0,0,0,.04)}

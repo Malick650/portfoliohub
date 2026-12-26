@@ -1,0 +1,147 @@
+/* PortfolioHub : cloche de notification avec son (utilisateur et administration). */
+(function () {
+  'use strict';
+  if (window.__phCloche || window.top !== window) return;
+  window.__phCloche = 1;
+  var admin = /^\/admin(\/|$)/.test(location.pathname);
+  var page = admin ? '/admin/notifications' : '/utilisateur/notifications';
+  var api = '/api' + page + '/count';
+  var cle = 'ph-cloche-' + (admin ? 'admin' : 'user');
+  var ctx = null, enAttente = false, btn, pastille, prefs = {};
+
+  function lire() { try { var v = localStorage.getItem(cle); return v === null ? null : +v; } catch (e) { return window[cle]; } }
+  function ecrire(n) { window[cle] = n; try { localStorage.setItem(cle, n); } catch (e) {} }
+
+  /* Carillon à deux notes, généré par le navigateur : aucun fichier audio. */
+  function sonner() {
+    if (prefs.son === false) { enAttente = false; vibrer(); return; }
+    if (!ctx || ctx.state !== 'running') { enAttente = true; debloquer(); return; }
+    enAttente = false;
+    [[880, 0], [1318.5, 0.16]].forEach(function (note) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + note[1];
+      o.frequency.value = note[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.55);
+    });
+    vibrer();
+  }
+  function vibrer() { if (prefs.vibration !== false && navigator.vibrate) navigator.vibrate([120, 60, 120]); }
+
+  function message(texte, url) {
+    if (prefs.message === false) return;
+    var a = document.createElement('a');
+    a.className = 'ph-msg'; a.textContent = texte; a.href = url;
+    a.style.cssText = 'position:fixed;z-index:902;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;padding:14px 16px;border-radius:12px;background:#171c2b;color:#fff;font:500 14px/1.4 sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.25)';
+    document.body.appendChild(a);
+    setTimeout(function () { a.remove(); }, 8000);
+  }
+
+  /* Paiements, offres, annonces : signale ce qui a augmenté ; rappels : une fois par jour. */
+  function nouveautes(d) {
+    var p = d.paiement || {};
+    var textes = { paiements: [p.texte, p.url || page], offres: ['De nouvelles offres d’emploi sont disponibles.', '/utilisateur/offres-emploi'], annonces: ['Nouvelle annonce de PortfolioHub.', page] };
+    try {
+      var k = cle + '-' + d.uid, vu = JSON.parse(localStorage.getItem(k) || '{}'), sonne = false;
+      Object.keys(d.ev || {}).forEach(function (t) {
+        if (t in vu && d.ev[t] > vu[t]) { message(textes[t][0], textes[t][1]); sonne = true; }
+        vu[t] = d.ev[t];
+      });
+      var jour = new Date().toDateString();
+      if (d.rappels && d.rappels.length && vu.rappel !== jour) { message(d.rappels[0], '/utilisateur/dashboard'); vu.rappel = jour; sonne = true; }
+      localStorage.setItem(k, JSON.stringify(vu));
+      if (sonne) sonner();
+      return sonne;
+    } catch (e) {}
+  }
+
+  /* Administration : message à l'écran à chaque nouveau paiement réussi. */
+  function paiementAdmin(d) {
+    if (!d.dernier) return false;
+    try {
+      var k = cle + '-paiement', vu = localStorage.getItem(k);
+      localStorage.setItem(k, d.dernier.id);
+      if (vu === null || d.dernier.id <= +vu) return false;
+      message(d.dernier.texte, page);
+      sonner();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Les navigateurs n'autorisent le son qu'après un premier clic, toucher ou appui clavier. */
+  function debloquer() {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return;
+    ctx = ctx || new A();
+    ctx.resume().then(function () { if (enAttente && ctx.state === 'running') sonner(); }).catch(function () {});
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (e) { document.addEventListener(e, debloquer, { passive: true }); });
+
+  function installer() {
+    var css = document.createElement('style');
+    css.textContent = '.ph-cl{position:relative}.ph-cl>*:not(svg):not(.ph-n){display:none!important}' +
+      '.ph-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5243b;color:#fff;font:700 11px/18px sans-serif;text-align:center;box-sizing:border-box}' +
+      '.ph-cl-f,.ph-cl-b{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#173dff;border:1px solid rgba(23,61,255,.18);flex:none}' +
+      '.ph-cl-f{position:fixed;z-index:900;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px rgba(0,0,0,.15)}';
+    document.head.appendChild(css);
+    btn = document.querySelector('#notifBtn,#adminNotifBtn,a.topbar-btn[href$="' + page + '"]');
+    if (!btn || !btn.getClientRects().length) {
+      var zone = document.querySelector('.topbar-right');
+      btn = document.createElement('a');
+      btn.href = page; btn.title = 'Notifications'; btn.setAttribute('aria-label', 'Notifications');
+      btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+      if (zone && zone.getClientRects().length) { btn.className = 'ph-cl-b'; zone.appendChild(btn); }
+      else { btn.className = 'ph-cl-f'; document.body.appendChild(btn); }
+    }
+    btn.classList.add('ph-cl');
+    pastille = document.createElement('span');
+    pastille.className = 'ph-n'; pastille.hidden = true;
+    btn.appendChild(pastille);
+  }
+
+  function verifier() {
+    fetch(api, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var n = +(admin ? d.total : d.count) || 0, avant = lire();
+        pastille.textContent = n > 99 ? '99+' : n;
+        pastille.hidden = !n;
+        if (!btn.contains(pastille)) btn.appendChild(pastille);
+        ecrire(n);
+        prefs = d.prefs || {};
+        var deja = admin ? paiementAdmin(d) : nouveautes(d);
+        if (!deja && avant !== null && avant !== undefined && n > avant) sonner();
+      }).catch(function () {});
+  }
+
+  /* Notifications sur l'appareil : l'autorisation doit être demandée après un clic. */
+  function push() {
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !window.PushManager) {
+      message('Pour recevoir les notifications sur iPhone : Partager, puis « Sur l’écran d’accueil ».', page);
+      return;
+    }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification || Notification.permission === 'denied') return;
+    function abonner() {
+      return Promise.all([navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }),
+        fetch('/api/push/cle', { credentials: 'same-origin' }).then(function (r) { return r.json(); })]).then(function (x) {
+        var brut = atob(x[1].cle.replace(/-/g, '+').replace(/_/g, '/')), cleV = new Uint8Array(brut.length);
+        for (var i = 0; i < brut.length; i++) cleV[i] = brut.charCodeAt(i);
+        return x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleV }).then(function (s) {
+          return fetch('/api/push/abonner', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': x[1].csrf }, body: JSON.stringify({ url: s.endpoint }) });
+        });
+      }).catch(function (e) { console.warn('push', e); });
+    }
+    if (Notification.permission === 'granted') { abonner(); return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Activer les notifications sur cet appareil';
+    b.style.cssText = 'position:fixed;z-index:901;left:12px;right:12px;margin:auto;max-width:360px;bottom:calc(140px + env(safe-area-inset-bottom,0px));padding:13px 16px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 14px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer';
+    b.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner(); }); };
+    document.body.appendChild(b);
+  }
+
+  function demarrer() { push(); debloquer(); installer(); verifier(); setInterval(verifier, 15000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();

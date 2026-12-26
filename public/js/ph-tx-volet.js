@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   if (window.PHTxVolet) return;
-  var ov, titreEl, corps, btnCopier, dernierFocus = null, courant = null, source = null;
+  var ov, titreEl, corps, btnCopier, btnFacture, dernierFocus = null, courant = null, source = null;
 
   function el(tag, cls, texte) { var e = document.createElement(tag); if (cls) e.className = cls; if (texte != null) e.textContent = texte; return e; }
 
@@ -17,7 +17,7 @@
     ov = el('div', 'txv-ov'); ov.hidden = true;
     var dr = el('aside', 'txv-dr'); dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-labelledby', 'txvT');
     var h = el('div', 'txv-h'); titreEl = el('span'); titreEl.id = 'txvT';
-    var x = el('button', 'txv-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); x.addEventListener('click', fermer);
+    var x = el('button', 'txv-x', 'Fermer'); x.type = 'button'; x.addEventListener('click', fermer);
     h.appendChild(titreEl); h.appendChild(x);
     corps = el('div', 'txv-b');
     var f = el('div', 'txv-f');
@@ -27,8 +27,9 @@
       var fini = function () { btnCopier.textContent = 'Référence copiée'; setTimeout(function () { btnCopier.textContent = 'Copier la référence'; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(courant.copier).then(fini, function () {});
     });
-    var fermerB = el('button', 'txv-btn primaire', 'Fermer'); fermerB.type = 'button'; fermerB.addEventListener('click', fermer);
-    f.appendChild(btnCopier); f.appendChild(fermerB);
+    btnFacture = el('button', 'txv-btn primaire', 'Télécharger le reçu'); btnFacture.type = 'button';
+    btnFacture.addEventListener('click', function () { if (courant && courant.facture && window.PHFacture) window.PHFacture(courant); });
+    f.appendChild(btnCopier); f.appendChild(btnFacture); btnFacture.style.marginLeft = 'auto'; f.style.flexWrap = 'wrap';
     dr.appendChild(h); dr.appendChild(corps); dr.appendChild(f);
     ov.appendChild(dr);
     ov.addEventListener('click', function (e) { if (e.target === ov) fermer(); });
@@ -56,7 +57,9 @@
       s.lignes.forEach(function (l) {
         var d = el('div', 'txv-fact' + (String(l[1]).length > 38 ? ' long' : ''));
         d.appendChild(el('dt', null, l[0]));
-        d.appendChild(el('dd', l[2] ? 'mono' : null, l[1]));
+        var dd = el('dd', l[2] ? 'mono' : null, l[3] === 'tel' ? null : l[1]);
+        if (l[3] === 'tel') { var a = el('a', null, l[1]); a.href = 'tel:' + String(l[1]).replace(/[^+\d]/g, ''); a.style.color = 'inherit'; dd.appendChild(a); }
+        d.appendChild(dd);
         dl.appendChild(d);
       });
       // Grille à 2 colonnes : une case courte seule sur sa ligne (suivie d'une case longue ou en dernier) prend toute la largeur.
@@ -69,6 +72,7 @@
       corps.appendChild(dl);
     });
     btnCopier.hidden = !v.copier;
+    btnFacture.hidden = !v.facture;
     ov.hidden = false; document.body.style.overflow = 'hidden';
     void ov.offsetWidth; ov.classList.add('open');
     corps.scrollTop = 0;

@@ -54,7 +54,7 @@ final class UserNav
         // (aucune offre premium connue => on propose quand même ; sinon seulement si l'abonnement actuel n'est pas le premium).
         $canUpgrade = $premiumId === null || $planId != $premiumId;
 
-        $unread = max(0, (int) ($vars['nb_support_unread'] ?? 0));
+        $unread = min(1, max(0, (int) ($vars['nb_support_unread'] ?? 0))); // une seule discussion côté utilisateur
 
         $active = (string) ($vars['ph_nav_active'] ?? '');
         if ($active === '') {
@@ -71,7 +71,7 @@ final class UserNav
                 'href' => ! empty($it['href']) ? $base.$it['href'] : null,
                 'icon' => (string) ($it['icon'] ?? ''),   // NOM de l'icône ; le gabarit va chercher son dessin dans « icons »
                 'group' => (string) ($it['group'] ?? ''),
-                'bar' => (int) ($it['bar'] ?? 0),   // rang dans la barre du bas (0 = feuille « Plus »)
+                'bar' => (int) ($it['bar'] ?? 0),   // rang dans la barre du bas (0 = feuille « Menu »)
                 'soon' => ! empty($it['soon']),
                 'badge' => $it['badge'] ?? null,
                 'active' => $key === $active,

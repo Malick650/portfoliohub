@@ -121,9 +121,6 @@ img{max-width:100%}
 .hero-text h1 span{background:var(--grad-pink);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .hero-text p{font-size:.82rem;color:rgba(255,255,255,.45);line-height:1.6}
 .hero-stats{display:flex;gap:20px;position:relative;z-index:1;flex-shrink:0}
-.hero-stat{text-align:center}
-.hero-stat-val{font-family:var(--font-display);font-size:1.7rem;font-weight:400;color:#fff;line-height:1}
-.hero-stat-lbl{font-size:.65rem;color:rgba(255,255,255,.38);font-weight:600;text-transform:none;letter-spacing:0;margin-top:4px}
 
 /* ── SEARCH ── */
 .search-wrap{margin-bottom:20px}
@@ -245,7 +242,6 @@ img{max-width:100%}
 @media(max-width:768px){
   .social-hero{padding:20px 18px}
   .hero-text h1{font-size:1.2rem}
-  .hero-stat-val{font-size:1.4rem}
 }
 /* Mobile : 2 colonnes obligatoires */
 @media(max-width:600px){
@@ -274,8 +270,6 @@ img{max-width:100%}
   .social-hero{padding:16px 14px}
   .hero-text h1{font-size:1rem}
   .hero-text p{font-size:.72rem}
-  .hero-stat-val{font-size:1.2rem}
-  .hero-stat-lbl{font-size:.57rem}
 }
 @media(max-width:380px){
   .social-grid{gap:8px}
@@ -292,10 +286,8 @@ img{max-width:100%}
 /* ── Page sobre (20/12/2026, D-054) : en-tête simple, galerie de cartes à vignette (façon Dribbble), compteurs discrets ── */
 .social-hero{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 18px!important;border-radius:0!important}
 .social-hero::before,.social-hero::after{display:none!important}
-.social-hero h1{font-size:1.5rem!important;font-weight:600!important;letter-spacing:-.01em;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
+.social-hero h1{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
 .social-hero p{color:var(--text-2,#6b7280)!important;font-size:.9rem!important;max-width:60ch}
-.hero-stat-val{font-size:1.15rem!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
-.hero-stat-lbl{color:var(--text-3,#8b8fa8)!important}
 .social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px}
 .sc-card{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sc-shot{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg-card,#f4f4f5);color:var(--text)}
@@ -325,6 +317,7 @@ html[data-theme="dark"] .search-wrap{background:#000}
 html[data-theme="dark"] .search-wrap.is-stuck{box-shadow:0 1px 0 rgba(255,255,255,.08)}
 @media(max-width:768px){.search-wrap{margin-left:-16px;margin-right:-16px;padding:8px 16px}}
 .sc-tag{font-size:.72rem;padding:3px 9px;border:1px solid var(--border-card,#e5e7eb);border-radius:999px;color:var(--text-2,#6b7280);white-space:nowrap}
+@media(max-width:600px){.search-wrap{margin-left:calc(-1 * var(--content-pad,10px));margin-right:calc(-1 * var(--content-pad,10px));padding-left:var(--content-pad,10px);padding-right:var(--content-pad,10px)}}
 </style>
 </head>
 <body>
@@ -406,18 +399,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
     <!-- Hero -->
     <div class="social-hero">
-      <div class="hero-text">
-        <h1>Réseau social</h1>
-        <p id="heroDesc">Les portfolios publiés par la communauté. Ouvrez-en un pour le découvrir, ajoutez un j’aime à ceux qui vous plaisent.</p>
-      </div>
       <div class="hero-stats">
-        <div class="hero-stat">
-          <div class="hero-stat-val" id="heroTotal"><?= $total_count ?></div>
-          <div class="hero-stat-lbl">Portfolios</div>
+        <div class="hero-stat ph-kpi ph-ok">
+          <div class="hero-stat-val ph-v" id="heroTotal"><?= $total_count ?></div>
+          <div class="hero-stat-lbl ph-l">Portfolios</div>
         </div>
-        <div class="hero-stat">
-          <div class="hero-stat-val" id="heroLikes">–</div>
-          <div class="hero-stat-lbl">J’aime</div>
+        <div class="hero-stat ph-kpi ph-ok">
+          <div class="hero-stat-val ph-v" id="heroLikes">–</div>
+          <div class="hero-stat-lbl ph-l">J’aime</div>
         </div>
       </div>
     </div>
@@ -550,7 +539,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       </div>
     </div>
     <!-- URL bar -->
-    <div style="display:flex;align-items:center;gap:8px;padding:7px 16px;background:#F4F3FF;border-bottom:1px solid rgba(0,0,0,.06);flex-shrink:0;">
+    <div style="display:none;align-items:center;gap:8px;padding:7px 16px;background:#F4F3FF;border-bottom:1px solid rgba(0,0,0,.06);flex-shrink:0;">
       <div style="display:flex;gap:5px;flex-shrink:0;"><span style="width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,.25);display:inline-block;"></span><span style="width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,.25);display:inline-block;"></span><span style="width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,.25);display:inline-block;"></span></div>
       <div style="flex:1;background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:50px;padding:5px 14px;font-size:.72rem;color:#4a5568;display:flex;align-items:center;gap:6px;overflow:hidden;">
         <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" style="width:11px;height:11px;flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -570,6 +559,14 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <style>
 @keyframes pfPopUp { from { opacity:0; transform:scale(.96) translateY(12px); } to { opacity:1; transform:none; } }
 @keyframes pfSpin  { to { transform:rotate(360deg); } }
+.sc-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin-top:auto;padding:0 14px;border:1px solid rgba(23,61,255,.45);border-radius:10px;background:#eef1ff;color:#173dff;font-family:inherit;font-size:.85rem;font-weight:600;line-height:1.2;cursor:pointer;transition:background-color .15s,border-color .15s}
+.sc-open:hover{background:#dfe5ff;border-color:#173dff}
+.sc-open:focus-visible{outline:2px solid #173dff;outline-offset:2px}
+.sc-open svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2}
+html[data-theme="dark"] .sc-open{background:rgba(23,61,255,.2);border-color:rgba(255,255,255,.14);color:#e5e7eb}
+/* Aperçu : la fenêtre couvre l'écran (petite marge sur ordinateur, plein écran sur téléphone) */
+#portfolioPreviewModal>div{max-width:none!important;height:100%!important;max-height:100%!important}
+@media(max-width:768px){#portfolioPreviewModal{padding:0!important}#portfolioPreviewModal>div{border-radius:0!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
 @media(max-width:600px){ #portfolioPreviewModal > div { height:97vh; border-radius:12px; } }
 </style>
 
@@ -758,6 +755,7 @@ function buildCard(c, delay) {
     </div>
   </div>
   ${tags ? `<p class="sc-skills">${tags}</p>` : ''}
+<button type="button" class="sc-open" onclick="openPortfolioPreview('${url}', '${esc(c.slug)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Voir le portfolio</button>
 </article>`;
 }
 function updateResultsBar(total, query) {

@@ -216,7 +216,7 @@ class LetterService
 
         $c['signature']['text'] = LetterContent::fullName($c['sender']);
         $c['lieu'] = $c['sender']['ville'];
-        $template = LetterTemplates::key($opts['template'] ?? LetterTemplates::DEFAULT_TEMPLATE);
+        $template = LetterTemplates::key($opts['template'] ?? LetterTemplates::defaut());
         $lettre = Lettre::create([
             'user_id' => $user->id,
             'cv_id' => $linkedCv,

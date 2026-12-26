@@ -1,0 +1,43 @@
+/* Pages Notifications (utilisateur et administration) : mêmes titres, onglets et boutons que la page « API ». */
+.nf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 18px}
+html body .nf-head h1{margin:0;font-family:inherit;font-size:1.25rem;font-weight:600;color:var(--text,#111827)}
+.nf-head p{margin:4px 0 0;font-size:13px;color:var(--text-3,#6b7280);line-height:1.5}
+html body .main,html body .main .content{overflow:visible!important;overflow-x:clip!important}
+.api-tabs{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--border-card,#e5e7eb);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.api-tabs::-webkit-scrollbar{display:none}
+html body .content .api-tabs{position:sticky;top:var(--topbar-h,var(--header-h,68px));z-index:90;background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
+html body .api-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font-family:inherit;font-weight:600;font-size:13.5px;color:var(--text-2,#4b5563);cursor:pointer;white-space:nowrap;user-select:none;-webkit-tap-highlight-color:transparent}
+html body .api-tab:hover{color:var(--text,#111827)}
+html body .api-tab.active{color:var(--accent,#173dff);border-bottom-color:var(--accent,#173dff)}
+html body .nf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;min-height:34px;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--border-card,#d1d5db);background:var(--surface,var(--bg-card,#fff));color:var(--text-2,#374151);cursor:pointer;text-decoration:none;white-space:nowrap}
+html body .nf-btn:hover{border-color:var(--accent,#173dff);color:var(--accent,#173dff)}
+html body .nf-btn.danger{color:#d92d20;border-color:rgba(217,45,32,.38)}
+.nf-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.nf-actions{display:flex;justify-content:flex-end;margin:0 0 14px}
+.nf-pay{background:var(--surface,var(--bg-card,#fff));border:1px solid var(--border-card,#e5e7eb);border-radius:12px;margin:0 0 18px;overflow:hidden}
+html body .nf-pay h2{margin:0;padding:14px 18px;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--text,#111827)}
+.nf-item{position:relative;padding:12px 56px 12px 18px;border-top:1px solid var(--border-card,#e5e7eb);border-left:3px solid #067647;font-size:13.5px;font-weight:500;line-height:1.5;overflow-wrap:anywhere;color:var(--text,#111827)}
+.nf-item.ko{border-left-color:#d92d20}
+.nf-item small{display:block;margin-top:3px;font-size:12px;color:var(--text-3,#6b7280)}
+.nf-item .nf-btn{margin-top:8px}
+html body .nf-x{position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--text-3,#6b7280);font-size:22px;line-height:1;cursor:pointer}
+html body .nf-x:hover{background:rgba(127,127,127,.12);color:var(--text,#111827)}
+.notif-section .nf-item{padding-right:18px}
+.notif-section .ns-header+.nf-item{border-top:0}
+
+/* ══ Tailles de texte alignées sur les autres pages (utilisateur et admin) ══ */
+html body .nf-head h1{font-size:1.6rem!important}
+html body .topbar-breadcrumb{font-size:.82rem!important}
+html body .nf-head p,html body .nt-retention{font-size:15px!important}
+html body :is(.api-tab,.notif-tab,.btn-clear-history){font-size:15px!important;min-height:44px}
+html body .content .notif-tab .tab-count,html body .ns-count{font-size:12.5px!important}
+html body :is(.nf-btn,.btn-sm,.btn-cancel-clear,.btn-confirm-clear){font-size:14.5px!important;min-height:42px}
+html body .nf-btn svg{width:16px;height:16px}
+html body :is(.nf-pay h2,.ns-title,.notif-body h4,.notif-empty h3,.ni-name){font-size:16px!important}
+html body :is(.notif-body p,.nf-item,.ni-detail,.empty-notif,.notif-empty p,.ni-amount,.notif-tab-panel .panel-header span){font-size:15px!important;line-height:1.55}
+html body :is(.notif-link,.ni-link,.pf-name-tag){font-size:14px!important}
+html body :is(.notif-time,.ni-time,.ni-type,.ni-amount-devise,.nf-item small,.vchip,.device-chip,.country-chip,.notif-new-badge){font-size:13px!important}
+@media(max-width:640px){
+ html body .nf-head h1{font-size:1.4rem!important}
+ html body :is(.api-tab,.notif-tab,.btn-clear-history){font-size:14px!important}
+}

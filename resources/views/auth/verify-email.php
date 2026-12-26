@@ -13,7 +13,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         :root {
             --bg: #F2F1EF; --bg-card: #FFFFFF; --dark: #0D0C0A;
             --text: #1A1916; --text-muted: #6B6860; --text-light: #9E9C98;
-            --accent: #6D28D9; --accent-2: #7C3AED; --accent-glow: rgba(109,40,217,.2);
+            --accent: #173dff; --accent-2: #1230d6; --accent-glow: rgba(23,61,255,.2);
             --border: rgba(0,0,0,.08); --error: #DC2626; --success: #059669;
             --radius: 16px; --radius-sm: 10px; --radius-lg: 28px;
             --font-display: 'Instrument Serif', Georgia, serif;
@@ -112,10 +112,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: var(--accent);
             color: #fff; font-size: 1rem; font-weight: 700;
             border: none; cursor: pointer; transition: var(--transition);
-            box-shadow: 0 4px 20px rgba(109,40,217,.3);
+            box-shadow: 0 4px 20px rgba(23,61,255,.3);
             margin-bottom: 20px;
         }
-        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(109,40,217,.4); }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(23,61,255,.4); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
         .resend-link { font-size: .85rem; color: var(--text-muted); }

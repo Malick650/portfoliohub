@@ -48,7 +48,7 @@ class LoginController extends Controller
             $user->forceFill(['password' => $data['password']])->save();
         }
 
-        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('dashboard'));
+        return redirect(\App\Support\RedirectionApresConnexion::pour($request, $user));
     }
 
     public function destroy(Request $request)

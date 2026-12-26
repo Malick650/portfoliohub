@@ -36,6 +36,7 @@ if (! function_exists('ph_liens_site')) {
                 [$b . '/login', 'Connexion'],
                 [$b . '/forgot-password', 'Mot de passe oublié'],
                 [$b . '/support', 'Support'],
+                [$b . '/cgu#alerte', 'Alerte aux arnaques'],
                 // Application installable : ouvre la fenêtre d'installation du navigateur ou la marche à suivre (public/js/ph-installer.js).
                 ['#installer', "Installer l'application"],
             ],
@@ -45,7 +46,7 @@ if (! function_exists('ph_liens_site')) {
     /** Phrase de présentation sous le logo du pied de page. */
     function ph_texte_pied(): string
     {
-        return "Offres d'emploi, CV, portfolio et lettre de motivation : tout pour décrocher votre prochain poste, au même endroit.";
+        return "Offres d'emploi, CV, portfolio et lettre de motivation : tout pour décrocher votre prochain poste, au même endroit. Ne payez jamais pour un recrutement.";
     }
 
     /** Barre légale du bas de page. */

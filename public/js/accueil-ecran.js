@@ -1,3 +1,5 @@
+// La démo est prête dès son chargement : on retire l'écran d'attente du vrai éditeur.
+document.body.classList.add('cvs-ready', 'pfs-ready');
 /* ═══════════════════════════════════════════════════════════════════════════
    Démonstrations de l'accueil (D-058) : joue la démonstration DANS le vrai écran (page /accueil/demo/{écran}).
    Le balisage et les styles sont ceux de l'éditeur ; ce script ne fait que ce que l'utilisateur ferait :
@@ -575,7 +577,7 @@
     }
     function pick(btnId, txtId, xId, texte) {
       var t = document.getElementById(txtId), x = document.getElementById(xId), b = document.getElementById(btnId);
-      if (t) { t.textContent = texte || (btnId === 'leCvBtn' ? 'Sélectionner un CV' : 'Sélectionner une offre'); }
+      if (t) { t.textContent = texte || (btnId === 'leCvBtn' ? 'Importer mes informations' : 'Sélectionner une offre'); }
       if (x) { x.hidden = !texte; } if (b) { b.classList.toggle('is-set', !!texte); }
     }
     async function remplir(champs) {

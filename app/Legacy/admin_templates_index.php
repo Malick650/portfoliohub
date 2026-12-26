@@ -5,7 +5,22 @@ $activePage = 'templates';
 require_once app_path('Legacy/admin_layout.php');
 requireAdminPerm('templates');
 
-$activeTab = (($_GET['tab'] ?? 'portfolio') === 'cv') ? 'cv' : 'portfolio';
+$LT = \App\Support\Letter\LetterTemplates::class;
+// Vignette d'un modèle de lettre (identité fictive)
+if (isset($_GET['lettre_apercu']) && isset($LT::TEMPLATES[$_GET['lettre_apercu']])) {
+    $k = (string) $_GET['lettre_apercu'];
+    echo $LT::render($LT::sample('fr'), $k, $LT::design([], $k), 'fr', ['thumb' => empty($_GET['plein']), 'title' => $LT::TEMPLATES[$k]['name']]);
+    return;
+}
+if (request()->isMethod('post')) {
+    $ok = $LT::activer((string) request()->input('lettre'), (bool) request()->input('actif'));
+    header('Content-Type: application/json');
+    echo json_encode(['success' => $ok, 'message' => $ok ? 'Enregistré' : 'Au moins un modèle doit rester actif.']);
+    return;
+}
+$lettresActives = $LT::actifs();
+$activeTab = (string) ($_GET['tab'] ?? $_COOKIE['ph_tpl_tab'] ?? 'portfolio');
+if (! in_array($activeTab, ['portfolio', 'cv', 'lettre'], true)) { $activeTab = 'portfolio'; }
 
 try {
     $pdo = getDB();
@@ -80,11 +95,6 @@ input,select,textarea{font-family:inherit}
 
 /* STATS */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
-.stat-icon{width:42px;height:42px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(123,47,255,.1)}
-.stat-icon svg{width:18px;height:18px;fill:none;stroke-width:2;stroke:var(--purple)}
-.stat-value{font-family:var(--font-display);font-size:1.9rem;font-weight:400;color:var(--text-1);line-height:1}
-.stat-lbl{font-size:.7rem;color:var(--text-3);font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
 
 /* TOOLBAR */
 .tpl-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
@@ -248,7 +258,6 @@ textarea.form-control{resize:vertical;min-height:60px}
   .tpl-actions-row{gap:5px;padding:8px 10px}
   .action-btn{padding:7px 10px;font-size:.72rem}
   .stats-row{grid-template-columns:repeat(2,1fr)}
-  .stat-value{font-size:1.6rem}
   .tabs-bar{width:100%}
   .tab-btn{flex:1;justify-content:center;padding:9px 10px;font-size:.78rem}
   .tpl-toolbar{gap:8px}
@@ -263,7 +272,8 @@ textarea.form-control{resize:vertical;min-height:60px}
   .tpl-toolbar{flex-direction:column;align-items:stretch}
   .toolbar-filter{justify-content:flex-start}
   .btn-new{width:100%;justify-content:center;margin-left:0}
-  .action-btn .btn-lbl{display:none}
+  .tpl-actions-row .action-btn{flex:1 1 0;min-width:0;min-height:36px;margin:0}
+  .action-btn .btn-lbl{display:inline}
 }
 /* ── Palette sobre (20/12/2026, D-054) : une seule couleur d'accent (le bleu du site), étiquettes neutres avec un point de statut,
       actions discrètes ; plus de violet / vert / jaune / rouge plein ni de dégradés sur les vignettes. ── */
@@ -271,18 +281,60 @@ textarea.form-control{resize:vertical;min-height:60px}
 .tab-btn.active,.filter-btn.active,.filter-btn.f-actif.active,.filter-btn.f-inactif.active,.filter-btn.f-gratuit.active{background:#173dff;border-color:#173dff;color:#fff;box-shadow:none}
 .btn-new,.tpl-overlay-btn.edit{background:#173dff;box-shadow:none}
 .btn-new:hover,.tpl-overlay-btn.edit:hover{background:#1230d6}
-.stat-icon{background:var(--accent-soft)}.stat-icon svg{stroke:#173dff}
 .tpl-thumb{background:var(--surface,rgba(127,127,127,.06))!important;border-bottom:1px solid var(--border,rgba(127,127,127,.18))}
 .tpl-thumb-placeholder svg{stroke:currentColor;opacity:.45}.tpl-thumb-placeholder span{color:inherit;opacity:.75}
 .tpl-badge,.tpl-badge.active,.tpl-badge.inactive,.tpl-badge.free,.tpl-badge.premium,.tpl-usage-badge{background:var(--bg-card,rgba(0,0,0,.55));color:inherit;border:1px solid var(--border,rgba(127,127,127,.3));backdrop-filter:none;font-weight:600}
 .tpl-badge.active svg,.tpl-badge.inactive svg{display:none}
-.tpl-badge.active::before,.tpl-badge.inactive::before{content:"";width:6px;height:6px;border-radius:50%;background:#16a34a}
-.tpl-badge.inactive::before{background:#9ca3af}
 .action-btn.toggle-on,.action-btn.toggle-off{background:transparent;color:inherit;border:1px solid var(--border,rgba(127,127,127,.3))}
 .action-btn.toggle-on:hover,.action-btn.toggle-off:hover{background:var(--accent-soft);color:#173dff;border-color:#173dff}
 .action-btn.del{background:transparent;color:#dc2626;border:1px solid rgba(220,38,38,.35)}
 .action-btn.del:hover{background:rgba(220,38,38,.08);color:#b91c1c}
 #toast.success svg{stroke:#16a34a}#toast.error svg{stroke:#dc2626}
+/* ═══ Barre de recherche et de filtres fixée sous la barre du haut (22/12/2026), comme la page Utilisateurs ═══ */
+html,body{overflow-x:clip!important;height:auto;min-height:100%}   /* « hidden » empêche le collage */
+body .main,body .content{overflow-x:clip!important;overflow-y:visible!important}
+html body .tab-panel>.tpl-toolbar{position:sticky;top:var(--topbar-h,68px);z-index:90;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -28px 12px;padding:10px 28px;background:var(--bg)}
+html body .tpl-toolbar .toolbar-search{flex:1 1 220px;max-width:none;min-width:0}
+html body .tpl-toolbar .toolbar-search input{height:38px;border-radius:8px;border:1px solid var(--border);font-size:14px;-webkit-appearance:none;appearance:none}
+.tf-chip{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-2);min-width:0;cursor:pointer}
+.tf-chip.on{border-color:#173dff;color:#173dff}
+.tf-chip svg{flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tf-chip select{border:0;background:transparent;color:inherit;font-size:13px;font-weight:600;height:36px;outline:none;cursor:pointer;min-width:0;max-width:170px;text-overflow:ellipsis}
+.tf-chip:focus-within{outline:2px solid #173dff;outline-offset:1px}
+.tf-chip option{color:#1f2430;background:#fff}
+html[data-theme="dark"] .tf-chip select{color-scheme:dark}
+html[data-theme="dark"] .tf-chip option{color:#f4f4f5;background:#17171c}
+html body .tpl-toolbar .btn-new{height:38px;width:auto;margin:0 0 0 auto;border-radius:8px;justify-content:center;white-space:nowrap}
+.tf-info{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--text-3)}
+.tf-info[hidden]{display:none}
+.tf-info button{color:#173dff;font-weight:600;font-size:13px;padding:2px 0}
+@media(max-width:768px){
+  html body .tab-panel>.tpl-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -14px 12px;padding:8px 14px}
+  html body .tpl-toolbar .toolbar-search{grid-column:1/3;grid-row:1}
+  html body .tpl-toolbar .btn-new{grid-column:3;grid-row:1;width:100%;padding:0 8px;font-size:13px}
+  .tf-chip{padding:0 4px;grid-row:2}
+  .tf-chip svg{display:none}
+  .tf-chip select{width:100%;max-width:none;font-size:12.5px}
+}
+@media(max-width:768px){.tpl-toolbar .btn-new span{font-size:0}.tpl-toolbar .btn-new span::after{content:"Nouveau";font-size:13px}}
+@media(max-width:520px){html body .tab-panel>.tpl-toolbar{margin:0 -10px 10px;padding:8px 10px}}
+.tabs-bar{max-width:100%;overflow-x:auto}
+/* Filtres : une seule bordure, celle de la pastille */
+html body .tpl-toolbar label.tf-chip{margin:0;box-sizing:border-box;overflow:hidden}
+html body .tpl-toolbar .tf-chip select{flex:1;width:100%;margin:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0;background-color:transparent!important;min-height:0!important;line-height:normal}
+html body .tpl-toolbar label.tf-chip select{-webkit-appearance:none!important;-moz-appearance:none!important;appearance:none!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding-right:16px!important}
+html body .tpl-toolbar label.tf-chip::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+#cvGrid .tpl-thumb,#ltGrid .tpl-thumb{height:auto;aspect-ratio:210/297;background:#fff!important}
+#cvGrid .tpl-thumb-img{object-position:top}
+.lt-vue{position:absolute;inset:0;overflow:hidden}
+.lt-vue iframe{position:absolute;top:0;left:0;width:794px;height:1123px;border:0;transform-origin:0 0;pointer-events:none}
+/* Onglets fixés sous la barre du haut, filtres fixés juste en dessous (comme la page API). */
+html body .content>.tabs-bar{position:sticky;top:var(--topbar-h,68px);z-index:91;width:auto;max-width:none;margin:0 0 16px;background:var(--bg,#f0f2f8)!important;box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
+html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,46px))}
+/* Cartes réparties sur toute la largeur */
+.stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:901px){.tpl-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.tpl-grid>.tpl-card{max-width:560px}#cvGrid,#ltGrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
 </style>
 </head>
 <body>
@@ -296,35 +348,65 @@ textarea.form-control{resize:vertical;min-height:60px}
 
 <div class="tabs-bar">
   <button class="tab-btn <?= $activeTab==='portfolio'?'active':'' ?>" onclick="switchTab('portfolio',this)">
-    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-    Portfolios<span class="tab-count"><?= $pfTotal ?></span>
+    Portfolios
   </button>
   <button class="tab-btn <?= $activeTab==='cv'?'active':'' ?>" onclick="switchTab('cv',this)">
-    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
-    Templates CV<span class="tab-count"><?= $cvTotal ?></span>
+    Templates CV
   </button>
+  <button class="tab-btn <?= $activeTab==='lettre'?'active':'' ?>" onclick="switchTab('lettre',this)">Lettres de motivation</button>
+</div>
+
+<!-- LETTRES -->
+<div class="tab-panel <?= $activeTab==='lettre'?'active':'' ?>" id="tab-lettre">
+  <?php
+    try { $ltUsages = \Illuminate\Support\Facades\DB::table('lettres')->selectRaw('template, COUNT(*) AS n')->groupBy('template')->pluck('n', 'template')->all(); }
+    catch (\Throwable $e) { $ltUsages = []; }
+  ?>
+  <div class="stats-row">
+    <?php foreach (['Total' => count($LT::TEMPLATES), 'Actifs' => count($lettresActives), 'Inactifs' => count($LT::TEMPLATES) - count($lettresActives), 'Lettres créées' => array_sum($ltUsages)] as $l => $v): ?>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= (int) $v ?></div><div class="stat-lbl ph-l"><?= $l ?></div></div></div>
+    <?php endforeach; ?>
+  </div>
+  <div class="tpl-toolbar">
+    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" data-tf="q" data-p="lt" placeholder="Rechercher un modèle de lettre..." aria-label="Rechercher un modèle de lettre"></div>
+    <label class="tf-chip"><select data-tf="statut" data-p="lt" aria-label="Statut"><option value="">Statut</option><option value="actif">Actifs</option><option value="inactif">Inactifs</option></select></label>
+    <label class="tf-chip"><select data-tf="tri" data-p="lt" aria-label="Trier"><option value="">Trier</option><option value="usage">Plus utilisés</option><option value="nom">Nom (A à Z)</option></select></label>
+  </div>
+  <div class="tf-info" id="ltInfo" hidden><span></span><button type="button" data-tf-reset="lt">Réinitialiser les filtres</button></div>
+  <div class="tpl-grid" id="ltGrid">
+    <?php $ltModeles = $LT::TEMPLATES; uksort($ltModeles, fn ($x, $y) => ($ltUsages[$y] ?? 0) <=> ($ltUsages[$x] ?? 0)); ?>
+    <?php foreach ($ltModeles as $k => $m): $on = in_array($k, $lettresActives, true); $n = (int) ($ltUsages[$k] ?? 0); ?>
+    <div class="tpl-card <?= $on ? '' : 'inactive' ?>" data-nom="<?= htmlspecialchars($m['name']) ?>" data-actif="<?= $on ? 'actif' : 'inactif' ?>" data-usage="<?= $n ?>">
+      <div class="tpl-thumb">
+        <div class="lt-vue"><iframe loading="lazy" tabindex="-1" title="<?= htmlspecialchars($m['name']) ?>" src="<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>"></iframe></div>
+        <div class="tpl-status-bar"><span class="tpl-badge <?= $on ? 'active' : 'inactive' ?>"><?= $on ? 'Actif' : 'Inactif' ?></span><span class="tpl-badge free">Gratuit</span></div>
+        <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format($n) ?> lettre<?= $n > 1 ? 's' : '' ?></span>
+        <div class="tpl-overlay"><button type="button" class="tpl-overlay-btn preview" onclick="openPreview('<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>&amp;plein=1','<?= htmlspecialchars(addslashes($m['name'])) ?>')">Aperçu</button></div>
+      </div>
+      <div class="tpl-body"><div class="tpl-name"><?= htmlspecialchars($m['name']) ?></div><div class="tpl-slug-txt">slug: <?= $k ?></div><div class="tpl-desc-txt"><?= htmlspecialchars($m['hint']) ?></div><div class="tpl-meta-row"><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gratuit</span></div></div>
+      <div class="tpl-actions-row"><button type="button" class="action-btn <?= $on ? 'toggle-off' : 'toggle-on' ?>" onclick="ltToggle('<?= $k ?>',<?= $on ? 0 : 1 ?>,this)"><?= $on ? 'Désactiver' : 'Activer' ?></button></div>
+    </div>
+    <?php endforeach; ?>
+  </div>
+  <div class="no-results" id="ltNoResults">Aucun modèle ne correspond</div>
 </div>
 
 <!-- PORTFOLIO TAB -->
 <div class="tab-panel <?= $activeTab==='portfolio'?'active':'' ?>" id="tab-portfolio">
   <div class="stats-row">
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div><div class="stat-value"><?= $pfTotal ?></div><div class="stat-lbl">Total</div></div></div>
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="stat-value"><?= $pfActive ?></div><div class="stat-lbl">Actifs</div></div></div>
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div><div class="stat-value"><?= $pfPremium ?></div><div class="stat-lbl">Premium</div></div></div>
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="stat-value"><?= $pfUsages ?></div><div class="stat-lbl">Utilisations</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfTotal ?></div><div class="stat-lbl ph-l">Total</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfActive ?></div><div class="stat-lbl ph-l">Actifs</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfPremium ?></div><div class="stat-lbl ph-l">Premium</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfUsages ?></div><div class="stat-lbl ph-l">Utilisations</div></div></div>
   </div>
   <div class="tpl-toolbar">
-    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="pfSearch" placeholder="Rechercher un template..." oninput="pfFilter()"></div>
-    <div class="toolbar-filter">
-      <button class="filter-btn active" id="pfF-all" onclick="pfSetFilter('all',this)">Tous</button>
-      <button class="filter-btn f-actif" id="pfF-actif" onclick="pfSetFilter('actif',this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Actifs</button>
-      <button class="filter-btn f-inactif" id="pfF-inactif" onclick="pfSetFilter('inactif',this)"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Inactifs</button>
-      <div class="filter-sep"></div>
-      <button class="filter-btn f-gratuit" id="pfF-gratuit" onclick="pfSetFilter('gratuit',this)">Gratuit</button>
-      <button class="filter-btn" id="pfF-premium" onclick="pfSetFilter('premium',this)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Premium</button>
-    </div>
-    <button class="btn-new" onclick="pfOpenCreate()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouveau template</button>
+    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="pfSearch" data-tf="q" data-p="pf" placeholder="Rechercher un template..." aria-label="Rechercher un template..."></div>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><select data-tf="statut" data-p="pf" aria-label="Statut"><option value="">Statut</option><option value="actif">Actifs</option><option value="inactif">Inactifs</option></select></label>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><select data-tf="plan" data-p="pf" aria-label="Abonnement"><option value="">Plan</option><option value="gratuit">Gratuit</option><option value="premium">Payants (tous)</option><?php foreach($abonnements as $a): ?><option value="<?= (int)$a['id'] ?>"><?= htmlspecialchars($a['nom']) ?></option><?php endforeach; ?></select></label>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 4l3 3M14 7h7M14 12h5M14 17h3"/></svg><select data-tf="tri" data-p="pf" aria-label="Trier"><option value="">Trier</option><option value="recent">Plus récents</option><option value="ancien">Plus anciens</option><option value="usage">Plus utilisés</option><option value="nom">Nom (A à Z)</option></select></label>
+    <button type="button" class="btn-new" onclick="pfOpenCreate()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Nouveau template</span></button>
   </div>
+  <div class="tf-info" id="pfInfo" hidden><span></span><button type="button" data-tf-reset="pf">Réinitialiser les filtres</button></div>
   <?php if(empty($pfTemplates)): ?>
   <div class="empty-state"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>Aucun template portfolio.</p></div>
   <?php else: ?>
@@ -352,7 +434,8 @@ textarea.form-control{resize:vertical;min-height:60px}
   <div class="tpl-card <?= !$ia?'inactive':'' ?>" id="pfcard-<?= $tpl['id'] ?>"
        data-nom="<?= htmlspecialchars(strtolower($tpl['nom'])) ?>"
        data-actif="<?= $ia?'actif':'inactif' ?>"
-       data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>">
+       data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>"
+       data-plan="<?= (int)($tpl['abo_id'] ?? 0) ?>" data-usage="<?= (int)($tpl['nb_utilisations'] ?? 0) ?>" data-date="<?= (int) strtotime((string)($tpl['created_at'] ?? '')) ?>">
     <div class="tpl-thumb" style="background:<?= $g ?>">
       <div class="tpl-thumb-placeholder"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><?= htmlspecialchars($tpl['nom']) ?></span></div>
       <div class="tpl-status-bar">
@@ -387,23 +470,19 @@ textarea.form-control{resize:vertical;min-height:60px}
 <!-- CV TAB -->
 <div class="tab-panel <?= $activeTab==='cv'?'active':'' ?>" id="tab-cv">
   <div class="stats-row">
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="stat-value"><?= $cvTotal ?></div><div class="stat-lbl">Total</div></div></div>
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="stat-value"><?= $cvActive ?></div><div class="stat-lbl">Actifs</div></div></div>
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div><div class="stat-value"><?= $cvPremium ?></div><div class="stat-lbl">Premium</div></div></div>
-    <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div><div><div class="stat-value"><?= $cvUsages ?></div><div class="stat-lbl">CV crées</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvTotal ?></div><div class="stat-lbl ph-l">Total</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvActive ?></div><div class="stat-lbl ph-l">Actifs</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvPremium ?></div><div class="stat-lbl ph-l">Premium</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvUsages ?></div><div class="stat-lbl ph-l">CV crées</div></div></div>
   </div>
   <div class="tpl-toolbar">
-    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="cvSearch" placeholder="Rechercher un template CV..." oninput="cvFilter()"></div>
-    <div class="toolbar-filter">
-      <button class="filter-btn active" id="cvF-all" onclick="cvSetFilter('all',this)">Tous</button>
-      <button class="filter-btn f-actif" id="cvF-actif" onclick="cvSetFilter('actif',this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Actifs</button>
-      <button class="filter-btn f-inactif" id="cvF-inactif" onclick="cvSetFilter('inactif',this)"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Inactifs</button>
-      <div class="filter-sep"></div>
-      <button class="filter-btn f-gratuit" id="cvF-gratuit" onclick="cvSetFilter('gratuit',this)">Gratuit</button>
-      <button class="filter-btn" id="cvF-premium" onclick="cvSetFilter('premium',this)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Premium</button>
-    </div>
-    <button class="btn-new" onclick="cvOpenCreate()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouveau template CV</button>
+    <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="cvSearch" data-tf="q" data-p="cv" placeholder="Rechercher un template CV..." aria-label="Rechercher un template CV..."></div>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><select data-tf="statut" data-p="cv" aria-label="Statut"><option value="">Statut</option><option value="actif">Actifs</option><option value="inactif">Inactifs</option></select></label>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><select data-tf="plan" data-p="cv" aria-label="Abonnement"><option value="">Plan</option><option value="gratuit">Gratuit</option><option value="premium">Payants (tous)</option><?php foreach($abonnements as $a): ?><option value="<?= (int)$a['id'] ?>"><?= htmlspecialchars($a['nom']) ?></option><?php endforeach; ?></select></label>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 4l3 3M14 7h7M14 12h5M14 17h3"/></svg><select data-tf="tri" data-p="cv" aria-label="Trier"><option value="">Trier</option><option value="recent">Plus récents</option><option value="ancien">Plus anciens</option><option value="usage">Plus utilisés</option><option value="nom">Nom (A à Z)</option></select></label>
+    <button type="button" class="btn-new" onclick="cvOpenCreate()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Nouveau template CV</span></button>
   </div>
+  <div class="tf-info" id="cvInfo" hidden><span></span><button type="button" data-tf-reset="cv">Réinitialiser les filtres</button></div>
   <?php if(empty($cvTemplates)): ?>
   <div class="empty-state"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Aucun template CV.</p></div>
   <?php else: ?>
@@ -420,9 +499,13 @@ textarea.form-control{resize:vertical;min-height:60px}
   <div class="tpl-card <?= !$ia?'inactive':'' ?>" id="cvcard-<?= $tpl['id'] ?>"
        data-nom="<?= htmlspecialchars(strtolower($tpl['nom'])) ?>"
        data-actif="<?= $ia?'actif':'inactif' ?>"
-       data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>">
+       data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>"
+       data-plan="<?= (int)($tpl['abo_id'] ?? 0) ?>" data-usage="<?= (int)($tpl['nb_utilisations'] ?? 0) ?>" data-date="<?= (int) strtotime((string)($tpl['created_at'] ?? '')) ?>">
     <div class="tpl-thumb" style="background:<?= $g ?>">
-      <?php if(!empty($tpl['preview_img'])): ?><img src="<?= htmlspecialchars($tpl['preview_img']) ?>" class="tpl-thumb-img" alt="">
+      <?php $img = (string) ($tpl['preview_img'] ?? '');
+        $cle = basename((string) $tpl['file_path'], '.php');
+        if ($img === '' && is_file(public_path("img/cv-templates/$cle.jpg"))) { $img = BASE_PATH."/img/cv-templates/$cle.jpg"; }
+        if ($img !== ''): ?><img src="<?= htmlspecialchars($img) ?>" class="tpl-thumb-img" alt="<?= htmlspecialchars($tpl['nom']) ?>" loading="lazy">
       <?php else: ?><div class="tpl-thumb-placeholder"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span><?= htmlspecialchars($tpl['nom']) ?></span></div><?php endif; ?>
       <div class="tpl-status-bar">
         <span class="tpl-badge <?= $ia?'active':'inactive' ?>"><svg viewBox="0 0 24 24"><?= $ia?'<polyline points="20 6 9 17 4 12"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' ?></svg><?= $ia?'Actif':'Inactif' ?></span>
@@ -480,7 +563,7 @@ textarea.form-control{resize:vertical;min-height:60px}
       <input type="hidden" id="pf-mid">
       <div class="mfg"><label class="mfl">Nom du template <span style="color:var(--danger)">*</span></label><input type="text" id="pf-mnom" class="form-control" maxlength="150" placeholder="ex : Portfolio Ocean, Portfolio Pro..."></div>
       <div class="mfg"><label class="mfl">Abonnement requis</label><select id="pf-mabo" class="form-control"><option value="">— Tous les plans (gratuit) —</option><?php foreach($abonnements as $a): ?><option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['nom']) ?> — <?= number_format($a['prix'],0) ?> <?= htmlspecialchars($a['devise']) ?></option><?php endforeach; ?></select></div>
-      <?php if($hasPfIsActive): ?><div id="pf-status-field" style="display:none"><div class="mfg"><label class="mfl">Statut</label><select id="pf-mact" class="form-control"><option value="1">✅ Actif</option><option value="0">❌ Inactif</option></select></div></div><?php endif; ?>
+      <?php if($hasPfIsActive): ?><div id="pf-status-field" style="display:none"><div class="mfg"><label class="mfl">Statut</label><select id="pf-mact" class="form-control"><option value="1">Actif</option><option value="0">Inactif</option></select></div></div><?php endif; ?>
     </div>
     <div class="modal-footer"><button class="btn-cancel" onclick="pfCloseModal()">Annuler</button><button class="btn-save" id="pfBtnSave" onclick="pfSave()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="pfBtnTxt">Créer</span></button></div>
   </div>
@@ -496,7 +579,7 @@ textarea.form-control{resize:vertical;min-height:60px}
       <div class="mfg"><label class="mfl">Abonnement requis</label><select class="form-control" id="cv-mabo"><option value="">&#8212; Tous les plans (gratuit) &#8212;</option><?php foreach($abonnements as $abo): ?><option value="<?= $abo['id'] ?>"><?= htmlspecialchars($abo['nom']) ?> &#8212; <?= number_format((float)$abo['prix'],0,',',' ') ?> <?= htmlspecialchars($abo['devise']) ?></option><?php endforeach; ?></select></div>
       <!-- Statut : visible uniquement en mode modification -->
       <div id="cv-status-field" style="display:none">
-        <div class="mfg"><label class="mfl">Statut</label><select class="form-control" id="cv-mact-vis"><option value="1">✅ Actif</option><option value="0">❌ Inactif</option></select></div>
+        <div class="mfg"><label class="mfl">Statut</label><select class="form-control" id="cv-mact-vis"><option value="1">Actif</option><option value="0">Inactif</option></select></div>
       </div>
       <!-- Champs avancés cachés (slug, fichier, description, image) — jamais affichés dans le formulaire -->
       <div id="cv-extra-fields" style="display:none;flex-direction:column;gap:14px">
@@ -529,19 +612,57 @@ function switchTab(tab,btn){
   document.getElementById('tab-'+tab).classList.add('active');
   btn.classList.add('active');
   history.replaceState(null,'',location.pathname+'?tab='+tab);
+  try{sessionStorage.setItem('ph_tpl_tab',tab);}catch(e){}
+  document.cookie='ph_tpl_tab='+tab+';path=/;max-age=31536000;samesite=lax';
+  ltAjuster();
 }
+function tabsHauteur(){const t=document.querySelector('.content>.tabs-bar');if(t)document.documentElement.style.setProperty('--tabs-h',t.offsetHeight+'px');}
+window.addEventListener('resize',tabsHauteur);
+document.addEventListener('DOMContentLoaded',tabsHauteur);
+function ltAjuster(){document.querySelectorAll('.lt-vue').forEach(v=>{if(v.clientWidth)v.firstElementChild.style.transform='scale('+v.clientWidth/794+')';});}
+window.addEventListener('resize',ltAjuster);
+document.addEventListener('DOMContentLoaded',ltAjuster);
+async function ltToggle(k,on,b){b.disabled=true;
+  const r=await apiFetch('/admin/templates',{lettre:k,actif:on});
+  showToast(r.message,r.success?'success':'error');
+  if(r.success)phLiveSwap(['#tab-lettre']);else b.disabled=false;}
 function openPreview(url,name){const o=document.getElementById('previewOverlay'),i=document.getElementById('previewIframe'),l=document.getElementById('previewLoading'),t=document.getElementById('previewTitle'),a=document.getElementById('previewOpenLink');t.textContent=name?'Aperçu — '+name:'Aperçu';l.style.display='flex';i.src='';a.href=url;o.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{i.src=url;},80);}
 function closePreview(){document.getElementById('previewOverlay').classList.remove('open');document.getElementById('previewIframe').src='';document.body.style.overflow='';}
 
-/* === FILTRES PF === */
-let pfFV='all';
-function pfSetFilter(v,btn){pfFV=v;document.querySelectorAll('#tab-portfolio .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pfFilter();}
-function pfFilter(){const q=document.getElementById('pfSearch').value.toLowerCase().trim();let n=0;document.querySelectorAll('#pfGrid .tpl-card').forEach(c=>{const ok=(!q||c.dataset.nom.includes(q))&&(pfFV==='all'||(pfFV==='actif'&&c.dataset.actif==='actif')||(pfFV==='inactif'&&c.dataset.actif==='inactif')||(pfFV==='gratuit'&&c.dataset.abo==='gratuit')||(pfFV==='premium'&&c.dataset.abo==='premium'));c.style.display=ok?'':'none';if(ok)n++;});const nr=document.getElementById('pfNoResults');if(nr)nr.style.display=n===0?'block':'none';}
-
-/* === FILTRES CV === */
-let cvFV='all';
-function cvSetFilter(v,btn){cvFV=v;document.querySelectorAll('#tab-cv .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');cvFilter();}
-function cvFilter(){const q=document.getElementById('cvSearch').value.toLowerCase().trim();let n=0;document.querySelectorAll('#cvGrid .tpl-card').forEach(c=>{const ok=(!q||c.dataset.nom.includes(q))&&(cvFV==='all'||(cvFV==='actif'&&c.dataset.actif==='actif')||(cvFV==='inactif'&&c.dataset.actif==='inactif')||(cvFV==='gratuit'&&c.dataset.abo==='gratuit')||(cvFV==='premium'&&c.dataset.abo==='premium'));c.style.display=ok?'':'none';if(ok)n++;});const nr=document.getElementById('cvNoResults');if(nr)nr.style.display=n===0?'block':'none';}
+/* === FILTRES (portfolios : pf, CV : cv) === */
+const TF={pf:{q:'',statut:'',plan:'',tri:''},cv:{q:'',statut:'',plan:'',tri:''},lt:{q:'',statut:'',plan:'',tri:''}};
+const tfNorm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function tfApply(p){
+  const f=TF[p], grid=document.getElementById(p+'Grid');
+  document.querySelectorAll('[data-tf][data-p="'+p+'"]').forEach(el=>{const k=el.dataset.tf;if(el.value!==f[k])el.value=f[k];if(k!=='q')el.parentNode.classList.toggle('on',!!f[k]);});
+  if(!grid)return;
+  const cards=Array.from(grid.querySelectorAll('.tpl-card')), q=tfNorm(f.q);
+  cards.forEach((c,i)=>{if(c.dataset.i===undefined)c.dataset.i=i;});
+  let n=0;
+  cards.forEach(c=>{const d=c.dataset, ok=(!q||tfNorm(d.nom).includes(q))&&(!f.statut||d.actif===f.statut)&&(!f.plan||d.abo===f.plan||d.plan===f.plan);c.style.display=ok?'':'none';if(ok)n++;});
+  const num=(c,k)=>Number(c.dataset[k])||0;
+  const tri={recent:(a,b)=>num(b,'date')-num(a,'date'),ancien:(a,b)=>num(a,'date')-num(b,'date'),usage:(a,b)=>num(b,'usage')-num(a,'usage'),nom:(a,b)=>a.dataset.nom.localeCompare(b.dataset.nom,'fr')}[f.tri]||((a,b)=>num(a,'i')-num(b,'i'));
+  cards.slice().sort(tri).forEach(c=>grid.appendChild(c));
+  const nr=document.getElementById(p+'NoResults');if(nr)nr.style.display=n===0?'block':'none';
+  const info=document.getElementById(p+'Info');
+  if(info){info.hidden=!(f.q||f.statut||f.plan);info.querySelector('span').textContent=n+' sur '+cards.length+' template'+(cards.length>1?'s':'');}
+}
+function tfChange(e){const el=e.target.closest&&e.target.closest('[data-tf]');if(!el)return;TF[el.dataset.p][el.dataset.tf]=el.value;tfApply(el.dataset.p);}
+document.addEventListener('input',tfChange);
+document.addEventListener('change',tfChange);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tf-reset]');if(!b)return;const p=b.dataset.tfReset;Object.assign(TF[p],{q:'',statut:'',plan:''});tfApply(p);});
+// après un enregistrement, le contenu des onglets est remplacé sans rechargement : les filtres choisis sont remis
+/* Après actualisation : même onglet (Portfolios ou CV), même recherche et mêmes filtres. */
+(function(){
+  let tab=new URLSearchParams(location.search).get('tab'), tf=null;
+  try{tab=tab||sessionStorage.getItem('ph_tpl_tab');tf=JSON.parse(sessionStorage.getItem('ph_tpl_tf'));}catch(e){}
+  const ordre=['portfolio','cv','lettre'];
+  if(!ordre.includes(tab))tab=<?= json_encode($activeTab) ?>;
+  switchTab(tab,document.querySelectorAll('.tabs-bar .tab-btn')[ordre.indexOf(tab)]);
+  if(tf){['pf','cv','lt'].forEach(p=>{Object.assign(TF[p],tf[p]||{});tfApply(p);});}
+  window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('ph_tpl_tf',JSON.stringify(TF));}catch(e){}});
+})();
+document.addEventListener('live:updated',()=>{tfApply('pf');tfApply('cv');tfApply('lt');ltAjuster();});
 
 /* === CRUD PF === */
 function pfOpenCreate(){document.getElementById('pf-mid').value='';document.getElementById('pf-mnom').value='';document.getElementById('pf-mabo').value='';const sa=document.getElementById('pf-mact');if(sa)sa.value='1';const sf=document.getElementById('pf-status-field');if(sf)sf.style.display='none';document.getElementById('pfModalTitle').textContent='Nouveau template Portfolio';document.getElementById('pfBtnTxt').textContent='Créer le template';document.getElementById('pfModal').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('pf-mnom').focus(),50);}

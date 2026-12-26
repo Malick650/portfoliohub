@@ -233,12 +233,9 @@ html[data-theme="dark"] .sp-drop-in,
 html[data-theme="dark"] .sp-emoji,
 html[data-theme="dark"] body.cv-editor-mode .cvs-acc-col { background-color: var(--surface) !important; color: var(--text); border-color: var(--border-card) !important; }
 html[data-theme="dark"] body.lt-list-page .topbar { background: rgba(0, 0, 0, .94) !important; border-bottom-color: rgba(255, 255, 255, .08) !important; }
-/* Téléphone : barre du bas, feuille « Plus » et ses tuiles */
+/* Téléphone : barre du bas, feuille « Menu » et ses tuiles */
 html[data-theme="dark"] .phs-bar { background: #000000 !important; border-top-color: rgba(255, 255, 255, .10) !important; box-shadow: none !important; }
-html[data-theme="dark"] .phs-sheet, html[data-theme="dark"] .phs-tile { background: #000000 !important; color: var(--text); border-color: var(--border-card) !important; }
-html[data-theme="dark"] .phs-tile-ic { background: rgba(255, 255, 255, .08) !important; color: var(--text-2) !important; }
-html[data-theme="dark"] .phs-tile.is-active { background: rgba(23,61,255, .22) !important; }
-html[data-theme="dark"] .phs-tile.is-active .phs-tile-ic { background: rgba(23,61,255, .30) !important; color: #c7cfff !important; }
+html[data-theme="dark"] .phs-sheet { background: #000000 !important; color: var(--text); border-color: var(--border-card) !important; }
 html[data-theme="dark"] .phs-item .phs-ic { color: var(--phs-text-2); }
 html[data-theme="dark"] .dm-new { background: transparent !important; border-color: rgba(255, 255, 255, .20) !important; color: var(--text-3) !important; }
 html[data-theme="dark"] .social-hero { background: #000000 !important; border: 1px solid var(--border-card); }

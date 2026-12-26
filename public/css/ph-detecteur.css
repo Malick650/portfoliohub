@@ -1,0 +1,23 @@
+/* Détecteur : menu vertical sur ordinateur ; champs, boutons et tableaux repris de la page Abonnements. */
+@media (min-width:861px){
+ html body #detBody .det-nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;float:left;width:210px;gap:2px;margin:0;padding:6px;overflow:visible;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+ html body #detBody .det-nav .tab-btn{width:100%;text-align:left;white-space:normal;border:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;background:none}
+ html body #detBody .det-nav .tab-btn.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent)}
+}
+html body #detBody .card-title{font-family:inherit;font-style:normal;font-weight:600;font-size:15px}
+html body #detBody .det-champ>span,html body #detBody .wa-secret label{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:3px}
+html body #detBody .det-form input,html body #detBody .det-form select,html body #detBody .det-table input,html body #detBody .wa-secret input{height:42px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm,10px);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px}
+html body #detBody input:focus,html body #detBody select:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(23,61,255,.12)}
+html body #detBody .det-ajout{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end;padding:18px;border:1px solid var(--border);border-radius:12px}
+html body #detBody .det-ajout .det-champ{max-width:none;min-width:0}
+html body #detBody .det-ajout>button{grid-column:1/-1;justify-self:end}
+html body #detBody .btn-main,html body #detBody .det-inline .btn-ghost{justify-content:center;min-height:42px;padding:10px 24px;border:0;border-radius:var(--radius-sm,10px);background:#1230d6;color:#fff;font-family:inherit;font-size:13px;font-weight:600}
+html body #detBody .det-inline{gap:8px;flex-wrap:wrap}
+html body #detBody .det-table-wrap:not(.en-cartes){border:1px solid var(--border);border-radius:12px}
+html body #detBody .det-table-wrap:not(.en-cartes) th{padding:12px 14px;background:var(--bg);font-size:12px;font-weight:600;border-top:0;text-align:left}
+html body #detBody .det-table-wrap:not(.en-cartes) td{padding:12px 14px}
+html body #detBody .det-table-wrap:not(.en-cartes) tbody tr:hover td{background:var(--bg)}
+@media (max-width:600px){
+ html body #detBody .det-ajout{grid-template-columns:minmax(0,1fr);padding:12px}
+ html body #detBody .det-ajout>button,html body #detBody .det-inline .btn-ghost{width:100%}
+}

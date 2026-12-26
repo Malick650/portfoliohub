@@ -15,6 +15,7 @@ class PaiementsLiveController extends Controller
 {
     public function version()
     {
+        \App\Services\Payment\PaymentService::programmerBalayage();
         $parts = [];
         foreach (['paiements', 'paiement', 'paiement_cv'] as $t) {
             if (! Schema::hasTable($t)) {

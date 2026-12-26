@@ -1,0 +1,42 @@
+/*
+ * EN-TÊTES DE L'ESPACE UTILISATEUR — barre du haut, titres et sous-titres : la référence est le TABLEAU DE BORD.
+ * Fichier chargé une seule fois par partials/sidebar.php : toute page avec le menu l'applique automatiquement.
+ * Les éditeurs plein écran (CV, portfolio, lettre) gardent leur barre d'outils.
+ * Pour changer le style des en-têtes, modifier CE fichier seulement (pas les <style> des pages).
+ */
+html body:not(.cv-editor-mode):not(.pf-editor-mode){--header-h:68px}
+
+/* ── Barre du haut ── */
+html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar{height:68px;min-height:68px;padding:0 32px;border-bottom:1px solid rgba(23,61,255,.1);box-shadow:none}
+html:not([data-theme="dark"]) body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar{background:rgba(244,243,255,.94)}
+html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-title{font-family:var(--ph-font);font-size:1.25rem;font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;color:var(--text)}
+/* Barre du haut : le titre seul, sans ligne « Accueil › … » en dessous (toutes les pages utilisateur) */
+body .topbar .topbar-breadcrumb{display:none !important}
+
+/* ── Titre principal et sous-titre de la page ── */
+html body:not(.cv-editor-mode):not(.pf-editor-mode) .main h1{font-family:var(--ph-font);font-size:2.1rem;font-weight:400;font-style:normal;line-height:1.1;letter-spacing:normal}
+html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(.page-header,.page-head,.page-hd,.dash-welcome-text,.stats-header,.social-head,.set-head) p{font-family:var(--ph-font);font-size:.9rem;font-weight:400;line-height:1.5}
+
+/* ── Titres de rubrique ── */
+html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(h2,h3){font-family:var(--ph-font);font-weight:400;font-style:normal;letter-spacing:normal}
+html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(.section-title,.cvl-title){font-size:1.3rem}
+
+/* ── Mêmes paliers que le tableau de bord ── */
+@media (max-width:1024px){
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar{padding:0 18px}
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-title,
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(h1,h2,h3){font-weight:600}
+}
+@media (max-width:768px){
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) .main h1{font-size:1.65rem}
+}
+@media (max-width:520px){
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar{padding:0 14px}
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-title{font-size:1.1rem}
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-breadcrumb{font-size:.68rem}
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) .main h1{font-size:1.45rem}
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(.section-title,.cvl-title){font-size:1.1rem}
+}
+
+/* Titre de la barre du haut : plus épais sur toutes les largeurs */
+html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-title{font-weight:600!important}

@@ -169,7 +169,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
 
     <!-- CONTACT -->
     <?php if($tel||$wa||$email||$loc||$linkedin||$github||$porturl||$siteweb):?>
-    <div class="box">
+    <div class="box"<?=cvMark('identite')?>>
       <div class="box-ttl"><?=cvT('Contact')?></div>
       <?php if($tel):?><div class="ct-row"><div class="ct-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg></div><span class="ct-val"><a href="tel:<?=preg_replace('/\s+/','',$tel)?>" style="color:inherit;text-decoration:none"><?=$tel?></a></span></div><?php endif;?>
       <?php if($wa):?><div class="ct-row"><div class="ct-ico"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 004.75 1.21h.005c5.46 0 9.91-4.45 9.91-9.91C21.98 6.45 17.53 2 12.04 2zm0 18.02h-.004a8.1 8.1 0 01-4.14-1.13l-.297-.176-3.14.82.84-3.06-.194-.314A8.08 8.08 0 013.9 11.91c0-4.48 3.65-8.13 8.14-8.13 4.48 0 8.13 3.65 8.13 8.13 0 4.49-3.65 8.11-8.13 8.11z"/><path d="M16.4 14.15c-.24-.12-1.4-.69-1.62-.77-.22-.08-.38-.12-.54.12-.16.24-.62.77-.76.93-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.015-.37.105-.49.108-.108.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.195-.465-.393-.402-.54-.41-.14-.007-.3-.008-.46-.008-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.576.25 1.025.4 1.375.51.578.184 1.104.158 1.52.096.464-.07 1.428-.583 1.63-1.146.2-.563.2-1.045.14-1.146-.06-.1-.22-.16-.46-.28z"/></svg></div><span class="ct-val"><a href="https://wa.me/<?=preg_replace('/[^0-9]+/','',$wa)?>" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><?=$wa?></a></span></div><?php endif;?>
@@ -179,6 +179,18 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
       <?php if($github):?><div class="ct-row"><div class="ct-ico"><svg viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 00-6.2 0C6.5 1.6 5.4 1.9 5.4 1.9a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004 8.3c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V19"/></svg></div><span class="ct-val"><a href="<?=tnavy_url($github)?>" target="_blank" rel="noopener noreferrer"><?=$github?></a></span></div><?php endif;?>
       <?php if($siteweb):?><div class="ct-row"><div class="ct-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><span class="ct-val"><a href="<?=tnavy_url($siteweb)?>" target="_blank" rel="noopener noreferrer"><?=$siteweb?></a></span></div><?php endif;?>
       <?php if($porturl):?><div class="ct-row"><div class="ct-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><span class="ct-val"><a href="<?=tnavy_url($porturl)?>" target="_blank" rel="noopener noreferrer"><?=$porturl?></a></span></div><?php endif;?>
+    </div>
+    <?php endif;?>
+
+    <!-- INFORMATIONS PERSONNELLES -->
+    <?php if($ddn||$lieu||$nat||$genre||$sm):?>
+    <div class="box"<?=cvMark('identite')?>>
+      <div class="box-ttl"><?=cvT('Informations')?></div>
+      <?php if($ddn):?><div class="ct-row"><span class="ct-val"><strong><?=cvT('Naissance :')?></strong> <?=$ddn?></span></div><?php endif;?>
+      <?php if($lieu):?><div class="ct-row"><span class="ct-val"><strong><?=cvT('Lieu de naissance :')?></strong> <?=$lieu?></span></div><?php endif;?>
+      <?php if($nat):?><div class="ct-row"><span class="ct-val"><strong><?=cvT('Nationalité :')?></strong> <?=$nat?></span></div><?php endif;?>
+      <?php if($genre):?><div class="ct-row"><span class="ct-val"><strong><?=cvT('Genre :')?></strong> <?=$genre?></span></div><?php endif;?>
+      <?php if($sm):?><div class="ct-row"><span class="ct-val"><strong><?=cvT('Situation :')?></strong> <?=$sm?></span></div><?php endif;?>
     </div>
     <?php endif;?>
 

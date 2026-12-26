@@ -188,170 +188,166 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 
 /* ═══════════════ CONTENT ═══════════════ */
-.content { padding: 32px; flex: 1; max-width: 900px; }
+.content { padding: 32px; flex: 1; width: 100%; max-width: 1080px; min-width: 0; }
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-family: var(--font-body); font-size: 1.6rem; font-weight: 700; color: var(--text); line-height: 1.2; letter-spacing: -.01em; }
+.page-header p  { font-size: .9rem; color: var(--text-3); margin-top: 6px; line-height: 1.5; }
 
-.page-header { margin-bottom: 28px; }
-.page-header h1 { font-family: var(--font-display); font-size: 1.9rem; font-weight: 400; color: var(--text); line-height: 1.1; }
-.page-header p  { font-size: .9rem; color: var(--text-3); margin-top: 6px; }
-
-/* Tabs */
-.settings-tabs { display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius); padding: 5px; margin-bottom: 24px; width: fit-content; }
-.tab-btn { padding: 9px 20px; border-radius: var(--radius-sm); font-size: .84rem; font-weight: 600; color: var(--text-3); transition: var(--transition); cursor: pointer; border: none; background: none; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-.tab-btn svg { width: 15px; height: 15px; }
+/* Disposition : navigation à gauche (texte seul), sections à droite */
+.set-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: start; }
+.set-main { min-width: 0; }
+.settings-tabs { display: flex; margin-bottom: 18px; }
+html body .set-layout { display: block; }
+.tab-btn { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 0; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; background: none; color: var(--text-2); font-size: .9rem; font-weight: 600; line-height: 1.3; transition: var(--transition); }
 .tab-btn:hover { color: var(--accent); background: rgba(23,61,255,.06); }
-.tab-btn.active { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+.tab-btn.active { color: var(--accent); background: var(--grad-soft); border-left-color: var(--accent); }
+.tab-btn.is-danger.active { color: var(--red); background: rgba(220,38,38,.07); border-left-color: var(--red); }
+.tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Tab panels */
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
-/* Cards */
-.settings-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px; }
-.card-header { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border-card); }
-.card-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-.card-title svg { width: 18px; height: 18px; color: var(--accent); }
-.card-sub { font-size: .8rem; color: var(--text-3); line-height: 1.55; }
+/* Sections : en-tête, lignes « libellé | champ », pied avec le bouton */
+.set-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+.set-card-head { padding: 20px 24px; border-bottom: 1px solid var(--border-card); }
+.set-card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+.set-card-sub { font-size: .84rem; color: var(--text-3); line-height: 1.55; margin-top: 4px; }
+.set-row { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 8px 32px; align-items: start; padding: 18px 24px; border-bottom: 1px solid var(--border-card); }
+.set-row:last-child { border-bottom: 0; }
+.set-label { min-width: 0; }
+.set-label .form-label { display: block; }
+.set-help { font-size: .78rem; color: var(--text-3); line-height: 1.5; margin-top: 3px; }
+.set-field { min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 7px; }
+.set-value { font-size: .92rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; padding-top: 2px; }
+.set-value.is-ok { color: var(--green); }
+.set-card-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 24px; background: var(--bg); border-top: 1px solid var(--border-card); }
+.set-card--danger { border-color: rgba(220,38,38,.3); }
+.set-card--danger .set-card-head { border-bottom-color: rgba(220,38,38,.15); }
+.set-card--danger .set-card-title { color: var(--red); }
 
-/* Avatar upload */
-.avatar-section { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
-.avatar-preview { width: 90px; height: 90px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.6rem; color: #fff; flex-shrink: 0; overflow: hidden; box-shadow:0 1px 2px rgba(16,24,40,.08); border: 3px solid rgba(255,255,255,.8); position: relative; }
+/* Photo de profil */
+.avatar-section { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.avatar-preview { position: relative; width: 76px; height: 76px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.4rem; color: #fff; flex-shrink: 0; overflow: hidden; cursor: pointer; }
 .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
-.avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); cursor: pointer; }
-.avatar-preview:hover .avatar-overlay { opacity: 1; }
-.avatar-overlay svg { width: 22px; height: 22px; stroke: #fff; fill: none; }
-.avatar-actions { display: flex; flex-direction: column; gap: 10px; }
-.avatar-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.avatar-actions p { font-size: .78rem; color: var(--text-3); line-height: 1.5; }
-.form-footer { margin-top: 22px; display: flex; justify-content: flex-end; }
+.avatar-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.avatar-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.avatar-actions p { font-size: .76rem; color: var(--text-3); line-height: 1.5; }
 
-/* Form */
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.form-group { display: flex; flex-direction: column; gap: 7px; }
-.form-group.full { grid-column: 1 / -1; }
-.form-label { font-size: .82rem; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
-.form-label .badge-oauth { font-size: .65rem; font-weight: 600; background: rgba(23,61,255,.1); color: var(--accent); padding: 2px 7px; border-radius:8px; border: 1px solid rgba(23,61,255,.2); }
-.input-wrap { position: relative; }
-.input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
-.form-input { width: 100%; padding: 11px 14px 11px 40px; background: var(--bg); border: 1.5px solid var(--border-card); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .87rem; color: var(--text); outline: none; transition: var(--transition); }
+/* Champs */
+.form-label { font-size: .85rem; font-weight: 600; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.4; }
+.form-label .badge-oauth { font-size: .65rem; font-weight: 600; background: rgba(23,61,255,.1); color: var(--accent); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
+.form-label .opt { font-weight: 400; color: var(--text-3); font-size: .75rem; }
+.input-wrap { position: relative; width: 100%; }
+.form-input { display: block; width: 100%; min-width: 0; height: 44px; padding: 0 14px; background: var(--bg); border: 1.5px solid var(--border-card); border-radius: 8px; font-family: var(--font-body); font-size: .9rem; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+.form-input.has-toggle { padding-right: 92px; }
 .form-input::placeholder { color: var(--text-3); }
 .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); background: var(--bg-card); }
-.form-input:disabled { opacity: .5; cursor: not-allowed; background: rgba(0,0,0,.03); }
+.form-input:disabled { opacity: .55; cursor: not-allowed; background: rgba(0,0,0,.03); }
 .form-input.success { border-color: var(--green); box-shadow: 0 0 0 3px rgba(5,150,105,.1); }
 .form-input.error   { border-color: var(--red);   box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
-.form-hint { font-size: .73rem; color: var(--text-3); line-height: 1.5; }
+.form-hint { font-size: .75rem; color: var(--text-3); line-height: 1.5; }
 .form-hint.error   { color: var(--red); }
 .form-hint.success { color: var(--green); }
 
-/* Password strength */
-.pw-strength-bar { display: flex; gap: 4px; margin-top: 8px; margin-bottom: 4px; }
-.pw-seg { flex: 1; height: 3px; border-radius: 2px; background: var(--border-card); transition: background .3s; }
+/* Force du mot de passe */
+.pw-strength-bar { display: flex; gap: 4px; margin-top: 2px; }
+.pw-seg { flex: 1; height: 4px; border-radius: 2px; background: var(--border-card); transition: background .3s; }
 .pw-seg.weak   { background: #ef4444; }
 .pw-seg.medium { background: #f59e0b; }
 .pw-seg.strong { background: var(--green); }
-.pw-strength-label { font-size: .7rem; color: var(--text-3); }
+.pw-strength-label { font-size: .72rem; color: var(--text-3); }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--accent); font-size: .78rem; font-weight: 600; transition: var(--transition); }
+.pw-toggle:hover { background: var(--grad-soft); }
 
-.pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-3); display: flex; align-items: center; padding: 2px; transition: var(--transition); }
-.pw-toggle:hover { color: var(--text); }
-.pw-toggle svg { width: 15px; height: 15px; }
-
-/* Buttons */
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius:8px; font-family: var(--font-body); font-size: .875rem; font-weight: 600; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
-.btn-primary { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.btn-primary:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.btn-primary:disabled { opacity: .6; transform: none; cursor: not-allowed; }
-.btn-outline { background: var(--bg); border: 1.5px solid var(--border-card); color: var(--text-2); }
+/* Boutons */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 20px; border-radius: 8px; font-family: var(--font-body); font-size: .875rem; font-weight: 600; cursor: pointer; border: none; transition: var(--transition); white-space: nowrap; }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+.btn-primary:hover { filter: brightness(.94); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+.btn-outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
 .btn-outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
 .btn-danger { background: rgba(220,38,38,.08); border: 1.5px solid rgba(220,38,38,.2); color: var(--red); }
 .btn-danger:hover { background: rgba(220,38,38,.14); }
-.btn svg { width: 15px; height: 15px; }
+.btn-danger:disabled { opacity: .5; cursor: not-allowed; }
 .btn.loading .btn-text { opacity: 0; }
 .btn .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
 .btn.loading .spinner { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* Alert toast */
-.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: var(--radius); background: var(--bg-card); border: 1px solid var(--border-card); box-shadow: var(--shadow-lg); font-size: .875rem; font-weight: 600; color: var(--text); opacity: 0; transform: translateY(16px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; max-width: 360px; }
-.toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-.toast.success { border-color: rgba(5,150,105,.25); background: rgba(5,150,105,.06); color: #065f46; }
-.toast.error   { border-color: rgba(220,38,38,.25);  background: rgba(220,38,38,.06);  color: #991b1b; }
-.toast-icon { width: 20px; height: 20px; flex-shrink: 0; }
-
-/* Inline alert */
-.alert { display: flex; align-items: flex-start; gap: 10px; padding: 13px 16px; border-radius: var(--radius-sm); font-size: .84rem; margin-bottom: 18px; }
-.alert-info    { background: rgba(23,61,255,.07); border: 1px solid rgba(23,61,255,.2); color: #3730a3; }
-.alert-warning { background: rgba(245,158,11,.07);  border: 1px solid rgba(245,158,11,.2);  color: #92400e; }
-.alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
-
-/* Section: compte info */
-.account-meta { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border-card); margin-bottom: 22px; }
-.account-meta-item { display: flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--text-2); }
-.account-meta-item svg { width: 13px; height: 13px; color: var(--accent); flex-shrink: 0; }
-.account-meta-item strong { font-weight: 600; color: var(--text); }
-.account-meta-sep { width: 1px; height: 18px; background: var(--border-card); flex-shrink: 0; }
-
-/* Danger zone */
-.danger-zone { border: 1.5px solid rgba(220,38,38,.2); border-radius: var(--radius-lg); padding: 22px 28px; }
-.danger-zone .card-title { color: var(--red); }
-.danger-zone .card-title svg { color: var(--red); }
-.danger-zone .card-sub { margin-bottom: 16px; }
-
-/* Modal */
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(18,17,42,.6); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center; }
-.modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.modal-box { background: var(--bg-card); border-radius: var(--radius-lg); padding: 36px 32px; max-width: 420px; width: calc(100% - 32px); text-align: center; box-shadow: var(--shadow-lg); animation: popUp .25s ease; }
-@keyframes popUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
-.modal-icon { width: 60px; height: 60px; border-radius: 18px; background: rgba(220,38,38,.08); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
-.modal-icon svg { width: 26px; height: 26px; stroke: #dc2626; fill: none; }
-.btn-sm { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius:8px; font-size: .8rem; font-weight: 600; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
 .btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color: var(--accent); }
 .btn-sm.danger { background: #dc2626; color: #fff; }
-.btn-sm.danger:hover { background: #b91c1c; transform:none; }
-.btn-sm svg { width: 13px; height: 13px; }
-.modal-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-.modal-sub { font-size: .875rem; color: var(--text-3); line-height: 1.65; margin-bottom: 24px; }
-.modal-actions { display: flex; gap: 10px; }
-.modal-actions .btn { flex: 1; justify-content: center; }
-.modal-actions .btn-sm { flex: 1; justify-content: center; }
+.btn-sm.danger:hover { background: #b91c1c; }
 
-/* Sidebar overlay */
+/* Notification */
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; max-width: calc(100vw - 32px); padding: 14px 20px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-card); box-shadow: var(--shadow); font-size: .86rem; font-weight: 600; line-height: 1.4; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.toast.success { border-color: rgba(5,150,105,.3); background: #ecfdf5; color: #065f46; }
+.toast.error   { border-color: rgba(220,38,38,.3);  background: #fef2f2; color: #991b1b; }
 
+/* Encadré d'information */
+.alert { padding: 13px 16px; border-radius: 8px; font-size: .84rem; line-height: 1.55; margin: 0 0 20px; }
+.alert-info    { background: rgba(23,61,255,.07); border: 1px solid rgba(23,61,255,.2); color: #3730a3; }
+.alert-warning { background: rgba(245,158,11,.08);  border: 1px solid rgba(245,158,11,.25);  color: #92400e; }
+.set-card .alert { margin: 18px 24px 0; }
 
+/* Fenêtres */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(18,17,42,.6); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal-box { background: var(--bg-card); border-radius: 14px; padding: 28px; max-width: 440px; width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; text-align: left; box-shadow: var(--shadow-lg); animation: popUp .25s ease; }
+@keyframes popUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.modal-sub { font-size: .875rem; color: var(--text-3); line-height: 1.65; margin-bottom: 20px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.modal-actions .btn, .modal-actions .btn-sm { flex: 0 1 auto; }
 
 /* Responsive */
 @media (max-width: 1024px) {
-    .topbar { left: 0; right: 0; }
-    
-    
+    .topbar { left: 0; right: 0; padding: 0 18px; }
     .main { margin-left: 0; }
-    
-    .content { padding: 22px 18px; }
-    .topbar { padding: 0 18px; }
+    .content { padding: 22px 18px; max-width: 100%; }
 }
-@media (max-width: 768px) {
-    .form-grid { grid-template-columns: 1fr; }
-    .form-group.full { grid-column: auto; }
-    .settings-tabs { flex-wrap: nowrap; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .tab-btn { flex-shrink: 0; }
-    .avatar-section { flex-wrap: wrap; align-items: center; }
-    .content { max-width: 100%; }
-    .form-footer { justify-content: stretch; }
-    .form-footer .btn { width: 100%; justify-content: center; }
+@media (max-width: 860px) {
+    .set-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .settings-tabs { position: static; flex-direction: row; gap: 4px; padding: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 10px; }
+    .settings-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 1 0 auto; width: auto; text-align: center; white-space: nowrap; border-left: 0; border-radius: 8px; padding: 10px 16px; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .tab-btn.is-danger.active { background: var(--red); color: #fff; }
+}
+@media (max-width: 720px) {
+    .set-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
+    .set-field { max-width: none; }
+    .set-card-head { padding: 16px; }
+    .set-card-foot { padding: 14px 16px; }
+    .set-card-foot .btn { width: 100%; }
+    .set-card .alert { margin: 16px 16px 0; }
+    .form-input { font-size: 16px; }   /* 16 px : pas de zoom automatique sur iPhone */
 }
 @media (max-width: 520px) {
-    .content { padding: 14px; }
-    .topbar { padding: 0 14px; }
-    .settings-card { padding: 18px; }
-    .modal-box { padding: 24px 18px; }
-    .modal-actions { flex-direction: column; }
+    .content { padding: 14px 12px; }
+    .topbar { padding: 0 12px; }
+    .page-header h1 { font-size: 1.35rem; }
+    .avatar-section { align-items: flex-start; }
+    .avatar-preview { width: 64px; height: 64px; font-size: 1.2rem; }
+    .modal-box { padding: 22px 16px; }
+    .modal-actions { flex-direction: column-reverse; }
+    .modal-actions .btn, .modal-actions .btn-sm { width: 100%; }
+    .toast { left: 12px; right: 12px; bottom: 16px; }
 }
 
+/* photo : même disposition que le CV (cadre, puis les boutons dessous) */
+.avatar-section{flex-direction:column;align-items:flex-start;gap:10px}
+.avatar-preview,.avatar-section .avatar-preview{width:128px;height:128px;border-radius:12px;font-size:2rem}
+.avatar-btn-row{flex-wrap:nowrap}
+.avatar-btn-row .btn{padding:0 14px}
+@media (max-width:720px){.avatar-section{align-items:stretch}.avatar-section .avatar-preview{width:100%;height:150px}.avatar-preview img{object-position:center 25%}.avatar-actions{width:100%}.avatar-btn-row .btn{flex:1 1 0;min-width:0}}
 
-
-
-
-
+</style>
+<style>
+/* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
+html body nav.settings-tabs{position:sticky;top:var(--header-h);z-index:40;align-self:flex-start;width:100%;background:var(--bg)!important}
 </style>
 </head>
 <body>
@@ -363,15 +359,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 </script>
 <!-- ═══════════ LOGOUT MODAL ═══════════ -->
 <div class="modal-overlay" id="logoutModal">
-    <div class="modal-box">
-        <div class="modal-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-        </div>
-        <div class="modal-title">Se déconnecter ?</div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+        <div class="modal-title" id="logoutTitle">Se déconnecter ?</div>
         <div class="modal-sub">Vous allez quitter votre espace. Toutes vos données sont sauvegardées automatiquement.</div>
         <div class="modal-actions">
             <button class="btn-sm outline" onclick="closeLogoutModal()">Annuler</button>
@@ -382,19 +371,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
 <!-- ═══════════ DELETE ACCOUNT MODAL ═══════════ -->
 <div class="modal-overlay" id="deleteModal">
-    <div class="modal-box">
-        <div class="modal-icon" style="background:rgba(220,38,38,.08)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" width="26" height="26">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                <path d="M10 11v6M14 11v6"/>
-                <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-            </svg>
-        </div>
-        <div class="modal-title">Supprimer le compte ?</div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+        <div class="modal-title" id="deleteTitle">Supprimer le compte ?</div>
         <div class="modal-sub">Cette action est <strong>irréversible</strong>. Tous vos portfolios, données et abonnements seront définitivement supprimés.</div>
-        <div id="deleteConfirmWrap" style="margin-bottom:18px">
-            <input type="text" id="deleteConfirmInput" class="form-input" placeholder='Tapez "SUPPRIMER" pour confirmer' style="text-align:center;padding-left:14px">
+        <div id="deleteConfirmWrap" style="margin-bottom:20px">
+            <input type="text" id="deleteConfirmInput" class="form-input" placeholder='Tapez "SUPPRIMER" pour confirmer' autocomplete="off">
         </div>
         <div class="modal-actions">
             <button class="btn btn-outline" onclick="closeModal('deleteModal')">Annuler</button>
@@ -406,14 +387,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     </div>
 </div>
 
-
 <!-- ═══════════ TOAST ═══════════ -->
-<div class="toast" id="toast">
-    <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toastIcon">
-        <polyline points="20 6 9 17 4 12"/>
-    </svg>
-    <span id="toastMsg"></span>
-</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
+
+
 
 <!-- ═══════════ SIDEBAR ═══════════ -->
 <?php include resource_path('views/user/partials/sidebar.php'); ?>
@@ -445,231 +422,188 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
     <div class="content">
 
-        <div class="page-header">
-            <h1>Paramètres du compte</h1>
-            <p>Gérez vos informations personnelles et la sécurité de votre compte.</p>
-        </div>
 
-        <!-- TABS -->
-        <div class="settings-tabs">
-            <button class="tab-btn active" onclick="switchTab('profile',this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                Profil
-            </button>
-            <button class="tab-btn" onclick="switchTab('security',this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                Sécurité
-            </button>
-            <button class="tab-btn" onclick="switchTab('danger',this)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                Zone de danger
-            </button>
-        </div>
+        <div class="set-layout">
 
-        <!-- ══════════════════════════
-             TAB: PROFIL
-        ══════════════════════════ -->
+        <!-- NAVIGATION (texte seul) -->
+        <nav class="settings-tabs" aria-label="Sections des paramètres">
+            <button type="button" class="tab-btn active" onclick="switchTab('profile',this)">Profil</button>
+            <button type="button" class="tab-btn" onclick="switchTab('notifs',this)">Notifications</button>
+            <button type="button" class="tab-btn is-danger" onclick="switchTab('danger',this)">Zone de danger</button>
+        </nav>
+
+        <div class="set-main">
+
+        <!-- ══════════ PROFIL ══════════ -->
         <div class="tab-panel active" id="tab-profile">
 
-            <!-- Informations du compte -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Informations personnelles
-                    </div>
-                    <div class="card-sub">Ces informations sont affichées sur votre profil et vos portfolios.</div>
+            <!-- Compte -->
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Informations du compte</div>
+                    <div class="set-card-sub">Ces informations ne sont pas modifiables ici.</div>
+                </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Membre depuis</span></div>
+                    <div class="set-field"><div class="set-value"><?= $member_since ?></div></div>
+                </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Abonnement</span></div>
+                    <div class="set-field"><div class="set-value"><?= htmlspecialchars($user_plan_name) ?></div></div>
+                </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Méthode de connexion</span></div>
+                    <div class="set-field"><div class="set-value"><?= match($user_data['auth_method'] ?? 'form') {
+                        'google'   => 'Google',
+                        'facebook' => 'Facebook',
+                        default    => 'E-mail et mot de passe',
+                    } ?></div></div>
+                </div>
+            </section>
+
+            <!-- Profil -->
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Profil</div>
+                    <div class="set-card-sub">Ces informations sont affichées sur votre profil et vos portfolios.</div>
                 </div>
 
-                <!-- Meta compte -->
-                <div class="account-meta">
-                    <div class="account-meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        Membre depuis : <strong><?= $member_since ?></strong>
+                <div class="set-row">
+                    <div class="set-label">
+                        <span class="form-label">Photo de profil</span>
+                        <p class="set-help">JPG, PNG ou GIF, 2 Mo au maximum.</p>
                     </div>
-                    <div class="account-meta-sep"></div>
-                    <div class="account-meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        Plan : <strong><?= htmlspecialchars($user_plan_name) ?></strong>
-                    </div>
-                    <div class="account-meta-sep"></div>
-                    <div class="account-meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20"/></svg>
-                        Connexion via :
-                        <strong><?= match($user_data['auth_method'] ?? 'form') {
-                            'google'   => '🔵 Google',
-                            'facebook' => '🔷 Facebook',
-                            default    => '📧 Email / Mot de passe',
-                        } ?></strong>
-                    </div>
-                </div>
-
-                <!-- Avatar -->
-                <div class="avatar-section">
-                    <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()" title="Changer la photo">
-                        <?php if (!empty($user_avatar_url)): ?>
-                            <img src="<?= htmlspecialchars($user_avatar_url) ?>" alt="Avatar" id="avatarImg">
-                        <?php else: ?>
-                            <span id="avatarInitials"><?= htmlspecialchars($user_initials) ?></span>
-                        <?php endif; ?>
-                        <div class="avatar-overlay">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
-                                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
-                                <circle cx="12" cy="13" r="4"/>
-                            </svg>
+                    <div class="set-field">
+                        <div class="avatar-section">
+                            <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()" title="Changer la photo">
+                                <?php if (!empty($user_avatar_url)): ?>
+                                    <img src="<?= htmlspecialchars($user_avatar_url) ?>" alt="Avatar" id="avatarImg">
+                                <?php else: ?>
+                                    <span id="avatarInitials"><?= htmlspecialchars($user_initials) ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+                            <div class="avatar-actions">
+                                <div class="avatar-btn-row">
+                                    <button type="button" class="btn btn-outline" onclick="document.getElementById('avatarInput').click()">Changer la photo</button>
+                                    <?php if (!empty($user_avatar_url) && $is_oauth === false): ?>
+                                    <button type="button" class="btn btn-danger" onclick="removeAvatar()">Supprimer</button>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
-                    <div class="avatar-actions">
-                        <div class="avatar-btn-row">
-                        <button class="btn btn-outline" onclick="document.getElementById('avatarInput').click()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            Changer la photo
-                        </button>
-                        <?php if (!empty($user_avatar_url) && $is_oauth === false): ?>
-                        <button class="btn btn-danger" onclick="removeAvatar()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
-                            Supprimer
-                        </button>
-                        <?php endif; ?>
-                        </div>
-                        <p>JPG, PNG ou GIF · max 2 Mo</p>
-                    </div>
                 </div>
 
-                <!-- Formulaire profil -->
                 <form id="profileForm" onsubmit="saveProfile(event)">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="fullname">Nom complet</label>
-                            <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <input class="form-input" type="text" id="fullname" name="fullname"
-                                       value="<?= htmlspecialchars($user_data['fullname'] ?? '') ?>"
-                                       placeholder="Jean Dupont" required maxlength="100">
-                            </div>
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="fullname">Nom complet</label></div>
+                        <div class="set-field">
+                            <input class="form-input" type="text" id="fullname" name="fullname"
+                                   value="<?= htmlspecialchars($user_data['fullname'] ?? '') ?>"
+                                   placeholder="Jean Dupont" required maxlength="100" autocomplete="name">
                         </div>
+                    </div>
 
-                        <div class="form-group">
-                            <label class="form-label" for="username">Nom d'utilisateur</label>
-                            <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20"/></svg>
-                                <input class="form-input" type="text" id="username" name="username"
-                                       value="<?= htmlspecialchars($user_data['username'] ?? '') ?>"
-                                       placeholder="votre-nom" pattern="[a-z0-9_\-]{3,20}" maxlength="20" required>
-                            </div>
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="username">Nom d'utilisateur</label></div>
+                        <div class="set-field">
+                            <input class="form-input" type="text" id="username" name="username"
+                                   value="<?= htmlspecialchars($user_data['username'] ?? '') ?>"
+                                   placeholder="votre-nom" pattern="[a-z0-9_\-]{3,20}" maxlength="20" required autocomplete="username">
                             <span class="form-hint">3 à 20 caractères (lettres, chiffres, _ ou -)</span>
                         </div>
+                    </div>
 
-                        <div class="form-group">
+                    <div class="set-row">
+                        <div class="set-label">
                             <label class="form-label" for="email">
                                 Adresse e-mail
                                 <?php if ($is_oauth): ?>
                                     <span class="badge-oauth">via <?= ucfirst($user_data['auth_method']) ?></span>
                                 <?php endif; ?>
                             </label>
-                            <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                                <input class="form-input" type="email" id="email" name="email"
-                                       value="<?= htmlspecialchars($user_data['email'] ?? '') ?>"
-                                       placeholder="vous@exemple.com" <?= $is_oauth ? 'disabled' : 'required' ?>>
-                            </div>
+                        </div>
+                        <div class="set-field">
+                            <input class="form-input" type="email" id="email" name="email"
+                                   value="<?= htmlspecialchars($user_data['email'] ?? '') ?>"
+                                   placeholder="vous@exemple.com" autocomplete="email" <?= $is_oauth ? 'disabled' : 'required' ?>>
                             <?php if ($is_oauth): ?>
-                                <span class="form-hint">L'email est géré par <?= ucfirst($user_data['auth_method']) ?> et ne peut pas être modifié ici.</span>
+                                <span class="form-hint">L'e-mail est géré par <?= ucfirst($user_data['auth_method']) ?> et ne peut pas être modifié ici.</span>
                             <?php endif; ?>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="phone">Téléphone <span style="font-weight:400;color:var(--text-3);font-size:.73rem">(optionnel)</span></label>
-                            <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.1 2.21 2 2 0 012.07 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.2 7.36a16 16 0 006.45 6.45l1.72-1.12a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
-                                <input class="form-input" type="tel" id="phone" name="phone"
-                                       value="<?= htmlspecialchars($user_data['phone'] ?? '') ?>"
-                                       placeholder="+33 6 00 00 00 00" maxlength="30">
-                            </div>
-                        </div>
-
-                        <div class="form-group full">
-                            <label class="form-label" for="country">Pays <span style="font-weight:400;color:var(--text-3);font-size:.73rem">(optionnel)</span></label>
-                            <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
-                                <input class="form-input" type="text" id="country" name="country"
-                                       value="<?= htmlspecialchars($user_data['country'] ?? '') ?>"
-                                       placeholder="France, Côte d'Ivoire, Sénégal…" maxlength="100">
-                            </div>
                         </div>
                     </div>
 
-                    <div class="form-footer">
-                        <button type="submit" class="btn btn-primary" id="saveProfileBtn" style="position:relative">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="phone">Téléphone <span class="opt">(optionnel)</span></label></div>
+                        <div class="set-field">
+                            <input class="form-input" type="tel" id="phone" name="phone"
+                                   value="<?= htmlspecialchars($user_data['phone'] ?? '') ?>"
+                                   placeholder="+33 6 00 00 00 00" maxlength="30" autocomplete="tel" inputmode="tel">
+                        </div>
+                    </div>
+
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="country">Pays <span class="opt">(optionnel)</span></label></div>
+                        <div class="set-field">
+                            <input class="form-input" type="text" id="country" name="country"
+                                   value="<?= htmlspecialchars($user_data['country'] ?? '') ?>"
+                                   placeholder="France, Côte d'Ivoire, Sénégal…" maxlength="100" autocomplete="country-name">
+                        </div>
+                    </div>
+
+                    <div class="set-card-foot">
+                        <button type="submit" class="btn btn-primary" id="saveProfileBtn">
                             <span class="btn-text">Enregistrer les modifications</span>
                             <div class="spinner"></div>
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             <!-- Thème (Système par défaut ; s'applique aussi au panneau d'administration) -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-                        Thème
-                    </div>
-                    <div class="card-sub">Apparence de votre espace. « Système » suit le réglage clair ou sombre de votre appareil.</div>
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Thème</div>
+                    <div class="set-card-sub">Apparence de votre espace. « Système » suit le réglage clair ou sombre de votre appareil.</div>
                 </div>
-                <?= \App\Support\Ui\Theme::picker() ?>
-            </div>
+                <div class="set-row"><div class="set-field" style="max-width:none;grid-column:1/-1"><?= \App\Support\Ui\Theme::picker(false) ?></div></div>
+            </section>
 
-        </div><!-- /#tab-profile -->
-        <!-- ══════════════════════════
-             TAB: SÉCURITÉ
-        ══════════════════════════ -->
-        <div class="tab-panel" id="tab-security">
 
             <?php if ($is_oauth): ?>
-            <div class="alert alert-info" style="margin-bottom:20px">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <div>Votre compte est connecté via <strong><?= ucfirst($user_data['auth_method']) ?></strong>. La gestion du mot de passe se fait depuis votre compte <?= ucfirst($user_data['auth_method']) ?>.</div>
+            <div class="alert alert-info">
+                Votre compte est connecté via <strong><?= ucfirst($user_data['auth_method']) ?></strong>. La gestion du mot de passe se fait depuis votre compte <?= ucfirst($user_data['auth_method']) ?>.
             </div>
             <?php else: ?>
 
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                        Changer le mot de passe
-                    </div>
-                    <div class="card-sub">Choisissez un mot de passe fort d'au moins 8 caractères avec majuscules, chiffres et symboles.</div>
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Mot de passe</div>
+                    <div class="set-card-sub">Choisissez un mot de passe fort d'au moins 8 caractères avec majuscules, chiffres et symboles.</div>
                 </div>
 
                 <form id="passwordForm" onsubmit="changePassword(event)">
-                    <div class="form-grid">
-                        <div class="form-group full">
-                            <label class="form-label" for="current_password">Mot de passe actuel</label>
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="current_password">Mot de passe actuel</label></div>
+                        <div class="set-field">
                             <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                                <input class="form-input" type="password" id="current_password" name="current_password"
+                                <input class="form-input has-toggle" type="password" id="current_password" name="current_password"
                                        placeholder="Votre mot de passe actuel" required autocomplete="current-password">
-                                <button type="button" class="pw-toggle" onclick="togglePw('current_password',this)">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
+                                <button type="button" class="pw-toggle" onclick="togglePw('current_password',this)" aria-label="Afficher ou masquer le mot de passe">Afficher</button>
                             </div>
                             <span class="form-hint" id="currentPwHint"></span>
                         </div>
+                    </div>
 
-                        <div class="form-group">
-                            <label class="form-label" for="new_password">Nouveau mot de passe</label>
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="new_password">Nouveau mot de passe</label></div>
+                        <div class="set-field">
                             <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                                <input class="form-input" type="password" id="new_password" name="new_password"
+                                <input class="form-input has-toggle" type="password" id="new_password" name="new_password"
                                        placeholder="8 caractères minimum" required
-                                       oninput="updateStrength(this.value)"
-                                       autocomplete="new-password">
-                                <button type="button" class="pw-toggle" onclick="togglePw('new_password',this)">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
+                                       oninput="updateStrength(this.value)" autocomplete="new-password">
+                                <button type="button" class="pw-toggle" onclick="togglePw('new_password',this)" aria-label="Afficher ou masquer le mot de passe">Afficher</button>
                             </div>
                             <div class="pw-strength-bar">
                                 <div class="pw-seg" id="ps1"></div>
@@ -679,93 +613,101 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             </div>
                             <span class="pw-strength-label" id="pwStrengthLabel">Entrez un mot de passe</span>
                         </div>
+                    </div>
 
-                        <div class="form-group">
-                            <label class="form-label" for="confirm_password">Confirmer le nouveau mot de passe</label>
+                    <div class="set-row">
+                        <div class="set-label"><label class="form-label" for="confirm_password">Confirmer le mot de passe</label></div>
+                        <div class="set-field">
                             <div class="input-wrap">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                                <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+                                <input class="form-input has-toggle" type="password" id="confirm_password" name="confirm_password"
                                        placeholder="Répétez le nouveau mot de passe" required
-                                       oninput="checkConfirmPw(this.value)"
-                                       autocomplete="new-password">
-                                <button type="button" class="pw-toggle" onclick="togglePw('confirm_password',this)">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
+                                       oninput="checkConfirmPw(this.value)" autocomplete="new-password">
+                                <button type="button" class="pw-toggle" onclick="togglePw('confirm_password',this)" aria-label="Afficher ou masquer le mot de passe">Afficher</button>
                             </div>
                             <span class="form-hint" id="confirmPwHint"></span>
                         </div>
                     </div>
 
-                    <div class="form-footer">
-                        <button type="submit" class="btn btn-primary" id="savePwBtn" style="position:relative">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                    <div class="set-card-foot">
+                        <button type="submit" class="btn btn-primary" id="savePwBtn">
                             <span class="btn-text">Mettre à jour le mot de passe</span>
                             <div class="spinner"></div>
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             <?php endif; ?>
 
-            <!-- Sessions info -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Session en cours
-                    </div>
-                    <div class="card-sub">Informations sur votre connexion active.</div>
+            <!-- Session -->
+            <section class="set-card">
+                <div class="set-card-head">
+                    <div class="set-card-title">Session en cours</div>
+                    <div class="set-card-sub">Informations sur votre connexion active.</div>
                 </div>
-                <div class="account-meta">
-                    <div class="account-meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        Session démarrée : <strong id="sessionTime">—</strong>
-                    </div>
-                    <div class="account-meta-sep"></div>
-                    <div class="account-meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20"/></svg>
-                        Statut : <strong style="color:var(--green)">&#9679; Connecté</strong>
-                    </div>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Session démarrée</span></div>
+                    <div class="set-field"><div class="set-value" id="sessionTime">—</div></div>
                 </div>
-                <button class="btn btn-outline" onclick="openLogoutModal()">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    Se déconnecter
-                </button>
+                <div class="set-row">
+                    <div class="set-label"><span class="form-label">Statut</span></div>
+                    <div class="set-field"><div class="set-value is-ok">Connecté</div></div>
+                </div>
+                <div class="set-card-foot">
+                    <button type="button" class="btn btn-danger" onclick="openLogoutModal()">Se déconnecter</button>
+                </div>
+            </section>
+
+        </div><!-- /#tab-profile -->
+
+        <!-- ══════════ ZONE DE DANGER ══════════ -->
+        <div class="tab-panel" id="tab-notifs">
+            <?php $np = \App\Support\Ui\NotifPrefs::lire((int) auth()->id()); ?>
+            <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:14px;margin-bottom:14px;overflow:hidden}.np h3{margin:0;padding:12px 18px;font-size:.85rem;color:#173dff}.np label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.82rem}</style>
+            <p id="npEtat" role="status"></p>
+            <?php foreach (\App\Support\Ui\NotifPrefs::GROUPES as $titre => $options): ?>
+            <div class="np">
+                <h3><?= e($titre) ?></h3>
+                <?php foreach ($options as $cle => $libelle): ?>
+                <label><span><?= e($libelle) ?></span><input type="checkbox" role="switch" data-np="<?= e($cle) ?>" <?= $np[$cle] ? 'checked' : '' ?>></label>
+                <?php endforeach; ?>
             </div>
+            <?php endforeach; ?>
+            <script>
+            document.querySelectorAll('[data-np]').forEach(function (c) {
+                c.addEventListener('change', function () {
+                    var etat = document.getElementById('npEtat');
+                    fetch('/api/utilisateur/notifications/preferences', { method: 'POST', credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': <?= json_encode(csrf_token()) ?> },
+                        body: JSON.stringify({ cle: c.dataset.np, actif: c.checked }) })
+                    .then(function (r) { if (!r.ok) throw 0; etat.textContent = 'Préférence enregistrée.'; })
+                    .catch(function () { c.checked = !c.checked; etat.textContent = 'Échec de l’enregistrement. Réessayez.'; });
+                });
+            });
+            </script>
+        </div>
 
-        </div><!-- /#tab-security -->
-
-        <!-- ══════════════════════════
-             TAB: DANGER ZONE
-        ══════════════════════════ -->
         <div class="tab-panel" id="tab-danger">
-            <div class="danger-zone">
-                <div class="card-header" style="border-bottom-color:rgba(220,38,38,.15)">
-                    <div class="card-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        Supprimer mon compte
-                    </div>
-                    <div class="card-sub">
+            <section class="set-card set-card--danger">
+                <div class="set-card-head">
+                    <div class="set-card-title">Supprimer mon compte</div>
+                    <div class="set-card-sub">
                         La suppression de votre compte est <strong>permanente et irréversible</strong>.
                         Tous vos portfolios, données analytiques, transactions et paramètres seront définitivement effacés.
                         Cette action ne peut pas être annulée.
                     </div>
                 </div>
-
-                <div class="alert alert-warning" style="margin-bottom:20px">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    <div>
-                        <strong>Attention !</strong> Avant de supprimer votre compte, nous vous recommandons de télécharger vos données ou de noter les informations importantes de vos portfolios.
-                    </div>
+                <div class="alert alert-warning">
+                    <strong>Attention.</strong> Avant de supprimer votre compte, nous vous recommandons de télécharger vos données ou de noter les informations importantes de vos portfolios.
                 </div>
-
-                <button class="btn btn-danger" onclick="openModal('deleteModal')">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-                    Supprimer définitivement mon compte
-                </button>
-            </div>
+                <div class="set-card-foot" style="margin-top:20px;justify-content:flex-start">
+                    <button type="button" class="btn btn-danger" onclick="openModal('deleteModal')">Supprimer définitivement mon compte</button>
+                </div>
+            </section>
         </div><!-- /#tab-danger -->
+
+        </div><!-- /.set-main -->
+        </div><!-- /.set-layout -->
 
     </div><!-- /.content -->
 </div><!-- /.main -->
@@ -794,14 +736,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 let toastTimer = null;
 function showToast(msg, type = 'success') {
     const t = document.getElementById('toast');
-    const icon = document.getElementById('toastIcon');
     t.className = 'toast ' + type;
     document.getElementById('toastMsg').textContent = msg;
-    if (type === 'success') {
-        icon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
-    } else {
-        icon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
-    }
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
@@ -812,9 +748,7 @@ function togglePw(id, btn) {
     const inp = document.getElementById(id);
     const isHidden = inp.type === 'password';
     inp.type = isHidden ? 'text' : 'password';
-    btn.innerHTML = isHidden
-        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
-        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    btn.textContent = isHidden ? 'Masquer' : 'Afficher';
 }
 
 // ── Password strength ─────────────────────────────────────────
@@ -844,8 +778,8 @@ function checkConfirmPw(val) {
     hint.className = 'form-hint';
     hint.textContent = '';
     if (val.length > 0) {
-        if (val === pw) { el.classList.add('success'); hint.classList.add('success'); hint.textContent = '✓ Les mots de passe correspondent'; }
-        else            { el.classList.add('error');   hint.classList.add('error');   hint.textContent = '✗ Les mots de passe ne correspondent pas'; }
+        if (val === pw) { el.classList.add('success'); hint.classList.add('success'); hint.textContent = 'Les mots de passe correspondent'; }
+        else            { el.classList.add('error');   hint.classList.add('error');   hint.textContent = 'Les mots de passe ne correspondent pas'; }
     }
 }
 
@@ -1012,8 +946,8 @@ function deleteAccount() {
 // ── Check URL for tab ─────────────────────────────────────────
 (function() {
     const hash = window.location.hash;
-    if (hash === '#security') { document.querySelectorAll('.tab-btn')[1].click(); }
-    else if (hash === '#danger') { document.querySelectorAll('.tab-btn')[2].click(); }
+    if (hash === '#security') { const p = document.getElementById('current_password'); if (p) p.closest('.set-card').scrollIntoView(); }
+    else if (hash === '#danger') { document.querySelectorAll('.tab-btn')[1].click(); }
 })();
 </script>
 <script>

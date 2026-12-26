@@ -31,12 +31,58 @@ class ApiKeyStore
             return [];
         }
 
+        $jour = date('Y-m-d');
+        $mois = date('Y-m');
+        try {
+            $parCle = Schema::hasTable('api_usage_cles_jour')
+                ? DB::table('api_usage_cles_jour')->where('jour', $jour)->pluck('appels', 'api_key_id')->all() : [];
+        } catch (\Throwable) {
+            $parCle = [];
+        }
+
         return DB::table('api_keys')->where('provider', $provider)->orderBy('id')->get()
-            ->map(fn ($r) => ['id' => (int) $r->id, 'label' => (string) $r->label, 'hint' => (string) $r->key_hint,
-                'monthly_quota' => $r->monthly_quota === null ? null : (int) $r->monthly_quota,
-                'daily_cap' => $r->daily_cap === null ? null : (int) $r->daily_cap,
-                'active' => (int) $r->is_active === 1, 'created_at' => (string) $r->created_at,
-                'mode' => ($r->mode ?? 'free') === 'optimized' ? 'optimized' : 'free'])->all();
+            ->map(function ($r) use ($parCle, $mois) {
+                $active = (int) $r->is_active === 1;
+                $quota = $r->monthly_quota === null ? null : (int) $r->monthly_quota;
+                $cap = $r->daily_cap === null ? null : (int) $r->daily_cap;
+                $today = (int) ($parCle[$r->id] ?? 0);
+                $month = (($r->mois ?? null) === $mois) ? (int) ($r->mois_appels ?? 0) : 0;
+                $left = (isset($r->solde_restant) && $r->solde_restant !== null) ? (int) $r->solde_restant : null;
+                // État affiché en administration : « limite » = la clé ne sert plus (plafond du jour, quota du mois ou solde épuisé)
+                $state = $active ? 'ok' : 'off';
+                $reason = '';
+                if ($active) {
+                    if ($cap !== null && $today >= $cap) {
+                        $state = 'limit';
+                        $reason = 'Plafond du jour atteint (reprise demain)';
+                    } elseif ($quota !== null && $month >= $quota) {
+                        $state = 'limit';
+                        $reason = 'Quota du mois atteint';
+                    } elseif ($left !== null && $left <= 0) {
+                        $state = 'limit';
+                        $reason = 'Solde du service épuisé';
+                    } elseif (($cap !== null && $cap > 0 && $today / $cap >= 0.8) || ($quota !== null && $quota > 0 && $month / $quota >= 0.8)
+                        || ($left !== null && $left <= 20)) {
+                        $state = 'warn';
+                        $reason = 'Proche de la limite';
+                    }
+                }
+
+                return ['id' => (int) $r->id, 'label' => (string) $r->label, 'hint' => (string) $r->key_hint,
+                    'masked' => self::mask((string) SecretVault::decrypt($r->key_enc), (string) $r->key_hint),
+                    'monthly_quota' => $quota, 'daily_cap' => $cap,
+                    'active' => $active, 'created_at' => (string) $r->created_at,
+                    'mode' => ($r->mode ?? 'free') === 'optimized' ? 'optimized' : 'free',
+                    'used_today' => $today, 'used_month' => $month, 'left' => $left,
+                    'left_at' => isset($r->solde_lu_le) && $r->solde_lu_le !== null ? (string) $r->solde_lu_le : null,
+                    'state' => $state, 'reason' => $reason];
+            })->all();
+    }
+
+    /** Clé affichable : quelques caractères du début et de la fin, le reste masqué. */
+    public static function mask(string $key, string $hint = ''): string
+    {
+        return strlen($key) < 16 ? '••••••••'.$hint : substr($key, 0, 12).'••••••••••'.substr($key, -4);
     }
 
     /** @return array{success:bool,message:string} */
@@ -221,8 +267,12 @@ class ApiKeyStore
                     return ['success' => false, 'message' => 'Refusée par SerpApi (' . $r->status() . ').'];
                 }
                 $d = $r->json();
+                $reste = $d['total_searches_left'] ?? $d['plan_searches_left'] ?? null;
+                if ($id > 0 && is_numeric($reste) && Schema::hasColumn('api_keys', 'solde_lu_le')) {
+                    DB::table('api_keys')->where('id', $id)->update(['solde_restant' => (int) $reste, 'solde_lu_le' => now()]);   // l'état « limite » de la page API se met à jour
+                }
 
-                return ['success' => true, 'message' => 'Valide — plan ' . ($d['plan_name'] ?? '?') . ', recherches restantes ce mois : ' . ($d['total_searches_left'] ?? $d['plan_searches_left'] ?? '?') . '.'];
+                return ['success' => true, 'message' => 'Valide — plan ' . ($d['plan_name'] ?? '?') . ', recherches restantes ce mois : ' . ($reste ?? '?') . '.'];
             }
             $r = \Illuminate\Support\Facades\Http::timeout(15)->withToken($key)->get('https://openrouter.ai/api/v1/key');
             if (! $r->ok()) {

@@ -401,6 +401,11 @@ function pfPrepareCustom(array &$portfolio, array &$data, ?array &$extra1 = null
 {
     $custom = ['titles' => [], 'groups' => [], 'order' => []];
     try {
+        // Aperçu en direct : les textes mis en forme arrivent dans le formulaire envoyé (form_data)
+        $envoi = isset($_POST['form_data']) && is_string($_POST['form_data']) ? json_decode($_POST['form_data'], true) : null;
+        $custom['riches'] = pfRichesNettoyer(is_array($envoi) && array_key_exists('textes_riches', $envoi)
+            ? $envoi['textes_riches']
+            : ($portfolio['textes_riches'] ?? $data['textes_riches'] ?? null));
         $custom['titles'] = pfLoadSectionTitles($portfolio, $data);
         $custom['order']  = pfLoadSectionOrder($portfolio, $data);
         foreach (pfGroupableLists() as $gk => $field) {
@@ -432,6 +437,13 @@ function pfPrepareCustom(array &$portfolio, array &$data, ?array &$extra1 = null
                 foreach ($clean as $it) $titles[] = pfItemMainText($gk, $it);
                 $custom['groups'][$gk] = ['titles' => $titles, 'seps' => $seps];
             }
+        }
+        // Repères des textes mis en forme (après le retrait des séparateurs : mêmes rangs que dans le formulaire)
+        if (!empty($custom['riches'])) {
+            foreach ([&$portfolio, &$data, &$extra1, &$extra2] as &$arr1) {
+                if (is_array($arr1)) pfRichesMarquer($arr1, $custom['riches']);
+            }
+            unset($arr1);
         }
     } catch (Throwable $e) {
         error_log('[pfPrepareCustom] ' . $e->getMessage());
@@ -661,8 +673,18 @@ JS;
  * Point d'entrée : applique la personnalisation sur le HTML rendu d'un modèle.
  * En cas de moindre problème, renvoie le HTML d'origine inchangé.
  */
+require_once __DIR__ . '/portfolio_riche.php';
+
 function pfApplyCustomization(string $html, array $custom): string
 {
+    $out = pfApplyCustomizationMarquee($html, $custom);
+    return empty($custom['riches']) ? $out : pfRichesDemarquer($out);
+}
+
+function pfApplyCustomizationMarquee(string $html, array $custom): string
+{
+    // Mise en forme des textes (en dernier effet visible : elle ne dépend ni de l'ordre ni des titres)
+    $html = pfRichesAppliquer($html, $custom['riches'] ?? []);
     if (empty($custom['titles']) && empty($custom['groups']) && empty($custom['order'])) return $html;
     try {
         $out = $html;

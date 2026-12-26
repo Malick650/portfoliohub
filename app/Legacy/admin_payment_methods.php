@@ -61,7 +61,6 @@ tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(23,61,255,.02)}
 .method-name{font-weight:600;color:var(--text)}
 .mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:8px}
-.mode-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .mode-badge.sandbox{background:var(--warning-soft);color:var(--warning)}
 .mode-badge.live{background:var(--success-soft);color:var(--success)}
 .status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px}
@@ -170,6 +169,23 @@ tr:hover td{background:rgba(23,61,255,.02)}
     .abtn span{display:none}
     .abtn svg{width:14px!important;height:14px!important}
 }
+/* formulaire sous la liste, sur tous les écrans ; boutons avec leur texte */
+.pm-grid{grid-template-columns:minmax(0,1fr)!important}
+.pm-grid>div:last-child{display:block!important}
+.fab-add{display:none!important}
+.abtn span{display:inline!important}
+/* Téléphone : chaque moyen = nom, mode et statut sur une ligne, puis Éditer / Supprimer en dessous. */
+@media(max-width:600px){
+    html body #methodsWrap table,html body #methodsWrap tbody{display:block;width:100%;min-width:0!important}
+    html body #methodsWrap thead{display:none}
+    html body #methodsWrap tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px;border-bottom:1px solid var(--border)}
+    html body #methodsWrap tr:last-child{border-bottom:0}
+    html body #methodsWrap td{display:block;padding:0!important;border:0;background:none}
+    html body #methodsWrap td:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:14px}
+    html body #methodsWrap td:last-child{flex:0 0 100%;margin-top:4px}
+    html body #methodsWrap .action-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    html body #methodsWrap .abtn{justify-content:center;min-height:40px;font-size:13px}
+}
 </style>
 <?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
 <?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}</style><?php endif; ?>
@@ -236,7 +252,7 @@ tr:hover td{background:rgba(23,61,255,.02)}
                                             <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> <span>Éditer</span>
                                         </button>
                                         <button class="abtn danger" onclick="deleteMethod(<?= $m['id'] ?>, '<?= htmlspecialchars(addslashes($m['nom'])) ?>')" title="Supprimer">
-                                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg> <span>Supprimer</span>
                                         </button>
                                     </div>
                                 </td>
@@ -272,7 +288,7 @@ tr:hover td{background:rgba(23,61,255,.02)}
                                 <select name="mode" id="addMode" required onchange="updateSandboxBox()">
                                     <option value="">-- Sélectionner --</option>
                                     <option value="Sandbox">Sandbox (Test)</option>
-                                    <option value="Live">Live (Production)</option>
+                                    <option value="Live" selected>Live (Production)</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -348,7 +364,7 @@ tr:hover td{background:rgba(23,61,255,.02)}
                         <select name="mode" id="addModeModal" required onchange="updateSandboxBox()">
                             <option value="">-- Sélectionner --</option>
                             <option value="Sandbox">Sandbox (Test)</option>
-                            <option value="Live">Live (Production)</option>
+                            <option value="Live" selected>Live (Production)</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -570,5 +586,19 @@ document.getElementById('addFormModal').addEventListener('submit', async e => {
   enhance();
   new MutationObserver(function () { enhance(); }).observe(document.body, { childList: true, subtree: true });
 })();
-</script></body>
+</script><?php if ($phEmbed): ?>
+<script>
+(function () {
+  var last = '';
+  function annoncer() {
+    var p = { active: document.querySelectorAll('#methodsWrap .status-badge.active').length, total: document.querySelectorAll('#methodsWrap tbody tr').length };
+    var sig = p.active + '/' + p.total;
+    if (sig !== last) { last = sig; parent.postMessage({ phPay: p }, location.origin); }
+  }
+  new MutationObserver(annoncer).observe(document.body, { childList: true, subtree: true });
+  annoncer();
+})();
+</script>
+<?php endif; ?>
+</body>
 </html>

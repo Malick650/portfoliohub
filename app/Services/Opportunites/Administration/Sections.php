@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  */
 final class Sections
 {
-    public const NOMS = ['cles', 'reglages', 'sources', 'formules', 'chercheurs', 'chasses', 'eclaireur', 'catalogue'];
+    public const NOMS = ['reglages', 'sources', 'formules', 'chercheurs', 'chasses', 'eclaireur', 'catalogue'];
 
     /** Réglages modifiables ici : valeurs simples de config/opportunites.php (les listes et l'anti-arnaque restent dans le fichier). */
     public static function reglagesSimples(): array
@@ -49,7 +49,6 @@ final class Sections
     public static function donnees(string $nom, array $f = []): array
     {
         return match ($nom) {
-            'cles' => self::cles(),
             'reglages' => self::reglages(),
             'sources' => self::sources($f),
             'formules' => self::formules($f),
@@ -62,30 +61,6 @@ final class Sections
     }
 
     // ── Clés API : l'ajout et la modification restent sur la page « API » (saisie chiffrée), ici l'usage et l'activation ──
-    private static function cles(): array
-    {
-        $lignes = [];
-        if (Schema::hasTable('api_keys')) {
-            $jour = Schema::hasTable('api_usage_cles_jour')
-                ? DB::table('api_usage_cles_jour')->where('jour', date('Y-m-d'))->pluck('appels', 'api_key_id')->all() : [];
-            foreach (DB::table('api_keys')->orderBy('provider')->orderBy('id')->get() as $k) {
-                $mois = (($k->mois ?? null) === date('Y-m')) ? (int) ($k->mois_appels ?? 0) : 0;
-                $lignes[] = ['provider' => (string) $k->provider, 'label' => (string) ($k->label ?? ''), 'fin' => '…' . mb_substr((string) ($k->key_hint ?? ''), -4),
-                    'jour' => (int) ($jour[$k->id] ?? 0) . ($k->daily_cap !== null ? ' / ' . (int) $k->daily_cap : ''),
-                    'mois' => $mois . ($k->monthly_quota !== null ? ' / ' . (int) $k->monthly_quota : ''),
-                    'solde' => isset($k->solde_restant) && $k->solde_restant !== null ? (string) (int) $k->solde_restant : '—',
-                    'etat' => (int) $k->is_active === 1 ? 'active' : 'désactivée',
-                    '_actions' => [['action' => 'cleBasculer', 'libelle' => (int) $k->is_active === 1 ? 'Désactiver' : 'Activer', 'id' => (int) $k->id],
-                        ['action' => 'cleTester', 'libelle' => 'Tester', 'id' => (int) $k->id]]];
-            }
-        }
-
-        return ['titre' => 'Clés API', 'aide' => 'Appels du jour et du mois par clé. Les clés ne sont jamais réaffichées (4 derniers caractères seulement). « Tester » fait un appel, compté.',
-            'colonnes' => [['provider', 'Service'], ['label', 'Libellé'], ['fin', 'Clé'], ['jour', 'Aujourd’hui'], ['mois', 'Ce mois'], ['solde', 'Solde lu'], ['etat', 'État']],
-            'lignes' => $lignes, 'formulaire' => null, 'liens' => [['url' => '/admin/api', 'libelle' => 'Ajouter ou modifier une clé, choisir les modèles IA']]];
-    }
-
-    // ── Réglages : valeurs de config/opportunites.php remplacées dans site_config ──
     private static function reglages(): array
     {
         $lignes = [];
@@ -151,7 +126,7 @@ final class Sections
                 }
             }
             foreach ($q->get() as $x) {
-                $lignes[] = ['chercheur' => Chercheurs::libelle((string) $x->chercheur), 'service' => $x->service, 'pays' => $x->pays, 'modele' => mb_substr((string) $x->modele, 0, 140),
+                $lignes[] = ['chercheur' => Chercheurs::libelle((string) $x->chercheur), 'chercheur_cle' => (string) $x->chercheur, 'service' => $x->service, 'pays' => $x->pays, 'modele' => mb_substr((string) $x->modele, 0, 140),
                     'origine' => $x->origine, 'utilisations' => (int) $x->utilisations, 'offres' => (int) $x->offres_valides, 'rendement' => round((float) $x->rendement, 2),
                     'etat' => $x->actif ? 'active' : 'désactivée',
                     '_actions' => [['action' => 'formuleBasculer', 'libelle' => $x->actif ? 'Désactiver' : 'Activer', 'id' => (int) $x->id]]];
@@ -161,6 +136,7 @@ final class Sections
         return ['titre' => 'Formules', 'aide' => 'Modèles de requête de chaque chercheur, jugés sur leur rendement. Variables : {metier}, {synonymes_or}, {pays_nom}, {ville}, {sites_or}, {groupes_or}.',
             'colonnes' => [['chercheur', 'Chercheur'], ['service', 'Service'], ['pays', 'Pays'], ['modele', 'Modèle'], ['origine', 'Origine'], ['utilisations', 'Utilisations'], ['offres', 'Offres'], ['rendement', 'Rendement'], ['etat', 'État']],
             'lignes' => $lignes, 'filtres' => ['chercheur', 'pays', 'service'],
+            'choix_chercheurs' => collect(Chercheurs::tous())->map(fn ($c) => $c->libelle())->all(),
             'formulaire' => ['action' => 'formuleAjouter', 'bouton' => 'Ajouter la formule', 'champs' => [['chercheur', 'Chercheur (' . implode(', ', array_keys(Chercheurs::tous())) . ')'], ['service', 'Service (emploi, stage, bourse)'], ['pays', 'Pays (code, ou * pour tous)'], ['modele', 'Modèle, ex. {metier} recrutement {pays_nom}']]]];
     }
 

@@ -24,7 +24,7 @@ final class PlanDroits
     public static function pour(?User $user): array
     {
         $tout = ['ia' => true, 'lettres_max' => null, 'lettres_ia_mois' => null, 'traductions_mois' => null, 'prix_traduction' => 0.0, 'devise' => 'XOF',
-            'offres_temps_reel' => true, 'offres_alertes' => true, 'plan' => '', 'gratuit' => false];
+            'offres_temps_reel' => true, 'offres_alertes' => true, 'appels_jour' => null, 'appels_mois' => null, 'plan' => '', 'gratuit' => false];
         if (! $user || ! Schema::hasTable('abonnements') || ! Schema::hasColumn('abonnements', 'ia_active')) {
             return $tout;
         }
@@ -41,6 +41,7 @@ final class PlanDroits
         return ['ia' => (bool) $plan->ia_active, 'lettres_max' => $n($plan->lettres_max), 'lettres_ia_mois' => $n($plan->lettres_ia_mois),
             'traductions_mois' => $n($plan->traductions_mois), 'prix_traduction' => (float) $plan->prix_traduction, 'devise' => (string) ($plan->devise ?? 'XOF'),
             'offres_temps_reel' => (bool) $plan->offres_temps_reel, 'offres_alertes' => (bool) $plan->offres_alertes,
+            'appels_jour' => $n($plan->appels_jour), 'appels_mois' => $n($plan->appels_mois),
             'plan' => (string) $plan->nom, 'gratuit' => (float) $plan->prix <= 0];
     }
 
@@ -125,7 +126,8 @@ final class PlanDroits
 
     /** Colonnes de droits réglables dans /admin/subscriptions : nom => type (bool, int ou null = illimité, prix). */
     public const COLONNES = ['ia_active' => 'bool', 'lettres_max' => 'max', 'lettres_ia_mois' => 'max', 'traductions_mois' => 'max',
-        'prix_traduction' => 'prix', 'offres_temps_reel' => 'bool', 'offres_alertes' => 'bool'];
+        'prix_traduction' => 'prix', 'offres_temps_reel' => 'bool', 'offres_alertes' => 'bool',
+        'appels_jour' => 'max', 'appels_mois' => 'max'];
 
     /** Enregistre les droits envoyés par le formulaire (champs absents : inchangés ; vide = illimité). */
     public static function enregistrer(\PDO $pdo, int $planId, array $entree): void

@@ -44,17 +44,6 @@ try {
 <?php adminCSS(); ?>
 <style>
 .page-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
-.pstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;display:flex;align-items:center;gap:11px;flex:1;min-width:140px}
-.pstat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.pstat-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
-.pstat-icon.blue{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.pstat-icon.blue svg{stroke:#fff}
-.pstat-icon.green{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.pstat-icon.green svg{stroke:#fff}
-.pstat-icon.red{background:#1230d6;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.pstat-icon.red svg{stroke:#fff}
-.pstat-val{font-family:var(--font-display,'Instrument Serif',Georgia,serif);font-size:1.6rem;font-weight:400;color:var(--text)}
-.pstat-lbl{font-size:11px;color:var(--text-3);font-weight:600}
 
 .toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
 .search-wrap{position:relative;flex:1;min-width:200px}
@@ -74,8 +63,8 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .user-cell{display:flex;align-items:center;gap:10px}
 .mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
-.u-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.u-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 .method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;text-transform:capitalize}
 .method-badge.email{background:var(--accent-soft);color:var(--accent)}
 .method-badge.google{background:var(--danger-soft);color:var(--danger)}
@@ -84,7 +73,6 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .status-pill.active{background:var(--success-soft);color:var(--success)}
 .status-pill.inactive{background:var(--warning-soft);color:var(--warning)}
 .status-pill.blocked{background:var(--danger-soft);color:var(--danger)}
-.status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
 .action-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
@@ -93,7 +81,6 @@ tr:hover td{background:rgba(23,61,255,.03)}
 /* ── Mobile responsive users ──────────────────── */
 @media(max-width:768px){
     .page-stats{grid-template-columns:1fr 1fr;gap:10px}
-    .pstat{min-width:0}
     .toolbar{flex-direction:column;align-items:stretch}
     .search-wrap{min-width:0}
     .table-wrap{border-radius:var(--radius-sm)}
@@ -145,13 +132,15 @@ tr:hover td{background:rgba(23,61,255,.03)}
 
 @media(max-width:600px){
     .toolbar{gap:8px}
-    .pstat{min-width:calc(50% - 7px)}
     th,td{padding:9px 12px}
     .u-name,.u-email{max-width:120px}
 }
 @media(max-width:480px){
-    .pstat{min-width:100%}
 }
+/* Recherche et filtres : restent fixés sous la barre du haut au défilement (overflow « clip » : « hidden » empêche le collage) */
+html,body{overflow-x:clip!important}
+body .main,body .content{overflow-x:clip!important;overflow-y:visible!important}
+body .content>.toolbar{position:sticky;top:var(--topbar-h,68px);z-index:90;background:var(--bg);padding:10px 0!important;margin-bottom:8px!important}
 </style>
 </head>
 <body>
@@ -165,17 +154,14 @@ tr:hover td{background:rgba(23,61,255,.03)}
     <div id="msgContainer"></div>
 
     <div class="page-stats">
-        <div class="pstat">
-            <div class="pstat-icon blue"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-            <div><div class="pstat-val"><?= $totalUsersCount ?></div><div class="pstat-lbl">Total</div></div>
+        <div class="pstat ph-kpi ph-ok">
+            <div><div class="pstat-val ph-v"><?= $totalUsersCount ?></div><div class="pstat-lbl ph-l">Total</div></div>
         </div>
-        <div class="pstat">
-            <div class="pstat-icon green"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div><div class="pstat-val"><?= $activeCount ?></div><div class="pstat-lbl">Actifs</div></div>
+        <div class="pstat ph-kpi ph-ok">
+            <div><div class="pstat-val ph-v"><?= $activeCount ?></div><div class="pstat-lbl ph-l">Actifs</div></div>
         </div>
-        <div class="pstat">
-            <div class="pstat-icon red"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-            <div><div class="pstat-val"><?= $blockedCount ?></div><div class="pstat-lbl">Bloqués</div></div>
+        <div class="pstat ph-kpi ph-ok">
+            <div><div class="pstat-val ph-v"><?= $blockedCount ?></div><div class="pstat-lbl ph-l">Bloqués</div></div>
         </div>
     </div>
 
@@ -256,11 +242,23 @@ tr:hover td{background:rgba(23,61,255,.03)}
 </div>
 
 <!-- USER DETAIL MODAL -->
+<style>
+/* Fenêtre latérale, comme le détail d'une transaction */
+.user-row{cursor:pointer}
+#userModal{align-items:stretch!important;justify-content:flex-end!important;padding:0!important;backdrop-filter:none!important;background:rgba(17,17,30,.45)!important}
+#userModal .umodal{width:min(520px,100%)!important;max-width:520px!important;max-height:none!important;height:100%;margin:0!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;animation:udIn .16s ease!important}
+#userModal .umodal-header{background:#1f2430!important;min-height:54px;padding:0 14px 0 20px!important;flex-shrink:0}
+#userModal .umodal-title{color:#fff;font-size:.9rem}
+#userModal .umodal-close{background:none;color:#fff;border-color:rgba(255,255,255,.3)}
+#userModal .umodal-body{flex:1;overflow-y:auto}
+#userModal .umodal-actions{flex-shrink:0}
+@keyframes udIn{from{transform:translateX(100%)}to{transform:none}}
+</style>
 <div class="umodal-overlay" id="userModal">
     <div class="umodal">
         <div class="umodal-header">
             <div class="umodal-title">Détails utilisateur</div>
-            <button class="umodal-close" id="modalCloseBtn">
+            <button class="umodal-close" id="modalCloseBtn"><span class="um-x-txt">Fermer</span>
                 <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
@@ -344,7 +342,7 @@ function showUserModal(userId) {
 
     const av = u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : esc(u.initials||'?');
     const statusCls = u.is_blocked ? 'blocked' : (u.is_active ? 'active' : 'inactive');
-    const statusLbl = u.is_blocked ? '🔒 Bloqué' : (u.is_active ? '✅ Actif' : '⚠️ Inactif');
+    const statusLbl = u.is_blocked ? 'Bloqué' : (u.is_active ? 'Actif' : 'Inactif');
     const planStr = u.plan_label || u.plan || 'Gratuit';
 
     modalContent.innerHTML = `
@@ -561,6 +559,10 @@ function closeModal() {
     currentUserId = null;
 }
 
+document.addEventListener('click', e => {
+    const row = e.target.closest('tr.user-row');
+    if (row && !e.target.closest('a, button, input, select')) showUserModal(parseInt(row.dataset.userId));
+});
 document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
 document.getElementById('modalCloseBtnAlt').addEventListener('click', closeModal);
 userModal.addEventListener('click', e => { if (e.target === userModal) closeModal(); });

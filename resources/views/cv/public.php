@@ -302,7 +302,8 @@ async function handleDownloadPdf() {
             root.style.width = '960px';
             root.style.marginLeft = '0';
         }
-        await new Promise(function(r) { setTimeout(r, 60); });
+        var onePage = window.cvFitOnePage(root, 960);
+    await new Promise(function(r) { setTimeout(r, 60); });
 
         const canvas = await html2canvas(root, {
             scale: 2,
@@ -333,21 +334,34 @@ async function handleDownloadPdf() {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF('p', 'mm', 'a4');
 
-        // Toujours UNE seule page A4 obligatoire (210 x 297mm). On respecte
-        // le ratio réel de l'image (plus d'étirement qui déformait texte et
-        // photos) en l'ajustant pour qu'elle tienne entièrement dans la
-        // page, SANS la centrer : elle reste ancrée en haut à gauche (0,0),
-        // à sa position naturelle, comme une vraie page.
-        const pageW = 210, pageH = 297;
-        const ratioImg = canvas.width / canvas.height;
-        let imgW = pageW, imgH = pageW / ratioImg;
-        if (imgH > pageH) {
-            imgH = pageH;
-            imgW = pageH * ratioImg;
+        // « Tenir sur 1 page » : une seule feuille. Sinon : découpage en pages A4, en coupant dans un espace vide.
+    if (onePage) {
+      var h1 = Math.min(297, 210 * canvas.height / canvas.width);
+      pdf.addImage(imgData, 'JPEG', 0, 0, 297 * canvas.width / canvas.height < 210 && h1 === 297 ? 297 * canvas.width / canvas.height : 210, h1);
+      ['zoom','width','min-height'].forEach(function(p){ root.style.removeProperty(p); });
+      delete root.dataset.cvFit; window.dispatchEvent(new Event('resize'));
+    } else {
+      var pageHpx = Math.floor(canvas.width * 297 / 210), ctx = canvas.getContext('2d'), y = 0, first = true;
+      var busy = function (row) {
+        var d = ctx.getImageData(0, row, canvas.width, 1).data, n = 0;
+        for (var i = 16; i < d.length; i += 16) { if (Math.abs(d[i] - d[i-16]) + Math.abs(d[i+1] - d[i-15]) > 40) n++; }
+        return n;
+      };
+      while (canvas.height - y > 8) {
+        var cut = Math.min(pageHpx, canvas.height - y);
+        if (y + pageHpx < canvas.height) {
+          var best = Infinity;
+          for (var r = pageHpx; r > pageHpx * 0.85; r -= 3) { var b = busy(y + r); if (b < best) { best = b; cut = r; } }
         }
-
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
-        pdf.save('CV-' + (CV_FILENAME || 'document') + '.pdf');
+        var part = document.createElement('canvas');
+        part.width = canvas.width; part.height = cut;
+        part.getContext('2d').drawImage(canvas, 0, y, canvas.width, cut, 0, 0, canvas.width, cut);
+        if (!first) pdf.addPage();
+        pdf.addImage(part.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 210 * cut / canvas.width);
+        y += cut; first = false;
+      }
+    }
+    pdf.save('CV-' + (CV_FILENAME || 'document') + '.pdf');
     } catch (err) {
         if (root) {
             root.style.transform = prevTransform;
@@ -436,5 +450,25 @@ function showToast() {
     window.addEventListener('load', applyScale);
 })();
 </script>
+<style>
+@media print{
+  @page{margin:0}
+  html,body{height:auto!important;min-height:0!important;display:block!important}
+  .cv-public-wrapper{height:auto!important;padding:0!important;margin:0!important;overflow:visible!important}
+  #cv-scale-root{transform:none!important;width:100%;max-width:none!important;margin:0!important}
+}
+</style>
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/cv-studio/cv-fit.js?v=<?= (int) @filemtime(public_path('js/cv-studio/cv-fit.js')) ?>"></script>
+<script>
+(function(){
+  var root = document.getElementById('cv-scale-root');
+  window.addEventListener('beforeprint', function(){ window.cvFitOnePage(root, 793); });
+  window.addEventListener('afterprint', function(){
+    ['zoom','width','min-height'].forEach(function(p){ if (root.dataset.cvFit) root.style.removeProperty(p); });
+    delete root.dataset.cvFit; window.dispatchEvent(new Event('resize'));
+  });
+})();
+</script>
+<?php include resource_path('views/user/partials/popups-assets.php'); ?>
 </body>
 </html>

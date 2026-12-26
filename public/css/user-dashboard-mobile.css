@@ -9,10 +9,40 @@
  *   - rangées horizontales « CV » et « Portfolios » : une carte « Créer… » en pointillés suivie des derniers éléments,
  *     défilement horizontal avec accroche, chaque carte ouvre directement l'éditeur ;
  *   - les 4 grosses cartes « Créer / Voir » sont masquées : la barre du bas et le bouton « + » remplissent ce rôle.
- * Sur ordinateur, les rangées sont masquées et la page reste inchangée.
+ * Sur ordinateur, les mêmes rangées s’affichent en grille.
  */
 
-.dm-rows { display: none; }
+/* Rangées « mes documents » : toutes tailles d’écran. */
+.dm-rows { display: block; margin: 8px -18px 0; }
+.dm-row { margin-bottom: 26px; }
+.dm-head { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; margin-bottom: 12px; }
+.dm-head h2 { font-size: 18px; font-weight: 600; letter-spacing:normal; color: var(--text, #1a1a2c); }
+.dm-more { width: 34px; height: 34px; border-radius:10px; display: grid; place-items: center; background: #fff; border: 1px solid rgba(15, 23, 42, .12); color: #4a5568; -webkit-tap-highlight-color: transparent; }
+.dm-more svg { width: 18px; height: 18px; }
+
+.dm-scroll { display: flex; gap: 14px; overflow-x: auto; padding: 2px 18px 6px; scroll-snap-type: x proximity; scroll-padding: 0 18px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.dm-scroll::-webkit-scrollbar { display: none; }
+.dm-new, .dm-card { flex: 0 0 148px; scroll-snap-align: start; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.dm-new { height: 198px; border: 1.5px dashed #b9bfd0; border-radius:8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; background: rgba(255, 255, 255, .5); color: #7b849a; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.dm-new svg { width: 22px; height: 22px; }
+.dm-new:active { background: rgba(23,61,255, .08); border-color: #173dff; color: #4c5bd4; }
+
+.dm-card { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dm-thumb { position: relative; display: grid; place-items: center; height: 198px; border-radius:8px; overflow: hidden; background: #173dff; box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 16px rgba(15, 23, 42, .08); margin-bottom: 7px; }
+.dm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dm-thumb b { font-size: 34px; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .92); }
+.dm-chip { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: 11px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius:6px; background: rgba(255, 255, 255, .92); color: #5b6478; }
+.dm-chip.is-on { background: #dcfce7; color: #166534; }
+.dm-name { font-size: 14px; font-weight: 600; color: var(--text, #1a1a2c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-sub { font-size: 12.5px; color: #7b849a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Ordinateur : les mêmes rangées, les cartes passent à la ligne au lieu de défiler. */
+@media (min-width: 1025px) {
+  .dm-rows { margin: 28px 0 0; }
+  .dm-head { padding: 0; }
+  .dm-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); overflow: visible; padding: 0; }
+  .dm-new:hover { border-color: #173dff; color: #173dff; }
+}
 
 @media (max-width: 1024px) {
   /* Police : celle du menu (Inter) à la place de Nunito / Instrument Serif, sur toute la page. */
@@ -23,31 +53,15 @@
 
   html body .create-cta-row { display: none; }   /* remplacé par la barre du bas et le bouton « + » */
 
-  .dm-rows { display: block; margin: 8px -18px 0; }
-  .dm-row { margin-bottom: 26px; }
-  .dm-head { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; margin-bottom: 12px; }
-  .dm-head h2 { font-size: 18px; font-weight: 600; letter-spacing:normal; color: var(--text, #1a1a2c); }
-  .dm-more { width: 34px; height: 34px; border-radius:10px; display: grid; place-items: center; background: #fff; border: 1px solid rgba(15, 23, 42, .12); color: #4a5568; -webkit-tap-highlight-color: transparent; }
-  .dm-more svg { width: 18px; height: 18px; }
 
-  .dm-scroll { display: flex; gap: 14px; overflow-x: auto; padding: 2px 18px 6px; scroll-snap-type: x proximity; scroll-padding: 0 18px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .dm-scroll::-webkit-scrollbar { display: none; }
-  .dm-new, .dm-card { flex: 0 0 148px; scroll-snap-align: start; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
-  .dm-new { height: 198px; border: 1.5px dashed #b9bfd0; border-radius:8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; background: rgba(255, 255, 255, .5); color: #7b849a; font-size: 14px; font-weight: 600; line-height: 1.3; }
-  .dm-new svg { width: 22px; height: 22px; }
-  .dm-new:active { background: rgba(23,61,255, .08); border-color: #173dff; color: #4c5bd4; }
-
-  .dm-card { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .dm-thumb { position: relative; display: grid; place-items: center; height: 198px; border-radius:8px; overflow: hidden; background: #173dff; box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 16px rgba(15, 23, 42, .08); margin-bottom: 7px; }
-  .dm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .dm-thumb b { font-size: 34px; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .92); }
-  .dm-chip { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: 11px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius:6px; background: rgba(255, 255, 255, .92); color: #5b6478; }
-  .dm-chip.is-on { background: #dcfce7; color: #166534; }
-  .dm-name { font-size: 14px; font-weight: 600; color: var(--text, #1a1a2c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dm-sub { font-size: 12.5px; color: #7b849a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 380px) {
   .dm-new, .dm-card { flex-basis: 136px; }
   .dm-new, .dm-thumb { height: 182px; }
+}
+
+/* Téléphone : la 3e carte (lettres de motivation) occupe toute la largeur au lieu de rester seule à moitié. */
+@media (max-width: 768px) {
+  html body .main .content .stats-row > .stat-card:nth-child(3):last-child { grid-column: 1 / -1; }
 }

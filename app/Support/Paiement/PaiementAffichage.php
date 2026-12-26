@@ -45,11 +45,18 @@ final class PaiementAffichage
             $tx[$k] = (string) ($tx[$k] ?? '');
         }
         // D-060 : numéro complet quand il est connu (comme le tableau de bord Moneroo), sinon l'ancien numéro masqué.
-        $tx['payeur_affiche'] = $tx['payeur_numero'] !== '' ? $tx['payeur_numero'] : $tx['payeur_masque'];
+        // Jamais de numéro pointillé : numéro complet, ou rien (pour une carte, ses 4 derniers chiffres).
+        $tx['payeur_affiche'] = $tx['payeur_numero'];
+        if ($tx['payeur_affiche'] === '' && ($tx['moyen_type'] ?? '') === 'carte' && preg_match('/(\d{4})$/', $tx['payeur_masque'], $m)) {
+            $tx['payeur_affiche'] = 'Carte se terminant par ' . $m[1];
+        }
         // Côté client : le moyen utilisé, sans mention technique (« non vérifié auprès de Moneroo »…).
         $tx['moyen_client'] = ! empty($tx['moyen_libelle']) ? (string) $tx['moyen_libelle']
             : (in_array((string) ($tx['moneroo_statut'] ?? ''), ['initiated', 'pending'], true) ? 'Pas encore choisi' : '—');
-        $tx['etape_libelle'] = self::etape((string) ($tx['statut'] ?? ''), (string) ($tx['moneroo_statut'] ?? ''));
+        $tx['etape_libelle'] = self::etape((string) ($tx['statut'] ?? ''), (string) ($tx['moneroo_statut'] ?? ''), (string) ($tx['motif_echec'] ?? ''));
+        if (self::abandonne($tx) && empty($tx['moyen_libelle'])) {
+            $tx['moyen_client'] = '—';
+        }
         $tx['paye_le_fmt'] = ! empty($tx['paye_le']) ? date('d/m/Y H:i', strtotime((string) $tx['paye_le'])) : '';
         $tx['verifie_le_fmt'] = ! empty($tx['verifie_le']) ? date('d/m/Y H:i', strtotime((string) $tx['verifie_le'])) : '';
 
@@ -57,13 +64,14 @@ final class PaiementAffichage
     }
 
     /** Étape lisible : Initié, En cours (validation chez l'opérateur), Réussi, Échoué, Annulé. */
-    public static function etape(string $statut, string $moneroo): string
+    public static function etape(string $statut, string $moneroo, string $motif = ''): string
     {
         $s = strtolower($statut);
 
         return match (true) {
             in_array($s, ['success', 'succes'], true) => 'Réussi',
-            in_array($s, ['failed', 'echec', 'cancelled', 'invalidated', 'expire'], true) => ($moneroo === 'cancelled' || $s === 'cancelled') ? 'Annulé' : 'Échoué',
+            in_array($s, ['failed', 'echec', 'cancelled', 'invalidated', 'expire'], true) => ($moneroo === 'cancelled' || $s === 'cancelled'
+                || str_starts_with($motif, \App\Services\Payment\PaymentService::MOTIF_ABANDON)) ? 'Annulé' : 'Échoué',
             $moneroo === 'pending' => 'En cours',
             $moneroo === 'initiated' => 'Initié',
             default => 'En attente',   // ancien paiement jamais vérifié auprès de Moneroo
@@ -74,6 +82,9 @@ final class PaiementAffichage
     {
         if (! empty($tx['moyen_libelle'])) {
             return (string) $tx['moyen_libelle'];
+        }
+        if (self::abandonne($tx)) {
+            return 'Aucun (abandonné)';
         }
         if (in_array((string) ($tx['moneroo_statut'] ?? ''), ['initiated', 'pending'], true)) {
             return 'Pas encore choisi';   // le client n'a pas encore payé : rien à montrer
@@ -86,6 +97,11 @@ final class PaiementAffichage
         }
 
         return 'Non vérifié auprès de Moneroo';
+    }
+
+    private static function abandonne(array $tx): bool
+    {
+        return str_starts_with((string) ($tx['motif_echec'] ?? ''), \App\Services\Payment\PaymentService::MOTIF_ABANDON);
     }
 
     /** Données envoyées au JavaScript de la fenêtre « Détails » (aucune donnée personnelle en clair). */
@@ -132,9 +148,9 @@ final class PaiementAffichage
             return self::voletClient($tx, $ton, $objet, $n($tx['montant_affiche'] ?? null, $devP));
         }
         $carte = ($tx['moyen_type'] ?? '') === 'carte';
-        $numero = (string) ($tx['payeur_numero'] ?? '');
-        if ($numero === '') {
-            $numero = $carte ? 'Non communiqué par Moneroo (carte)' : (string) ($tx['payeur_masque'] ?? '');
+        $numero = (string) ($tx['payeur_affiche'] ?? $tx['payeur_numero'] ?? '');
+        if ($numero === '' && $carte) {
+            $numero = 'Non communiqué par Moneroo (carte)';
         }
 
         $paiement = [
@@ -150,7 +166,7 @@ final class PaiementAffichage
         $moyen = [
             ['Moyen', (string) ($tx['moyen_affiche'] ?? ''), false],
             ['Type', (string) ($tx['moyen_type_libelle'] ?? ''), false],
-            [$carte ? 'Carte' : 'Numéro', $numero, ! $carte && $numero !== '' && str_starts_with($numero, '+')],
+            [$carte ? 'Carte' : 'Numéro du paiement', $numero, ! $carte, $carte ? '' : 'tel'],
             ['Opérateur / passerelle', (string) ($tx['passerelle'] ?? ''), false],
             ['Référence de l’opérateur', (string) ($tx['passerelle_ref'] ?? ''), true],
         ];
@@ -182,6 +198,7 @@ final class PaiementAffichage
             array_unshift($sections, ['titre' => 'Client', 'lignes' => [
                 ['Nom', (string) ($tx['user_fullname'] ?? ''), false],
                 ['E-mail', (string) ($tx['user_email'] ?? ''), false],
+                ['Téléphone du compte', (string) ($tx['user_phone'] ?? ''), false, 'tel'],
                 ['Adresse IP', (string) ($tx['ip_payeur'] ?? ''), true],
             ]]);
         }
@@ -209,7 +226,7 @@ final class PaiementAffichage
     {
         $date = $ton === 'ok' && ! empty($tx['paye_le']) ? (string) $tx['paye_le'] : (string) ($tx['created_at'] ?? '');
         $moyen = trim((string) ($tx['moyen_libelle'] ?? ''));
-        if ($moyen === '' && in_array((string) ($tx['moneroo_statut'] ?? ''), ['initiated', 'pending'], true)) {
+        if ($moyen === '' && ! self::abandonne($tx) && in_array((string) ($tx['moneroo_statut'] ?? ''), ['initiated', 'pending'], true)) {
             $moyen = 'Pas encore choisi';
         }
         $ref = (string) (($tx['reference'] ?? '') ?: ($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? ''));

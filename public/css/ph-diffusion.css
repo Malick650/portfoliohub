@@ -1,0 +1,66 @@
+/* Diffusion : police unique et lisible, rédaction à gauche, aperçu à droite. */
+html body .content, html body .content :is(*:not(svg):not(path)), html body .modal-overlay *{font-family:var(--ph-font,Inter,system-ui,-apple-system,'Segoe UI',sans-serif)!important;font-style:normal!important;letter-spacing:normal}
+html body .content .card{border-radius:14px;box-shadow:none}
+html body .content .card-title{font-size:18px;font-weight:600}
+html body .content .card-sub{font-size:14px}
+html body .content .form-group label{display:block;font-size:14px;font-weight:600;text-transform:none;margin-bottom:6px}
+html body .content .form-group :is(input[type=text],textarea),html body .content .user-search{font-size:15px;border-radius:10px;min-height:46px}
+html body .content textarea#msgBody{min-height:200px;line-height:1.6;resize:vertical}
+html body .content .recipient-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--border);border-radius:12px}
+html body .content .rt-btn{justify-content:center;min-height:44px;border:0;border-radius:9px;font-size:14px;font-weight:600}
+html body .content .rt-btn.active{background:#173dff;color:#fff}
+html body .content .rt-btn.active svg{stroke:#fff}
+html body .content .btn-send{min-height:48px;justify-content:center;border-radius:10px;font-size:15px;font-weight:600}
+.df-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
+html body .content .df-grid>.card{margin:0}
+.df-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+html body .content .df-chips button{padding:9px 14px;border:1px solid var(--border);border-radius:99px;background:var(--bg-card,#fff);color:#173dff;font-size:13.5px;font-weight:600;cursor:pointer}
+.df-note{font-size:13px;color:var(--text-3);margin:6px 0 0}
+.df-prev{background:var(--bg-card,#fff);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.df-prev h3{margin:0;padding:14px 18px;font-size:15px;font-weight:600;border-bottom:1px solid var(--border);color:var(--text)}
+.df-mail{margin:14px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;color:#111827}
+.df-mail header{background:#173dff;color:#fff;padding:14px 16px;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.df-mail img{display:block;width:100%;max-height:220px;object-fit:cover}
+.df-mail p{margin:0;padding:16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+.df-to{margin:0;padding:0 18px 16px;font-size:13.5px;color:var(--text-2)}
+/* Deux colonnes : le formulaire défile, l’aperçu reste en place sous les onglets. */
+@media(min-width:900px){.df-grid{grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr)}.df-prev{position:sticky;top:calc(var(--topbar-h,68px) + 58px);max-height:calc(100vh - var(--topbar-h,68px) - 72px);overflow-y:auto}}
+html body .content .btn-send{width:100%}
+
+/* ══ Formulaire et listes : mêmes codes que la page « API » ══ */
+html body .main,html body .main .content{overflow:visible!important;overflow-x:clip!important}
+.df-tabs{position:sticky;top:var(--topbar-h,68px);z-index:90;display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--border);background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
+html body .content .df-tabs button{padding:12px 16px;border:0;border-bottom:2px solid transparent;background:none;font-size:14.5px;font-weight:600;color:var(--text-2);cursor:pointer}
+html body .content .df-tabs button[aria-selected=true]{color:#173dff;border-bottom-color:#173dff}
+html body .content .df-off{display:none!important}
+html body .content .card{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+html body .content .card-header{padding:15px 18px;border-bottom:1px solid var(--border)}
+html body .content .card-icon{width:36px;height:36px;border-radius:8px;background:#eef2ff;color:#173dff}
+html body .content .card-icon svg{stroke:#173dff}
+html body .content .file-upload-zone{position:relative;border-radius:10px}
+html body .content .user-list{margin-top:8px;border:1px solid var(--border);border-radius:10px;max-height:320px}
+html body .content .user-item{min-height:56px}
+html body .content .ui-name{font-size:14px}
+html body .content .ui-email{font-size:12.5px}
+html body .content .select-counter{font-size:13.5px;font-weight:600;color:#173dff;margin-top:8px}
+html body .content .df-search{width:100%;min-height:44px;padding:0 14px;margin:0 0 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card,#fff);font-size:14px;color:var(--text);box-sizing:border-box}
+html body .content #broadcastList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+html body .content .broadcast-item{display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;margin:0;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card,#fff);min-width:0}
+html body .content .bi-title{font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+html body .content .bi-msg{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+html body .content .bi-img{order:2;width:100%;height:150px;object-fit:cover;border-radius:8px}
+html body .content .bi-meta{display:flex;flex-wrap:wrap;gap:6px}
+html body .content .bi-actions{order:3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+html body .content .ba-btn{justify-content:center;min-height:40px;margin:0;border-radius:8px;font-size:13px;font-weight:600}
+@media(max-width:640px){
+ html body .content .df-tabs button{flex:1;padding:12px 6px}
+ html body .content .card-body{padding:14px!important}
+ html body .content .bi-icon{display:none}
+ html body .content .ba-btn{padding:0 4px}
+ html body .content .ba-btn svg{display:none}
+}
+html body .content .bi-badge{font-size:12.5px;color:var(--text-2)}
+@media(max-width:640px){
+ html body .content .rt-btn{padding:6px 8px;font-size:13.5px;line-height:1.3;text-align:center}
+ html body .content .rt-btn svg{display:none}
+}

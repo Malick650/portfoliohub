@@ -9,8 +9,8 @@
  *   • TOUS les éléments visibles sans défilement : la hauteur est calculée (11 entrées + 3 titres + marque + plan + compte
  *     ≈ 640 px) et des paliers de HAUTEUR d'écran (≤ 720, ≤ 640, ≤ 560) resserrent l'espacement sur petits portables.
  *   • Élément actif : teinte de l'accent de la marque (#173dff) à 14 %, texte indigo foncé (contraste AA).
- *   • ≤ 1024 px : la barre latérale disparaît ; une barre fixe en bas (CV · Portfolio · Offres · Lettre · Plus) la remplace,
- *     « Plus » ouvre une feuille avec les autres entrées. Plus de menu hamburger.
+ *   • ≤ 1024 px : la barre latérale disparaît ; une barre fixe en bas (CV · Portfolio · Offres · Lettre · Menu) la remplace,
+ *     « Menu » ouvre une page plein écran avec toutes les entrées. Plus de menu hamburger.
  */
 
 /* ── 1. Variables ──────────────────────────────────────────────────────── */
@@ -109,8 +109,19 @@ html:root { --sidebar-w: var(--phs-w); }
 .phs-menu.is-open { opacity: 1; visibility: visible; transform: none; }
 .phs-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 8px; border-radius:8px; font-size: 13.5px; font-weight: 500; color: var(--phs-text-2); }
 .phs-menu-item:hover { background: var(--phs-hover); }
-.phs-menu-item--danger { color: var(--phs-danger); }
+.phs-menu-item--danger, .phs .phs-menu-item--danger, .phs-sheet .phs-menu-item--danger { color: var(--phs-danger); }
 .phs-menu-item--danger:hover { background: rgba(220, 38, 38, .08); }
+.phs-menu { max-height: calc(100vh - 90px); overflow-y: auto; }
+.phs-menu-item { flex-shrink: 0; }
+.phs-menu-mail { padding: 6px 8px 8px; font-size: 13px; color: var(--phs-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phs-menu-sep { height: 1px; margin: 5px 2px; background: var(--phs-border); }
+.phs-menu-chev, .phs-menu-end { margin-left: auto; }
+.phs-menu-chev { width: 15px; height: 15px; transition: transform .15s; }
+.phs-menu-item[aria-expanded="true"] .phs-menu-chev { transform: rotate(90deg); }
+.phs-menu-sub[hidden] { display: none; }
+.phs-menu-sub .phs-menu-item { padding-left: 36px; height: auto; min-height: 32px; }
+.phs-menu-item.is-soon { cursor: default; opacity: .65; }
+.phs-menu-item.is-soon:hover { background: transparent; }
 
 /* Grand écran : on aère (comme la référence) */
 @media (min-height: 860px) {
@@ -151,7 +162,7 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-group + .phs-group { margin-top: 6px; border-top: 1px solid var(--phs-border); padding-top: 6px; }
 }
 
-/* ── 3. Téléphone / tablette (≤ 1024 px) : barre du bas, feuille « Plus » ─ */
+/* ── 3. Téléphone / tablette (≤ 1024 px) : barre du bas, feuille « Menu » ─ */
 .phs-bar, .phs-sheet, .phs-scrim, .phs-fab { display: none; }
 .phs-toast { position: fixed; left: 50%; bottom: 28px; z-index: 9000; transform: translate(-50%, 12px); max-width: calc(100% - 32px); padding: 10px 16px; border-radius:8px; background: #1f2430; color: #fff; font: 500 13.5px/1.3 var(--ph-font, 'Inter', system-ui, sans-serif); box-shadow: 0 10px 30px rgba(15, 23, 42, .3); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .phs-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
@@ -245,7 +256,7 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-tab-ic .phs-ic { width: 23px; height: 23px; }
   .phs-tab-tx { font-size: 10.5px; font-weight: 550; line-height: 1; letter-spacing: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .phs-tab:active .phs-tab-ic { transform: scale(.9); }
-  /* « is-on » = l'onglet sous l'arche (peut différer de « is-active » le temps d'un glissement ou quand la feuille « Plus » est ouverte). */
+  /* « is-on » = l'onglet sous l'arche (peut différer de « is-active » le temps d'un glissement ou quand la feuille « Menu » est ouverte). */
   .phs-tab.is-on { color: var(--phs-active-ink); }
   .phs-tab.is-on .phs-tab-tx { font-weight: 600; }
   .phs-tab.is-on .phs-tab-ic { color: var(--phs-accent); filter: drop-shadow(0 0 5px rgba(23,61,255, .55)); }
@@ -253,7 +264,7 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-dot { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius:50%; background: #ef4444; border: 2px solid #fff; box-sizing: content-box; }
   .phs-dot[hidden] { display: none; }
 
-  /* Voile plus couvrant (lot A) : le texte de la page ne se lit plus derrière la feuille « Plus ». */
+  /* Voile plus couvrant (lot A) : le texte de la page ne se lit plus derrière la feuille « Menu ». */
   .phs-scrim { display: block; position: fixed; inset: 0; z-index: 305; background: rgba(15, 23, 42, .62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
   .phs-scrim.is-open { opacity: 1; visibility: visible; }
   .phs-sheet {
@@ -267,24 +278,39 @@ html:root { --sidebar-w: var(--phs-w); }
   .phs-sheet.is-open { transform: none; visibility: visible; }
   .phs-sheet a, .phs-sheet button { font-family: inherit; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .phs-grip { width: 40px; height: 4px; border-radius:4px; background: #d5d9e0; margin: 2px auto 12px; }
-  .phs-sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .phs-sheet-head .phs-user-tx b { font-size: 15px; }
-  .phs-sheet-head .phs-user-tx small { font-size: 12.5px; }
   .phs-close { width: 36px; height: 36px; border-radius:50%; background: var(--phs-bg); border: 0; display: grid; place-items: center; color: var(--phs-text-2); cursor: pointer; flex-shrink: 0; }
   .phs-close .phs-ic { width: 18px; height: 18px; }
-  .phs-planstrip { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 14px; border-radius:8px; background: var(--phs-bg); border: 1px solid var(--phs-border); }
-  .phs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .phs-tile { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius:8px; background: #fff; border: 1px solid var(--phs-border); font-size: 13.5px; font-weight: 500; line-height: 1.25; cursor: pointer; text-align: left; transition: background .15s, border-color .15s; }
-  .phs-tile:active { background: var(--phs-bg); }
-  .phs-tile-ic { width: 34px; height: 34px; border-radius:10px; background: var(--phs-bg); display: grid; place-items: center; flex-shrink: 0; color: #3f4654; }
-  .phs-tile-ic .phs-ic { width: 18px; height: 18px; }
-  .phs-tile-tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .phs-tile .phs-badge { position: absolute; top: -8px; right: 12px; margin: 0; box-shadow: 0 0 0 2px #fff; }
-  .phs-tile .phs-badge--alert { right: -4px; }
-  .phs-tile.is-active { background: var(--phs-active-bg); border-color: rgba(23,61,255, .45); color: var(--phs-active-ink); }
-  .phs-tile.is-active .phs-tile-ic { background: #fff; color: var(--phs-active-ink); }
-  .phs-tile--danger { color: var(--phs-danger); }
-  .phs-tile--danger .phs-tile-ic { background: rgba(220, 38, 38, .08); color: var(--phs-danger); }
+  /* ── Page « Menu » : plein écran, présentée comme la barre latérale de l'ordinateur ── */
+  .phs-sheet.phs-sheet--full {
+    top: 0; height: 100vh; height: 100dvh; max-height: none; display: flex; flex-direction: column; overflow: hidden; border-radius: 0; box-shadow: none;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--phs-bg); font-size: 15px;
+  }
+  .phs-full-head { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 0; flex-shrink: 0; }
+  .phs-full-head .phs-brand { flex: 1; min-width: 0; }
+  .phs-full-head .phs-logo .phs-ic { width: 17px; height: 17px; color: #fff; }
+  .phs-full-head .phs-brand-tx small { display: block; }
+  .phs-sheet--full .phs-close { background: var(--phs-hover); }
+  .phs-sheet--full > .phs-plan { display: flex; flex-shrink: 0; margin: 10px 8px 0; }
+  .phs-sheet--full .phs-plan-tx small { display: block; }
+  .phs-full-nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; }
+  .phs-sheet--full .phs-label { display: block; margin: 16px 0 4px; }
+  .phs-sheet--full .phs-item { flex: none; min-height: 46px; max-height: none; font-size: 15px; }
+  .phs-sheet--full .phs-item .phs-ic { width: 19px; height: 19px; color: var(--phs-text-2); }
+  .phs-sheet--full .phs-item.is-active .phs-ic { color: var(--phs-active-ink); }
+  /* Petits téléphones tenus droits : lignes resserrées pour voir toutes les options sans défiler. */
+  @media (max-height: 640px) and (orientation: portrait) {
+    .phs-sheet--full .phs-label { margin: 5px 0 0; }
+    .phs-sheet--full .phs-item { min-height: 33px; height: 33px; font-size: 14px; }
+  }
+  .phs-sheet--full .phs-foot { flex-shrink: 0; margin-top: 0; padding-top: 6px; border-top: 1px solid var(--phs-border); }
+  .phs-sheet--full button.phs-user, .phs-sheet--full button.phs-menu-item { background: none; border: 0; cursor: pointer; text-align: left; }
+  .phs-sheet--full button.phs-user[aria-expanded="true"], .phs-sheet--full button.phs-menu-item:hover { background: var(--phs-hover); }
+  .phs-sheet--full .phs-user-tx small { display: block; }
+  .phs-sheet--full .phs-menu { max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px - env(safe-area-inset-top, 0px)); overscroll-behavior: contain; }
+  .phs-sheet--full .phs-menu-item { min-height: 44px; font-size: 14.5px; }
+  .phs-sheet--full .phs-menu-item--danger { color: var(--phs-danger); }
+  .phs-sheet--full .phs-menu-item[aria-expanded="true"] .phs-menu-chev { transform: rotate(90deg) !important; }
 
   /* Bouton flottant « + » et sa feuille de création (pages qui posent $ph_nav_fab) */
   .phs-fab {
@@ -319,7 +345,7 @@ html:root { --sidebar-w: var(--phs-w); }
 html.phs-lock, html.phs-lock body { overflow: hidden; }
 
 /* L'éditeur de CV plein écran n'affiche ni la barre latérale ni la barre du bas (il a sa propre barre d'outils). */
-body.cv-editor-mode .phs, body.cv-editor-mode .phs-bar, body.cv-editor-mode .phs-sheet, body.cv-editor-mode .phs-scrim, body.cv-editor-mode .phs-fab { display: none !important; }
+body.cv-editor-mode .phs, body.cv-editor-mode .phs-fab, body.lt-editor-page .phs, body.lt-editor-page .phs-fab, body.lt-editor-page .pht { display: none !important; }
 
 /* ── 4. Confirmation de déconnexion ───────────────────────────────────── */
 .phs-dlg-scrim { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; font-family: var(--ph-font, 'Inter', system-ui, sans-serif); }
@@ -380,3 +406,31 @@ body.cv-editor-mode .phs, body.cv-editor-mode .phs-bar, body.cv-editor-mode .phs
 /* ═══ Plan d'abonnement sans IA (D-047) : boutons IA masqués partout (CV, lettres, portfolio) ═══ */
 html.ph-sans-ia .cv-rte-action, html.ph-sans-ia .cvi-bar, html.ph-sans-ia #ai-import-panel, html.ph-sans-ia #leAiGroup,
 html.ph-sans-ia .le-aimhint, html.ph-sans-ia [data-ia], html.ph-sans-ia .cvai-chip { display: none !important; }
+
+/* ═══ 5. Éditeurs sur téléphone / tablette : le menu du bas reste affiché, leurs boutons passent au-dessus (22/12/2026) ═══ */
+@media (max-width: 1024px) {
+  html { --phs-up: calc(var(--phs-bar-h, 64px) + env(safe-area-inset-bottom, 0px)); }
+  html.phs-typing { --phs-up: 0px; }
+  html body.cv-editor-mode, html body.pf-editor-mode { padding-bottom: var(--phs-up) !important; }
+  html body.cv-editor-mode .cv-mp-dock, html body.pf-editor-mode .pfs-dock { bottom: calc(var(--phs-up) + 12px); }
+  html body.pf-editor-mode .pfs-dock .pfs-models { bottom: calc(var(--phs-up) + 68px); }
+  html body.cv-editor-mode .cv-mp-tip { bottom: calc(var(--phs-up) + 58px); }
+  html body.cv-editor-mode.cv-mob-prev .cv-preview-panel { bottom: var(--phs-up); height: auto; }
+  html body.cv-editor-mode.cv-mob-prev .cv-pop:not([hidden]) { bottom: calc(var(--phs-up) + 58px); }
+  html body.lt-editor-page { padding-bottom: 0; }
+  html body.lt-editor-page .le { height: calc(100vh - var(--phs-up)); height: calc(100dvh - var(--phs-up)); }
+  html body.lt-editor-page .le-dock { bottom: calc(var(--phs-up) + 12px); }
+  html.phs-typing body.lt-editor-page .le-dock { display: none; }
+  html body.lt-editor-page .le[data-pane="preview"] .le-preview { bottom: var(--phs-up); }
+}
+
+/* Même épaisseur avant et après la sélection : seule la couleur désigne l'élément choisi. */
+.phs .phs-item, .phs .phs-item.is-active, .phs-sheet .phs-item, .phs-sheet .phs-item.is-active, .phs-menu-item { font-weight: 550; }
+html body .phs-tab .phs-tab-tx, html body .phs-tab.is-on .phs-tab-tx { font-weight: 600; }
+
+/* Téléphone : le menu ouvert passe au-dessus de tout (barres, messages fixes, boutons flottants). */
+@media (max-width: 1024px) {
+  body > .phs-scrim { z-index: 100020 !important; }
+  body > .phs-sheet { z-index: 100021 !important; }
+}
+.phs-dlg-scrim { z-index: 100030 !important; }

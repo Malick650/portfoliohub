@@ -63,8 +63,9 @@ $__date = static function (array $r): string {
 };
 $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/' . ltrim((string) $r['photo_path'], '/') : '';
 ?>
+<?php $__lsPlaceholder = 'Rechercher un CV par nom…'; include resource_path('views/user/partials/list-search.php'); ?>
 <section class="cvl" data-live="cvCarousel" aria-label="Mes CV">
-<script>try{var __m=localStorage.getItem('ph_cv_view');__m={grid:'cards',list:'rows',cards:'cards',tiles:'tiles',rows:'rows'}[__m]||'cards';document.body.classList.add('cvl-mode-'+__m);}catch(e){document.body.classList.add('cvl-mode-cards');}</script>
+<script>try{var __m=localStorage.getItem('ph_cv_view');__m={grid:'cards',list:'rows',cards:'cards',tiles:'tiles',rows:'rows'}[__m]||'tiles';document.body.classList.add('cvl-mode-'+__m);}catch(e){document.body.classList.add('cvl-mode-tiles');}</script>
  <div class="cvl-head">
   <div class="cvl-head-txt">
    <h2 class="cvl-title"><?= $__svg('doc', 20) ?> <span class="cvl-count"><?= (int) ($nb_cvs_total ?? 0) ?></span> <span>CV</span></h2>   <?php /* « Mes CV » est déjà le titre de la barre du haut : ici seulement le nombre, pas de répétition */ ?>
@@ -72,8 +73,8 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
   </div>
   <div class="cvl-tools">
    <div class="cvl-switch" role="group" aria-label="Affichage de la liste">
-    <button type="button" data-view="cards" aria-pressed="true" title="Cartes"><?= $__svg('cards', 17) ?><span>Cartes</span></button>
-    <button type="button" data-view="tiles" aria-pressed="false" title="Grille"><?= $__svg('tiles', 17) ?><span>Grille</span></button>
+    <button type="button" data-view="cards" aria-pressed="false" title="Cartes"><?= $__svg('cards', 17) ?><span>Cartes</span></button>
+    <button type="button" data-view="tiles" aria-pressed="true" title="Grille"><?= $__svg('tiles', 17) ?><span>Grille</span></button>
     <button type="button" data-view="rows" aria-pressed="false" title="Liste"><?= $__svg('rows', 17) ?><span>Liste</span></button>
    </div>
    <?php if (empty($cv_limit_reached)): ?>
@@ -105,19 +106,22 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
       $__view = ($__pub && $__slug !== '') ? $__b . '/cv/' . rawurlencode($__slug) : $__b . '/utilisateur/cv/' . $__id . '/preview';
       $__dt = $__date($__r);
   ?>
-  <li class="cvl-item<?= $__id === $__cvId ? ' is-current' : '' ?>" data-cv-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-edit="<?= $__blocked ? '' : $__e($__edit) ?>" data-view="<?= $__e($__view) ?>" data-can-dup="<?= empty($cv_limit_reached) ? '1' : '0' ?>" data-can-del="<?= ((float) ($user_plan_prix ?? 0)) > 0 ? '1' : '0' ?>">
+  <li class="cvl-item<?= $__id === $__cvId ? ' is-current' : '' ?><?= ! empty($__r['template_id']) ? ' has-thumb' : '' ?>" data-cv-id="<?= $__id ?>" data-name="<?= $__e($__nm) ?>" data-edit="<?= $__blocked ? '' : $__e($__edit) ?>" data-view="<?= $__e($__view) ?>" data-can-dup="<?= empty($cv_limit_reached) ? '1' : '0' ?>" data-can-del="<?= ((float) ($user_plan_prix ?? 0)) > 0 ? '1' : '0' ?>">
    <div class="cvl-media">
     <span class="cvl-sheet" aria-hidden="true">
      <span class="cvl-sheet-band"><?php if ($__ph): ?><img src="<?= $__e($__ph) ?>" alt="" loading="lazy" decoding="async"><?php endif; ?></span>
      <span class="cvl-avatar"><?php if ($__ph): ?><img src="<?= $__e($__ph) ?>" alt="" loading="lazy" decoding="async"><?php else: ?><?= $__e($__initials($__r)) ?><?php endif; ?></span>
      <span class="cvl-sheet-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </span>
-    <span class="cvl-pill <?= $__pub ? 'is-pub' : 'is-draft' ?>" aria-hidden="true"><?= $__pub ? 'Publié' : 'Brouillon' ?></span>
+    <?php if (! empty($__r['template_id'])): /* mode « Grille » : le vrai CV en miniature, comme les lettres */ ?>
+    <span class="cvl-thumb" aria-hidden="true"><iframe src="<?= $__e($__b . '/utilisateur/cv/' . $__id . '/preview?thumb=1') ?>" loading="lazy" tabindex="-1" sandbox="allow-same-origin" title=""></iframe></span>
+    <?php endif; ?>
+    <span class="cvl-pill <?= $__pub ? 'is-pub' : 'is-draft' ?>" aria-hidden="true"><?= $__pub ? 'Enregistré' : 'Brouillon' ?></span>
    </div>
    <div class="cvl-body">
     <h3 class="cvl-name"><?php if ($__blocked): ?><span><?= $__e($__nm) ?></span><?php else: ?><a href="<?= $__e($__edit) ?>"><?= $__e($__nm) ?></a><?php endif; ?></h3>
     <p class="cvl-job"><?= $__e(trim((string) ($__r['titre_poste'] ?? '')) ?: 'Curriculum Vitae') ?></p>
-    <p class="cvl-meta"><span class="cvl-status <?= $__pub ? 'is-pub' : 'is-draft' ?>"><?= $__pub ? 'Publié' : 'Brouillon' ?></span><?php if ($__dt !== ''): ?><span class="cvl-date">Modifié le <time><?= $__e($__dt) ?></time></span><?php endif; ?></p>
+    <p class="cvl-meta"><span class="cvl-status <?= $__pub ? 'is-pub' : 'is-draft' ?>"><?= $__pub ? 'Enregistré' : 'Brouillon' ?></span><?php if ($__dt !== ''): ?><span class="cvl-date">Modifié le <time><?= $__e($__dt) ?></time></span><?php endif; ?></p>
    </div>
    <div class="cvl-actions">
     <?php if ($__blocked): ?>

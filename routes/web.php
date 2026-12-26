@@ -82,10 +82,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password', [PasswordResetController::class, 'resetForm'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:otp')->name('password.reset.store');
 
-    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->name('oauth.redirect');
-    Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->where('provider', 'google|facebook')->name('oauth.callback');
+    // Limites : un robot ne peut pas enchaîner les essais de connexion Google / Facebook (audit du 20/12/2026).
+    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->middleware('throttle:20,1')->name('oauth.redirect');
+    Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->where('provider', 'google|facebook')->middleware('throttle:20,1')->name('oauth.callback');
     // Confirmation avant de créer un compte (ou de relier un compte existant) avec Google / Facebook.
-    Route::get('/auth/confirmer', [OAuthController::class, 'confirmer'])->name('oauth.confirmer');
+    Route::get('/auth/confirmer', [OAuthController::class, 'confirmer'])->middleware('throttle:60,1')->name('oauth.confirmer');
     Route::post('/auth/confirmer', [OAuthController::class, 'valider'])->middleware(['throttle:register', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':16'])->name('oauth.valider');
 });
 
@@ -113,6 +114,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/utilisateur/portfolios', [User\PortfolioController::class, 'index'])->name('portfolios');
     Route::get('/utilisateur/portfolios/{id}/edit', [User\PortfolioController::class, 'index'])->whereNumber('id')->name('portfolios.edit');
     Route::post('/api/utilisateur/portfolio/save', [User\PortfolioApiController::class, 'save'])->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/portfolio/ai/suggest', [User\PortfolioAiController::class, 'suggest'])->middleware(['plan.droit:ia', 'throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':64']);
     Route::get('/api/utilisateur/portfolio/check-slug', [User\PortfolioApiController::class, 'checkSlug']);
     Route::post('/api/utilisateur/portfolio/rename', [User\PortfolioApiController::class, 'rename'])->middleware(['throttle:60,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/portfolio/delete', [User\PortfolioApiController::class, 'delete'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':16']);
@@ -131,6 +133,9 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     // Assistant IA de l'éditeur : traduction du texte et suggestions de rédaction (limites strictes : appels payants côté fournisseur).
     Route::post('/api/utilisateur/cv/ai/translate', [User\CvAiController::class, 'translate'])->middleware(['plan.droit:traduction', 'throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
     Route::get('/api/utilisateur/cv/ui/{lang}', [User\CvAiController::class, 'ui'])->where('lang', '[a-z]{2}')->middleware('throttle:20,10');
+    Route::get('/api/utilisateur/cv/offres', [User\CvAiController::class, 'offres'])->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/cv/offre-import', [User\CvAiController::class, 'offreImport'])->middleware(['plan.droit:ia', 'throttle:10,10', \App\Http\Middleware\LimitRequestSize::class.':6144']);
+    Route::post('/api/utilisateur/cv/ai/adapt', [User\CvAiController::class, 'adapt'])->middleware(['plan.droit:ia', 'throttle:8,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
     Route::post('/api/utilisateur/cv/ai/suggest', [User\CvAiController::class, 'suggest'])->middleware(['plan.droit:ia', 'throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
 
     Route::post('/api/utilisateur/collaborateurs/add', [User\CollaboratorController::class, 'add'])->middleware(['throttle:30,1', 'anti.doublon']);
@@ -147,25 +152,27 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/lettres/create', [User\LetterApiController::class, 'create'])->middleware(['plan.droit:lettre_creation', 'throttle:20,1', 'anti.doublon', \App\Http\Middleware\LimitRequestSize::class.':16']);
     Route::post('/api/utilisateur/lettres/preview', [User\LetterApiController::class, 'preview'])->middleware(['throttle:600,1', \App\Http\Middleware\LimitRequestSize::class.':384']);
     // Moteur de recherche d'offres (base locale immédiate, puis collecte SerpApi limitée par utilisateur)
-    Route::get('/api/utilisateur/offres/recherche', [User\JobSearchController::class, 'search'])->middleware('throttle:60,1');
-    Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1']);
-    Route::get('/api/utilisateur/offres/enregistrees', [User\JobSearchController::class, 'saved'])->middleware('throttle:60,1');
-    Route::get('/api/utilisateur/offres/recommandees', [User\JobSearchController::class, 'recommended'])->middleware('throttle:30,1');
-    Route::get('/api/utilisateur/offres/detail/{id}', [User\JobSearchController::class, 'detail'])->whereNumber('id')->middleware('throttle:120,1');
+    Route::post('/api/utilisateur/offres/alerte', [User\JobSearchController::class, 'accepterAlerte'])->middleware('throttle:10,1,oj-offres-alerte-post');
+    Route::get('/api/utilisateur/offres/recherche', [User\JobSearchController::class, 'search'])->middleware('throttle:60,1,oj-offres-recherche-get');
+    Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1,oj-offres-collecte-post']);
+    Route::get('/api/utilisateur/offres/enregistrees', [User\JobSearchController::class, 'saved'])->middleware('throttle:60,1,oj-offres-enregistrees-get');
+    Route::get('/api/utilisateur/offres/recommandees', [User\JobSearchController::class, 'recommended'])->middleware('throttle:30,1,oj-offres-recommandees-get');
+    Route::get('/api/utilisateur/offres/detail/{id}', [User\JobSearchController::class, 'detail'])->whereNumber('id')->middleware('throttle:120,1,oj-offres-detail-get');
     // Détecteur d'opportunités (§ 13.1) : état des chasses, « Chercher plus loin », historique des recherches
-    Route::get('/api/utilisateur/opportunites/chasse/{id}', [User\OpportunitesController::class, 'etat'])->where('id', '[0-9A-Za-z]{26}')->middleware('throttle:40,1');
-    Route::post('/api/utilisateur/opportunites/plus', [User\OpportunitesController::class, 'plus'])->middleware(['plan.droit:offres_temps_reel', 'throttle:6,1']);
-    Route::get('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'historique'])->middleware('throttle:30,1');
-    Route::delete('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'viderHistorique'])->middleware('throttle:10,1');
-    Route::get('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'profil'])->middleware('throttle:30,1');
-    Route::put('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'modifierProfil'])->middleware('throttle:20,1');
-    Route::delete('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'viderProfil'])->middleware('throttle:10,1');
-    Route::post('/api/utilisateur/opportunites/suggestion/masquer', [User\OpportunitesController::class, 'masquerSuggestion'])->middleware('throttle:20,1');
-    Route::get('/api/utilisateur/opportunites/alertes', [User\OpportunitesController::class, 'alertes'])->middleware('throttle:30,1');
-    Route::post('/api/utilisateur/opportunites/alertes/lues', [User\OpportunitesController::class, 'alertesLues'])->middleware('throttle:30,1');
-    Route::get('/api/utilisateur/opportunites/relations', [User\OpportunitesController::class, 'relations'])->middleware('throttle:30,1');
-    Route::post('/api/utilisateur/opportunites/relations/{id}', [User\OpportunitesController::class, 'repondreRelation'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::get('/api/utilisateur/opportunites/chasse/{id}', [User\OpportunitesController::class, 'etat'])->where('id', '[0-9A-Za-z]{26}')->middleware('throttle:40,1,oj-opportunites-chasse-get');
+    Route::post('/api/utilisateur/opportunites/plus', [User\OpportunitesController::class, 'plus'])->middleware(['plan.droit:offres_temps_reel', 'throttle:6,1,oj-opportunites-plus-post']);
+    Route::get('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'historique'])->middleware('throttle:30,1,oj-opportunites-historique-get');
+    Route::delete('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'viderHistorique'])->middleware('throttle:10,1,oj-opportunites-historique-delete');
+    Route::get('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'profil'])->middleware('throttle:30,1,oj-opportunites-profil-get');
+    Route::put('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'modifierProfil'])->middleware('throttle:20,1,oj-opportunites-profil-put');
+    Route::delete('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'viderProfil'])->middleware('throttle:10,1,oj-opportunites-profil-delete');
+    Route::post('/api/utilisateur/opportunites/suggestion/masquer', [User\OpportunitesController::class, 'masquerSuggestion'])->middleware('throttle:20,1,oj-opportunites-suggestion-masquer-post');
+    Route::get('/api/utilisateur/opportunites/alertes', [User\OpportunitesController::class, 'alertes'])->middleware('throttle:30,1,oj-opportunites-alertes-get');
+    Route::post('/api/utilisateur/opportunites/alertes/lues', [User\OpportunitesController::class, 'alertesLues'])->middleware('throttle:30,1,oj-opportunites-alertes-lues-post');
+    Route::get('/api/utilisateur/opportunites/relations', [User\OpportunitesController::class, 'relations'])->middleware('throttle:30,1,oj-opportunites-relations-get');
+    Route::post('/api/utilisateur/opportunites/relations/{id}', [User\OpportunitesController::class, 'repondreRelation'])->whereNumber('id')->middleware('throttle:20,1,oj-opportunites-relations-post');
     Route::post('/api/utilisateur/lettres/ai/rewrite', [User\LetterApiController::class, 'rewrite'])->middleware(['plan.droit:lettre_ia', 'throttle:30,10', \App\Http\Middleware\LimitRequestSize::class.':32']);
+    Route::post('/api/utilisateur/lettres/ai/translate', [User\LetterApiController::class, 'translate'])->middleware(['plan.droit:traduction', 'throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':64']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['plan.droit:lettre_ia', 'throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
     Route::post('/api/utilisateur/lettres/cv-import', [User\LetterApiController::class, 'cvImport'])->middleware(['throttle:10,1', \App\Http\Middleware\LimitRequestSize::class.':6144']);
 Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 'photo'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':1024']);
@@ -185,8 +192,11 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     // D-059 : vérifications du suivi séparées des lancements (le suivi seul dépasserait 10 requêtes par minute).
     Route::middleware('throttle:payments-verify')->group(function () {
         Route::post('/utilisateur/paiement/verify', [User\PaymentController::class, 'verifySubscription']);
+        Route::post('/utilisateur/paiement/abandon', [User\PaymentController::class, 'abandonSubscription']);
         Route::post('/api/utilisateur/payer/verify', [User\PaymentController::class, 'verifyPortfolio']);
+        Route::post('/api/utilisateur/payer/abandon', [User\PaymentController::class, 'abandonPortfolio']);
         Route::post('/api/utilisateur/payer_cv/verify', [User\PaymentController::class, 'verifyCv']);
+        Route::post('/api/utilisateur/payer_cv/abandon', [User\PaymentController::class, 'abandonCv']);
     });
 
 
@@ -221,11 +231,13 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
 
     Route::get('/utilisateur/notifications', [User\NotificationController::class, 'index'])->name('notifications');
     Route::get('/api/utilisateur/live/summary', [User\LiveController::class, 'summary']);
-    Route::get('/api/utilisateur/notifications/count', [User\NotificationController::class, 'count']);
+    Route::get('/api/utilisateur/notifications/count', [User\NotificationController::class, 'count'])->withoutMiddleware('throttle:api')->middleware('throttle:direct');
+    Route::post('/api/utilisateur/notifications/preferences', [User\NotificationController::class, 'preference']);
     Route::post('/api/utilisateur/notifications/mark-read', [User\NotificationController::class, 'markRead']);
+    Route::post('/api/utilisateur/notifications/paiement/masquer', [User\NotificationController::class, 'hidePayment']);
     Route::post('/api/utilisateur/notifications/clear-history', [User\NotificationController::class, 'clearHistory']);
     Route::get('/utilisateur/support', [User\SupportController::class, 'index'])->name('support');
-    Route::get('/api/utilisateur/support/messages', [User\SupportController::class, 'messages']);
+    Route::get('/api/utilisateur/support/messages', [User\SupportController::class, 'messages'])->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     Route::post('/api/utilisateur/support/send', [User\SupportController::class, 'send'])->middleware(['throttle:20,1', 'anti.doublon']);
     Route::get('/utilisateur/support/fichier/{id}/{index}', [User\SupportController::class, 'file'])->where(['id' => '[0-9]+', 'index' => '[0-9]+'])->middleware('throttle:120,1')->name('support.file');
 
@@ -249,3 +261,19 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
 Route::get('/api/admin/paiements/version', [\App\Http\Controllers\Admin\PaiementsLiveController::class, 'version'])
     ->middleware(['auth', 'admin', 'can.admin:payment-history', 'throttle:120,1']);
 require __DIR__ . '/admin_legacy.php';
+
+// Téléchargement du reçu (PDF préparé par le navigateur, renvoyé en pièce jointe) : utilisateur et administrateur.
+Route::post('/recu/telecharger', function (\Illuminate\Http\Request $request) {
+    $pdf = base64_decode((string) $request->input('pdf'), true);
+    abort_unless($pdf !== false && str_starts_with($pdf, '%PDF-') && strlen($pdf) <= 200000, 422);
+    $nom = preg_replace('/[^A-Za-z0-9_.-]+/', '_', (string) $request->input('nom', 'Recu.pdf'));
+
+    return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="' . $nom . '"']);
+})->middleware(['auth', 'throttle:30,1'])->name('recu.telecharger');
+
+// Notifications sur l'appareil (Web Push)
+Route::middleware('auth')->prefix('api/push')->group(function () {
+    Route::get('/cle', fn () => response()->json(['cle' => \App\Services\PushService::cles()['pub'], 'csrf' => csrf_token()]));
+    Route::post('/abonner', fn (\Illuminate\Http\Request $r) => response()->json(['success' => \App\Services\PushService::abonner($r->user(), (string) $r->input('url'))]))->middleware('throttle:20,1');
+});
+Route::get('/api/push/message', fn (\Illuminate\Http\Request $r) => response()->json(\App\Services\PushService::message((string) $r->header('X-Appareil'))))->middleware('throttle:60,1');

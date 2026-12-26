@@ -112,7 +112,6 @@ $__head = static function (string $key, string $title, string $sub, bool $open) 
         . '</div></header>';
 };
 $__sigText = $C['signature']['text'] !== '' ? $C['signature']['text'] : trim(($C['sender']['prenom'] ?? '') . ' ' . ($C['sender']['nom'] ?? ''));
-$__poste = (($C['sender']['poste_titre'] ?? '') === '1');
 $__photo = (string) ($C['sender']['photo'] ?? '');
 $__langCode = strtoupper((string) $L['langue']);
 ?>
@@ -120,9 +119,9 @@ $__langCode = strtoupper((string) $L['langue']);
 
     <!-- ═══ Barre du haut ═══ -->
     <header class="le-top">
-        <a class="le-btn le-back" href="<?= $__b ?>/utilisateur/lettres" title="Retour à mes lettres"><?= $__svg('back', 20) ?><span>Lettres</span></a>
+        <a class="le-btn le-back" href="<?= $__b ?>/utilisateur/lettres" title="Retour à mes lettres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>Lettres</span></a>
         <div class="le-title">
-            <span class="le-name" id="leName" title="<?= $__e($L['doc_name']) ?>"><?= $__e($L['doc_name']) ?></span>
+            <span class="le-name" data-no-i18n id="leName" title="<?= $__e($L['doc_name']) ?>"><?= $__e($L['doc_name']) ?></span>
             <?php if ($ro): ?>
                 <span class="le-status le-status--ro" id="leStatus" data-state="ro"><?= $__svg('eye', 16) ?><span class="le-status-t">Lecture seule</span></span>
             <?php else: ?>
@@ -155,7 +154,7 @@ $__langCode = strtoupper((string) $L['langue']);
                 <?php else: ?>
                     <div class="le-duo">
                         <span class="le-pickw"><button type="button" class="le-pick" id="leCvBtn" data-open="cv"<?= $cvChoices ? '' : ' data-empty="1"' ?>>
-                            <?= $__svg('cv', 22) ?><span class="le-pick-t" id="leCvBtnT"><?= $__e($cvSel ? $cvSel['label'] : ($__v('ctx.cv_name') !== '' ? 'CV importé : ' . $__v('ctx.cv_name') : 'Sélectionner un CV')) ?></span>
+                            <?= $__svg('cv', 22) ?><span class="le-pick-t" id="leCvBtnT"><?= $__e($cvSel ? $cvSel['label'] : ($__v('ctx.cv_name') !== '' ? 'CV importé : ' . $__v('ctx.cv_name') : 'Importer mes informations')) ?></span>
                         </button><button type="button" class="le-pick-x" id="leCvX" title="Ne plus utiliser ce CV" aria-label="Retirer le CV choisi"<?= $cvSel || $__v('ctx.cv_name') !== '' ? '' : ' hidden' ?>><?= $__svg('x', 16) ?></button></span>
                         <?php $offTitle = trim((string) ($C['ctx']['offre'] ?? '')); ?>
                         <span class="le-pickw"><button type="button" class="le-pick" id="leOfferBtn" data-open="offer"<?= $offTitle !== '' ? ' data-set="1"' : '' ?>>
@@ -186,8 +185,7 @@ $__langCode = strtoupper((string) $L['langue']);
                                 <div class="le-f le-f--wide">
                                     <label class="le-l" for="lf-sender-poste">Emploi recherché</label>
                                     <input class="le-in" id="lf-sender-poste" type="text" data-f="sender.poste" maxlength="160" autocomplete="off" value="<?= $__e($__v('sender.poste')) ?>"<?= $__ro ?>>
-                                    <input type="hidden" data-f="sender.poste_titre" id="lf-sender-poste_titre" value="<?= $__poste ? '1' : '' ?>">
-                                    <button type="button" class="le-sw" id="lePosteTitre" role="switch" aria-checked="<?= $__poste ? 'true' : 'false' ?>"<?= $__dis ?>><span class="le-sw-k" aria-hidden="true"></span><span>En faire le titre de la lettre</span></button>
+                                    <input type="hidden" data-f="sender.poste_titre" id="lf-sender-poste_titre" value="">
                                 </div>
                             </div>
                         </div>
@@ -202,9 +200,9 @@ $__langCode = strtoupper((string) $L['langue']);
                 </section>
 
                 <!-- — Destinataire — -->
-                <section class="le-sec" data-sec="dest" aria-labelledby="leH-dest">
-                    <?= $__head('dest', 'Destinataire', 'À qui s’adresse la lettre', false) ?>
-                    <div class="le-sec-b" id="leB-dest" hidden>
+                <section class="le-sec is-open" data-sec="dest" aria-labelledby="leH-dest">
+                    <?= $__head('dest', 'Destinataire', 'À qui s’adresse la lettre', true) ?>
+                    <div class="le-sec-b" id="leB-dest">
                         <div class="le-grid2">
                             <?= $__in('recipient.entreprise', 'Entreprise', 140, ['autocomplete' => 'organization']) ?>
                             <?= $__in('recipient.nom', 'Personne à contacter', 120, ['placeholder' => 'Mme Aïcha Dossou']) ?>
@@ -217,9 +215,9 @@ $__langCode = strtoupper((string) $L['langue']);
                 </section>
 
                 <!-- — Contenu — -->
-                <section class="le-sec" data-sec="contenu" aria-labelledby="leH-contenu">
-                    <?= $__head('contenu', 'Contenu', 'Objet, texte, formule de politesse et signature', false) ?>
-                    <div class="le-sec-b" id="leB-contenu" hidden>
+                <section class="le-sec is-open" data-sec="contenu" aria-labelledby="leH-contenu">
+                    <?= $__head('contenu', 'Contenu', 'Objet, texte, formule de politesse et signature', true) ?>
+                    <div class="le-sec-b" id="leB-contenu">
                         <div class="le-grid2">
                             <?= $__in('lieu', 'Lieu', 100, ['placeholder' => 'Cotonou']) ?>
                             <?= $__in('date', 'Date', 10, ['type' => 'date']) ?>
@@ -274,17 +272,17 @@ $__langCode = strtoupper((string) $L['langue']);
                         </div>
                     </div>
                 </section>
-
-                <a class="le-cta le-cta--dl" id="lePrint2" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
             </div>
         </div>
 
         <!-- ═══ Aperçu en direct ═══ -->
         <aside class="le-preview" id="lePreview" role="tabpanel" aria-label="Aperçu de la lettre">
             <div class="le-prev-top">
-                <button type="button" class="le-btn le-prev-back" id="lePrevBack"><?= $__svg('back', 18) ?><span>Modifier</span></button>
+                <button type="button" class="le-btn le-prev-back" id="lePrevBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>Retour</span></button>
+                <b class="le-prev-ttl">Aperçu</b>
                 <span class="le-pill" id="lePill" hidden><?= $__e($letterTemplates[$tplKey]['name']) ?></span>
                 <a class="le-prev-open" id="lePrevOpen" hidden href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/preview" target="_blank" rel="noopener"><?= $__svg('ext', 14) ?><span>Ouvrir en grand</span></a>
+                <a class="le-btn le-dl le-prev-dl" id="lePrint2" href="<?= $__b ?>/utilisateur/lettres/<?= (int) $L['id'] ?>/print"><?= $__svg('download', 18) ?><span>Télécharger</span></a>
             </div>
             <div class="le-stage" id="leStage">
                 <iframe class="le-frame is-front" id="lePrevA" title="Aperçu de la lettre" srcdoc="<?= $__e($previewHtml ?? '') ?>"></iframe>
@@ -342,16 +340,19 @@ $__langCode = strtoupper((string) $L['langue']);
 <!-- ═══ Fenêtre « Sélectionner un CV » ═══ -->
 <div class="le-ov" id="leOvCv" hidden>
     <div class="le-dlg" role="dialog" aria-modal="true" aria-labelledby="leOvCvT">
-        <div class="le-dlg-h"><h2 id="leOvCvT">Sélectionner un CV</h2><button type="button" class="le-sq" data-close aria-label="Fermer"><?= $__svg('x', 18) ?></button></div>
+        <div class="le-dlg-h"><h2 id="leOvCvT">Importer mes informations</h2><button type="button" class="le-sq" data-close aria-label="Fermer"><?= $__svg('x', 18) ?></button></div>
         <div class="le-dlg-b">
+            <div class="ph-fix">
             <div class="le-cvtabs" role="tablist" aria-label="Origine du CV">
-                <button type="button" class="le-cvtab is-on" role="tab" aria-selected="true" data-cvtab="mine">Mes CV</button>
-                <button type="button" class="le-cvtab" role="tab" aria-selected="false" data-cvtab="import">Importer un CV</button>
+                <?php if ($cvChoices): ?><button type="button" class="le-cvtab is-on" role="tab" aria-selected="true" data-cvtab="mine">Mes CV sur la plateforme</button><?php endif; ?>
+                <button type="button" class="le-cvtab<?= $cvChoices ? '' : ' is-on' ?>" role="tab" aria-selected="<?= $cvChoices ? 'false' : 'true' ?>" data-cvtab="import">Importer un fichier</button>
                 <button type="button" class="le-cvtab" role="tab" aria-selected="false" data-cvtab="photo">Prendre en photo</button>
             </div>
-            <div data-cvpane="mine">
+            <?php if ($cvChoices): ?><label class="le-search" data-cvsearch><?= $__svg('search', 18) ?><input type="search" id="leCvQ" placeholder="Rechercher" autocomplete="off" maxlength="80" aria-label="Rechercher un CV"></label><?php endif; ?>
+            </div>
+            <div data-cvpane="mine"<?= $cvChoices ? '' : ' hidden' ?>>
             <?php if ($cvChoices): ?>
-                <label class="le-search"><?= $__svg('search', 18) ?><input type="search" id="leCvQ" placeholder="Rechercher" autocomplete="off" maxlength="80" aria-label="Rechercher un CV"></label>
+                
                 <ul class="le-cvs" id="leCvList">
                     <?php foreach ($cvChoices as $cv): ?>
                         <li><button type="button" class="le-cvc" data-cv="<?= (int) $cv['id'] ?>" data-q="<?= $__e(mb_strtolower($cv['label'] . ' ' . $cv['poste'])) ?>" aria-pressed="<?= (int) $cv['id'] === $cvId ? 'true' : 'false' ?>">
@@ -367,7 +368,7 @@ $__langCode = strtoupper((string) $L['langue']);
             <?php endif; ?>
             </div>
             <!-- Onglet « Importer un CV » : PDF, Word ou texte ; le fichier est lu puis oublié, seul son texte est gardé pour l'IA -->
-            <div data-cvpane="import" hidden>
+            <div data-cvpane="import"<?= $cvChoices ? ' hidden' : '' ?>>
                 <input type="file" id="leCvFile" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
                 <div class="le-cvdrop" id="leCvDrop" tabindex="0" role="button" aria-label="Importer un CV (PDF, Word ou texte)">
                     <?= $__svg('cv', 32) ?>
@@ -401,9 +402,29 @@ $__langCode = strtoupper((string) $L['langue']);
     <div class="le-dlg" role="dialog" aria-modal="true" aria-labelledby="leOvOfferT">
         <div class="le-dlg-h"><h2 id="leOvOfferT">Sélectionner une offre</h2><button type="button" class="le-sq" data-close aria-label="Fermer"><?= $__svg('x', 18) ?></button></div>
         <div class="le-dlg-b">
-            <label class="le-search"><?= $__svg('search', 18) ?><input type="search" id="leOfferQ" placeholder="Titre du poste ou entreprise" autocomplete="off" maxlength="80" aria-label="Rechercher une offre"></label>
-            <ul class="le-offers" id="leOfferList" aria-label="Offres d'emploi"></ul>
-            <p class="le-hint" id="leOfferMsg" role="status" aria-live="polite"></p>
+            <div class="ph-fix">
+            <div class="le-cvtabs" role="tablist" aria-label="Origine de l'offre">
+                <button type="button" class="le-offtab is-on" role="tab" aria-selected="true" data-offtab="enregistrees">Offres enregistrées</button>
+                <button type="button" class="le-offtab" role="tab" aria-selected="false" data-offtab="autres">Autres offres</button>
+                <button type="button" class="le-offtab" role="tab" aria-selected="false" data-offtab="import">Importer une offre</button>
+            </div>
+            <label class="le-search" data-offsearch><?= $__svg('search', 18) ?><input type="search" id="leOfferQ" placeholder="Poste ou entreprise…" autocomplete="off" maxlength="80" aria-label="Rechercher une offre"></label>
+            </div>
+            <div data-offpane="browse">
+                
+                <p class="le-hint" id="leOfferMsg" role="status" aria-live="polite"></p>
+                <ul class="le-offers" id="leOfferList" aria-label="Offres d'emploi"></ul>
+            </div>
+            <div data-offpane="import" hidden>
+                <input type="file" id="leOfferFile" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" hidden>
+                <input type="file" id="leOfferCam" accept="image/*" capture="environment" hidden>
+                <button type="button" class="le-offpick" id="leOfferFileBtn"><?= $__svg('download', 18) ?><span>Importer un fichier ou une photo</span></button>
+                <button type="button" class="le-offpick le-offpick--cam" id="leOfferCamBtn"><?= $__svg('cam', 18) ?><span>Prendre une photo</span></button>
+                <p class="le-hint" id="leOfferImpMsg" role="status">PDF, Word, texte ou photo (5 Mo au plus). Vérifiez le texte lu avant de continuer.</p>
+                <input class="le-in" type="text" id="leOfferTitle" maxlength="120" placeholder="Intitulé du poste (facultatif)" aria-label="Intitulé du poste" data-champ-fixe>
+                <textarea class="le-in le-ta" id="leOfferText" rows="7" maxlength="<?= (int) $maxAnnonce ?>" placeholder="Collez ici le texte de l’offre : poste, missions, profil recherché…" aria-label="Texte de l’offre" data-champ-fixe></textarea>
+                <button type="button" class="le-btn le-btn--blue" id="leOfferUse" disabled>Utiliser cette offre</button>
+            </div>
         </div>
     </div>
 </div>
@@ -419,6 +440,14 @@ $__langCode = strtoupper((string) $L['langue']);
         </div>
         <div class="le-dlg-f"><button type="button" class="le-btn" data-close>Annuler</button><button type="submit" class="le-btn le-btn--blue" id="leNameOk">Enregistrer</button></div>
     </form>
+</div>
+<!-- Traduction du texte, proposée au changement de langue (comme dans le CV) -->
+<div class="le-ov" id="leOvTr" hidden>
+    <div class="le-dlg le-dlg--sm" role="dialog" aria-modal="true" aria-labelledby="leTrT">
+        <div class="le-dlg-h"><h2 id="leTrT" data-no-i18n></h2><button type="button" class="le-sq" data-close aria-label="Fermer"><?= $__svg('x', 18) ?></button></div>
+        <div class="le-dlg-b"><p class="le-hint">L’IA peut traduire le texte que vous avez rédigé. Les noms, les coordonnées et les dates restent inchangés, et vous pourrez annuler.</p><p class="le-err" id="leTrErr" role="alert" hidden></p></div>
+        <div class="le-dlg-f" style="display:flex;flex-wrap:nowrap;gap:8px"><button type="button" class="le-btn" data-close id="leTrKeep" style="flex:1;justify-content:center">Conserver mon texte</button><button type="button" class="le-btn le-btn--blue" id="leTrGo" style="flex:1;justify-content:center">Traduire avec l’IA</button></div>
+    </div>
 </div>
 <div class="le-ov" id="leOvConfirm" hidden>
     <div class="le-dlg le-dlg--sm" role="alertdialog" aria-modal="true" aria-labelledby="leCfT" aria-describedby="leCfP">

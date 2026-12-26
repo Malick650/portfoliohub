@@ -71,7 +71,7 @@ return [
     ],
 
     /** Formats de page pour l'impression / le PDF (règle CSS @page). */
-    'page_sizes' => ['A4' => 'A4', 'Letter' => 'Lettre'],
+    'page_sizes' => ['A4' => 'A4'],
 
     /** Couleurs d'accent proposées en un clic (la couleur libre reste possible). */
     'palettes' => ['#2563eb', '#0f766e', '#15803d', '#7c3aed', '#be123c', '#c2410c', '#334155', '#111827'],

@@ -48,6 +48,7 @@
         .update-date { text-align: center; font-size: .8rem; color: var(--text-muted); margin: 32px 0 16px; }
         @media (max-width: 600px) { .page-hero h1 { font-size: 1.9rem; } .legal-card { padding: 24px 20px; } }
     </style>
+<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:12.5px!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
 </head>
 <body>
 

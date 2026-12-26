@@ -59,11 +59,6 @@
 .pay-wait{padding:36px 28px 30px}
 .pay-wait-title{font-size:1.1rem;letter-spacing:-.02em}
 .pay-wait-sub{font-size:.88rem;line-height:1.6}
-.pay-wait-actions{width:100%}
-.pay-wait-actions .btn-sm{flex:1 1 150px;min-height:44px;border-radius:12px;font-weight:600;transition:all .18s}
-.pay-wait-actions .btn-sm:hover{border-color:var(--primary,#173dff);color:var(--primary,#173dff)}
-.pay-wait-actions .btn-sm.primary{box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.pay-wait-actions .btn-sm.primary:hover{color:#fff;filter:brightness(1.05)}
 
 /* ── Fenêtre de résultat ─────────────────────────────────────────────── */
 .result-box{border-radius:22px}
@@ -82,3 +77,50 @@
   .price-summary-amount{font-size:1.5rem}
 }
 @media (prefers-reduced-motion:reduce){.btn-pay,.ph-steps li::before,.ph-steps li::after{transition:none}.btn-pay[disabled]::after{animation:none}}
+
+/* ══ Récapitulatif : même mise en page sur les trois pages de paiement ══ */
+html body .page-inner { width: 100%; max-width: 640px; margin: 0 auto; }
+html body .recap, html body .user-info-card, html body .pay-box, html body .action-box { display: block; width: 100%; margin: 0 0 14px; padding: 20px; background: var(--surface, #fff); border: 1px solid var(--border-card, #e4e7ec); border-radius: 14px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); text-align: left; color: var(--text, #101828); }
+html body .recap-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
+html body .recap-head > div { min-width: 0; }
+html body .recap-kicker { font-size: .82rem; font-weight: 600; color: var(--primary, #173dff); margin-bottom: 4px; }
+html body .recap-nom { font-size: 1.3rem; font-weight: 700; line-height: 1.3; color: var(--text, #101828); overflow-wrap: anywhere; }
+html body .recap-sous { margin-top: 3px; font-size: .86rem; font-weight: 500; color: var(--text-2, #475467); overflow-wrap: anywhere; }
+html body .recap-prix { text-align: right; }
+html body .recap-montant { display: block; font-size: 1.15rem; font-weight: 700; color: var(--text, #101828); }
+html body .recap-duree { display: block; font-size: .82rem; font-weight: 500; color: var(--text-2, #475467); }
+html body .recap-liste { margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--border-card, #e4e7ec); list-style: none; }
+html body .recap-liste li { font-size: .9rem; font-weight: 500; color: var(--text, #101828); line-height: 1.5; padding-top: 3px; padding-bottom: 3px; }
+html body .recap-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 16px 0 0; padding: 14px 16px; border: 0; border-radius: 10px; background: rgba(23, 61, 255, .07); }
+html body .recap-total span { font-size: .95rem; font-weight: 600; color: var(--text, #101828); }
+html body .recap-total strong { font-size: 1.5rem; font-weight: 700; color: var(--primary, #173dff); font-variant-numeric: tabular-nums; }
+html body .user-info-title, html body .box-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 1.02rem; font-weight: 700; color: var(--text, #101828); }
+html body .user-info-title svg, html body .box-title svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: var(--primary, #173dff); stroke-width: 2; }
+html body .user-info-grid { display: block; }
+html body .user-info-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 10px 0; margin: 0; border: 0; border-bottom: 1px solid var(--border-card, #e4e7ec); background: none; border-radius: 0; }
+html body .user-info-item:last-child { border-bottom: 0; padding-bottom: 0; }
+html body .user-info-label { font-size: .88rem; font-weight: 500; letter-spacing: 0; color: var(--text-2, #475467); }
+html body .user-info-value { margin-left: auto; font-size: .92rem; font-weight: 700; color: var(--text, #101828); text-align: right; overflow-wrap: anywhere; min-width: 0; }
+html body .box-sub { margin: 0 0 16px; font-size: .9rem; font-weight: 400; line-height: 1.6; color: var(--text-2, #475467); text-align: left; }
+html body .box-sub strong { font-weight: 700; color: var(--text, #101828); }
+html body .pay-box .btn-pay { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: none; margin: 0; font-weight: 700; }
+html body .pay-box .btn-pay svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; }
+html body .pay-box .btn-back { display: block; margin-top: 14px; text-align: center; font-weight: 600; }
+html body .secure-note { display: block; width: 100%; margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--border-card, #e4e7ec); border-radius: 12px; text-align: left; color: var(--text, #101828); }
+html body .ph-secu-tete { display: flex; align-items: center; gap: 10px; font-size: .95rem; }
+html body .ph-secu-tete strong { font-weight: 700; }
+html body .ph-secu-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 8px; background: rgba(5, 150, 105, .12); }
+html body .ph-secu-ic svg { width: 19px; height: 19px; fill: none; stroke: #059669; stroke-width: 2; }
+html body .secure-note ul { margin: 10px 0 0; padding: 0; list-style: none; }
+html body .secure-note li { font-size: .84rem; font-weight: 500; line-height: 1.5; padding: 2px 0; color: var(--text-2, #475467); }
+html body .secure-note li::before { content: "✓"; margin-right: 8px; font-weight: 700; color: #059669; }
+html body .ph-steps li.is-current { flex: 0 0 auto; }
+html body .ph-steps li.is-current span { overflow: visible; font-weight: 700; margin-right: 4px; }
+html body .ph-steps li.is-current::after { flex: none; width: 24px; }
+@media (max-width: 640px) {
+  html body .recap, html body .user-info-card, html body .pay-box, html body .action-box { padding: 16px; }
+  html body .recap-total strong { font-size: 1.35rem; }
+}
+html body .user-info-item { flex-direction: row; }
+html body .recap-liste li::before { top: .65em; }
+html body .status-msg:empty { display: none; }

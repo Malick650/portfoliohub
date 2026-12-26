@@ -96,14 +96,12 @@ html, body {
 /* Le CV garde ses dimensions naturelles ; c\'est le script cv-auto-print qui
    l\'enveloppe dans .cv-print-scale-wrap et applique le scale si besoin. */
 .cv, .page {
-    max-width: 100% !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    margin: 0 !important;
 }
 
 .cv-print-scale-wrap {
-    margin: 0 auto !important;
+    margin: 0 !important;
 }
 
 /* Couleurs de fond forcées */
@@ -113,20 +111,27 @@ html, body {
     color-adjust: exact !important;
 }
 
-/* Aucun saut de page parasite À L\'INTÉRIEUR des blocs de contenu
-   (colonnes, sections...). En revanche on NE met PAS .cv/.page/
-   .cv-print-scale-wrap ici : pour un CV trop long qui déborde sur
-   plusieurs pages, il doit pouvoir se couper entre les pages — sinon
-   le navigateur essaie de le garder entier sur une seule page, ce qui
-   casse la pagination (voir cv-auto-print plus bas). */
-.sd, .mn, .main-col, .side-col, .mc, .sc {
-    page-break-inside: avoid;
+/* Plusieurs pages : on évite de couper une ligne, un titre ou une section
+   marquée « à garder sur une page ». Les colonnes, elles, doivent pouvoir
+   se couper, sinon elles seraient repoussées entières sur la page 2. */
+li, p, img, .cvx-keep {
     break-inside: avoid;
+    page-break-inside: avoid;
+}
+h1, h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
 }
 
 @page {
     size: A4;
-    margin: 0;
+    margin: 10mm 0;
+}
+@page :first {
+    margin-top: 0;
+}
+html.cv-print-one-page {
+    overflow: hidden !important;
 }
 </style>';
 
@@ -139,44 +144,23 @@ if (stripos($templateHTML, '</head>') !== false) {
 }
 
 // ── Script auto-print injecté avant </body> ──
-// Mesure la hauteur réelle du CV et le compresse automatiquement (transform:scale)
-// pour qu'il tienne sur 1 page A4, quel que soit l'appareil (mobile compris,
-// où il n'existe pas de réglage manuel d'échelle dans la boîte de dialogue d'impression).
+// Deux modes, selon le réglage « Longueur du CV » (variable CSS --cv-one-page) :
+//  • « Tenir sur 1 page » : le CV est réduit (cv-fit.js) jusqu'à tenir sur une feuille A4 ;
+//  • « Plusieurs pages A4 » : il garde sa taille et le navigateur le découpe en pages.
+// Dans les deux cas, il est mis en page sur 960 px (comme la page publique) puis ramené à la largeur A4.
+$fitJs = (string) @file_get_contents(public_path('js/cv-studio/cv-fit.js'));
 $printScript = '
+<script id="cv-fit">' . str_ireplace('</script', '<\/script', $fitJs) . '</script>
 <script id="cv-auto-print">
 (function(){
-    // Masquer la scrollbar pendant l\'impression
-    document.documentElement.style.overflow = "hidden";
+    var PAGE_W = 960;     // largeur de mise en page du CV
+    var A4_W   = 793.7;   // 210mm à 96dpi
 
-    // Hauteur/largeur utiles d\'une page A4 en pixels CSS (96dpi), marges déjà à 0 via @page
-    var A4_HEIGHT_PX = 1122.5; // 297mm
-    var A4_WIDTH_PX  = 793.7;  // 210mm
-    var MIN_SCALE_Y  = 0.55;   // ne jamais descendre sous ce seuil en hauteur (lisibilité)
-
-    function fitToOnePage(){
+    function layout(){
         var root = document.querySelector(".cv") || document.querySelector(".page");
         if(!root) return;
+        var onePage = getComputedStyle(document.documentElement).getPropertyValue("--cv-one-page").trim() === "1";
 
-        // Reset avant mesure (sinon les recalculs successifs — ex. resize —
-        // repartent d\'une taille déjà transformée et faussent la mesure)
-        root.style.transform = "none";
-        root.style.zoom = "";
-        root.style.width = "";
-        var existingWrapper = root.parentElement;
-        if(existingWrapper && existingWrapper.classList.contains("cv-print-scale-wrap")){
-            existingWrapper.style.height = "";
-            existingWrapper.style.width = "";
-            existingWrapper.style.overflow = "";
-        }
-
-        var rect = root.getBoundingClientRect();
-        var contentWidth  = rect.width;
-        var contentHeight = rect.height;
-        if(!contentWidth || !contentHeight) return;
-
-        // On enveloppe .cv dans un conteneur externe pour le scale : ainsi .cv garde
-        // sa largeur d\'origine en interne (grille/colonnes intactes) et c\'est le
-        // wrapper qui occupe l\'espace exact de la page imprimée.
         var wrapper = root.parentElement;
         if(!wrapper.classList.contains("cv-print-scale-wrap")){
             wrapper = document.createElement("div");
@@ -184,74 +168,45 @@ $printScript = '
             root.parentNode.insertBefore(wrapper, root);
             wrapper.appendChild(root);
         }
+        wrapper.style.zoom = A4_W / PAGE_W;
+        wrapper.style.width = PAGE_W + "px";
 
-        // scaleX : toujours nécessaire pour que le CV couvre exactement toute
-        // la largeur de la page A4, quelle que soit sa largeur naturelle (900,
-        // 920, 960px...). C\'est ce qui empêche les marges vides sur les côtés.
-        var scaleX = A4_WIDTH_PX / contentWidth;
-        var scaleY = A4_HEIGHT_PX / contentHeight;
+        root.style.setProperty("max-width", "none", "important");
+        root.style.setProperty("margin", "0", "important");
+        root.style.width = PAGE_W + "px";
 
-        // Le CV peut-il vraiment tenir sur UNE SEULE page sans devenir
-        // illisible (sous le seuil MIN_SCALE_Y) ?
-        if(scaleY >= MIN_SCALE_Y){
-            // ── Cas normal : ça tient sur une page ──────────────────────
-            // On peut se permettre un scale NON uniforme (x différent de y)
-            // via transform, car il n\'y aura pas de 2e page à repaginer.
-            if(scaleY > 1) scaleY = 1;
+        document.documentElement.classList.toggle("cv-print-one-page", onePage);
 
-            var scaledWidth  = contentWidth  * scaleX; // = A4_WIDTH_PX
-            var scaledHeight = contentHeight * scaleY;
+        var page = document.getElementById("cv-print-page");
+        if(!page){
+            page = document.createElement("style");
+            page.id = "cv-print-page";
+            document.head.appendChild(page);
+        }
 
-            wrapper.style.height = scaledHeight + "px";
-            wrapper.style.width  = scaledWidth + "px";
+        if(onePage){
+            page.textContent = "@page{size:A4;margin:0}@page :first{margin:0}";
+            window.cvFitOnePage(root, PAGE_W);
+            // Quelques pixels en trop ne doivent pas créer une 2e feuille.
+            wrapper.style.height = Math.floor(PAGE_W * 297 / 210) - 3 + "px";
             wrapper.style.overflow = "hidden";
-            wrapper.style.marginLeft = "0px";
-
-            root.style.transformOrigin = "top left";
-            root.style.transform = "scale(" + scaleX + "," + scaleY + ")";
-            root.style.width = contentWidth + "px";
         } else {
-            // ── Cas CV trop long : impossible de tenir sur une page sans
-            // passer sous le seuil de lisibilité. Forcer quand même un
-            // transform:scale(x,y) ici est ce qui causait le bug signalé :
-            // `transform` ne modifie que le RENDU visuel, jamais la mise en
-            // page réelle. Résultat, quand le contenu débordait sur une 2e
-            // feuille à l\'impression, le moteur de pagination du navigateur
-            // continuait de calculer cette 2e page à partir de la taille
-            // D\'ORIGINE (non réduite) du CV — d\'où une page 2 décalée,
-            // collée sur un côté, qui ne couvrait plus toute la largeur A4.
-            //
-            // On bascule donc sur `zoom`, qui — contrairement à `transform`
-            // — modifie réellement la mise en page. Le navigateur repagine
-            // alors correctement CHAQUE page suivante à la largeur A4
-            // pleine, et le CV s\'étale simplement sur plusieurs pages au
-            // lieu d\'un rendu cassé sur une seule.
+            page.textContent = "";
             wrapper.style.height = "";
-            wrapper.style.width  = "";
             wrapper.style.overflow = "visible";
-            wrapper.style.marginLeft = "0px";
-
-            root.style.transform = "none";
-            root.style.width = "";
-            root.style.zoom = scaleX;
+            // La première feuille reste remplie jusqu en bas (colonne latérale comprise), sans page blanche en trop.
+            root.style.setProperty("min-height", Math.floor(PAGE_W * 287 / 210) - 4 + "px", "important");
         }
     }
 
     function doPrint(){
-        // Vérifie que les polices Google Fonts sont chargées
-        if(document.fonts && document.fonts.ready){
-            document.fonts.ready.then(function(){
-                setTimeout(function(){
-                    fitToOnePage();
-                    setTimeout(function(){ window.print(); }, 80);
-                }, 100);
-            });
-        } else {
+        var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        ready.then(function(){
             setTimeout(function(){
-                fitToOnePage();
-                setTimeout(function(){ window.print(); }, 80);
-            }, 600);
-        }
+                layout();
+                setTimeout(function(){ window.print(); }, 150);
+            }, 150);
+        });
     }
 
     if(document.readyState === "complete"){
@@ -259,12 +214,6 @@ $printScript = '
     } else {
         window.addEventListener("load", doPrint);
     }
-
-    // Recalcule si la fenêtre change de taille avant l\'impression (mobile : rotation, etc.)
-    window.addEventListener("resize", function(){
-        clearTimeout(window.__cvFitTimer);
-        window.__cvFitTimer = setTimeout(fitToOnePage, 200);
-    });
 
     // Fermer la fenêtre après impression (fonctionne si ouvert en popup)
     window.addEventListener("afterprint", function(){

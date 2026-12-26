@@ -230,7 +230,7 @@ section:first-of-type .sec-wrap{margin-top:0}
   <div class="sd-secs">
 
     <!-- 2. CONTACT -->
-    <div class="sd-sec">
+    <div class="sd-sec"<?=cvMark('identite')?>>
       <div class="sd-sec-title"><?=cvT('Contact')?></div>
       <?php if($tel):?>
       <div class="c-row"><span class="c-lbl"><?=cvT('Téléphone')?></span><span class="c-val"><a href="tel:<?=preg_replace('/\s+/','',$tel)?>" style="color:inherit;text-decoration:none"><?=$tel?></a></span></div>

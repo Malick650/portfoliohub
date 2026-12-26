@@ -20,6 +20,22 @@ try {
     $abonnements = [];
 }
 
+// Comptes dont l'offre est en cours, par offre (hors administrateurs et visiteurs sans compte)
+$comptes = [];
+if (isset($pdo)) {
+    $base = "SELECT plan, COUNT(*) AS nb FROM users WHERE role = 1 AND (plan_end_date IS NULL OR plan_end_date >= ?)";
+    foreach ([$base . " AND COALESCE(is_guest,0) = 0 GROUP BY plan", $base . " GROUP BY plan"] as $sql) {
+        try {
+            $q = $pdo->prepare($sql);
+            $q->execute([date('Y-m-d H:i:s')]);
+            foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { $comptes[(int) $r['plan']] = (int) $r['nb']; }
+            break;
+        } catch (Exception $e) {}
+    }
+}
+// Seules les offres qui existent comptent dans le total
+$totalComptes = array_sum(array_map(fn ($a) => $comptes[(int) $a['id']] ?? 0, $abonnements));
+
 // Devise unique : on prend la devise du premier abonnement existant, sinon XOF
 $deviseGlobale = 'XOF';
 if (!empty($abonnements)) {
@@ -39,77 +55,6 @@ if (!empty($abonnements)) {
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
 <style>
-.plan-card {
-            background: var(--surface); border: 1px solid var(--border);
-            border-radius: var(--radius); overflow: hidden;
-            transition: transform .2s, box-shadow .2s; position: relative;
-        }
-        .plan-card:hover { transform:none; box-shadow: var(--shadow-md); }
-
-        .plan-card-top {
-            padding: 22px 22px 18px;
-            border-bottom: 1px solid var(--border);
-            position: relative;
-        }
-        .plan-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
-        .plan-icon {
-            width: 46px; height: 46px; border-radius: 12px;
-            background: #1230d6;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow:0 1px 2px rgba(16,24,40,.08);
-        }
-        .plan-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .plan-actions { display: flex; gap: 6px; }
-        .action-btn {
-            width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
-            background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: all .18s; color: var(--text-3);
-        }
-        .action-btn:hover.edit   { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-        .action-btn:hover.delete { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
-        .action-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-        .plan-name { font-family: 'Instrument Serif', Georgia, serif; font-size: 18px; font-weight: 400; color: var(--text); margin-bottom: 5px; }
-        .plan-desc { font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
-
-        .plan-price-row {
-            display: flex; align-items: baseline; gap: 5px; margin: 14px 0 0;
-        }
-        .plan-price {
-            font-family: 'Instrument Serif', Georgia, serif; font-size: 32px; font-weight: 400; color: var(--text);
-        }
-        .plan-currency { font-size: 14px; font-weight: 600; color: var(--text-3); }
-        .plan-free-badge {
-            display: inline-flex; align-items: center; gap: 5px;
-            background: var(--success-soft); color: var(--success);
-            font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius:8px;
-        }
-
-        .plan-card-bottom { padding: 16px 22px; }
-        .plan-meta { display: flex; flex-direction: column; gap: 9px; }
-        .plan-meta-item {
-            display: flex; align-items: center; gap: 9px;
-            font-size: 13px; color: var(--text-2);
-        }
-        .plan-meta-item svg { width: 15px; height: 15px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-        .plan-meta-item strong { color: var(--text); }
-        /* Prix portfolio mis en valeur sur la carte */
-        .plan-meta-item.portfolio-price svg { stroke: var(--warning); }
-        .plan-meta-item.portfolio-price strong { color: var(--warning); }
-
-        .plan-date {
-            margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
-            font-size: 11px; color: var(--text-3); display: flex; align-items: center; gap: 5px;
-        }
-        .plan-date svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; }
-
-        .empty-state {
-            grid-column: 1 / -1; padding: 60px 22px;
-            text-align: center; color: var(--text-3);
-        }
-        .empty-state svg { width: 48px; height: 48px; stroke: var(--border); fill: none; stroke-width: 1.5; margin-bottom: 12px; }
-        .empty-state p { font-size: 14px; font-weight: 600; }
-
         /* ── MODAL ── */
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(15,20,40,.55);
@@ -322,65 +267,129 @@ if (!empty($abonnements)) {
     .stats-row { grid-template-columns: 1fr 1fr !important; }
     .form-row-2 { grid-template-columns: 1fr !important; }
 }
-/* ── PLAN GRID ── */
-.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; margin-bottom: 28px; }
-@media(max-width:900px){.plan-grid{grid-template-columns:1fr!important}}
-
-/* ── PORTFOLIO PRICE BANNER ── */
-.portfolio-price-banner {
-    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-    background: var(--surface); border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius); padding: 18px 22px; margin-bottom: 22px;
-    box-shadow: var(--shadow-sm);
+/* ── Abonnements : grille de comparaison + tarifs ── */
+.am-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+html body .am-head h1{font-size:1.5rem;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.am-head p{font-size:.88rem;color:var(--text-3);margin-top:4px}
+.am-new{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.88rem;font-weight:600}
+.am-new:hover{background:#1230d6}.am-new svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5}
+.am-cmp{margin-bottom:22px}
+.am-offres{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+.am-offre{display:flex;flex-direction:column;min-width:0;padding:20px;background:var(--surface);border:1px solid var(--border-card);border-radius:16px}
+.am-offre .am-part{margin-top:auto;padding-top:14px}
+.am-vide,.am-tableau,.am-tarifs{background:var(--surface);border:1px solid var(--border-card);border-radius:16px;margin-bottom:22px}
+.am-vide{padding:40px 20px;text-align:center;color:var(--text-3)}
+.am-scroll{overflow-x:auto}
+html body table.am{width:100%;min-width:calc(230px + var(--n) * 190px);border-collapse:collapse;table-layout:fixed}
+html body table.am th,html body table.am td{text-align:left;white-space:normal!important;background:transparent!important;padding:11px 18px!important;border-bottom:1px solid var(--border-card);border-left:1px solid var(--border-card);vertical-align:middle}
+html body table.am tr>*:first-child{border-left:0}
+html body table.am thead th{vertical-align:middle;padding:14px 18px!important;font-weight:600;color:var(--text)!important;overflow-wrap:anywhere}
+html body table.am th.am-lbl{width:230px;font-weight:500!important;color:var(--text-2)!important}
+html body table.am td{font-weight:600;color:var(--text)}
+html body table.am tbody tr:last-child>*{border-bottom:0}
+html body table.am tbody tr:not(.am-groupe):hover>*{background:rgba(23,61,255,.04)!important}
+html body table.am .am-groupe th{background:var(--bg)!important;font-size:12px!important;color:var(--text-3)!important;padding:8px 18px!important;border-left:0}
+.am-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.am-nom{font-size:.95rem;font-weight:600;color:var(--text-2);overflow-wrap:anywhere}
+.am-prix{font-size:1.9rem;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin-top:2px}
+.am-prix small{font-size:.85rem;font-weight:600;color:var(--text-3)}
+.am-desc{font-size:.8rem;font-weight:400;color:var(--text-3);line-height:1.45;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.am-part{font-size:.8rem;font-weight:400;color:var(--text-2);margin-top:14px}.am-part b{font-size:.95rem;color:var(--text)}
+.am-jauge{height:6px;border-radius:6px;background:rgba(23,61,255,.12);overflow:hidden;margin-top:6px}.am-jauge i{display:block;height:100%;background:#173dff}
+.am-actions{display:flex;gap:8px;margin-top:14px}
+html body .am-actions .action-btn{width:auto;height:36px;min-width:36px;padding:0 14px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600}
+html body .am-actions .action-btn.edit{flex:1}
+html body .am-actions .action-btn.edit:hover{border-color:#173dff;color:#173dff}
+html body .am-actions .action-btn.delete{padding:0;width:36px;color:var(--text-3)}
+html body .am-actions .action-btn.delete:hover{border-color:#dc2626;color:#dc2626;background:rgba(220,38,38,.07)}
+html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.am-oui{display:inline-flex;align-items:center;gap:6px;color:#173dff}.am-oui svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6}
+.am-non{color:var(--text-3);font-weight:400}
+.am-tabs{display:none;gap:6px;padding:10px;overflow-x:auto;border-bottom:1px solid var(--border-card)}
+.am-tabs button{flex:1 0 auto;padding:9px 14px;border-radius:9px;font-size:.84rem;font-weight:600;color:var(--text-2)}
+.am-tarifs header{padding:18px 20px 14px;border-bottom:1px solid var(--border-card)}
+.am-tarifs h2{font-size:1.05rem;font-weight:600;color:var(--text)}
+.am-tarifs header p,.am-note{font-size:.82rem;color:var(--text-3);margin-top:4px}
+.am-tarif{display:grid;grid-template-columns:minmax(160px,1fr) 180px auto minmax(220px,auto);align-items:center;gap:12px 16px;padding:14px 20px;border-bottom:1px solid var(--border-card)}
+.am-tarif-nom{font-weight:600;font-size:.9rem;color:var(--text)}
+.am-saisie{position:relative}.am-saisie span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:.75rem;font-weight:600;color:var(--text-3);pointer-events:none}
+.am-saisie input{width:100%;height:40px;padding:0 48px 0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-weight:600}
+.am-saisie input:focus{outline:2px solid #173dff;outline-offset:1px}
+.am-appliquer{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:8px;border:1px solid #173dff;color:#173dff;font-size:.84rem;font-weight:600}
+.am-appliquer:hover{background:#173dff;color:#fff}.am-appliquer:disabled{opacity:.6;cursor:wait}
+.am-inter{display:flex;align-items:center;gap:10px;justify-self:end;font-size:.86rem;font-weight:500;color:var(--text);cursor:pointer}
+.am-inter input{position:absolute;opacity:0;width:1px;height:1px}
+.am-inter i{width:40px;height:22px;flex:0 0 auto;border-radius:22px;background:#c3c8d4;position:relative;transition:background .15s}
+.am-inter i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.am-inter input:checked+i{background:#173dff}.am-inter input:checked+i::after{transform:translateX(18px)}
+.am-inter input:focus-visible+i{outline:2px solid #173dff;outline-offset:2px}
+.am-note{padding:12px 20px 16px;margin:0}
+@media(max-width:1100px){.am-tarif{grid-template-columns:1fr 1fr}.am-inter{justify-self:start;grid-column:1/-1}}
+@media(max-width:760px){
+  .am-tabs{display:flex}
+  html body table.am{min-width:0;table-layout:auto}
+  html body table.am .am-col{display:none;width:54%}
+  html body table.am th.am-lbl{width:46%}
+  html body table.am th,html body table.am td{padding:11px 12px!important}
+  .am-offres{grid-template-columns:1fr}
 }
-.ppb-icon {
-    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
-    background: #1230d6; display: flex; align-items: center; justify-content: center;
-    box-shadow:0 1px 2px rgba(16,24,40,.08);
+@media(max-width:480px){.am-tarif{grid-template-columns:1fr}.am-new{width:100%;justify-content:center}}
+/* Offres enregistrées : barre fixée sous la barre du haut pendant le défilement */
+.am-fixe{position:fixed;z-index:90;display:flex;overflow-x:auto;scrollbar-width:none;background:var(--surface);border:1px solid var(--border-card);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 8px 18px -10px rgba(16,24,40,.25)}
+.am-fixe[hidden]{display:none}.am-fixe::-webkit-scrollbar{display:none}
+.am-fx{flex:0 0 auto;box-sizing:border-box;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px;border-left:1px solid var(--border-card)}
+.am-fx:first-child{border-left:0;font-size:.82rem;font-weight:600;color:var(--text-2)}
+.am-fx-t{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--text)}
+.am-fx-t b,.am-fx-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.am-fx-t b{font-size:.86rem;font-weight:600}.am-fx-t span{font-size:.78rem;color:var(--text-3)}
+.am-fx-m{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.am-fx-m:hover{border-color:#173dff;color:#173dff}
+@media(max-width:760px){
+  .am-fixe{gap:8px;padding:8px}
+  .am-fx{flex:1 0 108px;flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px;border:1px solid var(--border-card);border-radius:10px}
+  .am-fx:first-child{display:none}
+  .am-fx.on{border-color:#173dff;background:rgba(23,61,255,.07)}
 }
-.ppb-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
-.ppb-info { flex: 1; min-width: 180px; }
-.ppb-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-.ppb-desc { font-size: 12px; color: var(--text-2); line-height: 1.55; }
-.ppb-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ppb-input-wrap { position: relative; display: flex; align-items: center; }
-.ppb-input {
-    width: 140px; padding: 9px 52px 9px 12px;
-    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-    font-family: var(--font-body); font-size: 14px; font-weight: 600;
-    color: var(--text); background: var(--bg); outline: none;
-    transition: border-color .18s;
+/* ── Boutons des offres : icône + texte sur téléphone ── */
+.am-ico-edit,.am-del-txt,#formModal .am-x-txt{display:none}
+@media(max-width:760px){
+  html body .am-actions .action-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  html body .am-actions .action-btn.edit,html body .am-actions .action-btn.delete{flex:1 1 0;width:auto;height:40px;padding:0 10px}
+  .am-actions .action-btn .am-ico-edit{display:block}
+  .am-del-txt{display:inline}
+  .am-fx-m{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .am-fx-m .am-ico-edit{display:block;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
-.ppb-input:focus { border-color: var(--accent); background: #fff; }
-.ppb-devise-badge {
-    position: absolute; right: 10px; font-size: 11px; font-weight: 600;
-    color: var(--text-3); letter-spacing: .05em; pointer-events: none;
-}
-.btn-ppb-save {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 18px; background: #1230d6; color: #fff;
-    border: none; border-radius: var(--radius-sm); font-family: var(--font-body);
-    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
-    white-space: nowrap; box-shadow:0 1px 2px rgba(16,24,40,.08);
-}
-.btn-ppb-save:hover { background: #5B21B6; box-shadow:0 1px 2px rgba(16,24,40,.08); }
-.btn-ppb-save:disabled { opacity: .6; pointer-events: none; }
-.btn-ppb-save svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+/* ── Fenêtre Ajouter / Modifier : en-tête et boutons fixes, formulaire seul à défiler ── */
+html body #formModal .modal{display:flex;flex-direction:column;overflow:hidden!important}
+html body #formModal .modal *{font-family:var(--ph-font,Inter,system-ui,sans-serif)!important;font-style:normal!important;letter-spacing:normal}
+html body #formModal .modal-header{flex:0 0 auto;min-height:54px;gap:12px;padding:10px 14px 10px 20px;background:#1f2430;border-bottom:0}
+html body #formModal .modal-title{color:#fff;font-size:16px!important;margin:0;min-width:0}
+html body #formModal .modal-title svg{flex:0 0 auto;stroke:#fff!important}
+html body #formModal .modal-close{flex:0 0 auto;background:none;color:#fff;border-color:rgba(255,255,255,.3)}
+html body #formModal .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html body #formModal .modal-footer{flex:0 0 auto;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+html body #formModal :is(.form-label,.pd-check b){font-size:13px;font-weight:600}
+html body #formModal :is(.form-hint,.pd-check small,.devise-lock-info){font-size:12px;font-weight:400}
+html body #formModal .form-control{font-size:14px;font-weight:500}
+/* interrupteurs « pilule », comme « Premier CV gratuit » */
+html body #formModal .pd-check{gap:12px}
+html body #formModal .pd-check input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 40px;width:40px!important;height:22px!important;min-width:40px;min-height:0!important;margin:1px 0 0;padding:0;border:0;border-radius:22px;background:#c3c8d4;position:relative;cursor:pointer;transition:background .15s}
+html body #formModal .pd-check input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+html body #formModal .pd-check input[type=checkbox]:checked{background:#173dff}
+html body #formModal .pd-check input[type=checkbox]:checked::after{transform:translateX(18px)}
+html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}
 @media(max-width:768px){
-    .portfolio-price-banner { flex-direction: column; align-items: flex-start; }
-    .ppb-form { width: 100%; }
-    .ppb-input { width: 100%; }
+  html body #formModal{padding:0!important;align-items:stretch!important}
+  html body #formModal .modal{width:100%;max-width:100%!important;height:100vh;height:100dvh;max-height:none!important;margin:0!important;border-radius:0!important}
+  html body #formModal .modal-header{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 16px}
+  html body #formModal .modal-close{width:auto;display:inline-flex;gap:6px;padding:0 10px}
+  html body #formModal .am-x-txt{display:inline;font-size:13px;font-weight:600}
+  html body #formModal .modal-body{padding:18px 16px}
+  html body #formModal :is(.form-row,.pd-grid){grid-template-columns:minmax(0,1fr);gap:0}
+  html body #formModal .form-control{font-size:16px;min-height:44px}
+  html body #formModal .modal-footer{padding-left:16px;padding-right:16px}
 }
-@media(max-width:600px){.price-group{flex-direction:column} .plan-actions{flex-direction:column}}
-
-/* ── Overrides couleur violet pour cohérence avec dashboard ── */
-/* couleur unique : voir admin_layout.php (D-055) */
-.stat-mini-value{font-family:var(--font-display);font-size:1.6rem;font-weight:400;color:var(--text)}
-.plan-meta-item svg{stroke:var(--accent) !important}
-.plan-meta-item.portfolio-price strong{color:var(--accent) !important}
-.plan-free-badge{background:rgba(109,40,217,.12);color:#1230d6;border:1px solid rgba(109,40,217,.25);padding:4px 12px;border-radius:8px;font-size:13px;font-weight:600;display:inline-block}
-.sb-free{border-left-color:#1f4fff}.sb-free-t{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.sb-free-t label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.sb-free-t input{width:17px;height:17px;accent-color:#1f4fff}
 </style>
 </head>
 <body>
@@ -388,236 +397,137 @@ if (!empty($abonnements)) {
 <div class="main">
 <?php adminTopbar('Abonnements','Administration &rsaquo; Abonnements',$totalNotifs,$adminInitials,$adminAvatar,$adminName); ?>
 <div class="content">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
-    <div>
-        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:400;font-style:italic;color:var(--text)">Abonnements</div>
-        <div style="font-size:12px;color:var(--text-3);margin-top:3px">Gérez les plans d'abonnement et leurs tarifs</div>
-    </div>
-    <button onclick="openCreateModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#1230d6;color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(109,40,217,.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(109,40,217,.35)'">
-        <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Nouvel abonnement
+<div class="am-head">
+    <div id="amResume"></div>
+    <button type="button" class="am-new" onclick="openCreateModal()">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouvel abonnement
     </button>
 </div>
 
-        <?php if (isset($error)): ?>
-            <div class="error-message"><?= htmlspecialchars($error) ?></div>
-        <?php endif; ?>
+<?php if (isset($error)): ?><div class="error-message"><?= htmlspecialchars($error) ?></div><?php endif; ?>
 
-        <?php $prixPortfolio = !empty($abonnements) ? (float)$abonnements[0]['prix_creation_portfolio'] : 0; ?>
+<?php
+    $oui = '<span class="am-oui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Oui</span>';
+    $non = '<span class="am-non">Non</span>';
+    $droit = fn (array $p, string $k) => array_key_exists($k, $p) && ! (int) $p[$k] ? $non : $oui;
+    $quota = fn (array $p, string $k) => isset($p[$k]) ? (string) (int) $p[$k] : 'Illimité';
+    $limite = fn ($v) => (int) $v === 0 ? 'Illimité' : (string) (int) $v;
+    $capApi = \App\Services\Billing\QuotaRecherche::capacite();
+    // Valeur réellement appliquée ; « à régler » tant que le plan n'a pas été enregistré avec ses appels
+    $appels = function (array $p, string $k) {
+        if (array_key_exists('offres_temps_reel', $p) && ! (int) $p['offres_temps_reel']) {
+            return '0';
+        }
+        $v = isset($p['appels_' . $k]) ? (int) $p['appels_' . $k] : null;
+        $l = \App\Services\Billing\QuotaRecherche::limitesDe(isset($p['appels_jour']) ? (int) $p['appels_jour'] : null, isset($p['appels_mois']) ? (int) $p['appels_mois'] : null)[$k];
 
-        <!-- ══ BANNER PRIX DE CRÉATION DE PORTFOLIO (tous les plans) ══ -->
-        <div class="portfolio-price-banner">
-            <div class="ppb-icon">
-                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><line x1="12" y1="10" x2="12" y2="10"/></svg>
-            </div>
-            <div class="ppb-info">
-                <div class="ppb-title">Prix de création de portfolio</div>
-                <div class="ppb-desc">
-                    Ce prix s'applique à <strong>tous les abonnements</strong> de façon uniforme, comme pour le CV.
-                    La devise utilisée est <strong id="deviseBannerLabel"><?= htmlspecialchars($deviseGlobale) ?></strong>
-                    (devise commune à tous les abonnements). Saisir <strong>0</strong> pour rendre la création gratuite.
-                </div>
-            </div>
-            <div class="ppb-form">
-                <div class="ppb-input-wrap">
-                    <input
-                        type="number"
-                        class="ppb-input"
-                        id="globalPortfolioPrice"
-                        value="<?= number_format($prixPortfolio, 2, '.', '') ?>"
-                        min="0"
-                        step="0.01"
-                        placeholder="0.00"
-                    >
-                    <span class="ppb-devise-badge" id="ppbDeviseBadge"><?= htmlspecialchars($deviseGlobale) ?></span>
-                </div>
-                <button class="btn-ppb-save" id="ppbSaveBtn" onclick="savePortfolioPrice()">
-                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                    Appliquer à tous
-                </button>
-            </div>
-        </div>
+        return $v === null ? $l . ' <span class="am-non">(à régler)</span>' : ($v > $l ? $l . ' <span class="am-non">(réglé à ' . $v . ', ramené à la limite API)</span>' : (string) $v);
+    };
+    // Lignes de la grille : libellé => valeur (HTML sûr) pour une offre
+    $grille = [
+        'Limites' => [
+            'Durée' => fn ($p) => (int) $p['duree_jours'] === 0 ? 'Illimitée' : (int) $p['duree_jours'] . ' jours',
+            'Portfolios' => fn ($p) => $limite($p['nombre_portfolios_max']),
+            'CV' => fn ($p) => $limite($p['nombre_cv_max'] ?? 0),
+            'Modifications par CV ou portfolio' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
+            'Appels de recherche par jour' => fn ($p) => $appels($p, 'jour'),
+            'Appels de recherche par mois' => fn ($p) => $appels($p, 'mois'),
+            'Lettres enregistrées' => fn ($p) => $quota($p, 'lettres_max'),
+            'Lettres par IA, chaque mois' => fn ($p) => $quota($p, 'lettres_ia_mois'),
+            'Traductions, chaque mois' => fn ($p) => $quota($p, 'traductions_mois'),
+            'Traduction supplémentaire' => fn ($p) => (float) ($p['prix_traduction'] ?? 0) > 0 ? number_format((float) $p['prix_traduction'], 0, ',', ' ') . ' ' . htmlspecialchars($p['devise']) : '<span class="am-non">Non vendue</span>',
+        ],
+        'Fonctions' => [
+            'Intelligence artificielle' => fn ($p) => $droit($p, 'ia_active'),
+            'Offres d’emploi en direct' => fn ($p) => $droit($p, 'offres_temps_reel'),
+            'Alertes de nouvelles offres' => fn ($p) => $droit($p, 'offres_alertes'),
+        ],
+    ];
+?>
 
-        <!-- ══ BANNER PRIX DE CRÉATION DE CV ══ -->
-        <div class="portfolio-price-banner" style="border-left-color:#4facfe">
-            <div class="ppb-icon">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+<section class="am-cmp" id="cardsGrid" data-col="0" aria-label="Comparaison des offres">
+<?php if (empty($abonnements)): ?>
+    <p class="am-vide">Aucune offre pour le moment. Créez la première avec « Nouvel abonnement ».</p>
+<?php else: ?>
+    <div class="am-offres">
+        <?php foreach ($abonnements as $plan):
+            $nb = $comptes[(int) $plan['id']] ?? 0;
+            $part = $totalComptes > 0 ? (int) round($nb * 100 / $totalComptes) : 0; ?>
+        <article class="am-offre">
+            <div class="am-nom"><?= htmlspecialchars($plan['nom']) ?></div>
+            <div class="am-prix"><?php if ((float) $plan['prix'] == 0): ?>Gratuit<?php else: ?><?= number_format((float) $plan['prix'], 0, ',', ' ') ?> <small><?= htmlspecialchars($plan['devise']) ?></small><?php endif; ?></div>
+            <?php if (! empty($plan['description'])): ?><div class="am-desc"><?= htmlspecialchars($plan['description']) ?></div><?php endif; ?>
+            <div class="am-part"><b><?= $nb ?></b> compte<?= $nb > 1 ? 's' : '' ?> · <?= $part ?> %</div>
+            <div class="am-jauge" aria-hidden="true"><i style="width:<?= $part ?>%"></i></div>
+            <div class="am-actions">
+                <button type="button" class="action-btn edit" onclick="editPlanById(<?= (int) $plan['id'] ?>)" data-plan="<?= htmlspecialchars(json_encode($plan), ENT_QUOTES) ?>"><svg class="am-ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Modifier</button>
+                <button type="button" class="action-btn delete" onclick="confirmDelete(<?= (int) $plan['id'] ?>, '<?= htmlspecialchars(addslashes($plan['nom']), ENT_QUOTES) ?>')" aria-label="Supprimer <?= htmlspecialchars($plan['nom']) ?>" title="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg><span class="am-del-txt">Supprimer</span></button>
             </div>
-            <div class="ppb-info">
-                <div class="ppb-title">Prix de création de CV</div>
-                <div class="ppb-desc">
-                    Ce prix s'applique à <strong>tous les abonnements</strong> de façon uniforme.
-                    La devise utilisée est <strong><?= htmlspecialchars($deviseGlobale) ?></strong>.
-                    Saisir <strong>0</strong> pour rendre la création gratuite. Défaut recommandé : <strong>500</strong>.
-                </div>
-            </div>
-            <div class="ppb-form">
-                <?php
-                $prixCv = !empty($abonnements) ? (float)$abonnements[0]['prix_creation_cv'] : 500;
-                ?>
-                <div class="ppb-input-wrap">
-                    <input type="number" class="ppb-input" id="globalCvPrice"
-                        value="<?= number_format($prixCv, 2, '.', '') ?>"
-                        min="0" step="0.01" placeholder="500.00">
-                    <span class="ppb-devise-badge"><?= htmlspecialchars($deviseGlobale) ?></span>
-                </div>
-                <button class="btn-ppb-save" id="cvPriceBtn" onclick="saveCvPrice()" style="background:#1230d6">
-                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                    Appliquer à tous
-                </button>
-            </div>
-        </div>
+        </article>
+        <?php endforeach; ?>
+    </div>
 
-        <!-- ══ GRATUITÉ DU PREMIER CV / PORTFOLIO (déplacé depuis Paramètres, 19/12/2026) ══ -->
-        <?php
-            $__pg = []; try { foreach (getDB()->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('premier_cv_gratuit','premier_portfolio_gratuit')") as $__r) { $__pg[$__r['setting_key']] = $__r['setting_value']; } } catch (Exception $e) {}
-            $__pgOn = fn ($k) => ($__pg[$k] ?? '1') === '1';
-        ?>
-        <div class="portfolio-price-banner sb-free">
-            <div class="ppb-icon"><svg viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>
-            <div class="ppb-info">
-                <div class="ppb-title">Premier CV et premier portfolio gratuits</div>
-                <div class="ppb-desc">Activé : le tout premier CV (ou portfolio) d'un compte est publié sans paiement. Quand les deux sont désactivés, le bandeau « gratuit » disparaît de l'accueil.</div>
-            </div>
-            <div class="ppb-form sb-free-t">
-                <label><input type="checkbox" data-pg="premier_cv_gratuit" <?= $__pgOn('premier_cv_gratuit') ? 'checked' : '' ?>> Premier CV gratuit</label>
-                <label><input type="checkbox" data-pg="premier_portfolio_gratuit" <?= $__pgOn('premier_portfolio_gratuit') ? 'checked' : '' ?>> Premier portfolio gratuit</label>
-            </div>
-        </div>
-
-        <!-- STATS -->
-        <div class="stats-row">
-            <div class="stat-mini">
-                <div class="stat-mini-icon blue">
-                    <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                </div>
-                <div>
-                    <div class="stat-mini-value"><?= count($abonnements) ?></div>
-                    <div class="stat-mini-label">Plans actifs</div>
-                </div>
-            </div>
-            <div class="stat-mini">
-                <div class="stat-mini-icon green">
-                    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-                </div>
-                <div>
-                    <?php
-                        $maxPrice = !empty($abonnements) ? max(array_column($abonnements, 'prix')) : 0;
-                        $devises  = $deviseGlobale;
-                    ?>
-                    <div class="stat-mini-value"><?= number_format($maxPrice, 0, ',', ' ') ?></div>
-                    <div class="stat-mini-label">Prix max (<?= htmlspecialchars($devises) ?>)</div>
-                </div>
-            </div>
-            <div class="stat-mini">
-                <div class="stat-mini-icon orange">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </div>
-                <div>
-                    <?php $illimites = count(array_filter($abonnements, fn($a) => $a['duree_jours'] == 0)); ?>
-                    <div class="stat-mini-value"><?= $illimites ?></div>
-                    <div class="stat-mini-label">Plans illimités</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- CARDS -->
-        <div class="cards-grid" id="cardsGrid">
-
-            <?php if (empty($abonnements)): ?>
-                <div class="empty-state">
-                    <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                    <p>Aucun abonnement. Créez votre premier plan !</p>
-                </div>
-            <?php else: ?>
-                <?php foreach ($abonnements as $plan): ?>
-                <div class="plan-card" id="card-<?= $plan['id'] ?>">
-                    <div class="plan-card-top">
-                        <div class="plan-header">
-                            <div class="plan-icon">
-                                <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                            </div>
-                            <div class="plan-actions">
-                                <button class="action-btn edit" onclick="editPlanById(<?= $plan['id'] ?>)" title="Modifier" data-plan="<?= htmlspecialchars(json_encode($plan), ENT_QUOTES) ?>">
-                                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                                </button>
-                                <button class="action-btn delete" onclick="confirmDelete(<?= $plan['id'] ?>, '<?= htmlspecialchars(addslashes($plan['nom']), ENT_QUOTES) ?>')" title="Supprimer">
-                                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="plan-name"><?= htmlspecialchars($plan['nom']) ?></div>
-                        <?php if (!empty($plan['description'])): ?>
-                            <div class="plan-desc"><?= htmlspecialchars($plan['description']) ?></div>
-                        <?php endif; ?>
-                        <div class="plan-price-row">
-                            <?php if ((float)$plan['prix'] == 0): ?>
-                                <span class="plan-free-badge">✨ Gratuit</span>
-                            <?php else: ?>
-                                <span class="plan-price"><?= number_format((float)$plan['prix'], 0, ',', ' ') ?></span>
-                                <span class="plan-currency"><?= htmlspecialchars($plan['devise']) ?></span>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                    <div class="plan-card-bottom">
-                        <div class="plan-meta">
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                Durée :
-                                <strong>
-                                    <?= $plan['duree_jours'] == 0 ? 'Illimitée' : $plan['duree_jours'] . ' jour(s)' ?>
-                                </strong>
-                            </div>
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                                Portfolios max :
-                                <strong>
-                                    <?= $plan['nombre_portfolios_max'] == 0 ? 'Illimité' : $plan['nombre_portfolios_max'] ?>
-                                </strong>
-                            </div>
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                CV max :
-                                <strong>
-                                    <?= (isset($plan['nombre_cv_max']) && $plan['nombre_cv_max'] == 0) ? 'Illimité' : ($plan['nombre_cv_max'] ?? 'Illimité') ?>
-                                </strong>
-                            </div>
-                            <!-- Modifications CV/Portfolio -->
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                                Modif. CV/Portfolio :
-                                <strong>
-                                    <?php if ((float)$plan['prix'] == 0): ?>
-                                        <?= (int)($plan['nb_tentatives_modification'] ?? 0) == 0 ? 'Illimitées' : (int)($plan['nb_tentatives_modification'] ?? 0) . ' fois' ?>
-                                    <?php else: ?>
-                                        Illimitées
-                                    <?php endif; ?>
-                                </strong>
-                            </div>
-                            <!-- Accès modèle IA -->
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                                IA : <strong><?= array_key_exists('ia_active', $plan) && ! (int) $plan['ia_active'] ? 'Désactivée' : 'Incluse' ?></strong>
-                            </div>
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-                                Offres : <strong><?= array_key_exists('offres_temps_reel', $plan) && ! (int) $plan['offres_temps_reel'] ? 'Base seulement' : 'Recherche en direct' ?></strong>
-                            </div>
-                            <div class="plan-meta-item">
-                                <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>
-                                Lettres : <strong><?= isset($plan['lettres_max']) && $plan['lettres_max'] !== null ? (int) $plan['lettres_max'] : 'Illimitées' ?></strong> · Traductions/mois : <strong><?= isset($plan['traductions_mois']) && $plan['traductions_mois'] !== null ? (int) $plan['traductions_mois'] : 'Illimitées' ?></strong>
-                            </div>
-                        </div>
-                        <div class="plan-date">
-                            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                            Créé le <?= date('d/m/Y', strtotime($plan['created_at'])) ?>
-                        </div>
-                    </div>
-                </div>
+    <div class="am-tableau">
+    <div class="am-tabs">
+        <?php foreach ($abonnements as $i => $plan): ?>
+        <button type="button" onclick="document.getElementById('cardsGrid').dataset.col='<?= $i ?>'"><?= htmlspecialchars($plan['nom']) ?></button>
+        <?php endforeach; ?>
+    </div>
+    <style><?php foreach ($abonnements as $i => $plan): ?>html body .am-cmp[data-col="<?= $i ?>"] .am-tabs>button:nth-child(<?= $i + 1 ?>):nth-child(n){color:#173dff!important;border-bottom-color:#173dff!important}@media(max-width:760px){.am-cmp[data-col="<?= $i ?>"] .am-c<?= $i ?>{display:table-cell!important}}<?php endforeach; ?></style>
+    <div class="am-scroll">
+    <table class="am" style="--n:<?= count($abonnements) ?>">
+        <thead>
+            <tr>
+                <th class="am-lbl" scope="col">Comparatif</th>
+                <?php foreach ($abonnements as $i => $plan): ?>
+                <th class="am-col am-c<?= $i ?>" scope="col"><?= htmlspecialchars($plan['nom']) ?></th>
                 <?php endforeach; ?>
-            <?php endif; ?>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($grille as $groupe => $lignes): ?>
+            <tr class="am-groupe"><th colspan="<?= count($abonnements) + 1 ?>" scope="colgroup"><?= $groupe ?></th></tr>
+            <?php foreach ($lignes as $libelle => $valeur): ?>
+            <tr>
+                <th class="am-lbl" scope="row"><?= $libelle ?></th>
+                <?php foreach ($abonnements as $i => $plan): ?><td class="am-col am-c<?= $i ?>"><?= $valeur($plan) ?></td><?php endforeach; ?>
+            </tr>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
+    </div>
+<?php endif; ?>
+</section>
 
+<?php
+    $prixPortfolio = ! empty($abonnements) ? (float) $abonnements[0]['prix_creation_portfolio'] : 0;
+    $prixCv = ! empty($abonnements) ? (float) $abonnements[0]['prix_creation_cv'] : 500;
+    $__pg = []; try { foreach (getDB()->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('premier_cv_gratuit','premier_portfolio_gratuit')") as $__r) { $__pg[$__r['setting_key']] = $__r['setting_value']; } } catch (Exception $e) {}
+    $__pgOn = fn ($k) => ($__pg[$k] ?? '1') === '1';
+?>
+<section class="am-tarifs" aria-labelledby="amTarifs">
+    <header>
+        <h2 id="amTarifs">Tarifs à l’unité</h2>
+        <p>Les mêmes pour toutes les offres, en <strong id="deviseBannerLabel"><?= htmlspecialchars($deviseGlobale) ?></strong>. Saisissez 0 pour la gratuité.</p>
+    </header>
+    <?php foreach ([
+        ['Portfolio', 'globalPortfolioPrice', $prixPortfolio, 'ppbSaveBtn', 'savePortfolioPrice()', 'premier_portfolio_gratuit', 'Premier portfolio gratuit'],
+        ['CV', 'globalCvPrice', $prixCv, 'cvPriceBtn', 'saveCvPrice()', 'premier_cv_gratuit', 'Premier CV gratuit'],
+    ] as [$nom, $champ, $val, $btn, $action, $cle, $premier]): ?>
+    <div class="am-tarif">
+        <label class="am-tarif-nom" for="<?= $champ ?>">Création d’un <?= $nom === 'CV' ? 'CV' : 'portfolio' ?></label>
+        <div class="am-saisie">
+            <input type="number" id="<?= $champ ?>" value="<?= number_format($val, 2, '.', '') ?>" min="0" step="0.01">
+            <span><?= htmlspecialchars($deviseGlobale) ?></span>
         </div>
+        <button type="button" class="am-appliquer" id="<?= $btn ?>" onclick="<?= $action ?>">Appliquer à tous</button>
+        <label class="am-inter"><input type="checkbox" role="switch" data-pg="<?= $cle ?>" <?= $__pgOn($cle) ? 'checked' : '' ?>><i aria-hidden="true"></i><?= $premier ?></label>
+    </div>
+    <?php endforeach; ?>
+    <p class="am-note">Si les deux « premier gratuit » sont désactivés, le bandeau « gratuit » disparaît de la page d’accueil.</p>
+</section>
 
     </div>
 </div><!-- /main -->
@@ -630,7 +540,8 @@ if (!empty($abonnements)) {
                 <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 Nouvel abonnement
             </div>
-            <button class="modal-close" onclick="closeModal()">
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Fermer">
+                <span class="am-x-txt">Fermer</span>
                 <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
@@ -700,11 +611,14 @@ if (!empty($abonnements)) {
             <!-- Droits du plan (D-047) : IA, lettres, traductions, offres d'emploi -->
             <div class="form-group" style="margin-top:6px">
                 <div class="form-label" style="margin-bottom:8px">Droits du plan</div>
-                <label class="pd-check"><input type="checkbox" id="planIa" checked> <span><b>Intelligence artificielle</b><small>Assistant du CV, import par IA, lettres générées, traductions. Décoché : les boutons IA disparaissent partout.</small></span></label>
-                <label class="pd-check"><input type="checkbox" id="planTempsReel" checked> <span><b>Recherche d'offres en direct sur Internet</b><small>Décoché : la recherche lit seulement les offres déjà dans la base (pas de chasse, pas de « Chercher plus loin »).</small></span></label>
-                <label class="pd-check"><input type="checkbox" id="planAlertes" checked> <span><b>Alertes de nouvelles offres</b><small>Notifications quand une offre correspond au profil de recherche.</small></span></label>
+                <label class="pd-check"><input type="checkbox" role="switch" id="planIa" checked> <span><b>Intelligence artificielle</b><small>Assistant du CV, import par IA, lettres générées, traductions. Décoché : les boutons IA disparaissent partout.</small></span></label>
+                <label class="pd-check"><input type="checkbox" role="switch" id="planTempsReel" checked> <span><b>Recherche d'offres en direct sur Internet</b><small>Décoché : la recherche lit seulement les offres déjà dans la base (pas de chasse, pas de « Chercher plus loin »).</small></span></label>
+                <label class="pd-check"><input type="checkbox" role="switch" id="planAlertes" checked> <span><b>Alertes de nouvelles offres</b><small>Notifications quand une offre correspond au profil de recherche, et une recherche automatique chaque soir avec les appels du jour non utilisés.</small></span></label>
             </div>
             <div class="pd-grid">
+                <?php foreach (['Jour' => 'jour', 'Mois' => 'mois'] as $Lib => $cle): $max = $capApi[$cle]; ?>
+                <div class="form-group"><label class="form-label" for="planAppels<?= $Lib ?>">Appels de recherche par <?= $cle ?> *</label><input type="number" class="form-control" id="planAppels<?= $Lib ?>" min="1" step="1" inputmode="numeric"<?= $max !== null ? ' max="' . (int) $max . '"' : '' ?>><div class="form-hint"><?= $max !== null ? 'Par compte. Maximum permis par l’API : ' . (int) $max . '.' : 'Réglez d’abord les limites dans Administration › API.' ?></div></div>
+                <?php endforeach; ?>
                 <div class="form-group"><label class="form-label" for="planLettresMax">Lettres de motivation</label><input type="number" class="form-control" id="planLettresMax" min="0" placeholder="vide = illimité"><div class="form-hint">Nombre de lettres enregistrées.</div></div>
                 <div class="form-group"><label class="form-label" for="planLettresIa">Lettres IA par mois</label><input type="number" class="form-control" id="planLettresIa" min="0" placeholder="vide = illimité"><div class="form-hint">Générations et réécritures IA de lettres.</div></div>
                 <div class="form-group"><label class="form-label" for="planTraductions">Traductions par mois</label><input type="number" class="form-control" id="planTraductions" min="0" placeholder="vide = illimité"><div class="form-hint">Traductions du CV par l'IA. 0 = aucune.</div></div>
@@ -712,8 +626,7 @@ if (!empty($abonnements)) {
             </div>
             <style>
             .pd-check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
-            .pd-check input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent,#173dff)}
-            .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:13px;font-weight:600}.pd-check small{font-size:11.5px;color:var(--text-3);line-height:1.4}
+                        .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:13px;font-weight:600}.pd-check small{font-size:11.5px;color:var(--text-3);line-height:1.4}
             .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
             </style>
 
@@ -806,6 +719,7 @@ if (!empty($abonnements)) {
             Nouvel abonnement`;
         applyDeviseLock();
         document.getElementById('formModal').classList.add('open');
+        document.querySelector('#formModal .modal-body').scrollTop = 0;
     }
 
     // editPlanById: looks up plan data from button's data-plan attribute (safe with special chars)
@@ -835,6 +749,7 @@ if (!empty($abonnements)) {
             Modifier l'abonnement`;
         applyDeviseLock();
         document.getElementById('formModal').classList.add('open');
+        document.querySelector('#formModal .modal-body').scrollTop = 0;
     }
 
     // Droits du plan (D-047) : champs vides = illimité ; un plan sans les colonnes (avant migration) garde tout permis.
@@ -844,6 +759,8 @@ if (!empty($abonnements)) {
         document.getElementById('planIa').checked = b(p.ia_active);
         document.getElementById('planTempsReel').checked = b(p.offres_temps_reel);
         document.getElementById('planAlertes').checked = b(p.offres_alertes);
+        document.getElementById('planAppelsJour').value = n(p.appels_jour);
+        document.getElementById('planAppelsMois').value = n(p.appels_mois);
         document.getElementById('planLettresMax').value = n(p.lettres_max);
         document.getElementById('planLettresIa').value = n(p.lettres_ia_mois);
         document.getElementById('planTraductions').value = n(p.traductions_mois);
@@ -880,6 +797,15 @@ if (!empty($abonnements)) {
         if (portfolios === '') { showToast('Le nombre de portfolios est requis.', 'error'); return; }
         if (cvMax === '')     { showToast('Le nombre de CV est requis.', 'error'); return; }
 
+        // Appels de recherche : obligatoires si la recherche en direct est activée, jamais au-dessus de l'API
+        if (document.getElementById('planTempsReel').checked) {
+            for (const [champ, libelle] of [['planAppelsJour', 'par jour'], ['planAppelsMois', 'par mois']]) {
+                const el = document.getElementById(champ);
+                if (!(Number(el.value) >= 1)) { showToast('Indiquez les appels de recherche ' + libelle + '.', 'error'); el.focus(); return; }
+                if (el.max && Number(el.value) > Number(el.max)) { showToast('Refusé : la limite de l’API est de ' + el.max + ' appels ' + libelle + '.', 'error'); el.focus(); return; }
+            }
+        }
+
         const btn = document.getElementById('saveBtn');
         btn.disabled = true;
         btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;animation:spin .7s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Enregistrement…';
@@ -899,6 +825,8 @@ if (!empty($abonnements)) {
             ia_active: document.getElementById('planIa').checked,
             offres_temps_reel: document.getElementById('planTempsReel').checked,
             offres_alertes: document.getElementById('planAlertes').checked,
+            appels_jour: document.getElementById('planAppelsJour').value,
+            appels_mois: document.getElementById('planAppelsMois').value,
             lettres_max: document.getElementById('planLettresMax').value,
             lettres_ia_mois: document.getElementById('planLettresIa').value,
             traductions_mois: document.getElementById('planTraductions').value,
@@ -927,7 +855,7 @@ if (!empty($abonnements)) {
             if (data.success) {
                 showToast(id ? 'Abonnement mis à jour !' : 'Abonnement créé !', 'success');
                 closeModal();
-                phLiveSwap(['#cardsGrid', '.stats-row']);
+                phLiveSwap(['#cardsGrid', '#amResume']);
             } else {
                 showToast(data.message || 'Une erreur est survenue.', 'error');
             }
@@ -969,7 +897,7 @@ if (!empty($abonnements)) {
             if (data.success) {
                 prixPortfolioCourant = parseFloat(prix);
                 showToast('Prix de création portfolio mis à jour pour tous les abonnements !', 'success');
-                phLiveSwap(['#cardsGrid', '.stats-row']);
+                phLiveSwap(['#cardsGrid', '#amResume']);
             } else {
                 showToast(data.message || 'Une erreur est survenue.', 'error');
             }
@@ -977,7 +905,7 @@ if (!empty($abonnements)) {
             showToast('Erreur réseau : ' + e.message, 'error');
         } finally {
             btn.disabled = false;
-            btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round"><polyline points="20 6 9 17 4 12"/></svg> Enregistrer';
+            btn.textContent = 'Appliquer à tous';
         }
     }
 
@@ -1011,7 +939,7 @@ if (!empty($abonnements)) {
             const data = await res.json();
             if (data.success) {
                 showToast('Prix de création CV mis à jour pour tous les abonnements !', 'success');
-                phLiveSwap(['#cardsGrid', '.stats-row']);
+                phLiveSwap(['#cardsGrid', '#amResume']);
             } else {
                 showToast(data.message || 'Une erreur est survenue.', 'error');
             }
@@ -1019,7 +947,7 @@ if (!empty($abonnements)) {
             showToast('Erreur réseau : ' + e.message, 'error');
         } finally {
             btn.disabled = false;
-            btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round"><polyline points="20 6 9 17 4 12"/></svg> Appliquer à tous';
+            btn.textContent = 'Appliquer à tous';
         }
     }
 
@@ -1049,7 +977,7 @@ if (!empty($abonnements)) {
             });
             const data = await res.json();
             if (data.success) {
-                document.getElementById('card-' + deleteId)?.remove();
+                phLiveSwap(['#cardsGrid', '#amResume']);
                 showToast('Abonnement supprimé.', 'success');
             } else {
                 showToast(data.message || 'Erreur lors de la suppression.', 'error');
@@ -1068,5 +996,50 @@ if (!empty($abonnements)) {
 </div>
 <?php adminFooterScripts(); ?>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
+<script>
+/* Offres enregistrées : quand les cartes sortent de l'écran, un résumé reste fixé sous la barre du haut. */
+(function () {
+    var sec = document.getElementById('cardsGrid'), grille = sec && sec.querySelector('.am-offres');
+    if (!grille) { return; }
+    var barre = document.createElement('div');
+    barre.className = 'am-fixe'; barre.hidden = true; barre.setAttribute('aria-label', 'Offres enregistrées');
+    var titre = document.createElement('div'); titre.className = 'am-fx'; titre.textContent = 'Offres'; barre.appendChild(titre);
+    Array.prototype.forEach.call(grille.querySelectorAll('.am-offre'), function (carte, i) {
+        var c = document.createElement('div'); c.className = 'am-fx';
+        var t = document.createElement('button'); t.type = 'button'; t.className = 'am-fx-t';
+        var n = document.createElement('b'); n.textContent = carte.querySelector('.am-nom').textContent.trim();
+        var x = document.createElement('span'); x.textContent = carte.querySelector('.am-prix').textContent.replace(/\s+/g, ' ').trim();
+        t.appendChild(n); t.appendChild(x);
+        t.addEventListener('click', function () { sec.dataset.col = i; maj(); });
+        var m = document.createElement('button'); m.type = 'button'; m.className = 'am-fx-m'; m.innerHTML = '<svg class="am-ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Modifier';
+        m.addEventListener('click', function () { carte.querySelector('.action-btn.edit').click(); });
+        c.appendChild(t); c.appendChild(m); barre.appendChild(c);
+    });
+    document.body.appendChild(barre);
+    var scroll = sec.querySelector('.am-scroll'), prevu = false;
+    function maj() {
+        prevu = false;
+        var top = document.querySelector('.topbar'), haut = top ? Math.max(0, top.getBoundingClientRect().bottom) : 0;
+        var r = sec.getBoundingClientRect(), voir = grille.getBoundingClientRect().bottom < haut && r.bottom > haut + 140;
+        barre.hidden = !voir;
+        if (!voir) { return; }
+        barre.style.top = haut + 'px'; barre.style.left = r.left + 'px'; barre.style.width = r.width + 'px';
+        var mobile = window.matchMedia('(max-width:760px)').matches;
+        var th = sec.querySelectorAll('table.am thead th');
+        Array.prototype.forEach.call(barre.children, function (c, i) {
+            c.style.width = !mobile && th[i] ? th[i].getBoundingClientRect().width + 'px' : '';
+            c.classList.toggle('on', i - 1 === Number(sec.dataset.col));
+        });
+        if (!mobile && scroll) { barre.scrollLeft = scroll.scrollLeft; }
+    }
+    function demander() { if (!prevu) { prevu = true; requestAnimationFrame(maj); } }
+    window.addEventListener('scroll', demander, { passive: true });
+    window.addEventListener('resize', demander);
+    if (scroll) { scroll.addEventListener('scroll', demander, { passive: true }); }
+    sec.addEventListener('click', demander);
+    demander();
+})();
+</script>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-plan-form.css?v=<?= (int) @filemtime(public_path('css/ph-plan-form.css')) ?>">
 </body>
 </html>

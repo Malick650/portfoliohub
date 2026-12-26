@@ -167,7 +167,7 @@ final class CvRender
             $html .= '<style id="cv-studio-preview-css">' . str_ireplace('</style', '<\/style', $read('css/cv-studio-preview.css')) . '</style>' . "\n"
                 // lancé une fois le document lu (équivalent de l'ancien « defer ») : le script de liaison a besoin de <body>
                 . '<script id="cv-studio-bridge-js">document.addEventListener(\'DOMContentLoaded\',function(){' . "\n"
-                . str_ireplace('</script', '<\/script', $read('js/cv-studio/preview-bridge.js')) . "\n});</script>\n";
+                . str_ireplace('</script', '<\/script', $read('js/cv-studio/cv-fit.js') . $read('js/cv-studio/preview-bridge.js')) . "\n});</script>\n";
         }
 
         return $html;

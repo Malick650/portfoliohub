@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Opportunites\Budget;
 
+use App\Models\User;
+use App\Services\Billing\QuotaRecherche;
 use App\Services\Opportunites\Noyau\Reglages;
+use App\Services\Opportunites\Noyau\Verrou;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,41 +40,59 @@ final class Budget
         }
         $chasse = (int) $c->budget_serp - (int) $c->appels_serp;
         $global = Reglages::entier('serp_global_jour') - ComptesCles::totalDuJour(self::SERP);
-        $user = $userId ? Reglages::entier('serp_par_utilisateur_jour') - self::usageUtilisateur($userId, 'serp') : PHP_INT_MAX;
+        $user = $userId ? QuotaRecherche::reste(User::find($userId)) : PHP_INT_MAX;   // limite du plan (jour et mois)
 
         return max(0, min($chasse, $global, $user));
     }
 
     /**
-     * Réserve un appel SerpApi pour la chasse et choisit la clé. null = budget atteint (chasse, utilisateur, global ou clés).
+     * Réserve un appel SerpApi pour la chasse et choisit la clé. null = limite atteinte (chasse, compte, global ou clés).
+     * L'appel est COMPTÉ ici, sous verrou, avant d'être envoyé : des tâches lancées en même temps ne peuvent pas
+     * dépasser la limite du compte, ni celles de la page « API ».
      *
      * @return array{id:int,cle:string}|null
      */
     public static function reserverSerp(int $chasseId, ?int $userId): ?array
     {
-        if (ComptesCles::totalDuJour(self::SERP) >= Reglages::entier('serp_global_jour')) {
-            return null;
-        }
-        if ($userId && self::usageUtilisateur($userId, 'serp') >= Reglages::entier('serp_par_utilisateur_jour')) {
-            return null;
-        }
-        $pris = DB::table('chasses')->where('id', $chasseId)->whereColumn('appels_serp', '<', 'budget_serp')
-            ->update(['appels_serp' => DB::raw('appels_serp + 1')]);
-        if ($pris !== 1) {
-            return null;
-        }
+        // solde relu chez le fournisseur (appel réseau) avant de prendre le verrou
+        // comme avant : on s'arrête à la première clé qui a du solde (les autres ne sont pas interrogées)
+        $verifiee = null;
         foreach (ComptesCles::utilisables(self::SERP) as $k) {
             if (ComptesCles::verifierSolde($k['id'], $k['cle'])) {
-                if ($userId) {
-                    self::ajouterUsage($userId, 'serp');
-                }
-
-                return $k;
+                $verifiee = $k['id'];
+                break;
             }
         }
-        DB::table('chasses')->where('id', $chasseId)->update(['appels_serp' => DB::raw('appels_serp - 1')]);   // aucune clé : on rend la place
+        if ($verifiee === null) {
+            return null;
+        }
 
-        return null;
+        // verrou de 5 s, attente de 8 s : un verrou abandonné expire avant que les autres recherches renoncent
+        return Verrou::sous('serp:reserve', 5, function () use ($chasseId, $userId, $verifiee) {
+            if (ComptesCles::totalDuJour(self::SERP) >= Reglages::entier('serp_global_jour')) {
+                return null;
+            }
+            // la clé vérifiée si elle est encore sous ses limites, sinon la suivante (le relais entre clés est gardé)
+            $libres = ComptesCles::utilisables(self::SERP);
+            $memes = array_values(array_filter($libres, fn ($k) => $k['id'] === $verifiee));
+            $choix = $memes[0] ?? $libres[0] ?? null;
+            if ($choix === null) {
+                return null;
+            }
+            $pris = DB::table('chasses')->where('id', $chasseId)->whereColumn('appels_serp', '<', 'budget_serp')
+                ->update(['appels_serp' => DB::raw('appels_serp + 1')]);
+            if ($pris !== 1) {
+                return null;
+            }
+            if ($userId && ! QuotaRecherche::reserver($userId)) {
+                DB::table('chasses')->where('id', $chasseId)->update(['appels_serp' => DB::raw('appels_serp - 1')]);
+
+                return null;
+            }
+            ComptesCles::compter(self::SERP, $choix['id'], false);
+
+            return $choix;
+        }, 8.0);
     }
 
     /** Appel d'IA permis pour cette chasse (ia_par_chasse) et aujourd'hui (ia_global_jour) ; réservé si oui. */

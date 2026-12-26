@@ -44,14 +44,12 @@
     if (el) { new MutationObserver(render).observe(el, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true }); }
   });
 
-  // Pastilles de confiance sous le bouton de paiement (texte fixe).
+  // Bloc « Paiement sécurisé » sous le bouton de paiement (texte et dessin fixes, aucune donnée).
   var note = document.querySelector('.secure-note');
-  if (note && !document.querySelector('.ph-trust')) {
-    var trust = document.createElement('div');
-    trust.className = 'ph-trust';
-    ['Connexion chiffrée', 'Cartes & Mobile Money', 'Activation dès confirmation'].forEach(function (t) {
-      var s = document.createElement('span'); s.textContent = '✓ ' + t; trust.appendChild(s);
-    });
-    note.parentNode.insertBefore(trust, note.nextSibling);
+  if (note) {
+    note.textContent = '';
+    note.insertAdjacentHTML('beforeend', '<div class="ph-secu-tete"><span class="ph-secu-ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>' +
+      '<strong>Paiement 100 % sécurisé</strong></div>' +
+      '<ul><li>Connexion chiffrée</li><li>Cartes bancaires et Mobile Money</li><li>Activation dès la confirmation</li></ul>');
   }
 })();

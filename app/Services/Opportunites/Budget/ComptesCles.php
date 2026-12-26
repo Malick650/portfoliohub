@@ -49,7 +49,9 @@ final class ComptesCles
                 }
             }
         }
-        if ($out === [] && ApiKeyStore::envKey($provider) !== '') {
+        // repli sur le .env seulement si AUCUNE clé n'est enregistrée : des clés arrêtées à leur limite (ou désactivées) ne se contournent pas
+        $aucune = ! Schema::hasTable('api_keys') || ! DB::table('api_keys')->where('provider', $provider)->exists();
+        if ($out === [] && $aucune && ApiKeyStore::envKey($provider) !== '') {
             $out[] = ['id' => 0, 'cle' => ApiKeyStore::envKey($provider)];   // aucune clé saisie : celle du .env
         }
 
@@ -77,6 +79,18 @@ final class ComptesCles
             DB::table('api_keys')->where('id', $cleId)->update(['mois_appels' => DB::raw('mois_appels + 1')]);
             DB::table('api_keys')->where('id', $cleId)->whereNotNull('solde_restant')->where('solde_restant', '>', 0)
                 ->update(['solde_restant' => DB::raw('solde_restant - 1')]);
+        }
+    }
+
+    /** L'appel, déjà compté à la réservation, a échoué : seule l'erreur est ajoutée. */
+    public static function erreur(string $provider, int $cleId): void
+    {
+        $jour = date('Y-m-d');
+        if (Schema::hasTable('api_usage_cles_jour')) {
+            DB::table('api_usage_cles_jour')->where(['api_key_id' => $cleId, 'jour' => $jour])->update(['erreurs' => DB::raw('erreurs + 1')]);
+        }
+        if (Schema::hasTable('api_usage_daily')) {
+            DB::table('api_usage_daily')->where(['provider' => $provider, 'day' => $jour])->update(['errors' => DB::raw('errors + 1')]);
         }
     }
 

@@ -24,6 +24,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
     $act = (string) ($in['action'] ?? '');
     $id = (int) ($in['id'] ?? 0);
+    // SerpApi : limites du mois et du jour obligatoires (les plans d'abonnement ne peuvent pas les dépasser)
+    if (in_array($act, ['add', 'update'], true) && ($in['provider'] ?? '') === 'serpapi') {
+        $q = (int) ($in['quota'] ?? 0);
+        $c = (int) ($in['cap'] ?? 0);
+        if ($q < 1 || $c < 1 || $c > $q) {
+            ph_status(422);
+            echo json_encode(['success' => false, 'message' => $q < 1 || $c < 1 ? 'Indiquez « Recherches / mois » et « Plafond / jour » : « illimité » n’est pas permis.' : 'Le plafond du jour ne peut pas dépasser les recherches du mois.']);
+            ph_exit();
+        }
+    }
     $out = match ($act) {
         'add' => ApiKeyStore::add((string) ($in['provider'] ?? ''), (string) ($in['label'] ?? ''), (string) ($in['key'] ?? ''),
             isset($in['quota']) ? (int) $in['quota'] : null, isset($in['cap']) ? (int) $in['cap'] : null, (string) ($in['mode'] ?? 'free')),
@@ -44,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         config(['portfoliohub.openrouter.mode' => $first['mode'] ?? 'free']);
         $out['ai'] = ['mode' => AiModels::mode(), 'services' => AiModels::overview()];
     }
-    if ($out['success'] && in_array($act, ['add', 'update', 'toggle', 'delete', 'mode'], true)) {
+    if (($out['success'] || $act === 'test') && ($act === 'test' ? (($in['provider'] ?? '') === 'serpapi' && $id > 0) : in_array($act, ['add', 'update', 'toggle', 'delete', 'mode'], true))) {
         $out['keys'] = ApiKeyStore::list((string) ($in['provider'] ?? ''));
     }
     if (! $out['success']) {
@@ -69,6 +79,13 @@ foreach (array_keys(ApiKeyStore::PROVIDERS) as $p) {
     }
 }
 $envOpenRouter = $envHints['openrouter'] !== '';
+$serpGlobal = ['used' => 0, 'max' => 0];
+try {
+    $serpGlobal['used'] = (int) \App\Services\Opportunites\Budget\ComptesCles::totalDuJour('serpapi');
+    $serpGlobal['max'] = (int) \App\Services\Opportunites\Noyau\Reglages::entier('serp_global_jour');
+} catch (\Throwable) {
+    // budget illisible : la page s'affiche quand même
+}
 $aiData = ['mode' => AiModels::mode(), 'free' => AiModels::freeModel(), 'services' => AiModels::overview()];
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $help = [
@@ -95,94 +112,187 @@ $eye = '<button type="button" class="ak-eye" data-eye aria-label="Afficher la cl
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>API — <?= $e($dynamicAppName ?? APP_NAME) ?></title>
+<!-- Onglet actif posé AVANT l'affichage : adresse (#serpapi) puis dernier onglet vu ; aucun clignotement ni retour au premier onglet à l'actualisation -->
+<script>(function(){var t='openrouter',re=/^(openrouter|serpapi|payments)$/;try{var h=(location.hash||'').slice(1);if(re.test(h)){t=h;}else{var s=localStorage.getItem('ph_api_tab');if(re.test(s||'')){t=s;}}}catch(e){}document.documentElement.setAttribute('data-tab',t);})();</script>
 <link rel="stylesheet" href="<?= rtrim((string) BASE_PATH, '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
 <style>
-/* Même présentation que la page « Moyens de paiement » (cartes à en-tête, tableau, interrupteur, boutons à icône), en version sobre :
-   pas de majuscules, pas de pastilles arrondies, pas d'ombre colorée ni d'effet de soulèvement. */
-.api-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;border-bottom:1px solid var(--border,#e5e7eb)}
-.api-tab{padding:10px 14px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;font:inherit;font-weight:600;font-size:13.5px;color:var(--text-2,#4b5563);cursor:pointer}
-.api-tab:hover{color:var(--text,#111827)}
-.api-tab.on{border-bottom-color:var(--accent,#173dff);color:var(--accent,#173dff)}
-.api-pane[hidden]{display:none}
-.api-payframe{display:block;width:100%;min-height:640px;border:0;background:transparent}
-.ak-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-bottom:20px;align-items:start}
-.ak-card{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:var(--radius,10px);overflow:hidden}
-.ak-head{padding:16px 20px;border-bottom:1px solid var(--border,#e5e7eb);display:flex;align-items:center;gap:10px}
-.ak-ico{width:34px;height:34px;border-radius:var(--radius-sm,8px);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-soft,#eef2ff);color:var(--accent,#173dff)}
-.ak-ico.green{background:var(--success-soft,#dcfce7);color:var(--success,#16a34a)}
-.ak-ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
-.ak-title{font-size:14px;font-weight:600;color:var(--text,#111827)}
-.ak-sub{font-size:12px;color:var(--text-3,#6b7280);margin-top:1px}
-.ak-head .ak-link{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent,#173dff);text-decoration:none;white-space:nowrap}
-.ak-head .ak-link:hover{text-decoration:underline}
-.ak-body{padding:16px 20px}
-.ak-note{font-size:12.5px;color:var(--text-3,#6b7280);line-height:1.5;margin:0;padding:12px 20px;border-bottom:1px solid var(--border,#e5e7eb);background:var(--bg,#f9fafb)}
+/* ═══ Page « API » : intégrations, clés, consommation et limites (refonte 21/12/2026) ═══ */
+*,*::before,*::after{box-sizing:border-box}
+.api-page{--ok:#067647;--ok-bg:rgba(6,118,71,.09);--ok-bd:rgba(6,118,71,.28);--warn:#b54708;--warn-bg:rgba(245,158,11,.12);--warn-bd:rgba(181,71,8,.32);--bad:#d92d20;--bad-bg:rgba(217,45,32,.08);--bad-bd:rgba(217,45,32,.38);min-width:0}
+html[data-theme="dark"] .api-page{--ok:#47cd89;--warn:#fdb022;--bad:#f97066;--ok-bg:rgba(71,205,137,.12);--warn-bg:rgba(253,176,34,.12);--bad-bg:rgba(249,112,102,.12)}
+.api-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 18px}
+.api-head h1{margin:0;font-size:1.25rem;font-weight:600;color:var(--text,#111827);letter-spacing:-.005em}
+.api-head p{margin:4px 0 0;font-size:13px;color:var(--text-3,#6b7280);max-width:62ch;line-height:1.5}
+/* indicateurs */
+.api-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.api-kpi{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-left:3px solid var(--border,#d1d5db);border-radius:8px;padding:13px 15px;min-width:0}
+.api-kpi.ok{border-left-color:var(--ok)}.api-kpi.warn{border-left-color:var(--warn)}.api-kpi.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+.api-kpi small{display:block;font-size:12px;color:var(--text-3,#6b7280);margin:0 0 5px}
+.api-kpi b{display:block;font-size:1.35rem;font-weight:600;line-height:1.15;color:var(--text,#111827);overflow-wrap:anywhere}
+.api-kpi.bad b{color:var(--bad)}
+.api-kpi span{display:block;font-size:12px;color:var(--text-3,#6b7280);margin-top:4px}
+.api-kpi .ak-bar{margin-top:8px}
+/* alertes */
+.api-alerts{display:grid;gap:8px;margin:0 0 16px}.api-alerts:empty{display:none}
+.api-alert{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:8px;border:1px solid var(--bad-bd);background:var(--bad-bg);color:var(--text,#111827);font-size:13px;line-height:1.5}
+.api-alert svg{flex:0 0 auto;width:18px;height:18px;margin-top:1px;stroke:var(--bad);fill:none;stroke-width:2}
+.api-alert b{display:block;color:var(--bad);font-weight:600}
+.api-alert.warn{border-color:var(--warn-bd);background:var(--warn-bg)}.api-alert.warn svg{stroke:var(--warn)}.api-alert.warn b{color:var(--warn)}
+.api-alert a{margin-left:auto;flex:0 0 auto;align-self:center;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer;white-space:nowrap;background:none;border:0;font:inherit}
+/* onglets : même présentation sur tous les formats, défilables sur téléphone */
+.api-tabs{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--border,#e5e7eb);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.api-tabs::-webkit-scrollbar{display:none}
+/* Les onglets restent fixés sous la barre du haut pendant le défilement. « clip » (et non « hidden ») : sinon « sticky » ne marche pas. */
+html body .main,html body .main .content.api-page{overflow:visible!important;overflow-x:clip!important}
+html body .api-page .api-tabs{position:sticky;top:var(--topbar-h);z-index:90;background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
+.api-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;font:inherit;font-weight:600;font-size:13.5px;color:var(--text-2,#4b5563);cursor:pointer;white-space:nowrap;scroll-snap-align:start}
+.api-tab:hover{color:var(--text,#111827);background:var(--bg,rgba(0,0,0,.03))}
+.api-tab:focus-visible{outline:2px solid var(--accent,#173dff);outline-offset:-2px;border-radius:6px}
+html[data-tab="openrouter"] .api-tab[data-tab="openrouter"],html[data-tab="serpapi"] .api-tab[data-tab="serpapi"],html[data-tab="payments"] .api-tab[data-tab="payments"]{color:var(--accent,#173dff);border-bottom-color:var(--accent,#173dff)}
+.api-dot{width:8px;height:8px;border-radius:50%;background:var(--border,#cbd5e1);flex:0 0 auto}
+.api-dot.ok{background:var(--ok)}.api-dot.warn{background:var(--warn)}.api-dot.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)}
+.api-pane{display:none}
+html:not([data-tab]) .api-pane[data-pane="openrouter"]{display:block}
+html[data-tab="openrouter"] .api-pane[data-pane="openrouter"],html[data-tab="serpapi"] .api-pane[data-pane="serpapi"],html[data-tab="payments"] .api-pane[data-pane="payments"]{display:block}
+.api-payframe{display:block;width:100%;min-height:640px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--surface,#fff)}
+.api-payload{padding:26px 20px;text-align:center;color:var(--text-3,#6b7280);font-size:13px}
+/* cartes */
+.ak-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
+@media (min-width:1400px){.ak-grid{grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}}
+.ak-card{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:10px;overflow:hidden;min-width:0}
+.ak-head{padding:15px 18px;border-bottom:1px solid var(--border,#e5e7eb);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ak-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-soft,#eef2ff);color:var(--accent,#173dff)}
+.ak-ico.green{background:var(--ok-bg);color:var(--ok)}
+.ak-ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.ak-ttl{min-width:0;flex:1 1 180px}
+.ak-title{font-size:14.5px;font-weight:600;color:var(--text,#111827)}
+.ak-sub{font-size:12.5px;color:var(--text-3,#6b7280);margin-top:2px}
+.ak-head-act{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.ak-note{font-size:12.5px;color:var(--text-3,#6b7280);line-height:1.55;margin:0;padding:11px 18px;border-bottom:1px solid var(--border,#e5e7eb);background:var(--bg,#f9fafb)}
+.ak-body{padding:16px 18px}
+/* boutons : texte + icône, toujours sur UNE ligne */
+.ak-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;min-height:34px;border-radius:8px;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text-2,#374151);cursor:pointer;white-space:nowrap;text-decoration:none;line-height:1}
+.ak-btn:hover{border-color:var(--accent,#173dff);color:var(--accent,#173dff)}
+.ak-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:0 0 auto}
+.ak-btn[disabled]{opacity:.55;cursor:progress}
+.ak-btn.edit{color:var(--accent,#173dff)}
+.ak-btn.danger{color:var(--bad);border-color:var(--bad-bd)}
+.ak-btn.danger:hover{background:var(--bad);border-color:var(--bad);color:#fff}
+.ak-btn.primary{background:var(--accent,#173dff);border-color:var(--accent,#173dff);color:#fff}.ak-btn.primary:hover{filter:brightness(.94);color:#fff}
+.ak-actions{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+/* tableau des clés */
 .ak-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ak-table{width:100%;border-collapse:collapse}
-.ak-table th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--text-3,#6b7280);background:var(--bg,#f9fafb);border-bottom:1px solid var(--border,#e5e7eb);white-space:nowrap}
-.ak-table td{padding:11px 14px;border-bottom:1px solid var(--border,#e5e7eb);font-size:13px;vertical-align:middle}
-.ak-table tr:last-child td{border-bottom:0}
-.ak-name{font-weight:600;color:var(--text,#111827)}
+.ak-table th{padding:10px 16px;text-align:left;font-size:12px;font-weight:600;color:var(--text-3,#6b7280);background:var(--bg,#f9fafb);border-bottom:1px solid var(--border,#e5e7eb);white-space:nowrap}
+.ak-table td{padding:13px 16px;border-bottom:1px solid var(--border,#e5e7eb);font-size:13px;vertical-align:middle}
+.ak-table tbody tr:last-child td{border-bottom:0}
+.ak-table tbody tr:hover td{background:rgba(23,61,255,.025)}
+.ak-table tr.is-limit td{background:var(--bad-bg)}
+.ak-table tr.is-limit td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
+.ak-name{font-weight:600;color:var(--text,#111827);overflow-wrap:anywhere}
 .ak-hint{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-3,#6b7280);margin-top:2px}
-.ak-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--bg,#f3f4f6);color:var(--text-2,#4b5563);white-space:nowrap}
-.ak-badge.env{background:var(--warning-soft,#fef3c7);color:#92400e}
-.ak-sel{padding:6px 8px;border:1.5px solid var(--border,#e5e7eb);border-radius:var(--radius-sm,8px);font:inherit;font-size:12.5px;background:var(--surface,#fff);color:var(--text,#111827);cursor:pointer}
-.ak-actions{display:flex;gap:6px;flex-wrap:wrap}
-.ak-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:var(--radius-sm,8px);font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text-2,#4b5563);cursor:pointer;white-space:nowrap}
-.ak-btn:hover{border-color:var(--accent,#173dff);color:var(--accent,#173dff)}
-.ak-btn.danger{color:#dc2626;border-color:rgba(220,38,38,.35)}
-.ak-btn.danger:hover{border-color:#dc2626;color:#fff;background:#dc2626}
-html[data-theme="dark"] .ak-btn.danger{color:#f87171;border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.12)}
-html[data-theme="dark"] .ak-btn.danger:hover{color:#fff;background:#dc2626;border-color:#dc2626}
-.ak-btn.edit{color:var(--accent,#173dff)}
-.ak-editing{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:9px 12px;border-radius:var(--radius-sm,8px);background:var(--accent-soft,#eef2ff);color:var(--accent,#173dff);font-size:12.5px;font-weight:600}
-.ak-editing[hidden]{display:none}.ak-editing button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
-tr.is-editing td{background:var(--accent-soft,#eef2ff)}
-.ak-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
-.ak-btn[disabled]{opacity:.55;cursor:progress}
-.ak-msg{font-size:12px;margin:6px 0 0;color:var(--text-3,#6b7280)}
-.ak-msg:empty{display:none}
-.ak-msg.ok{color:var(--success,#16a34a)}.ak-msg.err{color:var(--danger,#dc2626)}
+.ak-masque{display:none}
+.ak-state-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ak-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border,#e5e7eb);background:var(--bg,#f3f4f6);color:var(--text-2,#4b5563);white-space:nowrap}
+.ak-state i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ak-state.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bd)}
+.ak-state.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-bd)}
+.ak-state.limit{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-bd)}
+.ak-state.env{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-bd)}
+.ak-reason{display:block;margin-top:5px;font-size:12px;font-weight:600;color:var(--bad)}
+.ak-reason.warn{color:var(--warn)}
+/* consommation */
+.ak-use{min-width:150px}.ak-use+.ak-use{margin-top:9px}
+.ak-use-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--text-3,#6b7280)}
+.ak-use-row b{font-weight:600;color:var(--text,#111827);white-space:nowrap}
+.ak-use-row b.warn{color:var(--warn)}.ak-use-row b.limit{color:var(--bad)}
+.ak-bar{height:6px;border-radius:99px;background:var(--border,#e5e7eb);overflow:hidden;margin-top:5px}
+.ak-bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.ak-bar.warn i{background:var(--warn)}.ak-bar.limit i{background:var(--bad)}
+.ak-sel{padding:7px 10px;border:1px solid var(--border,#d1d5db);border-radius:8px;font:inherit;font-size:12.5px;background:var(--surface,#fff);color:var(--text,#111827);cursor:pointer;min-height:34px}
+.ak-msg{font-size:12px;margin:6px 0 0;color:var(--text-3,#6b7280)}.ak-msg:empty{display:none}
+.ak-msg.ok{color:var(--ok)}.ak-msg.err{color:var(--bad)}
 .ak-empty{text-align:center;padding:30px 20px;color:var(--text-3,#6b7280);font-size:13px}
-/* interrupteur Actif (même rendu que la page Moyens de paiement) */
-.ak-toggle{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0;vertical-align:middle}
+/* interrupteur */
+.ak-toggle{position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0;vertical-align:middle}
 .ak-toggle input{opacity:0;width:0;height:0;position:absolute}
-.ak-toggle span{position:absolute;inset:0;background:var(--border,#d1d5db);border-radius:22px;cursor:pointer;transition:background .2s}
-.ak-toggle span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 2px rgba(16,24,40,.2)}
+.ak-toggle span{position:absolute;inset:0;background:var(--border,#cbd5e1);border-radius:22px;cursor:pointer;transition:background .2s}
+.ak-toggle span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 2px rgba(16,24,40,.25)}
 .ak-toggle input:checked+span{background:var(--accent,#173dff)}
-.ak-toggle input:checked+span::before{transform:translateX(16px)}
+.ak-toggle input:checked+span::before{transform:translateX(18px)}
 .ak-toggle input:focus-visible+span{outline:2px solid var(--accent,#173dff);outline-offset:2px}
 /* formulaire */
-.ak-f{margin-bottom:16px}
-.ak-f label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2,#4b5563);margin-bottom:6px}
-.ak-f input,.ak-f select{width:100%;padding:9px 12px;border:1.5px solid var(--border,#e5e7eb);border-radius:var(--radius-sm,8px);font:inherit;font-size:13px;color:var(--text,#111827);background:var(--surface,#fff);outline:none}
-.ak-f input:focus,.ak-f select:focus{border-color:var(--accent,#173dff)}
-.ak-f small{display:block;font-size:11.5px;color:var(--text-3,#6b7280);margin-top:5px;line-height:1.4}
+.ak-editing{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:9px 12px;border-radius:8px;background:var(--accent-soft,#eef2ff);color:var(--accent,#173dff);font-size:12.5px;font-weight:600}
+.ak-editing[hidden]{display:none}.ak-editing button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.ak-f{margin-bottom:15px}
+.ak-f label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2,#374151);margin-bottom:6px}
+.ak-f input,.ak-f select{width:100%;padding:10px 12px;min-height:40px;border:1px solid var(--border,#d1d5db);border-radius:8px;font:inherit;font-size:13px;color:var(--text,#111827);background:var(--surface,#fff);outline:none}
+.ak-f input:focus,.ak-f select:focus{border-color:var(--accent,#173dff);box-shadow:0 0 0 3px rgba(23,61,255,.12)}
+.ak-f small{display:block;font-size:12px;color:var(--text-3,#6b7280);margin-top:5px;line-height:1.45}
 .ak-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ak-secret{position:relative}
-.ak-secret input{padding-right:42px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.ak-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3,#6b7280);cursor:pointer}
+.ak-secret input{padding-right:46px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ak-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:34px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3,#6b7280);cursor:pointer}
 .ak-eye:hover{color:var(--accent,#173dff);background:var(--bg,#f3f4f6)}
 .ak-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
 .ak-eye.on svg{color:var(--accent,#173dff)}
-.ak-submit{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px 18px;background:var(--accent,#173dff);color:#fff;border:0;border-radius:var(--radius-sm,8px);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ak-submit{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:42px;padding:10px 18px;background:var(--accent,#173dff);color:#fff;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ak-submit:hover{filter:brightness(.95)}
 .ak-submit svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
 .ak-submit[disabled]{opacity:.6;cursor:progress}
 /* modèles par service */
-.ak-ai td code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px;color:var(--text,#111827)}
-.ak-ai td small{display:block;color:var(--text-3,#6b7280);font-size:11.5px;margin-top:4px;line-height:1.45}
+.ak-ai td code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px;color:var(--text,#111827);overflow-wrap:anywhere}
+.ak-ai td small{display:block;color:var(--text-3,#6b7280);font-size:12px;margin-top:4px;line-height:1.45}
 .ak-ai .ak-need{color:var(--text-2,#4b5563);font-size:12.5px}
-.ak-ai .ak-md{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.ak-ai .ak-md input{flex:1 1 200px;min-width:0;padding:6px 9px;border:1.5px solid var(--border,#e5e7eb);border-radius:var(--radius-sm,8px);font:inherit;font-size:12.5px}
-@media (max-width:900px){.ak-grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){
-    .ak-row{grid-template-columns:1fr}
-    .ak-table th,.ak-table td{padding:9px 10px}
-    .ak-btn span{display:none}
-    .ak-ai .ak-need{display:none}
-    .ak-head{flex-wrap:wrap}
+.ak-ai .ak-md{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ak-ai .ak-md input{flex:1 1 220px;min-width:0;padding:7px 10px;min-height:34px;border:1px solid var(--border,#d1d5db);border-radius:8px;font:inherit;font-size:12.5px;background:var(--surface,#fff);color:var(--text,#111827)}
+
+/* ═══ Tablette ═══ */
+@media (max-width:1100px){.api-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ═══ Téléphone : chaque clé devient une carte, les boutons restent alignés sur UNE ligne et pleine largeur ═══ */
+@media (max-width:760px){
+  .api-head{margin-bottom:14px}.api-head h1{font-size:1.1rem}
+  .api-kpis{gap:10px}.api-kpi{padding:11px 12px}.api-kpi b{font-size:1.15rem}
+  .api-tabs{margin:0 -4px 14px;padding:0 4px}.api-tab{padding:11px 13px;font-size:13px}
+  .ak-head{padding:13px 14px}
+  .ak-head-act{margin-left:0;flex:1 1 100%}.ak-head-act .ak-btn{flex:1 1 0}
+  .ak-note{padding:10px 14px}.ak-body{padding:14px}
+  .ak-table-wrap{overflow:visible}
+  .ak-table,.ak-table tbody,.ak-table tr,.ak-table td{display:block;width:100%}
+  .ak-table thead{display:none}
+  .ak-table tr{padding:14px;border-bottom:1px solid var(--border,#e5e7eb)}
+  .ak-table tbody tr:last-child{border-bottom:0}
+  .ak-table td{padding:5px 0;border:0}
+  .ak-table tr.is-limit td:first-child{box-shadow:none}
+  .ak-table tr.is-limit{box-shadow:inset 3px 0 0 var(--bad);background:var(--bad-bg)}
+  .ak-table tr.is-limit td,.ak-table tbody tr:hover td{background:transparent}
+  .ak-table td[data-label]::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:600;color:var(--text-3,#6b7280);margin:0 0 4px}
+  .ak-table td.ak-first::before,.ak-table td.ak-acts::before{display:none}
+  .ak-table td.ak-acts{padding-top:10px}
+  .ak-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+  .ak-actions .ak-btn{width:100%;padding:8px 6px;min-height:40px}
+  .ak-use{min-width:0}
+  .ak-row{grid-template-columns:1fr}
+  .ak-ai .ak-need{display:none}
+  .ak-ai .ak-md .ak-btn{flex:1 1 100%}
+  .api-payframe{min-height:520px;border-radius:8px}
+}
+@media (max-width:420px){
+  .api-kpis{grid-template-columns:minmax(0,1fr)}
+  .ak-actions .ak-btn svg{display:none}
+  .api-alert{flex-wrap:wrap}.api-alert a{margin-left:29px}
+}
+@media (max-width:760px){
+  .ak-court{display:none}.ak-masque{display:block;overflow-wrap:anywhere}
+  [data-list="openrouter"] .ak-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  [data-list="openrouter"] .ak-table tbody td{grid-column:1/-1;width:auto;min-width:0}
+  [data-list="openrouter"] .ak-table tbody td[data-label="Mode"]{grid-column:1}
+  [data-list="openrouter"] .ak-table tbody td[data-label="État"]{grid-column:2}
+  [data-list="openrouter"] .ak-sel{width:100%;height:36px;min-height:36px}
+  [data-list="openrouter"] .ak-state-wrap{min-height:36px;gap:8px;flex-wrap:nowrap}
 }
 </style>
 </head>
@@ -190,37 +300,44 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
 <?php adminSidebar($activePage, $navItems ?? [], $adminInitials, $adminAvatar, $adminName, $adminEmail, $adminId, $totalNotifs); ?>
 <div class="main">
 <?php adminTopbar('API', 'Administration &rsaquo; API', $totalNotifs, $adminInitials, $adminAvatar, $adminName); ?>
-<div class="content">
-    <div class="api-tabs" role="tablist">
-        <button type="button" class="api-tab on" role="tab" data-tab="openrouter">OpenRouter (IA)</button>
+<div class="content api-page">
+
+    <div class="api-kpis" id="apiKpis" aria-live="polite"></div>
+    <div class="api-alerts" id="apiAlerts" role="alert"></div>
+
+    <nav class="api-tabs" role="tablist" aria-label="Services">
+        <button type="button" class="api-tab" role="tab" data-tab="openrouter">OpenRouter (IA)</button>
         <button type="button" class="api-tab" role="tab" data-tab="serpapi">SerpApi (offres d'emploi)</button>
         <button type="button" class="api-tab" role="tab" data-tab="payments">Moyens de paiement</button>
-    </div>
+    </nav>
 
     <?php foreach ($help as $p => $h): ?>
-    <section class="api-pane" data-pane="<?= $p ?>"<?= $p === 'openrouter' ? '' : ' hidden' ?>>
+    <section class="api-pane" data-pane="<?= $p ?>" role="tabpanel">
         <div class="ak-grid">
             <div class="ak-card">
                 <div class="ak-head">
                     <div class="ak-ico"><svg viewBox="0 0 24 24"><?= $icons[$h['icon']] ?></svg></div>
-                    <div><div class="ak-title"><?= $e($h['title']) ?></div><div class="ak-sub" data-count="<?= $p ?>"></div></div>
-                    <a class="ak-link" href="<?= $e($h['link']) ?>" target="_blank" rel="noopener noreferrer">Obtenir une clé</a>
+                    <div class="ak-ttl"><div class="ak-title"><?= $e($h['title']) ?></div><div class="ak-sub" data-count="<?= $p ?>"></div></div>
+                    <div class="ak-head-act">
+                        <?php if ($p === 'serpapi'): ?><button type="button" class="ak-btn" data-testall="<?= $p ?>"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 11-2.1-9.4L23 10"/></svg><span>Actualiser les soldes</span></button><?php endif; ?>
+                        <a class="ak-btn" href="<?= $e($h['link']) ?>" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Obtenir une clé</span></a>
+                    </div>
                 </div>
                 <p class="ak-note"><?= $e($h['text']) ?></p>
                 <div class="ak-table-wrap" data-list="<?= $p ?>"></div>
             </div>
 
-            <div class="ak-card">
+            <div class="ak-card" id="ak-form-card-<?= $p ?>">
                 <div class="ak-head">
                     <div class="ak-ico green"><svg viewBox="0 0 24 24"><?= $icons['plus'] ?></svg></div>
-                    <div><div class="ak-title">Ajouter une clé</div><div class="ak-sub">Chiffrée dès l'enregistrement</div></div>
+                    <div class="ak-ttl"><div class="ak-title">Ajouter une clé</div><div class="ak-sub">Chiffrée dès l'enregistrement</div></div>
                 </div>
                 <form class="ak-body api-add" data-provider="<?= $p ?>" autocomplete="off">
                     <div class="ak-editing" hidden><span>Modification de la clé</span><button type="button" data-cancel>Annuler</button></div>
                     <div class="ak-f"><label for="ak-label-<?= $p ?>">Nom</label><input id="ak-label-<?= $p ?>" name="label" maxlength="80" placeholder="ex. Compte principal"></div>
                     <div class="ak-f"><label for="ak-key-<?= $p ?>">Clé *</label>
                         <div class="ak-secret"><input id="ak-key-<?= $p ?>" name="key" type="password" required minlength="16" maxlength="300" placeholder="<?= $e($h['ph']) ?>" data-ph="<?= $e($h['ph']) ?>" spellcheck="false" autocomplete="new-password"><?= $eye ?></div>
-                        <small>Chiffrée en base ; la liste n'en montre que les 4 derniers caractères. Elle n'est jamais réaffichée : pour la modifier, saisissez la nouvelle clé (champ vide = clé inchangée).</small></div>
+                        <small>Chiffrée en base ; la liste n'en montre que le début et la fin. Elle n'est jamais réaffichée : pour la modifier, saisissez la nouvelle clé (champ vide = clé inchangée).</small></div>
                     <?php if ($p === 'openrouter'): ?>
                     <div class="ak-f"><label for="ak-mode">Mode</label><select id="ak-mode" name="mode">
                         <option value="free">Gratuit</option>
@@ -229,8 +346,8 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
                     <?php endif; ?>
                     <?php if ($p === 'serpapi'): ?>
                     <div class="ak-row">
-                        <div class="ak-f"><label for="ak-quota">Recherches / mois</label><input id="ak-quota" name="quota" type="number" min="1" placeholder="250"></div>
-                        <div class="ak-f"><label for="ak-cap">Plafond / jour</label><input id="ak-cap" name="cap" type="number" min="1" placeholder="Facultatif"></div>
+                        <div class="ak-f"><label for="ak-quota">Recherches / mois *</label><input id="ak-quota" name="quota" type="number" inputmode="numeric" min="1" required placeholder="250"></div>
+                        <div class="ak-f"><label for="ak-cap">Plafond / jour *</label><input id="ak-cap" name="cap" type="number" inputmode="numeric" min="1" required placeholder="ex. 150"></div>
                     </div>
                     <?php endif; ?>
                     <button type="submit" class="ak-submit"><svg viewBox="0 0 24 24"><?= $icons['plus'] ?></svg>Enregistrer la clé</button>
@@ -239,11 +356,42 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
             </div>
         </div>
 
+        <?php if ($p === 'serpapi'):
+            $capApi = \App\Services\Billing\QuotaRecherche::capacite();
+            $plans = \Illuminate\Support\Facades\DB::table('abonnements')->orderBy('prix')->get();
+            $conso = \Illuminate\Support\Facades\DB::table('usage_utilisateur_jour as j')->join('users as u', 'u.id', '=', 'j.user_id')
+                ->where('j.jour', date('Y-m-d'))->where('j.serp', '>', 0)->orderByDesc('j.serp')->limit(20)->get(['u.id', 'u.fullname', 'u.email']); ?>
+        <div class="ak-card" style="margin-bottom:18px">
+            <div class="ak-head"><div class="ak-ico"><svg viewBox="0 0 24 24"><?= $icons['layers'] ?></svg></div>
+                <div class="ak-ttl"><div class="ak-title">Appels par compte, selon l’abonnement</div><div class="ak-sub">Limite de l’API : <?= $capApi['jour'] ?? '?' ?> par jour · <?= $capApi['mois'] ?? '?' ?> par mois</div></div>
+                <div class="ak-head-act"><a class="ak-btn" href="<?= BASE_PATH ?>/admin/subscriptions"><span>Régler les abonnements</span></a></div></div>
+            <?php if ($capApi['cles_sans_limite'] > 0): ?><p class="ak-note" style="color:var(--bad)"><?= (int) $capApi['cles_sans_limite'] ?> clé(s) active(s) sans limite complète : cliquez « Modifier » et indiquez les recherches par mois et le plafond par jour.</p><?php endif; ?>
+            <p class="ak-note">La limite de l’API est partagée par tous les comptes. Chaque compte est en plus arrêté à la limite de son abonnement.</p>
+            <div class="ak-table-wrap"><table class="ak-table"><thead><tr><th>Abonnement</th><th>Par jour</th><th>Par mois</th></tr></thead><tbody>
+                <?php foreach ($plans as $pl):
+                    $direct = ! isset($pl->offres_temps_reel) || $pl->offres_temps_reel;
+                    $j = isset($pl->appels_jour) ? (int) $pl->appels_jour : null;
+                    $m = isset($pl->appels_mois) ? (int) $pl->appels_mois : null;
+                    $lim = $direct ? \App\Services\Billing\QuotaRecherche::limitesDe($j, $m) : ['jour' => 0, 'mois' => 0];
+                    $note = ! $direct ? '' : ($j === null || $m === null ? ' (à régler)' : ($j > $lim['jour'] || $m > $lim['mois'] ? ' (ramené à la limite API)' : '')); ?>
+                <tr><td data-label="Abonnement"><span class="ak-name"><?= $e($pl->nom) ?></span><?= $e($note) ?></td><td data-label="Par jour"><?= (int) $lim['jour'] ?></td><td data-label="Par mois"><?= (int) $lim['mois'] ?></td></tr>
+                <?php endforeach; ?>
+            </tbody></table></div>
+            <?php if ($conso->isNotEmpty()): ?>
+            <div class="ak-table-wrap"><table class="ak-table"><thead><tr><th>Comptes actifs aujourd’hui</th><th>Aujourd’hui</th><th>Ce mois</th></tr></thead><tbody>
+                <?php foreach ($conso as $c): $cu = \App\Models\User::find($c->id); $l = \App\Services\Billing\QuotaRecherche::limites($cu); $u = \App\Services\Billing\QuotaRecherche::utilise((int) $c->id); ?>
+                <tr><td data-label="Compte"><span class="ak-name"><?= $e($c->fullname) ?></span><span class="ak-hint"><?= $e($c->email) ?></span></td><td data-label="Aujourd’hui"><?= (int) $u['jour'] ?> / <?= (int) $l['jour'] ?></td><td data-label="Ce mois"><?= (int) $u['mois'] ?> / <?= (int) $l['mois'] ?></td></tr>
+                <?php endforeach; ?>
+            </tbody></table></div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
         <?php if ($p === 'openrouter'): ?>
         <div class="ak-card ak-ai" id="apiAi">
             <div class="ak-head">
                 <div class="ak-ico"><svg viewBox="0 0 24 24"><?= $icons['layers'] ?></svg></div>
-                <div><div class="ak-title">Modèle utilisé par chaque service</div><div class="ak-sub" id="apiAiMode"></div></div>
+                <div class="ak-ttl"><div class="ak-title">Modèle utilisé par chaque service</div><div class="ak-sub" id="apiAiMode"></div></div>
             </div>
             <p class="ak-note">Le mode se règle sur la clé active. En mode Optimisé, le site retient pour chaque service le modèle le moins cher parmi ceux qui font bien ce travail
                (prix lus sur OpenRouter) ; si ce modèle ne répond pas, il essaie le suivant, puis le modèle gratuit. Pour imposer un modèle, écrivez-le au format fournisseur/modèle ; laissez vide pour le choix automatique.</p>
@@ -253,9 +401,10 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
     </section>
     <?php endforeach; ?>
 
-    <section class="api-pane" data-pane="payments" hidden>
+    <section class="api-pane" data-pane="payments" role="tabpanel">
         <!-- Même formulaire que la page « Moyens de paiement » (ajout, modification, mode live / sandbox, activation, suppression), affiché ici sans menu -->
-        <iframe class="api-payframe" id="apiPayFrame" title="Moyens de paiement" data-src="<?= BASE_PATH ?>/admin/payment-methods?embed=1" loading="lazy"></iframe>
+        <div class="api-payload" id="apiPayLoad">Chargement des moyens de paiement…</div>
+        <iframe class="api-payframe" id="apiPayFrame" title="Moyens de paiement" data-src="<?= BASE_PATH ?>/admin/payment-methods?embed=1" hidden></iframe>
     </section>
 </div>
 </div>
@@ -263,18 +412,67 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
 (function () {
   var KEYS = <?= json_encode($keys, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   var ENV = <?= json_encode($envHints, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var ENVM = <?= json_encode(array_map(fn ($p) => ApiKeyStore::mask(ApiKeyStore::envKey($p), (string) ($envHints[$p] ?? '')), array_combine(array_keys(ApiKeyStore::PROVIDERS), array_keys(ApiKeyStore::PROVIDERS))), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   var AI = <?= json_encode($aiData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var GLOBAL = <?= json_encode($serpGlobal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+  var TABS = ['openrouter', 'serpapi', 'payments'];
+<?php $payRows = \Illuminate\Support\Facades\DB::table('moyens_paiements')->pluck('active'); ?>
+var PAY = { active: <?= $payRows->filter()->count() ?>, total: <?= $payRows->count() ?> };
+// le cadre « Moyens de paiement » annonce chaque ajout, activation ou suppression
+window.addEventListener('message', function (e) {
+  if (e.origin !== location.origin || !e.data || !e.data.phPay) { return; }
+  PAY = e.data.phPay; summary();
+});
   var SVG = {
     test: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
     del: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>',
     save: '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>',
-    edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>'
+    edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+    warn: '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
   };
+  var STATE = { ok: 'Opérationnelle', warn: 'Proche de la limite', limit: 'Limite atteinte', off: 'Désactivée' };
   function toast(m, ok) { if (typeof showToast === 'function' && m) { showToast(m, ok ? 'success' : 'error'); } }
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+  function pct(a, b) { return b > 0 ? Math.min(100, Math.round(a * 100 / b)) : 0; }
+  function level(p) { return p >= 100 ? 'limit' : (p >= 80 ? 'warn' : ''); }
   function post(body) {
     return fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { success: false, message: 'Réponse invalide.' }; }); });
+  }
+
+  /* ───────── Onglets : mémorisés (adresse + stockage local), sans clignotement ───────── */
+  function currentTab() { var t = document.documentElement.getAttribute('data-tab'); return TABS.indexOf(t) > -1 ? t : 'openrouter'; }
+  function setTab(t, fromHash) {
+    if (TABS.indexOf(t) < 0) { t = 'openrouter'; }
+    document.documentElement.setAttribute('data-tab', t);
+    document.querySelectorAll('.api-tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === t;
+      b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      if (on && b.scrollIntoView) { try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+    });
+    try { localStorage.setItem('ph_api_tab', t); } catch (e) {}
+    if (!fromHash) { try { history.replaceState(null, '', location.pathname + location.search + '#' + t); } catch (e) {} }
+    if (t === 'payments') { loadPay(); }
+  }
+  document.querySelectorAll('.api-tab').forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); }); });
+  window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if (TABS.indexOf(h) > -1) { setTab(h, true); } });
+  document.querySelector('.api-tabs').addEventListener('keydown', function (e) {   // flèches gauche / droite entre onglets
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') { return; }
+    var i = TABS.indexOf(currentTab()) + (e.key === 'ArrowRight' ? 1 : -1);
+    setTab(TABS[(i + TABS.length) % TABS.length]); var b = document.querySelector('.api-tab[data-tab="' + currentTab() + '"]'); if (b) { b.focus(); }
+  });
+
+  /* Moyens de paiement : chargé seulement quand l'onglet est ouvert ; hauteur suivant le contenu */
+  function loadPay() {
+    var fr = document.getElementById('apiPayFrame'), ld = document.getElementById('apiPayLoad');
+    if (!fr || fr.getAttribute('src')) { return; }
+    fr.addEventListener('load', function () {
+      if (ld) { ld.hidden = true; } fr.hidden = false;
+      var fit = function () { try { fr.style.height = Math.max(window.innerWidth < 760 ? 520 : 640, fr.contentDocument.documentElement.scrollHeight) + 'px'; } catch (e) {} };
+      fit(); try { new ResizeObserver(fit).observe(fr.contentDocument.body); } catch (e) { setInterval(fit, 1000); }
+    });
+    fr.setAttribute('src', fr.getAttribute('data-src'));
   }
 
   /* Œil : afficher / masquer la clé saisie */
@@ -288,42 +486,94 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
     i.focus();
   });
 
+  /* ───────── Consommation ───────── */
+  function meter(label, used, max) {
+    var p = pct(used, max), c = level(p);
+    return '<div class="ak-use"><div class="ak-use-row"><span>' + label + '</span><b class="' + c + '">' + fmt(used) + ' / ' + fmt(max) + '</b></div><div class="ak-bar ' + c + '"><i style="width:' + p + '%"></i></div></div>';
+  }
+  function plain(label, val, c) { return '<div class="ak-use"><div class="ak-use-row"><span>' + label + '</span><b class="' + (c || '') + '">' + val + '</b></div></div>'; }
+  function usageCell(k) {
+    var h = k.monthly_quota ? meter('Ce mois', k.used_month, k.monthly_quota) : plain('Ce mois', fmt(k.used_month) + ' appel' + (k.used_month > 1 ? 's' : ''));
+    h += k.daily_cap ? meter('Aujourd\u2019hui', k.used_today, k.daily_cap) : plain('Aujourd\u2019hui', fmt(k.used_today) + ' appel' + (k.used_today > 1 ? 's' : ''));
+    if (k.left !== null && k.left !== undefined) { h += plain('Solde du service', fmt(k.left) + ' restante' + (k.left > 1 ? 's' : ''), k.left <= 0 ? 'limit' : (k.left <= 20 ? 'warn' : '')); }
+    return h;
+  }
+
   function render(p) {
     var box = document.querySelector('[data-list="' + p + '"]'), list = KEYS[p] || [];
     var count = document.querySelector('[data-count="' + p + '"]');
-    var on = list.filter(function (k) { return k.active; }).length;
-    if (count) { count.textContent = list.length ? list.length + ' clé' + (list.length > 1 ? 's' : '') + ' · ' + on + ' active' + (on > 1 ? 's' : '') : 'Aucune clé enregistrée'; }
-    var col3 = p === 'openrouter' ? 'Mode' : 'Quota';
+    var on = list.filter(function (k) { return k.active; }).length, lim = list.filter(function (k) { return k.state === 'limit'; }).length;
+    if (count) { count.textContent = list.length ? list.length + ' clé' + (list.length > 1 ? 's' : '') + ' · ' + on + ' active' + (on > 1 ? 's' : '') + (lim ? ' · ' + lim + ' en limite' : '') : 'Aucune clé enregistrée'; }
+    var col2 = p === 'openrouter' ? 'Mode' : 'Utilisation';
     var rows = '';
     if (ENV[p]) {
-      rows += '<tr data-id="0"><td><span class="ak-name">Fichier .env</span><span class="ak-hint">…' + esc(ENV[p]) + '</span></td>'
-        + '<td><span class="ak-badge env">' + (on ? 'Non utilisée' : 'Utilisée') + '</span></td><td></td>'
-        + '<td><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button></div><p class="ak-msg"></p></td></tr>';
+      rows += '<tr data-id="0"><td class="ak-first"><span class="ak-name">Fichier .env</span><span class="ak-hint ak-court">…' + esc(ENV[p]) + '</span><span class="ak-hint ak-masque">' + esc(ENVM[p]) + '</span></td>'
+        + '<td data-label="' + col2 + '"><span class="ak-hint" style="margin:0">Réglages du fichier .env</span></td>'
+        + '<td data-label="État"><div class="ak-state-wrap"><span class="ak-state env"><i></i>' + (on ? 'Non utilisée' : 'Utilisée') + '</span></div></td>'
+        + '<td class="ak-acts"><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button></div><p class="ak-msg"></p></td></tr>';
     }
     rows += list.map(function (k) {
-      var c3 = p === 'openrouter'
+      var c2 = p === 'openrouter'
         ? '<select class="ak-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>'
-        : '<span class="ak-badge">' + (k.monthly_quota ? k.monthly_quota + ' / mois' : 'Non défini') + (k.daily_cap ? ' · ' + k.daily_cap + ' / jour' : '') + '</span>';
-      return '<tr data-id="' + k.id + '"><td><span class="ak-name">' + esc(k.label) + '</span><span class="ak-hint">…' + esc(k.hint) + '</span></td>'
-        + '<td>' + c3 + '</td>'
-        + '<td><label class="ak-toggle" title="' + (k.active ? 'Active' : 'Désactivée') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label></td>'
-        + '<td><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button>'
-        + '<button type="button" class="ak-btn edit" data-act="edit" title="Modifier" aria-label="Modifier">' + SVG.edit + '<span>Modifier</span></button>'
-        + '<button type="button" class="ak-btn danger" data-act="delete" title="Supprimer" aria-label="Supprimer">' + SVG.del + '</button></div><p class="ak-msg"></p></td></tr>';
+        : usageCell(k);
+      var st = k.state || (k.active ? 'ok' : 'off');
+      return '<tr data-id="' + k.id + '"' + (st === 'limit' ? ' class="is-limit"' : '') + '><td class="ak-first"><span class="ak-name">' + esc(k.label) + '</span><span class="ak-hint ak-court">…' + esc(k.hint) + '</span><span class="ak-hint ak-masque">' + esc(k.masked || ('••••••••' + k.hint)) + '</span></td>'
+        + '<td data-label="' + col2 + '">' + c2 + '</td>'
+        + '<td data-label="État"><div class="ak-state-wrap"><label class="ak-toggle" title="' + (k.active ? 'Active : cliquer pour désactiver' : 'Désactivée : cliquer pour activer') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label>'
+        + '<span class="ak-state ' + st + '"><i></i>' + STATE[st] + '</span></div>'
+        + (k.reason && st !== 'ok' && st !== 'off' ? '<span class="ak-reason ' + (st === 'warn' ? 'warn' : '') + '">' + esc(k.reason) + '</span>' : '') + '</td>'
+        + '<td class="ak-acts"><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button>'
+        + '<button type="button" class="ak-btn edit" data-act="edit">' + SVG.edit + '<span>Modifier</span></button>'
+        + '<button type="button" class="ak-btn danger" data-act="delete">' + SVG.del + '<span>Supprimer</span></button></div><p class="ak-msg"></p></td></tr>';
     }).join('');
     box.innerHTML = rows
-      ? '<table class="ak-table"><thead><tr><th>Nom</th><th>' + col3 + '</th><th>Active</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      ? '<table class="ak-table"><thead><tr><th>Clé</th><th>' + col2 + '</th><th>État</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table>'
       : '<div class="ak-empty">Aucune clé enregistrée. Ajoutez-en une avec le formulaire.</div>';
+    summary();
   }
+
+  /* ───────── Tableau de bord, alertes rouges et pastilles des onglets ───────── */
+  function summary() {
+    var sk = KEYS.serpapi || [], ok = KEYS.openrouter || [];
+    var act = sk.concat(ok).filter(function (k) { return k.active; }).length + PAY.active, tot = sk.length + ok.length + PAY.total;
+    var limited = sk.filter(function (k) { return k.active && k.state === 'limit'; });
+    var usableDb = sk.filter(function (k) { return k.active && k.state !== 'limit'; }).length;
+    var serpUsable = usableDb > 0 || !!ENV.serpapi;
+    var gp = pct(GLOBAL.used, GLOBAL.max), gOut = GLOBAL.max > 0 && GLOBAL.used >= GLOBAL.max;
+    var alerts = [];
+    if (!serpUsable) {
+      alerts.push({ c: 'bad', t: 'Recherche d\u2019offres suspendue', m: sk.length ? 'Toutes les clés SerpApi ont atteint leur limite (plafond du jour, quota du mois ou solde épuisé) : plus aucune recherche n\u2019est possible. Ajoutez une clé, augmentez un quota ou attendez la remise à zéro.' : 'Aucune clé SerpApi n\u2019est enregistrée : le détecteur d\u2019offres ne peut pas chercher.', tab: 'serpapi' });
+    } else if (limited.length) {
+      alerts.push({ c: 'warn', t: limited.length + ' clé' + (limited.length > 1 ? 's' : '') + ' SerpApi en limite', m: 'La clé suivante prend le relais. Pensez à recharger ou à ajouter une clé avant la prochaine coupure.', tab: 'serpapi' });
+    }
+    if (gOut) { alerts.push({ c: 'bad', t: 'Budget du jour épuisé', m: 'Le budget global de recherches du jour est atteint (' + fmt(GLOBAL.used) + ' / ' + fmt(GLOBAL.max) + ') : les recherches reprennent demain.', tab: 'serpapi' }); }
+    document.getElementById('apiAlerts').innerHTML = alerts.map(function (a) {
+      return '<div class="api-alert ' + (a.c === 'warn' ? 'warn' : '') + '">' + SVG.warn + '<div><b>' + esc(a.t) + '</b>' + esc(a.m) + '</div><button type="button" data-goto="' + a.tab + '">Voir</button></div>';
+    }).join('');
+    var serpCls = (!serpUsable || gOut) ? 'bad' : (limited.length || gp >= 80 ? 'warn' : (sk.length || ENV.serpapi ? 'ok' : ''));
+    var orCls = (ok.some(function (k) { return k.active; }) || ENV.openrouter) ? 'ok' : 'bad';
+    setDot('serpapi', serpCls); setDot('openrouter', orCls); setDot('payments', PAY.active ? 'ok' : (PAY.total ? 'bad' : ''));
+    var kpi = function (c, label, big, sub, extra) { return '<div class="api-kpi ' + c + '"><small>' + label + '</small><b>' + big + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (extra || '') + '</div>'; };
+    document.getElementById('apiKpis').innerHTML =
+      kpi(act ? 'ok' : 'warn', 'Clés actives', act + (tot ? ' / ' + tot : ''), 'OpenRouter, SerpApi et paiement')
+      + (GLOBAL.max > 0 ? kpi(gOut ? 'bad' : (gp >= 80 ? 'warn' : 'ok'), 'Recherches du jour', fmt(GLOBAL.used) + ' / ' + fmt(GLOBAL.max), gOut ? 'Budget épuisé, reprise demain' : gp + ' % du budget global', '<div class="ak-bar ' + level(gp) + '"><i style="width:' + gp + '%"></i></div>')
+                        : kpi('', 'Recherches du jour', fmt(GLOBAL.used), 'Aucun budget global défini'))
+      + kpi(limited.length || !serpUsable ? 'bad' : 'ok', 'Clés SerpApi en limite', limited.length ? String(limited.length) : 'Aucune', serpUsable ? 'Recherche d\u2019offres opérationnelle' : 'Recherche d\u2019offres suspendue')
+      + kpi('', 'Intelligence artificielle', AI.mode === 'optimized' ? 'Optimisé' : 'Gratuit', AI.mode === 'optimized' ? 'Modèle adapté à chaque service' : 'Modèle gratuit pour tout');
+  }
+  function setDot(t, c) { var d = document.querySelector('[data-dot="' + t + '"]'); if (d) { d.className = 'api-dot' + (c ? ' ' + c : ''); } }
+  document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) { setTab(g.getAttribute('data-goto')); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+
   Object.keys(KEYS).forEach(render);
 
+  /* ───────── Modèles par service (OpenRouter) ───────── */
   function renderAi() {
     var rows = document.getElementById('apiAiRows'); if (!rows) { return; }
     var opt = AI.mode === 'optimized';
     document.getElementById('apiAiMode').textContent = opt ? 'Mode Optimisé : un modèle adapté à chaque service' : 'Mode Gratuit : le même modèle gratuit pour tout';
     rows.innerHTML = AI.services.map(function (s) {
       var c = s.candidates.map(function (x) { return esc(x.id) + (x.per1000 != null ? ' (' + x.per1000 + ' $ / 1 000 appels)' : ''); }).join(' · ');
-      return '<tr data-svc="' + esc(s.key) + '"><td><span class="ak-name">' + esc(s.label) + '</span></td><td class="ak-need">' + esc(s.need) + '</td><td>'
+      return '<tr data-svc="' + esc(s.key) + '"><td class="ak-first"><span class="ak-name">' + esc(s.label) + '</span></td><td class="ak-need" data-label="Ce qu\u2019il fait">' + esc(s.need) + '</td><td data-label="Modèle utilisé">'
         + (opt ? '<code>' + esc(s.model) + '</code><small>Du moins cher au plus cher : ' + c + '</small>'
                + '<div class="ak-md"><input list="apiAiList_' + esc(s.key) + '" value="' + esc(s.forced) + '" placeholder="Choix automatique" aria-label="Modèle imposé">'
                + '<datalist id="apiAiList_' + esc(s.key) + '">' + s.candidates.map(function (x) { return '<option value="' + esc(x.id) + '">'; }).join('') + '</datalist>'
@@ -331,6 +581,7 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
                : '<code>' + esc(AI.free) + '</code>')
         + '</td></tr>';
     }).join('');
+    summary();
   }
   renderAi();
   function takeAi(r) { if (r && r.ai) { AI.mode = r.ai.mode; AI.services = r.ai.services; renderAi(); } }
@@ -343,26 +594,26 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
       btn.disabled = true;
       post({ action: 'model', provider: 'openrouter', service: tr.getAttribute('data-svc'), model: inp.value.trim() }).then(function (r) {
         if (r.ai) { takeAi(r); toast(inp.value.trim() ? 'Modèle enregistré : ' + inp.value.trim() : 'Choix automatique rétabli', true); return; }
-        toast(r.message || 'Échec de l\'enregistrement.', false);
+        toast(r.message || 'Échec de l\u2019enregistrement.', false);
         msg.className = 'ak-msg err'; msg.textContent = r.message || '';
       }).then(function () { btn.disabled = false; });
     });
   }
 
-  document.querySelectorAll('.api-tab').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var t = b.getAttribute('data-tab');
-      document.querySelectorAll('.api-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-      document.querySelectorAll('.api-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
-      var fr = document.getElementById('apiPayFrame');
-      if (t === 'payments' && fr && !fr.getAttribute('src')) {
-        fr.addEventListener('load', function () {   // hauteur suivant le contenu (même site) : pas de seconde barre de défilement
-          var fit = function () { try { fr.style.height = Math.max(640, fr.contentDocument.documentElement.scrollHeight) + 'px'; } catch (e) {} };
-          fit(); try { new ResizeObserver(fit).observe(fr.contentDocument.body); } catch (e) { setInterval(fit, 1000); }
-        });
-        fr.setAttribute('src', fr.getAttribute('data-src'));
-      }
-    });
+  /* « Actualiser les soldes » : teste chaque clé SerpApi l'une après l'autre (aucune recherche consommée) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-testall]'); if (!b) { return; }
+    var p = b.getAttribute('data-testall'), ids = (KEYS[p] || []).map(function (k) { return k.id; });
+    if (!ids.length) { toast('Aucune clé à vérifier.', false); return; }
+    b.disabled = true; var done = 0, bad = 0;
+    (function next() {
+      if (!ids.length) { b.disabled = false; toast(bad ? bad + ' clé(s) refusée(s) sur ' + done : 'Soldes actualisés (' + done + ' clé' + (done > 1 ? 's' : '') + ')', !bad); return; }
+      post({ action: 'test', id: ids.shift(), provider: p }).then(function (r) {
+        done++; if (!r.success) { bad++; }
+        if (r.keys) { KEYS[p] = r.keys; render(p); }
+        next();
+      });
+    })();
   });
 
   document.querySelectorAll('[data-list]').forEach(function (box) {
@@ -390,15 +641,15 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
       }
       run();
       function run() {
-      btn.disabled = true; if (act === 'test') { r0.msg.className = 'ak-msg'; r0.msg.textContent = 'Vérification…'; }
-      post({ action: act, id: r0.id, provider: p }).then(function (r) {
-        takeAi(r);
-        if (act === 'test') { toast(r.message || (r.success ? 'Clé valide' : 'Échec du test'), !!r.success); }
-        if (r.keys) { KEYS[p] = r.keys; render(p); if (act === 'delete') { toast('Clé supprimée', true); } return; }
-        if (act !== 'test') { toast(r.message || 'Échec.', false); }
-        r0.msg.className = 'ak-msg ' + (r.success ? 'ok' : 'err'); r0.msg.textContent = r.message || '';
-        btn.disabled = false;
-      });
+        btn.disabled = true; if (act === 'test') { r0.msg.className = 'ak-msg'; r0.msg.textContent = 'Vérification…'; }
+        post({ action: act, id: r0.id, provider: p }).then(function (r) {
+          takeAi(r);
+          if (act === 'test') { toast(r.message || (r.success ? 'Clé valide' : 'Échec du test'), !!r.success); }
+          if (r.keys) { KEYS[p] = r.keys; render(p); if (act === 'delete') { toast('Clé supprimée', true); } return; }
+          if (act !== 'test') { toast(r.message || 'Échec.', false); }
+          r0.msg.className = 'ak-msg ' + (r.success ? 'ok' : 'err'); r0.msg.textContent = r.message || '';
+          btn.disabled = false;
+        });
       }
     });
   });
@@ -428,7 +679,7 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
       var t = f.closest('.ak-card').querySelector('.ak-title'); if (t) { t.textContent = 'Modifier la clé'; }
       document.querySelectorAll('tr.is-editing').forEach(function (x) { x.classList.remove('is-editing'); });
       var row = btn.closest('tr'); if (row) { row.classList.add('is-editing'); }
-      f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.label.focus();
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.label.focus({ preventScroll: true });
     });
   }
   document.addEventListener('click', function (e) {
@@ -457,6 +708,8 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)}
       }).then(function () { btn.disabled = false; });
     });
   });
+
+  setTab(currentTab(), true);   // état initial (onglet déjà affiché par le CSS : on ne fait que synchroniser pastilles et chargement)
 })();
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>

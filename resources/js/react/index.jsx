@@ -102,6 +102,7 @@ function Dashboard({ init }) {
   useEffect(() => subscribe(['dashboard'], (data) => { if (data.dashboard) setD(data.dashboard); }), []);
 
   const pf = d.nb_portfolios_total, cv = d.nb_cvs_total, left = d.jours_restants;
+  const lm = d.nb_lettres_total || 0;
   const bar = (v) => (ready ? v : 0) + '%';
   return (
     <>
@@ -134,6 +135,16 @@ function Dashboard({ init }) {
           </div>
           <div className="stat-bar"><div className="stat-bar-fill" style={{ width: bar(cv > 0 ? Math.min(100, cv * 20) : 5) }} /></div>
         </div>
+        <div className="stat-card purple">
+          <div className="stat-card-inner">
+            <div className="stat-icon"><IcoDoc /></div>
+            <div className="stat-content">
+              <div className="stat-value" id="statLettres">{lm}<span className="unit"> {plural(lm, 'lettre')}</span></div>
+              <div className="stat-label">Lettres de motivation</div>
+            </div>
+          </div>
+          <div className="stat-bar"><div className="stat-bar-fill" style={{ width: bar(Math.min(100, lm * 20)) }} /></div>
+        </div>
       </div>
 
       <div className="create-cta-row">
@@ -141,7 +152,7 @@ function Dashboard({ init }) {
           <div className="create-cta-icon"><IcoPlus /></div>
           <div className="create-cta-text"><h4>Créer un portfolio</h4><p>Démarrez un nouveau portfolio professionnel</p></div>
         </a>
-        <a href="/utilisateur/cv" className="create-cta-card purple">
+        <a href="/utilisateur/cv?nouveau=1" className="create-cta-card purple">
           <div className="create-cta-icon"><IcoPlus /></div>
           <div className="create-cta-text"><h4>Créer un CV</h4><p>Démarrez un nouveau CV professionnel</p></div>
         </a>

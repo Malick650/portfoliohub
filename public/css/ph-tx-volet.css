@@ -8,14 +8,13 @@
 .txv-ov.open .txv-dr{transform:none}
 .txv-h{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px 0 20px;background:#1f2430;color:#fff;font-weight:600;font-size:.9rem;flex-shrink:0}
 .txv-h span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.txv-x{width:32px;height:32px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:none;color:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.txv-x{height:32px;padding:0 12px;flex-shrink:0;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:none;color:#fff;font:inherit;font-size:.82rem;line-height:1;cursor:pointer}
 .txv-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .txv-b{flex:1;overflow-y:auto;padding:22px 26px}
 .txv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 18px}
 .txv-montant{margin:0;font-size:1.6rem;font-weight:600;line-height:1.15;color:#1f2430}
 .txv-sous{margin:4px 0 0;font-size:.84rem;color:#6b7280}
 .txv-statut{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid #e5e7eb;color:#374151;background:#f9fafb}
-.txv-statut::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ca3af}
 .txv-statut.ok::before{background:#059669}.txv-statut.ko::before{background:#dc2626}.txv-statut.attente::before{background:#d97706}
 .txv-sub{margin:0 0 8px;font-size:.92rem;font-weight:600;color:#1f2430}
 .txv-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 0 18px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#e5e7eb}
@@ -40,3 +39,13 @@ html[data-theme="dark"] .txv-btn{background:#161a22;border-color:#2a2f3a;color:#
 html[data-theme="dark"] .txv-btn.primaire{background:#1f4fff;border-color:#1f4fff;color:#fff}
 @media (max-width:480px){.txv-facts{grid-template-columns:1fr}.txv-b{padding:18px}}
 @media (prefers-reduced-motion:reduce){.txv-ov,.txv-dr{transition:none}}
+/* Téléphone : le montant reste sur une ligne ; le statut passe dessous s'il manque de place */
+.txv-top{flex-wrap:wrap}
+.txv-montant{white-space:nowrap}
+@media(max-width:480px){.txv-b{padding:18px 16px}}
+/* Téléphone : « Copier la référence » et « Télécharger le reçu » sur la même ligne, à parts égales. */
+@media(max-width:560px){
+  .txv-ov .txv-f{flex-wrap:nowrap!important;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+  .txv-ov .txv-f .txv-btn:not([hidden]){flex:1 1 0;min-width:0;justify-content:center;margin-left:0!important;padding:11px 6px;font-size:.8rem;white-space:nowrap}
+}
+@media(max-width:340px){.txv-ov .txv-f .txv-btn:not([hidden]){font-size:.72rem;padding:11px 3px}}
