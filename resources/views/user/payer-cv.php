@@ -185,6 +185,10 @@ html body .main{padding-top:92px}
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-checkout.js?v=<?= (int) @filemtime(public_path('js/ph-checkout.js')) ?>" defer></script>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-paiement.css?v=<?= (int) @filemtime(public_path('css/ph-paiement.css')) ?>">
+<?php if (! empty($conseil)): /* D-098 : plan conseillé avant de payer à l'unité */ ?>
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-conseil.css?v=<?= (int) @filemtime(public_path('css/ph-conseil.css')) ?>">
+<script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-conseil.js?v=<?= (int) @filemtime(public_path('js/ph-conseil.js')) ?>"></script>
+<?php endif; ?>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-facture.js?v=<?= (int) @filemtime(public_path('js/ph-facture.js')) ?>"></script>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-paiement.js?v=<?= (int) @filemtime(public_path('js/ph-paiement.js')) ?>"></script>
 <style>html body .main > .content{width:100%;padding:0}@media(max-width:640px){html body .main{padding-left:14px;padding-right:14px}}</style>
@@ -360,7 +364,8 @@ const PAY = PHPaiement.creer({
 });
 function closePayModal() { if (document.getElementById('payModal').classList.contains('open')) PAY.masquer(); }
 function handleBgClick(e) { /* un clic à côté n'annule pas le paiement : seule la croix le fait */ }
-function initPayment() { PAY.lancer(); }
+const CONSEIL = <?= json_encode($conseil ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: 'null' ?>;
+function initPayment() { if (CONSEIL && window.PHConseil) { PHConseil(CONSEIL, () => PAY.lancer()); } else { PAY.lancer(); } }
 
 function resetPayBtn() {
   const btn = document.getElementById('btnPay');

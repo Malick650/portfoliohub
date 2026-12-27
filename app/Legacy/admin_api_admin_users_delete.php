@@ -84,6 +84,7 @@ try {
         }
 
         try { $pdo->prepare("DELETE FROM paiement WHERE user_id = ?")->execute([$userId]); } catch (Exception $e) {}
+        try { $pdo->prepare("DELETE FROM conseils_abonnement WHERE user_id = ?")->execute([$userId]); } catch (Exception $e) {}
         try { $pdo->prepare("DELETE FROM paiement_cv WHERE user_id = ?")->execute([$userId]); } catch (Exception $e) {}
         try { $pdo->prepare("DELETE FROM collaborateurs WHERE owner_id = ? OR user_id = ?")->execute([$userId, $userId]); } catch (Exception $e) {}
 

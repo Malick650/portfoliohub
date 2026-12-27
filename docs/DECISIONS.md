@@ -112,6 +112,7 @@
 | D-095 | Centre de commandement, retraits, direct partout, PDF lisibles | Administration, éditeurs | Active |
 | D-096 | Revue complète : limites des plans, reçus, traductions, e-mails, sécurité, offres | Tout le site | Active |
 | D-097 | Référencement et domaine principal | Pages publiques | Active |
+| D-098 | Plan conseillé avant un paiement à l'unité | Paiements, abonnements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -802,6 +803,16 @@
 - **Visibles par les moteurs** : accueil, guides, exemples de CV par métier, inscription, pages légales, portfolios publiés. **Jamais** : espace privé, administration, CV publics (coordonnées personnelles), démonstrations.
 - `/robots.txt`, `/sitemap.xml` et le fichier pour les IA sont calculés par le site (`App\Support\Seo\Referencement`) : ne pas remettre de `public/robots.txt`.
 - Aucun texte trompeur, aucun avis inventé, aucune promesse de place.
+
+### D-098 — Plan conseillé avant un paiement à l'unité
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire, plan validé (« Oui, construis-la »).
+- **Quand** : une personne sans plan payant (ou plan terminé) clique sur « Payer » pour un CV ou un portfolio. Une fenêtre compare le prix à l'unité et le plan, et laisse choisir : prendre le plan, ignorer et payer, ou fermer sans payer. Les lettres ne se paient pas à l'unité : pas de fenêtre.
+- **Plan proposé** (`Billing/ConseilAbonnement`) : le moins cher qui couvre vraiment le document (nombre, modèle, modifications déjà faites). Prix, durée et avantages viennent des plans réglés dans l'administration.
+- **Phrases vraies** : « Payez … de moins » seulement si le plan coûte moins que le document, dans la même devise. Durée et retour aux limites gratuites toujours écrits. Seuls les avantages absents du plan gratuit sont listés.
+- **Pas d'insistance** : après « Ignorer », rien pour ce document pendant 24 heures.
+- **Après l'abonnement** : `/utilisateur/apres-abonnement/{cv|portfolio}/{id}` publie le document si le plan est payé et le comprend, puis ramène à l'éditeur.
+- **Suivi** : table `conseils_abonnement` (une ligne par personne, document et jour), résultats dans Administration › Abonnements. Un abonnement compte s'il est payé dans les 7 jours, pour le plan accepté.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

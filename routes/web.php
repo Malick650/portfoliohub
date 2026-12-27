@@ -263,6 +263,9 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     // D-059 : adresse de retour donnée à Moneroo (fenêtre d'ordinateur ou onglet de téléphone) ; ne décide jamais du statut.
     Route::get('/utilisateur/paiement/fin/{mode}', [User\PaymentPagesController::class, 'fin'])->where('mode', 'fenetre|onglet')->name('paiement.fin');
     Route::get('/utilisateur/paiement/{id}', [User\PaymentPagesController::class, 'subscription'])->whereNumber('id');
+    // D-098 : plan conseillé avant un paiement à l'unité (réponse de la personne, puis retour une fois l'abonnement payé).
+    Route::post('/api/utilisateur/conseil-abonnement', [User\PaymentPagesController::class, 'conseil'])->middleware(['throttle:60,1,oj-conseil', \App\Http\Middleware\LimitRequestSize::class.':4']);
+    Route::get('/utilisateur/apres-abonnement/{type}/{id}', [User\PaymentPagesController::class, 'apresAbonnement'])->where('type', 'cv|portfolio')->whereNumber('id');
     Route::get('/utilisateur/payer/{slug}', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer');
     Route::get('/utilisateur/payer/{slug}/retour', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer.retour');
     Route::get('/utilisateur/payer_cv/{slug}', [User\PaymentPagesController::class, 'cv'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer_cv');

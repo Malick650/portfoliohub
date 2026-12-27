@@ -424,6 +424,11 @@ Calculs dans `App\Services\Commande` : `Chiffres` et `Ventes` (argent réel ou e
 Temps d'affichage et erreurs du navigateur : `POST /api/mesure`, envoyé par `ph_live.js`.
 Retraits : `ReseauxRetrait` (réseaux et numéros), `NumerosRetrait` (table `retrait_numeros`, lignes scellées), `public/js/ph-retrait.js`.
 
+### 13 quinquies. Plan conseillé avant un paiement à l'unité (D-098)
+
+`PaymentPagesController::itemPage` → `Billing/ConseilAbonnement::pour()` (null = rien à proposer) → `CONSEIL` dans `payer.php` et `payer-cv.php` → `public/js/ph-conseil.js`, qui ouvre la fenêtre ou lance le paiement directement.
+Réponses : `POST /api/utilisateur/conseil-abonnement`. Retour après l'abonnement : `GET /utilisateur/apres-abonnement/{type}/{id}`. Bilan : `ConseilAbonnement::bilan()` dans `admin_subscriptions_index.php`.
+
 ### 13 quater. Revue du 27/12/2026 (D-096, D-097)
 
 - **E-mails** : `Services/Courriel` (présentation, texte, désinscription) ← `Relances`, `Diffusion`, classes de `app/Mail`. Contrôle SPF/DKIM/DMARC : `ControleCourriel`.
