@@ -19,6 +19,19 @@
 ```
 
 ---
+## 27/12/2026 — Accueil : section « tous les modèles », icône du site
+
+- **Demande** : au milieu de l'accueil, une section bien visible avec un bouton pour voir tous les modèles ; icône du site absente sur le nouveau domaine.
+- **Changements** :
+  - bande bleue après les démonstrations : éventail de sept modèles qui s'ouvre au défilement, nombre de modèles lu dans la galerie, bouton « Voir tous les modèles » ; chaque carte mène à sa rubrique ;
+  - `/favicon.ico` répondait 404 : il est maintenant servi, tiré du logo de l'administration (un vrai fichier .ico).
+- **Fichiers** : créé `resources/views/accueil/modeles.php` ; modifiés `pub_accueil`, `ApplicationController`, `routes/web.php`, `tests/cv-studio/portfolio_design.php`.
+- **Décisions** : aucune (complète D-105).
+- **Tests lancés** : ensemble PHP d'un seul tenant : 3444 réussis, 0 échoué ; quatre fichiers JavaScript concernés réussis. Section mesurée de 320 à 2560 points : aucun débordement.
+- **Documentation mise à jour** : ce journal, ARCHITECTURE.
+- **Reste à faire / points d'attention** : Google peut mettre plusieurs jours à montrer la nouvelle icône dans ses résultats.
+
+---
 ## 27/12/2026 — Vrais modèles nets, en-tête et pied de page uniques, sections recomposées
 
 - **Demande** : même en-tête partout ; vrai bleu du site ; modèles nets et non des captures ; cartes et textes plus grands ; démonstration en fenêtre ; animations rejouées, différentes en remontant ; portfolios qui défilent ; page recruteur en bleu et non en noir ; appel à l'action dans chaque section ; pied de page adapté à tous les écrans, sans la liste des métiers ; ne plus redemander le nom après Google ou Facebook.

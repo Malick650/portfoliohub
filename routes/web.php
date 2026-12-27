@@ -89,6 +89,7 @@ Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['
 Route::get('/paiement/retour-application', [User\PaymentPagesController::class, 'retourApplication'])->middleware('throttle:60,1')->name('paiement.retour-app');
 // Photos envoyées (D-081) : version légère, fabriquée à la première demande ; ensuite le serveur web la donne sans passer par ici.
 Route::get('/uploads/{fichier}', [\App\Http\Controllers\ImageController::class, 'afficher'])->where('fichier', '.+\.(?:jpe?g|png|JPE?G|PNG)')->withoutMiddleware('web')->name('image.legere');
+Route::get('/favicon.ico', [\App\Http\Controllers\ApplicationController::class, 'favicon'])->withoutMiddleware('web')->middleware('throttle:240,1')->name('application.favicon');
 Route::get('/marque/{fichier}', [\App\Http\Controllers\ApplicationController::class, 'marque'])->where('fichier', '[a-z0-9\-]+\.(?:png|jpg)')->withoutMiddleware('web')->middleware('throttle:240,1')->name('application.marque');
 Route::get('/manifest.webmanifest', [\App\Http\Controllers\ApplicationController::class, 'manifeste'])->middleware('throttle:120,1')->name('application.manifeste');
 

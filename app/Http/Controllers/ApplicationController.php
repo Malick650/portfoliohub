@@ -23,6 +23,15 @@ class ApplicationController extends Controller
         return response()->file($f, ['Content-Type' => str_ends_with($fichier, '.jpg') ? 'image/jpeg' : 'image/png', 'Cache-Control' => 'public, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
     }
 
+    /** /favicon.ico : demandé directement par les navigateurs et par Google. Le logo, rangé dans un vrai fichier .ico. */
+    public function favicon()
+    {
+        $png = (string) file_get_contents((string) Marque::fichier('icone-192.png'));
+        $ico = pack('v3', 0, 1, 1) . pack('C4v2V2', 192, 192, 0, 0, 1, 32, strlen($png), 22) . $png;
+
+        return response($ico, 200, ['Content-Type' => 'image/x-icon', 'Cache-Control' => 'public, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function manifeste(): JsonResponse
     {
         $nom = function_exists('getAppName') ? (string) getAppName() : (string) config('app.name', 'JobEspace');
