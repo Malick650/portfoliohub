@@ -104,7 +104,7 @@ final class Recu
     {
         $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-        return date('j', $quand) . ' ' . $mois[(int) date('n', $quand) - 1] . ' ' . date('Y', $quand);
+        return \App\Support\Heure::date('j', $quand) . ' ' . $mois[(int) \App\Support\Heure::date('n', $quand) - 1] . ' ' . \App\Support\Heure::date('Y', $quand);
     }
 
     public static function pdf(array $r): string
@@ -128,7 +128,7 @@ final class Recu
         $d->cadre($g, 112, $dr - $g, 104, $doux, null, 10);
         $d->texte($g + 24, 142, 'Montant payé', 10, 400, $gris);
         $d->texte($g + 24, 178, self::montant($r['total'], $r['devise']), 28, 600);
-        $d->texte($g + 24, 199, 'Le ' . self::date($r['quand']) . ' à ' . date('H:i', $r['quand']), 10, 400, $gris);
+        $d->texte($g + 24, 199, 'Le ' . self::date($r['quand']) . ' à ' . \App\Support\Heure::date('H:i', $r['quand']), 10, 400, $gris);
         [$mot, $fond, $encre] = $r['essai'] ? ['Paiement d’essai', '#fef0c7', '#93370d'] : ['Payé', '#d1fadf', '#05603a'];
         $l = $d->largeur($mot, 11, 600) + 24;
         $d->cadre($dr - 24 - $l, 130, $l, 26, $fond, null, 13);

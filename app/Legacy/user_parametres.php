@@ -74,7 +74,7 @@ $user_initials = mb_strtoupper(
 );
 
 $member_since = !empty($user_data['created_at'])
-    ? date('d/m/Y', strtotime($user_data['created_at']))
+    ? \App\Support\Heure::date('d/m/Y', strtotime($user_data['created_at']))
     : '—';
 
 $is_oauth = in_array($user_data['auth_method'] ?? 'form', ['google', 'facebook']);

@@ -33,13 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $entre = static fn (): array => Chiffres::periode((string) ($in['periode'] ?? '30j'), (string) ($in['du'] ?? ''), (string) ($in['au'] ?? ''));
     $out = match ((string) ($in['action'] ?? '')) {
         'pouls' => ['success' => true, 'alertes' => Securite::alertesEnBref()],
-        'direct' => ['success' => true, 'heure' => date('H:i:s'), 'alertes' => Securite::alertes(), 'enligne' => Trafic::enLigne(), 'fil' => Securite::fil(), 'suspects' => Securite::suspects(), 'cibles' => Securite::cibles(),
+        'direct' => ['success' => true, 'heure' => \App\Support\Heure::date('H:i:s'), 'alertes' => Securite::alertes(), 'enligne' => Trafic::enLigne(), 'fil' => Securite::fil(), 'suspects' => Securite::suspects(), 'cibles' => Securite::cibles(),
             'connexions' => Securite::connexions(), 'bloquees' => AdressesBloquees::liste(), 'sante' => Sante::etat(), 'mon_ip' => (string) request()->ip()],
         'chiffres' => ['success' => true, 'chiffres' => $chiffres()],
         'ia' => ['success' => true, 'ia' => Mesures::lectureIa($entre()['du'], $entre()['au'])],
         'pages' => ['success' => true, 'pages' => Mesures::lecturePages($entre()['du'], $entre()['au'])],
         'application' => ['success' => true, 'application' => Installations::lire()],
-        'controles' => ['success' => true, 'heure' => date('H:i:s'), 'mode' => $mode, 'controles' => Controles::tout($mode, ! empty($in['frais']))],
+        'controles' => ['success' => true, 'heure' => \App\Support\Heure::date('H:i:s'), 'mode' => $mode, 'controles' => Controles::tout($mode, ! empty($in['frais']))],
         'reconnaitre' => \App\Support\Admin\Droits::estSuper() ? Controles::reconnaitre((int) ($in['id'] ?? 0)) : ['success' => false, 'message' => 'Réservé au super administrateur.'],
         'corrigee' => ['success' => \Illuminate\Support\Facades\DB::table('erreurs_site')->where('id', (int) ($in['id'] ?? 0))->update(['corrigee_le' => now()]) > 0, 'message' => 'Erreur classée. Elle reviendra ici si elle se reproduit.'],
         'analyse' => Lecture::parIa($chiffres()),
@@ -77,7 +77,7 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
 
     <div class="cc-barre" id="ccBarre" hidden>
         <div class="cc-puces" id="ccPeriodes" role="group" aria-label="Période"><button type="button" data-p="jour">Aujourd’hui</button><button type="button" data-p="7j">7 jours</button><button type="button" data-p="30j" aria-pressed="true">30 jours</button><button type="button" data-p="90j">90 jours</button><button type="button" data-p="12m">12 mois</button><button type="button" data-p="dates">Dates…</button></div>
-        <form class="cc-dates" id="ccDates" hidden><label>Du <input type="date" name="du" required max="<?= date('Y-m-d') ?>"></label><label>au <input type="date" name="au" required max="<?= date('Y-m-d') ?>"></label><button type="submit" class="cc-btn">Afficher</button></form>
+        <form class="cc-dates" id="ccDates" hidden><label>Du <input type="date" name="du" required max="<?= \App\Support\Heure::date('Y-m-d') ?>"></label><label>au <input type="date" name="au" required max="<?= \App\Support\Heure::date('Y-m-d') ?>"></label><button type="submit" class="cc-btn">Afficher</button></form>
         <div class="cc-puces" id="ccModes" role="group" aria-label="Paiements"><button type="button" data-m="live" aria-pressed="true">Paiements réels</button><button type="button" data-m="sandbox">Paiements d’essai</button></div>
     </div>
 

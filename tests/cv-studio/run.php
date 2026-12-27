@@ -2523,6 +2523,7 @@ require __DIR__ . '/conseil_d098.php';
 require __DIR__ . '/services_d099.php';
 require __DIR__ . '/robot_d100.php';
 require __DIR__ . '/cloudflare_d111.php';
+require __DIR__ . '/heure_d112.php';
 require __DIR__ . '/soldes_d101.php';
 require __DIR__ . '/devises_d103.php';
 require __DIR__ . '/modeles_d104.php';

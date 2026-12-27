@@ -83,7 +83,7 @@ function timeAgo(string $datetime): string {
  if ($diff < 3600) return 'Il y a ' . floor($diff / 60) . ' min';
  if ($diff < 86400) return 'Il y a ' . floor($diff / 3600) . 'h';
  if ($diff < 604800) return 'Il y a ' . floor($diff / 86400) . ' j';
- return date('d/m/Y', strtotime($datetime));
+ return \App\Support\Heure::date('d/m/Y', strtotime($datetime));
 }
 }
 
@@ -95,7 +95,7 @@ function timeAgo2(string $datetime): string {
     if ($diff < 86400)   return 'Il y a ' . floor($diff / 3600) . 'h';
     if ($diff < 604800)  return 'Il y a ' . floor($diff / 86400) . ' j';
     if ($diff < 2592000) return 'Il y a ' . floor($diff / 604800) . ' sem';
-    return date('d/m/Y', strtotime($datetime));
+    return \App\Support\Heure::date('d/m/Y', strtotime($datetime));
 }
 }
 
@@ -106,7 +106,7 @@ function formatTime(string $datetime): string {
     if ($diff < 60)     return 'À l\'instant';
     if ($diff < 3600)   return 'Il y a ' . floor($diff / 60) . ' min';
     if ($diff < 86400)  return 'Il y a ' . floor($diff / 3600) . 'h';
-    if ($diff < 172800) return 'Hier à ' . date('H:i', $ts);
-    return date('d/m/Y à H:i', $ts);
+    if ($diff < 172800) return 'Hier à ' . \App\Support\Heure::date('H:i', $ts);
+    return \App\Support\Heure::date('d/m/Y à H:i', $ts);
 }
 }

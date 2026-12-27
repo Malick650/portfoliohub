@@ -20,7 +20,7 @@ try {
     $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach ($users as &$u) {
         $u['initials'] = mb_strtoupper(mb_substr($u['fullname']?:$u['email'],0,1));
-        $u['created_at_formatted'] = date('d/m/Y à H:i', strtotime($u['created_at']));
+        $u['created_at_formatted'] = \App\Support\Heure::date('d/m/Y à H:i', strtotime($u['created_at']));
         // Nom réel du plan (et non son identifiant numérique)
         $u['plan_label'] = $u['plan_nom'] !== null && $u['plan_nom'] !== '' ? $u['plan_nom'] : 'Gratuit';
     }

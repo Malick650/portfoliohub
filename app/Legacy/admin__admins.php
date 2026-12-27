@@ -58,7 +58,7 @@ $droitsGrille = function (array $coches, string $form = ''): void {
 <div class="admin-card">
     <div class="admin-card-header">
         <div class="al-av"><?php if (! empty($a['avatar_url'])): ?><img src="<?= htmlspecialchars($a['avatar_url']) ?>" alt=""><?php else: ?><?= htmlspecialchars($a['initials']) ?><?php endif; ?></div>
-        <div class="al-info"><div class="al-name"><?= htmlspecialchars($a['fullname'] ?: '—') ?></div><div class="al-meta"><?= htmlspecialchars($a['email']) ?>, depuis le <?= date('d/m/Y', strtotime($a['created_at'])) ?></div></div>
+        <div class="al-info"><div class="al-name"><?= htmlspecialchars($a['fullname'] ?: '—') ?></div><div class="al-meta"><?= htmlspecialchars($a['email']) ?>, depuis le <?= \App\Support\Heure::date('d/m/Y', strtotime($a['created_at'])) ?></div></div>
         <?php if ($moi): ?><span class="al-badge you">Vous</span><?php endif; ?>
         <span class="al-badge <?= $a['has_all'] ? 'super' : 'you' ?>"><?= $a['has_all'] ? 'Super administrateur' : ($a['permissions'] ? count($a['permissions']) . ' section' . (count($a['permissions']) > 1 ? 's' : '') : 'Aucun accès') ?></span>
     </div>

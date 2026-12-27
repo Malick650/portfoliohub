@@ -167,7 +167,7 @@ final class Mesures
 
         return ['nb' => (int) $t->n, 'ms' => $t->n ? (int) round($t->ms / $t->n) : null, 'vu' => $t->nv ? (int) round($t->mv / $t->nv) : null, 'lentes' => (int) $t->lentes, 'erreurs' => (int) $t->erreurs,
             'pages' => $liste->where('nb', '>', 0)->sortByDesc(fn ($x) => max((int) $x['ms'], (int) $x['vu'] / 3))->take(30)->values()->all(),
-            'debut' => ($d = DB::table('mesures_pages')->min('heure')) ? date('d/m/Y', (int) strtotime((string) $d)) : null,
+            'debut' => ($d = DB::table('mesures_pages')->min('heure')) ? \App\Support\Heure::date('d/m/Y', (int) strtotime((string) $d)) : null,
             'fautes' => DB::table('erreurs_site')->whereNull('corrigee_le')->orderByDesc('derniere')->limit(30)->get()->map(fn ($x) => ['id' => (int) $x->id, 'origine' => $x->origine === 'serveur' ? 'Site' : 'Navigateur d’un visiteur', 'message' => (string) $x->message,
                 'lieu' => (string) $x->lieu, 'page' => (string) $x->page, 'nb' => (int) $x->nb, 'ilya' => Outils::ilya((string) $x->derniere)])->all()];
     }

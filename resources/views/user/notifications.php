@@ -357,7 +357,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <?php foreach (array_slice($paiementNotifs, 0, 10) as $pn): ?>
             <div class="nf-item<?= $pn['ok'] ? '' : ' ko' ?>">
                 <?= htmlspecialchars($pn['texte']) ?>
-                <small><?= date('d/m/Y à H:i', strtotime($pn['date'])) ?></small>
+                <small><?= \App\Support\Heure::date('d/m/Y à H:i', strtotime($pn['date'])) ?></small>
                 <?php if (! $pn['ok']): ?><a class="nf-btn" href="<?= htmlspecialchars(BASE_PATH . $pn['url']) ?>">Relancer le paiement</a><?php endif; ?>
                 <button type="button" class="nf-x" data-id="<?= htmlspecialchars($pn['cle']) ?>" aria-label="Retirer cette notification">&times;</button>
             </div>
@@ -533,7 +533,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         </div>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <div class="notif-time"><?= timeAgo2($notif['created_at']) ?></div>
+                    <div class="notif-time"><?= timeAgo2(date('Y-m-d H:i:s', \App\Support\Heure::base((string) $notif['created_at']))) ?></div>
                 </div>
                 <?php endforeach; endif; ?>
             </div>

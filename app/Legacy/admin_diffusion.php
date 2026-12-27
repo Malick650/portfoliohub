@@ -353,11 +353,11 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
             <div class="bi-body">
                 <div class="bi-title"><?= htmlspecialchars($b['title']) ?></div>
                 <div class="bi-msg collapsed" id="bimsg-<?= $b['id'] ?>"><?= htmlspecialchars(trim(html_entity_decode(strip_tags((string) $b['message']), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?></div>
-                <script type="application/json" id="bijson-<?= $b['id'] ?>"><?= json_encode(['titre' => $b['title'], 'texte' => $b['message'], 'date' => date('d/m/Y à H:i', strtotime($b['created_at'])), 'n' => (int) $b['recipient_count'], 'auteur' => (string) $b['author_name'],
+                <script type="application/json" id="bijson-<?= $b['id'] ?>"><?= json_encode(['titre' => $b['title'], 'texte' => $b['message'], 'date' => \App\Support\Heure::date('d/m/Y à H:i', \App\Support\Heure::base((string) $b['created_at'])), 'n' => (int) $b['recipient_count'], 'auteur' => (string) $b['author_name'],
                     'image' => $b['image_path'] && file_exists(ph_public_file($b['image_path'])) ? BASE_PATH . '/' . $b['image_path'] : ''], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
                 <div class="bi-meta">
                     <span class="bi-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= (int)$b['recipient_count'] ?> destinataire(s)</span>
-                    <span class="bi-badge"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><?= date('d/m/Y H:i', strtotime($b['created_at'])) ?></span>
+                    <span class="bi-badge"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><?= \App\Support\Heure::date('d/m/Y H:i', \App\Support\Heure::base((string) $b['created_at'])) ?></span>
                     <?php if ($b['author_name']): ?><span class="bi-badge">Par <?= htmlspecialchars($b['author_name']) ?></span><?php endif; ?>
                 </div>
             </div>

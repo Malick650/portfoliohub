@@ -52,7 +52,7 @@ final class Sante
                 $reste = array_sum(array_map(fn ($k) => (int) ($k['service']['reste'] ?? $k['left'] ?? 0), $c));
                 $retour = array_filter(array_map(fn ($k) => $k['service']['renouvellement'] ?? null, $c));
 
-                return $ok === [] ? ['grave', 'Épuisée' . ($retour ? ', reprise le ' . date('d/m/Y', (int) strtotime(min($retour))) : '')] : [$reste <= 20 ? 'attention' : 'bon', Outils::nombre($reste) . ' recherches restantes'];
+                return $ok === [] ? ['grave', 'Épuisée' . ($retour ? ', reprise le ' . \App\Support\Heure::date('d/m/Y', (int) strtotime(min($retour))) : '')] : [$reste <= 20 ? 'attention' : 'bon', Outils::nombre($reste) . ' recherches restantes'];
             });
             $essai('Intelligence artificielle', '/admin/api#openrouter', function () {
                 if (ApiKeyStore::clesIa() === []) {

@@ -42,7 +42,7 @@ class PublicFormsController extends Controller
             return response()->json(['success' => false, 'message' => 'Portfolio introuvable.'], 404);
         }
 
-        return $this->deliver($target, new PortfolioVisitorMail('contact', ['Nom' => $nom, 'Email' => $email, 'Téléphone' => $tel, 'Service' => $service === 'Choisir un service' ? '' : $service, 'Message' => $message, 'Reçu le' => now()->format('d/m/Y à H:i')], $email, $nom));
+        return $this->deliver($target, new PortfolioVisitorMail('contact', ['Nom' => $nom, 'Email' => $email, 'Téléphone' => $tel, 'Service' => $service === 'Choisir un service' ? '' : $service, 'Message' => $message, 'Reçu le' => \App\Support\Heure::date('d/m/Y à H:i')], $email, $nom));
     }
 
     public function newsletter(Request $request)
@@ -57,7 +57,7 @@ class PublicFormsController extends Controller
             return response()->json(['success' => false, 'message' => 'Portfolio introuvable.'], 404);
         }
 
-        return $this->deliver($target, new PortfolioVisitorMail('newsletter', ['Email de l’abonné' => $email, 'Reçu le' => now()->format('d/m/Y à H:i')], $email, $email));
+        return $this->deliver($target, new PortfolioVisitorMail('newsletter', ['Email de l’abonné' => $email, 'Reçu le' => \App\Support\Heure::date('d/m/Y à H:i')], $email, $email));
     }
 
     /** @return object{id:int,owner_email:string,owner_name:string}|null */

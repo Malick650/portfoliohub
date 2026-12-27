@@ -187,6 +187,9 @@ et neutralise les anciennes fonctions qui créaient des tables à l'exécution (
 
 ✅ `composer.json` → `autoload.files` : `portfolio_custom.php`, `editor_helpers.php`, `shims.php`, `jobs.php`, `PHPMailerShim.php`, `cv_custom.php`
 (tous dans `app/Support/Legacy/`). Ce sont des **fonctions globales** disponibles partout.
+
+Dates montrées à l'écran : toujours `App\Support\Heure::date()` (heure du Bénin, D-112), jamais `date()` seul ; `Heure::base()` pour une date écrite par la base (`NOW()`).
+
 ✅ `AppServiceProvider` définit aussi des **constantes globales** attendues par le code hérité : `BASE_PATH` (vide), `APP_ENV`, `APP_URL`,
 `OPENROUTER_*`, `MAIL_*` (valeurs SMTP volontairement vides), puis au démarrage `APP_NAME` (réglage `app_name` en base), `APP_TAGLINE`, `MAIL_FROM_NAME`.
 

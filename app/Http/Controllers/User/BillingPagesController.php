@@ -33,7 +33,7 @@ class BillingPagesController extends Controller
                 'description' => $plan->plan->description, 'portfolio_creation_price' => $plan->portfolioCreationPrice,
                 // État affiché par la carte « Mon abonnement » : actif ou expiré, date d'échéance, part de la période déjà écoulée.
                 'is_active' => ! $plan->expired,
-                'expires_at' => ($user->plan_end_date && $plan->durationDays > 0) ? $user->plan_end_date->format('d/m/Y') : null,
+                'expires_at' => ($user->plan_end_date && $plan->durationDays > 0) ? \App\Support\Heure::date('d/m/Y', $user->plan_end_date) : null,
                 'pct_used' => ($plan->durationDays > 0 && $plan->daysLeft !== null)
                     ? (int) round(min(100, max(0, ($plan->durationDays - min(max(0, $plan->daysLeft), $plan->durationDays)) / $plan->durationDays * 100)))
                     : 0,
@@ -95,7 +95,7 @@ class BillingPagesController extends Controller
             } else {
                 $nbEchec++;
             }
-            $tx['date_fmt'] = date('d/m/Y H:i', strtotime((string) ($tx['created_at'] ?? 'now')));
+            $tx['date_fmt'] = \App\Support\Heure::date('d/m/Y H:i', strtotime((string) ($tx['created_at'] ?? 'now')));
             $tx['_idx'] = $i;
             foreach (['item_nom', 'reference', 'payment_gateway_id', 'ip_payeur'] as $k) {
                 $tx[$k] = $tx[$k] ?? '';

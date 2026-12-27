@@ -378,7 +378,7 @@ if ($selectedUserId) {
                                             Voir
                                         </button>
                                         <span class="pf-action-btn" style="cursor:default;color:var(--text-3);font-size:.8125rem">
-                                            <?= date('d/m/Y', strtotime($pf['created_at'])) ?>
+                                            <?= \App\Support\Heure::date('d/m/Y', strtotime($pf['created_at'])) ?>
                                         </span>
                                     </div>
                                     <div class="pf-actions pf-actions-2">
@@ -444,7 +444,7 @@ if ($selectedUserId) {
                                             Voir
                                         </button>
                                         <span class="pf-action-btn" style="cursor:default;color:var(--text-3);font-size:.8125rem">
-                                            <?= date('d/m/Y', strtotime($cv['created_at'])) ?>
+                                            <?= \App\Support\Heure::date('d/m/Y', strtotime($cv['created_at'])) ?>
                                         </span>
                                     </div>
                                     <div class="pf-actions pf-actions-2">

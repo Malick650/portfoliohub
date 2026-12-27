@@ -93,15 +93,15 @@ final class Controles
         // Accès : indépendants du mode affiché
         $actifs = $noms->filter(fn ($u) => $u->plan && $u->plan_end_date && strtotime((string) $u->plan_end_date) > time() && (int) $u->role === 1);
         $voir('formule', 'Abonnements modifiés dans la base', 'Une formule changée sans passer par un paiement ni par l’administration n’a pas de signature : elle est ignorée par le site.', function () use ($actifs, $qui, $cas) {
-            return $actifs->filter(fn ($u) => ! hash_equals(IntegritePaiements::sceauFormule((int) $u->id, $u->plan, $u->plan_end_date), (string) $u->plan_sceau))->map(fn ($u) => $cas($qui($u->id) . ', formule n° ' . $u->plan . ' jusqu’au ' . date('d/m/Y', (int) strtotime((string) $u->plan_end_date)), '/admin/users'))->values()->all();
+            return $actifs->filter(fn ($u) => ! hash_equals(IntegritePaiements::sceauFormule((int) $u->id, $u->plan, $u->plan_end_date), (string) $u->plan_sceau))->map(fn ($u) => $cas($qui($u->id) . ', formule n° ' . $u->plan . ' jusqu’au ' . \App\Support\Heure::date('d/m/Y', (int) strtotime((string) $u->plan_end_date)), '/admin/users'))->values()->all();
         });
         $payes = DB::table('paiements')->whereIn('user_id', $actifs->keys())->whereIn('statut', self::REUSSIS)->orderByDesc('id')->get(['id', 'user_id', 'abonnement_id', 'mode', 'moneroo_env'])->groupBy('user_id');
         $env = static fn ($p) => strtolower((string) ($p->moneroo_env ?: $p->mode));
         $voir('essai_reel', 'Abonnements ouverts par un paiement d’essai', 'Aucun argent n’a été reçu pour ces comptes. Normal pendant vos essais, à fermer avant d’ouvrir au public.', function () use ($actifs, $payes, $env, $qui, $cas) {
-            return $actifs->filter(fn ($u) => isset($payes[$u->id]) && ! $payes[$u->id]->contains(fn ($p) => $env($p) === 'live'))->map(fn ($u) => $cas($qui($u->id) . ', jusqu’au ' . date('d/m/Y', (int) strtotime((string) $u->plan_end_date)), '/admin/users'))->values()->all();
+            return $actifs->filter(fn ($u) => isset($payes[$u->id]) && ! $payes[$u->id]->contains(fn ($p) => $env($p) === 'live'))->map(fn ($u) => $cas($qui($u->id) . ', jusqu’au ' . \App\Support\Heure::date('d/m/Y', (int) strtotime((string) $u->plan_end_date)), '/admin/users'))->values()->all();
         }, 'attention');
         $voir('offert', 'Abonnements en cours sans paiement', 'Offerts depuis l’administration. Vérifiez que chacun est bien voulu.', function () use ($actifs, $payes, $qui, $cas) {
-            return $actifs->reject(fn ($u) => isset($payes[$u->id]))->map(fn ($u) => $cas($qui($u->id) . ', jusqu’au ' . date('d/m/Y', (int) strtotime((string) $u->plan_end_date)), '/admin/users'))->values()->all();
+            return $actifs->reject(fn ($u) => isset($payes[$u->id]))->map(fn ($u) => $cas($qui($u->id) . ', jusqu’au ' . \App\Support\Heure::date('d/m/Y', (int) strtotime((string) $u->plan_end_date)), '/admin/users'))->values()->all();
         }, 'attention');
         $voir('limites', 'Comptes au-dessus des limites de leur formule', 'CV, lettres ou portfolios plus nombreux que la formule en cours. Les documents restent lisibles ; les nouveaux sont refusés.', function () use ($actifs, $qui, $cas) {
             $plans = DB::table('abonnements')->get()->keyBy('id');

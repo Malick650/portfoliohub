@@ -91,12 +91,12 @@ final class Installations
             'appareils' => $la()->count(),
             'personnes' => $la()->whereNotNull('user_id')->distinct()->count('user_id'),
             'actives' => $la()->where('ouverte_le', '>=', $limite)->count(),
-            'aujourdhui' => $la()->where('ouverte_le', '>=', now()->startOfDay())->count(),
+            'aujourdhui' => $la()->where('ouverte_le', '>=', date('Y-m-d H:i:s', \App\Support\Heure::temps('midnight')))->count(),
             'retirees' => DB::table('installations')->whereNotNull('retiree_le')->count(),
             'systemes' => $la()->groupBy('systeme')->orderByDesc('nb')->get(['systeme as nom', DB::raw('COUNT(*) as nb')])->all(),
             'liste' => $liste->map(fn ($l) => [
                 'qui' => $l->fullname ?: ($l->email ?: 'Visiteur sans compte'), 'mail' => $l->fullname ? $l->email : null, 'ou' => $l->systeme . ', ' . $l->navigateur,
-                'installee' => Carbon::parse($l->installee_le)->format('d/m/Y à H:i'), 'ouverte' => $l->ouverte_le ? Carbon::parse($l->ouverte_le)->locale('fr')->diffForHumans() : null, 'fois' => (int) $l->ouvertures,
+                'installee' => \App\Support\Heure::date('d/m/Y à H:i', (string) $l->installee_le), 'ouverte' => $l->ouverte_le ? Carbon::parse($l->ouverte_le)->locale('fr')->diffForHumans() : null, 'fois' => (int) $l->ouvertures,
                 'etat' => $l->retiree_le ? 'retiree' : (! $l->ouverte_le ? 'neuve' : (Carbon::parse($l->ouverte_le)->lt($limite) ? 'dort' : 'active')),
             ])->all(),
         ];

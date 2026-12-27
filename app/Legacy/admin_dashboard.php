@@ -70,7 +70,7 @@ try {
             SUM(CASE WHEN is_active=1 AND is_blocked=0 THEN 1 ELSE 0 END)    AS actifs,
             SUM(CASE WHEN is_active=0 THEN 1 ELSE 0 END)                     AS inactifs,
             SUM(CASE WHEN is_blocked=1 THEN 1 ELSE 0 END)                    AS bloques,
-            SUM(CASE WHEN DATE(created_at)=CURDATE() THEN 1 ELSE 0 END)      AS new_today
+            SUM(CASE WHEN created_at >= '" . date('Y-m-d H:i:s', \App\Support\Heure::temps('midnight')) . "' THEN 1 ELSE 0 END) AS new_today
         FROM users WHERE COALESCE(is_guest, 0) = 0
     ")->fetch(PDO::FETCH_ASSOC);
     $totalUsers    = (int)($row['total']     ?? 0);
@@ -113,7 +113,7 @@ try {
         $diff = time() - strtotime($u['created_at']);
         if ($diff < 3600)      $u['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
         elseif ($diff < 86400) $u['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
-        else                   $u['time_ago'] = date('d/m/Y', strtotime($u['created_at']));
+        else                   $u['time_ago'] = \App\Support\Heure::date('d/m/Y', strtotime($u['created_at']));
     }
     unset($u);
 
@@ -131,7 +131,7 @@ try {
             $diff = time() - strtotime($p['created_at']);
             if ($diff < 3600)      $p['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
             elseif ($diff < 86400) $p['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
-            else                   $p['time_ago'] = date('d/m/Y', strtotime($p['created_at']));
+            else                   $p['time_ago'] = \App\Support\Heure::date('d/m/Y', strtotime($p['created_at']));
         }
         unset($p);
     } catch(Exception $e){ $recentPayments = []; }

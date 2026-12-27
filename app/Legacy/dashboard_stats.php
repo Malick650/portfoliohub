@@ -144,7 +144,7 @@ try {
             elseif ($d < 3600) $ago = 'Il y a ' . floor($d / 60) . ' min';
             elseif ($d < 86400)$ago = 'Il y a ' . floor($d / 3600) . 'h';
             elseif ($d < 604800)$ago = 'Il y a ' . floor($d / 86400) . 'j';
-            else               $ago = date('d/m/Y', strtotime($dt));
+            else               $ago = \App\Support\Heure::date('d/m/Y', strtotime($dt));
         }
         $lieu = array_filter([$act['ville'] ?? '', $act['pays_nom'] ?? '']);
         $activitesFormatted[] = [

@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $__txt = \App\Support\Chat\SupportAttachments::emailText($message, $__att);
             \Illuminate\Support\defer(fn () => sendAdminReplyEmailToUser($pdo, $user_id, $__txt, $newId));
 
-            echo json_encode(['success' => true, 'time' => date('d/m/Y à H:i')]);
+            echo json_encode(['success' => true, 'time' => \App\Support\Heure::date('d/m/Y à H:i')]);
         } catch(Exception $e) { echo json_encode(['success'=>false,'error'=>$e->getMessage()]); }
     } else { echo json_encode(['success'=>false,'error'=>'Données invalides']); }
     ph_exit();
@@ -69,7 +69,7 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
         \App\Services\Courriel::envoyer((string) $user['email'], (string) ($user['fullname'] ?? ''), 'Le support vous a répondu', [
             'titre' => 'Le support vous a répondu',
             'intro' => 'Bonjour ' . \App\Services\Courriel::prenom((string) ($user['fullname'] ?? '')) . ', voici la réponse à votre demande.',
-            'cites' => [['Support, le ' . date('d/m/Y à H:i'), $message]], 'bouton' => ['Voir et répondre', \App\Services\Courriel::site('utilisateur/support')],
+            'cites' => [['Support, le ' . \App\Support\Heure::date('d/m/Y à H:i'), $message]], 'bouton' => ['Voir et répondre', \App\Services\Courriel::site('utilisateur/support')],
             'note' => 'Pour répondre, utilisez le bouton : cette boîte ne reçoit pas de messages.', 'pourquoi' => 'Vous recevez cet e-mail parce que vous avez écrit au support.',
         ]);
 
@@ -104,7 +104,7 @@ try {
         elseif ($diff < 3600) $c['last_time'] = floor($diff/60).'min';
         elseif ($diff < 86400) $c['last_time'] = floor($diff/3600).'h';
         elseif ($diff < 172800) $c['last_time'] = 'Hier';
-        else $c['last_time'] = date('d/m', strtotime($c['last_msg_at']));
+        else $c['last_time'] = \App\Support\Heure::date('d/m', strtotime($c['last_msg_at']));
     }
     unset($c);
 } catch(Exception $e) { $conversations = []; }
@@ -538,6 +538,7 @@ function loadMessages(userId, fullReload) {
 let PH_SKEW = <?= time() ?> * 1000 - Date.now();
 // une page lente à arriver décale l'horloge : chaque réponse du serveur la corrige
 function regler(maintenant) { const k = maintenant * 1000 - Date.now(); if (k > PH_SKEW + 500) { PH_SKEW = k; refreshTimes(); } }
+function jourBenin(d) { return new Date(d.getTime() + 3600000).toISOString().substring(0,10); }   // le Bénin a toujours une heure de plus que l'heure universelle (D-112)
 function phAge(dateStr) { return Math.floor((Date.now() + PH_SKEW - new Date(dateStr.replace(' ','T')+'Z').getTime()) / 1000); }
 function formatListTime(dateStr) {
     const s = phAge(dateStr);
@@ -578,12 +579,12 @@ function renderMessages(messages) {
     let lastDate = '';
     container.innerHTML = messages.map(m => {
         const isAdmin = m.sender === 'admin';
-        const msgDate = (m.created_at||'').substring(0,10);
+        const msgDate = m.created_at ? jourBenin(new Date(m.created_at.replace(' ','T')+'Z')) : '';
         let dateSep = '';
         if (msgDate && msgDate !== lastDate) {
             lastDate = msgDate;
-            const today = new Date().toISOString().substring(0,10);
-            const yest  = new Date(Date.now()-86400000).toISOString().substring(0,10);
+            const today = jourBenin(new Date());
+            const yest  = jourBenin(new Date(Date.now()-86400000));
             const lbl   = msgDate===today ? "Aujourd'hui" : msgDate===yest ? 'Hier' : msgDate.split('-').reverse().join('/');
             dateSep = `<div class="msg-date-sep"><span>${lbl}</span></div>`;
         }

@@ -69,7 +69,7 @@ try {
         $diff = time() - strtotime($p['created_at']);
         if ($diff < 3600) $p['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
         elseif ($diff < 86400) $p['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
-        else $p['time_ago'] = date('d/m/Y', strtotime($p['created_at']));
+        else $p['time_ago'] = \App\Support\Heure::date('d/m/Y', strtotime($p['created_at']));
     }
     unset($p);
 
@@ -99,7 +99,7 @@ try {
         $diff = time() - strtotime($m['created_at']);
         if ($diff < 3600) $m['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
         elseif ($diff < 86400) $m['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
-        else $m['time_ago'] = date('d/m/Y', strtotime($m['created_at']));
+        else $m['time_ago'] = \App\Support\Heure::date('d/m/Y', strtotime($m['created_at']));
     }
     unset($m);
 
@@ -196,7 +196,7 @@ try {
                 ?>
                 <div class="nf-item">
                     <?= htmlspecialchars('Vous avez reçu un nouveau paiement : ' . $somme . ' de ' . ($pay['fullname'] ?: ($pay['email'] ?: 'un client')) . ' pour ' . $objet . '.') ?>
-                    <small><?= date('d/m/Y à H:i', strtotime($pay['created_at'])) ?></small>
+                    <small><?= \App\Support\Heure::date('d/m/Y à H:i', strtotime($pay['created_at'])) ?></small>
                 </div>
                 <?php endforeach; ?>
             <?php endif; ?>

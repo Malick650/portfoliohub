@@ -24,8 +24,8 @@ final class Statistiques
             }
         }
         $vus = $choisi ? [$choisi] : $docs;
-        $debut = date('Y-m-d', strtotime('-' . ($jours - 1) . ' days'));
-        $avant = date('Y-m-d', strtotime('-' . (2 * $jours - 1) . ' days'));
+        $debut = \App\Support\Heure::date('Y-m-d', strtotime('-' . ($jours - 1) . ' days'));
+        $avant = \App\Support\Heure::date('Y-m-d', strtotime('-' . (2 * $jours - 1) . ' days'));
 
         $parJour = $parDoc = $origines = $pays = $appareils = $navigateurs = [];
         $total = $precedent = 0;
@@ -150,7 +150,7 @@ final class Statistiques
     private static function serie(array $parJour, string $debut, int $jours): array
     {
         $pas = $jours > 200 ? 30 : ($jours > 60 ? 7 : 1);
-        $fin = date('Y-m-d');
+        $fin = \App\Support\Heure::date('Y-m-d');
         $out = [];
         for ($d = $debut; $d <= $fin; $d = date('Y-m-d', strtotime($d . ' +' . $pas . ' days'))) {
             $au = min($fin, date('Y-m-d', strtotime($d . ' +' . ($pas - 1) . ' days')));

@@ -12,7 +12,7 @@ try {
     $stmt = $pdo->query("SELECT id, nom, mode, active, created_at FROM moyens_paiements ORDER BY created_at DESC");
     $paymentMethods = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach ($paymentMethods as &$m) {
-        $m['created_at_formatted'] = date('d/m/Y à H:i', strtotime($m['created_at']));
+        $m['created_at_formatted'] = \App\Support\Heure::date('d/m/Y à H:i', \App\Support\Heure::base((string) $m['created_at']));
     }
     unset($m);
 } catch (Exception $e) {

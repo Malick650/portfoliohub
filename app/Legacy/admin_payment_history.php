@@ -135,7 +135,7 @@ try {
         if (!in_array($tx['mode_paiement'], ['sandbox','live'], true)) $tx['mode_paiement'] = '';
 
         $tx['initials'] = mb_strtoupper(mb_substr($tx['user_fullname']?:$tx['user_email']?:'?',0,1));
-        $tx['date_fmt'] = date('d/m/Y H:i', strtotime($tx['date_paiement']?:$tx['created_at']));
+        $tx['date_fmt'] = \App\Support\Heure::date('d/m/Y H:i', strtotime(($tx['statut'] === 'success' ? ($tx['paye_le'] ?? null) : null) ?: ($tx['date_paiement'] ?: $tx['created_at'])));
         $tx['_idx'] = $i;
         // D-059 : montant réellement payé, frais, moyen réel et numéro masqué quand Moneroo a été interrogé.
         $tx = \App\Support\Paiement\PaiementAffichage::completer($tx);

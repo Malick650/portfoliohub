@@ -126,6 +126,7 @@
 | D-109 | Ni emoji ni sticker dans l'interface : icônes au trait | Interface | Active |
 | D-110 | « Je ne suis pas un robot » : case du site en relève de Cloudflare | Sécurité | Active |
 | D-111 | Cloudflare devant le site (CDN gratuit) | Hébergement | Active |
+| D-112 | Heures affichées à l'heure du Bénin | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -868,6 +869,16 @@
 - **D-067 inchangée** : aucun script extérieur ajouté aux pages ; Cloudflare sert les fichiers du site, à la même adresse.
 - **Retour arrière** : remettre chez LWS les serveurs `ns9` à `ns12.lwsdns.com`.
 - **Limite connue** : Cloudflare coupe une demande restée sans réponse environ 100 secondes. Aucune action ne doit dépasser ce temps.
+
+### D-112 — Heures affichées à l'heure du Bénin
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : défaut constaté en ligne (une heure de retard), plan validé par le propriétaire.
+- **Règle** : les dates restent enregistrées en heure universelle (`app.timezone` = UTC, à ne pas changer : les anciennes dates seraient mal lues). Toute date montrée passe par `App\Support\Heure::date()`.
+- **Pour tous** : heure du Bénin, quel que soit le pays, pour qu'un paiement n'ait qu'une seule heure. Exception : les messages du support côté utilisateur suivent l'appareil.
+- **Jours et mois** : statistiques, visites et inscriptions du jour vont de minuit à minuit au Bénin (`Heure::temps()`). Les quotas et compteurs techniques gardent l'heure universelle.
+- **Horloge de la base** : chez alwaysdata, `NOW()` et `CURRENT_TIMESTAMP` donnent l'heure de Paris. Les dates écrites par la base (retraits, diffusions, sources d'offres, notifications, moyens de paiement) sont lues avec `Heure::base()`.
+- **Numéro de reçu** : inchangé, calculé comme avant.
+- **Heure d'un paiement** : Moneroo donne l'heure de début (`initiated_at`, gardée dans `initie_le`), pas celle de la réussite dans sa documentation. `paye_le` est donc noté par le site quand Moneroo confirme.
 
 ### D-101 — Vrais soldes lus chez chaque passerelle
 

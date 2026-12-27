@@ -17,7 +17,7 @@
         <h1>{{ $o->titre }}</h1>
         <p class="op-intro">{{ $o->employeur }}@if ($o->lieu) · {{ $o->lieu }}@endif
             · @if ($o->statut === 'actif') publiée @elseif ($o->statut === 'a_verifier') en cours de relecture par l'équipe @else non publiée @endif
-            · lien valable jusqu'au {{ date('d/m/Y', strtotime((string) $depot->expire_le)) }}</p>
+            · lien valable jusqu'au {{ \App\Support\Heure::date('d/m/Y', strtotime((string) $depot->expire_le)) }}</p>
         @if (session('status'))<p class="op-ok">{{ session('status') }}</p>@endif
 
         <h2>{{ $tableau['total'] }} profil{{ $tableau['total'] > 1 ? 's' : '' }} correspondant{{ $tableau['total'] > 1 ? 's' : '' }}</h2>
