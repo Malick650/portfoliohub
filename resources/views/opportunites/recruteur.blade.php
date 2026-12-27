@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="{{ asset('css/ph-typography.css') }}">
 @include('opportunites.style')
 </head><body>
+@php(require app_path('Legacy/pub__entete.php'))
+<div class="pe-place"></div>
 <main class="op">
-    <a class="op-marque" href="{{ url('/') }}">{{ \App\Models\Setting::platformName() }}</a>
     @if (! $depot || ! $tableau || ! $tableau['offre'])
         <h1>Lien expiré</h1>
         <p class="op-intro">Ce lien n'est plus valable (il dure 30 jours). Vous pouvez <a href="{{ url('/publier-une-offre') }}">publier une nouvelle offre</a>.</p>
@@ -50,4 +51,5 @@
         @endif
     @endif
 </main>
+@php(require_once app_path('Legacy/pub__footer_public.php'))
 </body></html>

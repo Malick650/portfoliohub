@@ -32,6 +32,9 @@ Route::post('/api/application', function (\Illuminate\Http\Request $r) {
     return response()->json($ici ? \App\Services\Commande\Installations::signal($r) : ['installee' => false]);
 })->middleware('throttle:12,1,oj-application');
 
+// Vrais modèles des cartes (D-105) : une page en affiche beaucoup, leur limite est à part pour ne pas bloquer le reste du site.
+Route::get('/modeles/vrai/{type}/{modele}', [\App\Http\Controllers\SeoController::class, 'vrai'])->whereIn('type', ['cv', 'lettre'])->where('modele', '[a-z0-9]+')->middleware('throttle:600,1,modeles');
+
 // Référencement (D-097) : fichiers des moteurs de recherche et des assistants IA, pages de guide et exemples par métier
 Route::middleware('throttle:global')->group(function () {
     Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
@@ -86,6 +89,7 @@ Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['
 Route::get('/paiement/retour-application', [User\PaymentPagesController::class, 'retourApplication'])->middleware('throttle:60,1')->name('paiement.retour-app');
 // Photos envoyées (D-081) : version légère, fabriquée à la première demande ; ensuite le serveur web la donne sans passer par ici.
 Route::get('/uploads/{fichier}', [\App\Http\Controllers\ImageController::class, 'afficher'])->where('fichier', '.+\.(?:jpe?g|png|JPE?G|PNG)')->withoutMiddleware('web')->name('image.legere');
+Route::get('/marque/{fichier}', [\App\Http\Controllers\ApplicationController::class, 'marque'])->where('fichier', '[a-z0-9\-]+\.(?:png|jpg)')->withoutMiddleware('web')->middleware('throttle:240,1')->name('application.marque');
 Route::get('/manifest.webmanifest', [\App\Http\Controllers\ApplicationController::class, 'manifeste'])->middleware('throttle:120,1')->name('application.manifeste');
 
 // Détecteur d'opportunités, lot 6 (§ 12) : dépôt d'offres par les recruteurs (sans compte) et réception WhatsApp de l'administrateur

@@ -29,7 +29,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     vm.runInNewContext(lire('public/sw.js'), ctx);
     let attente; ecoute.install({ waitUntil: (p) => { attente = p; } }); await attente;
     const nom = Object.keys(stock)[0];
-    t('installation : seuls la page hors ligne et deux icônes sont gardés', JSON.stringify(stock[nom]) === JSON.stringify(['/hors-ligne.html', '/img/app/icone-192.png', '/img/app/favicon-32.png']));
+    t('installation : seuls la page hors ligne et l\'icône sont gardés', JSON.stringify(stock[nom]) === JSON.stringify(['/hors-ligne.html', '/marque/icone-192.png']));
     ecoute.activate({ waitUntil: (p) => { attente = p; } }); await attente;
     t('activation : les anciens caches sont supprimés, pas le cache courant', supprimes.includes('ph-app-0') && supprimes.includes('autre') && !supprimes.includes(nom));
     const appel = (req) => { let rep = null; ecoute.fetch({ request: req, respondWith: (p) => { rep = p; } }); return rep; };

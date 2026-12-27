@@ -4,8 +4,8 @@
  * Seuls la page « Pas de connexion » et les icônes sont gardées, pour s'afficher quand le réseau manque.
  * Changer VERSION quand ces fichiers changent : l'ancien cache est alors supprimé.
  */
-var VERSION = 'ph-app-6';
-var FICHIERS = ['/hors-ligne.html', '/img/app/icone-192.png', '/img/app/favicon-32.png'];
+var VERSION = 'ph-app-7';
+var FICHIERS = ['/hors-ligne.html', '/marque/icone-192.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FICHIERS); }).then(function () { return self.skipWaiting(); }));
@@ -33,7 +33,7 @@ self.addEventListener('push', function (e) {
     .then(function (a) { return fetch('/api/push/message', { headers: { Accept: 'application/json', 'X-Appareil': a ? a.endpoint : '' } }); })
     .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     .then(function (m) {
-      return self.registration.showNotification(m.titre || self.location.hostname, { body: m.texte || 'Vous avez une nouvelle notification.', icon: '/img/app/icone-192.png', badge: '/img/app/icone-192.png', vibrate: [120, 60, 120], data: { url: m.url || '/' } });
+      return self.registration.showNotification(m.titre || self.location.hostname, { body: m.texte || 'Vous avez une nouvelle notification.', icon: '/marque/icone-192.png', badge: '/marque/icone-192.png', vibrate: [120, 60, 120], data: { url: m.url || '/' } });
     }));
 });
 // Au toucher : revient dans l'application déjà ouverte, sinon l'ouvre.

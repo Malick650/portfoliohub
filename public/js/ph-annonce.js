@@ -98,10 +98,9 @@
         var c = r.champs, d = document.createDocumentFragment();
         $('opLu').textContent = lus.length ? lus.length + (lus.length > 1 ? ' informations lues' : ' information lue') + ' dans votre annonce. Vérifiez-les ci-dessous.' : '';
         if (['niveau_etudes', 'experience_min', 'competences', 'salaire'].some(function (n) { return lus.indexOf(n) >= 0; })) f.querySelector('.op-plus').open = true;
-        $('opCote').hidden = false;
         $('apPoste').textContent = c.poste || 'Intitulé du poste';
         var pays = champ('pays');
-        $('apEmp').textContent = [c.employeur, [c.ville, pays.value ? pays.options[pays.selectedIndex].text : ''].filter(Boolean).join(', ')].filter(Boolean).join(', ');
+        $('apEmp').textContent = [c.employeur, [c.ville, pays.value ? pays.options[pays.selectedIndex].text : ''].filter(Boolean).join(', ')].filter(Boolean).join(', ') || 'Entreprise, ville, pays';
         [c.type_contrat, c.salaire, c.teletravail ? 'Télétravail' : '', c.date_limite ? 'Avant le ' + c.date_limite.split('-').reverse().join('/') : ''].concat((c.competences || '').split(',').slice(0, 4)).forEach(function (x) {
           x = (x || '').trim(); if (!x) return;
           var s = document.createElement('span'); s.className = 'op-tag'; s.textContent = x; d.appendChild(s);

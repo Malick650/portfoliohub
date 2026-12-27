@@ -119,7 +119,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .m-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .m-card-info{flex:1;min-width:0}
 .m-card-type{font-weight:600;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-card-ref{font-size:11px;color:var(--text-3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.m-card-ref{font-size:11px;color:var(--text-3);font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .m-card-mid{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .m-card-amount{font-family:var(--font-display);font-size:1.4rem;font-weight:400;color:var(--text)}
 .m-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
@@ -153,7 +153,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .detail-item.full{grid-column:1/-1}
 .detail-lbl{font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:5px}
 .detail-val{font-size:13px;font-weight:600;color:var(--text);word-break:break-all}
-.detail-val.mono{font-family:'Courier New',monospace;font-size:11.5px;color:var(--text-2);word-break:break-all}
+.detail-val.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--text-2);word-break:break-all}
 .detail-val.muted{color:var(--text-3);font-weight:600}
 
 /* ── LOGOUT MODAL ────────────────────────────── */
@@ -180,7 +180,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 
 .amount-cur{font-family:var(--font-body);font-size:11px;color:var(--text-3);font-weight:600}
 .tx-cell-ell{font-size:12px;color:var(--text-3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tx-cell-ref{font-family:monospace;font-size:11px;color:var(--text-3);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-cell-ref{font-family:inherit;font-variant-numeric:tabular-nums;font-size:11px;color:var(--text-3);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx-cell-date{white-space:nowrap;font-size:12px;color:var(--text-3)}
 .mobile-list{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .m-card{min-width:0}

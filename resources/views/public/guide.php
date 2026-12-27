@@ -1,4 +1,6 @@
 <?php require __DIR__ . '/_haut.php'; $h = 'htmlspecialchars'; ?>
+<link rel="stylesheet" href="<?= $b ?>/css/ph-vrai.css?v=<?= (int) @filemtime(public_path('css/ph-vrai.css')) ?>">
+<script src="<?= $b ?>/js/ph-vrai.js?v=<?= (int) @filemtime(public_path('js/ph-vrai.js')) ?>" defer></script>
 <main>
 <div class="gd-t"><div class="gd-in gd-tete<?= empty($g['images']) ? ' gd-seul' : '' ?>">
     <div>
@@ -7,18 +9,16 @@
         <a class="gd-b" href="<?= $b . $h($g['action'][1]) ?>"><?= $h($g['action'][0]) ?></a>
         <small>Sans inscription pour commencer</small>
     </div>
-    <?php if (! empty($g['images'])): ?><div class="gd-vues"><?php foreach ($g['images'] as $i => $img): ?><img src="<?= $b . $img ?>" width="720" height="1018" alt="<?= $h($g['menu']) ?>, exemple <?= $i + 1 ?>"><?php endforeach; ?></div><?php endif; ?>
+    <?php if (! empty($g['images'])): ?><div class="gd-vues"><?php foreach ($g['images'] as $i => $img): ?><span class="vrai" data-l="794" data-vrai="<?= $b . \App\Services\Seo\Galerie::vrai(...\App\Services\Seo\Galerie::ACCUEIL[basename($img, '.webp')]) ?>"><img src="<?= $b . $img ?>" alt="<?= $h($g['menu']) ?>, exemple <?= $i + 1 ?>"></span><?php endforeach; ?></div><?php endif; ?>
 </div></div>
 
 <?php if (($g['galerie'] ?? '') !== ''):
-    $cv = $g['galerie'] === 'cv';
-    $cartes = $cv
-        ? \Illuminate\Support\Facades\Cache::remember('seo.modeles.cv', 600, fn () => \Illuminate\Support\Facades\DB::table('cv_templates')->where('is_active', 1)->get(['nom', 'slug', 'description'])->map(fn ($t) => [$t->nom, '/img/cv-templates/' . $t->slug . '.jpg', $t->description])->all())
-        : \Illuminate\Support\Facades\Cache::remember('seo.modeles.pf', 600, fn () => \Illuminate\Support\Facades\DB::table('templates')->where('is_active', 1)->get(['nom', 'file_path'])->map(fn ($t) => [ucfirst($t->nom), '/img/modeles/' . basename($t->file_path, '.php') . '.webp', ''])->all());
-    $cartes = array_filter($cartes, fn ($c) => is_file(public_path($c[1]))); ?>
+    $cv = $g['galerie'] === 'cv'; $cartes = [];
+    foreach (\App\Services\Seo\Galerie::sections() as $x) { if ($x['cle'] === $g['galerie']) { foreach ($x['gammes'] as $y) { $cartes = array_merge($cartes, $y['modeles']); } } } ?>
 <section class="gd-s gd-in">
     <h2><?= count($cartes) ?> modèles à essayer</h2>
-    <ul class="gd-gal<?= $cv ? '' : ' gd-large' ?>"><?php foreach ($cartes as [$nom, $img, $texte]): ?><li><a href="<?= $b . $h($g['action'][1]) ?>"><img src="<?= $b . $h($img) ?>" alt="Modèle <?= $h(($cv ? '' : 'de portfolio ') . $nom) ?>" loading="lazy" <?= $cv ? 'width="304" height="430"' : 'width="720" height="450"' ?>><strong><?= $h($nom) ?></strong><?php if ($texte): ?><span><?= $h($texte) ?></span><?php endif; ?></a></li><?php endforeach; ?></ul>
+    <ul class="gd-gal<?= $cv ? '' : ' gd-large' ?>"><?php foreach ($cartes as $m): $nom = ($cv ? 'CV, modèle ' : 'Portfolio, modèle ') . preg_replace('/^CV\s+/i', '', $m['nom']); ?><li><a href="<?= $b . $h($m['lien']) ?>" data-grand="<?= $cv ? 'feuille' : 'site' ?>" data-adresse="<?= $b . $h($m['vrai']) ?>" data-nom="<?= $h($nom) ?>" data-creer="<?= $h($g['action'][0]) ?>" data-creer-lien="<?= $b . $h($g['action'][1]) ?>"><span class="vrai"<?php if ($cv): ?> data-vrai="<?= $b . $h($m['vrai']) ?>" data-l="794"<?php endif; ?>><img src="<?= $b . $h($m['img']) ?>?v=<?= (int) @filemtime(public_path($m['img'])) ?>" alt="<?= $h($nom) ?>" loading="lazy"></span><strong><?= $h($m['nom']) ?></strong></a></li><?php endforeach; ?></ul>
+    <p class="gd-act"><a class="gd-b" href="<?= $b . $h($g['action'][1]) ?>"><?= $h($g['action'][0]) ?></a><a class="gd-b gd-b2" href="<?= $b ?>/modeles">Voir tous les modèles</a></p>
 </section>
 <?php endif; ?>
 
@@ -42,6 +42,10 @@
 <section class="gd-s gd-in gd-deux">
     <h2>Questions fréquentes</h2>
     <div class="gd-faq"><?php foreach ($g['faq'] as $i => [$q, $r]): ?><details<?= $i === 0 ? ' open' : '' ?>><summary><?= $h($q) ?></summary><p><?= $h($r) ?></p></details><?php endforeach; ?></div>
+</section>
+
+<section class="gd-s gd-in">
+    <p class="gd-act"><a class="gd-b" href="<?= $b . $h($g['action'][1]) ?>"><?= $h($g['action'][0]) ?></a><a class="gd-b gd-b2" href="<?= $b ?>/modeles">Voir tous les modèles</a></p>
 </section>
 </main>
 <?php require __DIR__ . '/_bas.php'; ?>

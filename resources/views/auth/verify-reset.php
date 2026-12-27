@@ -24,11 +24,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 16px 40px; }
         a { text-decoration: none; color: inherit; }
 
-        .nav { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 1080px; background: rgba(242,241,239,.88); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: var(--radius-lg); height: var(--nav-h); z-index: 1000; }
-        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 20px; }
-        .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.05rem; }
-        .nav-logo-icon { width: 34px; height: 34px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-        .nav-logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.5; }
         .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius:8px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); border: none; cursor: pointer; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
@@ -111,17 +106,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 </head>
 <body>
 
-<nav class="nav">
-    <div class="nav-inner">
-        <a href="<?= BASE_PATH ?>/" class="nav-logo">
-            <div class="nav-logo-icon">
-                <?= \App\Support\Ui\Plateforme::symbole() ?>
-            </div>
-            <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
-        </a>
-        <a href="<?= BASE_PATH ?>/forgot-password" class="btn btn-ghost">← Retour</a>
-    </div>
-</nav>
+<?php $peBandeau = false; require app_path('Legacy/pub__entete.php'); ?>
 
 <div class="card">
 

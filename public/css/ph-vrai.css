@@ -1,0 +1,21 @@
+/* Vrais modèles dans les cartes, et fenêtre « en grand » (D-105). Script : public/js/ph-vrai.js */
+.vrai{contain:paint;position:relative;display:block;overflow:hidden;background:#fff;aspect-ratio:794/1123}
+.vrai>img,.vrai>picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.vrai-page{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .3s;max-width:none}
+.vrai-page.est-la{opacity:1}
+.vrai-ouvert{overflow:hidden}
+.vrai-dlg{margin:auto;padding:0;border:0;width:min(1500px,96vw);max-width:none;height:94vh;max-height:none;border-radius:18px;overflow:hidden;background:#fff;color:#12100e;font-family:'Inter',system-ui,sans-serif;box-shadow:0 40px 120px rgba(6,14,70,.45)}
+.vrai-dlg.est-feuille{width:min(1080px,96vw)}
+.vrai-dlg[open]{display:flex;flex-direction:column;animation:vraiOuvre .35s cubic-bezier(.22,1,.36,1)}
+.vrai-dlg::backdrop{background:rgba(9,18,84,.62)}
+@keyframes vraiOuvre{from{opacity:0;transform:translateY(40px) scale(.96)}}
+.vrai-barre{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 22px;border-bottom:1px solid #e4e8f5}
+.vrai-barre b{flex:1;min-width:0;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrai-creer,.vrai-fermer{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font:600 16px/1 'Inter',system-ui,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none}
+.vrai-creer{background:#1534d6;color:#fff;border:0}.vrai-fermer{background:#fff;color:#12100e;border:1px solid #cfd6ee}
+.vrai-creer:focus-visible,.vrai-fermer:focus-visible{outline:3px solid #8ea0ff;outline-offset:2px}
+.vrai-corps{flex:1;min-height:0;overflow:auto;background:#eef1fb;overscroll-behavior:contain}
+.vrai-corps iframe{display:block;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}
+.est-feuille .vrai-corps{padding:0}
+@media(max-width:700px){.vrai-dlg,.vrai-dlg.est-feuille{width:100vw;height:100dvh;border-radius:0}.vrai-barre{padding:8px 8px 8px 16px;gap:8px}.vrai-barre b{font-size:16px}.vrai-creer,.vrai-fermer{padding:0 14px;font-size:15px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.vrai-dlg[open]{animation:none}.vrai-page{transition:none}}

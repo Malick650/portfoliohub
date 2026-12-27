@@ -54,11 +54,24 @@ group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066,
     }
     ok(Plateforme::adresse('inconnu', 'https://facebook.com/x') === null, 'réseau : seulement ceux de la liste');
     $adm = (string) file_get_contents("$root/app/Legacy/admin_settings.php");
-    ok(str_contains($adm, 'save_identite') && str_contains($adm, 'admin__identite.php'), 'administration : formulaire « Logo et réseaux »');
-    ok(strpos((string) file_get_contents("$root/app/Legacy/pub_accueil.php"), 'accueil/suivez') < strpos((string) file_get_contents("$root/app/Legacy/pub_accueil.php"), '<footer'), 'accueil : section « Suivez-nous » juste avant le pied de page');
-    foreach (['pub_accueil.php', 'pub__footer_public.php'] as $f) {
-        ok(str_contains((string) file_get_contents("$root/app/Legacy/$f"), 'Plateforme::rangee(true)'), "$f : icônes des réseaux renseignés");
-    }
+    ok(str_contains($adm, 'save_identite') && str_contains($adm, 'admin__identite.php'), 'administration : formulaire « Réseaux et contact »');
+    // Marque (D-105) : logo réglé à côté du nom, et lu partout au même endroit
+    $gen = substr($adm, (int) strpos($adm, 'id="tab-general"'), 2500);
+    ok(str_contains($gen, 'admin__logo.php') && str_contains($gen, 'name="app_name"') && str_contains($gen, 'multipart/form-data'), 'administration : logo et nom dans le même formulaire');
+    ok(str_contains(Plateforme::symbole(), '<img') && str_contains(Plateforme::symbole(), '/marque/icone-192.png'), 'sans logo enregistré : logo d\'origine, jamais un dessin recoloré');
+    $M = \App\Services\Marque::class;
+    ok($M::fichier('../../.env') === null && $M::fichier('icone-9999.png') === null && $M::fichier('connexion1.png') === null, 'images de la marque : seulement celles de la liste');
+    $p = $M::fichier('partage.jpg');
+    ok(is_string($p) && getimagesize($p)[0] === 1200 && getimagesize($p)[1] === 630, 'image de partage : 1200 × 630, au nom de la plateforme');
+    $f = \Illuminate\Http\UploadedFile::fake()->create('logo.php', 4, 'image/png');
+    ok(str_starts_with(Plateforme::enregistrerLogo($f, false), 'Logo :'), 'logo : un fichier qui n\'est pas une image est refusé');
+    ok(! preg_match('/PortfolioHub/', (string) preg_replace('#^\s*(/?\*|//).*$#m', '', (string) file_get_contents("$root/public/js/ph-installer.js"))), 'fenêtre d\'installation : nom lu dans la page, pas écrit en dur');
+    // Pied de page unique (D-105) : l'accueil inclut celui de toutes les pages publiques, il n'a plus le sien.
+    $acc = (string) file_get_contents("$root/app/Legacy/pub_accueil.php");
+    $sv = strpos($acc, 'accueil/suivez');
+    $pp = strpos($acc, 'pub__footer_public.php');
+    ok($sv !== false && $pp !== false && $sv < $pp && ! str_contains($acc, '<footer'), 'accueil : section « Suivez-nous » juste avant le pied de page commun');
+    ok(str_contains((string) file_get_contents("$root/app/Legacy/pub__footer_public.php"), 'Plateforme::rangee(true)'), 'pied de page commun : icônes des réseaux renseignés');
     $par = (string) file_get_contents("$root/app/Legacy/user_parametres.php");
     foreach (['profile', 'securite', 'apparence', 'notifs', 'compte'] as $o) {
         ok(str_contains($par, 'data-onglet="' . $o . '"'), "paramètres : onglet $o");

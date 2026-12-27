@@ -301,7 +301,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .detail-item.full{grid-column:1/-1}
 .detail-lbl{font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:5px}
 .detail-val{font-size:13px;font-weight:600;color:var(--text);word-break:break-all}
-.detail-val.mono{font-family:'Courier New',monospace;font-size:11.5px;color:var(--text-2);word-break:break-all}
+.detail-val.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--text-2);word-break:break-all}
 .detail-val.muted{color:var(--text-3);font-weight:600}
 
 /* On desktop, modal is centered, not bottom sheet */

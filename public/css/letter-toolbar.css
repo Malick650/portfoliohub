@@ -79,7 +79,7 @@
 .cv-colorrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .cv-colorinput{width:44px;height:38px;padding:0;border:1px solid var(--border-card);border-radius:8px;background:none;cursor:pointer}
 .cv-colorchip{width:38px;height:38px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
-.cv-hexinput{flex:1;height:38px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:#f4f4f5;font:600 .9rem ui-monospace,Consolas,monospace;text-transform:lowercase}
+.cv-hexinput{flex:1;height:38px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:#f4f4f5;font:600 .9rem Inter,system-ui,sans-serif;text-transform:lowercase}
 .cv-hexinput.is-invalid{border-color:#dc2626;background:#fef2f2}
 .le-preview .cv-pop .cv-tabs + .cv-pop-title{margin-top:12px}
 .le-cvbar button{border:0;background:none;cursor:pointer;font-family:inherit}

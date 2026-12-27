@@ -196,7 +196,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 .detail-item.full{grid-column:1/-1}
 .detail-lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:4px}
 .detail-val{font-size:13px;color:var(--text);font-weight:600;word-break:break-word}
-.detail-val.mono{font-family:monospace;font-size:12px}
+.detail-val.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:12px}
 .detail-val.muted{color:var(--text-3);font-weight:500}
 
 /* Form (new withdrawal) */

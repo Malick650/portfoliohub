@@ -360,7 +360,7 @@ window.phPdf = window.phPdf || (function () {
         pdf.addImage(t.toDataURL('image/jpeg', 0.9), 'JPEG', x0, 0, cv.width / ECH * k, page * k, undefined, 'FAST');
         liste.forEach(function (o) { if (o.y >= y - 1 && o.y < fin - 1) { dessiner(pdf, o, k, (m - y) * k); } });
       });
-      pdf.setProperties({ title: opts.titre || opts.nom, author: opts.auteur || '', creator: 'PortfolioHub' });
+      pdf.setProperties({ title: opts.titre || opts.nom, author: opts.auteur || '', creator: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || window.location.hostname });
       pdf.setLanguage(win.document.documentElement.lang || 'fr');
       return { pdf: pdf, texte: liste.length, images: garder.length, pages: c.length };
     });

@@ -11,7 +11,7 @@ if ($ojaOk) { return; } ?>
 .oja p{margin:0 0 10px}.oja ul{margin:0 0 14px;padding-left:20px}.oja li{margin-bottom:8px}
 .oja label{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-weight:600;cursor:pointer}
 .oja input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
-.oja button{width:100%;min-height:46px;border:0;border-radius:50px;background:#173dff;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.oja button{width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .oja button:disabled{opacity:.45;cursor:default}
 </style>
 <div class="oja" id="oja">

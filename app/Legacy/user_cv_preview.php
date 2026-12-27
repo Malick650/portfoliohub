@@ -96,6 +96,7 @@ try {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aperçu CV — <?= $cvNom ?></title>
 <link href="/css/polices.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -105,7 +106,7 @@ try {
     --orange:linear-gradient(135deg,#f59e0b,#d97706);
     --toolbar-h:64px;
 }
-body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding-top:var(--toolbar-h)}
+body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100vh;padding-top:var(--toolbar-h)}
 
 /* ── TOOLBAR ── */
 .cv-toolbar{
@@ -132,9 +133,9 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 .cv-toolbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .cv-btn{
     display:inline-flex;align-items:center;gap:7px;
-    padding:9px 18px;border-radius:50px;
+    padding:9px 18px;border-radius:10px;
     font-size:.8rem;font-weight:700;cursor:pointer;
-    transition:all .25s;border:none;font-family:'Nunito',sans-serif;
+    transition:all .25s;border:none;font-family:'Inter',system-ui,sans-serif;
     white-space:nowrap;
 }
 .cv-btn svg{width:15px;height:15px;flex-shrink:0}
@@ -163,7 +164,7 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 }
 .cv-toolbar-logo-icon svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.5;}
 .cv-toolbar-logo-text{
-    font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;
+    font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:.9rem;
     background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
     white-space:nowrap;
 }
@@ -185,9 +186,9 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;padding
 .cv-modiflimit-text svg{flex-shrink:0;color:#dc2626;}
 .cv-modiflimit-actions{display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto;}
 .cv-modiflimit-btn{
-    display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:50px;
+    display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;
     font-size:.78rem;font-weight:800;text-decoration:none;white-space:nowrap;
-    transition:.2s;font-family:'Nunito',sans-serif;border:none;
+    transition:.2s;font-family:'Inter',system-ui,sans-serif;border:none;
 }
 .cv-modiflimit-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;}
 .cv-modiflimit-btn.pay{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.35)}

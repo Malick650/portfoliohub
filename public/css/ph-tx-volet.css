@@ -21,7 +21,7 @@
 .txv-fact{background:#fff;padding:9px 12px;min-width:0;margin:0}
 .txv-fact dt{font-size:.74rem;color:#6b7280;margin:0 0 2px}
 .txv-fact dd{margin:0;font-size:.88rem;font-weight:500;color:#1f2430;overflow-wrap:anywhere}
-.txv-fact dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem}
+.txv-fact dd.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:.82rem}
 .txv-fact.long{grid-column:1/-1}
 .txv-f{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid #ececf2;flex-shrink:0}
 .txv-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.86rem;color:#1f2430;cursor:pointer}

@@ -11,6 +11,9 @@
  */
 (function () {
   'use strict';
+  // Nom et logo : ceux de l'administration, donnés par la page (App\Http\Middleware\InjectLiveScript).
+  var marque = document.querySelector('meta[name="apple-mobile-web-app-title"]'), icone = document.querySelector('link[rel="apple-touch-icon"]');
+  var NOM = (marque && marque.content) || 'l\'application', ICONE = (icone && icone.getAttribute('href')) || '/marque/icone-192.png';
   if (window.__phInstaller || window.top !== window.self) { return; }
   window.__phInstaller = true;
 
@@ -95,7 +98,7 @@
     if (document.getElementById('phInstStyle')) { return; }
     var s = el('style'); s.id = 'phInstStyle';
     s.textContent =
-      '.phi-pill{position:fixed;left:16px;bottom:16px;z-index:890;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#fff;color:#1a1a2c;border:2px solid #1534d6;box-shadow:0 10px 30px rgba(21,52,214,.22);font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:calc(100vw - 32px)}' +
+      '.phi-pill{position:fixed;left:16px;bottom:16px;z-index:890;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#fff;color:#1a1a2c;border:2px solid #1534d6;box-shadow:0 10px 30px rgba(21,52,214,.22);font:500 14px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:calc(100vw - 32px)}' +
       '.phi-pill img{width:30px;height:30px;border-radius:8px;flex:0 0 auto}' +
       '.phi-pill button{font:inherit;border:none;cursor:pointer}' +
       '.phi-tour{width:20px;height:20px;border-radius:50%;border:2px solid rgba(72,100,240,.3);border-top-color:#4864f0;animation:phiTour .9s linear infinite}' +
@@ -103,12 +106,12 @@
       '.phi-x{background:transparent;color:#5b5d6b;width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1}' +
       '.phi-x:hover{background:#eef1ff;color:#1534d6}' +
       '.phi-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(15,18,26,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}' +
-      '.phi-box{background:#fff;color:#1f2430;border-radius:18px;max-width:420px;width:100%;padding:22px 22px 18px;font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
+      '.phi-box{background:#fff;color:#1f2430;border-radius:18px;max-width:420px;width:100%;padding:22px 22px 18px;font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
       '.phi-box h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:10px}.phi-box h2 img{width:34px;height:34px;border-radius:9px}' +
       '.phi-box ol{margin:12px 0 16px;padding-left:20px}.phi-box li{margin:6px 0}' +
-      '.phi-box button{width:100%;padding:12px;border:none;border-radius:12px;background:#1230d6;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}' +
+      '.phi-box button{width:100%;padding:12px;border:none;border-radius:12px;background:#1230d6;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}' +
       '.phi-et{list-style:none;margin:16px 0;padding:0}.phi-box .phi-et li{display:flex;align-items:center;gap:12px;margin:0;padding:8px 0;opacity:.45}.phi-box .phi-et li.fait,.phi-box .phi-et li.encours{opacity:1}' +
-      '.phi-et li::before{content:"";flex:0 0 auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font:700 13px/20px system-ui,sans-serif;text-align:center}' +
+      '.phi-et li::before{content:"";flex:0 0 auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font:700 13px/20px Inter,system-ui,sans-serif;text-align:center}' +
       '.phi-et li.encours::before{border-color:rgba(72,100,240,.3);border-top-color:#4864f0;animation:phiTour .9s linear infinite}' +
       '.phi-et li.fait::before{content:"✓";background:#1230d6;border-color:#1230d6;color:#fff;line-height:18px}' +
       '.phi-barre{height:6px;border-radius:6px;background:rgba(72,100,240,.18);overflow:hidden}.phi-barre i{display:block;height:100%;width:35%;border-radius:6px;background:#4864f0;animation:phiVa 1.5s ease-in-out infinite}' +
@@ -125,18 +128,18 @@
     styles();
     var ov = el('div', 'phi-ov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Installer l\'application');
     var b = el('div', 'phi-box');
-    var h = el('h2'); var im = el('img'); im.src = '/img/app/icone-192.png'; im.alt = ''; h.appendChild(im); h.appendChild(document.createTextNode('Installer PortfolioHub'));
+    var h = el('h2'); var im = el('img'); im.src = ICONE; im.alt = ''; h.appendChild(im); h.appendChild(document.createTextNode('Installer ' + NOM));
     b.appendChild(h);
     var android = /Android/.test(ua), firefox = /Firefox\//.test(ua), safariMac = /Macintosh/.test(ua) && !ios && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
     var etapes = interne
       ? ['Vous êtes dans le navigateur d\'une autre application (WhatsApp, Facebook, Instagram…), qui ne permet pas l\'installation.', 'Ouvrez son menu (⋮ ou …) puis « Ouvrir dans ' + (ios ? 'Safari' : 'Chrome') + ' » ou « Ouvrir dans le navigateur ».', 'Touchez de nouveau « Installer l\'application ».']
       : ios
-        ? ['Touchez le bouton Partager (le carré avec une flèche vers le haut).', 'Choisissez « Sur l\'écran d\'accueil » (faites défiler la liste si besoin). Absent ? Ouvrez ce site dans Safari.', 'Touchez « Ajouter » : l\'icône PortfolioHub apparaît sur votre écran d\'accueil.']
+        ? ['Touchez le bouton Partager (le carré avec une flèche vers le haut).', 'Choisissez « Sur l\'écran d\'accueil » (faites défiler la liste si besoin). Absent ? Ouvrez ce site dans Safari.', 'Touchez « Ajouter » : l\'icône ' + NOM + ' apparaît sur votre écran d\'accueil.']
         : safariMac
           ? ['Dans la barre de menus, ouvrez « Fichier ».', 'Choisissez « Ajouter au Dock », puis « Ajouter ». Absent ? Ouvrez ce site dans Chrome ou Edge.']
           : firefox && !android
             ? ['Firefox ne permet pas d\'installer une application sur ordinateur.', 'Ouvrez ce site dans Chrome ou Edge, puis cliquez sur « Installer l\'application ».']
-            : ['Ouvrez le menu du navigateur (⋮ ou …).', 'Choisissez « Installer PortfolioHub », « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', 'Validez : l\'application s\'ouvre ensuite depuis son icône, en plein écran.'];
+            : ['Ouvrez le menu du navigateur (⋮ ou …).', 'Choisissez « Installer ' + NOM + ' », « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', 'Validez : l\'application s\'ouvre ensuite depuis son icône, en plein écran.'];
     b.appendChild(el('p', '', 'L\'application s\'ouvre depuis une icône, en plein écran, toujours à jour.'));
     var ol = el('ol'); etapes.forEach(function (t) { ol.appendChild(el('li', '', t)); }); b.appendChild(ol);
     var ok = el('button', '', 'J\'ai compris'); ok.type = 'button'; b.appendChild(ok);
@@ -157,7 +160,7 @@
     var android = /Android/.test(ua), debut = Date.now(), mode = '';
     var ov = el('div', 'phi-ov'), b = el('div', 'phi-box');
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Installation de l\'application');
-    var h = el('h2'), im = el('img'), titre = el('span', '', 'Installation en cours…'); im.src = '/img/app/icone-192.png'; im.alt = ''; h.appendChild(im); h.appendChild(titre);
+    var h = el('h2'), im = el('img'), titre = el('span', '', 'Installation en cours…'); im.src = ICONE; im.alt = ''; h.appendChild(im); h.appendChild(titre);
     var barre = el('div', 'phi-barre'); barre.setAttribute('role', 'progressbar'); barre.setAttribute('aria-label', 'Installation en cours'); barre.appendChild(el('i'));
     var ol = el('ol', 'phi-et'), e1 = el('li', 'fait', 'Installation acceptée'), e2 = el('li', 'encours', 'Installation sur votre appareil'), e3 = el('li', '', 'Application prête');
     ol.appendChild(e1); ol.appendChild(e2); ol.appendChild(e3);
@@ -171,8 +174,8 @@
       var s = (Date.now() - debut) / 1000;
       if (s < 25) { dire('debut', 'Cela prend de quelques secondes à une minute selon votre connexion. Gardez cette page ouverte.'); }
       else { dire('long', android
-        ? 'C\'est plus long que d\'habitude. Regardez les notifications de votre téléphone, puis la liste de vos applications : PortfolioHub y est peut-être déjà.'
-        : 'C\'est plus long que d\'habitude. Cherchez PortfolioHub dans vos applications : elle y est peut-être déjà.'); }
+        ? 'C\'est plus long que d\'habitude. Regardez les notifications de votre téléphone, puis la liste de vos applications : ' + NOM + ' y est peut-être déjà.'
+        : 'C\'est plus long que d\'habitude. Cherchez ' + NOM + ' dans vos applications : elle y est peut-être déjà.'); }
     }
     var minuteur = setInterval(etat, 1000); etat();
     // Fenêtre fermée avant la fin : le chargement reste visible en bas de l'écran jusqu'à la confirmation du navigateur.
@@ -191,8 +194,8 @@
         clearInterval(minuteur);
         if (petit) { mode = 'fini'; petit.textContent = 'Application installée'; setTimeout(function () { petit.remove(); if (pastille === petit) { pastille = null; } suivi = null; }, 5000); return; } b.classList.add('phi-fini'); titre.textContent = 'Application installée';
         e2.className = 'fait'; e3.className = 'fait'; barre.setAttribute('aria-valuenow', '100'); barre.setAttribute('aria-label', 'Installation terminée');
-        dire('fini', android ? 'Ouvrez-la avec l\'icône PortfolioHub, sur votre écran d\'accueil ou dans la liste de vos applications.'
-          : 'Ouvrez-la avec l\'icône PortfolioHub, dans vos applications ou sur le bureau.');
+        dire('fini', android ? 'Ouvrez-la avec l\'icône ' + NOM + ', sur votre écran d\'accueil ou dans la liste de vos applications.'
+          : 'Ouvrez-la avec l\'icône ' + NOM + ', dans vos applications ou sur le bureau.');
         ok.textContent = 'Terminé';
       }
     };
@@ -221,7 +224,7 @@
     if (/\/admin(\/|$)/.test(location.pathname)) { return; }
     styles();
     pastille = el('div', 'phi-pill'); pastille.setAttribute('role', 'region'); pastille.setAttribute('aria-label', 'Installer l\'application');
-    var im = el('img'); im.src = '/img/app/icone-192.png'; im.alt = '';
+    var im = el('img'); im.src = ICONE; im.alt = '';
     var go = el('button', 'phi-go', 'Installer l\'application'); go.type = 'button'; go.setAttribute('data-ph-libre', '');
     var x = el('button', 'phi-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); x.setAttribute('data-ph-libre', '');
     go.addEventListener('click', installer);

@@ -30,14 +30,8 @@ $jurPages = ['cgu' => 'Conditions d\'utilisation', 'confidentialite' => 'Confide
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{background:#fff;color:var(--t);font:400 16px/1.65 Inter,system-ui,sans-serif}
 a{color:var(--a)}a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:4px}
-.jh{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--b)}
-.jh-in{max-width:1080px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.jh-m{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;color:var(--t);text-decoration:none;min-width:0;white-space:nowrap}
-.jh-m span{flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:var(--a);display:grid;place-items:center;overflow:hidden}
-.jh-m svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
-.jh-b{padding:9px 16px;border-radius:9px;background:var(--a);color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .jt{background:var(--f);border-bottom:1px solid var(--b)}
-.jt-in{max-width:1080px;margin:0 auto;padding:48px 24px 0}
+.jt-in{max-width:1080px;margin:0 auto;padding:128px 24px 0}
 .jt h1{font-size:clamp(28px,4.4vw,40px);line-height:1.15;font-weight:600;letter-spacing:-.02em;max-width:18em}
 .jt p{margin-top:12px;color:var(--d);max-width:62ch}
 .jo{display:flex;gap:24px;margin-top:32px;overflow-x:auto;scrollbar-width:none}
@@ -57,10 +51,7 @@ a{color:var(--a)}a:focus-visible,summary:focus-visible{outline:3px solid var(--a
 </style>
 </head>
 <body>
-<header class="jh"><div class="jh-in">
-    <a class="jh-m" href="<?= BASE_PATH ?>/"><span><?= \App\Support\Ui\Plateforme::symbole() ?></span><?= $jurNom ?></a>
-    <a class="jh-b" href="<?= BASE_PATH ?>/<?= $jurCo ? 'utilisateur/dashboard' : 'login' ?>"><?= $jurCo ? 'Mon espace' : 'Se connecter' ?></a>
-</div></header>
+<?php require app_path('Legacy/pub__entete.php'); ?>
 <div class="jt"><div class="jt-in">
     <h1><?= htmlspecialchars($jurTitre) ?></h1>
     <p><?= $jurIntro ?></p>

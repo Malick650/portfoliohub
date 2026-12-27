@@ -227,8 +227,9 @@ class OAuthController extends Controller
             return $this->connecter($request, $user, 0, 'Votre compte ' . ucfirst($p['provider']) . ' est maintenant relié : vous pourrez vous connecter en un clic.');
         }
 
-        $data = $request->validate([
-            'fullname' => ['required', 'string', 'min:2', 'max:100'],
+        // Le nom reçu de Google ou Facebook suffit : il n'est demandé que s'il manque. Il se change ensuite dans les paramètres.
+        $nom = trim(strip_tags((string) ($p['nom'] ?? '')));
+        $data = $request->validate((mb_strlen($nom) >= 2 ? [] : ['fullname' => ['required', 'string', 'min:2', 'max:100']]) + [
             'cgu' => ['accepted'],
         ], [
             'fullname.required' => 'Indiquez votre nom.',
@@ -242,7 +243,7 @@ class OAuthController extends Controller
         }
 
         $user = new User([
-            'fullname' => Str::limit(trim(strip_tags($data['fullname'])), 100, ''),
+            'fullname' => Str::limit($data['fullname'] ?? null ? trim(strip_tags($data['fullname'])) : $nom, 100, ''),
             'email' => $p['email'],
             'username' => $this->pseudo($p['email']),
             'auth_method' => $p['provider'],

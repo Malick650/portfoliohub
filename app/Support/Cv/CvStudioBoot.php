@@ -65,7 +65,8 @@ final class CvStudioBoot
             $view = TemplateResolver::cvView($row['file_path'] ?? null, $row['slug'] ?? null);
             $key = $view ? preg_replace('/^cv\.templates\./', '', $view) : null;
             $meta = CvStudioConfig::template($key);
-            $thumb = $key && is_file(public_path("img/cv-templates/$key.jpg")) ? "$base/img/cv-templates/$key.jpg" : null;
+            $vignette = $key ? 'img/galerie/cv-' . substr($key, 2) . '.webp' : '';     // même image que la page « Modèles », plus nette (D-105)
+            $thumb = $key && is_file(public_path($vignette)) ? "$base/$vignette?v=" . (int) filemtime(public_path($vignette)) : null;
             $out[] = [
                 'id' => (int) $row['id'],
                 'key' => $key,

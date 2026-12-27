@@ -119,6 +119,7 @@
 | D-102 | Accueil sur téléphone : cartes sous les boutons, glissées au doigt | Accueil | Active |
 | D-103 | Argent : valeur réelle en francs CFA, devise choisie par l'administrateur, erreurs expliquées | Paiements | Active |
 | D-104 | En-tête à trois boutons et page « Modèles » par gammes | Pages publiques | Active |
+| D-105 | Pages publiques : un en-tête, un pied de page, vrais modèles en texte, animations dans les deux sens | Pages publiques | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -886,3 +887,21 @@
 - **Page `/modeles`** : trois rubriques (CV, lettres, portfolios), chacune avec sa démonstration, puis ses gammes. Une gamme réunit des modèles construits de la même façon ; un modèle désactivé par l'administrateur disparaît, une gamme vide aussi.
 - **Mouvements** : un par gamme, jamais deux fois le même. Le défilement vertical n'est jamais retenu ; « Réduire les animations » donne une grille fixe.
 - **À respecter** : tout nouveau modèle doit recevoir une image dans `public/img/galerie/` et une place dans `Galerie`, sinon un test échoue (lettres) ou il n'apparaît pas (CV, portfolios). Les adresses des guides ne changent pas.
+
+### D-105 — Pages publiques : un en-tête, un pied de page, vrais modèles en texte
+- **Date** : 27/12/2026. **Statut** : active. Complète D-104 et D-064 ; remplace la disposition des sections de D-096 (les titres restent).
+- **Contexte** : l'en-tête changeait selon les pages, les modèles étaient des photos floues, la page recruteur passait en noir selon l'appareil, trop de vide et de petits textes.
+- **Décision** :
+  - Un seul en-tête (`app/Legacy/pub__entete.php`) et un seul pied de page (`pub__footer_public.php`) sur toutes les pages publiques, accueil compris. Couleurs : bleu `#1534d6` et blanc, claires quel que soit le réglage de l'appareil.
+  - Un modèle de CV ou de lettre se montre avec le modèle lui-même (`/modeles/vrai/{type}/{modele}`, sans script), réduit à la taille de la carte. Une image ne sert que d'attente. Portfolio : image en haute définition, et le vrai site pour la seule carte regardée, qui défile seule ou à la molette.
+  - Une démonstration s'ouvre dans une fenêtre par-dessus la page, jamais dans un nouvel onglet.
+  - Sections de l'accueil et de la page Modèles : titre centré au-dessus ; sur ordinateur, texte à gauche ou à droite de la démonstration, en alternance, agrandi pour remplir la hauteur du cadre (`accueil-demos.js`) ; boutons d'action puis points forts juste sous la démonstration. Sur téléphone : titre, démonstration, boutons, texte, points forts.
+  - Un appel à l'action accompagne chaque présentation : sous chaque démonstration, sous chaque gamme de modèles, sous la galerie et à la fin des guides.
+  - Les animations de l'accueil se rejouent à chaque passage, avec un mouvement différent en remontant.
+  - La liste « Exemples de CV par métier » n'est plus en bas des pages ; les pages par métier restent en ligne et dans le plan du site.
+  - **Marque** : le logo et le nom viennent toujours de l'administration (Paramètres › Général). Images dérivées (icônes, partage) : `App\Services\Marque`, adresses `/marque/…`. Ne jamais écrire le nom ni dessiner le logo en dur. Modifie D-066 : les icônes de l'application installée suivent maintenant le logo.
+  - **Police** : Inter partout, y compris les nombres et les fenêtres créées par script (`tests/cv-studio/police.php` le vérifie). Seuls les modèles de CV, de lettres et de portfolios ont leurs propres polices.
+  - **Boutons** : rectangulaires (angles de 10 points) ; les formes arrondies restent réservées à l'en-tête public et aux étiquettes.
+  - Connexion et Inscription montrent de vrais modèles (`auth/_eventail.php`), pas des photos.
+  - Première inscription par Google ou Facebook : le nom vient du compte, il n'est demandé que s'il manque.
+- **À respecter** : pas de capture d'écran floue d'un modèle ; tout nouveau portfolio reçoit deux images dans `public/img/galerie/` (`portfolio-x.webp` en 1440 px, `portfolio-x-tel.webp`).
