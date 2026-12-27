@@ -19,7 +19,7 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
     }
     $ids = array_column(ph_liens_rubriques(), 0);
     foreach (['demo-offres', 'demo-cv', 'demo-portfolio', 'demo-lettre', 'tarifs', 'temoignages'] as $id) {
-        ok(in_array($id, $ids, true), "menu et pied de page : « $id » proposé");
+        ok(in_array($id, $ids, true), "pied de page : « $id » proposé");
     }
 
     // Toutes les adresses internes du pied de page existent dans les routes.
@@ -40,13 +40,22 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
         }
     }
 
+    eq(array_column(ph_liens_menu(), 1), ['Accueil', 'Modèles', 'Je suis un recruteur'], 'en-tête : trois boutons (D-104)');
+    foreach (ph_liens_menu() as [$url]) {
+        ok($url === '/' || str_contains($routes, "'" . $url . "'"), "en-tête : « $url » est une route du site");
+    }
+    foreach (['login' => 'mobile-preview-banner', 'register' => 'mobile-dark-panel'] as $page => $photo) {
+        $v = file_get_contents("$root/resources/views/auth/$page.php");
+        ok(strpos($v, 'class="' . $photo) > strpos($v, 'Voir les portfolios'), "$page : sur téléphone, la photo est tout en bas de la page");
+    }
+
     // Plus de liens morts (« # » seul, « À propos » sans section) ni d'icônes de réseaux sans adresse.
     foreach (['app/Legacy/pub_accueil.php', 'app/Legacy/pub__footer_public.php', 'app/Legacy/pub_404.php'] as $f) {
         $c = file_get_contents($root . '/' . $f);
         $pied = strpos($c, '<footer') === false ? '' : substr($c, (int) strpos($c, '<footer'), (int) strpos($c, '</footer>') - (int) strpos($c, '<footer'));
         ok(! str_contains($pied, 'href="#"') && ! str_contains($pied, '#a-propos') && ! str_contains($pied, 'social-btn'), "$f : aucun lien mort dans le pied de page");
     }
-    ok(str_contains($accueil, 'ph_liens_rubriques()') && str_contains($accueil, 'ph_liens_site(true)') && str_contains($accueil, 'ph_liens_legaux()'),
+    ok(substr_count($accueil, 'ph_liens_menu()') === 2 && str_contains($accueil, 'ph_liens_site(true)') && str_contains($accueil, 'ph_liens_legaux()'),
         'accueil : en-tête, menu mobile et pied de page lisent la liste commune');
     ok(str_contains(file_get_contents($root . '/app/Legacy/pub__message.php'), "pub__footer_public.php") && str_contains(file_get_contents($root . '/app/Legacy/pub_404.php'), '$msgPiedDePage = true'), 'page introuvable : pied de page commun');
     foreach (['resources/views/auth/login.php', 'resources/views/auth/register.php', 'resources/views/auth/forgot.php', 'app/Legacy/pub__juridique.php'] as $f) {

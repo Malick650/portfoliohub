@@ -5,6 +5,14 @@
  * Ajouter ou retirer une rubrique ici la met à jour partout.
  */
 if (! function_exists('ph_liens_site')) {
+    /** Les trois boutons de l'en-tête, sur l'accueil et les pages publiques (D-104). @return list<array{0:string,1:string,2:string}> [chemin, libellé, clé] */
+    function ph_liens_menu(): array
+    {
+        $b = defined('BASE_PATH') ? BASE_PATH : '';
+
+        return [[$b . '/', 'Accueil', ''], [$b . '/modeles', 'Modèles', 'modeles'], [$b . '/publier-une-offre', 'Je suis un recruteur', 'publier-une-offre']];
+    }
+
     /** Rubriques de l'accueil (sections de démonstration) : [ancre, libellé court du menu, libellé du pied de page]. */
     function ph_liens_rubriques(): array
     {
@@ -28,6 +36,7 @@ if (! function_exists('ph_liens_site')) {
         return [
             'Produit' => $produit,
             'Guides' => [
+                [$b . '/modeles', 'Tous les modèles'],
                 [$b . '/creer-un-cv', 'Créer un CV'],
                 [$b . '/modeles-de-cv', 'Modèles de CV'],
                 [$b . '/lettre-de-motivation', 'Exemple de lettre'],

@@ -14,6 +14,7 @@ final class Securite
     public const TYPES = [
         'fichier_interdit' => ['Recherche de fichiers interdits', 'attaque'], 'entree_invalide' => ['Données piégées envoyées', 'attaque'], 'trop_de_requetes' => ['Rafale de demandes', 'attaque'],
         'fichier_refuse' => ['Fichier refusé à l’envoi', 'attaque'], 'redirection_refusee' => ['Redirection piégée bloquée', 'attaque'], 'redirection_tentee' => ['Redirection piégée tentée', 'attaque'],
+        'connexion_falsifiee' => ['Fausse connexion Google ou Facebook', 'attaque'],
         'webhook_faux' => ['Fausse confirmation de paiement', 'attaque'], 'admin_interdit' => ['Accès refusé à l’administration', 'attaque'],
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
@@ -126,6 +127,12 @@ final class Securite
             $n = (int) DB::table('journal_securite')->where('type', 'webhook_faux')->where('created_at', '>=', now()->subDay())->sum('nb');
             if ($n > 0) {
                 yield ['niveau' => 'grave', 'titre' => 'Fausses confirmations de paiement', 'texte' => $n . ' en 24 heures, toutes refusées. Vérifiez que la clé de signature de Moneroo est à jour.', 'action' => ['type' => 'aller', 'label' => 'Voir les paiements', 'valeur' => '/admin/payment-history']];
+            }
+        });
+        $essai(function () {   // jeton Google ou Facebook fabriqué : la personne n'est jamais connectée
+            $n = (int) DB::table('journal_securite')->where('type', 'connexion_falsifiee')->where('gravite', 3)->where('created_at', '>=', now()->subDay())->sum('nb');
+            if ($n > 0) {
+                yield ['niveau' => 'grave', 'titre' => 'Fausse connexion Google ou Facebook', 'texte' => $n . ' en 24 heures, toutes refusées : personne n’est entré. L’adresse est dans la liste des suspects.', 'action' => ['type' => 'aller', 'label' => 'Voir la sécurité', 'valeur' => '/admin/dashboard#securite']];
             }
         });
         $essai(fn () => Controles::alertes());

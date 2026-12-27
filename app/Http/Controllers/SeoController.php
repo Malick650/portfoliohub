@@ -16,6 +16,12 @@ class SeoController extends Controller
         return response()->view('public.guide', ['cle' => $cle, 'g' => Guides::tous()[$cle], 'metiers' => Metiers::tous()]);
     }
 
+    /** Page « Modèles » : toutes les gammes (D-104). */
+    public function modeles()
+    {
+        return response()->view('public.modeles', ['sections' => \App\Services\Seo\Galerie::sections(), 'metiers' => Metiers::tous(), 'cle' => 'modeles']);
+    }
+
     public function metier(string $metier)
     {
         abort_unless(isset(Metiers::tous()[$metier]), 404);

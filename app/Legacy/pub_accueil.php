@@ -709,11 +709,8 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 
         <!-- Liens de navigation desktop -->
         <ul class="nav-links">
-<?php foreach (ph_liens_rubriques() as [$phId, $phCourt]): ?>            <li><a href="#<?= $phId ?>"><?= htmlspecialchars($phCourt) ?></a></li>
+<?php foreach (ph_liens_menu() as [$phUrl, $phLib, $phCle]): ?>            <li><a href="<?= $phUrl ?>"<?= $phCle === '' ? ' class="active" aria-current="page"' : '' ?>><?= htmlspecialchars($phLib) ?></a></li>
 <?php endforeach; ?>
-            <li><a href="<?= BASE_PATH ?>/utilisateur/social" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:5px">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-              Réseau Social</a></li>
         </ul>
 
         <!-- Boutons d'action desktop -->
@@ -737,11 +734,8 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 <!-- MENU MOBILE — fond blanc, textes sombres (= document 2) -->
 <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigation">
     <ul>
-<?php foreach (ph_liens_rubriques() as [$phId, $phCourt, $phLong]): ?>        <li><a href="#<?= $phId ?>" onclick="toggleMenu()"><?= htmlspecialchars($phLong) ?></a></li>
+<?php foreach (ph_liens_menu() as [$phUrl, $phLib, $phCle]): ?>        <li><a href="<?= $phUrl ?>"<?= $phCle === '' ? ' class="active" aria-current="page"' : '' ?> onclick="toggleMenu()"><?= htmlspecialchars($phLib) ?></a></li>
 <?php endforeach; ?>
-        <li><a href="<?= BASE_PATH ?>/utilisateur/social" onclick="toggleMenu()" style="color:var(--accent);font-weight:600;display:flex;align-items:center;gap:6px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-          Réseau Social</a></li>
     </ul>
     <div class="mobile-menu-actions">
         <?php if ($isLoggedIn): ?>
@@ -895,30 +889,6 @@ const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
     navbar.classList.toggle('scrolled', window.scrollY > 20);
 }, { passive: true });
-
-// ============================================================
-// Scrollspy — active le lien du menu (desktop + mobile)
-// correspondant à la section actuellement visible à l'écran
-// ============================================================
-const spySectionIds = <?= json_encode(array_column(ph_liens_rubriques(), 0)) ?>;
-const spySections = spySectionIds
-    .map(id => document.getElementById(id))
-    .filter(Boolean);
-
-function setActiveNavLink(id) {
-    document.querySelectorAll('.nav-links a[href^="#"], .mobile-menu a[href^="#"]').forEach(a => {
-        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
-    });
-}
-
-if (spySections.length) {
-    const spyObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) setActiveNavLink(entry.target.id);
-        });
-    }, { threshold: 0, rootMargin: '-45% 0px -50% 0px' });
-    spySections.forEach(sec => spyObserver.observe(sec));
-}
 
 // Menu mobile
 // Le menu mobile est positionné dynamiquement juste sous la nav (mesure réelle

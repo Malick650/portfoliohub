@@ -57,6 +57,7 @@ final class Referencement
         $n = Setting::platformName();
         $fixes = [
             '' => ["CV, lettre, portfolio et offres d’emploi – $n", "Créez votre CV, votre lettre de motivation et votre portfolio en ligne, puis trouvez des offres d’emploi au Bénin, en Afrique et ailleurs. Commencez sans inscription."],
+            'modeles' => ["Modèles de CV, lettres et portfolios – $n", "Tous les modèles de CV, de lettre de motivation et de portfolio, montrés en grand. Choisissez-en un, remplissez-le en ligne et téléchargez votre PDF."],
             'login' => ["Connexion – $n", "Connectez-vous à $n pour retrouver vos CV, vos lettres, votre portfolio et vos offres d’emploi enregistrées."],
             'register' => ["Créer un compte – $n", "Ouvrez votre compte $n en une minute : CV, lettre de motivation, portfolio en ligne et alertes d’emploi réunis au même endroit."],
             'forgot-password' => ["Mot de passe oublié – $n", "Recevez un code par e-mail et choisissez un nouveau mot de passe pour votre compte $n."],
@@ -180,7 +181,7 @@ final class Referencement
         foreach (array_keys(Metiers::tous()) as $m) {
             $a[] = ["exemple-cv/$m", null];
         }
-        foreach (['publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
+        foreach (['modeles', 'publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
             $a[] = [$c, null];
         }
         $pf = rescue(fn () => Cache::remember('seo.portfolios', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')
@@ -225,6 +226,7 @@ final class Referencement
         foreach (Guides::tous() as $c => $g) {
             $t .= "- [{$g['menu']}]($b/$c) : {$g['desc']}\n";
         }
+        $t .= "- [Tous les modèles]($b/modeles) : " . self::page('modeles')['desc'] . "\n";
         $t .= "- [Publier une offre]($b/publier-une-offre) : " . self::page('publier-une-offre')['desc'] . "\n\n## Exemples de CV par métier\n\n";
         foreach (Metiers::tous() as $c => $m) {
             $t .= "- [" . self::titreMetier($m) . "]($b/exemple-cv/$c)\n";

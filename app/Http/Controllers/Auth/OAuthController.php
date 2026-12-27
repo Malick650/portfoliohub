@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Abonnement;
 use App\Models\User;
+use App\Services\JournalSecurite;
 use App\Support\Visiteur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,6 +84,8 @@ class OAuthController extends Controller
 
         foreach (['state', 'code', 'error'] as $k) {
             if ($request->query->has($k) && ! is_string($request->query($k))) {
+                JournalSecurite::noter('connexion_falsifiee', JournalSecurite::SUSPECT, "$nom : paramètre « $k » falsifié");
+
                 return redirect()->route($retour)->withErrors(['email' => "La connexion avec $nom a expiré (page restée ouverte trop longtemps, ou bouton « Retour »). Rien n'a été créé. Cliquez de nouveau sur le bouton $nom."]);
             }
         }
@@ -98,6 +101,11 @@ class OAuthController extends Controller
                 . "Pour continuer, cliquez de nouveau sur $nom et acceptez, ou utilisez votre adresse e-mail."]);
         }
         if (! is_array($ctx) || ! hash_equals((string) $ctx['state'], (string) $request->query('state')) || ! $request->query('code')) {
+            // Session sans demande en cours : le plus souvent une page restée ouverte. Demande en cours mais autre jeton : retour fabriqué.
+            if (is_array($ctx)) {
+                JournalSecurite::noter('connexion_falsifiee', JournalSecurite::SUSPECT, "$nom : retour qui ne correspond pas à la demande");
+            }
+
             return redirect()->route($retour)->withErrors(['email' => "La connexion avec $nom a expiré (page restée ouverte trop longtemps, ou bouton « Retour »). Rien n'a été créé. Cliquez de nouveau sur le bouton $nom."]);
         }
         if (! config("portfoliohub.oauth.$provider.client_secret")) {
@@ -110,6 +118,9 @@ class OAuthController extends Controller
             $profil = $provider === 'google' ? $this->profilGoogle($request, $ctx) : $this->profilFacebook($request);
         } catch (\Throwable $e) {
             Log::error("OAuth $provider : " . $e->getMessage(), ['redirect_uri' => route('oauth.callback', $provider)]);
+            if ($e->getCode() === 403) {
+                JournalSecurite::noter('connexion_falsifiee', JournalSecurite::GRAVE, "$nom : " . $e->getMessage());
+            }
             $profil = ['erreur' => $this->panne($nom)];
         }
         if (isset($profil['erreur'])) {
@@ -272,7 +283,7 @@ class OAuthController extends Controller
             && (int) ($c['exp'] ?? 0) > time() - 60
             && hash_equals((string) $ctx['nonce'], (string) ($c['nonce'] ?? ''));
         if (! $ok) {
-            throw new \RuntimeException('jeton d\'identité refusé (émetteur, destinataire, expiration ou nonce)');
+            throw new \RuntimeException('jeton d\'identité refusé (émetteur, destinataire, expiration ou nonce)', 403);
         }
         $email = strtolower((string) ($c['email'] ?? ''));
         $verifie = ($c['email_verified'] ?? false) === true || ($c['email_verified'] ?? '') === 'true';
@@ -299,14 +310,14 @@ class OAuthController extends Controller
         }
         $dbg = Http::timeout(10)->get("https://graph.facebook.com/$v/debug_token", ['input_token' => $jeton, 'access_token' => $id . '|' . $secret])->json('data') ?? [];
         if (empty($dbg['is_valid']) || (string) ($dbg['app_id'] ?? '') !== $id || (string) ($dbg['user_id'] ?? '') === '') {
-            throw new \RuntimeException('jeton Facebook non valide pour cette application');
+            throw new \RuntimeException('jeton Facebook non valide pour cette application', 403);
         }
         $preuve = hash_hmac('sha256', $jeton, $secret);
         $me = Http::timeout(10)->get("https://graph.facebook.com/$v/me", [
             'fields' => 'id,name,email,picture.type(large)', 'access_token' => $jeton, 'appsecret_proof' => $preuve,
         ])->json() ?? [];
         if ((string) ($me['id'] ?? '') !== (string) $dbg['user_id']) {
-            throw new \RuntimeException('identifiant Facebook différent de celui du jeton');
+            throw new \RuntimeException('identifiant Facebook différent de celui du jeton', 403);
         }
         $email = strtolower((string) ($me['email'] ?? ''));
         // Personne déjà reliée : son identifiant Facebook suffit, même si elle ne partage plus son e-mail.
