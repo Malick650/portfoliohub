@@ -10,11 +10,35 @@ final class Guides
     /** @return array<string,array<string,mixed>> */
     public static function tous(): array
     {
+        static $g = null;   // appelé plusieurs fois par page ; le nom du site et le nombre de langues ne changent pas pendant une réponse
+        if ($g === null || app()->runningUnitTests() || app()->runningInConsole()) {
+            $g = self::principaux() + GuidesPlus::tous() + GuidesMarque::tous();
+        }
+
+        return $g;
+    }
+
+    /** Un guide, y compris les pages d'offres par pays (« offres-d-emploi/benin »). @return array<string,mixed>|null */
+    public static function un(string $chemin): ?array
+    {
+        return self::tous()[$chemin] ?? (preg_match('#^offres-d-emploi/([a-z-]+)$#', $chemin, $m) ? PaysEmploi::guide($m[1]) : null);
+    }
+
+    /** Adresses des guides, écrites ici : les routes sont lues avant la configuration. */
+    public const CLES = ['creer-un-cv', 'modeles-de-cv', 'lettre-de-motivation', 'creer-un-portfolio', 'offres-d-emploi',
+        'cv-gratuit', 'cv-avec-ia', 'modele-cv-word', 'cv-canadien', 'cv-etudiant', 'cv-ats', 'traduire-un-cv',
+        'lettre-de-motivation-simple', 'lettre-de-motivation-stage', 'lettre-de-motivation-campus-france', 'lettre-de-motivation-bourse', 'demande-d-emploi', 'demande-de-stage', 'candidature-spontanee',
+        'exemple-de-portfolio', 'creer-un-site-web', 'a-propos', 'comment-ca-marche', 'contact'];
+
+    /** @return array<string,array<string,mixed>> */
+    private static function principaux(): array
+    {
         $langues = count((array) config('cv_studio.languages', []));
 
         return [
             'creer-un-cv' => [
-                'menu' => 'Créer un CV', 'titre' => 'Créer un CV en ligne, prêt à envoyer', 'seo' => 'Créer un CV en ligne : modèles, PDF et traduction',
+                'groupe' => 'cv', 'reponse' => 'Pour créer un CV en ligne, choisissez un modèle, remplissez le poste visé, vos expériences, vos diplômes et vos compétences, puis téléchargez le PDF. Comptez vingt minutes pour une première version, moins si vous importez un ancien CV.',
+                'menu' => 'Créer un CV', 'titre' => 'Créer un CV en ligne, prêt à envoyer', 'seo' => 'Créer un CV professionnel en ligne et en PDF',
                 'desc' => 'Créez votre CV en ligne depuis un téléphone ou un ordinateur : modèles professionnels, aide à la rédaction, traduction et PDF. Commencez sans inscription.',
                 'intro' => 'Remplissez vos informations, voyez le résultat pendant que vous écrivez, téléchargez le PDF. Votre ancien CV peut aussi remplir le formulaire à votre place.',
                 'action' => ['Créer mon CV', '/utilisateur/cv'], 'images' => ['/img/accueil/cv-1.webp', '/img/accueil/cv-2.webp', '/img/accueil/cv-3.webp'],
@@ -31,7 +55,8 @@ final class Guides
                 ],
             ],
             'modeles-de-cv' => [
-                'menu' => 'Modèles de CV', 'titre' => 'Modèles de CV professionnels', 'seo' => 'Modèles de CV professionnels à remplir en ligne',
+                'groupe' => 'cv', 'reponse' => 'Le bon modèle dépend du métier : sobre et classique pour la banque ou l’administration, avec une colonne de couleur pour le commerce, plus libre pour les métiers créatifs. Le contenu compte davantage que le décor, et vous pouvez changer de modèle sans rien retaper.',
+                'menu' => 'Modèles de CV', 'titre' => 'Modèles de CV professionnels', 'seo' => 'Modèle de CV professionnel à remplir en ligne',
                 'desc' => 'Modèles de CV sobres, modernes ou colorés, à remplir en ligne et à télécharger en PDF. Changez de modèle sans rien retaper.',
                 'intro' => 'Choisissez un modèle, écrivez vos informations, changez d’avis quand vous voulez : votre texte suit.',
                 'action' => ['Choisir un modèle', '/utilisateur/cv'], 'galerie' => 'cv',
@@ -45,7 +70,8 @@ final class Guides
                 ],
             ],
             'lettre-de-motivation' => [
-                'menu' => 'Lettre de motivation', 'titre' => 'Écrire une lettre de motivation qui parle du poste', 'seo' => 'Lettre de motivation : exemple, modèles et aide',
+                'groupe' => 'lettre', 'reponse' => 'Une lettre de motivation tient en moins d’une page : pourquoi cette entreprise, deux faits de votre parcours qui répondent à l’annonce, ce que vous apporterez, puis votre disponibilité. Changez-la pour chaque poste.',
+                'menu' => 'Lettre de motivation', 'titre' => 'Écrire une lettre de motivation qui parle du poste', 'seo' => 'Créer une lettre de motivation : exemple et modèles',
                 'desc' => 'Écrivez votre lettre de motivation en ligne : modèles, exemple complet, aide à la rédaction à partir de votre CV et de l’annonce, PDF prêt à envoyer.',
                 'intro' => 'Collez l’annonce, choisissez votre CV : l’assistant propose un texte tiré de votre parcours, que vous corrigez à votre façon.',
                 'action' => ['Écrire ma lettre', '/utilisateur/lettres'], 'images' => ['/img/accueil/lettre-1.webp', '/img/accueil/lettre-2.webp', '/img/accueil/lettre-3.webp'],
@@ -61,7 +87,8 @@ final class Guides
                 ],
             ],
             'creer-un-portfolio' => [
-                'menu' => 'Créer un portfolio', 'titre' => 'Créer un portfolio en ligne sans savoir coder', 'seo' => 'Créer un portfolio en ligne sans coder',
+                'groupe' => 'portfolio', 'reponse' => 'Pour créer un portfolio en ligne sans coder, choisissez un modèle, ajoutez trois à six projets avec photo et résultat, vos services et un bouton de contact, puis partagez le lien. Il s’ouvre sur téléphone comme sur ordinateur.',
+                'menu' => 'Créer un portfolio', 'titre' => 'Créer un portfolio en ligne sans savoir coder', 'seo' => 'Créer un portfolio en ligne, site personnel sans coder',
                 'desc' => 'Montrez vos projets sur une page à votre nom : photos, services, témoignages, contact WhatsApp. Un portfolio en ligne prêt à partager, sans coder.',
                 'intro' => 'Une page à votre nom, avec vos projets, vos services et un bouton pour vous écrire. Vous la modifiez depuis votre téléphone.',
                 'action' => ['Créer mon portfolio', '/utilisateur/portfolios?nouveau=1'], 'galerie' => 'portfolio',
@@ -76,8 +103,9 @@ final class Guides
                 ],
             ],
             'offres-d-emploi' => [
-                'menu' => 'Offres d’emploi', 'titre' => 'Offres d’emploi au Bénin, en Afrique et ailleurs', 'seo' => 'Offres d’emploi au Bénin et en Afrique, chaque jour',
-                'desc' => 'Offres d’emploi et de stage au Bénin, en Afrique et dans le monde, réunies en une seule recherche et classées selon votre CV. Jamais de frais de recrutement.',
+                'groupe' => 'emploi', 'pays' => true, 'reponse' => 'Le site réunit des annonces d’emploi, de stage et de bourse venues de nombreux sites, en Afrique, en Europe et en Amérique. Choisissez un métier et un pays, gardez les annonces récentes et ne payez jamais pour postuler.',
+                'menu' => 'Offres d’emploi', 'titre' => 'Trouver des offres d’emploi dans votre pays', 'seo' => 'Offres d’emploi et stages : Afrique, Europe, Canada',
+                'desc' => 'Offres d’emploi et de stage en Afrique, en Europe et au Canada, réunies en une seule recherche et classées selon votre CV. Jamais de frais de recrutement.',
                 'intro' => 'Une seule recherche réunit les annonces de nombreux sites. Avec votre CV, elles sont classées selon votre profil.',
                 'action' => ['Trouver mon emploi', '/utilisateur/offres-emploi'], 'offres' => true,
                 'blocs' => [

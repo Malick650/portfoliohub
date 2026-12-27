@@ -37,8 +37,8 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
 ?>
 <section class="mq-hero">
     <p class="dm-kicker">CV · Portfolio · Lettre · Emploi</p>
-    <h1>Votre carrière mérite <span>une plus belle entrée.</span></h1>
-    <p class="mq-intro">Créez votre CV, votre portfolio et vos lettres, puis partagez tout avec un seul lien.</p>
+    <h1>Créez votre CV, votre lettre <span>et votre portfolio.</span></h1>
+    <p class="mq-intro"><?= htmlspecialchars(\App\Models\Setting::platformName()) ?> réunit tout pour votre carrière : un CV professionnel, une lettre de motivation, un site à votre nom et des offres d’emploi de votre pays.</p>
     <div class="mq-actions">
         <a class="btn btn-primary" href="<?= htmlspecialchars($__compte) ?>"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?> →</a>
         <a class="btn mq-clair" href="#demo-offres">Voir la démonstration</a>
@@ -65,6 +65,8 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
 <?php endforeach; ?>
     </div></div></div>
 </section>
+<?php /* Les cinq services (D-116) : des liens simples, chacun vers sa page. Ce sont eux que les moteurs peuvent afficher sous le nom du site. */ ?>
+<nav class="mq-services" aria-label="Nos services"><?php foreach (\App\Services\Seo\GuidesMarque::services() as $__c => [$__s, $__d]): ?><a href="<?= $__b . '/' . $__c ?>"><b><?= htmlspecialchars($__s) ?></b><span><?= htmlspecialchars($__d) ?></span></a><?php endforeach; ?></nav>
 <?php foreach ($__sections as $__i => [$__id, $__repere, $__lien, $__bouton, $__lien2, $__bouton2, $__points]): ?>
 <section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmH-<?= $__id ?>">
     <h2 class="dm-title mq-titre" id="dmH-<?= $__id ?>"><?= htmlspecialchars($__tetes[$__id][0]) ?></h2>

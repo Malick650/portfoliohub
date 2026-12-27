@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Seo\Guides;
 use App\Services\Seo\Metiers;
+use App\Services\Seo\PaysEmploi;
 use App\Support\Seo\Referencement;
 
 /** Pages ouvertes aux moteurs de recherche et fichiers qui leur sont destinés (D-097). */
@@ -14,6 +15,20 @@ class SeoController extends Controller
         abort_unless(isset(Guides::tous()[$cle]), 404);
 
         return response()->view('public.guide', ['cle' => $cle, 'g' => Guides::tous()[$cle], 'metiers' => Metiers::tous()]);
+    }
+
+    /** Offres d'emploi d'un pays (D-116). Trop peu d'annonces : la page reste ouverte aux visiteurs, pas aux moteurs. */
+    public function pays(string $pays)
+    {
+        $r = response()->view('public.guide', ['cle' => 'offres-d-emploi/' . $pays, 'g' => PaysEmploi::guide($pays), 'metiers' => Metiers::tous()]);
+
+        return PaysEmploi::annoncee($pays) ? $r : $r->header('X-Robots-Tag', 'noindex, follow');
+    }
+
+    /** Sommaire de tous les guides, exemples et pays : chaque page est à un clic. */
+    public function sommaire()
+    {
+        return response()->view('public.sommaire', ['guides' => Guides::tous(), 'metiers' => Metiers::tous(), 'cle' => 'guides']);
     }
 
     /** Page « Modèles » : toutes les gammes (D-104). */
@@ -47,6 +62,12 @@ class SeoController extends Controller
     public function plan()
     {
         return $this->texte(Referencement::plan(), 'application/xml');
+    }
+
+    /** Clé publique d'IndexNow : prouve à Bing que les pages annoncées sont les nôtres. */
+    public function indexnow()
+    {
+        return $this->texte(\App\Services\Seo\IndexNow::cle(), 'text/plain');
     }
 
     public function llms()

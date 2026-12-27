@@ -40,11 +40,17 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
     Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'plan']);
     Route::get('/llms.txt', [\App\Http\Controllers\SeoController::class, 'llms']);
+    Route::get('/indexnow.txt', [\App\Http\Controllers\SeoController::class, 'indexnow']);
     Route::get('/exemple-cv/{metier}', [\App\Http\Controllers\SeoController::class, 'metier'])->where('metier', '[a-z-]+');
     Route::get('/modeles', [\App\Http\Controllers\SeoController::class, 'modeles']);
-    Route::get('/{cle}', [\App\Http\Controllers\SeoController::class, 'guide'])->whereIn('cle', ['creer-un-cv', 'modeles-de-cv', 'lettre-de-motivation', 'creer-un-portfolio', 'offres-d-emploi']);
+    Route::get('/{cle}', [\App\Http\Controllers\SeoController::class, 'guide'])->whereIn('cle', \App\Services\Seo\Guides::CLES);
+    Route::get('/offres-d-emploi/{pays}', [\App\Http\Controllers\SeoController::class, 'pays'])->whereIn('pays', \App\Services\Seo\PaysEmploi::cles());
+    Route::get('/guides', [\App\Http\Controllers\SeoController::class, 'sommaire']);
     // Adresses que l'on tape de mémoire
-    foreach (['connexion' => 'login', 'inscription' => 'register', 'mot-de-passe-oublie' => 'forgot-password'] as $fr => $vers) {
+    foreach (['connexion' => 'login', 'inscription' => 'register', 'mot-de-passe-oublie' => 'forgot-password',
+        'creation-cv' => 'creer-un-cv', 'creation-de-cv' => 'creer-un-cv', 'creer-cv' => 'creer-un-cv', 'creation-portfolio' => 'creer-un-portfolio', 'creation-de-portfolio' => 'creer-un-portfolio', 'creer-portfolio' => 'creer-un-portfolio',
+        'creation-site' => 'creer-un-site-web', 'creation-de-site' => 'creer-un-site-web', 'creer-un-site' => 'creer-un-site-web', 'creer-site' => 'creer-un-site-web', 'creation-lettre-de-motivation' => 'lettre-de-motivation', 'creer-une-lettre-de-motivation' => 'lettre-de-motivation',
+        'offre-d-emploi' => 'offres-d-emploi', 'offres-emploi' => 'offres-d-emploi', 'emploi' => 'offres-d-emploi'] as $fr => $vers) {
         Route::permanentRedirect('/' . $fr, '/' . $vers);
     }
 });

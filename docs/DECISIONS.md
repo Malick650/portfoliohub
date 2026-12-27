@@ -130,6 +130,7 @@
 | D-113 | E-mail de contact du site, réglé dans l'administration | Interface | Active |
 | D-114 | Signature du site en bas de chaque e-mail | Interface | Active |
 | D-115 | Modèle Mack : un film noir et rouge, un phénix qui grandit | Interface | Active |
+| D-116 | Référencement mondial, pages par service et par pays, défilement léger sur téléphone | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1000,3 +1001,10 @@
 - **Sections** : accueil (lettres qui traversent la caméra), à propos (photo en lames, texte allumé mot à mot), compétences (mots venus de l'espace), langues (manège et médailles), parcours (laser et portes), pourquoi moi (cartes distribuées), réalisations (écrans qui se relèvent), services (blocs qui roulent), formations (vue éclatée), avis (balancement), questions (papier plié), contact (laser), fin (tunnel).
 - **Fond** : soie rouge calculée en direct, puis le phénix : œuf à l'accueil, éclosion dans « À propos », adulte à la fin.
 - **À respecter** : tout mouvement se termine avant la lecture et rend l'élément à sa place exacte ; rien ne démarre avec « réduire les animations », un réglage d'animations de l'éditeur, à l'impression ou sans script. Couleurs par `var(--red)` et `var(--black)`, jamais en dur. Appareil sans carte graphique : mode léger automatique.
+
+### D-116 — Référencement mondial, pages par service et par pays, défilement léger sur téléphone
+- **Date** : 27/12/2026. **Source** : demande du propriétaire (être trouvé dans Google et par les assistants IA, partout dans le monde, sur chaque service ; défilement fluide sur téléphone, fin des mouvements « grossiers »).
+- **Pages** : cinq services mis en avant (CV, portfolio, site web personnel, lettre, offres), guides choisis d'après les recherches réelles, exemples par métier, offres par pays, « À propos », « Comment ça marche », « Contact », sommaire `/guides`. Chaque page donne sa réponse en tête, en une ou deux phrases.
+- **Règles** : rien de faux ni d'inventé (complète D-097) ; ce qui se paie ou n'existe pas est dit ; un texte propre à chaque pays ; un pays sous `PaysEmploi::MINIMUM` offres n'est ni dans le plan du site ni proposé aux moteurs ; un portfolio presque vide n'est pas dans le plan du site.
+- **Extérieur** : IndexNow (Bing, Copilot) ne reçoit que des adresses déjà publiques, une fois par jour, seulement depuis le site en ligne, vers une adresse fixe. Aucun script extérieur n'est ajouté aux pages.
+- **Téléphone** : les cartes liées au défilement sont jouées par le navigateur (`ViewTimeline`, repli par script) ; jamais de vrai site chargé dans une carte ; écrans de démonstration chargés quand la page est immobile ; bascule de 6 degrés au plus ; titres mot par mot, joués une fois.

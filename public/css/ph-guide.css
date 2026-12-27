@@ -58,3 +58,8 @@ img{max-width:100%;height:auto;display:block}
 .gd-recu{max-width:46rem}.gd-recu div{display:flex;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:1px solid var(--b)}.gd-recu dt{color:var(--d)}.gd-recu dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .gd-t{padding-top:88px}
 .gd-act{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:32px 0 0}.gd-act .gd-b{margin:0}.gd-act .gd-b2{background:#fff;color:#1534d6;box-shadow:inset 0 0 0 1.5px #1534d6}@media(max-width:600px){.gd-act .gd-b{width:100%;text-align:center;justify-content:center}}
+/* Fil d'Ariane, réponse directe, tableaux, liens voisins (D-116) */
+.gd-fil{padding-top:20px;font-size:.9375rem;color:var(--d)}.gd-fil a{color:var(--d);display:inline-block;padding:6px 0}
+.gd-rep p{max-width:62rem;margin-top:12px;font-size:1.25rem;line-height:1.55}
+.gd-tab{overflow-x:auto;-webkit-overflow-scrolling:touch}.gd-tab table{border-collapse:collapse;width:100%;min-width:30rem}.gd-tab th,.gd-tab td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--b)}@media(max-width:600px){.gd-tab table{min-width:0;font-size:.9375rem;line-height:1.4}.gd-tab th,.gd-tab td{padding:12px 10px 12px 0}}.gd-tab thead th{color:var(--d);font-weight:600}.gd-tab tbody th{font-weight:600}
+.gd-puces li:has(a){padding:0}.gd-puces li a{display:block;padding:9px 14px;color:var(--t);text-decoration:none;border-radius:8px}.gd-puces li a:hover{color:var(--a)}

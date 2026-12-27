@@ -59,16 +59,39 @@ final class Demonstrations
         }
     }
 
+    /** Offres encore ouvertes, tous pays. */
+    public static function actives(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('job_offers')->where('statut', 'actif')->where(static function ($w): void {
+            $w->where('date_limite', '>=', date('Y-m-d'))
+                ->orWhere(static function ($x): void {
+                    $x->whereNull('date_limite')->whereRaw('COALESCE(date_publication, DATE(created_at)) >= ?', [JobSearchEngine::limiteActualite()]);
+                });
+        });
+    }
+
+    /** Dernières vraies offres d'un pays, sans doublon de titre. @return list<array<string,mixed>> */
+    public static function recentes(string $pays, int $combien): array
+    {
+        $vus = [];
+        $liste = [];
+        foreach (self::actives()->where('pays', $pays)->orderByRaw('COALESCE(date_publication, DATE(created_at)) DESC')->orderByDesc('id')->limit($combien * 6)
+            ->get(['id', 'titre', 'employeur', 'lieu', 'type_contrat', 'domaine', 'description', 'lien_source', 'date_publication', 'created_at', 'categorie']) as $o) {
+            $j = (array) $o;
+            $cat = (string) ($j['categorie'] ?? '') ?: Categories::classer((string) $j['titre'], (string) ($j['type_contrat'] ?? ''));
+            $cle = mb_strtolower(trim((string) $j['titre']));
+            if (isset($vus[$cle]) || ! JobSearchEngine::clearlyAnOffer((string) $j['titre'], (string) ($j['type_contrat'] ?? ''), $cat)) { continue; }
+            $vus[$cle] = true;
+            $liste[] = self::carte($j);
+            if (count($liste) === $combien) { break; }
+        }
+
+        return $liste;
+    }
+
     private static function calculerOffres(): array
     {
-        $actives = static function () {
-            return DB::table('job_offers')->where('statut', 'actif')->where(static function ($w): void {
-                $w->where('date_limite', '>=', date('Y-m-d'))
-                    ->orWhere(static function ($x): void {
-                        $x->whereNull('date_limite')->whereRaw('COALESCE(date_publication, DATE(created_at)) >= ?', [JobSearchEngine::limiteActualite()]);
-                    });
-            });
-        };
+        $actives = static fn () => self::actives();
 
         $total = (int) $actives()->count();
         $pays = $actives()->whereNotNull('pays')->where('pays', '<>', '')

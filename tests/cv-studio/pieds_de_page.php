@@ -23,7 +23,7 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
     }
 
     // Toutes les adresses internes du pied de page existent dans les routes.
-    $routes = file_get_contents($root . '/routes/web.php');
+    $routes = file_get_contents($root . '/routes/web.php') . "'" . implode("' '", \App\Services\Seo\Guides::CLES) . "'";   // guides : la route prend ses adresses dans cette liste (D-116)
     foreach (ph_liens_site(false) as $titre => $liens) {
         foreach ($liens as [$url]) {
             if (str_contains($url, '#')) {

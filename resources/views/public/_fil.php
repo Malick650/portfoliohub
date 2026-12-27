@@ -1,0 +1,2 @@
+<?php /* Fil d'Ariane, identique aux données structurées. Attend $fil (page) et $parent ([nom, adresse] ou null). */ ?>
+<nav class="gd-in gd-fil" aria-label="Vous êtes ici"><a href="<?= $b ?>/">Accueil</a><?php if ($parent): ?> <span aria-hidden="true">/</span> <a href="<?= $b . $h($parent[1]) ?>"><?= $h($parent[0]) ?></a><?php endif; ?> <span aria-hidden="true">/</span> <span aria-current="page"><?= $h($fil) ?></span></nav>

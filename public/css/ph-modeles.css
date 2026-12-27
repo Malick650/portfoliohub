@@ -8,19 +8,18 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
 .mo-even .vrai:nth-child(1){left:0;transform:rotate(-8deg)}.mo-even .vrai:nth-child(3){left:56%;transform:rotate(8deg)}.mo-even .vrai:nth-child(2){left:28%;top:-2%;z-index:1}
 /* Les trois cartes arrivent l'une après l'autre, puis échangent leur place : chacune passe devant à son tour (D-105) */
 @media(prefers-reduced-motion:no-preference){
- .mo-even .vrai:nth-child(n){left:28%;top:3%;animation:moArrive .9s cubic-bezier(.22,1,.36,1) backwards,moTour 13.5s cubic-bezier(.6,0,.2,1) 1.2s infinite both}
- .mo-even .vrai:nth-child(1){animation-delay:.1s,-3.3s}.mo-even .vrai:nth-child(2){animation-delay:.3s,1.2s}.mo-even .vrai:nth-child(3){animation-delay:.2s,-7.8s}
+ .mo-even .vrai:nth-child(n){left:28%;top:3%;animation:moArrive .9s cubic-bezier(.22,1,.36,1) backwards,moTour 13.5s cubic-bezier(.6,0,.2,1) 1.2s infinite both,moRang 13.5s step-end 1.2s infinite both}
+ .mo-even .vrai:nth-child(1){animation-delay:.1s,-3.3s,-3.3s}.mo-even .vrai:nth-child(2){animation-delay:.3s,1.2s,1.2s}.mo-even .vrai:nth-child(3){animation-delay:.2s,-7.8s,-7.8s}
  .mo-even:hover .vrai{animation-play-state:paused}
 }
 @keyframes moArrive{from{opacity:0;translate:0 180px}}
 @keyframes moTour{
- 0%,24%{transform:translate(0,-5%) rotate(0) scale(1.04);z-index:3}
- 33.3%,57%{transform:translate(64%,3%) rotate(8deg) scale(.94);z-index:1}
- 62%{z-index:1}
- 66.6%,90%{transform:translate(-64%,3%) rotate(-8deg) scale(.94);z-index:2}
- 95%{z-index:3}
- 100%{transform:translate(0,-5%) rotate(0) scale(1.04);z-index:3}
+ 0%,24%,100%{transform:translate(0,-5%) rotate(0) scale(1.04)}
+ 33.3%,57%{transform:translate(64%,3%) rotate(8deg) scale(.94)}
+ 66.6%,90%{transform:translate(-64%,3%) rotate(-8deg) scale(.94)}
 }
+/* L'ordre des cartes est à part : dans la même animation, il obligeait le navigateur à tout recalculer à chaque image. */
+@keyframes moRang{0%{z-index:3}28%{z-index:1}62%{z-index:2}95%,100%{z-index:3}}
 .mo-tete h1{font-size:clamp(2.25rem,6vw,5.75rem);line-height:1.04;font-weight:600;letter-spacing:-.03em;max-width:13em;text-wrap:balance}
 .mo-tete p{margin-top:24px;max-width:46ch;font-size:clamp(1.125rem,1.5vw,1.4375rem);color:#e4e9ff}
 /* Rubriques : une seule ligne à toutes les tailles, texte seul, sans pilule ni bordure (demande du 27/12/2026). */
@@ -78,12 +77,13 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
  .mo-pres{padding:56px 16px 32px}
  .mo-act .gd-b{width:100%}.anime .mo-suite{flex:none;margin:16px 20px 0}.anime .mo-suite .gd-b{min-height:54px}.anime .mo-suite .gd-b2{display:none}.mo-forts{flex-direction:column;align-items:flex-start;text-align:left}
  .anime .mo-g{height:calc(100svh + (var(--n) - 1)*58svh);padding:0}
- .anime .mo-fixe{position:sticky;top:0;height:100svh;padding:80px 0 20px;display:flex;flex-direction:column;overflow:clip}
+ .anime .mo-fixe{position:sticky;top:0;height:100svh;padding:calc(var(--announce-h,0px) + 80px) 0 20px;display:flex;flex-direction:column;overflow:clip}
  .anime .mo-nom{padding:0 20px}.anime .mo-nom p{font-size:1rem;line-height:1.5}
- .anime .mo-pile{--c:min(74vw,calc((100svh - 400px)*.707),420px);flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:0;perspective:1100px;touch-action:pan-y;min-height:0}
- .anime .mo-portfolio .mo-pile{--c:min(74vw,calc((100svh - 400px)*.6),420px)}.mo-portfolio .mo-pile .vrai{aspect-ratio:390/650}
- .anime .mo-pile li{position:absolute;width:var(--c);user-select:none;-webkit-user-select:none}
+ .anime .mo-pile{--c:min(74vw,calc((100svh - 400px - var(--announce-h,0px))*.707),420px);flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:0;perspective:1100px;touch-action:pan-y;min-height:0}
+ .anime .mo-portfolio .mo-pile{--c:min(74vw,calc((100svh - 400px - var(--announce-h,0px))*.6),420px)}.mo-portfolio .mo-pile .vrai{aspect-ratio:390/650}
+ .anime .mo-pile li{position:absolute;width:var(--c);will-change:transform;user-select:none;-webkit-user-select:none}
  .anime .mo-pile .mo-nomme{opacity:0;transition:opacity .2s}.anime .mo-pile .est-devant .mo-nomme{opacity:1}
+ .mo-pile .vrai{box-shadow:0 0 0 1px rgba(16,20,38,.1),0 8px 20px rgba(16,20,38,.14)}   /* ombre courte : une grande ombre coûte cher à déplacer */
  .anime .mo-points{display:flex;justify-content:center;gap:8px}
  .mo-points i{width:8px;height:8px;border-radius:9px;background:var(--a);opacity:.25;transition:width .3s,opacity .3s}.mo-points .actif{width:26px;opacity:1}
 }

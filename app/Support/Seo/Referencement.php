@@ -7,6 +7,7 @@ namespace App\Support\Seo;
 use App\Models\Setting;
 use App\Services\Seo\Guides;
 use App\Services\Seo\Metiers;
+use App\Services\Seo\PaysEmploi;
 use App\Support\Ui\Plateforme;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,26 @@ use Illuminate\Support\Facades\DB;
  */
 final class Referencement
 {
+    /** Date de la dernière réécriture des guides et des exemples : à changer seulement quand leur texte change vraiment. */
+    public const MAJ = '2026-12-27';
+
+    /** « JobEspace » s'écrit aussi en deux mots : évite que les moteurs le prennent pour une faute. @return list<string> */
+    private static function autresNoms(string $n): array
+    {
+        return array_values(array_unique(array_filter([trim((string) preg_replace('/(?<=[a-z])(?=[A-Z])/', ' ', $n)), self::domaine()], fn ($x) => $x !== '' && $x !== $n)));
+    }
+
+    /** Page située juste au-dessus, pour le fil d'Ariane. @return array{0:string,1:string}|null */
+    public static function parent(string $chemin, ?array $guide): ?array
+    {
+        if ($guide === null) {
+            return str_starts_with($chemin, 'exemple-cv/') ? ['Modèles de CV', '/modeles-de-cv'] : null;
+        }
+        $p = ['cv' => ['creer-un-cv', 'Créer un CV'], 'lettre' => ['lettre-de-motivation', 'Lettre de motivation'], 'portfolio' => ['creer-un-portfolio', 'Créer un portfolio'], 'pays' => ['offres-d-emploi', 'Offres d’emploi']][$guide['groupe'] ?? ''] ?? null;
+
+        return $p === null || $p[0] === $chemin ? null : [$p[1], '/' . $p[0]];
+    }
+
     /** Domaine choisi dans Administration › Paramètres, sans https:// ; vide : l'adresse visitée. */
     public static function domaine(): string
     {
@@ -56,8 +77,9 @@ final class Referencement
     {
         $n = Setting::platformName();
         $fixes = [
-            '' => ["CV, lettre, portfolio et offres d’emploi – $n", "Créez votre CV, votre lettre de motivation et votre portfolio en ligne, puis trouvez des offres d’emploi au Bénin, en Afrique et ailleurs. Commencez sans inscription."],
+            '' => ["$n : créer un CV, une lettre, un portfolio, un site", "$n : créez en ligne votre CV, votre lettre de motivation, votre portfolio ou votre site personnel, et trouvez des offres d’emploi. Sans inscription pour commencer."],
             'modeles' => ["Modèles de CV, lettres et portfolios – $n", "Tous les modèles de CV, de lettre de motivation et de portfolio, montrés en grand. Choisissez-en un, remplissez-le en ligne et téléchargez votre PDF."],
+            'guides' => ["Guides et exemples : CV, lettre, portfolio, emploi – $n", "Tous nos guides : créer un CV, écrire une lettre de motivation, faire un portfolio ou un site personnel, trouver une offre d’emploi, avec des exemples par métier."],
             'login' => ["Connexion – $n", "Connectez-vous à $n pour retrouver vos CV, vos lettres, votre portfolio et vos offres d’emploi enregistrées."],
             'register' => ["Créer un compte – $n", "Ouvrez votre compte $n en une minute : CV, lettre de motivation, portfolio en ligne et alertes d’emploi réunis au même endroit."],
             'forgot-password' => ["Mot de passe oublié – $n", "Recevez un code par e-mail et choisissez un nouveau mot de passe pour votre compte $n."],
@@ -69,8 +91,8 @@ final class Referencement
         if (isset($fixes[$chemin])) {
             return ['titre' => $fixes[$chemin][0], 'desc' => $fixes[$chemin][1]];
         }
-        if ($g = Guides::tous()[$chemin] ?? null) {
-            return ['titre' => $g['seo'] . " – $n", 'desc' => $g['desc']];
+        if ($g = Guides::un($chemin)) {
+            return ['titre' => $g['seo'] . (empty($g['sansMarque']) ? " – $n" : ''), 'desc' => $g['desc']];
         }
         if (preg_match('#^exemple-cv/([a-z-]+)$#', $chemin, $m) && ($e = Metiers::tous()[$m[1]] ?? null)) {
             return ['titre' => self::titreMetier($e) . " – $n", 'desc' => 'Exemple de CV ' . $e['ce'] . ' avec accroche, missions, compétences et lettre de motivation. Reprenez-le, adaptez-le et téléchargez votre PDF.'];
@@ -145,23 +167,40 @@ final class Referencement
             $liens = array_values(array_filter(array_map(fn ($r) => is_array($r) ? (string) ($r['url'] ?? $r[1] ?? '') : '', (array) rescue(fn () => Plateforme::reseaux(), [], false)), fn ($u) => str_starts_with($u, 'http')));
 
             return [
-                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'url' => "$base/", 'logo' => $base . \App\Services\Marque::url('icone-512.png'), 'email' => rescue(fn () => Plateforme::email(), null, false), 'sameAs' => $liens]),
-                ['@type' => 'WebSite', '@id' => "$base/#site", 'name' => $n, 'url' => "$base/", 'inLanguage' => 'fr', 'publisher' => ['@id' => "$base/#organisation"]],
+                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'alternateName' => self::autresNoms($n), 'description' => $p['desc'], 'knowsAbout' => ['CV', 'Lettre de motivation', 'Portfolio', 'Site personnel', 'Offres d’emploi'], 'url' => "$base/", 'logo' => $base . \App\Services\Marque::url('icone-512.png'), 'email' => rescue(fn () => Plateforme::email(), null, false), 'sameAs' => $liens]),
+                ['@type' => 'WebSite', '@id' => "$base/#site", 'name' => $n, 'alternateName' => self::autresNoms($n), 'url' => "$base/", 'inLanguage' => 'fr', 'publisher' => ['@id' => "$base/#organisation"]],
+                ['@type' => 'ItemList', 'name' => "Services de $n", 'itemListElement' => array_map(fn ($i, $c, $s) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $s[0], 'description' => $s[1], 'url' => "$base/$c"],
+                    array_keys(array_values($s = \App\Services\Seo\GuidesMarque::services())), array_keys($s), array_values($s))],
                 ['@type' => 'WebApplication', 'name' => $n, 'url' => "$base/", 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Android, iOS, Windows, macOS', 'description' => $p['desc'],
                     'featureList' => ['Création de CV', 'Lettre de motivation', 'Portfolio en ligne', "Recherche d'offres d'emploi", "Adaptation du CV à une offre"]],
             ];
         }
-        $guide = Guides::tous()[$chemin] ?? null;
+        if (preg_match('#^portfolio/([A-Za-z0-9_-]+)$#', $chemin, $m)) {
+            // Seulement ce que la page montre déjà à tout le monde : ni téléphone ni e-mail ici.
+            $x = rescue(fn () => DB::table('portfolios')->where('slug', $m[1])->where('est_publie', 1)->first(['prenom', 'nom']), null, false);
+            $qui = trim(($x->prenom ?? '') . ' ' . ($x->nom ?? ''));
+
+            return $qui === '' ? [] : [['@type' => 'ProfilePage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'isPartOf' => ['@id' => "$base/#site", '@type' => 'WebSite', 'name' => $n, 'url' => "$base/"],
+                'mainEntity' => ['@type' => 'Person', 'name' => $qui, 'url' => $url]]];
+        }
+        $guide = Guides::un($chemin);
+        $noms = ['modeles' => 'Modèles', 'publier-une-offre' => 'Publier une offre'];
+        if (isset($noms[$chemin])) {
+            $guide = ['menu' => $noms[$chemin], 'groupe' => 'marque'];
+        }
+        if ($chemin === 'guides') {
+            $guide = ['menu' => 'Guides', 'groupe' => 'marque'];
+        }
         if ($guide === null && ! str_starts_with($chemin, 'exemple-cv/')) {
             return [];
         }
         $fil = [['Accueil', "$base/"]];
-        if ($guide === null) {
-            $fil[] = ['Modèles de CV', "$base/modeles-de-cv"];
+        if ($parent = self::parent($chemin, $guide)) {
+            $fil[] = [$parent[0], $base . $parent[1]];
         }
         $fil[] = [$guide['menu'] ?? $p['titre'], $url];
         $d = [
-            ['@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'inLanguage' => 'fr', 'isPartOf' => ['@type' => 'WebSite', 'name' => $n, 'url' => "$base/"]],
+            ['@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'inLanguage' => 'fr', 'dateModified' => self::MAJ, 'isPartOf' => ['@id' => "$base/#site", '@type' => 'WebSite', 'name' => $n, 'url' => "$base/"], 'publisher' => ['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n]],
             ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn ($i, $f) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $f[0], 'item' => $f[1]], array_keys($fil), $fil)],
         ];
         if (! empty($guide['faq'])) {
@@ -176,17 +215,22 @@ final class Referencement
     {
         $a = [['', null]];
         foreach (array_keys(Guides::tous()) as $g) {
-            $a[] = [$g, null];
+            $a[] = [$g, self::MAJ];
         }
         foreach (array_keys(Metiers::tous()) as $m) {
-            $a[] = ["exemple-cv/$m", null];
+            $a[] = ["exemple-cv/$m", self::MAJ];
         }
-        foreach (['modeles', 'publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
+        foreach (PaysEmploi::cles() as $c) {
+            if (PaysEmploi::annoncee($c)) {
+                $a[] = ["offres-d-emploi/$c", date('Y-m-d')];   // les annonces changent chaque jour
+            }
+        }
+        foreach (['modeles', 'guides', 'publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
             $a[] = [$c, null];
         }
-        $pf = rescue(fn () => Cache::remember('seo.portfolios', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')
+        $pf = rescue(fn () => Cache::remember('seo.portfolios.v2', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')
             ->where('p.est_publie', 1)->where(fn ($q) => $q->whereNull('p.desactive_admin')->orWhere('p.desactive_admin', 0))
-            ->where(fn ($q) => $q->whereNull('u.is_blocked')->orWhere('u.is_blocked', 0))->where('p.slug', '<>', '')
+            ->where(fn ($q) => $q->whereNull('u.is_blocked')->orWhere('u.is_blocked', 0))->where('p.slug', '<>', '')->whereRaw("LENGTH(COALESCE(p.bio, '')) >= 40")   // une page presque vide n'est pas proposée aux moteurs
             ->orderByDesc('p.updated_at')->limit(20000)->get(['p.slug', 'p.updated_at'])->map(fn ($x) => [$x->slug, substr((string) $x->updated_at, 0, 10)])->all()), [], false);   // base indisponible : les pages du site restent annoncées
         foreach ($pf as [$s, $date]) {
             if (preg_match('/^[A-Za-z0-9_-]+$/', $s)) {
@@ -212,7 +256,8 @@ final class Referencement
     {
         $interdits = "Allow: /\nDisallow: /utilisateur/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /webhooks/\nDisallow: /interne/\nDisallow: /accueil/demo/\nDisallow: /portfolio-preview/\n";
         // Assistants IA : nommés pour qu'il n'y ait aucun doute, avec les mêmes règles que les autres.
-        $ia = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
+        $ia = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended',
+            'Meta-ExternalAgent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User', 'cohere-ai', 'YouBot', 'CCBot'];
 
         return "User-agent: *\n$interdits\n" . implode('', array_map(fn ($b) => "User-agent: $b\n", $ia)) . $interdits . "\nSitemap: " . self::base() . "/sitemap.xml\n";
     }
@@ -222,14 +267,22 @@ final class Referencement
     {
         $b = self::base();
         $n = Setting::platformName();
-        $t = "# $n\n\n> " . self::page('')['desc'] . "\n\n$n est un site en français, utilisable sur téléphone et ordinateur. On peut commencer sans compte. Les candidats ne paient jamais pour postuler.\n\n## Outils\n\n";
+        $t = "# $n\n\n> " . self::page('')['desc'] . "\n\n$n ($b) est un site en français, utilisable sur téléphone et ordinateur. Il n’a aucun lien avec Jobescape, un site d’apprentissage de l’IA. On peut commencer sans compte. Les candidats ne paient jamais pour postuler.\n\n## Outils\n\n";
         foreach (Guides::tous() as $c => $g) {
-            $t .= "- [{$g['menu']}]($b/$c) : {$g['desc']}\n";
+            $t .= "- [{$g['menu']}]($b/$c) : " . ($g['reponse'] ?? $g['desc']) . "\n";
         }
+        $t .= "- [Tous les guides]($b/guides)\n";
         $t .= "- [Tous les modèles]($b/modeles) : " . self::page('modeles')['desc'] . "\n";
         $t .= "- [Publier une offre]($b/publier-une-offre) : " . self::page('publier-une-offre')['desc'] . "\n\n## Exemples de CV par métier\n\n";
         foreach (Metiers::tous() as $c => $m) {
             $t .= "- [" . self::titreMetier($m) . "]($b/exemple-cv/$c)\n";
+        }
+
+        $t .= "\n## Offres d’emploi par pays\n\n";
+        foreach (PaysEmploi::cles() as $c) {
+            if (PaysEmploi::annoncee($c)) {
+                $t .= '- [' . PaysEmploi::guide($c)['titre'] . "]($b/offres-d-emploi/$c)\n";
+            }
         }
 
         return $t . "\n## Questions fréquentes\n\n" . implode('', array_map(fn ($g) => implode('', array_map(fn ($q) => "**{$q[0]}** {$q[1]}\n\n", $g['faq'])), Guides::tous()));

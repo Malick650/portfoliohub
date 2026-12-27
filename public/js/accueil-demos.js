@@ -27,7 +27,8 @@
     }
     var avant = boite.getAttribute('data-mode');
     boite.setAttribute('data-mode', mode);
-    if (avant && avant !== mode) { f.src = f.src; }     // la démonstration repart dans la bonne mise en page
+    if (!tel && f.hasAttribute('data-src')) { f.src = f.getAttribute('data-src'); f.removeAttribute('data-src'); }   // téléphone tourné
+    if (avant && avant !== mode && f.getAttribute('src')) { f.src = f.src; }     // la démonstration repart dans la bonne mise en page
   }
 
   /* Ordinateur : le texte à côté du cadre prend la plus grande taille qui tient dans la hauteur du cadre (.mq-ecran, .mo-video). */
@@ -59,9 +60,29 @@
     })();
   }
 
+  /* Téléphone (D-116) : un écran de démonstration est une page entière. Chargé pendant le geste, il bloquait le défilement.
+     Il attend que la page soit immobile et qu'il soit proche de l'écran. */
+  function patienter(boites) {
+    if (window.innerWidth >= TELEPHONE || !window.IntersectionObserver) { return; }
+    var attente = [], minuteur = 0;
+    function essayer() {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { var f = attente.shift(); if (f) { f.src = f.getAttribute('data-src'); f.removeAttribute('data-src'); if (attente.length) { essayer(); } } }, 260);
+    }
+    var pres = new IntersectionObserver(function (l) {
+      l.forEach(function (x) {
+        var f = x.target.querySelector('iframe'), k = attente.indexOf(f);
+        if (x.isIntersecting && f.hasAttribute('data-src') && k < 0) { attente.push(f); essayer(); } else if (!x.isIntersecting && k >= 0) { attente.splice(k, 1); }
+      });
+    }, { rootMargin: '25% 0px' });
+    boites.forEach(function (b) { var f = b.querySelector('iframe'); if (f && f.getAttribute('src')) { f.setAttribute('data-src', f.getAttribute('src')); f.removeAttribute('src'); pres.observe(b); } });
+    window.addEventListener('scroll', function () { if (attente.length) { essayer(); } }, { passive: true });
+  }
+
   function lancer() {
     var boites = Array.prototype.slice.call(document.querySelectorAll('.dm-ecran'));
     if (!boites.length) { return; }
+    patienter(boites);
     var cadres = document.querySelectorAll('.mq-ecran, .mo-video');
     var tout = function () { boites.forEach(ajuster); Array.prototype.forEach.call(cadres, remplir); };
     tout();
