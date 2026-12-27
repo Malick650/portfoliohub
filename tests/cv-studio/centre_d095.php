@@ -104,6 +104,11 @@ group('Pages — défauts corrigés le 27/12/2026 (D-095)', function () {
     ok($largeurMot('VITOESSE') > $largeurMot('Vitoesse') && $largeurMot('Vitoesse') === 8, 'nom tout en capitales : compté plus large, il ne sort plus de l\'écran');
 });
 
+group('Première ouverture d\'un site neuf (D-095)', function () {
+    $i = file_get_contents(dirname(__DIR__, 2) . '/public/index.php');
+    ok(strpos($i, 'set_time_limit(300)') < strpos($i, 'vendor/autoload.php') && str_contains($i, 'http_response_code() < 500'), 'plus de temps dès la première ligne, jusqu\'au premier démarrage réussi');
+});
+
 group('Offres — le métier demandé d\'abord (D-095)', function () {
     $J = \App\Services\Jobs\JobSearchEngine::class;
     ok(! in_array('maitre', $J::variants('professeur de mathématiques', 'CM'), true), '« professeur » n\'attrape plus « Maître d\'hôtel »');
