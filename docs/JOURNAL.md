@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Première ouverture : plus de temps dès la première ligne
+
+- **Demande** : zip complet qui marche dès la mise en ligne.
+- **Changements** : sur un site déballé à neuf, PHP s'arrêtait à 30 s avant d'atteindre la vérification de la base (erreur 500). `public/index.php` demande 300 s tant que `storage/framework/demarre` n'existe pas ; ce fichier est créé au premier démarrage réussi.
+- **Fichiers** : `public/index.php`, `storage/framework/.gitignore`, `tests/cv-studio/centre_d095.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `php tests/cv-studio/run.php D-095` : 0 échec ; zip déballé à neuf, servi par Apache sur une copie de la base d'avant : « Mise à jour en cours » en 28 s, puis 200 en 0,3 à 2,4 s ; cinq mises à jour de la base appliquées.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : aucun.
+
+---
 ## 27/12/2026 — Centre de commandement, retraits, direct partout, PDF lisibles, offres mieux classées
 
 - **Demande** : bouton « Mes outils » puissant pour l'administrateur ; page API exacte et en direct ; retrait simple avec numéros enregistrés ; aperçu des modèles sur téléphone et ordinateur ; PDF identiques à l'aperçu et lisibles par les logiciels de tri ; chat, connexion et site plus rapides ; offres d'emploi, limites des formules et falsifications retestées.
