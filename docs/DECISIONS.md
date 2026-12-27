@@ -810,6 +810,7 @@
 - **Quand** : une personne sans plan payant (ou plan terminé) clique sur « Payer » pour un CV ou un portfolio. Une fenêtre compare le prix à l'unité et le plan, et laisse choisir : prendre le plan, ignorer et payer, ou fermer sans payer. Les lettres ne se paient pas à l'unité : pas de fenêtre.
 - **Plan proposé** (`Billing/ConseilAbonnement`) : le moins cher qui couvre vraiment le document (nombre, modèle, modifications déjà faites). Prix, durée et avantages viennent des plans réglés dans l'administration.
 - **Phrases vraies** : « Payez … de moins » seulement si le plan coûte moins que le document, dans la même devise. Durée et retour aux limites gratuites toujours écrits. Seuls les avantages absents du plan gratuit sont listés.
+- **Continuer reste facile** : « Ignorer et continuer à … » et « Prendre le plan » sont toujours visibles ensemble, sans défiler, quelle que soit la taille de l'écran.
 - **Pas d'insistance** : après « Ignorer », rien pour ce document pendant 24 heures.
 - **Après l'abonnement** : `/utilisateur/apres-abonnement/{cv|portfolio}/{id}` publie le document si le plan est payé et le comprend, puis ramène à l'éditeur.
 - **Suivi** : table `conseils_abonnement` (une ligne par personne, document et jour), résultats dans Administration › Abonnements. Un abonnement compte s'il est payé dans les 7 jours, pour le plan accepté.

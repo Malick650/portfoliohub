@@ -19,6 +19,18 @@
 ```
 
 ---
+## 27/12/2026 — Fenêtre du plan conseillé : continuer se voit tout de suite sur téléphone
+
+- **Demande** : sur téléphone, la personne qui veut payer le plus petit prix doit voir tout de suite « ignorer et continuer ».
+- **Changements** : fenêtre posée en bas de l'écran sur téléphone, les deux boutons toujours visibles, bouton « Ignorer et continuer à … XOF » bien encadré. Toucher la case de son propre prix lance aussi le paiement à ce prix.
+- **Fichiers** : `public/js/ph-conseil.js`, `public/css/ph-conseil.css`, `app/Services/Billing/ConseilAbonnement.php`, `app/Legacy/admin_subscriptions_index.php`, tests de la fenêtre.
+- **Décisions** : D-098 précisée.
+- **Tests lancés** : `php tests/cv-studio/run.php D-098` : 20 réussis ; `node tools/dev/js-tests.mjs conseil` : 12 réussis. Dix tailles d'écran mesurées sur le site local, de 280 × 653 à 1366 × 650 : les deux boutons visibles sans défiler sur toutes.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Aussi** : le contrôle « ph-react.js recompilé » échouait parfois sur GitHub (dates de fichiers à une seconde près) ; une minute de tolérance.
+- **Reste à faire / points d'attention** : paiement réel chez Moneroo non essayé.
+
+---
 ## 27/12/2026 — Plan conseillé avant de payer à l'unité
 
 - **Demande** : quand une personne sans abonnement veut payer un CV ou un portfolio, lui conseiller un plan avec ses avantages ; elle accepte, ou ignore et continue.

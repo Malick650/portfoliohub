@@ -47,7 +47,7 @@ final class ConseilAbonnement
             'avantages' => [$moins ? self::contenu($plan) . ', sans payer à l’unité' : 'Aucun paiement à l’unité' . ($jours > 0 ? ' pendant ' . $jours . ' jours' : ''), ...self::avantages($plan, self::gratuit())],
             'note' => $jours > 0 ? 'Le plan ne se renouvelle pas tout seul. Après ' . $jours . ' jours, les limites du plan gratuit reviennent.' : '',
             'accepter' => 'Prendre le plan ' . $nom,
-            'ignorer' => 'Ignorer et payer ' . self::montant($prixUnite, $devise),
+            'ignorer' => 'Ignorer et continuer à ' . self::montant($prixUnite, $devise),
             'url' => '/utilisateur/paiement/' . (int) $plan->id . '?retour=' . rawurlencode('/utilisateur/apres-abonnement/' . $type . '/' . (int) $item->id),
             'type' => $type,
             'id' => (int) $item->id,

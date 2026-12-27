@@ -45,6 +45,7 @@
       if (rendre && avant && avant.focus) { avant.focus(); }
     }
     function quitter() { noter(d, 'ferme'); fermer(true); }
+    function continuer() { ignore = true; noter(d, 'ignore'); fermer(true); payer(); }
     function clavier(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); quitter(); return; }
       if (e.key !== 'Tab') { return; }
@@ -63,7 +64,9 @@
     boite.appendChild(tete);
 
     var duo = el('div', 'phc-duo');
-    duo.appendChild(prix(d.unite, ''));
+    var seul = prix(d.unite, '');   // toucher son propre prix = continuer avec ce prix
+    seul.addEventListener('click', continuer);
+    duo.appendChild(seul);
     duo.appendChild(prix(d.plan, ' is-plan'));
     boite.appendChild(duo);
 
@@ -72,13 +75,16 @@
     boite.appendChild(liste);
     if (d.note) { boite.appendChild(el('p', 'phc-note', d.note)); }
 
+    // Toujours à l'écran : sur téléphone, le contenu défile au-dessus des deux boutons.
+    var pied = el('div', 'phc-pied');
     var oui = el('a', 'phc-b is-fort', d.accepter), non = el('button', 'phc-b', d.ignorer);
     oui.href = d.url;
     oui.addEventListener('click', function () { noter(d, 'accepte'); });
     non.type = 'button';
-    non.addEventListener('click', function () { ignore = true; noter(d, 'ignore'); fermer(true); payer(); });
-    boite.appendChild(oui);
-    boite.appendChild(non);
+    non.addEventListener('click', continuer);
+    pied.appendChild(oui);
+    pied.appendChild(non);
+    boite.appendChild(pied);
 
     boite.tabIndex = -1;
     fond.appendChild(boite);

@@ -521,7 +521,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         <p>30 derniers jours. La fenêtre s’ouvre quand une personne sans plan payant va payer un CV ou un portfolio.</p>
     </header>
     <dl class="am-conseil">
-        <?php foreach (['Fenêtres vues' => $__c['vues'], '« Prendre le plan »' => $__c['acceptes'], '« Ignorer et payer »' => $__c['ignores'], 'Abonnements payés ensuite' => $__c['payes'],
+        <?php foreach (['Fenêtres vues' => $__c['vues'], '« Prendre le plan »' => $__c['acceptes'], '« Ignorer et continuer »' => $__c['ignores'], 'Abonnements payés ensuite' => $__c['payes'],
             'Montant de ces abonnements' => number_format($__c['montant'], 0, ',', ' ') . ' ' . htmlspecialchars($deviseGlobale)] as $__l => $__v): ?>
         <div><dt><?= $__l ?></dt><dd><?= $__v ?></dd></div>
         <?php endforeach; ?>

@@ -15,7 +15,10 @@ html body .phc-tete h2 { margin: 0; color: inherit; font-size: 19px; font-weight
 .phc-liste li::before { content: ''; position: absolute; left: 5px; top: 3px; width: 5px; height: 10px; border: solid #173dff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .phc-note { margin: 14px 0 0; color: #475467; font-size: 13px; line-height: 1.5; }
 html body .phc .phc-b { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 8px; padding: 10px 14px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; color: #344054; font-family: inherit; font-size: 15px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
-html body .phc .phc-b.is-fort { margin-top: 18px; border-color: #173dff; background: #173dff; color: #fff; }
+html body .phc .phc-b.is-fort { margin-top: 0; border-color: #173dff; background: #173dff; color: #fff; }
+/* Les deux boutons restent visibles, quelle que soit la hauteur de l'écran. */
+.phc-pied { position: sticky; bottom: -16px; margin: 14px -22px -22px; padding: 12px 22px 22px; border-radius: 0 0 12px 12px; background: inherit; }
+.phc-prix:not(.is-plan) { cursor: pointer; }
 .phc-b:focus-visible, .phc-croix:focus-visible { outline: 2px solid #173dff; outline-offset: 2px; }
 html[data-theme="dark"] .phc { border: 1px solid #333; background: #111; color: #f4f4f5; }
 html[data-theme="dark"] :is(.phc-prix span, .phc-note, .phc-croix) { color: #a1a1aa; }
@@ -24,16 +27,32 @@ html[data-theme="dark"] .phc-prix.is-plan { border-color: #5b78ff; }
 html[data-theme="dark"] .phc-prix.is-plan .phc-nom { color: #8fa3ff; }
 html[data-theme="dark"] .phc-liste li::before { border-color: #8fa3ff; }
 html[data-theme="dark"] body .phc .phc-b:not(.is-fort) { border-color: #3f3f46; background: #000; color: #e4e4e7; }
-@media (max-width: 359px) { .phc { padding: 18px 16px; } .phc-prix strong { font-size: 16px; } }
-@media (max-width: 299px) { .phc-duo { grid-template-columns: minmax(0, 1fr); } }
+/* Téléphone : fenêtre posée en bas, contenu resserré, boutons sous le pouce. */
+@media (max-width: 539px) {
+  .phc-fond { padding: 12px 0 0; }
+  .phc { max-width: none; margin: auto 0 0; padding: 16px 16px 0; border-radius: 16px 16px 0 0; }
+  html body .phc-tete h2 { font-size: 17px; }
+  .phc-duo { margin: 10px 0 12px; gap: 8px; }
+  .phc-prix { padding: 9px 11px; }
+  .phc-prix.is-plan { padding: 8px 10px; }
+  .phc-prix strong { font-size: 18px; }
+  .phc-liste { gap: 6px; font-size: 14px; }
+  .phc-note { margin-top: 10px; font-size: 12.5px; }
+  .phc-pied { bottom: 0; margin: 12px -16px 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #e4e7ec; border-radius: 0; }
+  html body .phc .phc-b:not(.is-fort) { border: 1.5px solid #173dff; color: #173dff; }
+  html[data-theme="dark"] .phc-pied { border-top-color: #333; }
+  html[data-theme="dark"] body .phc .phc-b:not(.is-fort) { border-color: #8fa3ff; color: #fff; }
+}
+@media (max-width: 359px) { .phc-prix strong { font-size: 16px; } }
 /* Téléphone tenu à l'horizontale : deux colonnes, les deux boutons visibles sans défiler. */
 @media (max-height: 480px) and (min-width: 540px) {
   .phc-fond { padding: 10px 16px; }
   .phc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; max-width: 700px; padding: 14px 18px; }
-  .phc-tete, .phc-note { grid-column: 1 / -1; }
+  .phc-tete, .phc-note, .phc-pied { grid-column: 1 / -1; }
+  .phc-pied { bottom: -10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 8px -18px -14px; padding: 4px 18px 14px; }
   .phc-duo { margin: 8px 0 0; }
   .phc-liste { align-content: center; gap: 5px; margin-top: 8px; font-size: 13.5px; }
   .phc-note { margin-top: 10px; }
-  html body .phc .phc-b, html body .phc .phc-b.is-fort { min-height: 44px; margin-top: 10px; }
+  html body .phc .phc-b, html body .phc .phc-b.is-fort { min-height: 44px; margin-top: 0; }
 }
 @media (max-height: 480px) and (min-width: 540px) and (max-width: 700px) { .phc-prix, .phc-prix.is-plan { padding: 9px; } .phc-prix strong { font-size: 16px; } .phc-prix span { font-size: 12.5px; } }

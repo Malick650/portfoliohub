@@ -1956,7 +1956,8 @@ group('Lot C — abonnement et limites en temps réel (12/12/2026)', function ()
     ok(str_contains($car, "useTopic('cv', refresh);") && str_contains($car, "useTopic('plan', refresh);"), 'éditeurs : un changement d\'abonnement rafraîchit les zones (sans recharger)');
     ok(str_contains($live, "'nb_modifications', 'modele_paye_id', 'updated_at'") && str_contains($live, "'template_id', 'nb_modifications', 'updated_at'"), 'empreintes « cv » et « portfolios » : compteur (et modèle payé) inclus');
     ok(str_contains($pfv, "e.detail.id !== 'pfLimitZone'") && str_contains($pfv, "MODIF_LIMIT_REACHED = !!(z && z.querySelector('.limit-hero:not(.warn)'))"), 'portfolio : l\'état de blocage suit la zone mise à jour');
-    ok(filemtime($root . '/public/js/ph-react.js') >= filemtime($root . '/resources/js/react/index.jsx'), 'ph-react.js recompilé après la modification des sources');
+    // GitHub dépose les fichiers dans un ordre variable, à quelques secondes d'écart : une minute de tolérance.
+    ok(filemtime($root . '/public/js/ph-react.js') + 60 >= filemtime($root . '/resources/js/react/index.jsx'), 'ph-react.js recompilé après la modification des sources');
 });
 
 group('Lot E — type d\'expérience et changement de colonne (12/12/2026)', function () {

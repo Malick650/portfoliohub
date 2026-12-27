@@ -32,6 +32,8 @@ P.ouvrir();
 P.q('button.phc-b').click();
 t('ignorer : paiement ouvert dans le clic, même réseau coupé', P.paye.n === 1 && !P.q('.phc'));
 P.ouvrir();
+t('les deux boutons dans la barre toujours visible', /pied\.appendChild\(oui\)/.test(src) && /pied\.appendChild\(non\)/.test(src));
 t('déjà ignorée : paiement direct', P.paye.n === 2 && !P.q('.phc'));
+{ const Q = page(); Q.ouvrir(); Q.q('.phc-prix:not(.is-plan)').click(); t('toucher son propre prix : paiement à ce prix', Q.paye.n === 1 && !Q.q('.phc')); }
 t('réponses envoyées', JSON.stringify(P.envois) === JSON.stringify([null, 'ferme', null, 'ferme', null, 'ignore']));
 setTimeout(() => { console.log(`\n${ok} réussis, ${ko} échoués`); process.exit(ko ? 1 : 0); }, 20);
