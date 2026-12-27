@@ -1,6 +1,6 @@
 <?php
 /**
- * Accueil, milieu de page : « Tous les modèles » (D-105). Bande bleue pleine largeur, éventail de modèles et bouton vers /modeles.
+ * Accueil, juste après les abonnements : « Tous les modèles » (D-105). Bande bleue pleine largeur, éventail de modèles et bouton vers /modeles.
  * Le nombre vient de Galerie::sections() ; les images sont celles de la galerie.
  */
 $tmS = \App\Services\Seo\Galerie::sections();

@@ -448,7 +448,6 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
      Vue : resources/views/accueil/demos.php ; écrans : /accueil/demo/{écran} (public/js/accueil-ecran.js) ; style : public/css/accueil-demos.css
 ============================================================ -->
 <?php include resource_path('views/accueil/demos.php'); ?>
-<?php include resource_path('views/accueil/modeles.php'); ?>
 
 <section id="tarifs">
     <div class="container">
@@ -466,6 +465,8 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 ?>
     </div>
 </section>
+
+<?php include resource_path('views/accueil/modeles.php'); ?>
 
 
 
