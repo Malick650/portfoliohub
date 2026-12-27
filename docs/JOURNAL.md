@@ -19,6 +19,15 @@
 ```
 
 ---
+## 27/12/2026 — Les e-mails du site partent de contact@jobespace.com
+
+- **Demande** : plan validé (e-mail de contact du site), une fois les deux essais arrivés en boîte de réception.
+- **Changements** : `MAIL_FROM_ADDRESS` du serveur changé (une seule ligne) ; ancien réglage gardé dans la sauvegarde du serveur. Aucun code modifié.
+- **Tests lancés** : e-mail d'essai signé accepté par le serveur d'envoi, site 200. Arrivée en boîte de réception : à confirmer par le propriétaire.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : aucun autre.
+
+---
 ## 27/12/2026 — Modèle Mack animé : film de fond et phénix qui grandit
 
 - **Demande** : animations de grande qualité sur le modèle Mack, une différente par section, sans changer polices ni couleurs ; puis un fond vivant comme une vidéo, des animations plus fortes, et un animal qui naît et grandit quand on descend.
