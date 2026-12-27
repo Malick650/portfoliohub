@@ -19,6 +19,18 @@
 ```
 
 ---
+## 27/12/2026 — Paiements contrôlés à travers Cloudflare, adresse Moneroo corrigée
+
+- **Demande** : payer en mode essai pour finir le contrôle du CDN, puis corriger l'adresse des messages dans Moneroo (accords donnés).
+- **Changements** : aucun dans le code. Moneroo envoyait ses messages à l'ancienne adresse `porfoliohub.alwaysdata.net` : `https://jobespace.com/webhooks/moneroo` ajoutée avec la même clé de signature, collée par le propriétaire ; ancienne adresse désactivée, pas supprimée. Moneroo passé en mode essai deux fois, une minute au plus, puis remis en mode réel.
+- **Fichiers** : documentation seulement.
+- **Décisions** : D-111 précisée.
+- **Tests lancés** : en ligne, 2 paiements d'essai de 10 000 FCFA réussis, abonnement activé tout seul. Le second message est arrivé par `jobespace.com` et par l'ancienne adresse : accepté deux fois (200), abonnement compté une seule fois. Aucun autre paiement ouvert pendant les essais. Aucun test automatique lancé : le code n'a pas changé.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Mise en ligne** : la correction des photos (#101) est en ligne, version v1.25.2. E-mail d'essai parti ; réception à confirmer par le propriétaire.
+- **Reste à faire / points d'attention** : fermer les abonnements ouverts par paiement d'essai avant l'ouverture au public (accord à demander). Aucun paiement n'a encore été fait depuis que l'ancienne adresse est désactivée.
+
+---
 ## 27/12/2026 — Cloudflare en service devant jobespace.com (CDN, étapes 4 et 5 sur 5)
 
 - **Demande** : remplacer les serveurs de noms chez LWS (accord donné), puis contrôler.
