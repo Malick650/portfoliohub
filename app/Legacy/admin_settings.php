@@ -11,6 +11,7 @@ $success = $error = '';
 // Onglet affiché : celui du formulaire qui vient d'être envoyé (la page est relue sans rechargement)
 $onglet = match ($_POST['action'] ?? '') {
     'save_identite' => 'identite',
+    'save_service' => 'services',
     'add_admin', 'update_permissions', 'change_admin_password' => 'admins',
     'change_own_name' => 'password',
     'change_password' => 'securite',
@@ -119,6 +120,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
         try {
             $idErr = \App\Support\Ui\Plateforme::enregistrer($_POST, request()->file('logo'));
             $idErr ? $error = implode(' · ', $idErr) : $success = 'Logo et réseaux enregistrés.';
+        } catch (Exception $e) { $error = phErreur($e); }
+    }
+
+    // Carnet des services extérieurs — super-admin seulement (D-099)
+    if ($action === 'save_service' && $isSuperAdmin) {
+        try {
+            $error = \App\Support\Ui\ServicesExterieurs::enregistrer($_POST);
+            if ($error === '') { $success = 'Fiche enregistrée : ' . \App\Support\Ui\ServicesExterieurs::LISTE[$_POST['service']]['nom'] . '.'; }
         } catch (Exception $e) { $error = phErreur($e); }
     }
 
@@ -451,6 +460,9 @@ if ($isSuperAdmin) {
     <button class="stab<?= $ongletActif('identite') ?>" onclick="switchTab('identite',this)">
         <span>Logo et réseaux</span>
     </button>
+    <button class="stab<?= $ongletActif('services') ?>" onclick="switchTab('services',this)">
+        <span>Services extérieurs</span>
+    </button>
     <button class="stab<?= $ongletActif('admins') ?>" onclick="switchTab('admins',this)">
         <span>Administrateurs</span>
     </button>
@@ -535,6 +547,7 @@ if ($isSuperAdmin) {
 <!-- TAB LOGO ET RÉSEAUX, ADMINISTRATEURS — super-admin uniquement -->
 <?php if ($isSuperAdmin): ?>
 <div class="tab-panel<?= $ongletActif('identite') ?>" id="tab-identite"><?php include app_path('Legacy/admin__identite.php'); ?></div>
+<div class="tab-panel<?= $ongletActif('services') ?>" id="tab-services"><?php include app_path('Legacy/admin__services.php'); ?></div>
 <div class="tab-panel<?= $ongletActif('admins') ?>" id="tab-admins">
 
     <!-- Ajouter un admin -->

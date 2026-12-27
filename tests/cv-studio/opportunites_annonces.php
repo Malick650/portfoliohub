@@ -30,6 +30,7 @@ group('Détecteur — annonce collée et offres de l\'administrateur (D-089)', f
     $saisie = ['poste' => 'Soudeur', 'employeur' => 'Atelier Double Clic', 'pays' => 'TG', 'ville' => 'Lomé', 'service' => 'emploi', 'contact_email' => 'rh@atelier.example', 'consentement' => '1',
         'description' => "Nous recherchons un soudeur confirmé pour notre atelier. Missions : assemblage, soudure à l'arc, contrôle des pièces. Trois ans d'expérience."];
     $envoi = fn () => app(\App\Http\Controllers\DepotOffreController::class)->deposer(\Illuminate\Http\Request::create('/publier-une-offre', 'POST', $saisie, [], [], ['REMOTE_ADDR' => '203.0.113.77']))->getContent();
+    \Illuminate\Support\Facades\RateLimiter::clear('depot-offre:' . sha1('203.0.113.77'));   // compteur du jour gardé d'un lancement à l'autre sur le poste
     preg_match('#/recruteur/(\w{32})#', $envoi(), $l1);
     preg_match('#/recruteur/(\w{32})#', $envoi(), $l2);
     ok(($l1[1] ?? 'a') === ($l2[1] ?? 'b') && DB::table('depots_offres')->where('contact_nom', 'Atelier Double Clic')->count() === 1, 'envoi répété : même lien privé, un seul dépôt');

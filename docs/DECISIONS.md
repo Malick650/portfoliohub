@@ -113,6 +113,7 @@
 | D-096 | Revue complète : limites des plans, reçus, traductions, e-mails, sécurité, offres | Tout le site | Active |
 | D-097 | Référencement et domaine principal | Pages publiques | Active |
 | D-098 | Plan conseillé avant un paiement à l'unité | Paiements, abonnements | Active |
+| D-099 | Carnet des services extérieurs | Administration › Paramètres | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -815,6 +816,14 @@
 - **Pas d'insistance** : après « Ignorer », rien pour ce document pendant 24 heures.
 - **Après l'abonnement** : `/utilisateur/apres-abonnement/{cv|portfolio}/{id}` publie le document si le plan est payé et le comprend, puis ramène à l'éditeur.
 - **Suivi** : table `conseils_abonnement` (une ligne par personne, document et jour), résultats dans Administration › Abonnements. Un abonnement compte s'il est payé dans les 7 jours, pour le plan accepté.
+
+### D-099 — Carnet des services extérieurs
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire (« tout sera enregistré par l'administrateur, là je ne vais pas me perdre »).
+- **Où** : Administration › Paramètres › Services extérieurs, super administrateur seulement. Une fiche par service : compte utilisé, adresse pour le gérer, date de renouvellement, notes.
+- **Jamais de secret** : ni mot de passe ni clé. Un texte qui y ressemble est refusé (`ServicesExterieurs::ressembleAUnSecret`). La page dit seulement si la clé est en place, sans l'afficher.
+- **Stockage** : un seul réglage JSON, `services_exterieurs` ; pas de nouvelle table. Les comptes réels sont écrits dans l'administration, jamais dans le code ni dans la documentation.
+- **Dates** : signalées à partir de 30 jours avant.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
