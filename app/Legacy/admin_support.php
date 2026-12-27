@@ -70,7 +70,7 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
             'titre' => 'Le support vous a répondu',
             'intro' => 'Bonjour ' . \App\Services\Courriel::prenom((string) ($user['fullname'] ?? '')) . ', voici la réponse à votre demande.',
             'cites' => [['Support, le ' . \App\Support\Heure::date('d/m/Y à H:i'), $message]], 'bouton' => ['Voir et répondre', \App\Services\Courriel::site('utilisateur/support')],
-            'note' => 'Pour répondre, utilisez le bouton : cette boîte ne reçoit pas de messages.', 'pourquoi' => 'Vous recevez cet e-mail parce que vous avez écrit au support.',
+            'note' => 'Pour répondre, utilisez le bouton : votre message arrive directement au support.', 'pourquoi' => 'Vous recevez cet e-mail parce que vous avez écrit au support.',
         ]);
 
         // Marquer le message admin comme email_sent=1

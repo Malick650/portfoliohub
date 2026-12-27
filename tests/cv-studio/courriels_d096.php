@@ -45,6 +45,11 @@ group('E-mails du site — forme, désinscription, relances (D-096)', function (
         ok(str_contains((string) $m->getHeaders()->get('List-Unsubscribe')?->getBodyAsString(), 'https://exemple.test/desinscription/annonces-1-') && $m->getHeaders()->has('List-Unsubscribe-Post'), 'désinscription en un clic annoncée à Gmail');
         Courriel::envoyer('awa@exemple.test', 'Awa', 'Reçu', ['titre' => 'Reçu']);
         ok(! $boite()->last()->getOriginalMessage()->getHeaders()->has('List-Unsubscribe'), 'code, reçu, support : pas de désinscription');
+        // Signature (D-114)
+        $sg = $boite()->last()->getOriginalMessage();
+        foreach ([(string) $sg->getHtmlBody(), (string) $sg->getTextBody()] as $corps) {
+            ok(str_contains($corps, 'L’équipe ') && str_contains($corps, 'Nous ne demandons jamais votre mot de passe') && str_contains($corps, 'Notre seul site est exemple.test.'), 'signature du site en bas de chaque e-mail');
+        }
 
         $j = Courriel::jeton(1, 'annonces');
         eq([Courriel::lireJeton($j), Courriel::lireJeton(substr($j, 0, -1) . (str_ends_with($j, '0') ? '1' : '0')), Courriel::lireJeton(str_replace('annonces-1-', 'annonces-2-', $j)), Courriel::lireJeton(str_replace('annonces', 'rappels', $j))], [[1, 'annonces'], null, null, null], 'lien : personnel, pour un seul type d\'envoi');

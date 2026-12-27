@@ -32,7 +32,12 @@ final class Courriel
 
     public static function contenu(array $c): Content
     {
-        return new Content(view: 'emails.message', text: 'emails.message_texte', with: ['c' => $c + ['nom' => Setting::platformName(), 'site' => self::site()]]);
+        $domaine = (string) preg_replace('/^www\./', '', (string) parse_url(self::site(), PHP_URL_HOST));
+
+        // Signature (D-114) : la même sur tous les e-mails, pour qu'un message du site se reconnaisse d'une arnaque
+        return new Content(view: 'emails.message', text: 'emails.message_texte', with: ['c' => $c + ['nom' => Setting::platformName(), 'site' => self::site(),
+            'domaine' => $domaine, 'contact' => \App\Support\Ui\Plateforme::email(),
+            'prudence' => 'Nous ne demandons jamais votre mot de passe ni votre code secret Mobile Money. Notre seul site est ' . $domaine . '.']]);
     }
 
     /** Adresse publique du site, même depuis une tâche planifiée. */

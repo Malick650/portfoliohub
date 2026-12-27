@@ -128,6 +128,7 @@
 | D-111 | Cloudflare devant le site (CDN gratuit) | Hébergement | Active |
 | D-112 | Heures affichées à l'heure du Bénin | Interface | Active |
 | D-113 | E-mail de contact du site, réglé dans l'administration | Interface | Active |
+| D-114 | Signature du site en bas de chaque e-mail | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -889,6 +890,12 @@
 - **Où il apparaît** : pied de page, « Suivez-nous », pages légales, page support, compte suspendu, maintenance, fiche de l'organisation pour Google.
 - **Adresse personnelle** : l'adresse de connexion d'un administrateur n'est plus montrée sur la page support.
 - **Condition** : ne le remplir en ligne qu'avec une boîte qui reçoit vraiment les messages.
+
+### D-114 — Signature du site en bas de chaque e-mail
+
+- **Date** : 27/12/2026. **Statut** : Active. Complète D-096. **Source** : demande du propriétaire (reconnaître un vrai message d'une arnaque).
+- **Contenu** : logo, « L'équipe <nom du site> », adresse du site, e-mail de contact (D-113), puis une phrase : jamais de mot de passe ni de code Mobile Money demandé, un seul site officiel.
+- **Où** : `Courriel::contenu()` et les deux vues `emails.message*`, donc tous les e-mails (support, annonces, codes, reçus, alertes), en version mise en page et en version texte.
 
 ### D-101 — Vrais soldes lus chez chaque passerelle
 
