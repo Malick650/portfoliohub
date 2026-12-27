@@ -25,8 +25,9 @@
 - **Changements** : nouveau site installé dans `~/portfoliohub`, racine alwaysdata passée de `www/public/` à `portfoliohub/public/`. Fichiers récents des utilisateurs recopiés sans écraser. Même `.env` que l'ancien site.
 - **Base de production** : 15 migrations appliquées au premier chargement, après simulation (`migrate --pretend`), accord du propriétaire et sauvegarde du jour.
 - **Tests lancés** : zip démarré sur la base de test ; en ligne, accueil, pages publiques et cinq portfolios ouverts, 98 fichiers sur 104 chargés, fichiers privés refusés, tableau de bord ouvert avec un compte réel.
-- **Reste à faire / points d'attention** : six images du portfolio 26 sont introuvables dans tous les dossiers du serveur (perdues avant cette mise en ligne). Tâche planifiée à créer. Anciens dossiers `~/www` et `~/uploads_sauvegarde` conservés, à supprimer après confirmation. Offre gratuite : limite de processeur atteinte plusieurs fois en 30 jours. Paiement réel et envoi d'e-mails non essayés.
-- **Retour en arrière** : remettre `www/public/` comme racine tant que l'ancien dossier existe.
+- **Reste à faire / points d'attention** : six images du portfolio 26 sont introuvables dans tous les dossiers du serveur (perdues avant cette mise en ligne). Offre gratuite : limite de processeur atteinte plusieurs fois en 30 jours. Paiement réel et envoi d'e-mails non essayés.
+- **Après la bascule** : anciens dossiers `~/www` et `~/uploads_sauvegarde` supprimés avec l'accord du propriétaire, après avoir refait les contrôles sans eux. Tâche planifiée créée sur alwaysdata, chaque minute : `php /home/porfoliohub/portfoliohub/artisan schedule:run` ; premiers passages terminés sans erreur.
+- **Retour en arrière** : redéployer l'étiquette précédente. L'export de la base du 27/12/2026 à 9 h 10 est gardé par le propriétaire.
 
 ---
 ## 27/12/2026 — Fenêtre du plan conseillé : continuer se voit tout de suite sur téléphone
