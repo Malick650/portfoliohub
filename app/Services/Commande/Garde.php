@@ -55,7 +55,7 @@ final class Garde
     /** Administrateurs sans restriction. */
     public static function responsables(): \Illuminate\Support\Collection
     {
-        return DB::table('users')->where('role', 0)->where('is_active', 1)->where('is_blocked', 0)->whereNotIn('id', DB::table('admin_permissions')->select('admin_id'))->get(['id', 'email', 'fullname']);
+        return DB::table('users')->where('role', 0)->where('is_active', 1)->where('is_blocked', 0)->whereIn('id', \App\Support\Admin\Droits::supers())->get(['id', 'email', 'fullname']);
     }
 
     /**

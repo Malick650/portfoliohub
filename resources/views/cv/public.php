@@ -224,7 +224,7 @@ html,body{overflow-x:hidden;}
 <!-- ══ MODAL : visiteur essaie d'imprimer un CV non payé ═ -->
 <div id="payGateModal" onclick="if(event.target===this)closePayGate()">
   <div class="paygate-box">
-    <div class="paygate-icon">🔒</div>
+    <div class="paygate-icon"><?= ico('cadenas') ?></div>
     <div class="paygate-title">Impression non disponible</div>
     <p class="paygate-msg">Ce CV n'a pas encore été publié. L'impression et le téléchargement PDF seront disponibles dès que le propriétaire aura effectué le paiement.</p>
     <button class="paygate-close" onclick="closePayGate()">Fermer</button>

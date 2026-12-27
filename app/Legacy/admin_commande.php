@@ -1,6 +1,6 @@
 <?php
 /*
- * Centre de commandement (D-095) : tout le site sur une page, en direct. Réservé au super administrateur (il montre les ventes, les adresses et la sécurité).
+ * Centre de commandement (D-095) : tout le site sur une page, en direct. Droit « Centre de commandement » (il montre les ventes, les adresses et la sécurité).
  * Calculs : App\Services\Commande\*. La page interroge cette même adresse en POST JSON ; rien ne se recharge (D-009).
  */
 
@@ -17,9 +17,7 @@ use App\Services\Commande\Trafic;
 $pageTitle  = 'Centre de commandement';
 $activePage = 'commande';
 require_once app_path('Legacy/admin_layout.php');
-if (empty($GLOBALS['adminHasAllPerms'])) {
-    abort(403);
-}
+requireAdminPerm('commande');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ph_header('Content-Type: application/json');
@@ -42,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'pages' => ['success' => true, 'pages' => Mesures::lecturePages($entre()['du'], $entre()['au'])],
         'application' => ['success' => true, 'application' => Installations::lire()],
         'controles' => ['success' => true, 'heure' => date('H:i:s'), 'mode' => $mode, 'controles' => Controles::tout($mode, ! empty($in['frais']))],
-        'reconnaitre' => Controles::reconnaitre((int) ($in['id'] ?? 0)),
+        'reconnaitre' => \App\Support\Admin\Droits::estSuper() ? Controles::reconnaitre((int) ($in['id'] ?? 0)) : ['success' => false, 'message' => 'Réservé au super administrateur.'],
         'corrigee' => ['success' => \Illuminate\Support\Facades\DB::table('erreurs_site')->where('id', (int) ($in['id'] ?? 0))->update(['corrigee_le' => now()]) > 0, 'message' => 'Erreur classée. Elle reviendra ici si elle se reproduit.'],
         'analyse' => Lecture::parIa($chiffres()),
         'bloquer' => AdressesBloquees::bloquer(trim((string) ($in['ip'] ?? '')), (int) ($in['heures'] ?? 24), $adminId, (string) request()->ip(), 'Centre de commandement'),

@@ -121,6 +121,9 @@
 | D-104 | En-tête à trois boutons et page « Modèles » par gammes | Pages publiques | Active |
 | D-105 | Pages publiques : un en-tête, un pied de page, vrais modèles en texte, animations dans les deux sens | Pages publiques | Active |
 | D-106 | Taille des textes selon l'écran, pied de page à ouvrir sur téléphone | Interface | Active |
+| D-107 | Paramètres de l'administration : un seul onglet envoyé à la fois | Sécurité | Active |
+| D-108 | Droits des administrateurs : super administrateur écrit dans la base, aucune ligne = aucun accès | Sécurité | Active |
+| D-109 | Ni emoji ni sticker dans l'interface : icônes au trait | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -917,3 +920,22 @@
   - Documents (modèles de CV, lettres, portfolios, aperçus, PDF, e-mails) : taille fixe, ils ne suivent pas l'écran.
   - Pied de page sur téléphone : rubriques repliées, à ouvrir au doigt ; ouvertes sans script et sur écran large.
 - **À respecter** : écrire les nouvelles tailles en `rem` (`tests/cv-studio/police.php` refuse tout ce qui passe sous 12 points).
+
+### D-107 — Paramètres de l'administration : un seul onglet envoyé à la fois
+
+- **Date** : 27/12/2026. **Statut** : active. **Source** : alerte « Site dangereux » de Chrome signalée par le propriétaire sur `/admin/settings`.
+- **Contexte** : alerte sur cette seule page. Serveur contrôlé (code identique au dépôt, aucun fichier étranger), Search Console et état public de la navigation sécurisée : aucun problème. La page réunissait 7 champs de mot de passe et les noms de Google, Facebook, WhatsApp, Instagram… sur un domaine de trois jours : cause la plus probable d'une fausse alerte (non confirmée par Google).
+- **Décision** : le serveur n'envoie que l'onglet ouvert (`?onglet=`) ; les autres sont demandés au clic, sans recharger la page.
+- **À respecter** : ne pas réunir sur une même page des champs de mot de passe et des noms ou logos d'autres services, sauf les boutons de connexion Google et Facebook.
+
+### D-108 — Droits des administrateurs : super administrateur écrit dans la base, aucune ligne = aucun accès
+- **Date** : 27/12/2026. **Remplace** la règle « un administrateur sans aucune ligne dans `admin_permissions` a tous les droits », reprise de l'ancien site.
+- **Pourquoi** : cette règle s'ouvrait en cas d'oubli ou d'échec (droits effacés, enregistrement interrompu, toutes les cases cochées) ; trois adresses (`/api/admin/direct`, `/api/admin/devise`, reçus) et l'aperçu des documents privés la répétaient chacun de leur côté.
+- **Règle** : colonne `users.super_admin` ; `App\Support\Admin\Droits` est le seul endroit qui décide (`estSuper`, `peut`, `de`, `supers`, `enregistrer`). Les autres administrateurs n'ont que leurs lignes. Droits relus dans la base à chaque demande. Tout cocher ne donne pas le titre de super administrateur, et rien dans l'interface ne le donne.
+- **Mise à jour de la base** : `2026_12_28_000002` donne la colonne aux administrateurs sans aucune ligne ce jour-là, une seule fois.
+- **Sections ajoutées** : `commande` (Centre de commandement) et `api`. Un administrateur limité déjà en place ne les a pas : à cocher si besoin.
+- **Contenu** : tableau de bord et notifications ne montrent ni argent, ni inscrits, ni messages sans la section correspondante. Après la connexion, première page autorisée.
+- **À respecter** : toute nouvelle page d'administration porte `can.admin:<section>` et sa section est dans `Droits::SECTIONS`. Jamais `isAdmin()` seul pour montrer une donnée privée.
+
+### D-109 — Ni emoji ni sticker dans l'interface : icônes au trait
+- **Date** : 27/12/2026. Fonction `ico('lieu')` (`app/Support/Legacy/shims.php`). La messagerie du support garde le choix d'emojis de la personne qui écrit. Les signes ✓ et ✕ restent.

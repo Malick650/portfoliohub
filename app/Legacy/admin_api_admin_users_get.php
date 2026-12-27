@@ -13,7 +13,7 @@ call_user_func(function() {
             $ps = $pdo_->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
             $ps->execute([(int)$_SESSION['user_id']]);
             $rows = $ps->fetchAll(PDO::FETCH_COLUMN);
-            $GLOBALS['adminHasAllPerms'] = empty($rows);
+            $GLOBALS['adminHasAllPerms'] = \App\Support\Admin\Droits::estSuper();
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
         } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
@@ -32,7 +32,7 @@ try {
     $pdo = getDB();
     $userId = $_GET['id'] ?? null;
     // Jamais d'empreinte de mot de passe, de jeton ni de code de réinitialisation dans une réponse (D-067).
-    $sansSecrets = fn (array $u) => array_diff_key($u, array_flip(['password', 'remember_token', 'reset_token', 'reset_token_expires_at', 'admin_temp_password', 'google_id', 'facebook_id']));
+    $sansSecrets = fn (array $u) => array_diff_key($u, array_flip(['password', 'remember_token', 'reset_token', 'reset_token_expires_at', 'admin_temp_password', 'google_id', 'facebook_id', 'super_admin']));
 
     if ($userId) {
         $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");

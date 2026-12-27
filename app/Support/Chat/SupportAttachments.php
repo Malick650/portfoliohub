@@ -195,7 +195,7 @@ final class SupportAttachments
         return $out;
     }
 
-    /** Texte court pour les aperçus (liste de conversations, courriels) : le message, sinon « 📎 nom du fichier ». */
+    /** Texte court pour les aperçus (liste de conversations, courriels) : le message, sinon « Fichier : nom ». */
     public static function preview(?string $message, ?string $json): string
     {
         $message = trim((string) $message);
@@ -207,10 +207,10 @@ final class SupportAttachments
             return '';
         }
         if (count($atts) === 1) {
-            return ($atts[0]['i'] ?? 0 ? '🖼 ' : '📎 ') . $atts[0]['n'];
+            return ($atts[0]['i'] ?? 0 ? 'Photo : ' : 'Fichier : ') . $atts[0]['n'];
         }
 
-        return '📎 ' . count($atts) . ' fichiers';
+        return count($atts) . ' fichiers joints';
     }
 
     /** Message + liste des fichiers, pour les courriels de notification. */
@@ -220,7 +220,7 @@ final class SupportAttachments
         $atts = self::decode($json);
         if ($atts) {
             $names = implode(', ', array_map(fn ($a) => $a['n'], $atts));
-            $text .= ($text !== '' ? "\n" : '') . '📎 ' . (count($atts) > 1 ? count($atts) . ' fichiers joints' : 'Fichier joint') . ' : ' . $names . ' (à consulter dans la conversation)';
+            $text .= ($text !== '' ? "\n" : '') . (count($atts) > 1 ? count($atts) . ' fichiers joints' : 'Fichier joint') . ' : ' . $names . ' (à consulter dans la conversation)';
         }
 
         return $text;

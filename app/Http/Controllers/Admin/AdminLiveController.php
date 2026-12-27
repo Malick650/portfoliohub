@@ -29,8 +29,7 @@ class AdminLiveController extends Controller
     public function version(Request $request, string $page)
     {
         [$droit, $tables] = self::PAGES[$page] ?? abort(404);
-        $droits = $request->user()->permissions()->pluck('permission');
-        abort_if($droits->isNotEmpty() && ! $droits->contains($droit), 403);
+        abort_unless(\App\Support\Admin\Droits::peut($droit, $request->user()), 403);
 
         // 2 secondes en mémoire : plusieurs administrateurs connectés ne multiplient pas les lectures.
         $v = Cache::remember('admin-direct:' . $page, 2, fn () => md5(implode('|', array_map([self::class, 'empreinte'], $tables))));

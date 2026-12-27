@@ -13,7 +13,7 @@ call_user_func(function() {
             $ps = $pdo_->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
             $ps->execute([(int)$_SESSION['user_id']]);
             $rows = $ps->fetchAll(PDO::FETCH_COLUMN);
-            $GLOBALS['adminHasAllPerms'] = empty($rows);
+            $GLOBALS['adminHasAllPerms'] = \App\Support\Admin\Droits::estSuper();
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
         } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
@@ -208,7 +208,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
   </div>
   <h1><?= \$fullName ?></h1>
   <?php if (\$titre): ?><p class="subtitle"><?= \$titre ?></p><?php endif; ?>
-  <?php if (\$loc):   ?><p class="location">📍 <?= \$loc ?></p><?php endif; ?>
+  <?php if (\$loc):   ?><p class="location"><?= \$loc ?></p><?php endif; ?>
 </div>
 
 <div class="container">
@@ -248,7 +248,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <div class="section-label">Pourquoi me choisir ?</div>
     <?php foreach (\$portfolio['pourquoi_moi'] as \$item): if (empty(\$item['titre'])) continue; ?>
       <div class="card" style="margin-bottom:10px">
-        <div class="card-title">✦ <?= htmlspecialchars(\$item['titre']) ?></div>
+        <div class="card-title"><?= htmlspecialchars(\$item['titre']) ?></div>
         <?php if (!empty(\$item['description'])): ?><div class="card-sub"><?= nl2br(htmlspecialchars(\$item['description'])) ?></div><?php endif; ?>
       </div>
     <?php endforeach; ?>
@@ -260,7 +260,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <div class="section-label">Formation académique</div>
     <?php foreach (\$portfolio['formations'] as \$f): if (empty(\$f['filiere'])) continue; ?>
       <div class="card" style="margin-bottom:10px">
-        <div class="card-title">🎓 <?= htmlspecialchars(\$f['filiere']) ?></div>
+        <div class="card-title"><?= htmlspecialchars(\$f['filiere']) ?></div>
         <div class="card-sub"><?= htmlspecialchars(implode(' · ', array_filter([\$f['ecole']??'',\$f['annee']??'',\$f['diplome']??'']))) ?></div>
         <?php if (!empty(\$f['image_path'])): ?><img src="/<?= htmlspecialchars(\$f['image_path']) ?>" alt="Diplôme" style="max-width:120px;border-radius:6px;margin-top:10px;border:1px solid rgba(0,0,0,.08)"><?php endif; ?>
       </div>
@@ -273,7 +273,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <div class="section-label">Expérience professionnelle</div>
     <?php foreach (\$portfolio['experiences'] as \$e): if (empty(\$e['lieu'])) continue; ?>
       <div class="card" style="margin-bottom:10px">
-        <div class="card-title">💼 <?= htmlspecialchars(\$e['lieu']) ?></div>
+        <div class="card-title"><?= htmlspecialchars(\$e['lieu']) ?></div>
         <div class="card-sub"><?= htmlspecialchars(implode(' · ', array_filter([\$e['duree']??'',!empty(\$e['attestation'])?'Attestation : '.\$e['attestation']:'']))) ?></div>
       </div>
     <?php endforeach; ?>
@@ -285,7 +285,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <div class="section-label">Projets réalisés</div>
     <?php foreach (\$portfolio['projets'] as \$p): if (empty(\$p['titre'])) continue; ?>
       <div class="card" style="margin-bottom:10px">
-        <div class="card-title">🚀 <?= htmlspecialchars(\$p['titre']) ?></div>
+        <div class="card-title"><?= htmlspecialchars(\$p['titre']) ?></div>
         <?php if (!empty(\$p['description'])): ?><div class="card-sub"><?= nl2br(htmlspecialchars(\$p['description'])) ?></div><?php endif; ?>
         <?php if (!empty(\$p['photos'])): ?>
           <div class="photos-grid"><?php foreach (array_slice(\$p['photos'],0,6) as \$ph): ?><img src="/<?= htmlspecialchars(\$ph) ?>" alt="Photo"><?php endforeach; ?></div>
@@ -295,7 +295,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
         <?php elseif (!empty(\$p['video_lien'])): ?>
           <a href="<?= htmlspecialchars(\$p['video_lien']) ?>" target="_blank" rel="noopener" class="btn-link">▶ Voir la vidéo démo</a>
         <?php endif; ?>
-        <?php if (!empty(\$p['lien_projet'])): ?><a href="<?= htmlspecialchars(\$p['lien_projet']) ?>" target="_blank" rel="noopener" class="btn-link">🌐 Voir le projet en ligne</a><?php endif; ?>
+        <?php if (!empty(\$p['lien_projet'])): ?><a href="<?= htmlspecialchars(\$p['lien_projet']) ?>" target="_blank" rel="noopener" class="btn-link">Voir le projet en ligne</a><?php endif; ?>
       </div>
     <?php endforeach; ?>
   </div>
@@ -306,7 +306,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <div class="section-label">Services proposés</div>
     <?php foreach (\$portfolio['services'] as \$s): if (empty(\$s['titre'])) continue; ?>
       <div class="card" style="margin-bottom:10px">
-        <div class="card-title">⚡ <?= htmlspecialchars(\$s['titre']) ?></div>
+        <div class="card-title"><?= htmlspecialchars(\$s['titre']) ?></div>
         <?php if (!empty(\$s['description'])): ?><div class="card-sub"><?= nl2br(htmlspecialchars(\$s['description'])) ?></div><?php endif; ?>
       </div>
     <?php endforeach; ?>
@@ -318,9 +318,9 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <div class="section-label">Formations proposées</div>
     <?php foreach (\$portfolio['formations_proposees'] as \$fp): if (empty(\$fp['titre'])) continue; ?>
       <div class="card" style="margin-bottom:10px">
-        <div class="card-title">📚 <?= htmlspecialchars(\$fp['titre']) ?></div>
+        <div class="card-title"><?= htmlspecialchars(\$fp['titre']) ?></div>
         <?php if (!empty(\$fp['description'])): ?><div class="card-sub"><?= nl2br(htmlspecialchars(\$fp['description'])) ?></div><?php endif; ?>
-        <?php if (!empty(\$fp['prix'])): ?><div style="margin-top:8px;font-size:.82rem;font-weight:700;color:var(--accent-texte, var(--primary))">💰 <?= htmlspecialchars(\$fp['prix']) ?></div><?php endif; ?>
+        <?php if (!empty(\$fp['prix'])): ?><div style="margin-top:8px;font-size:.82rem;font-weight:700;color:var(--accent-texte, var(--primary))"><?= htmlspecialchars(\$fp['prix']) ?></div><?php endif; ?>
         <?php if (!empty(\$fp['lien_inscription'])): ?><a href="<?= htmlspecialchars(\$fp['lien_inscription']) ?>" target="_blank" rel="noopener" class="btn-link">S'inscrire</a><?php endif; ?>
       </div>
     <?php endforeach; ?>

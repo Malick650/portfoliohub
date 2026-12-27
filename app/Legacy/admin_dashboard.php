@@ -11,12 +11,12 @@ $admin_email = $_SESSION['user_email'] ?? '';
 $dynamicAppName = APP_NAME;
 
 // ── Permissions ─────────────────────────────────────────────
-$GLOBALS['adminPermissions'] = [];
-$GLOBALS['adminHasAllPerms'] = true;
+$GLOBALS['adminPermissions'] = auth()->check() ? \App\Support\Admin\Droits::de(auth()->user()) : [];
+$GLOBALS['adminHasAllPerms'] = \App\Support\Admin\Droits::estSuper();
 
 if (!function_exists('adminCan')) {
     function adminCan(string $perm): bool {
-        if ($GLOBALS['adminHasAllPerms'] ?? true) return true;
+        if ($GLOBALS['adminHasAllPerms'] ?? false) return true;
         return in_array($perm, $GLOBALS['adminPermissions'] ?? [], true);
     }
 }
@@ -46,43 +46,7 @@ try {
         if ($nr && !empty($nr['setting_value'])) $dynamicAppName = $nr['setting_value'];
     } catch(Exception $e){}
 
-    // ── Permissions depuis la DB ──────────────────────────────
-    try {
-        $permStmt = $pdo->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
-        $permStmt->execute([$admin_id]);
-        $permRows = $permStmt->fetchAll(PDO::FETCH_COLUMN);
-        if (!empty($permRows)) {
-            $GLOBALS['adminHasAllPerms'] = false;
-            $GLOBALS['adminPermissions'] = $permRows;
-        }
-    } catch(Exception $e){}
-
-    // ── Bloquer l'accès si pas de permission 'dashboard' ─────
-    if (!adminCan('dashboard')) {
-        // Rediriger vers la première page autorisée
-        $redirectMap = [
-            'users'           => BASE_PATH . '/admin/users',
-            'portfolios'      => BASE_PATH . '/admin/portfolios',
-            'templates'       => BASE_PATH . '/admin/templates',
-            'cv-templates'    => BASE_PATH . '/admin/cv-templates',
-            'payment-methods' => BASE_PATH . '/admin/payment-methods',
-            'payment-history' => BASE_PATH . '/admin/payment-history',
-            'subscriptions'   => BASE_PATH . '/admin/subscriptions',
-            'diffusion'       => BASE_PATH . '/admin/diffusion',
-            'offres-emploi'   => BASE_PATH . '/admin/offres-emploi',
-            'support'         => BASE_PATH . '/admin/support',
-            'settings'        => BASE_PATH . '/admin/settings',
-        ];
-        foreach ($redirectMap as $perm => $url) {
-            if (adminCan($perm)) {
-                ph_header('Location: ' . $url);
-                ph_exit();
-            }
-        }
-        // Aucune permission → settings (changement de mot de passe)
-        ph_header('Location: ' . BASE_PATH . '/admin/settings');
-        ph_exit();
-    }
+    if (!adminCan('dashboard')) abort(403);   // déjà refusé par la route (can.admin)
 
     // Avatar admin
     $stmtAdmin = $pdo->prepare("SELECT fullname, email, avatar_url FROM users WHERE id = ? LIMIT 1");
@@ -180,7 +144,7 @@ $activePct  = $totalUsers > 0 ? round($activeUsers  / $totalUsers * 100) : 0;
 $blockedPct = $totalUsers > 0 ? round($blockedUsers  / $totalUsers * 100) : 0;
 
 // Raccourcis locaux pour le template HTML
-$isSuperAdmin = $GLOBALS['adminHasAllPerms'] ?? true;
+$isSuperAdmin = $GLOBALS['adminHasAllPerms'] ?? false;
 $perms        = $GLOBALS['adminPermissions'] ?? [];
 ?>
 <!DOCTYPE html>
@@ -258,7 +222,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .sidebar-overlay.show{display:block}
 
 /* ── MAIN ── */
-.main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));overflow-x:hidden;padding-top:var(--header-h)}
+.main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));overflow-x:clip;padding-top:var(--header-h)}
 
 /* ── TOPBAR ── */
 .topbar{height:var(--header-h);background:rgba(240,242,248,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;transition:left .3s ease}
@@ -494,7 +458,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $totalCVs > 0 ? min(100, $totalCVs * 5) : 5 ?>%"></div></div>
             </div>
-            <div class="stat-card ph-kpi ph-ok green">
+            <?php if (adminCan('payment-history')): ?><div class="stat-card ph-kpi ph-ok green">
                 <div class="stat-card-inner">
                     <div class="stat-content">
                         <div class="stat-value ph-v" id="revValue" style="font-size:1.55rem"><?= htmlspecialchars(\App\Support\Paiement\Devises::total($totalRevenue)) ?></div>
@@ -502,12 +466,12 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                     </div>
                 </div>
                 <div class="stat-bar"><div class="stat-bar-fill" data-width="<?= $totalRevenue > 0 ? '72%' : '5%' ?>"></div></div>
-            </div>
+            </div><?php endif; ?>
         </div>
 
         <!-- 2 colonnes -->
         <div class="two-col">
-            <div class="card">
+            <?php if (adminCan('users')): ?><div class="card">
                 <div class="card-header">
                     <div class="card-title">Nouveaux utilisateurs</div>
                     <?php if(adminCan('users')): ?><a href="<?= BASE_PATH ?>/admin/users" class="card-link">Tous voir →</a><?php endif; ?>
@@ -533,9 +497,9 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
-            </div>
+            </div><?php endif; ?>
 
-            <div class="card">
+            <?php if (adminCan('payment-history')): ?><div class="card">
                 <div class="card-header">
                     <div class="card-title">Paiements récents</div>
                     <?php if(adminCan('payment-history')): ?><a href="<?= BASE_PATH ?>/admin/payment-history" class="card-link">Tous voir →</a><?php endif; ?>
@@ -558,7 +522,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
-            </div>
+            </div><?php endif; ?>
         </div>
 
     </div><!-- /content -->

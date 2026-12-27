@@ -13,7 +13,7 @@ call_user_func(function() {
             $ps = $pdo_->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
             $ps->execute([(int)$_SESSION['user_id']]);
             $rows = $ps->fetchAll(PDO::FETCH_COLUMN);
-            $GLOBALS['adminHasAllPerms'] = empty($rows);
+            $GLOBALS['adminHasAllPerms'] = \App\Support\Admin\Droits::estSuper();
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
         } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }
@@ -196,9 +196,7 @@ function getAdminSupportEmails(PDO $pdo): array {
             WHERE u.role = 0
               AND u.email IS NOT NULL
               AND u.email != ''
-              AND u.id NOT IN (
-                  SELECT DISTINCT admin_id FROM admin_permissions
-              )
+              AND u.id IN (" . (implode(',', \App\Support\Admin\Droits::supers()) ?: '0') . ")
         ");
         $stmt->execute();
         $admins = $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -4,7 +4,7 @@ use App\Services\JournalSecurite;
 use App\Services\Payment\SoldesPasserelles;
 
 ph_header('Content-Type: application/json');
-if (request()->user()->permissions()->exists()) {
+if (! \App\Support\Admin\Droits::estSuper(request()->user())) {
     JournalSecurite::noter('admin_interdit', 2, 'clé de lecture des soldes');
     ph_status(403);
     echo json_encode(['success' => false, 'message' => 'Réservé au super administrateur.'], JSON_UNESCAPED_UNICODE);

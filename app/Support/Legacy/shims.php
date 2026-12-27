@@ -100,7 +100,7 @@ if (! function_exists('adminProtegeCompte')) {
     {
         $cible = \App\Models\User::find($userId);
         $moi = auth()->user();
-        if ($cible?->isAdmin() && $cible->id !== $moi?->id && $moi?->permissions()->exists()) {
+        if ($cible?->isAdmin() && $cible->id !== $moi?->id && ! \App\Support\Admin\Droits::estSuper($moi)) {
             \App\Services\JournalSecurite::noter('admin_interdit', 3, 'action sur le compte administrateur n° ' . $userId);
             ph_status(403);
             echo json_encode(['success' => false, 'message' => 'Seul un super-administrateur peut modifier le compte d\'un administrateur.']);
@@ -265,13 +265,13 @@ if (! function_exists('firstFreeAnnounceHtml')) {
             return '';   // réglages illisibles : la page publique s'affiche sans le bandeau
         }
         if ($s['cv'] && $s['portfolio']) {
-            return '🎁 Créez votre premier CV <strong>et</strong> votre premier portfolio <strong>gratuitement</strong>';
+            return ico('cadeau') . ' Créez votre premier CV <strong>et</strong> votre premier portfolio <strong>gratuitement</strong>';
         }
         if ($s['cv']) {
-            return '🎁 Créez votre premier CV <strong>gratuitement</strong>';
+            return ico('cadeau') . ' Créez votre premier CV <strong>gratuitement</strong>';
         }
         if ($s['portfolio']) {
-            return '🎁 Créez votre premier portfolio <strong>gratuitement</strong>';
+            return ico('cadeau') . ' Créez votre premier portfolio <strong>gratuitement</strong>';
         }
 
         return '';
@@ -288,5 +288,38 @@ if (! function_exists('ph_public_file')) {
         }
 
         return public_path($rel);
+    }
+}
+if (! function_exists('ico')) {
+    /** Icône au trait, couleur et taille du texte. Remplace les emojis partout (D-109). */
+    function ico(string $nom, string $taille = '1.15em'): string
+    {
+        $t = [
+            'lieu' => 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6',
+            'carte' => 'M3 4h18a2 2 0 012 2v12a2 2 0 01-2 2H3a2 2 0 01-2-2V6a2 2 0 012-2M1 10h22',
+            'ok' => 'M20 6L9 17l-5-5',
+            'telephone' => 'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2M11 18h2',
+            'tablette' => 'M5 2h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2M11 18h2',
+            'ordinateur' => 'M4 3h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2M8 21h8M12 17v4',
+            'monde' => 'M12 22a10 10 0 100-20 10 10 0 000 20M2 12h20M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10',
+            'recherche' => 'M11 19a8 8 0 100-16 8 8 0 000 16M21 21l-4.3-4.3',
+            'partage' => 'M18 8a3 3 0 100-6 3 3 0 000 6M6 15a3 3 0 100-6 3 3 0 000 6M18 22a3 3 0 100-6 3 3 0 000 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+            'lien' => 'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7',
+            'entreprise' => 'M5 2h14a1 1 0 011 1v19H4V3a1 1 0 011-1M9 6h.01M15 6h.01M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 22v-4h4v4',
+            'document' => 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 13h8M8 17h5',
+            'cadenas' => 'M5 11h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2M7 11V7a5 5 0 0110 0v4',
+            'interdit' => 'M12 22a10 10 0 100-20 10 10 0 000 20M4.9 4.9l14.2 14.2',
+            'masque' => 'M17.9 17.9A10 10 0 0112 20C5 20 1 12 1 12a18 18 0 015.1-5.9M9.9 4.2A9 9 0 0112 4c7 0 11 8 11 8a18 18 0 01-2.2 3.2M14.1 14.1a3 3 0 11-4.2-4.2M1 1l22 22',
+            'carton' => 'M21 16V8a2 2 0 00-1-1.7l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.7l7 4a2 2 0 002 0l7-4a2 2 0 001-1.7zM3.3 7L12 12l8.7-5M12 22V12',
+            'personnes' => 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
+            'question' => 'M12 22a10 10 0 100-20 10 10 0 000 20M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01',
+            'cadeau' => 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7M12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7',
+            'alerte' => 'M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0M12 9v4M12 17h.01',
+            'crayon' => 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
+            'etoile' => 'M12 2l3 6.3 7 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2 2 9.3l7-1z',
+        ][$nom] ?? 'M12 22a10 10 0 100-20 10 10 0 000 20';
+
+        return '<svg class="ph-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:' . $taille . ';height:' . $taille . ';flex:0 0 auto;vertical-align:-.2em">'
+            . '<path d="' . $t . '"/></svg>';
     }
 }

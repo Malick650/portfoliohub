@@ -370,7 +370,7 @@ function showUserModal(userId) {
             <div class="ud-field"><span class="ud-field-label">Email</span><span class="ud-field-val">${esc(u.email)}</span></div>
             <div class="ud-field"><span class="ud-field-label">Téléphone</span><span class="ud-field-val">${esc(u.phone||'—')}</span></div>
             <div class="ud-field"><span class="ud-field-label">Pays</span><span class="ud-field-val">${esc(u.country||'—')}</span></div>
-            <div class="ud-field"><span class="ud-field-label">Rôle</span><span class="ud-field-val">${u.role==0?'🛡️ Administrateur':'👤 Utilisateur'}</span></div>
+            <div class="ud-field"><span class="ud-field-label">Rôle</span><span class="ud-field-val">${u.role==0?'Administrateur':'Utilisateur'}</span></div>
         </div>
         <div class="ud-section">
             <div class="ud-section-label">Statut & Sécurité</div>

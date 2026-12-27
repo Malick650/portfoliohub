@@ -17,8 +17,7 @@ class DeviseController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
-        $droits = $request->user()->permissions()->pluck('permission');
-        abort_if($droits->isNotEmpty() && $droits->intersect(['retrait', 'payment-history', 'dashboard'])->isEmpty(), 403);
+        abort_if(array_intersect(\App\Support\Admin\Droits::de($request->user()), ['retrait', 'payment-history']) === [], 403);   // réglage commun à toute l'administration
         $d = $request->input('devise');
         if (! is_string($d) || ! isset(Devises::CHOIX[$d])) {
             return response()->json(['success' => false, 'message' => 'Choisissez une devise de la liste.'], 422);

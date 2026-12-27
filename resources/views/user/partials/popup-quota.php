@@ -43,7 +43,7 @@ html[data-theme="dark"] .ojq-btn:not(.main-cta){color:#9fb0ff}
   <div class="ojq-box" role="dialog" aria-modal="true" aria-labelledby="ojqTitre">
     <div class="ojq-art" aria-hidden="true"><span>Offres d’emploi</span><span>Offres de stage</span><span>Bourses d’études</span></div>
     <div class="ojq-txt">
-      <span class="ojq-badge">⚠ Limite de recherches atteinte</span>
+      <span class="ojq-badge">Limite de recherches atteinte</span>
       <h2 id="ojqTitre"></h2>
       <p id="ojqTexte"></p>
       <div class="ojq-bloc non">

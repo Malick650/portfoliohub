@@ -369,7 +369,7 @@ if ($selectedUserId) {
                                         <span class="status-badge paid">Payé</span>
                                         <?php endif; ?>
                                         <?php if(!empty($pf['desactive_admin'])): ?>
-                                        <span class="status-badge off"><?= (int)$pf['desactive_admin'] === 2 ? '🙈 Masqué accueil &amp; communauté' : '⛔ Bloqué' ?></span>
+                                        <span class="status-badge off"><?= (int)$pf['desactive_admin'] === 2 ? ico('masque') . ' Masqué accueil &amp; communauté' : ico('interdit') . ' Bloqué' ?></span>
                                         <?php endif; ?>
                                     </div>
                                     <div class="pf-actions">
@@ -437,7 +437,7 @@ if ($selectedUserId) {
                                     <div class="cv-name"><?= htmlspecialchars(trim(($cv['prenom']??'').' '.($cv['nom']??''))) ?: 'Sans nom' ?></div>
                                     <div class="cv-title"><?= htmlspecialchars($cv['titre_poste']?:'—') ?></div>
                                     <span class="status-badge <?= $cv['est_publie']?'pub':'unpub' ?>"><?= $cv['est_publie']?'Publié':'Brouillon' ?></span>
-                                    <?php if(!empty($cv['desactive_admin'])): ?><span class="status-badge off"><?= (int)$cv['desactive_admin'] === 2 ? '🙈 Masqué accueil &amp; communauté' : '⛔ Bloqué' ?></span><?php endif; ?>
+                                    <?php if(!empty($cv['desactive_admin'])): ?><span class="status-badge off"><?= (int)$cv['desactive_admin'] === 2 ? ico('masque') . ' Masqué accueil &amp; communauté' : ico('interdit') . ' Bloqué' ?></span><?php endif; ?>
                                     <div class="pf-actions">
                                         <button class="pf-action-btn" data-preview-type="cv" data-preview-slug="<?= htmlspecialchars($cv['slug'], ENT_QUOTES) ?>" data-preview-title="<?= htmlspecialchars(trim(($cv['prenom']??'').' '.($cv['nom']??'')) ?: 'CV', ENT_QUOTES) ?>" onclick="openPreviewFromData(this)">
                                             <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -490,11 +490,11 @@ if ($selectedUserId) {
             <div class="asg-sub" id="asgSub"></div>
             <div class="mode-choices">
                 <div class="mode-choice sel" data-mode="move">
-                    <div class="mc-ico">📦</div>
+                    <div class="mc-ico"><?= ico('carton') ?></div>
                     <div><div class="mc-t">Déplacer vers un compte</div><div class="mc-d">L'élément change de propriétaire : il passe sur le compte choisi et disparaît de l'ancien compte.</div></div>
                 </div>
                 <div class="mode-choice" data-mode="share">
-                    <div class="mc-ico">🤝</div>
+                    <div class="mc-ico"><?= ico('personnes') ?></div>
                     <div><div class="mc-t">Partager avec d'autres comptes</div><div class="mc-d">Le propriétaire reste le même. Les comptes choisis (un ou plusieurs) peuvent aussi voir ou modifier l'élément.</div></div>
                 </div>
             </div>
@@ -523,11 +523,11 @@ if ($selectedUserId) {
             <div class="asg-sub" id="blkSub"></div>
             <div class="mode-choices">
                 <div class="mode-choice sel danger" data-bmode="home">
-                    <div class="mc-ico">🙈</div>
+                    <div class="mc-ico"><?= ico('masque') ?></div>
                     <div><div class="mc-t">Retirer de l'accueil et de la communauté</div><div class="mc-d">N'apparaît plus sur la page d'accueil ni sur la page sociale. Le contenu du site reste affiché pour ceux qui ont le lien.</div></div>
                 </div>
                 <div class="mode-choice danger" data-bmode="full">
-                    <div class="mc-ico">⛔</div>
+                    <div class="mc-ico"><?= ico('interdit') ?></div>
                     <div><div class="mc-t">Retirer partout et bloquer le site</div><div class="mc-d">N'apparaît ni sur l'accueil ni sur la page sociale, et le contenu du site n'est plus affiché (page « indisponible »).</div></div>
                 </div>
             </div>
@@ -543,7 +543,7 @@ if ($selectedUserId) {
 <div class="phd-overlay" id="phdModal">
     <div class="phd-box">
         <div class="phd-body">
-            <div class="phd-icon" id="phdIcon">❓</div>
+            <div class="phd-icon" id="phdIcon"><?= ico('question') ?></div>
             <h3 class="phd-title" id="phdTitle"></h3>
             <div class="phd-msg" id="phdMsg"></div>
         </div>
@@ -584,10 +584,11 @@ if ($selectedUserId) {
     // ── Popup JavaScript personnalisé (remplace confirm / alert) ──
     // phConfirm({title, message, icon, okText, okClass}) → Promise<boolean>
     let phdResolve = null;
+    const PH_ICO = <?= json_encode(array_combine($n = ['question', 'ok', 'interdit', 'masque', 'personnes', 'carton'], array_map('ico', $n)), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     function phConfirm(o){
         return new Promise(resolve => {
             phdResolve = resolve;
-            $('phdIcon').textContent = o.icon || '❓';
+            $('phdIcon').innerHTML = PH_ICO[o.icon] || PH_ICO.question;
             $('phdIcon').className = 'phd-icon' + (o.iconClass ? ' ' + o.iconClass : '');
             $('phdTitle').textContent = o.title || '';
             $('phdMsg').textContent = o.message || '';
@@ -614,7 +615,7 @@ if ($selectedUserId) {
         if (isOff) {
             // Réactiver : simple confirmation personnalisée
             const ok = await phConfirm({
-                icon:'✅', iconClass:'ok', title:'Réactiver ' + label + ' ?',
+                icon:'ok', iconClass:'ok', title:'Réactiver ' + label + ' ?',
                 message:'Il redevient normal : son site est consultable et, s\'il est publié, il réapparaît sur l\'accueil et la page communauté.',
                 okText:'Réactiver', okClass:'success'
             });
@@ -641,7 +642,7 @@ if ($selectedUserId) {
         const label = blk.type === 'cv' ? 'ce CV' : 'ce portfolio';
         const full = blk.mode === 'full';
         const ok = await phConfirm({
-            icon: full ? '⛔' : '🙈', iconClass:'danger',
+            icon: full ? 'interdit' : 'masque', iconClass:'danger',
             title: 'Bloquer ' + label + ' ?',
             message: full
                 ? 'Il disparaît de l\'accueil et de la page communauté, et le contenu de son site ne sera plus affiché.'
@@ -725,11 +726,11 @@ if ($selectedUserId) {
         const share = asg.mode === 'share';
         const access = $('asgAccessLevel').value;
         const ok = await phConfirm(share ? {
-            icon:'🤝', title:'Partager ' + what + ' ?',
+            icon:'personnes', title:'Partager ' + what + ' ?',
             message:'Il sera partagé avec : ' + names + '.\nDroit accordé : ' + (access === 'edit' ? 'peut modifier' : 'lecture seule') + '.\nLe propriétaire actuel ne change pas.',
             okText:'Partager', okClass:'primary'
         } : {
-            icon:'📦', title:'Déplacer ' + what + ' ?',
+            icon:'carton', title:'Déplacer ' + what + ' ?',
             message:'Il sera déplacé vers « ' + names + ' ».\nL\'ancien propriétaire en perdra la gestion.',
             okText:'Déplacer', okClass:'primary'
         });

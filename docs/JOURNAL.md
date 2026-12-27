@@ -19,6 +19,29 @@
 ```
 
 ---
+## 27/12/2026 — Droits des administrateurs, onglets fixes, icônes à la place des emojis
+
+- **Demande** : droits des administrateurs impossibles à contourner et interface refaite ; onglets fixes sous la barre du haut partout ; boutons pleine largeur sur téléphone ; plus d'emoji.
+- **Changements** : D-108 et D-109. Onglets : `.main` et `.content` passent de `overflow-x:hidden` à `clip`, ce qui empêchait tout élément de rester fixe. Corrigé en passant : un administrateur inscrit par e-mail ne pouvait pas changer son mot de passe, et la création d'un administrateur utilisait une valeur refusée par la base.
+- **Fichiers** : `app/Support/Admin/Droits.php`, `app/Legacy/admin__admins.php`, migration `2026_12_28_000002` (créés) ; middleware, `routes/admin_legacy.php`, scripts d'administration, `ph-onglets.css`, `shims.php`, vues et modèles (emojis).
+- **Décisions** : D-108, D-109 créées.
+- **Tests lancés** : suite PHP complète (`php tests/cv-studio/run.php`) : 3465 réussis, 0 échoué ; 26 fichiers JavaScript réussis ; 160 boutons cliqués sur 19 pages à 1366 points, aucune erreur. Site local : 67 adresses rejouées avec 6 profils, aucune fuite ; 4 administrateurs limités connectés pour de vrai, 28 envois interdits tentés (droits ajoutés à soi-même, administrateur créé, réglages, blocage), aucun effet. Onglets mesurés à 1366 et 375 points.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : cocher « Centre de commandement » et « API » pour les administrateurs limités qui doivent les ouvrir.
+
+---
+## 27/12/2026 — Alerte « Site dangereux » de Chrome sur les paramètres
+
+- **Demande** : capture du propriétaire, page rouge de Chrome sur `jobespace.com/admin/settings`.
+- **Constat** : version v1.24.1 installée (103 fichiers), code du serveur identique au dépôt, aucun fichier étranger ; aucun problème dans la Search Console. Une seule page touchée.
+- **Changements** : voir D-107.
+- **Fichiers** : `app/Legacy/admin_settings.php`, `tests/cv-studio/securite.php`.
+- **Décisions** : D-107 créée.
+- **Tests lancés** : suite PHP complète (`php tests/cv-studio/run.php`) : 3465 réussis, 0 échoué ; 26 fichiers JavaScript réussis ; 160 boutons cliqués sur 19 pages à 1366 points, aucune erreur.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : signaler la fausse alerte à Google si elle revient ; activer le domaine principal, car l'ancienne adresse montre encore une copie du site.
+
+---
 ## 27/12/2026 — Taille des textes selon l'écran, pied de page sur téléphone
 
 - **Demande** : adapter la taille des écritures à chaque format d'écran, sur tout le site ; pieds de page.

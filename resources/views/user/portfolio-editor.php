@@ -2244,10 +2244,10 @@ function handleVideoUpload(input,playerId,linkWrapId,dynType){
     wNow.style.outline = '2px dashed #f59e0b';
     const errBadge = document.createElement('div');
     errBadge.style.cssText = 'position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#fef3c7;color:#92400e;font-size:.8125rem;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;pointer-events:none;z-index:10;border:1px solid #fcd34d';
-    errBadge.textContent = '⚠️ Upload échoué — vérifiez la taille (max 50 MB)';
+    errBadge.textContent = 'Upload échoué — vérifiez la taille (max 50 MB)';
     wNow.style.position = 'relative';
     wNow.appendChild(errBadge);
-    showToast('⚠️ Upload vidéo échoué. Vérifiez la taille (max 50 MB) et réessayez.', 'error');
+    showToast('Upload vidéo échoué. Vérifiez la taille (max 50 MB) et réessayez.', 'error');
   }
  })();
 }
@@ -2628,7 +2628,7 @@ function pfInitSectionTitlesUI(){
   const hasVal = keys.some(k=>{const i=(initSectionTitles&&initSectionTitles[k])||{};return i.t||i.m;});
   const box = document.createElement('div');
   box.className = 'st-box'+(hasVal?' open':'');
-  box.innerHTML = `<button type="button" class="st-toggle" onclick="this.parentElement.classList.toggle('open')">✏️ Personnaliser le titre de cette section sur mon site</button>
+  box.innerHTML = `<button type="button" class="st-toggle" onclick="this.parentElement.classList.toggle('open')"><?= ico('crayon') ?> Personnaliser le titre de cette section sur mon site</button>
    <div class="st-panel">${rows}<div class="st-hint">Ces champs sont déjà remplis avec le nom actuel : modifiez-les ou effacez-les pour écrire ce que vous voulez. Ex : « Qui sommes-nous ? » à la place de « À propos », pour un site d'entreprise. Si vous ne changez rien, le modèle garde ses propres titres. Selon le modèle choisi, certaines sections peuvent ne pas exister : le titre est alors simplement ignoré.</div></div>`;
   let anchor = tEl;
   const nx = tEl.nextElementSibling;
@@ -2967,7 +2967,7 @@ async function saveProfile(previewAfter, opts){
  const pendingTotal = imgDots.length + pendingVids.length;
  if (pendingTotal > 0) {
    if(silent) pfSchedule();
-   showToast(`⏳ ${pendingTotal} fichier(s) encore en cours d'envoi — patientez quelques secondes puis réessayez.`, 'error');
+   showToast(`${pendingTotal} fichier(s) encore en cours d'envoi — patientez quelques secondes puis réessayez.`, 'error');
    return;
  }
 

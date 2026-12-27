@@ -2,21 +2,24 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Admin\Droits;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Permissions par administrateur (table admin_permissions) — même règle que l'ancien site :
- * un admin sans aucune ligne a tous les droits ; sinon il faut la permission demandée.
+ * Permissions par administrateur (D-108) : il faut la section demandée, ou être super administrateur.
+ * Relu dans la base à chaque demande : un droit retiré l'est tout de suite, même si la personne est connectée.
  */
 class EnsureAdminPermission
 {
     public function handle(Request $request, Closure $next, string $permission): Response
     {
-        $perms = $request->user()->permissions()->pluck('permission');
-
-        if ($perms->isNotEmpty() && ! $perms->contains($permission)) {
+        if (! Droits::peut($permission, $request->user())) {
+            // Arrivée après la connexion : première page à laquelle la personne a droit
+            if ($permission === 'dashboard' && $request->is('admin/dashboard') && ($vers = Droits::accueil($request->user())) !== null) {
+                return redirect($vers);
+            }
             \App\Services\JournalSecurite::noter('admin_interdit', 2, 'droit manquant : ' . $permission);
             abort(403);
         }

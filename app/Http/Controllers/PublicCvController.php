@@ -28,7 +28,7 @@ class PublicCvController extends Controller
         $cv = Cv::findOrFail($row->id);
         $viewer = $request->user();
         $isOwner = $viewer && (int) $viewer->id === (int) $cv->user_id;
-        $isAdminViewer = (bool) $viewer?->isAdmin();
+        $isAdminViewer = \App\Support\Admin\Droits::peut('portfolios', $viewer);   // D-108
         $isAdminDisabled = (int) $cv->desactive_admin === 1;
         $isPaid = (int) $cv->est_publie === 1;
 
