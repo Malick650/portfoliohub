@@ -74,3 +74,53 @@ group('D-100 — Vérification Cloudflare des pages de connexion', function () {
         config(['portfoliohub.turnstile' => $avant]);
     }
 });
+
+group('D-110 — Case du site quand celle de Cloudflare ne peut pas servir', function () {
+    $avant = config('portfoliohub.turnstile');
+    $resoudre = function (string $d): string {
+        for ($n = 0; ! V::resout($d, (string) $n); $n++);
+
+        return $d . ':' . $n;
+    };
+    try {
+        config(['portfoliohub.turnstile' => ['site_key' => 'site', 'secret_key' => 'SECRET']]);
+        app()->forgetInstance(Factory::class);
+        Http::clearResolvedInstance(Factory::class);
+        Http::preventStrayRequests();
+        Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => false, 'error-codes' => ['missing-input-response']])]);
+        $bon = $resoudre(V::defi(time() - 10));
+        ok(V::accepte(null, '1.2.3.4', $bon), 'défi résolu → passe sans Cloudflare');
+        eq(Http::recorded()->count(), 0, 'Cloudflare pas interrogé');
+        ok(V::accepte(null, '1.2.3.4', $bon), 'double clic : même réponse, même adresse, dans la minute → passe');
+        ok(! V::accepte(null, '5.6.7.8', $bon), 'réponse copiée vers une autre adresse → refus');
+        Illuminate\Support\Carbon::setTestNow(now()->addSeconds(61));
+        ok(! V::accepte(null, '1.2.3.4', $bon), 'même réponse une minute plus tard → refus');
+        Illuminate\Support\Carbon::setTestNow();
+        ok(! V::accepte(null, null, $resoudre(V::defi())), 'réponse immédiate (robot) → refus');
+        ok(! V::accepte(null, null, $resoudre(V::defi(time() - 90000))), 'défi de plus de 24 h → refus');
+        $d = V::defi(time() - 10);
+        for ($n = 0; V::resout($d, (string) $n); $n++);
+        ok(! V::accepte(null, null, "$d:$n"), 'calcul non fait → refus');
+        $faux = (time() - 10) . '-' . bin2hex(random_bytes(12)) . '-' . str_repeat('a', 40);
+        ok(! V::accepte(null, null, $resoudre($faux)), 'défi fabriqué, non signé par nous → refus');
+        $change = preg_replace_callback('/^\d+/', fn ($m) => (string) ($m[0] - 5), V::defi());
+        ok(! V::accepte(null, null, $resoudre($change)), 'date du défi modifiée → refus');
+        foreach ([['x'], '', 'abc', str_repeat('9', 9000), $bon . "\n"] as $v) {
+            ok(! V::accepte(null, null, $v), 'valeur anormale → refus');
+        }
+        session()->forget('robot_secours');   // laissé par le groupe D-100
+        $h = V::case('inscription');
+        ok(str_contains($h, "'error-callback'") && str_contains($h, "retry:'never'") && ! str_contains($h, 'data-secours'), 'une erreur de Cloudflare fait passer à la case du site');
+        try {
+            (new AntiRobot)->handle(Request::create('/register', 'POST'), fn () => null);
+        } catch (Illuminate\Validation\ValidationException) {
+        }
+        ok(str_contains(V::case('inscription'), 'data-secours="1"'), 'après un refus, la case du site est proposée tout de suite');
+        session()->forget('robot_secours');
+    } finally {
+        Illuminate\Support\Carbon::setTestNow();
+        app()->forgetInstance(Factory::class);
+        Http::clearResolvedInstance(Factory::class);
+        config(['portfoliohub.turnstile' => $avant]);
+    }
+});
