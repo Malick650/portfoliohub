@@ -116,6 +116,7 @@
 | D-099 | Carnet des services extérieurs | Administration › Paramètres | Active |
 | D-100 | Case « Je ne suis pas un robot » (Cloudflare) | Sécurité | Active |
 | D-101 | Vrais soldes lus chez chaque passerelle | Administration › Retrait | Active |
+| D-102 | Accueil sur téléphone : cartes sous les boutons, glissées au doigt | Accueil | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -857,3 +858,10 @@
 ### Q-003 — Pages CV : bleu `#173dff` ou violet du site ?
 - **Statut** : À trancher · **Source** : 📄 `CV_STUDIO.md` § 30 : « le formulaire du CV ... en bleu (#173dff, comme cv.fr). Le menu du site et les autres pages restent violets ». Le propriétaire souhaite être « fidèle aux couleurs du site » et accepte le bleu sur les boutons (12/12/2026).
 - **En attendant** : le bleu est conservé sur les boutons et accents des pages CV ; les grands fonds bleus ont été retirés (D-035).
+
+### D-102 — Accueil sur téléphone : cartes sous les boutons, glissées au doigt
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire. Complète D-064 et D-066.
+- **Ordre** : titre, deux boutons, puis les cartes aussitôt, comme sur ordinateur. La scène reste centrée une fois fixée ; seul le vide du haut est repris.
+- **Gestes** : le défilement vers le bas fait toujours passer les cartes ; un glissement du doigt de gauche à droite ou de droite à gauche passe aussi d'une carte à l'autre. Un geste vertical n'est jamais retenu.
+- **Accord des deux gestes** : pendant la scène fixée, la page se cale sur la carte choisie, pour que le défilement reprenne d'ici.

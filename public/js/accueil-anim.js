@@ -2,7 +2,8 @@
    Page d'accueil : mouvements au défilement (26/12/2026, D-064)
    1. Ordinateur : les trois cartes montent, restent fixées au centre pendant que leur document change en fondu, puis s'inclinent
       en s'écartant et partent vers le haut avec la page.
-   1 bis. Téléphone : la scène reste fixe, les cartes glissent vers la gauche l'une après l'autre au rythme du défilement (D-066).
+   1 bis. Téléphone : la scène reste fixe, les cartes glissent vers la gauche l'une après l'autre au rythme du défilement (D-066),
+          ou au doigt, de gauche à droite et de droite à gauche (D-102).
    2. Grands titres : apparition lettre par lettre, de droite à gauche.
    3. Écrans, textes, offres et témoignages : entrée en glissant quand ils arrivent à l'écran.
    Rien n'est caché sans ce script. « Réduire les animations » (réglage de l'appareil) : aucun mouvement.
@@ -79,11 +80,18 @@
     return i + f * f * (3 - 2 * f);
   }
 
+  /** Carte visée quand le doigt se lève : `parcouru` = part d'une carte déjà glissée, `vitesse` en px/ms (positive vers la gauche). */
+  function cible(depart, parcouru, vitesse, n) {
+    var d = Math.round(depart), saut = Math.abs(parcouru) > 0.18 || Math.abs(vitesse) > 0.35 ? (Math.abs(vitesse) > 0.35 ? vitesse : parcouru) : 0;
+    return borne(d + (saut > 0 ? 1 : saut < 0 ? -1 : 0), 0, n - 1);
+  }
+
   function glisse() {
     var sc = document.querySelector('.mq-scene'); if (!sc) { return; }
     var fixe = sc.querySelector('.mq-fixe'), pile = sc.querySelector('.mq-pile'), cartes = Array.prototype.slice.call(sc.querySelectorAll('.mq-f')), n = cartes.length;
     if (!fixe || n < 2) { return; }
     var tel = window.matchMedia('(max-width: 760px) and (min-height: 480px)'), active = false, pos = 0, but = 0, enCours = false, points = null;
+    var base = 0, ecart = 0, doigt = null;                      // carte donnée par le défilement ; ce que le doigt y ajoute ; geste en cours
 
     function peindre() {
       var pas = cartes[1].offsetLeft - cartes[0].offsetLeft;
@@ -102,15 +110,52 @@
     function suivre() {
       if (!active) { return; }
       var r = sc.getBoundingClientRect();
-      but = centre(-r.top / Math.max(1, r.height - fixe.offsetHeight), n);
+      base = centre(-r.top / Math.max(1, r.height - fixe.offsetHeight), n);
+      if (r.bottom < 0 || r.top > window.innerHeight) { ecart = 0; }   // scène hors de l'écran : elle repart au rythme du défilement
+      ecart = borne(ecart, -base, n - 1 - base);
+      if (!doigt || !doigt.pris) { viser(base + ecart); }
+    }
+    function viser(v) {
+      but = v;
       if (!enCours && but !== pos) { enCours = true; requestAnimationFrame(boucle); }
+    }
+    /** Amène la carte i au centre. Scène fixée : la page se cale sur cette carte, pour que le défilement reprenne d'ici ; sinon la page ne bouge pas. */
+    function aller(i) {
+      var r = sc.getBoundingClientRect(), course = r.height - fixe.offsetHeight;
+      ecart = i - base;
+      if (r.top <= 0 && -r.top <= course) { ecart = 0; window.scrollTo({ top: window.pageYOffset + r.top + course * (i + 0.15) / (n - 0.6), behavior: 'instant' }); }
+      viser(i);
+    }
+    function gestes() {
+      pile.addEventListener('pointerdown', function (e) {
+        if (active && e.isPrimary) { doigt = { id: e.pointerId, x: e.clientX, y: e.clientY, de: but, pris: false, dx: 0, t: e.timeStamp, v: 0 }; }
+      });
+      pile.addEventListener('pointermove', function (e) {
+        if (!doigt || e.pointerId !== doigt.id) { return; }
+        var dx = e.clientX - doigt.x, dy = e.clientY - doigt.y;
+        if (!doigt.pris) {
+          if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) { return; }      // geste vertical : la page défile normalement
+          doigt.pris = true; if (pile.setPointerCapture) { try { pile.setPointerCapture(e.pointerId); } catch (x) { /* doigt déjà levé */ } }
+        }
+        doigt.v = (doigt.dx - dx) / Math.max(1, e.timeStamp - doigt.t); doigt.dx = dx; doigt.t = e.timeStamp;
+        viser(borne(doigt.de - dx / (cartes[1].offsetLeft - cartes[0].offsetLeft || 1), -0.25, n - 0.75));
+      });
+      function lever(e) {
+        if (!doigt || e.pointerId !== doigt.id) { return; }
+        var g = doigt; doigt = null;
+        if (g.pris) { aller(cible(g.de, but - g.de, e.type === 'pointerup' && e.timeStamp - g.t < 80 ? g.v : 0, n)); }
+      }
+      pile.addEventListener('pointerup', lever); pile.addEventListener('pointercancel', lever);
+      pile.addEventListener('dragstart', function (e) { if (active) { e.preventDefault(); } });
     }
     function mesurer() {
       var avant = active; active = tel.matches;
       sc.classList.toggle('est-glisse', active);
-      if (!active) { if (avant) { pile.style.transform = ''; cartes.forEach(function (c) { c.style.transform = ''; }); } return; }
+      if (!active) { if (avant) { sc.style.marginTop = ''; pile.style.transform = ''; cartes.forEach(function (c) { c.style.transform = ''; }); } return; }
       sc.style.setProperty('--n', n);
-      if (!points) { points = document.createElement('div'); points.className = 'mq-points'; points.setAttribute('aria-hidden', 'true'); cartes.forEach(function () { points.appendChild(document.createElement('i')); }); fixe.appendChild(points); }
+      if (!points) { points = document.createElement('div'); points.className = 'mq-points'; points.setAttribute('aria-hidden', 'true'); cartes.forEach(function () { points.appendChild(document.createElement('i')); }); fixe.appendChild(points); gestes(); }
+      // Les cartes arrivent juste sous les boutons, comme sur ordinateur : la moitié de l'écran laissée vide au-dessus d'elles est reprise.
+      sc.style.marginTop = -Math.max(0, Math.round(pile.getBoundingClientRect().top - fixe.getBoundingClientRect().top - 30)) + 'px';
       suivre(); pos = but; peindre();
     }
     mesurer();
@@ -173,6 +218,6 @@
   }
 
   function lancer() { scene(); glisse(); entrees(); }
-  window.PHAccueilAnim = { vue: vue, pose: pose, centre: centre };
+  window.PHAccueilAnim = { vue: vue, pose: pose, centre: centre, cible: cible };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', lancer); } else { lancer(); }
 })();
