@@ -115,6 +115,7 @@
 | D-098 | Plan conseillé avant un paiement à l'unité | Paiements, abonnements | Active |
 | D-099 | Carnet des services extérieurs | Administration › Paramètres | Active |
 | D-100 | Case « Je ne suis pas un robot » (Cloudflare) | Sécurité | Active |
+| D-101 | Vrais soldes lus chez chaque passerelle | Administration › Retrait | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -834,6 +835,16 @@
 - **Personne n'est enfermé dehors** : Cloudflare injoignable, en panne ou clé secrète refusée → le formulaire passe, les limites d'essais restent, et le défaut est noté dans les journaux.
 - **Activation** : `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` dans `.env`. Une clé vide = case absente et aucun contrôle.
 - **Vie privée** : la page Confidentialité cite Cloudflare dès que la case est active.
+
+### D-101 — Vrais soldes lus chez chaque passerelle
+
+- **Date** : 27/12/2026. **Statut** : Active. Complète D-060. **Source** : demande du propriétaire (« des soldes vraiment en temps réel, sans falsification »), plan validé.
+- **Où** : Administration › Retrait, une carte par passerelle (logo, montant, monnaie, heure de lecture). Droit « retrait » pour voir ; super administrateur seulement pour les clés.
+- **Lecture directe** (`App\Services\Payment\SoldesPasserelles`) : FedaPay `GET /v1/balances`, PawaPay `GET /v2/wallet-balances`. À l'ouverture, à la demande, et chaque minute quand la page est visible. Rien n'est gardé en mémoire ni en base.
+- **Jamais de faux montant** : réponse refusée, illisible ou absente = message, jamais 0 ni l'ancien montant. Montants gardés en texte, sans arrondi. Monnaies jamais additionnées.
+- **Sans lecture possible** : KKiaPay et Moneroo ne documentent aucune lecture de solde ; PayDunya n'a pas pu être vérifié. La carte renvoie vers leur site.
+- **Clés** : chiffrées (`SecretVault`) dans `settings` (`solde_cle_<passerelle>_<mode>`), réel et essai séparés, enregistrées seulement après une lecture réussie, jamais renvoyées à la page. Elles donnent plus de droits que la lecture : le code ne s'en sert que pour lire.
+- **Solde calculé** : inchangé, renommé « Calculé par le site ». Il reste la limite d'un retrait (D-060, D-096).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

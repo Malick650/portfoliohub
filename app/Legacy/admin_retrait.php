@@ -120,6 +120,8 @@ $nbEchec   = count(array_filter($retraits, fn($r) => $r['statut']==='failed'));
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
 <style>
+
+.rt-calcul{margin:0 0 10px;color:var(--text)}
 /* ── STATS ────────────────────────────────────── */
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
 @media(max-width:1200px){.stats-row{grid-template-columns:repeat(2,1fr)}}
@@ -252,7 +254,10 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 
 <div class="content">
 
+    <?php require app_path('Legacy/admin__soldes.php'); ?>
+
     <!-- STATS -->
+    <h2 class="rt-calcul">Calculé par le site</h2>
     <div class="stats-row">
         <div class="scard ph-kpi ph-ok">
             <div class="scard-content"><div class="scard-val ph-v" id="statRevenue">0 XOF</div><div class="scard-lbl ph-l" title="Montants des achats crédités par Moneroo (paiements réussis et vérifiés), hors frais payés par les clients">Montants reçus</div></div>
@@ -261,7 +266,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
             <div class="scard-content"><div class="scard-val ph-v" id="statRetire">0 XOF</div><div class="scard-lbl ph-l">Retrait effectué</div></div>
         </div>
         <div class="scard ph-kpi ph-ok">
-            <div class="scard-content"><div class="scard-val ph-v green" id="statSolde">0 XOF</div><div class="scard-lbl ph-l">Solde disponible / retirable</div></div>
+            <div class="scard-content"><div class="scard-val ph-v green" id="statSolde">0 XOF</div><div class="scard-lbl ph-l">Retirable d’après nos paiements</div></div>
         </div>
         <div class="scard ph-kpi ph-ok">
             <div class="scard-content"><div class="scard-val ph-v orange" id="statAttente">0 XOF</div><div class="scard-lbl ph-l">En attente (<span id="statAttenteNb">0</span>)</div></div>
@@ -501,6 +506,8 @@ function applyRevMode(mode, save) {
     document.getElementById('statAttenteNb').textContent  = stats.nbAttente;
 
     filterRt();
+    window.PH_SOLDES_MODE = currentRevMode;
+    if (window.phSoldesMode) phSoldesMode(currentRevMode);
     if (save !== false) { try { localStorage.setItem(REV_MODE_STORAGE_KEY, currentRevMode); } catch(e){} }
 }
 function setRevMode(mode) { applyRevMode(mode, true); }
