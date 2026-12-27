@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Cloudflare en service devant jobespace.com (CDN, étapes 4 et 5 sur 5)
+
+- **Demande** : remplacer les serveurs de noms chez LWS (accord donné), puis contrôler.
+- **Changements** : `ns9` à `ns12.lwsdns.com` remplacés par `coleman` et `isabel.ns.cloudflare.com`. La limite de 2 heures (#100) ne s'appliquait pas aux photos servies directement par le serveur web : ajoutée dans les deux `.htaccess`. Copies de Cloudflare vidées.
+- **Fichiers** : `public/mini/.htaccess`, `public/uploads/.htaccess`, `tests/cv-studio/cloudflare_d111.php`.
+- **Décisions** : D-111 précisée (retour arrière).
+- **Tests lancés** : groupe D-111 : 18 réussis ; images : 36 réussis ; suite complète : voir la demande de fusion. En ligne, par Cloudflare : pages publiques, redirections, HTTPS, refus d'un faux message Moneroo, fichiers identiques à l'original, vraie adresse du visiteur notée. Médianes sur 4 essais depuis le poste : accueil 0,98 s puis 0,64 s ; connexion 0,80 s puis 0,52 s.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : juste après la bascule, HTTPS a échoué un court moment par Cloudflare, le temps que son certificat soit prêt. Paiement en mode test et e-mail à contrôler.
+
+---
 ## 27/12/2026 — Domaine ajouté et réglé dans Cloudflare (CDN, étapes 2 et 3 sur 5)
 
 - **Demande** : suite du plan CDN validé.
