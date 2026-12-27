@@ -19,6 +19,18 @@
 ```
 
 ---
+## 27/12/2026 — Signature des e-mails, adresse contact@ ouverte
+
+- **Demande** : une signature sur les e-mails envoyés depuis l'administration, pour qu'on ne les prenne pas pour une arnaque ; finir l'adresse `contact@jobespace.com`.
+- **Changements** : signature commune à tous les e-mails (D-114). La réponse du support ne dit plus que « cette boîte ne reçoit pas de messages ».
+- **En ligne** : v1.26.0 installée (empreintes contrôlées), e-mail de contact affiché. Redirection `contact@jobespace.com` créée chez LWS vers la boîte du site, essayée avec succès (message transmis et accepté par Gmail).
+- **Fichiers** : `Courriel.php`, `SupportMail.php`, `admin_support.php`, `emails/message.blade.php`, `emails/message_texte.blade.php`, `tests/cv-studio/courriels_d096.php`.
+- **Décisions** : D-114 créée.
+- **Tests lancés** : PHP (`php tests/cv-studio/run.php`) : 3 529 réussis, 0 échec. Aperçu de l'e-mail contrôlé dans le navigateur. JavaScript : non relancé ici (aucun script touché), contrôlé par GitHub.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : l'expéditeur du serveur reste `@alwaysdata.net` jusqu'à ce que le propriétaire confirme que l'essai est dans la boîte de réception, et pas dans les indésirables.
+
+---
 ## 27/12/2026 — E-mail de contact du site
 
 - **Demande** : e-mails envoyés au nom du site (`@jobespace.com`), et e-mail de contact affiché sur le site.

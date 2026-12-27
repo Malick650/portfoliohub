@@ -40,6 +40,11 @@
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 4px"><tr><td class="b"><a href="{{ $c['bouton'][1] }}" style="display:inline-block;background:#173dff;color:#ffffff;text-decoration:none;font-size:16px;font-weight:600;padding:14px 26px;border-radius:8px;text-align:center">{{ $c['bouton'][0] }}</a></td></tr></table>
   @endif
   @if (! empty($c['note']))<p class="d" style="margin:20px 0 0;font-size:14px;line-height:1.6;color:#4d556b">{{ $c['note'] }}</p>@endif
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr>
+    <td class="l" width="56" style="border-top:1px solid #e1e6f4;padding:20px 0 0;vertical-align:top"><img src="{{ $c['site'] }}{{ \App\Services\Marque::url('icone-192.png') }}" width="44" height="44" alt="" style="display:block;border-radius:10px;border:0"></td>
+    <td class="l d" style="border-top:1px solid #e1e6f4;padding:20px 0 0;font-size:14px;line-height:1.6;color:#4d556b"><strong class="t" style="font-size:15px;font-weight:600;color:#101426">L’équipe {{ $c['nom'] }}</strong><br><a href="{{ $c['site'] }}" class="d" style="color:#4d556b">{{ $c['domaine'] }}</a>@if ($c['contact'])<br><a href="mailto:{{ $c['contact'] }}" class="d" style="color:#4d556b">{{ $c['contact'] }}</a>@endif</td>
+  </tr></table>
+  <p class="d" style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#667085">{{ $c['prudence'] }}</p>
 </td></tr>
 <tr><td class="d" style="padding:20px 4px 0;font-size:13px;line-height:1.6;color:#667085">
   {{ $c['pourquoi'] ?? 'Vous recevez cet e-mail parce que vous avez un compte sur ' . $c['nom'] . '.' }}
