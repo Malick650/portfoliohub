@@ -11,7 +11,7 @@ group('Une seule police : Inter partout (D-105)', function () {
     foreach (['app/Legacy', 'resources/views', 'public/css', 'public/js'] as $d) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$r/$d", FilesystemIterator::SKIP_DOTS)) as $x) {
             $f = str_replace('\\', '/', substr((string) $x, strlen($r) + 1));
-            if (! preg_match('/\.(php|css|js)$/', $f) || preg_match('#/templates/|/lib/|/letter/|/emails/|ph-react|polices\.css|/ecrans?[/.]|admin_templates_|admin_api_admin_templates|admin_ocean|ph-pdf#', $f)) {
+            if (! preg_match('/\.(php|css|js)$/', $f) || preg_match('#/templates/|/lib/|/letter/|/emails/|ph-react|/polices\.css|/ecrans?[/.]|admin_templates_|admin_api_admin_templates|admin_ocean|ph-pdf#', $f)) {
                 continue;
             }
             $c = (string) file_get_contents((string) $x);
@@ -29,4 +29,29 @@ group('Une seule police : Inter partout (D-105)', function () {
     }
     ok($faux === [], 'aucune autre police dans l\'interface' . ($faux ? ' : ' . implode(' | ', array_slice($faux, 0, 40)) : ''));
     ok($sansFeuille === [], 'les pages chargent la police du site' . ($sansFeuille ? ' : ' . implode(', ', $sansFeuille) : ''));
+});
+
+group('Taille des textes selon l\'écran (D-106)', function () {
+    $r = dirname(__DIR__, 2);
+    $t = (string) file_get_contents("$r/public/css/ph-typography.css");
+    ok(preg_match('/html\{font-size:clamp\(100%,[^)]*vw,135%\)\}/', $t) === 1, 'la taille de base grandit avec l\'écran, sans jamais passer sous celle du navigateur');
+    $petits = [];
+    foreach (['app/Legacy', 'resources/views', 'public/css', 'public/js'] as $d) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$r/$d", FilesystemIterator::SKIP_DOTS)) as $x) {
+            $f = str_replace('\\', '/', substr((string) $x, strlen($r) + 1));
+            if (! preg_match('/\.(php|css|js)$/', $f) || preg_match('#/templates/|/lib/|ph-react|/letter/|/ecrans?[/.]|/emails/|ph-pdf|/polices\.css|cv-studio-preview|models/|accueil-(maquette|demos)|_preview\.php|cv/public|ph-soldes#', $f)) {
+                continue;
+            }
+            preg_match_all('/(?<![\w-])font-size:\s*(\d*\.?\d+)(px|rem)\b/', (string) file_get_contents((string) $x), $m, PREG_SET_ORDER);
+            foreach ($m as [$tout, $v, $u]) {
+                $px = (float) $v * ($u === 'rem' ? 16 : 1);
+                if ($px > 0 && $px < 12) {
+                    $petits[] = "$f $tout";
+                }
+            }
+        }
+    }
+    ok($petits === [], 'aucun texte de l\'interface sous 12 points' . ($petits ? ' : ' . implode(' | ', array_slice($petits, 0, 20)) : ''));
+    $p = (string) file_get_contents("$r/app/Legacy/pub__footer_public.php");
+    ok(substr_count($p, '<details class="ph-pied-g" open>') === 1 && str_contains($p, "matchMedia('(max-width:760px)')"), 'pied de page : rubriques à ouvrir sur téléphone, ouvertes sans script');
 });

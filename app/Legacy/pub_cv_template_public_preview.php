@@ -123,6 +123,7 @@ if ($fullPath) {
 <title>Aperçu — <?= htmlspecialchars($tpl['nom']) ?></title>
 <link href="/css/polices.css?v=1" rel="stylesheet">
 <link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
+<style>html{font-size:1rem}</style><!-- document à taille fixe : ne suit pas la taille de l'écran (D-106) -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--grad:linear-gradient(135deg,#667eea,#764ba2);--toolbar-h:60px;}
@@ -154,7 +155,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
     display:flex;align-items:center;gap:5px;
     padding:4px 10px;border-radius:50px;
     background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
-    font-size:.72rem;font-weight:600;color:rgba(255,255,255,.6);white-space:nowrap;
+    font-size:.8125rem;font-weight:600;color:rgba(255,255,255,.6);white-space:nowrap;
 }
 .preview-bar-badge svg{width:11px;height:11px;stroke:rgba(255,255,255,.5);fill:none;flex-shrink:0;}
 .preview-bar-name{
@@ -166,7 +167,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
     display:inline-flex;align-items:center;gap:6px;
     padding:8px 16px;border-radius:50px;
     background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);
-    font-size:.78rem;font-weight:700;text-decoration:none;
+    font-size:.8125rem;font-weight:700;text-decoration:none;
     transition:all .2s;border:1px solid rgba(255,255,255,.12);white-space:nowrap;
     cursor:pointer;font-family:'Inter',system-ui,sans-serif;
 }
@@ -176,7 +177,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
     display:inline-flex;align-items:center;gap:6px;
     padding:8px 16px;border-radius:10px;
     background:var(--grad);color:#fff;
-    font-size:.78rem;font-weight:700;text-decoration:none;
+    font-size:.8125rem;font-weight:700;text-decoration:none;
     transition:all .2s;border:none;cursor:pointer;white-space:nowrap;
     box-shadow:0 4px 14px rgba(102,126,234,.35);font-family:'Inter',system-ui,sans-serif;
 }
@@ -201,18 +202,18 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
 .cv-body{display:grid;grid-template-columns:1fr 1fr}
 .cv-col{padding:24px}
 .cv-col:first-child{border-right:1px solid #f0f0f0}
-.cv-section-title{font-family:'Inter',system-ui,sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#667eea;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid rgba(102,126,234,.15)}
+.cv-section-title{font-family:'Inter',system-ui,sans-serif;font-size:.8125rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#667eea;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid rgba(102,126,234,.15)}
 .cv-exp-item{margin-bottom:14px;padding-left:12px;border-left:2px solid rgba(102,126,234,.2)}
 .cv-exp-title{font-weight:700;font-size:.83rem;color:#1e2d50}
-.cv-exp-sub{font-size:.73rem;color:#667eea;font-weight:600;margin:2px 0}
-.cv-exp-period{font-size:.68rem;color:#9aa5bb}
+.cv-exp-sub{font-size:.8125rem;color:#667eea;font-weight:600;margin:2px 0}
+.cv-exp-period{font-size:.8125rem;color:#9aa5bb}
 .cv-skill{margin-bottom:9px}
-.cv-skill-name{font-size:.76rem;color:#1e2d50;font-weight:600;margin-bottom:3px;display:flex;justify-content:space-between}
+.cv-skill-name{font-size:.8125rem;color:#1e2d50;font-weight:600;margin-bottom:3px;display:flex;justify-content:space-between}
 .cv-skill-bar{height:4px;background:#f0f0f0;border-radius:4px;overflow:hidden}
 .cv-skill-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:4px}
-.cv-lang-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:.76rem}
-.cv-lang-level{background:rgba(102,126,234,.1);color:#667eea;padding:2px 8px;border-radius:50px;font-size:.63rem;font-weight:700}
-.cv-footer{padding:14px 24px;background:#fafafa;border-top:1px solid #f0f0f0;text-align:center;font-size:.7rem;color:#9aa5bb}
+.cv-lang-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:.8125rem}
+.cv-lang-level{background:rgba(102,126,234,.1);color:#667eea;padding:2px 8px;border-radius:50px;font-size:.75rem;font-weight:700}
+.cv-footer{padding:14px 24px;background:#fafafa;border-top:1px solid #f0f0f0;text-align:center;font-size:.8125rem;color:#9aa5bb}
 </style>
 </head>
 <body>

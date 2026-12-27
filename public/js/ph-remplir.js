@@ -63,10 +63,10 @@
   }
 
   var CSS = '.phr-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,20,.55)}'
-    + '.phr{box-sizing:border-box;width:min(440px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border-radius:14px;background:#fff;color:#111827;font:400 15px/1.5 inherit;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.3)}'
-    + '.phr h2{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3;color:inherit}.phr p{margin:0 0 14px;font-size:14px;color:#4b5563}'
+    + '.phr{box-sizing:border-box;width:min(440px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border-radius:14px;background:#fff;color:#111827;font:400 .9375rem/1.5 inherit;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.3)}'
+    + '.phr h2{margin:0 0 6px;font-size:1.125rem;font-weight:600;line-height:1.3;color:inherit}.phr p{margin:0 0 14px;font-size:.875rem;color:#4b5563}'
     + '.phr button{display:block;box-sizing:border-box;width:100%;margin:0 0 10px;padding:11px 14px;min-height:48px;border:1.5px solid #d1d5db;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}'
-    + '.phr button b{display:block;font-weight:600}.phr button small{display:block;font-size:13px;color:#4b5563}.phr button:hover,.phr button:focus-visible{border-color:#173dff;outline:0;box-shadow:0 0 0 3px rgba(23,61,255,.15)}'
+    + '.phr button b{display:block;font-weight:600}.phr button small{display:block;font-size:.8125rem;color:#4b5563}.phr button:hover,.phr button:focus-visible{border-color:#173dff;outline:0;box-shadow:0 0 0 3px rgba(23,61,255,.15)}'
     + '.phr button.phr-non{margin:0;border-color:transparent;text-align:center;color:#4b5563}'
     + 'html[data-theme="dark"] .phr{background:#0b0d12;color:#e5e7eb;border:1px solid rgba(255,255,255,.14)}html[data-theme="dark"] .phr p,html[data-theme="dark"] .phr small,html[data-theme="dark"] .phr button.phr-non{color:#a3aab8}html[data-theme="dark"] .phr button{border-color:rgba(255,255,255,.2)}';
 

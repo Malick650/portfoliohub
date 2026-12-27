@@ -179,12 +179,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .topbar { height: var(--header-h); background: rgba(244,243,255,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(23,61,255,.1); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 100; }
 .topbar-left { display: flex; align-items: center; gap: 14px; }
 .topbar-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; font-style: italic; color: var(--text); line-height: 1; }
-.topbar-breadcrumb { font-size: .72rem; color: var(--text-3); margin-top: 3px; }
+.topbar-breadcrumb { font-size: .8125rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; }
 .topbar-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.12); display: flex; align-items: center; justify-content: center; color: var(--text-2); transition: var(--transition); position: relative; text-decoration: none; cursor: pointer; }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color:var(--accent-texte, var(--accent)); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.8125rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
 
 /* ═══════════════ CONTENT ═══════════════ */
@@ -217,7 +217,7 @@ html body .set-layout { display: block; }
 .set-row[hidden] { display: none; }
 .set-label { min-width: 0; }
 .set-label .form-label { display: block; }
-.set-help { font-size: .78rem; color: var(--text-3); line-height: 1.5; margin-top: 3px; }
+.set-help { font-size: .8125rem; color: var(--text-3); line-height: 1.5; margin-top: 3px; }
 .set-field { min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 7px; }
 .set-value { font-size: .92rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; padding-top: 2px; }
 .set-value.is-ok { color: var(--green); }
@@ -232,12 +232,12 @@ html body .set-layout { display: block; }
 .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
 .avatar-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .avatar-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.avatar-actions p { font-size: .76rem; color: var(--text-3); line-height: 1.5; }
+.avatar-actions p { font-size: .8125rem; color: var(--text-3); line-height: 1.5; }
 
 /* Champs */
 .form-label { font-size: .85rem; font-weight: 600; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.4; }
-.form-label .badge-oauth { font-size: .65rem; font-weight: 600; background: rgba(23,61,255,.1); color:var(--accent-texte, var(--accent)); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
-.form-label .opt { font-weight: 400; color: var(--text-3); font-size: .75rem; }
+.form-label .badge-oauth { font-size: .8125rem; font-weight: 600; background: rgba(23,61,255,.1); color:var(--accent-texte, var(--accent)); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
+.form-label .opt { font-weight: 400; color: var(--text-3); font-size: .8125rem; }
 .input-wrap { position: relative; width: 100%; }
 .form-input { display: block; width: 100%; min-width: 0; height: 44px; padding: 0 14px; background: var(--bg); border: 1.5px solid var(--border-card); border-radius: 8px; font-family: var(--font-body); font-size: .9rem; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s, background-color .15s; }
 .form-input.has-toggle { padding-right: 92px; }
@@ -246,7 +246,7 @@ html body .set-layout { display: block; }
 .form-input:disabled { opacity: .55; cursor: not-allowed; background: rgba(0,0,0,.03); }
 .form-input.success { border-color: var(--green); box-shadow: 0 0 0 3px rgba(5,150,105,.1); }
 .form-input.error   { border-color: var(--red);   box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
-.form-hint { font-size: .75rem; color: var(--text-3); line-height: 1.5; }
+.form-hint { font-size: .8125rem; color: var(--text-3); line-height: 1.5; }
 .form-hint.error   { color: var(--red); }
 .form-hint.success { color: var(--green); }
 
@@ -256,8 +256,8 @@ html body .set-layout { display: block; }
 .pw-seg.weak   { background: #ef4444; }
 .pw-seg.medium { background: #f59e0b; }
 .pw-seg.strong { background: var(--green); }
-.pw-strength-label { font-size: .72rem; color: var(--text-3); }
-.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color:var(--accent-texte, var(--accent)); font-size: .78rem; font-weight: 600; transition: var(--transition); }
+.pw-strength-label { font-size: .8125rem; color: var(--text-3); }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color:var(--accent-texte, var(--accent)); font-size: .8125rem; font-weight: 600; transition: var(--transition); }
 .pw-toggle:hover { background: var(--grad-soft); }
 
 /* Boutons */
@@ -324,7 +324,7 @@ html body .set-layout { display: block; }
     .set-card-foot { padding: 14px 16px; }
     .set-card-foot .btn { width: 100%; }
     .set-card .alert { margin: 16px 16px 0; }
-    .form-input { font-size: 16px; }   /* 16 px : pas de zoom automatique sur iPhone */
+    .form-input { font-size: 1rem; }   /* 16 px : pas de zoom automatique sur iPhone */
 }
 @media (max-width: 520px) {
     .content { padding: 14px 12px; }

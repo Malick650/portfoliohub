@@ -347,7 +347,7 @@ function renderCard(array $d): string
         $skillsHtml .= "<span class=\"sk-pill\" style=\"background:{$pillBg};color:{$primary};border:1px solid {$primary}22\">{$s}</span>";
     }
     if ($d['more'] > 0) $skillsHtml .= "<span class=\"sk-more\">+{$d['more']}</span>";
-    if (!$skillsHtml)   $skillsHtml  = '<span style="font-size:.6rem;color:var(--text-3);font-style:italic">Aucune compétence</span>';
+    if (!$skillsHtml)   $skillsHtml  = '<span style="font-size:.8125rem;color:var(--text-3);font-style:italic">Aucune compétence</span>';
 
     $locHtml = $loc ? "<div class=\"pf-card-loc\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>{$loc}</div>" : '';
 

@@ -90,7 +90,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
         /* TIMER */
         .timer-bar { margin-bottom: 24px; }
-        .timer-text { font-size: .8rem; color: var(--text-light); margin-bottom: 8px; }
+        .timer-text { font-size: .8125rem; color: var(--text-light); margin-bottom: 8px; }
         .timer-text span { font-weight: 700; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
         .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }

@@ -13,16 +13,16 @@ html body :is(.mq-hero h1,.dm-title,.section-title,.cta-title) span{display:bloc
 .mq-hero small{color:#6b6863}
 .mq-pile{display:flex;justify-content:center;align-items:flex-end;max-width:1040px;margin:48px auto 0;text-align:left}
 /* Cartes : présentation de la liste « Mes CV » en « Grille » (feuille, bouton ⋮, nom, état, date). Même éventail qu'avant. */
-.mq-f{position:relative;flex:0 0 360px;background:#eceef5;color:#12100e;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.18);padding:12px 12px 14px;font-size:12px;line-height:1.45}
+.mq-f{position:relative;flex:0 0 360px;background:#eceef5;color:#12100e;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.18);padding:12px 12px 14px;font-size:.8125rem;line-height:1.45}
 .mq-feuille{position:relative;aspect-ratio:210/297;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(26,26,46,.08),0 8px 22px rgba(26,26,46,.1)}
 .mq-vue{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .3s ease}
 .mq-vue.est-vue{opacity:1;transition:opacity .5s ease .18s}
 .mq-plus{color:#12100e;position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid rgba(26,26,46,.1);box-shadow:0 2px 8px rgba(26,26,46,.14)}
-.mq-info{position:relative;padding:10px 4px 0}.mq-info b{display:block;font-size:15px;font-weight:600;line-height:1.25}
+.mq-info{position:relative;padding:10px 4px 0}.mq-info b{display:block;font-size:.9375rem;font-weight:600;line-height:1.25}
 .mq-info p{margin:2px 0 0;color:#5b5d6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mq-info .mq-meta{margin-top:7px;font-size:11.5px}
+.mq-info .mq-meta{margin-top:7px;font-size:.7812rem}
 .mq-etat{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:99px;background:rgba(21,52,214,.1);color:#1534d6;font-weight:600}
-.mq-tag{position:absolute;right:4px;top:11px;background:#1534d6;color:#fff;border-radius:99px;padding:3px 10px;font-size:10.5px;font-weight:600}
+.mq-tag{position:absolute;right:4px;top:11px;background:#1534d6;color:#fff;border-radius:99px;padding:3px 10px;font-size:.75rem;font-weight:600}
 .mq-g{transform:rotate(-4deg);margin-right:-28px}
 .mq-c{z-index:2;flex-basis:380px}
 .mq-d{transform:rotate(4deg);margin-left:-28px}
@@ -55,13 +55,13 @@ html body :is(.mq-hero h1,.dm-title,.section-title,.cta-title) span{display:bloc
 html body .dm{padding:80px 0}
 /* Chaque démonstration est posée sur un cadre de couleur : l'outil est clair, le cadre le détache du fond de la page. */
 .mq-ecran{border-radius:24px;background:#1534d6;padding:clamp(10px,1.7vw,28px);box-shadow:0 25px 60px rgba(18,16,14,.18)}
-.mq-barre{padding:8px 14px;font-size:9px;letter-spacing:3px;color:#8f8c86;background:#fff;border-radius:12px 12px 0 0}
+.mq-barre{padding:8px 14px;font-size:.5625rem;letter-spacing:3px;color:#8f8c86;background:#fff;border-radius:12px 12px 0 0}
 .mq-ecran .dm-ecran{margin:0;border:0;border-radius:0 0 12px 12px;box-shadow:none;max-width:none;width:100%}
 html body :is(.mq-cv,.mq-lettre){background:#fff}
 html body #tarifs,html body #temoignages{background:#f2f1ef;padding:80px 0}
 /* Avis : personne, étoiles (seulement si la note est connue), titre, texte */
 html body .testi-card{position:relative;background:#fff;border:1px solid #e3e1dd;border-radius:16px;padding:24px;justify-content:flex-start;text-align:left}
-.testi-card::after{content:"\201D";position:absolute;top:14px;right:22px;font-size:76px;font-weight:700;line-height:1;color:#1534d6;opacity:.16;pointer-events:none}
+.testi-card::after{content:"\201D";position:absolute;top:14px;right:22px;font-size:4.75rem;font-weight:700;line-height:1;color:#1534d6;opacity:.16;pointer-events:none}
 html body .testi-avatar{background:#1534d6!important;width:44px;height:44px;font-size:.8rem}
 html body .testi-name{font-size:.98rem}html body .testi-role{font-size:.84rem;color:#6b6863}
 .testi-note{display:flex;gap:2px;margin-top:16px}.testi-note svg{width:22px;height:22px;fill:#e3e1dd}.testi-note .plein{fill:#ffa41c}
@@ -121,3 +121,6 @@ html body .mq-appel .btn{min-height:60px;padding:0 34px;font-size:1.12rem;displa
  html body :is(.mq-actions,.mq-appel,#temoignages,#tarifs,.cta-section) .btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:54px;margin-left:0;margin-right:0;font-size:1rem}
  html body .cta-inner{padding-top:40px;padding-bottom:40px}
 }
+/* Lisibilité sur téléphone : rien d'utile sous 14 points (tableaux des abonnements, descriptions, mentions). */
+@media(max-width:700px){html body #tarifs :is(table.ab-t,.ab-plan-desc,.am-non){font-size:.92rem}html body #tarifs table.ab-t .ab-g th{font-size:.85rem}html body .mq-hero small{font-size:.9rem}html body .testi-role{font-size:.9rem}}
+html body :is(.dm-kicker,.section-label){font-size:.875rem}html body .mq-hero small{font-size:.9rem}html body #tarifs table.ab-t .ab-g th{font-size:.85rem}

@@ -48,35 +48,35 @@ try {
 .toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
 .search-wrap{position:relative;flex:1;min-width:200px}
 .search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-3);fill:none;stroke-width:2}
-.search-input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);transition:border-color .18s;outline:none}
+.search-input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;color:var(--text);background:var(--surface);transition:border-color .18s;outline:none}
 .search-input:focus{border-color:var(--accent)}
-select.filter-sel{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);cursor:pointer;outline:none;transition:border-color .18s}
+select.filter-sel{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;color:var(--text);background:var(--surface);cursor:pointer;outline:none;transition:border-color .18s}
 select.filter-sel:focus{border-color:var(--accent)}
 
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:600px}
-th{padding:11px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
-td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);vertical-align:middle}
+th{padding:11px 16px;text-align:left;font-size:.8125rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.8125rem;color:var(--text);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(23,61,255,.03)}
 .user-cell{display:flex;align-items:center;gap:10px}
-.mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:12px;color:#fff;flex-shrink:0;overflow:hidden}
+.mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:.8125rem;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
-.u-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.u-email{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px;text-transform:capitalize}
+.u-name{font-weight:600;font-size:.8125rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.u-email{font-size:.8125rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:600;padding:3px 9px;border-radius:8px;text-transform:capitalize}
 .method-badge.email{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .method-badge.google{background:var(--danger-soft);color:var(--danger)}
 .method-badge.facebook{background:rgba(24,119,242,.1);color:#1877f2}
-.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:.8125rem;font-weight:600;padding:3px 10px;border-radius:8px}
 .status-pill.active{background:var(--success-soft);color:var(--success)}
 .status-pill.inactive{background:var(--warning-soft);color:var(--warning)}
 .status-pill.blocked{background:var(--danger-soft);color:var(--danger)}
-.action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:.8125rem;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
 .action-btn:hover{background:var(--accent-soft);color:var(--accent-texte, var(--accent));border-color:var(--accent)}
 .action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
-.empty-state{text-align:center;padding:40px;color:var(--text-3);font-size:13px}
+.empty-state{text-align:center;padding:40px;color:var(--text-3);font-size:.8125rem}
 
 /* ── Mobile responsive users ──────────────────── */
 @media(max-width:768px){
@@ -92,7 +92,7 @@ tr:hover td{background:rgba(23,61,255,.03)}
     table{min-width:0}
     .u-name,.u-email{max-width:none}
 }
-.msg-box{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;margin-bottom:16px;display:none}
+.msg-box{padding:12px 16px;border-radius:var(--radius-sm);font-size:.8125rem;font-weight:600;margin-bottom:16px;display:none}
 .msg-box.success{background:var(--success-soft);color:var(--success);border:1px solid rgba(6,214,160,.3);display:block}
 .msg-box.error{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,35,60,.3);display:block}
 
@@ -101,24 +101,24 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .umodal-overlay.active{display:flex;animation:fadeInM .2s ease}
 .umodal{background:var(--surface);border-radius:18px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);animation:popUpM .25s ease}
 .umodal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
-.umodal-title{font-family:var(--font-display-alt);font-size:16px;font-weight:600;color:var(--text)}
+.umodal-title{font-family:var(--font-display-alt);font-size:1rem;font-weight:600;color:var(--text)}
 .umodal-close{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .18s}
 .umodal-close:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
 .umodal-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
 .umodal-body{padding:20px 24px}
 .ud-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
-.ud-avatar{width:60px;height:60px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:20px;color:#fff;flex-shrink:0;overflow:hidden}
+.ud-avatar{width:60px;height:60px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:1.25rem;color:#fff;flex-shrink:0;overflow:hidden}
 .ud-avatar img{width:100%;height:100%;object-fit:cover}
-.ud-name{font-family:var(--font-display-alt);font-size:18px;font-weight:600;color:var(--text)}
-.ud-email{font-size:13px;color:var(--text-3);margin-top:2px}
-.ud-plan{font-size:12px;font-weight:600;color:var(--accent-texte, var(--accent));margin-top:4px}
+.ud-name{font-family:var(--font-display-alt);font-size:1.125rem;font-weight:600;color:var(--text)}
+.ud-email{font-size:.8125rem;color:var(--text-3);margin-top:2px}
+.ud-plan{font-size:.8125rem;font-weight:600;color:var(--accent-texte, var(--accent));margin-top:4px}
 .ud-section{margin-bottom:16px}
-.ud-section-label{font-size:10px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
-.ud-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px}
-.ud-field-label{color:var(--text-3);font-size:12px}
+.ud-section-label{font-size:.8125rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.ud-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:.8125rem}
+.ud-field-label{color:var(--text-3);font-size:.8125rem}
 .ud-field-val{font-weight:600;color:var(--text);text-align:right;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .umodal-actions{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface);position:sticky;bottom:0}
-.ubtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s}
+.ubtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s}
 .ubtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .ubtn.outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
 .ubtn.outline:hover{background:var(--bg)}
@@ -390,7 +390,7 @@ function showUserModal(userId) {
         </div>
         <div class="ud-section" id="udContentSection">
             <div class="ud-section-label">Contenu créé</div>
-            <div style="padding:14px 0;color:var(--text-3);font-size:13px;text-align:center">Chargement…</div>
+            <div style="padding:14px 0;color:var(--text-3);font-size:.8125rem;text-align:center">Chargement…</div>
         </div>`;
 
     // Charge le nombre et le détail des CV / portfolios créés par cet utilisateur
@@ -416,15 +416,15 @@ function showUserModal(userId) {
                 const link = p.slug ? `<?= BASE_PATH ?>/portfolio/${esc(p.slug)}` : null;
                 const nomAttr = nom.replace(/'/g, "\\'");
                 return `<div class="ud-field"><span class="ud-field-label">${nom}${p.template_nom ? ' <span style="color:var(--text-3);font-weight:400">(' + esc(p.template_nom) + ')</span>' : ''}</span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (p.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
-            }).join('') : '<div style="color:var(--text-3);font-size:13px;padding:4px 0">Aucun portfolio créé.</div>';
+            }).join('') : '<div style="color:var(--text-3);font-size:.8125rem;padding:4px 0">Aucun portfolio créé.</div>';
 
             const cvList = cvs.length ? cvs.map(c => {
                 const nom = esc(`${c.prenom||''} ${c.nom||''}`.trim()) || esc(c.titre_poste) || 'Sans titre';
                 const link = c.slug ? `<?= BASE_PATH ?>/cv/${esc(c.slug)}` : null;
                 const nomAttr = nom.replace(/'/g, "\\'");
                 const nbModif = c.nb_modifications || 0;
-                return `<div class="ud-field"><span class="ud-field-label">${nom}${c.titre_poste ? ' <span style="color:var(--text-3);font-weight:400">— ' + esc(c.titre_poste) + '</span>' : ''}<br><span style="color:var(--text-3);font-weight:400;font-size:11px">${nbModif} modification${nbModif>1?'s':''}</span></span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (c.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
-            }).join('') : '<div style="color:var(--text-3);font-size:13px;padding:4px 0">Aucun CV créé.</div>';
+                return `<div class="ud-field"><span class="ud-field-label">${nom}${c.titre_poste ? ' <span style="color:var(--text-3);font-weight:400">— ' + esc(c.titre_poste) + '</span>' : ''}<br><span style="color:var(--text-3);font-weight:400;font-size:.8125rem">${nbModif} modification${nbModif>1?'s':''}</span></span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (c.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
+            }).join('') : '<div style="color:var(--text-3);font-size:.8125rem;padding:4px 0">Aucun CV créé.</div>';
 
             contentSection.innerHTML = `
                 <div class="ud-section-label">Contenu créé</div>
@@ -436,7 +436,7 @@ function showUserModal(userId) {
                 ${cvList}
             `;
         } catch (e) {
-            if (contentSection) contentSection.innerHTML = '<div class="ud-section-label">Contenu créé</div><div style="color:var(--text-3);font-size:13px">Impossible de charger le contenu.</div>';
+            if (contentSection) contentSection.innerHTML = '<div class="ud-section-label">Contenu créé</div><div style="color:var(--text-3);font-size:.8125rem">Impossible de charger le contenu.</div>';
         }
     })();
 
@@ -713,7 +713,7 @@ async function deleteUser(userId, label) {
     flex: 1;
     min-width: 0;
     font-family: var(--font-display-alt, inherit);
-    font-size: 15px;
+    font-size: .9375rem;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
@@ -730,7 +730,7 @@ async function deleteUser(userId, label) {
     border: 1.5px solid var(--border, #e2e8f0);
     background: var(--bg, #f8fafc);
     color: var(--text-2, #64748b);
-    font-size: 12px;
+    font-size: .8125rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -767,14 +767,14 @@ async function deleteUser(userId, label) {
     z-index: 2;
 }
 .ucp-preview-spinner { width:40px;height:40px;border:3px solid var(--border,#e2e8f0);border-top-color:var(--primary,#173dff);border-radius:50%;animation:spinPM .7s linear infinite; }
-.ucp-preview-loader p { font-size:13px;color:var(--text-3,#94a3b8);margin:0; }
+.ucp-preview-loader p { font-size:.8125rem;color:var(--text-3,#94a3b8);margin:0; }
 .ucp-preview-iframe { flex:1;width:100%;border:none;display:block; }
 @keyframes fadeInPM { from{opacity:0} to{opacity:1} }
 @keyframes popUpPM  { from{opacity:0;transform:scale(.95) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
 @keyframes spinPM   { to{transform:rotate(360deg)} }
 @media(max-width:768px){
     .ucp-preview-header { padding:max(10px,env(safe-area-inset-top,10px)) 12px 10px; flex-wrap:nowrap; gap:6px; min-height:54px; }
-    .ucp-preview-title { font-size:.8rem; flex:1; min-width:0; overflow:hidden; }
+    .ucp-preview-title { font-size:.8125rem; flex:1; min-width:0; overflow:hidden; }
     .ucp-preview-close { width:32px; height:32px; flex-shrink:0; display:flex!important; }
     .ucp-preview-newtab-label { display:none; }
     .ucp-preview-newtab { padding:7px 10px; }

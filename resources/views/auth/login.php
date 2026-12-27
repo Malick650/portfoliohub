@@ -153,7 +153,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             margin-bottom: 32px;
         }
         .panel-tagline p {
-            font-size: .78rem;
+            font-size: .8125rem;
             font-weight: 600;
             letter-spacing:0;
             text-transform:none;
@@ -175,9 +175,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-quote { position: relative; z-index: 1; }
         .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: 14px; }
         .panel-quote-author { display: flex; align-items: center; gap: 10px; }
-        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 600; color: #fff; flex-shrink: 0; }
+        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .quote-name { font-size: .83rem; font-weight: 600; color: rgba(255, 255, 255, .8); }
-        .quote-role { font-size: .73rem; color: rgba(255, 255, 255, .35); }
+        .quote-role { font-size: .8125rem; color: rgba(255, 255, 255, .35); }
 
         /* ============================================================
            RIGHT PANEL
@@ -195,7 +195,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-container { width: 100%; max-width: 420px; }
 
         .form-header { margin-bottom: 32px; }
-        .form-eyebrow { font-size: .73rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
+        .form-eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
         .form-title { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
         .form-title em { color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); line-height: 1.6; }
@@ -280,7 +280,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Divider */
         .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
         .divider-line { flex: 1; height: 1px; background: var(--border); }
-        .divider-text { font-size: .73rem; color: var(--text-light); white-space: nowrap; }
+        .divider-text { font-size: .8125rem; color: var(--text-light); white-space: nowrap; }
 
         /* Social logins */
         .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -339,9 +339,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .mpb-text { flex: 1; }
         .mpb-text blockquote { font-family: var(--font-display); font-size: 1.05rem; color: #fff; line-height: 1.5; margin: 0; }
         .mpb-author { display: flex; align-items: center; gap: 7px; }
-        .mpb-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .58rem; font-weight: 600; color: #fff; flex-shrink: 0; }
-        .mpb-name { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.7); }
-        .mpb-role { font-size: .65rem; color: rgba(255,255,255,.35); }
+        .mpb-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; color: #fff; flex-shrink: 0; }
+        .mpb-name { font-size: .8125rem; font-weight: 600; color: rgba(255,255,255,.7); }
+        .mpb-role { font-size: .8125rem; color: rgba(255,255,255,.35); }
 
         /* ============================================================
            RESPONSIVE — TABLET (≤ 1024px)
@@ -381,7 +381,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             /* Sur mobile, on cache le bouton "S'inscrire" dans la nav pour garder l'espace */
             /* iOS zoome automatiquement la page si un champ de formulaire a une police
                de moins de 16px au focus, ce qui casse la mise en page — on l'empêche ici */
-            .form-input { font-size: 16px; }
+            .form-input { font-size: 1rem; }
         }
 
         /* ============================================================
@@ -551,9 +551,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </p>
 
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
+              <div style="font-size:.8125rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>

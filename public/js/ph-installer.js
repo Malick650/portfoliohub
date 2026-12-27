@@ -98,20 +98,20 @@
     if (document.getElementById('phInstStyle')) { return; }
     var s = el('style'); s.id = 'phInstStyle';
     s.textContent =
-      '.phi-pill{position:fixed;left:16px;bottom:16px;z-index:890;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#fff;color:#1a1a2c;border:2px solid #1534d6;box-shadow:0 10px 30px rgba(21,52,214,.22);font:500 14px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:calc(100vw - 32px)}' +
+      '.phi-pill{position:fixed;left:16px;bottom:16px;z-index:890;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#fff;color:#1a1a2c;border:2px solid #1534d6;box-shadow:0 10px 30px rgba(21,52,214,.22);font:500 .875rem/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:calc(100vw - 32px)}' +
       '.phi-pill img{width:30px;height:30px;border-radius:8px;flex:0 0 auto}' +
       '.phi-pill button{font:inherit;border:none;cursor:pointer}' +
       '.phi-tour{width:20px;height:20px;border-radius:50%;border:2px solid rgba(72,100,240,.3);border-top-color:#4864f0;animation:phiTour .9s linear infinite}' +
       '.phi-go{background:#1230d6;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600}' +
-      '.phi-x{background:transparent;color:#5b5d6b;width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1}' +
+      '.phi-x{background:transparent;color:#5b5d6b;width:30px;height:30px;border-radius:8px;font-size:1.125rem;line-height:1}' +
       '.phi-x:hover{background:#eef1ff;color:#1534d6}' +
       '.phi-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(15,18,26,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}' +
-      '.phi-box{background:#fff;color:#1f2430;border-radius:18px;max-width:420px;width:100%;padding:22px 22px 18px;font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
-      '.phi-box h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:10px}.phi-box h2 img{width:34px;height:34px;border-radius:9px}' +
+      '.phi-box{background:#fff;color:#1f2430;border-radius:18px;max-width:420px;width:100%;padding:22px 22px 18px;font:400 .9375rem/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
+      '.phi-box h2{font-size:1.0625rem;margin:0 0 6px;display:flex;align-items:center;gap:10px}.phi-box h2 img{width:34px;height:34px;border-radius:9px}' +
       '.phi-box ol{margin:12px 0 16px;padding-left:20px}.phi-box li{margin:6px 0}' +
-      '.phi-box button{width:100%;padding:12px;border:none;border-radius:12px;background:#1230d6;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}' +
+      '.phi-box button{width:100%;padding:12px;border:none;border-radius:12px;background:#1230d6;color:#fff;font:600 .9375rem Inter,system-ui,sans-serif;cursor:pointer}' +
       '.phi-et{list-style:none;margin:16px 0;padding:0}.phi-box .phi-et li{display:flex;align-items:center;gap:12px;margin:0;padding:8px 0;opacity:.45}.phi-box .phi-et li.fait,.phi-box .phi-et li.encours{opacity:1}' +
-      '.phi-et li::before{content:"";flex:0 0 auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font:700 13px/20px Inter,system-ui,sans-serif;text-align:center}' +
+      '.phi-et li::before{content:"";flex:0 0 auto;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font:700 .8125rem/20px Inter,system-ui,sans-serif;text-align:center}' +
       '.phi-et li.encours::before{border-color:rgba(72,100,240,.3);border-top-color:#4864f0;animation:phiTour .9s linear infinite}' +
       '.phi-et li.fait::before{content:"✓";background:#1230d6;border-color:#1230d6;color:#fff;line-height:18px}' +
       '.phi-barre{height:6px;border-radius:6px;background:rgba(72,100,240,.18);overflow:hidden}.phi-barre i{display:block;height:100%;width:35%;border-radius:6px;background:#4864f0;animation:phiVa 1.5s ease-in-out infinite}' +

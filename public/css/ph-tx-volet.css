@@ -14,12 +14,12 @@
 .txv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 18px}
 .txv-montant{margin:0;font-size:1.6rem;font-weight:600;line-height:1.15;color:#1f2430}
 .txv-sous{margin:4px 0 0;font-size:.84rem;color:#6b7280}
-.txv-statut{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid #e5e7eb;color:#374151;background:#f9fafb}
+.txv-statut{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.8125rem;font-weight:600;border:1px solid #e5e7eb;color:#374151;background:#f9fafb}
 .txv-statut.ok::before{background:#059669}.txv-statut.ko::before{background:#dc2626}.txv-statut.attente::before{background:#d97706}
 .txv-sub{margin:0 0 8px;font-size:.92rem;font-weight:600;color:#1f2430}
 .txv-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 0 18px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#e5e7eb}
 .txv-fact{background:#fff;padding:9px 12px;min-width:0;margin:0}
-.txv-fact dt{font-size:.74rem;color:#6b7280;margin:0 0 2px}
+.txv-fact dt{font-size:.8125rem;color:#6b7280;margin:0 0 2px}
 .txv-fact dd{margin:0;font-size:.88rem;font-weight:500;color:#1f2430;overflow-wrap:anywhere}
 .txv-fact dd.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:.82rem}
 .txv-fact.long{grid-column:1/-1}
@@ -46,6 +46,6 @@ html[data-theme="dark"] .txv-btn.primaire{background:#1f4fff;border-color:#1f4ff
 /* Téléphone : « Copier la référence » et « Télécharger le reçu » sur la même ligne, à parts égales. */
 @media(max-width:560px){
   .txv-ov .txv-f{flex-wrap:nowrap!important;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
-  .txv-ov .txv-f .txv-btn:not([hidden]){flex:1 1 0;min-width:0;justify-content:center;margin-left:0!important;padding:11px 6px;font-size:.8rem;white-space:nowrap}
+  .txv-ov .txv-f .txv-btn:not([hidden]){flex:1 1 0;min-width:0;justify-content:center;margin-left:0!important;padding:11px 6px;font-size:.8125rem;white-space:nowrap}
 }
-@media(max-width:340px){.txv-ov .txv-f .txv-btn:not([hidden]){font-size:.72rem;padding:11px 3px}}
+@media(max-width:340px){.txv-ov .txv-f .txv-btn:not([hidden]){font-size:.8125rem;padding:11px 3px}}

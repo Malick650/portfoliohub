@@ -97,6 +97,7 @@ try {
 <title>Aperçu CV — <?= $cvNom ?></title>
 <link href="/css/polices.css?v=1" rel="stylesheet">
 <link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
+<style>html{font-size:1rem}</style><!-- document à taille fixe : ne suit pas la taille de l'écran (D-106) -->
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -121,20 +122,20 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
     display:flex;align-items:center;gap:6px;
     padding:8px 14px;border-radius:50px;
     background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);
-    font-size:.78rem;font-weight:700;text-decoration:none;
+    font-size:.8125rem;font-weight:700;text-decoration:none;
     transition:all .2s;border:1px solid rgba(255,255,255,.1);white-space:nowrap;
 }
 .cv-toolbar-back:hover{background:rgba(255,255,255,.14);color:#fff}
 .cv-toolbar-back svg{width:14px;height:14px;flex-shrink:0}
 .cv-toolbar-info{min-width:0}
 .cv-toolbar-name{font-size:.88rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cv-toolbar-tpl{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:1px}
+.cv-toolbar-tpl{font-size:.8125rem;color:rgba(255,255,255,.4);margin-top:1px}
 
 .cv-toolbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .cv-btn{
     display:inline-flex;align-items:center;gap:7px;
     padding:9px 18px;border-radius:10px;
-    font-size:.8rem;font-weight:700;cursor:pointer;
+    font-size:.8125rem;font-weight:700;cursor:pointer;
     transition:all .25s;border:none;font-family:'Inter',system-ui,sans-serif;
     white-space:nowrap;
 }
@@ -180,14 +181,14 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
     display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
 }
 .cv-modiflimit-text{
-    color:#7f1d1d;font-size:.8rem;font-weight:700;line-height:1.4;
+    color:#7f1d1d;font-size:.8125rem;font-weight:700;line-height:1.4;
     display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;
 }
 .cv-modiflimit-text svg{flex-shrink:0;color:#dc2626;}
 .cv-modiflimit-actions{display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto;}
 .cv-modiflimit-btn{
     display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;
-    font-size:.78rem;font-weight:800;text-decoration:none;white-space:nowrap;
+    font-size:.8125rem;font-weight:800;text-decoration:none;white-space:nowrap;
     transition:.2s;font-family:'Inter',system-ui,sans-serif;border:none;
 }
 .cv-modiflimit-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;}
@@ -197,9 +198,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100v
 .cv-modiflimit-btn.upgrade:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(23,61,255,.45)}
 @media(max-width:768px){
     .cv-modiflimit-banner{padding:10px 14px;gap:10px;}
-    .cv-modiflimit-text{font-size:.74rem;flex-basis:100%;justify-content:center;text-align:center;}
+    .cv-modiflimit-text{font-size:.8125rem;flex-basis:100%;justify-content:center;text-align:center;}
     .cv-modiflimit-actions{flex-basis:100%;justify-content:center;}
-    .cv-modiflimit-btn{flex:1 1 auto;justify-content:center;font-size:.72rem;padding:8px 10px;}
+    .cv-modiflimit-btn{flex:1 1 auto;justify-content:center;font-size:.8125rem;padding:8px 10px;}
 }
 @media(max-width:380px){
     .cv-modiflimit-actions{flex-direction:column;width:100%;}
@@ -283,8 +284,8 @@ html,body{overflow-x:hidden;}
 @media(max-width:640px){
     :root{--toolbar-h:56px}
     .cv-toolbar{padding:0 10px;gap:6px}
-    .cv-btn{padding:7px 10px;font-size:.72rem;gap:4px}
-    .cv-toolbar-back span{display:block;font-size:.62rem;line-height:1}
+    .cv-btn{padding:7px 10px;font-size:.8125rem;gap:4px}
+    .cv-toolbar-back span{display:block;font-size:.75rem;line-height:1}
     .cv-toolbar-back{flex-direction:column;align-items:center;gap:1px;padding:5px 8px}
     .cv-toolbar-logo{display:none}
     /* Sur mobile : le JS scale le CV pour tenir dans la largeur */

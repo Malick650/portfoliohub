@@ -65,7 +65,7 @@ html[data-theme="dark"] .ll .ll-open { border-color: rgba(255, 255, 255, .12); }
 .ll-opt > span { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px 12px 12px 40px; position: relative; border: 1.5px solid #e3e5f0; border-radius:8px; background: #fff; transition: border-color .15s, background .15s; }
 .ll-opt > span::before { content: ""; position: absolute; left: 13px; top: 15px; width: 16px; height: 16px; border-radius:50%; border: 2px solid #c9cde3; background: #fff; }
 .ll-opt b { font-size: .9rem; font-weight: 600; line-height: 1.25; }
-.ll-opt small { font-size: .78rem; line-height: 1.35; color: #6b7280; }
+.ll-opt small { font-size: .8125rem; line-height: 1.35; color: #6b7280; }
 .ll-opt input:checked + span { border-color: #173dff; background: rgba(23, 61, 255, .07); }
 .ll-opt input:checked + span::before { border-color: #173dff; background: none; }
 .ll-opt input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
@@ -74,14 +74,14 @@ html[data-theme="dark"] .ll .ll-open { border-color: rgba(255, 255, 255, .12); }
 .ll-field > span { display: block; margin: 0 0 6px; font-size: .84rem; font-weight: 600; color: #1a1a2e; }
 .ll-field select, .ll-field input[type="search"], .ll-field input[type="text"] { display: block; width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid #e3e5f0; border-radius:10px; background: #fff; color: #1a1a2e; font: inherit; font-size: 1rem; }
 .ll-field select:focus, .ll-field input:focus { outline: none; border-color: #173dff; box-shadow: 0 0 0 3px rgba(23, 61, 255, .18); }
-.ll-hint { margin: -6px 0 12px; font-size: .78rem; color: #6b7280; }
+.ll-hint { margin: -6px 0 12px; font-size: .8125rem; color: #6b7280; }
 .ll-panel[hidden] { display: none; }
 .ll-offers { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin: 0 0 12px; padding: 2px; }
 .ll-offer { display: block; position: relative; cursor: pointer; }
 .ll-offer input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .ll-offer > span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid #e3e5f0; border-radius:10px; background: #fff; }
 .ll-offer b { font-size: .88rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.ll-offer small { font-size: .78rem; color: #6b7280; overflow-wrap: anywhere; }
+.ll-offer small { font-size: .8125rem; color: #6b7280; overflow-wrap: anywhere; }
 .ll-offer input:checked + span { border-color: #173dff; background: rgba(23, 61, 255, .07); }
 .ll-offer input:focus-visible + span { outline: 2px solid #173dff; outline-offset: 2px; }
 .ll-offers-empty { padding: 12px 4px; font-size: .86rem; color: #6b7280; }
@@ -91,7 +91,7 @@ html[data-theme="dark"] .ll .ll-open { border-color: rgba(255, 255, 255, .12); }
   .ll-dlg { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius:8px 8px 0 0; animation: cvlUp .22s ease-out; }
   .ll-src { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ll-opt > span { padding: 12px 12px 12px 42px; }
-  .ll-field select, .ll-field input { font-size: 16px; }   /* 16 px : pas de zoom automatique sur iPhone */
+  .ll-field select, .ll-field input { font-size: 1rem; }   /* 16 px : pas de zoom automatique sur iPhone */
 }
 
 /* ═══════════════ 7. FENÊTRE « APERÇU » ═══════════════ */

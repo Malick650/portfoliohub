@@ -153,11 +153,11 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     .avatar img { width:100%; height:100%; object-fit:cover; }
     .hero h1 { font-family:var(--font-display-alt); font-size:2rem; font-weight:800; color:#fff; margin-bottom:6px; position:relative; z-index:1; }
     .hero .subtitle { font-size:1rem; color:rgba(255,255,255,.8); position:relative; z-index:1; }
-    .hero .location { font-size:.8rem; color:rgba(255,255,255,.6); margin-top:8px; position:relative; z-index:1; }
+    .hero .location { font-size:.8125rem; color:rgba(255,255,255,.6); margin-top:8px; position:relative; z-index:1; }
 
     /* ── Layout ── */
     .container { max-width:800px; margin:0 auto; padding:36px 20px 60px; }
-    .section-label { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-texte, var(--primary)); display:flex; align-items:center; gap:8px; margin-bottom:14px; opacity:.8; }
+    .section-label { font-size:.8125rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-texte, var(--primary)); display:flex; align-items:center; gap:8px; margin-bottom:14px; opacity:.8; }
     .section-label::after { content:''; flex:1; height:1px; background:rgba(102,126,234,.15); }
     .section { margin-bottom:32px; }
     .card { background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); border:1px solid rgba(102,126,234,.08); }
@@ -169,11 +169,11 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:32px; }
     .stat { flex:1; min-width:100px; background:var(--card); border-radius:var(--radius); padding:16px; text-align:center; box-shadow:var(--shadow); border:1px solid rgba(102,126,234,.08); }
     .stat-val { font-family:var(--font-display-alt); font-size:1.5rem; font-weight:800; color:var(--accent-texte, var(--primary)); }
-    .stat-lbl { font-size:.68rem; color:var(--text-3); font-weight:600; margin-top:3px; }
+    .stat-lbl { font-size:.8125rem; color:var(--text-3); font-weight:600; margin-top:3px; }
 
     /* ── Tags ── */
     .tags { display:flex; flex-wrap:wrap; gap:7px; }
-    .tag { font-size:.75rem; background:rgba(102,126,234,.1); color:var(--accent-texte, var(--primary)); padding:5px 12px; border-radius:50px; font-weight:700; }
+    .tag { font-size:.8125rem; background:rgba(102,126,234,.1); color:var(--accent-texte, var(--primary)); padding:5px 12px; border-radius:50px; font-weight:700; }
 
     /* ── Photos ── */
     .photos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:12px; }
@@ -186,11 +186,11 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     .contact-item svg { width:16px; height:16px; color:var(--accent-texte, var(--primary)); flex-shrink:0; }
 
     /* ── Bouton ── */
-    .btn-link { display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; padding:8px 16px; border-radius:10px; font-size:.78rem; font-weight:700; margin-top:10px; transition:.2s; }
+    .btn-link { display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; padding:8px 16px; border-radius:10px; font-size:.8125rem; font-weight:700; margin-top:10px; transition:.2s; }
     .btn-link:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(102,126,234,.3); }
 
     /* ── Footer ── */
-    .footer { text-align:center; padding:24px 20px; font-size:.72rem; color:var(--text-3); border-top:1px solid rgba(102,126,234,.1); }
+    .footer { text-align:center; padding:24px 20px; font-size:.8125rem; color:var(--text-3); border-top:1px solid rgba(102,126,234,.1); }
 
     @media(max-width:600px) { .hero h1 { font-size:1.5rem; } .stats { gap:8px; } }
   </style>

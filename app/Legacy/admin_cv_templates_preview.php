@@ -128,6 +128,7 @@ if ($fullPath) {
 <title>Aperçu — <?= htmlspecialchars($tpl['nom']) ?></title>
 <link href="/css/polices.css?v=1" rel="stylesheet">
 <link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
+<style>html{font-size:1rem}</style><!-- document à taille fixe : ne suit pas la taille de l'écran (D-106) -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
@@ -145,31 +146,31 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100v
 .cv-name{font-family:'Inter',system-ui,sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:6px}
 .cv-title{opacity:.85;font-size:.9rem;font-weight:600}
 .cv-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
-.cv-contact{display:flex;align-items:center;gap:6px;font-size:.75rem;opacity:.8}
+.cv-contact{display:flex;align-items:center;gap:6px;font-size:.8125rem;opacity:.8}
 .cv-contact svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2;opacity:.7}
 .cv-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .cv-col{padding:28px 28px}
 .cv-col:first-child{border-right:1px solid #f0f0f0}
-.cv-section-title{font-family:'Inter',system-ui,sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7b2fff;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid rgba(123,47,255,.15)}
-.cv-profil{font-size:.8rem;color:#5a5a72;line-height:1.65;margin-bottom:24px}
+.cv-section-title{font-family:'Inter',system-ui,sans-serif;font-size:.8125rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7b2fff;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid rgba(123,47,255,.15)}
+.cv-profil{font-size:.8125rem;color:#5a5a72;line-height:1.65;margin-bottom:24px}
 .cv-exp-item{margin-bottom:16px;padding-left:14px;border-left:2px solid rgba(123,47,255,.2)}
 .cv-exp-title{font-weight:700;font-size:.85rem;color:#1e2d50}
-.cv-exp-sub{font-size:.75rem;color:#7b2fff;font-weight:600;margin:2px 0}
-.cv-exp-period{font-size:.7rem;color:#9aa5bb;margin-bottom:4px}
-.cv-exp-desc{font-size:.75rem;color:#5a5a72;line-height:1.5}
+.cv-exp-sub{font-size:.8125rem;color:#7b2fff;font-weight:600;margin:2px 0}
+.cv-exp-period{font-size:.8125rem;color:#9aa5bb;margin-bottom:4px}
+.cv-exp-desc{font-size:.8125rem;color:#5a5a72;line-height:1.5}
 .cv-skill{margin-bottom:10px}
-.cv-skill-name{font-size:.78rem;color:#1e2d50;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between}
+.cv-skill-name{font-size:.8125rem;color:#1e2d50;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between}
 .cv-skill-bar{height:5px;background:#f0f0f0;border-radius:5px;overflow:hidden}
 .cv-skill-fill{height:100%;background:linear-gradient(90deg,#7b2fff,#4361ee);border-radius:5px}
-.cv-lang-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.78rem}
+.cv-lang-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.8125rem}
 .cv-lang-name{color:#1e2d50;font-weight:600}
-.cv-lang-level{background:rgba(123,47,255,.1);color:#7b2fff;padding:2px 8px;border-radius:50px;font-size:.65rem;font-weight:700}
-.cv-tag{display:inline-block;background:rgba(123,47,255,.08);color:#7b2fff;padding:4px 10px;border-radius:50px;font-size:.7rem;margin:3px 2px;border:1px solid rgba(123,47,255,.15);font-weight:600}
-.cv-footer{padding:16px 28px;background:#fafafa;border-top:1px solid #f0f0f0;text-align:center;font-size:.72rem;color:#9aa5bb}
+.cv-lang-level{background:rgba(123,47,255,.1);color:#7b2fff;padding:2px 8px;border-radius:50px;font-size:.75rem;font-weight:700}
+.cv-tag{display:inline-block;background:rgba(123,47,255,.08);color:#7b2fff;padding:4px 10px;border-radius:50px;font-size:.8125rem;margin:3px 2px;border:1px solid rgba(123,47,255,.15);font-weight:600}
+.cv-footer{padding:16px 28px;background:#fafafa;border-top:1px solid #f0f0f0;text-align:center;font-size:.8125rem;color:#9aa5bb}
 .cv-formation-item{margin-bottom:14px}
 .cv-form-title{font-weight:700;font-size:.82rem;color:#1e2d50}
-.cv-form-school{font-size:.75rem;color:#7b2fff;font-weight:600}
-.cv-form-year{font-size:.7rem;color:#9aa5bb}
+.cv-form-school{font-size:.8125rem;color:#7b2fff;font-weight:600}
+.cv-form-year{font-size:.8125rem;color:#9aa5bb}
 @media(max-width:600px){.cv-body{grid-template-columns:1fr}.cv-col:first-child{border-right:none;border-bottom:1px solid #f0f0f0}.cv-header{padding:28px 20px 20px}.cv-col{padding:20px}}
 </style>
 </head>

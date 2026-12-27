@@ -109,11 +109,11 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 }
 .topbar-left{display:flex;align-items:center;gap:14px}
 .topbar-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:var(--text);line-height:1}
-.topbar-breadcrumb{font-size:.72rem;color:var(--text-3);margin-top:3px}
+.topbar-breadcrumb{font-size:.8125rem;color:var(--text-3);margin-top:3px}
 .topbar-right{display:flex;align-items:center;gap:8px}
 .topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);text-decoration:none;cursor:pointer;position:relative}
 .topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent-texte, var(--accent))}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.8125rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 
 
@@ -138,12 +138,12 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .notif-tab svg{width:14px;height:14px;stroke:currentColor;fill:none;flex-shrink:0}
 .notif-tab:hover{background:var(--grad-soft);color:var(--accent-texte, var(--accent))}
 .notif-tab.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.notif-tab .tab-count{font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:50px;background:rgba(255,255,255,.2)}
+.notif-tab .tab-count{font-size:.8125rem;font-weight:600;padding:2px 7px;border-radius:50px;background:rgba(255,255,255,.2)}
 .notif-tab:not(.active) .tab-count{background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent))}
 .notif-tab-panel{display:none}
 .notif-tab-panel.active{display:block}
 .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.btn-clear-history{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#ef4444;font-size:.75rem;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.btn-clear-history{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#ef4444;font-size:.8125rem;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap}
 .btn-clear-history:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);transform:none}
 .btn-clear-history svg{width:13px;height:13px;stroke:currentColor;fill:none;flex-shrink:0}
 .modal-clear{display:none;position:fixed;inset:0;z-index:500;background:rgba(18,17,42,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center}
@@ -172,21 +172,21 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .notif-avatar img{width:100%;height:100%;object-fit:cover}
 .notif-avatar.like-av{background:var(--grad-pink)}
 .notif-avatar.visit-av{background:var(--grad)}
-.notif-icon-badge{position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.6rem}
+.notif-icon-badge{position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.8125rem}
 .notif-icon-badge.like{background:#ec4899}
 .notif-icon-badge.visit{background:var(--accent)}
 .notif-body{flex:1;min-width:0}
 .notif-body h4{font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:3px;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.pf-name-tag{font-size:.74rem;font-weight:600;color:var(--accent-texte, var(--accent));background:rgba(23,61,255,.08);padding:2px 8px;border-radius:8px;border:1px solid rgba(23,61,255,.15);white-space:nowrap}
-.notif-body p{font-size:.72rem;color:var(--text-3);line-height:1.5}
-.notif-link{color:var(--accent-texte, var(--accent));font-size:.72rem;font-weight:600;text-decoration:underline;margin-top:4px;display:inline-block}
+.pf-name-tag{font-size:.8125rem;font-weight:600;color:var(--accent-texte, var(--accent));background:rgba(23,61,255,.08);padding:2px 8px;border-radius:8px;border:1px solid rgba(23,61,255,.15);white-space:nowrap}
+.notif-body p{font-size:.8125rem;color:var(--text-3);line-height:1.5}
+.notif-link{color:var(--accent-texte, var(--accent));font-size:.8125rem;font-weight:600;text-decoration:underline;margin-top:4px;display:inline-block}
 .notif-link:hover{color:var(--accent-2)}
-.notif-time{font-size:.65rem;color:var(--text-3);white-space:nowrap;background:var(--bg);padding:3px 9px;border-radius:8px;border:1px solid var(--border-card);flex-shrink:0}
-.notif-pf-thumb{width:40px;height:40px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff}
+.notif-time{font-size:.8125rem;color:var(--text-3);white-space:nowrap;background:var(--bg);padding:3px 9px;border-radius:8px;border:1px solid var(--border-card);flex-shrink:0}
+.notif-pf-thumb{width:40px;height:40px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.8125rem;font-weight:600;color:#fff}
 .notif-pf-thumb img{width:100%;height:100%;object-fit:cover}
 
 .visit-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;margin-bottom:4px}
-.vchip{display:inline-flex;align-items:center;gap:3px;font-size:.62rem;border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.vchip{display:inline-flex;align-items:center;gap:3px;font-size:.8125rem;border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
 .vchip-loc{background:rgba(23,61,255,.10);color:var(--accent-texte, var(--accent))}
 .vchip-device{background:rgba(23,61,255,.07);color:var(--accent-2)}
 .vchip-browser{background:rgba(16,185,129,.08);color:#059669}
@@ -194,9 +194,9 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .vchip-src{background:rgba(23,61,255,.08);color:var(--accent-texte, #173dff)}
 .vchip-isp{background:rgba(156,163,175,.10);color:var(--text-2)}
 .vchip svg{flex-shrink:0}
-.device-chip{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent));border-radius:8px;padding:2px 7px;font-weight:600}
+.device-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent));border-radius:8px;padding:2px 7px;font-weight:600}
 .device-chip svg{width:9px;height:9px}
-.country-chip{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;background:rgba(23,61,255,.08);color:var(--accent-texte, var(--accent));border-radius:8px;padding:2px 7px;font-weight:600}
+.country-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;background:rgba(23,61,255,.08);color:var(--accent-texte, var(--accent));border-radius:8px;padding:2px 7px;font-weight:600}
 
 .notif-empty{text-align:center;padding:48px 24px;background:var(--bg-card);border:2px dashed rgba(23,61,255,.15);border-radius:var(--radius-lg)}
 .notif-empty-icon{width:70px;height:70px;border-radius:20px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
@@ -217,7 +217,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:8px}
 .modal-sub{font-size:.88rem;color:var(--text-3);line-height:1.65;margin-bottom:24px}
 .modal-actions{display:flex;gap:10px}
-.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.8rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;font-family:var(--font-body)}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.8125rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;font-family:var(--font-body)}
 .btn-sm.outline{background:var(--bg-card);border:1.5px solid var(--border-card);color:var(--text-2)}
 .btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--accent-texte, var(--accent))}
 .btn-sm.danger{background:#dc2626;color:#fff}
@@ -251,7 +251,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
     /* On garde 3 colonnes mais on adapte */
     .notif-summary{grid-template-columns:repeat(3,1fr);gap:8px}
     .notif-tabs{width:100%}
-    .notif-tab{flex:1;justify-content:center;padding:9px 10px;font-size:.78rem}
+    .notif-tab{flex:1;justify-content:center;padding:9px 10px;font-size:.8125rem}
     .notif-item{padding:12px 14px;gap:10px}
     .notif-pf-thumb{display:none}
     .notif-time{display:none}
@@ -262,7 +262,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 @media(max-width:380px){
     .notif-summary{gap:6px}
 }/* ── Page sobre (21/12/2026, D-055) : une seule couleur d'accent, icônes neutres, pas de dégradés ── */
-.nt-retention{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;color:var(--text-2,#6b7280);font-size:.8rem;line-height:1.45}
+.nt-retention{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;color:var(--text-2,#6b7280);font-size:.8125rem;line-height:1.45}
 .nt-retention strong{color:var(--text);font-weight:600}
 .notif-tab.active{background:#173dff!important;box-shadow:none}
 .notif-tab:not(.active) .tab-count{background:rgba(127,127,127,.12);color:var(--text-2,#6b7280)}
@@ -278,15 +278,15 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .notif-empty-icon{background:rgba(127,127,127,.1)!important;border-radius:14px}
 .notif-empty-icon svg{stroke:var(--text-2,#6b7280)!important;opacity:1}
 /* ── Lisibilité : textes plus épais et un peu plus grands ── */
-html body .notif-body h4{font-size:15px;font-weight:600;line-height:1.4}
-html body .notif-body p{font-size:13.5px;font-weight:500;color:var(--text-2,#4a5568)}
-html body .pf-name-tag{font-size:12.5px;font-weight:600}
-html body .notif-link{font-size:13px;font-weight:600}
-html body .notif-time{font-size:12px!important;font-weight:600!important;color:var(--text-2,#4a5568)}
-html body :is(.vchip,.device-chip,.country-chip){font-size:12px;font-weight:600}
-html body .nt-retention{font-size:13.5px;font-weight:500}
-html body :is(.notif-tab,.btn-clear-history){font-size:14px;font-weight:600}
-html body .notif-tab-panel .panel-header span{font-size:13.5px!important;color:var(--text-2,#4a5568)!important}
+html body .notif-body h4{font-size:.9375rem;font-weight:600;line-height:1.4}
+html body .notif-body p{font-size:.8438rem;font-weight:500;color:var(--text-2,#4a5568)}
+html body .pf-name-tag{font-size:.8125rem;font-weight:600}
+html body .notif-link{font-size:.8125rem;font-weight:600}
+html body .notif-time{font-size:.8125rem!important;font-weight:600!important;color:var(--text-2,#4a5568)}
+html body :is(.vchip,.device-chip,.country-chip){font-size:.8125rem;font-weight:600}
+html body .nt-retention{font-size:.8438rem;font-weight:500}
+html body :is(.notif-tab,.btn-clear-history){font-size:.875rem;font-weight:600}
+html body .notif-tab-panel .panel-header span{font-size:.8438rem!important;color:var(--text-2,#4a5568)!important}
 html body .content{font-weight:500}
 </style>
 <style>
@@ -465,7 +465,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         ?>
                         <div class="notif-avatar visit-av" style="background:#4facfe;display:flex;align-items:center;justify-content:center;position:relative;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <span class="notif-icon-badge visit" style="font-size:.7rem;line-height:1"><?= $devIcoV ?></span>
+                            <span class="notif-icon-badge visit" style="font-size:.8125rem;line-height:1"><?= $devIcoV ?></span>
                         </div>
                         <div class="notif-body">
                             <h4>Nouvelle visite sur <span class="pf-name-tag"><?= htmlspecialchars($pfNameV) ?></span></h4>
@@ -490,7 +490,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         ?>
                         <div class="notif-avatar" style="background:#173dff;display:flex;align-items:center;justify-content:center;position:relative;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span class="notif-icon-badge visit" style="font-size:.7rem;line-height:1"><?= $devIcoCV ?></span>
+                            <span class="notif-icon-badge visit" style="font-size:.8125rem;line-height:1"><?= $devIcoCV ?></span>
                         </div>
                         <div class="notif-body">
                             <h4>Nouvelle visite sur le CV <span class="pf-name-tag"><?= htmlspecialchars($cvNameNotif) ?></span></h4>
@@ -507,7 +507,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             <?php else: ?>
                                 <?= htmlspecialchars($fromIni) ?>
                             <?php endif; ?>
-                            <span class="notif-icon-badge like" style="display:flex;align-items:center;justify-content:center;font-size:.5rem">
+                            <span class="notif-icon-badge like" style="display:flex;align-items:center;justify-content:center;font-size:.8125rem">
                                 <svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1" style="width:9px;height:9px"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
                             </span>
                         </div>

@@ -153,7 +153,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             margin-bottom: 32px;
         }
         .panel-tagline p {
-            font-size: .78rem; font-weight: 600;
+            font-size: .8125rem; font-weight: 600;
             letter-spacing:0; text-transform:none;
             color: #fff; margin-bottom: 12px;
         }
@@ -171,7 +171,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             padding: 14px 10px; text-align: center;
         }
         .p-stat-value { font-family: var(--font-display); font-size: 1.5rem; color: #fff; margin-bottom: 4px; }
-        .p-stat-label { font-size: .68rem; color: rgba(255, 255, 255, .35); }
+        .p-stat-label { font-size: .8125rem; color: rgba(255, 255, 255, .35); }
 
         /* ============================================================
            RIGHT PANEL
@@ -184,7 +184,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-container { width: 100%; max-width: 440px; }
 
         .form-header { margin-bottom: 28px; }
-        .form-eyebrow { font-size: .73rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
+        .form-eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
         .form-title { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
         .form-title em { color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); }
@@ -200,8 +200,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .form-group { margin-bottom: 0; }
         .form-group.full { grid-column: 1 / -1; }
-        .form-label { display: block; font-size: .8rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-        .form-label span { font-weight: 400; color: var(--text-light); font-size: .73rem; }
+        .form-label { display: block; font-size: .8125rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .form-label span { font-weight: 400; color: var(--text-light); font-size: .8125rem; }
 
         /* Inputs */
         .input-wrap { position: relative; }
@@ -225,7 +225,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .input-prefix-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
         .input-prefix {
-            padding: 11px 10px 11px 36px; font-size: .75rem; color: var(--text-light);
+            padding: 11px 10px 11px 36px; font-size: .8125rem; color: var(--text-light);
             background: var(--bg); border-right: 1.5px solid var(--border);
             white-space: nowrap; position: relative; flex-shrink: 0;
         }
@@ -240,7 +240,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .pw-bar-seg.weak   { background: #EF4444; }
         .pw-bar-seg.medium { background: #F59E0B; }
         .pw-bar-seg.strong { background: var(--success); }
-        .pw-strength-label { font-size: .7rem; color: var(--text-light); }
+        .pw-strength-label { font-size: .8125rem; color: var(--text-light); }
 
         .pw-toggle {
             position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
@@ -253,7 +253,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Terms */
         .terms-wrap { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 18px; }
         .terms-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; cursor: pointer; }
-        .terms-label { font-size: .8rem; color: var(--text-muted); line-height: 1.5; }
+        .terms-label { font-size: .8125rem; color: var(--text-muted); line-height: 1.5; }
         .terms-label a { color: var(--accent); font-weight: 500; }
         .terms-label a:hover { text-decoration: underline; }
 
@@ -276,7 +276,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Divider */
         .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
         .divider-line { flex: 1; height: 1px; background: var(--border); }
-        .divider-text { font-size: .73rem; color: var(--text-light); white-space: nowrap; }
+        .divider-text { font-size: .8125rem; color: var(--text-light); white-space: nowrap; }
 
         /* Social logins */
         .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -390,7 +390,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @media (max-width: 768px) {
             /* iOS zoome automatiquement la page si un champ de formulaire a une police
                de moins de 16px au focus, ce qui casse la mise en page — on l'empêche ici */
-            .form-input { font-size: 16px; }
+            .form-input { font-size: 1rem; }
         }
 
         /* ============================================================
@@ -402,7 +402,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             .panel-right { padding: 24px 16px 40px; }
             .form-title { font-size: 1.5rem; }
-            .input-prefix { font-size: .7rem; padding: 11px 8px 11px 30px; }
+            .input-prefix { font-size: .8125rem; padding: 11px 8px 11px 30px; }
             .social-logins { grid-template-columns: 1fr; }
 
             .mobile-dark-panel { padding: 22px 18px; border-radius: 16px; }
@@ -469,13 +469,13 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <?php if ($selectedPlan): ?>
             <div style="margin-bottom:20px;padding:14px 16px;background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
-                    <div style="font-size:.68rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Plan sélectionné</div>
+                    <div style="font-size:.8125rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Plan sélectionné</div>
                     <div style="font-size:.95rem;font-weight:600;color:var(--text)"><?= htmlspecialchars($selectedPlan['nom']) ?></div>
                 </div>
                 <div style="text-align:right">
                     <?php if ($selectedPlanIsPaid): ?>
                         <div style="font-size:1.05rem;font-weight:600;color:var(--accent)"><?= number_format((float)$selectedPlan['prix'], 0, ',', ' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($selectedPlan['devise'])) ?></div>
-                        <div style="font-size:.72rem;color:var(--text-muted)">Paiement après vérification de l'email</div>
+                        <div style="font-size:.8125rem;color:var(--text-muted)">Paiement après vérification de l'email</div>
                     <?php else: ?>
                         <div style="font-size:1.05rem;font-weight:600;color:var(--success)">Gratuit</div>
                     <?php endif; ?>
@@ -590,9 +590,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <p class="login-link">Déjà un compte ? <a href="<?= BASE_PATH ?>/login">Se connecter →</a></p>
 
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir avant de créer un compte</div>
+              <div style="font-size:.8125rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir avant de créer un compte</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les membres avant de créer le vôtre.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>
