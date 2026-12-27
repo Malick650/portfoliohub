@@ -74,7 +74,7 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
     <div class="mq-rang">
     <div class="mq-ecran">
         <div class="mq-barre" aria-hidden="true">● ● ●</div>
-        <div class="dm-ecran" data-w="1440" data-h="800">
+        <div class="dm-ecran" data-w="1440" data-h="800"<?= \App\Services\Accueil\Ecrans::film($__id) ?>>
             <iframe src="<?= BASE_PATH ?>/accueil/demo/<?= $__id ?>" title="Démonstration : <?= htmlspecialchars($__repere) ?>" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
         </div>
     </div>

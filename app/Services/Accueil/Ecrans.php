@@ -67,6 +67,16 @@ final class Ecrans
         };
     }
 
+    /** Film de l'écran pour téléphone (D-117) : attributs du cadre. Vide tant que le film n'existe pas : l'écran vivant reste montré. */
+    public static function film(string $ecran): string
+    {
+        $f = "img/demos/$ecran";
+        if (! is_file(public_path("$f.mp4")) || ! is_file(public_path("$f.webp"))) { return ''; }
+        $u = static fn (string $x): string => BASE_PATH . "/$f.$x?v=" . (int) @filemtime(public_path("$f.$x"));
+
+        return ' data-film="' . $u('mp4') . '" data-affiche="' . $u('webp') . '"';
+    }
+
     /** Balisage relevé du vrai écran. */
     public static function balisage(string $ecran): string
     {

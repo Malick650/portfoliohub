@@ -4,7 +4,8 @@
    Ici, seulement la taille :
      - sur ordinateur, l'écran est rendu à sa taille d'origine (data-w × data-h, ex. 1440 × 860) puis réduit à la largeur de la section :
        la mise en page est celle que voit l'utilisateur de l'outil ;
-     - sur téléphone, l'iframe prend la largeur réelle de l'écran : l'outil s'affiche dans sa vraie mise en page de téléphone.
+     - sur téléphone, un film du même écran (data-film, enregistré par tools/dev/filmer-demos.mjs) : jouer l'outil entier figeait la page
+       jusqu'à 2 secondes pendant le défilement (D-117). Sans film, l'iframe prend la largeur réelle de l'écran.
    Passer d'un mode à l'autre recharge l'écran (sa démonstration s'adapte au mode au démarrage).
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -13,8 +14,36 @@
   var TELEPHONE = 760;      // en dessous : vraie mise en page de téléphone
   var HAUT_TEL = 680;
 
+  /* Téléphone : le film, chargé à l'approche, joué seulement à l'écran. Économie de données ou animations réduites : l'image seule. */
+  var voit = null;
+  function film(boite, tel) {
+    var v = boite.querySelector('video'), f = boite.querySelector('iframe'), src = boite.getAttribute('data-film');
+    if (!src) { return false; }
+    if (!tel) { if (v) { if (voit) { voit.unobserve(v); } v.pause(); v.remove(); f.hidden = false; } return false; }
+    if (f.getAttribute('src')) { f.setAttribute('data-src', f.getAttribute('src')); f.removeAttribute('src'); }
+    f.hidden = true;
+    if (!v) {
+      v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'none'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.poster = boite.getAttribute('data-affiche') || ''; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true;
+      boite.appendChild(v);
+      var c = navigator.connection, calme = (c && c.saveData) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (!calme && window.IntersectionObserver) {
+        voit = voit || new IntersectionObserver(function (l) {
+          l.forEach(function (x) {
+            var w = x.target; if (!x.isIntersecting) { w.pause(); return; }
+            if (!w.getAttribute('src')) { w.src = w.parentNode.getAttribute('data-film'); }
+            var p = w.play(); if (p && p.catch) { p.catch(function () { /* lecture refusée (batterie faible) : l'image reste */ }); }
+          });
+        }, { threshold: 0.15 });
+        voit.observe(v);
+      }
+    }
+    return true;
+  }
+
   function ajuster(boite) {
     var f = boite.querySelector('iframe'); if (!f) { return; }
+    if (film(boite, window.innerWidth < TELEPHONE)) { boite.style.height = ''; boite.setAttribute('data-mode', 'film'); return; }
     var W = +boite.getAttribute('data-w') || 1440, H = +boite.getAttribute('data-h') || 860, l = boite.clientWidth;
     var tel = window.innerWidth < TELEPHONE, mode = tel ? 'tel' : 'ordi';
     if (tel) {
@@ -75,7 +104,7 @@
         if (x.isIntersecting && f.hasAttribute('data-src') && k < 0) { attente.push(f); essayer(); } else if (!x.isIntersecting && k >= 0) { attente.splice(k, 1); }
       });
     }, { rootMargin: '25% 0px' });
-    boites.forEach(function (b) { var f = b.querySelector('iframe'); if (f && f.getAttribute('src')) { f.setAttribute('data-src', f.getAttribute('src')); f.removeAttribute('src'); pres.observe(b); } });
+    boites.forEach(function (b) { var f = b.querySelector('iframe'); if (!b.hasAttribute('data-film') && f && f.getAttribute('src')) { f.setAttribute('data-src', f.getAttribute('src')); f.removeAttribute('src'); pres.observe(b); } });
     window.addEventListener('scroll', function () { if (attente.length) { essayer(); } }, { passive: true });
   }
 

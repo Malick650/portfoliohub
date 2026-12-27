@@ -20,7 +20,7 @@ $v = static fn (string $f) => $b . $f . '?v=' . (int) @filemtime(public_path(ltr
 <section class="mo-s mo-<?= $s['cle'] ?>" id="<?= $s['cle'] ?>" aria-labelledby="mo-<?= $s['cle'] ?>">
     <div class="mo-pres">
         <h2 id="mo-<?= $s['cle'] ?>"><?= $h($s['titre']) ?></h2>
-        <div class="mo-video"><div class="dm-ecran" data-w="1440" data-h="800">
+        <div class="mo-video"><div class="dm-ecran" data-w="1440" data-h="800"<?= \App\Services\Accueil\Ecrans::film($s['cle']) ?>>
             <iframe src="<?= $b ?>/accueil/demo/<?= $s['cle'] ?>" title="Démonstration : <?= $h($s['titre']) ?>" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
         </div></div>
         <p class="mo-act"><a class="gd-b" href="<?= $b . $s['action'][1] ?>"><?= $h($s['action'][0]) ?></a><a class="gd-b gd-b2" href="<?= $b . $s['guide'][1] ?>"><?= $h($s['guide'][0]) ?></a></p>

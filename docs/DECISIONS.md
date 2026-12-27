@@ -131,6 +131,7 @@
 | D-114 | Signature du site en bas de chaque e-mail | Interface | Active |
 | D-115 | Modèle Mack : un film noir et rouge, un phénix qui grandit | Interface | Active |
 | D-116 | Référencement mondial, pages par service et par pays, défilement léger sur téléphone | Interface | Active |
+| D-117 | Démonstrations : un film sur téléphone, l'outil vivant sur ordinateur | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1008,3 +1009,9 @@
 - **Règles** : rien de faux ni d'inventé (complète D-097) ; ce qui se paie ou n'existe pas est dit ; un texte propre à chaque pays ; un pays sous `PaysEmploi::MINIMUM` offres n'est ni dans le plan du site ni proposé aux moteurs ; un portfolio presque vide n'est pas dans le plan du site.
 - **Extérieur** : IndexNow (Bing, Copilot) ne reçoit que des adresses déjà publiques, une fois par jour, seulement depuis le site en ligne, vers une adresse fixe. Aucun script extérieur n'est ajouté aux pages.
 - **Téléphone** : les cartes liées au défilement sont jouées par le navigateur (`ViewTimeline`, repli par script) ; jamais de vrai site chargé dans une carte ; écrans de démonstration chargés quand la page est immobile ; bascule de 6 degrés au plus ; titres mot par mot, joués une fois.
+
+### D-117 — Démonstrations : un film sur téléphone, l'outil vivant sur ordinateur
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« ça bug quand je scrolle », accueil et page Modèles, téléphone ; garder les animations).
+- **Constat** : sur un téléphone simulé (processeur ralenti 4 fois), chaque démonstration de D-058 est un éditeur entier avec d'autres pages dedans : la page se figeait de 1,5 à 2,5 s pendant le défilement.
+- **Règle** : sous 760 px, la démonstration est un film du même écran (`public/img/demos/`), muet, en boucle, chargé et joué seulement à l'écran ; l'image seule avec « économie de données » ou « réduire les animations ». Ordinateur : rien ne change.
+- **À respecter** : quand un écran de l'outil change d'apparence, refaire son film : `REFAIRE=1 node tools/dev/filmer-demos.mjs <écran>`. Sans film, l'écran vivant revient tout seul.
