@@ -19,6 +19,18 @@
 ```
 
 ---
+## 27/12/2026 — Photo Google aussi pour les comptes déjà inscrits
+
+- **Demande** : récupérer la photo du compte Google ; recréer l'application Google au nom de JobEspace.
+- **Changements** : la photo était déjà reprise à la création d'un compte. Une personne déjà inscrite qui accepte de relier son compte Google la reçoit maintenant aussi, seulement si elle n'a pas de photo. Une photo choisie n'est jamais remplacée ; une photo retirée n'est jamais remise à la connexion.
+- **Application Google (hors code)** : projet « JobEspace » créé, ouvert à tous ; domaine `jobespace.com` prouvé par une ligne TXT (à ne pas supprimer) ; nom et logo validés par Google.
+- **Fichiers** : `app/Http/Controllers/Auth/OAuthController.php`, `tests/cv-studio/oauth.php`.
+- **Décisions** : D-070 précisée.
+- **Tests lancés** : `php tests/cv-studio/run.php Google` : 46 réussis, 0 échoué (réponses de Google simulées).
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : nouvelle clé à enregistrer sur le serveur, puis vraie connexion Google à essayer ; amélioration pas encore déposée en production.
+
+---
 ## 27/12/2026 — Mise en ligne de la version v1.23.0
 
 - **Demande** : mettre en ligne toutes les corrections, à côté de l'ancien site, puis basculer.

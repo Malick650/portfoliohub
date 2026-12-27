@@ -199,7 +199,11 @@ class OAuthController extends Controller
 
                 return redirect()->route('login')->withErrors(['email' => 'Rattachement impossible : connectez-vous avec votre mot de passe.']);
             }
-            $user->forceFill([$col => $p['id']])->save();
+            $ajout = [$col => $p['id']];
+            if (trim((string) $user->avatar_url) === '' && $p['photo']) {   // photo montrée sur la page « Confirmer » ; jamais à la place d'une photo choisie
+                $ajout['avatar_url'] = $p['photo'];
+            }
+            $user->forceFill($ajout)->save();
             $request->session()->forget('oauth_attente');
 
             return $this->connecter($request, $user, 0, 'Votre compte ' . ucfirst($p['provider']) . ' est maintenant relié : vous pourrez vous connecter en un clic.');
