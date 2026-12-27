@@ -20,9 +20,9 @@ final class Outils
         };
     }
 
-    public static function nombre(float|int $n): string
+    public static function nombre(float|int $n, int $decimales = 0): string
     {
-        return number_format((float) $n, 0, ',', "\u{202F}");
+        return number_format((float) $n, $decimales, ',', "\u{202F}");
     }
 
     /** Évolution en pourcentage par rapport à la période d'avant ; null quand il n'y a rien à comparer. */

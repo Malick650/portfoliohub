@@ -148,7 +148,7 @@ final class PlanDroits
         }
         if (isset(self::DROITS_COMPTES[$droit]) && self::reste($user, $droit) === 0) {
             $quoi = self::NOMS[$droit];
-            $prix = $droit === 'traduction' && $d['prix_traduction'] > 0 ? ' Une traduction en plus coûte ' . number_format($d['prix_traduction'], 0, ',', ' ') . ' ' . $d['devise'] . '.' : '';
+            $prix = $droit === 'traduction' && $d['prix_traduction'] > 0 ? ' Une traduction en plus coûte ' . \App\Support\Paiement\Devises::montant($d['prix_traduction'], $d['devise']) . '.' : '';
 
             return $d[self::DROITS_COMPTES[$droit]] === 0
                 ? $non('Votre abonnement ne comprend pas les ' . $quoi . '.' . $prix . ($d['plan'] !== '' ? ' Passez à un plan supérieur pour en profiter.' : ''))

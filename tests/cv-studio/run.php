@@ -53,6 +53,7 @@ function group(string $name, callable $fn): void
     if ($only !== '' && stripos($name, $only) === false) {
         return;
     }
+    set_time_limit(0);   // une limite posée par le code testé (240 s) ne coupe plus la suite
     $GLOBALS['__t']['group'] = $name;
     echo "\n» $name\n";
     try {
@@ -2520,6 +2521,7 @@ require __DIR__ . '/conseil_d098.php';
 require __DIR__ . '/services_d099.php';
 require __DIR__ . '/robot_d100.php';
 require __DIR__ . '/soldes_d101.php';
+require __DIR__ . '/devises_d103.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

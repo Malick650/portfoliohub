@@ -374,7 +374,7 @@
                         <div class="recap-nom">Formule <?= htmlspecialchars($recapNom) ?></div>
                     </div>
                     <div class="recap-prix">
-                        <span class="recap-montant"><?= number_format($planPrix, 0, ',', ' ') ?> <?= htmlspecialchars($plan['devise'] ?? 'FCFA') ?></span>
+                        <span class="recap-montant"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($planPrix, $plan['devise'] ?? '')) ?></span>
                         <span class="recap-duree"><?= $recapDuree ?></span>
                     </div>
                 </div>
@@ -387,7 +387,7 @@
                 <?php endif; ?>
                 <div class="recap-total">
                     <span>Total à payer</span>
-                    <strong><?= number_format($planPrix, 0, ',', ' ') ?> <?= htmlspecialchars($plan['devise'] ?? 'FCFA') ?></strong>
+                    <strong><?= number_format($planPrix, 0, ',', ' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($plan['devise'] ?? '')) ?></strong>
                 </div>
             </div>
 

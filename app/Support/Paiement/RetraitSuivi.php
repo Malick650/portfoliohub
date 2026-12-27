@@ -28,10 +28,16 @@ final class RetraitSuivi
 
         $r = (new MonerooRetraits($cle))->verifier((string) $retrait['moneroo_payout_id']);
         if (! $r['ok']) {
-            return self::noter($id, ['success' => false, 'statut' => (string) $retrait['statut'], 'message' => 'Vérification impossible : ' . $r['erreur'], 'technique' => $r['erreur']]);
+            return self::noter($id, ['success' => false, 'statut' => (string) $retrait['statut'], 'message' => 'Vérification impossible. ' . (ErreursPasserelle::expliquer((string) $r['erreur'])['cause'] ?? 'Réessayez dans un instant.'), 'technique' => $r['erreur']]);
         }
 
         $brut = (string) $r['statut'];
+        // D-103 : le retrait lu chez Moneroo doit être le nôtre. Sinon (numéro échangé dans la base, erreur chez Moneroo) rien n'est validé ni libéré.
+        if ($ecart = self::ecart($retrait, $r['data'])) {
+            \App\Services\JournalSecurite::noter('retrait_different', 3, 'retrait n° ' . $id . ' : ' . $ecart);
+
+            return self::noter($id, ['success' => false, 'statut' => (string) $retrait['statut'], 'message' => 'Le retrait lu chez Moneroo ne correspond pas à celui du site (' . $ecart . '). Il reste réservé : comparez avec votre tableau de bord Moneroo.', 'technique' => 'Écart : ' . $ecart]);
+        }
         // Horloge de la base (comme created_at), pour que « demandé » et « traité » soient dans le même fuseau.
         $maintenant = DB::raw('CURRENT_TIMESTAMP');
         $maj = ['metadata' => json_encode($r['data']), 'updated_at' => $maintenant];
@@ -46,6 +52,7 @@ final class RetraitSuivi
             return ['success' => true, 'statut' => 'success', 'moneroo' => $brut];
         }
         if (in_array($brut, ['failed', 'cancelled', 'canceled', 'rejected', 'expired'], true)) {
+            // Motif exact de l'opérateur, jamais remplacé ; l'explication simple (ErreursPasserelle) est écrite à côté dans l'administration.
             $motif = MonerooRetraits::motif($r['data']) ?? ('Retrait ' . $brut . ' chez Moneroo (aucun motif communiqué).');
             $q->update($maj + ['statut' => 'failed', 'motif_echec' => $motif, 'processed_at' => $maintenant]);
 
@@ -65,17 +72,41 @@ final class RetraitSuivi
         if (! Schema::hasTable('retraits')) {
             return null;
         }
-        foreach (DB::table('retraits')->where('statut', 'pending')->whereNull('moneroo_payout_id')->distinct()->pluck('mode') as $mode) {
+        // En attente sans numéro, ou déclaré « pas parti » à la main (D-103) : si Moneroo le connaît, c'est Moneroo qui a raison.
+        $ouverts = fn () => DB::table('retraits')->whereNull('moneroo_payout_id')->where(fn ($q) => $q->where('statut', 'pending')->orWhere(fn ($x) => $x->where('statut', 'failed')->where('motif_echec', 'like', 'Pas parti%')));
+        foreach ($ouverts()->distinct()->pluck('mode') as $mode) {
             $cle = self::cle((string) $mode);
             $r = $cle ? (new MonerooRetraits($cle))->verifier($payoutId) : ['ok' => false];
             $ref = $r['ok'] ? ($r['data']['metadata']['reference'] ?? null) : null;
             if (is_string($ref) && $ref !== '') {
-                $q = DB::table('retraits')->where(['reference' => $ref, 'mode' => $mode, 'statut' => 'pending'])->whereNull('moneroo_payout_id');
+                $q = $ouverts()->where(['reference' => $ref, 'mode' => $mode]);
                 $ligne = (clone $q)->first();
-                if ($ligne && (int) round((float) $ligne->montant) === (int) round((float) ($r['data']['amount'] ?? -1)) && $q->update(['moneroo_payout_id' => $payoutId, 'motif_echec' => null])) {
+                if ($ligne && isset($r['data']['amount']) && self::ecart((array) $ligne, $r['data']) === null && $q->update(['moneroo_payout_id' => $payoutId, 'motif_echec' => null, 'statut' => 'pending'])) {
+                    if ($ligne->statut === 'failed') {
+                        \App\Services\JournalSecurite::noter('retrait_rouvert', 3, 'retrait ' . $ref);
+                    }
                     return DB::table('retraits')->find($ligne->id);
                 }
             }
+        }
+
+        return null;
+    }
+
+    /** Montant, monnaie ou référence différents de notre ligne ; null si tout correspond (une information absente n'est pas un écart). */
+    private static function ecart(array $retrait, array $d): ?string
+    {
+        $m = \App\Services\Payment\MonerooPaiement::nombre($d['amount'] ?? null);
+        if ($m !== null && isset($retrait['montant']) && abs($m - (float) $retrait['montant']) > 0.01) {
+            return 'montant ' . $m . ' au lieu de ' . (float) $retrait['montant'];
+        }
+        $c = \App\Services\Payment\MonerooPaiement::codeDevise($d['currency'] ?? null);
+        if ($c !== null && ! empty($retrait['devise']) && $c !== Devises::code($retrait['devise'])) {
+            return 'monnaie ' . $c . ' au lieu de ' . Devises::code($retrait['devise']);
+        }
+        $ref = $d['metadata']['reference'] ?? null;
+        if (is_string($ref) && str_starts_with($ref, 'RET-') && str_starts_with((string) ($retrait['reference'] ?? ''), 'RET-') && $ref !== $retrait['reference']) {
+            return 'référence ' . mb_substr($ref, 0, 40);
         }
 
         return null;

@@ -117,6 +117,7 @@
 | D-100 | Case « Je ne suis pas un robot » (Cloudflare) | Sécurité | Active |
 | D-101 | Vrais soldes lus chez chaque passerelle | Administration › Retrait | Active |
 | D-102 | Accueil sur téléphone : cartes sous les boutons, glissées au doigt | Accueil | Active |
+| D-103 | Argent : valeur réelle en francs CFA, devise choisie par l'administrateur, erreurs expliquées | Paiements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -865,3 +866,14 @@
 - **Ordre** : titre, deux boutons, puis les cartes aussitôt, comme sur ordinateur. La scène reste centrée une fois fixée ; seul le vide du haut est repris.
 - **Gestes** : le défilement vers le bas fait toujours passer les cartes ; un glissement du doigt de gauche à droite ou de droite à gauche passe aussi d'une carte à l'autre. Un geste vertical n'est jamais retenu.
 - **Accord des deux gestes** : pendant la scène fixée, la page se cale sur la carte choisie, pour que le défilement reprenne d'ici.
+
+### D-103 — Argent : valeur réelle en francs CFA, devise choisie par l'administrateur, erreurs expliquées
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demandes du propriétaire. Complète D-060, D-096 et D-101.
+- **Valeur réelle** (`Devises`) : chaque paiement est converti seul en francs CFA (XOF et XAF à égalité, euro à 655,957, autres monnaies au taux du paiement). Un montant impossible à convertir est mis à part et annoncé, jamais additionné. À l'écran : « FCFA », jamais « XOF ».
+- **Devise affichée** : choisie sur l'historique des paiements ou la page Retrait, pour l'administration seulement. Par défaut, le franc CFA. Les clients voient toujours des francs CFA. Taux officiels de la Banque centrale européenne (`TauxChange`), relus deux fois par jour, refusés s'ils sont aberrants ou vieux de plus de dix jours : on revient alors au franc CFA.
+- **Retrait** : le montant se tape dans la devise choisie ; le bouton écrit la somme exacte en francs CFA qui part. Le serveur refait la conversion et refuse un écart. Les soldes et les limites ne dépendent jamais de la devise affichée.
+- **Retrait verrouillé** : la ligne est réservée en base avant l'envoi ; une réponse incertaine garde le montant réservé ; le retrait relu chez Moneroo doit avoir le même montant, la même monnaie et la même référence.
+- **Cartes des passerelles** : une carte choisie affiche son montant ; un petit bouton ouvre son site. PawaPay et FedaPay : solde lu chez elles. KKiaPay, PayDunya, Moneroo : montant calculé d'après nos paiements vérifiés, et annoncé comme calculé.
+- **Erreurs expliquées** (`ErreursPasserelle`) : cause et quoi faire, à côté du message d'origine, jamais à sa place. Un message inconnu n'est jamais deviné.
+- **Prix à virgule** : arrondi à l'envoi, car Moneroo n'accepte que des entiers ; un client qui a payé n'est plus refusé pour cet écart.

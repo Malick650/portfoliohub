@@ -497,7 +497,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             <div class="stat-card ph-kpi ph-ok green">
                 <div class="stat-card-inner">
                     <div class="stat-content">
-                        <div class="stat-value ph-v" id="revValue" style="font-size:1.55rem"><?= number_format($totalRevenue, 0, ',', ' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span></div>
+                        <div class="stat-value ph-v" id="revValue" style="font-size:1.55rem"><?= htmlspecialchars(\App\Support\Paiement\Devises::total($totalRevenue)) ?></div>
                         <div class="stat-label ph-l">Revenus reçus</div>
                     </div>
                 </div>
@@ -553,7 +553,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                                 <div class="pay-name"><?= htmlspecialchars($pay['fullname'] ?: 'Utilisateur') ?></div>
                                 <div class="pay-detail"><?= htmlspecialchars(ucfirst($pay['type'] ?? '—')) ?> · <?= htmlspecialchars($pay['etape_libelle']) ?><?= $pay['moyen_libelle'] ? ' · ' . htmlspecialchars($pay['moyen_libelle']) : '' ?> · <?= $pay['time_ago'] ?></div>
                             </div>
-                            <div class="pay-amount"><?= number_format((float)$pay['montant_affiche'], 0, ',', ' ') ?> <span style="font-size:.72rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)"><?= htmlspecialchars($pay['devise_affichee']) ?></span></div>
+                            <div class="pay-amount"><?= htmlspecialchars($pay['montant_lisible']) ?></div>
                         </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -564,6 +564,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
     </div><!-- /content -->
 </div><!-- /main -->
 
+<?= \App\Support\Paiement\Devises::script() ?>
 <script>
 function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('show');}
 function openLogoutModal(){document.getElementById('logoutModal').classList.add('open')}
@@ -581,7 +582,7 @@ function applyRevMode(mode, save) {
     const valueEl  = document.getElementById('revValue');
     const switchEl = document.getElementById('revModeSwitch');
     const stats = REV_MODE_STATS[mode] || {count:0, total:0};
-    valueEl.innerHTML = Math.round(stats.total).toLocaleString('fr-FR') + ' <span style="font-size:.75rem;font-weight:600;color:var(--text-3);font-family:var(--font-body)">XOF</span>';
+    valueEl.textContent = phArgent(stats.total);
 
     switchEl.querySelectorAll('.topbar-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
     if (save !== false) { try { localStorage.setItem(REV_MODE_STORAGE_KEY, mode); } catch(e){} }

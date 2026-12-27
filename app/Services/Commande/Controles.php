@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Commande;
 
+use App\Support\Paiement\Devises;
 use App\Models\Setting;
 use App\Services\Payment\IntegritePaiements;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +26,18 @@ final class Controles
         return $frais ? tap($f(), fn ($r) => Cache::put('commande:controles:' . $mode, $r, 300)) : Cache::remember('commande:controles:' . $mode, 300, $f);
     }
 
+    /** Payé moins que le prix, dans n'importe quelle monnaie. Monnaies différentes : 3 % de marge pour le change de la passerelle. */
+    private static function tropPeu(object $p): bool
+    {
+        $paye = Devises::valeurs($p)['paye'];
+        $prix = Devises::versFcfa((float) $p->montant, $p->devise);
+        if (Devises::code($p->devise_payee ?: $p->devise) === Devises::code($p->devise)) {
+            return (float) $p->montant_paye + ($prix === null ? 0.01 : 1) < (float) $p->montant;
+        }
+
+        return $paye !== null && $prix !== null && $paye < $prix * 0.97 - 1;
+    }
+
     private static function calculer(string $mode): array
     {
         $out = [];
@@ -41,14 +54,14 @@ final class Controles
         $noms = DB::table('users')->get(['id', 'fullname', 'email', 'plan', 'plan_end_date', 'plan_sceau', 'role', 'is_guest'])->keyBy('id');
         $qui = static fn ($id) => isset($noms[$id]) ? (string) ($noms[$id]->fullname ?: $noms[$id]->email) : 'compte supprimé (n° ' . (int) $id . ')';
         $cas = static fn (string $t, string $lien) => ['texte' => $t, 'lien' => $lien];
-        $ligne = static fn ($p) => $p->reference . ', ' . Outils::nombre((float) $p->montant) . ' ' . $p->devise . ', ' . $qui($p->user_id);
+        $ligne = static fn ($p) => $p->reference . ', ' . Devises::montant($p->montant, $p->devise) . ', ' . $qui($p->user_id);
 
         $voir('sceau', 'Paiements écrits à la main', 'Chaque paiement réussi porte une signature secrète. Une ligne ajoutée ou changée directement dans la base ne l’a pas, et ne donne aucun droit.', function () use ($paies, $cas, $ligne) {
             return array_values(array_map(fn ($p) => $cas($ligne($p), '/admin/payment-history'), array_filter($paies, fn ($p) => ! IntegritePaiements::valide($p->genre, collect((array) $p)->except('genre')->all()))));
         });
         $voir('montant', 'Montant reçu différent du prix', 'Le montant payé chez Moneroo doit être celui demandé.', function () use ($paies, $cas, $ligne) {
-            return array_values(array_map(fn ($p) => $cas($ligne($p) . ' : payé ' . Outils::nombre((float) $p->montant_paye) . ' ' . $p->devise_payee, '/admin/payment-history'), array_filter($paies, fn ($p) => $p->montant_paye !== null
-                && strtoupper((string) $p->devise_payee) === strtoupper((string) $p->devise) && (float) $p->montant_paye + 1 < (float) $p->montant)));
+            return array_values(array_map(fn ($p) => $cas($ligne($p) . ' : payé ' . Devises::montant($p->montant_paye, $p->devise_payee ?: $p->devise), '/admin/payment-history'), array_filter($paies, fn ($p) => $p->montant_paye !== null
+                && self::tropPeu($p))));
         });
         $voir('verifie', 'Paiements jamais confirmés par Moneroo', 'Un paiement réussi doit avoir été relu chez Moneroo.', function () use ($paies, $cas, $ligne) {
             return array_values(array_map(fn ($p) => $cas($ligne($p), '/admin/payment-history'), array_filter($paies, fn ($p) => $p->verifie_le === null)));
@@ -66,10 +79,16 @@ final class Controles
             return $r;
         });
         $voir('retraits', 'Retraits plus élevés que les ventes', 'La somme retirée ne doit jamais dépasser ce qui a été encaissé.', function () use ($paies, $mode, $cas) {
-            $ventes = array_sum(array_map(fn ($p) => (float) ($p->verifie_le && $p->montant_recu !== null ? $p->montant_recu : $p->montant), $paies));
-            $sorti = (float) DB::table('retraits')->whereRaw('LOWER(mode) = ?', [$mode])->whereIn('statut', ['succes', 'success', 'en_attente', 'en_cours', 'pending'])->sum('montant');
+            // D-103 : en francs CFA ; tout retrait qui n'a pas échoué compte, quel que soit son statut.
+            $ventes = array_sum(array_map(fn ($p) => Devises::valeurs($p)['recu'] ?? 0.0, $paies));
+            $r = DB::table('retraits')->whereRaw('LOWER(mode) = ?', [$mode])->where('statut', '<>', 'failed')->selectRaw('devise, SUM(montant) AS t')->groupBy('devise')->get();
+            $sorti = $r->sum(fn ($l) => Devises::versFcfa((float) $l->t, $l->devise) ?? 0.0);
+            $out = $sorti > $ventes + 1 ? [$cas('Retiré ' . Devises::montant($sorti) . ', encaissé ' . Devises::montant($ventes), '/admin/retrait')] : [];
+            foreach ($mode === 'live' ? $r->reject(fn ($l) => Devises::fixe($l->devise)) : [] as $l) {
+                $out[] = $cas('Retrait réel dans une monnaie jamais proposée par le site : ' . Devises::montant($l->t, $l->devise), '/admin/retrait');
+            }
 
-            return $sorti > $ventes + 1 ? [$cas('Retiré ' . Outils::nombre($sorti) . ' XOF, encaissé ' . Outils::nombre($ventes) . ' XOF', '/admin/retrait')] : [];
+            return $out;
         });
         // Accès : indépendants du mode affiché
         $actifs = $noms->filter(fn ($u) => $u->plan && $u->plan_end_date && strtotime((string) $u->plan_end_date) > time() && (int) $u->role === 1);

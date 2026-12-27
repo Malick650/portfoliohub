@@ -5,9 +5,16 @@
   var C = window.PH_RETRAIT; if (!C) return;
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var e = { mode: 'live', pays: 'BJ', methode: '', numero: 0, nouveau: false, envoi: false };
+  var e = { mode: 'live', pays: 'BJ', methode: '', numero: 0, nouveau: false, envoi: false, exact: 0 };
   var solde = function () { return Math.max(0, Math.floor((typeof SOLDE_DISPONIBLE === 'object' ? SOLDE_DISPONIBLE : {})[e.mode] || 0)); };
-  var argent = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ') + ' XOF'; };
+  var fcfa = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ') + ' FCFA'; };
+  /* Le montant se tape dans la devise choisie sur la page ; ce qui part est toujours un nombre entier de francs CFA, écrit avant de confirmer. */
+  var dev = function () { return window.PH_DEVISE || { code: 'XOF', nom: 'FCFA', par: 1, dec: 0 }; };
+  var essai = function () { return e.nouveau && e.methode === C.essai; };   // réseau de test Moneroo : dollars d'essai
+  var saisi = function () { return Number($('rtMontant').value || 0); };
+  var envoi = function () { return essai() ? saisi() : (e.exact || Math.round(saisi() * dev().par)); };
+  var ecrit = function (n) { var d = dev(); return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d.dec, maximumFractionDigits: d.dec }).replace(/ /g, ' ') + ' ' + d.nom; };
+  var somme = function () { return essai() ? saisi() + ' $ US d’essai' : (dev().code === 'XOF' ? fcfa(envoi()) : ecrit(saisi()) + ' (' + fcfa(envoi()) + ')'); };
   var logo = function (r) { return '<span class="rt-logo" style="background:' + r.fond + ';color:' + r.encre + '" aria-hidden="true">' + esc(r.court) + '</span>'; };
   function reseau(code) {
     var t = null;
@@ -45,15 +52,18 @@
   }
   /* Ce qui manque est dit sur le bouton lui-même : on sait toujours quoi faire ensuite. */
   function etat() {
-    var s = solde(), m = Number($('rtMontant').value || 0), b = $('rtSubmitBtn'), n = choisi(), manque = '';
-    $('rtSolde').textContent = argent(s);
+    var s = solde(), m = envoi(), b = $('rtSubmitBtn'), n = choisi(), manque = '';
+    var d = dev(), autre = d.code !== 'XOF' && !essai();
+    $('rtSolde').textContent = d.code === 'XOF' ? fcfa(s) : ecrit(s / d.par);
+    $('rtUnite').textContent = essai() ? '$ US' : d.nom;
+    $('rtEnvoi').hidden = !(autre && m); $('rtEnvoi').textContent = autre && m ? 'Le numéro recevra ' + fcfa(m) + '.' : '';
     $('rtBlocNouveau').hidden = !e.nouveau;
     $('rtMode').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.mode === e.mode); });
     $('rtModeNote').hidden = e.mode === 'live';
     var garde = e.nouveau && e.methode !== C.essai;
     $('rtBlocGarde').hidden = !garde;
     if (!m) manque = 'Indiquez le montant';
-    else if (m % 1 || m < 1) manque = 'Montant entier, sans virgule';
+    else if (m < 1 || ((essai() || dev().code === 'XOF') && saisi() % 1)) manque = 'Montant entier, sans virgule';
     else if (m > s) manque = 'Le montant dépasse le solde';
     else if (!e.nouveau && !n) manque = 'Choisissez un numéro';
     else if (e.nouveau && !e.methode) manque = 'Choisissez le réseau';
@@ -62,7 +72,7 @@
     $('rtMontant').setAttribute('aria-invalid', m > s);
     b.disabled = e.envoi || !!manque;
     var vers = n && !e.nouveau ? n.reseau : ((reseau(e.methode) || {}).nom || 'Test Moneroo');
-    b.textContent = e.envoi ? 'Envoi en cours…' : (manque || 'Retirer ' + argent(m) + ' vers ' + vers);
+    b.textContent = e.envoi ? 'Envoi en cours…' : (manque || 'Retirer ' + somme() + ' vers ' + vers);
   }
   function tout() { numeros(); reseaux(); etat(); }
   function erreur(t) { var z = $('rtErreur'); z.hidden = !t; z.textContent = t || ''; if (t) z.scrollIntoView({ block: 'nearest' }); }
@@ -70,7 +80,7 @@
   window.openNewRetrait = function () {
     e.mode = typeof currentRevMode !== 'undefined' && currentRevMode === 'sandbox' ? 'sandbox' : 'live';
     e.numero = C.numeros.length ? C.numeros[0].id : 0; e.nouveau = !C.numeros.length; e.envoi = false;
-    $('retraitForm').reset(); $('rtPays').value = e.pays; erreur(''); tout();
+    $('retraitForm').reset(); e.exact = 0; document.querySelectorAll('select[data-devise]').forEach(function (x) { x.value = dev().code; }); $('rtPays').value = e.pays; erreur(''); tout();
     $('newRetraitOverlay').classList.add('open'); document.body.style.overflow = 'hidden';
     if (window.matchMedia('(min-width:640px)').matches) $('rtMontant').focus();
   };
@@ -87,7 +97,7 @@
     else if (b.dataset.num) { e.numero = +b.dataset.num; e.nouveau = false; tout(); }
     else if ('nouveau' in b.dataset) { e.nouveau = true; e.numero = 0; tout(); $('rtBlocNouveau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     else if (b.dataset.res) { e.methode = b.dataset.res; reseaux(); etat(); $('rtMsisdn').focus(); }
-    else if (b.dataset.part) { $('rtMontant').value = Math.floor(solde() * b.dataset.part / 100) || ''; etat(); }
+    else if (b.dataset.part) { var f = Math.floor(solde() * b.dataset.part / 100), p = Math.pow(10, dev().dec); $('rtMontant').value = Math.floor(f / dev().par * p) / p || ''; e.exact = $('rtMontant').value && !essai() ? f : 0; etat(); }
     else if (b.dataset.retirer) {
       if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = 'Retirer ?'; setTimeout(function () { if (b.isConnected) numeros(); }, 3500); return; }
       poster('/api/admin/retraits/numeros', { id: +b.dataset.retirer }).then(function (d) {
@@ -97,12 +107,20 @@
       }).catch(function () { erreur('Connexion impossible : le numéro n\'a pas été retiré.'); });
     }
   });
+  /* Nouvelle devise : le montant déjà tapé est converti, pas remis à zéro. */
+  var avant = dev();
+  document.addEventListener('ph:devise', function () {
+    var m = e.exact || Math.round(saisi() * avant.par), p = Math.pow(10, dev().dec); avant = dev();
+    if (m && !essai()) { $('rtMontant').value = Math.floor(m / dev().par * p) / p; e.exact = m; }
+    etat();
+  });
   $('rtPays').addEventListener('change', function () { e.pays = this.value; e.methode = ''; reseaux(); etat(); });
-  $('retraitForm').addEventListener('input', function () { erreur(''); etat(); });
+  $('retraitForm').addEventListener('input', function (v) { if (v.target.id === 'rtMontant') e.exact = 0; erreur(''); etat(); });
   $('retraitForm').addEventListener('submit', function (v) {
     v.preventDefault(); etat(); if (e.envoi || $('rtSubmitBtn').disabled) return;
     e.envoi = true; erreur(''); etat();
-    var d = { montant: Number($('rtMontant').value), mode: e.mode };
+    var d = { montant: envoi(), mode: e.mode };
+    if (!essai() && dev().code !== 'XOF') { d.saisi = saisi(); d.devise_saisie = dev().code; }
     if (e.nouveau) {
       d.methode = e.methode; d.msisdn = $('rtMsisdn').value; d.nom = $('rtNom').value.trim(); d.mot_de_passe = $('rtMdp').value; d.enregistrer = $('rtGarder').checked;
     } else d.numero_id = e.numero;

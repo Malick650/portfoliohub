@@ -32,7 +32,8 @@ class MonerooRetraits
 
             return ['incertain' => $incertain, 'ok' => false, 'http' => 0, 'id' => null, 'erreur' => 'Moneroo injoignable (réseau) : ' . self::nettoyer($e->getMessage()), 'brut' => []];
         } catch (Throwable $e) {
-            return ['ok' => false, 'http' => 0, 'id' => null, 'erreur' => 'Appel à Moneroo impossible : ' . self::nettoyer($e->getMessage()), 'brut' => []];
+            // Panne inconnue pendant l'envoi : dans le doute, le montant reste réservé (D-103).
+            return ['incertain' => true, 'ok' => false, 'http' => 0, 'id' => null, 'erreur' => 'Appel à Moneroo impossible : ' . self::nettoyer($e->getMessage()), 'brut' => []];
         }
         $j = is_array($r->json()) ? $r->json() : [];
         $id = $j['data']['id'] ?? null;
@@ -40,7 +41,7 @@ class MonerooRetraits
             return ['ok' => true, 'http' => $r->status(), 'id' => (string) $id, 'erreur' => null, 'brut' => $j];
         }
 
-        return ['incertain' => $r->successful() || $r->serverError(), 'ok' => false, 'http' => $r->status(), 'id' => null, 'erreur' => self::erreur($r->status(), $j, $r->body()), 'brut' => $j];
+        return ['incertain' => $r->successful() || $r->serverError() || in_array($r->status(), [408, 409, 425], true), 'ok' => false, 'http' => $r->status(), 'id' => null, 'erreur' => self::erreur($r->status(), $j, $r->body()), 'brut' => $j];
     }
 
     /** @return array{ok:bool, http:int, statut:?string, data:array, erreur:?string} */

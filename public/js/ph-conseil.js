@@ -10,7 +10,7 @@
   function el(tag, cls, texte) {
     var e = document.createElement(tag);
     if (cls) { e.className = cls; }
-    if (texte) { e.textContent = texte.replace(/(\d) (?=\d{3}\b|[A-Z]{3}\b)/g, '$1\u00a0'); }   // « 8 000 XOF » ne se coupe jamais
+    if (texte) { e.textContent = texte.replace(/(\d) (?=\d{3}\b|(?:[A-Z]{3,4}\b|€|\$|£))/g, '$1\u00a0'); }   // « 8 000 FCFA » ne se coupe jamais
     return e;
   }
   // Suivi : ne retarde et ne bloque jamais le paiement.

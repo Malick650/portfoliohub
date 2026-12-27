@@ -376,7 +376,7 @@ group('Paiements Moneroo — vérification serveur, contrôles et activation uni
         eq([$nv['montant_affiche'], $nv['moyen_affiche'], $nv['verifie']], [3000.0, 'Non vérifié auprès de Moneroo', false], 'historique : paiement non vérifié signalé, jamais « Mon numéro / mobile money »');
         $user = file_get_contents($root . '/resources/views/user/transactions.php');
         $admin = file_get_contents($root . '/app/Legacy/admin_payment_history.php');
-        ok(str_contains($user, "montant_affiche") && str_contains($user, 'PHTxVolet') && ! str_contains($admin, "\$tx['moyen_nom']?:") && str_contains($admin, "PaiementAffichage::volet(\$t, true)"),
+        ok(str_contains($user, "montant_lisible") && str_contains($user, 'PHTxVolet') && ! str_contains($admin, "\$tx['moyen_nom']?:") && str_contains($admin, "PaiementAffichage::volet(\$t, true)"),
             'historiques utilisateur et administrateur : montant payé, frais, moyen réel (volet de détail D-060)');
     } finally {
         Http::fake();

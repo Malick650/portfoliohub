@@ -318,7 +318,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format($nbSucces) ?></div><div class="scard-lbl ph-l">Réussis</div></div>
             </div>
             <div class="scard scard--money ph-kpi<?= $totalEncaisse > 0 ? ' ph-ok' : '' ?>">
-                <div class="scard-content"><div class="scard-val scard-val--money ph-v" id="statEncaisse"><?= number_format($totalEncaisse, 0, ',', ' ') ?> XOF</div><div class="scard-lbl ph-l">Payé</div></div>
+                <div class="scard-content"><div class="scard-val scard-val--money ph-v" id="statEncaisse"><?= htmlspecialchars(\App\Support\Paiement\Devises::total($totalEncaisse)) ?></div><div class="scard-lbl ph-l">Payé</div></div>
             </div>
         </div>
 
@@ -368,8 +368,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         data-search="<?= strtolower(htmlspecialchars(($tx['reference'] ?? '') . ' ' . ($tx['item_nom'] ?? ''))) ?>"
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                         data-type="<?= htmlspecialchars(strtolower($tx['type_label'] ?? '')) ?>"
-                        data-montant="<?= (float)($tx['montant_affiche'] ?? 0) ?>">
-                        <td><span class="amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span class="amount-cur"><?= htmlspecialchars($tx['devise_affichee']) ?></span></span></td>
+                        data-montant="<?= (float)($tx['fcfa_paye'] ?? 0) ?>">
+                        <td><span class="amount"><?= htmlspecialchars($tx['montant_lisible']) ?></span><?php if ($tx['montant_reel'] !== ''): ?><div class="tx-sub">payé <?= htmlspecialchars($tx['montant_reel']) ?></div><?php endif; ?></td>
                         <td class="tx-moyen"><?= htmlspecialchars($tx['moyen_client']) ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td><span class="type-badge <?= strtolower($tx['type_label'] ?? '') ?>"><?= htmlspecialchars($tx['type_label'] ?? '—') ?></span></td>
@@ -391,12 +391,12 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                  data-search="<?= strtolower(htmlspecialchars(($tx['reference'] ?? '') . ' ' . ($tx['item_nom'] ?? ''))) ?>"
                  data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                  data-type="<?= htmlspecialchars(strtolower($tx['type_label'] ?? '')) ?>"
-                 data-montant="<?= (float)($tx['montant_affiche'] ?? 0) ?>">
+                 data-montant="<?= (float)($tx['fcfa_paye'] ?? 0) ?>">
                 <div class="pc-head">
                     <div class="pc-service"><?= htmlspecialchars(($tx['item_nom'] ?? '') ?: ($tx['type_label'] ?? '—')) ?><small><?= htmlspecialchars($tx['type_label'] ?? '') ?></small></div>
                     <span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span>
                 </div>
-                <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'], 0, ',', ' ') ?> <span class="amount-cur"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_client']) ?></div></div>
+                <div class="m-card-amount"><?= htmlspecialchars($tx['montant_lisible']) ?><?php if ($tx['montant_reel'] !== ''): ?><div class="tx-sub">payé <?= htmlspecialchars($tx['montant_reel']) ?></div><?php endif; ?><div class="tx-sub"><?= htmlspecialchars($tx['moyen_client']) ?></div></div>
                 <div class="m-card-foot">
                     <span class="m-card-date"><?= htmlspecialchars($tx['date_fmt']) ?></span>
                     <button class="m-card-btn" onclick="openDetail(<?= $tx['_idx'] ?>)">Détail <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
@@ -450,7 +450,7 @@ function switchTab(tab) {
     filterTx();
 }
 
-function fmtMontant(n){return Math.round(n).toLocaleString('fr-FR')+' XOF';}
+function fmtMontant(n){return Math.round(n).toLocaleString('fr-FR')+' FCFA';}
 
 function normalizeStatut(s){
     s=(s||'').toLowerCase();

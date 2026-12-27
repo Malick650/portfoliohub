@@ -89,7 +89,7 @@ class BillingPagesController extends Controller
             };
             if ($tx['statut'] === 'success') {
                 $nbSucces++;
-                $totalEncaisse += (float) $tx['montant_affiche'];
+                $totalEncaisse += (float) $tx['fcfa_paye'];
             } elseif ($tx['statut'] === 'pending') {
                 $nbAttente++;
             } else {

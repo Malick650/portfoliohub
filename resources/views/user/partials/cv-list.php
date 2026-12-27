@@ -134,7 +134,7 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
     <button type="button" class="phb phb--line phb--sm phb--icon cvl-act-more" data-cvl-act="menu" title="Plus d’actions" aria-label="Plus d’actions pour <?= $__e($__nm) ?>" aria-haspopup="menu" aria-expanded="false"><?= $__more ?></button>
    </div>
    <?php if ($__blocked && $__slug !== ''): ?>
-   <a class="cvl-pay" href="<?= $__b ?>/utilisateur/payer_cv/<?= rawurlencode($__slug) ?>" title="Payer <?= $__e(number_format((float) ($prix_creation_cv ?? 0), 0, ',', ' ')) ?> <?= $__e($devise_cv ?? '') ?> pour réinitialiser votre quota de modifications sur ce CV"><?= $__svg('lock', 15) ?> <span>Payer pour continuer à modifier</span></a>
+   <a class="cvl-pay" href="<?= $__b ?>/utilisateur/payer_cv/<?= rawurlencode($__slug) ?>" title="Payer <?= $__e(number_format((float) ($prix_creation_cv ?? 0), 0, ',', ' ')) ?> <?= $__e(\App\Support\Paiement\Devises::nom($devise_cv ?? '')) ?> pour réinitialiser votre quota de modifications sur ce CV"><?= $__svg('lock', 15) ?> <span>Payer pour continuer à modifier</span></a>
    <?php endif; ?>
   </li>
   <?php endforeach; endif; ?>
@@ -188,7 +188,7 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
     <button type="button" class="phb phb--line phb--sm phb--icon cvl-act-more" data-cvl-act="menu" title="Plus d’actions" aria-label="Plus d’actions pour <?= $__e($__nm) ?>" aria-haspopup="menu" aria-expanded="false"><?= $__more ?></button>
    </div>
    <?php if ($__blocked && $__slug !== ''): ?>
-   <a class="cvl-pay" href="<?= $__b ?>/utilisateur/payer_cv/<?= rawurlencode($__slug) ?>" title="Payer <?= $__e(number_format((float) ($prix_creation_cv ?? 0), 0, ',', ' ')) ?> <?= $__e($devise_cv ?? '') ?> pour réinitialiser votre quota de modifications"><?= $__svg('lock', 15) ?> <span>Payer pour continuer à modifier</span></a>
+   <a class="cvl-pay" href="<?= $__b ?>/utilisateur/payer_cv/<?= rawurlencode($__slug) ?>" title="Payer <?= $__e(number_format((float) ($prix_creation_cv ?? 0), 0, ',', ' ')) ?> <?= $__e(\App\Support\Paiement\Devises::nom($devise_cv ?? '')) ?> pour réinitialiser votre quota de modifications"><?= $__svg('lock', 15) ?> <span>Payer pour continuer à modifier</span></a>
    <?php endif; ?>
   </li>
   <?php endforeach; ?>

@@ -1,0 +1,3 @@
+<?php /* Choix de la devise des montants, côté administration (D-103). $phDevId : identifiant du champ. */ ?>
+<label class="ph-devise"><span>Devise</span><select id="<?= $phDevId ?? 'phDevise' ?>" data-devise aria-label="Devise des montants"><?php foreach (\App\Support\Paiement\Devises::CHOIX as $phC => $phN): ?><option value="<?= $phC ?>"<?= $phC === \App\Support\Paiement\Devises::affichage() ? ' selected' : '' ?>><?= htmlspecialchars($phN . ' (' . \App\Support\Paiement\Devises::nom($phC) . ')') ?></option><?php endforeach; ?></select></label>
+<small class="ph-devise-note" data-devise-note><?= htmlspecialchars(\App\Support\Paiement\Devises::pourJs()['note']) ?></small>

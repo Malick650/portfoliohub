@@ -68,6 +68,12 @@ try {
     if (empty($retrait['moneroo_payout_id'])) {
         // Réponse de Moneroo perdue à la création (D-096) : seul l'administrateur, après avoir regardé chez Moneroo, peut dire qu'il n'est pas parti.
         if (($input['pas_parti'] ?? false) === true) {
+            // D-103 : pendant l'envoi, personne ne peut encore savoir. Deux minutes couvrent l'appel le plus long.
+            if (strtotime((string)$pdo->query('SELECT CURRENT_TIMESTAMP')->fetchColumn()) - strtotime((string)$retrait['created_at']) < 120) {
+                ph_status(422);
+                echo json_encode(['success' => false, 'message' => 'Ce retrait vient d’être envoyé. Attendez deux minutes, puis regardez sur Moneroo avant de le déclarer non parti.']);
+                ph_exit();
+            }
             $n = $pdo->prepare("UPDATE retraits SET statut='failed', motif_echec='Pas parti : vérifié sur Moneroo par un administrateur.' WHERE id=? AND statut='pending' AND (moneroo_payout_id IS NULL OR moneroo_payout_id='')");
             $n->execute([$id]);
             \App\Services\JournalSecurite::noter('retrait_pas_parti', 2, 'retrait n° ' . $id);

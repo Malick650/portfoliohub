@@ -1273,7 +1273,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <div class="limit-hero-actions">
       <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
       <?php if (!empty($pfSlug)): ?>
-      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= $pfSlug ?>" class="limit-hero-cta-outline">Débloquer pour <?= number_format($prix_creation_cv,0,',',' ') ?> <?= htmlspecialchars($devise_cv) ?> →</a>
+      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= $pfSlug ?>" class="limit-hero-cta-outline">Débloquer pour <?= number_format($prix_creation_cv,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($devise_cv)) ?> →</a>
       <?php endif; ?>
     </div>
   </div>
@@ -1519,7 +1519,7 @@ let CV_SLUG_JS = <?= json_encode((string) (htmlspecialchars($pfSlug ?? '', ENT_Q
 const NB_TENTATIVES_MAX = <?= (int)$nb_tentatives_modification ?>;
 let NB_MODIFS_RESTANTES = <?= (int)$modifs_restantes ?>;
 const PRIX_CREATION_CV_JS = <?= (float)($prix_creation_cv ?? 0) ?>;
-const DEVISE_CV_JS = <?= json_encode((string) ($devise_cv ?? 'XOF'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const DEVISE_CV_JS = <?= json_encode(\App\Support\Paiement\Devises::nom($devise_cv ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const USER_PLAN_NAME_CV_JS = <?= json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)

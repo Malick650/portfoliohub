@@ -148,7 +148,7 @@ try {
     $nbEchec    = count(array_filter($transactions, fn($t) => $t['statut']==='failed'));
 
     // D-060 : encaissé = montants réellement payés (vérifiés chez Moneroo, frais compris) des paiements réussis affichés.
-    $totalEncaisse = array_sum(array_map(fn ($t) => $t['statut'] === 'success' ? (float) $t['montant_affiche'] : 0.0, $transactions));
+    $totalEncaisse = array_sum(array_map(fn ($t) => $t['statut'] === 'success' ? (float) $t['fcfa_paye'] : 0.0, $transactions));
 
 } catch(Exception $e){ $transactions=[]; }
 
@@ -370,6 +370,8 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
         </button>
     </div>
 
+    <div class="ph-devise-ligne"><div><?php include app_path('Legacy/admin__choix_devise.php'); ?></div></div>
+
     <!-- STATS -->
     <div class="stats-row">
         <div class="scard ph-kpi<?= $totalTx > 0 ? ' ph-ok' : '' ?>">
@@ -379,7 +381,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
             <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format($nbSucces) ?></div><div class="scard-lbl ph-l">Réussis</div></div>
         </div>
         <div class="scard ph-kpi<?= $totalEncaisse > 0 ? ' ph-ok' : '' ?>">
-            <div class="scard-content"><div class="scard-val ph-v" id="statEncaisse"><?= number_format($totalEncaisse,0,',',' ') ?> XOF</div><div class="scard-lbl ph-l">Encaissé</div></div>
+            <div class="scard-content"><div class="scard-val ph-v" id="statEncaisse"><?= htmlspecialchars(\App\Support\Paiement\Devises::total($totalEncaisse)) ?></div><div class="scard-lbl ph-l">Encaissé</div></div>
         </div>
     </div>
 
@@ -431,7 +433,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                         data-type="<?= htmlspecialchars(strtolower($tx['type_label']??'')) ?>"
                         data-mode="<?= htmlspecialchars($tx['mode_paiement']??'') ?>"
-                        data-montant="<?= (float)($tx['montant_affiche']??0) ?>">
+                        data-montant="<?= (float)($tx['fcfa_paye']??0) ?>">
                         <td>
                             <div class="user-cell">
                                 <div class="mini-av">
@@ -443,7 +445,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
                                 </div>
                             </div>
                         </td>
-                        <td><span class="amount"><?= number_format((float)$tx['montant_affiche'],0,',',' ') ?> <?= htmlspecialchars($tx['devise_affichee']) ?></span><?php if ($tx['frais'] !== null && $tx['frais'] > 0): ?><div class="tx-sub">dont <?= number_format((float)$tx['frais'],0,',',' ') ?> de frais · prix <?= number_format((float)$tx['prix'],0,',',' ') ?></div><?php elseif (! $tx['verifie']): ?><div class="tx-sub">prix enregistré, non vérifié</div><?php endif; ?></td>
+                        <td><span class="amount"><?= htmlspecialchars($tx['montant_lisible']) ?></span><?php if ($tx['montant_reel'] !== ''): ?><div class="tx-sub"><?= in_array($tx['statut'] ?? '', ['success', 'succes'], true) ? 'payé' : 'soit' ?> <?= htmlspecialchars($tx['montant_reel']) ?></div><?php elseif ($tx['frais'] !== null && $tx['frais'] > 0): ?><div class="tx-sub">dont <?= number_format((float)$tx['frais'],0,',',' ') ?> de frais · prix <?= number_format((float)$tx['prix'],0,',',' ') ?></div><?php elseif (! $tx['verifie']): ?><div class="tx-sub">prix enregistré, non vérifié</div><?php endif; ?></td>
                         <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_affiche'] !== '' || $tx['passerelle'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars(trim($tx['payeur_affiche'] . ($tx['payeur_affiche'] !== '' && $tx['passerelle'] !== '' ? ' · ' : '') . $tx['passerelle'])) ?></div><?php endif; ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td>
@@ -473,7 +475,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
              data-statut="<?= htmlspecialchars($tx['statut']) ?>"
              data-type="<?= htmlspecialchars(strtolower($tx['type_label']??'')) ?>"
              data-mode="<?= htmlspecialchars($tx['mode_paiement']??'') ?>"
-             data-montant="<?= (float)($tx['montant_affiche']??0) ?>">
+             data-montant="<?= (float)($tx['fcfa_paye']??0) ?>">
             <div class="m-card-top">
                 <div class="mini-av">
                     <?php if(!empty($tx['user_avatar'])): ?><img src="<?= htmlspecialchars($tx['user_avatar']) ?>" alt="<?= $tx['initials'] ?>"><?php else: ?><?= $tx['initials'] ?><?php endif; ?>
@@ -487,7 +489,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
                     <div class="pc-service"><?= htmlspecialchars(($tx['item_nom'] ?? '') ?: ($tx['type_label'] ?? '—')) ?><small><?= htmlspecialchars($tx['type_label'] ?? '') ?></small></div>
                     <span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span>
                 </div>
-                <div class="m-card-amount"><?= number_format((float)$tx['montant_affiche'],0,',',' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($tx['devise_affichee']) ?></span><div class="tx-sub"><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_affiche'] !== '' ? ' · ' . $tx['payeur_affiche'] : '')) ?></div></div>
+                <div class="m-card-amount"><?= htmlspecialchars($tx['montant_lisible']) ?><div class="tx-sub"><?= htmlspecialchars($tx['montant_reel'] !== '' ? (in_array($tx['statut'] ?? '', ['success', 'succes'], true) ? 'payé ' : 'soit ') . $tx['montant_reel'] . ' · ' : '') ?><?= htmlspecialchars($tx['moyen_affiche'] . ($tx['payeur_affiche'] !== '' ? ' · ' . $tx['payeur_affiche'] : '')) ?></div></div>
                 <?php if ($tx['payeur_affiche'] !== '' || ! empty($tx['user_phone'])): ?><div class="tx-sub"><?= htmlspecialchars($tx['payeur_affiche'] !== '' ? $tx['payeur_affiche'] : $tx['user_phone']) ?></div><?php endif; ?>
                 <div class="m-card-foot">
                 <span class="m-card-date"><?= htmlspecialchars($tx['date_fmt']) ?></span>
@@ -507,6 +509,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
 </div>
 
 <?php adminFooterScripts(); ?>
+<?= \App\Support\Paiement\Devises::script() ?>
 <script>
 const TX_DATA = <?= $txJson ?>;
 let currentTab = 'all';
@@ -522,7 +525,7 @@ function switchTab(tab) {
 
 // ── FILTER ───────────────────────────────────────
 function fmtMontant(n) {
-    return Math.round(n).toLocaleString('fr-FR') + ' XOF';
+    return phArgent(n);
 }
 
 function normalizeStatut(s) {
@@ -608,6 +611,7 @@ if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const tx = TX_DATA[idx
 /* ── D-059 : paiements en direct — un paiement initié, en cours, réussi ou échoué apparaît sans recharger la page ── */
 (function () {
     var dernier = null, enCours = false;
+    document.addEventListener('ph:devise', function () { enCours = false; recharger(); });
     function recharger() {
         if (enCours) return;
         enCours = true;

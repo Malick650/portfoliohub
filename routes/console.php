@@ -27,5 +27,7 @@ Schedule::command('opportunites:veille')->dailyAt('23:00')->withoutOverlapping()
 \Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushService::balayer())->name('push-balayage')->withoutOverlapping()->everyMinute();
 // Alertes graves envoyées aux administrateurs, adresses hostiles bloquées une heure (D-096)
 Schedule::call(fn () => \App\Services\Commande\Garde::passer())->name('garde')->withoutOverlapping()->everyFiveMinutes();
+// Taux officiel du jour, seulement si la devise d'affichage en a besoin (D-103)
+Schedule::call(fn () => \App\Support\Paiement\TauxChange::duJour())->name('taux-change')->withoutOverlapping()->twiceDaily(7, 17);
 // Signe de vie de la tâche planifiée, montré dans le centre de commandement (D-095)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('ph:cron:vu', time()))->name('signe-de-vie')->everyMinute();

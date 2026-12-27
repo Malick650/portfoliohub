@@ -48,7 +48,7 @@ $soldeDisponible = [
 
 /** D-060 : contenu du volet « Détail » d'un retrait (même présentation que les transactions). */
 $voletRetrait = function (array $r): array {
-    $n = fn ($v) => number_format((float)$v, 0, ',', ' ') . ' ' . ($r['devise'] ?? 'XOF');
+    $n = fn ($v) => \App\Support\Paiement\Devises::montant($v, $r['devise'] ?? '');
     $st = (string)($r['statut'] ?? 'pending');
     $lib = ['success' => 'Réussi', 'failed' => 'Échoué', 'processing' => 'En cours'][$st] ?? 'En attente';
     $brut = (string)($r['moneroo_statut'] ?? '');
@@ -61,6 +61,7 @@ $voletRetrait = function (array $r): array {
             ['Statut sur le site', $lib, false],
             ['Statut chez Moneroo', $brut !== '' ? \App\Support\Paiement\PaiementAffichage::statutMoneroo($brut) : (empty($r['moneroo_payout_id']) ? ($st === 'pending' ? 'Réponse non reçue, à vérifier' : 'Refusé avant création chez Moneroo') : 'Pas encore lu'), false],
             ['Motif', (string)($r['motif_echec'] ?? ''), false],
+            ['Explication', $st === 'failed' ? \App\Support\Paiement\ErreursPasserelle::phrase((string)($r['motif_echec'] ?? '') . ' ' . (string)($r['erreur_technique'] ?? '')) : '', false],
             ['Erreur technique', (string)($r['erreur_technique'] ?? ''), true],
             ['Environnement', ($r['mode'] ?? '') === 'live' ? 'Live (réel)' : 'Sandbox (test)', false],
         ]],
@@ -254,22 +255,23 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 
 <div class="content">
 
+    <?= \App\Support\Paiement\Devises::script() ?>
     <?php require app_path('Legacy/admin__soldes.php'); ?>
 
     <!-- STATS -->
-    <h2 class="rt-calcul">Calculé par le site</h2>
+    <div class="ph-devise-ligne"><h2 class="rt-calcul">Calculé par le site</h2><div><?php include app_path('Legacy/admin__choix_devise.php'); ?></div></div>
     <div class="stats-row">
         <div class="scard ph-kpi ph-ok">
-            <div class="scard-content"><div class="scard-val ph-v" id="statRevenue">0 XOF</div><div class="scard-lbl ph-l" title="Montants des achats crédités par Moneroo (paiements réussis et vérifiés), hors frais payés par les clients">Montants reçus</div></div>
+            <div class="scard-content"><div class="scard-val ph-v" id="statRevenue">0</div><div class="scard-lbl ph-l" title="Montants des achats crédités par Moneroo (paiements réussis et vérifiés), hors frais payés par les clients">Montants reçus</div></div>
         </div>
         <div class="scard ph-kpi ph-ok">
-            <div class="scard-content"><div class="scard-val ph-v" id="statRetire">0 XOF</div><div class="scard-lbl ph-l">Retrait effectué</div></div>
+            <div class="scard-content"><div class="scard-val ph-v" id="statRetire">0</div><div class="scard-lbl ph-l">Retrait effectué</div></div>
         </div>
         <div class="scard ph-kpi ph-ok">
-            <div class="scard-content"><div class="scard-val ph-v green" id="statSolde">0 XOF</div><div class="scard-lbl ph-l">Retirable d’après nos paiements</div></div>
+            <div class="scard-content"><div class="scard-val ph-v green" id="statSolde">0</div><div class="scard-lbl ph-l">Retirable d’après nos paiements</div></div>
         </div>
         <div class="scard ph-kpi ph-ok">
-            <div class="scard-content"><div class="scard-val ph-v orange" id="statAttente">0 XOF</div><div class="scard-lbl ph-l">En attente (<span id="statAttenteNb">0</span>)</div></div>
+            <div class="scard-content"><div class="scard-val ph-v orange" id="statAttente">0</div><div class="scard-lbl ph-l">En attente (<span id="statAttenteNb">0</span>)</div></div>
         </div>
     </div>
 
@@ -318,7 +320,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                         data-mode="<?= htmlspecialchars($r['mode']) ?>"
                         data-montant="<?= (float)($r['montant']??0) ?>">
                         <td class="mono" style="font-size:12px;color:var(--text-3)"><?= htmlspecialchars($r['reference']) ?></td>
-                        <td><span class="amount"><?= number_format((float)$r['montant'],0,',',' ') ?> <?= htmlspecialchars($r['devise']?:'XOF') ?></span></td>
+                        <td><span class="amount"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></span></td>
                         <td><span class="method-badge"><?= htmlspecialchars($r['methode']) ?></span></td>
                         <td>
                             <div class="dest-cell">
@@ -371,7 +373,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                 <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(['success'=>'Réussi','pending'=>'En attente','processing'=>'En cours','failed'=>'Échoué'][$r['statut']] ?? $r['statut']) ?></span>
             </div>
             <div class="m-card-mid">
-                <div class="m-card-amount"><?= number_format((float)$r['montant'],0,',',' ') ?> <span style="font-size:.75rem;font-weight:600;color:var(--text-3)"><?= htmlspecialchars($r['devise']?:'XOF') ?></span></div>
+                <div class="m-card-amount"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></div>
                 <?php if ($r['mode'] === 'sandbox'): ?><span class="mode-badge sandbox">Sandbox</span>
                 <?php elseif ($r['mode'] === 'live'): ?><span class="mode-badge live">Live</span>
                 <?php endif; ?>
@@ -415,7 +417,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
         <div class="detail-body">
             <form id="retraitForm" class="rt-form" autocomplete="off" novalidate>
                 <div class="rt-tete">
-                    <div><span class="rt-petit">Solde à retirer</span><strong id="rtSolde">0 XOF</strong></div>
+                    <div><span class="rt-petit">Solde à retirer</span><strong id="rtSolde">0 FCFA</strong></div>
                     <div class="rt-mode" id="rtMode" role="group" aria-label="Argent réel ou essai">
                         <button type="button" data-mode="live" aria-pressed="true">Réel</button><button type="button" data-mode="sandbox" aria-pressed="false">Essai</button>
                     </div>
@@ -424,7 +426,9 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 
                 <div class="rt-champ">
                     <label class="rt-titre" for="rtMontant">Montant</label>
-                    <div class="rt-montant"><input type="number" inputmode="numeric" min="1" step="1" id="rtMontant" placeholder="0"><span>XOF</span></div>
+                    <div class="rt-montant"><input type="number" inputmode="decimal" min="0" step="any" id="rtMontant" placeholder="0"><span id="rtUnite">FCFA</span></div>
+                    <p class="rt-note" id="rtEnvoi" aria-live="polite" hidden></p>
+                    <?php $phDevId = 'rtDevise'; include app_path('Legacy/admin__choix_devise.php'); unset($phDevId); ?>
                     <div class="rt-parts"><button type="button" data-part="25">25 %</button><button type="button" data-part="50">La moitié</button><button type="button" data-part="100">Tout</button></div>
                 </div>
 
@@ -468,7 +472,7 @@ const SOLDE_DISPONIBLE = <?= json_encode($soldeDisponible, JSON_HEX_TAG|JSON_HEX
 const CSRF_TOKEN = <?= json_encode(csrfToken()) ?>;
 
 function fmtMontant(n) {
-    return Math.round(n).toLocaleString('fr-FR') + ' XOF';
+    return phArgent(n);
 }
 function escHtml(s) {
     if (!s && s!==0) return '';
@@ -479,6 +483,7 @@ function escHtml(s) {
 const REV_MODE_STORAGE_KEY = 'ph_admin_rev_mode';
 let currentRevMode = 'live';
 // Mise à jour sur place : tableau, liste mobile, compteurs et soldes (sans rechargement).
+document.addEventListener('ph:devise', function () { applyRevMode(currentRevMode, false); phRefreshRetraits(); });
 function phRefreshRetraits() {
     return phLiveSwap(['#rtTableBody', '#rtMobileList']).then(function (r) {
         try {

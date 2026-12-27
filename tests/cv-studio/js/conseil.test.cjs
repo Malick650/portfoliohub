@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.resolve(__dirname, '../../../public/js/ph-conseil.js'), 'utf8');
 let ok = 0, ko = 0;
 const t = (nom, c) => { if (c) { ok++; console.log('  ✔ ' + nom); } else { ko++; console.log('  ✘ ' + nom); } };
-const D = { titre: '<img src=x onerror=alert(1)>', unite: { nom: 'Ce CV seul', prix: '1 000 XOF', detail: 'Paiement unique' }, plan: { nom: 'Plan Standard', prix: '3 000 XOF', detail: 'Pour 30 jours' },
+const D = { titre: '<img src=x onerror=alert(1)>', unite: { nom: 'Ce CV seul', prix: '1 000 FCFA', detail: 'Paiement unique' }, plan: { nom: 'Plan Standard', prix: '3 000 XOF', detail: 'Pour 30 jours' },
   avantages: ['Un', 'Deux'], note: 'Note', accepter: 'Prendre', ignorer: 'Ignorer', url: '/utilisateur/paiement/2?retour=x', type: 'cv', id: 5 };
 function page() {
   const w = new JSDOM('<body><button id="b">Payer</button></body>', { url: 'https://site.test/', runScripts: 'outside-only' }).window;
@@ -21,7 +21,7 @@ P = page();
 P.ouvrir(); P.ouvrir();
 t('une seule fenêtre, aucun paiement lancé', P.w.document.querySelectorAll('.phc').length === 1 && P.paye.n === 0);
 t('texte jamais lu comme du HTML', !P.q('.phc img') && P.q('.phc h2').textContent === D.titre);
-t('prix jamais coupé en deux lignes', P.q('.phc-prix strong').textContent === '1\u00a0000\u00a0XOF');
+t('prix jamais coupé en deux lignes', P.q('.phc-prix strong').textContent === '1\u00a0000\u00a0FCFA');
 t('accepter mène au plan', P.q('.phc a').getAttribute('href') === D.url);
 P.touche('Escape');
 t('Échap : fermée sans payer, focus rendu', !P.q('.phc') && P.paye.n === 0 && P.w.document.activeElement.id === 'b');

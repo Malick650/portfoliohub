@@ -19,25 +19,29 @@ final class Lecture
         $n = Outils::nombre(...);
         $v = $c['ventes'];
         $dev = $v['devise'];
+        $m = static fn (float|int $x) => Outils::nombre($x, (int) ($v['decimales'] ?? 0));
         $ca = $c['courbes']['ventes'];
         $dire = static function (string $ton, string $texte) use (&$p) {
             $p[] = ['ton' => $ton, 'texte' => $texte];
         };
         $sens = static fn (?int $e) => $e === null ? '' : ($e > 0 ? ', soit ' . $e . ' % de plus que la période d’avant' : ($e < 0 ? ', soit ' . abs($e) . ' % de moins que la période d’avant' : ', comme la période d’avant'));
         if ($v['nb'] > 0) {
-            $dire(($ca['evolution'] ?? 0) < 0 ? 'attention' : 'bon', $n($v['ca']) . ' ' . $dev . ' reçus en ' . $v['nb'] . ' paiement' . ($v['nb'] > 1 ? 's' : '') . $sens($ca['evolution']) . '.');
+            $dire(($ca['evolution'] ?? 0) < 0 ? 'attention' : 'bon', $m($v['ca']) . ' ' . $dev . ' reçus en ' . $v['nb'] . ' paiement' . ($v['nb'] > 1 ? 's' : '') . $sens($ca['evolution']) . '.');
             $max = max($ca['valeurs']);
             if ($max > 0 && count(array_filter($ca['valeurs'])) > 1) {
-                $dire('info', 'Meilleur moment : ' . $c['libelles'][array_search($max, $ca['valeurs'], true)] . ', avec ' . $n($max) . ' ' . $dev . '.');
+                $dire('info', 'Meilleur moment : ' . $c['libelles'][array_search($max, $ca['valeurs'], true)] . ', avec ' . $m($max) . ' ' . $dev . '.');
             }
         } else {
-            $dire('attention', 'Aucun paiement reçu sur cette période' . ($ca['total_avant'] > 0 ? ', contre ' . $n($ca['total_avant']) . ' ' . $dev . ' avant' : '') . '.');
+            $dire('attention', 'Aucun paiement reçu sur cette période' . ($ca['total_avant'] > 0 ? ', contre ' . $m($ca['total_avant']) . ' ' . $dev . ' avant' : '') . '.');
+        }
+        if (($v['non_convertis'] ?? 0) > 0) {
+            $dire('attention', $v['non_convertis'] . ' paiement' . ($v['non_convertis'] > 1 ? 's' : '') . ' dans une monnaie impossible à convertir : à part, jamais compté' . ($v['non_convertis'] > 1 ? 's' : '') . ' dans ces totaux.');
         }
         if ($v['essais'] >= 3 && $v['reussite'] !== null && $v['reussite'] < 60) {
             $dire('attention', ($v['essais'] - $v['nb']) . ' paiements sur ' . $v['essais'] . ' n’aboutissent pas. Regardez les moyens de paiement utilisés : c’est souvent le premier argent perdu.');
         }
         if ($v['par_plan'] !== [] && $v['ca'] > 0) {
-            $dire('info', 'La formule qui rapporte le plus est ' . $v['par_plan'][0]['nom'] . ' (' . $n($v['par_plan'][0]['montant']) . ' ' . $dev . ', ' . (int) round($v['par_plan'][0]['montant'] * 100 / $v['ca']) . ' % du total).');
+            $dire('info', 'La formule qui rapporte le plus est ' . $v['par_plan'][0]['nom'] . ' (' . $m($v['par_plan'][0]['montant']) . ' ' . $dev . ', ' . (int) round($v['par_plan'][0]['montant'] * 100 / $v['ca']) . ' % du total).');
         }
         $vis = $c['courbes']['visiteurs'];
         $ins = $c['courbes']['inscriptions'];

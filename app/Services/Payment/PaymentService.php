@@ -85,7 +85,7 @@ class PaymentService
 
             [$first, $last] = $this->names($user);
             $created = $this->client($key)->initialize([
-                'amount' => (int) $plan->prix, 'currency' => $devise,
+                'amount' => (int) round((float) $plan->prix), 'currency' => $devise,
                 'description' => 'Abonnement ' . $plan->nom,
                 'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
                 'return_url' => $this->urlFin($fenetre, $application),
@@ -182,7 +182,7 @@ class PaymentService
 
         [$first, $last] = $this->names($user);
         $created = $this->client($key)->initialize([
-            'amount' => (int) $amount, 'currency' => $currency,
+            'amount' => (int) round((float) $amount), 'currency' => $currency,
             'description' => ($isCv ? 'Publication CV ' : 'Publication portfolio ') . $slug,
             'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
             'return_url' => $this->urlFin($fenetre, $application),
@@ -726,7 +726,9 @@ class PaymentService
     private function controler(string $kind, Model $payment, MonerooPaiement $l): ?string
     {
         $montant = $l->montant();
-        if ($montant === null || (int) round($montant) !== (int) round((float) $payment->montant)) {
+        // Moneroo n'accepte que des entiers. Un prix à virgule partait coupé (1 999 pour 1 999,90) puis était refusé ici, alors que le client avait payé :
+        // il est maintenant arrondi à l'envoi, et la partie entière reste acceptée pour les demandes déjà parties (D-103).
+        if ($montant === null || ! in_array((int) round($montant), [(int) round((float) $payment->montant), (int) floor((float) $payment->montant)], true)) {
             return 'montant différent de celui attendu';
         }
         if ($l->devise() === null || $l->devise() !== strtoupper((string) ($payment->devise ?: 'XOF'))) {

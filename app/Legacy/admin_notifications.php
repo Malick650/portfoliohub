@@ -191,7 +191,7 @@ try {
             <?php else: ?>
                 <?php foreach($payments as $pay):
                     $objet = $pay['source'] === 'abonnement' ? 'l’' . lcfirst($pay['type_label']) : 'la publication de ' . ($pay['source'] === 'cv' ? 'CV' : 'portfolio');
-                    $somme = number_format((float) ($pay['montant_paye'] ?? $pay['montant']), 0, ',', ' ') . ' ' . (($pay['devise_payee'] ?? '') ?: (($pay['devise'] ?? '') ?: 'XOF'));
+                    $somme = \App\Support\Paiement\Devises::montant($pay['montant_paye'] ?? $pay['montant'], ($pay['devise_payee'] ?? '') ?: ($pay['devise'] ?? ''));
                 ?>
                 <div class="nf-item">
                     <?= htmlspecialchars('Vous avez reçu un nouveau paiement : ' . $somme . ' de ' . ($pay['fullname'] ?: ($pay['email'] ?: 'un client')) . ' pour ' . $objet . '.') ?>

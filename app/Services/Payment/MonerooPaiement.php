@@ -72,7 +72,11 @@ final class MonerooPaiement
 
     public function taux(): ?float
     {
-        return self::nombre($this->d['capture']['rate'] ?? null);
+        // Pas « nombre() » : il arrondit à deux décimales, et 0,001524 (franc CFA vers euro) deviendrait 0.
+        $t = $this->d['capture']['rate'] ?? null;
+        $t = is_string($t) ? str_replace(',', '.', trim($t)) : $t;
+
+        return is_numeric($t) && is_finite((float) $t) && $t > 0 ? round((float) $t, 6) : null;
     }
 
     /** Frais appliqués (montant), dans la devise de capture ; null si Moneroo ne les donne pas. */

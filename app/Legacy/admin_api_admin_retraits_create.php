@@ -81,6 +81,15 @@ try {
 
     $refus = function (string $m) { ph_status(422); echo json_encode(['success' => false, 'message' => $m]); ph_exit(); };
     if ($montant <= 0 || floor($montant) != $montant) $refus('Montant invalide : Moneroo n\'accepte que des montants entiers, supérieurs à zéro.');
+    // D-103 : montant tapé dans une autre devise. Le serveur refait la conversion avec son propre taux : ce qui part est ce qui était écrit sur le bouton.
+    $devSaisie = strtoupper(trim(is_string($input['devise_saisie'] ?? null) ? $input['devise_saisie'] : ''));
+    if ($devSaisie !== '' && $devSaisie !== 'XOF') {
+        $saisi = is_int($input['saisi'] ?? null) || is_float($input['saisi'] ?? null) ? (float)$input['saisi'] : 0.0;
+        $par = \App\Support\Paiement\Devises::parFcfa($devSaisie);
+        if ($par === null || $saisi <= 0) $refus('Cette devise ne peut pas être convertie pour le moment. Choisissez le franc CFA.');
+        if (abs($saisi * $par - $montant) > $par * 0.01 + 1) $refus('Le taux de change vient de changer. Rouvrez la fenêtre de retrait pour voir le montant exact.');
+        $description = mb_substr($description . ' (demandé : ' . \App\Support\Paiement\Devises::montant($saisi, $devSaisie) . ')', 0, 250);
+    }
     if (!empty($input['numero_id']) && !$choisi) $refus('Ce numéro enregistré n\'existe plus ou a été modifié : saisissez-le de nouveau.');
     // Devise et indicatif viennent du réseau, jamais du navigateur.
     if ($methode === \App\Support\Paiement\ReseauxRetrait::ESSAI) {
@@ -134,7 +143,7 @@ try {
         // ── Solde retirable : calcul commun (D-060), paiements vérifiés auprès de Moneroo ──
         $soldeDisponible = \App\Support\Paiement\Soldes::retirable($mode);
         if ($montant > $soldeDisponible) {
-            $refus('Solde retirable insuffisant en mode ' . ucfirst($mode) . ' : ' . number_format($soldeDisponible, 0, ',', ' ') . ' ' . $devise . ' (montants reçus moins retraits réussis et en cours).');
+            $refus('Solde retirable insuffisant en mode ' . ucfirst($mode) . ' : ' . number_format(max(0, floor($soldeDisponible)), 0, ',', ' ') . ' FCFA (montants reçus moins retraits réussis et en cours).');
         }
 
         // Doc : https://docs.moneroo.io/payouts/initialize-payout — metadata : valeurs texte uniquement.
@@ -147,23 +156,26 @@ try {
             'metadata'    => ['source' => 'admin_retrait', 'admin_id' => (string)($_SESSION['user_id'] ?? ''), 'reference' => $refInterne],
             'recipient'   => [($methode === 'moneroo_payout_demo' ? 'account_number' : 'msisdn') => $msisdn],
         ];
-        $res = (new \App\Services\Payment\MonerooRetraits($apiKey))->initialiser($payload);
-
-        $commun = [
+        // D-103 : le retrait est écrit et réservé AVANT l'appel. Si le serveur tombe pendant l'envoi, la ligne reste : l'argent n'est jamais parti sans trace,
+        // et le montant reste retiré du solde. Le webhook retrouve la ligne par cette référence interne (RetraitSuivi::rattacher).
+        ignore_user_abort(true);   // page fermée pendant l'envoi : la réponse de Moneroo est quand même enregistrée
+        $pdo->prepare("
+            INSERT INTO retraits (reference, montant, devise, mode, methode, destinataire_nom, destinataire_email, destinataire_msisdn,
+                                  description, statut, motif_echec, admin_id, admin_nom, ip_admin)
+            VALUES (:reference, :montant, :devise, :mode, :methode, :dnom, :demail, :dmsisdn,
+                    :description, 'pending', :motif, :admin_id, :admin_nom, :ip_admin)
+        ")->execute(['reference' => $refInterne, 'motif' => 'Envoi non confirmé : vérifiez sur Moneroo si ce retrait est parti.',
             'montant' => $montant, 'devise' => $devise, 'mode' => $mode, 'methode' => $methode, 'dnom' => $nom ?: null, 'demail' => $email,
-            'dmsisdn' => $msisdn, 'description' => $description, 'admin_id' => (int)($_SESSION['user_id'] ?? 0), 'admin_nom' => $adminNom, 'ip_admin' => $ipAdmin,
-        ];
+            'dmsisdn' => $msisdn, 'description' => $description, 'admin_id' => (int)($_SESSION['user_id'] ?? 0), 'admin_nom' => $adminNom, 'ip_admin' => $ipAdmin]);
+        $nouvelId = (int)$pdo->lastInsertId();
+        $noter = fn (string $sql, array $v) => $pdo->prepare("UPDATE retraits SET $sql WHERE id = ? AND statut = 'pending'")->execute([...$v, $nouvelId]);
+
+        $res = (new \App\Services\Payment\MonerooRetraits($apiKey))->initialiser($payload);
         $aErreurTech = \Illuminate\Support\Facades\Schema::hasColumn('retraits', 'erreur_technique');
 
         if ($res['ok']) {
-            $pdo->prepare("
-                INSERT INTO retraits (reference, montant, devise, mode, methode, destinataire_nom, destinataire_email, destinataire_msisdn,
-                                      description, statut, moneroo_payout_id, metadata, admin_id, admin_nom, ip_admin)
-                VALUES (:reference, :montant, :devise, :mode, :methode, :dnom, :demail, :dmsisdn,
-                        :description, 'pending', :pid, :metadata, :admin_id, :admin_nom, :ip_admin)
-            ")->execute($commun + ['reference' => $res['id'], 'pid' => $res['id'], 'metadata' => json_encode($res['brut']['data'] ?? [])]);
-            $nouvelId = (int)$pdo->lastInsertId();
-            clearRateLimit($pdo, 'retrait_init', $rlId);
+            $noter('moneroo_payout_id = ?, metadata = ?, motif_echec = NULL', [$res['id'], json_encode($res['brut']['data'] ?? [])]);
+            \App\Services\JournalSecurite::noter('retrait_envoye', 1, 'retrait ' . $refInterne . ' (' . $mode . ')');
             $enregistre = $numeroId === null && !empty($input['enregistrer']) && \App\Services\Payment\NumerosRetrait::enregistrer($adminId, $methode, $msisdn, $nom);
             if ($numeroId) \App\Services\Payment\NumerosRetrait::servi($adminId, $numeroId);
             echo json_encode([
@@ -172,27 +184,15 @@ try {
             ]);
         } elseif (!empty($res['incertain'])) {
             // Réponse de Moneroo perdue : l'argent est peut-être parti. Le montant reste réservé tant qu'on ne sait pas, sinon un second essai paierait deux fois.
-            $pdo->prepare("
-                INSERT INTO retraits (reference, montant, devise, mode, methode, destinataire_nom, destinataire_email, destinataire_msisdn,
-                                      description, statut, motif_echec, admin_id, admin_nom, ip_admin)
-                VALUES (:reference, :montant, :devise, :mode, :methode, :dnom, :demail, :dmsisdn,
-                        :description, 'pending', :motif, :admin_id, :admin_nom, :ip_admin)
-            ")->execute($commun + ['reference' => $refInterne, 'motif' => 'Moneroo n’a pas répondu : vérifiez sur Moneroo si ce retrait est parti.']);
+            $noter('motif_echec = ?', ['Moneroo n’a pas répondu : vérifiez sur Moneroo si ce retrait est parti.']);
             \App\Services\JournalSecurite::noter('retrait_incertain', 3, 'retrait ' . $refInterne);
             ph_status(202);
             echo json_encode(['success' => false, 'incertain' => true, 'technique' => $res['erreur'],
                 'message' => 'Moneroo n’a pas répondu à temps. Le retrait est peut-être parti : ne le refaites pas. Regardez sur Moneroo, puis appuyez sur « Vérifier » dans la liste.']);
         } else {
-            $failMsg = 'Moneroo a refusé le retrait : ' . $res['erreur'];
-            $pdo->prepare("
-                INSERT INTO retraits (reference, montant, devise, mode, methode, destinataire_nom, destinataire_email, destinataire_msisdn,
-                                      description, statut, motif_echec, metadata, admin_id, admin_nom, ip_admin)
-                VALUES (:reference, :montant, :devise, :mode, :methode, :dnom, :demail, :dmsisdn,
-                        :description, 'failed', :motif, :metadata, :admin_id, :admin_nom, :ip_admin)
-            ")->execute($commun + ['reference' => $refInterne, 'motif' => mb_substr($failMsg, 0, 250), 'metadata' => json_encode($res['brut']) ?: null]);
-            if ($aErreurTech) {
-                $pdo->prepare("UPDATE retraits SET erreur_technique = ? WHERE id = ?")->execute([$res['erreur'], (int)$pdo->lastInsertId()]);
-            }
+            $failMsg = \App\Support\Paiement\ErreursPasserelle::phrase((string)$res['erreur']);
+            if ($aErreurTech) $noter('erreur_technique = ?', [$res['erreur']]);
+            $noter("statut = 'failed', motif_echec = ?, metadata = ?", [mb_substr('Moneroo a refusé le retrait : ' . $res['erreur'], 0, 250), json_encode($res['brut']) ?: null]);
             error_log('[Admin/Retrait/Create] ' . $res['erreur']);
             ph_status(422);
             echo json_encode(['success' => false, 'message' => $failMsg, 'technique' => $res['erreur']]);
