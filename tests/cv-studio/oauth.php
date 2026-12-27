@@ -142,6 +142,22 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer']));
         eq(User::where('email', 'moussa@exemple.com')->value('avatar_url'), '/uploads/avatars/moi.jpg', 'Relier → une photo choisie par la personne n\'est jamais remplacée');
         Auth::logout();
+        // — Vol de compte préparé à l'avance : le pirate relie SES comptes Google et Facebook, inscrit l'e-mail d'une victime (« non confirmé »), puis attend
+        $recuperer = function (?string $confirme) use ($req, $session) {
+            DB::table('users')->where('email', 'moussa@exemple.com')->update(['google_id' => '6660', 'facebook_id' => '6661', 'email_verified_at' => $confirme,
+                'reset_token' => 'x', 'reset_token_expires_at' => now()->addMinutes(5)]);
+            $session->put('pending_reset', ['email' => 'moussa@exemple.com', 'verified' => true]);
+            $mdp = 'Nouveau-Secret-2026';
+            (new \App\Http\Controllers\Auth\PasswordResetController())->reset($req('/reset-password', [], 'POST', ['password' => $mdp, 'password_confirmation' => $mdp]));
+
+            return User::where('email', 'moussa@exemple.com')->first(['google_id', 'facebook_id'])->only(['google_id', 'facebook_id']);
+        };
+        eq($recuperer(null), ['google_id' => null, 'facebook_id' => null], 'mot de passe oublié sur une adresse jamais confirmée → liens Google et Facebook du pirate coupés');
+        $google(['sub' => '6660', 'email' => 'pirate@exemple.com']);
+        ok(Auth::guest(), 'le Google du pirate n\'ouvre plus le compte récupéré');
+        $session->forget('oauth_attente');
+        eq($recuperer((string) now()), ['google_id' => '6660', 'facebook_id' => '6661'], 'mot de passe oublié sur une adresse confirmée → liens de la personne gardés');
+        DB::table('users')->where('email', 'moussa@exemple.com')->update(['google_id' => '2200', 'facebook_id' => null]);
         $session->put('oauth_attente', ['provider' => 'google', 'id' => '9', 'email' => 'x@exemple.com', 'nom' => 'X', 'photo' => '', 'lier' => null, 'plan' => 0, 'expire' => time() - 1]);
         ok(str_contains($ctl->confirmer($req('/auth/confirmer'))->getTargetUrl(), '/login'), 'confirmation expirée → retour à la connexion');
 

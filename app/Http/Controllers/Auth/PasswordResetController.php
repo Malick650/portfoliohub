@@ -111,7 +111,8 @@ class PasswordResetController extends Controller
             return redirect()->route('password.forgot')->withErrors(['email' => 'Ce code a expiré : demandez-en un nouveau.']);
         }
         // Le code reçu par e-mail prouve que la personne possède l'adresse : e-mail confirmé. Si l'adresse n'avait jamais été confirmée,
-        // un lien Facebook posé avant (e-mail non garanti par Facebook) est retiré : seul le vrai propriétaire de l'adresse garde l'accès.
+        // les liens Facebook et Google posés avant sont retirés : seul le vrai propriétaire de l'adresse garde l'accès. Google aussi (27/12/2026) :
+        // un compte relié à Google pouvait ensuite prendre l'e-mail d'une autre personne, et le premier Google ouvrait encore le compte récupéré.
         $nonVerifie = $user->email_verified_at === null;
         $user->forceFill(array_merge([
             'password' => $data['password'],
@@ -120,7 +121,7 @@ class PasswordResetController extends Controller
             'reset_token_expires_at' => null,
             'admin_temp_password' => null,
             'email_verified_at' => $user->email_verified_at ?? now(),
-        ], $nonVerifie ? ['facebook_id' => null] : []))->save();
+        ], $nonVerifie ? ['facebook_id' => null, 'google_id' => null] : []))->save();
 
         $request->session()->forget('pending_reset');
         \App\Services\JournalSecurite::noter('mot_de_passe_change', 1, 'compte n° ' . $user->id . ' (mot de passe oublié)', $user->id);

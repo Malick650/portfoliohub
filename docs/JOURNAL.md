@@ -19,6 +19,21 @@
 ```
 
 ---
+## 27/12/2026 — Connexion Google et Facebook : contrôle de sécurité, vol de compte fermé
+
+- **Demande** : tout configurer côté Facebook et Google, sans faille ; sécuriser les redirections ; essayer le piratage et le détournement.
+- **Faille trouvée et corrigée** : un compte relié à Google pouvait prendre l'e-mail (non confirmé) d'une autre personne. Quand celle-ci récupérait le compte par « Mot de passe oublié », le lien Facebook d'avant était coupé, mais pas le lien Google : le premier Google ouvrait encore le compte. Les deux liens sont maintenant coupés quand l'adresse n'avait jamais été confirmée ; ils sont gardés si elle l'était.
+- **Essais sur le site local, tous refusés** : retour falsifié (jeton d'état faux, absent, en tableau), envoi sans jeton de formulaire, fournisseur inconnu, en-tête `X-Forwarded-Host` falsifié, connexion réelle avec `?next=` vers un autre site ou vers l'administration.
+- **Observé** : un en-tête `Host` inventé est repris dans l'adresse de retour envoyée à Google et Facebook (site local). Sans effet attendu : ces services refusent toute adresse de retour non déclarée. Non essayé en production.
+- **Application Facebook (hors code)** : l'ancienne application déjà publiée est devenue « JobEspace » (nom, logo, domaine, pages légales, catégorie). Adresses de retour : ancien domaine et `jobespace.com`. « Clé requise » activée ; mode strict des adresses de retour actif. Le site garde la même clé. L'application neuve créée le même jour ne sert pas.
+- **Fichiers** : `app/Http/Controllers/Auth/PasswordResetController.php`, `tests/cv-studio/oauth.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : l'essai de vol de compte échouait avant la correction. Après : `php tests/cv-studio/run.php Google` : 49 réussis, 0 échoué ; ensemble PHP : 3256 réussis, 0 échoué ; ensemble JavaScript : 22 fichiers réussis.
+- **Documentation mise à jour** : ce journal.
+- **Mise en ligne** : la photo Google et le carnet « Services extérieurs » (demandes n° 83 et 84) ont été déposés en production ce jour.
+- **Reste à faire / points d'attention** : code secret Google et secret de confirmation Moneroo à enregistrer sur le serveur ; connexion complète à essayer sur `jobespace.com` ; deux formulaires Meta à remplir avant le 16/02/2027.
+
+---
 ## 27/12/2026 — Carnet des services extérieurs dans l'administration
 
 - **Demande** : tout noter dans l'administration (Google, Facebook, paiements, domaine…) pour ne pas se perdre ; recréer l'application Facebook.
