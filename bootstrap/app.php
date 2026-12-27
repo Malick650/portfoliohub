@@ -25,13 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'), headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
         // Aucune redirection vers une adresse que nous n'avons pas prévue (D-072).
         $middleware->append(\App\Http\Middleware\RedirectionsSures::class);
+        // Adresses bloquées depuis le centre de commandement : arrêtées ici (D-095).
+        $middleware->append(\App\Http\Middleware\AdresseBloquee::class);
         // Données illisibles ou démesurées : refusées avant tout traitement (D-067).
         $middleware->append(\App\Http\Middleware\EntreesPropres::class);
         // Mot de passe changé : toutes les autres connexions du compte sont coupées (D-067).
         $middleware->authenticateSessions();
 
         $middleware->web(prepend: [ForceHttps::class, EnsureDatabaseHealthy::class]);
-        $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, MaintenanceMode::class]);
+        $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, MaintenanceMode::class, \App\Http\Middleware\SuiviTrafic::class]);
 
         $middleware->alias([
             'throttle' => \App\Http\Middleware\LimiteParAction::class,   // un compteur par action, pas un seul pour tout le site (D-091)
@@ -47,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Webhooks de paiement : authentifiés par signature HMAC, pas par jeton CSRF.
-        $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*', 'interne/*']);   // interne/* : pont WhatsApp local, signé HMAC (§ 12.3)
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*', 'interne/*', 'api/mesure']);   // interne/* : pont WhatsApp local, signé HMAC (§ 12.3)
 
         // Laravel range « auth » avant les middlewares sans priorité : « visiteur » doit passer juste avant lui (D-040).
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\StartVisitor::class);
@@ -57,6 +59,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Erreurs regroupées pour le centre de commandement (D-095) ; le journal habituel continue.
+        $exceptions->report(function (\Throwable $e): void {
+            \App\Services\Commande\Mesures::exception($e);
+        });
         // Trop de requêtes : message en français, jamais « Too Many Attempts. ».
         $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, \Illuminate\Http\Request $request) {
             \App\Services\JournalSecurite::noter('trop_de_requetes', $request->is('login', 'verify-reset', 'verify-email', 'reset-password') ? 3 : 2);
@@ -66,14 +72,15 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         // Une liste envoyée à la place d'un texte (outil d'attaque) : refus propre, jamais d'erreur interne (D-067).
         $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
-            if (($e instanceof \ErrorException || $e instanceof \TypeError) && ! $request->isMethod('GET')
+            if (($e instanceof \ErrorException || $e instanceof \TypeError)
                 && preg_match('/Array to string conversion|array given|of type string, array|Cannot access offset of type|Illegal offset type/', $e->getMessage())
                 && array_filter($request->all(), 'is_array') !== []) {
                 \App\Services\JournalSecurite::noter('entree_invalide', 2, 'liste envoyée à la place d\'un texte');
 
                 return $request->expectsJson() || $request->is('api/*')
                     ? response()->json(['success' => false, 'message' => 'Données non valides : rechargez la page puis réessayez.'], 422)
-                    : redirect()->back(fallback: '/')->withErrors(['email' => 'Données non valides. Vérifiez le formulaire puis réessayez.']);
+                    : ($request->isMethodSafe() ? response('Adresse non valide.', 422)->header('Content-Type', 'text/plain; charset=utf-8')
+                    : redirect()->back(fallback: '/')->withErrors(['email' => 'Données non valides. Vérifiez le formulaire puis réessayez.']));
             }
         });
         // Aucune trace technique n'est jamais montrée au visiteur (APP_DEBUG=false en production).

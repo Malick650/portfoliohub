@@ -924,7 +924,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <div class="form-row">
                     <label class="checkbox-wrap">
                         <input type="checkbox" name="remember" id="remember">
-                        <span class="checkbox-label">Se souvenir de moi</span>
+                        <span class="checkbox-label">Se souvenir de moi pendant 2 jours</span>
                     </label>
                     <a href="<?= BASE_PATH ?>/forgot-password" class="forgot-link">Mot de passe oublié ?</a>
                 </div>

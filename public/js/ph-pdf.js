@@ -150,7 +150,7 @@ window.phPdf = window.phPdf || (function () {
         l = l.map(function (x) {
           var e = x[0], s = x[1], texte = false, av = v.getComputedStyle(e, '::before'), ap = v.getComputedStyle(e, '::after');
           e.childNodes.forEach(function (n) { if (n.nodeType === 3 && /\S/.test(n.data)) { texte = true; } });
-          return { e: e, c: s.color, b: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor], texte: texte && !/^svg$/i.test(e.tagName) && !e.hasAttribute('data-ph-image'), li: s.display === 'list-item',
+          return { e: e, c: s.color, b: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor], texte: texte && !/^(svg|html2canvaspseudoelement)$/i.test(e.tagName) && !e.hasAttribute('data-ph-image'), li: s.display === 'list-item',
             pc: [av, ap].map(function (q) { return /^"[^"]+"/.test(q.content) ? q.color : ''; }), ruban: ruban(s, e) };
         });
         var regles = '';
@@ -182,7 +182,10 @@ window.phPdf = window.phPdf || (function () {
     }
     function titre(e) {
       if (/^H[1-6]$/.test(e.tagName) || /titre|title|head|sec-t|label/i.test(String(e.className && e.className.baseVal === undefined ? e.className : ''))) { return true; }
-      var s = win.getComputedStyle(e);
+      // titre dans un cadre décoré (pastille, vague) : c'est l'élément qui porte le texte qui dit s'il s'agit d'un titre
+      if (e.textContent.trim().length >= 60) { return false; }
+      for (var q = e, f; !Array.prototype.some.call(q.childNodes, function (n) { return n.nodeType === 3 && /\S/.test(n.data); });) { f = Array.prototype.filter.call(q.children, function (x) { return !/^svg$/i.test(x.tagName) && /\S/.test(x.textContent); }); if (f.length !== 1) { return false; } q = f[0]; }
+      var s = win.getComputedStyle(q);
       var gras = parseInt(s.fontWeight, 10) >= 600, maj = s.textTransform === 'uppercase';
       return e.textContent.trim().length < 60 && ((gras && maj) || (!e.previousElementSibling && (gras || maj)));
     }
@@ -236,11 +239,9 @@ window.phPdf = window.phPdf || (function () {
     }
     if (!ajuster(1, 0.9)) { essai(1, 2); ajuster(2, 0.5); }
     var feuilles = Math.max(1, Math.ceil((p.haut - 2) / page));
-    for (var i = 0; i < 4 && e; i++) {
-      cadres.push([e, e.style.getPropertyValue('min-height'), e.style.getPropertyPriority('min-height')]);
-      e.style.setProperty('min-height', Math.floor((feuilles * page - 1) / zoom) + 'px', 'important');
-      e = seul(win, e);
-    }
+    // Cadres repérés AVANT d'être agrandis : une fois la feuille allongée, le modèle ne la remplit plus et sa colonne de couleur s'arrêtait en route.
+    for (var i = 0; i < 4 && e; i++) { cadres.push([e, e.style.getPropertyValue('min-height'), e.style.getPropertyPriority('min-height')]); e = seul(win, e); }
+    cadres.forEach(function (c) { c[0].style.setProperty('min-height', Math.floor((feuilles * page - 1) / zoom) + 'px', 'important'); });
     return function () {
       cadres.forEach(function (c) { if (c[1]) { c[0].style.setProperty('min-height', c[1], c[2]); } else { c[0].style.removeProperty('min-height'); } });
       p.defaire(); cv.style.removeProperty('zoom');
@@ -340,8 +341,8 @@ window.phPdf = window.phPdf || (function () {
       var marge = une ? 0 : 12 / k, c = [0];
       if (!une) {
         for (var q = page; q < haut - 6; q += page) { c.push(q); }
-        // Texte trop long pour descendre en entier : coupe entre deux lignes.
-        if (liste.some(function (o) { return c.some(function (y) { return y && o.y < y - 1 && o.y + o.h > y + 1; }); })) { c = coupes(win, racine, liste, haut, page, marge); } else { marge = 0; }
+        // Texte trop long pour descendre en entier, ou collé au bord d'une feuille : coupe entre deux lignes, avec une marge.
+        if (liste.some(function (o) { return c.some(function (y) { return y && o.y < y + marge * 0.7 && o.y + o.h > y - marge * 0.7; }); })) { c = coupes(win, racine, liste, haut, page, marge); } else { marge = 0; }
       }
       // Dernière page sans aucun texte (fond ou filet qui dépasse) : elle n'est pas ajoutée.
       while (!garder.length && c.length > 1 && !liste.some(function (o) { return o.y >= c[c.length - 1] - 1; })) { haut = c.pop(); }

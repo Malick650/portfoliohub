@@ -67,13 +67,14 @@ final class CvTexteBrut
         . '|juin|june?|jun(?:io|ho)|juil(?:let)?|july?|jul(?:io|ho)|ao[uû]t|aug(?:ust)?|agosto|sept?(?:emb(?:re|er))?|septiembre|setembro|oct(?:ob(?:re|er))?|octubre|outubro'
         . '|nov(?:emb(?:re|er)|iembre|embro)?|d[ée]c(?:emb(?:re|er))?|dic(?:iembre)?|dez(?:embro)?|ene(?:ro)?|januar|februar|m[äa]rz|juni|juli|okt(?:ober)?|dezember)\.?';
 
-    private const JOUR = '(?:(?:(?:\d{1,2}\s+)?' . self::NOM_MOIS . '|(?<!\d)\d{1,2}(?:\s*[\/.\-]\s*\d{1,2})?)\s*[\/.\-]?\s*(?:de\s+)?)?(?:19|20)\d{2}';
+    private const JOUR = '(?:(?:(?:\d{1,2}\s+)?' . self::NOM_MOIS . '\s*[\/.\-]?|(?<![\d\p{L}])(?:\d{1,2}(?:\s*[\/.\-]\s*\d{1,2})?\s*[\/.\-]|0\d|1[0-2]))\s*(?:de\s+)?)?(?:19|20)\d{2}';
 
     private const PRESENT = '(?:à\s+)?(?:aujourd[\'’]?\s?hui|ce jour|pr[ée]sent[e]?|present|actuel(?:lement)?|actual(?:idad)?|atual|now|current|today|en cours|maintenant|heute|oggi)';
 
     /** @return array<string,mixed> même forme que la réponse de l'IA (form_type « cv » ou « portfolio ») */
     public static function lire(string $texte, string $type = 'cv'): array
     {
+        $texte = self::nettoyer($texte);
         $texte = (string) preg_replace('/^[ \t]*[«©][ \t]+(?!.*»)/mu', '• ', $texte);   // puce mal lue sur une photo
         // période coupée par une colonne étroite : « Janv. 2021 – Déc. » puis « 2024 »
         $texte = (string) preg_replace('/((?:19|20)\d{2}\s*(?:[-–—]|à|au|to)(?:\s*\p{L}{3,10}\.?)?)[ \t]*\R[ \t]*(?=(?:\p{L}{3,10}\.?\s*)?(?:19|20)\d{2})/u', '$1 ', $texte);
@@ -94,17 +95,18 @@ final class CvTexteBrut
         $cv['formations'] = array_map(fn ($b) => ['diplome' => $b['titre'], 'etablissement' => $b['lieu'], 'ville' => $b['ville'], 'pays' => $b['pays'],
             'annee_debut' => substr($b['debut'], -4), 'annee_fin' => substr($b['fin'], -4), 'description' => $b['texte']], self::blocs($r['formations']));
         foreach ($cv['formations'] as &$f) {   // une seule année écrite : celle du diplôme
-            if ($f['annee_fin'] === '') {
+            if ($f['annee_fin'] === '' || $f['annee_fin'] === $f['annee_debut']) {
                 [$f['annee_debut'], $f['annee_fin']] = ['', $f['annee_debut']];
             }
         }
         unset($f);
-        $cv['competences'] = array_map(fn ($n) => ['nom' => $n, 'niveau' => 75], self::liste($r['competences'], 25));
-        $cv['logiciels'] = array_map(fn ($n) => ['nom' => $n, 'niveau' => 75], self::liste($r['logiciels'], 20));
+        $cv['competences'] = self::niveaux($r['competences'], 25);
+        $cv['logiciels'] = self::niveaux($r['logiciels'], 20);
         $cv['langues'] = self::langues($r['langues']);
         $cv['certifications'] = array_map(fn ($l) => ['titre' => mb_substr(self::sansPuce($l), 0, 150), 'organisme' => '',
             'annee' => preg_match('/\b((?:19|20)\d{2})\b/', $l, $m) ? $m[1] : ''], array_slice($r['certifications'], 0, 10));
-        $cv['centres_interet'] = self::liste($r['centres_interet'], 12);
+        // « Musique Sport Cinéma » : pastilles lues sur une même ligne
+        $cv['centres_interet'] = self::liste(array_map(fn ($l) => preg_match('/^\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+){2,}$/u', $l) ? str_replace(' ', ', ', $l) : $l, $r['centres_interet']), 12);
         $cv['references_pro'] = self::references($r['references_pro']);
         $cv['non_ranges'] = array_values(array_filter([$type !== 'portfolio' && $r['projets'] !== [] ? 'Projets' : '', $r['autres'] !== [] ? 'Autres informations' : '']));
         $cv['realisations'] = array_map(fn ($b) => ['titre' => $b['titre'], 'description' => trim($b['lieu'] . ($b['texte'] !== '' ? "\n" . $b['texte'] : '')), 'lien' => '', 'technologies' => ''], self::blocs($r['projets']));
@@ -128,7 +130,7 @@ final class CvTexteBrut
             }
         }
         foreach ($cv['experiences'] as $e) {
-            if ($e['poste'] === '' || $e['entreprise'] === '' || $e['date_debut'] === '' || mb_strlen($e['poste']) > 70 || mb_strlen($e['entreprise']) > 70) {
+            if ($e['poste'] === '' || $e['entreprise'] === '' || $e['date_debut'] === '' || mb_strlen($e['poste']) > 95 || mb_strlen($e['entreprise']) > 70) {
                 return false;
             }
         }
@@ -161,6 +163,21 @@ final class CvTexteBrut
             + count($cv['experiences'] ?? []) + count($cv['formations'] ?? []) + (($cv['competences'] ?? []) !== [] ? 1 : 0);
 
         return $trouves >= 3;
+    }
+
+    /** Erreurs de lecture d'une photo, phrases coupées et libellés mis bout à bout sur une même ligne. */
+    private static function nettoyer(string $texte): string
+    {
+        $texte = (string) preg_replace_callback('/((?:19|20)\d{2})(\s*[-–—]\s*)20([67])(\d)\b/u', fn ($m) => (int) $m[1] <= 2010 + (int) $m[4] ? $m[1] . $m[2] . '201' . $m[4] : $m[0], $texte);   // 1 lu 7
+        $texte = (string) preg_replace_callback('/\b([ABC])[1Il]\s*[-–\/]\s*([ABC])([12Il])\b/u', fn ($m) => $m[1] . '1-' . $m[2] . ($m[3] === '2' ? '2' : '1'), $texte);   // niveau de langue
+        $texte = (string) preg_replace('/ôê|êë/u', 'ê', $texte);   // accent circonflexe lu deux fois (« Hêëvié »)
+        // « Naissance : 11/12/2002  Lieu : Hêvié  Genre : Homme » : un libellé par ligne
+        $lib = '(?:date de )?naissance|lieu(?: de naissance)?|nationalit[ée]|genre|sexe|situation (?:familiale|matrimoniale)|[âa]ge|t[ée]l(?:[ée]phone)?|e-?mail|adresse|permis';
+        $texte = (string) preg_replace_callback('/^.*$/mu', fn ($m) => preg_match_all('/(?<!\p{L})(?:' . $lib . ')\s*:/iu', $m[0]) < 2 ? $m[0]
+            : (string) preg_replace('/[\s=~_|•·–—\-]+(?=(?:' . $lib . ')\s*:)/iu', "\n", $m[0]), $texte);
+
+        // parenthèse ouverte sur une ligne et fermée sur la suivante : une seule ligne
+        return (string) preg_replace('/^([^\n]{10,140}\([^()\n]*[^()\s])[ \t]*\n(?=[^()\n]{1,120}\))/mu', '$1 ', str_replace("\r", '', $texte));
     }
 
     /** @return array{0:list<string>,1:array<string,list<string>>} */
@@ -202,6 +219,13 @@ final class CvTexteBrut
                 }
             }
             $cle ??= $suite === '' || ! str_contains($n, ' ') ? self::voisine($avant, $n) : null;
+            // « Projets personnels » juste sous un poste daté est l'employeur ; « Technologies : PHP » dans un poste ou un projet le décrit
+            if (($cle === 'projets' && $ici === 'experiences' && $num > 0 && self::periode($lignes[$num - 1]) !== null)
+                || ($cle === 'logiciels' && $suite !== '' && in_array($ici, ['experiences', 'projets'], true) && preg_match('/^(?:technologies|environnement|stack|outils utilises)/', $n) === 1)) {
+                $r[$ici][] = $l;
+
+                continue;
+            }
             // « Informatique : Word, Excel » à l'intérieur des compétences est une rubrique ; « Résumé des missions » n'en est pas une
             if ($cle === 'libelles') {
                 $tete[] = $suite !== '' ? $suite : $l;
@@ -278,7 +302,7 @@ final class CvTexteBrut
             'telephone' => 'tel|telephone|telephones?|portable|mobile|gsm|cel|cell|cellulaire|numero|numero de telephone|contact|contacts|phone|phone number|appel|telefono|telefone|telefon|handy',
             'nationalite' => 'nationalite|nationality|citoyennete|nacionalidad|nacionalidade',
             'situation' => 'situation|situation matrimoniale|situation familiale|statut matrimonial|etat matrimonial|marital status',
-            'lieu_naissance' => 'lieu de naissance|ne a|nee a|place of birth',
+            'lieu_naissance' => 'lieu|lieu de naissance|ne a|nee a|place of birth',
             'genre' => 'sexe|genre|gender|sex',
         ];
         $o = [];
@@ -316,7 +340,7 @@ final class CvTexteBrut
             $o['whatsapp'] = trim($m[1]);
         }
         if (preg_match('/n[ée](?:\(?e\)?)?\s+le\s+(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:\s+[àa]\s+(\p{Lu}[\p{L}\' \-]{1,40}))?/u', $tout, $m)
-            || preg_match('/(?:date de naissance|date of birth|d\.?n\.?)\s*:?\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/iu', $tout, $m)) {
+            || preg_match('/(?:(?:date de )?naissance|date of birth|d\.?n\.?)\s*:?\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/iu', $tout, $m)) {
             $o['date_naissance'] = sprintf('%02d/%02d/%s', $m[1], $m[2], $m[3]);
             $o['lieu_naissance'] = trim($m[4] ?? '');
         }
@@ -384,6 +408,16 @@ final class CvTexteBrut
                 }
             }
         }
+        if ($o['localisation'] === '') {   // quartier ou ville inconnus, mais pays écrit : « Hêvié Tchangbé, Bénin », même à côté du téléphone
+            foreach ($lieux as $l) {
+                $l = trim((string) preg_replace(['/\S+@\S+/u', '/(?:\+|00)?\d[\d\s().\-]{6,18}\d/u'], ' ', $l), " \t|•·,;-");
+                if (preg_match('/^\p{Lu}[\p{L}\'’ \-]{2,40},\s*(\p{L}[\p{L}\'’ \-]{2,30})$/u', $l, $m) && Pays::code($m[1], false) !== '') {
+                    $o['localisation'] = $l;
+                    break;
+                }
+            }
+        }
+        $o['titre'] = self::casse($o['titre']);
         $res = fn (string $re) => preg_match($re, $tout, $m) ? $m[0] : '';
         // libellés écrits en toutes lettres : ils l'emportent sur les déductions
         $lib = self::libelles($lieux);
@@ -425,6 +459,17 @@ final class CvTexteBrut
      */
     private static function blocs(array $lignes): array
     {
+        // date seule sous un titre trop long, quand les autres dates sont au bout de leur titre : remise à sa place
+        $avec = array_filter($lignes, fn ($l) => ($d = self::periode($l)) !== null && $d['reste'] !== '');
+        if (count($avec) >= 2) {
+            foreach ($lignes as $i => $l) {
+                if ($i > 0 && isset($lignes[$i - 1]) && ($d = self::periode($l)) !== null && $d['reste'] === '' && self::periode($lignes[$i - 1]) === null) {
+                    $lignes[$i - 1] .= ' ' . $l;
+                    unset($lignes[$i]);
+                }
+            }
+            $lignes = array_values($lignes);
+        }
         $out = [];
         $b = null;
         $fermer = function () use (&$out, &$b): void {
@@ -454,7 +499,13 @@ final class CvTexteBrut
                 $b['date'] ??= $date;
                 if ($sans !== '') {
                     $n = count(array_filter($b['tete'], fn ($x) => ! str_starts_with($x, '·')));
-                    $b[$num <= $b['fin'] || str_starts_with($l, '·') || $n < 2 && ! preg_match('/[.;]$/u', $sans) ? 'tete' : 'desc'][] = str_starts_with($l, '·') ? $l : $sans;
+                    $ou = $num <= $b['fin'] || str_starts_with($l, '·') || $n < 2 && ! preg_match('/[.;]$/u', $sans) ? 'tete' : 'desc';
+                    $der = count($b['desc']) - 1;
+                    if ($ou === 'desc' && $der >= 0 && (preg_match('/^\p{Ll}/u', $sans) || preg_match('/[,:]$/u', $b['desc'][$der]))) {   // phrase coupée par la largeur de la page
+                        $b['desc'][$der] .= ' ' . $sans;
+                    } else {
+                        $b[$ou][] = str_starts_with($l, '·') ? $l : $sans;
+                    }
                 }
 
                 continue;
@@ -485,9 +536,14 @@ final class CvTexteBrut
 
         return array_map(function (array $b): array {
             $parts = [];
+            // « Développeur - Application de gestion » puis une ligne qui nomme l'employeur ou l'école : le tiret fait partie du titre
+            if (count($b['tete']) === 2 && preg_match('/\s[–—\-]\s/u', $b['tete'][0])
+                && (! self::etablissement($b['tete'][0]) && self::etablissement($b['tete'][1]) || preg_match('/^(?:projets? personnels?|freelance|independante?|auto entrepreneu(?:r|se)|a mon compte|benevolat)$/', Texte::normaliser($b['tete'][1])))) {
+                [$parts, $b['tete']] = [array_map(self::net(...), $b['tete']), []];
+            }
             foreach ($b['tete'] as $t) {
-                foreach (preg_split('/\s+[–—|\-]\s+|\s*\|\s*|,\s+|\s{3,}|\t|\s+(?:chez|at)\s+|\s*[•·]\s*/u', $t) ?: [] as $p) {
-                    $p = trim($p, " \t,;:.-–—()");
+                foreach (preg_split('/\s+[–—|\-]\s+(?![^()]*\))|\s*\|\s*|,\s+(?![^()]*\))|\s{3,}|\t|\s+(?:chez|at)\s+|\s*[•·]\s*/u', $t) ?: [] as $p) {
+                    $p = self::net($p);
                     if ($p !== '') {
                         $parts[] = $p;
                     }
@@ -533,7 +589,7 @@ final class CvTexteBrut
     private static function etablissement(string $t): bool
     {
         return preg_match('/\b(?:sarl|sarlu|sas|sasu|suarl|gie|ltd|limited|inc|llc|gmbh|plc|corp|company|group|groupe|holding|banque|bank|societe|compagnie|entreprise|entreprises|ets|etablissements?|cabinet|agence|clinique|hopital|hospital|centre|ministere|mairie|ong|association'
-            . '|universite|university|universidad|universidade|institut|institute|instituto|ecole|school|college|lycee|faculte|isep|hotel|restaurant|pharmacie|laboratoire|supermarche|transports?|industries|klinik|schule|startup|boutique)\b/', Texte::normaliser($t)) === 1;
+            . '|universite|university|universidad|universidade|institut|institute|instituto|ecole|school|college|lycee|faculte|isep|club|academie|complexe|college|ceg|hotel|restaurant|pharmacie|laboratoire|supermarche|transports?|industries|klinik|schule|startup|boutique)\b/', Texte::normaliser($t)) === 1;
     }
 
     private static function diplome(string $t): bool
@@ -550,7 +606,7 @@ final class CvTexteBrut
             $cours = ($fin !== '' && ! preg_match('/\d{4}/', $fin)) || ($fin === '' && preg_match('/\b(?:depuis|since|desde)\b/iu', $m[0][0]) === 1);
             $reste = substr($l, 0, (int) $m[0][1]) . ' ' . substr($l, (int) $m[0][1] + strlen($m[0][0]));
 
-            return ['debut' => self::mois($m[1][0]), 'fin' => $cours || $fin === '' ? '' : self::mois($fin), 'en_cours' => $cours, 'reste' => trim($reste, " \t,;:.-–—|()")];
+            return ['debut' => self::mois($m[1][0]), 'fin' => $cours || $fin === '' ? '' : self::mois($fin), 'en_cours' => $cours, 'reste' => self::net($reste)];
         }
 
         return null;
@@ -570,6 +626,52 @@ final class CvTexteBrut
         }
 
         return $a[0];
+    }
+
+    /** Signes autour d'un titre retirés ; une parenthèse n'est retirée que si l'autre manque : « Brevet (BEPC) » reste entier. */
+    private static function net(string $t): string
+    {
+        $t = (string) preg_replace('/^[\s,;:.\-–—|)]+|[\s,;:.\-–—|(]+$/u', '', $t);
+        $t = preg_match('/^\(([^()]*)\)?$/u', $t, $m) ? $m[1] : $t;
+        $d = substr_count($t, '(') - substr_count($t, ')');
+
+        return trim($d < 0 ? (string) preg_replace('/\)(?=[^)]*$)/u', '', $t) : ($d > 0 ? (string) preg_replace('/^(.*)\(/us', '$1', $t) : $t));
+    }
+
+    /** « DÉVELOPPEUR WEB JUNIOR » → « Développeur Web Junior » ; les sigles restent. */
+    private static function casse(string $t): string
+    {
+        if (mb_strlen($t) < 12 || mb_strtoupper($t) !== $t || ! str_contains($t, ' ')) {
+            return $t;
+        }
+
+        return (string) preg_replace_callback('/\p{L}+/u', fn ($m) => preg_match('/^(?:DE|DU|DES|ET|EN|LA|LE|LES|AU|AUX|D|L|OF|AND)$/u', $m[0]) ? mb_strtolower($m[0])
+            : (mb_strlen($m[0]) <= 3 && $m[0] !== 'WEB' ? $m[0] : mb_convert_case($m[0], MB_CASE_TITLE)), $t);
+    }
+
+    /** Compétences avec leur niveau quand le document le donne (« PHP 80 % », ou « 80 % » sur la ligne suivante). @return list<array{nom:string,niveau:int}> */
+    private static function niveaux(array $lignes, int $max): array
+    {
+        $out = [];
+        foreach ($lignes as $l) {
+            foreach (preg_split('/\s*[,;•|\t]\s*/u', (string) preg_replace('/(\d\s?%)\s+(?=\p{L})/u', '$1, ', self::sansPuce($l))) ?: [] as $x) {
+                if (preg_match('/^(.{2,60}?)??\s*[(:–—\-]?\s*(\d{1,3})\s?%\)?$/u', trim($x), $m)) {
+                    $nom = trim($m[1] ?? '', " \t.:-–—");
+                    if ($nom === '' && $out !== []) {
+                        $out[array_key_last($out)]['niveau'] = min(100, (int) $m[2]);
+                    } elseif ($nom !== '') {
+                        $out[mb_strtolower($nom)] = ['nom' => $nom, 'niveau' => min(100, (int) $m[2])];
+                    }
+
+                    continue;
+                }
+                foreach (self::liste([$x], 25) as $nom) {
+                    $out[mb_strtolower($nom)] ??= ['nom' => $nom, 'niveau' => 75];
+                }
+            }
+        }
+
+        return array_slice(array_values($out), 0, $max);
     }
 
     /** @return list<string> */
@@ -608,7 +710,7 @@ final class CvTexteBrut
                 $nom = trim((string) preg_replace('/\s*[(:–—\-].*$/u', '', $x));
                 $nom = trim((string) preg_replace('/\s+(?:langue\s+)?(?:maternelle|courant|bilingue|interm[ée]diaire|d[ée]butant|avanc[ée]|fluent|native?|natif|basic|muttersprache|flie(?:ß|ss)end|gut|notions|scolaire|[abc][12]\b).*$/iu', '', $nom));
                 if (preg_match('/^\p{L}[\p{L} \'’]{2,24}$/u', $nom)) {
-                    $out[mb_strtolower($nom)] = ['nom' => $nom, 'niveau' => $niv];
+                    $out[mb_strtolower($nom)] = ['nom' => mb_strtoupper(mb_substr($nom, 0, 1)) . mb_substr($nom, 1), 'niveau' => $niv];
                 }
             }
         }
@@ -639,11 +741,20 @@ final class CvTexteBrut
 
     private static function portfolio(array $cv): array
     {
+        // « projets personnels » présentés comme des postes : dans un portfolio, ce sont des projets
+        $perso = array_filter($cv['experiences'], fn ($e) => preg_match('/^projets? (?:personnels?|academiques?|scolaires?|etudiants?)$/', Texte::normaliser($e['entreprise'])) === 1);
+        $cv['experiences'] = array_values(array_diff_key($cv['experiences'], $perso));
+        foreach ($perso as $e) {
+            $techno = preg_match('/\bTechnologies\s*:\s*(.{2,200}?)\.?\s*$/su', $e['description'], $m) ? $m[1] : '';
+            $cv['realisations'][] = ['titre' => (string) preg_replace('/^.{3,60}?\s[–—\-]\s(?=.{4})/u', '', $e['poste']), 'lien' => '', 'technologies' => $techno,
+                'description' => $techno === '' ? $e['description'] : trim((string) preg_replace('/\s*\bTechnologies\s*:.*$/su', '', $e['description']))];
+        }
+
         return ['prenom' => $cv['prenom'], 'nom' => $cv['nom'], 'titre' => $cv['titre'], 'localisation' => $cv['localisation'], 'bio' => $cv['profil'], 'email' => $cv['email'],
             'telephone' => $cv['telephone'], 'whatsapp' => $cv['whatsapp'], 'facebook' => '', 'instagram' => '', 'linkedin' => $cv['reseaux']['linkedin'],
             'competences' => array_column($cv['competences'], 'nom'), 'langues' => array_column($cv['langues'], 'nom'),
             'experiences' => array_map(fn ($e) => ['lieu' => $e['entreprise'], 'date_debut' => '', 'date_fin' => '', 'duree' => trim($e['date_debut'] . ($e['date_fin'] !== '' ? ' - ' . $e['date_fin'] : ''))], $cv['experiences']),
-            'formations' => array_map(fn ($f) => ['filiere' => $f['diplome'], 'ecole' => $f['etablissement'], 'annee' => trim($f['annee_debut'] . ($f['annee_debut'] !== '' && $f['annee_fin'] !== '' ? '–' : '') . $f['annee_fin'])], $cv['formations']),
+            'formations' => array_map(fn ($f) => ['filiere' => $f['diplome'], 'ecole' => $f['etablissement'], 'annee' => $f['annee_debut'] === $f['annee_fin'] ? $f['annee_fin'] : trim($f['annee_debut'] . ($f['annee_debut'] !== '' && $f['annee_fin'] !== '' ? '–' : '') . $f['annee_fin'])], $cv['formations']),
             'projets' => array_values(array_filter($cv['realisations'], fn ($p) => $p['titre'] !== ''))];
     }
 }

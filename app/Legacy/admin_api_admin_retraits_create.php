@@ -1,7 +1,7 @@
 <?php
 // pages/admin/retraits/create.php
 // POST /api/admin/retraits/create
-// Body JSON: { montant, devise, methode, msisdn, nom, email, description }
+// Body JSON: { montant, mode, numero_id } ou { montant, mode, methode, msisdn, nom, mot_de_passe, enregistrer }
 // Initialise un retrait (payout) via l'API Moneroo — POST /v1/payouts/initialize
 // Doc officielle : https://docs.moneroo.io/payouts/initialize-payout
 // Insère une ligne dans la table `retraits` avec le statut retourné.
@@ -67,32 +67,47 @@ try {
 
     $montantBrut = $input['montant'] ?? 0;
     $montant     = (float)$montantBrut;
-    $devise      = strtoupper(trim((string)($input['devise'] ?? 'XOF')));
     $modeInput   = strtolower(trim((string)($input['mode'] ?? '')));
     $methode     = strtolower(trim((string)($input['methode'] ?? '')));
+    $adminId     = (int)($_SESSION['user_id'] ?? 0);
+    // D-095 : numéro enregistré (choisi par son identifiant : c'est le serveur qui relit le numéro scellé) ou nouveau numéro.
+    $choisi      = !empty($input['numero_id']) ? \App\Services\Payment\NumerosRetrait::lire($adminId, (int)$input['numero_id']) : null;
+    if ($choisi) $methode = $choisi['methode'];
     // D-060 : Moneroo attend le numéro au format international, chiffres seulement (« 22951345020 », sans « + » ni espaces).
-    $msisdn      = preg_replace('/\D+/', '', (string)($input['msisdn'] ?? '')) ?? '';
-    $nom         = trim((string)($input['nom'] ?? '')) ?: trim($adminInfo['fullname'] ?? 'Administrateur');
+    $msisdn      = $choisi['msisdn'] ?? preg_replace('/\D+/', '', (string)($input['msisdn'] ?? '')) ?? '';
+    $nom         = trim((string)($input['nom'] ?? '')) ?: ($choisi['nom'] ?? '') ?: trim($adminInfo['fullname'] ?? 'Administrateur');
     $email       = trim((string)($input['email'] ?? '')) ?: trim($adminInfo['email'] ?? '');
     $description = mb_substr(trim((string)($input['description'] ?? '')) ?: 'Retrait administrateur', 0, 250);
 
     $refus = function (string $m) { ph_status(422); echo json_encode(['success' => false, 'message' => $m]); ph_exit(); };
     if ($montant <= 0 || floor($montant) != $montant) $refus('Montant invalide : Moneroo n\'accepte que des montants entiers, supérieurs à zéro.');
-    if (!preg_match('/^[a-z0-9_]{2,40}$/', $methode)) $refus('La méthode de retrait est requise (ex : mtn_bj, orange_ci, wave_sn…).');
-    if (!preg_match('/^[A-Z]{3}$/', $devise)) $refus('Devise invalide (code ISO à 3 lettres, ex : XOF).');
-    if ($methode === 'moneroo_payout_demo') {
-        if (strlen($msisdn) < 6) $refus('Numéro de compte de test invalide.');
+    if (!empty($input['numero_id']) && !$choisi) $refus('Ce numéro enregistré n\'existe plus ou a été modifié : saisissez-le de nouveau.');
+    // Devise et indicatif viennent du réseau, jamais du navigateur.
+    if ($methode === \App\Support\Paiement\ReseauxRetrait::ESSAI) {
+        if ($modeInput !== 'sandbox') $refus('Le moyen de test Moneroo ne sert qu\'en mode essai.');
+        $devise = 'USD';
+        if (strlen($msisdn) < 6 || strlen($msisdn) > 15) $refus('Numéro de compte de test invalide.');
     } else {
-        if (strlen($msisdn) < 8 || strlen($msisdn) > 15) $refus('Numéro du destinataire invalide : format international attendu, avec l\'indicatif du pays (ex : 22997123456).');
-        // L'indicatif doit correspondre au pays de la méthode (mtn_bj → 229…), sinon Moneroo refuse.
-        $indicatifs = ['bj' => '229', 'sn' => '221', 'ci' => '225', 'tg' => '228', 'ml' => '223', 'bf' => '226', 'ne' => '227', 'gn' => '224', 'cm' => '237', 'gh' => '233', 'ng' => '234', 'ke' => '254', 'ug' => '256', 'tz' => '255', 'rw' => '250', 'cd' => '243', 'cg' => '242', 'ga' => '241', 'zm' => '260', 'mw' => '265'];
-        $suffixe = preg_match('/_([a-z]{2})$/', $methode, $mm) ? $mm[1] : ($methode === 'togocel' ? 'tg' : '');
-        if (isset($indicatifs[$suffixe]) && !str_starts_with($msisdn, $indicatifs[$suffixe])) {
-            $refus('Le numéro doit commencer par l\'indicatif ' . $indicatifs[$suffixe] . ' pour la méthode ' . $methode . ' (ex : ' . $indicatifs[$suffixe] . '97123456).');
-        }
+        $reseau = \App\Support\Paiement\ReseauxRetrait::trouver($methode);
+        if (!$reseau) $refus('Choisissez le réseau qui reçoit l\'argent (MTN, Moov, Orange…).');
+        $devise = $reseau['devise'];
+        $msisdn = \App\Support\Paiement\ReseauxRetrait::numero($methode, $msisdn);
+        if ($msisdn === null) $refus('Ce numéro n\'est pas un numéro ' . $reseau['nom'] . ' du pays choisi (' . $reseau['nom_pays'] . '). Exemple : ' . $reseau['exemple'] . '.');
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $refus('L\'e-mail du destinataire est requis et doit être valide.');
     if (!in_array($modeInput, ['sandbox', 'live'], true)) $refus('Le mode (sandbox ou live) est requis et doit être valide.');
+
+    // D-095 : un numéro jamais enregistré demande le mot de passe : une session volée ne suffit pas pour détourner l'argent.
+    $numeroId = $choisi ? (int)$input['numero_id'] : ($methode === \App\Support\Paiement\ReseauxRetrait::ESSAI ? 0 : \App\Services\Payment\NumerosRetrait::connu($adminId, $methode, $msisdn));
+    if ($numeroId === null) {
+        $empreinteMdp = (string)$pdo->query('SELECT password FROM users WHERE id=' . $adminId)->fetchColumn();
+        if ($empreinteMdp === '') $refus('Définissez d\'abord un mot de passe dans Paramètres : il est demandé pour tout nouveau numéro de retrait.');
+        if (!password_verify((string)($input['mot_de_passe'] ?? ''), $empreinteMdp)) {
+            ph_status(422);
+            echo json_encode(['success' => false, 'champ' => 'mot_de_passe', 'message' => 'Mot de passe incorrect. Il est demandé pour tout nouveau numéro de retrait.']);
+            ph_exit();
+        }
+    }
 
     $nameParts = explode(' ', $nom ?: 'Beneficiaire', 2);
     $firstName = trim($nameParts[0] ?? 'Beneficiaire') ?: 'Beneficiaire';
@@ -148,8 +163,10 @@ try {
             ")->execute($commun + ['reference' => $res['id'], 'pid' => $res['id'], 'metadata' => json_encode($res['brut']['data'] ?? [])]);
             $nouvelId = (int)$pdo->lastInsertId();
             clearRateLimit($pdo, 'retrait_init', $rlId);
+            $enregistre = $numeroId === null && !empty($input['enregistrer']) && \App\Services\Payment\NumerosRetrait::enregistrer($adminId, $methode, $msisdn, $nom);
+            if ($numeroId) \App\Services\Payment\NumerosRetrait::servi($adminId, $numeroId);
             echo json_encode([
-                'success' => true, 'id' => $nouvelId, 'payout_id' => $res['id'], 'statut' => 'pending',
+                'success' => true, 'id' => $nouvelId, 'payout_id' => $res['id'], 'statut' => 'pending', 'enregistre' => $enregistre, 'numeros' => \App\Services\Payment\NumerosRetrait::liste($adminId),
                 'message' => 'Retrait envoyé à Moneroo (HTTP ' . $res['http'] . '). Statut : en attente de l\'opérateur ; il se met à jour seul.',
             ]);
         } else {

@@ -582,50 +582,31 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .tpl-modal{background:#fff;border-radius:0;width:100%;max-width:100%;height:100vh;max-height:100vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:none;animation:tplModalUp .35s cubic-bezier(.22,1,.36,1) both}
 @keyframes tplModalUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
 .tpl-modal-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.08);flex-shrink:0;background:#f8f7ff;flex-wrap:wrap}
-.tpl-modal-title{font-family:var(--font-display);font-size:.95rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden}
-.tpl-modal-title svg{flex-shrink:0}
-.tpl-modal-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tpl-modal-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.btn-tpl-close{width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--border-card);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:1rem;font-weight:600;transition:var(--transition);cursor:pointer;flex-shrink:0;touch-action:manipulation}.btn-tpl-close svg{width:16px;height:16px;stroke:currentColor;fill:none;}
-.btn-tpl-close:hover,.btn-tpl-close:active{background:#fee2e2;color:#ef4444;border-color:#fca5a5}
 .btn-tpl-select{padding:8px 16px;border-radius:8px;background:var(--grad);color:#fff;font-weight:600;font-size:.8rem;transition:var(--transition);border:none;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(16,24,40,.08);touch-action:manipulation;white-space:nowrap}
 .btn-tpl-select:hover,.btn-tpl-select:active{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-tpl-select.locked-plan{background:#173dff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-tpl-select.locked-plan:hover{box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.tpl-device-wrap{display:flex;gap:2px;background:var(--bg);border:1px solid rgba(23,61,255,.18);border-radius:10px;padding:3px}
-.tpl-dev-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text-3);background:none;border:none;cursor:pointer;transition:var(--transition);touch-action:manipulation}
-.tpl-dev-btn:hover,.tpl-dev-btn:active{color:var(--accent-texte, var(--primary));background:rgba(23,61,255,.08)}
-.tpl-dev-btn.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.tpl-dev-btn svg{width:14px;height:14px}
-.tpl-modal-urlbar{display:flex;align-items:center;gap:8px;padding:7px 16px;background:#f4f3ff;border-bottom:1px solid rgba(23,61,255,.12);flex-shrink:0}
-.tpl-urlbar-dots{display:flex;gap:4px;flex-shrink:0}
-.tpl-urlbar-dot{width:10px;height:10px;border-radius:50%}
-.tpl-urlbar-dot:nth-child(1){background:#ff5f57}
-.tpl-urlbar-dot:nth-child(2){background:#febc2e}
-.tpl-urlbar-dot:nth-child(3){background:#28c840}
-.tpl-urlbar-inner{flex:1;min-width:0;background:#fff;border:1px solid rgba(23,61,255,.2);border-radius:8px;padding:4px 12px;font-size:.7rem;color:var(--text-2);display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
-.tpl-urlbar-lock{flex-shrink:0;color:#22c55e}
-.tpl-urlbar-lock svg{width:10px;height:10px;display:block}
-.tpl-modal-body{flex:1;overflow:hidden;position:relative;background:#e8e7f8;display:flex;align-items:center;justify-content:center;transition:background .3s;min-height:0}
-.tpl-device-frame{position:relative;background:#fff;border-radius:0;overflow:hidden;transition:all .4s cubic-bezier(.22,1,.36,1);box-shadow:0 8px 40px rgba(10,9,30,.25);width:100%;height:100%;max-width:100%;max-height:100%}
-.tpl-modal-body.device-tablet .tpl-device-frame{width:min(768px,100%);height:100%;border-radius:12px;border:6px solid #1e1c3a;margin:8px 0}
-.tpl-modal-body.device-mobile .tpl-device-frame{width:min(390px,calc(100% - 20px));height:min(calc(100% - 20px),760px);border-radius:32px;border:8px solid #1e1c3a;margin:10px 0}
-.tpl-device-notch{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);width:100px;height:22px;background:#1e1c3a;border-radius:0 0 16px 16px;z-index:10;pointer-events:none}
-.tpl-modal-body.device-mobile .tpl-device-notch{display:block}
-.tpl-device-home{display:none;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:80px;height:3px;background:rgba(255,255,255,.3);border-radius:2px;pointer-events:none;z-index:10}
-.tpl-modal-body.device-mobile .tpl-device-home,.tpl-modal-body.device-tablet .tpl-device-home{display:block}
-.tpl-device-frame iframe{width:100%;height:100%;border:none;display:block;transition:opacity .3s;opacity:0}
+.apm-nom{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}.apm-nom>span{min-width:0;text-align:center}
+.apm-nom strong{display:block;font-size:.95rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}.apm-nom small{display:block;font-size:.74rem;color:var(--text-3);white-space:nowrap}
+.apm-ico{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border-card);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer}
+.apm-ico svg,.tpl-dev-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.apm-vue{display:flex;gap:2px;border:1px solid var(--border-card);border-radius:11px;padding:3px}
+.tpl-dev-btn{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border:0;border-radius:8px;background:none;color:var(--text-2);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.tpl-dev-btn[aria-pressed=true]{background:var(--primary);color:#fff}
+.apm-ico:focus-visible,.tpl-dev-btn:focus-visible,.pfs-oeil:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tpl-modal-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:1 1 0}
+.tpl-modal-body{flex:1;overflow:hidden;position:relative;background:#e8e9f0;display:flex;align-items:center;justify-content:center;min-height:0}
+.tpl-device-frame{position:relative;background:#fff;overflow:hidden;flex:none}
+.avec-cadre .tpl-device-frame{border-radius:34px;outline:9px solid #15161c;box-shadow:0 24px 60px rgba(10,9,30,.35)}
+.tpl-device-frame iframe{border:none;display:block;transform-origin:0 0;transition:opacity .25s;opacity:0}
 .tpl-device-frame iframe.loaded{opacity:1}
+.tpl-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.tpl-photo~.tpl-mockup{display:none}
+@media(max-width:700px){.tpl-modal-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px}.apm-vue{grid-column:1/-1;grid-row:2}.tpl-dev-btn{flex:1;justify-content:center;min-height:40px}.tpl-modal-actions .btn-tpl-select{padding:10px 12px}.apm-nom small{display:none}.apm-nom strong{max-width:88px}}
 .tpl-modal-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f3ff;z-index:5;transition:opacity .3s;border-radius:inherit}
 .tpl-modal-loading.hidden{opacity:0;pointer-events:none}
 .tpl-spinner{width:40px;height:40px;border:3px solid rgba(23,61,255,.15);border-top-color:var(--primary);border-radius:50%;animation:tplSpin .75s linear infinite}
 @keyframes tplSpin{to{transform:rotate(360deg)}}
 .tpl-loading-text{font-size:.8rem;font-weight:600;color:var(--text-3)}
-.tpl-modal-bar{padding:8px 16px;background:var(--sidebar);font-size:.68rem;color:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;flex-wrap:wrap}
-.tpl-modal-bar-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tpl-modal-bar svg{width:11px;height:11px;color:var(--accent-texte, var(--primary));flex-shrink:0}
-.tpl-modal-bar strong{color:rgba(255,255,255,.7)}
-.tpl-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 1px 2px rgba(16,24,40,.08);flex-shrink:0}
 .tpl-bar-badge{background:rgba(23,61,255,.25);color:rgba(255,255,255,.6);font-size:.6rem;font-weight:600;padding:2px 7px;border-radius:8px;border:1px solid rgba(23,61,255,.3)}
 .tpl-locked-banner{background:rgba(23,61,255,.12);border:1px solid rgba(23,61,255,.3);padding:8px 16px;display:none;align-items:center;gap:8px;font-size:.78rem;color:var(--accent-texte, #173dff);font-weight:600;flex-shrink:0}
 .tpl-locked-banner.visible{display:flex}
@@ -1062,7 +1043,7 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  id="tpl-btn-<?= $tplId ?>"
  data-tpl='<?= $jsData ?>'
  onclick="previewTemplate(this)"
- title="<?= $tplName ?><?= !$isUserPlan ? ' — Nécessite le plan ' . htmlspecialchars($tpl['abonnement_nom'] ?? 'Premium') : '' ?>"> <div class="template-thumb" style="background:<?= htmlspecialchars($palette['heroBg']) ?>"> <div class="tpl-mockup"> <div class="tpl-mock-hero" style="background:<?= htmlspecialchars($palette['heroBg']) ?>"> <div class="tpl-mock-avatar"></div> <div class="tpl-mock-info"> <div class="tpl-mock-line wide" style="background:rgba(255,255,255,.9)"></div> <div class="tpl-mock-line med" style="background:rgba(255,255,255,.55)"></div> </div> </div> <div class="tpl-mock-body"> <div class="tpl-mock-section"> <div class="tpl-mock-stitle" style="background:<?= htmlspecialchars($palette['primary']) ?>"></div> <div class="tpl-mock-line full"></div> <div class="tpl-mock-line wide"></div> </div> <div class="tpl-mock-section"> <div class="tpl-mock-stitle" style="background:<?= htmlspecialchars($palette['primary']) ?>"></div> <div class="tpl-mock-line full"></div> <div class="tpl-mock-line med"></div> </div> </div> </div> <div class="tpl-badges"> <?php if (!$isUserPlan): ?> <span class="tpl-badge tpl-locked-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= $planBadge ?></span> <?php else: ?> <span class="tpl-badge tpl-free-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Disponible</span> <?php endif; ?> </div> <?php if ($isSelected): ?><div class="tpl-selected-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><?php endif; ?> </div> <div class="tpl-item-footer"> <span class="tpl-item-name"><?= $tplName ?></span> <?php if ($isSelected): ?><span class="tpl-chosen-tag">Sél.</span><?php endif; ?> </div> <div class="tpl-hover-overlay"><span class="tpl-hover-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Voir l'aperçu</span></div> </div> <?php endforeach; ?> </div> <?php endif; ?> <div class="tpl-selected-summary" id="pfSelectedTplSummary" style="<?= $pfTemplateId ? '' : 'display:none' ?>">
+ title="<?= $tplName ?><?= !$isUserPlan ? ' — Nécessite le plan ' . htmlspecialchars($tpl['abonnement_nom'] ?? 'Premium') : '' ?>"> <div class="template-thumb" style="background:<?= htmlspecialchars($palette['heroBg']) ?>"> <?php $tplVig = 'img/modeles/' . preg_replace('/[^a-z0-9]/', '', strtolower((string) $slug_tpl)) . '.webp'; if (is_file(public_path($tplVig))): ?><img class="tpl-photo" src="<?= BASE_PATH ?>/<?= $tplVig ?>?v=<?= (int) filemtime(public_path($tplVig)) ?>" alt="" width="720" height="450" loading="lazy" decoding="async"><?php endif; ?> <div class="tpl-mockup"> <div class="tpl-mock-hero" style="background:<?= htmlspecialchars($palette['heroBg']) ?>"> <div class="tpl-mock-avatar"></div> <div class="tpl-mock-info"> <div class="tpl-mock-line wide" style="background:rgba(255,255,255,.9)"></div> <div class="tpl-mock-line med" style="background:rgba(255,255,255,.55)"></div> </div> </div> <div class="tpl-mock-body"> <div class="tpl-mock-section"> <div class="tpl-mock-stitle" style="background:<?= htmlspecialchars($palette['primary']) ?>"></div> <div class="tpl-mock-line full"></div> <div class="tpl-mock-line wide"></div> </div> <div class="tpl-mock-section"> <div class="tpl-mock-stitle" style="background:<?= htmlspecialchars($palette['primary']) ?>"></div> <div class="tpl-mock-line full"></div> <div class="tpl-mock-line med"></div> </div> </div> </div> <div class="tpl-badges"> <?php if (!$isUserPlan): ?> <span class="tpl-badge tpl-locked-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= $planBadge ?></span> <?php else: ?> <span class="tpl-badge tpl-free-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Disponible</span> <?php endif; ?> </div> <?php if ($isSelected): ?><div class="tpl-selected-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><?php endif; ?> </div> <div class="tpl-item-footer"> <span class="tpl-item-name"><?= $tplName ?></span> <?php if ($isSelected): ?><span class="tpl-chosen-tag">Sél.</span><?php endif; ?> </div> <div class="tpl-hover-overlay"><span class="tpl-hover-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Voir l'aperçu</span></div> </div> <?php endforeach; ?> </div> <?php endif; ?> <div class="tpl-selected-summary" id="pfSelectedTplSummary" style="<?= $pfTemplateId ? '' : 'display:none' ?>">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
       <span>Modèle sélectionné : <strong id="pfSelectedTplName"><?php
         $__pfDefTplName = '';
@@ -1093,8 +1074,22 @@ $is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)
  <iframe class="inline-preview-frame" id="inlinePreviewFrame" src="" title="Aperçu"></iframe>
 </div>
 <!-- MODAL TEMPLATE -->
-<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true"> <div class="tpl-modal"> <div class="tpl-modal-header"> <div class="tpl-modal-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>Aperçu&nbsp;: <strong id="tplModalName">Modèle</strong></span> </div> <div class="tpl-modal-actions"> <button class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> <span id="btnTplApplyText">Utiliser ceci</span> </button> <button class="btn-tpl-close" onclick="closeTemplateModal()" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button> </div> </div> <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:var(--accent-texte, #173dff);font-weight:600;text-decoration:underline;white-space:nowrap">Changer d'abonnement →</a> </div> <div class="tpl-modal-urlbar"> <div class="tpl-urlbar-inner"> <span class="tpl-urlbar-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span> <span id="tplModalUrl"><?= htmlspecialchars($publicBaseUrl) ?>/portfolio/votre-slug</span> </div> </div> <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-notch"></div> <div class="tpl-device-home"></div> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du template" loading="lazy" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div> <div class="tpl-modal-bar"> <div class="tpl-modal-bar-left"> <div class="tpl-live-dot"></div> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Aperçu visiteurs &nbsp;·&nbsp; <strong id="tplModalModeLabel">Mode démo</strong> </div> <div style="display:flex;align-items:center;gap:6px"> <span class="tpl-bar-badge" id="tplDeviceBadge"> Bureau</span> <span class="tpl-bar-badge"><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></span> </div> </div> </div>
-</div> <!-- MODAL UPGRADE TEMPLATE -->
+<div class="tpl-modal-overlay" id="tplModal" role="dialog" aria-modal="true" aria-labelledby="tplModalName"> <div class="tpl-modal">
+ <div class="tpl-modal-header">
+  <div class="apm-nom"><button type="button" class="apm-ico" onclick="autreModele(-1)" aria-label="Modèle précédent"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+   <span><strong id="tplModalName">Modèle</strong><small id="tplModalModeLabel">Exemple</small></span>
+   <button type="button" class="apm-ico" onclick="autreModele(1)" aria-label="Modèle suivant"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+  <div class="apm-vue" role="group" aria-label="Voir le modèle sur">
+   <button type="button" class="tpl-dev-btn" data-device="desktop" onclick="setModalDevice('desktop')"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Ordinateur</span></button>
+   <button type="button" class="tpl-dev-btn" data-device="mobile" onclick="setModalDevice('mobile')"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Téléphone</span></button></div>
+  <div class="tpl-modal-actions"><button type="button" class="btn-tpl-select" id="btnTplApply" onclick="applyTemplate()"><span id="btnTplApplyText">Utiliser ce modèle</span></button>
+   <button type="button" class="apm-ico" onclick="closeTemplateModal()" aria-label="Fermer sans changer de modèle"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+ </div>
+ <div class="tpl-locked-banner" id="tplLockedBanner"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> <span id="tplLockedBannerText">Ce modèle nécessite le plan <strong>Premium</strong></span> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="margin-left:auto;color:var(--accent-texte, #173dff);font-weight:600;text-decoration:underline;white-space:nowrap">Voir les formules</a> </div>
+ <div class="tpl-modal-body" id="tplModalBody"> <div class="tpl-device-frame" id="tplDeviceFrame"> <div class="tpl-modal-loading" id="tplLoading"> <div class="tpl-spinner"></div> <div class="tpl-loading-text">Chargement de l'aperçu…</div> </div> <iframe id="tplPreviewFrame" name="tplPreviewFrame" src="" title="Aperçu du modèle" sandbox="allow-same-origin allow-scripts"></iframe> </div> </div>
+</div> </div>
+
+<!-- MODAL UPGRADE TEMPLATE -->
 <div class="upgrade-tpl-overlay" id="upgradeTplModal" role="dialog" aria-modal="true"> <div class="upgrade-tpl-modal"> <div class="upgrade-tpl-icon"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> </div> <div class="upgrade-tpl-title">Modèle non disponible </div> <div class="upgrade-tpl-sub"> Le modèle <strong id="upgradeTplName">sélectionné</strong> n'est pas inclus dans votre abonnement actuel.<br> Pour l'utiliser, passez à un abonnement dont le prix est supérieur ou égal au prix requis.
  </div> <div class="upgrade-tpl-plan-name"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Plan requis : <strong id="upgradeTplPlanName">Premium</strong> </div> <div class="upgrade-tpl-actions"> <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="btn-upgrade-now"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Améliorer mon abonnement
  </a> <button class="btn-choose-other" onclick="closeUpgradeTplModal()"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg> Choisir un autre modèle
@@ -1632,10 +1627,10 @@ function updateSortHint(type) {
 
 function prefillItem(div, type, idx, data){
  if(!data) return;
- if(type==='why'){const inputs=div.querySelectorAll('input,textarea');if(inputs[0])inputs[0].value=data.titre||'';if(inputs[1])inputs[1].value=data.description||'';}
+ if(type==='why'){const inputs=div.querySelectorAll('input,textarea:not(.ph-champ-auto)');if(inputs[0])inputs[0].value=data.titre||'';if(inputs[1])inputs[1].value=data.description||'';}
  else if(type==='formation'){const txts=div.querySelectorAll('input[type=text]');if(txts[0])txts[0].value=data.filiere||'';if(txts[1])txts[1].value=data.ecole||'';if(txts[2])txts[2].value=data.annee||'';if(txts[3])txts[3].value=data.diplome||'';if(data.diplome_image)addSavedMediaThumb(`diplome-preview-${idx}`,data.diplome_image,'formation','DOC');}
  else if(type==='experience'){const lieu=div.querySelector('input[type=text]');if(lieu)lieu.value=data.lieu||'';const dates=div.querySelectorAll('input[type=date]');if(dates[0])dates[0].value=data.date_debut||'';if(dates[1])dates[1].value=data.date_fin||'';const dureeField=div.querySelector('.duree-field');if(dureeField)dureeField.value=data.duree||'';const attestSel=div.querySelector('.attest-select');if(attestSel){attestSel.value=data.attestation||'';toggleAttestUpload(attestSel,`exp-attest-${idx}`);}if(data.attestation_image)addSavedMediaThumb(`attest-preview-${idx}`,data.attestation_image,'experience','DOC');}
- else if(type==='projet'){const titleInput=div.querySelector('input[type=text]');if(titleInput)titleInput.value=data.titre||'';const desc=div.querySelector('textarea');if(desc)desc.value=data.description||'';const videoLink=div.querySelector('.proj-video-link');if(videoLink)videoLink.value=data.lien_video||'';const lienProjet=div.querySelector('.proj-lien-projet');if(lienProjet)lienProjet.value=data.lien_projet||'';(data.photos||[]).forEach(path=>{if(path)addSavedMediaThumb(`proj-photos-preview-${idx}`,path,'projet','IMG');});
+ else if(type==='projet'){const titleInput=div.querySelector('input[type=text]');if(titleInput)titleInput.value=data.titre||'';const desc=div.querySelector('textarea:not(.ph-champ-auto)');if(desc)desc.value=data.description||'';const videoLink=div.querySelector('.proj-video-link');if(videoLink)videoLink.value=data.lien_video||'';const lienProjet=div.querySelector('.proj-lien-projet');if(lienProjet)lienProjet.value=data.lien_projet||'';(data.photos||[]).forEach(path=>{if(path)addSavedMediaThumb(`proj-photos-preview-${idx}`,path,'projet','IMG');});
  // Restaurer la vidéo uploadée (video_path)
  if(data.video_path){
   const vpContainerId=`proj-video-player-${idx}`;
@@ -1650,8 +1645,8 @@ function prefillItem(div, type, idx, data){
    if(video){video.addEventListener('timeupdate',()=>vpUpdateProgress(vpId,video));video.addEventListener('click',()=>vpToggle(vpId));}
   }
  }}
- else if(type==='service'){const inputs=div.querySelectorAll('input,textarea');if(inputs[0])inputs[0].value=data.titre||'';if(inputs[1])inputs[1].value=data.description||'';}
- else if(type==='formationPropo'){const txts=div.querySelectorAll('input[type=text]');if(txts[0])txts[0].value=data.titre||'';const desc=div.querySelector('textarea');if(desc)desc.value=data.description||'';if(txts[1])txts[1].value=data.prix||'';const urlInput=div.querySelector('input[type=url]');if(urlInput)urlInput.value=data.lien||data.lien_inscription||'';if(data.image_path||data.image_data)addSavedMediaThumb(`fp-img-preview-${idx}`,data.image_path||data.image_data,'formationPropo','IMG');}
+ else if(type==='service'){const inputs=div.querySelectorAll('input,textarea:not(.ph-champ-auto)');if(inputs[0])inputs[0].value=data.titre||'';if(inputs[1])inputs[1].value=data.description||'';}
+ else if(type==='formationPropo'){const txts=div.querySelectorAll('input[type=text]');if(txts[0])txts[0].value=data.titre||'';const desc=div.querySelector('textarea:not(.ph-champ-auto)');if(desc)desc.value=data.description||'';if(txts[1])txts[1].value=data.prix||'';const urlInput=div.querySelector('input[type=url]');if(urlInput)urlInput.value=data.lien||data.lien_inscription||'';if(data.image_path||data.image_data)addSavedMediaThumb(`fp-img-preview-${idx}`,data.image_path||data.image_data,'formationPropo','IMG');}
  else if(type==='temoignage'){
   const nomEl=div.querySelector('.temo-nom'); if(nomEl) nomEl.value=data.nom||'';
   const posteEl=div.querySelector('.temo-poste'); if(posteEl) posteEl.value=data.poste||'';
@@ -2290,19 +2285,10 @@ function pfUpdateSelectedSummary(name){
   }
 }
 let pendingTplData = null;
-const deviceLabels = {desktop:'Bureau',tablet:'Tablette',mobile:'Mobile'};
+let tplVue = '';
 
 function previewTemplate(btn){
  pendingTplData = JSON.parse(btn.dataset.tpl);
-
- // Prévisualiser IMMÉDIATEMENT le thème sur l'aperçu live 
- // Même avant d'ouvrir la modal, l'utilisateur voit les couleurs changer en direct
- document.querySelectorAll('.template-item').forEach(t=>t.classList.remove('selected'));
- btn.classList.add('selected');
- document.getElementById('selectedTemplateId').value = pendingTplData.id;
- pfUpdateSelectedSummary(pendingTplData.name);
- applyTemplateStyles(pendingTplData);
-
  document.getElementById('tplModalName').textContent = pendingTplData.name;
  const slug = pendingTplData.slug;
  const demoUrl = BASE_PATH+'/template/'+slug+'/demo';
@@ -2315,11 +2301,7 @@ function previewTemplate(btn){
  // pour permettre de découvrir le modèle.
  const hasFormData = v('inp-firstname').trim() !== '';
  const modeLabel = document.getElementById('tplModalModeLabel');
- if (modeLabel) modeLabel.textContent = hasFormData ? 'Aperçu de vos données' : 'Mode démo';
- const userSlug = (v('inp-slug')||'').trim();
- const displaySlug = userSlug || (pendingTplData.slug+'-demo');
- document.getElementById('tplModalUrl').textContent = PUBLIC_BASE_URL_JS+'/portfolio/'+displaySlug;
-
+ if (modeLabel) modeLabel.textContent = hasFormData ? 'avec vos informations' : 'exemple';
  const applyBtn = document.getElementById('btnTplApply');
  const applyText = document.getElementById('btnTplApplyText');
  const banner = document.getElementById('tplLockedBanner');
@@ -2327,29 +2309,29 @@ function previewTemplate(btn){
 
  if (!pendingTplData.userPlan) {
  applyBtn.classList.add('locked-plan');
- applyText.textContent = ' Abonnement requis';
+ applyText.textContent = 'Débloquer ce modèle';
  banner.classList.add('visible');
  bannerTxt.innerHTML = `Ce modèle nécessite le plan <strong>${pendingTplData.planName || 'Premium'}</strong>`;
  } else {
  applyBtn.classList.remove('locked-plan');
- applyText.textContent = 'Utiliser ceci';
+ applyText.textContent = 'Utiliser ce modèle';
  banner.classList.remove('visible');
  }
 
- setModalDevice('desktop', document.querySelector('.tpl-dev-btn[data-device="desktop"]'));
+ const overlay = document.getElementById('tplModal');
+ overlay.classList.add('show');
+ document.body.style.overflow = 'hidden';
+ setModalDevice(tplVue || (window.innerWidth < 700 ? 'mobile' : 'desktop'));
  const iframe = document.getElementById('tplPreviewFrame');
  const loading = document.getElementById('tplLoading');
  iframe.classList.remove('loaded'); loading.classList.remove('hidden');
- iframe.onload = function(){ loading.classList.add('hidden'); iframe.classList.add('loaded'); };
+ iframe.onload = function(){ loading.classList.add('hidden'); iframe.classList.add('loaded');
+   try { const s = iframe.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:none}'; iframe.contentDocument.head.appendChild(s); } catch(e) {} };
  if (hasFormData) {
    loadLiveTemplatePreview(iframe, slug);
  } else {
    iframe.src = demoUrl;
  }
- const overlay = document.getElementById('tplModal');
- overlay.classList.add('show');
- document.body.style.overflow = 'hidden';
- addSwipeClose(overlay, closeTemplateModal);
 }
 
 // Rassemble les données actuellement saisies dans le formulaire, dans le
@@ -2417,15 +2399,28 @@ function loadLiveTemplatePreview(iframe, slug){
 }
 
 
-function setModalDevice(device, btn){
- document.querySelectorAll('.tpl-dev-btn').forEach(b=>b.classList.remove('active'));
- if(btn) btn.classList.add('active');
- const body = document.getElementById('tplModalBody');
- body.className = 'tpl-modal-body';
- if(device !== 'desktop') body.classList.add('device-'+device);
- const badge = document.getElementById('tplDeviceBadge');
- if(badge) badge.textContent = deviceLabels[device]||device;
+// La page est toujours dessinée à la vraie largeur de l'appareil (1280 ou 390 points), puis réduite pour tenir dans la fenêtre :
+// on voit la disposition exacte de l'ordinateur même depuis un téléphone, et l'inverse.
+function setModalDevice(device){
+ tplVue = device;
+ document.querySelectorAll('.tpl-dev-btn').forEach(b=>b.setAttribute('aria-pressed', b.dataset.device === device));
+ const body = document.getElementById('tplModalBody'), cadre = document.getElementById('tplDeviceFrame'), f = document.getElementById('tplPreviewFrame');
+ const tel = device === 'mobile', marge = tel && body.clientWidth > 500 ? 24 : 0;
+ const large = Math.max(1, body.clientWidth), haut = Math.max(1, body.clientHeight - marge * 2);
+ const vraie = tel ? 390 : Math.max(1280, large), z = Math.min(1, large / vraie, tel && marge ? Math.max(.6, haut / 800) : 1);
+ body.className = 'tpl-modal-body device-' + device + (marge ? ' avec-cadre' : '');
+ cadre.style.width = Math.round(vraie * z) + 'px'; cadre.style.height = (tel && marge ? Math.min(haut, Math.round(844 * z)) : haut) + 'px';
+ f.style.width = vraie + 'px'; f.style.height = Math.round(parseFloat(cadre.style.height) / z) + 'px'; f.style.transform = z < 1 ? 'scale(' + z + ')' : 'none';
 }
+window.addEventListener('resize', function(){ if (document.getElementById('tplModal').classList.contains('show')) setModalDevice(tplVue); });
+function autreModele(sens){
+ const liste = [...document.querySelectorAll('#templateGrid .template-item')], i = liste.findIndex(b => b.id === 'tpl-btn-' + (pendingTplData || {}).id);
+ if (liste.length) previewTemplate(liste[(i + sens + liste.length) % liste.length]);
+}
+document.addEventListener('keydown', function(e){
+ if (!document.getElementById('tplModal').classList.contains('show')) return;
+ if (e.key === 'ArrowRight') autreModele(1); else if (e.key === 'ArrowLeft') autreModele(-1); else if (e.key === 'Escape') closeTemplateModal();
+});
 
 function closeTemplateModal(){
  const overlay = document.getElementById('tplModal');
@@ -2528,6 +2523,7 @@ function applyTemplate(){
  }
 
  showToast('Modèle "'+pendingTplData.name+'" appliqué ');
+ document.dispatchEvent(new Event('pfs:modele'));
 }
 
 function closeUpgradeTplModal(){
@@ -2844,15 +2840,15 @@ function collectDynSection(type){
  items.forEach(item=>{
  // Titre de groupe inséré dans la liste (conserve l'ordre avec les vrais éléments)
  if(item.dataset && item.dataset.sep==='1'){const tt=(item.querySelector('.sep-titre')?.value||'').trim();const tx=(item.querySelector('.sep-texte')?.value||'').trim();if(tt||tx)result.push({type:'titre',titre:tt,texte:tx});return;}
- if(type==='why'){const inputs=item.querySelectorAll('input,textarea');result.push({titre:inputs[0]?.value||'',description:inputs[1]?.value||''});}
+ if(type==='why'){const inputs=item.querySelectorAll('input,textarea:not(.ph-champ-auto)');result.push({titre:inputs[0]?.value||'',description:inputs[1]?.value||''});}
  else if(type==='formation'){const txts=item.querySelectorAll('input[type=text]');const diplomeGrid=item.querySelector('[id^="diplome-preview-"]');const diplomeImg=diplomeGrid?.querySelector('.media-thumb img');const diplome_data=diplomeImg?(diplomeImg.dataset.path||diplomeImg.src):null;result.push({filiere:txts[0]?.value||'',ecole:txts[1]?.value||'',annee:txts[2]?.value||'',diplome:txts[3]?.value||'',diplome_data});}
  else if(type==='experience'){const lieu=item.querySelector('input[type=text]')?.value||'';const dates=item.querySelectorAll('input[type=date]');const duree=item.querySelector('.duree-field')?.value||'';const attest=item.querySelector('.attest-select')?.value||'';const attestGrid=item.querySelector('[id^="attest-preview-"]');const attestImg=attestGrid?.querySelector('.media-thumb img');const attestation_data=attestImg?(attestImg.dataset.path||attestImg.src):null;result.push({lieu,date_debut:dates[0]?.value||'',date_fin:dates[1]?.value||'',duree,attestation:attest,attestation_data});}
- else if(type==='projet'){const titleInput=item.querySelector('input[type=text]')?.value||'';const desc=item.querySelector('textarea')?.value||'';const photosGrid=item.querySelector('[id^="proj-photos-preview-"]');const photoImgs=[...(photosGrid?.querySelectorAll('.media-thumb img')||[])];const photos=photoImgs.map(img=>img.dataset.path||'').filter(Boolean);const videoLink=item.querySelector('.proj-video-link')?.value||'';const lienProjet=item.querySelector('.proj-lien-projet')?.value||'';const vpWrap=item.querySelector('.video-player-wrap');let videoPath=vpWrap?.dataset.videoPath||'';
+ else if(type==='projet'){const titleInput=item.querySelector('input[type=text]')?.value||'';const desc=item.querySelector('textarea:not(.ph-champ-auto)')?.value||'';const photosGrid=item.querySelector('[id^="proj-photos-preview-"]');const photoImgs=[...(photosGrid?.querySelectorAll('.media-thumb img')||[])];const photos=photoImgs.map(img=>img.dataset.path||'').filter(Boolean);const videoLink=item.querySelector('.proj-video-link')?.value||'';const lienProjet=item.querySelector('.proj-lien-projet')?.value||'';const vpWrap=item.querySelector('.video-player-wrap');let videoPath=vpWrap?.dataset.videoPath||'';
  // Fallback : si dataset.videoPath est vide mais que le src de la video est déjà un chemin uploads/
  if(!videoPath && vpWrap){const vEl=vpWrap.querySelector('video');if(vEl&&vEl.src){const srcClean=vEl.src.replace(window.location.origin,'').replace(/^\//,'');if(srcClean.startsWith('uploads/'))videoPath=srcClean;}}
  result.push({titre:titleInput,description:desc,lien_video:videoLink,lien_projet:lienProjet,photos,video_path:videoPath});}
- else if(type==='service'){const inputs=item.querySelectorAll('input,textarea');result.push({titre:inputs[0]?.value||'',description:inputs[1]?.value||''});}
- else if(type==='formationPropo'){const txts=item.querySelectorAll('input[type=text]');const desc=item.querySelector('textarea')?.value||'';const urlInput=item.querySelector('input[type=url]');const imgGrid=item.querySelector('[id^="fp-img-preview-"]');const imgEl=imgGrid?.querySelector('.media-thumb img');const image_data=imgEl?(imgEl.dataset.path||imgEl.src):null;result.push({titre:txts[0]?.value||'',description:desc,prix:txts[1]?.value||'',lien:urlInput?.value||'',image_data});}
+ else if(type==='service'){const inputs=item.querySelectorAll('input,textarea:not(.ph-champ-auto)');result.push({titre:inputs[0]?.value||'',description:inputs[1]?.value||''});}
+ else if(type==='formationPropo'){const txts=item.querySelectorAll('input[type=text]');const desc=item.querySelector('textarea:not(.ph-champ-auto)')?.value||'';const urlInput=item.querySelector('input[type=url]');const imgGrid=item.querySelector('[id^="fp-img-preview-"]');const imgEl=imgGrid?.querySelector('.media-thumb img');const image_data=imgEl?(imgEl.dataset.path||imgEl.src):null;result.push({titre:txts[0]?.value||'',description:desc,prix:txts[1]?.value||'',lien:urlInput?.value||'',image_data});}
  else if(type==='temoignage'){
   const nom=item.querySelector('.temo-nom')?.value||'';
   const poste=item.querySelector('.temo-poste')?.value||'';
@@ -3463,7 +3459,7 @@ async function fillPortfolioForm(d) {
   facebook: d.facebook, linkedin: d.linkedin, instagram: d.instagram,
   competences: tab(d.competences).map(texte).filter(Boolean).map(nom => ({ nom })),
   langues: tab(d.langues).map(texte).filter(Boolean).map(nom => ({ nom })),
-  projets: tab(d.projets).filter(p => p && (p.titre || p.description)).map(p => ({ titre: p.titre || '', description: p.description || '', lien_projet: p.lien || p.lien_projet || '' })),
+  projets: tab(d.projets).filter(p => p && (p.titre || p.description)).map(p => ({ titre: p.titre || '', description: [p.description || '', p.technologies && String(p.description || '').indexOf(p.technologies) < 0 ? 'Technologies : ' + p.technologies : ''].filter(Boolean).join('\n'), lien_projet: p.lien || p.lien_projet || '' })),
   formations: tab(d.formations).map(f => ({ filiere: f.filiere || f.diplome || '', ecole: f.ecole || f.etablissement || '', annee: f.annee || f.annee_fin || '', diplome: f.filiere ? (f.diplome || '') : '' })).filter(f => f.filiere || f.ecole),
   experiences: tab(d.experiences).filter(e => e && (e.lieu || e.entreprise || e.company || e.poste)).map(e => ({ lieu: e.lieu || e.entreprise || e.company || e.poste,
    date_debut: pfFormatDateForInput(e.date_debut || e.start || ''), date_fin: pfFormatDateForInput(e.date_fin || e.end || ''), duree: e.duree || '', attestation: e.attestation || '' })),
@@ -3699,7 +3695,11 @@ body.pf-editor-mode .form-actions{display:none!important}
 .pfs-models-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;font-size:.92rem}
 .pfs-models-h span{font-size:.78rem;color:var(--text-3,#8b8fa8)}
 .pfs-models-list{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity}
-.pfs-models-list .template-item{flex:0 0 150px;scroll-snap-align:start}
+.pfs-models-list .template-item{flex:0 0 196px!important;width:196px!important;min-width:0!important;scroll-snap-align:start}
+.pfs-models-list .template-thumb{height:122px}
+.pfs-models-list .tpl-hover-overlay,.pfs-models-list .tpl-free-badge{display:none}
+.pfs-oeil{display:inline-flex;align-items:center;gap:5px;margin-left:auto;min-height:32px;padding:0 10px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;background:transparent;color:var(--text,#1a1a2c);font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
+.pfs-models-list .tpl-chosen-tag{display:none}
 .pfs-models-list .template-item:focus-visible{outline:2px solid #173dff;outline-offset:2px}
 .pfs-stage{position:relative;flex:1;overflow:hidden;background:#e9ebef}
 .pfs-stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff;visibility:hidden}
@@ -3802,7 +3802,6 @@ body .media-thumb-remove,body .vp-remove{width:26px;height:26px;padding:0;backgr
 <style>
 /* Fenêtres sur téléphone : hauteur réelle de l'écran (dvh, barres du navigateur comprises) pour que les boutons du bas restent visibles */
 .tpl-modal{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
-.tpl-modal-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .save-modal,.upgrade-tpl-modal{box-sizing:border-box;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:640px){
  .save-modal,.upgrade-tpl-modal{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}

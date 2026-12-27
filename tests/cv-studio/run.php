@@ -951,7 +951,7 @@ group('Support — pièces jointes (sécurité et format)', function () use ($ro
     $api = (string) file_get_contents($root . '/app/Legacy/admin_api_admin_support_messages.php');
     ok(str_contains($api, 'SupportAttachments::forClient') && str_contains($api, 'admin_hasAttachmentsColumn'), 'administration : pièces jointes lues (et page toujours utilisable avant la migration)');
     $page = (string) file_get_contents($root . '/app/Legacy/admin_support.php');
-    ok(str_contains($page, 'SupportAttachments::preview') && str_contains($page, 'renderAttachments'), 'administration : liste (aperçu) et conversation (vignettes, fichiers)');
+    ok(str_contains((string) file_get_contents($root . '/app/Support/Chat/Discussions.php'), 'SupportAttachments::preview') && str_contains($page, 'Discussions::liste') && str_contains($page, 'renderAttachments'), 'administration : liste (aperçu) et conversation (vignettes, fichiers)');
 });
 
 group('Support — saisie façon Messenger (page utilisateur)', function () use ($root) {
@@ -2509,6 +2509,7 @@ require __DIR__ . '/lecture_documents.php';
 require __DIR__ . '/vitesse_visites.php';
 require __DIR__ . '/opportunites_apprentissage.php';
 require __DIR__ . '/opportunites_monde.php';
+require __DIR__ . '/centre_d095.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

@@ -215,10 +215,12 @@ if (!$hasContent) {
                 $textBlocks[] = "--- Document : $origName ---\n" . mb_substr($texte, 0, 30000);
                 $fileOk = true;
             } elseif ($ext === 'pdf') {
-                foreach (\App\Support\Documents\TexteDocument::images($tmpPath, 'pdf') as $adresse) {
+                $nettes = false;
+                foreach (\App\Support\Documents\TexteDocument::images($tmpPath, 'pdf', $nettes) as $adresse) {
                     $messageContent[] = ['type' => 'image_url', 'image_url' => ['url' => $adresse]];
                     $hasImages = $fileOk = true;
                 }
+                $toutNet = $nettes && ($toutNet ?? true);
             }
 
         } else {
@@ -311,11 +313,14 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
 
+        $debutIa   = microtime(true);
         $response  = curl_exec($ch);
         $httpCode  = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlError = curl_error($ch);
         curl_close($ch);
 
+        $lue = json_decode((string) $response, true);
+        \App\Services\Commande\Mesures::ia(($_POST["form_type"] ?? "cv") === "portfolio" ? "portfolio_import" : "cv_import", $model, $cles[0], $debutIa, $curlError ? 0 : (int) $httpCode, $lue, trim((string) ($lue['choices'][0]['message']['content'] ?? '')) !== '', $curlError);
         if ($curlError) { \App\Services\Ai\AiModels::signaler($model); $lastError = 'Erreur réseau : ' . $curlError; continue; }
 
         $decoded = json_decode($response, true);
@@ -492,6 +497,14 @@ $brut = $textInput !== '' ? $textInput : implode("\n", $textBlocks ?? []);
 if (!$hasImages && \App\Support\Cv\CvTexteBrut::complet($brut)) {
     aiProgress('done', 100, 'Lecture terminée');
     echo json_encode(['success' => true, 'data' => \App\Support\Cv\CvTexteBrut::lire($brut, $formType === 'portfolio' ? 'portfolio' : 'cv'), 'form_type' => $formType, 'model_used' => '']);
+    ph_exit();
+}
+
+// Lettres transformées en dessins (« Microsoft Print to PDF », D-095) : l'appareil lit ces pages nettes en quelques secondes, l'IA gratuite en plus d'une minute.
+if ($hasImages && !empty($toutNet) && empty($textBlocks) && count($uploadedFiles) === 1) {
+    aiProgress('reading', 46, 'Lecture des pages sur votre appareil');
+    echo json_encode(['success' => false, 'error' => \App\Support\Documents\TexteDocument::DESSINE,
+        'pages' => array_values(array_map(fn ($b) => $b['image_url']['url'], array_filter($messageContent, fn ($b) => $b['type'] === 'image_url')))]);
     ph_exit();
 }
 

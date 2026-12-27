@@ -52,7 +52,7 @@ class SupportController extends Controller
             SupportMessage::where(['user_id' => $uid, 'sender' => 'admin', 'is_read' => 0])->update(['is_read' => 1]);
         }
 
-        return response()->json(['success' => true, 'messages' => $rows->map(fn ($r) => $this->present($r))->all()]);
+        return response()->json(['success' => true, 'maintenant' => round(microtime(true), 3), 'messages' => $rows->map(fn ($r) => $this->present($r))->all()])->header('Cache-Control', 'no-store');
     }
 
     /** Sert une pièce jointe d'un message de CETTE conversation (jamais celle d'un autre utilisateur : 404). */

@@ -106,12 +106,12 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
 <div style="display:contents"<?=cvMark('identite')?>>
   <?php if($tel):?><div class="ct-row"><?=eo_ico('tel')?><a href="tel:<?=preg_replace('/\s+/','',$tel)?>"><?=$tel?></a></div><?php endif;?>
   <?php if($wa):?><div class="ct-row"><?=eo_ico('wa')?><a href="https://wa.me/<?=preg_replace('/[^0-9]+/','',$wa)?>" target="_blank" rel="noopener noreferrer"><?=$wa?></a></div><?php endif;?>
-  <?php if($email):?><div class="ct-row"><?=eo_ico('mail')?><a href="mailto:<?=$email?>"><?=$email?></a></div><?php endif;?>
+  <?php if($email):?><div class="ct-row"><?=eo_ico('mail')?><a href="mailto:<?=$email?>"><?=cvLigne($email)?></a></div><?php endif;?>
   <?php if($loc):?><div class="ct-row"><?=eo_ico('loc')?><span><?=$loc?></span></div><?php endif;?>
-  <?php if($linkedin):?><div class="ct-row"><?=eo_ico('in')?><a href="<?=eo_url($linkedin)?>" target="_blank" rel="noopener noreferrer"><?=$linkedin?></a></div><?php endif;?>
-  <?php if($github):?><div class="ct-row"><?=eo_ico('gh')?><a href="<?=eo_url($github)?>" target="_blank" rel="noopener noreferrer"><?=$github?></a></div><?php endif;?>
-  <?php if($siteweb):?><div class="ct-row"><?=eo_ico('web')?><a href="<?=eo_url($siteweb)?>" target="_blank" rel="noopener noreferrer"><?=$siteweb?></a></div><?php endif;?>
-  <?php if($porturl):?><div class="ct-row"><?=eo_ico('web')?><a href="<?=eo_url($porturl)?>" target="_blank" rel="noopener noreferrer"><?=$porturl?></a></div><?php endif;?>
+  <?php if($linkedin):?><div class="ct-row"><?=eo_ico('in')?><a href="<?=eo_url($linkedin)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($linkedin)?></a></div><?php endif;?>
+  <?php if($github):?><div class="ct-row"><?=eo_ico('gh')?><a href="<?=eo_url($github)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($github)?></a></div><?php endif;?>
+  <?php if($siteweb):?><div class="ct-row"><?=eo_ico('web')?><a href="<?=eo_url($siteweb)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($siteweb)?></a></div><?php endif;?>
+  <?php if($porturl):?><div class="ct-row"><?=eo_ico('web')?><a href="<?=eo_url($porturl)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($porturl)?></a></div><?php endif;?>
   <?php if($ddn||$lieu||$nat||$genre||$sm):?>
   <div class="rb"><?=cvT('Informations')?></div>
   <?php if($ddn):?><div class="civ"><strong><?=cvT('Naissance :')?></strong> <?=$ddn?></div><?php endif;?>

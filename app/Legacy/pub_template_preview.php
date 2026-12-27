@@ -8,7 +8,7 @@ $templateName = $_GET['template'] ?? 'marron';
 // Normalisation : suppression des accents et mise en minuscules
 // Nécessaire si le slug contient des caractères accentués ou encodés
 $templateName = mb_strtolower(trim($templateName), 'UTF-8');
-$templateName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $templateName);
+$templateName = \Illuminate\Support\Str::ascii($templateName);
 $templateName = preg_replace('/[^a-z0-9_-]/', '-', $templateName);
 $templateName = trim($templateName, '-') ?: 'marron';
 $isDemo       = isset($_GET['demo']);

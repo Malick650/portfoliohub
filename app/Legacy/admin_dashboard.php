@@ -413,6 +413,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                 <button type="button" class="topbar-mode-btn sandbox" data-mode="sandbox" onclick="setRevMode('sandbox')"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 18a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3"/></svg><span class="txt">Sandbox</span></button>
                 <button type="button" class="topbar-mode-btn live" data-mode="live" onclick="setRevMode('live')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg><span class="txt">Live</span></button>
             </div>
+            <?php adminOutils(); ?>
             <a href="<?= BASE_PATH ?>/admin/notifications" class="topbar-btn" id="adminNotifBtn" title="Notifications">
                 <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
                 <?php if ($nb_notifs_total > 0): ?><span class="notif-badge" id="adminNotifCount"><?= $nb_notifs_total > 99 ? '99+' : $nb_notifs_total ?></span><?php endif; ?>

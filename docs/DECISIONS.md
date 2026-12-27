@@ -109,6 +109,7 @@
 | D-092 | Import dans un formulaire déjà rempli | Import | Active |
 | D-093 | De l'aperçu au champ dans les trois éditeurs | Éditeurs | Active |
 | D-094 | Annonce aux utilisateurs avant une maintenance | Administration | Active |
+| D-095 | Centre de commandement, retraits, direct partout, PDF lisibles | Administration, éditeurs | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -761,6 +762,21 @@
 
 - **Date** : 26/12/2026. **Statut** : Active. **Source** : demande du propriétaire.
 - Administration › Paramètres : un texte (`settings.annonce_site`, 200 caractères) s'affiche sur les pages déjà ouvertes en quelques secondes, avec « Compris ». Vide = retiré. Jamais sur un portfolio ou un CV public. Pendant la maintenance, une page restée ouverte le signale au lieu d'échouer en silence (`public/js/ph-avis.js`, transmis par la cloche).
+
+### D-095 — Centre de commandement, retraits, direct partout, PDF lisibles
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- **Mes outils (administration)** : bouton de la barre du haut, sans répéter le menu de gauche. Il ouvre le centre de commandement (`/admin/commande`), en neuf onglets : ensemble, direct, ventes, visiteurs, performances, IA, sécurité, contrôles, état. L'argent réel et les essais ne sont jamais mélangés. Rien n'est corrigé tout seul : la page montre où aller.
+- **Contrôle anti-fraude** (`App\Services\Commande\Controles`, lecture seule) : dix comparaisons entre ce que dit la base et ce qui a vraiment été payé. Un paiement écrit à la main, un retrait trop élevé, une formule changée ou un administrateur ajouté déclenchent une alerte.
+- **Attaques** : adresses bloquées par l'administrateur pour 1 heure, 24 heures ou 7 jours, jamais la sienne. Adresses et visites gardées 90 jours.
+- **Mesures** (`Mesures`) : chaque appel à l'IA (modèle, clé, durée, jetons, raison de l'échec), temps de chaque page côté serveur et côté visiteur, erreurs regroupées. Jamais le contenu écrit par un utilisateur.
+- **Clés d'API** : consommation et solde lus chez OpenRouter et SerpApi, pas recalculés. Une clé épuisée laisse la place à la suivante.
+- **Retrait** : on choisit un réseau (`App\Support\Paiement\ReseauxRetrait`), puis le numéro comme on le compose. L'indicatif et la devise viennent du serveur. Seuls les pays payés en francs CFA sont proposés : le solde est en XOF, et 100 USD auraient compté pour 100 XOF. Un nouveau numéro demande le mot de passe. Un numéro enregistré est scellé : modifié à la main dans la base, il n'est plus proposé.
+- **Souvenir de connexion** : 48 heures.
+- **Modèles de portfolio** : vraies vignettes, et aperçu à la vraie largeur d'un ordinateur ou d'un téléphone, depuis n'importe quel écran. Ouvrir l'aperçu ne change plus le modèle choisi.
+- **PDF** : texte véritable, e-mail et liens sur une seule ligne, titre jamais seul en bas de page, marge entre deux feuilles, colonne de couleur jusqu'au bas de la dernière feuille.
+- **Offres** : le métier demandé passe avant les métiers voisins, puis les plus récentes ; les synonymes d'un mot qui en attrapent d'autres (« maître », « intern ») ne servent que s'ils sont tapés. Une clé SerpApi refusée est mise de côté 30 minutes et la suivante répond à la même demande, sans compter deux fois la personne.
+- **Import** : un texte dessiné en images dans un PDF (`DessinPdf`) est lu sans IA. La lettre reçoit aussi les coordonnées.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

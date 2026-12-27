@@ -23,6 +23,7 @@ require resource_path('views/portfolio/_commun.php');
   --ease:cubic-bezier(.16,1,.3,1);
 }
 <?= $socle ?>
+html,body{overflow-x:clip}
 body{font-weight:500}
 #nuee{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 .lueur{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60vmax 50vmax at 82% 78%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),radial-gradient(50vmax 40vmax at 8% 12%,color-mix(in srgb,var(--ac) 13%,transparent),transparent 70%)}

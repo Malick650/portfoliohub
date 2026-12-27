@@ -18,12 +18,51 @@ $activePage = 'api';
 require_once app_path('Legacy/admin_layout.php');
 requireAdminPerm('settings');
 
+/** Comptes qui ont fait des recherches en direct aujourd'hui : lignes du tableau du bas, redessinées en direct. */
+$lignesComptes = static function (): string {
+    $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+    $h = '';
+    try {
+        $conso = \Illuminate\Support\Facades\DB::table('usage_utilisateur_jour as j')->join('users as u', 'u.id', '=', 'j.user_id')
+            ->where('j.jour', date('Y-m-d'))->where('j.serp', '>', 0)->orderByDesc('j.serp')->limit(20)->get(['u.id', 'u.fullname', 'u.email']);
+        foreach ($conso as $c) {
+            $l = \App\Services\Billing\QuotaRecherche::limites(\App\Models\User::find($c->id));
+            $u = \App\Services\Billing\QuotaRecherche::utilise((int) $c->id);
+            $h .= '<tr><td><span class="ak-name">' . $e($c->fullname) . '</span><span class="ak-hint">' . $e($c->email) . '</span></td><td>' . (int) $u['jour'] . ' / ' . (int) $l['jour'] . '</td><td>' . (int) $u['mois'] . ' / ' . (int) $l['mois'] . '</td></tr>';
+        }
+    } catch (\Throwable) {
+        // tables absentes : la page s'affiche quand même
+    }
+
+    return $h !== '' ? $h : '<tr><td colspan="3" class="ak-vide">Aucun compte n’a encore lancé de recherche en direct aujourd’hui.</td></tr>';
+};
+/** Recherches du jour, tous comptes confondus, et budget du jour. */
+$budgetJour = static function (): array {
+    try {
+        return ['used' => (int) \App\Services\Opportunites\Budget\ComptesCles::totalDuJour('serpapi'), 'max' => (int) \App\Services\Opportunites\Noyau\Reglages::entier('serp_global_jour')];
+    } catch (\Throwable) {
+        return ['used' => 0, 'max' => 0];   // budget illisible : la page s'affiche quand même
+    }
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ph_header('Content-Type: application/json');
     ph_header('Cache-Control: no-store');
     $in = json_decode((string) file_get_contents('php://input'), true) ?: [];
     $act = (string) ($in['action'] ?? '');
     $id = (int) ($in['id'] ?? 0);
+    // Consommation en direct (D-095) : chiffres relus chez le service (gratuit) au plus une fois par minute et par clé, puis tout l'état de la page
+    if ($act === 'etat') {
+        $svc = (string) ($in['provider'] ?? '');
+        if (isset(ApiKeyStore::PROVIDERS[$svc])) {
+            foreach (array_filter(ApiKeyStore::list($svc), fn ($k) => $k['active']) as $k) {
+                ApiKeyStore::relire($k['id']);
+            }
+        }
+        echo json_encode(['success' => true, 'keys' => array_map(fn ($p) => ApiKeyStore::list($p), array_combine(array_keys(ApiKeyStore::PROVIDERS), array_keys(ApiKeyStore::PROVIDERS))),
+            'global' => $budgetJour(), 'comptes' => $lignesComptes()]);
+        ph_exit();
+    }
     // SerpApi : limites du mois et du jour obligatoires (les plans d'abonnement ne peuvent pas les dépasser)
     if (in_array($act, ['add', 'update'], true) && ($in['provider'] ?? '') === 'serpapi') {
         $q = (int) ($in['quota'] ?? 0);
@@ -54,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         config(['portfoliohub.openrouter.mode' => $first['mode'] ?? 'free']);
         $out['ai'] = ['mode' => AiModels::mode(), 'services' => AiModels::overview()];
     }
-    if (($out['success'] || $act === 'test') && ($act === 'test' ? (($in['provider'] ?? '') === 'serpapi' && $id > 0) : in_array($act, ['add', 'update', 'toggle', 'delete', 'mode'], true))) {
+    if (($out['success'] || $act === 'test') && ($act === 'test' ? ($id > 0) : in_array($act, ['add', 'update', 'toggle', 'delete', 'mode'], true))) {
         $out['keys'] = ApiKeyStore::list((string) ($in['provider'] ?? ''));
     }
     if (! $out['success']) {
@@ -79,13 +118,7 @@ foreach (array_keys(ApiKeyStore::PROVIDERS) as $p) {
     }
 }
 $envOpenRouter = $envHints['openrouter'] !== '';
-$serpGlobal = ['used' => 0, 'max' => 0];
-try {
-    $serpGlobal['used'] = (int) \App\Services\Opportunites\Budget\ComptesCles::totalDuJour('serpapi');
-    $serpGlobal['max'] = (int) \App\Services\Opportunites\Noyau\Reglages::entier('serp_global_jour');
-} catch (\Throwable) {
-    // budget illisible : la page s'affiche quand même
-}
+$serpGlobal = $budgetJour();
 $aiData = ['mode' => AiModels::mode(), 'free' => AiModels::freeModel(), 'services' => AiModels::overview()];
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $help = [
@@ -289,10 +322,22 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
   .ak-court{display:none}.ak-masque{display:block;overflow-wrap:anywhere}
   [data-list="openrouter"] .ak-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
   [data-list="openrouter"] .ak-table tbody td{grid-column:1/-1;width:auto;min-width:0}
-  [data-list="openrouter"] .ak-table tbody td[data-label="Mode"]{grid-column:1}
-  [data-list="openrouter"] .ak-table tbody td[data-label="État"]{grid-column:2}
+  [data-list="openrouter"] .ak-table tbody td[data-label="État"]{order:1}
+  [data-list="openrouter"] .ak-table tbody td[data-label="Mode"]{order:2}
+  [data-list="openrouter"] .ak-table tbody td.ak-acts{order:3}
   [data-list="openrouter"] .ak-sel{width:100%;height:36px;min-height:36px}
   [data-list="openrouter"] .ak-state-wrap{min-height:36px;gap:8px;flex-wrap:nowrap}
+}
+/* ═══ Consommation en direct et tableaux du bas (D-095) : sur téléphone, un vrai tableau à trois colonnes au lieu d'une ligne par chiffre ═══ */
+.ak-lu{margin-top:6px;font-size:12px;color:var(--text-3,#6b7280)}
+.ak-mini td:nth-child(n+2),.ak-mini th:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:104px}
+.ak-mini .ak-hint{overflow-wrap:anywhere}.ak-mini .ak-vide{text-align:left!important;white-space:normal!important;color:var(--text-3,#6b7280)}
+@media (max-width:760px){
+  .ak-table.ak-mini{display:table;table-layout:fixed}.ak-mini thead{display:table-header-group!important}.ak-mini tbody{display:table-row-group!important}
+  .ak-mini tr{display:table-row!important;padding:0!important}.ak-mini th,.ak-mini td{display:table-cell!important;width:auto!important;padding:11px 8px!important;border-bottom:1px solid var(--border,#e5e7eb)!important;vertical-align:top;font-size:13.5px}
+  .ak-mini th{font-size:12px;text-align:left}.ak-mini th:first-child,.ak-mini td:first-child{padding-left:14px!important}.ak-mini th:last-child,.ak-mini td:last-child{padding-right:14px!important}
+  .ak-mini th:nth-child(n+2),.ak-mini td:nth-child(n+2){width:86px!important;text-align:right}
+  .ak-mini tbody tr:last-child td{border-bottom:0!important}.ak-mini td::before{display:none!important}
 }
 </style>
 </head>
@@ -358,16 +403,14 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 
         <?php if ($p === 'serpapi'):
             $capApi = \App\Services\Billing\QuotaRecherche::capacite();
-            $plans = \Illuminate\Support\Facades\DB::table('abonnements')->orderBy('prix')->get();
-            $conso = \Illuminate\Support\Facades\DB::table('usage_utilisateur_jour as j')->join('users as u', 'u.id', '=', 'j.user_id')
-                ->where('j.jour', date('Y-m-d'))->where('j.serp', '>', 0)->orderByDesc('j.serp')->limit(20)->get(['u.id', 'u.fullname', 'u.email']); ?>
+            $plans = \Illuminate\Support\Facades\DB::table('abonnements')->orderBy('prix')->get(); ?>
         <div class="ak-card" style="margin-bottom:18px">
             <div class="ak-head"><div class="ak-ico"><svg viewBox="0 0 24 24"><?= $icons['layers'] ?></svg></div>
                 <div class="ak-ttl"><div class="ak-title">Appels par compte, selon l’abonnement</div><div class="ak-sub">Limite de l’API : <?= $capApi['jour'] ?? '?' ?> par jour · <?= $capApi['mois'] ?? '?' ?> par mois</div></div>
                 <div class="ak-head-act"><a class="ak-btn" href="<?= BASE_PATH ?>/admin/subscriptions"><span>Régler les abonnements</span></a></div></div>
             <?php if ($capApi['cles_sans_limite'] > 0): ?><p class="ak-note" style="color:var(--bad)"><?= (int) $capApi['cles_sans_limite'] ?> clé(s) active(s) sans limite complète : cliquez « Modifier » et indiquez les recherches par mois et le plafond par jour.</p><?php endif; ?>
             <p class="ak-note">La limite de l’API est partagée par tous les comptes. Chaque compte est en plus arrêté à la limite de son abonnement.</p>
-            <div class="ak-table-wrap"><table class="ak-table"><thead><tr><th>Abonnement</th><th>Par jour</th><th>Par mois</th></tr></thead><tbody>
+            <div class="ak-table-wrap"><table class="ak-table ak-mini"><thead><tr><th>Abonnement</th><th>Par jour</th><th>Par mois</th></tr></thead><tbody>
                 <?php foreach ($plans as $pl):
                     $direct = ! isset($pl->offres_temps_reel) || $pl->offres_temps_reel;
                     $j = isset($pl->appels_jour) ? (int) $pl->appels_jour : null;
@@ -377,13 +420,7 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
                 <tr><td data-label="Abonnement"><span class="ak-name"><?= $e($pl->nom) ?></span><?= $e($note) ?></td><td data-label="Par jour"><?= (int) $lim['jour'] ?></td><td data-label="Par mois"><?= (int) $lim['mois'] ?></td></tr>
                 <?php endforeach; ?>
             </tbody></table></div>
-            <?php if ($conso->isNotEmpty()): ?>
-            <div class="ak-table-wrap"><table class="ak-table"><thead><tr><th>Comptes actifs aujourd’hui</th><th>Aujourd’hui</th><th>Ce mois</th></tr></thead><tbody>
-                <?php foreach ($conso as $c): $cu = \App\Models\User::find($c->id); $l = \App\Services\Billing\QuotaRecherche::limites($cu); $u = \App\Services\Billing\QuotaRecherche::utilise((int) $c->id); ?>
-                <tr><td data-label="Compte"><span class="ak-name"><?= $e($c->fullname) ?></span><span class="ak-hint"><?= $e($c->email) ?></span></td><td data-label="Aujourd’hui"><?= (int) $u['jour'] ?> / <?= (int) $l['jour'] ?></td><td data-label="Ce mois"><?= (int) $u['mois'] ?> / <?= (int) $l['mois'] ?></td></tr>
-                <?php endforeach; ?>
-            </tbody></table></div>
-            <?php endif; ?>
+            <div class="ak-table-wrap"><table class="ak-table ak-mini"><thead><tr><th>Comptes actifs aujourd’hui</th><th>Aujourd’hui</th><th>Ce mois</th></tr></thead><tbody id="apiComptes"><?= $lignesComptes() ?></tbody></table></div>
         </div>
         <?php endif; ?>
 
@@ -492,11 +529,30 @@ window.addEventListener('message', function (e) {
     return '<div class="ak-use"><div class="ak-use-row"><span>' + label + '</span><b class="' + c + '">' + fmt(used) + ' / ' + fmt(max) + '</b></div><div class="ak-bar ' + c + '"><i style="width:' + p + '%"></i></div></div>';
   }
   function plain(label, val, c) { return '<div class="ak-use"><div class="ak-use-row"><span>' + label + '</span><b class="' + (c || '') + '">' + val + '</b></div></div>'; }
+  function dateFr(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function ilya(s) { return s < 5 ? 'à l\u2019instant' : (s < 60 ? 'il y a ' + s + ' s' : (s < 3600 ? 'il y a ' + Math.floor(s / 60) + ' min' : (s < 86400 ? 'il y a ' + Math.floor(s / 3600) + ' h' : 'il y a ' + Math.floor(s / 86400) + ' j'))); }
+  function lu(k, nom) { return k.left_ago === null || k.left_ago === undefined ? '<div class="ak-lu">Pas encore lu chez ' + nom + '</div>' : '<div class="ak-lu">Lu chez ' + nom + ' <time data-lu="' + (Date.now() - k.left_ago * 1000) + '">' + ilya(k.left_ago) + '</time></div>'; }
+  function dollars(n) { return n === null || n === undefined ? '–' : (n > 0 && n < 0.01 ? 'moins de 0,01 $' : n.toFixed(2).replace('.', ',') + ' $'); }
+  /* Les chiffres du service passent en premier : la clé peut servir ailleurs que sur ce site. */
   function usageCell(k) {
-    var h = k.monthly_quota ? meter('Ce mois', k.used_month, k.monthly_quota) : plain('Ce mois', fmt(k.used_month) + ' appel' + (k.used_month > 1 ? 's' : ''));
-    h += k.daily_cap ? meter('Aujourd\u2019hui', k.used_today, k.daily_cap) : plain('Aujourd\u2019hui', fmt(k.used_today) + ' appel' + (k.used_today > 1 ? 's' : ''));
-    if (k.left !== null && k.left !== undefined) { h += plain('Solde du service', fmt(k.left) + ' restante' + (k.left > 1 ? 's' : ''), k.left <= 0 ? 'limit' : (k.left <= 20 ? 'warn' : '')); }
-    return h;
+    var s = k.service, h = '';
+    if (s && s.quota && s.utilise !== null) {
+      h += meter('Utilisées ce mois', s.utilise, s.quota) + plain('Restantes', fmt(s.reste === null ? Math.max(0, s.quota - s.utilise) : s.reste), s.reste !== null && s.reste <= 0 ? 'limit' : (s.reste !== null && s.reste <= 20 ? 'warn' : ''));
+      if (s.renouvellement) { h += plain('Remise à zéro', dateFr(s.renouvellement)); }
+      if (k.monthly_quota && k.monthly_quota !== s.quota) { h += plain('Votre limite du mois', fmt(k.monthly_quota), k.used_month >= k.monthly_quota ? 'limit' : ''); }
+    } else {
+      h += k.monthly_quota ? meter('Ce mois', k.used_month, k.monthly_quota) : plain('Ce mois', fmt(k.used_month) + ' appel' + (k.used_month > 1 ? 's' : ''));
+      if (k.left !== null && k.left !== undefined) { h += plain('Solde du service', fmt(k.left) + ' restante' + (k.left > 1 ? 's' : ''), k.left <= 0 ? 'limit' : (k.left <= 20 ? 'warn' : '')); }
+    }
+    h += k.daily_cap ? meter('Aujourd\u2019hui, par le site', k.used_today, k.daily_cap) : plain('Aujourd\u2019hui, par le site', fmt(k.used_today));
+    return h + lu(k, 'SerpApi');
+  }
+  function depenseIa(k) {
+    var s = k.service; if (!s) { return lu(k, 'OpenRouter'); }
+    return (s.gratuites_max ? meter('Demandes gratuites du jour', s.gratuites || 0, s.gratuites_max) + plain('Remise à zéro', 'chaque nuit à 0 h UTC') : '')
+      + (typeof s.compte_achete === 'number' ? plain('Solde du compte', dollars(Math.max(0, s.compte_achete - (s.compte_depense || 0))) + ' sur ' + dollars(s.compte_achete) + ' achetés') : '')
+      + plain('Dépensé aujourd\u2019hui', dollars(s.jour)) + plain('Dépensé ce mois', dollars(s.mois)) + (s.credit_reste !== null && s.credit_reste !== undefined ? plain('Crédit restant de la clé', dollars(s.credit_reste), s.credit_reste <= 0 ? 'limit' : '') : '')
+      + plain('Offre', s.gratuit ? 'Gratuite' : 'Payante') + lu(k, 'OpenRouter');
   }
 
   function render(p) {
@@ -514,14 +570,14 @@ window.addEventListener('message', function (e) {
     }
     rows += list.map(function (k) {
       var c2 = p === 'openrouter'
-        ? '<select class="ak-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>'
+        ? '<select class="ak-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>' + depenseIa(k)
         : usageCell(k);
       var st = k.state || (k.active ? 'ok' : 'off');
       return '<tr data-id="' + k.id + '"' + (st === 'limit' ? ' class="is-limit"' : '') + '><td class="ak-first"><span class="ak-name">' + esc(k.label) + '</span><span class="ak-hint ak-court">…' + esc(k.hint) + '</span><span class="ak-hint ak-masque">' + esc(k.masked || ('••••••••' + k.hint)) + '</span></td>'
         + '<td data-label="' + col2 + '">' + c2 + '</td>'
         + '<td data-label="État"><div class="ak-state-wrap"><label class="ak-toggle" title="' + (k.active ? 'Active : cliquer pour désactiver' : 'Désactivée : cliquer pour activer') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label>'
         + '<span class="ak-state ' + st + '"><i></i>' + STATE[st] + '</span></div>'
-        + (k.reason && st !== 'ok' && st !== 'off' ? '<span class="ak-reason ' + (st === 'warn' ? 'warn' : '') + '">' + esc(k.reason) + '</span>' : '') + '</td>'
+        + (k.reason && k.reason !== STATE[st] && st !== 'ok' && st !== 'off' ? '<span class="ak-reason ' + (st === 'warn' ? 'warn' : '') + '">' + esc(k.reason) + '</span>' : '') + '</td>'
         + '<td class="ak-acts"><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button>'
         + '<button type="button" class="ak-btn edit" data-act="edit">' + SVG.edit + '<span>Modifier</span></button>'
         + '<button type="button" class="ak-btn danger" data-act="delete">' + SVG.del + '<span>Supprimer</span></button></div><p class="ak-msg"></p></td></tr>';
@@ -565,6 +621,33 @@ window.addEventListener('message', function (e) {
   document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) { setTab(g.getAttribute('data-goto')); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
 
   Object.keys(KEYS).forEach(render);
+
+  /* ───────── En direct (D-095) : l'état revient toutes les 8 s tant que la page est regardée ───────── */
+  var enCours = false;
+  function occupee(p) {   // une clé en cours d'essai ou un menu ouvert ne sont pas redessinés sous le doigt
+    var b = document.querySelector('[data-list="' + p + '"]');
+    return !b || b.contains(document.activeElement) && /SELECT|INPUT/.test(document.activeElement.tagName) || !!b.querySelector('button[disabled],tr.is-editing');
+  }
+  function direct() {
+    var t = currentTab();
+    if (enCours || document.hidden || t === 'payments') { return; }
+    enCours = true;
+    post({ action: 'etat', provider: t }).then(function (r) {
+      if (!r || !r.success) { return; }
+      GLOBAL = r.global || GLOBAL;
+      Object.keys(r.keys || {}).forEach(function (p) {
+        if (occupee(p)) { return; }
+        var sans = function (l) { return JSON.stringify((l || []).map(function (k) { var c = Object.assign({}, k); delete c.left_ago; return c; })); };
+        var change = sans(r.keys[p]) !== sans(KEYS[p]); KEYS[p] = r.keys[p]; if (change) { render(p); }
+      });
+      var c = document.getElementById('apiComptes'); if (c && r.comptes && c.innerHTML !== r.comptes) { c.innerHTML = r.comptes; }
+      summary();
+    }).catch(function () {}).then(function () { enCours = false; });
+  }
+  setInterval(direct, 8000); setTimeout(direct, 400);
+  document.addEventListener('visibilitychange', direct);
+  document.querySelectorAll('.api-tab').forEach(function (b) { b.addEventListener('click', function () { setTimeout(direct, 50); }); });
+  setInterval(function () { document.querySelectorAll('time[data-lu]').forEach(function (x) { x.textContent = ilya(Math.max(0, Math.round((Date.now() - x.getAttribute('data-lu')) / 1000))); }); }, 1000);
 
   /* ───────── Modèles par service (OpenRouter) ───────── */
   function renderAi() {

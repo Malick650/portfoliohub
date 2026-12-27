@@ -1,5 +1,13 @@
 (function(){
   if (window.PH_LIVE) return;
+
+  /* ───────── 0) Temps d'affichage et erreurs, pour le centre de commandement (D-095) : une mesure par page, 3 erreurs au plus ───────── */
+  if (window.top === window) {
+    var envoyees = 0, mesurer = function(d){ d.p = location.pathname; try { fetch('/api/mesure', {method:'POST', keepalive:true, credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}).catch(function(){}); } catch(e){} };
+    window.addEventListener('load', function(){ setTimeout(function(){ var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (n && n.loadEventStart > 0 && n.type !== 'back_forward') mesurer({ms:Math.round(n.loadEventStart)}); }, 1500); });
+    window.addEventListener('error', function(e){ if (!e.filename || e.filename.indexOf(location.origin) !== 0 || envoyees++ >= 3) return; mesurer({e:String(e.message).slice(0,300), l:e.filename.replace(location.origin,'') + ':' + e.lineno}); });
+    window.addEventListener('unhandledrejection', function(e){ var r = e.reason; if (!(r instanceof Error) || /abort|failed to fetch|networkerror|load failed/i.test(r.name + r.message) || envoyees++ >= 3) return; mesurer({e:r.message.slice(0,300), l:((r.stack || '').match(/\/[\w\/.-]+\.js[^\s)]*:\d+/) || [''])[0]}); });
+  }
   var busy = false, pending = false, listeners = [];
 
   /* ───────── 1) Zones data-live : mise à jour sans recharger ───────── */

@@ -161,15 +161,17 @@
     if (veilleVue || admin || !d.veille || !('PushManager' in window) || !window.Notification || Notification.permission !== 'default') return;
     if (/\/edit$|[?&]nouveau=/.test(location.pathname + location.search)) return;
     try { if (+localStorage.getItem('ph_veille_non') > Date.now()) return; } catch (e) {}
+    // une seule fenêtre à la fois : l'avis de sécurité, la visite guidée… d'abord ; celle-ci revient à la vérification suivante (D-095)
+    if ([].some.call(document.querySelectorAll('dialog[open],[aria-modal=true]'), function (x) { return x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; })) return;
     veilleVue = true;
     var bulle = document.querySelector('[role=region][aria-label=Notifications]'); if (bulle) bulle.remove();
     var f = document.createElement('dialog');
     f.setAttribute('aria-labelledby', 'phVeilleT');
-    f.style.cssText = 'margin:auto;border:0;border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:#fff;color:#1f2430;font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
-    f.innerHTML = '<h2 id="phVeilleT" style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1f2430!important">On cherche pour vous, même la nuit</h2>' +
+    f.style.cssText = 'margin:auto;border:0;border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:var(--surface,#fff);color:var(--text,#1f2430);font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    f.innerHTML = '<h2 id="phVeilleT" style="margin:0 0 8px;font-size:18px;font-weight:600;color:inherit!important">On cherche pour vous, même la nuit</h2>' +
       '<p style="margin:0 0 16px">Votre abonnement utilise vos CV et vos recherches pour trouver de nouvelles offres. Activez les notifications pour être prévenu dès qu’une offre vous correspond.</p>' +
       '<button type="button" data-oui style="width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Activer les notifications</button>' +
-      '<button type="button" data-non style="width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#5b6170;font:500 14px Inter,system-ui,sans-serif;cursor:pointer">Plus tard</button>';
+      '<button type="button" data-non style="width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--text-2,#5b6170);font:500 14px Inter,system-ui,sans-serif;cursor:pointer">Plus tard</button>';
     function fermer() { try { f.close(); } catch (e) {} f.remove(); }
     f.querySelector('[data-oui]').onclick = function () { fermer(); Notification.requestPermission().then(function (r) { if (r === 'granted') push(); }); };
     f.querySelector('[data-non]').onclick = function () { fermer(); try { localStorage.setItem('ph_veille_non', Date.now() + 3 * 864e5); } catch (e) {} };

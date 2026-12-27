@@ -250,7 +250,7 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
 <section class="hero" id="hero"><div class="hero-s">
   <div class="hero-f<?= $fond === '' ? ' sans' : '' ?>"><?php if ($fond !== ''): ?><img src="<?= $e($fond) ?>" alt=""><?php endif; ?></div>
   <canvas id="trou" aria-hidden="true"></canvas>
-  <h1 style="--n:<?= max(4, max(array_map('mb_strlen', $lignes))) ?>;--nl:<?= max(1.6, count($lignes)) ?>"><?php foreach ($lignes as $l): ?><span><?= $e($l) ?></span> <?php endforeach; ?></h1>
+  <h1 style="--n:<?= max(4, max(array_map($largeurMot, $lignes))) ?>;--nl:<?= max(1.6, count($lignes)) ?>"><?php foreach ($lignes as $l): ?><span><?= $e($l) ?></span> <?php endforeach; ?></h1>
   <div class="hero-b">
     <p class="hero-job"><?= $e($titre) ?><?php if (!empty($portfolio['localisation'])): ?><span><?= $e($portfolio['localisation']) ?></span><?php endif; ?></p>
     <div class="hero-a"><?php if ($projets): ?><a class="bt" href="#projects">Voir mes projets</a><a class="bt bt-2" href="#contact">Me contacter</a><?php else: ?><a class="bt" href="#contact">Me contacter</a><?php endif; ?></div>

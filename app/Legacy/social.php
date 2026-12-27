@@ -356,25 +356,26 @@ function renderCard(array $d): string
         if ($lab !== '' && !in_array($lab, $noms, true)) { $noms[] = $lab; }
         if (count($noms) >= 3) { break; }
     }
-    $tags = $noms ? implode(' <span class="sc-dot">·</span> ', array_map('htmlspecialchars', $noms)) : '';
+    $tags = implode('', array_map(fn ($n) => '<span>' . htmlspecialchars($n) . '</span>', array_slice($noms, 0, 2)));
     $shot = "<span class=\"sc-mono\">{$init}</span>" . ($photo ? "<img src=\"{$photo}\" alt=\"\" loading=\"lazy\" onerror=\"this.remove()\">" : '');
-    $sub  = $titre . ($loc ? " <span class=\"sc-dot\">·</span> {$loc}" : '');
+    $lieu = $loc ? "<p class=\"sc-loc\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg><span>{$loc}</span></p>" : '';
+    $vous = $isOwn ? '<span class="sc-vous">Vous</span>' : '';
 
-    // Carte sobre (20/12/2026, D-054) : vignette, auteur, compteurs ; le même balisage est produit par buildCard() (vue social.php).
+    // Carte (D-095) : photo cadrée sur le visage, identité, puis une seule ligne d'actions ; le même balisage est produit par buildCard() (vue social.php).
     return "
 <article class=\"sc-card\" id=\"card-{$id}\" style=\"--sc-accent:{$primary}\">
-  <button type=\"button\" class=\"sc-shot\" onclick=\"openPortfolioPreview('{$bp}/portfolio/{$slug}', '{$slug}')\" aria-label=\"Voir le portfolio de {$name}\">
-    {$shot}<span class=\"sc-hover\">Voir le portfolio</span>
-  </button>
+  <button type=\"button\" class=\"sc-shot\" onclick=\"openPortfolioPreview('{$bp}/portfolio/{$slug}', '{$slug}')\" aria-label=\"Voir le portfolio de {$name}\">{$shot}</button>
   <div class=\"sc-info\">
-    <div class=\"sc-who\"><b>{$name}</b><span>{$sub}</span></div>
-    <div class=\"sc-stats\">
-      <button class=\"sc-like {$liked}\" id=\"like-btn-{$id}\" {$likeOnClick} {$likeDisable} aria-label=\"J’aime\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z\"/></svg><span class=\"like-val-{$id}\">{$likes}</span></button>
-      <span class=\"sc-views\" title=\"Vues\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>{$views}</span>
-    </div>
+    <div class=\"sc-who\"><b>{$name}</b>{$vous}</div>
+    <p class=\"sc-role\">{$titre}</p>
+    {$lieu}
+    <div class=\"sc-skills\">{$tags}</div>
   </div>
-  " . ($tags ? "<p class=\"sc-skills\">{$tags}</p>" : '') . "
-  <button type=\"button\" class=\"sc-open\" onclick=\"openPortfolioPreview('{$bp}/portfolio/{$slug}', '{$slug}')\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>Voir le portfolio</button>
+  <div class=\"sc-stats\">
+    <button type=\"button\" class=\"sc-like {$liked}\" id=\"like-btn-{$id}\" {$likeOnClick} {$likeDisable} aria-label=\"J’aime\" aria-pressed=\"" . ($liked ? 'true' : 'false') . "\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z\"/></svg><span class=\"like-val-{$id}\">{$likes}</span></button>
+    <span class=\"sc-views\" title=\"Vues\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>{$views}</span>
+    <button type=\"button\" class=\"sc-open\" onclick=\"openPortfolioPreview('{$bp}/portfolio/{$slug}', '{$slug}')\">Voir</button>
+  </div>
 </article>";
 }
 

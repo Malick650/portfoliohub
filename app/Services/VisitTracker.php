@@ -135,7 +135,7 @@ class VisitTracker
         }
     }
 
-    private function browser(string $ua): array
+    public function browser(string $ua): array
     {
         $map = [
             'Edge' => '/edg(?:e)?\/([0-9.]+)/i', 'Opera' => '/(?:opr|opera)\/([0-9.]+)/i',
@@ -151,7 +151,7 @@ class VisitTracker
         return ['Autre', null];
     }
 
-    private function os(string $ua): array
+    public function os(string $ua): array
     {
         $l = strtolower($ua);
         if (str_contains($l, 'windows nt')) {

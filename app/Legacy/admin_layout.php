@@ -509,6 +509,66 @@ function bandeauMaintenance() { ?>
 <?php endif; ?>
 <?php }
 
+/** Bouton « Mes outils » de la barre du haut (D-095) : tout ce qui sert à piloter le site, avec une pastille quand quelque chose demande une action. */
+function adminOutils() {
+    $super = $GLOBALS['adminHasAllPerms'] ?? true;
+    $l = array_filter([
+        $super ? ['/admin/commande', 'Centre de commandement', 'Le site en direct : personnes, attaques, ventes', 'M3 12h4l3 8 4-16 3 8h4'] : null,
+        $super ? ['/admin/commande#ventes', 'Ventes', 'Argent encaissé, formules, moyens de paiement', 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6'] : null,
+        $super ? ['/admin/commande#visiteurs', 'Visiteurs', 'D’où ils viennent, ce qu’ils ouvrent', 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.900M16 3.100a4 4 0 010 7.800'] : null,
+        $super ? ['/admin/commande#performances', 'Performances et erreurs', 'Pages lentes, erreurs à corriger', 'M12 6v6l4 2M12 22a10 10 0 100-20 10 10 0 000 20'] : null,
+        $super ? ['/admin/commande#ia', 'Analyses de l’IA', 'Qui, quel modèle, réussites et échecs', 'M18 20V10M12 20V4M6 20v-6'] : null,
+        $super ? ['/admin/commande#securite', 'Tentatives d’intrusion', 'Adresses suspectes, connexions, blocage', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'] : null,
+        $super ? ['/admin/commande#controles', 'Contrôle anti-fraude', 'Paiements, abonnements et accès vérifiés', 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11'] : null,
+        $super ? ['/admin/commande#etat', 'État du site', 'Base, tâches de nuit, services, erreurs', 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.500-6.900A2 2 0 0016.800 4H7.200a2 2 0 00-1.700 1.100z'] : null,
+    ]);
+    if ($l === []) { return; } ?>
+<div class="ao" id="adminOutils">
+    <button type="button" class="ao-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="aoMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Mes outils</span><i id="aoPastille" hidden></i></button>
+    <div class="ao-menu" id="aoMenu" role="menu" aria-label="Mes outils" hidden>
+        <a class="ao-alerte" id="aoAlerte" role="menuitem" href="<?= BASE_PATH ?>/admin/commande" hidden></a>
+        <?php foreach ($l as [$u, $n, $d, $i]): ?>
+        <a role="menuitem" href="<?= BASE_PATH . $u ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= $i ?>"/></svg><span><b><?= $n ?></b><small><?= $d ?></small></span></a>
+        <?php endforeach; ?>
+    </div>
+</div>
+<style>
+.ao{position:relative}.ao-btn{position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--border-card,rgba(0,0,0,.1));border-radius:10px;background:var(--bg-card,#fff);color:var(--text,#1f2430);font:600 14px 'Inter',system-ui,sans-serif;cursor:pointer}
+.ao-btn:hover,.ao-btn[aria-expanded="true"]{border-color:#173dff}.ao svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ao-btn i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font:600 11px/18px 'Inter',system-ui,sans-serif;text-align:center}.ao-btn i[hidden]{display:none}
+.ao-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:1200;width:340px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 90px);overflow-y:auto;padding:8px;border:1px solid var(--border-card,rgba(0,0,0,.1));border-radius:14px;background:var(--bg-card,#fff);box-shadow:0 18px 48px rgba(15,23,42,.18)}.ao-menu[hidden]{display:none}
+.ao-menu a{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 10px;border-radius:10px;color:var(--text,#1f2430);text-decoration:none;font-family:'Inter',system-ui,sans-serif}.ao-menu a:hover,.ao-menu a:focus-visible{background:rgba(23,61,255,.09)}
+.ao-menu a>svg{color:var(--accent-texte,#173dff)}.ao-menu b{display:block;font-size:14px;font-weight:600}.ao-menu small{display:block;font-size:12.5px;color:var(--text-3,#6b7280)}
+.ao-menu .ao-alerte{display:block;margin-bottom:6px;padding:10px 12px;border:1px solid #dc2626;color:#c81e1e;font-size:13.5px;font-weight:600}.ao-menu .ao-alerte[hidden]{display:none}html[data-theme="dark"] .ao-menu .ao-alerte{color:#f87171}
+@media (max-width:768px){.ao-btn{width:40px;padding:0;justify-content:center}.ao-btn span{display:none}.ao-menu{position:fixed;top:calc(var(--topbar-h,68px) + 4px);left:12px;right:12px;width:auto}}
+</style>
+<script>
+(function () {
+  var r = document.getElementById('adminOutils'), b = r.querySelector('.ao-btn'), m = document.getElementById('aoMenu');
+  function f(o) { m.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  b.addEventListener('click', function () { f(m.hidden); });
+  document.addEventListener('click', function (e) { if (!r.contains(e.target) || e.target.closest('.ao-menu a')) { f(false); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { f(false); b.focus(); } });
+  <?php if ($super): ?>
+  // une alerte se voit depuis n'importe quelle page de l'administration
+  var p = document.getElementById('aoPastille'), a = document.getElementById('aoAlerte'), deja = null;
+  function pouls() {
+    if (document.hidden) { return; }
+    fetch('<?= BASE_PATH ?>/admin/commande', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': '<?= csrf_token() ?>', 'X-Requested-With': 'XMLHttpRequest' }, body: '{"action":"pouls"}' })
+      .then(function (x) { return x.json(); }).then(function (d) {
+        var l = d.alertes || [], g = l.filter(function (x) { return x.niveau === 'grave'; }); p.hidden = !l.length; p.textContent = l.length; b.setAttribute('aria-label', 'Mes outils' + (l.length ? ', ' + l.length + ' à regarder' : ''));
+        a.hidden = !l.length; if (l.length) { a.textContent = l[0].titre; }
+        var c = g.map(function (x) { return x.titre; }).join('|');
+        if (deja !== null && c && c !== deja && !/\/admin\/commande$/.test(location.pathname) && typeof window.showToast === 'function') { window.showToast(g[0].titre + '. Ouvrez « Mes outils ».', 'error'); }
+        deja = c;
+      }).catch(function () {});
+  }
+  setTimeout(pouls, 1500); setInterval(pouls, 30000);
+  <?php endif; ?>
+})();
+</script>
+<?php }
+
 function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adminAvatar, $adminName, $showRevModeSwitch = false) {
     global $nb_unread_support, $nb_notifs_payments, $dynamicAppName;
     // Use totalNotifs param which includes both support + payment notifs
@@ -531,6 +591,7 @@ function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adm
             <button type="button" class="topbar-mode-btn live" data-mode="live" onclick="setRevMode('live')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg><span class="txt">Live</span></button>
         </div>
         <?php endif; ?>
+        <?php adminOutils(); ?>
         <a href="<?= BASE_PATH ?>/admin/notifications" class="topbar-btn" id="adminNotifBtn" title="Notifications" onclick="markNotifSeen()">
             <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
             <?php if($total > 0): ?><span class="notif-badge" id="adminNotifCount"><?= $total > 99 ? '99+' : $total ?></span><?php endif; ?>

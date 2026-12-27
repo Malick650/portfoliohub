@@ -36,7 +36,9 @@ class PushService
         $v = self::lire('push_vapid');
         if (empty($v['pub'])) {
             $k = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
-            openssl_pkey_export($k, $pem);
+            if (! $k || ! openssl_pkey_export($k, $pem)) {   // réglage d'OpenSSL absent (poste Windows) : pas de notification, jamais d'erreur
+                return ['pub' => '', 'prive' => ''];
+            }
             $ec = openssl_pkey_get_details($k)['ec'];
             $pub = "\x04" . str_pad($ec['x'], 32, "\0", STR_PAD_LEFT) . str_pad($ec['y'], 32, "\0", STR_PAD_LEFT);
             $v = ['pub' => self::b64($pub), 'prive' => Crypt::encryptString($pem)];
@@ -56,6 +58,9 @@ class PushService
     private static function envoyer(string $url): int
     {
         $v = self::cles();
+        if ($v['pub'] === '') {
+            return 0;
+        }
         $p = parse_url($url);
         $jwt = self::b64(json_encode(['typ' => 'JWT', 'alg' => 'ES256'])) . '.' . self::b64(json_encode(['aud' => 'https://' . $p['host'], 'exp' => time() + 3600, 'sub' => self::contact()]));
         openssl_sign($jwt, $der, Crypt::decryptString($v['prive']), OPENSSL_ALGO_SHA256);

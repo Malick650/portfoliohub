@@ -25,3 +25,5 @@ Schedule::command('opportunites:expirer')->dailyAt('03:00')->withoutOverlapping(
 Schedule::command('opportunites:veille')->dailyAt('23:00')->withoutOverlapping()->onOneServer();
 
 \Illuminate\Support\Facades\Schedule::call(fn () => \App\Services\PushService::balayer())->name('push-balayage')->withoutOverlapping()->everyMinute();
+// Signe de vie de la tâche planifiée, montré dans le centre de commandement (D-095)
+Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('ph:cron:vu', time()))->name('signe-de-vie')->everyMinute();

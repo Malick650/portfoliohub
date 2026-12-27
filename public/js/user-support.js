@@ -207,9 +207,15 @@
 
   /* ── 3. Mise en page : séparateurs de jour, groupes, heures ─────────── */
   var skew = window.PH_SUPPORT && window.PH_SUPPORT.now ? window.PH_SUPPORT.now * 1000 - Date.now() : 0;   // horloge du serveur
+  /** Une page qui a mis du temps à arriver décale l'horloge : chaque réponse du serveur la corrige (la moins retardée est la plus juste). */
+  function regler(maintenant) {
+    var k = maintenant * 1000 - Date.now();
+    if (maintenant && k > skew + 500) { skew = k; refreshTimes(); }
+  }
   function timeLabel(d) {
     var s = Math.floor((Date.now() + skew - d.getTime()) / 1000);
-    if (s < 60) return "À l'instant";
+    if (s < 10) return "À l'instant";
+    if (s < 60) return 'Il y a ' + s + ' s';
     if (s < 3600) return 'Il y a ' + Math.floor(s / 60) + ' min';
     if (s < 86400) return 'Il y a ' + Math.floor(s / 3600) + ' h';
     return pad(d.getHours()) + ':' + pad(d.getMinutes());          // le jour est donné par le séparateur
@@ -222,7 +228,7 @@
       if (t) t.textContent = timeLabel(parseUtc(row.getAttribute('data-ts')));
     });
   }
-  setInterval(refreshTimes, 10000);
+  setInterval(refreshTimes, 5000);
   doc.addEventListener('visibilitychange', function () { if (!doc.hidden) refreshTimes(); });
 
   function layout() {
@@ -435,9 +441,12 @@
   function poll() {
     if (doc.hidden || polling) return;
     polling = true;
-    fetch(base + '/api/utilisateur/support/messages?after=' + lastMessageId, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    var stop = window.AbortController ? new AbortController() : null;      // une demande perdue ne bloque pas les suivantes
+    var garde = setTimeout(function () { if (stop) stop.abort(); }, 12000);
+    fetch(base + '/api/utilisateur/support/messages?after=' + lastMessageId, { cache: 'no-store', signal: stop ? stop.signal : undefined, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
+        if (data && data.maintenant) regler(data.maintenant);
         if (!data || !data.messages || !data.messages.length) return;
         var wasStuck = stick, added = 0;
         data.messages.forEach(function (m) {
@@ -449,7 +458,7 @@
         layout();
         if (wasStuck) scrollToBottom(true); else { unseen += added; updateDown(); }
       }).catch(function () { /* silencieux : on réessaie au prochain passage */ })
-      .then(function () { polling = false; });
+      .then(function () { clearTimeout(garde); polling = false; });
   }
   setInterval(poll, 2000);
   doc.addEventListener('visibilitychange', function () { if (!doc.hidden) poll(); });

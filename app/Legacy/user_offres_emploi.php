@@ -584,7 +584,7 @@ html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-them
 @keyframes jsspin{to{transform:rotate(360deg)}}
 .js-list{background:#fff;border:1px solid #e9e9ef;border-radius:6px;overflow:hidden}
 .js-list:empty{display:none}
-.js-card{position:relative;display:flex;gap:18px;padding:22px 22px 18px;border-top:1px solid #ececf2;cursor:pointer;outline:none;transition:background .15s}
+.js-card{position:relative;display:flex;gap:18px;padding:22px 22px 18px;border-top:1px solid var(--border);cursor:pointer;outline:none;transition:background .15s}
 .js-card:first-child{border-top:0}
 .js-card:hover,.js-card:focus-visible{background:#fafaff}
 .js-logo{flex:0 0 46px;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:#fff}
@@ -606,7 +606,7 @@ html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-them
 /* Thème sombre (21/12/2026) : la liste et le message d'attente restaient blancs. */
 html[data-theme="dark"] .js-list{background:#0b0b0d;border-color:rgba(255,255,255,.12)}
 html[data-theme="dark"] .js-empty{background:#0b0b0d;color:#a1a1aa}
-.js-skel{height:128px;border-top:1px solid #ececf2;background:#f6f6fa;background-size:400% 100%;animation:jssk 1.3s ease infinite}
+.js-skel{height:128px;border-top:1px solid var(--border);background:#f6f6fa;background-size:400% 100%;animation:jssk 1.3s ease infinite}
 @keyframes jssk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .js-more[hidden]{display:none}
 .js-more{display:block;margin:16px auto 0;padding:11px 26px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.88rem;color:#1f2430;cursor:pointer}
@@ -641,7 +641,7 @@ html[data-theme="dark"] .js-fact a{color:#7d93ff}
 html[data-theme="dark"] .js-dr-note{background:rgba(23,61,255,.12);color:#cbd5e1}
 @media (max-width:480px){.js-facts{grid-template-columns:1fr}}
 .js-dr-top h2{overflow-wrap:anywhere}
-.js-dr-f{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid #ececf2}
+.js-dr-f{display:flex;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid var(--border)}
 .js-save2{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.86rem;color:#1f2430;cursor:pointer}
 .js-save2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
 .js-save2.on{color:#f5a623;border-color:#fde3b0}.js-save2.on svg{fill:currentColor}
@@ -999,8 +999,8 @@ function refreshNotifBadge(){
   var CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   function card(o) {
     return '<article class="js-card" data-id="' + o.id + '" tabindex="0">' + logo(o)
-      + '<div class="js-c"><h3>' + esc(o.titre) + '</h3><p class="js-emp">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + (o.score ? '<b>' + o.score + ' %</b> · ' : '') + esc(o.match) + '</p>' : '')
-      + (o.resume ? '<p class="js-res">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
+      + '<div class="js-c"><h3 dir="auto">' + esc(o.titre) + '</h3><p class="js-emp" dir="auto">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + (o.score ? '<b>' + o.score + ' %</b> · ' : '') + esc(o.match) + '</p>' : '')
+      + (o.resume ? '<p class="js-res" dir="auto">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
       + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
       + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(o.date_sure === false ? 'repérée ' + ago(o.publie) : ago(o.publie)) + '</span></div></div>'
       + '<button type="button" class="js-star' + (o.saved ? ' on' : '') + '" data-star aria-pressed="' + (o.saved ? 'true' : 'false') + '" aria-label="Sauvegarder l’offre">' + STAR + '</button></article>';
@@ -1455,7 +1455,7 @@ function refreshNotifBadge(){
     drB.innerHTML = '<div class="js-dr-top">' + logo(o) + '<div><h2>' + esc(o.titre) + '</h2><p class="js-emp">' + esc(o.employeur) + '</p></div></div>'
       + facts(o)
       + '<h3 class="js-dr-sub">' + (o.reseau ? 'Texte de la publication' : 'Description') + '</h3>'
-      + '<div class="js-desc" id="jsDesc">' + descHtml(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>'
+      + '<div class="js-desc" id="jsDesc" dir="auto">' + descHtml(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>'
       + (o.reseau ? '<p class="js-dr-note">Publication ' + esc(o.reseau) + ' : le texte complet, les commentaires et la façon de postuler se trouvent sur la publication (« Voir l’offre »). Les coordonnées repérées dans le texte sont reprises ci-dessus.</p>' : '')
       + '<p class="js-desc-load" id="jsDescLoad" hidden>Chargement de la description complète…</p>';
     if (o.lien) { drVoir.href = o.lien; drVoir.hidden = false; } else { drVoir.hidden = true; }

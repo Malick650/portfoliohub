@@ -32,7 +32,7 @@ try {
     $pfTemplates = $stmtT->fetchAll(PDO::FETCH_ASSOC);
     $pfTotal = count($pfTemplates);
     $pfActive = count(array_filter($pfTemplates, fn($t) => $t['is_active']));
-    $pfPremium = count(array_filter($pfTemplates, fn($t) => !empty($t['abo_id'])));
+    $pfPremium = count(array_filter($pfTemplates, fn($t) => (float) ($t['abo_prix'] ?? 0) > 0));
     $pfUsages = array_sum(array_column($pfTemplates, 'nb_utilisations'));
     $hasAboCol = !empty($pdo->query("SHOW COLUMNS FROM cv_templates LIKE 'abonnement_id'")->fetchAll());
     $cvQ = $hasAboCol
@@ -41,7 +41,7 @@ try {
     $cvTemplates = $pdo->query($cvQ)->fetchAll(PDO::FETCH_ASSOC);
     $cvTotal = count($cvTemplates);
     $cvActive = count(array_filter($cvTemplates, fn($t) => $t['is_active']));
-    $cvPremium = count(array_filter($cvTemplates, fn($t) => !empty($t['abo_id'])));
+    $cvPremium = count(array_filter($cvTemplates, fn($t) => (float) ($t['abo_prix'] ?? 0) > 0));
     $cvUsages = array_sum(array_column($cvTemplates, 'nb_utilisations'));
     $deviseGlobale = !empty($abonnements) ? $abonnements[0]['devise'] : 'XOF';
 } catch (Exception $e) {
@@ -127,16 +127,6 @@ input,select,textarea{font-family:inherit}
 .tpl-thumb-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .tpl-thumb-placeholder svg{width:40px;height:40px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:1.5}
 .tpl-thumb-placeholder span{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.04em;text-align:center;padding:0 12px}
-
-/* Overlay Apercu+Modifier */
-.tpl-overlay{position:absolute;inset:0;background:rgba(10,8,30,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .22s ease;pointer-events:none;z-index:4}
-.tpl-card:hover .tpl-overlay{opacity:1;pointer-events:auto}
-.tpl-overlay-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;font-size:.74rem;font-weight:700;border:none;cursor:pointer;transition:all .18s;font-family:inherit}
-.tpl-overlay-btn.preview{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
-.tpl-overlay-btn.preview:hover{background:rgba(255,255,255,.32)}
-.tpl-overlay-btn.edit{background:linear-gradient(135deg,var(--purple),#4361ee);color:#fff;box-shadow:0 4px 14px rgba(123,47,255,.35)}
-.tpl-overlay-btn.edit:hover{opacity:.88;transform:translateY(-1px)}
-.tpl-overlay-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0}
 
 .tpl-usage-badge{position:absolute;top:10px;right:10px;background:rgba(6,214,160,.22);color:#06d6a0;border:1px solid rgba(6,214,160,.35);border-radius:50px;font-size:.62rem;font-weight:800;padding:3px 9px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:4px;z-index:3}
 .tpl-usage-badge svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5}
@@ -252,9 +242,6 @@ textarea.form-control{resize:vertical;min-height:60px}
   .content{padding:14px!important}
   .tpl-grid{grid-template-columns:1fr 1fr;gap:12px}
   .tpl-thumb{height:140px}
-  /* Mobile: overlay toujours visible */
-  .tpl-overlay{opacity:1;pointer-events:auto;background:rgba(10,8,30,.45)}
-  .tpl-overlay-btn{padding:6px 10px;font-size:.7rem}
   .tpl-actions-row{gap:5px;padding:8px 10px}
   .action-btn{padding:7px 10px;font-size:.72rem}
   .stats-row{grid-template-columns:repeat(2,1fr)}
@@ -279,8 +266,8 @@ textarea.form-control{resize:vertical;min-height:60px}
       actions discrètes ; plus de violet / vert / jaune / rouge plein ni de dégradés sur les vignettes. ── */
 :root{--accent:#173dff;--accent-soft:rgba(23,61,255,.10);--purple:#173dff;--success:#047857;--danger:#dc2626;--danger-soft:rgba(220,38,38,.08);--warning:#a16207}
 .tab-btn.active,.filter-btn.active,.filter-btn.f-actif.active,.filter-btn.f-inactif.active,.filter-btn.f-gratuit.active{background:#173dff;border-color:#173dff;color:#fff;box-shadow:none}
-.btn-new,.tpl-overlay-btn.edit{background:#173dff;box-shadow:none}
-.btn-new:hover,.tpl-overlay-btn.edit:hover{background:#1230d6}
+.btn-new,.action-btn.modif{background:#173dff;box-shadow:none}
+.btn-new:hover,.action-btn.modif:hover{background:#1230d6}
 .tpl-thumb{background:var(--surface,rgba(127,127,127,.06))!important;border-bottom:1px solid var(--border,rgba(127,127,127,.18))}
 .tpl-thumb-placeholder svg{stroke:currentColor;opacity:.45}.tpl-thumb-placeholder span{color:inherit;opacity:.75}
 .tpl-badge,.tpl-badge.active,.tpl-badge.inactive,.tpl-badge.free,.tpl-badge.premium,.tpl-usage-badge{background:var(--bg-card,rgba(0,0,0,.55));color:inherit;border:1px solid var(--border,rgba(127,127,127,.3));backdrop-filter:none;font-weight:600}
@@ -326,6 +313,20 @@ html body .tpl-toolbar label.tf-chip select{-webkit-appearance:none!important;-m
 html body .tpl-toolbar label.tf-chip::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
 #cvGrid .tpl-thumb,#ltGrid .tpl-thumb{height:auto;aspect-ratio:210/297;background:#fff!important}
 #cvGrid .tpl-thumb-img{object-position:top}
+.pf-vue{position:absolute;inset:0;overflow:hidden}
+.pf-vue iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none}
+#pfGrid .tpl-thumb{height:auto;aspect-ratio:16/10}
+/* Étiquettes et actions sous la vignette : le modèle reste visible, même sur téléphone (D-095) */
+.tpl-thumb .tpl-status-bar,.tpl-thumb .tpl-usage-badge{color:var(--text)}
+.tpl-badge,.tpl-badge.active,.tpl-badge.inactive,.tpl-badge.free,.tpl-badge.premium,.tpl-usage-badge{background:var(--surface);font-size:12px;font-weight:600;padding:3px 9px}
+.tpl-body .tpl-name{color:var(--text);font-size:15px}
+.tpl-meta-pill{font-size:12px}
+.tpl-voir-row{display:flex;gap:8px;padding:0 12px 10px}
+.tpl-voir-row .action-btn,.tpl-actions-row .action-btn{flex:1 1 0;min-height:40px;margin:0;font-size:13px;font-weight:600}
+.tpl-voir-row .action-btn.voir{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.tpl-voir-row .action-btn.voir:hover{border-color:#173dff;color:var(--accent-texte,#173dff)}
+.tpl-voir-row .action-btn.modif{color:#fff}
+.tpl-actions-row{gap:8px;background:none}
 .lt-vue{position:absolute;inset:0;overflow:hidden}
 .lt-vue iframe{position:absolute;top:0;left:0;width:794px;height:1123px;border:0;transform-origin:0 0;pointer-events:none}
 /* Onglets fixés sous la barre du haut, filtres fixés juste en dessous (comme la page API). */
@@ -381,10 +382,10 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
         <div class="lt-vue"><iframe loading="lazy" tabindex="-1" title="<?= htmlspecialchars($m['name']) ?>" src="<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>"></iframe></div>
         <div class="tpl-status-bar"><span class="tpl-badge <?= $on ? 'active' : 'inactive' ?>"><?= $on ? 'Actif' : 'Inactif' ?></span><span class="tpl-badge free">Gratuit</span></div>
         <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format($n) ?> lettre<?= $n > 1 ? 's' : '' ?></span>
-        <div class="tpl-overlay"><button type="button" class="tpl-overlay-btn preview" onclick="openPreview('<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>&amp;plein=1','<?= htmlspecialchars(addslashes($m['name'])) ?>')">Aperçu</button></div>
       </div>
       <div class="tpl-body"><div class="tpl-name"><?= htmlspecialchars($m['name']) ?></div><div class="tpl-slug-txt">slug: <?= $k ?></div><div class="tpl-desc-txt"><?= htmlspecialchars($m['hint']) ?></div><div class="tpl-meta-row"><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gratuit</span></div></div>
-      <div class="tpl-actions-row"><button type="button" class="action-btn <?= $on ? 'toggle-off' : 'toggle-on' ?>" onclick="ltToggle('<?= $k ?>',<?= $on ? 0 : 1 ?>,this)"><?= $on ? 'Désactiver' : 'Activer' ?></button></div>
+      <div class="tpl-voir-row"><button type="button" class="action-btn voir" onclick="openPreview('<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>&amp;plein=1','<?= htmlspecialchars(addslashes($m['name'])) ?>')">Aperçu</button></div>
+    <div class="tpl-actions-row"><button type="button" class="action-btn <?= $on ? 'toggle-off' : 'toggle-on' ?>" onclick="ltToggle('<?= $k ?>',<?= $on ? 0 : 1 ?>,this)"><?= $on ? 'Désactiver' : 'Activer' ?></button></div>
     </div>
     <?php endforeach; ?>
   </div>
@@ -396,7 +397,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
   <div class="stats-row">
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfTotal ?></div><div class="stat-lbl ph-l">Total</div></div></div>
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfActive ?></div><div class="stat-lbl ph-l">Actifs</div></div></div>
-    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfPremium ?></div><div class="stat-lbl ph-l">Premium</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfPremium ?></div><div class="stat-lbl ph-l">Payants</div></div></div>
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $pfUsages ?></div><div class="stat-lbl ph-l">Utilisations</div></div></div>
   </div>
   <div class="tpl-toolbar">
@@ -417,7 +418,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
   // Fonction de slugification ASCII (supprime les accents, garde lettres/chiffres/tirets)
   function pfToUrlSlug($str) {
       $str = mb_strtolower(trim($str), 'UTF-8');
-      $str = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $str);
+      $str = \Illuminate\Support\Str::ascii($str);
       $str = preg_replace('/[^a-z0-9]+/', '-', $str);
       return trim($str, '-');
   }
@@ -437,16 +438,14 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
        data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>"
        data-plan="<?= (int)($tpl['abo_id'] ?? 0) ?>" data-usage="<?= (int)($tpl['nb_utilisations'] ?? 0) ?>" data-date="<?= (int) strtotime((string)($tpl['created_at'] ?? '')) ?>">
     <div class="tpl-thumb" style="background:<?= $g ?>">
-      <div class="tpl-thumb-placeholder"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><?= htmlspecialchars($tpl['nom']) ?></span></div>
+      <?php $vig = 'img/modeles/' . preg_replace('/[^a-z0-9]/', '', strtolower(pfToUrlSlug($tpl['slug'] ?? $tpl['nom']))) . '.webp'; ?>
+      <?php if (is_file(public_path($vig))): ?><img class="tpl-thumb-img" loading="lazy" decoding="async" width="720" height="450" alt="Modèle <?= htmlspecialchars($tpl['nom']) ?>" src="<?= BASE_PATH . '/' . $vig ?>">
+      <?php else: ?><div class="pf-vue"><iframe loading="lazy" tabindex="-1" aria-hidden="true" title="<?= htmlspecialchars($tpl['nom']) ?>" src="<?= $pu ?>"></iframe></div><?php endif; ?>
       <div class="tpl-status-bar">
         <span class="tpl-badge <?= $ia?'active':'inactive' ?>"><svg viewBox="0 0 24 24"><?= $ia?'<polyline points="20 6 9 17 4 12"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' ?></svg><?= $ia?'Actif':'Inactif' ?></span>
         <?php if($hp): ?><span class="tpl-badge premium"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?></span><?php else: ?><span class="tpl-badge free">Gratuit</span><?php endif; ?>
       </div>
       <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format($nbUtil) ?> utilisation<?= $nbUtil>1?'s':'' ?></span>
-      <div class="tpl-overlay">
-        <button class="tpl-overlay-btn preview" onclick="openPreview('<?= $pu ?>','<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
-        <button class="tpl-overlay-btn edit" onclick="pfOuvrirModif(<?= $pfJd ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button>
-      </div>
     </div>
     <div class="tpl-body">
       <div class="tpl-name"><?= htmlspecialchars($tpl['nom']) ?></div>
@@ -455,6 +454,10 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
         <?php else: ?><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Accessible à tous</span><?php endif; ?>
       </div>
     </div>
+    <div class="tpl-voir-row">
+        <button class="action-btn voir" onclick="openPreview('<?= $pu ?>','<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
+        <button class="action-btn modif" onclick="pfOuvrirModif(<?= $pfJd ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button>
+      </div>
     <div class="tpl-actions-row">
       <?php if($ia): ?><button class="action-btn toggle-off" onclick="pfToggle(<?= $tpl['id'] ?>,0,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg><span class="btn-lbl">Désactiver</span></button>
       <?php else: ?><button class="action-btn toggle-on" onclick="pfToggle(<?= $tpl['id'] ?>,1,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span class="btn-lbl">Activer</span></button><?php endif; ?>
@@ -472,7 +475,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
   <div class="stats-row">
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvTotal ?></div><div class="stat-lbl ph-l">Total</div></div></div>
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvActive ?></div><div class="stat-lbl ph-l">Actifs</div></div></div>
-    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvPremium ?></div><div class="stat-lbl ph-l">Premium</div></div></div>
+    <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvPremium ?></div><div class="stat-lbl ph-l">Payants</div></div></div>
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= $cvUsages ?></div><div class="stat-lbl ph-l">CV crées</div></div></div>
   </div>
   <div class="tpl-toolbar">
@@ -512,10 +515,6 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
         <?php if($hp): ?><span class="tpl-badge premium"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?></span><?php else: ?><span class="tpl-badge free">Gratuit</span><?php endif; ?>
       </div>
       <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format((int)($tpl['nb_utilisations']??0)) ?> CV</span>
-      <div class="tpl-overlay">
-        <button class="tpl-overlay-btn preview" onclick="openPreview('<?= $pu ?>','<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
-        <button class="tpl-overlay-btn edit" onclick="cvEditTemplate(<?= $jd ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button>
-      </div>
     </div>
     <div class="tpl-body">
       <div class="tpl-name"><?= htmlspecialchars($tpl['nom']) ?></div>
@@ -526,6 +525,10 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
         <?php else: ?><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gratuit</span><?php endif; ?>
       </div>
     </div>
+    <div class="tpl-voir-row">
+        <button class="action-btn voir" onclick="openPreview('<?= $pu ?>','<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
+        <button class="action-btn modif" onclick="cvEditTemplate(<?= $jd ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button>
+      </div>
     <div class="tpl-actions-row">
       <?php if($ia): ?><button class="action-btn toggle-off" onclick="cvToggle(<?= $tpl['id'] ?>,0,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg><span class="btn-lbl">Désactiver</span></button>
       <?php else: ?><button class="action-btn toggle-on" onclick="cvToggle(<?= $tpl['id'] ?>,1,'<?= htmlspecialchars(addslashes($tpl['nom'])) ?>')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span class="btn-lbl">Activer</span></button><?php endif; ?>
@@ -619,7 +622,7 @@ function switchTab(tab,btn){
 function tabsHauteur(){const t=document.querySelector('.content>.tabs-bar');if(t)document.documentElement.style.setProperty('--tabs-h',t.offsetHeight+'px');}
 window.addEventListener('resize',tabsHauteur);
 document.addEventListener('DOMContentLoaded',tabsHauteur);
-function ltAjuster(){document.querySelectorAll('.lt-vue').forEach(v=>{if(v.clientWidth)v.firstElementChild.style.transform='scale('+v.clientWidth/794+')';});}
+function ltAjuster(){document.querySelectorAll('.pf-vue').forEach(v=>{if(v.clientWidth)v.firstElementChild.style.transform='scale('+v.clientWidth/1280+')';});document.querySelectorAll('.lt-vue').forEach(v=>{if(v.clientWidth)v.firstElementChild.style.transform='scale('+v.clientWidth/794+')';});}
 window.addEventListener('resize',ltAjuster);
 document.addEventListener('DOMContentLoaded',ltAjuster);
 async function ltToggle(k,on,b){b.disabled=true;

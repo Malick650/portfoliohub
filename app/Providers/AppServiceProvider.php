@@ -55,6 +55,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // Pays du compte : détecté à chaque connexion (donc dès l'inscription) tant qu'il est vide.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\PaysInscription::remplir($e->user));
+        // Centre de commandement (D-095) : chaque connexion réussie est notée (celles de l'administration le sont déjà par LoginController).
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($e) {
+            if ((int) ($e->user->is_guest ?? 0) !== 1 && ! $e->user->isAdmin()) {
+                \App\Services\JournalSecurite::noter('connexion', 1, 'compte n° ' . $e->user->id, (int) $e->user->id);
+            }
+        });
 
         // Clé OpenRouter : celle saisie dans l'administration (page « API », table api_keys) passe avant celle du .env.
         try {

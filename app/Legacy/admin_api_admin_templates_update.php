@@ -49,7 +49,7 @@ if ($nom !== null && $nom !== '' && strlen($nom) > 150) {
 // ── Helper : nom → nom de fichier ────────────────────────────
 function nomToFileName(string $nom): string {
     $f = strtolower(trim($nom));
-    $f = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $f);
+    $f = \Illuminate\Support\Str::ascii($f);
     $f = preg_replace('/[^a-z0-9]+/', '-', $f);
     return trim($f, '-') . '.php';
 }

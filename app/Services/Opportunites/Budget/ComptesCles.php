@@ -7,8 +7,8 @@ namespace App\Services\Opportunites\Budget;
 use App\Services\ApiKeyStore;
 use App\Services\Opportunites\Noyau\Reglages;
 use App\Support\SecretVault;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
@@ -32,6 +32,9 @@ final class ComptesCles
                 ? DB::table('api_usage_cles_jour')->where('jour', $jour)->pluck('appels', 'api_key_id')->all() : [];
             foreach (DB::table('api_keys')->where('provider', $provider)->where('is_active', 1)->orderBy('id')->get() as $k) {
                 $aujourdhui = (int) ($parCle[$k->id] ?? 0);
+                if (Cache::has('cle-ecartee:' . $k->id)) {
+                    continue;   // refusée par le service il y a peu (D-095)
+                }
                 if ($k->daily_cap !== null && $aujourdhui >= (int) $k->daily_cap) {
                     continue;
                 }
@@ -82,6 +85,28 @@ final class ComptesCles
         }
     }
 
+    /**
+     * Clé refusée par le service (retirée, épuisée, trop de demandes) : mise de côté 30 minutes, et la suivante prend la relève pour la MÊME demande.
+     * Le nouvel appel est compté sur la nouvelle clé ; la recherche et l'utilisateur ne paient pas deux fois.
+     *
+     * @return array{id:int,cle:string}|null
+     */
+    public static function releve(string $provider, int $cleId): ?array
+    {
+        if ($cleId > 0) {
+            Cache::put('cle-ecartee:' . $cleId, 1, 1800);
+        }
+        foreach (self::utilisables($provider) as $k) {
+            if ($k['id'] !== $cleId && $k['id'] > 0) {
+                self::compter($provider, $k['id'], false);
+
+                return $k;
+            }
+        }
+
+        return null;
+    }
+
     /** L'appel, déjà compté à la réservation, a échoué : seule l'erreur est ajoutée. */
     public static function erreur(string $provider, int $cleId): void
     {
@@ -115,15 +140,13 @@ final class ComptesCles
         if ($k && $k->solde_lu_le !== null && strtotime((string) $k->solde_lu_le) > time() - $delai) {
             return $k->solde_restant === null || (int) $k->solde_restant > 0;
         }
-        try {
-            $r = Http::timeout(8)->get('https://serpapi.com/account.json', ['api_key' => $cle]);
-            $reste = $r->ok() ? ($r->json('total_searches_left') ?? $r->json('plan_searches_left')) : null;
-        } catch (\Throwable $e) {
+        if (! ApiKeyStore::relire($cleId, $delai, 8)) {
             Log::info('Solde SerpApi illisible pour la clé #' . $cleId);
-            $reste = null;
-        }
-        DB::table('api_keys')->where('id', $cleId)->update(['solde_lu_le' => now(), 'solde_restant' => is_numeric($reste) ? (int) $reste : null]);
 
-        return ! is_numeric($reste) || (int) $reste > 0;
+            return true;   // service muet : la recherche dira elle-même si la clé est refusée
+        }
+        $reste = DB::table('api_keys')->where('id', $cleId)->value('solde_restant');
+
+        return $reste === null || (int) $reste > 0;
     }
 }
