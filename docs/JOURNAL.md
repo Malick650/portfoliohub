@@ -27,6 +27,7 @@
 - **Décisions** : D-115 créée.
 - **Tests lancés** : PHP (`php tests/cv-studio/run.php`) : 3 529 réussis, 0 échec ; JavaScript : 28 fichiers réussis, dont `mack.test.cjs` (nouveau, 8 contrôles). Site local : captures sur ordinateur (1360) et téléphone (390), sans débordement ni erreur.
 - **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Mise en ligne** : v1.27.0 installée le 27/12/2026 (Mack et signature des e-mails, 10 fichiers, empreintes contrôlées avant et après) ; sauvegarde `~/avant-1270` sur le serveur ; aucune migration.
 - **Reste à faire / points d'attention** : fluidité mesurée seulement sur un poste sans carte graphique (pilote en panne) : environ 15 images par seconde en défilement rapide, 35 sans animations. À regarder sur un vrai téléphone.
 
 ---
