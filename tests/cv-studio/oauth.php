@@ -185,7 +185,18 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $facebook([], [], [['permission' => 'email', 'status' => 'declined']]);
         ok(session('oauth_redemander') === true && str_contains((string) session('errors')?->first(), 'adresse e-mail'), 'e-mail refusé sur Facebook → message et bouton pour le redemander');
         $facebook([], [], [['permission' => 'email', 'status' => 'granted']]);
-        ok(str_contains((string) session('errors')?->first(), 'pas d\'adresse e-mail') && ! session('oauth_redemander'), 'compte Facebook sans e-mail → proposer l\'e-mail ou Google');
+        ok(str_contains((string) session('errors')?->first(), 'pas d\'adresse e-mail') && ! session('oauth_redemander') && session('oauth_sans_email') === true, 'compte Facebook sans e-mail → raison expliquée, et comment en ajouter une');
+        ok(! $session->has('oauth_attente') && User::where('facebook_id', '77')->doesntExist(), 'compte Facebook sans e-mail → rien n\'est créé');
+        foreach (['login', 'register'] as $page) {
+            $session->flash('oauth_sans_email', true);
+            ok(str_contains((string) file_get_contents(dirname(__DIR__, 2) . "/resources/views/auth/$page.php"), '_oauth-aide.php'), "page $page : aide affichée sous le message");
+        }
+        ob_start(); include dirname(__DIR__, 2) . '/resources/views/auth/_oauth-aide.php'; $aide = (string) ob_get_clean();
+        ok(str_contains($aide, 'accountscenter.facebook.com') && str_contains($aide, '/auth/facebook?redemander=1'), 'aide : ajouter une adresse à Facebook, puis réessayer');
+        $session->forget('oauth_sans_email');
+        $session->put('oauth_facebook', ['state' => 'z', 'inscription' => true]);
+        $ctl->callback($req('/auth/facebook/callback', ['state' => 'z', 'error' => 'server_error']), 'facebook');
+        ok(str_contains((string) session('errors')?->first(), 'pas votre faute') && ! str_contains((string) session('errors')?->first(), 'annulée'), 'panne chez Facebook → jamais annoncée comme une annulation');
         $r = $facebook(['email' => 'moussa@exemple.com']);
         ok(str_contains($r->getTargetUrl(), '/login') && ! $session->has('oauth_attente'), 'Facebook avec l\'e-mail d\'un compte existant → jamais relié automatiquement');
         $r = $facebook(['email' => 'fatou@exemple.com']);
