@@ -76,6 +76,9 @@ group('Application installable — manifeste, icônes, pages concernées', funct
         if (preg_match('/(?<!_)strtoupper\(\s*substr\(/', (string) file_get_contents($f))) { ok(false, 'initiale coupée au milieu d\'une lettre accentuée : ' . basename($f)); }
     }
 
+    $soin = (string) file_get_contents($root . '/app/Services/DatabaseHealer.php');
+    ok(strpos($soin, 'set_time_limit(180)') !== false && strpos($soin, 'set_time_limit(180)') < strpos($soin, 'if (! $this->isHealthy())'), 'première ouverture : la limite de 30 s est levée avant la vérification de la base');
+    ok(str_contains($soin, '$this->heal($page ? 10.0 : 0.0)') && substr_count($soin, 'throw $this->attente();') === 3, 'mise à jour de la base découpée, page d\'attente qui se recharge seule');
     require_once $root . '/app/Legacy/pub__liens_site.php';
     $liens = array_merge(...array_values(ph_liens_site(false)));
     ok(in_array(['#installer', "Installer l'application"], $liens, true), 'pied de page : lien « Installer l\'application »');

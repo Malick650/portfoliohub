@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Première ouverture d'un site tout juste déposé
+
+- **Demande** : zip complet qui marche dès la mise en ligne.
+- **Changements** : la première page d'un site déballé à neuf dépassait 30 s (lecture à froid des fichiers) et finissait en erreur 500 ; la vérification de la base, faite une fois de temps en temps, porte maintenant la limite à 180 s. La mise à jour de la base est découpée (10 s par visite, arrêt entre deux migrations) et la page « Mise à jour en cours » se recharge seule, pour ne jamais dépasser la limite du serveur web (40 s dans l'essai Apache).
+- **Fichiers** : `app/Services/DatabaseHealer.php`, `tests/cv-studio/application.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 2 735 réussis, 0 échec ; JavaScript : 21 fichiers réussis ; zip déballé dans un dossier neuf, servi par Apache sur une copie de la base d'avant les mises à jour : « Mise à jour en cours » en 5,8 s, puis accueil en 0,7 s, 71 migrations passées, 19 portfolios intacts.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : la première page reste lente ; attendre qu'elle s'affiche, sans recharger.
+
+---
 ## 27/12/2026 — Annonces intelligentes, import de documents, aperçu cliquable, annonce de maintenance
 
 - **Demande** : formulaire des recruteurs et de l'administrateur « très intelligent » ; import de documents sans échec, avec le choix remplacer / ajouter / ne pas toucher ; IA la plus rapide et la moins chère ; essayer tous les modèles, tous les réglages et tous les clics dans l'aperçu sur ordinateur, tablette et téléphone, pour les trois formulaires ; administration utilisable au doigt.
