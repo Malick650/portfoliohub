@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Vrais soldes de chaque passerelle dans l'administration
+
+- **Demande** : voir le solde réel de chaque passerelle, en temps réel, sans falsification, avec une interface propre (logos, téléphone et ordinateur).
+- **Changements** : page Retrait, une carte par passerelle. PawaPay et FedaPay sont lus directement chez eux ; KKiaPay, PayDunya et Moneroo renvoient vers leur site. Clés chiffrées, enregistrées par le super administrateur. L'ancien solde s'appelle maintenant « Calculé par le site ».
+- **Fichiers** : `app/Services/Payment/SoldesPasserelles.php`, `app/Legacy/{admin__soldes,admin_api_admin_soldes_lire,admin_api_admin_soldes_cle,admin_retrait}.php`, `routes/admin_legacy.php`, `public/css/ph-soldes.css`, `public/js/ph-soldes.js`, `public/img/passerelles/*.png` (icônes des sites officiels), `tests/cv-studio/soldes_d101.php`, `tests/cv-studio/js/soldes.test.cjs`, `tests/cv-studio/run.php`.
+- **Décisions** : D-101 créée.
+- **Tests lancés** : groupe D-101 : 42 réussis ; ensemble PHP : 3324 réussis, 0 échoué ; ensemble JavaScript : 23 fichiers réussis. Site local : ordinateur et 375 points, thèmes clair et sombre (montants d'exemple) ; fausse clé refusée par les vraies adresses PawaPay et FedaPay (401), rien d'enregistré ; accès refusé sans le droit « retrait » (403) ; avec ce droit mais sans être super administrateur : soldes visibles, clés refusées (403) ; sans jeton de formulaire : 419.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL, ce journal.
+- **Reste à faire / points d'attention** : jamais essayé avec une vraie clé ; le format exact des réponses est celui des documentations et du code officiel FedaPay. Retraits directs par passerelle à préparer. Mise en ligne à faire.
+
+---
 ## 27/12/2026 — Case « Je ne suis pas un robot » (Cloudflare)
 
 - **Demande** : ajouter la case Cloudflare vue sur un autre site. Exception à la règle « aucun script extérieur » acceptée par le propriétaire.

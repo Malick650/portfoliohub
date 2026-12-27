@@ -423,6 +423,7 @@ Calculs dans `App\Services\Commande` : `Chiffres` et `Ventes` (argent réel ou e
 `Controles` (anti-fraude), `Sante` (état du site), `Lecture` (explication écrite, avec ou sans IA). Tables : `visites_site`, `adresses_bloquees`, `mesures_ia`, `mesures_pages`, `erreurs_site`.
 Temps d'affichage et erreurs du navigateur : `POST /api/mesure`, envoyé par `ph_live.js`.
 Retraits : `ReseauxRetrait` (réseaux et numéros), `NumerosRetrait` (table `retrait_numeros`, lignes scellées), `public/js/ph-retrait.js`.
+Soldes des passerelles (D-101) : `SoldesPasserelles` (lecture seule), `admin__soldes.php`, `admin_api_admin_soldes_{lire,cle}.php`, `public/js/ph-soldes.js`, `public/css/ph-soldes.css`, logos `public/img/passerelles/`.
 
 ### 13 quinquies. Plan conseillé avant un paiement à l'unité (D-098)
 

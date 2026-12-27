@@ -37,6 +37,8 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::match(['POST'], '/api/admin/retraits/create', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_retraits_create')->middleware('can.admin:retrait');
     Route::match(['POST'], '/api/admin/retraits/verify', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_retraits_verify')->middleware('can.admin:retrait');
     Route::match(['POST'], '/api/admin/retraits/numeros', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_retraits_numeros')->middleware('can.admin:retrait');
+    Route::match(['GET'], '/api/admin/soldes', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_soldes_lire')->middleware(['can.admin:retrait', 'throttle:40,1']);
+    Route::match(['POST'], '/api/admin/soldes/cle', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_soldes_cle')->middleware(['can.admin:retrait', 'throttle:10,1']);
     Route::match(['GET'], '/admin/subscriptions', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_subscriptions_index')->middleware('can.admin:subscriptions');
     Route::match(['GET'], '/api/admin/subscriptions', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_get')->middleware('can.admin:subscriptions');
     Route::match(['GET'], '/api/admin/subscriptions/{id}', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_get')->where('id', '[0-9]+')->middleware('can.admin:subscriptions');
