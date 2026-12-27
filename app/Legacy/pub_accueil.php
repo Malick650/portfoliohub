@@ -265,194 +265,26 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
            NAVBAR  — identique au document 2
         ============================================================ */
         /* ===== BANDEAU D'ANNONCE (tout en haut, au-dessus de la nav) ===== */
-        .top-announce {
-            position: sticky;
-            top: 0; left: 0; right: 0;
-            min-height: var(--announce-h);
-            background: var(--accent);
-            color: #fff;
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .top-announce-inner {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            width: 100%;
-            max-width: 1080px;
-            padding: 8px 16px;
-            text-align: center;
-        }
-        .top-announce-text { font-size: .82rem; font-weight: 500; line-height: 1.3; }
-        .top-announce-text strong { font-weight: 600; }
 
-        .nav {
-            position: fixed;
-            top: calc(var(--announce-h) + 12px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 32px);
-            max-width: 1080px;
-            background: rgba(242, 241, 239, .88);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            height: var(--nav-h);
-            z-index: 1000;
-            transition: var(--transition);
-        }
-        .nav.scrolled {
-            background: rgba(242, 241, 239, .96);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, .08);
-        }
-        .nav-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 100%;
-            padding: 0 20px;
-        }
 
         /* Logo */
-        .nav-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 1.05rem;
-            flex-shrink: 0;
-        }
-        .nav-logo-icon {
-            width: 34px; height: 34px;
-            background: var(--accent);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .nav-logo-icon svg { width: 18px; height: 18px; color: #fff; }
 
         /* Liens de navigation desktop */
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            list-style: none;
-        }
-        .nav-links a {
-            padding: 7px 12px;
-            border-radius: 8px;
-            font-size: .88rem;
-            color: var(--text-muted);
-            transition: var(--transition);
-            white-space: nowrap;
-        }
-        .nav-links a:hover { color: var(--text); background: var(--bg-card); }
-        .nav-links a.active { color: var(--accent); background: var(--bg-card); font-weight: 600; }
-        /* Écrans moyens : le menu (6 rubriques + Réseau social) tient sur une ligne avec les boutons */
-        @media (max-width: 1200px) { .nav-links { gap: 0; } .nav-links a { padding: 7px 8px; font-size: .84rem; } }
-        @media (max-width: 1060px) { .nav-links li:nth-child(6) { display: none; } }
+        /* « Je suis un recruteur » : un vrai bouton (D-104) */
 
         /* Sections ciblées par les ancres du menu : ne pas les cacher sous la nav flottante + le bandeau */
         section[id] { scroll-margin-top: calc(var(--nav-h) + var(--announce-h) + 32px); }
 
         /* Boutons d'action desktop */
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-        .nav-actions .btn { padding: 9px 18px; font-size: .85rem; }
 
         /* Hamburger */
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            width: 28px;
-            cursor: pointer;
-            padding: 4px;
-        }
-        .hamburger span {
-            display: block;
-            height: 2px;
-            background: var(--text);
-            border-radius: 2px;
-            transition: var(--transition);
-        }
 
         /* ===== MENU MOBILE — fond blanc, textes sombres (= doc 2) ===== */
-        .mobile-menu {
-            display: none;
-            position: fixed;
-            top: calc(var(--nav-h) + var(--announce-h) + 20px);
-            left: 16px;
-            right: 16px;
-            background: var(--bg-card);           /* fond blanc */
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            z-index: 1002;
-            box-shadow: var(--shadow-lg);
-        }
-        .mobile-menu.open { display: block; }
 
-        .mobile-menu ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .mobile-menu a {
-            display: block;
-            padding: 10px 14px;
-            border-radius: 10px;
-            color: var(--text-muted);             /* texte gris foncé */
-            transition: var(--transition);
-            font-size: .95rem;
-        }
-        .mobile-menu a:hover { background: var(--bg); color: var(--text); }
-        .mobile-menu a.active { background: rgba(23, 61, 255,.08); color: var(--accent); font-weight: 600; }
 
         /* Boutons CTA dans le menu mobile */
-        .mobile-menu-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);  /* séparateur clair */
-        }
-        .mobile-menu-actions .btn {
-            width: 100%;
-            white-space: normal;
-            text-align: center;
-            line-height: 1.3;
-            padding: 12px 16px;
-        }
         /* btn-outline dans le menu mobile : texte sombre (identique doc 2) */
-        .mobile-menu-actions .btn-outline {
-            color: var(--text);
-            border-color: var(--border);
-        }
-        .mobile-menu-actions .btn-outline:hover {
-            background: var(--bg);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
         /* btn-primary dans le menu mobile : contraste garanti (blanc sur violet plein) */
-        .mobile-menu-actions .btn-primary {
-            background: var(--accent);
-            color: #fff !important;
-            font-weight: 600;
-        }
 
         /* ============================================================
            TESTIMONIALS
@@ -488,7 +320,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .formation-card-wow .price-divider { margin:16px 28px; }
         .formation-card-wow .price-features { padding:0 28px; }
         .formation-card-wow .btn { margin:0 28px 28px; display:block; text-align:center; }
-        .formation-card-wow .price-name { font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:4px; }
+        .formation-card-wow .price-name { font-family: var(--ph-font) !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:4px; }
         .fade-up.formation-card-wow { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
         .price-card.popular { border-color: var(--accent); background: rgba(23, 61, 255, .04); box-shadow: 0 0 0 4px rgba(23, 61, 255, .08); }
         .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .7rem; font-weight: 600; padding: 4px 14px; border-radius:8px; white-space: nowrap; letter-spacing: .04em; }
@@ -537,77 +369,16 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .cta-note { margin-top: 16px; font-size: .75rem; color: rgba(255, 255, 255, .3); position: relative; z-index: 1; }
 
         /* ============================================================
-           FOOTER
-        ============================================================ */
-        footer { background: var(--dark-2); padding: 60px 0 0; }
-
-        .footer-top {
-            display: grid;
-            grid-template-columns: 1.6fr 1fr 1fr 1fr;
-            gap: 40px;
-            padding-bottom: 48px;
-            border-bottom: 1px solid rgba(255, 255, 255, .08);
-        }
-
-        .footer-brand-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 1.05rem;
-            color: #fff;
-            margin-bottom: 14px;
-        }
-        .footer-brand-logo .nav-logo-icon { background: var(--accent); }
-        .footer-brand p { font-size: .85rem; color: rgba(255, 255, 255, .4); line-height: 1.7; max-width: 280px; margin-bottom: 20px; }
-
-        /* Réseaux sociaux */
-        .footer-socials { display: flex; gap: 10px; flex-wrap: wrap; }
-        .social-btn { width: 36px; height: 36px; background: rgba(255, 255, 255, .08); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .45); transition: var(--transition); flex-shrink: 0; }
-        .social-btn:hover { background: rgba(255, 255, 255, .16); color: #fff; transform:none; }
-        .social-btn svg { width: 16px; height: 16px; }
-
-        .footer-col h4 { font-size: .72rem; font-weight: 600; letter-spacing:0; text-transform:none; color: rgba(255, 255, 255, .28); margin-bottom: 16px; }
-        .footer-links { list-style: none; display: flex; flex-direction: column; gap: 11px; }
-        .footer-links a { font-size: .85rem; color: rgba(255, 255, 255, .48); transition: var(--transition); }
-        .footer-links a:hover { color: #fff; padding-left: 4px; }
-
-        .footer-bottom {
-            border-top: 1px solid rgba(255, 255, 255, .06);
-            padding: 20px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .footer-legal { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .footer-legal a { font-size: .75rem; color: rgba(255, 255, 255, .32); transition: var(--transition); }
-        .footer-legal a:hover { color: rgba(255, 255, 255, .72); }
-        .footer-legal-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .2); flex-shrink: 0; }
-        .footer-copy { font-size: .75rem; color: rgba(255, 255, 255, .25); }
-
-        /* ============================================================
            RESPONSIVE — TABLET (≤ 1024px)
         ============================================================ */
         @media (max-width: 1024px) {
             .testimonials-grid  { grid-template-columns: repeat(2, 1fr); }
-            .footer-top         { grid-template-columns: repeat(3, 1fr); gap: 32px; }
-            .footer-brand       { grid-column: 1 / -1; }
-            .footer-brand p     { max-width: 100%; }
         }
 
         /* ============================================================
            RESPONSIVE — MOBILE ≤ 768px  (identique doc 2)
         ============================================================ */
         @media (max-width: 768px) {
-            /* Masquer les liens nav et le btn outline desktop */
-            .nav-links              { display: none; }
-            .nav-actions .btn-outline { display: none; }
-            /* Afficher le hamburger */
-            .hamburger              { display: flex; }
-
             section { padding: 60px 0; }
             .testimonials-grid  { grid-template-columns: 1fr; }
             .pricing-grid       { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
@@ -615,10 +386,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             .cta-actions        { flex-direction: column; align-items: stretch; }
             .cta-actions .btn   { width: 100%; }
 
-            .footer-top         { grid-template-columns: 1fr 1fr; gap: 28px; }
-            .footer-brand       { grid-column: 1 / -1; }
-            .footer-bottom      { flex-direction: column; align-items: flex-start; gap: 12px; }
-            .footer-copy        { text-align: left; }
         }
 
         /* ============================================================
@@ -629,13 +396,9 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             .container  { padding: 0 14px; }
 
             /* Nav */
-            .nav        { top: calc(var(--announce-h) + 8px); width: calc(100% - 24px); border-radius: 20px; }
-            .nav-inner  { padding: 0 14px; }
             /* Le bouton primaire reste visible et garde son style natif */
-            .nav-actions .btn-primary { padding: 8px 14px; font-size: .8rem; }
 
             /* Bandeau d'annonce : texte plus compact, tient sur 2 lignes si besoin */
-            .top-announce-text { font-size: .72rem; }
 
             /* Hero */
             /* Sections */
@@ -647,11 +410,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             .cta-inner      { border-radius: 20px; padding: 48px 20px; }
             .cta-title      { font-size: 1.6rem; }
 
-            /* Footer */
-            .footer-top         { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
-            .footer-brand       { grid-column: 1 / -1; }
-            .footer-legal       { gap: 10px; }
-            .footer-legal-sep   { display: none; }
         }
 
         /* ============================================================
@@ -674,79 +432,12 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 #tarifs .ab-plans{margin-top:40px;text-align:left}
 </style>
 <link rel="stylesheet" href="/css/polices.css?v=1">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-vrai.css?v=<?= (int) @filemtime(public_path('css/ph-vrai.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-maquette.css?v=<?= (int) @filemtime(public_path('css/accueil-maquette.css')) ?>">
 </head>
 <body>
 
-<!-- ============================================================
-     BANDEAU D'ANNONCE — tout en haut de la page
-============================================================ -->
-<?php $announceHtml = firstFreeAnnounceHtml(); ?>
-<?php if ($announceHtml !== ''): ?>
-<div class="top-announce" id="topAnnounce">
-    <div class="top-announce-inner">
-        <span class="top-announce-text"><?= $announceHtml ?></span>
-    </div>
-</div>
-<?php else: ?>
-<style>:root { --announce-h: 0px !important; }</style>
-<?php endif; ?>
-
-<!-- ============================================================
-     NAVBAR  — responsivité identique au document 2
-============================================================ -->
-<?php require_once app_path('Legacy/pub__liens_site.php'); ?>
-<nav class="nav" id="navbar">
-    <div class="nav-inner">
-
-        <!-- Logo -->
-        <a href="<?= BASE_PATH ?>/" class="nav-logo">
-            <div class="nav-logo-icon">
-                <?= \App\Support\Ui\Plateforme::symbole() ?>
-            </div>
-            <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
-        </a>
-
-        <!-- Liens de navigation desktop -->
-        <ul class="nav-links">
-<?php foreach (ph_liens_menu() as [$phUrl, $phLib, $phCle]): ?>            <li><a href="<?= $phUrl ?>"<?= $phCle === '' ? ' class="active" aria-current="page"' : '' ?>><?= htmlspecialchars($phLib) ?></a></li>
-<?php endforeach; ?>
-        </ul>
-
-        <!-- Boutons d'action desktop -->
-        <div class="nav-actions">
-            <?php if ($isLoggedIn): ?>
-                <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-outline">Mes créations</a>
-                <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-primary btn-arrow">Tableau de bord</a>
-            <?php else: ?>
-                <a href="<?= $loginUrl ?>" class="btn btn-outline">Connexion</a>
-                <a href="<?= $registerUrl ?>" class="btn btn-primary btn-arrow">Commencer</a>
-            <?php endif; ?>
-        </div>
-
-        <!-- Hamburger (mobile) -->
-        <div class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu" role="button">
-            <span></span><span></span><span></span>
-        </div>
-    </div>
-</nav>
-
-<!-- MENU MOBILE — fond blanc, textes sombres (= document 2) -->
-<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigation">
-    <ul>
-<?php foreach (ph_liens_menu() as [$phUrl, $phLib, $phCle]): ?>        <li><a href="<?= $phUrl ?>"<?= $phCle === '' ? ' class="active" aria-current="page"' : '' ?> onclick="toggleMenu()"><?= htmlspecialchars($phLib) ?></a></li>
-<?php endforeach; ?>
-    </ul>
-    <div class="mobile-menu-actions">
-        <?php if ($isLoggedIn): ?>
-            <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-outline">Mes créations</a>
-            <a href="<?= BASE_PATH ?>/utilisateur/dashboard" class="btn btn-primary">Tableau de bord</a>
-        <?php else: ?>
-            <a href="<?= $loginUrl ?>"    class="btn btn-outline">Connexion</a>
-            <a href="<?= $registerUrl ?>" class="btn btn-primary">Commencer gratuitement</a>
-        <?php endif; ?>
-    </div>
-</div>
+<?php require app_path('Legacy/pub__entete.php'); ?>
 
 <!-- Tout le contenu principal (hors bannière/nav/menu mobile) est clippé
      horizontalement ici, pour ne pas casser le sticky de la bannière -->
@@ -805,14 +496,10 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
             </div>
             <?php endforeach; ?>
         </div>
+        <p class="mq-appel" style="margin-top:36px"><a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn btn-primary"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?></a></p>
     </div>
 </section>
 
-<!-- ============================================================
-     PRICING — depuis la table abonnements
-============================================================ -->
-
-<!-- ============================================================
 <!-- ============================================================
      CTA
 ============================================================ -->
@@ -828,102 +515,10 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 <!-- ============================================================
      FOOTER
 ============================================================ -->
-<footer>
-    <div class="container">
-
-        <div class="footer-top">
-
-            <!-- Marque (liens : pub__liens_site.php) -->
-            <div class="footer-brand">
-                <div class="footer-brand-logo">
-                    <div class="nav-logo-icon">
-                        <?= \App\Support\Ui\Plateforme::symbole() ?>
-                    </div>
-                    <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
-                </div>
-                <p><?= htmlspecialchars(ph_texte_pied()) ?></p>
-                <?= \App\Support\Ui\Plateforme::rangee(true) ?>
-            </div>
-
-<?php foreach (ph_liens_site(true) as $phTitre => $phLiens): ?>
-            <div class="footer-col">
-                <h4><?= htmlspecialchars($phTitre) ?></h4>
-                <ul class="footer-links">
-<?php foreach ($phLiens as [$phUrl, $phLib]): ?>                    <li><a href="<?= htmlspecialchars($phUrl) ?>"><?= htmlspecialchars($phLib) ?></a></li>
-<?php endforeach; ?>                </ul>
-            </div>
-<?php endforeach; ?>
-        </div>
-
-        <!-- Barre de bas de page : légal + copyright -->
-        <div class="footer-bottom">
-            <div class="footer-legal">
-<?php foreach (ph_liens_legaux() as $phI => [$phUrl, $phLib]): ?><?= $phI ? '<span class="footer-legal-sep"></span>' : '' ?><a href="<?= htmlspecialchars($phUrl) ?>"><?= htmlspecialchars($phLib) ?></a><?php endforeach; ?>
-            </div>
-            <p class="footer-copy">© <?= date('Y') ?> <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Tous droits réservés.</p>
-        </div>
-
-    </div>
-</footer>
+<?php $phPiedAccueil = true; require_once app_path('Legacy/pub__footer_public.php'); ?>
 
 
 <script>
-
-// ============================================================
-// Synchronise la vraie hauteur du bandeau d'annonce avec la
-// position du menu, pour qu'ils restent toujours collés même
-// si le texte du bandeau s'enroule sur 2 lignes (mobile étroit).
-// ============================================================
-function syncAnnounceHeight() {
-    const el = document.getElementById('topAnnounce');
-    if (!el) return;
-    document.documentElement.style.setProperty('--announce-h', el.offsetHeight + 'px');
-}
-syncAnnounceHeight();
-window.addEventListener('resize', syncAnnounceHeight, { passive: true });
-window.addEventListener('orientationchange', syncAnnounceHeight);
-if (document.fonts && document.fonts.ready) { document.fonts.ready.then(syncAnnounceHeight); }
-
-// Navbar scroll
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-}, { passive: true });
-
-// Menu mobile
-// Le menu mobile est positionné dynamiquement juste sous la nav (mesure réelle
-// via getBoundingClientRect), plutôt que via un calc() figé — car la nav change
-// de position (bandeau visible en haut de page / nav "pinned" une fois le
-// bandeau défilé), et un simple calc() fixe se désynchronisait de la vraie
-// position de la nav selon l'état de scroll.
-function positionMobileMenu() {
-    const menu = document.getElementById('mobileMenu');
-    const nav  = document.getElementById('navbar');
-    if (!menu || !nav) return;
-    const navRect = nav.getBoundingClientRect();
-    menu.style.top = (navRect.bottom + 12) + 'px';
-}
-function toggleMenu() {
-    const menu = document.getElementById('mobileMenu');
-    const willOpen = !menu.classList.contains('open');
-    if (willOpen) positionMobileMenu();
-    menu.classList.toggle('open', willOpen);
-}
-document.addEventListener('click', (e) => {
-    const menu      = document.getElementById('mobileMenu');
-    const hamburger = document.getElementById('hamburger');
-    if (menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
-        menu.classList.remove('open');
-    }
-});
-window.addEventListener('scroll', () => {
-    const menu = document.getElementById('mobileMenu');
-    if (menu && menu.classList.contains('open')) positionMobileMenu();
-}, { passive: true });
-window.addEventListener('resize', () => {
-    const menu = document.getElementById('mobileMenu');
-    if (menu && menu.classList.contains('open')) positionMobileMenu();
-}, { passive: true });
 
 // Scroll animations
 const observer = new IntersectionObserver((entries) => {
@@ -948,6 +543,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 </script>
 </div>
 <script src="<?= BASE_PATH ?>/js/accueil-demos.js?v=<?= (int) @filemtime(public_path('js/accueil-demos.js')) ?>" defer></script>
+<script src="<?= BASE_PATH ?>/js/ph-vrai.js?v=<?= (int) @filemtime(public_path('js/ph-vrai.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/accueil-anim.js?v=<?= (int) @filemtime(public_path('js/accueil-anim.js')) ?>" defer></script>
 </body>
 </html>

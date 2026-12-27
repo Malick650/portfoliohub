@@ -225,7 +225,7 @@ html[data-tab="openrouter"] .api-pane[data-pane="openrouter"],html[data-tab="ser
 .ak-table tr.is-limit td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 .ak-name{font-weight:600;color:var(--text,#111827);overflow-wrap:anywhere}
-.ak-hint{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-3,#6b7280);margin-top:2px}
+.ak-hint{display:block;font-family:inherit;font-variant-numeric:tabular-nums;font-size:12px;color:var(--text-3,#6b7280);margin-top:2px}
 .ak-masque{display:none}
 .ak-state-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ak-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border,#e5e7eb);background:var(--bg,#f3f4f6);color:var(--text-2,#4b5563);white-space:nowrap}
@@ -266,7 +266,7 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 .ak-f small{display:block;font-size:12px;color:var(--text-3,#6b7280);margin-top:5px;line-height:1.45}
 .ak-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ak-secret{position:relative}
-.ak-secret input{padding-right:46px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ak-secret input{padding-right:46px;font-family:inherit;font-variant-numeric:tabular-nums}
 .ak-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:34px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3,#6b7280);cursor:pointer}
 .ak-eye:hover{color:var(--accent-texte, var(--accent,#173dff));background:var(--bg,#f3f4f6)}
 .ak-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
@@ -276,7 +276,7 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 .ak-submit svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
 .ak-submit[disabled]{opacity:.6;cursor:progress}
 /* modèles par service */
-.ak-ai td code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px;color:var(--text,#111827);overflow-wrap:anywhere}
+.ak-ai td code{font-family:inherit;font-variant-numeric:tabular-nums;font-size:12px;background:var(--bg,#f3f4f6);padding:2px 6px;border-radius:5px;color:var(--text,#111827);overflow-wrap:anywhere}
 .ak-ai td small{display:block;color:var(--text-3,#6b7280);font-size:12px;margin-top:4px;line-height:1.45}
 .ak-ai .ak-need{color:var(--text-2,#4b5563);font-size:12.5px}
 .ak-ai .ak-md{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}

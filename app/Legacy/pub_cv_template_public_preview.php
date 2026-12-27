@@ -26,7 +26,7 @@ if (!$tpl) {
     ph_status(404);
 ?><!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><title>Modèle introuvable</title>
-<style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f2f8;margin:0}
+<style>body{font-family:'Inter',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f2f8;margin:0}
 .box{background:#fff;border-radius:16px;padding:48px 40px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.1);max-width:420px}
 h1{font-size:1.2rem;color:#1e2d50;margin-bottom:8px}
 p{color:#5e6e8c;font-size:.85rem;margin-bottom:24px}
@@ -122,10 +122,11 @@ if ($fullPath) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aperçu — <?= htmlspecialchars($tpl['nom']) ?></title>
 <link href="/css/polices.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--grad:linear-gradient(135deg,#667eea,#764ba2);--toolbar-h:60px;}
-body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px;overflow-x:hidden;padding-top:calc(var(--toolbar-h) + 24px);}
+body{font-family:'Inter',system-ui,sans-serif;background:#e8e7f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px;overflow-x:hidden;padding-top:calc(var(--toolbar-h) + 24px);}
 /* ── TOOLBAR REFAITE ── */
 .preview-bar{
     position:fixed;top:0;left:0;right:0;height:var(--toolbar-h);
@@ -144,7 +145,7 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;display
 }
 .preview-bar-logo-icon svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.5;}
 .preview-bar-logo-text{
-    font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;
+    font-family:'Inter',system-ui,sans-serif;font-size:.88rem;font-weight:800;
     background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
     white-space:nowrap;
 }
@@ -167,17 +168,17 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;display
     background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);
     font-size:.78rem;font-weight:700;text-decoration:none;
     transition:all .2s;border:1px solid rgba(255,255,255,.12);white-space:nowrap;
-    cursor:pointer;font-family:'Nunito',sans-serif;
+    cursor:pointer;font-family:'Inter',system-ui,sans-serif;
 }
 .preview-bar-close:hover{background:rgba(239,68,68,.2);color:#fca5a5;border-color:rgba(239,68,68,.3);}
 .preview-bar-close svg{width:14px;height:14px;stroke:currentColor;fill:none;}
 .preview-bar-back{
     display:inline-flex;align-items:center;gap:6px;
-    padding:8px 16px;border-radius:50px;
+    padding:8px 16px;border-radius:10px;
     background:var(--grad);color:#fff;
     font-size:.78rem;font-weight:700;text-decoration:none;
     transition:all .2s;border:none;cursor:pointer;white-space:nowrap;
-    box-shadow:0 4px 14px rgba(102,126,234,.35);font-family:'Nunito',sans-serif;
+    box-shadow:0 4px 14px rgba(102,126,234,.35);font-family:'Inter',system-ui,sans-serif;
 }
 .preview-bar-back:hover{opacity:.88;transform:translateY(-1px);}
 .preview-bar-back svg{width:14px;height:14px;stroke:currentColor;fill:none;}
@@ -194,13 +195,13 @@ body{font-family:'Nunito',sans-serif;background:#e8e7f8;min-height:100vh;display
 .cv-card-outer{overflow:hidden;width:100%;}
 .cv-card{background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.14);width:700px;overflow:hidden;transform-origin:top left;}
 .cv-header{padding:40px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;text-align:center}
-.cv-avatar{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#fff;margin:0 auto 14px}
-.cv-name{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:6px}
+.cv-avatar{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-family:'Inter',system-ui,sans-serif;font-size:1.8rem;font-weight:800;color:#fff;margin:0 auto 14px}
+.cv-name{font-family:'Inter',system-ui,sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:6px}
 .cv-title{opacity:.85;font-size:.88rem}
 .cv-body{display:grid;grid-template-columns:1fr 1fr}
 .cv-col{padding:24px}
 .cv-col:first-child{border-right:1px solid #f0f0f0}
-.cv-section-title{font-family:'Syne',sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#667eea;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid rgba(102,126,234,.15)}
+.cv-section-title{font-family:'Inter',system-ui,sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#667eea;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid rgba(102,126,234,.15)}
 .cv-exp-item{margin-bottom:14px;padding-left:12px;border-left:2px solid rgba(102,126,234,.2)}
 .cv-exp-title{font-weight:700;font-size:.83rem;color:#1e2d50}
 .cv-exp-sub{font-size:.73rem;color:#667eea;font-weight:600;margin:2px 0}

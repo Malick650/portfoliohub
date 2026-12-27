@@ -89,16 +89,19 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         eq([$p['id'], $p['email'], $p['nom'], $p['plan'], $p['lier']], ['1100', 'awa@exemple.com', 'Awa Koné', 2, null], 'profil en attente : sub (pas l\'e-mail) comme identifiant, e-mail en minuscules, offre');
         $page = $ctl->confirmer($req('/auth/confirmer'))->getContent();
         ok(str_contains($page, 'Créer votre compte') && str_contains($page, 'awa@exemple.com') && str_contains($page, 'name="cgu"') && str_contains($page, 'value="annuler"'), 'page Confirmer : e-mail, conditions d\'utilisation, Annuler');
+        ok(str_contains($page, 'Awa Koné') && ! str_contains($page, 'name="fullname"'), 'nom reçu de Google : montré, jamais redemandé');
+        $vide = view('auth.oauth-confirm', ['p' => ['provider' => 'facebook', 'nom' => '', 'email' => 'x@exemple.com', 'photo' => ''], 'fournisseur' => 'Facebook', 'connexion' => false, 'compteLie' => null])->render();
+        ok(str_contains($vide, 'name="fullname"'), 'nom absent : seul cas où il est demandé');
         try {
             $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer', 'fullname' => 'Awa Koné']));
             ok(false, 'sans accord aux conditions : refus');
         } catch (\Illuminate\Validation\ValidationException $e) {
             ok(isset($e->errors()['cgu']) && User::count() === 0, 'sans accord aux conditions d\'utilisation : refus, aucun compte');
         }
-        $r = $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer', 'fullname' => '<b>Awa</b> Koné', 'cgu' => '1']));
+        $r = $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer', 'fullname' => 'Nom Inventé', 'cgu' => '1']));
         $awa = User::where('email', 'awa@exemple.com')->first();
         ok($awa && $awa->google_id === '1100' && $awa->auth_method === 'google' && $awa->fullname === 'Awa Koné' && $awa->email_verified_at !== null && (int) $awa->role === User::ROLE_USER,
-            'compte créé après confirmation : identifiant Google, nom nettoyé, e-mail vérifié, rôle utilisateur');
+            'compte créé après confirmation : identifiant Google, nom de Google (jamais celui du formulaire), e-mail vérifié, rôle utilisateur');
         eq($awa->avatar_url, 'https://lh3.googleusercontent.com/a/x', 'compte créé avec Google : photo Google reprise');
         ok(str_ends_with($r->getTargetUrl(), '/utilisateur/paiement/2') && Auth::id() === $awa->id && ! $session->has('oauth_attente'), 'offre payante choisie → paiement, personne connectée');
         Auth::logout();

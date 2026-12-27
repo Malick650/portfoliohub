@@ -15,6 +15,7 @@ $__h = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SU
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Retour à l'application</title>
+<link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f7fb;color:#101828}
@@ -31,9 +32,9 @@ a{display:block;padding:14px 18px;border-radius:12px;font-weight:600;font-size:.
 </head>
 <body>
 <main hidden>
-  <img src="/img/app/icone-192.png" alt="">
+  <img src="<?= htmlspecialchars(\App\Services\Marque::url('icone-192.png')) ?>" alt="">
   <h1>Revenez dans l'application</h1>
-  <p id="aide">PortfolioHub vérifie votre paiement et affiche le résultat dans l'application.</p>
+  <p id="aide"><?= htmlspecialchars(\App\Models\Setting::platformName()) ?> vérifie votre paiement et affiche le résultat dans l'application.</p>
   <a class="fort" id="ouvrir" href="<?= $__h($suite) ?>">Ouvrir l'application</a>
   <a class="autre" href="<?= $__h($suite) ?>">Continuer dans ce navigateur</a>
 </main>
@@ -50,7 +51,7 @@ a{display:block;padding:14px 18px;border-radius:12px;font-weight:600;font-size:.
   } else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
     // Apple ne permet à aucun site d'ouvrir une application web installée.
     ouvrir.hidden = true;
-    aide.textContent = 'Touchez « OK » ou « Terminé » en haut de l\'écran, ou rouvrez PortfolioHub depuis votre écran d\'accueil : le résultat du paiement s\'y affiche.';
+    aide.textContent = 'Touchez « OK » ou « Terminé » en haut de l\'écran, ou rouvrez l\'application depuis votre écran d\'accueil : le résultat du paiement s\'y affiche.';
   }
 })();
 </script>

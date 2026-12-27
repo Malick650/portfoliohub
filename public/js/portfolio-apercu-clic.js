@@ -122,7 +122,7 @@
     var st = d.createElement('style');
     st.textContent = '.ph-vise{outline:2px solid #173dff!important;outline-offset:3px;cursor:pointer!important}'
       + '#phVise{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483600;min-height:46px;padding:0 22px;border:0;border-radius:23px;background:#173dff;color:#fff;'
-      + 'font:600 15px/46px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer}';
+      + 'font:600 15px/46px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer}';
     d.head.appendChild(st);
     var cadre = null, bouton = null, cible = null, cache = new WeakMap();
     function champDe(n) { if (!cache.has(n)) { cache.set(n, trouver(n)); } return cache.get(n); }

@@ -18,7 +18,8 @@ group('Application installable — manifeste, icônes, pages concernées', funct
     ok(trim((string) ($m['name'] ?? '')) !== '' && mb_strlen((string) ($m['short_name'] ?? '')) <= 12, 'nom et nom court (≤ 12 caractères, sous l\'icône)');
     $tailles = [];
     foreach ($m['icons'] ?? [] as $i) {
-        $f = $root . '/public' . $i['src'];
+        // Icônes tirées du logo de l'administration (D-105) : servies par /marque/…, comme le navigateur les demande.
+        $f = (string) \App\Services\Marque::fichier(basename((string) parse_url($i['src'], PHP_URL_PATH)));
         $dim = is_file($f) ? getimagesize($f) : false;
         ok($dim !== false && $dim[0] . 'x' . $dim[1] === $i['sizes'] && $dim['mime'] === 'image/png', "icône {$i['src']} : fichier PNG de {$i['sizes']}");
         $tailles[] = $i['sizes'] . '/' . ($i['purpose'] ?? 'any');

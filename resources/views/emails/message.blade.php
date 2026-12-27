@@ -15,7 +15,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="f" style="background:#f4f6fb"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <tr><td style="padding:0 4px 20px">
-  <a href="{{ $c['site'] }}" class="t" style="color:#101426;text-decoration:none;font-size:17px;font-weight:600"><img src="{{ $c['site'] }}/img/app/icone-192.png" width="32" height="32" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0">{{ $c['nom'] }}</a>
+  <a href="{{ $c['site'] }}" class="t" style="color:#101426;text-decoration:none;font-size:17px;font-weight:600"><img src="{{ $c['site'] }}{{ \App\Services\Marque::url('icone-192.png') }}" width="32" height="32" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0">{{ $c['nom'] }}</a>
 </td></tr>
 <tr><td class="k p" style="background:#ffffff;border:1px solid #e1e6f4;border-radius:12px;padding:36px">
   <h1 class="t" style="margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:600;color:#101426">{{ $c['titre'] }}</h1>

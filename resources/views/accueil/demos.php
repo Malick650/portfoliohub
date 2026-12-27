@@ -11,20 +11,21 @@
  * @var string $demoLienLettre
  */
 $__total = (int) ($demoOffres['total'] ?? 0);
-// [id, repère, titre, 2e ligne en bleu, texte, lien, bouton, points]
+$__b = rtrim((string) BASE_PATH, '/');
+// [id, repère (titre de la démonstration), lien, bouton, second lien, second bouton, points]
 $__sections = [
-    ['offres', "Offres d'emploi", 'Toutes les offres,', 'au même endroit.', "Sites d'emploi, LinkedIn et Facebook réunis. Tapez un métier, choisissez un pays.", $demoLienOffres, 'Trouver mon emploi',
+    ['offres', "Offres d'emploi", $demoLienOffres, 'Trouver mon emploi', $__b . '/publier-une-offre', 'Publier une offre',
         array_filter([$__total > 50 ? number_format($__total, 0, ',', ' ') . ' offres actives' : null, 'Recherche sans inscription', 'Candidature avec votre CV'])],
-    ['cv', 'Créateur de CV', 'Un CV qui décroche', 'des entretiens.', 'Importez votre ancien CV, choisissez un modèle, téléchargez en PDF.', $demoLienCv, 'Créer mon CV', ['Modèles professionnels', 'Import automatique', '24 langues']],
-    ['portfolio', 'Créateur de portfolio', 'Votre site en ligne', "aujourd'hui.", 'Sans écrire une ligne de code.', $demoLienPf, 'Créer mon portfolio', ['Un lien personnel', 'Ordinateur et téléphone']],
-    ['lettre', 'Lettre de motivation', 'Une lettre sur mesure', 'pour chaque offre.', 'Rédigée avec vous, sans page blanche.', $demoLienLettre, 'Rédiger ma lettre', ['Adaptée à l\'offre choisie', 'Export PDF']],
+    ['cv', 'Créateur de CV', $demoLienCv, 'Créer mon CV', $__b . '/modeles#cv', 'Voir les modèles de CV', ['Modèles professionnels', 'Import automatique', '24 langues']],
+    ['portfolio', 'Créateur de portfolio', $demoLienPf, 'Créer mon portfolio', $__b . '/modeles#portfolio', 'Voir les portfolios', ['Un lien personnel', 'Ordinateur et téléphone', 'Sans écrire une ligne de code']],
+    ['lettre', 'Lettre de motivation', $demoLienLettre, 'Rédiger ma lettre', $__b . '/modeles#lettre', 'Voir les modèles de lettre', ['Adaptée à l\'offre choisie', 'Signature dessinée ou écrite', 'Export PDF']],
 ];
-// Titre et texte sur toute la largeur, au-dessus de la démonstration (ordinateur) ou dessous (téléphone) : l'avantage pour le visiteur, avec les mots qu'il cherche (D-096)
+// Titre au-dessus de la démonstration, texte à côté : l'avantage pour le visiteur, avec les mots qu'il cherche (D-096, D-105)
 $__tetes = [
-    'offres' => ["Trouvez un emploi, un stage ou une bourse sans visiter dix sites", "Une seule recherche réunit les annonces des sites d'emploi, de LinkedIn et de Facebook, au Bénin, en Afrique et dans le monde. Choisissez une offre, adaptez votre CV et postulez dans la foulée."],
-    'cv' => ['Créez un CV professionnel qui donne envie de vous rencontrer', "Partez de zéro ou de votre ancien CV en PDF, Word ou photo : vos informations se placent toutes seules. Choisissez un modèle et téléchargez un PDF que les recruteurs et leurs logiciels lisent sans erreur."],
-    'portfolio' => ['Montrez votre travail sur un site à votre nom', "Projets, compétences et contacts réunis derrière un seul lien, à envoyer par WhatsApp ou à mettre sur votre CV. Vous voyez ensuite combien de personnes le consultent et d'où elles viennent."],
-    'lettre' => ['Écrivez une lettre de motivation qui parle vraiment du poste', "Choisissez l'offre : l'entreprise, l'objet et le texte se préparent avec les informations de votre CV. Vous relisez, vous ajustez, vous envoyez en PDF."],
+    'offres' => ["Trouvez un emploi, un stage ou une bourse sans visiter dix sites", "Offres d'emploi, stages et bourses au Bénin, en Afrique et dans le monde : une seule recherche réunit les annonces des sites d'emploi, de LinkedIn et de Facebook. Filtrez par métier, ville ou pays, gardez les annonces qui vous intéressent, puis adaptez votre CV et votre lettre au poste choisi. Vous postulez dans la foulée, sans tout recommencer."],
+    'cv' => ['Créez un CV professionnel qui donne envie de vous rencontrer', "Créez votre CV en ligne à partir de zéro ou de votre ancien CV en PDF, Word ou photo : vos informations se placent toutes seules. Choisissez un modèle de CV professionnel, changez les couleurs et la police, traduisez-le si le poste le demande, puis téléchargez un PDF que les recruteurs et leurs logiciels lisent sans erreur."],
+    'portfolio' => ['Montrez votre travail sur un site à votre nom', "Créez votre portfolio en ligne sans savoir coder : projets, compétences, parcours et contacts réunis derrière un seul lien, à envoyer par WhatsApp ou à mettre sur votre CV. Choisissez un modèle, remplissez le formulaire, votre site se construit sous vos yeux. Vous voyez ensuite combien de personnes le consultent et d'où elles viennent."],
+    'lettre' => ['Écrivez une lettre de motivation qui parle vraiment du poste', "Une lettre de motivation prête à envoyer, écrite pour le poste visé. Choisissez l'offre : l'entreprise, l'objet et le texte se préparent avec les informations de votre CV. Vous relisez, vous ajustez le ton, vous ajoutez votre signature. Prenez un modèle assorti à votre CV, puis téléchargez votre lettre en PDF."],
 ];
 // Cartes du haut de page : [images, place (g = gauche, c = centre, d = droite), type, nom, détail, état]
 $__cartes = [
@@ -44,13 +45,13 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
     </div>
     <small>Gratuit pour commencer · Sans carte bancaire</small>
     <?php /* Trois cartes en éventail, présentées comme dans la liste « Mes CV » affichée en « Grille » : la feuille, puis le nom, l'état et la date.
-             Images : vrais rendus des modèles du site (public/img/accueil/). Mouvement au défilement : public/js/accueil-anim.js. */ ?>
+             Lettre et CV : les modèles eux-mêmes, en texte (public/js/ph-vrai.js) ; l'image n'est là qu'en attendant. Portfolio : image en haute définition. Mouvement au défilement : public/js/accueil-anim.js. */ ?>
     <div class="mq-scene"><div class="mq-fixe"><div class="mq-pile">
 <?php foreach ($__cartes as [$__cle, $__pos, $__type, $__nom, $__detail, $__etat]): ?>
         <article class="mq-f mq-<?= $__pos ?>">
             <div class="mq-feuille">
 <?php for ($__n = 1; $__n <= 3; $__n++): $__img = BASE_PATH . '/img/accueil/' . $__cle . '-' . $__n . '.webp?v=' . (int) @filemtime(public_path('img/accueil/' . $__cle . '-' . $__n . '.webp')); ?>
-                <img class="mq-vue<?= $__n === 1 ? ' est-vue' : '' ?>" <?= $__n === 1 ? 'src' : 'data-src' ?>="<?= htmlspecialchars($__img) ?>" alt="<?= $__n === 1 ? htmlspecialchars('Exemple : ' . $__type . ' de ' . $__nom) : '' ?>" width="720" height="1018" decoding="async">
+                <span class="mq-vue vrai<?= $__n === 1 ? ' est-vue' : '' ?>"<?php if ($__v = \App\Services\Seo\Galerie::ACCUEIL[$__cle . '-' . $__n] ?? null): ?> data-vrai<?= $__n === 1 ? '' : '-tard' ?>="<?= $__b . \App\Services\Seo\Galerie::vrai(...$__v) ?>" data-l="794"<?php endif; ?>><img <?= $__n === 1 ? 'src' : 'data-src' ?>="<?= htmlspecialchars($__img) ?>" alt="<?= $__n === 1 ? htmlspecialchars('Exemple : ' . $__type . ' de ' . $__nom) : '' ?>" decoding="async"></span>
 <?php endfor; ?>
                 <span class="mq-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></span>
             </div>
@@ -64,26 +65,20 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
 <?php endforeach; ?>
     </div></div></div>
 </section>
-<?php foreach ($__sections as $__i => [$__id, $__kicker, $__titre, $__bleu, $__sous, $__lien, $__bouton, $__points]): ?>
+<?php foreach ($__sections as $__i => [$__id, $__repere, $__lien, $__bouton, $__lien2, $__bouton2, $__points]): ?>
 <section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmH-<?= $__id ?>">
-    <div class="container mq-tete">
-        <h2 id="dmH-<?= $__id ?>"><?= htmlspecialchars($__tetes[$__id][0]) ?></h2>
-        <p><?= htmlspecialchars($__tetes[$__id][1]) ?></p>
+    <h2 class="dm-title mq-titre" id="dmH-<?= $__id ?>"><?= htmlspecialchars($__tetes[$__id][0]) ?></h2>
+    <?php /* Ordinateur : texte à gauche ou à droite de la démonstration, en alternance ; boutons et points forts sous elle. Téléphone : dans l'ordre du code. */ ?>
+    <div class="mq-rang">
+    <div class="mq-ecran">
+        <div class="mq-barre" aria-hidden="true">● ● ●</div>
+        <div class="dm-ecran" data-w="1440" data-h="800">
+            <iframe src="<?= BASE_PATH ?>/accueil/demo/<?= $__id ?>" title="Démonstration : <?= htmlspecialchars($__repere) ?>" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
+        </div>
     </div>
-    <div class="container mq-grille">
-        <div class="mq-texte">
-            <p class="dm-kicker"><?= htmlspecialchars($__kicker) ?></p>
-            <h3 class="dm-title"><?= htmlspecialchars($__titre) ?> <span><?= htmlspecialchars($__bleu) ?></span></h3>
-            <p class="dm-sub"><?= htmlspecialchars($__sous) ?></p>
-            <ul><?php foreach ($__points as $__p): ?><li><?= htmlspecialchars($__p) ?></li><?php endforeach; ?></ul>
-            <a href="<?= htmlspecialchars($__lien) ?>" class="btn btn-primary"><?= htmlspecialchars($__bouton) ?> →</a>
-        </div>
-        <div class="mq-ecran">
-            <div class="mq-barre" aria-hidden="true">● ● ●</div>
-            <div class="dm-ecran" data-w="1440" data-h="<?= 800 ?>">
-                <iframe src="<?= BASE_PATH ?>/accueil/demo/<?= $__id ?>" title="Démonstration : <?= htmlspecialchars($__kicker) ?>" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>
-            </div>
-        </div>
+        <p class="mq-appel"><a href="<?= htmlspecialchars($__lien) ?>" class="btn btn-primary"><?= htmlspecialchars($__bouton) ?></a><a href="<?= htmlspecialchars($__lien2) ?>" class="btn mq-clair"><?= htmlspecialchars($__bouton2) ?></a></p>
+        <p class="mq-dit"><?= htmlspecialchars($__tetes[$__id][1]) ?></p>
+        <ul class="mq-points-forts"><?php foreach ($__points as $__p): ?><li><?= htmlspecialchars($__p) ?></li><?php endforeach; ?></ul>
     </div>
 </section>
 <?php endforeach; ?>

@@ -78,10 +78,10 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .form-group label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
 .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);transition:border-color .18s;outline:none}
 .form-group input:focus,.form-group select:focus{border-color:var(--accent)}
-.form-group input[type=password]{font-family:monospace}
+.form-group input[type=password]{font-family:inherit;font-variant-numeric:tabular-nums}
 /* Œil afficher / masquer sur les champs de clé (ajouté automatiquement, formulaires d'ajout et de modification) */
 .pm-secret{position:relative}
-.pm-secret input{padding-right:42px!important;font-family:monospace}
+.pm-secret input{padding-right:42px!important;font-family:inherit;font-variant-numeric:tabular-nums}
 .pm-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-3);cursor:pointer}
 .pm-eye:hover{color:var(--accent-texte, var(--accent));background:var(--bg)}
 .pm-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}

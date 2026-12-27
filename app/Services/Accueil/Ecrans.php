@@ -71,7 +71,7 @@ final class Ecrans
     public static function balisage(string $ecran): string
     {
         $f = resource_path('views/accueil/ecrans/' . $ecran . '.html');
-        return is_file($f) ? str_replace('{{HOTE}}', request()->getSchemeAndHttpHost() . BASE_PATH, (string) file_get_contents($f)) : '';
+        return is_file($f) ? str_replace(['{{HOTE}}', '{{NOM}}'], [request()->getSchemeAndHttpHost() . BASE_PATH, e(\App\Models\Setting::platformName())], (string) file_get_contents($f)) : '';
     }
 
     /**
@@ -247,6 +247,20 @@ final class Ecrans
 
             return LetterTemplates::render(LetterContent::normalize($c, 'fr'), 'chrono', $design, 'fr', ['preview' => true]);
         });
+    }
+
+    /** Lettre d'exemple complète, dans n'importe quel modèle (page « Modèles », D-105). Adresses des images à partir de $base. */
+    public static function lettreExemple(string $modele, string $base = ''): string
+    {
+        $t = LetterTemplates::TEMPLATES[$modele] ?? null;
+        if ($t === null) { return ''; }
+        $s = self::LETTRE_CV;
+        $c = ['lieu' => 'Cotonou', 'objet' => self::LETTRE_OFFRE['lf-objet'], 'body' => implode("\n\n", self::LETTRE_CORPS), 'date' => date('Y-m-d'), 'sender' => [], 'recipient' => [],
+            'signature' => ['mode' => 'texte', 'image' => '', 'text' => $s['lf-sender-prenom'] . ' ' . $s['lf-sender-nom'], 'font' => 'dancing']];
+        foreach ($s as $k => $v) { if (str_starts_with($k, 'lf-sender-')) { $c['sender'][substr($k, 10)] = $v; } }
+        foreach (self::LETTRE_OFFRE as $k => $v) { if (str_starts_with($k, 'lf-recipient-')) { $c['recipient'][substr($k, 13)] = $v; } }
+
+        return LetterTemplates::render(LetterContent::normalize($c, 'fr'), $modele, ['accent' => $t['accent'], 'font' => $t['font']], 'fr', ['thumb' => true, 'base' => $base]);
     }
 
     /* ─────────────────────────── Portfolio ─────────────────────────── */

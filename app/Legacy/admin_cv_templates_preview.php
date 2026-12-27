@@ -29,7 +29,7 @@ if (!$tpl) {
 <meta name="csrf-token" content="<?= csrf_token() ?>">
 <script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
 <meta charset="UTF-8"><title>Template introuvable</title>
-<style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f2f8;margin:0}
+<style>body{font-family:'Inter',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f2f8;margin:0}
 .box{background:#fff;border-radius:16px;padding:48px 40px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.1);max-width:420px}
 .icon{width:64px;height:64px;background:rgba(239,71,111,.1);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
 .icon svg{width:32px;height:32px;stroke:#ef476f;fill:none;stroke-width:2}
@@ -127,9 +127,10 @@ if ($fullPath) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aperçu — <?= htmlspecialchars($tpl['nom']) ?></title>
 <link href="/css/polices.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Nunito',sans-serif;background:#f0f2f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 .admin-bar{position:fixed;top:0;left:0;right:0;background:#1a1f36;color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;z-index:100;font-size:.82rem}
 .admin-bar-left{display:flex;align-items:center;gap:12px;font-weight:700}
 .admin-bar-left svg{width:16px;height:16px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:2}
@@ -140,8 +141,8 @@ body{font-family:'Nunito',sans-serif;background:#f0f2f8;min-height:100vh;display
 .preview-notice strong{color:#7b2fff}
 .cv-card{background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.12);max-width:700px;width:100%;overflow:hidden}
 .cv-header{padding:40px 40px 32px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;text-align:center}
-.cv-avatar{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#fff;margin:0 auto 16px}
-.cv-name{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:6px}
+.cv-avatar{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-family:'Inter',system-ui,sans-serif;font-size:2rem;font-weight:800;color:#fff;margin:0 auto 16px}
+.cv-name{font-family:'Inter',system-ui,sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:6px}
 .cv-title{opacity:.85;font-size:.9rem;font-weight:600}
 .cv-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
 .cv-contact{display:flex;align-items:center;gap:6px;font-size:.75rem;opacity:.8}
@@ -149,7 +150,7 @@ body{font-family:'Nunito',sans-serif;background:#f0f2f8;min-height:100vh;display
 .cv-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .cv-col{padding:28px 28px}
 .cv-col:first-child{border-right:1px solid #f0f0f0}
-.cv-section-title{font-family:'Syne',sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7b2fff;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid rgba(123,47,255,.15)}
+.cv-section-title{font-family:'Inter',system-ui,sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7b2fff;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid rgba(123,47,255,.15)}
 .cv-profil{font-size:.8rem;color:#5a5a72;line-height:1.65;margin-bottom:24px}
 .cv-exp-item{margin-bottom:16px;padding-left:14px;border-left:2px solid rgba(123,47,255,.2)}
 .cv-exp-title{font-weight:700;font-size:.85rem;color:#1e2d50}

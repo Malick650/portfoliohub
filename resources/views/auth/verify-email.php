@@ -26,12 +26,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         a { text-decoration: none; color: inherit; }
 
         /* NAVBAR */
-        .nav { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 1080px; background: rgba(242,241,239,.88); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: var(--radius-lg); height: var(--nav-h); z-index: 1000; }
-        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 20px; }
-        .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.05rem; }
-        .nav-logo-icon { width: 34px; height: 34px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-        .nav-logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.5; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: 50px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); white-space: nowrap; cursor: pointer; border: none; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius:10px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); white-space: nowrap; cursor: pointer; border: none; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
         .btn-primary { background: var(--accent); color: #fff; }
@@ -108,7 +103,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
         /* SUBMIT BTN */
         .btn-submit {
-            width: 100%; padding: 14px; border-radius: 50px;
+            width: 100%; padding: 14px; border-radius: 10px;
             background: var(--accent);
             color: #fff; font-size: 1rem; font-weight: 700;
             border: none; cursor: pointer; transition: var(--transition);
@@ -134,20 +129,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 </head>
 <body>
 
-<!-- NAV -->
-<nav class="nav" id="navbar">
-    <div class="nav-inner">
-        <a href="<?= BASE_PATH ?>/" class="nav-logo">
-            <div class="nav-logo-icon">
-                <?= \App\Support\Ui\Plateforme::symbole() ?>
-            </div>
-            <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
-        </a>
-        <div>
-            <a href="<?= BASE_PATH ?>/register" class="btn btn-ghost">← Retour</a>
-        </div>
-    </div>
-</nav>
+<?php $peBandeau = false; require app_path('Legacy/pub__entete.php'); ?>
 
 <!-- CARD -->
 <div class="card">

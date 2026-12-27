@@ -246,25 +246,6 @@ if (! function_exists('isLoggedIn')) {
 }
 
 /* Images de carrousel (accueil / inscription) : fichiers « <préfixe><n>.jpg|png|webp » dans public/uploads. */
-if (! function_exists('findCarouselImages')) {
-    function findCarouselImages(string $prefix): array
-    {
-        $dir = public_path('uploads');
-        if (! is_dir($dir)) {
-            return [];
-        }
-        $matches = [];
-        foreach (scandir($dir) as $file) {
-            if (is_file($dir . '/' . $file) && preg_match('/^' . preg_quote($prefix, '/') . '[_\-]?(\d+)?\.(jpe?g|png|webp)$/i', $file, $m)) {
-                $matches[] = ['num' => isset($m[1]) && $m[1] !== '' ? (int) $m[1] : 0, 'file' => $file];
-            }
-        }
-        usort($matches, fn ($a, $b) => $a['num'] <=> $b['num']);
-
-        return array_map(fn ($m) => 'uploads/' . $m['file'], $matches);
-    }
-}
-
 /* Réglages « premier CV / premier portfolio gratuit » (table settings). */
 if (! function_exists('getFirstFreeSettings')) {
     function getFirstFreeSettings($pdo = null): array
@@ -278,7 +259,11 @@ if (! function_exists('getFirstFreeSettings')) {
 if (! function_exists('firstFreeAnnounceHtml')) {
     function firstFreeAnnounceHtml($pdo = null): string
     {
-        $s = getFirstFreeSettings();
+        try {
+            $s = getFirstFreeSettings();
+        } catch (\Throwable) {
+            return '';   // réglages illisibles : la page publique s'affiche sans le bandeau
+        }
         if ($s['cv'] && $s['portfolio']) {
             return '🎁 Créez votre premier CV <strong>et</strong> votre premier portfolio <strong>gratuitement</strong>';
         }

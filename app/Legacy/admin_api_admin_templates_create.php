@@ -186,7 +186,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     .contact-item svg { width:16px; height:16px; color:var(--accent-texte, var(--primary)); flex-shrink:0; }
 
     /* ── Bouton ── */
-    .btn-link { display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; padding:8px 16px; border-radius:50px; font-size:.78rem; font-weight:700; margin-top:10px; transition:.2s; }
+    .btn-link { display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; padding:8px 16px; border-radius:10px; font-size:.78rem; font-weight:700; margin-top:10px; transition:.2s; }
     .btn-link:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(102,126,234,.3); }
 
     /* ── Footer ── */

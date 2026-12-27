@@ -103,7 +103,7 @@ input,select,textarea{font-family:inherit}
 .toolbar-search input{width:100%;padding:8px 12px 8px 34px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.82rem;color:var(--text-1);background:var(--surface);outline:none;transition:var(--transition)}
 .toolbar-search input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(123,47,255,.08)}
 .toolbar-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.filter-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:50px;font-size:.74rem;font-weight:700;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.filter-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;font-size:.74rem;font-weight:700;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:var(--transition);white-space:nowrap}
 .filter-btn:hover{border-color:var(--purple);color:var(--purple)}
 .filter-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
 .filter-btn.f-actif.active{background:#06d6a0;border-color:#06d6a0}
@@ -438,7 +438,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
        data-abo="<?= !empty($tpl['abo_id'])?'premium':'gratuit' ?>"
        data-plan="<?= (int)($tpl['abo_id'] ?? 0) ?>" data-usage="<?= (int)($tpl['nb_utilisations'] ?? 0) ?>" data-date="<?= (int) strtotime((string)($tpl['created_at'] ?? '')) ?>">
     <div class="tpl-thumb" style="background:<?= $g ?>">
-      <?php $vig = 'img/modeles/' . preg_replace('/[^a-z0-9]/', '', strtolower(pfToUrlSlug($tpl['slug'] ?? $tpl['nom']))) . '.webp'; ?>
+      <?php $vig = 'img/galerie/portfolio-' . preg_replace('/[^a-z0-9]/', '', strtolower(pfToUrlSlug($tpl['slug'] ?? $tpl['nom']))) . '.webp'; ?>
       <?php if (is_file(public_path($vig))): ?><img class="tpl-thumb-img" loading="lazy" decoding="async" width="720" height="450" alt="Modèle <?= htmlspecialchars($tpl['nom']) ?>" src="<?= BASE_PATH . '/' . $vig ?>">
       <?php else: ?><div class="pf-vue"><iframe loading="lazy" tabindex="-1" aria-hidden="true" title="<?= htmlspecialchars($tpl['nom']) ?>" src="<?= $pu ?>"></iframe></div><?php endif; ?>
       <div class="tpl-status-bar">
@@ -507,7 +507,8 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
     <div class="tpl-thumb" style="background:<?= $g ?>">
       <?php $img = (string) ($tpl['preview_img'] ?? '');
         $cle = basename((string) $tpl['file_path'], '.php');
-        if ($img === '' && is_file(public_path("img/cv-templates/$cle.jpg"))) { $img = BASE_PATH."/img/cv-templates/$cle.jpg"; }
+        $vig = 'img/galerie/cv-' . substr($cle, 2) . '.webp';
+        if ($img === '' && is_file(public_path($vig))) { $img = BASE_PATH . '/' . $vig; }
         if ($img !== ''): ?><img src="<?= htmlspecialchars($img) ?>" class="tpl-thumb-img" alt="<?= htmlspecialchars($tpl['nom']) ?>" loading="lazy">
       <?php else: ?><div class="tpl-thumb-placeholder"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span><?= htmlspecialchars($tpl['nom']) ?></span></div><?php endif; ?>
       <div class="tpl-status-bar">

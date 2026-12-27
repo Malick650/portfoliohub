@@ -44,9 +44,18 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
     foreach (ph_liens_menu() as [$url]) {
         ok($url === '/' || str_contains($routes, "'" . $url . "'"), "en-tête : « $url » est une route du site");
     }
-    foreach (['login' => 'mobile-preview-banner', 'register' => 'mobile-dark-panel'] as $page => $photo) {
+    ok(str_contains(file_get_contents("$root/app/Legacy/pub__entete.php"), 'is_guest'), 'en-tête : un visiteur sans compte voit « Connexion » et « Commencer »');
+    foreach (['login', 'register'] as $page) {
         $v = file_get_contents("$root/resources/views/auth/$page.php");
-        ok(strpos($v, 'class="' . $photo) > strpos($v, 'Voir les portfolios'), "$page : sur téléphone, la photo est tout en bas de la page");
+        $ev = strpos($v, '$evTel = true');
+        ok($ev !== false && $ev > strpos($v, 'class="form-sub"') && $ev > strpos($v, 'alert alert-error') && $ev < strpos($v, 'id="' . $page . 'Form"') && substr_count($v, '_eventail.php') === 2, "$page : modèles du site sur ordinateur, et sur téléphone sous le titre (et sous un message d'erreur), avant le formulaire");
+    }
+
+    // Un seul en-tête pour toutes les pages publiques, et aucun reste des anciens.
+    foreach (['app/Legacy/pub_accueil.php', 'app/Legacy/pub__juridique.php', 'resources/views/public/_haut.php', 'resources/views/opportunites/publier.blade.php', 'resources/views/opportunites/recruteur.blade.php',
+        'resources/views/auth/login.php', 'resources/views/auth/register.php', 'resources/views/auth/forgot.php', 'resources/views/auth/verify-email.php', 'resources/views/auth/verify-reset.php'] as $f) {
+        $c = file_get_contents("$root/$f");
+        ok(substr_count($c, 'pub__entete.php') === 1 && ! preg_match('/id="(navbar|mobileMenu)"|class="(gd-h|jh|op-marque)"/', $c), basename($f) . ' : en-tête commun, et lui seul');
     }
 
     // Plus de liens morts (« # » seul, « À propos » sans section) ni d'icônes de réseaux sans adresse.
@@ -55,10 +64,10 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
         $pied = strpos($c, '<footer') === false ? '' : substr($c, (int) strpos($c, '<footer'), (int) strpos($c, '</footer>') - (int) strpos($c, '<footer'));
         ok(! str_contains($pied, 'href="#"') && ! str_contains($pied, '#a-propos') && ! str_contains($pied, 'social-btn'), "$f : aucun lien mort dans le pied de page");
     }
-    ok(substr_count($accueil, 'ph_liens_menu()') === 2 && str_contains($accueil, 'ph_liens_site(true)') && str_contains($accueil, 'ph_liens_legaux()'),
+    ok(str_contains($accueil, 'pub__entete.php') && str_contains($accueil, 'pub__footer_public.php') && ! str_contains($accueil, '<footer'),
         'accueil : en-tête, menu mobile et pied de page lisent la liste commune');
     ok(str_contains(file_get_contents($root . '/app/Legacy/pub__message.php'), "pub__footer_public.php") && str_contains(file_get_contents($root . '/app/Legacy/pub_404.php'), '$msgPiedDePage = true'), 'page introuvable : pied de page commun');
-    foreach (['resources/views/auth/login.php', 'resources/views/auth/register.php', 'resources/views/auth/forgot.php', 'app/Legacy/pub__juridique.php'] as $f) {
+    foreach (['resources/views/auth/login.php', 'resources/views/auth/register.php', 'resources/views/auth/forgot.php', 'app/Legacy/pub__juridique.php', 'resources/views/public/_bas.php', 'resources/views/opportunites/publier.blade.php', 'resources/views/opportunites/recruteur.blade.php'] as $f) {
         ok(str_contains(file_get_contents($root . '/' . $f), 'pub__footer_public.php'), "$f : pied de page commun");
     }
 });

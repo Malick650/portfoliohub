@@ -117,8 +117,7 @@ final class Recu
         [$g, $dr] = [48.0, PagePdf::L - 48];
 
         // En-tête : la marque à gauche, le document à droite
-        $logo = Plateforme::logo();
-        $chemin = $logo !== null ? public_path('uploads/plateforme/' . basename($logo)) : public_path('img/app/icone-192.png');
+        $chemin = \App\Services\Marque::fichier('icone-192.png');
         $x = $d->image($chemin, $g, 46, 38, 38) || $d->image(public_path('img/app/icone-192.png'), $g, 46, 38, 38) ? $g + 50 : $g;
         $d->texte($x, 63, $nom, 15, 600);
         $d->texte($x, 79, $site, 9.5, 400, $gris);

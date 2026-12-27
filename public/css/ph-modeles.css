@@ -1,59 +1,94 @@
 /* Page « Modèles » (D-104). Mêmes couleurs et même police que les pages publiques (ph-guide.css). */
 html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.mo-tete{background:#0b1f4b;color:#fff;padding:72px 0 64px}
-.gd-h .gd-in,.mo-tete .gd-in{max-width:1360px}
-.mo-tete h1{font-size:clamp(34px,6vw,68px);line-height:1.04;font-weight:600;letter-spacing:-.03em;max-width:13em;text-wrap:balance}
-.mo-tete p{margin-top:20px;max-width:54ch;font-size:18px;color:#c9d3f0}
-.mo-tete nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
-.mo-tete nav a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:99px;background:#fff;color:#0b1f4b;font-weight:600;text-decoration:none}
-.mo-tete nav a span{color:var(--a)}.mo-tete a:focus-visible{outline-color:#fff}
+.mo-tete{background:#1534d6;color:#fff;padding:152px 0 72px}
+.mo-tete .gd-in{max-width:1680px;padding:0 clamp(24px,3vw,56px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
+.mo-tete{overflow:hidden}
+.mo-even{position:relative;align-self:stretch;min-height:clamp(340px,32vw,560px)}
+.mo-even .vrai{position:absolute;top:8%;width:44%;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 30px 70px rgba(5,14,92,.5)}
+.mo-even .vrai:nth-child(1){left:0;transform:rotate(-8deg)}.mo-even .vrai:nth-child(3){left:56%;transform:rotate(8deg)}.mo-even .vrai:nth-child(2){left:28%;top:-2%;z-index:1}
+/* Les trois cartes arrivent l'une après l'autre, puis échangent leur place : chacune passe devant à son tour (D-105) */
+@media(prefers-reduced-motion:no-preference){
+ .mo-even .vrai:nth-child(n){left:28%;top:3%;animation:moArrive .9s cubic-bezier(.22,1,.36,1) backwards,moTour 13.5s cubic-bezier(.6,0,.2,1) 1.2s infinite both}
+ .mo-even .vrai:nth-child(1){animation-delay:.1s,-3.3s}.mo-even .vrai:nth-child(2){animation-delay:.3s,1.2s}.mo-even .vrai:nth-child(3){animation-delay:.2s,-7.8s}
+ .mo-even:hover .vrai{animation-play-state:paused}
+}
+@keyframes moArrive{from{opacity:0;translate:0 180px}}
+@keyframes moTour{
+ 0%,24%{transform:translate(0,-5%) rotate(0) scale(1.04);z-index:3}
+ 33.3%,57%{transform:translate(64%,3%) rotate(8deg) scale(.94);z-index:1}
+ 62%{z-index:1}
+ 66.6%,90%{transform:translate(-64%,3%) rotate(-8deg) scale(.94);z-index:2}
+ 95%{z-index:3}
+ 100%{transform:translate(0,-5%) rotate(0) scale(1.04);z-index:3}
+}
+.mo-tete h1{font-size:clamp(36px,6vw,92px);line-height:1.04;font-weight:600;letter-spacing:-.03em;max-width:13em;text-wrap:balance}
+.mo-tete p{margin-top:24px;max-width:46ch;font-size:clamp(18px,1.5vw,23px);color:#e4e9ff}
+/* Rubriques : une seule ligne à toutes les tailles, texte seul, sans pilule ni bordure (demande du 27/12/2026). */
+.mo-tete nav{display:flex;flex-wrap:nowrap;gap:clamp(14px,6vw,44px);margin-top:28px}
+.mo-tete nav a{display:inline-flex;align-items:baseline;gap:.35em;padding:12px 0;font-size:clamp(17px,5.4vw,24px);line-height:1.2;white-space:nowrap;color:#fff;font-weight:600;text-decoration:none}
+.mo-tete nav a span{color:#cfd8ff;font-weight:500}.mo-tete nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}.mo-tete a:focus-visible{outline-color:#fff}
 .mo-s{scroll-margin-top:64px;overflow:clip}
 .mo-lettre{background:var(--f)}
 /* Présentation : l'outil en marche, puis ce qu'il fait */
-.mo-pres{max-width:1360px;margin:0 auto;padding:88px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:clamp(28px,4vw,64px);align-items:center}
-.mo-lettre .mo-dit{order:2}.mo-lettre .mo-pres{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
-.mo-dit h2{font-size:clamp(28px,3.6vw,46px);line-height:1.08;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
-.mo-dit>p{margin-top:16px;color:var(--d);max-width:52ch}
-.mo-dit ul{list-style:none;margin-top:20px}
-.mo-dit li{position:relative;padding:7px 0 7px 28px}
-.mo-dit li::before{content:"";position:absolute;left:3px;top:14px;width:12px;height:6px;border:solid var(--a);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
-.mo-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:24px}.mo-act .gd-b{margin-top:0}
-.mo-lien{font-weight:600;padding:12px 0}
+.mo-pres{max-width:1612px;margin:0 auto;padding:clamp(72px,8vw,130px) clamp(16px,3vw,56px) 40px;text-align:center}
+.mo-pres h2{font-size:clamp(32px,5.4vw,84px);line-height:1.05;font-weight:600;letter-spacing:-.03em;text-wrap:balance;margin-bottom:clamp(28px,3.6vw,60px)}
+.mo-act{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(24px,2.6vw,44px)}
+.mo-act .gd-b{margin:0;min-height:60px;padding:0 34px;border-radius:10px;font-size:18px;background:#1534d6}.mo-act .gd-b2{background:#fff;color:#1534d6}
+.mo-dit{max-width:44em;margin:clamp(20px,2vw,32px) auto 0;color:var(--d);font-size:clamp(17px,1.35vw,21px);text-wrap:pretty}
+.mo-forts{list-style:none;margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 36px;font-weight:600;font-size:clamp(16px,1.2vw,19px)}
+.mo-forts li::before{content:"";display:inline-block;width:12px;height:6px;margin-right:12px;border:solid #1534d6;border-width:0 0 2.5px 2.5px;transform:translateY(-4px) rotate(-45deg)}
+/* Ordinateur : titre au-dessus, texte à côté de la démonstration (à droite pour les lettres), boutons et points forts sous elle. */
+@media(min-width:1000px){
+ .mo-pres{max-width:1792px;display:grid;grid-template-columns:minmax(0,clamp(250px,21vw,350px)) minmax(0,1fr);column-gap:clamp(28px,3.2vw,60px);align-items:center}
+ .mo-lettre .mo-pres{grid-template-columns:minmax(0,1fr) minmax(0,clamp(250px,21vw,350px))}
+ .mo-pres h2{grid-column:1/-1}.mo-video{grid-row:2}.mo-dit{grid-row:2;grid-column:1;max-width:none;margin:0;text-align:left;font-size:clamp(20px,2vw,36px);line-height:1.32;font-weight:500;letter-spacing:-.015em;color:inherit;text-wrap:wrap}
+ .mo-video{grid-column:2;min-width:0}.mo-lettre .mo-dit{grid-column:2}.mo-lettre .mo-video{grid-column:1}.mo-pres :is(.mo-act,.mo-forts){grid-column:1/-1}
+}
 .mo-video{border-radius:22px;background:var(--a);padding:clamp(8px,1.3vw,20px)}
 .mo-video .dm-ecran{position:relative;overflow:hidden;height:420px;background:#fff;border-radius:10px}
 .mo-video iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
 /* Gammes. Base : grille simple, sans script ni mouvement. */
-.mo-g{max-width:1360px;margin:0 auto;padding:40px 24px}
-.mo-nom h3{font-size:clamp(23px,2.4vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.02em}
-.mo-nom p{margin-top:10px;color:var(--d);max-width:44ch}
+.mo-g{max-width:1680px;margin:0 auto;padding:40px 24px}
+.mo-nom h3{font-size:clamp(25px,3.6vw,56px);line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.mo-nom p{margin-top:10px;color:var(--d);max-width:50ch;font-size:clamp(17px,1.4vw,22px)}
 .mo-pile{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px;margin-top:24px}
 .mo-pile a{display:block;color:var(--t);text-decoration:none;border-radius:10px;-webkit-user-drag:none}
-.mo-pile img{width:100%;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(16,20,38,.07),0 18px 44px rgba(16,20,38,.17)}
-.mo-pile span{display:flex;justify-content:space-between;gap:12px;padding:12px 4px 0;font-size:15px}
+.mo-portfolio .mo-pile .vrai{aspect-ratio:1440/915}
+.mo-pile .vrai{border-radius:12px;box-shadow:0 0 0 1px rgba(16,20,38,.07),0 18px 44px rgba(16,20,38,.17)}
+.mo-pile .mo-nomme{display:flex;justify-content:space-between;gap:12px;padding:12px 4px 0;font-size:15px}
 .mo-pile b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mo-pile em{font-style:normal;font-weight:600;color:var(--a);white-space:nowrap}
 .mo-points{display:none}
-/* Ordinateur : la gamme déployée en arc */
+/* Boutons d'action sous chaque gamme : la personne agit dès qu'un modèle lui plaît. */
+.mo-suite{margin-top:36px}
+/* Ordinateur : la gamme déployée en arc sur toute la largeur. --c (largeur d'une carte) est calculée par ph-modeles.js pour remplir l'espace. */
 @media(min-width:901px){
- .anime .mo-g{padding:24px}
- .anime .mo-fixe{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:40px;align-items:center}
- .anime .mo-g:nth-of-type(odd) .mo-fixe{grid-template-columns:minmax(0,1fr) minmax(0,270px)}.anime .mo-g:nth-of-type(odd) .mo-nom{order:2}
- .anime .mo-pile{--c:clamp(190px,17.5vw,250px);display:block;position:relative;height:calc(var(--c)*1.414 + 190px);margin:0;perspective:1500px}
- .anime .mo-portfolio .mo-pile{--c:clamp(290px,27vw,400px);height:calc(var(--c)*.636 + 240px)}
- .anime .mo-pile li{position:absolute;left:calc(50% - var(--c)/2);top:66px;width:var(--c);transition:transform .35s cubic-bezier(.22,1,.36,1);will-change:transform}
- .anime .mo-pile span{opacity:0;transition:opacity .2s}.anime .mo-pile .est-devant span{opacity:1;background:#fff;border-radius:10px;margin-top:8px;padding:9px 12px;box-shadow:0 0 0 1px rgba(16,20,38,.07),0 8px 24px rgba(16,20,38,.12)}
+ .mo-nom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end}
+ .anime .mo-g{padding:56px clamp(24px,3vw,56px) 24px}
+ .anime .mo-pile{--c:360px;display:block;position:relative;height:calc(var(--c)*1.414 + 130px);margin:0;perspective:1800px}
+ .anime .mo-portfolio .mo-pile{--c:520px;height:calc(var(--c)*.636 + 210px)}
+ .anime .mo-pile li{position:absolute;left:calc(50% - var(--c)/2);top:56px;width:var(--c);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+ .anime .mo-portfolio .mo-pile li{top:92px}
+ .anime .mo-pile .mo-nomme{position:absolute;left:12px;right:12px;bottom:12px;align-items:center;opacity:0;transition:opacity .2s;background:#fff;border-radius:12px;padding:12px 16px;font-size:16px;box-shadow:0 0 0 1px rgba(16,20,38,.07),0 10px 30px rgba(16,20,38,.2)}
+ .anime .mo-pile .est-devant .mo-nomme{opacity:1}
+ .anime .mo-pile .est-devant .vrai{box-shadow:0 0 0 1px rgba(16,20,38,.08),0 34px 80px rgba(16,20,38,.34)}
 }
 /* Téléphone et tablette : la gamme reste fixée, les modèles passent un par un */
 @media(max-width:900px){
- .mo-tete{padding:44px 0 40px}.mo-tete p{font-size:17px}
- .mo-pres,.mo-lettre .mo-pres{grid-template-columns:minmax(0,1fr);padding:56px 16px 32px}.mo-lettre .mo-dit{order:0}
- .mo-act .gd-b{width:100%}
+ .mo-tete{padding:108px 0 44px}.mo-tete .gd-in{grid-template-columns:minmax(0,1fr);padding:0 20px;gap:32px}.mo-even{min-height:64vw;order:2}.mo-tete p{font-size:17px}
+ .mo-pres{padding:56px 16px 32px}
+ .mo-act .gd-b{width:100%}.anime .mo-suite{flex:none;margin:16px 20px 0}.anime .mo-suite .gd-b{min-height:54px}.anime .mo-suite .gd-b2{display:none}.mo-forts{flex-direction:column;align-items:flex-start;text-align:left}
  .anime .mo-g{height:calc(100svh + (var(--n) - 1)*58svh);padding:0}
  .anime .mo-fixe{position:sticky;top:0;height:100svh;padding:80px 0 20px;display:flex;flex-direction:column;overflow:clip}
  .anime .mo-nom{padding:0 20px}.anime .mo-nom p{font-size:16px;line-height:1.5}
- .anime .mo-pile{--c:min(74vw,calc((100svh - 330px)*.707),420px);flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:0;perspective:1100px;touch-action:pan-y;min-height:0}
- .anime .mo-portfolio .mo-pile{--c:min(86vw,560px)}
- .anime .mo-pile li{position:absolute;width:var(--c);will-change:transform;user-select:none;-webkit-user-select:none}
- .anime .mo-pile span{opacity:0;transition:opacity .2s}.anime .mo-pile .est-devant span{opacity:1}
+ .anime .mo-pile{--c:min(74vw,calc((100svh - 400px)*.707),420px);flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:0;perspective:1100px;touch-action:pan-y;min-height:0}
+ .anime .mo-portfolio .mo-pile{--c:min(74vw,calc((100svh - 400px)*.6),420px)}.mo-portfolio .mo-pile .vrai{aspect-ratio:390/650}
+ .anime .mo-pile li{position:absolute;width:var(--c);user-select:none;-webkit-user-select:none}
+ .anime .mo-pile .mo-nomme{opacity:0;transition:opacity .2s}.anime .mo-pile .est-devant .mo-nomme{opacity:1}
  .anime .mo-points{display:flex;justify-content:center;gap:8px}
  .mo-points i{width:8px;height:8px;border-radius:9px;background:var(--a);opacity:.25;transition:width .3s,opacity .3s}.mo-points .actif{width:26px;opacity:1}
+}
+/* Petit téléphone : la phrase de la gamme laisse sa place aux cartes. */
+@media(max-width:900px) and (max-height:700px){
+ .anime .mo-nom p{display:none}
+ .anime .mo-pile{--c:min(74vw,calc((100svh - 300px)*.707),420px)}.anime .mo-portfolio .mo-pile{--c:min(74vw,calc((100svh - 300px)*.6),420px)}
 }

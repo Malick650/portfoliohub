@@ -5,8 +5,9 @@
 <link rel="stylesheet" href="{{ asset('css/ph-typography.css') }}">
 @include('opportunites.style')
 </head><body>
+@php(require app_path('Legacy/pub__entete.php'))
+<div class="pe-place"></div>
 <main class="op op-large">
-    <a class="op-marque" href="{{ url('/') }}">{{ \App\Models\Setting::platformName() }}</a>
     <h1>Publier une offre</h1>
     <p class="op-intro">Collez votre annonce : le formulaire se remplit tout seul. C'est gratuit et sans compte.</p>
 
@@ -25,18 +26,24 @@
             @csrf
             <div class="op-piege" aria-hidden="true"><label>Site web <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
             <div class="op-form">
-                <label class="op-c">Votre annonce
-                    <textarea name="description" id="opTexte" rows="10" maxlength="8000" required placeholder="Collez ici le texte de votre annonce : message WhatsApp, e-mail, affiche…">{{ $v('description') }}</textarea>
-                    @if ($err('description'))<span class="op-e">{{ $err('description') }}</span>@endif
-                </label>
+                <section class="op-sec">
+                <h2>Votre annonce</h2>
+                <p class="op-aide">Collez-la ou importez-la : le reste du formulaire se remplit tout seul.</p>
                 <div class="op-fichier">
-                    <label class="op-b2" for="opFichier">Fichier ou photo de l’affiche</label>
+                    <label class="op-choix" for="opFichier"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg></i><b>Importer une affiche ou un document</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></label>
                     <input type="file" id="opFichier" accept=".pdf,.docx,.txt,image/*" data-envoi="{{ url('/publier-une-offre/fichier') }}" data-lecteur="{{ asset('js/ph-lire-photo.js') }}?v={{ @filemtime(public_path('js/ph-lire-photo.js')) }}">
                     <span id="opFichierEtat" role="status" aria-live="polite">PDF, Word ou photo : le texte s’écrit tout seul.</span>
                 </div>
+                <label class="op-c">Texte de l’annonce
+                    <textarea name="description" id="opTexte" rows="10" maxlength="8000" required placeholder="Collez ici le texte de votre annonce : message WhatsApp, e-mail, affiche…">{{ $v('description') }}</textarea>
+                    @if ($err('description'))<span class="op-e">{{ $err('description') }}</span>@endif
+                </label>
                 <p class="op-etat-lecture" id="opLu" role="status" aria-live="polite"></p>
+                </section>
 
+                <section class="op-sec">
                 <h2>Le poste</h2>
+                <p class="op-aide">Ces informations apparaîtront sur votre offre.</p>
                 <label class="op-c">Intitulé du poste
                     <input type="text" name="poste" maxlength="120" required value="{{ $v('poste') }}" placeholder="Comptable confirmé">
                     @if ($err('poste'))<span class="op-e">{{ $err('poste') }}</span>@endif
@@ -73,8 +80,11 @@
                 </div>
                 <label class="op-case"><input type="checkbox" name="teletravail" value="1" @checked($v('teletravail'))> Télétravail possible</label>
 
-                <details class="op-plus" @if ($v('salaire') || $v('competences') || $v('niveau_etudes') !== '') open @endif>
+                </section>
+
+                <details class="op-plus op-sec" @if ($v('salaire') || $v('competences') || $v('niveau_etudes') !== '') open @endif>
                     <summary>Profil et salaire</summary>
+                    <p class="op-aide">Facultatif, mais les offres précises trouvent plus vite le bon profil.</p>
                     <div class="op-ligne">
                         <label class="op-c">Niveau d'études
                             <select name="niveau_etudes">
@@ -94,7 +104,9 @@
                     </label>
                 </details>
 
+                <section class="op-sec">
                 <h2>Pour postuler</h2>
+                <p class="op-aide">Donnez au moins un moyen de vous joindre.</p>
                 <div class="op-ligne">
                     <label class="op-c">E-mail
                         <input type="email" name="contact_email" maxlength="190" value="{{ $v('contact_email') }}">
@@ -114,16 +126,20 @@
                         @if ($err('date_limite'))<span class="op-e">{{ $err('date_limite') }}</span>@endif
                     </label>
                 </div>
+                </section>
+
+                <div>
                 <label class="op-case"><input type="checkbox" name="consentement" value="1"> J'accepte que cette offre et ses contacts soient publiés. Aucune somme ne sera demandée aux candidats.</label>
                 @if ($err('consentement'))<span class="op-e">{{ $err('consentement') }}</span>@endif
                 <button type="submit" class="op-btn op-btn-g">Publier l'offre</button>
+                </div>
             </div>
 
-            <aside class="op-cote" id="opCote" hidden>
+            <aside class="op-cote" id="opCote">
                 <h2>Ce que verront les candidats</h2>
                 <article class="op-apercu">
-                    <h3 id="apPoste"></h3>
-                    <p id="apEmp"></p>
+                    <h3 id="apPoste">Intitulé du poste</h3>
+                    <p id="apEmp">Entreprise, ville, pays</p>
                     <p id="apTags"></p>
                     <p id="apContact"></p>
                 </article>
@@ -136,5 +152,6 @@
         </form>
     @endif
 </main>
+@php(require_once app_path('Legacy/pub__footer_public.php'))
 <script src="{{ asset('js/ph-annonce.js') }}?v={{ @filemtime(public_path('js/ph-annonce.js')) }}" defer></script>
 </body></html>

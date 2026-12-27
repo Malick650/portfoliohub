@@ -111,15 +111,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 $pdo->prepare("INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=?")->execute([$key,$val,$val]);
             }
             \Illuminate\Support\Facades\Cache::forget('ph.settings');   // le nom de la plateforme et les autres réglages s'appliquent tout de suite partout
-            $success = 'Paramètres sauvegardés avec succès.';
+            $error = \App\Support\Ui\Plateforme::enregistrerLogo(request()->file('logo'), ! empty($_POST['logo_retirer']));
+            if ($error === '') { $success = 'Paramètres enregistrés.'; }
         } catch(Exception $e) { $error = phErreur($e); }
     }
 
-    // Logo, WhatsApp, réseaux sociaux et section « Suivez-nous » — super-admin seulement (D-066)
+    // WhatsApp, réseaux sociaux et section « Suivez-nous » — super-admin seulement (D-066)
     if ($action === 'save_identite' && $isSuperAdmin) {
         try {
-            $idErr = \App\Support\Ui\Plateforme::enregistrer($_POST, request()->file('logo'));
-            $idErr ? $error = implode(' · ', $idErr) : $success = 'Logo et réseaux enregistrés.';
+            $idErr = \App\Support\Ui\Plateforme::enregistrer($_POST);
+            $idErr ? $error = implode(' · ', $idErr) : $success = 'Réseaux et contact enregistrés.';
         } catch (Exception $e) { $error = phErreur($e); }
     }
 
@@ -385,7 +386,7 @@ if ($isSuperAdmin) {
 .cred-title svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
 .cred-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .cred-label{font-size:11.5px;font-weight:600;color:var(--text-2);width:72px;flex-shrink:0}
-.cred-value{flex:1;font-size:12px;font-family:monospace;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cred-value{flex:1;font-size:12px;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cred-eye{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .18s;color:var(--text-3)}
 .cred-eye:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
 .cred-eye svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
@@ -458,7 +459,7 @@ if ($isSuperAdmin) {
         <span>Général</span>
     </button>
     <button class="stab<?= $ongletActif('identite') ?>" onclick="switchTab('identite',this)">
-        <span>Logo et réseaux</span>
+        <span>Réseaux et contact</span>
     </button>
     <button class="stab<?= $ongletActif('services') ?>" onclick="switchTab('services',this)">
         <span>Services extérieurs</span>
@@ -482,11 +483,12 @@ if ($isSuperAdmin) {
     <div class="card">
         <div class="card-header">
             <div class="card-icon blue"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
-            <div><div class="card-title">Application</div><div class="card-sub">Nom et configuration générale de la plateforme</div></div>
+            <div><div class="card-title">Application</div><div class="card-sub">Logo, nom et réglages de la plateforme</div></div>
         </div>
         <div class="card-body">
-            <form method="POST" data-ph-ajax data-ph-regions=".content"><?= csrf_field() ?>
+            <form method="POST" enctype="multipart/form-data" data-ph-ajax data-ph-regions=".content"><?= csrf_field() ?>
                 <input type="hidden" name="action" value="save_settings">
+                <?php include app_path('Legacy/admin__logo.php'); ?>
                 <div class="form-group">
                     <label>Nom de l'application</label>
                     <input type="text" name="app_name" value="<?= cfg($settings,'app_name',APP_NAME) ?>" placeholder="<?= htmlspecialchars(APP_NAME) ?>">

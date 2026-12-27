@@ -48,52 +48,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* ============================================================
            NAVBAR FIXE — identique à accueil.php / login.php
         ============================================================ */
-        .nav {
-            position: fixed;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 32px);
-            max-width: 1080px;
-            background: rgba(242, 241, 239, .88);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            height: var(--nav-h);
-            z-index: 1000;
-            transition: var(--transition);
-        }
-        .nav.scrolled {
-            background: rgba(242, 241, 239, .96);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, .08);
-        }
-        .nav-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 100%;
-            padding: 0 20px;
-        }
-        .nav-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 1.05rem;
-            flex-shrink: 0;
-        }
-        .nav-logo-icon {
-            width: 34px; height: 34px;
-            background: var(--accent);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .nav-logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.5; }
-        .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -115,23 +69,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .btn-outline:hover { background: var(--bg-card); border-color: var(--accent); color: var(--accent); }
         .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: 2px; }
         .btn-arrow:hover::after { transform: translateX(4px); }
-        .hamburger { display: none; flex-direction: column; gap: 5px; width: 28px; cursor: pointer; padding: 4px; }
-        .hamburger span { display: block; height: 2px; background: var(--text); border-radius: 2px; transition: var(--transition); }
-        .mobile-menu {
-            display: none;
-            position: fixed;
-            top: calc(var(--nav-h) + 20px);
-            left: 16px; right: 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            z-index: 999;
-            box-shadow: var(--shadow-lg);
-        }
-        .mobile-menu.open { display: block; }
-        .mobile-menu-actions { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
-        .mobile-menu-actions .btn { width: 100%; }
 
         /* ============================================================
            LAYOUT PRINCIPAL — deux colonnes
@@ -147,7 +84,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            LEFT PANEL (desktop)
         ============================================================ */
         .panel-left {
-            background: var(--dark);
+            background: #1534d6;
             position: relative;
             overflow: hidden;
             display: flex;
@@ -172,7 +109,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             font-weight: 600;
             letter-spacing:0;
             text-transform:none;
-            color: var(--accent);
+            color: #fff;
             margin-bottom: 10px;
         }
         .panel-tagline h2 {
@@ -181,7 +118,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             line-height: 1.2;
             color: #fff;
         }
-        .panel-tagline h2 em { color: rgba(255,255,255,.45); font-style: italic; }
+        .panel-tagline h2 em { color: #fff; font-style: normal; }
 
         /* Icône centrale illustrative */
         .panel-icon-area {
@@ -197,8 +134,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .panel-icon-circle {
             width: 100px; height: 100px;
-            background: rgba(23,61,255, .18);
-            border: 1px solid rgba(23,61,255, .35);
+            background: #fff;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -210,7 +146,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             flex-direction: column;
             gap: 16px;
             width: 100%;
-            max-width: 320px;
+            max-width: 440px;
         }
         .step-item {
             display: flex;
@@ -218,18 +154,17 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             gap: 14px;
         }
         .step-num {
-            width: 28px; height: 28px;
+            width: 38px; height: 38px;
             border-radius: 50%;
-            background: rgba(23,61,255, .2);
-            border: 1px solid rgba(23,61,255, .35);
+            background: #fff;
             color: var(--accent);
-            font-size: .75rem;
+            font-size: 1rem;
             font-weight: 600;
             display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
-        .step-text { font-size: .85rem; color: rgba(255,255,255,.55); line-height: 1.4; }
-        .step-text strong { color: rgba(255,255,255,.85); font-weight: 500; }
+        .step-text { font-size: 1.05rem; color: #e4e9ff; line-height: 1.4; }
+        .step-text strong { color: #fff; font-weight: 600; }
 
         .panel-quote {
             position: relative;
@@ -243,7 +178,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             font-family: var(--font-display);
             font-size: 1rem;
             color: rgba(255,255,255,.75);
-            font-style: italic;
+            
             line-height: 1.6;
             margin-bottom: 14px;
         }
@@ -287,7 +222,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-title {
             font-family: var(--font-display);
             font-size: 2rem;
-            font-weight: 400;
+            font-weight: 600;
             line-height: 1.15;
             margin-bottom: 8px;
         }
@@ -392,42 +327,12 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         @media (max-width: 480px) {
             :root { --nav-h: 58px; }
-            .nav { top: 8px; width: calc(100% - 24px); border-radius: 20px; }
-            .nav-inner { padding: 0 14px; }
-            .hamburger { display: flex; }
-            .nav-actions .btn-outline { display: none; }
-            .nav-actions .btn-primary { padding: 8px 14px; font-size: .8rem; }
         }
     </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
-<nav class="nav" id="navbar">
-    <div class="nav-inner">
-        <a href="<?= BASE_PATH ?>/" class="nav-logo">
-            <div class="nav-logo-icon">
-                <?= \App\Support\Ui\Plateforme::symbole() ?>
-            </div>
-            <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
-        </a>
-        <div class="nav-actions">
-            <a href="<?= BASE_PATH ?>/" class="btn btn-primary btn-arrow">Accueil</a>
-            <a href="<?= BASE_PATH ?>/login" class="btn btn-outline">Connexion</a>
-        </div>
-        <div class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu" role="button">
-            <span></span><span></span><span></span>
-        </div>
-    </div>
-</nav>
-
-<!-- MENU MOBILE -->
-<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigation">
-    <div class="mobile-menu-actions">
-        <a href="<?= BASE_PATH ?>/" class="btn btn-primary">← Accueil</a>
-        <a href="<?= BASE_PATH ?>/login" class="btn btn-outline">Se connecter</a>
-    </div>
-</div>
+<?php require app_path('Legacy/pub__entete.php'); ?>
 
 <!-- LAYOUT PRINCIPAL -->
 <div class="page-layout">
@@ -561,22 +466,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 <?php require_once app_path('Legacy/pub__footer_public.php'); ?>
 
 <script>
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-}, { passive: true });
-
-function toggleMenu() {
-    document.getElementById('mobileMenu').classList.toggle('open');
-}
-document.addEventListener('click', (e) => {
-    const menu      = document.getElementById('mobileMenu');
-    const hamburger = document.getElementById('hamburger');
-    if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
-        menu.classList.remove('open');
-    }
-});
-
 const form = document.getElementById('forgotForm');
 if (form) {
     form.addEventListener('submit', function(e) {

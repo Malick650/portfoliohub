@@ -21,6 +21,10 @@ class InjectLiveScript
         if (! $request->isMethod('GET') || $response->getStatusCode() >= 500) {
             return $response;
         }
+        // Vrais modèles des cartes (D-105) : contenu d'exemple, sans script, gardé par le navigateur du visiteur.
+        if ($response->getStatusCode() === 200 && $request->is('modeles/vrai/*')) {
+            return $response;
+        }
         $type = (string) $response->headers->get('Content-Type');
         if (stripos($type, 'text/html') === false || ! method_exists($response, 'getContent')) {
             return $response;
@@ -69,9 +73,9 @@ class InjectLiveScript
             }
             if (stripos($body, 'rel="manifest"') === false) {
                 $tete = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' . \App\Http\Controllers\ApplicationController::COULEUR . '">'
-                    . (stripos($body, 'rel="icon"') === false ? (($logo = \App\Support\Ui\Plateforme::logo()) ? '<link rel="icon" href="' . e($logo) . '">' : '<link rel="icon" href="/img/app/favicon-32.png" type="image/png" sizes="32x32">') : '')
-                    . '<link rel="apple-touch-icon" href="/img/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
-                    . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PortfolioHub">';
+                    . (stripos($body, 'rel="icon"') === false ? '<link rel="icon" href="' . e(\App\Services\Marque::url('icone-192.png')) . '" type="image/png" sizes="192x192">' : '')
+                    . '<link rel="apple-touch-icon" href="' . e(\App\Services\Marque::url('icone-180.png')) . '"><meta name="mobile-web-app-capable" content="yes">'
+                    . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="' . e(\App\Models\Setting::platformName()) . '">';
             }
         }
         // Annonce de l'administration, par exemple une maintenance prévue (D-094). Pages du site seulement, jamais les portfolios et CV publics.

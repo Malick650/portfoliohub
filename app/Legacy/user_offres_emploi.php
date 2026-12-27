@@ -242,7 +242,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .m-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .m-card-info{flex:1;min-width:0}
 .m-card-type{font-weight:600;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-card-ref{font-size:11px;color:var(--text-3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.m-card-ref{font-size:11px;color:var(--text-3);font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .m-card-mid{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .m-card-amount{font-family:var(--font-display);font-size:1.4rem;font-weight:400;color:var(--text)}
 .m-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
@@ -276,7 +276,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .detail-item.full{grid-column:1/-1}
 .detail-lbl{font-size:10.5px;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:5px}
 .detail-val{font-size:13px;font-weight:600;color:var(--text);word-break:break-all}
-.detail-val.mono{font-family:'Courier New',monospace;font-size:11.5px;color:var(--text-2);word-break:break-all}
+.detail-val.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--text-2);word-break:break-all}
 .detail-val.muted{color:var(--text-3);font-weight:600}
 
 /* ── LOGOUT MODAL ────────────────────────────── */
@@ -477,7 +477,7 @@ html[data-theme="dark"] .js-cats button.on{background:#173dff;color:#fff}
 .js-match{margin:3px 0 0;font-size:.8rem;font-weight:600;color:#1f4fff}html[data-theme="dark"] .js-match{color:#8ea2ff}
 .js-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;font-size:.86rem}.js-sugg button{padding:6px 12px;border:1px solid #1f4fff;border-radius:8px;background:transparent;color:#1f4fff;font:inherit;font-weight:600;cursor:pointer}.js-sugg button:hover{background:#1f4fff;color:#fff}
 html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
-.js-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-size:.84rem;color:var(--text-2,#555)}.js-top[hidden]{display:none}.js-top button{padding:5px 11px;border:1px solid var(--border,#ddd);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}.js-top button small{opacity:.7;margin-left:3px}.js-top button:hover{border-color:#1f4fff;color:#1f4fff}
+.js-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-size:.84rem;color:var(--text-2,#555)}.js-top[hidden]{display:none}.js-top button{padding:5px 11px;border:1px solid var(--border,#ddd);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.js-top button small{opacity:.7;margin-left:3px}.js-top button:hover{border-color:#1f4fff;color:#1f4fff}
 .js-plan{margin:8px 0 4px;padding:10px 14px;border:1px solid rgba(31,79,255,.25);border-radius:10px;background:rgba(31,79,255,.06);font-size:.85rem;color:var(--text,#1a1a2e)}.js-plan[hidden]{display:none}.js-plan a{color:#1f4fff;font-weight:600;text-decoration:none;margin-left:4px}html[data-theme="dark"] .js-plan{background:rgba(125,147,255,.08);border-color:rgba(125,147,255,.3);color:#e9e9ee}html[data-theme="dark"] .js-plan a{color:#9fb0ff}
 .js-match b{font-weight:600}
 /* ═══ En-tête de la recherche (19/12/2026, D-048) : un seul bloc collant, une seule couleur d'accent (bleu), filtres sur une ligne ═══ */
@@ -527,7 +527,7 @@ html[data-theme="dark"] .js-horspays{background:rgba(125,147,255,.08);border-col
   .js-bar{flex-direction:column;align-items:stretch}.js-bar .js-tabs{overflow-x:auto;scrollbar-width:none}.js-bar .js-tabs button{flex:0 0 auto;white-space:nowrap;padding:7px 11px}.js-bar .js-filters{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none}}
 .js-savedbtn{margin-left:auto}
 .js-savedbtn.on{color:#1f4fff}.js-savedbtn.on svg{fill:currentColor}
-.js-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:.82rem;color:#6b7280}.js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:999px;background:#fff;font:inherit;color:#1f2430;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.js-recent button:hover{border-color:#1f4fff;color:#1f4fff}.js-recent .js-recent-x{border:0;background:transparent;color:#6b7280;text-decoration:underline}
+.js-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:.82rem;color:#6b7280}.js-recent button{padding:4px 10px;border:1px solid #e3e3ea;border-radius:10px;background:#fff;font:inherit;color:#1f2430;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.js-recent button:hover{border-color:#1f4fff;color:#1f4fff}.js-recent .js-recent-x{border:0;background:transparent;color:#6b7280;text-decoration:underline}
 html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3a3f4b;color:inherit}
 /* « Ce que je cherche » (profil de recherche modifiable), « Nouveau depuis ta dernière visite », suggestion (lot 5) */
 .js-tabs .js-tab-pr{margin-left:auto;font-weight:500}

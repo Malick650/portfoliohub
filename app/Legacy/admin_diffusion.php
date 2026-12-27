@@ -510,7 +510,7 @@ function lireDiffusion(id) {
         const f = document.createElement('iframe');
         f.setAttribute('sandbox', 'allow-same-origin'); f.title = 'Message envoyé';
         f.addEventListener('load', () => { try { f.style.height = f.contentDocument.documentElement.scrollHeight + 4 + 'px'; } catch (e) {} });
-        f.srcdoc = '<meta charset="utf-8"><style>body{margin:0;padding:14px;font:15px/1.6 system-ui,sans-serif;color:#1f2430;background:#fff;overflow-wrap:anywhere}img{max-width:100%}</style>' + (/<(p|br|div|table|li|h\d)\b/i.test(d.texte) ? d.texte : d.texte.replace(/\n/g, '<br>'));
+        f.srcdoc = '<meta charset="utf-8"><style>body{margin:0;padding:14px;font:15px/1.6 Inter,system-ui,sans-serif;color:#1f2430;background:#fff;overflow-wrap:anywhere}img{max-width:100%}</style>' + (/<(p|br|div|table|li|h\d)\b/i.test(d.texte) ? d.texte : d.texte.replace(/\n/g, '<br>'));
         corps.appendChild(f);
     } else { corps.textContent = d.texte; }
     m.classList.add('open');

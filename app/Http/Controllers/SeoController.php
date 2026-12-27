@@ -22,6 +22,16 @@ class SeoController extends Controller
         return response()->view('public.modeles', ['sections' => \App\Services\Seo\Galerie::sections(), 'metiers' => Metiers::tous(), 'cle' => 'modeles']);
     }
 
+    /** Un CV ou une lettre d'exemple, en vrai texte, pour les cartes des pages publiques (D-105). */
+    public function vrai(string $type, string $modele)
+    {
+        $html = \App\Services\Seo\Galerie::feuille($type, $modele);
+        abort_if($html === '', 404);
+
+        // « private » : la réponse porte un cookie de session, aucun relais (CDN) ne doit la partager entre visiteurs.
+        return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'private, max-age=86400', 'X-Robots-Tag' => 'noindex, nofollow']);
+    }
+
     public function metier(string $metier)
     {
         abort_unless(isset(Metiers::tous()[$metier]), 404);

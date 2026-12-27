@@ -1,5 +1,5 @@
 <?php
-$error = $errors->first() ?: null; $success = session('status'); $dynamicAppName = getAppName(); $announceHtml = firstFreeAnnounceHtml(); $loginCarouselImages = findCarouselImages('connexion');
+$error = $errors->first() ?: null; $success = session('status'); $dynamicAppName = getAppName(); $announceHtml = firstFreeAnnounceHtml();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -49,85 +49,14 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* ============================================================
            BANNIÈRE D'ANNONCE — identique à accueil.php
         ============================================================ */
-        .top-announce {
-            position: sticky;
-            top: 0; left: 0; right: 0;
-            min-height: var(--announce-h);
-            background: var(--accent);
-            color: #fff;
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .top-announce-inner {
-            display: flex; align-items: center; justify-content: center; gap: 12px;
-            flex-wrap: wrap; width: 100%; max-width: 1080px; padding: 8px 16px; text-align: center;
-        }
-        .top-announce-text { font-size: .82rem; font-weight: 500; line-height: 1.3; }
-        .top-announce-text strong { font-weight: 600; }
-        @media (max-width: 480px) {
-            .top-announce-text { font-size: .72rem; }
-        }
 
         /* ============================================================
            NAVBAR FIXE — identique à accueil.php
         ============================================================ */
-        .nav {
-            position: fixed;
-            top: calc(var(--announce-h) + 12px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 32px);
-            max-width: 1080px;
-            background: rgba(242, 241, 239, .88);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            height: var(--nav-h);
-            z-index: 1000;
-            transition: var(--transition);
-        }
-        .nav.scrolled {
-            background: rgba(242, 241, 239, .96);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, .08);
-        }
-        .nav-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 100%;
-            padding: 0 20px;
-        }
 
         /* Logo */
-        .nav-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 1.05rem;
-            flex-shrink: 0;
-        }
-        .nav-logo-icon {
-            width: 34px; height: 34px;
-            background: var(--accent);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .nav-logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.5; }
 
         /* Boutons action nav */
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
 
         /* Boutons génériques */
         .btn {
@@ -168,54 +97,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .btn-arrow:hover::after { transform: translateX(4px); }
 
         /* Hamburger */
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            width: 28px;
-            cursor: pointer;
-            padding: 4px;
-        }
-        .hamburger span {
-            display: block;
-            height: 2px;
-            background: var(--text);
-            border-radius: 2px;
-            transition: var(--transition);
-        }
 
         /* Menu mobile */
-        .mobile-menu {
-            display: none;
-            position: fixed;
-            top: calc(var(--nav-h) + 20px);
-            left: 16px;
-            right: 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            z-index: 1002;
-            box-shadow: var(--shadow-lg);
-        }
-        .mobile-menu.open { display: block; }
-        .mobile-menu-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-        }
-        .mobile-menu-actions .btn { width: 100%; }
-        .mobile-menu-actions .btn-outline {
-            color: var(--text);
-            border-color: var(--border);
-        }
-        .mobile-menu-actions .btn-outline:hover {
-            background: var(--bg);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
 
         /* ============================================================
            LAYOUT PRINCIPAL — deux colonnes sous la nav
@@ -232,7 +115,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            LEFT PANEL (desktop)
         ============================================================ */
         .panel-left {
-            background: var(--dark);
+            background: #1534d6;
             position: relative;
             overflow: hidden;
             display: flex;
@@ -274,7 +157,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             font-weight: 600;
             letter-spacing:0;
             text-transform:none;
-            color: rgba(180, 147, 255, .7);
+            color: #fff;
             margin-bottom: 12px;
         }
         .panel-tagline h2 {
@@ -284,130 +167,13 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: #fff;
         }
         .panel-tagline h2 em {
-            font-style: italic;
-            color: rgba(180, 147, 255, 1);
+            font-style: normal;
+            color: #fff;
         }
-
-        /* Carrousel d'images (panel gauche) — identique à register.php */
-        .panel-carousel {
-            position: relative; z-index: 1;
-            width: 100%; flex: 1; min-height: 0;
-            border-radius: var(--radius-sm, 12px);
-            overflow: hidden;
-            margin-bottom: 28px;
-            background: rgba(255, 255, 255, .04);
-            border: 1px solid rgba(255, 255, 255, .08);
-        }
-        .panel-carousel-track { position: relative; width: 100%; height: 100%; }
-        .panel-carousel-slide {
-            position: absolute; inset: 0;
-            opacity: 0; visibility: hidden;
-            transition: opacity .45s ease;
-        }
-        .panel-carousel-slide.active { opacity: 1; visibility: visible; }
-        .panel-carousel-slide img { width: 100%; height: 100%; object-fit: contain; display: block; cursor: zoom-in; }
-        .panel-carousel-arrow {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            width: 30px; height: 30px; border-radius: 50%;
-            background: rgba(15, 15, 20, .55); border: 1px solid rgba(255, 255, 255, .18);
-            color: #fff; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: background .2s ease;
-        }
-        .panel-carousel-arrow:hover { background: rgba(23,61,255, .55); }
-        .panel-carousel-arrow svg { width: 15px; height: 15px; }
-        .panel-carousel-arrow.prev { left: 8px; }
-        .panel-carousel-arrow.next { right: 8px; }
-        .panel-carousel-dots {
-            position: absolute; bottom: 10px; left: 0; right: 0;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-        }
-        .panel-carousel-dot {
-            width: 6px; height: 6px; border-radius: 50%;
-            background: rgba(255, 255, 255, .35); cursor: pointer; transition: background .2s ease, width .2s ease;
-        }
-        .panel-carousel-dot.active { background: #fff; width: 16px; border-radius: 4px; }
-
-        /* ===== LIGHTBOX (agrandissement des images au clic) ===== */
-        .img-lightbox {
-            position: fixed; inset: 0; z-index: 3000;
-            background: rgba(10, 8, 20, .93);
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; visibility: hidden; transition: opacity .22s ease;
-        }
-        .img-lightbox.open { opacity: 1; visibility: visible; }
-        .img-lightbox-img {
-            max-width: 88vw; max-height: 84vh; object-fit: contain;
-            border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
-            user-select: none;
-        }
-        .img-lightbox-close {
-            position: absolute; top: 18px; right: 20px;
-            width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer;
-            background: rgba(255,255,255,.1); color: #fff;
-            display: flex; align-items: center; justify-content: center; transition: background .2s ease;
-        }
-        .img-lightbox-close:hover { background: rgba(255,255,255,.2); }
-        .img-lightbox-close svg { width: 18px; height: 18px; }
-        .img-lightbox-arrow {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
-            background: #2563eb; color: #fff;
-            box-shadow: 0 4px 14px rgba(37,99,235,.5);
-            display: flex; align-items: center; justify-content: center; transition: background .2s ease;
-        }
-        .img-lightbox-arrow:hover { background: #1d4ed8; }
-        .img-lightbox-arrow svg { width: 20px; height: 20px; }
-        .img-lightbox-arrow.prev { left: 16px; }
-        .img-lightbox-arrow.next { right: 16px; }
-        .img-lightbox-counter {
-            position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
-            font-size: .78rem; color: rgba(255,255,255,.75); letter-spacing: .02em;
-        }
-        @media (max-width: 640px) {
-            .img-lightbox-arrow { width: 38px; height: 38px; }
-            .img-lightbox-arrow.prev { left: 6px; }
-            .img-lightbox-arrow.next { right: 6px; }
-            .img-lightbox-close { top: 10px; right: 10px; }
-        }
-
-        /* Mini-carrousel dans la bannière mobile */
-        .mpb-carousel { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 14px; }
-
-        /* Floating preview cards */
-        .preview-area {
-            position: relative; z-index: 1;
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 32px 0;
-        }
-        .preview-stack { position: relative; width: 300px; height: 340px; }
-        .preview-card {
-            position: absolute;
-            width: 268px;
-            background: rgba(255, 255, 255, .06);
-            border: 1px solid rgba(255, 255, 255, .12);
-            border-radius: 20px;
-            padding: 18px;
-            backdrop-filter: blur(10px);
-        }
-        .preview-card:nth-child(1) { top: 0;   left: 16px; animation: float1 6s ease-in-out infinite; }
-        .preview-card:nth-child(2) { top: 58px; left: 0;    animation: float2 7s ease-in-out infinite; z-index: 2; }
-        .preview-card:nth-child(3) { top: 116px; left: 26px; animation: float3 8s ease-in-out infinite; z-index: 3; background: rgba(23,61,255,.25); border-color: rgba(23,61,255,.4); }
-        @keyframes float1 { 0%,100% { transform: rotate(-4deg) translateY(0); }   50% { transform: rotate(-4deg) translateY(-8px); } }
-        @keyframes float2 { 0%,100% { transform: rotate(2deg) translateY(0); }    50% { transform: rotate(2deg) translateY(-12px); } }
-        @keyframes float3 { 0%,100% { transform: rotate(-1deg) translateY(0); }   50% { transform: rotate(-1deg) translateY(-6px); } }
-        .card-avatar { width: 34px; height: 34px; border-radius: 50%; margin-bottom: 10px; }
-        .card-line { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .15); margin-bottom: 6px; }
-        .card-line.accent { background: rgba(23,61,255, .5); width: 60%; }
-        .card-line.w-80 { width: 80%; } .card-line.w-50 { width: 50%; } .card-line.w-70 { width: 70%; }
-        .card-tags { display: flex; gap: 6px; margin-top: 12px; }
-        .card-tag { padding: 3px 10px; border-radius:8px; font-size: .63rem; font-weight: 600; background: rgba(23,61,255, .3); color: rgba(180, 147, 255, 1); border: 1px solid rgba(23,61,255, .4); }
 
         /* Quote */
         .panel-quote { position: relative; z-index: 1; }
-        .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; font-style: italic; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: 14px; }
+        .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: 14px; }
         .panel-quote-author { display: flex; align-items: center; gap: 10px; }
         .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .quote-name { font-size: .83rem; font-weight: 600; color: rgba(255, 255, 255, .8); }
@@ -431,7 +197,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-header { margin-bottom: 32px; }
         .form-eyebrow { font-size: .73rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
         .form-title { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
-        .form-title em { font-style: italic; color: var(--accent); }
+        .form-title em { color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); line-height: 1.6; }
         .form-sub a { color: var(--accent); font-weight: 500; }
         .form-sub a:hover { text-decoration: underline; }
@@ -541,7 +307,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Mobile preview banner */
         .mobile-preview-banner {
             display: none;
-            background: var(--dark);
+            background: #1534d6;
             border-radius: var(--radius-lg);
             padding: 20px;
             margin-bottom: 24px;
@@ -571,7 +337,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .mpb-line.a { background: rgba(23,61,255,.6); width: 70%; }
         .mpb-line.b { width: 90%; } .mpb-line.c { width: 60%; }
         .mpb-text { flex: 1; }
-        .mpb-text blockquote { font-family: var(--font-display); font-size: .82rem; font-style: italic; color: rgba(255,255,255,.7); line-height: 1.5; margin-bottom: 8px; }
+        .mpb-text blockquote { font-family: var(--font-display); font-size: 1.05rem; color: #fff; line-height: 1.5; margin: 0; }
         .mpb-author { display: flex; align-items: center; gap: 7px; }
         .mpb-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .58rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .mpb-name { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.7); }
@@ -603,7 +369,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             .form-container { max-width: 100%; }
 
             /* Afficher le banner de preview */
-            .mobile-preview-banner { display: block; }
+            .mobile-preview-banner { display: block; margin-top: 20px; }
 
             .form-title { font-size: 1.85rem; }
         }
@@ -612,10 +378,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — HAMBURGER visible ≤ 768px
         ============================================================ */
         @media (max-width: 768px) {
-            .hamburger { display: flex; }
             /* Sur mobile, on cache le bouton "S'inscrire" dans la nav pour garder l'espace */
-            .nav-actions .btn-outline { display: none; }
-            .nav-actions .btn-primary { padding: 8px 14px; font-size: .8rem; }
             /* iOS zoome automatiquement la page si un champ de formulaire a une police
                de moins de 16px au focus, ce qui casse la mise en page — on l'empêche ici */
             .form-input { font-size: 16px; }
@@ -627,8 +390,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @media (max-width: 480px) {
             :root { --nav-h: 58px; }
 
-            .nav { top: calc(var(--announce-h) + 8px); width: calc(100% - 24px); border-radius: 20px; }
-            .nav-inner { padding: 0 14px; }
 
             .panel-right { padding: 24px 16px 40px; }
 
@@ -638,7 +399,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             .mpb-inner { flex-direction: column; gap: 14px; }
             .mpb-cards { justify-content: center; }
-            .mpb-text blockquote { font-size: .8rem; }
+            .mpb-text blockquote { font-size: 1.05rem; }
         }
 
         /* ============================================================
@@ -660,50 +421,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 <!-- ============================================================
      BANNIÈRE D'ANNONCE
 ============================================================ -->
-<?php $announceHtml = firstFreeAnnounceHtml(); ?>
-<?php if ($announceHtml !== ''): ?>
-<div class="top-announce" id="topAnnounce">
-    <div class="top-announce-inner">
-        <span class="top-announce-text"><?= $announceHtml ?></span>
-    </div>
-</div>
-<?php else: ?>
-<style>:root { --announce-h: 0px !important; }</style>
-<?php endif; ?>
-
-<nav class="nav" id="navbar">
-    <div class="nav-inner">
-
-        <!-- Logo -->
-        <a href="<?= BASE_PATH ?>/" class="nav-logo">
-            <div class="nav-logo-icon">
-                <?= \App\Support\Ui\Plateforme::symbole() ?>
-            </div>
-            <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>
-        </a>
-
-        <!-- Boutons d'action desktop -->
-        <div class="nav-actions">
-            <!-- Bouton "Accueil" : même style que "Commencer" (btn-primary + btn-arrow) -->
-            <a href="<?= BASE_PATH ?>/" class="btn btn-primary btn-arrow">Accueil</a>
-            <!-- Bouton "S'inscrire" en outline -->
-            <a href="<?= BASE_PATH ?>/register" class="btn btn-outline">S'inscrire</a>
-        </div>
-
-        <!-- Hamburger (mobile) -->
-        <div class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu" role="button">
-            <span></span><span></span><span></span>
-        </div>
-    </div>
-</nav>
-
-<!-- MENU MOBILE -->
-<div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigation">
-    <div class="mobile-menu-actions">
-        <a href="<?= BASE_PATH ?>/" class="btn btn-primary">← Accueil</a>
-        <a href="<?= BASE_PATH ?>/register" class="btn btn-outline">S'inscrire gratuitement</a>
-    </div>
-</div>
+<?php require app_path('Legacy/pub__entete.php'); ?>
 
 <!-- ============================================================
      LAYOUT PRINCIPAL
@@ -720,63 +438,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <h2>CV, lettres et portfolio <em>professionnels,</em><br>en quelques minutes</h2>
         </div>
 
-        <!-- DEBUG connexion carousel : <?= count($loginCarouselImages) ?> image(s) détectée(s) dans /uploads<?= !empty($loginCarouselImages) ? ' -> ' . implode(', ', $loginCarouselImages) : ' (AUCUNE — vérifier le nom exact des fichiers connexionN.png sur le serveur)' ?> -->
-        <?php if (!empty($loginCarouselImages)): ?>
-        <div class="panel-carousel" id="loginCarousel">
-            <div class="panel-carousel-track" id="loginCarouselTrack">
-                <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
-                <div class="panel-carousel-slide<?= $ci === 0 ? ' active' : '' ?>">
-                    <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($imgSrc) ?>" alt="Aperçu de la plateforme" loading="lazy" onclick="openLightbox(loginLightboxImages, <?= $ci ?>)">
-                </div>
-                <?php endforeach; ?>
-            </div>
-            <?php if (count($loginCarouselImages) > 1): ?>
-            <button type="button" class="panel-carousel-arrow prev" onclick="loginCarouselMove(-1)" aria-label="Image précédente">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button type="button" class="panel-carousel-arrow next" onclick="loginCarouselMove(1)" aria-label="Image suivante">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-            <div class="panel-carousel-dots">
-                <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
-                <span class="panel-carousel-dot<?= $ci === 0 ? ' active' : '' ?>" onclick="loginCarouselGoTo(<?= $ci ?>)"></span>
-                <?php endforeach; ?>
-            </div>
-            <?php endif; ?>
-        </div>
-        <?php else: ?>
-        <div class="preview-area">
-            <div class="preview-stack">
-                <div class="preview-card">
-                    <div class="card-avatar" style="background:#1230d6;"></div>
-                    <div class="card-line accent"></div>
-                    <div class="card-line w-80"></div>
-                    <div class="card-line w-50"></div>
-                    <div class="card-tags"><span class="card-tag">Design</span><span class="card-tag">UI/UX</span></div>
-                </div>
-                <div class="preview-card">
-                    <div class="card-avatar" style="background:#059669;"></div>
-                    <div class="card-line w-70" style="background:rgba(5,150,105,.4);"></div>
-                    <div class="card-line w-80"></div>
-                    <div class="card-line w-50"></div>
-                    <div class="card-tags">
-                        <span class="card-tag" style="background:rgba(5,150,105,.25);color:#6EE7B7;border-color:rgba(5,150,105,.4);">Dev</span>
-                        <span class="card-tag" style="background:rgba(5,150,105,.25);color:#6EE7B7;border-color:rgba(5,150,105,.4);">React</span>
-                    </div>
-                </div>
-                <div class="preview-card">
-                    <div class="card-avatar" style="background:#DB2777;"></div>
-                    <div class="card-line accent" style="background:rgba(219,39,119,.5);"></div>
-                    <div class="card-line w-80"></div>
-                    <div class="card-line w-70"></div>
-                    <div class="card-tags">
-                        <span class="card-tag" style="background:rgba(219,39,119,.25);color:#F9A8D4;border-color:rgba(219,39,119,.4);">Photo</span>
-                        <span class="card-tag" style="background:rgba(219,39,119,.25);color:#F9A8D4;border-color:rgba(219,39,119,.4);">Art</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
+        <?php require resource_path('views/auth/_eventail.php'); ?>
 
         <div class="panel-quote">
             <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
@@ -811,6 +473,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <?= htmlspecialchars($success) ?>
             </div>
             <?php endif; ?>
+
+            <!-- Téléphone et tablette : modèles sous le titre, avant le formulaire -->
+            <?php $evTel = true; require resource_path('views/auth/_eventail.php'); ?>
 
             <form method="POST" action="" id="loginForm" novalidate><?= csrf_field() ?>
 
@@ -888,7 +553,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
               <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>
@@ -896,61 +561,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <!-- MOBILE ONLY: version compacte du panel gauche -->
             <div class="mobile-preview-banner">
-                <?php if (!empty($loginCarouselImages)): ?>
-                <div class="panel-carousel mpb-carousel" id="mdpLoginCarousel">
-                    <div class="panel-carousel-track" id="mdpLoginCarouselTrack">
-                        <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
-                        <div class="panel-carousel-slide<?= $ci === 0 ? ' active' : '' ?>">
-                            <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($imgSrc) ?>" alt="Aperçu de la plateforme" loading="lazy" onclick="openLightbox(loginLightboxImages, <?= $ci ?>)">
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php if (count($loginCarouselImages) > 1): ?>
-                    <button type="button" class="panel-carousel-arrow prev" onclick="mdpLoginCarouselMove(-1)" aria-label="Image précédente">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-                    <button type="button" class="panel-carousel-arrow next" onclick="mdpLoginCarouselMove(1)" aria-label="Image suivante">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                    <div class="panel-carousel-dots">
-                        <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
-                        <span class="panel-carousel-dot<?= $ci === 0 ? ' active' : '' ?>" onclick="mdpLoginCarouselGoTo(<?= $ci ?>)"></span>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-                </div>
                 <div class="mpb-inner">
                     <div class="mpb-text">
                         <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
                     </div>
                 </div>
-                <?php else: ?>
-                <div class="mpb-inner">
-                    <div class="mpb-cards">
-                        <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#1230d6;"></div>
-                            <div class="mpb-line a"></div>
-                            <div class="mpb-line b"></div>
-                            <div class="mpb-line c"></div>
-                        </div>
-                        <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#059669;"></div>
-                            <div class="mpb-line" style="background:rgba(5,150,105,.5);width:65%;"></div>
-                            <div class="mpb-line b"></div>
-                            <div class="mpb-line c"></div>
-                        </div>
-                        <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#DB2777;"></div>
-                            <div class="mpb-line" style="background:rgba(219,39,119,.5);width:70%;"></div>
-                            <div class="mpb-line b"></div>
-                            <div class="mpb-line c"></div>
-                        </div>
-                    </div>
-                    <div class="mpb-text">
-                        <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
-                    </div>
-                </div>
-                <?php endif; ?>
             </div>
 
         </div><!-- /.form-container -->
@@ -958,148 +573,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
 </div><!-- /.login-layout -->
 
-<!-- ============================================================
-     LIGHTBOX — agrandissement des images au clic
-============================================================ -->
-<div class="img-lightbox" id="imgLightbox" onclick="lightboxBgClick(event)">
-    <button type="button" class="img-lightbox-close" onclick="closeLightbox()" aria-label="Fermer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <button type="button" class="img-lightbox-arrow prev" onclick="event.stopPropagation(); lightboxMove(-1)" aria-label="Image précédente">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-    </button>
-    <img class="img-lightbox-img" id="lightboxImg" src="" alt="Aperçu agrandi" onclick="event.stopPropagation()">
-    <button type="button" class="img-lightbox-arrow next" onclick="event.stopPropagation(); lightboxMove(1)" aria-label="Image suivante">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
-    <div class="img-lightbox-counter" id="lightboxCounter"></div>
-</div>
-
 <script>
-// Synchronise la vraie hauteur du bandeau d'annonce avec la position du menu
-function syncAnnounceHeight() {
-    const el = document.getElementById('topAnnounce');
-    if (!el) return;
-    document.documentElement.style.setProperty('--announce-h', el.offsetHeight + 'px');
-}
-syncAnnounceHeight();
-window.addEventListener('resize', syncAnnounceHeight, { passive: true });
-window.addEventListener('orientationchange', syncAnnounceHeight);
-if (document.fonts && document.fonts.ready) { document.fonts.ready.then(syncAnnounceHeight); }
-
-// Navbar scroll effect
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-}, { passive: true });
-
-// ============================================================
-// Carrousel manuel (navigation uniquement via flèches/points —
-// pas de défilement automatique)
-// ============================================================
-function initManualCarousel(containerId, trackId) {
-    const container = document.getElementById(containerId);
-    const track      = document.getElementById(trackId);
-    if (!container || !track) return null;
-
-    let idx = 0;
-
-    function slides() { return track.querySelectorAll(':scope > .panel-carousel-slide'); }
-    function dots()   { return container.querySelectorAll(':scope > .panel-carousel-dots > .panel-carousel-dot'); }
-
-    function goTo(i) {
-        const s = slides();
-        if (!s.length) return;
-        idx = (i + s.length) % s.length;
-        s.forEach((el, k) => el.classList.toggle('active', k === idx));
-        dots().forEach((el, k) => el.classList.toggle('active', k === idx));
-    }
-    function move(dir) { goTo(idx + dir); }
-
-    return { goTo, move };
-}
-
-const loginCarouselApi = initManualCarousel('loginCarousel', 'loginCarouselTrack');
-function loginCarouselGoTo(i) { if (loginCarouselApi) loginCarouselApi.goTo(i); }
-function loginCarouselMove(dir) { if (loginCarouselApi) loginCarouselApi.move(dir); }
-
-const mdpLoginCarouselApi = initManualCarousel('mdpLoginCarousel', 'mdpLoginCarouselTrack');
-function mdpLoginCarouselGoTo(i) { if (mdpLoginCarouselApi) mdpLoginCarouselApi.goTo(i); }
-function mdpLoginCarouselMove(dir) { if (mdpLoginCarouselApi) mdpLoginCarouselApi.move(dir); }
-
-// ============================================================
-// LIGHTBOX — agrandissement des images au clic
-// ============================================================
-const loginLightboxImages = <?= json_encode(array_map(fn($p) => BASE_PATH . '/' . $p, $loginCarouselImages)) ?>;
-
-let lbImages = [];
-let lbIndex  = 0;
-
-function openLightbox(images, index) {
-    if (!images || !images.length) return;
-    lbImages = images;
-    lbIndex  = index;
-    updateLightboxImage();
-    document.getElementById('imgLightbox').classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-function updateLightboxImage() {
-    const img = document.getElementById('lightboxImg');
-    img.src = lbImages[lbIndex];
-    const counter = document.getElementById('lightboxCounter');
-    if (counter) counter.textContent = lbImages.length > 1 ? (lbIndex + 1) + ' / ' + lbImages.length : '';
-    document.querySelectorAll('.img-lightbox-arrow').forEach(a => a.style.display = lbImages.length > 1 ? 'flex' : 'none');
-}
-function lightboxMove(dir) {
-    if (!lbImages.length) return;
-    lbIndex = (lbIndex + dir + lbImages.length) % lbImages.length;
-    updateLightboxImage();
-}
-function closeLightbox() {
-    document.getElementById('imgLightbox').classList.remove('open');
-    document.body.style.overflow = '';
-}
-function lightboxBgClick(e) {
-    if (e.target === document.getElementById('imgLightbox')) closeLightbox();
-}
-document.addEventListener('keydown', (e) => {
-    const lb = document.getElementById('imgLightbox');
-    if (!lb || !lb.classList.contains('open')) return;
-    if (e.key === 'Escape')      closeLightbox();
-    if (e.key === 'ArrowLeft')   lightboxMove(-1);
-    if (e.key === 'ArrowRight')  lightboxMove(1);
-});
-
-// Menu mobile toggle
-function positionMobileMenu() {
-    const menu = document.getElementById('mobileMenu');
-    const nav  = document.getElementById('navbar');
-    if (!menu || !nav) return;
-    const navRect = nav.getBoundingClientRect();
-    menu.style.top = (navRect.bottom + 12) + 'px';
-}
-function toggleMenu() {
-    const menu = document.getElementById('mobileMenu');
-    const willOpen = !menu.classList.contains('open');
-    if (willOpen) positionMobileMenu();
-    menu.classList.toggle('open', willOpen);
-}
-window.addEventListener('scroll', () => {
-    const menu = document.getElementById('mobileMenu');
-    if (menu && menu.classList.contains('open')) positionMobileMenu();
-}, { passive: true });
-window.addEventListener('resize', () => {
-    const menu = document.getElementById('mobileMenu');
-    if (menu && menu.classList.contains('open')) positionMobileMenu();
-}, { passive: true });
-document.addEventListener('click', (e) => {
-    const menu      = document.getElementById('mobileMenu');
-    const hamburger = document.getElementById('hamburger');
-    if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !hamburger.contains(e.target)) {
-        menu.classList.remove('open');
-    }
-});
-
 // Toggle password visibility
 function togglePassword(id, btn) {
     const input = document.getElementById(id);

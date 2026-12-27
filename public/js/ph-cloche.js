@@ -34,7 +34,7 @@
     if (prefs.message === false) return;
     var a = document.createElement('a');
     a.className = 'ph-msg'; a.textContent = texte; a.href = url;
-    a.style.cssText = 'position:fixed;z-index:902;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;padding:14px 16px;border-radius:12px;background:#171c2b;color:#fff;font:500 14px/1.4 sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.25)';
+    a.style.cssText = 'position:fixed;z-index:902;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;padding:14px 16px;border-radius:12px;background:#171c2b;color:#fff;font:500 14px/1.4 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.25)';
     document.body.appendChild(a);
     setTimeout(function () { a.remove(); }, 8000);
   }
@@ -42,7 +42,7 @@
   /* Paiements, offres, annonces : signale ce qui a augmenté ; rappels : une fois par jour. */
   function nouveautes(d) {
     var p = d.paiement || {};
-    var textes = { paiements: [p.texte, p.url || page], offres: [(d.offre && d.offre.texte) || 'De nouvelles offres correspondent à votre profil.', '/utilisateur/offres-emploi'], annonces: ['Nouvelle annonce de PortfolioHub.', page] };
+    var textes = { paiements: [p.texte, p.url || page], offres: [(d.offre && d.offre.texte) || 'De nouvelles offres correspondent à votre profil.', '/utilisateur/offres-emploi'], annonces: ['Nouvelle annonce.', page] };
     try {
       var k = cle + '-' + d.uid, vu = JSON.parse(localStorage.getItem(k) || '{}'), sonne = false;
       Object.keys(d.ev || {}).forEach(function (t) {
@@ -82,7 +82,7 @@
   function installer() {
     var css = document.createElement('style');
     css.textContent = '.ph-cl{position:relative}.ph-cl>*:not(svg):not(.ph-n){display:none!important}' +
-      '.ph-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5243b;color:#fff;font:700 11px/18px sans-serif;text-align:center;box-sizing:border-box}' +
+      '.ph-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5243b;color:#fff;font:700 11px/18px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}' +
       '.ph-cl-f,.ph-cl-b{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#173dff;border:1px solid rgba(23,61,255,.18);flex:none}' +
       '.ph-cl-f{position:fixed;z-index:900;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px rgba(0,0,0,.15)}';
     document.head.appendChild(css);
@@ -148,7 +148,7 @@
     b.style.cssText = 'position:fixed;z-index:880;left:12px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);bottom:' + (innerWidth < 900 ? 'calc(140px + env(safe-area-inset-bottom,0px))' : '16px') + ';display:flex;align-items:center;border-radius:12px;background:#173dff;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)';
     oui.type = non.type = 'button'; oui.textContent = 'Activer les notifications sur cet appareil'; non.textContent = '×'; non.setAttribute('aria-label', 'Plus tard');
     oui.style.cssText = 'padding:11px 4px 11px 16px;border:0;background:none;color:#fff;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer';
-    non.style.cssText = 'width:38px;height:38px;border:0;background:none;color:#fff;font:400 20px/1 system-ui,sans-serif;cursor:pointer';
+    non.style.cssText = 'width:38px;height:38px;border:0;background:none;color:#fff;font:400 20px/1 Inter,system-ui,sans-serif;cursor:pointer';
     oui.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner(); }); };
     non.onclick = function () { b.remove(); try { localStorage.setItem('ph_push_non', Date.now() + 7 * 864e5); } catch (e) {} };
     b.appendChild(oui); b.appendChild(non);

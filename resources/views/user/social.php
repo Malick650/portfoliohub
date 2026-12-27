@@ -517,7 +517,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
         <a id="pfPreviewNewTab" href="#" target="_blank" rel="noopener"
-           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:#173dff;color:#fff;font-size:.78rem;font-weight:600;text-decoration:none;box-shadow:0 3px 10px rgba(23,61,255,.3);transition:all .25s;">
+           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#173dff;color:#fff;font-size:.78rem;font-weight:600;text-decoration:none;box-shadow:0 3px 10px rgba(23,61,255,.3);transition:all .25s;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ouvrir dans un onglet
         </a>

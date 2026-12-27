@@ -6,6 +6,7 @@
           ou au doigt, de gauche à droite et de droite à gauche (D-102).
    2. Grands titres : apparition lettre par lettre, de droite à gauche.
    3. Écrans, textes, offres et témoignages : entrée en glissant quand ils arrivent à l'écran.
+      Les entrées 2 et 3 se rejouent à chaque passage, et sont différentes en remontant (D-105).
    Rien n'est caché sans ce script. « Réduire les animations » (réglage de l'appareil) : aucun mouvement.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -38,6 +39,7 @@
     function chargerImages() {
       if (images) { return; } images = true;
       sc.querySelectorAll('img[data-src]').forEach(function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+      sc.querySelectorAll('[data-vrai-tard]').forEach(function (b) { b.setAttribute('data-vrai', b.getAttribute('data-vrai-tard')); b.removeAttribute('data-vrai-tard'); if (window.PHVrai) { window.PHVrai.suivre(b); } });
     }
     function mesurer() {
       active = large.matches;
@@ -164,6 +166,11 @@
     window.addEventListener('load', mesurer);
   }
 
+  /** Ordre d'apparition des lettres : de droite à gauche en descendant, de gauche à droite en remontant. */
+  function retarder(titre, monte) {
+    titre.__lignes.forEach(function (l, k) { l.forEach(function (e, i) { e.style.transitionDelay = (k * 160 + (monte ? i : l.length - 1 - i) * 24) + 'ms'; }); });
+  }
+
   /* ── 2. Titres lettre par lettre ─────────────────────────────────────── */
   function decouper(titre) {
     var lignes = [], texte = titre.textContent.replace(/\s+/g, ' ').trim();
@@ -184,37 +191,74 @@
       x[0].parentNode.replaceChild(ligne, x[0]);
       lignes.push(lettres);
     });
-    lignes.forEach(function (l, k) { l.forEach(function (e, i) { e.style.transitionDelay = (k * 160 + (l.length - 1 - i) * 24) + 'ms'; }); });
+    titre.__lignes = lignes; retarder(titre, false);
     // Lecteurs d'écran : le titre complet, une seule fois.
     var lu = document.createElement('i'); lu.className = 'mq-lu'; lu.textContent = texte; titre.insertBefore(lu, titre.firstChild);
     return true;
   }
 
   /* ── 3. Entrées ──────────────────────────────────────────────────────── */
+  var hauteur = window.pageYOffset || 0, monte = false;        // la personne remonte-t-elle la page ?
+  window.addEventListener('scroll', function () { var y = window.pageYOffset; if (y !== hauteur) { monte = y < hauteur; hauteur = y; } }, { passive: true });
+
   function entrees() {
     var titres = new IntersectionObserver(function (l) {
-      l.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('mq-ecrit'); titres.unobserve(x.target); } });
+      l.forEach(function (x) {
+        var h = x.target; if (!x.isIntersecting || h.classList.contains('mq-ecrit')) { return; }
+        retarder(h, monte); h.classList.toggle('mq-monte', monte); void h.offsetWidth; h.classList.add('mq-ecrit');
+      });
     }, { rootMargin: '0px 0px -12% 0px' });
-    document.querySelectorAll('.dm-title, .section-title, .cta-title').forEach(function (h) { if (decouper(h)) { h.classList.add('mq-a-ecrire'); titres.observe(h); } });
 
     var entree = new IntersectionObserver(function (l) {
       l.forEach(function (x) {
-        if (!x.isIntersecting) { return; }
-        entree.unobserve(x.target); x.target.style.opacity = '';
-        var d = x.target.__mq;
-        x.target.animate([{ opacity: 0, transform: d[0] }, { opacity: 1, transform: 'none' }], { duration: d[2] || 800, delay: d[1], easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        var e = x.target, d = e.__mq; if (!x.isIntersecting || d.vu) { return; }
+        d.vu = true; e.style.opacity = '';
+        // `net` : part du mouvement au bout de laquelle l'élément est tout à fait visible (écrans des démonstrations : le pivot se voit).
+        var de = { opacity: 0, transform: monte ? d.monte : d.descend };
+        d.anim = e.animate(d.net ? [de, { opacity: 1, offset: d.net }, { opacity: 1, transform: 'none' }] : [de, { opacity: 1, transform: 'none' }],
+          { duration: d.duree || 800, delay: monte ? d.retardMonte : d.retard, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        d.anim.onfinish = function () { d.anim = null; if (dehors(e)) { cacher(e); } };
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    function entrer(e, depuis, retard, duree) { if (!e || !e.animate) { return; } e.__mq = [depuis, retard, duree]; e.style.opacity = '0'; entree.observe(e); }
 
-    document.querySelectorAll('.mq-grille').forEach(function (g, i) {
-      entrer(g.querySelector('.mq-ecran'), 'translateY(70px) scale(.94) rotate(' + (i % 2 ? '-1.5' : '1.5') + 'deg)', 0, 1000);
-      g.querySelectorAll('.dm-sub, .mq-texte li, .mq-texte .btn').forEach(function (e, k) { entrer(e, 'translateY(18px)', 150 + k * 80); });
+    // Sortie complète de l'écran, en haut ou en bas : l'élément est remis en attente pour son prochain passage.
+    function dehors(e) { var r = e.getBoundingClientRect(); return r.bottom <= 0 || r.top >= window.innerHeight; }
+    function cacher(e) {
+      if (e.__lignes) { e.classList.remove('mq-ecrit'); return; }
+      if (e.__mq.anim) { return; }                               // en plein mouvement : décidé à la fin
+      e.__mq.vu = false; e.style.opacity = '0';
+    }
+    var sortie = new IntersectionObserver(function (l) { l.forEach(function (x) { if (!x.isIntersecting && (x.target.__lignes || x.target.__mq.vu)) { cacher(x.target); } }); });
+
+    document.querySelectorAll('.dm-title, .section-title, .cta-title').forEach(function (h) { if (decouper(h)) { h.classList.add('mq-a-ecrire'); titres.observe(h); sortie.observe(h); } });
+
+    /** o : descend et monte (positions de départ), retard, retardMonte, duree, vu (déjà à l'écran à l'ouverture de la page). */
+    function entrer(e, o) {
+      if (!e || !e.animate) { return; }
+      if (o.retardMonte === undefined) { o.retardMonte = o.retard; }
+      e.__mq = o; if (!o.vu) { e.style.opacity = '0'; } entree.observe(e); sortie.observe(e);
+    }
+    var ecart = window.innerWidth > 760 ? 90 : 30;
+
+    // Haut de page : l'arrivée est faite par la feuille de style ; au retour, le texte redescend à sa place.
+    document.querySelectorAll('.mq-hero>:not(.mq-scene)').forEach(function (e, k, t) {
+      entrer(e, { descend: 'translateY(24px)', monte: 'translateY(-34px) scale(.96)', retard: k * 70, retardMonte: (t.length - 1 - k) * 80, vu: true });
     });
-    // Cartes des offres et des témoignages : elles arrivent de la droite, l'une après l'autre.
+    document.querySelectorAll('.dm').forEach(function (g, i) {
+      var s = i % 2 ? -1 : 1;
+      entrer(g.querySelector('.mq-ecran'), { descend: 'perspective(1400px) translateY(60px) rotateX(24deg) scale(.88)', monte: 'perspective(1400px) translateY(-60px) rotateX(-24deg) scale(.88)', retard: 0, duree: 1200, net: 0.35 });
+      g.querySelectorAll('.mq-appel .btn, .mq-dit, .mq-points-forts li').forEach(function (e, k, t) {
+        entrer(e, { descend: 'translateY(22px)', monte: 'translateX(' + s * -34 + 'px)', retard: 60 + k * 70, retardMonte: 40 + (t.length - 1 - k) * 70 });
+      });
+    });
+    // Cartes des offres et des témoignages : l'une après l'autre, de la droite en descendant, en s'ouvrant depuis la gauche en remontant.
     ['#tarifs .ab-plan', '#temoignages .testi-card'].forEach(function (s) {
-      document.querySelectorAll(s).forEach(function (e, k) { e.classList.remove('fade-up'); e.style.transitionDelay = ''; entrer(e, 'translateX(' + (window.innerWidth > 760 ? 90 : 30) + 'px)', (k % 4) * 110); });
+      document.querySelectorAll(s).forEach(function (e, k) {
+        e.classList.remove('fade-up'); e.style.transitionDelay = '';
+        entrer(e, { descend: 'translateX(' + ecart + 'px)', monte: 'translate(' + -ecart / 2 + 'px,-40px) scale(.92)', retard: (k % 4) * 110, retardMonte: (3 - k % 4) * 90 });
+      });
     });
+    document.querySelectorAll('.fade-up').forEach(function (e) { e.classList.remove('fade-up'); entrer(e, { descend: 'translateY(30px)', monte: 'translateY(-30px)', retard: 0 }); });
   }
 
   function lancer() { scene(); glisse(); entrees(); }

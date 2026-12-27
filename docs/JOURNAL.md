@@ -19,6 +19,31 @@
 ```
 
 ---
+## 27/12/2026 — Vrais modèles nets, en-tête et pied de page uniques, sections recomposées
+
+- **Demande** : même en-tête partout ; vrai bleu du site ; modèles nets et non des captures ; cartes et textes plus grands ; démonstration en fenêtre ; animations rejouées, différentes en remontant ; portfolios qui défilent ; page recruteur en bleu et non en noir ; appel à l'action dans chaque section ; pied de page adapté à tous les écrans, sans la liste des métiers ; ne plus redemander le nom après Google ou Facebook.
+- **Changements** : voir D-105. En plus :
+  - cartes du haut de la page Modèles animées (chacune passe devant à son tour) ; panneaux de gauche de Connexion, Inscription et Mot de passe oublié en bleu ;
+  - vignettes des modèles dans l'éditeur de CV, l'éditeur de portfolio et l'administration : mêmes images que la page Modèles, plus nettes ;
+  - Connexion et Inscription : les anciennes images (ancien nom et ancienne adresse dessinés dedans) sont supprimées ; trois vrais modèles du site en éventail les remplacent, sur ordinateur et, sur téléphone, sous le titre avant le formulaire ;
+  - **marque** : logo et nom réglés au même endroit (Administration › Paramètres › Général) et lus partout : en-tête, pieds de page, connexion, tableaux de bord, onglet du navigateur, application installée, notifications, e-mails, reçus et image de partage, qui portait encore « PORFOLIOHUB ». Sans logo enregistré : logo d'origine, jamais un dessin recoloré ;
+  - boutons rectangulaires (angles de 10 points) partout hors de l'en-tête ; boutons d'action centrés sous chaque démonstration, chaque gamme de modèles et dans les guides ;
+  - démonstrations : elles pivotent de l'arrière vers l'avant, dans les deux sens ; chargées d'avance sur ordinateur ;
+  - formulaire recruteur refait au style du formulaire de CV : cartes, étiquettes, champs, bouton d'import, aperçu de l'offre toujours visible ;
+  - **une seule police (Inter)** : 40 coins utilisaient encore la police de l'appareil ou une police à chasse fixe (cloche, installation, avis, messagerie, numéros de transaction, aperçus de CV) ;
+  - textes des démonstrations enrichis (accueil et Modèles) avec les mots recherchés : CV en ligne, modèle de CV, lettre de motivation, portfolio en ligne, offres d'emploi au Bénin ; ils remplissent la hauteur du cadre ;
+  - téléphone, page Modèles : CV, Lettres et Portfolios sur une seule ligne, en texte, sans pilule ;
+  - démonstration des offres : le nom de la plateforme vient des réglages (« PortfolioHub » y était écrit en dur).
+- **Sécurité** : les feuilles affichées dans les cartes n'exécutent aucun script ; un nom de modèle inventé est refusé avant toute mise en cache ; limite de demandes propre à ces adresses. Elles ne reçoivent plus les scripts ajoutés aux autres pages (`InjectLiveScript`) et sont gardées un jour par le navigateur du visiteur seulement (`private` : la réponse porte un cookie de session, un relais ne doit pas la partager).
+- **Corrigé en cours de route** : l'en-tête commun ne fait plus tomber une page quand les réglages sont illisibles : le bandeau d'annonce est simplement absent (`firstFreeAnnounceHtml`). La règle qui accorde la gratuité est inchangée. Un visiteur qui essaie un outil sans compte voit « Connexion » et « Commencer » dans l'en-tête, et non « Tableau de bord ».
+- **Fichiers** : créés `app/Legacy/{pub__entete,admin__logo}.php`, `app/Services/Marque.php`, `resources/views/auth/_eventail.php`, `tests/cv-studio/police.php`, `tests/cv-studio/js/accueil-demos.test.cjs`, `public/css/{ph-entete-public,ph-vrai}.css`, `public/js/{ph-entete-public,ph-vrai}.js`, `public/img/galerie/portfolio-*-tel.webp`, `tests/cv-studio/js/vrai.test.cjs` ; modifiés `pub_accueil`, `pub__footer_public`, `pub__juridique`, `admin_templates_index`, `Galerie`, `Ecrans`, `CvStudioBoot`, `SeoController`, `OAuthController`, `InjectLiveScript`, `Support/Legacy/shims`, `routes/web.php`, vues `accueil/demos`, `public/*`, `opportunites/*`, `auth/*`, `user/portfolio-editor`, `ph-modeles`, `ph-guide`, `accueil-maquette`, `accueil-anim`, images de `galerie` et `accueil`.
+  Supprimés : `public/uploads/connexion1.png`, `inscription1` à `3.jpeg`. Modifiés aussi : `Plateforme`, `ApplicationController`, `Referencement`, `Recu`, `opportunites/{style,publier}.blade.php`, `ph-annonce.js`, `accueil-demos.js`, `accueil-anim.js`, `ph-installer.js`, `sw.js`, et les feuilles et pages où la police a été corrigée.
+- **Décisions** : D-105 créée.
+- **Tests lancés** : ensemble PHP d'un seul tenant : 3442 réussis, 0 échoué ; ensemble JavaScript : 26 fichiers réussis. Police mesurée sur 46 pages (publiques, utilisateur, administration) : Inter seule. Logo changé puis remis par le formulaire de l'administration : suivi en-tête, pied de page, onglet, icônes de téléphone et d'application. Site local : ordinateur et 375 points, pages accueil, Modèles, recruteur, guides et connexion ; débordement mesuré sur 7 pages et 8 largeurs (280 à 2560 points) : aucun.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : en ligne, aucun logo n'est enregistré : le poser dans Administration › Paramètres › Général après la mise en ligne, et supprimer les anciennes images de `public/uploads/`.
+
+---
 ## 27/12/2026 — Page Modèles, en-tête à trois boutons, alertes de fausse connexion
 
 - **Demande** : en-tête réduit à Accueil, Modèles, Je suis un recruteur ; page Modèles rangée par gammes avec démonstrations et cartes animées ; photo tout en bas des pages Connexion et Inscription sur téléphone ; être averti de toute tentative de fausse connexion Google ou Facebook.

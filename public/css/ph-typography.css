@@ -67,7 +67,7 @@ button,[type=button],[type=submit],[type=reset],a[class*="btn"],.btn,[class*="bt
 /* Chiffres alignés dans les tableaux et statistiques. */
 table,.stat,[class*="stat-"],[class*="kpi"],[class*="price"],[class*="amount"]{font-variant-numeric:tabular-nums}
 /* Code : police à chasse fixe conservée. */
-code,kbd,pre,samp{font-family:'DM Mono','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code,kbd,pre,samp{font-family:inherit;font-variant-numeric:tabular-nums}
 
 /* ── 4. Sobriété (« signes d'un site fait par une IA », 13/12/2026) ──────────
    Appliqué à toute l'interface (pas aux modèles de CV / portfolio, qui ne chargent pas ce fichier) :
