@@ -19,6 +19,20 @@
 ```
 
 ---
+## 27/12/2026 — Référencement Google lancé, vitesse mesurée
+
+- **Demande** : référencement Google, vitesse des pages, contrôle de l'administration.
+- **Constats** : Google avait lu l'accueil le 25/12/2026, quand le domaine montrait encore la page d'attente de LWS (« noindex »). Il ne pouvait donc pas l'afficher.
+- **Actions** (Search Console, propriété du domaine) : plan du site envoyé et lu avec succès (31 adresses) ; indexation demandée pour `/`, `/creer-un-cv` et `/offres-d-emploi`.
+- **Vitesse** : l'essentiel du premier octet vient du réseau (connexion et chiffrement : 0,22 à 0,35 s par Cloudflare). Sur une connexion ouverte, une page répond en 0,15 à 0,18 s. Un fichier gardé par Cloudflare : environ 0,35 s, connexion comprise.
+- **Administration en ligne** : 13 pages ouvertes sans erreur, heures du Bénin exactes.
+- **Fichiers** : aucun fichier de code.
+- **Décisions** : aucune.
+- **Tests lancés** : aucun (documentation seule).
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : regarder la Search Console dans quelques jours. Relier PawaPay et FedaPay à la page Retrait (clés collées par le propriétaire).
+
+---
 ## 27/12/2026 — Pages sur téléphone : nom du site entier dans l'en-tête
 
 - **Demande** : boutons et pages sur téléphone.
