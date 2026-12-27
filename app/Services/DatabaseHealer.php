@@ -69,8 +69,20 @@ class DatabaseHealer
             return;
         }
 
+        // site tout juste déposé : des milliers de fichiers lus pour la première fois dépassent parfois la limite habituelle de 30 s
+        @set_time_limit(180);
+
         if (! $this->isHealthy()) {
-            $this->heal();
+            // Page ouverte dans un navigateur : le travail est découpé et « Mise à jour en cours » se recharge seule, jamais une coupure du serveur
+            $r = request();
+            $page = ! app()->runningInConsole() && $r->isMethod('GET') && ! $r->ajax() && ! $r->expectsJson();
+            if (! $this->heal($page ? 10.0 : 0.0)) {
+                throw $this->attente();
+            }
+            Cache::put('ph.db.healthy', true, config('portfoliohub.heal_check_ttl'));
+            if ($page) {
+                throw $this->attente();
+            }
         }
 
         Cache::put('ph.db.healthy', true, config('portfoliohub.heal_check_ttl'));
@@ -96,13 +108,21 @@ class DatabaseHealer
         }
     }
 
-    public function heal(): void
+    private function attente(): \Illuminate\Http\Exceptions\HttpResponseException
     {
+        return new \Illuminate\Http\Exceptions\HttpResponseException(response(self::PAGE_ATTENTE, 503,
+            ['Retry-After' => '5', 'Refresh' => '5', 'Cache-Control' => 'no-store', 'Content-Type' => 'text/html; charset=UTF-8']));
+    }
+
+    /** $budget en secondes : au-delà, s'arrête entre deux migrations et rend false (la visite suivante continue). 0 = tout d'un coup. */
+    public function heal(float $budget = 0.0): bool
+    {
+        $debut = microtime(true);
         $lock = Cache::lock('ph.db.heal', 300);
 
         if (! $lock->get()) {
             // une autre page met déjà la base à jour : attente courte et claire, jamais une erreur
-            throw new \Illuminate\Http\Exceptions\HttpResponseException(response(self::PAGE_ATTENTE, 503, ['Retry-After' => '5', 'Refresh' => '5', 'Cache-Control' => 'no-store', 'Content-Type' => 'text/html; charset=UTF-8']));
+            throw $this->attente();
         }
 
         // la mise à jour va au bout même si l'hébergeur est lent ou si le visiteur ferme la page
@@ -111,11 +131,24 @@ class DatabaseHealer
         try {
             $this->createDatabaseIfMissing();
             DB::purge();
+            if ($budget > 0 && Schema::hasTable('migrations')) {
+                $m = app('migrator');
+                $m->setConnection(config('database.default'));
+                $fichiers = array_diff_key($m->getMigrationFiles([database_path('migrations')]), array_flip($m->getRepository()->getRan()));
+                foreach ($fichiers as $f) {
+                    if (microtime(true) - $debut > $budget) {
+                        return false;
+                    }
+                    Artisan::call('migrate', ['--force' => true, '--path' => $f, '--realpath' => true]);
+                }
+            }
             Artisan::call('migrate', ['--force' => true]);
             (new EssentialDataSeeder())->run();
             Cache::forget('ph-structure');   // structure relue après les migrations (D-083)
             Cache::forever('ph-structure:n', bin2hex(random_bytes(6)));
             Log::warning('[auto-heal] Schéma et données essentielles vérifiés / restaurés.');
+
+            return true;
         } catch (Throwable $e) {
             Log::critical('[auto-heal] Échec de la réparation : ' . $e->getMessage());
             throw $e;
