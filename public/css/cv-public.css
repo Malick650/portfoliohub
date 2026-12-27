@@ -25,7 +25,7 @@
 .cvp-logo svg { width: 19px; height: 19px; stroke: #fff; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .cvp-brand-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .cvp-brand-name { display: block; min-width: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cvp-brand-tag { display: block; margin-top: 3px; min-width: 0; font-size: .72rem; font-weight: 500; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvp-brand-tag { display: block; margin-top: 3px; min-width: 0; font-size: .8125rem; font-weight: 500; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cvp-brand:hover .cvp-brand-name { color:var(--accent-texte, #173dff); }
 
 .cvp-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }

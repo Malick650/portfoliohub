@@ -28,24 +28,24 @@ $jurPages = ['cgu' => 'Conditions d\'utilisation', 'confidentialite' => 'Confide
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--a:#173dff;--t:#101426;--d:#4d556b;--b:#e1e6f4;--f:#f5f7ff}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{background:#fff;color:var(--t);font:400 16px/1.65 Inter,system-ui,sans-serif}
+body{background:#fff;color:var(--t);font:400 1rem/1.65 Inter,system-ui,sans-serif}
 a{color:var(--a)}a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:4px}
 .jt{background:var(--f);border-bottom:1px solid var(--b)}
 .jt-in{max-width:1080px;margin:0 auto;padding:128px 24px 0}
-.jt h1{font-size:clamp(28px,4.4vw,40px);line-height:1.15;font-weight:600;letter-spacing:-.02em;max-width:18em}
+.jt h1{font-size:clamp(1.75rem,4.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.02em;max-width:18em}
 .jt p{margin-top:12px;color:var(--d);max-width:62ch}
 .jo{display:flex;gap:24px;margin-top:32px;overflow-x:auto;scrollbar-width:none}
-.jo a{padding:10px 0 12px;border-bottom:3px solid transparent;color:var(--d);font-weight:500;font-size:15px;text-decoration:none;white-space:nowrap}
+.jo a{padding:10px 0 12px;border-bottom:3px solid transparent;color:var(--d);font-weight:500;font-size:.9375rem;text-decoration:none;white-space:nowrap}
 .jo a[aria-current]{color:var(--a);border-color:var(--a)}
 .jc{max-width:1080px;margin:0 auto;padding:40px 24px 16px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start}
-.js{position:sticky;top:96px;font-size:14px;max-height:calc(100vh - 120px);overflow:auto}
+.js{position:sticky;top:96px;font-size:.875rem;max-height:calc(100vh - 120px);overflow:auto}
 .js summary{font-weight:600;margin-bottom:8px;list-style:none}
 .js a{display:block;padding:6px 0;color:var(--d);text-decoration:none;line-height:1.4}.js a:hover{color:var(--a)}
 .jx{max-width:70ch}
 .jx section{padding-bottom:28px}.jx section+section{padding-top:28px;border-top:1px solid var(--b)}
-.jx h2{font-size:20px;line-height:1.3;font-weight:600;margin-bottom:10px}
+.jx h2{font-size:1.25rem;line-height:1.3;font-weight:600;margin-bottom:10px}
 .jx p,.jx li{color:var(--d)}.jx p+p,.jx ul+p,.jx p+ul{margin-top:10px}.jx ul{padding-left:20px}.jx li+li{margin-top:6px}.jx strong{color:var(--t);font-weight:600}
-.jd{padding-top:20px;border-top:1px solid var(--b);font-size:14px;color:var(--d)}
+.jd{padding-top:20px;border-top:1px solid var(--b);font-size:.875rem;color:var(--d)}
 @media(max-width:860px){.jc{grid-template-columns:minmax(0,1fr);gap:20px;padding:24px 16px 8px}.js{position:static;max-height:none;border:1px solid var(--b);border-radius:10px;padding:12px 14px}.js summary{cursor:pointer;margin:0}.js[open] summary{margin-bottom:8px}.js a{padding:9px 0}.jh-in{padding:0 16px}.jt-in{padding:32px 16px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>

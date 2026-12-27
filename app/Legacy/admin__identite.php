@@ -9,11 +9,11 @@ $idSave = '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2
 .id-res{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .id-res>span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--border);flex-shrink:0}
 .id-res>div{flex:1;min-width:0}
-.id-res label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:4px}
-.id-res input,.id-txt{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--bg);outline:none}
+.id-res label{display:block;font-size:.8125rem;font-weight:600;color:var(--text-2);margin-bottom:4px}
+.id-res input,.id-txt{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;color:var(--text);background:var(--bg);outline:none}
 .id-res input:focus,.id-txt:focus{border-color:var(--accent)}
 .id-txt{resize:vertical;min-height:92px;line-height:1.5}
-@media(max-width:600px){.id-res input,.id-txt{font-size:16px}#tab-identite .btn-save{width:100%;justify-content:center}}
+@media(max-width:600px){.id-res input,.id-txt{font-size:1rem}#tab-identite .btn-save{width:100%;justify-content:center}}
 </style>
 <form method="POST" data-ph-ajax data-ph-regions=".content" novalidate><?= csrf_field() ?>
 <input type="hidden" name="action" value="save_identite">

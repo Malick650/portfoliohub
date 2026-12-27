@@ -49,6 +49,9 @@ html:root{
   --fd:var(--ph-font);--fh:var(--ph-font);--ff:var(--ph-font);--fb:var(--ph-font);--fc:var(--ph-font);
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Taille de base de tout le site (D-106) : 16 points du téléphone au portable, puis elle grandit avec l'écran (17,6 à 1920, 19,7 à 2560).
+   Les tailles sont écrites en rem, jamais sous .8125rem (13 points) pour un texte à lire : ils suivent tous. Jamais moins que la taille choisie par la personne dans son navigateur. */
+html{font-size:clamp(100%,.8125rem + .32vw,135%)}
 body{
   font-family:var(--ph-font);
   font-optical-sizing:auto;

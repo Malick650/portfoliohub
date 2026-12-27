@@ -7,7 +7,7 @@
   CSS.textContent = '.ph-fixe{position:fixed!important;margin:0!important;z-index:95!important;box-sizing:border-box!important;box-shadow:0 8px 18px -10px rgba(15,23,42,.45)!important;max-height:45vh;overflow:auto}'
     + '@media(max-width:768px){.limit-hero.ph-fixe{padding:10px 12px!important}.limit-hero.ph-fixe .limit-hero-text,.limit-hero.ph-fixe .limit-hero-icon{display:none!important}.limit-hero.ph-fixe .limit-hero-title{font-size:.9rem!important;margin:0 0 6px!important}}';
   CSS.textContent += '.ph-a-croix{padding-right:52px!important}.ph-a-croix:not(.ph-fixe){position:relative!important}[data-ph-ferme]{display:none!important}'
-    + '.ph-croix{position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}.ph-croix:hover{background:rgba(127,127,127,.18)}';
+    + '.ph-croix{position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font-size:1.375rem;line-height:1;cursor:pointer}.ph-croix:hover{background:rgba(127,127,127,.18)}';
   document.head.appendChild(CSS);
 
   var fermes = {};   /* en mémoire seulement : tout réapparaît à l'actualisation */

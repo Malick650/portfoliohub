@@ -1828,8 +1828,9 @@ group('Lot A — lisibilité et finitions (12/12/2026)', function () {
         ok(! preg_match('/font-weight:\s*(700|750|800|900)\b/', $src), "$name : graisses plafonnées (plus de 700 / 800, comme la barre latérale)");
     }
     ok(preg_match('/\.form-label\s*\{[^}]*font-weight:\s*600/', $view) === 1, 'libellés des champs en graisse 600');
-    ok(! preg_match('/font-size:\s*\d*\.\d+(rem|px)/', $studio) && ! preg_match('/::placeholder[^}]*italic/', $studio), 'une seule échelle de texte : tailles entières, aucun exemple en italique');
-    ok(preg_match('/@media\(max-width:760px\)\{body\.cv-editor-mode [^}]*font-size:16px!important/', $studio) === 1, 'téléphone : champs à 16 px (pas de zoom iOS)');
+    preg_match_all('/font-size:\s*(\d*\.?\d+)rem/', $studio, $tr);   // en rem depuis D-106 : toujours un nombre entier de points
+    ok($tr[1] !== [] && array_filter($tr[1], fn ($v) => abs((float) $v * 16 - round((float) $v * 16)) > .02) === [] && ! preg_match('/::placeholder[^}]*italic/', $studio), 'une seule échelle de texte : tailles entières, aucun exemple en italique');
+    ok(preg_match('/@media\(max-width:760px\)\{body\.cv-editor-mode [^}]*font-size:1rem!important/', $studio) === 1, 'téléphone : champs à 16 px (pas de zoom iOS)');
     ok(preg_match('/\.dyn-item-num\s*\{\s*display:\s*none/', $view) === 1, 'pastille numérotée bleue masquée (le titre « Expérience 2 » suffit)');
     ok(preg_match('/\.cvl-sheet-band \{[^}]*background: #f4f5f9/', $list) === 1 && ! preg_match('/\.cvl-sheet-band \{[^}]*var\(--cvl-grad\)/', $list), 'Mes CV : bandeau des cartes neutre (plus de fond bleu)');
     ok(str_contains($tb, "close();   // choix fait") && preg_match("/D\.set\('columns', 'swap'\); close\(\);/", $tb) === 1, 'panneaux Modèles et Disposition : refermés dès le choix');

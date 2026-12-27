@@ -13,7 +13,7 @@ $ojqEtat = auth()->user() ? \App\Services\Billing\QuotaRecherche::etat(auth()->u
 .ojq{--ojq-rouge:#c81e1e;--ojq-fond:#fdecec}
 html[data-theme="dark"] .ojq{--ojq-rouge:#ff8a8a;--ojq-fond:rgba(255,80,80,.14)}
 .ojq-box{border-top:6px solid var(--ojq-rouge)}
-.ojq .ojq-badge{display:inline-block;margin:0 0 12px;padding:6px 14px;border-radius:50px;background:#c81e1e;color:#fff;font-size:.8rem;font-weight:700}
+.ojq .ojq-badge{display:inline-block;margin:0 0 12px;padding:6px 14px;border-radius:50px;background:#c81e1e;color:#fff;font-size:.8125rem;font-weight:700}
 .ojq h2{color:var(--ojq-rouge)}
 .ojq-bloc{margin:12px 0;padding:12px 14px;border-radius:12px;text-align:left;border:1px solid rgba(127,127,160,.3)}
 .ojq-bloc.non{background:var(--ojq-fond);border-color:var(--ojq-rouge)}
@@ -24,7 +24,7 @@ html[data-theme="dark"] .ojq{--ojq-rouge:#ff8a8a;--ojq-fond:rgba(255,80,80,.14)}
 .ojq-btn[hidden]{display:none}
 .ojq-btn.main-cta{background:var(--accent);color:#fff}
 .ojq-btn:hover{filter:brightness(.92)}
-.ojq-later{margin-top:8px;padding:8px 14px;font-size:.8rem;color:var(--text-3);text-decoration:underline}
+.ojq-later{margin-top:8px;padding:8px 14px;font-size:.8125rem;color:var(--text-3);text-decoration:underline}
 .ojq :focus-visible{outline:3px solid rgba(23,61,255,.45);outline-offset:2px}
 html[data-theme="dark"] .ojq-btn:not(.main-cta){color:#9fb0ff}
 @media (min-width:860px){

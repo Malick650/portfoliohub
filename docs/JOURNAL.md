@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Taille des textes selon l'écran, pied de page sur téléphone
+
+- **Demande** : adapter la taille des écritures à chaque format d'écran, sur tout le site ; pieds de page.
+- **Changements** : voir D-106. 1650 lignes de tailles passées en `rem`, minimum 13 points, taille de base qui grandit avec l'écran. Pied de page sur téléphone : de 1203 à 592 points de haut (1623 à 683 sur petit téléphone).
+- **Fichiers** : `ph-typography.css`, `pub__footer_public.php`, `ph-entete-public.css`, `accueil-maquette.css`, et toutes les pages et feuilles de l'interface (tailles seulement) ; tests `run.php`, `police.php`.
+- **Décisions** : D-106 créée.
+- **Tests lancés** : suite PHP complète : 3448 réussis, 0 échoué ; 26 fichiers JavaScript réussis ; site local : 28 pages connectées à 320, 375, 1366, 1920 et 2560 points et 6 pages publiques à 320, 375, 768, 1366, 1920 et 2560, aucun débordement.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : en ligne, clé Google posée et acceptée le même jour ; l'aller-retour complet avec un vrai compte reste à faire.
+
+---
 ## 27/12/2026 — Mise en ligne de la version v1.24.0
 
 - **Demande** : tout mettre en ligne sur alwaysdata ; section « tous les modèles » après les abonnements.

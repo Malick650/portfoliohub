@@ -26,11 +26,11 @@
     var ok = r.statut === 'success';
     var css = el('style', '', '.ph-res{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6);font-family:Inter,system-ui,sans-serif}' +
       '.ph-res-boite{width:100%;max-width:400px;max-height:100%;overflow-y:auto;box-sizing:border-box;padding:26px 22px;border-radius:8px;background:#fff;color:#101828;text-align:center}' +
-      '.ph-res-ic{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:rgba(6,214,160,.14);color:#059669}' +
+      '.ph-res-ic{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:1.875rem;background:rgba(6,214,160,.14);color:#059669}' +
       '.ph-res.is-ko .ph-res-ic{background:rgba(220,38,38,.1);color:#dc2626}' +
       '.ph-res h2{margin:0 0 8px;font-size:1.15rem;font-weight:600;color:inherit}.ph-res p{margin:0 0 18px;font-size:.9rem;line-height:1.55;color:#475467}' +
       '.ph-res .ph-res-b{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:10px;border:1px solid #e4e7ec;background:#f9fafb;color:#344054;font-family:inherit;font-size:.88rem;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}' +
-      '.ph-res-tete{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}.ph-res .ph-res-tete .ph-res-ic{flex:none;width:34px;height:34px;margin:0;font-size:18px}.ph-res .ph-res-tete h2{margin:0}' +
+      '.ph-res-tete{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}.ph-res .ph-res-tete .ph-res-ic{flex:none;width:34px;height:34px;margin:0;font-size:1.125rem}.ph-res .ph-res-tete h2{margin:0}' +
       '.ph-res-duo{display:flex;gap:8px;margin-top:8px}.ph-res .ph-res-duo .ph-res-b{flex:1;width:auto;min-width:0;margin:0;padding:12px 8px;font-size:.84rem}.ph-res .ph-res-duo .ph-res-b.is-fort{flex:1.7}' +
       '.ph-res .ph-res-b.is-fort{background:#173dff;border-color:#173dff;color:#fff}' +
       'html[data-theme="dark"] .ph-res-boite{background:#111;color:#f4f4f5}html[data-theme="dark"] .ph-res p{color:#a1a1aa}html[data-theme="dark"] .ph-res .ph-res-b:not(.is-fort){background:#000;border-color:#333;color:#e4e4e7}');

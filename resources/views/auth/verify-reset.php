@@ -31,11 +31,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* STEP INDICATOR */
         .steps { display: flex; align-items: center; gap: 0; margin-bottom: 36px; }
         .step { display: flex; align-items: center; gap: 8px; }
-        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 600; }
+        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; }
         .step.done .step-num { background: var(--success); color: #fff; }
         .step.active .step-num { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-glow); }
         .step.idle .step-num { background: var(--border); color: var(--text-muted); }
-        .step-label { font-size: .8rem; font-weight: 600; }
+        .step-label { font-size: .8125rem; font-weight: 600; }
         .step.done .step-label { color: var(--success); }
         .step.active .step-label { color: var(--accent); }
         .step.idle .step-label { color: var(--text-light); }
@@ -61,7 +61,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
         .timer-bar { margin-bottom: 20px; }
-        .timer-text { font-size: .8rem; color: var(--text-light); margin-bottom: 6px; }
+        .timer-text { font-size: .8125rem; color: var(--text-light); margin-bottom: 6px; }
         .timer-text span { font-weight: 600; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
         .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
@@ -94,7 +94,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .pw-bar-seg.weak   { background: #EF4444; }
         .pw-bar-seg.medium { background: #F59E0B; }
         .pw-bar-seg.strong { background: var(--success); }
-        .pw-label { font-size: .75rem; color: var(--text-light); margin-top: 4px; text-align: right; }
+        .pw-label { font-size: .8125rem; color: var(--text-light); margin-top: 4px; text-align: right; }
 
         @media (max-width: 520px) {
             .card { padding: 28px 18px; }

@@ -98,12 +98,12 @@ img{max-width:100%}
 .topbar{height:var(--header-h);background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position: fixed; top: 0; left: var(--sidebar-w); right: 0;z-index:100}
 .topbar-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .topbar-title{font-family:var(--font-display);font-size:1.05rem;font-weight:400;color:var(--text);white-space:nowrap}
-.topbar-breadcrumb{font-size:.7rem;color:var(--text-3);margin-top:1px}
+.topbar-breadcrumb{font-size:.8125rem;color:var(--text-3);margin-top:1px}
 .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .topbar-btn{width:38px;height:38px;border-radius:11px;background:var(--bg);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);position:relative;text-decoration:none;flex-shrink:0}
 .topbar-btn:hover{background:var(--grad-soft);color:var(--accent-texte, var(--primary))}
 .topbar-btn svg{width:18px;height:18px}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.62rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.8125rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
 .content{padding:24px 28px;flex:1;min-width:0}
 
@@ -133,14 +133,14 @@ img{max-width:100%}
 .search-clear.visible{display:flex}
 .search-clear:hover{background:rgba(239,68,68,.08);color:#ef4444;border-color:#fca5a5}
 .search-clear svg{width:12px;height:12px}
-.search-status{font-size:.75rem;color:var(--text-3);margin-top:8px;min-height:20px;display:none;align-items:center;gap:7px}
+.search-status{font-size:.8125rem;color:var(--text-3);margin-top:8px;min-height:20px;display:none;align-items:center;gap:7px}
 .search-status.show{display:flex}
 .search-spinner{width:13px;height:13px;border:2px solid rgba(23,61,255,.2);border-top-color:var(--primary);border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── RESULTS BAR ── */
 .results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
-.results-count{font-size:.8rem;color:var(--text-3)}
+.results-count{font-size:.8125rem;color:var(--text-3)}
 .results-count strong{color:var(--accent-texte, var(--primary));font-size:.88rem}
 .sort-lbl{font-size:.85rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
 .sort-lbl select{min-height:40px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font:inherit;font-size:.85rem}
@@ -166,7 +166,7 @@ img{max-width:100%}
 /* Nom / titre / localisation superposés sur la photo, en bas du hero, pour une lecture immédiate */
 .pf-card-overlay-info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 16px 12px;text-align:left}
 .pf-card-overlay-info .pf-card-name{color:#fff;text-align:left;text-shadow:0 2px 8px rgba(0,0,0,.4);font-size:1.05rem;margin-bottom:2px}
-.pf-card-overlay-info .pf-card-titre{color:#fff !important;opacity:.95;text-align:left;text-shadow:0 1px 6px rgba(0,0,0,.4);font-size:.78rem}
+.pf-card-overlay-info .pf-card-titre{color:#fff !important;opacity:.95;text-align:left;text-shadow:0 1px 6px rgba(0,0,0,.4);font-size:.8125rem}
 .pf-card-overlay-info .pf-card-loc{color:rgba(255,255,255,.85);justify-content:flex-start;margin-bottom:0}
 
 /* Bouton like : positionné en haut-droit du hero, au-dessus de la photo */
@@ -187,22 +187,22 @@ img{max-width:100%}
 
 .pf-card-body{padding:14px 16px 18px;text-align:center;flex:1;display:flex;flex-direction:column;align-items:center}
 .pf-card-name{font-family:var(--font-display);font-size:.93rem;font-weight:400;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-.pf-card-titre{font-size:.72rem;font-weight:600;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-.pf-card-loc{font-size:.67rem;color:var(--text-3);display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:12px}
+.pf-card-titre{font-size:.8125rem;font-weight:600;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.pf-card-loc{font-size:.8125rem;color:var(--text-3);display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:12px}
 .pf-card-loc svg{width:10px;height:10px;flex-shrink:0}
 
 .pf-card-skills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;min-height:22px;width:100%}
-.sk-pill{font-size:.6rem;font-weight:600;padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.sk-more{font-size:.6rem;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card)}
+.sk-pill{font-size:.8125rem;font-weight:600;padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.sk-more{font-size:.8125rem;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--bg);color:var(--text-3);border:1px solid var(--border-card)}
 
 .pf-card-stats{display:flex;justify-content:center;width:100%;border-top:1px solid var(--border-card);border-bottom:1px solid var(--border-card);margin-bottom:14px}
 .pf-stat{flex:1;padding:9px 4px;text-align:center;border-right:1px solid var(--border-card)}
 .pf-stat:last-child{border-right:none}
 .pf-stat-val{font-family:var(--font-display);font-size:.9rem;font-weight:400;color:var(--text);line-height:1}
-.pf-stat-lbl{font-size:.55rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px}
+.pf-stat-lbl{font-size:.8125rem;color:var(--text-3);font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px}
 
 .pf-card-actions{display:flex;align-items:center;width:100%;margin-top:auto}
-.btn-visit{flex:1;padding:10px 14px;border-radius:8px;color:#fff;font-weight:600;font-size:.78rem;text-align:center;transition:var(--transition);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;white-space:nowrap}
+.btn-visit{flex:1;padding:10px 14px;border-radius:8px;color:#fff;font-weight:600;font-size:.8125rem;text-align:center;transition:var(--transition);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;white-space:nowrap}
 .btn-visit:hover{filter:brightness(1.1);transform:none}
 .btn-visit svg{width:12px;height:12px;flex-shrink:0}
 
@@ -255,21 +255,21 @@ img{max-width:100%}
   .pf-card-avatar{font-size:2.8rem}
   .pf-card-overlay-info{padding:10px 10px 9px}
   .pf-card-overlay-info .pf-card-name{font-size:.86rem}
-  .pf-card-overlay-info .pf-card-titre{font-size:.66rem}
+  .pf-card-overlay-info .pf-card-titre{font-size:.8125rem}
   .pf-card-body{padding:10px 10px 14px}
-  .pf-card-loc{font-size:.6rem;margin-bottom:8px}
+  .pf-card-loc{font-size:.8125rem;margin-bottom:8px}
   .pf-card-skills{gap:3px;margin-bottom:10px}
-  .sk-pill,.sk-more{font-size:.55rem;padding:2px 7px}
+  .sk-pill,.sk-more{font-size:.8125rem;padding:2px 7px}
   .pf-stat{padding:7px 2px}
   .pf-stat-val{font-size:.82rem}
-  .pf-stat-lbl{font-size:.5rem}
-  .btn-visit{font-size:.7rem;padding:8px 10px}
+  .pf-stat-lbl{font-size:.8125rem}
+  .btn-visit{font-size:.8125rem;padding:8px 10px}
   .btn-visit svg{width:10px;height:10px}
   .pf-card-like-btn{width:30px;height:30px;top:7px;right:7px}
   .pf-card-like-btn svg{width:13px;height:13px}
   .social-hero{padding:16px 14px}
   .hero-text h1{font-size:1rem}
-  .hero-text p{font-size:.72rem}
+  .hero-text p{font-size:.8125rem}
 }
 @media(max-width:380px){
   .social-grid{gap:8px}
@@ -299,14 +299,14 @@ img{max-width:100%}
 .sc-info p{margin:0}
 .sc-who{display:flex;align-items:center;gap:8px;min-width:0}
 .sc-who b{font-size:1rem;font-weight:600;line-height:1.3;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc-vous{flex:0 0 auto;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--border-card,#e5e7eb);color:var(--text)}
+.sc-vous{flex:0 0 auto;font-size:.8125rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--border-card,#e5e7eb);color:var(--text)}
 .sc-role{font-size:.86rem;line-height:1.4;color:var(--text-2,#4b5563);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.sc-loc{display:flex;align-items:center;gap:5px;min-width:0;font-size:.8rem;color:var(--text-2,#6b7280)}
+.sc-loc{display:flex;align-items:center;gap:5px;min-width:0;font-size:.8125rem;color:var(--text-2,#6b7280)}
 .sc-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc-loc svg{flex:0 0 auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
 .sc-skills{display:flex;gap:6px;min-width:0;margin-top:6px}
 .sc-skills:empty{display:none}
-.sc-skills span{min-width:0;font-size:.75rem;line-height:1.3;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--sc-accent,#173dff) 9%,transparent);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-skills span{min-width:0;font-size:.8125rem;line-height:1.3;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--sc-accent,#173dff) 9%,transparent);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sc-stats{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--border-card,#e5e7eb);font-size:.84rem;font-weight:500;color:var(--text-2,#4b5563)}
 .sc-like,.sc-views{display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;min-height:40px;padding:0 10px}
 .sc-like{border:0;border-radius:10px;background:none;cursor:pointer;transition:background-color .15s,color .15s}
@@ -379,11 +379,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <?php endif; ?>
       </a>
       <?php else: ?>
-      <a href="<?= BASE_PATH ?>/login" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.2);color:var(--accent-texte, var(--primary));font-size:.78rem;font-weight:600;text-decoration:none;transition:all .25s">
+      <a href="<?= BASE_PATH ?>/login" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:rgba(23,61,255,.1);border:1.5px solid rgba(23,61,255,.2);color:var(--accent-texte, var(--primary));font-size:.8125rem;font-weight:600;text-decoration:none;transition:all .25s">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         Connexion
       </a>
-      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:var(--grad);color:#fff;font-size:.78rem;font-weight:600;text-decoration:none;box-shadow:0 4px 12px rgba(23,61,255,.3);transition:all .25s">
+      <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;background:var(--grad);color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 12px rgba(23,61,255,.3);transition:all .25s">
         Inscription
       </a>
       <?php endif; ?>
@@ -517,7 +517,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
         <a id="pfPreviewNewTab" href="#" target="_blank" rel="noopener"
-           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#173dff;color:#fff;font-size:.78rem;font-weight:600;text-decoration:none;box-shadow:0 3px 10px rgba(23,61,255,.3);transition:all .25s;">
+           style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 3px 10px rgba(23,61,255,.3);transition:all .25s;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ouvrir dans un onglet
         </a>
@@ -530,7 +530,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <!-- URL bar -->
     <div style="display:none;align-items:center;gap:8px;padding:7px 16px;background:#F4F3FF;border-bottom:1px solid rgba(0,0,0,.06);flex-shrink:0;">
       <div style="display:flex;gap:5px;flex-shrink:0;"><span style="width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,.25);display:inline-block;"></span><span style="width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,.25);display:inline-block;"></span><span style="width:10px;height:10px;border-radius:50%;background:rgba(100,116,139,.25);display:inline-block;"></span></div>
-      <div style="flex:1;background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:50px;padding:5px 14px;font-size:.72rem;color:#4a5568;display:flex;align-items:center;gap:6px;overflow:hidden;">
+      <div style="flex:1;background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:50px;padding:5px 14px;font-size:.8125rem;color:#4a5568;display:flex;align-items:center;gap:6px;overflow:hidden;">
         <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" style="width:11px;height:11px;flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
         <span id="pfPreviewUrl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
       </div>

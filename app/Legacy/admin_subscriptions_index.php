@@ -80,7 +80,7 @@ if (!empty($abonnements)) {
             display: flex; align-items: center; justify-content: space-between;
         }
         .modal-title {
-            font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text);
+            font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--text);
             display: flex; align-items: center; gap: 9px;
         }
         .modal-title svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -100,7 +100,7 @@ if (!empty($abonnements)) {
             margin: 6px 0 18px;
         }
         .form-section-title {
-            font-size: 10.5px; font-weight: 600; letter-spacing:0;
+            font-size: .8125rem; font-weight: 600; letter-spacing:0;
             text-transform:none; color: var(--text-3);
             margin-bottom: 14px; display: flex; align-items: center; gap: 7px;
         }
@@ -110,27 +110,27 @@ if (!empty($abonnements)) {
         .form-group { margin-bottom: 18px; }
         .form-group.full { grid-column: 1 / -1; }
         .form-label {
-            display: block; font-size: 12px; font-weight: 600;
+            display: block; font-size: .8125rem; font-weight: 600;
             color: var(--text-2); text-transform:none; letter-spacing:0; margin-bottom: 7px;
         }
         .form-label span { color: var(--danger); margin-left: 2px; }
         .form-control {
             width: 100%; padding: 10px 14px;
             border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-            font-family: var(--font-body); font-size: 14px; color: var(--text);
+            font-family: var(--font-body); font-size: .875rem; color: var(--text);
             background: var(--bg); transition: all .18s; outline: none;
         }
         .form-control:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(23,61,255,.12); }
         .form-control.warning-focus:focus { border-color: var(--warning); box-shadow: 0 0 0 3px rgba(248,150,30,.12); }
         textarea.form-control { resize: vertical; min-height: 80px; }
-        .form-hint { font-size: 11px; color: var(--text-3); margin-top: 5px; }
+        .form-hint { font-size: .8125rem; color: var(--text-3); margin-top: 5px; }
 
         /* Alerte devise unique dans le modal */
         .devise-lock-info {
             display: flex; align-items: flex-start; gap: 9px;
             background: var(--warning-soft); border: 1px solid rgba(248,150,30,.3);
             border-radius: var(--radius-sm); padding: 10px 13px;
-            margin-bottom: 18px; font-size: 12px; color: var(--text-2); line-height: 1.5;
+            margin-bottom: 18px; font-size: .8125rem; color: var(--text-2); line-height: 1.5;
         }
         .devise-lock-info svg { width: 15px; height: 15px; stroke: var(--warning); fill: none; stroke-width: 2; flex-shrink: 0; margin-top: 1px; }
         .devise-lock-info strong { color: var(--warning); }
@@ -142,13 +142,13 @@ if (!empty($abonnements)) {
         .btn-cancel {
             padding: 10px 20px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
             background: var(--bg); color: var(--text-2); font-family: var(--font-body);
-            font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
+            font-size: .8125rem; font-weight: 600; cursor: pointer; transition: all .18s;
         }
         .btn-cancel:hover { border-color: var(--accent); color:var(--accent-texte, var(--accent)); }
         .btn-save {
             padding: 10px 24px; border-radius: var(--radius-sm); border: none;
             background: #1230d6; color: #fff;
-            font-family: var(--font-body); font-size: 13px; font-weight: 600;
+            font-family: var(--font-body); font-size: .8125rem; font-weight: 600;
             cursor: pointer; transition: all .2s; box-shadow:0 1px 2px rgba(16,24,40,.08);
             display: flex; align-items: center; gap: 7px;
         }
@@ -169,8 +169,8 @@ if (!empty($abonnements)) {
             background: var(--danger-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
         }
         .confirm-icon svg { width: 24px; height: 24px; stroke: var(--danger); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .confirm-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
-        .confirm-text { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+        .confirm-title { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+        .confirm-text { font-size: .8125rem; color: var(--text-2); line-height: 1.6; }
         .confirm-footer {
             padding: 0 24px 22px;
             display: flex; gap: 10px;
@@ -178,13 +178,13 @@ if (!empty($abonnements)) {
         .btn-confirm-delete {
             flex: 1; padding: 11px; border-radius: var(--radius-sm); border: none;
             background: var(--danger); color: #fff; font-family: var(--font-body);
-            font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
+            font-size: .8125rem; font-weight: 600; cursor: pointer; transition: all .18s;
         }
         .btn-confirm-delete:hover { background: #c81029; }
         .btn-confirm-cancel {
             flex: 1; padding: 11px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
             background: var(--bg); color: var(--text-2); font-family: var(--font-body);
-            font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
+            font-size: .8125rem; font-weight: 600; cursor: pointer; transition: all .18s;
         }
         .btn-confirm-cancel:hover { border-color: var(--text-2); color: var(--text); }
 
@@ -194,7 +194,7 @@ if (!empty($abonnements)) {
             display: flex; align-items: center; gap: 12px;
             padding: 14px 18px; border-radius: var(--radius-sm);
             background: var(--surface); border: 1px solid var(--border);
-            box-shadow: var(--shadow-md); font-size: 13.5px; font-weight: 600;
+            box-shadow: var(--shadow-md); font-size: .8438rem; font-weight: 600;
             transform: translateY(80px); opacity: 0; transition: all .3s ease;
             max-width: 340px;
         }
@@ -288,13 +288,13 @@ html body table.am th.am-lbl{width:230px;font-weight:500!important;color:var(--t
 html body table.am td{font-weight:600;color:var(--text)}
 html body table.am tbody tr:last-child>*{border-bottom:0}
 html body table.am tbody tr:not(.am-groupe):hover>*{background:rgba(23,61,255,.04)!important}
-html body table.am .am-groupe th{background:var(--bg)!important;font-size:12px!important;color:var(--text-3)!important;padding:8px 18px!important;border-left:0}
+html body table.am .am-groupe th{background:var(--bg)!important;font-size:.8125rem!important;color:var(--text-3)!important;padding:8px 18px!important;border-left:0}
 .am-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .am-nom{font-size:.95rem;font-weight:600;color:var(--text-2);overflow-wrap:anywhere}
 .am-prix{font-size:1.9rem;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin-top:2px}
 .am-prix small{font-size:.85rem;font-weight:600;color:var(--text-3)}
-.am-desc{font-size:.8rem;font-weight:400;color:var(--text-3);line-height:1.45;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.am-part{font-size:.8rem;font-weight:400;color:var(--text-2);margin-top:14px}.am-part b{font-size:.95rem;color:var(--text)}
+.am-desc{font-size:.8125rem;font-weight:400;color:var(--text-3);line-height:1.45;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.am-part{font-size:.8125rem;font-weight:400;color:var(--text-2);margin-top:14px}.am-part b{font-size:.95rem;color:var(--text)}
 .am-jauge{height:6px;border-radius:6px;background:rgba(23,61,255,.12);overflow:hidden;margin-top:6px}.am-jauge i{display:block;height:100%;background:#173dff}
 .am-actions{display:flex;gap:8px;margin-top:14px}
 html body .am-actions .action-btn{width:auto;height:36px;min-width:36px;padding:0 14px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600}
@@ -315,7 +315,7 @@ html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:cu
 .am-tarifs header p,.am-note{font-size:.82rem;color:var(--text-3);margin-top:4px}
 .am-tarif{display:grid;grid-template-columns:minmax(160px,1fr) 180px auto minmax(220px,auto);align-items:center;gap:12px 16px;padding:14px 20px;border-bottom:1px solid var(--border-card)}
 .am-tarif-nom{font-weight:600;font-size:.9rem;color:var(--text)}
-.am-saisie{position:relative}.am-saisie span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:.75rem;font-weight:600;color:var(--text-3);pointer-events:none}
+.am-saisie{position:relative}.am-saisie span{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:.8125rem;font-weight:600;color:var(--text-3);pointer-events:none}
 .am-saisie input{width:100%;height:40px;padding:0 48px 0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-weight:600}
 .am-saisie input:focus{outline:2px solid #173dff;outline-offset:1px}
 .am-appliquer{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:8px;border:1px solid #173dff;color:var(--accent-texte, #173dff);font-size:.84rem;font-weight:600}
@@ -344,8 +344,8 @@ html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:cu
 .am-fx:first-child{border-left:0;font-size:.82rem;font-weight:600;color:var(--text-2)}
 .am-fx-t{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--text)}
 .am-fx-t b,.am-fx-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.am-fx-t b{font-size:.86rem;font-weight:600}.am-fx-t span{font-size:.78rem;color:var(--text-3)}
-.am-fx-m{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.am-fx-t b{font-size:.86rem;font-weight:600}.am-fx-t span{font-size:.8125rem;color:var(--text-3)}
+.am-fx-m{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--border-card);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer}
 .am-fx-m:hover{border-color:#173dff;color:var(--accent-texte, #173dff)}
 @media(max-width:760px){
   .am-fixe{gap:8px;padding:8px}
@@ -367,14 +367,14 @@ html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:cu
 html body #formModal .modal{display:flex;flex-direction:column;overflow:hidden!important}
 html body #formModal .modal *{font-family:var(--ph-font,Inter,system-ui,sans-serif)!important;font-style:normal!important;letter-spacing:normal}
 html body #formModal .modal-header{flex:0 0 auto;min-height:54px;gap:12px;padding:10px 14px 10px 20px;background:#1f2430;border-bottom:0}
-html body #formModal .modal-title{color:#fff;font-size:16px!important;margin:0;min-width:0}
+html body #formModal .modal-title{color:#fff;font-size:1rem!important;margin:0;min-width:0}
 html body #formModal .modal-title svg{flex:0 0 auto;stroke:#fff!important}
 html body #formModal .modal-close{flex:0 0 auto;background:none;color:#fff;border-color:rgba(255,255,255,.3)}
 html body #formModal .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html body #formModal .modal-footer{flex:0 0 auto;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
-html body #formModal :is(.form-label,.pd-check b){font-size:13px;font-weight:600}
-html body #formModal :is(.form-hint,.pd-check small,.devise-lock-info){font-size:12px;font-weight:400}
-html body #formModal .form-control{font-size:14px;font-weight:500}
+html body #formModal :is(.form-label,.pd-check b){font-size:.8125rem;font-weight:600}
+html body #formModal :is(.form-hint,.pd-check small,.devise-lock-info){font-size:.8125rem;font-weight:400}
+html body #formModal .form-control{font-size:.875rem;font-weight:500}
 /* interrupteurs « pilule », comme « Premier CV gratuit » */
 html body #formModal .pd-check{gap:12px}
 html body #formModal .pd-check input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 40px;width:40px!important;height:22px!important;min-width:40px;min-height:0!important;margin:1px 0 0;padding:0;border:0;border-radius:22px;background:#c3c8d4;position:relative;cursor:pointer;transition:background .15s}
@@ -387,10 +387,10 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
   html body #formModal .modal{width:100%;max-width:100%!important;height:100vh;height:100dvh;max-height:none!important;margin:0!important;border-radius:0!important}
   html body #formModal .modal-header{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 16px}
   html body #formModal .modal-close{width:auto;display:inline-flex;gap:6px;padding:0 10px}
-  html body #formModal .am-x-txt{display:inline;font-size:13px;font-weight:600}
+  html body #formModal .am-x-txt{display:inline;font-size:.8125rem;font-weight:600}
   html body #formModal .modal-body{padding:18px 16px}
   html body #formModal :is(.form-row,.pd-grid){grid-template-columns:minmax(0,1fr);gap:0}
-  html body #formModal .form-control{font-size:16px;min-height:44px}
+  html body #formModal .form-control{font-size:1rem;min-height:44px}
   html body #formModal .modal-footer{padding-left:16px;padding-right:16px}
 }
 </style>
@@ -624,7 +624,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             <div class="form-group" id="tentativesGroup">
                 <label class="form-label" for="planTentatives">
                     Nb. modifications CV/Portfolio
-                    <span style="font-size:10px;color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;">(tous les plans — 0 = illimité)</span>
+                    <span style="font-size:.8125rem;color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;">(tous les plans — 0 = illimité)</span>
                 </label>
                 <input type="number" class="form-control" id="planTentatives" placeholder="0 = illimité" min="0" value="0">
                 <div class="form-hint">Nombre de modifications de CV et de portfolio autorisées par élément, quel que soit le plan (gratuit ou payant). Mettre 0 pour des modifications illimitées.</div>
@@ -658,9 +658,9 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             </div></fieldset>
             <style>
             .pd-check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
-                        .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:13px;font-weight:600}.pd-check small{font-size:11.5px;color:var(--text-3);line-height:1.4}
+                        .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:.8125rem;font-weight:600}.pd-check small{font-size:.8125rem;color:var(--text-3);line-height:1.4}
             .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
-            .pd-bloc{border:0;border-top:1px solid var(--border);margin:8px 0 0;padding:14px 0 0;min-width:0}.pd-bloc legend{float:left;width:100%;margin-bottom:12px;padding:0;font-size:14px;font-weight:600;color:var(--text)}.pd-bloc legend+.pd-grid{clear:both}
+            .pd-bloc{border:0;border-top:1px solid var(--border);margin:8px 0 0;padding:14px 0 0;min-width:0}.pd-bloc legend{float:left;width:100%;margin-bottom:12px;padding:0;font-size:.875rem;font-weight:600;color:var(--text)}.pd-bloc legend+.pd-grid{clear:both}
             @media(max-width:640px){.pd-grid{grid-template-columns:minmax(0,1fr)}}
             </style>
 

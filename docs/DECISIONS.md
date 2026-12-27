@@ -120,6 +120,7 @@
 | D-103 | Argent : valeur réelle en francs CFA, devise choisie par l'administrateur, erreurs expliquées | Paiements | Active |
 | D-104 | En-tête à trois boutons et page « Modèles » par gammes | Pages publiques | Active |
 | D-105 | Pages publiques : un en-tête, un pied de page, vrais modèles en texte, animations dans les deux sens | Pages publiques | Active |
+| D-106 | Taille des textes selon l'écran, pied de page à ouvrir sur téléphone | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -905,3 +906,14 @@
   - Connexion et Inscription montrent de vrais modèles (`auth/_eventail.php`), pas des photos.
   - Première inscription par Google ou Facebook : le nom vient du compte, il n'est demandé que s'il manque.
 - **À respecter** : pas de capture d'écran floue d'un modèle ; tout nouveau portfolio reçoit deux images dans `public/img/galerie/` (`portfolio-x.webp` en 1440 px, `portfolio-x-tel.webp`).
+
+### D-106 — Taille des textes selon l'écran
+
+- **Date** : 27/12/2026. **Statut** : active. **Source** : demande du propriétaire (« la taille des écritures selon le format d'écran », sur tout le site).
+- **Contexte** : beaucoup de textes à 11 ou 12 points, de la même taille sur un téléphone et sur un écran de 2560 points ; pied de page de 1203 points de haut sur téléphone.
+- **Décision** :
+  - Une seule taille de base (`ph-typography.css`) : 16 points jusqu'au portable, 17,6 à 1920, 19,7 à 2560. Toutes les tailles de l'interface sont en `rem` et la suivent.
+  - Texte à lire : 13 points au minimum. 12 points seulement pour les étiquettes très courtes (barre du bas, heure). Champs de saisie : 16 points sur téléphone.
+  - Documents (modèles de CV, lettres, portfolios, aperçus, PDF, e-mails) : taille fixe, ils ne suivent pas l'écran.
+  - Pied de page sur téléphone : rubriques repliées, à ouvrir au doigt ; ouvertes sans script et sur écran large.
+- **À respecter** : écrire les nouvelles tailles en `rem` (`tests/cv-studio/police.php` refuse tout ce qui passe sous 12 points).

@@ -8,20 +8,20 @@ $svxRefus = $svxOuvert !== '' && $error !== '';   // refusé : on garde ce qui v
 .svx summary::-webkit-details-marker{display:none}
 .svx summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-sm)}
 .svx-t{flex:1 1 240px;min-width:0}
-.svx-t strong{display:block;font-size:14px;color:var(--text)}
-.svx-t span{display:block;font-size:12.5px;color:var(--text-2);overflow-wrap:anywhere}
+.svx-t strong{display:block;font-size:.875rem;color:var(--text)}
+.svx-t span{display:block;font-size:.8125rem;color:var(--text-2);overflow-wrap:anywhere}
 .svx-v{width:16px;height:16px;position:absolute;right:16px;top:50%;margin-top:-8px;stroke:var(--text-2);fill:none;stroke-width:2;transition:transform .18s}
 .svx[open] .svx-v{transform:rotate(180deg)}
-.svx-e{font-size:12.5px;font-weight:600;color:var(--text-2)}
+.svx-e{font-size:.8125rem;font-weight:600;color:var(--text-2)}
 .svx-e.bon{color:var(--success)}.svx-e.voir{color:var(--warning)}
 .svx-c{padding:4px 16px 16px;border-top:1px solid var(--border)}
 .svx-g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:14px}
-.svx .form-group input[type=url],.svx .form-group input[type=date],.svx .form-group textarea{width:100%;box-sizing:border-box;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--text);background:var(--surface);outline:none}
+.svx .form-group input[type=url],.svx .form-group input[type=date],.svx .form-group textarea{width:100%;box-sizing:border-box;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;color:var(--text);background:var(--surface);outline:none}
 .svx .form-group textarea{resize:vertical;min-height:76px}
 .svx .form-group textarea:focus{border-color:var(--accent)}
 .svx-a{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
-.svx-a a{font-size:13px;font-weight:600;color:var(--accent-texte, var(--accent))}
-@media(max-width:600px){.svx-g{grid-template-columns:1fr}.svx .form-group input,.svx .form-group textarea{font-size:16px!important}}
+.svx-a a{font-size:.8125rem;font-weight:600;color:var(--accent-texte, var(--accent))}
+@media(max-width:600px){.svx-g{grid-template-columns:1fr}.svx .form-group input,.svx .form-group textarea{font-size:1rem!important}}
 @media(prefers-reduced-motion:reduce){.svx-v{transition:none}}
 </style>
 <p class="toggle-row-desc" style="margin:0 0 16px;max-width:70ch">Tout ce qui fait marcher le site ailleurs que chez vous. Notez ici quel compte ouvre chaque service. N’écrivez jamais de mot de passe ni de clé : ils restent sur le serveur.</p>
