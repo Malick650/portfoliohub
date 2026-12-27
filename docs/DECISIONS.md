@@ -634,6 +634,7 @@
 
 - **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
 - Précise D-061 : après le choix du compte, la page « Confirmer » permet de vérifier ou de changer l'adresse avant la création.
+- Photo (27/12/2026) : reprise à la création, et au rattachement d'un compte existant qui n'en a pas. Jamais à la place d'une photo choisie, jamais remise après un retrait.
 
 ### D-071 — Retour du paiement dans l'application installée
 

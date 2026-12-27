@@ -97,6 +97,7 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $awa = User::where('email', 'awa@exemple.com')->first();
         ok($awa && $awa->google_id === '1100' && $awa->auth_method === 'google' && $awa->fullname === 'Awa Koné' && $awa->email_verified_at !== null && (int) $awa->role === User::ROLE_USER,
             'compte créé après confirmation : identifiant Google, nom nettoyé, e-mail vérifié, rôle utilisateur');
+        eq($awa->avatar_url, 'https://lh3.googleusercontent.com/a/x', 'compte créé avec Google : photo Google reprise');
         ok(str_ends_with($r->getTargetUrl(), '/utilisateur/paiement/2') && Auth::id() === $awa->id && ! $session->has('oauth_attente'), 'offre payante choisie → paiement, personne connectée');
         Auth::logout();
 
@@ -130,6 +131,16 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
         $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer']));
         ok(User::where('email', 'moussa@exemple.com')->value('google_id') === '2200' && User::count() === 2, 'Relier → compte existant relié, aucun doublon');
+        eq(User::where('email', 'moussa@exemple.com')->value('avatar_url'), 'https://lh3.googleusercontent.com/a/x', 'Relier → un compte sans photo reçoit la photo Google');
+        Auth::logout();
+        DB::table('users')->where('email', 'moussa@exemple.com')->update(['avatar_url' => null]);
+        $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
+        eq(User::where('email', 'moussa@exemple.com')->value('avatar_url'), null, 'photo retirée ensuite par la personne → jamais remise à la connexion');
+        Auth::logout();
+        DB::table('users')->where('email', 'moussa@exemple.com')->update(['google_id' => null, 'avatar_url' => '/uploads/avatars/moi.jpg']);
+        $google(['sub' => '2200', 'email' => 'moussa@exemple.com']);
+        $ctl->valider($req('/auth/confirmer', [], 'POST', ['action' => 'confirmer']));
+        eq(User::where('email', 'moussa@exemple.com')->value('avatar_url'), '/uploads/avatars/moi.jpg', 'Relier → une photo choisie par la personne n\'est jamais remplacée');
         Auth::logout();
         $session->put('oauth_attente', ['provider' => 'google', 'id' => '9', 'email' => 'x@exemple.com', 'nom' => 'X', 'photo' => '', 'lier' => null, 'plan' => 0, 'expire' => time() - 1]);
         ok(str_contains($ctl->confirmer($req('/auth/confirmer'))->getTargetUrl(), '/login'), 'confirmation expirée → retour à la connexion');
