@@ -596,7 +596,7 @@ function applyRevMode(mode, save) {
 }
 function setRevMode(mode) { applyRevMode(mode, true); }
 (function initRevMode(){
-    let saved = 'live';
+    let saved = phModeGarde();   // dernier choix fait sur cet appareil
     applyRevMode(saved, false);
 })();
 

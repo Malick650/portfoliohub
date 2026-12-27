@@ -23,10 +23,11 @@ $tmV = static fn (string $f) => $tmB . "/img/galerie/$f.webp?v=" . (int) @filemt
     @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.tm-c{animation:tmOuvre both linear;animation-timeline:view();animation-range:entry 0% entry 90%}}}
     @keyframes tmOuvre{from{transform:translate(calc(var(--d)*-70%),30%) rotate(0)}}
     @media(max-width:600px){.tm-ev{--l:38vw}.tm-c:is(:first-child,:last-child){display:none}html body .tm .btn{width:100%}}
-    @media(prefers-reduced-motion:reduce){.tm-c{transition:none}}
+    .tm-tous svg{margin-left:10px;transition:transform .2s}.tm-tous:hover svg{transform:translateX(5px)}
+    @media(prefers-reduced-motion:reduce){.tm-c,.tm-tous svg{transition:none}}
     </style>
     <h2 id="tmTitre"><?= (int) $tmN ?> modèles prêts à remplir</h2>
     <p>CV, lettres de motivation et portfolios : regardez-les tous, puis commencez avec celui qui vous plaît.</p>
     <div class="tm-ev"><?php foreach ([['lettre-moderne', 'lettre', 'Modèles de lettre'], ['cv-orange', 'cv', 'Modèles de CV'], ['portfolio-nova-tel', 'portfolio', 'Modèles de portfolio'], ['cv-classique', 'cv', 'Modèles de CV'], ['portfolio-mack-tel', 'portfolio', 'Modèles de portfolio'], ['cv-teal', 'cv', 'Modèles de CV'], ['lettre-bandeau', 'lettre', 'Modèles de lettre']] as $tmI => [$tmF, $tmA, $tmT]): ?><a class="tm-c" href="<?= $tmB ?>/modeles#<?= $tmA ?>" style="--i:<?= $tmI ?>;--z:<?= 4 - abs($tmI - 3) ?>" aria-label="<?= $tmT ?>" tabindex="-1"><img src="<?= $tmV($tmF) ?>" alt="" loading="lazy" decoding="async"></a><?php endforeach; ?></div>
-    <a class="btn" href="<?= $tmB ?>/modeles">Voir tous les modèles</a>
+    <a class="btn tm-tous" href="<?= $tmB ?>/modeles">Voir tous les modèles<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
 </section>
