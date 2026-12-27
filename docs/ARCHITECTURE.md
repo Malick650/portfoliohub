@@ -424,6 +424,7 @@ Calculs dans `App\Services\Commande` : `Chiffres` et `Ventes` (argent réel ou e
 Temps d'affichage et erreurs du navigateur : `POST /api/mesure`, envoyé par `ph_live.js`.
 Retraits : `ReseauxRetrait` (réseaux et numéros), `NumerosRetrait` (table `retrait_numeros`, lignes scellées), `public/js/ph-retrait.js`.
 Soldes des passerelles (D-101) : `SoldesPasserelles` (lecture seule), `admin__soldes.php`, `admin_api_admin_soldes_{lire,cle}.php`, `public/js/ph-soldes.js`, `public/css/ph-soldes.css`, logos `public/img/passerelles/`.
+Devises (D-103) : `Support/Paiement/{Devises,TauxChange,ErreursPasserelle}`, `Admin/DeviseController` (POST `/api/admin/devise`), `admin__choix_devise.php`, `public/js/ph-devise.js`, `public/css/ph-devise.css`, tâche `taux-change` (7 h et 17 h).
 
 ### 13 quinquies. Plan conseillé avant un paiement à l'unité (D-098)
 

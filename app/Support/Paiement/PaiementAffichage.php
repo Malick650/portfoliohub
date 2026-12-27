@@ -37,6 +37,14 @@ final class PaiementAffichage
         $tx['devise_affichee'] = (string) ($paye !== null ? (($tx['devise_payee'] ?? '') ?: $deviseBase) : $deviseBase);
         $tx['frais'] = isset($tx['frais']) && $tx['frais'] !== null && $tx['frais'] !== '' ? (float) $tx['frais'] : null;
         $tx['montant_recu'] = isset($tx['montant_recu']) && $tx['montant_recu'] !== null && $tx['montant_recu'] !== '' ? (float) $tx['montant_recu'] : null;
+        // D-103 : valeur réelle en francs CFA, seule additionnée dans les totaux (null : pas convertible).
+        $v = Devises::valeurs($tx);
+        $tx['fcfa_paye'] = $v['paye'];
+        $tx['fcfa_recu'] = $v['recu'];
+        $reel = Devises::montant($tx['montant_affiche'], $tx['devise_affichee']);
+        $tx['montant_lisible'] = $v['paye'] === null ? $reel : Devises::total($v['paye']);
+        // Somme réellement payée, montrée à côté quand le client a payé dans une autre monnaie que celle affichée.
+        $tx['montant_reel'] = $reel === $tx['montant_lisible'] ? '' : $reel;
         $tx['moyen_affiche'] = self::moyen($tx);
         $tx['moyen_type_libelle'] = match ($tx['moyen_type'] ?? null) {
             'mobile_money' => 'Mobile Money', 'carte' => 'Carte bancaire', 'virement' => 'Virement', 'crypto' => 'Crypto-monnaie', 'test' => 'Paiement de test', 'autre' => 'Autre moyen', default => '',
@@ -133,7 +141,7 @@ final class PaiementAffichage
      */
     public static function volet(array $tx, bool $admin = false): array
     {
-        $n = static fn ($v, string $dev) => $v === null || $v === '' ? '' : number_format((float) $v, 0, ',', ' ') . ' ' . $dev;
+        $n = static fn ($v, string $dev) => $v === null || $v === '' ? '' : Devises::montant($v, $dev);
         $devP = (string) ($tx['devise_affichee'] ?? 'XOF');
         $devR = (string) (($tx['devise_recue'] ?? '') ?: ($tx['devise'] ?? 'XOF'));
         $verifie = (bool) ($tx['verifie'] ?? false);
@@ -145,7 +153,7 @@ final class PaiementAffichage
         };
         $objet = trim((string) ($tx['item_nom'] ?? $tx['abonnement_nom'] ?? ''));
         if (! $admin) {
-            return self::voletClient($tx, $ton, $objet, $n($tx['montant_affiche'] ?? null, $devP));
+            return self::voletClient($tx, $ton, $objet, (string) ($tx['montant_lisible'] ?? $n($tx['montant_affiche'] ?? null, $devP)));
         }
         $carte = ($tx['moyen_type'] ?? '') === 'carte';
         $numero = (string) ($tx['payeur_affiche'] ?? $tx['payeur_numero'] ?? '');
@@ -158,6 +166,7 @@ final class PaiementAffichage
             ['Frais Moneroo', $n($tx['frais'] ?? null, $devP), false],
             ['Montant de l’achat', $n($tx['montant_recu'] ?? null, $devR) ?: $n($tx['prix'] ?? null, (string) ($tx['devise'] ?? 'XOF')), false],
             ['Prix enregistré sur le site', $n($tx['prix'] ?? null, (string) ($tx['devise'] ?? 'XOF')), false],
+            ['Valeur affichée', ($tx['montant_reel'] ?? '') !== '' ? (string) $tx['montant_lisible'] : '', false],
             ['Taux de change', ! empty($tx['taux_change']) && (float) $tx['taux_change'] != 1.0 ? rtrim(rtrim(number_format((float) $tx['taux_change'], 6, ',', ' '), '0'), ',') : '', false],
         ];
         if (! $verifie) {
@@ -174,6 +183,7 @@ final class PaiementAffichage
             ['Statut sur le site', (string) ($tx['etape_libelle'] ?? ''), false],
             ['Statut chez Moneroo', self::statutMoneroo((string) ($tx['moneroo_statut'] ?? '')), false],
             ['Motif', (string) ($tx['motif_echec'] ?? ''), false],
+            ['Explication', $ton === 'ko' ? ErreursPasserelle::phrase((string) ($tx['motif_echec'] ?? ''), 'paiement') : '', false],
             ['Environnement', match ((string) ($tx['moneroo_env'] ?? $tx['mode_paiement'] ?? '')) { 'live' => 'Live (réel)', 'sandbox' => 'Sandbox (test)', default => '' }, false],
         ];
         $dates = [
@@ -209,8 +219,8 @@ final class PaiementAffichage
 
         return [
             'titre' => trim((string) ($tx['type_label'] ?? 'Transaction')) . ($objet !== '' ? ' · ' . $objet : ''),
-            'montant' => $n($tx['montant_affiche'] ?? null, $devP),
-            'sous_montant' => $verifie && ($tx['frais'] ?? null) !== null ? 'dont ' . $n($tx['frais'], $devP) . ' de frais' : ($verifie ? '' : 'prix enregistré, non vérifié'),
+            'montant' => (string) ($tx['montant_lisible'] ?? $n($tx['montant_affiche'] ?? null, $devP)),
+            'sous_montant' => ($tx['montant_reel'] ?? '') !== '' ? ($ton === 'ok' ? 'payé ' : 'soit ') . $tx['montant_reel'] : ($verifie && ($tx['frais'] ?? null) !== null ? 'dont ' . $n($tx['frais'], $devP) . ' de frais' : ($verifie ? '' : 'prix enregistré, non vérifié')),
             'statut' => (string) ($tx['etape_libelle'] ?? ''),
             'ton' => $ton,
             'copier' => (string) (($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? '') ?: ($tx['reference'] ?? '')),
@@ -233,6 +243,7 @@ final class PaiementAffichage
         $lignes = array_values(array_filter([
             [$ton === 'ok' ? 'Date du paiement' : 'Date', $date !== '' ? date('d/m/Y à H:i', strtotime($date)) : '', false],
             [$ton === 'ok' ? 'Montant payé' : 'Montant', $montant, false],
+            ['Payé en réalité', $ton === 'ok' ? (string) ($tx['montant_reel'] ?? '') : '', false],
             ['Moyen de paiement', $moyen, false],
             ['Référence', $ref, true],
         ], fn ($l) => trim((string) $l[1]) !== ''));

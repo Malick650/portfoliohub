@@ -346,9 +346,9 @@ html,body{overflow-x:hidden;}
         <span>Limite de modifications atteinte sur votre plan — payez pour continuer à modifier ce CV, ou passez à un plan supérieur.</span>
     </div>
     <div class="cv-modiflimit-actions">
-        <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= htmlspecialchars($cv['slug'] ?? '') ?>" class="cv-modiflimit-btn pay" title="Payer <?= number_format($resetPrix,0,',',' ') ?> <?= htmlspecialchars($resetDevise) ?> pour réinitialiser votre quota de modifications">
+        <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= htmlspecialchars($cv['slug'] ?? '') ?>" class="cv-modiflimit-btn pay" title="Payer <?= number_format($resetPrix,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($resetDevise)) ?> pour réinitialiser votre quota de modifications">
             <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-            Payer <?= number_format($resetPrix,0,',',' ') ?> <?= htmlspecialchars($resetDevise) ?> pour continuer à modifier
+            Payer <?= number_format($resetPrix,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($resetDevise)) ?> pour continuer à modifier
         </a>
         <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="cv-modiflimit-btn upgrade" title="Passer à un plan supérieur">
             <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>

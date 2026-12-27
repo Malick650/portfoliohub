@@ -97,7 +97,7 @@ final class Recu
 
     public static function montant(float $v, string $devise): string
     {
-        return number_format($v, abs($v - round($v)) > 0.004 ? 2 : 0, ',', "\u{a0}") . "\u{a0}" . $devise;
+        return str_replace(' ', "\u{a0}", \App\Support\Paiement\Devises::montant($v, $devise));
     }
 
     public static function date(int $quand): string

@@ -746,7 +746,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 </div>
                 <div style="text-align:right">
                     <?php if ($selectedPlanIsPaid): ?>
-                        <div style="font-size:1.05rem;font-weight:600;color:var(--accent)"><?= number_format((float)$selectedPlan['prix'], 0, ',', ' ') ?> <?= htmlspecialchars($selectedPlan['devise']) ?></div>
+                        <div style="font-size:1.05rem;font-weight:600;color:var(--accent)"><?= number_format((float)$selectedPlan['prix'], 0, ',', ' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($selectedPlan['devise'])) ?></div>
                         <div style="font-size:.72rem;color:var(--text-muted)">Paiement après vérification de l'email</div>
                     <?php else: ?>
                         <div style="font-size:1.05rem;font-weight:600;color:var(--success)">Gratuit</div>

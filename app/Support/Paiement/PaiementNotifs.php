@@ -139,7 +139,7 @@ final class PaiementNotifs
 
     private static function montant($m, $devise): string
     {
-        return number_format((float) $m, 0, ',', ' ') . ' ' . ($devise ?: 'XOF');
+        return Devises::montant($m, $devise);
     }
 
     private static function ecrire(int $uid, array $liste): void

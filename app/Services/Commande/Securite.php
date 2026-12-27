@@ -18,7 +18,7 @@ final class Securite
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
         'admin_droits' => ['Droits d’un administrateur modifiés', 'compte'], 'formule_offerte' => ['Formule offerte à un compte', 'compte'], 'adresse_bloquee' => ['Adresse bloquée', 'compte'], 'adresse_debloquee' => ['Adresse débloquée', 'compte'],
-        'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'reglage' => ['Réglage du site modifié', 'compte'],
+        'retrait_envoye' => ['Retrait envoyé', 'compte'], 'retrait_different' => ['Retrait différent chez Moneroo', 'compte'], 'retrait_rouvert' => ['Retrait déclaré non parti, mais retrouvé chez Moneroo', 'compte'], 'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'reglage' => ['Réglage du site modifié', 'compte'],
         'formule_falsifiee' => ['Abonnement falsifié dans la base', 'attaque'], 'paiement_falsifie' => ['Paiement falsifié dans la base', 'attaque'],
     ];
 
@@ -168,7 +168,7 @@ final class Securite
             $v = array_slice(array_reverse(self::trier(Ventes::lignes($mode, time() - 90 * 86400, time() + 60))), 0, 15);
             $noms = DB::table('users')->whereIn('id', array_column($v, 'user_id'))->get(['id', 'fullname', 'email'])->keyBy('id');
             foreach ($v as $l) {
-                $f[] = ['famille' => 'vente', 'gravite' => 0, 'titre' => ($l['ok'] ? 'Paiement reçu : ' : 'Paiement non abouti : ') . Outils::nombre($l['montant']) . ' ' . $l['devise'] . $note,
+                $f[] = ['famille' => 'vente', 'gravite' => 0, 'titre' => ($l['ok'] ? 'Paiement reçu : ' : 'Paiement non abouti : ') . ($l['hors'] ?? Outils::nombre($l['montant'], \App\Support\Paiement\Devises::decimales()) . ' ' . $l['devise']) . $note,
                     'texte' => $l['type'] . ', ' . (isset($noms[$l['user_id']]) ? $nom($noms[$l['user_id']]) : 'compte supprimé'), 't' => $l['date']];
             }
         }

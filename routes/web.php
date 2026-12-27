@@ -303,6 +303,8 @@ Route::get('/api/admin/direct/{page}', [\App\Http\Controllers\Admin\AdminLiveCon
     ->middleware(['auth', 'admin', 'throttle:120,1']);
 Route::get('/api/admin/paiements/version', [\App\Http\Controllers\Admin\PaiementsLiveController::class, 'version'])
     ->middleware(['auth', 'admin', 'can.admin:payment-history', 'throttle:120,1']);
+// D-103 : devise des montants de l'administration (affichage seulement).
+Route::post('/api/admin/devise', \App\Http\Controllers\Admin\DeviseController::class)->middleware(['auth', 'admin', 'throttle:30,1']);
 require __DIR__ . '/admin_legacy.php';
 
 // Reçu de paiement : PDF produit par le serveur (utilisateur et administrateur) et contrôle public d'un code (D-096).

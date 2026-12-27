@@ -19,6 +19,21 @@
 ```
 
 ---
+## 27/12/2026 — Argent exact dans toutes les devises, retraits verrouillés, erreurs expliquées
+
+- **Demande** : montants vrais quelle que soit la monnaie, « franc CFA » à la place de « XOF », devise au choix de l'administrateur (historique et retrait), une carte par passerelle qui montre son montant, erreurs des passerelles comprises et corrigées à la source.
+- **Erreurs réelles relues** (base de production en lecture seule, puis Moneroo) :
+  - Dix retraits réels, tous échoués chez Moneroo aussi : aucun argent n'est parti. Trois causes : retraits Bénin non activés chez PawaPay ; compte KKiaPay sans droit de retrait ; clé KKiaPay devenue invalide.
+  - Avant D-060, le site écrivait « échec » dès l'envoi, alors que Moneroo avait accepté la demande. Déjà corrigé, vérifié de nouveau.
+  - **Erreur du site, corrigée** : un prix à virgule (1 999,90) partait coupé à 1 999, puis le paiement réussi était refusé pour « montant différent ». Trois paiements d'essai touchés, aucun réel.
+- **Changements** : conversion paiement par paiement, montants impossibles à convertir mis à part ; choix de la devise ; saisie du retrait dans cette devise, somme en FCFA écrite avant l'envoi et recalculée par le serveur ; ligne réservée avant l'appel à Moneroo ; contrôle du montant, de la monnaie et de la référence au retour ; cartes sélectionnables ; explication à côté du message d'origine ; quatre passerelles et la boîte e-mail ajoutées aux services extérieurs ; fiches remplies en ligne à la demande du propriétaire.
+- **Fichiers** : `app/Support/Paiement/{Devises,TauxChange,ErreursPasserelle,Soldes,RetraitSuivi,PaiementAffichage,PaiementNotifs}.php`, `app/Services/Payment/{PaymentService,MonerooPaiement,MonerooRetraits,Recu}.php`, `app/Services/Commande/*`, `app/Services/Billing/*`, `app/Http/Controllers/Admin/DeviseController.php`, `app/Legacy/{admin__choix_devise,admin__soldes,admin_retrait,admin_payment_history,admin_api_admin_retraits_create,admin_api_admin_retraits_verify}.php` et les pages qui montrent un prix, `public/js/{ph-devise,ph-retrait,ph-soldes,ph-commande,ph-conseil}.js`, `public/css/{ph-devise,ph-soldes}.css`, `routes/{web,console}.php`, tests (`devises_d103.php` ; `run.php` n'est plus coupé par une limite de 240 s posée par le code testé).
+- **Décisions** : D-103 créée.
+- **Tests lancés** : ensemble PHP d'un seul tenant : 3380 réussis, 1 échec (un test cherchait l'ancien nom du champ affiché) ; test aligné puis groupes concernés relancés, tous verts ; ensemble JavaScript : 23 fichiers réussis. Site local, ordinateur et 375 points : carte Moneroo à 4,88 €, retour en francs CFA à 3 200 FCFA exactement, « La moitié » et « Tout » annoncent la somme exacte, historique en euros avec la somme payée à côté.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : activer les retraits Bénin chez PawaPay, ouvrir les retraits et reconnecter KKiaPay ; aucun vrai retrait n'a été essayé.
+
+---
 ## 27/12/2026 — Accueil sur téléphone : cartes sous les boutons et au doigt ; contrôle de sécurité
 
 - **Demande** : sur téléphone, les cartes juste après les deux boutons, et un défilement au doigt de gauche à droite ; vérifier Google, Facebook, Cloudflare, les paiements et les redirections, avec des essais de piratage.

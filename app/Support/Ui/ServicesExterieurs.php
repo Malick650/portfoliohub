@@ -19,12 +19,17 @@ final class ServicesExterieurs
         'facebook' => ['nom' => 'Connexion Facebook', 'role' => 'Le bouton « Continuer avec Facebook »', 'console' => 'https://developers.facebook.com/apps/'],
         'cloudflare' => ['nom' => 'Cloudflare Turnstile', 'role' => 'La case « Je ne suis pas un robot » des pages de connexion', 'console' => 'https://dash.cloudflare.com/?to=/:account/turnstile'],
         'moneroo' => ['nom' => 'Moneroo', 'role' => 'Les paiements des utilisateurs et vos retraits', 'console' => 'https://app.moneroo.io'],
+        'pawapay' => ['nom' => 'PawaPay', 'role' => 'Mobile Money, un portefeuille par pays', 'console' => 'https://dashboard.pawapay.io/'],
+        'fedapay' => ['nom' => 'FedaPay', 'role' => 'Mobile Money et cartes, relié à Moneroo', 'console' => 'https://live.fedapay.com/'],
+        'kkiapay' => ['nom' => 'KKiaPay', 'role' => 'Mobile Money et cartes, relié à Moneroo', 'console' => 'https://app.kkiapay.me/'],
+        'paydunya' => ['nom' => 'PayDunya', 'role' => 'Mobile Money, relié à Moneroo', 'console' => 'https://paydunya.com/'],
         'openrouter' => ['nom' => 'OpenRouter', 'role' => 'L’intelligence artificielle : lecture de CV, textes, traductions', 'console' => 'https://openrouter.ai/settings/keys'],
         'serpapi' => ['nom' => 'SerpApi', 'role' => 'La recherche des offres d’emploi', 'console' => 'https://serpapi.com/dashboard'],
         'hebergement' => ['nom' => 'Hébergement (alwaysdata)', 'role' => 'Le serveur, la base de données, les e-mails et la tâche planifiée', 'console' => 'https://admin.alwaysdata.com'],
         'domaine' => ['nom' => 'Nom de domaine (LWS)', 'role' => 'L’adresse du site. S’il expire, le site n’est plus joignable', 'console' => 'https://panel.lws.fr'],
         'searchconsole' => ['nom' => 'Google Search Console', 'role' => 'La présence du site dans Google', 'console' => 'https://search.google.com/search-console'],
         'bing' => ['nom' => 'Bing Webmaster Tools', 'role' => 'La présence du site dans Bing', 'console' => 'https://www.bing.com/webmasters'],
+        'courriel' => ['nom' => 'Boîte e-mail du site', 'role' => 'L’adresse qui ouvre les comptes Google et Facebook de l’application', 'console' => 'https://mail.google.com/'],
         'github' => ['nom' => 'GitHub', 'role' => 'Le code du site et son historique', 'console' => 'https://github.com'],
     ];
 

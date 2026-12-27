@@ -22,7 +22,7 @@ function ouvrir(reponses, chef = true) {
   const sansCle = { etat: 'cle', message: 'Pas encore relié.', lignes: [], total: null };
   let f = ouvrir({ pawapay: lu([ligne('Cameroun', '2 976,97', 'XAF'), ligne('Bénin', '0', 'XOF', true)]), fedapay: sansCle, cle: { success: false, message: 'Clé non enregistrée.' } }); await pause();
   let t = f.c('pawapay').textContent;
-  ok(/2 976,97 XAF/.test(t) && /Cameroun/.test(t) && t.includes('Lu à ' + new Date('2026-12-27T12:42:07Z').toLocaleTimeString('fr-FR')), 'montant, pays et heure de l\'appareil affichés');
+  ok(/2 976,97 FCFA/.test(t) && /Cameroun/.test(t) && t.includes('Lu à ' + new Date('2026-12-27T12:42:07Z').toLocaleTimeString('fr-FR')), 'montant, pays et heure de l\'appareil affichés');
   ok(f.c('pawapay').querySelector('details') && /portefeuille à 0/.test(t), 'portefeuilles à 0 repliés');
   ok(/Relier FedaPay/.test(f.c('fedapay').textContent) && !/\b0\b/.test(f.c('fedapay').textContent), 'passerelle non reliée : bouton, jamais « 0 »');
   f.c('fedapay').querySelector('.sd-corps button').click(); ok(f.$('sdFenetre').open && f.$('sdFenAide').querySelector('a').href === 'https://c.test/', 'fenêtre de la clé ouverte, lien du bon mode');
@@ -35,7 +35,7 @@ function ouvrir(reponses, chef = true) {
   t = f.c('pawapay').textContent; ok(/Clé refusée/.test(t) && !/976/.test(t), 'échec : l\'ancien montant disparaît');
   f.w.reponses.pawapay = new Error('réseau'); f.$('sdActualiser').click(); await pause(); ok(/ne répond pas/.test(f.c('pawapay').textContent), 'réseau coupé : dit clairement');
   f.w.reponses.pawapay = lu([ligne('<img src=x onerror=1>', '5', 'XOF')]); f.$('sdActualiser').click(); await pause(); ok(!f.c('pawapay').querySelector('img'), 'texte du prestataire jamais lu comme du code');
-  f.w.reponses.fedapay = lu([ligne('MTN', '952', 'XOF'), ligne('Moov', '48', 'XOF')], '1 000'); f.$('sdActualiser').click(); await pause(); t = f.c('fedapay').textContent; ok(/1 000 XOF/.test(t) && /MTN952 XOF/.test(t), 'total et détail par moyen de paiement');
+  f.w.reponses.fedapay = lu([ligne('MTN', '952', 'XOF'), ligne('Moov', '48', 'XOF')], '1 000'); f.$('sdActualiser').click(); await pause(); t = f.c('fedapay').textContent; ok(/1 000 FCFA/.test(t) && /MTN952 FCFA/.test(t), 'total et détail par moyen de paiement');
   // une réponse lente du mode réel ne doit jamais s'afficher en mode essai
   let lent; f.w.reponses.pawapay = u => /live/.test(u) ? new Promise(r => { lent = r; }) : Promise.resolve({ ok: true, json: () => Promise.resolve({ solde: lu([ligne('Bénin', '77', 'XOF')]) }) });
   f.$('sdActualiser').click(); f.w.phSoldesMode('sandbox'); await pause(); lent({ ok: true, json: () => Promise.resolve({ solde: lu([ligne('Bénin', '999', 'XOF')]) }) }); await pause();

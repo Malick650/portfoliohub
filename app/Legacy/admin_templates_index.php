@@ -450,7 +450,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
     <div class="tpl-body">
       <div class="tpl-name"><?= htmlspecialchars($tpl['nom']) ?></div>
       <div class="tpl-meta-row">
-        <?php if($hp): ?><span class="tpl-meta-pill abo-pill"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?> &#8212; <?= number_format((float)$tpl['abo_prix'],0,',',' ') ?> <?= htmlspecialchars($tpl['abo_devise']??'XOF') ?></span>
+        <?php if($hp): ?><span class="tpl-meta-pill abo-pill"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?> &#8212; <?= number_format((float)$tpl['abo_prix'],0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($tpl['abo_devise']??'XOF')) ?></span>
         <?php else: ?><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Accessible à tous</span><?php endif; ?>
       </div>
     </div>
@@ -521,7 +521,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
       <div class="tpl-slug-txt">slug: <?= htmlspecialchars($tpl['slug']) ?></div>
       <?php if(!empty($tpl['description'])): ?><div class="tpl-desc-txt"><?= htmlspecialchars($tpl['description']) ?></div><?php endif; ?>
       <div class="tpl-meta-row">
-        <?php if($hp): ?><span class="tpl-meta-pill abo-pill"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?> &#8212; <?= number_format((float)$tpl['abo_prix'],0,',',' ') ?> <?= htmlspecialchars($tpl['abo_devise']??'XOF') ?></span>
+        <?php if($hp): ?><span class="tpl-meta-pill abo-pill"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><?= htmlspecialchars($tpl['abo_nom']) ?> &#8212; <?= number_format((float)$tpl['abo_prix'],0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($tpl['abo_devise']??'XOF')) ?></span>
         <?php else: ?><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gratuit</span><?php endif; ?>
       </div>
     </div>
@@ -565,7 +565,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
     <div class="modal-body">
       <input type="hidden" id="pf-mid">
       <div class="mfg"><label class="mfl">Nom du template <span style="color:var(--danger)">*</span></label><input type="text" id="pf-mnom" class="form-control" maxlength="150" placeholder="ex : Portfolio Ocean, Portfolio Pro..."></div>
-      <div class="mfg"><label class="mfl">Abonnement requis</label><select id="pf-mabo" class="form-control"><option value="">— Tous les plans (gratuit) —</option><?php foreach($abonnements as $a): ?><option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['nom']) ?> — <?= number_format($a['prix'],0) ?> <?= htmlspecialchars($a['devise']) ?></option><?php endforeach; ?></select></div>
+      <div class="mfg"><label class="mfl">Abonnement requis</label><select id="pf-mabo" class="form-control"><option value="">— Tous les plans (gratuit) —</option><?php foreach($abonnements as $a): ?><option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['nom']) ?> — <?= number_format($a['prix'],0) ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($a['devise'])) ?></option><?php endforeach; ?></select></div>
       <?php if($hasPfIsActive): ?><div id="pf-status-field" style="display:none"><div class="mfg"><label class="mfl">Statut</label><select id="pf-mact" class="form-control"><option value="1">Actif</option><option value="0">Inactif</option></select></div></div><?php endif; ?>
     </div>
     <div class="modal-footer"><button class="btn-cancel" onclick="pfCloseModal()">Annuler</button><button class="btn-save" id="pfBtnSave" onclick="pfSave()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="pfBtnTxt">Créer</span></button></div>
@@ -579,7 +579,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
     <div class="modal-body">
       <input type="hidden" id="cv-mid"><input type="hidden" id="cv-mslug"><input type="hidden" id="cv-mfp"><input type="hidden" id="cv-mact" value="1">
       <div class="mfg"><label class="mfl">Nom du template <span style="color:var(--danger)">*</span></label><input type="text" class="form-control" id="cv-mnom" placeholder="ex : CV Moderne"></div>
-      <div class="mfg"><label class="mfl">Abonnement requis</label><select class="form-control" id="cv-mabo"><option value="">&#8212; Tous les plans (gratuit) &#8212;</option><?php foreach($abonnements as $abo): ?><option value="<?= $abo['id'] ?>"><?= htmlspecialchars($abo['nom']) ?> &#8212; <?= number_format((float)$abo['prix'],0,',',' ') ?> <?= htmlspecialchars($abo['devise']) ?></option><?php endforeach; ?></select></div>
+      <div class="mfg"><label class="mfl">Abonnement requis</label><select class="form-control" id="cv-mabo"><option value="">&#8212; Tous les plans (gratuit) &#8212;</option><?php foreach($abonnements as $abo): ?><option value="<?= $abo['id'] ?>"><?= htmlspecialchars($abo['nom']) ?> &#8212; <?= number_format((float)$abo['prix'],0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($abo['devise'])) ?></option><?php endforeach; ?></select></div>
       <!-- Statut : visible uniquement en mode modification -->
       <div id="cv-status-field" style="display:none">
         <div class="mfg"><label class="mfl">Statut</label><select class="form-control" id="cv-mact-vis"><option value="1">Actif</option><option value="0">Inactif</option></select></div>

@@ -442,7 +442,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             'CV adaptés à une offre, chaque mois' => fn ($p) => $quota($p, 'adaptations_mois'),
             'Suggestions de texte, chaque mois' => fn ($p) => $quota($p, 'textes_ia_mois'),
             'Traductions, chaque mois' => fn ($p) => $quota($p, 'traductions_mois'),
-            'Traduction supplémentaire' => fn ($p) => (float) ($p['prix_traduction'] ?? 0) > 0 ? number_format((float) $p['prix_traduction'], 0, ',', ' ') . ' ' . htmlspecialchars($p['devise']) : '<span class="am-non">Non vendue</span>',
+            'Traduction supplémentaire' => fn ($p) => (float) ($p['prix_traduction'] ?? 0) > 0 ? number_format((float) $p['prix_traduction'], 0, ',', ' ') . ' ' . htmlspecialchars(\App\Support\Paiement\Devises::nom($p['devise'])) : '<span class="am-non">Non vendue</span>',
         ],
         'Fonctions' => [
             'Intelligence artificielle' => fn ($p) => $droit($p, 'ia_active'),
@@ -462,7 +462,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             $part = $totalComptes > 0 ? (int) round($nb * 100 / $totalComptes) : 0; ?>
         <article class="am-offre">
             <div class="am-nom"><?= htmlspecialchars($plan['nom']) ?></div>
-            <div class="am-prix"><?php if ((float) $plan['prix'] == 0): ?>Gratuit<?php else: ?><?= number_format((float) $plan['prix'], 0, ',', ' ') ?> <small><?= htmlspecialchars($plan['devise']) ?></small><?php endif; ?></div>
+            <div class="am-prix"><?php if ((float) $plan['prix'] == 0): ?>Gratuit<?php else: ?><?= number_format((float) $plan['prix'], 0, ',', ' ') ?> <small><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($plan['devise'])) ?></small><?php endif; ?></div>
             <?php if (! empty($plan['description'])): ?><div class="am-desc"><?= htmlspecialchars($plan['description']) ?></div><?php endif; ?>
             <div class="am-part"><b><?= $nb ?></b> compte<?= $nb > 1 ? 's' : '' ?> · <?= $part ?> %</div>
             <div class="am-jauge" aria-hidden="true"><i style="width:<?= $part ?>%"></i></div>
@@ -522,7 +522,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     </header>
     <dl class="am-conseil">
         <?php foreach (['Fenêtres vues' => $__c['vues'], '« Prendre le plan »' => $__c['acceptes'], '« Ignorer et continuer »' => $__c['ignores'], 'Abonnements payés ensuite' => $__c['payes'],
-            'Montant de ces abonnements' => number_format($__c['montant'], 0, ',', ' ') . ' ' . htmlspecialchars($deviseGlobale)] as $__l => $__v): ?>
+            'Montant de ces abonnements' => number_format($__c['montant'], 0, ',', ' ') . ' ' . htmlspecialchars(\App\Support\Paiement\Devises::nom($deviseGlobale))] as $__l => $__v): ?>
         <div><dt><?= $__l ?></dt><dd><?= $__v ?></dd></div>
         <?php endforeach; ?>
     </dl>
@@ -532,7 +532,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
 <section class="am-tarifs" aria-labelledby="amTarifs">
     <header>
         <h2 id="amTarifs">Tarifs à l’unité</h2>
-        <p>Les mêmes pour toutes les offres, en <strong id="deviseBannerLabel"><?= htmlspecialchars($deviseGlobale) ?></strong>. Saisissez 0 pour la gratuité.</p>
+        <p>Les mêmes pour toutes les offres, en <strong id="deviseBannerLabel"><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($deviseGlobale)) ?></strong>. Saisissez 0 pour la gratuité.</p>
     </header>
     <?php foreach ([
         ['Portfolio', 'globalPortfolioPrice', $prixPortfolio, 'ppbSaveBtn', 'savePortfolioPrice()', 'premier_portfolio_gratuit', 'Premier portfolio gratuit'],
@@ -542,7 +542,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         <label class="am-tarif-nom" for="<?= $champ ?>">Création d’un <?= $nom === 'CV' ? 'CV' : 'portfolio' ?></label>
         <div class="am-saisie">
             <input type="number" id="<?= $champ ?>" value="<?= number_format($val, 2, '.', '') ?>" min="0" step="0.01">
-            <span><?= htmlspecialchars($deviseGlobale) ?></span>
+            <span><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($deviseGlobale)) ?></span>
         </div>
         <button type="button" class="am-appliquer" id="<?= $btn ?>" onclick="<?= $action ?>">Appliquer à tous</button>
         <label class="am-inter"><input type="checkbox" role="switch" data-pg="<?= $cle ?>" <?= $__pgOn($cle) ? 'checked' : '' ?>><i aria-hidden="true"></i><?= $premier ?></label>
@@ -573,7 +573,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             <!-- Alerte devise unique (affichée si abonnements existent déjà) -->
             <div class="devise-lock-info" id="deviseLockInfo" style="display:none">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <span>La devise est verrouillée sur <strong id="deviseLockLabel">XOF</strong> car des abonnements existent déjà. Tous les abonnements partagent la même devise.</span>
+                <span>La devise est verrouillée sur <strong id="deviseLockLabel">FCFA</strong> car des abonnements existent déjà. Tous les abonnements partagent la même devise.</span>
             </div>
 
             <div class="form-row">
@@ -584,7 +584,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
                 <div class="form-group">
                     <label class="form-label" for="planDevise">Devise <span>*</span></label>
                     <select class="form-control" id="planDevise">
-                        <option value="XOF">XOF — Franc CFA</option>
+                        <option value="XOF">Franc CFA (FCFA)</option>
                         <option value="EUR">EUR — Euro</option>
                         <option value="USD">USD — Dollar</option>
                         <option value="GNF">GNF — Franc Guinéen</option>

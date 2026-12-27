@@ -913,7 +913,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
     <div class="limit-hero-actions">
       <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
       <?php if (!empty($pfSlug)): ?>
-      <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= $pfSlug ?>" class="limit-hero-cta-outline">Payer <?= number_format($prix_creation_portfolio,0,',',' ') ?> <?= htmlspecialchars($devise_pf) ?> pour réinitialiser ce portfolio →</a>
+      <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= $pfSlug ?>" class="limit-hero-cta-outline">Payer <?= number_format($prix_creation_portfolio,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($devise_pf)) ?> pour réinitialiser ce portfolio →</a>
       <?php endif; ?>
     </div>
   </div>
@@ -1192,7 +1192,7 @@ document.addEventListener('live:updated', function (e) {
 });
 const USER_TEMPLATE_IDS = <?= json_encode(array_values($userTemplateIds)) ?: '[]' ?>;
 const PRIX_CREATION_PF_JS = <?= (float)($prix_creation_portfolio ?? 0) ?>;
-const DEVISE_PF_JS = <?= json_encode((string) ($devise_pf ?? 'XOF'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const DEVISE_PF_JS = <?= json_encode(\App\Support\Paiement\Devises::nom($devise_pf ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const USER_PLAN_NAME_PF_JS = <?= json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)

@@ -270,7 +270,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             </div>
             <div class="recap-total">
                 <span>Total à payer</span>
-                <strong><?= number_format($prixCv, 0, ',', ' ') ?> <?= htmlspecialchars($devise) ?></strong>
+                <strong><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($prixCv, $devise)) ?></strong>
             </div>
         </div>
 
