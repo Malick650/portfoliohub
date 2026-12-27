@@ -19,6 +19,19 @@
 ```
 
 ---
+## 27/12/2026 — Google et Facebook : chaque échec expliqué à la personne
+
+- **Demande** : la personne donne toujours son accord, et comprend pourquoi une inscription ou une connexion échoue (exemple : compte Facebook sans adresse e-mail).
+- **Constat** : l'accord est déjà demandé partout (écran de Google, page « Confirmer », case des conditions, D-070). Les messages d'échec étaient trop courts ou techniques.
+- **Panne trouvée en ligne** : jobespace.com envoie encore l'ancien identifiant Google, qui ne connaît pas ce domaine (`redirect_uri_mismatch`). À régler sur le serveur : identifiant et clé secrète du nouveau projet.
+- **Changements** : message propre à chaque cas (accord refusé, délai dépassé, e-mail absent, e-mail non vérifié, panne du service), qui dit toujours si quelque chose a été créé et quoi faire. Facebook sans e-mail : bouton pour ajouter une adresse chez Facebook, puis bouton pour réessayer. Une panne n'est plus annoncée comme une annulation ; le détail technique va dans le journal du serveur.
+- **Fichiers** : `app/Http/Controllers/Auth/OAuthController.php`, `resources/views/auth/{_oauth-aide,login,register}.php`, `tests/cv-studio/oauth.php`.
+- **Décisions** : aucune (D-070 inchangée).
+- **Tests lancés** : groupe « Connexion Google / Facebook » : 54 réussis, 0 échoué. Site local à 375 points : message d'annulation et boutons d'aide affichés.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : poser le nouvel identifiant Google sur le serveur, puis essayer une connexion complète avec un vrai compte.
+
+---
 ## 27/12/2026 — Argent exact dans toutes les devises, retraits verrouillés, erreurs expliquées
 
 - **Demande** : montants vrais quelle que soit la monnaie, « franc CFA » à la place de « XOF », devise au choix de l'administrateur (historique et retrait), une carte par passerelle qui montre son montant, erreurs des passerelles comprises et corrigées à la source.

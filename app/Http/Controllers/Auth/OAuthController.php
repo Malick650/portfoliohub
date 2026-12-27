@@ -83,30 +83,37 @@ class OAuthController extends Controller
 
         foreach (['state', 'code', 'error'] as $k) {
             if ($request->query->has($k) && ! is_string($request->query($k))) {
-                return redirect()->route($retour)->withErrors(['email' => "Connexion $nom expirée ou invalide : recommencez."]);
+                return redirect()->route($retour)->withErrors(['email' => "La connexion avec $nom a expiré (page restée ouverte trop longtemps, ou bouton « Retour »). Rien n'a été créé. Cliquez de nouveau sur le bouton $nom."]);
             }
         }
         if ($request->query('error')) {
-            // access_denied : la personne a fermé la fenêtre ou refusé (documentation Google et Facebook).
-            return redirect()->route($retour)->withErrors(['email' => "Connexion $nom annulée : rien n'a été créé ni modifié."]);
+            // access_denied : la personne a fermé la fenêtre ou refusé (documentation Google et Facebook). Autre valeur : panne ou réglage chez le fournisseur.
+            if ($request->query('error') !== 'access_denied') {
+                Log::error("OAuth $provider : retour en erreur (" . Str::limit((string) $request->query('error'), 60) . ')');
+
+                return redirect()->route($retour)->withErrors(['email' => $this->panne($nom)]);
+            }
+
+            return redirect()->route($retour)->withErrors(['email' => "Connexion $nom annulée : vous n'avez pas donné votre accord. Rien n'a été créé ni modifié. "
+                . "Pour continuer, cliquez de nouveau sur $nom et acceptez, ou utilisez votre adresse e-mail."]);
         }
         if (! is_array($ctx) || ! hash_equals((string) $ctx['state'], (string) $request->query('state')) || ! $request->query('code')) {
-            return redirect()->route($retour)->withErrors(['email' => "Connexion $nom expirée ou invalide : recommencez."]);
+            return redirect()->route($retour)->withErrors(['email' => "La connexion avec $nom a expiré (page restée ouverte trop longtemps, ou bouton « Retour »). Rien n'a été créé. Cliquez de nouveau sur le bouton $nom."]);
         }
         if (! config("portfoliohub.oauth.$provider.client_secret")) {
             Log::error("OAuth $provider : clé secrète absente (renseignez " . ($provider === 'google' ? 'GOOGLE_CLIENT_SECRET' : 'FACEBOOK_APP_SECRET') . ' dans .env).');
 
-            return redirect()->route($retour)->withErrors(['email' => "Connexion $nom non configurée sur le serveur (clé secrète manquante)."]);
+            return redirect()->route($retour)->withErrors(['email' => $this->panne($nom)]);
         }
 
         try {
             $profil = $provider === 'google' ? $this->profilGoogle($request, $ctx) : $this->profilFacebook($request);
         } catch (\Throwable $e) {
             Log::error("OAuth $provider : " . $e->getMessage(), ['redirect_uri' => route('oauth.callback', $provider)]);
-            $profil = ['erreur' => "Connexion $nom refusée par le fournisseur. Réessayez ; si cela continue, contactez le support."];
+            $profil = ['erreur' => $this->panne($nom)];
         }
         if (isset($profil['erreur'])) {
-            return redirect()->route($retour)->withErrors(['email' => $profil['erreur']])->with('oauth_redemander', $profil['redemander'] ?? null);
+            return redirect()->route($retour)->withErrors(['email' => $profil['erreur']])->with('oauth_redemander', $profil['redemander'] ?? null)->with('oauth_sans_email', $profil['sans_email'] ?? null);
         }
 
         $col = $provider . '_id';
@@ -155,7 +162,7 @@ class OAuthController extends Controller
     {
         $p = $this->attente($request);
         if (! $p) {
-            return redirect()->route('login')->withErrors(['email' => 'Cette confirmation a expiré : recommencez la connexion.']);
+            return redirect()->route('login')->withErrors(['email' => 'Vous avez attendu plus de 15 minutes : par sécurité, la confirmation a expiré. Rien n\'a été créé. Recommencez la connexion.']);
         }
         $connexion = ! empty($p['connexion']);
         $lie = $connexion ? User::find($p['connexion']) : ($p['lier'] ? User::find($p['lier']) : null);
@@ -172,7 +179,7 @@ class OAuthController extends Controller
     {
         $p = $this->attente($request);
         if (! $p) {
-            return redirect()->route('login')->withErrors(['email' => 'Cette confirmation a expiré : recommencez la connexion.']);
+            return redirect()->route('login')->withErrors(['email' => 'Vous avez attendu plus de 15 minutes : par sécurité, la confirmation a expiré. Rien n\'a été créé. Recommencez la connexion.']);
         }
         if ($request->input('action') === 'annuler') {
             $request->session()->forget('oauth_attente');
@@ -185,7 +192,7 @@ class OAuthController extends Controller
             $request->session()->forget('oauth_attente');
             $user = User::whereKey($p['connexion'])->where($col, $p['id'])->first();   // lien retiré entre-temps → refus
             if (! $user) {
-                return redirect()->route('login')->withErrors(['email' => 'Cette confirmation a expiré : recommencez la connexion.']);
+                return redirect()->route('login')->withErrors(['email' => 'Vous avez attendu plus de 15 minutes : par sécurité, la confirmation a expiré. Rien n\'a été créé. Recommencez la connexion.']);
             }
 
             return $this->connecter($request, $user, 0, ! empty($p['inscription']) ? 'Vous aviez déjà un compte avec ce compte ' . ucfirst($p['provider']) . ' : vous êtes connecté.' : null);
@@ -270,7 +277,7 @@ class OAuthController extends Controller
         $email = strtolower((string) ($c['email'] ?? ''));
         $verifie = ($c['email_verified'] ?? false) === true || ($c['email_verified'] ?? '') === 'true';
         if (($c['sub'] ?? '') === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || ! $verifie) {
-            return ['erreur' => 'Google n\'a pas transmis d\'adresse e-mail vérifiée pour ce compte.'];
+            return ['erreur' => 'L\'adresse e-mail de ce compte Google n\'est pas encore vérifiée. Ouvrez l\'e-mail de confirmation envoyé par Google, ou inscrivez-vous avec votre adresse e-mail.'];
         }
 
         return ['id' => (string) $c['sub'], 'email' => $email, 'nom' => self::propre((string) ($c['name'] ?? '')) ?: Str::before($email, '@'), 'photo' => self::photo($c['picture'] ?? '')];
@@ -312,8 +319,9 @@ class OAuthController extends Controller
             $refuse = collect($perms)->contains(fn ($p) => ($p['permission'] ?? '') === 'email' && ($p['status'] ?? '') === 'declined');
 
             return $refuse
-                ? ['erreur' => 'Vous n\'avez pas autorisé Facebook à transmettre votre adresse e-mail : elle est nécessaire pour créer votre compte.', 'redemander' => true]
-                : ['erreur' => 'Votre compte Facebook n\'a pas d\'adresse e-mail. Inscrivez-vous avec votre e-mail ou avec Google.'];
+                ? ['erreur' => 'Vous n\'avez pas autorisé Facebook à transmettre votre adresse e-mail. Elle est nécessaire : c\'est là que vous recevez vos codes et les réponses à vos candidatures. Rien n\'a été créé.', 'redemander' => true]
+                : ['erreur' => 'Votre compte Facebook n\'a pas d\'adresse e-mail confirmée (il a sans doute été ouvert avec un numéro de téléphone). Elle est nécessaire pour créer votre compte ici. '
+                    . 'Ajoutez une adresse à Facebook puis réessayez, ou inscrivez-vous avec votre e-mail ou avec Google. Rien n\'a été créé.', 'sans_email' => true];
         }
 
         return ['id' => (string) $me['id'], 'email' => $email, 'nom' => self::propre((string) ($me['name'] ?? '')) ?: Str::before($email, '@'), 'photo' => self::photo($me['picture']['data']['url'] ?? '')];
@@ -336,6 +344,13 @@ class OAuthController extends Controller
         }
 
         return redirect(\App\Support\RedirectionApresConnexion::pour($request, $user))->with('status', $message);
+    }
+
+    /** Message pour la personne quand la panne vient du service ou de notre réglage ; le détail technique va dans le journal. */
+    private function panne(string $nom): string
+    {
+        return "La connexion avec $nom a été refusée ou ne répond pas en ce moment. Ce n'est pas votre faute et rien n'a été créé. "
+            . 'Réessayez dans quelques minutes, ou utilisez votre adresse e-mail. Si cela continue, écrivez au support.';
     }
 
     private function attente(Request $request): ?array
