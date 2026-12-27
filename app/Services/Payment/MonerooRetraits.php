@@ -27,7 +27,10 @@ class MonerooRetraits
             $r = Http::withToken($this->cle)->acceptJson()->asJson()->connectTimeout(8)->timeout(30)
                 ->post(self::base() . '/payouts/initialize', $payload);
         } catch (ConnectionException $e) {
-            return ['ok' => false, 'http' => 0, 'id' => null, 'erreur' => 'Moneroo injoignable (réseau) : ' . self::nettoyer($e->getMessage()), 'brut' => []];
+            // Connexion jamais établie : rien n'est parti. Réponse qui n'arrive pas : Moneroo a peut-être accepté, on ne sait pas (D-096).
+            $incertain = ! preg_match('/cURL error (5|6|7|35|60|77)\b/', $e->getMessage());
+
+            return ['incertain' => $incertain, 'ok' => false, 'http' => 0, 'id' => null, 'erreur' => 'Moneroo injoignable (réseau) : ' . self::nettoyer($e->getMessage()), 'brut' => []];
         } catch (Throwable $e) {
             return ['ok' => false, 'http' => 0, 'id' => null, 'erreur' => 'Appel à Moneroo impossible : ' . self::nettoyer($e->getMessage()), 'brut' => []];
         }
@@ -37,7 +40,7 @@ class MonerooRetraits
             return ['ok' => true, 'http' => $r->status(), 'id' => (string) $id, 'erreur' => null, 'brut' => $j];
         }
 
-        return ['ok' => false, 'http' => $r->status(), 'id' => null, 'erreur' => self::erreur($r->status(), $j, $r->body()), 'brut' => $j];
+        return ['incertain' => $r->successful() || $r->serverError(), 'ok' => false, 'http' => $r->status(), 'id' => null, 'erreur' => self::erreur($r->status(), $j, $r->body()), 'brut' => $j];
     }
 
     /** @return array{ok:bool, http:int, statut:?string, data:array, erreur:?string} */

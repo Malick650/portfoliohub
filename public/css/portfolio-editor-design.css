@@ -5,8 +5,6 @@
 .pfd-btn svg{width:18px;height:18px;flex:0 0 auto}
 .pfd-btn:hover,.pfd-btn[aria-expanded="true"]{background:rgba(23,61,255,.1);color:var(--accent-texte, #173dff)}
 .pfd-btn:focus-visible,.pfd-pop button:focus-visible,.pfd-pop input:focus-visible{outline:2px solid #173dff;outline-offset:2px}
-@container (max-width:1000px){.pfs-bar .pfs-models-cur,.pfs-bar .pfs-url{display:none}}
-@container (max-width:690px){.pfs-bar .pfd-btn span{display:none}.pfs-bar .pfd-btn{padding:0 9px}}
 .pfd-pop{position:absolute;bottom:60px;left:12px;z-index:21;box-sizing:border-box;width:350px;max-width:calc(100% - 24px);max-height:calc(100% - 130px);overflow-y:auto;overscroll-behavior:contain;padding:16px;border:1px solid var(--border-card,#e5e7eb);border-radius:14px;background:var(--bg-card,#fff);color:var(--text,#111827);box-shadow:0 18px 44px rgba(0,0,0,.28)}
 .pfd-pop[hidden],.pfd-pop [hidden]{display:none!important}
 .pfd-t{margin:0 0 8px;font-size:13px;font-weight:600}
@@ -33,9 +31,20 @@
 .pfd-note{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--text-2,#6b7280)}
 .pfd-note:empty{display:none}
 html[data-theme="dark"] :is(.pfd-link,.pfd-font[aria-pressed="true"],.pfd-btn:hover,.pfd-btn[aria-expanded="true"]){color:#9db0ff}
-/* Téléphone et tablette : une rangée au-dessus de « Modèles / Sections », panneaux en feuille */
-body.pfs-mob .pfd-bar{justify-content:space-between;padding:6px 8px 0;border-top:1px solid var(--border-card,#e5e7eb);background:var(--bg-card,#fff)}
-body.pfs-mob .pfd-bar+.pfs-bar{border-top:0}
-body.pfs-mob .pfd-btn{flex:1 1 0;min-width:0;height:46px;flex-direction:column;justify-content:center;gap:4px;padding:0 2px;font-size:11px}
-body.pfs-mob .pfd-pop{left:0;right:0;bottom:calc(116px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:52%;border-radius:16px 16px 0 0}
+/* Barre sous l'aperçu : mêmes tailles et même répartition que le CV, chaque bouton prend une part égale, icône puis libellé (D-096). */
+.pfs-pane>.pfs-bar{align-items:stretch;gap:2px;padding:6px 8px}
+.pfs-pane>.pfs-bar .pfd-bar{display:contents}
+.pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){flex:1 1 0;min-width:0;height:auto;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;border:0;border-radius:10px;font:600 11.5px/1.15 var(--font-body,inherit);color:var(--text-2,#4b5163)}
+.pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn) svg{width:20px;height:20px;flex:none}
+.pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn) span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn):is(:hover,[aria-expanded="true"]){background:rgba(23,61,255,.1);color:var(--accent-texte,#173dff)}
+.pfs-pane>.pfs-bar :is(.pfs-models-cur,.pfs-url){display:none}
+.pfs-pane .pfs-models,.pfs-pane .pfs-secs,.pfs-pane .pfd-pop{bottom:70px}
+/* Téléphone et tablette : même rangée, panneaux en feuille */
+body.pfs-mob .pfs-pane>.pfs-bar{padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+body.pfs-mob .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){height:auto;min-height:52px;font-size:10.5px}
+body.pfs-mob .pfs-pane>.pfs-bar svg{width:22px;height:22px}
+body.pfs-mob .pfs-pane :is(.pfs-models,.pfs-secs){bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+@media(max-width:359px){body.pfs-mob .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){font-size:9px}}
+body.pfs-mob .pfd-pop{left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:52%;border-radius:16px 16px 0 0}
 body.pfs-mob .pfd-seg button{min-height:42px}

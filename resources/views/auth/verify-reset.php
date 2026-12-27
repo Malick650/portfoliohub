@@ -51,25 +51,25 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* CARD */
         .card { background: var(--bg-card); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 16px 64px rgba(0,0,0,.08); padding: 44px; width: 100%; max-width: 480px; text-align: center; }
         .card-icon { width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
-        .card-icon-otp { background: #FFF7ED; border: 1px solid #FED7AA; }
-        .card-icon-otp svg { width: 28px; height: 28px; stroke: #9A3412; fill: none; stroke-width: 2; }
+        .card-icon-otp { background: #EEF1FF; border: 1px solid #CFD8FF; }
+        .card-icon-otp svg { width: 28px; height: 28px; stroke: #173dff; fill: none; stroke-width: 2; }
         .card-icon-pw { background: #F0FDF4; border: 1px solid #A7F3D0; }
         .card-icon-pw svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; }
         .card h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
         .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 28px; }
-        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; border-radius:8px; padding: 5px 14px; font-size: .82rem; font-weight: 600; margin-bottom: 28px; }
+        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #EEF1FF; color: #173dff; border: 1px solid #CFD8FF; border-radius:8px; padding: 5px 14px; font-size: .82rem; font-weight: 600; margin-bottom: 28px; }
 
         .otp-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
-        .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 600; color: #9A3412; text-align: center; transition: var(--transition); outline: none; }
-        .otp-input:focus { border-color: #F97316; background: #fff; box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
-        .otp-input.has-value { border-color: #F97316; background: #FFF7ED; }
+        .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 600; color: #173dff; text-align: center; transition: var(--transition); outline: none; }
+        .otp-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(23,61,255,.15); }
+        .otp-input.has-value { border-color: var(--accent); background: #EEF1FF; }
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
         .timer-bar { margin-bottom: 20px; }
         .timer-text { font-size: .8rem; color: var(--text-light); margin-bottom: 6px; }
         .timer-text span { font-weight: 600; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-        .timer-fill { height: 100%; background: #F97316; border-radius: 2px; transition: width .5s linear; }
+        .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
 
         .alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 18px; text-align: left; }
         .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
@@ -133,7 +133,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                     <svg viewBox="0 0 24 24" width="14" height="14" stroke="#fff" fill="none" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 <?php else: ?>1<?php endif; ?>
             </div>
-            <div class="step-label">Code OTP</div>
+            <div class="step-label">Code</div>
         </div>
         <div class="step-line <?= $phase === 'password' ? 'done' : 'idle' ?>"></div>
         <div class="step <?= $phase === 'password' ? 'active' : 'idle' ?>">
@@ -178,8 +178,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <?php for ($i = 1; $i <= 6; $i++): ?>
             <input type="text" name="d<?= $i ?>" id="d<?= $i ?>"
                    class="otp-input <?= $error ? 'error-field' : '' ?>"
-                   maxlength="1" inputmode="numeric" pattern="[0-9]"
-                   autocomplete="off" required>
+                   <?= $i === 1 ? 'maxlength="6"' : 'maxlength="1"' ?> aria-label="Chiffre <?= $i ?> du code" inputmode="numeric" pattern="[0-9]"
+                   autocomplete="<?= $i === 1 ? 'one-time-code' : 'off' ?>" required>
             <?php endfor; ?>
         </div>
         <button type="submit" class="btn-submit" id="submitBtn">
@@ -214,7 +214,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <div class="form-group">
             <label class="form-label" for="password">Nouveau mot de passe</label>
             <input type="password" name="password" id="password" class="form-input"
-                   placeholder="Minimum 8 caractères" oninput="checkStrength(this.value)" required>
+                   placeholder="10 caractères, lettres et chiffres" minlength="10" autocomplete="new-password" oninput="checkStrength(this.value)" required>
             <div class="pw-strength">
                 <div class="pw-bar-seg" id="seg1"></div>
                 <div class="pw-bar-seg" id="seg2"></div>
@@ -244,6 +244,10 @@ const inputs = document.querySelectorAll('.otp-input');
 inputs.forEach((input, idx) => {
     input.addEventListener('input', e => {
         const val = e.target.value.replace(/\D/g, '');
+        if (idx === 0 && val.length === 6) {   // code entier proposé par le clavier du téléphone
+            val.split('').forEach((ch, i) => { inputs[i].value = ch; inputs[i].classList.add('has-value'); });
+            inputs[5].focus(); return;
+        }
         e.target.value = val.slice(-1);
         if (val && idx < inputs.length - 1) inputs[idx + 1].focus();
         e.target.classList.toggle('has-value', !!e.target.value);
@@ -294,7 +298,7 @@ function checkStrength(value) {
     segs.forEach(s => { s.className = 'pw-bar-seg'; });
     if (!value) { label.textContent = ''; return; }
     let score = 0;
-    if (value.length >= 8)          score++;
+    if (value.length >= 10)          score++;
     if (/[A-Z]/.test(value))        score++;
     if (/[0-9]/.test(value))        score++;
     if (/[^A-Za-z0-9]/.test(value)) score++;

@@ -18,6 +18,7 @@ final class Securite
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
         'admin_droits' => ['Droits d’un administrateur modifiés', 'compte'], 'formule_offerte' => ['Formule offerte à un compte', 'compte'], 'adresse_bloquee' => ['Adresse bloquée', 'compte'], 'adresse_debloquee' => ['Adresse débloquée', 'compte'],
+        'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'reglage' => ['Réglage du site modifié', 'compte'],
         'formule_falsifiee' => ['Abonnement falsifié dans la base', 'attaque'], 'paiement_falsifie' => ['Paiement falsifié dans la base', 'attaque'],
     ];
 
@@ -96,6 +97,12 @@ final class Securite
                 ->selectRaw('ip, SUM(nb) AS n, MAX(gravite) AS g')->groupBy('ip')->havingRaw('SUM(nb) >= 8')->orderByRaw('SUM(nb) DESC')->limit(5)->get()->reject(fn ($x) => in_array((string) $x->ip, $bloquees, true));
             foreach ($l as $x) {
                 yield ['niveau' => 'grave', 'titre' => 'Attaque en cours depuis ' . $x->ip, 'texte' => $x->n . ' tentatives en 15 minutes. Le site les refuse déjà ; bloquer l’adresse les arrête net.', 'action' => ['type' => 'bloquer', 'label' => 'Bloquer 24 heures', 'valeur' => (string) $x->ip]];
+            }
+        });
+        $essai(function () {   // argent dont on ne sait pas s'il est parti (D-096)
+            $n = DB::table('retraits')->where('statut', 'pending')->whereNull('moneroo_payout_id')->count();
+            if ($n > 0) {
+                yield ['niveau' => 'grave', 'titre' => $n > 1 ? $n . ' retraits sans réponse de Moneroo' : 'Un retrait sans réponse de Moneroo', 'texte' => 'Regardez sur Moneroo s’il est parti avant d’en refaire un.', 'action' => ['type' => 'aller', 'label' => 'Voir les retraits', 'valeur' => '/admin/retrait']];
             }
         });
         $essai(function () {   // essais de mots de passe

@@ -44,6 +44,8 @@ if (!is_array($input)) {
     jsonOut(['success' => false, 'message' => 'Corps de requête JSON invalide.'], 400);
 }
 
+if ($refus = \App\Services\Billing\PlanDroits::valider($input)) jsonOut(['success' => false, 'message' => $refus], 422);
+
 $id                       = isset($input['id']) ? (int)$input['id'] : 0;
 $nom                      = trim($input['nom'] ?? '');
 $description              = trim($input['description'] ?? '');

@@ -56,6 +56,31 @@ final class RetraitSuivi
         return ['success' => true, 'statut' => 'pending', 'moneroo' => $brut];
     }
 
+    /**
+     * Retrait dont Moneroo n'a pas répondu à la création : le numéro reçu ensuite est relu chez Moneroo et rattaché par notre référence interne,
+     * si le montant est le même. Un webhook ne suffit donc jamais à lui seul.
+     */
+    public static function rattacher(string $payoutId): ?object
+    {
+        if (! Schema::hasTable('retraits')) {
+            return null;
+        }
+        foreach (DB::table('retraits')->where('statut', 'pending')->whereNull('moneroo_payout_id')->distinct()->pluck('mode') as $mode) {
+            $cle = self::cle((string) $mode);
+            $r = $cle ? (new MonerooRetraits($cle))->verifier($payoutId) : ['ok' => false];
+            $ref = $r['ok'] ? ($r['data']['metadata']['reference'] ?? null) : null;
+            if (is_string($ref) && $ref !== '') {
+                $q = DB::table('retraits')->where(['reference' => $ref, 'mode' => $mode, 'statut' => 'pending'])->whereNull('moneroo_payout_id');
+                $ligne = (clone $q)->first();
+                if ($ligne && (int) round((float) $ligne->montant) === (int) round((float) ($r['data']['amount'] ?? -1)) && $q->update(['moneroo_payout_id' => $payoutId, 'motif_echec' => null])) {
+                    return DB::table('retraits')->find($ligne->id);
+                }
+            }
+        }
+
+        return null;
+    }
+
     public static function cle(string $mode): ?string
     {
         $moyen = DB::table('moyens_paiements')->where('active', 1)->first();

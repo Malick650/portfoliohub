@@ -150,3 +150,12 @@ html body table.ab-t .ab-g th { background: var(--bg, #f6f7fb); font-size: 12px;
 .ab-fact--inclus{grid-column:1/-1}
 .ab-fact--inclus ul{list-style:none;margin:4px 0 0;padding:0}
 .ab-fact--inclus li{padding:2px 0}
+/* Votre consommation (D-096) */
+.ab-conso{margin:28px 0 32px}
+.ab-conso ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.ab-conso li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-content:start;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--border)}
+.ab-conso small{font-size:.82rem;font-weight:400;color:var(--text-3)}
+.ab-co-l{font-size:.92rem;color:var(--text)}.ab-co-v{font-size:.95rem;font-weight:600;color:var(--text);white-space:nowrap}
+.ab-co-b{grid-column:1/-1;height:6px;border-radius:3px;background:var(--border);overflow:hidden}.ab-co-b i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.is-plein .ab-co-b i{background:#d92d20}
+@media(max-width:760px){.ab-conso ul{grid-template-columns:minmax(0,1fr)}}

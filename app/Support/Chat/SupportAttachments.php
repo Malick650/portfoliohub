@@ -122,7 +122,7 @@ final class SupportAttachments
             if (in_array($mime, self::FORBIDDEN_MIMES, true)) {
                 return '« ' . $name . ' » : ce type de fichier n\'est pas accepté.';
             }
-            if (in_array($ext, self::IMAGE_EXT, true) && (! in_array($mime, self::IMAGE_MIMES, true) || @getimagesize($f->getRealPath()) === false)) {
+            if (in_array($ext, self::IMAGE_EXT, true) && (! in_array($mime, self::IMAGE_MIMES, true) || ! \App\Support\ImageSure::fichier((string) $f->getRealPath()))) {
                 return '« ' . $name . ' » n\'est pas une image valide.';
             }
             if ($ext === 'pdf' && $mime !== 'application/pdf') {

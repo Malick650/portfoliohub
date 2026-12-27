@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Revue complète de nuit
+
+- **Demande** : revoir tout le site (téléphone, statistiques, traductions, référencement, extraction, abonnements, reçus, e-mails, connexion), l'attaquer route par route, corriger les failles trouvées, améliorer les offres, retirer les fichiers inutiles.
+- **Changements** : fiches D-096 et D-097. Failles corrigées : dépassement du solde par des retraits simultanés ; limites d'un plan contournables par des demandes simultanées ; script exécutable sur la page publique d'un CV et au clic dans le modèle de portfolio Dorée ; image contenant du code ou géante ; adresse de visiteur falsifiable ; jours payés perdus au renouvellement ; alertes que personne ne recevait. Première ouverture d'un site déposé : une page d'attente (`resources/demarrage.html`) répond aussitôt, car un hébergeur peut couper une page muette après 40 s.
+- **Fichiers** : créés : `app/Services/{Courriel,ControleCourriel,Diffusion,Relances}.php`, `app/Services/Commande/{Garde,Installations,Relais}.php`, `app/Services/Ai/{Places,Traducteur}.php`, `app/Services/Payment/Recu.php`, `app/Services/Portfolio/Statistiques.php`, `app/Services/Seo/`, `app/Support/Seo/`, `app/Support/{ImageSure,Documents/PagePdf}.php`, `app/Http/Middleware/{UneALaFois,Referencer}.php`, migrations `2026_12_27_000006` et `000007`, tests `*_d096.php` et `referencement_d097.php`. Supprimés, car remplacés : `app/Legacy/{stats,stats_ajax,stats_chart_data,cron_cv_relance,cron_portfolio_relance}.php`, `public/js/{ph-stats-live,ph-stats-ui}.js`, `public/js/lib/chart-4.4.9.umd.js`, `public/robots.txt`, trois anciennes vues d'e-mail.
+- **Décisions** : D-096, D-097.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 3 208 réussis, 0 échec, puis le groupe « Première ouverture » ajouté ensuite (3 réussis) ; `node tools/dev/js-tests.mjs` : 21 fichiers réussis, 0 en échec. Attaques sur le site local seulement : accès aux documents d'autrui (2 430 demandes), injections, codes devinés en rafale, fichiers piégés, en-têtes falsifiés. Vraies recherches d'offres dans douze cas et huit pays.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE (§ 11, 13 quater), ETAT_ACTUEL (P-33 à P-36), DEPLOIEMENT (§ 4, 5), SECURITY, ce journal.
+- **Reste à faire / points d'attention** : non essayés en réel : Moneroo, Google, Facebook, envoi d'e-mails, notifications et installation sur un vrai téléphone.
+
+---
 ## 27/12/2026 — Première ouverture : plus de temps dès la première ligne
 
 - **Demande** : zip complet qui marche dès la mise en ligne.

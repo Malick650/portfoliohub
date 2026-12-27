@@ -345,14 +345,8 @@ class PaymentService
             default => $p->cv_slug,
         };
         $t = PaiementAffichage::completer($t);
-        $u = User::find($p->user_id);
 
-        return PaiementAffichage::volet($t, false) + ['facture' => [
-            'base' => rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/'),
-            'plateforme' => (string) (defined('APP_NAME') ? APP_NAME : config('app.name')), 'site' => (string) request()->getHost(),
-            'client' => (string) ($u->fullname ?? ''), 'email' => (string) ($u->email ?? ''), 'pays' => (string) ($u->country ?? ''),
-            'objet' => trim($t['type_label'].($t['item_nom'] !== '' ? ' - '.$t['item_nom'] : '')),
-        ]];
+        return PaiementAffichage::volet($t, false) + ['facture' => ['lien' => Recu::lien(IntegritePaiements::TABLES[$kind], (int) $p->id)]];
     }
 
     private function verifier(string $kind, string $reference, ?int $onlyUserId): array
@@ -775,7 +769,10 @@ class PaymentService
 
             if ($kind === 'abonnement') {
                 $plan = Abonnement::findOrFail($locked->abonnement_id); // le plan vient du paiement enregistré
-                $end = now()->addDays(max(1, (int) ($plan->duree_jours ?: 30)));
+                // Même plan renouvelé avant la fin : les jours déjà payés sont gardés (D-096). Avant, payer en avance les faisait perdre.
+                $compte = User::whereKey($locked->user_id)->lockForUpdate()->first(['id', 'plan', 'plan_end_date']);
+                $depart = $compte && (int) $compte->plan === (int) $plan->id && $compte->plan_end_date?->isFuture() ? $compte->plan_end_date->copy() : now();
+                $end = $depart->addDays(max(1, (int) ($plan->duree_jours ?: 30)));
                 $locked->forceFill(['statut' => 'succes', 'date_paiement' => now()] + $details)->save();
                 User::whereKey($locked->user_id)->update(['plan' => $plan->id, 'plan_end_date' => $end]);
                 IntegritePaiements::scellerFormule((int) $locked->user_id);
@@ -800,6 +797,7 @@ class PaymentService
                 'devise' => $locked->devise_payee ?: ($locked->devise ?: 'XOF'), 'reference' => (string) ($locked->reference ?? ''), 'is_read' => 0, 'created_at' => now(),
             ]);
             PaiementNotifs::noter($kind, $locked, true);
+            DB::afterCommit(fn () => Recu::courriel($kind, (int) $locked->id));
             Log::info('[paiement] Paiement appliqué', ['kind' => $kind, 'payment' => $locked->id, 'moyen' => $lecture->moyenCode()]);
 
             return $out;

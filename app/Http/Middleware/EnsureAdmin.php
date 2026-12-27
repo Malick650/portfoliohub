@@ -29,6 +29,8 @@ class EnsureAdmin
             return redirect()->route('login')->withErrors(['email' => 'Session administrateur expirée.']);
         }
         $request->session()->put('admin_last_activity', time());
+        rescue(fn () => \App\Support\Seo\Referencement::retenirAdresse($request), null, false);
+        rescue(fn () => \App\Services\Commande\Relais::siBesoin(), null, false);
 
         return $next($request);
     }

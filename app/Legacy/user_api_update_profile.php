@@ -105,6 +105,7 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
         // Un code de réinitialisation demandé avec l'ancienne adresse ne sert plus.
         $pdo->prepare("UPDATE users SET email_verified_at = NULL, reset_token = NULL, reset_token_expires_at = NULL WHERE id = ?")->execute([$_SESSION['user_id']]);
         \App\Services\JournalSecurite::noter('email_change', 1);
+        \App\Services\Courriel::alerteCompte((string) $currentUser['email'], $fullname, 'L’adresse e-mail de votre compte a été changée');   // à l'ANCIENNE adresse
     }
 
     // Mettre à jour la session

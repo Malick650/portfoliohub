@@ -364,7 +364,7 @@ class PortfolioService
     }
 
     /**
-     * « Supprimer » (menu ⋮ de « Mes portfolios », D-051) : mêmes règles que la page Statistiques (app/Legacy/stats.php) :
+     * « Supprimer » (menu ⋮ de « Mes portfolios », D-051) : mêmes règles que la page Statistiques d'avant :
      * formule payante, portfolio à soi, plus partagé avec personne ; visites, mentions « j'aime » et notifications partent avec lui.
      */
     public function delete(User $actor, int $portfolioId): array

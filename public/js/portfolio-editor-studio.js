@@ -456,7 +456,7 @@
     secs.innerHTML = '<b>Sections du portfolio</b><div></div>';
     pane.appendChild(secs);
     var bar = pane.querySelector('.pfs-bar'), bs = doc.createElement('button');
-    bs.type = 'button'; bs.className = 'pfs-models-btn'; bs.textContent = 'Sections';
+    bs.type = 'button'; bs.className = 'pfs-models-btn'; bs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><path d="M4 15h16M4 20h16"/></svg><span>Sections</span>';
     if (bar) {
       var modeles = bar.querySelector('.pfs-models-btn');
       bar.insertBefore(bs, modeles ? modeles.nextSibling : null);

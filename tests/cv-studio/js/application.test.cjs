@@ -117,6 +117,44 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     w.dispatchEvent(Object.assign(new w.Event('beforeinstallprompt', { cancelable: true }), { prompt() {}, userChoice: Promise.resolve({}) }));
     t('éditeurs plein écran : bouton proposé, placé au-dessus de la barre du bas', !!d.querySelector('.phi-pill') && /function placer\(/.test(lire('public/js/ph-installer.js')));
   }
+  // D-096 : pastille absente quand l'application est installée, registre des vraies installations
+  const reg = (opts) => {
+    const w = new JSDOM('<body></body>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://x.test/' }).window, envois = [];
+    Object.defineProperty(w.navigator, 'userAgent', { value: opts.ua, configurable: true });
+    w.matchMedia = (q) => ({ matches: !!opts.dedans && q.includes('standalone') });
+    if (opts.bip) { w.onbeforeinstallprompt = null; }
+    if (opts.retenue) { w.localStorage.setItem('ph_app_installee', '1'); }
+    if (opts.croix) { w.localStorage.setItem('ph_app_plus_tard', String(Date.now() + 1e9)); }
+    w.fetch = async (u, o) => { const b = JSON.parse(o.body); envois.push(b); return { ok: true, json: async () => ({ installee: !!opts.connue }) }; };
+    w.eval(lire('public/js/ph-installer.js'));
+    return { w, d: w.document, envois };
+  };
+  const invite = (w, choix) => { const e = new w.Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => {}; e.userChoice = Promise.resolve({ outcome: choix }); w.dispatchEvent(e); };
+  {
+    const { d, envois } = reg({ ua: chrome, bip: true }); await attendre(60);
+    t('Chrome qui ne propose rien (application déjà installée) : aucune pastille, rien de compté', !d.querySelector('.phi-pill') && !envois.length);
+  }
+  {
+    const { d, envois } = reg({ ua: iphone, connue: true }); await attendre(60);
+    t('iPhone dont le compte ouvre déjà l\'application : aucune pastille', !d.querySelector('.phi-pill') && envois[0].etat === 'question');
+    const b = reg({ ua: iphone, croix: true }); await attendre(60);
+    t('croix : pastille absente pendant une semaine', !b.d.querySelector('.phi-pill'));
+  }
+  {
+    const { w, d, envois } = reg({ ua: chrome, bip: true }); await attendre(20); invite(w, 'accepted');
+    d.querySelector('.phi-go').click(); await attendre(20);
+    t('clic et accord : rien de compté tant que le navigateur ne confirme pas', !envois.length && !!d.querySelector('.phi-barre'));
+    d.querySelector('.phi-box button').click();
+    t('fenêtre fermée avant la fin : le chargement reste en bas de l\'écran', /en cours/.test(d.querySelector('.phi-pill').textContent));
+    w.dispatchEvent(new w.Event('appinstalled')); await attendre(1300);
+    t('confirmation du navigateur : installation comptée et annoncée', envois.length === 1 && envois[0].etat === 'installee' && /^[0-9a-f-]{36}$/.test(envois[0].appareil) && /installée/.test(d.querySelector('.phi-pill').textContent));
+  }
+  {
+    const { d, envois } = reg({ ua: chrome, bip: true, dedans: true }); await attendre(20);
+    t('dans l\'application : ouverture comptée, aucune pastille', envois.map((x) => x.etat).join() === 'ouverte' && !d.querySelector('.phi-pill'));
+    const b = reg({ ua: chrome, bip: true, retenue: true }); invite(b.w, 'dismissed'); await attendre(20);
+    t('le navigateur repropose l\'installation : désinstallation signalée, pastille de retour', b.envois[0].etat === 'retiree' && !!b.d.querySelector('.phi-pill'));
+  }
   {
     const src = lire('public/js/ph-installer.js');
     t('texte toujours inséré en texte (jamais en HTML)', !/innerHTML\s*=/.test(src));

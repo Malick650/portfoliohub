@@ -13,6 +13,13 @@ body{margin:0;background:#f6f7fb;color:#1f2430;font-family:var(--font-body,syste
 .op-manque button{width:100%;min-height:44px;text-align:left;padding:9px 12px;border:1px solid #f0d9a8;border-radius:10px;background:#fffaf0;color:#6b4a00;font:inherit;font-size:.86rem;cursor:pointer}
 .op-manque button:hover{border-color:#d9a637}
 .op-etat-lecture{margin:-4px 0 0;min-height:1.4em;font-size:.86rem;font-weight:600;color:#14703f}
+.op-fichier{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;position:relative}
+.op-fichier input{position:absolute;width:1px;height:1px;opacity:0}
+.op-b2{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1.5px solid #173dff;border-radius:10px;color:#173dff;font-weight:600;cursor:pointer}
+.op-fichier:focus-within .op-b2{outline:3px solid #173dff;outline-offset:2px}
+.op-fichier span{font-size:.9rem;color:#5b6275}
+@media (max-width:640px){.op-b2{width:100%}}
+@media (prefers-color-scheme:dark){.op-b2{color:#9db0ff;border-color:#9db0ff}.op-fichier span{color:#aab0c0}}
 .op-c .lu{border-color:#8fc7a6;background:#f5fbf7}
 .op-plus{margin:6px 0 14px}.op-plus summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:12px 0;color:#1f4fff}
 .op-btn-g{width:100%;min-height:48px;margin-top:8px}.op-btn:disabled{opacity:.6}

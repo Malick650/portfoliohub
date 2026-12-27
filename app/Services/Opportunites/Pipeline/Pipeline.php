@@ -85,8 +85,13 @@ final class Pipeline
             return $non('signal');
         }
 
+        // TikTok : l'extrait de Google mélange les vidéos voisines ; seul le titre dit si c'est une offre (D-096)
+        if ($r->canal === 'tiktok' && empty($r->structure['ia']) && Services::signalMax($titre, '') < 30) {
+            return $non('pas_une_offre');
+        }
+
         // titre daté d'une année passée et d'aucune année en cours (« Bourse Eiffel 2024 ») : terminée (D-086)
-        if (self::anneePassee($titre)) {
+        if (self::anneePassee($titre) || self::datePassee($titre)) {
             return $non('ancienne');
         }
 
@@ -97,7 +102,7 @@ final class Pipeline
         }
 
         // site national d'un autre pays (« .be » en cherchant en Haïti) sans aucune mention du pays cherché (D-086)
-        if (in_array($r->chercheur, ['sites_web', 'linkedin'], true) && self::siteDAilleurs($r->url, $titre . ' ' . mb_substr($texte, 0, 1500), $c)) {
+        if (in_array($r->chercheur, ['sites_web', 'linkedin'], true) && self::siteDAilleurs($r->url, $titre . ' ' . ($r->structure['lieu'] ?? '') . ' ' . mb_substr($texte, 0, 1500), $c)) {
             return $non('autre_pays');
         }
 
@@ -203,6 +208,16 @@ final class Pipeline
         return ['valide' => true, 'motif' => '', 'offre_id' => $id, 'nouvelle' => true, 'note' => $n['note']];
     }
 
+    /** « … recrute - 09/01/2026 » relu en décembre : la date écrite dans le titre a plus de deux mois (D-096). */
+    public static function datePassee(string $titre): bool
+    {
+        if (! preg_match_all('#(?<!\d)(0?[1-9]|[12]\d|3[01])[/.\-](0?[1-9]|1[0-2])[/.\-](20[2-3]\d)(?!\d)#', $titre, $m, PREG_SET_ORDER)) {
+            return false;
+        }
+
+        return max(array_map(fn ($x) => (int) mktime(12, 0, 0, (int) $x[2], (int) $x[1], (int) $x[3]), $m)) < strtotime('-60 days');
+    }
+
     public static function anneePassee(string $titre): bool
     {
         if (! preg_match_all('/(?<!\d)20[12]\d(?!\d)/', $titre, $m)) {
@@ -215,6 +230,12 @@ final class Pipeline
     private static function siteDAilleurs(string $url, string $texte, Contexte $c): bool
     {
         $dom = Texte::domaine($url);
+        // « www.linkedin.com » ne dit pas le pays : sans ville ni pays écrits, l'offre n'est pas d'ici (D-096)
+        if ($dom === 'linkedin.com' && str_contains($url, '/jobs/view') && preg_match('#//(www\.)?linkedin\.com#i', $url) && \App\Services\Opportunites\Noyau\Villes::detecter($texte) === null) {
+            $n = Texte::normaliser($texte);
+
+            return ! str_contains($n, Texte::normaliser(\App\Services\Opportunites\Noyau\Pays::nom($c->pays))) && ! str_contains($n, Texte::normaliser(\App\Services\Opportunites\Noyau\Pays::localisation($c->pays)));
+        }
         $fin = strtoupper((string) substr((string) strrchr($dom, '.'), 1));
         if (preg_match('/^([a-z]{2})\.linkedin\.com$/', $dom, $m)) {
             $fin = strtoupper($m[1]);   // « in.linkedin.com » : offre publiée en Inde

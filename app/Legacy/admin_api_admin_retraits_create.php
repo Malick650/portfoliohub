@@ -121,21 +121,22 @@ try {
     $apiKey = decryptSecret(($mode === 'live') ? ($moyen['cle_live'] ?? '') : ($moyen['cle_sandbox'] ?? ''));
     if (empty($apiKey)) $refus('Clé API Moneroo non configurée (ou illisible) pour le mode ' . ucfirst($mode) . ' : renseignez-la dans « Moyens de paiement ».');
 
-    // ── Solde retirable : calcul commun (D-060), paiements vérifiés auprès de Moneroo ──
-    $soldeDisponible = \App\Support\Paiement\Soldes::retirable($mode);
-    if ($montant > $soldeDisponible) {
-        $refus('Solde retirable insuffisant en mode ' . ucfirst($mode) . ' : ' . number_format($soldeDisponible, 0, ',', ' ') . ' ' . $devise . ' (montants reçus moins retraits réussis et en cours).');
-    }
-
     $ipAdmin    = getClientIp();
     $refInterne = 'RET-' . date('YmdHis') . '-' . random_int(1000, 9999);
     $adminNom   = trim($adminInfo['fullname'] ?? '') ?: ($_SESSION['user_name'] ?? 'Admin');
 
-    // ── Verrou court : deux clics (ou deux onglets) ne créent pas deux retraits identiques ──
-    $verrou = \Illuminate\Support\Facades\Cache::lock('retrait:' . (int)($_SESSION['user_id'] ?? 0), 30);
+    // ── Un seul retrait à la fois pour TOUTE la plateforme, solde relu sous ce verrou (D-096). Avant, le solde était lu avant un verrou propre
+    //    à chaque administrateur : deux retraits lancés ensemble pouvaient dépasser le solde. 90 s : plus long que l'appel à Moneroo (38 s au plus).
+    $verrou = \Illuminate\Support\Facades\Cache::lock('retrait:plateforme', 90);
     if (!$verrou->get()) $refus('Un retrait est déjà en cours d\'envoi : patientez quelques secondes.');
 
     try {
+        // ── Solde retirable : calcul commun (D-060), paiements vérifiés auprès de Moneroo ──
+        $soldeDisponible = \App\Support\Paiement\Soldes::retirable($mode);
+        if ($montant > $soldeDisponible) {
+            $refus('Solde retirable insuffisant en mode ' . ucfirst($mode) . ' : ' . number_format($soldeDisponible, 0, ',', ' ') . ' ' . $devise . ' (montants reçus moins retraits réussis et en cours).');
+        }
+
         // Doc : https://docs.moneroo.io/payouts/initialize-payout — metadata : valeurs texte uniquement.
         $payload = [
             'amount'      => (int)$montant,
@@ -169,6 +170,18 @@ try {
                 'success' => true, 'id' => $nouvelId, 'payout_id' => $res['id'], 'statut' => 'pending', 'enregistre' => $enregistre, 'numeros' => \App\Services\Payment\NumerosRetrait::liste($adminId),
                 'message' => 'Retrait envoyé à Moneroo (HTTP ' . $res['http'] . '). Statut : en attente de l\'opérateur ; il se met à jour seul.',
             ]);
+        } elseif (!empty($res['incertain'])) {
+            // Réponse de Moneroo perdue : l'argent est peut-être parti. Le montant reste réservé tant qu'on ne sait pas, sinon un second essai paierait deux fois.
+            $pdo->prepare("
+                INSERT INTO retraits (reference, montant, devise, mode, methode, destinataire_nom, destinataire_email, destinataire_msisdn,
+                                      description, statut, motif_echec, admin_id, admin_nom, ip_admin)
+                VALUES (:reference, :montant, :devise, :mode, :methode, :dnom, :demail, :dmsisdn,
+                        :description, 'pending', :motif, :admin_id, :admin_nom, :ip_admin)
+            ")->execute($commun + ['reference' => $refInterne, 'motif' => 'Moneroo n’a pas répondu : vérifiez sur Moneroo si ce retrait est parti.']);
+            \App\Services\JournalSecurite::noter('retrait_incertain', 3, 'retrait ' . $refInterne);
+            ph_status(202);
+            echo json_encode(['success' => false, 'incertain' => true, 'technique' => $res['erreur'],
+                'message' => 'Moneroo n’a pas répondu à temps. Le retrait est peut-être parti : ne le refaites pas. Regardez sur Moneroo, puis appuyez sur « Vérifier » dans la liste.']);
         } else {
             $failMsg = 'Moneroo a refusé le retrait : ' . $res['erreur'];
             $pdo->prepare("

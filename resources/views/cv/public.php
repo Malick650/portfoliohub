@@ -235,8 +235,8 @@ html,body{overflow-x:hidden;}
 // ── Variables depuis PHP ──────────────────────────────────
 var CV_IS_PAID  = <?= $isPaid  ? 'true' : 'false' ?>;
 var CV_IS_OWNER = <?= $isOwner ? 'true' : 'false' ?>;
-var CV_SLUG     = '<?= addslashes(htmlspecialchars($slug, ENT_QUOTES)) ?>';
-var BASE        = '<?= addslashes(BASE_PATH) ?>';
+var CV_SLUG     = <?= json_encode((string) (htmlspecialchars($slug, ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+var BASE        = <?= json_encode((string) (BASE_PATH), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 var AUTO_PRINT  = <?= $autoPrint ? 'true' : 'false' ?>;
 
 function closePayGate() {
@@ -279,9 +279,9 @@ document.addEventListener('keydown', function(e) {
 
 // ── Partage ───────────────────────────────────────────────
 function shareCV() {
-    var url = '<?= addslashes($metaUrl) ?>';
+    var url = <?= json_encode((string) ($metaUrl), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     if (navigator.share) {
-        navigator.share({ title: '<?= addslashes(htmlspecialchars_decode($metaTitle)) ?>', url: url })
+        navigator.share({ title: <?= json_encode((string) (htmlspecialchars_decode($metaTitle)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>, url: url })
             .catch(function() { copyToClipboard(url); });
     } else {
         copyToClipboard(url);

@@ -328,7 +328,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <script>
 const BASE     = '<?= BASE_PATH ?>';
 const CV_ID    = <?= $cvId ?>;
-const CV_SLUG  = '<?= addslashes(htmlspecialchars($slug)) ?>';
+const CV_SLUG  = <?= json_encode((string) (htmlspecialchars($slug)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 let transactionRef  = null;
 let pollingTimer    = null;

@@ -566,7 +566,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <section class="set-card">
                 <div class="set-card-head">
                     <div class="set-card-title">Mot de passe</div>
-                    <div class="set-card-sub">Choisissez un mot de passe fort d'au moins 8 caractères avec majuscules, chiffres et symboles.</div>
+                    <div class="set-card-sub">Choisissez un mot de passe fort d'au moins 10 caractères, avec des lettres et des chiffres.</div>
                 </div>
 
                 <form id="passwordForm" onsubmit="changePassword(event)">
@@ -587,7 +587,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         <div class="set-field">
                             <div class="input-wrap">
                                 <input class="form-input has-toggle" type="password" id="new_password" name="new_password"
-                                       placeholder="8 caractères minimum" required
+                                       placeholder="10 caractères, lettres et chiffres" minlength="10" required
                                        oninput="updateStrength(this.value)" autocomplete="new-password">
                                 <button type="button" class="pw-toggle" onclick="togglePw('new_password',this)" aria-label="Afficher ou masquer le mot de passe">Afficher</button>
                             </div>
@@ -919,8 +919,8 @@ function changePassword(e) {
     if (newPw !== confirm) {
         showToast('Les mots de passe ne correspondent pas', 'error'); return;
     }
-    if (newPw.length < 8) {
-        showToast('Le mot de passe doit contenir au moins 8 caractères', 'error'); return;
+    if (newPw.length < 10) {
+        showToast('Le mot de passe doit contenir au moins 10 caractères', 'error'); return;
     }
 
     const btn = document.getElementById('savePwBtn');

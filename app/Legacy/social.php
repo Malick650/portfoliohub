@@ -167,6 +167,7 @@ function getTemplateColorsCached(string $fp, array &$cache): array
 $isAjax   = isset($_GET['ajax']) && $_GET['ajax'] == '1';
 $search   = trim($_GET['q']     ?? '');
 $page     = max(1, (int)($_GET['page'] ?? 1));
+$tri      = in_array($_GET['tri'] ?? '', ['vues', 'recents'], true) ? $_GET['tri'] : 'aimes';
 $per_page = 12;
 $offset   = ($page - 1) * $per_page;
 
@@ -175,7 +176,7 @@ $total_count = 0;
 $total_pages = 1;
 
 // ── Fonction de récupération ──────────────────────────────
-function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_page, int $offset, array &$tplCache): array
+function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_page, int $offset, array &$tplCache, string $tri = 'aimes'): array
 {
     // Un portfolio est visible dans le fil social si est_publie = 1 ET :
     //   - il a un paiement success (plan gratuit), OU
@@ -184,7 +185,9 @@ function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_pag
         (SELECT COUNT(*) FROM paiement pm2 WHERE pm2.portfolio_id = p.id AND pm2.statut = 'success') > 0
         OR
         EXISTS (SELECT 1 FROM users u JOIN abonnements a ON a.id = u.plan WHERE u.id = p.user_id AND COALESCE(a.prix, 0) > 0)
-    )" . adminDisabledSql($pdo, 'portfolios', 'p'); // exclut les portfolios désactivés par l'admin
+    )
+    AND EXISTS (SELECT 1 FROM users ub WHERE ub.id = p.user_id AND ub.is_active = 1 AND ub.is_blocked = 0)
+    AND NOT EXISTS (SELECT 1 FROM settings sx WHERE sx.setting_key = CONCAT('notif_prefs_', p.user_id) AND sx.setting_value LIKE '%\"explorer\":false%')" . adminDisabledSql($pdo, 'portfolios', 'p'); // exclut les portfolios désactivés par l'admin
 
     $params    = [$user_id, $user_id];
     $cntParams = [];
@@ -205,6 +208,8 @@ function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_pag
         $cntWhere = $baseWhere;
     }
 
+    $ordre = ['vues' => 'nb_visites DESC', 'recents' => 'p.created_at DESC', 'aimes' => 'nb_likes DESC, nb_visites DESC'][$tri];
+
     // Note: $user_id may be 0 for visitors — CASE WHEN handles this
     $stmtCount = $pdo->prepare("SELECT COUNT(DISTINCT p.id) FROM portfolios p WHERE $cntWhere");
     $stmtCount->execute($cntParams);
@@ -222,7 +227,7 @@ function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_pag
         LEFT JOIN templates t ON t.id = p.template_id
         WHERE $where
         GROUP BY p.id
-        ORDER BY nb_likes DESC, p.created_at DESC
+        ORDER BY $ordre, p.id DESC
         LIMIT $per_page OFFSET $offset
     ";
     $stmt = $pdo->prepare($sql);
@@ -242,7 +247,7 @@ function fetchPortfolios(object $pdo, int $user_id, string $search, int $per_pag
 }
 
 try {
-    $result      = fetchPortfolios($pdo, $user_id, $search, $per_page, $offset, $templateColorCache);
+    $result      = fetchPortfolios($pdo, $user_id, $search, $per_page, $offset, $templateColorCache, $tri);
     $portfolios  = $result['rows'];
     $total_count = $result['total'];
     $total_pages = max(1, (int)ceil($total_count / $per_page));
@@ -382,7 +387,7 @@ function renderCard(array $d): string
 function renderPagination(int $page, int $total_pages, string $search): string
 {
     if ($total_pages <= 1) return '';
-    $qStr = $search !== '' ? '&q=' . urlencode($search) : '';
+    $qStr = ($search !== '' ? '&q=' . urlencode($search) : '') . (in_array($_GET['tri'] ?? '', ['vues', 'recents'], true) ? '&tri=' . $_GET['tri'] : '');
     $html = '<div class="pagination">';
     $html .= "<a href=\"?page=" . ($page-1) . $qStr . "\" class=\"page-btn " . ($page <= 1 ? 'disabled' : '') . "\" data-page=\"" . ($page-1) . "\">
         <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" width=\"14\" height=\"14\"><polyline points=\"15 18 9 12 15 6\"/></svg></a>";

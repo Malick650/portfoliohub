@@ -473,12 +473,12 @@
 <script>
 const BASE           = '<?= BASE_PATH ?>';
 const PORTFOLIO_ID   = <?= (int)$portfolioId ?>;
-const PORTFOLIO_SLUG = '<?= addslashes(htmlspecialchars($slug)) ?>';
-const APP_NAME_JS    = '<?= addslashes(htmlspecialchars(APP_NAME)) ?>';
+const PORTFOLIO_SLUG = <?= json_encode((string) (htmlspecialchars($slug)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const APP_NAME_JS    = <?= json_encode((string) (htmlspecialchars(APP_NAME)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 const IS_PAYMENT_RETURN = <?= $paymentReturn ? 'true' : 'false' ?>;
-const RETURN_REF        = '<?= addslashes(htmlspecialchars($transactionRef)) ?>';
-const DIRECT_STATUS     = '<?= addslashes(htmlspecialchars($directPaymentStatus)) ?>';
+const RETURN_REF        = <?= json_encode((string) (htmlspecialchars($transactionRef)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const DIRECT_STATUS     = <?= json_encode((string) (htmlspecialchars($directPaymentStatus)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 let transactionRef  = null;
 let pollingTimer    = null;

@@ -19,6 +19,13 @@ $__sections = [
     ['portfolio', 'Créateur de portfolio', 'Votre site en ligne', "aujourd'hui.", 'Sans écrire une ligne de code.', $demoLienPf, 'Créer mon portfolio', ['Un lien personnel', 'Ordinateur et téléphone']],
     ['lettre', 'Lettre de motivation', 'Une lettre sur mesure', 'pour chaque offre.', 'Rédigée avec vous, sans page blanche.', $demoLienLettre, 'Rédiger ma lettre', ['Adaptée à l\'offre choisie', 'Export PDF']],
 ];
+// Titre et texte sur toute la largeur, au-dessus de la démonstration (ordinateur) ou dessous (téléphone) : l'avantage pour le visiteur, avec les mots qu'il cherche (D-096)
+$__tetes = [
+    'offres' => ["Trouvez un emploi, un stage ou une bourse sans visiter dix sites", "Une seule recherche réunit les annonces des sites d'emploi, de LinkedIn et de Facebook, au Bénin, en Afrique et dans le monde. Choisissez une offre, adaptez votre CV et postulez dans la foulée."],
+    'cv' => ['Créez un CV professionnel qui donne envie de vous rencontrer', "Partez de zéro ou de votre ancien CV en PDF, Word ou photo : vos informations se placent toutes seules. Choisissez un modèle et téléchargez un PDF que les recruteurs et leurs logiciels lisent sans erreur."],
+    'portfolio' => ['Montrez votre travail sur un site à votre nom', "Projets, compétences et contacts réunis derrière un seul lien, à envoyer par WhatsApp ou à mettre sur votre CV. Vous voyez ensuite combien de personnes le consultent et d'où elles viennent."],
+    'lettre' => ['Écrivez une lettre de motivation qui parle vraiment du poste', "Choisissez l'offre : l'entreprise, l'objet et le texte se préparent avec les informations de votre CV. Vous relisez, vous ajustez, vous envoyez en PDF."],
+];
 // Cartes du haut de page : [images, place (g = gauche, c = centre, d = droite), type, nom, détail, état]
 $__cartes = [
     ['lettre', 'g', 'Lettre de motivation', 'Aïcha Dossou', 'Comptable', 'Enregistré'],
@@ -58,11 +65,15 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
     </div></div></div>
 </section>
 <?php foreach ($__sections as $__i => [$__id, $__kicker, $__titre, $__bleu, $__sous, $__lien, $__bouton, $__points]): ?>
-<section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmT-<?= $__id ?>">
+<section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmH-<?= $__id ?>">
+    <div class="container mq-tete">
+        <h2 id="dmH-<?= $__id ?>"><?= htmlspecialchars($__tetes[$__id][0]) ?></h2>
+        <p><?= htmlspecialchars($__tetes[$__id][1]) ?></p>
+    </div>
     <div class="container mq-grille">
         <div class="mq-texte">
             <p class="dm-kicker"><?= htmlspecialchars($__kicker) ?></p>
-            <h2 class="dm-title" id="dmT-<?= $__id ?>"><?= htmlspecialchars($__titre) ?> <span><?= htmlspecialchars($__bleu) ?></span></h2>
+            <h3 class="dm-title"><?= htmlspecialchars($__titre) ?> <span><?= htmlspecialchars($__bleu) ?></span></h3>
             <p class="dm-sub"><?= htmlspecialchars($__sous) ?></p>
             <ul><?php foreach ($__points as $__p): ?><li><?= htmlspecialchars($__p) ?></li><?php endforeach; ?></ul>
             <a href="<?= htmlspecialchars($__lien) ?>" class="btn btn-primary"><?= htmlspecialchars($__bouton) ?> →</a>

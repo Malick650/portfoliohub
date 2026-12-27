@@ -27,6 +27,13 @@ if (! function_exists('ph_liens_site')) {
 
         return [
             'Produit' => $produit,
+            'Guides' => [
+                [$b . '/creer-un-cv', 'Créer un CV'],
+                [$b . '/modeles-de-cv', 'Modèles de CV'],
+                [$b . '/lettre-de-motivation', 'Exemple de lettre'],
+                [$b . '/creer-un-portfolio', 'Créer un portfolio'],
+                [$b . '/offres-d-emploi', 'Offres d\'emploi au Bénin'],
+            ],
             'Recruteurs et réseau' => [
                 [$b . '/publier-une-offre', 'Publier une offre'],
                 [$b . '/utilisateur/social', 'Réseau social'],

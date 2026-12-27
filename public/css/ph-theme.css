@@ -320,6 +320,10 @@ html[data-theme="dark"] .le-cvdrop.is-over, html[data-theme="dark"] .le-mx:hover
 html[data-theme="dark"] .le .cv-pt-btn:hover, html[data-theme="dark"] .le .cv-fontitem:hover { background: rgba(255, 255, 255, .08) !important; color: var(--text) !important; }
 html[data-theme="dark"] .le-note, html[data-theme="dark"] .le-prev-err, html[data-theme="dark"] .le .cv-pop-warn { background: rgba(245, 158, 11, .14) !important; border-color: rgba(245, 158, 11, .35) !important; color: #fbbf24 !important; }
 html[data-theme="dark"] .le-ai-err, html[data-theme="dark"] .le-err, html[data-theme="dark"] .le-mi--danger:hover { background: rgba(239, 68, 68, .16) !important; color: #f87171 !important; }
+html[data-theme="dark"] .le-mi, html[data-theme="dark"] .le-mh strong, html[data-theme="dark"] .le-pop-h strong { color: var(--text); }
+html[data-theme="dark"] .le-mi:hover, html[data-theme="dark"] .le-mi:focus-visible { background: rgba(23, 61, 255, .22); color: var(--text); }
+html[data-theme="dark"] .le-mi[aria-checked="true"] { color: var(--accent-texte); }
+html[data-theme="dark"] .le-mi--danger, html[data-theme="dark"] .le-mi--danger svg { color: #f87171; }
 html[data-theme="dark"] .le .cv-pt-btn, html[data-theme="dark"] .le .cv-pt-aa, html[data-theme="dark"] .le-tbb { color: var(--text-2) !important; }
 html[data-theme="dark"] .le-th { background: #ffffff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 /* Liste des CV : bleu dosé en sombre aussi (seul « Nouveau CV » reste bleu) */

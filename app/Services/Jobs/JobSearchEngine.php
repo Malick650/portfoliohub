@@ -269,10 +269,18 @@ class JobSearchEngine
      * de plombier, ni une infirmière un poste de pharmacien (D-089). Quand un groupe correspond, la famille large n'est pas utilisée.
      */
     private const PROCHES = [
-        ['electricien', 'electricienne', 'electrotechnicien', 'technicien electrique', 'electromecanicien', 'electrician'],
+        ['electricien', 'electricienne', 'electrotechnicien', 'technicien electrique', 'technicien electricite', 'technicien en electricite', 'technicien superieur electricite', 'electricite batiment', 'electrotechnique', 'electromecanicien', 'electrician'],
         ['mecanicien', 'mecanicienne', 'mecanicien auto', 'technicien maintenance', 'technicien de maintenance industrielle', 'electromecanicien', 'mechanic'],
-        ['plombier', 'plomberie', 'plumber', 'chauffagiste'],
-        ['frigoriste', 'climatisation', 'technicien froid'],
+        ['plombier', 'plomberie', 'plumber', 'chauffagiste', 'installateur sanitaire'],
+        // métiers manuels (D-096) : au singulier, au pluriel, au féminin, et sous le nom de la matière
+        ['macon', 'maconnerie', 'mason', 'bricklayer', 'ouvrier batiment', 'ouvrier du batiment'],
+        ['ferrailleur', 'coffreur', 'coffreur bancheur', 'ferraillage'],
+        ['carreleur', 'carrelage', 'tiler', 'plaquiste'],
+        ['menuisier', 'menuiserie', 'ebeniste', 'charpentier', 'carpenter'],
+        ['peintre en batiment', 'peintre batiment', 'house painter'],
+        ['couturier', 'couturiere', 'couture', 'tailleur', 'styliste modeliste', 'tailor', 'seamstress'],
+        ['coiffeur', 'coiffeuse', 'estheticienne', 'hairdresser', 'barbier'],
+        ['frigoriste', 'climatisation', 'technicien froid', 'froid et climatisation', 'froid industriel', 'hvac technician'],
         ['soudeur', 'soudeuse', 'soudure', 'chaudronnier', 'welder'],
         ['infirmier', 'infirmiere', 'soins infirmiers', 'nurse', 'nursing'],
         ['aide soignant', 'aide soignante', 'agent de sante', 'caregiver'],
@@ -550,9 +558,50 @@ class JobSearchEngine
             return [];
         }
 
-        return DB::table('chasse_offres as co')->join('chasses as c', 'c.id', '=', 'co.chasse_id')->where('c.pays', $pays)->where('c.requete', trim($q))
+        $ids = DB::table('chasse_offres as co')->join('chasses as c', 'c.id', '=', 'co.chasse_id')->where('c.pays', $pays)->where('c.requete', trim($q))
             ->where('co.chercheur', 'google_jobs')->where('c.created_at', '>', now()->subDays(30))->orderByDesc('co.id')->limit(300)->distinct()->pluck('co.offre_id')
             ->map(fn ($v) => (int) $v)->all();
+
+        return $ids === [] ? [] : self::memeMetier($q, $pays, $ids);
+    }
+
+    /**
+     * Quand Google manque d'offres dans une ville, il complète avec n'importe quel poste (« Réceptionniste » pour « électricien »). Titre et recherche
+     * dans le même alphabet : le métier, ou sa famille, doit se retrouver dans l'offre (D-096). Alphabets différents : on garde le choix de Google.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private static function memeMetier(string $q, string $pays, array $ids): array
+    {
+        $latin = fn (string $t): bool => preg_match('/\p{Latin}/u', $t) === 1 && preg_match('/[\p{Arabic}\p{Cyrillic}\p{Han}\p{Hangul}\p{Hiragana}\p{Katakana}\p{Greek}\p{Hebrew}\p{Devanagari}\p{Thai}]/u', $t) !== 1;
+        if (! $latin($q)) {
+            return $ids;
+        }
+        $code = \App\Services\Opportunites\Classement\Intitules::reperer($q)['code'] ?? null;
+        $mots = [];
+        foreach (self::variants($q, $pays) as $v) {
+            foreach (explode(' ', $v) as $m) {
+                if (strlen($m) >= 5 && ! in_array($m, self::RANGS, true) && ! in_array($m, ['agent', 'technicien', 'assistant', 'charge', 'responsable', 'chef'], true)) {
+                    $mots[substr($m, 0, 7)] = true;   // racine : « electri » couvre électricien, électrique, électricité
+                }
+            }
+        }
+
+        return array_values(DB::table('job_offers')->whereIn('id', $ids)->get(['id', 'titre', 'description'])->filter(function ($o) use ($latin, $code, $mots) {
+            if (! $latin((string) $o->titre)) {
+                return true;
+            }
+            $r = \App\Services\Opportunites\Classement\Intitules::reperer((string) $o->titre);
+            if ($code !== null && $r !== null) {
+                $titre = ' ' . self::norm((string) $o->titre);
+
+                return $r['code'] === $code || array_filter(array_keys($mots), fn ($m) => str_contains($titre, ' ' . $m)) !== [];
+            }
+            $texte = ' ' . self::norm($o->titre . ' ' . mb_substr((string) $o->description, 0, 3000));
+
+            return $mots === [] || array_filter(array_keys($mots), fn ($m) => str_contains($texte, ' ' . $m)) !== [];
+        })->map(fn ($o) => (int) $o->id)->all());
     }
 
     /** Date (Y-m-d) avant laquelle une offre sans date limite n'est plus d'actualité. */
@@ -1477,6 +1526,9 @@ class JobSearchEngine
         $titre = mb_strtoupper(mb_substr($titre, 0, 1)) . mb_substr($titre, 1);
         $parts = [];
         $snip = trim((string) ($res['snippet'] ?? ''));
+        if (str_contains($link, 'linkedin.com')) {
+            $snip = self::sansRecherchesLiees($snip);
+        }
         if ($snip !== '') {
             $parts[] = $snip;
         }
@@ -1493,6 +1545,15 @@ class JobSearchEngine
         $txt = implode("\n\n", array_unique($parts));
 
         return [$titre !== '' ? $titre : $raw, $emp !== '' ? mb_substr($emp, 0, 120) : $net, $lieu, $txt];
+    }
+
+    /**
+     * « … Accra jobs · Aurora University jobs · … » : recherches proposées par LinkedIn au bas de la page, pas le lieu du poste (D-096).
+     * Des postes du Mississippi étaient montrés à Accra.
+     */
+    public static function sansRecherchesLiees(string $t): string
+    {
+        return trim((string) preg_replace('/(?:(?<=^|[·….]|[·….]\s)\s*[^·….|]{2,70}?\s(?:jobs?|emplois?|vagas|empleos|stellenangebote)(?:\s+in\s+[^·….|]{2,40})?\s*(?:·|\.{3}\s*$|…\s*$)\s*)+/iu', ' ', $t));
     }
 
     /**

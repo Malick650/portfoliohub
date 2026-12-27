@@ -47,6 +47,12 @@ class LoginController extends Controller
 
         if ($user->isAdmin()) {
             \App\Services\JournalSecurite::noter('connexion_admin', 1, 'compte n° ' . $user->id, $user->id);
+            // Appareil jamais vu pour cet administrateur (D-096) : il est prévenu par e-mail. Le témoin est chiffré par Laravel et lié au compte.
+            $temoin = substr(hash_hmac('sha256', 'appareil|' . $user->id, (string) config('app.key')), 0, 32);
+            if (! hash_equals($temoin, (string) $request->cookie('ph_appareil_' . $user->id))) {
+                \App\Services\Courriel::alerteCompte((string) $user->email, (string) $user->fullname, 'Nouvelle connexion à l’administration', mb_substr((string) $request->userAgent(), 0, 160) . ', adresse ' . $request->ip());
+                \Illuminate\Support\Facades\Cookie::queue('ph_appareil_' . $user->id, $temoin, 60 * 24 * 180);
+            }
         }
 
         Visiteur::adopt(Visiteur::is($visitor) ? $visitor : null, $user);

@@ -54,6 +54,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Pays du compte : détecté à chaque connexion (donc dès l'inscription) tant qu'il est vide.
+        // E-mails (D-096) : le nom affiché est celui du site, et le serveur se présente sous son vrai domaine (Gmail se méfie de « 127.0.0.1 »).
+        $this->app->beforeResolving('mail.manager', function (): void {
+            config(['mail.from.name' => \App\Models\Setting::platformName()]);
+            if (! config('mail.mailers.smtp.local_domain')) {
+                config(['mail.mailers.smtp.local_domain' => parse_url(\App\Support\Seo\Referencement::adresse(), PHP_URL_HOST) ?: null]);
+            }
+        });
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\PaysInscription::remplir($e->user));
         // Centre de commandement (D-095) : chaque connexion réussie est notée (celles de l'administration le sont déjà par LoginController).
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($e) {
@@ -100,6 +107,13 @@ class AppServiceProvider extends ServiceProvider
 
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+        }
+        // Domaine principal (D-097) : liens des e-mails et des notifications, y compris ceux de la tâche planifiée.
+        if (($domaine = \App\Support\Seo\Referencement::domaine()) !== '') {
+            config(['app.url' => 'https://' . $domaine]);
+            if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
+                URL::forceRootUrl('https://' . $domaine);
+            }
         }
 
         Password::defaults(fn () => Password::min(10)->letters()->numbers());

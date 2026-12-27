@@ -778,93 +778,13 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <?php endif; ?>
 
         <div class="panel-quote">
-            <blockquote>"Mon portfolio sur <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> m'a permis de décrocher mon premier CDI en moins de deux semaines."</blockquote>
-            <div class="panel-quote-author">
-                <div class="quote-avatar">MK</div>
-                <div>
-                    <div class="quote-name">Moussa Konaté</div>
-                    <div class="quote-role">Développeur Full-Stack · Paris</div>
-                </div>
-            </div>
+            <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
         </div>
     </div>
 
     <!-- RIGHT PANEL -->
     <div class="panel-right">
         <div class="form-container">
-
-            <!-- MOBILE ONLY: version compacte du panel gauche -->
-            <div class="mobile-preview-banner">
-                <?php if (!empty($loginCarouselImages)): ?>
-                <div class="panel-carousel mpb-carousel" id="mdpLoginCarousel">
-                    <div class="panel-carousel-track" id="mdpLoginCarouselTrack">
-                        <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
-                        <div class="panel-carousel-slide<?= $ci === 0 ? ' active' : '' ?>">
-                            <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($imgSrc) ?>" alt="Aperçu de la plateforme" loading="lazy" onclick="openLightbox(loginLightboxImages, <?= $ci ?>)">
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php if (count($loginCarouselImages) > 1): ?>
-                    <button type="button" class="panel-carousel-arrow prev" onclick="mdpLoginCarouselMove(-1)" aria-label="Image précédente">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-                    <button type="button" class="panel-carousel-arrow next" onclick="mdpLoginCarouselMove(1)" aria-label="Image suivante">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                    <div class="panel-carousel-dots">
-                        <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
-                        <span class="panel-carousel-dot<?= $ci === 0 ? ' active' : '' ?>" onclick="mdpLoginCarouselGoTo(<?= $ci ?>)"></span>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-                </div>
-                <div class="mpb-inner">
-                    <div class="mpb-text">
-                        <blockquote>"Mon portfolio sur <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> m'a permis de décrocher mon premier CDI en deux semaines."</blockquote>
-                        <div class="mpb-author">
-                            <div class="mpb-avatar">MK</div>
-                            <div>
-                                <div class="mpb-name">Moussa Konaté</div>
-                                <div class="mpb-role">Développeur · Paris</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php else: ?>
-                <div class="mpb-inner">
-                    <div class="mpb-cards">
-                        <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#1230d6;"></div>
-                            <div class="mpb-line a"></div>
-                            <div class="mpb-line b"></div>
-                            <div class="mpb-line c"></div>
-                        </div>
-                        <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#059669;"></div>
-                            <div class="mpb-line" style="background:rgba(5,150,105,.5);width:65%;"></div>
-                            <div class="mpb-line b"></div>
-                            <div class="mpb-line c"></div>
-                        </div>
-                        <div class="mpb-card">
-                            <div class="mpb-dot" style="background:#DB2777;"></div>
-                            <div class="mpb-line" style="background:rgba(219,39,119,.5);width:70%;"></div>
-                            <div class="mpb-line b"></div>
-                            <div class="mpb-line c"></div>
-                        </div>
-                    </div>
-                    <div class="mpb-text">
-                        <blockquote>"Mon portfolio sur <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> m'a permis de décrocher mon premier CDI en deux semaines."</blockquote>
-                        <div class="mpb-author">
-                            <div class="mpb-avatar">MK</div>
-                            <div>
-                                <div class="mpb-name">Moussa Konaté</div>
-                                <div class="mpb-role">Développeur · Paris</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php endif; ?>
-            </div>
 
             <!-- FORM HEADER -->
             <div class="form-header">
@@ -964,12 +884,71 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <a href="<?= BASE_PATH ?>/register">Créer un compte gratuit →</a>
             </p>
 
+            <!-- MOBILE ONLY: version compacte du panel gauche -->
+            <div class="mobile-preview-banner">
+                <?php if (!empty($loginCarouselImages)): ?>
+                <div class="panel-carousel mpb-carousel" id="mdpLoginCarousel">
+                    <div class="panel-carousel-track" id="mdpLoginCarouselTrack">
+                        <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
+                        <div class="panel-carousel-slide<?= $ci === 0 ? ' active' : '' ?>">
+                            <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($imgSrc) ?>" alt="Aperçu de la plateforme" loading="lazy" onclick="openLightbox(loginLightboxImages, <?= $ci ?>)">
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if (count($loginCarouselImages) > 1): ?>
+                    <button type="button" class="panel-carousel-arrow prev" onclick="mdpLoginCarouselMove(-1)" aria-label="Image précédente">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button type="button" class="panel-carousel-arrow next" onclick="mdpLoginCarouselMove(1)" aria-label="Image suivante">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <div class="panel-carousel-dots">
+                        <?php foreach ($loginCarouselImages as $ci => $imgSrc): ?>
+                        <span class="panel-carousel-dot<?= $ci === 0 ? ' active' : '' ?>" onclick="mdpLoginCarouselGoTo(<?= $ci ?>)"></span>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <div class="mpb-inner">
+                    <div class="mpb-text">
+                        <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
+                    </div>
+                </div>
+                <?php else: ?>
+                <div class="mpb-inner">
+                    <div class="mpb-cards">
+                        <div class="mpb-card">
+                            <div class="mpb-dot" style="background:#1230d6;"></div>
+                            <div class="mpb-line a"></div>
+                            <div class="mpb-line b"></div>
+                            <div class="mpb-line c"></div>
+                        </div>
+                        <div class="mpb-card">
+                            <div class="mpb-dot" style="background:#059669;"></div>
+                            <div class="mpb-line" style="background:rgba(5,150,105,.5);width:65%;"></div>
+                            <div class="mpb-line b"></div>
+                            <div class="mpb-line c"></div>
+                        </div>
+                        <div class="mpb-card">
+                            <div class="mpb-dot" style="background:#DB2777;"></div>
+                            <div class="mpb-line" style="background:rgba(219,39,119,.5);width:70%;"></div>
+                            <div class="mpb-line b"></div>
+                            <div class="mpb-line c"></div>
+                        </div>
+                    </div>
+                    <div class="mpb-text">
+                        <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir la communauté</div>
-              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Des centaines de portfolios professionnels vous attendent. Likez, inspirez-vous, rejoignez la communauté !</div>
+              <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
+              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
               <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                Explorer le Réseau Social
+                Voir les portfolios
               </a>
             </div>
 

@@ -456,6 +456,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .terms-label a:hover { text-decoration: underline; }
 
         /* Submit */
+        .form-grid-2 + .btn-submit { margin-top: 20px; }
         .btn-submit {
             width: 100%; padding: 13px; background: var(--accent); color: #fff;
             border: none; border-radius:8px; font-family: var(--font-body);
@@ -720,52 +721,15 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <?php endif; ?>
 
         <div class="panel-stats">
-            <div class="p-stat"><div class="p-stat-value">12K+</div><div class="p-stat-label">Portfolios créés</div></div>
-            <div class="p-stat"><div class="p-stat-value">5 min</div><div class="p-stat-label">Pour publier</div></div>
-            <div class="p-stat"><div class="p-stat-value">100%</div><div class="p-stat-label">Gratuit au départ</div></div>
+            <div class="p-stat"><div class="p-stat-value">3 en 1</div><div class="p-stat-label">CV, lettre et portfolio</div></div>
+            <div class="p-stat"><div class="p-stat-value">24</div><div class="p-stat-label">Langues de traduction</div></div>
+            <div class="p-stat"><div class="p-stat-value">0 F</div><div class="p-stat-label">Pour commencer</div></div>
         </div>
     </div>
 
     <!-- RIGHT PANEL -->
     <div class="panel-right">
         <div class="form-container">
-
-            <!-- MOBILE ONLY: panel sombre -->
-            <div class="mobile-dark-panel">
-                <div class="mdp-dots"></div>
-                <p class="mdp-title">CV, lettres et portfolio professionnels<br>en quelques minutes</p>
-
-                <?php if (!empty($registerCarouselImages)): ?>
-                <div class="mdp-carousel panel-carousel" id="mdpCarousel">
-                    <div class="panel-carousel-track" id="mdpCarouselTrack">
-                        <?php foreach ($registerCarouselImages as $ci => $imgSrc): ?>
-                        <div class="panel-carousel-slide<?= $ci === 0 ? ' active' : '' ?>">
-                            <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($imgSrc) ?>" alt="Aperçu de la plateforme" loading="lazy" onclick="openLightbox(registerLightboxImages, <?= $ci ?>)">
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php if (count($registerCarouselImages) > 1): ?>
-                    <button type="button" class="panel-carousel-arrow prev" onclick="mdpCarouselMove(-1)" aria-label="Image précédente">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-                    <button type="button" class="panel-carousel-arrow next" onclick="mdpCarouselMove(1)" aria-label="Image suivante">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                    <div class="panel-carousel-dots">
-                        <?php foreach ($registerCarouselImages as $ci => $imgSrc): ?>
-                        <span class="panel-carousel-dot<?= $ci === 0 ? ' active' : '' ?>" onclick="mdpCarouselGoTo(<?= $ci ?>)"></span>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-                </div>
-                <?php endif; ?>
-
-                <div class="mdp-stats">
-                    <div class="mdp-stat"><div class="mdp-stat-value">12K+</div><div class="mdp-stat-label">Portfolios créés</div></div>
-                    <div class="mdp-stat"><div class="mdp-stat-value">5 min</div><div class="mdp-stat-label">Pour publier</div></div>
-                    <div class="mdp-stat"><div class="mdp-stat-value">100%</div><div class="mdp-stat-label">Gratuit au départ</div></div>
-                </div>
-            </div>
 
             <!-- FORM HEADER -->
             <div class="form-header">
@@ -830,7 +794,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                         <div class="input-wrap">
                             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
                             <input class="form-input" type="password" id="password" name="password"
-                                placeholder="8 caractères min." autocomplete="new-password"
+                                placeholder="10 caractères, lettres et chiffres" minlength="10" autocomplete="new-password"
                                 oninput="checkStrength(this.value)" required>
                             <button type="button" class="pw-toggle" onclick="togglePassword('password',this)" aria-label="Afficher le mot de passe">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -894,12 +858,49 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <p class="login-link">Déjà un compte ? <a href="<?= BASE_PATH ?>/login">Se connecter →</a></p>
 
+            <!-- MOBILE ONLY: panel sombre -->
+            <div class="mobile-dark-panel">
+                <div class="mdp-dots"></div>
+                <p class="mdp-title">CV, lettres et portfolio professionnels<br>en quelques minutes</p>
+
+                <?php if (!empty($registerCarouselImages)): ?>
+                <div class="mdp-carousel panel-carousel" id="mdpCarousel">
+                    <div class="panel-carousel-track" id="mdpCarouselTrack">
+                        <?php foreach ($registerCarouselImages as $ci => $imgSrc): ?>
+                        <div class="panel-carousel-slide<?= $ci === 0 ? ' active' : '' ?>">
+                            <img src="<?= BASE_PATH ?>/<?= htmlspecialchars($imgSrc) ?>" alt="Aperçu de la plateforme" loading="lazy" onclick="openLightbox(registerLightboxImages, <?= $ci ?>)">
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if (count($registerCarouselImages) > 1): ?>
+                    <button type="button" class="panel-carousel-arrow prev" onclick="mdpCarouselMove(-1)" aria-label="Image précédente">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button type="button" class="panel-carousel-arrow next" onclick="mdpCarouselMove(1)" aria-label="Image suivante">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <div class="panel-carousel-dots">
+                        <?php foreach ($registerCarouselImages as $ci => $imgSrc): ?>
+                        <span class="panel-carousel-dot<?= $ci === 0 ? ' active' : '' ?>" onclick="mdpCarouselGoTo(<?= $ci ?>)"></span>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <?php endif; ?>
+
+                <div class="mdp-stats">
+                    <div class="mdp-stat"><div class="mdp-stat-value">3 en 1</div><div class="mdp-stat-label">CV, lettre et portfolio</div></div>
+                    <div class="mdp-stat"><div class="mdp-stat-value">24</div><div class="mdp-stat-label">Langues de traduction</div></div>
+                    <div class="mdp-stat"><div class="mdp-stat-value">0 F</div><div class="mdp-stat-label">Pour commencer</div></div>
+                </div>
+            </div>
+
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">🌐 Découvrir avant de créer un compte</div>
-              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Des centaines de portfolios professionnels vous attendent. Explorez la communauté — c'est gratuit et sans inscription !</div>
+              <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir avant de créer un compte</div>
+              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les membres avant de créer le vôtre.</div>
               <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                Explorer le Réseau Social
+                Voir les portfolios
               </a>
             </div>
 
@@ -1070,7 +1071,7 @@ function checkStrength(value) {
     segs.forEach(s => { s.className = 'pw-bar-seg'; });
     if (!value) { label.textContent = 'Entrez un mot de passe'; label.style.color = ''; return; }
     let score = 0;
-    if (value.length >= 8)          score++;
+    if (value.length >= 10)          score++;
     if (/[A-Z]/.test(value))        score++;
     if (/[0-9]/.test(value))        score++;
     if (/[^A-Za-z0-9]/.test(value)) score++;

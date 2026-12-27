@@ -16,7 +16,8 @@
     document.querySelectorAll(SEL).forEach(function (g) {
       if (!g.offsetParent) { return; }   // onglet fermé
       var haut = g.getBoundingClientRect().top + window.scrollY, h = Math.floor(window.innerHeight - haut - MARGE);
-      var actif = g.children.length > 1 && h >= MIN && window.innerWidth > 900;
+      var seul = !g.parentElement || g.parentElement.querySelectorAll(':scope > .settings-grid, :scope > .df-grid').length < 2;   // plusieurs grilles de suite : la page défile, pas chaque carte
+      var actif = seul && g.children.length > 1 && h >= MIN && window.innerWidth > 900;
       g.classList.toggle('ph-volets', actif);
       if (!actif) { return; }
       g.style.setProperty('--ph-volets-h', h + 'px');

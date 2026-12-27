@@ -16,8 +16,8 @@ final class CvFileText
 
     public const MAX_BYTES = 10 * 1024 * 1024;
 
-    /** @return array{success:true,text:string,name:string}|array{success:false,error:string} */
-    public static function extract(?UploadedFile $file): array
+    /** $ia = false : page ouverte à tous, aucune IA dépensée ; une photo ou un scan est rendu en images, lues par l'appareil. @return array{success:true,text:string,name:string}|array{success:false,error:string} */
+    public static function extract(?UploadedFile $file, bool $ia = true): array
     {
         if (! $file || ! $file->isValid()) {
             return ['success' => false, 'error' => 'Aucun fichier reçu.'];
@@ -36,7 +36,7 @@ final class CvFileText
         $nettes = false;
         if (mb_strlen(trim($text)) < 40 && ($images = TexteDocument::images($path, $ext, $nettes)) !== []) {   // photo ou PDF scanné
             $nom = LetterContent::line(pathinfo((string) $file->getClientOriginalName(), PATHINFO_FILENAME), 80);
-            if ($nettes) {   // lettres transformées en dessins : l'appareil les lit sans IA (public/js/ph-lire-photo.js)
+            if ($nettes || ! $ia) {   // lettres transformées en dessins : l'appareil les lit sans IA (public/js/ph-lire-photo.js)
                 return ['success' => false, 'error' => TexteDocument::DESSINE, 'pages' => $images, 'name' => $nom];
             }
             $r = app(\App\Services\Ai\AiTextService::class)->complete('Tu recopies le texte d’un document photographié (CV ou offre d’emploi). Réponds avec le texte seul, dans sa langue, ligne par ligne, '

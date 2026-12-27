@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Support\Legacy\Runtime;
+use App\Services\Relances;
 use Illuminate\Console\Command;
 
 class CronPortfolioRelance extends Command
@@ -12,7 +12,8 @@ class CronPortfolioRelance extends Command
 
     public function handle(): int
     {
-        Runtime::cli('cron_portfolio_relance');
+        $r = Relances::envoyer('portfolio');
+        $this->info($r['envoyes'] . ' e-mail(s) envoyé(s), ' . $r['erreurs'] . ' erreur(s).');
 
         return self::SUCCESS;
     }

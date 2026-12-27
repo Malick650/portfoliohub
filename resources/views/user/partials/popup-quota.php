@@ -52,7 +52,7 @@ html[data-theme="dark"] .ojq-btn:not(.main-cta){color:#9fb0ff}
       </div>
       <div class="ojq-bloc">
         <strong>✓ Ce que vous pouvez encore faire</strong>
-        <p>Vous pouvez toujours lancer des recherches, mais uniquement parmi les offres déjà enregistrées sur la plateforme. Nous n’irons pas en chercher de nouvelles ailleurs sur Internet.</p>
+        <p id="ojqPeut">Vous pouvez toujours lancer des recherches, mais uniquement parmi les offres déjà enregistrées sur la plateforme. Nous n’irons pas en chercher de nouvelles ailleurs sur Internet.</p>
       </div>
       <p id="ojqSuite"></p>
       <a class="ojq-btn main-cta" id="ojqCta" href="<?= $ojqBase ?>/utilisateur/abonnement">Passer à un abonnement supérieur</a>
@@ -64,6 +64,7 @@ html[data-theme="dark"] .ojq-btn:not(.main-cta){color:#9fb0ff}
 (function () {
   var m = document.getElementById('ojq'), avant = '', retour = null;
   var TXT = {
+    recherches: ['Vos recherches du jour sont terminées', 'Vous avez fait toutes les recherches d’offres permises aujourd’hui par votre abonnement. Elles reviennent demain.'],
     jour: ['Vous ne pouvez plus rechercher sur Internet aujourd’hui', 'Vous avez utilisé toutes vos recherches en direct du jour. Elles reviennent demain.'],
     mois: ['Vous ne pouvez plus rechercher sur Internet ce mois-ci', 'Vous avez utilisé toutes vos recherches en direct du mois. Elles reviennent le mois prochain.'],
     plan: ['Votre abonnement ne permet pas la recherche sur Internet', 'La recherche en direct n’est pas comprise dans votre abonnement actuel.']
@@ -73,7 +74,10 @@ html[data-theme="dark"] .ojq-btn:not(.main-cta){color:#9fb0ff}
     if (!q || !q.motif || !TXT[q.motif] || !m.hidden) { return; }
     if (document.getElementById('oja')) { return; }   // avis d'alerte pas encore accepté
     var cv = document.getElementById('ojcv'); if (cv && !cv.hidden) { return; }
-    var plus = !!q.superieur;
+    var plus = !!q.superieur, fini = q.motif === 'recherches', peut = document.getElementById('ojqPeut');
+    peut.dataset.t = peut.dataset.t || peut.textContent;
+    peut.textContent = fini ? 'Vous gardez vos offres enregistrées, vos recommandations et les recherches déjà faites aujourd’hui.' : peut.dataset.t;
+    m.querySelector('.ojq-bloc.non').hidden = fini;
     document.getElementById('ojqTitre').textContent = TXT[q.motif][0];
     document.getElementById('ojqTexte').textContent = TXT[q.motif][1];
     document.getElementById('ojqSuite').textContent = !plus

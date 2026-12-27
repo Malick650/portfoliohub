@@ -163,6 +163,7 @@
     try { if (+localStorage.getItem('ph_veille_non') > Date.now()) return; } catch (e) {}
     // une seule fenêtre à la fois : l'avis de sécurité, la visite guidée… d'abord ; celle-ci revient à la vérification suivante (D-095)
     if ([].some.call(document.querySelectorAll('dialog[open],[aria-modal=true]'), function (x) { return x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; })) return;
+    if (document.querySelector('.phv-p')) return;   // la visite guidée attend une réponse
     veilleVue = true;
     var bulle = document.querySelector('[role=region][aria-label=Notifications]'); if (bulle) bulle.remove();
     var f = document.createElement('dialog');

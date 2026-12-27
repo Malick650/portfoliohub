@@ -59,3 +59,10 @@ Piste de durcissement ultérieur : remplacer les scripts inline des modèles par
 - **Fenêtre « CV enregistré / publié »** : les adresses affichées ou copiées doivent être `http(s)` ou un chemin du site (`/…`) ; sinon elles sont ignorées. Aucun HTML n'est construit à partir d'elles.
 - **Fenêtre « Signature »** : le tracé est un PNG calculé dans le navigateur ; une image importée est redessinée (canvas) avant envoi ; le serveur revérifie le type et la taille.
 
+## Complément (27/12/2026, D-096)
+
+- **Demandes simultanées** : verrou par compte et par action (`une.a.la.fois`), verrou unique pour les retraits, pris avant la lecture du solde.
+- **Texte d'un utilisateur placé dans un script** : `json_encode` avec `JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT`. `addslashes` laissait passer une fermeture de balise.
+- **Images** : contenu relu (`ImageSure`), code caché et images géantes refusés.
+- **Adresse du visiteur** : l'en-tête du relais n'est cru que si le site a vérifié qu'il ne peut pas être falsifié (`Relais`).
+- **Surveillance** : `Garde` prévient les administrateurs et bloque pour une heure une adresse très agressive.

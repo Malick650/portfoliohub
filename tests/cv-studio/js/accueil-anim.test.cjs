@@ -47,7 +47,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     const { w, d } = await inst('accepted'), b = d.querySelector('.phi-box');
     t('installation acceptée : fenêtre de suivi, étape 2 en cours', b && b.textContent.includes('Installation en cours') && b.querySelectorAll('.fait').length === 1 && !!b.querySelector('.encours'));
     t('aucun pourcentage inventé ; pas encore retenue comme installée', !b.textContent.includes('%') && w.localStorage.getItem('ph_app_installee') === null);
-    w.dispatchEvent(new w.Event('appinstalled'));
+    w.dispatchEvent(new w.Event('appinstalled')); await attendre(1300);
     t('« appinstalled » : trois étapes faites, où trouver l\'application', b.textContent.includes('Application installée') && b.querySelectorAll('.fait').length === 3 && b.textContent.includes('écran d\'accueil') && w.localStorage.getItem('ph_app_installee') === '1');
     b.querySelector('button').click();
     t('« Terminé » ferme le suivi', !d.querySelector('.phi-ov'));

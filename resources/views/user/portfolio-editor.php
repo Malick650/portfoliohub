@@ -1172,10 +1172,10 @@ function customConfirm(message, opts = {}) {
 const BASE_PATH = '<?= BASE_PATH ?>';
 let PORTFOLIO_ID = <?= $portfolioId ?: 0 ?>;
 let PF_EST_PUBLIE_JS = <?= $pfIsPublished ? 'true' : 'false' ?>;
-let PF_SLUG_JS = '<?= addslashes($pfSlug) ?>';
+let PF_SLUG_JS = <?= json_encode((string) ($pfSlug), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const MEDIA_BASE = '<?= rtrim($mediaBaseUrl, '/') ?>/';
-const APP_NAME_JS = '<?= addslashes(APP_NAME) ?>';
-const PUBLIC_BASE_URL_JS = '<?= addslashes($publicBaseUrl) ?>';
+const APP_NAME_JS = <?= json_encode((string) (APP_NAME), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const PUBLIC_BASE_URL_JS = <?= json_encode((string) ($publicBaseUrl), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 // Vraie URL de base HTTPS, calculée dynamiquement à partir de l'hôte courant
 // (jamais figée : si le domaine change, ce code n'a pas besoin d'être touché).
 const SITE_BASE_URL = window.location.origin + BASE_PATH;
@@ -1192,8 +1192,8 @@ document.addEventListener('live:updated', function (e) {
 });
 const USER_TEMPLATE_IDS = <?= json_encode(array_values($userTemplateIds)) ?: '[]' ?>;
 const PRIX_CREATION_PF_JS = <?= (float)($prix_creation_portfolio ?? 0) ?>;
-const DEVISE_PF_JS = '<?= addslashes($devise_pf ?? 'XOF') ?>';
-const USER_PLAN_NAME_PF_JS = '<?= addslashes(htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)) ?>';
+const DEVISE_PF_JS = <?= json_encode((string) ($devise_pf ?? 'XOF'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const USER_PLAN_NAME_PF_JS = <?= json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)
 // juste après un enregistrement, sans attendre un rechargement de page —
@@ -1223,7 +1223,7 @@ const IS_PREMIUM_PLAN = <?= ($premium_plan_id !== null && $user_plan_id !== null
 
 // Statut de publication du portfolio courant
 const PF_IS_PUBLISHED = <?= $pfIsPublished ? 'true' : 'false' ?>;
-const PF_SLUG_INITIAL = '<?= addslashes($pfSlug) ?>';
+const PF_SLUG_INITIAL = <?= json_encode((string) ($pfSlug), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 // Template d'origine pour détecter les changements (plan gratuit uniquement)
 const PF_ORIGINAL_TEMPLATE_ID = <?= (int)$pfCurrentTemplateId ?>;
 

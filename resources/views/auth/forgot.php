@@ -438,7 +438,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
         <div class="panel-tagline">
             <p>Récupération de compte</p>
-            <h2>Retrouvez l'accès <em>à votre</em><br>espace en un clic</h2>
+            <h2>Retrouvez l’accès<br>à votre espace</h2>
         </div>
 
         <div class="panel-icon-area">
@@ -461,16 +461,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </div>
         </div>
 
-        <div class="panel-quote">
-            <blockquote>"En moins de 2 minutes j'avais retrouvé l'accès à mon compte. Le processus est vraiment simple et rapide."</blockquote>
-            <div class="panel-quote-author">
-                <div class="quote-avatar">FD</div>
-                <div>
-                    <div class="quote-name">Fatou Dieng</div>
-                    <div class="quote-role">Graphiste · Dakar</div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- RIGHT PANEL -->
@@ -524,7 +514,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 Récupération de compte
             </div>
 
-            <h1 class="form-title">Mot de passe<br><em style="color:var(--accent);font-style:italic;">oublié ?</em></h1>
+            <h1 class="form-title">Mot de passe oublié ?</h1>
             <p class="form-subtitle">Pas de souci. Entrez votre adresse email et nous vous enverrons un <strong>code de vérification à 6 chiffres</strong> pour réinitialiser votre mot de passe.</p>
 
             <?php if ($error): ?>

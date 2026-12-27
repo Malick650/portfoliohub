@@ -121,6 +121,10 @@ Statut « code présent » = ✅ fichiers, routes et services constatés. « Fon
 | P-30 | Compte d'IA gratuit | 🔎 27/12/2026 (D-090) | 50 demandes par jour pour tout le site. Au-delà, les imports, l'adaptation et la lettre utilisent la lecture sans IA. Un crédit OpenRouter de 10 $ porte la limite à 1000. |
 | P-31 | Portfolio : description remplacée par le titre | ✅ **corrigé le 27/12/2026** (D-095) | L'agrandissement des champs longs trompait l'enregistrement. En production, lecture seule : un seul élément touché, à réécrire par son auteur. |
 | P-32 | Tâche planifiée absente en production | ✅ constaté le 27/12/2026 (lecture seule) | 193 tâches en attente depuis le 20/12. À ajouter chez l'hébergeur : `* * * * * php /chemin/artisan schedule:run`. |
+| P-33 | Outil de construction `esbuild` signalé par GitHub | 🔎 27/12/2026 | Développement seulement, absent du site en ligne. |
+| P-34 | Images de connexion et d'inscription | ✅ constaté le 27/12/2026 | Elles montrent l'ancienne adresse alwaysdata : à refaire après le changement de domaine. |
+| P-35 | Témoignages de l'accueil | 🔎 27/12/2026 | Trois avis à cinq étoiles : à confirmer ou à retirer par le propriétaire. |
+| P-36 | Alertes et relances sans tâche planifiée | ✅ constaté le 27/12/2026 | Même cause que P-32 : sans elle, aucune alerte de sécurité ne part. |
 | P-17 | Accès à la base de production à durcir | ✅ constaté le 12/12/2026 | Droits et ouverture réseau du compte de base plus larges que nécessaire ; détail et pistes dans la note privée `docs/prive/PRODUCTION.md` (non publiée). À décider par le propriétaire. |
 | P-02 | De vrais secrets se trouvent dans la copie locale (et donc dans le paquet livré s'il est zippé avec le `.env`) | ✅ constaté | `SECURITY.md` recommande déjà de changer les secrets qui ont circulé hors du serveur. ❓ Vérifier si le paquet distribué contient ce `.env`. |
 | P-03 | Webhook Moneroo désactivé | ✅ constaté | `MONEROO_WEBHOOK_SECRET` vide → le webhook répond 503 ; un paiement n'est pris en compte que si le client revient sur le site. |

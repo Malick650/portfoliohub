@@ -183,15 +183,15 @@ group('Outils de la barre du haut et droits des plans d\'abonnement (D-047, 19/1
     DB::table('lettres')->insert(['user_id' => 9102]);
     ok(! PlanDroits::verifier($pro, 'lettre_creation')['ok'], 'plans : limite de lettres du plan atteinte');
 
-    // enregistrement depuis l'administration : vide = illimité, cases à cocher en booléens
+    // enregistrement depuis l'administration (vide = illimité, cases à cocher en booléens)
     PlanDroits::enregistrer(DB::connection()->getPdo(), 92, ['ia_active' => false, 'lettres_max' => '', 'traductions_mois' => '3', 'prix_traduction' => '750', 'inconnu' => 1]);
     $p = DB::table('abonnements')->where('id', 92)->first();
     ok((int) $p->ia_active === 0 && $p->lettres_max === null && (int) $p->traductions_mois === 3 && (float) $p->prix_traduction === 750.0, 'plans : droits enregistrés depuis le formulaire d\'administration');
 
     $routes = file_get_contents($root . '/routes/web.php');
-    foreach (["'translate'])->middleware(['plan.droit:traduction'", "'suggest'])->middleware(['plan.droit:ia'", "'generate'])->middleware(['plan.droit:lettre_ia'",
-        "'rewrite'])->middleware(['plan.droit:lettre_ia'", "'create'])->middleware(['plan.droit:lettre_creation'", "'collect'])->middleware(['plan.droit:offres_temps_reel'",
-        "'plus'])->middleware(['plan.droit:offres_temps_reel'", "'pub_api_ai_extract')->middleware(['plan.droit:ia'"] as $frag) {
+    foreach (["'translate'])->middleware(['plan.droit:traduction'", "'suggest'])->middleware(['plan.droit:texte_ia'", "'adapt'])->middleware(['plan.droit:adaptation'", "'generate'])->middleware(['plan.droit:lettre_ia'",
+        "'rewrite'])->middleware(['plan.droit:lettre_ia'", "'create'])->middleware(['une.a.la.fois:lettre', 'plan.droit:lettre_creation'", "'collect'])->middleware(['plan.droit:offres_temps_reel'",
+        "'plus'])->middleware(['plan.droit:offres_temps_reel'", "'pub_api_ai_extract')->middleware(['plan.droit:import_ia'"] as $frag) {
         ok(str_contains($routes, $frag), 'plans : route protégée — ' . explode("'", $frag)[1]);
     }
     PlanDroits::oublier();

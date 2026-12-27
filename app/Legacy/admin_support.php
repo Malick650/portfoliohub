@@ -66,67 +66,12 @@ function sendAdminReplyEmailToUser(PDO $pdo, int $userId, string $message, int $
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$user || empty($user['email'])) return;
 
-        $toEmail  = $user['email'];
-        $toName   = $user['fullname'] ?? 'Utilisateur';
-        $prenom   = explode(' ', trim($toName))[0] ?: $toName;
-
-        $appName    = defined('APP_NAME')  ? APP_NAME  : 'PortfolioHub';
-        $appUrl     = defined('APP_URL')   ? APP_URL   : '';
-        $basePath   = defined('BASE_PATH') ? BASE_PATH : '';
-        $supportUrl = $appUrl . $basePath . '/utilisateur/support';
-
-        $time = date('d/m/Y à H:i');
-        $msgHtml = '<div style="background:#f4f3ff;border-left:4px solid #173dff;padding:12px 16px;margin:8px 0;border-radius:4px">'
-                 . '<div style="font-size:11px;color:var(--accent-texte, #173dff);margin-bottom:6px">Support · ' . $time . '</div>'
-                 . '<div style="color:#1a1a2c;font-size:14px">' . nl2br(htmlspecialchars($message)) . '</div>'
-                 . '</div>';
-
-        $subject = "[{$appName}] Le support vous a répondu";
-        $body = "
-<html><body style=\"font-family:Arial,sans-serif;background:#f4f3ff;margin:0;padding:20px\">
-<div style=\"max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(23,61,255,.15)\">
-  <div style=\"background:#173dff;padding:24px 28px\">
-    <h2 style=\"color:#fff;margin:0;font-size:18px\">{$appName} — Support</h2>
-    <p style=\"color:rgba(255,255,255,.75);margin:6px 0 0;font-size:13px\">Vous avez un nouveau message de notre équipe</p>
-  </div>
-  <div style=\"padding:24px 28px\">
-    <p style=\"color:#1a1a2c;font-size:15px;margin:0 0 16px\">
-      Bonjour <strong>" . htmlspecialchars($prenom) . "</strong>,<br>
-      Notre équipe a répondu à votre demande de support :
-    </p>
-    {$msgHtml}
-    <div style=\"margin-top:24px;text-align:center\">
-      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:#173dff;color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:600;font-size:14px\">
-        Voir et répondre →
-      </a>
-    </div>
-  </div>
-  <div style=\"padding:16px 28px;background:#f4f3ff;font-size:11px;color:#94a3b8;text-align:center\">
-    {$appName} · Notification automatique — connectez-vous pour répondre.
-  </div>
-</div>
-</body></html>";
-
-        $autoload = base_path('vendor/autoload.php');
-        if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer') && file_exists($autoload)) require_once $autoload;
-        if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer')) return;
-
-        $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-        $mail->isSMTP();
-        $mail->Host       = MAIL_HOST;
-        $mail->SMTPAuth   = true;
-        $mail->Username   = MAIL_USERNAME;
-        $mail->Password   = MAIL_PASSWORD;
-        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = MAIL_PORT;
-        $mail->CharSet    = 'UTF-8';
-        $mail->setFrom(MAIL_FROM, MAIL_FROM_NAME);
-        $mail->addAddress($toEmail, $toName);
-        $mail->isHTML(true);
-        $mail->Subject = $subject;
-        $mail->Body    = $body;
-        $mail->AltBody = "Bonjour {$prenom},\n\nLe support vous a répondu :\n\n{$message}\n\nVoir : {$supportUrl}\n\n— {$appName}";
-        $mail->send();
+        \App\Services\Courriel::envoyer((string) $user['email'], (string) ($user['fullname'] ?? ''), 'Le support vous a répondu', [
+            'titre' => 'Le support vous a répondu',
+            'intro' => 'Bonjour ' . \App\Services\Courriel::prenom((string) ($user['fullname'] ?? '')) . ', voici la réponse à votre demande.',
+            'cites' => [['Support, le ' . date('d/m/Y à H:i'), $message]], 'bouton' => ['Voir et répondre', \App\Services\Courriel::site('utilisateur/support')],
+            'note' => 'Pour répondre, utilisez le bouton : cette boîte ne reçoit pas de messages.', 'pourquoi' => 'Vous recevez cet e-mail parce que vous avez écrit au support.',
+        ]);
 
         // Marquer le message admin comme email_sent=1
         try { $pdo->prepare("UPDATE support_messages SET email_sent=1 WHERE id=?")->execute([$msgId]); } catch(Exception $e4) {}
@@ -477,8 +422,8 @@ adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInit
 const BASE = '<?= BASE_PATH ?>';
 let currentUserId = null;
 let lastMsgId = 0;
-let currentAdminName = '<?= addslashes($adminName) ?>';
-let currentAdminInitials = '<?= addslashes($adminInitials) ?>';
+let currentAdminName = <?= json_encode((string) ($adminName), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+let currentAdminInitials = <?= json_encode((string) ($adminInitials), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 // ── Conversation search ───────────────────────────────────────
 document.getElementById('convSearch').addEventListener('input', function(){

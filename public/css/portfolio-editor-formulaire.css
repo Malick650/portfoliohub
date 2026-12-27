@@ -67,3 +67,6 @@ body.pf-editor-mode .pff-panneau .section-block-title.pfs-title.is-stuck{border-
 .pfs-vise{animation:pfsVise 1.6s ease-out;border-radius:10px}
 @keyframes pfsVise{0%,55%{box-shadow:0 0 0 3px rgba(23,61,255,.45)}100%{box-shadow:0 0 0 3px rgba(23,61,255,0)}}
 @media(prefers-reduced-motion:reduce){.pfs-vise{animation:none;outline:2px solid #173dff}}
+
+/* Téléphone : photo en haut sur toute la largeur, puis un champ par ligne, comme le CV et la lettre (D-096). */
+@media(max-width:640px){.pff-identite{grid-template-columns:minmax(0,1fr);gap:14px}.pff-identite .pfp-box{width:100%;height:150px}.pff-identite .pfp-box img{object-position:center 25%}.pff-panneau .form-row{grid-template-columns:minmax(0,1fr)}}

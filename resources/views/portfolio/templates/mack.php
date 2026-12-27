@@ -992,7 +992,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
           <div class="mk-tl-title"><?= htmlspecialchars($et) ?></div>
           <?php if($ed): ?><div class="mk-tl-desc"><?= nl2br(htmlspecialchars($ed)) ?></div><?php endif; ?>
           <?php if($eAttest): ?><div class="mk-tl-org">Attestation : <?= htmlspecialchars($eAttest) ?></div><?php endif; ?>
-          <?php if($eAttestImg): ?><div class="mk-tl-media" onclick="mkOpenLightbox('<?= htmlspecialchars($eAttestImg, ENT_QUOTES) ?>')" role="button" tabindex="0"><img src="<?= htmlspecialchars($eAttestImg) ?>" alt="Attestation" loading="lazy"></div>
+          <?php if($eAttestImg): ?><div class="mk-tl-media" onclick="mkOpenLightbox(<?= htmlspecialchars(json_encode((string) $eAttestImg), ENT_QUOTES) ?>)" role="button" tabindex="0"><img src="<?= htmlspecialchars($eAttestImg) ?>" alt="Attestation" loading="lazy"></div>
           <?php elseif($eAttest): ?><div class="mk-tl-media-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
           <?php endif; ?>
         </div>
@@ -1020,7 +1020,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
           <div class="mk-tl-title"><?= htmlspecialchars($ft) ?></div>
           <?php if($fi): ?><div class="mk-tl-org"><?= htmlspecialchars($fi) ?></div><?php endif; ?>
           <?php if($fdip): ?><div class="mk-tl-desc">Diplôme : <?= htmlspecialchars($fdip) ?></div><?php endif; ?>
-          <?php if($fdipImg): ?><div class="mk-tl-media" onclick="mkOpenLightbox('<?= htmlspecialchars($fdipImg, ENT_QUOTES) ?>')" role="button" tabindex="0"><img src="<?= htmlspecialchars($fdipImg) ?>" alt="Diplôme" loading="lazy"></div>
+          <?php if($fdipImg): ?><div class="mk-tl-media" onclick="mkOpenLightbox(<?= htmlspecialchars(json_encode((string) $fdipImg), ENT_QUOTES) ?>)" role="button" tabindex="0"><img src="<?= htmlspecialchars($fdipImg) ?>" alt="Diplôme" loading="lazy"></div>
           <?php elseif($fdip): ?><div class="mk-tl-media-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
           <?php endif; ?>
         </div>
@@ -1219,7 +1219,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
       <div class="mk-fp-card reveal" style="transition-delay:<?= $i*0.08 ?>s">
         <div class="mk-fp-img">
           <?php if($fpImg): ?>
-          <img src="<?= htmlspecialchars($fpImg) ?>" alt="<?= htmlspecialchars($fp['titre']) ?>" loading="lazy" onclick="mkOpenLightbox('<?= htmlspecialchars($fpImg, ENT_QUOTES) ?>')" style="cursor:pointer" role="button" tabindex="0">
+          <img src="<?= htmlspecialchars($fpImg) ?>" alt="<?= htmlspecialchars($fp['titre']) ?>" loading="lazy" onclick="mkOpenLightbox(<?= htmlspecialchars(json_encode((string) $fpImg), ENT_QUOTES) ?>)" style="cursor:pointer" role="button" tabindex="0">
           <?php else: ?>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" style="width:36px;height:36px;stroke:var(--gray2);margin:auto"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <?php endif; ?>
@@ -1390,7 +1390,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
         </div>
         <div class="mk-field"><label>Téléphone</label><input type="tel" id="mkTel" placeholder="+229 00 00 00 00"></div>
         <div class="mk-field"><label>Message *</label><textarea id="mkMessage" rows="5" placeholder="Décrivez votre projet, vos besoins, vos questions…"></textarea></div>
-        <button class="btn-red mk-form-submit" id="mkSubmitBtn" onclick="mkSendMessage('<?= htmlspecialchars($slug) ?>')">
+        <button class="btn-red mk-form-submit" id="mkSubmitBtn" onclick="mkSendMessage(<?= htmlspecialchars(json_encode((string) $slug), ENT_QUOTES) ?>)">
           <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           Envoyer le message
         </button>

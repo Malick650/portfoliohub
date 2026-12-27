@@ -377,6 +377,7 @@ la confirmation des paiements repose alors sur la vérification au retour du cli
 
 ## 11. Tâches planifiées
 
+✅ `garde` toutes les 5 minutes (alertes de sécurité envoyées aux administrateurs, D-096).
 ✅ `routes/console.php` : `ph:cron-cv-relance`, `ph:cron-portfolio-relance`, `ph:cron-job-import`, chacune **toutes les heures**, `withoutOverlapping()->onOneServer()`.
 ✅ Détecteur d'opportunités (D-041) : `queue:work database --queue=opportunites --stop-when-empty --max-time=55` **chaque minute** (chasses en attente), `opportunites:apprendre` chaque heure, `opportunites:expirer` chaque nuit à 03:00. Aucune de ces tâches n'appelle de service externe de sa propre initiative : seules les chasses déclenchées par un utilisateur le font.
 ✅ Sans tâche planifiée, la page des offres fait avancer la file par une adresse signée (`opportunites.avancer`, 4 traitements au plus à la fois), avec l'entretien horaire et quotidien (D-086).
@@ -422,6 +423,16 @@ Calculs dans `App\Services\Commande` : `Chiffres` et `Ventes` (argent réel ou e
 `Controles` (anti-fraude), `Sante` (état du site), `Lecture` (explication écrite, avec ou sans IA). Tables : `visites_site`, `adresses_bloquees`, `mesures_ia`, `mesures_pages`, `erreurs_site`.
 Temps d'affichage et erreurs du navigateur : `POST /api/mesure`, envoyé par `ph_live.js`.
 Retraits : `ReseauxRetrait` (réseaux et numéros), `NumerosRetrait` (table `retrait_numeros`, lignes scellées), `public/js/ph-retrait.js`.
+
+### 13 quater. Revue du 27/12/2026 (D-096, D-097)
+
+- **E-mails** : `Services/Courriel` (présentation, texte, désinscription) ← `Relances`, `Diffusion`, classes de `app/Mail`. Contrôle SPF/DKIM/DMARC : `ControleCourriel`.
+- **Statistiques de l'utilisateur** : `StatsController` → `Services/Portfolio/Statistiques` → `resources/views/user/stats.php`, `public/js/ph-stats.js`.
+- **Reçus** : `RecuController` → `Services/Payment/Recu` → `Support/Documents/PagePdf` (PDF sans bibliothèque).
+- **Traductions** : `Services/Ai/Traducteur`. File d'attente des appels à l'IA : `Services/Ai/Places`.
+- **Référencement** : middleware `Referencer` (301, en-têtes) et `SeoController` → `Support/Seo/Referencement`, textes dans `Services/Seo`, vues `resources/views/public`.
+- **Sécurité** : `une.a.la.fois` (`UneALaFois`), `Commande/{Garde,Relais}`, `Support/ImageSure`.
+- **Installations** : `POST /api/application` → `Commande/Installations`.
 
 ## 12. Sécurité appliquée (rappel)
 

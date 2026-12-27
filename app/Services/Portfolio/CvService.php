@@ -349,7 +349,7 @@ class CvService
     }
 
     /**
-     * « Supprimer » : mêmes règles que la page Statistiques (app/Legacy/stats.php, action delete_cv) :
+     * « Supprimer » : mêmes règles que la page Statistiques (ancienne, action delete_cv) :
      *   formule PAYANTE (prix > 0), propriétaire du CV, et plus aucun collaborateur actif (sinon on casserait leur accès sans prévenir).
      * Les collaborateurs « fantômes » (compte supprimé) sont d'abord nettoyés. Les fichiers (photo) restent : public/uploads n'est jamais vidé.
      */

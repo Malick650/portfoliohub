@@ -181,14 +181,7 @@ $txJson = json_encode(array_map(fn($t) => [
     'ip_payeur'   => $t['ip_payeur'] ?? '',
     '_table'      => $t['_table'] ?? '',
     'created_at'  => $t['created_at'] ?? '',
-] + \App\Support\Paiement\PaiementAffichage::json($t) + ['volet' => \App\Support\Paiement\PaiementAffichage::volet($t, true) + (($t['statut'] ?? '') !== 'success' ? [] : ['facture' => [
-    'base' => rtrim((string) BASE_PATH, '/'), 'plateforme' => (string) APP_NAME, 'site' => (string) request()->getHost(),
-    'client' => (string) ($t['user_fullname'] ?? ''), 'email' => (string) ($t['user_email'] ?? ''), 'pays' => '',
-    'objet' => trim(($t['type_label'] ?? '') . (! empty($t['item_nom'] ?? $t['abonnement_nom'] ?? '') ? ' - ' . ($t['item_nom'] ?? $t['abonnement_nom']) : '')),
-    'reference' => (string) (($t['reference'] ?? '') ?: ($t['payment_gateway_id'] ?? '')),
-    'date' => date('d/m/Y à H:i', strtotime((string) (($t['paye_le'] ?? '') ?: $t['created_at']))),
-    'moyen' => (string) ($t['moyen_affiche'] ?? ''),
-]])], $transactions), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP);
+] + \App\Support\Paiement\PaiementAffichage::json($t) + ['volet' => \App\Support\Paiement\PaiementAffichage::volet($t, true) + (($t['statut'] ?? '') !== 'success' ? [] : ['facture' => ['lien' => \App\Services\Payment\Recu::lien((string) ($t['_table'] ?? ''), (int) $t['id'])]])], $transactions), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP);
 ?>
 <!DOCTYPE html>
 <html lang="fr">

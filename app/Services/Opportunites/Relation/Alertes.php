@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Opportunites\Relation;
 
+use App\Services\Courriel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -114,17 +114,17 @@ final class Alertes
             return;
         }
         $u = DB::table('users')->where('id', $userId)->first();
-        $email = (string) ($u->email ?? '');
-        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return;
-        }
-        $titres = DB::table('job_offers')->whereIn('id', array_slice($offres, 0, 5))->get(['titre', 'employeur', 'lieu'])
-            ->map(fn ($o) => '- ' . $o->titre . ($o->employeur ? ' · ' . $o->employeur : '') . ($o->lieu ? ' · ' . $o->lieu : ''))->implode("\n");
         $n = count($offres);
-        $corps = $n . ($n > 1 ? ' nouvelles offres correspondent' : ' nouvelle offre correspond') . " à ton profil :\n\n" . $titres
-            . "\n\nVoir les offres : " . url('/utilisateur/offres-emploi') . "\n\nTu peux arrêter ces e-mails dans « Ce que je cherche ».";
+        $liste = DB::table('job_offers')->whereIn('id', array_slice($offres, 0, 5))->get(['titre', 'employeur', 'lieu'])
+            ->map(fn ($o) => $o->titre . ($o->employeur ? ', ' . $o->employeur : '') . ($o->lieu ? ' (' . $o->lieu . ')' : ''))->all();
         try {
-            Mail::raw($corps, fn ($m) => $m->to($email)->subject($n > 1 ? $n . ' nouvelles offres pour toi' : 'Une nouvelle offre pour toi'));
+            if (! $u || ! Courriel::envoyer((string) $u->email, (string) ($u->fullname ?? ''), $n > 1 ? $n . ' nouvelles offres pour vous' : 'Une nouvelle offre pour vous : ' . ($liste[0] ?? ''), [
+                'titre' => $n > 1 ? $n . ' nouvelles offres correspondent à votre profil' : 'Une nouvelle offre correspond à votre profil', 'liste' => $liste,
+                'texte' => 'Ouvrez l’annonce pour lire tous les détails et postuler.', 'bouton' => [$n > 1 ? 'Voir les offres' : 'Voir l’offre', Courriel::site('utilisateur/offres-emploi')],
+                'pourquoi' => 'Vous recevez cet e-mail parce que vous avez demandé à être prévenu des nouvelles offres.',
+            ], 'offres', $userId)) {
+                return;
+            }
             DB::table('alertes_groupes')->where('id', $gid)->update(['email_envoye' => true]);
         } catch (\Throwable $e) {
             Log::notice('[alertes] ' . $e->getMessage());

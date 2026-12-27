@@ -22,7 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Hébergement derrière proxy (alwaysdata) : IP et https réels. Restreindre TRUSTED_PROXIES en production si connu.
         // X-Forwarded-Host n'est PAS accepté : un visiteur pouvait faire écrire un autre domaine dans les liens et redirections (D-067).
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'), headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'), headers: (is_file(dirname(__DIR__) . '/storage/framework/adresse-directe') ? 0 : Request::HEADER_X_FORWARDED_FOR)   // réglé seul par Relais (D-096)
+            | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
         // Aucune redirection vers une adresse que nous n'avons pas prévue (D-072).
         $middleware->append(\App\Http\Middleware\RedirectionsSures::class);
         // Adresses bloquées depuis le centre de commandement : arrêtées ici (D-095).
@@ -32,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Mot de passe changé : toutes les autres connexions du compte sont coupées (D-067).
         $middleware->authenticateSessions();
 
-        $middleware->web(prepend: [ForceHttps::class, EnsureDatabaseHealthy::class]);
+        $middleware->web(prepend: [\App\Http\Middleware\Referencer::class, ForceHttps::class, EnsureDatabaseHealthy::class]);
         $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, MaintenanceMode::class, \App\Http\Middleware\SuiviTrafic::class]);
 
         $middleware->alias([
@@ -45,16 +46,19 @@ return Application::configure(basePath: dirname(__DIR__))
             'visiteur.limites' => \App\Http\Middleware\VisitorLimits::class,
             'plan.droit' => \App\Http\Middleware\PlanDroit::class,   // droits du plan d'abonnement (D-047)
             'guest' => \App\Http\Middleware\RedirectIfRealUser::class,
+            'une.a.la.fois' => \App\Http\Middleware\UneALaFois::class,   // actions comptées : l'une après l'autre (D-096)
             'anti.doublon' => \App\Http\Middleware\AntiDoublon::class,   // une même création envoyée deux fois n'est faite qu'une fois (D-060)
         ]);
 
         // Webhooks de paiement : authentifiés par signature HMAC, pas par jeton CSRF.
-        $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*', 'interne/*', 'api/mesure']);   // interne/* : pont WhatsApp local, signé HMAC (§ 12.3)
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'api/portfolio/*', 'interne/*', 'api/mesure', 'api/application', 'desinscription/*']);   // interne/* : pont WhatsApp local, signé HMAC (§ 12.3)
 
         // Laravel range « auth » avant les middlewares sans priorité : « visiteur » doit passer juste avant lui (D-040).
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\StartVisitor::class);
         // droits du plan (D-047) : après l'authentification, AVANT la limite de débit (un refus du plan ne consomme pas la limite)
         $middleware->appendToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\PlanDroit::class);
+        // l'une après l'autre (D-096) : AVANT le contrôle du plan, qui compte les documents déjà créés
+        $middleware->appendToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\UneALaFois::class);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
     })

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\Seo\Guides;
+use App\Services\Seo\Metiers;
+use App\Support\Seo\Referencement;
+
+/** Pages ouvertes aux moteurs de recherche et fichiers qui leur sont destinés (D-097). */
+class SeoController extends Controller
+{
+    public function guide(string $cle)
+    {
+        abort_unless(isset(Guides::tous()[$cle]), 404);
+
+        return response()->view('public.guide', ['cle' => $cle, 'g' => Guides::tous()[$cle], 'metiers' => Metiers::tous()]);
+    }
+
+    public function metier(string $metier)
+    {
+        abort_unless(isset(Metiers::tous()[$metier]), 404);
+
+        return response()->view('public.metier', ['cle' => $metier, 'm' => Metiers::tous()[$metier], 'metiers' => Metiers::tous()]);
+    }
+
+    public function robots()
+    {
+        return $this->texte(Referencement::robots(), 'text/plain');
+    }
+
+    public function plan()
+    {
+        return $this->texte(Referencement::plan(), 'application/xml');
+    }
+
+    public function llms()
+    {
+        return $this->texte(Referencement::llms(), 'text/plain');
+    }
+
+    private function texte(string $t, string $type)
+    {
+        return response($t, 200, ['Content-Type' => $type . '; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
+    }
+}

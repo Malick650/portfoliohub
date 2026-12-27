@@ -47,6 +47,55 @@ $allPermissions = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
     $action = $_POST['action'];
 
+    // Domaine et moteurs de recherche (D-097) — super-admin seulement
+    if ($action === 'save_domaine' && $isSuperAdmin) {
+        $hote = strtolower(request()->getHost());
+        $choix = (string) ($_POST['choix'] ?? '');
+        if ($choix === 'activer') {
+            // Seulement depuis le nouveau domaine, en https : s'il ne marchait pas, cette page ne s'ouvrirait pas. Aucun blocage possible.
+            if (! request()->isSecure() || $hote === 'localhost' || filter_var($hote, FILTER_VALIDATE_IP) || ! str_contains($hote, '.')) {
+                $error = 'Ouvrez d’abord cette page avec le nouveau domaine, en https, puis appuyez de nouveau.';
+            } else {
+                \App\Models\Setting::put('domaine_principal', $hote);
+                \App\Services\JournalSecurite::noter('reglage', 2, 'domaine principal : ' . $hote, (int) ($_SESSION['user_id'] ?? 0));
+                $success = 'Le site utilise maintenant ' . $hote . '. Les autres adresses y renvoient.';
+            }
+        } elseif ($choix === 'retirer') {
+            \App\Models\Setting::put('domaine_principal', '');
+            $success = 'Redirection arrêtée. Le site répond de nouveau sur toutes ses adresses.';
+        } else {
+            foreach (['google', 'bing'] as $m) {
+                // accepte la balise entière copiée depuis le moteur, ou le code seul
+                $v = trim((string) ($_POST['verification_' . $m] ?? ''));
+                if (preg_match('/content="([^"]+)"/', $v, $x)) { $v = $x[1]; }
+                \App\Models\Setting::put('verification_' . $m, mb_substr((string) preg_replace('/[^A-Za-z0-9_-]/', '', $v), 0, 120));
+            }
+            $success = 'Codes enregistrés.';
+        }
+        $settings = \App\Models\Setting::query()->pluck('setting_value', 'setting_key')->all();
+    }
+
+    // Essai d'e-mail et contrôle du domaine d'envoi (D-096), au plus une fois par minute
+    if ($action === 'verif_courriels' && $isSuperAdmin) {
+        if (! \Illuminate\Support\Facades\Cache::add('ph:courriels:essai', 1, 60)) {
+            $error = 'Un essai vient de partir. Patientez une minute avant d’en refaire un.';
+        } else {
+            $moi = auth()->user();
+            $points = \App\Services\ControleCourriel::etat((string) config('mail.from.address'), \App\Support\Seo\Referencement::domaine());
+            try {
+                \App\Services\Courriel::envoyer((string) $moi->email, (string) $moi->fullname, 'Essai des e-mails du site', ['titre' => 'Les e-mails partent bien',
+                    'texte' => 'Si vous lisez ceci dans votre boîte de réception, vos utilisateurs recevront aussi leurs codes et leurs reçus.', 'pourquoi' => 'Vous avez demandé cet essai dans l’administration.']);
+                array_unshift($points, ['nom' => 'Dernier essai', 'ok' => true, 'texte' => 'Parti le ' . date('d/m/Y à H:i')]);
+                $success = 'E-mail d’essai envoyé à ' . $moi->email . '.';
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('[courriel] essai : ' . $e->getMessage());
+                array_unshift($points, ['nom' => 'Dernier essai', 'ok' => false, 'texte' => 'Refusé par le serveur d’envoi, le ' . date('d/m/Y à H:i')]);
+                $error = 'Le serveur d’envoi a refusé l’e-mail. Vérifiez l’adresse et le mot de passe d’envoi chez l’hébergeur.';
+            }
+            \Illuminate\Support\Facades\Cache::forever('ph:courriels:verif', ['points' => $points]);
+        }
+    }
+
     // Paramètres généraux — super-admin seulement
     if ($action === 'save_settings' && $isSuperAdmin) {
         try {
@@ -477,6 +526,7 @@ if ($isSuperAdmin) {
         </div>
     </div>
 </div>
+<?php include app_path('Legacy/admin__domaine.php'); include app_path('Legacy/admin__courriels.php'); ?>
 </div>
 <?php else: ?>
 
