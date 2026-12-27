@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\User\Concerns\BuildsShell;
+use App\Services\Portfolio\Statistiques;
 use App\Support\Legacy\LegacyRedirect;
 use App\Support\Legacy\Runtime;
 use Illuminate\Http\Request;
@@ -16,7 +17,12 @@ class StatsController extends Controller
 
     public function page(Request $request)
     {
-        return $this->legacyPage($request, 'stats', 'user.stats');
+        $doc = (string) $request->string('doc');
+        if ($doc === '') {   // anciens liens : ?tab=portfolios&pf=12, ?tab=cv&cv=8
+            $doc = $request->query('tab') === 'cv' ? 'c' . $request->integer('cv') : ($request->integer('pf') ? 'p' . $request->integer('pf') : '');
+        }
+
+        return response()->view('user.stats', ['stats' => Statistiques::lire((int) $request->user()->id, $request->integer('jours', 30), $doc)] + $this->shell($request->user()));
     }
 
     public function social(Request $request)
@@ -26,12 +32,7 @@ class StatsController extends Controller
 
     public function ajax(Request $request)
     {
-        return Runtime::endpoint('stats_ajax', $request);
-    }
-
-    public function chartData(Request $request)
-    {
-        return Runtime::endpoint('stats_chart_data', $request);
+        return response()->json(Statistiques::lire((int) $request->user()->id, $request->integer('jours', 30), (string) $request->string('doc')))->header('Cache-Control', 'private, no-store');
     }
 
     public function dashboardStats(Request $request)

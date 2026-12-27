@@ -47,6 +47,9 @@ class JobSearchController extends Controller
             }
             RateLimiter::hit($cle, 86400);
         }
+        if (! $visiteur && ! QuotaRecherche::compterRecherche($user, $q, $lieu, $pays, $cat)) {
+            return $this->limite($user);
+        }
         // ville d'un autre pays (« Togo » + « Cotonou ») : on le dit au lieu de mélanger les pays (D-048)
         $paysVille = trim($lieu) !== '' ? \App\Services\Opportunites\Noyau\Villes::pays($lieu) : null;
         $paysCode = JobSearchEngine::country($pays, true);
@@ -104,6 +107,9 @@ class JobSearchController extends Controller
     {
         [$q, $lieu, $pays, $cat] = $this->args($request);
         $uid = (int) $request->user()->id;
+        if (! QuotaRecherche::compterRecherche($request->user(), $q, $lieu, $pays, $cat)) {
+            return $this->limite($request->user());
+        }
         // recherche refaite : palier suivant au lieu de rejouer la même chasse (19/12/2026)
         $palier = Lancement::palierSuivant($q, $lieu, $pays, $cat);
         $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, $palier);
@@ -118,6 +124,12 @@ class JobSearchController extends Controller
         return response()->json(['success' => true, 'chasses' => $chasses, 'palier' => $palier, 'deja_fouille' => ! $nouvelle && $chasses !== [],
             'quota' => QuotaRecherche::etat($request->user())]
             + JobSearchEngine::search($q, $lieu, $pays, 1, $uid, $cat));
+    }
+
+    /** Limite de recherches du jour du plan atteinte (D-096) : rien n'est cherché, la page l'explique. */
+    private function limite(\App\Models\User $user): JsonResponse
+    {
+        return response()->json(['success' => true, 'offers' => [], 'total' => 0, 'stale' => false, 'chasses' => [], 'limite_recherches' => true, 'quota' => ['motif' => 'recherches'] + QuotaRecherche::recherches($user)]);
     }
 
     /** Détail d'une offre, avec la description complète lue sur la page d'origine si seul un extrait est connu. */

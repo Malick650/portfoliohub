@@ -168,7 +168,7 @@ class MediaStore
         }
         $info = @getimagesizefromstring($bytes);
         $ext = $info ? (self::IMAGE_EXT[$info['mime']] ?? null) : null;
-        if (! $ext) {
+        if (! $ext || ! \App\Support\ImageSure::octets($bytes)) {
             return null;
         }
 
@@ -192,7 +192,11 @@ class MediaStore
         }
 
         $ext = $isVideo ? self::VIDEO_EXT[$mime] : self::IMAGE_EXT[$mime];
-        $path = $this->put($relDir, $prefix, $ext, file_get_contents($file->getRealPath()));
+        $octets = (string) file_get_contents($file->getRealPath());
+        if ($isImage && ! \App\Support\ImageSure::octets($octets)) {
+            return ['error' => 'Cette image ne peut pas être acceptée. Essayez-en une autre.'];
+        }
+        $path = $this->put($relDir, $prefix, $ext, $octets);
 
         return ['path' => $path, 'type' => $isVideo ? 'video' : 'image'];
     }

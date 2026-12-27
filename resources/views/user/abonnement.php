@@ -138,6 +138,23 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
             </div>
         <?php endif; ?>
 
+        <?php $__conso = \App\Services\Billing\PlanDroits::consommation(auth()->user()); ?>
+        <section class="ab-conso" aria-labelledby="consoTitre">
+            <div class="ab-sec-head">
+                <h2 id="consoTitre">Votre consommation</h2>
+                <p>Ce que vous avez utilisé, et ce que votre abonnement permet encore.</p>
+            </div>
+            <ul>
+                <?php foreach ($__conso as [$__l, $__u, $__m, $__p]): $__plein = $__m !== null && $__u >= $__m; ?>
+                <li<?= $__plein ? ' class="is-plein"' : '' ?>>
+                    <span class="ab-co-l"><?= $__l ?> <small><?= $__p ?></small></span>
+                    <span class="ab-co-v"><?= $__m === null ? $__u . ' <small>sans limite</small>' : ($__m === 0 ? 'Non compris' : $__u . ' <small>sur ' . $__m . '</small>') ?></span>
+                    <?php if ($__m): ?><span class="ab-co-b" aria-hidden="true"><i style="width:<?= min(100, (int) round($__u / $__m * 100)) ?>%"></i></span><?php endif; ?>
+                </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+
         <section id="plans-section" aria-labelledby="plansTitle">
             <div class="ab-sec-head">
                 <h2 id="plansTitle">Choisir un abonnement</h2>

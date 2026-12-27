@@ -33,10 +33,7 @@ call_user_func(function() {
  */
 
 
-require_once base_path('vendor/autoload.php');
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception as MailException;
 
 ph_header('Content-Type: application/json');
 
@@ -101,77 +98,5 @@ if ($option === 'same') {
 
 if (empty($recipients)) jsonOut(false, 'Aucun destinataire valide.');
 
-// ── Configurer PHPMailer ──────────────────────────────────────
-function buildMailer(): PHPMailer {
-    $mail = new PHPMailer(true);
-    $mail->isSMTP();
-    $mail->Host       = MAIL_HOST;
-    $mail->SMTPAuth   = true;
-    $mail->Username   = MAIL_USERNAME;
-    $mail->Password   = MAIL_PASSWORD;
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    $mail->Port       = MAIL_PORT;
-    $mail->CharSet    = 'UTF-8';
-    $mail->setFrom(MAIL_FROM, MAIL_FROM_NAME);
-    return $mail;
-}
-
-function buildEmailHtml(string $name, string $subject, string $body, string $appName, ?string $imgPath): string {
-    $imgBlock = '';
-    if ($imgPath) {
-        $u = APP_URL . '/' . ltrim($imgPath,'/');
-        $imgBlock = "<div style='margin:20px 0;text-align:center'><img src='{$u}' alt='' style='max-width:100%;border-radius:10px'></div>";
-    }
-    $bHtml = nl2br(htmlspecialchars($body));
-    return "
-    <div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f5f7ff;padding:30px 20px'>
-        <div style='background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(67,97,238,.1)'>
-            <div style='background:linear-gradient(135deg,#4361ee,#3a0ca3);padding:28px 30px;text-align:center'>
-                <h1 style='color:#fff;font-size:22px;margin:0;font-weight:800'>{$appName}</h1>
-            </div>
-            <div style='padding:30px'>
-                <p style='color:#5a6282;font-size:14px;margin-bottom:4px'>Bonjour <strong>" . htmlspecialchars($name) . "</strong>,</p>
-                <h2 style='color:#1a1f36;font-size:18px;font-weight:800;margin:16px 0 14px'>" . htmlspecialchars($subject) . "</h2>
-                {$imgBlock}
-                <div style='color:#5a6282;font-size:14px;line-height:1.7'>{$bHtml}</div>
-                <hr style='border:none;border-top:1px solid #eef0f8;margin:24px 0'>
-                <p style='color:#9ba3bf;font-size:12px;text-align:center'>Cet email vous a ete envoye par <strong>{$appName}</strong>.</p>
-            </div>
-        </div>
-    </div>";
-}
-
-// ── Envoi ─────────────────────────────────────────────────────
-$sent = 0; $failed = 0; $lastError = '';
-$imagePath = $broadcast['image_path'];
-
-foreach ($recipients as $user) {
-    try {
-        $mail = buildMailer();
-        if ($imagePath && file_exists(ph_public_file($imagePath))) {
-            $mail->addAttachment(ph_public_file($imagePath), basename($imagePath));
-        }
-        $mail->addAddress($user['email'], $user['fullname'] ?: '');
-        $mail->Subject = $broadcast['title'] . ' — ' . $appName;
-        $mail->isHTML(true);
-        $mail->Body    = buildEmailHtml($user['fullname']?:'Utilisateur', $broadcast['title'], $broadcast['message'], $appName, $imagePath);
-        $mail->AltBody = "Bonjour {$user['fullname']},\n\n{$broadcast['title']}\n\n{$broadcast['message']}\n\n— {$appName}";
-        $mail->send();
-
-        $pdo->prepare("INSERT INTO broadcast_recipients (broadcast_id,user_id,sent_at) VALUES (?,?,NOW()) ON DUPLICATE KEY UPDATE sent_at=NOW()")
-            ->execute([$targetBroadcastId, $user['id']]);
-        $sent++;
-    } catch(Exception $e) {
-        $lastError = $e->getMessage();
-        $failed++;
-    }
-}
-
-if ($sent === 0) {
-    $errMsg = 'Echec SMTP : ' . ($lastError ?: 'Erreur inconnue. Verifiez MAIL_FROM et MAIL_USERNAME dans config.php.');
-    jsonOut(false, $errMsg, ['sent'=>0,'failed'=>$failed]);
-}
-
-$msg = "Message renvoye a {$sent} destinataire(s).";
-if ($failed > 0) $msg .= " ({$failed} echec(s).)";
-jsonOut(true, $msg, ['sent'=>$sent,'failed'=>$failed,'broadcast_id'=>$targetBroadcastId]);
+$r = \App\Services\Diffusion::envoyer($targetBroadcastId, $recipients);
+jsonOut(true, $r['message'], ['sent' => $r['sent'], 'failed' => $r['failed'], 'broadcast_id' => $targetBroadcastId]);

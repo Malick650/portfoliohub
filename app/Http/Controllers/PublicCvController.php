@@ -79,6 +79,6 @@ class PublicCvController extends Controller
             'metaUrl' => e(url('/cv/' . $slug)),
             'cvPhotoFull' => $photo,
             'wmDataUri' => $wmDataUri,
-        ])->header('X-Robots-Tag', $isPaid ? 'index, follow' : 'noindex, nofollow');
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

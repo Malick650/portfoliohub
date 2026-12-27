@@ -113,14 +113,11 @@ async function open(path, cookie = COOKIE) {
       ok('Réglages : enregistrement sans rechargement (message + valeur + onglet conservé)', p.nav.length === 0 && /succ|sauvegard|enregistr/i.test(txt) && val === 'PortfolioHub AJAX' && activeBefore === activeAfter, `navigations=${p.nav.length}, valeur=${val}, onglet ${activeBefore}->${activeAfter}`);
     }
   }
-  // T9 — statistiques (utilisateur) : période et suppression sans rechargement
+  // T9 — statistiques (utilisateur) : période sans rechargement (D-096)
   { const UC = process.env.USER_COOKIE; const PFID = process.env.TMP_PF;
     const p = await open('/utilisateur/stats?tab=portfolios&pf=' + PFID, UC); const {w, d} = p;
-    d.getElementById('dateFrom').value = '2020-01-01'; d.getElementById('dateTo').value = '2030-01-01';
-    await w.applyDateFilter(); await sleep(2000);
-    ok('Statistiques : changement de période sans rechargement', p.nav.length === 0 && /from=2020-01-01/.test(w.location.search) && w.eval('_statsState.from') === '2020-01-01', `url=${w.location.search.slice(0, 70)}, navigations=${p.nav.length}`);
-    w.eval(`pendingDeleteAction='portfolio'; pendingDeleteId=${PFID};`); w.confirmDelete(); await sleep(2500);
-    ok('Statistiques : suppression sans rechargement', p.nav.length === 0 && !/pf=${PFID}\\b/.test('x'), `navigations=${p.nav.length}`);
+    d.querySelector('.st-per button').click(); await sleep(2000);
+    ok('Statistiques : changement de période sans rechargement', p.nav.length === 0 && /jours=7/.test(w.location.search) && d.querySelector('.st-per button').getAttribute('aria-pressed') === 'true', `url=${w.location.search.slice(0, 70)}, navigations=${p.nav.length}`);
   }
   // T10 — éditeur de portfolio : création et modification, la liste « mes portfolios » se met à jour sans rechargement
   { const UC = process.env.USER_COOKIE; const PFID = process.env.USER_PF;

@@ -19,7 +19,9 @@
   var evt = null;
   var pastille = null;
   var suivi = null;     // fenêtre de suivi de l'installation
-  var installee = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var dedans = window.navigator.standalone === true || !!window.matchMedia && ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (m) { return window.matchMedia('(display-mode: ' + m + ')').matches; });   // page affichée dans l'application
+  var installee = dedans;
+  var CLE_CROIX = 'ph_app_plus_tard';
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var interne = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|musical_ly|TikTok|LinkedInApp|; wv\)/.test(ua);   // navigateur intégré à une autre application
@@ -40,6 +42,18 @@
       }
     } catch (e) {}
   }
+
+  /* Registre du site (D-096) : seulement ce que le navigateur confirme. Un numéro au hasard désigne l'appareil. */
+  function signaler(etat) {
+    try {
+      var id = localStorage.getItem('ph_app_appareil');
+      if (!id) { id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); }); localStorage.setItem('ph_app_appareil', id); }
+      return window.fetch('/api/application', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ etat: etat, appareil: id, tactile: navigator.maxTouchPoints > 1 }) })
+        .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    } catch (e) { return Promise.resolve({}); }
+  }
+  function unefois(cle, ms) { try { var v = +localStorage.getItem(cle) || 0; if (Date.now() - v < ms) { return false; } localStorage.setItem(cle, Date.now()); } catch (e) {} return true; }
+  if (dedans && unefois('ph_app_vue', 1800000)) { signaler('ouverte'); }
 
   /* Application déjà installée, même si le site est ouvert dans un onglet du navigateur. */
   function retenir(oui) { try { if (oui) { localStorage.setItem(CLE_INSTALLEE, '1'); } else { localStorage.removeItem(CLE_INSTALLEE); } } catch (e) {} }
@@ -73,7 +87,7 @@
       });
     }
     pastille.style.bottom = (bas ? bas + 10 : 16) + 'px';
-    pastille.style.display = document.querySelector('.phs-scrim.is-open') ? 'none' : '';
+    pastille.style.display = document.querySelector('.phs-scrim.is-open' + (window.innerWidth < 900 ? ',.phv-p,dialog[open],[role=region][aria-label=Notifications]' : '')) ? 'none' : '';   // téléphone : une seule proposition à la fois
   }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (txt) { e.textContent = txt; } return e; }
 
@@ -84,6 +98,7 @@
       '.phi-pill{position:fixed;left:16px;bottom:16px;z-index:890;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#fff;color:#1a1a2c;border:2px solid #1534d6;box-shadow:0 10px 30px rgba(21,52,214,.22);font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:calc(100vw - 32px)}' +
       '.phi-pill img{width:30px;height:30px;border-radius:8px;flex:0 0 auto}' +
       '.phi-pill button{font:inherit;border:none;cursor:pointer}' +
+      '.phi-tour{width:20px;height:20px;border-radius:50%;border:2px solid rgba(72,100,240,.3);border-top-color:#4864f0;animation:phiTour .9s linear infinite}' +
       '.phi-go{background:#1230d6;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600}' +
       '.phi-x{background:transparent;color:#5b5d6b;width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1}' +
       '.phi-x:hover{background:#eef1ff;color:#1534d6}' +
@@ -160,12 +175,21 @@
         : 'C\'est plus long que d\'habitude. Cherchez PortfolioHub dans vos applications : elle y est peut-être déjà.'); }
     }
     var minuteur = setInterval(etat, 1000); etat();
-    function fermer() { clearInterval(minuteur); ov.remove(); document.removeEventListener('keydown', echap); suivi = null; }
+    // Fenêtre fermée avant la fin : le chargement reste visible en bas de l'écran jusqu'à la confirmation du navigateur.
+    var petit = null;
+    function fermer() {
+      ov.remove(); document.removeEventListener('keydown', echap);
+      if (mode === 'fini') { clearInterval(minuteur); suivi = null; return; }
+      petit = pastille = el('div', 'phi-pill'); petit.setAttribute('role', 'status'); petit.appendChild(el('span', 'phi-tour')); petit.appendChild(el('span', '', 'Installation en cours…'));
+      document.body.appendChild(petit); placer();
+    }
     function echap(e) { if (e.key === 'Escape') { fermer(); } }
     ok.addEventListener('click', fermer); document.addEventListener('keydown', echap);
     suivi = {
       terminer: function () {
-        clearInterval(minuteur); b.classList.add('phi-fini'); titre.textContent = 'Application installée';
+        if (Date.now() - debut < 1200) { setTimeout(suivi.terminer, 1200 - (Date.now() - debut)); return; }   // le temps de lire l'étape en cours
+        clearInterval(minuteur);
+        if (petit) { mode = 'fini'; petit.textContent = 'Application installée'; setTimeout(function () { petit.remove(); if (pastille === petit) { pastille = null; } suivi = null; }, 5000); return; } b.classList.add('phi-fini'); titre.textContent = 'Application installée';
         e2.className = 'fait'; e3.className = 'fait'; barre.setAttribute('aria-valuenow', '100'); barre.setAttribute('aria-label', 'Installation terminée');
         dire('fini', android ? 'Ouvrez-la avec l\'icône PortfolioHub, sur votre écran d\'accueil ou dans la liste de vos applications.'
           : 'Ouvrez-la avec l\'icône PortfolioHub, dans vos applications ou sur le bureau.');
@@ -188,6 +212,7 @@
     aide();
   }
 
+  function lireCle(c) { try { return localStorage.getItem(c); } catch (e) { return null; } }
   function retirer() { if (pastille) { pastille.remove(); pastille = null; } }
 
   function montrer() {
@@ -200,16 +225,22 @@
     var go = el('button', 'phi-go', 'Installer l\'application'); go.type = 'button'; go.setAttribute('data-ph-libre', '');
     var x = el('button', 'phi-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); x.setAttribute('data-ph-libre', '');
     go.addEventListener('click', installer);
-    x.addEventListener('click', function () { fermee = true; retirer(); });
+    x.addEventListener('click', function () { fermee = true; retirer(); try { localStorage.setItem(CLE_CROIX, Date.now() + 7 * 86400000); } catch (e) {} });
     pastille.appendChild(im); pastille.appendChild(go); pastille.appendChild(x);
     document.body.appendChild(pastille);
     placer();
   }
 
   // Le navigateur propose l'installation : l'application n'est donc pas (ou plus) installée.
-  function proposer(e) { e.preventDefault(); evt = e; installee = false; retenir(false); montrer(); }
+  function proposer(e) {
+    e.preventDefault(); if (dedans) { return; }
+    var avant = false; try { avant = localStorage.getItem(CLE_INSTALLEE) === '1'; } catch (x) {}
+    if (avant) { signaler('retiree'); }
+    evt = e; installee = false; retenir(false);
+    if (Date.now() >= (+lireCle(CLE_CROIX) || 0)) { montrer(); }   // croix : une semaine de calme, le lien du menu reste
+  }
   window.addEventListener('beforeinstallprompt', proposer);
-  window.addEventListener('appinstalled', function () { installee = true; evt = null; retenir(true); retirer(); if (!suivi) { suivre(); } suivi.terminer(); });
+  window.addEventListener('appinstalled', function () { installee = true; evt = null; retenir(true); signaler('installee'); if (!suivi) { retirer(); suivre(); } suivi.terminer(); });
 
   // Liens « Installer l'application » (pied de page) : fenêtre du navigateur si possible, sinon marche à suivre.
   document.addEventListener('click', function (e) {
@@ -224,9 +255,14 @@
     if (installee) { document.querySelectorAll('a[href="#installer"]').forEach(function (a) { var li = a.hasAttribute('data-ph-installer') ? null : a.closest('li'); (li || a).style.display = 'none'; }); return; }
     var verif = navigator.getInstalledRelatedApps ? navigator.getInstalledRelatedApps() : Promise.resolve([]);
     verif.catch(function () { return []; }).then(function (l) {
-      if (l && l.length) { installee = true; retenir(true); retirer(); return; }
-      montrer();
       setInterval(placer, 1000);
+      if (evt) { return; }
+      if (l && l.length) { installee = true; retenir(true); retirer(); if (unefois('ph_app_trouvee', 86400000)) { signaler('installee'); } return; }
+      // Chrome, Edge, Samsung… annoncent eux-mêmes quand l'installation est possible. Silence = déjà installée ou impossible : pas de pastille (D-096).
+      if ('onbeforeinstallprompt' in window && !interne) { return; }
+      // iPhone, Safari, Firefox : le navigateur ne dit rien. Le site répond si ce compte a déjà ouvert l'application sur ce type d'appareil.
+      if (Date.now() < (+lireCle(CLE_CROIX) || 0)) { return; }
+      signaler('question').then(function (r) { if (r && r.installee) { installee = true; } else { montrer(); } });
     });
   }
   if (window.__phBip) { proposer(window.__phBip); window.__phBip = null; }   // arrivé avant le chargement de ce script

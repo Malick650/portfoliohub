@@ -324,7 +324,7 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
   .le-dlg { max-width: none; max-height: 92vh; max-height: 92dvh; border-radius:8px 8px 0 0; animation: leUp .22s ease-out; }
   .le-dlg--sm { max-width: none; }
   .le-menu { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 78vh; max-height: 78dvh; overflow: auto; padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius:8px 8px 0 0; animation: leUp .2s ease-out; }
-  .le-mh, .le-pop-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 4px 10px 8px; background: #d4d7e6 top 4px center / 40px 4px no-repeat; }
+  .le-mh, .le-pop-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 4px 10px 8px; background: linear-gradient(#d4d7e6, #d4d7e6) top 4px center / 40px 4px no-repeat; }
   .le-mh strong, .le-pop-h strong { display: block; flex: 1 1 0; min-width: 0; font-size: 16px; font-weight: 600; color: #1a1a2c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .le-mi { height: 52px; font-size: 16px; }
   /* fenêtres de la barre : feuilles du bas */

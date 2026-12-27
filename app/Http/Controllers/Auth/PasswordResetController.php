@@ -34,7 +34,7 @@ class PasswordResetController extends Controller
                 'reset_token' => Otp::hash($otp),
                 'reset_token_expires_at' => now()->addSeconds(self::TTL),
             ])->save();
-            try { Mail::to($user->email)->send(new OtpMail($otp, 'reset', self::TTL / 60)); } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::error('Envoi du code de réinitialisation impossible : ' . $e->getMessage()); }
+            $this->envoyerCode($user->email, $otp);
         }
 
         // Même réponse que le compte existe ou non (aucune énumération d'emails).
@@ -56,7 +56,7 @@ class PasswordResetController extends Controller
             if ($user && $user->password) {
                 $otp = Otp::generate();
                 $user->forceFill(['reset_token' => Otp::hash($otp), 'reset_token_expires_at' => now()->addSeconds(self::TTL)])->save();
-                try { Mail::to($user->email)->send(new OtpMail($otp, 'reset', self::TTL / 60)); } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::error('Envoi du code de réinitialisation impossible : ' . $e->getMessage()); }
+                $this->envoyerCode($user->email, $otp);
             }
             $request->session()->put('pending_reset.attempts', 0);
 
@@ -124,7 +124,20 @@ class PasswordResetController extends Controller
 
         $request->session()->forget('pending_reset');
         \App\Services\JournalSecurite::noter('mot_de_passe_change', 1, 'compte n° ' . $user->id . ' (mot de passe oublié)', $user->id);
+        \App\Services\Courriel::alerteCompte((string) $user->email, (string) $user->fullname, 'Votre mot de passe a été changé');
 
         return redirect()->route('login')->with('status', 'Mot de passe modifié. Connectez-vous.');
+    }
+
+    /** Après la réponse : la durée de l'envoi ne dit plus à un curieux si l'adresse a un compte (D-096). */
+    private function envoyerCode(string $email, string $otp): void
+    {
+        \Illuminate\Support\defer(function () use ($email, $otp): void {
+            try {
+                Mail::to($email)->send(new OtpMail($otp, 'reset', self::TTL / 60));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Envoi du code de réinitialisation impossible : ' . $e->getMessage());
+            }
+        });
     }
 }

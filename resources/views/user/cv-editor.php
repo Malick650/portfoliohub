@@ -1507,7 +1507,7 @@ echo json_encode($_cvInitData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JS
 // CONFIG 
 const BASE_PATH = '<?= BASE_PATH ?>';
 let CV_ID = <?= $cvId ?: 0 ?>;
-const APP_NAME_JS = '<?= addslashes(APP_NAME) ?>';
+const APP_NAME_JS = <?= json_encode((string) (APP_NAME), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 // Vraie URL de base HTTPS, calculée dynamiquement à partir de l'hôte courant
 // (jamais figée : si le domaine change, ce code n'a pas besoin d'être touché).
 const USER_PLAN_PRIX = <?= (float)$user_plan_prix ?>;
@@ -1515,12 +1515,12 @@ const USER_CV_TPL_IDS = <?= json_encode(array_values($userCvTemplateIds)) ?>;
 const CV_LIMIT_REACHED = <?= $cv_limit_reached ? 'true' : 'false' ?>;
 let MODIF_LIMIT_REACHED = <?= $modif_limit_reached ? 'true' : 'false' ?>;
 const CV_EST_PUBLIE = <?= ($pfEstPublie ?? false) ? 'true' : 'false' ?>;
-let CV_SLUG_JS = '<?= addslashes(htmlspecialchars($pfSlug ?? '', ENT_QUOTES)) ?>';
+let CV_SLUG_JS = <?= json_encode((string) (htmlspecialchars($pfSlug ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const NB_TENTATIVES_MAX = <?= (int)$nb_tentatives_modification ?>;
 let NB_MODIFS_RESTANTES = <?= (int)$modifs_restantes ?>;
 const PRIX_CREATION_CV_JS = <?= (float)($prix_creation_cv ?? 0) ?>;
-const DEVISE_CV_JS = '<?= addslashes($devise_cv ?? 'XOF') ?>';
-const USER_PLAN_NAME_CV_JS = '<?= addslashes(htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)) ?>';
+const DEVISE_CV_JS = <?= json_encode((string) ($devise_cv ?? 'XOF'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const USER_PLAN_NAME_CV_JS = <?= json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)
 // juste après un enregistrement, sans attendre un rechargement de page :

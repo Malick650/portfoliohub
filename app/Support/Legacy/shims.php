@@ -117,6 +117,8 @@ if (! function_exists('motDePasseChange')) {
             auth()->user()->refresh();
         }
         \App\Services\JournalSecurite::noter('mot_de_passe_change', 1, 'compte n° ' . $userId);
+        $u = \Illuminate\Support\Facades\DB::table('users')->where('id', $userId)->first(['email', 'fullname']);
+        if ($u) { \App\Services\Courriel::alerteCompte((string) $u->email, (string) $u->fullname, 'Votre mot de passe a été changé'); }
     }
 }
 if (! function_exists('decryptSecret')) {

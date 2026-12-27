@@ -110,6 +110,8 @@
 | D-093 | De l'aperçu au champ dans les trois éditeurs | Éditeurs | Active |
 | D-094 | Annonce aux utilisateurs avant une maintenance | Administration | Active |
 | D-095 | Centre de commandement, retraits, direct partout, PDF lisibles | Administration, éditeurs | Active |
+| D-096 | Revue complète : limites des plans, reçus, traductions, e-mails, sécurité, offres | Tout le site | Active |
+| D-097 | Référencement et domaine principal | Pages publiques | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -777,6 +779,29 @@
 - **PDF** : texte véritable, e-mail et liens sur une seule ligne, titre jamais seul en bas de page, marge entre deux feuilles, colonne de couleur jusqu'au bas de la dernière feuille.
 - **Offres** : le métier demandé passe avant les métiers voisins, puis les plus récentes ; les synonymes d'un mot qui en attrapent d'autres (« maître », « intern ») ne servent que s'ils sont tapés. Une clé SerpApi refusée est mise de côté 30 minutes et la suivante répond à la même demande, sans compter deux fois la personne.
 - **Import** : un texte dessiné en images dans un PDF (`DessinPdf`) est lu sans IA. La lettre reçoit aussi les coordonnées.
+
+### D-096 — Revue complète : limites des plans, reçus, traductions, e-mails, sécurité, offres
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
+- **Limites des plans** (`PlanDroits`, `QuotaRecherche`) : toute limite vaut pour la page ET pour l'appel direct. Vide = illimité. Deux actions identiques du même compte ne passent jamais en même temps (`une.a.la.fois`, avant `plan.droit`), sinon la limite se contourne.
+- **Paiements** : renouveler le même plan avant sa fin garde les jours restants. Reçu PDF pour chaque paiement réussi, côté utilisateur et côté administrateur.
+- **Retraits** : un seul à la fois pour toute la plateforme. Sans réponse de Moneroo, le montant reste réservé et une personne tranche après avoir regardé son compte Moneroo. Jamais relancé tout seul.
+- **Alertes** (`Garde`, toutes les 5 minutes) : les alertes graves partent par e-mail et par notification aux administrateurs sans restriction, une fois par 6 heures. Une adresse très agressive est bloquée 1 heure, sauf si un compte s'en est servi depuis 30 jours.
+- **Adresse des visiteurs** (`Relais`) : le site vérifie une fois par jour si l'en-tête `X-Forwarded-For` peut être falsifié, et ne le croit que dans le cas contraire.
+- **Images** (`ImageSure`) : code caché ou plus de 120 millions de points = refusé.
+- **Texte d'un utilisateur dans un script** : toujours `json_encode` avec les drapeaux `JSON_HEX_*`, jamais `addslashes`.
+- **E-mails** (`Courriel`) : une seule présentation, version texte, lien de désinscription en un clic pour les messages non indispensables. Les relances passent toutes par `Relances`.
+- **Installations** : comptées seulement quand l'application est vraiment ouverte depuis l'écran d'accueil. Une désinstallation est repérable sur Chrome et Edge, pas sur iPhone.
+- **Traductions** du CV et de la lettre : français et anglais, puis espagnol et allemand, puis les autres. L'original n'est pas remplacé.
+- **Offres** : LinkedIn sans pays dans l'adresse n'est gardé que si la ville ou le pays est écrit. Une vidéo TikTok n'est gardée que si son titre est une offre. Un poste d'un autre métier ajouté par Google pour compléter n'est pas montré. Un titre daté de plus de deux mois est une offre terminée.
+
+### D-097 — Référencement et domaine principal
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire.
+- **Un seul domaine compte** : le domaine principal se choisit dans Administration › Paramètres. Toute autre adresse du site renvoie (301) vers la même page du domaine principal, sauf les appels techniques.
+- **Visibles par les moteurs** : accueil, guides, exemples de CV par métier, inscription, pages légales, portfolios publiés. **Jamais** : espace privé, administration, CV publics (coordonnées personnelles), démonstrations.
+- `/robots.txt`, `/sitemap.xml` et le fichier pour les IA sont calculés par le site (`App\Support\Seo\Referencement`) : ne pas remettre de `public/robots.txt`.
+- Aucun texte trompeur, aucun avis inventé, aucune promesse de place.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

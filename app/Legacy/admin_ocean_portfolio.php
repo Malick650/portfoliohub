@@ -557,7 +557,7 @@ if ($selectedUserId) {
 
 <script>
 (function(){
-    const BASE = '<?= addslashes(BASE_PATH) ?>';
+    const BASE = <?= json_encode((string) (BASE_PATH), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     const CSRF = <?= json_encode(csrfToken(), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>;
     const CURRENT_OWNER = <?= (int)($selectedUserId ?? 0) ?>;
     const $ = id => document.getElementById(id);
@@ -897,7 +897,7 @@ if ($selectedUserId) {
 <script>
 // Ouvre la modal depuis data-attributes (slug encodé proprement)
 function openPreviewFromData(btn) {
-    const basePath = '<?= addslashes(BASE_PATH) ?>';
+    const basePath = <?= json_encode((string) (BASE_PATH), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     const type     = btn.getAttribute('data-preview-type');   // 'portfolio' ou 'cv'
     const slug     = btn.getAttribute('data-preview-slug');   // slug brut (peut contenir tirets, accents)
     const title    = btn.getAttribute('data-preview-title') || (type === 'cv' ? 'CV' : 'Portfolio');

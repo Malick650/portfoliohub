@@ -663,6 +663,18 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
     </style>
 <style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:12.5px!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= (int) @filemtime(public_path('css/ph-buttons.css')) ?>">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/user-abonnement.css?v=<?= (int) @filemtime(public_path('css/user-abonnement.css')) ?>">
+<style>
+/* Police du site sur tout l'accueil */
+:root{--font-display:'Inter',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif}
+html body, html body *:not(svg):not(path){font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;font-style:normal!important}
+html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
+#tarifs{--bg:#f4f3ff;--surface:#fff;--border-card:#e5e7eb;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64748b;--accent:#173dff}
+#tarifs .ab-plans{margin-top:40px;text-align:left}
+</style>
+<link rel="stylesheet" href="/css/polices.css?v=1">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-maquette.css?v=<?= (int) @filemtime(public_path('css/accueil-maquette.css')) ?>">
 </head>
 <body>
 
@@ -779,7 +791,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         <div class="text-center fade-up">
             <p class="section-label">Témoignages</p>
             <h2 class="section-title">Avis d’utilisateurs</h2>
-            <p class="section-sub">Leur expérience avec la plateforme.</p>
+            <p class="section-sub">Ils ont créé leur CV et leur portfolio ici. Voici ce que cela leur a apporté.</p>
         </div>
         <div class="testimonials-grid">
             <?php foreach ($testimonials as $i => $t): ?>
@@ -967,17 +979,5 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 </div>
 <script src="<?= BASE_PATH ?>/js/accueil-demos.js?v=<?= (int) @filemtime(public_path('js/accueil-demos.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/accueil-anim.js?v=<?= (int) @filemtime(public_path('js/accueil-anim.js')) ?>" defer></script>
-<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= (int) @filemtime(public_path('css/ph-buttons.css')) ?>">
-<link rel="stylesheet" href="<?= BASE_PATH ?>/css/user-abonnement.css?v=<?= (int) @filemtime(public_path('css/user-abonnement.css')) ?>">
-<style>
-/* Police du site sur tout l'accueil */
-:root{--font-display:'Inter',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif}
-html body, html body *:not(svg):not(path){font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;font-style:normal!important}
-html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
-#tarifs{--bg:#f4f3ff;--surface:#fff;--border-card:#e5e7eb;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64748b;--accent:#173dff}
-#tarifs .ab-plans{margin-top:40px;text-align:left}
-</style>
-<link rel="stylesheet" href="/css/polices.css?v=1">
-<link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-maquette.css?v=<?= (int) @filemtime(public_path('css/accueil-maquette.css')) ?>">
 </body>
 </html>

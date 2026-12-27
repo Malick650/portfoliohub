@@ -2475,7 +2475,7 @@ group('Comptes visiteurs : utiliser le site sans compte (D-040, 13/12/2026)', fu
     ok(str_contains($js, "get('X-PH-Need-Account') !== '1'") && str_contains($js, 'Créer mon compte gratuit') && str_contains($js, "'?next=' + encodeURIComponent(here())") && str_contains($js, 'Continuer sans compte'),
         'fenêtre « Créez votre compte » : ouverte par le serveur, retour à la page en cours après inscription');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_users_index.php'), 'COALESCE(u.is_guest, 0) = 0') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_dashboard.php'), 'FROM users WHERE COALESCE(is_guest, 0) = 0')
-        && str_contains((string) file_get_contents($root . '/app/Legacy/cron_cv_relance.php'), 'COALESCE(u.is_guest, 0) = 0'), 'administration et relances : comptes visiteurs exclus');
+        && str_contains((string) file_get_contents($root . '/app/Services/Relances.php'), 'COALESCE(u.is_guest, 0) = 0'), 'administration et relances : comptes visiteurs exclus');
 });
 
 // Détecteur d'opportunités (lot 1) : tests dans un fichier à part, même lanceur
@@ -2510,6 +2510,11 @@ require __DIR__ . '/vitesse_visites.php';
 require __DIR__ . '/opportunites_apprentissage.php';
 require __DIR__ . '/opportunites_monde.php';
 require __DIR__ . '/centre_d095.php';
+require __DIR__ . '/revue_d096.php';
+require __DIR__ . '/referencement_d097.php';
+require __DIR__ . '/courriels_d096.php';
+require __DIR__ . '/securite_d096.php';
+require __DIR__ . '/moteur_d096.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

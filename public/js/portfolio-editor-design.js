@@ -169,11 +169,12 @@
     BOUTONS.forEach(function (o) {
       var b = el('button', 'pfd-btn'); b.dataset.pfd = o[0]; b.title = o[1]; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + o[2] + '</svg>';
-      b.appendChild(el('span', '', o[1]));
+      b.appendChild(el('span', '', { Espacement: 'Espaces', Animations: 'Effets' }[o[1]] || o[1]));
       b.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(o[0], b); });
       rang.appendChild(b);
     });
-    if (doc.body.classList.contains('pfs-mob')) { bar.before(rang); } else { bar.querySelector('.pfs-models-btn').after(rang); }
+    // une seule rangée, répartie sur toute la largeur comme la barre du CV (D-096)
+    var der = bar.querySelectorAll('.pfs-models-btn'); der[der.length - 1].after(rang);
     pop = el('div', 'pfd-pop'); pop.hidden = true; pop.setAttribute('role', 'dialog');
     corps = el('div'); pied = el('button', 'pfd-link pfd-reset', 'Revenir à l’original');
     pied.addEventListener('click', function () { ecrire({}); });

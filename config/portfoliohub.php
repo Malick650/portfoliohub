@@ -7,6 +7,8 @@
  | Aucun secret n'est écrit ici : tout vient du fichier .env (jamais versionné).
  */
 return [
+    // Secours (D-097) : PH_SANS_REDIRECTION=true dans .env arrête la redirection vers le domaine principal.
+    'sans_redirection' => (bool) env('PH_SANS_REDIRECTION', false),
     'name' => env('PH_NAME', 'PortfolioHub'),
     'tagline' => env('PH_TAGLINE', 'Votre portfolio professionnel en quelques minutes'),
 

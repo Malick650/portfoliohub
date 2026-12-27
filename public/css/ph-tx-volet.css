@@ -1,7 +1,7 @@
 /* PORTFOLIOHUB — volet « Détail de la transaction » (D-060), même structure que le détail d'une offre d'emploi :
    panneau latéral à droite, barre de titre sombre, faits en grille sobre. Couleurs : neutres + bleu de la marque. */
 .txv-ov{position:fixed;inset:0;z-index:1200;background:rgba(17,17,30,0);transition:background .2s}
-.txv-ov[hidden]{display:none}
+.txv-ov[hidden],.txv-btn[hidden]{display:none!important}
 .txv-ov.open{background:rgba(17,17,30,.45)}
 .txv-dr{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);display:flex;flex-direction:column;background:#fff;color:#1f2430;
   box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .16s cubic-bezier(.2,.8,.2,1);font-family:inherit}

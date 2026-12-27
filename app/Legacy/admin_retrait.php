@@ -59,7 +59,7 @@ $voletRetrait = function (array $r): array {
         ]],
         ['titre' => 'Statut', 'lignes' => [
             ['Statut sur le site', $lib, false],
-            ['Statut chez Moneroo', $brut !== '' ? \App\Support\Paiement\PaiementAffichage::statutMoneroo($brut) : (empty($r['moneroo_payout_id']) ? 'Refusé avant création chez Moneroo' : 'Pas encore lu'), false],
+            ['Statut chez Moneroo', $brut !== '' ? \App\Support\Paiement\PaiementAffichage::statutMoneroo($brut) : (empty($r['moneroo_payout_id']) ? ($st === 'pending' ? 'Réponse non reçue, à vérifier' : 'Refusé avant création chez Moneroo') : 'Pas encore lu'), false],
             ['Motif', (string)($r['motif_echec'] ?? ''), false],
             ['Erreur technique', (string)($r['erreur_technique'] ?? ''), true],
             ['Environnement', ($r['mode'] ?? '') === 'live' ? 'Live (réel)' : 'Sandbox (test)', false],
@@ -326,7 +326,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                             <?php if ($r['mode'] === 'sandbox'): ?><span class="mode-badge sandbox">Sandbox</span>
                             <?php elseif ($r['mode'] === 'live'): ?><span class="mode-badge live">Live</span>
                             <?php endif; ?>
-                            <?php if ($r['statut'] === 'failed' && !empty($r['motif_echec'])): ?>
+                            <?php if (!empty($r['motif_echec']) && ($r['statut'] === 'failed' || empty($r['moneroo_payout_id']))): ?>
                                 <span class="motif-echec-inline"><?= htmlspecialchars($r['motif_echec']) ?></span>
                             <?php endif; ?>
                         </td>
@@ -371,7 +371,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
                 <?php elseif ($r['mode'] === 'live'): ?><span class="mode-badge live">Live</span>
                 <?php endif; ?>
             </div>
-            <?php if ($r['statut'] === 'failed' && !empty($r['motif_echec'])): ?>
+            <?php if (!empty($r['motif_echec']) && ($r['statut'] === 'failed' || empty($r['moneroo_payout_id']))): ?>
                 <span class="motif-echec-inline" style="margin-bottom:8px;max-width:none"><?= htmlspecialchars($r['motif_echec']) ?></span>
             <?php endif; ?>
             <div class="dest-cell" style="margin-bottom:8px">
@@ -538,7 +538,22 @@ function filterRt() {
 document.getElementById('rtSearch').addEventListener('input', filterRt);
 document.getElementById('rtStatutFilter').addEventListener('change', filterRt);
 
-async function verifyRetrait(id, btn) {
+function rtDemander() {
+    return new Promise(function (ok) {
+        const f = document.createElement('dialog');
+        f.setAttribute('aria-labelledby', 'rtDemT');
+        f.style.cssText = 'margin:auto;border:1px solid var(--border);border-radius:12px;padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--surface);color:var(--text)';
+        f.innerHTML = '<h2 id="rtDemT" style="margin:0 0 10px;font-size:17px;font-weight:600">Ce retrait est-il parti ?</h2><p style="margin:0 0 18px;line-height:1.6;color:var(--text-2)">Moneroo n’avait pas répondu. Ouvrez votre compte Moneroo et cherchez ce retrait. S’il y est, ne faites rien : la liste se mettra à jour. S’il n’y est pas, le montant redevient disponible.</p>'
+            + '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" data-n style="flex:1;min-height:44px;border:0;border-radius:8px;background:#173dff;color:#fff;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer">Il n’y est pas</button><button type="button" data-o class="btn-detail" style="flex:1;min-height:44px">Je ne sais pas encore</button></div>';
+        const fin = v => { f.close(); f.remove(); ok(v); };
+        f.querySelector('[data-n]').onclick = () => fin(true); f.querySelector('[data-o]').onclick = () => fin(false);
+        f.addEventListener('cancel', e => { e.preventDefault(); fin(false); });
+        document.body.appendChild(f); f.showModal();
+        f.style.boxShadow = '0 0 0 100vmax rgba(0,0,0,.6)';   // fond assombri
+    });
+}
+
+async function verifyRetrait(id, btn, pasParti) {
     const originalHtml = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = 'Vérification…';
@@ -546,9 +561,14 @@ async function verifyRetrait(id, btn) {
         const r = await fetch('<?= BASE_PATH ?>/api/admin/retraits/verify', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({id: id, csrf_token: CSRF_TOKEN}),
+            body: JSON.stringify({id: id, csrf_token: CSRF_TOKEN, pas_parti: pasParti === true}),
         });
         const d = await r.json();
+        if (d.sans_reponse) {   // Moneroo n'a pas répondu à l'envoi (D-096) : seul un regard sur Moneroo tranche
+            btn.disabled = false; btn.innerHTML = originalHtml;
+            if (await rtDemander()) verifyRetrait(id, btn, true);
+            return;
+        }
         if (d.success) {
             if (d.statut === 'pending') {
                 showToast('Retrait toujours en attente chez Moneroo', 'success');

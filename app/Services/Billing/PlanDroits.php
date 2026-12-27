@@ -12,19 +12,27 @@ use Illuminate\Support\Facades\Schema;
  *  - lettres_max         : nombre de lettres de motivation (null = illimité, dans la limite technique de LetterService) ;
  *  - lettres_ia_mois     : générations ou réécritures IA de lettres par mois (null = illimité) ;
  *  - traductions_mois    : traductions du CV par mois (null = illimité, 0 = aucune) ; prix_traduction = prix affiché d'une traduction en plus ;
+ *  - imports_ia_mois, adaptations_mois, textes_ia_mois : autres usages de l'IA par mois (D-096, null = illimité) ;
+ *  - recherches_jour     : recherches d'offres différentes par jour (D-096, null = illimité), comptées par QuotaRecherche ;
  *  - offres_temps_reel   : chasses sur Internet (Google, réseaux, sites) ; sinon la recherche lit seulement la base ;
  *  - offres_alertes      : alertes des nouvelles offres.
  * Plan échu = plan gratuit. Sans les colonnes (avant la migration) : tout est permis, comme avant.
  */
 final class PlanDroits
 {
-    public const DROITS_COMPTES = ['traduction' => 'traductions_mois', 'lettre_ia' => 'lettres_ia_mois'];
+    public const DROITS_COMPTES = ['traduction' => 'traductions_mois', 'lettre_ia' => 'lettres_ia_mois', 'import_ia' => 'imports_ia_mois',
+        'adaptation' => 'adaptations_mois', 'texte_ia' => 'textes_ia_mois'];
+
+    /** Droit compté => ce que lit la personne (« vos … de ce mois »). */
+    private const NOMS = ['traduction' => 'traductions', 'lettre_ia' => 'modifications IA de lettres', 'import_ia' => 'lectures de documents par l’IA',
+        'adaptation' => 'adaptations de CV à une offre', 'texte_ia' => 'suggestions de texte par l’IA'];
 
     /** @return array{ia:bool, lettres_max:?int, lettres_ia_mois:?int, traductions_mois:?int, prix_traduction:float, devise:string, offres_temps_reel:bool, offres_alertes:bool, plan:string, gratuit:bool} */
     public static function pour(?User $user): array
     {
         $tout = ['ia' => true, 'lettres_max' => null, 'lettres_ia_mois' => null, 'traductions_mois' => null, 'prix_traduction' => 0.0, 'devise' => 'XOF',
-            'offres_temps_reel' => true, 'offres_alertes' => true, 'appels_jour' => null, 'appels_mois' => null, 'plan' => '', 'gratuit' => false];
+            'offres_temps_reel' => true, 'offres_alertes' => true, 'appels_jour' => null, 'appels_mois' => null, 'recherches_jour' => null,
+            'imports_ia_mois' => null, 'adaptations_mois' => null, 'textes_ia_mois' => null, 'plan' => '', 'gratuit' => false];
         if (! $user || ! Schema::hasTable('abonnements') || ! Schema::hasColumn('abonnements', 'ia_active')) {
             return $tout;
         }
@@ -47,6 +55,8 @@ final class PlanDroits
             'traductions_mois' => $n($plan->traductions_mois), 'prix_traduction' => (float) $plan->prix_traduction, 'devise' => (string) ($plan->devise ?? 'XOF'),
             'offres_temps_reel' => (bool) $plan->offres_temps_reel, 'offres_alertes' => (bool) $plan->offres_alertes,
             'appels_jour' => $n($plan->appels_jour), 'appels_mois' => $n($plan->appels_mois),
+            'recherches_jour' => $n($plan->recherches_jour), 'imports_ia_mois' => $n($plan->imports_ia_mois),
+            'adaptations_mois' => $n($plan->adaptations_mois), 'textes_ia_mois' => $n($plan->textes_ia_mois),
             'plan' => (string) $plan->nom, 'gratuit' => (float) $plan->prix <= 0];
     }
 
@@ -133,14 +143,16 @@ final class PlanDroits
         $d = self::pour($user);
         $offre = $d['plan'] !== '' ? ' Votre plan « ' . $d['plan'] . ' » ne le permet pas : passez à un plan supérieur.' : '';
         $non = fn (string $m) => ['ok' => false, 'message' => $m];
-        if (in_array($droit, ['ia', 'traduction', 'lettre_ia'], true) && ! $d['ia']) {
+        if (in_array($droit, ['ia', ...array_keys(self::DROITS_COMPTES)], true) && ! $d['ia']) {
             return $non('Les fonctions IA ne sont pas incluses dans votre abonnement.' . $offre);
         }
         if (isset(self::DROITS_COMPTES[$droit]) && self::reste($user, $droit) === 0) {
-            $quoi = $droit === 'traduction' ? 'traductions' : 'modifications IA de lettres';
+            $quoi = self::NOMS[$droit];
             $prix = $droit === 'traduction' && $d['prix_traduction'] > 0 ? ' Une traduction en plus coûte ' . number_format($d['prix_traduction'], 0, ',', ' ') . ' ' . $d['devise'] . '.' : '';
 
-            return $non('Vous avez utilisé toutes vos ' . $quoi . ' de ce mois.' . $prix . $offre);
+            return $d[self::DROITS_COMPTES[$droit]] === 0
+                ? $non('Votre abonnement ne comprend pas les ' . $quoi . '.' . $prix . ($d['plan'] !== '' ? ' Passez à un plan supérieur pour en profiter.' : ''))
+                : $non('Vous avez utilisé toutes vos ' . $quoi . ' de ce mois.' . $prix . ($d['plan'] !== '' ? ' Un plan supérieur vous en donne davantage.' : ''));
         }
         if ($droit === 'lettre_creation' && $d['lettres_max'] !== null && Schema::hasTable('lettres')
             && DB::table('lettres')->where('user_id', $user->id)->count() >= $d['lettres_max']) {
@@ -159,7 +171,59 @@ final class PlanDroits
     /** Colonnes de droits réglables dans /admin/subscriptions : nom => type (bool, int ou null = illimité, prix). */
     public const COLONNES = ['portfolios_inclus' => 'bool', 'cv_inclus' => 'bool', 'ia_active' => 'bool', 'lettres_max' => 'max', 'lettres_ia_mois' => 'max', 'traductions_mois' => 'max',
         'prix_traduction' => 'prix', 'offres_temps_reel' => 'bool', 'offres_alertes' => 'bool',
-        'appels_jour' => 'max', 'appels_mois' => 'max'];
+        'appels_jour' => 'max', 'appels_mois' => 'max', 'recherches_jour' => 'max', 'imports_ia_mois' => 'max', 'adaptations_mois' => 'max', 'textes_ia_mois' => 'max'];
+
+    /** Contrôle du formulaire d'un plan : un nombre mal écrit ne devient jamais « 0 » ou « gratuit » en silence. Message de refus, ou null. */
+    public static function valider(array $e): ?string
+    {
+        if (mb_strlen(trim((string) ($e['nom'] ?? ''))) > 100) {
+            return 'Le nom du plan est trop long (100 caractères au plus).';
+        }
+        foreach (['prix' => 'prix', 'prix_traduction' => 'prix d’une traduction'] as $c => $lib) {
+            if (isset($e[$c]) && $e[$c] !== '' && (! is_numeric($e[$c]) || (float) $e[$c] < 0 || (float) $e[$c] > 99999999)) {
+                return 'Le ' . $lib . ' doit être un nombre positif.';
+            }
+        }
+        $entiers = array_keys(array_filter(self::COLONNES, fn ($t) => $t === 'max'));
+        foreach ([...$entiers, 'duree_jours', 'nombre_portfolios_max', 'nombre_cv_max', 'nb_tentatives_modification'] as $c) {
+            $v = $e[$c] ?? '';
+            if ($v !== '' && (! is_scalar($v) || ! ctype_digit((string) $v) || (int) $v > 1000000)) {
+                return 'Vérifiez les limites du plan : écrivez seulement des nombres entiers positifs, ou laissez vide.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Ce que la personne a consommé, pour la page Abonnement : [libellé, utilisé, maximum (null = illimité), période].
+     *
+     * @return list<array{0:string,1:int,2:?int,3:string}>
+     */
+    public static function consommation(User $user): array
+    {
+        $d = self::pour($user);
+        $id = (int) $user->id;
+        $out = [];
+        $r = QuotaRecherche::recherches($user);
+        $out[] = ['Recherches d’offres', $r['utilise'], $r['max'], 'aujourd’hui'];
+        if ($d['offres_temps_reel']) {
+            $l = QuotaRecherche::limites($user);
+            $u = QuotaRecherche::utilise($id);
+            $out[] = ['Recherches en direct sur Internet', min($u['jour'], $l['jour']), $l['jour'], 'aujourd’hui'];
+            $out[] = ['Recherches en direct sur Internet', min($u['mois'], $l['mois']), $l['mois'], 'ce mois-ci'];
+        }
+        if (Schema::hasTable('lettres')) {
+            $out[] = ['Lettres de motivation', DB::table('lettres')->where('user_id', $id)->count(), $d['lettres_max'], 'en tout'];
+        }
+        if ($d['ia']) {
+            foreach (['import_ia' => 'Documents lus par l’IA', 'adaptation' => 'CV adaptés à une offre', 'texte_ia' => 'Suggestions de texte', 'lettre_ia' => 'Lettres écrites par l’IA', 'traduction' => 'Traductions'] as $k => $lib) {
+                $out[] = [$lib, self::utilise($id, $k), $d[self::DROITS_COMPTES[$k]], 'ce mois-ci'];
+            }
+        }
+
+        return $out;
+    }
 
     /** Enregistre les droits envoyés par le formulaire (champs absents : inchangés ; vide = illimité). */
     public static function enregistrer(\PDO $pdo, int $planId, array $entree): void

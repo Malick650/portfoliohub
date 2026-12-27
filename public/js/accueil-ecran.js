@@ -55,6 +55,7 @@ document.body.classList.add('cvs-ready', 'pfs-ready');
       pause: async function (ms) { await pret(); await dormir(ms); },
       /** Tape `txt` dans le vrai champ, lettre par lettre ; `apres(v)` à chaque lettre. */
       taper: async function (el, txt, apres, vite) {
+        await C.surChamp(el);
         focus(el, true);
         for (var i = 1; i <= txt.length; i++) {
           await pret();
@@ -89,37 +90,94 @@ document.body.classList.add('cvs-ready', 'pfs-ready');
     }
     return document.scrollingElement || document.documentElement;
   }
-  /** Amène un élément à l'écran, s'il n'y est pas, comme l'utilisateur le ferait avec la molette. */
+  /** Partie visible d'un bloc : son cadre, réduit à la fenêtre. */
+  function cadreDe(z) {
+    if (z === document.scrollingElement || z === document.documentElement) { return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }; }
+    var r = z.getBoundingClientRect();
+    return { left: Math.max(0, r.left), top: Math.max(0, r.top), right: Math.min(window.innerWidth, r.right), bottom: Math.min(window.innerHeight, r.bottom) };
+  }
+  /** Tous les blocs qui font défiler `el`, du plus proche à la page, en hauteur (y) ou en largeur (x). */
+  function zonesDe(el, x) {
+    var out = [];
+    for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      var o = getComputedStyle(p)[x ? 'overflowX' : 'overflowY'];
+      if ((o === 'auto' || o === 'scroll') && (x ? p.scrollWidth > p.clientWidth + 2 : p.scrollHeight > p.clientHeight + 2)) { out.push(p); }
+    }
+    if (!x) { out.push(document.scrollingElement || document.documentElement); }
+    return out;
+  }
+  /** Barre fixe (en-tête, barre du bas) posée sur le point, sinon null. */
+  function couvre(el, x, y) {
+    var t = document.elementFromPoint(x, y);
+    if (!t || el.contains(t) || t.contains(el)) { return null; }
+    for (var p = t; p && p !== document.body; p = p.parentElement) {
+      if (p.contains(el)) { return null; }
+      var o = getComputedStyle(p).position; if (o === 'fixed' || o === 'sticky') { return p.getBoundingClientRect(); }
+    }
+    return null;
+  }
+  /** Amène un élément à l'écran, s'il n'y est pas, comme l'utilisateur le ferait avec la molette : blocs emboîtés, listes en largeur, barres fixes. */
   async function montrer(el, marge) {
-    var z = zoneDe(el), page = z === document.scrollingElement || z === document.documentElement;
-    var zr = page ? { top: 0, height: window.innerHeight } : z.getBoundingClientRect(), r = el.getBoundingClientRect();
-    var haut = r.top - zr.top, m = marge == null ? 90 : marge;
-    if (haut < 10 || haut + r.height > zr.height - 10) { await L.defiler(z, Math.max(0, z.scrollTop + haut - m), 520); }
+    var m = marge == null ? 90 : marge, zs = zonesDe(el), i, r, c;
+    for (i = 0; i < zs.length; i++) {
+      r = el.getBoundingClientRect(); c = cadreDe(zs[i]); if (!r.width || r.height > (c.bottom - c.top) * 0.8) { continue; }
+      if (r.top < c.top + 10 || r.bottom > c.bottom - 10) { await L.defiler(zs[i], Math.max(0, zs[i].scrollTop + r.top - c.top - Math.min(m, Math.max(12, c.bottom - c.top - r.height - 20))), 520); }
+    }
+    zs = zonesDe(el, true);
+    for (i = 0; i < zs.length; i++) {
+      r = el.getBoundingClientRect(); c = cadreDe(zs[i]);
+      if (r.width && (r.left < c.left || r.right > c.right)) { await L.defiler(zs[i], Math.max(0, zs[i].scrollLeft + r.left - c.left - Math.max(8, (c.right - c.left - r.width) / 2)), 520, true); }
+    }
+    r = el.getBoundingClientRect(); var z = zoneDe(el), h = couvre(el, r.left + r.width / 2, r.top + 4), b = null;
+    if (!h) { [0.15, 0.5, 0.85].forEach(function (k) { b = b || couvre(el, r.left + r.width * k, r.bottom + 6); }); }
+    if (h) { await L.defiler(z, Math.max(0, z.scrollTop - (h.bottom - r.top) - 14), 320); } else if (b) { await L.defiler(z, z.scrollTop + (r.bottom - b.top) + 14, 320); }
   }
 
-  /* ─────────── Curseur ─────────── */
+  /* ─────────── Curseur : il va sur la cible, et la suit si elle a bougé pendant le trajet ─────────── */
   var C = (function () {
-    var el = $('.dm-cursor'), survol = null;
-    return {
-      aller: async function (cible, fx, fy) {
+    var el = $('.dm-cursor'), survol = null, vise = null;
+    function point() {
+      var c = vise.el.getBoundingClientRect(); if (!c.width || !c.height) { return null; }
+      return [Math.min(window.innerWidth - 6, Math.max(4, c.left + c.width * vise.fx)), Math.min(window.innerHeight - 6, Math.max(4, c.top + c.height * vise.fy))];
+    }
+    function poser(p, ms) { vise.x = p[0]; vise.y = p[1]; el.style.transitionDuration = ms + 'ms, 250ms'; el.style.transform = 'translate(' + Math.round(p[0]) + 'px,' + Math.round(p[1]) + 'px)'; }
+    /** La page a bougé (contenu arrivé, défilement) : le curseur rejoint sa cible avant d'agir. */
+    async function rattraper() {
+      for (var i = 0; i < 3 && vise; i++) {
+        var p = point(); if (!p || Math.abs(p[0] - vise.x) + Math.abs(p[1] - vise.y) < 3) { return; }
+        poser(p, 220); await L.pause(230);
+      }
+    }
+    var moi = {
+      aller: async function (cible, fx, fy, vite) {
         if (!cible || !el) { return; }
-        var c = cible.getBoundingClientRect();
-        var x = c.left + c.width * (fx == null ? 0.5 : fx), y = c.top + c.height * (fy == null ? 0.55 : fy);
+        await montrer(cible);
+        vise = { el: cible, fx: fx == null ? 0.5 : fx, fy: fy == null ? 0.55 : fy };
+        var p = point(); if (!p) { vise = null; return; }
         el.classList.add('is-on');
-        el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         if (survol && survol !== cible) { survol.classList.remove('dm-hover'); }
-        await L.pause(720);
+        poser(p, vite ? 300 : 700);
+        await L.pause(vite ? 310 : 720);
+        await rattraper();
         survol = cible; cible.classList.add('dm-hover');
+      },
+      /** Avant de taper dans un champ, le curseur doit s'y trouver. */
+      surChamp: async function (champ) {
+        if (!el || !el.classList.contains('is-on')) { return; }
+        if (vise && vise.el === champ) { await rattraper(); return; }
+        await moi.aller(champ, 0.2, champ.tagName === 'TEXTAREA' ? 0.3 : 0.55, true); await moi.clic(null);
       },
       clic: async function (cible) {
         if (!el) { return; }
+        await rattraper();
         el.classList.remove('is-click'); void el.offsetWidth; el.classList.add('is-click');
         if (cible) { cible.classList.add('dm-press'); await dormir(160); cible.classList.remove('dm-press'); }
         await L.pause(220);
       },
-      cacher: function () { if (el) { el.classList.remove('is-on'); } if (survol) { survol.classList.remove('dm-hover'); survol = null; } },
-      quitter: function () { if (survol) { survol.classList.remove('dm-hover'); survol = null; } }
+      cacher: function () { if (el) { el.classList.remove('is-on'); } moi.quitter(); },
+      quitter: function () { vise = null; if (survol) { survol.classList.remove('dm-hover'); survol = null; } }
     };
+    return moi;
   })();
   async function cliquer(cible, fx, fy) { if (!cible) { return; } await montrer(cible); await C.aller(cible, fx, fy); await C.clic(cible); }
 
@@ -583,7 +641,7 @@ document.body.classList.add('cvs-ready', 'pfs-ready');
     async function remplir(champs) {
       for (var id of Object.keys(champs)) {
         var el = document.getElementById(id); if (!el) { continue; }
-        await montrer(el, 140); await L.taper(el, champs[id], null, true);
+        await L.taper(el, champs[id], null, true);
       }
     }
     function etatPolice(cle) {
@@ -619,7 +677,7 @@ document.body.classList.add('cvs-ready', 'pfs-ready');
       if (ai && body) {
         await cliquer(ai); ai.classList.add('is-busy'); await L.pause(1000); ai.classList.remove('is-busy'); C.quitter();
         A.vider(); await rendre(3);
-        await montrer(body, 120); focus(body, true);
+        await C.surChamp(body); focus(body, true);
         var deja = '';
         for (var i = 0; i < corps.length; i++) {
           var mots = corps[i].split(' '), acc = '';

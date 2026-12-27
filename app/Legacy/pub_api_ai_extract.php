@@ -20,11 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     ph_exit();
 }
 
-if (!defined('OPENROUTER_API_KEY') || empty(OPENROUTER_API_KEY) || OPENROUTER_API_KEY === 'VOTRE_CLE_OPENROUTER_ICI') {
-    ph_status(500);
-    echo json_encode(['success' => false, 'error' => 'L\'assistant IA n\'est pas disponible sur ce site pour le moment.']);
-    ph_exit();
-}
+// Sans clé d'IA, un texte, un Word ou un PDF d'origine est quand même lu par le site (D-096) ; une photo est lue par l'appareil.
+$sansCle = \App\Services\ApiKeyStore::clesIa() === [] && (!defined('OPENROUTER_API_KEY') || empty(OPENROUTER_API_KEY) || OPENROUTER_API_KEY === 'VOTRE_CLE_OPENROUTER_ICI');
 
 // ── Garde-fou : upload rejeté silencieusement par PHP avant même que ce
 // script ne s'exécute ──────────────────────────────────────────────────
@@ -308,7 +305,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
                 'HTTP-Referer: ' . (defined('APP_URL') ? APP_URL : 'https://localhost'),
                 'X-Title: ' . (defined('APP_NAME') ? APP_NAME : 'PortfolioHub'),
             ],
-            CURLOPT_TIMEOUT        => 35,
+            CURLOPT_TIMEOUT        => $hasImages && $nbModels === 1 ? 16 : 35,
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
@@ -509,10 +506,35 @@ if ($hasImages && !empty($toutNet) && empty($textBlocks) && count($uploadedFiles
 }
 
 // le modèle gratuit change à chaque appel : un second essai a de bonnes chances
-if (count($freeModels) === 1) { $freeModels[] = $freeModels[0]; }
-$attempt = \App\Services\Ai\LimiteIa::epuisee()
-    ? ['terminal' => true, 'httpCode' => 429, 'error' => \App\Services\Ai\LimiteIa::MESSAGE, 'quota_exceeded' => true]
-    : callOpenRouterModels($messageContent, $hasImages, $freeModels, $maxTokensForType);
+// ; pour une photo, un seul essai court : l'appareil la lit en 2 à 3 secondes si l'IA gratuite ne répond pas (D-096)
+$photoGratuite = $hasImages && count($freeModels) === 1;
+if (count($freeModels) === 1 && !$photoGratuite) { $freeModels[] = $freeModels[0]; }
+// Même document renvoyé (double envoi, page rechargée) : la lecture déjà faite est rendue tout de suite (D-096). Chiffrée, propre au compte, 15 minutes.
+$memeDoc = 'ia-lu:' . (int) $_SESSION['user_id'] . ':' . hash('sha256', $formType . json_encode($messageContent, JSON_INVALID_UTF8_SUBSTITUTE));
+$dejaLu = rescue(fn () => json_decode(\Illuminate\Support\Facades\Crypt::decryptString((string) \Illuminate\Support\Facades\Cache::get($memeDoc, '')), true), null, false);
+if (is_array($dejaLu)) {
+    aiProgress('done', 100, 'Lecture terminée');
+    echo json_encode(['success' => true, 'data' => $dejaLu, 'form_type' => $formType, 'model_used' => '']);
+    ph_exit();
+}
+
+$place = null;
+if ($sansCle) {
+    $attempt = ['terminal' => true, 'httpCode' => 503, 'error' => 'L\'assistant IA n\'est pas disponible sur ce site pour le moment.'];
+} elseif (\App\Services\Ai\LimiteIa::epuisee()) {
+    $attempt = ['terminal' => true, 'httpCode' => 429, 'error' => \App\Services\Ai\LimiteIa::MESSAGE, 'quota_exceeded' => true];
+} elseif ($photoGratuite && \Illuminate\Support\Facades\Cache::has('ia:photo-gratuite-en-panne')) {
+    $attempt = ['terminal' => true, 'httpCode' => 503, 'error' => "L'image n'a pas pu être lue. Envoyez votre CV en Word ou en PDF d'origine : il est lu tout de suite."];
+} elseif (($place = \App\Services\Ai\Places::prendre('import')) === null) {
+    $attempt = ['terminal' => true, 'httpCode' => 429, 'error' => 'Beaucoup de documents sont lus en ce moment. Réessayez dans une minute.'];
+} else {
+    try {
+        $attempt = callOpenRouterModels($messageContent, $hasImages, $freeModels, $maxTokensForType);
+        if ($photoGratuite && $attempt['terminal']) { \Illuminate\Support\Facades\Cache::put('ia:photo-gratuite-en-panne', 1, 600); }   // les photos suivantes n'attendent pas la même panne
+    } finally {
+        rescue(fn () => $place->release(), null, false);
+    }
+}
 if ($attempt['terminal']) {
     // Secours sans IA (D-090) : le texte du document est rangé par rubriques, l'import ne se termine plus par un simple refus
     if (mb_strlen(trim($brut)) >= 60) {
@@ -540,6 +562,9 @@ aiProgress('parsing', 92, 'Lecture de la réponse de l\'IA');
 $extractedData = parseAiJsonResponse($attempt['response']);
 $modelUsed     = $attempt['model'];
 
+if ($extractedData === null && mb_strlen(trim($brut)) >= 60 && \App\Support\Cv\CvTexteBrut::utile($lu = \App\Support\Cv\CvTexteBrut::lire($brut, $formType === 'portfolio' ? 'portfolio' : 'cv'))) {
+    $extractedData = $lu;   // réponse de l'IA illisible : le texte est rangé sans elle
+}
 if ($extractedData === null) {
     echo json_encode(['success'=>false,'error'=>'La réponse de l\'assistant IA est illisible. Réessayez.']);
     ph_exit();
@@ -553,5 +578,6 @@ if (aiResponseIsEffectivelyEmpty($extractedData)) {
     ph_exit();
 }
 
+rescue(fn () => \Illuminate\Support\Facades\Cache::put($memeDoc, \Illuminate\Support\Facades\Crypt::encryptString((string) json_encode($extractedData)), 900), null, false);
 aiProgress('done', 100, 'Analyse terminée');
 echo json_encode(['success'=>true,'data'=>$extractedData,'form_type'=>$formType,'model_used'=>$modelUsed]);

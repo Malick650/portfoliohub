@@ -41,6 +41,7 @@ class MonerooWebhookController extends Controller
         if (str_starts_with($event, 'payout.')) {
             if (preg_match('/^[A-Za-z0-9_\-]{1,191}$/', $id)) {
                 $retrait = Schema::hasTable('retraits') ? DB::table('retraits')->where('moneroo_payout_id', $id)->first() : null;
+                $retrait ??= RetraitSuivi::rattacher($id);   // réponse perdue à la création : retrouvé par notre référence
                 if ($retrait) {
                     $res = RetraitSuivi::verifier((array) $retrait);
                     if (! $res['success']) {

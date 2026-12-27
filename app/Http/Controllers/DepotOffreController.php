@@ -25,8 +25,7 @@ final class DepotOffreController extends Controller
 
     public function formulaire()
     {
-        return response()->view('opportunites.publier', ['pays' => self::pays(), 'erreurs' => [], 'ancien' => [], 'resultat' => null])
-            ->header('X-Robots-Tag', 'noindex');
+        return response()->view('opportunites.publier', ['pays' => self::pays(), 'erreurs' => [], 'ancien' => [], 'resultat' => null]);
     }
 
     public function deposer(Request $request)
@@ -81,6 +80,15 @@ final class DepotOffreController extends Controller
         unset($r['doublon']['id']);
 
         return response()->json($r)->header('Cache-Control', 'no-store');
+    }
+
+    /** Annonce en PDF, Word, texte ou photo : le texte seul est rendu, le fichier n'est pas gardé (D-096). Sans compte, donc sans IA. */
+    public function fichier(Request $request)
+    {
+        $f = $request->file('file');
+        $r = \App\Support\Letter\CvFileText::extract(is_array($f) ? null : $f, false);
+
+        return response()->json($r, $r['success'] ? 200 : 422)->header('Cache-Control', 'no-store');
     }
 
     public function recruteur(string $jeton)

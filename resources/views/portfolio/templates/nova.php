@@ -1568,7 +1568,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
               <?php if (!empty($e['description'])): ?><div class="tl-role"><?= nl2br(htmlspecialchars($e['description'])) ?></div><?php endif; ?>
               <?php if (!empty($e['attestation'])): ?><div class="tl-diploma"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><?= htmlspecialchars($e['attestation']) ?></div><?php endif; ?>
               <?php if (!empty($e['attestation_image'])): ?>
-              <div class="tl-doc-thumb" onclick="openTlLightbox('/<?= htmlspecialchars($e['attestation_image']) ?>')">
+              <div class="tl-doc-thumb" onclick="openTlLightbox(<?= htmlspecialchars(json_encode('/' . (string) $e['attestation_image']), ENT_QUOTES) ?>)">
                 <img src="/<?= htmlspecialchars($e['attestation_image']) ?>" alt="Attestation" loading="lazy">
                 <span class="tl-doc-thumb-zoom"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg> Voir l'attestation</span>
               </div>
@@ -1606,7 +1606,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
               </div>
               <?php endif; ?>
               <?php if (!empty($f['diplome_image'])): ?>
-              <div class="tl-doc-thumb" onclick="openTlLightbox('/<?= htmlspecialchars($f['diplome_image']) ?>')">
+              <div class="tl-doc-thumb" onclick="openTlLightbox(<?= htmlspecialchars(json_encode('/' . (string) $f['diplome_image']), ENT_QUOTES) ?>)">
                 <img src="/<?= htmlspecialchars($f['diplome_image']) ?>" alt="Diplôme" loading="lazy">
                 <span class="tl-doc-thumb-zoom"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg> Voir le diplôme</span>
               </div>
@@ -2052,7 +2052,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
         <div><label class="cf-label">Téléphone</label><input type="tel" id="cfTel" class="cf-input" placeholder="Entrez votre numéro"></div>
       </div>
       <div class="cf-group"><label class="cf-label">Votre message <span>*</span></label><textarea id="cfMessage" class="cf-textarea" rows="5" placeholder="Écrivez votre message ici..."></textarea></div>
-      <button class="btn-submit" id="cfSubmitBtn" onclick="sendContactMessage('<?= htmlspecialchars($portfolio['slug'] ?? '') ?>')">
+      <button class="btn-submit" id="cfSubmitBtn" onclick="sendContactMessage(<?= htmlspecialchars(json_encode((string) ($portfolio['slug'] ?? '')), ENT_QUOTES) ?>)">
         Envoyer le message
         <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>

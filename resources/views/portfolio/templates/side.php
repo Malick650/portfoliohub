@@ -1522,7 +1522,7 @@ foreach ($portfolio['temoignages'] as $tv) {
                : (!empty($fp['image_data']) ? (strpos($fp['image_data'],'uploads/')===0 ? '/'.ltrim($fp['image_data'],'/') : (str_starts_with($fp['image_data'],'data:')||str_starts_with($fp['image_data'],'http') ? $fp['image_data'] : '')) : '');
       ?>
       <div class="course-card reveal-assemble assemble-dir-<?= (($i+2)%4)+1 ?> reveal-delay-<?= min($i+1,5) ?>">
-        <?php if($fpImg): ?><img class="course-img" src="<?= htmlspecialchars($fpImg) ?>" alt="<?= htmlspecialchars($fp['titre']) ?>" loading="lazy" style="cursor:pointer" onclick="event.preventDefault(); openDocModal('<?= htmlspecialchars($fpImg) ?>', <?= htmlspecialchars(json_encode($fp['titre']), ENT_QUOTES) ?>)">
+        <?php if($fpImg): ?><img class="course-img" src="<?= htmlspecialchars($fpImg) ?>" alt="<?= htmlspecialchars($fp['titre']) ?>" loading="lazy" style="cursor:pointer" onclick="event.preventDefault(); openDocModal(<?= htmlspecialchars(json_encode((string) $fpImg), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($fp['titre']), ENT_QUOTES) ?>)">
         <?php else: ?><div class="course-img-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div><?php endif; ?>
         <div class="course-header">
           <div class="course-title"><?= htmlspecialchars($fp['titre']) ?></div>

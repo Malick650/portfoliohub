@@ -50,7 +50,7 @@ class PushService
 
     private static function contact(): string
     {
-        $url = (string) config('app.url');
+        $url = \App\Support\Seo\Referencement::adresse();
 
         return str_starts_with($url, 'https://') && ! str_contains($url, 'localhost') ? $url : 'mailto:' . config('mail.from.address');
     }
@@ -94,11 +94,20 @@ class PushService
             ? $t : 'Vous avez reçu un nouveau paiement.';
     }
 
+    /** Titre de la dernière annonce reçue. */
+    private static function annonce(int $uid): string
+    {
+        $t = (string) DB::table('broadcast_recipients as r')->join('broadcasts as b', 'b.id', '=', 'r.broadcast_id')->where('r.user_id', $uid)->orderByDesc('r.sent_at')->orderByDesc('r.id')->value('b.title');
+
+        return $t !== '' ? 'Annonce : ' . mb_strimwidth($t, 0, 100, '…') : 'Vous avez une nouvelle annonce.';
+    }
+
     private static function etat(User $u): array
     {
         if ($u->isAdmin()) {
             return ['ev' => ['support' => (int) DB::table('support_messages')->where('sender', 'user')->max('id'),
-                'paiements' => (int) DB::table('admin_payment_notifications')->max('id')], 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
+                'paiements' => (int) DB::table('admin_payment_notifications')->max('id')]
+                + (DB::table('admin_permissions')->where('admin_id', $u->id)->exists() ? [] : ['securite' => \App\Services\Commande\Garde::derniere()['id']]), 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
         }
         $e = NotifPrefs::etat($u);
         $p = $e['prefs'];
@@ -165,7 +174,7 @@ class PushService
         foreach (DB::table('settings')->where('setting_key', 'like', 'push\_abo\_%')->pluck('setting_key') as $k) {
         $d = self::lire($k);
             if ($appareil !== '' && in_array($appareil, $d['appareils'] ?? [], true)) {
-                return $d['message'] ?? [];
+                return ($d['message'] ?? []) + ['titre' => \App\Models\Setting::platformName()];
             }
         }
 
@@ -215,13 +224,14 @@ class PushService
             }
             $admin = $u->isAdmin();
             $textes = [
+                'securite' => [$admin ? \App\Services\Commande\Garde::derniere()['texte'] : '', '/admin/commande'],
                 'support' => [$admin ? 'Nouveau message au support.' : 'Le support vous a répondu.', $admin ? '/admin/support' : '/utilisateur/support'],
                 'paiements' => $admin
                     ? [self::texteAdmin($u), '/admin/notifications']
                     : [$e['paiement']['texte'] ?? '', $e['paiement']['url'] ?? '/utilisateur/notifications'],
                 'activite' => ['Nouvelle visite ou nouveau « j’aime ».', '/utilisateur/notifications'],
                 'offres' => [($e['offre']['texte'] ?? '') !== '' ? $e['offre']['texte'] : 'De nouvelles offres correspondent à votre profil.', '/utilisateur/offres-emploi'],
-                'annonces' => ['Nouvelle annonce de PortfolioHub.', '/utilisateur/notifications'],
+                'annonces' => [self::annonce($u->id), '/utilisateur/notifications'],
             ];
             $message = null;
             foreach ($e['ev'] as $t => $n) {

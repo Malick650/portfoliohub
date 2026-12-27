@@ -7,6 +7,7 @@
 use App\Services\Commande\AdressesBloquees;
 use App\Services\Commande\Chiffres;
 use App\Services\Commande\Controles;
+use App\Services\Commande\Installations;
 use App\Services\Commande\Lecture;
 use App\Services\Commande\Mesures;
 use App\Services\Commande\Sante;
@@ -39,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'chiffres' => ['success' => true, 'chiffres' => $chiffres()],
         'ia' => ['success' => true, 'ia' => Mesures::lectureIa($entre()['du'], $entre()['au'])],
         'pages' => ['success' => true, 'pages' => Mesures::lecturePages($entre()['du'], $entre()['au'])],
+        'application' => ['success' => true, 'application' => Installations::lire()],
         'controles' => ['success' => true, 'heure' => date('H:i:s'), 'mode' => $mode, 'controles' => Controles::tout($mode, ! empty($in['frais']))],
         'reconnaitre' => Controles::reconnaitre((int) ($in['id'] ?? 0)),
         'corrigee' => ['success' => \Illuminate\Support\Facades\DB::table('erreurs_site')->where('id', (int) ($in['id'] ?? 0))->update(['corrigee_le' => now()]) > 0, 'message' => 'Erreur classée. Elle reviendra ici si elle se reproduit.'],
@@ -73,7 +75,7 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
 
     <section class="cc-etat" id="ccEtat" aria-live="polite"><div class="cc-etat-tete"><span class="cc-voyant"></span><div><h1 id="ccPhrase">Lecture du site…</h1><p id="ccSous"></p></div></div><div id="ccAlertes"></div></section>
 
-    <nav class="cc-nav" role="tablist" aria-label="Parties du centre"><button type="button" role="tab" id="o-ensemble" data-o="ensemble" aria-controls="p-ensemble">Vue d’ensemble</button><button type="button" role="tab" id="o-direct" data-o="direct" aria-controls="p-direct">En direct</button><button type="button" role="tab" id="o-ventes" data-o="ventes" aria-controls="p-ventes">Ventes</button><button type="button" role="tab" id="o-visiteurs" data-o="visiteurs" aria-controls="p-visiteurs">Visiteurs</button><button type="button" role="tab" id="o-performances" data-o="performances" aria-controls="p-performances">Performances</button><button type="button" role="tab" id="o-ia" data-o="ia" aria-controls="p-ia">Intelligence artificielle</button><button type="button" role="tab" id="o-securite" data-o="securite" aria-controls="p-securite">Sécurité</button><button type="button" role="tab" id="o-controles" data-o="controles" aria-controls="p-controles">Contrôles</button><button type="button" role="tab" id="o-etat" data-o="etat" aria-controls="p-etat">État du site</button></nav>
+    <nav class="cc-nav" role="tablist" aria-label="Parties du centre"><button type="button" role="tab" id="o-ensemble" data-o="ensemble" aria-controls="p-ensemble">Vue d’ensemble</button><button type="button" role="tab" id="o-direct" data-o="direct" aria-controls="p-direct">En direct</button><button type="button" role="tab" id="o-ventes" data-o="ventes" aria-controls="p-ventes">Ventes</button><button type="button" role="tab" id="o-visiteurs" data-o="visiteurs" aria-controls="p-visiteurs">Visiteurs</button><button type="button" role="tab" id="o-application" data-o="application" aria-controls="p-application">Application</button><button type="button" role="tab" id="o-performances" data-o="performances" aria-controls="p-performances">Performances</button><button type="button" role="tab" id="o-ia" data-o="ia" aria-controls="p-ia">Intelligence artificielle</button><button type="button" role="tab" id="o-securite" data-o="securite" aria-controls="p-securite">Sécurité</button><button type="button" role="tab" id="o-controles" data-o="controles" aria-controls="p-controles">Contrôles</button><button type="button" role="tab" id="o-etat" data-o="etat" aria-controls="p-etat">État du site</button></nav>
 
     <div class="cc-barre" id="ccBarre" hidden>
         <div class="cc-puces" id="ccPeriodes" role="group" aria-label="Période"><button type="button" data-p="jour">Aujourd’hui</button><button type="button" data-p="7j">7 jours</button><button type="button" data-p="30j" aria-pressed="true">30 jours</button><button type="button" data-p="90j">90 jours</button><button type="button" data-p="12m">12 mois</button><button type="button" data-p="dates">Dates…</button></div>
@@ -114,6 +116,13 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
         <section class="cc-bloc "><header><h2>Appareils</h2></header><div id="ccAppareils"></div></section>
         <section class="cc-bloc "><header><h2>Documents créés</h2></header><div id="ccDocs"></div></section>
         </div>
+    </div>
+
+    <div class="cc-page" role="tabpanel" id="p-application" aria-labelledby="o-application" hidden>
+        <div class="cc-gros" id="ccAppGros"></div>
+        <section class="cc-bloc "><header><h2>Appareils par système</h2></header><div id="ccAppSys"></div></section>
+        <section class="cc-bloc "><header><h2>Qui a installé l’application</h2></header><div id="ccAppListe"></div>
+            <p class="cc-info">Compté seulement quand le navigateur confirme l’installation ou quand l’application est ouverte, jamais sur un clic. Sur iPhone, l’installation apparaît à la première ouverture, et une suppression n’est pas signalée : regardez la dernière ouverture.</p></section>
     </div>
 
     <div class="cc-page" role="tabpanel" id="p-performances" aria-labelledby="o-performances" hidden>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mise à jour en cours</title>
+<noscript><meta http-equiv="refresh" content="1;url=?ph_demarre=1"></noscript>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f3f1ee;color:#111;text-align:center}
+h1{font-size:22px;font-weight:600;margin:0 0 8px}p{margin:0 24px;line-height:1.6}
+@media (prefers-color-scheme:dark){body{background:#000;color:#fff}}
+</style>
+</head>
+<body>
+<main><h1>Mise à jour en cours</h1><p>Le site revient dans quelques secondes. Cette page se rechargera toute seule.</p></main>
+<script>
+(function () {
+    var adresse = location.pathname + '?ph_demarre=1', essais = 0;
+    function direct() { location.replace(adresse); }
+    function essayer() {
+        essais++;
+        fetch(adresse, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+            if (r.status < 500) { location.reload(); return; }
+            return r.text().then(function (t) {
+                // maintenance voulue ou vraie panne qui dure : on montre la réponse du site
+                if (essais >= 25 || (r.status === 503 && t.indexOf('Mise à jour en cours') < 0)) { direct(); return; }
+                setTimeout(essayer, 2000);
+            });
+        }).catch(function () { essais >= 25 ? direct() : setTimeout(essayer, 3000); });
+    }
+    essayer();
+})();
+</script>
+</body>
+</html>

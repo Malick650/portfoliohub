@@ -77,7 +77,7 @@ final class LectureReseaux
             $lieu = self::lieu($titre, $canal === 'facebook' ? $brut . ' ' . self::passage($titre, $texte) : $emojis);
         }
         // nom du groupe ou phrase d'accroche à la place du poste : la phrase de l'annonce le remplace
-        if (in_array($canal, ['facebook', 'instagram', 'x', 'tiktok', 'telegram'], true) && self::titreSansPoste($titre, (string) ($res['source'] ?? '')) && ($p = self::poste($texte)) !== '') {
+        if (in_array($canal, ['facebook', 'instagram', 'x', 'telegram'], true) && self::titreSansPoste($titre, (string) ($res['source'] ?? '')) && ($p = self::poste($texte)) !== '') {
             $titre = $p;
         }
         if (($structure['date'] ?? '') === '' && ($d = self::date($emojis)) !== null) {

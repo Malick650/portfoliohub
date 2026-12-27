@@ -127,6 +127,14 @@
     poser('ccIaDernier', d.dernier.map(function (x) { return '<div class="cc-ligne"><b>' + esc(x.qui) + '</b><span class="cc-marque ' + (x.ok ? 'bon' : 'grave') + '">' + (x.ok ? 'Réussie' : esc(x.raison || 'Échec')) + '</span><small>' + esc(x.service) + ', ' + esc(x.ilya) + '</small><small>' + esc([x.modele, 'clé : ' + x.cle, x.mode === 'optimise' ? 'mode optimisé' : 'mode gratuit', duree(x.ms), x.jetons ? nb(x.jetons) + ' jetons' : ''].filter(Boolean).join(', ')) + '</small></div>'; }).join('') || vide('Les prochaines analyses apparaîtront ici.'));
   }
 
+  /* ───────── Application installée ───────── */
+  function dessinerApp(d) {
+    var E3 = { active: ['Utilisée', 'bon'], neuve: ['Pas encore ouverte', ''], dort: ['Plus ouverte depuis 30 jours', ''], retiree: ['Désinstallée', 'grave'] };
+    poser('ccAppGros', gros([['Appareils équipés', nb(d.appareils), 'application installée'], ['Personnes', nb(d.personnes), 'avec un compte'], ['Utilisées', nb(d.actives), 'ouvertes depuis 30 jours'], ['Aujourd’hui', nb(d.aujourdhui), 'ouvertes'], ['Désinstallées', nb(d.retirees), 'signalées par le navigateur']]));
+    poser('ccAppSys', barres(d.systemes.map(function (x) { return { nom: x.nom, val: +x.nb }; }), 'Aucune installation pour le moment.'));
+    poser('ccAppListe', d.liste.map(function (x) { var e = E3[x.etat]; return '<div class="cc-ligne"><b>' + esc(x.qui) + '</b><span class="cc-marque ' + e[1] + '">' + e[0] + '</span><small>' + esc([x.mail, x.ou].filter(Boolean).join(', ')) + '</small><small>' + esc('Installée le ' + x.installee + (x.ouverte ? ', ouverte ' + x.fois + ' fois, la dernière ' + x.ouverte : '')) + '</small></div>'; }).join('') || vide('Personne n’a encore installé l’application.'));
+  }
+
   /* ───────── Contrôles ───────── */
   function dessinerControles(r) {
     var g = r.controles.filter(function (x) { return x.etat !== 'bon'; }).length;
@@ -151,11 +159,11 @@
   function charger(frais) {
     var o = E.onglet; boutons();
     if (o === 'ensemble' || o === 'ventes' || o === 'visiteurs') { return chiffres(); }
-    if (o !== 'performances' && o !== 'ia' && o !== 'controles') { return Promise.resolve(); }
+    if (o !== 'performances' && o !== 'ia' && o !== 'controles' && o !== 'application') { return Promise.resolve(); }
     var moi = ++tour;
     return envoyer({ action: o === 'performances' ? 'pages' : o, periode: E.periode, du: E.du, au: E.au, mode: E.mode, frais: frais ? 1 : 0 }).then(function (r) {
       if (moi !== tour || !r.success) { return; }
-      if (o === 'performances') { dessinerPages(r.pages); } else if (o === 'ia') { dessinerIa(r.ia); } else { dessinerControles(r); }
+      if (o === 'performances') { dessinerPages(r.pages); } else if (o === 'ia') { dessinerIa(r.ia); } else if (o === 'application') { dessinerApp(r.application); } else { dessinerControles(r); }
     });
   }
   function palier(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), r = [1, 2, 5, 10].map(function (x) { return x * p; }); for (var i = 0; i < 4; i++) { if (r[i] >= m) { return r[i]; } } return m; }

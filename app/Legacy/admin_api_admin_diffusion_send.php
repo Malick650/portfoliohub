@@ -30,11 +30,7 @@ call_user_func(function() {
  */
 
 
-require_once base_path('vendor/autoload.php');
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\SMTP;
-use PHPMailer\PHPMailer\Exception as MailException;
 
 ph_header('Content-Type: application/json');
 
@@ -62,7 +58,7 @@ if (!empty($_FILES['image']['tmp_name'])) {
     $file    = $_FILES['image'];
     $allowed = ['image/jpeg','image/png','image/webp','image/gif'];
     $realMime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);   // type réel du contenu, pas celui déclaré par le navigateur
-    if (!in_array($realMime, $allowed, true) || @getimagesize($file['tmp_name']) === false) jsonOut(false, 'Type de fichier non autorise. Utilisez JPG, PNG, WEBP ou GIF.');
+    if (!in_array($realMime, $allowed, true) || !\App\Support\ImageSure::fichier($file['tmp_name'])) jsonOut(false, 'Type de fichier non autorise. Utilisez JPG, PNG, WEBP ou GIF.');
     if ($file['size'] > 10 * 1024 * 1024)     jsonOut(false, 'Cette image est trop lourde. Essayez-en une autre.');
 
     $uploadDir = public_path('uploads/diffusion') . '/';
@@ -98,78 +94,5 @@ $recipients = $users->fetchAll(PDO::FETCH_ASSOC);
 
 if (empty($recipients)) jsonOut(false, 'Aucun destinataire valide trouve.');
 
-// ── Configurer PHPMailer ──────────────────────────────────────
-function buildMailer(): PHPMailer {
-    $mail = new PHPMailer(true);
-    $mail->isSMTP();
-    $mail->Host       = MAIL_HOST;
-    $mail->SMTPAuth   = true;
-    $mail->Username   = MAIL_USERNAME;
-    $mail->Password   = MAIL_PASSWORD;
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    $mail->Port       = MAIL_PORT;
-    $mail->CharSet    = 'UTF-8';
-    $mail->setFrom(MAIL_FROM, MAIL_FROM_NAME);
-    return $mail;
-}
-
-// ── Construire le corps HTML de l'email ──────────────────────
-function buildEmailHtml(string $recipientName, string $subject, string $body, string $appName, ?string $imagePath): string {
-    $imgBlock = '';
-    if ($imagePath) {
-        $imgUrl = APP_URL . '/' . ltrim($imagePath, '/');
-        $imgBlock = "<div style='margin:20px 0;text-align:center'><img src='{$imgUrl}' alt='Image' style='max-width:100%;border-radius:10px;'></div>";
-    }
-    $bodyHtml = nl2br(htmlspecialchars($body));
-    return "
-    <div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f5f7ff;padding:30px 20px'>
-        <div style='background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(67,97,238,.1)'>
-            <div style='background:linear-gradient(135deg,#4361ee,#3a0ca3);padding:28px 30px;text-align:center'>
-                <h1 style='color:#fff;font-size:22px;margin:0;font-weight:800'>{$appName}</h1>
-            </div>
-            <div style='padding:30px'>
-                <p style='color:#5a6282;font-size:14px;margin-bottom:4px'>Bonjour <strong>" . htmlspecialchars($recipientName) . "</strong>,</p>
-                <h2 style='color:#1a1f36;font-size:18px;font-weight:800;margin:16px 0 14px'>{$subject}</h2>
-                {$imgBlock}
-                <div style='color:#5a6282;font-size:14px;line-height:1.7;margin-bottom:20px'>{$bodyHtml}</div>
-                <hr style='border:none;border-top:1px solid #eef0f8;margin:24px 0'>
-                <p style='color:#9ba3bf;font-size:12px;text-align:center'>Cet email vous a ete envoye par <strong>{$appName}</strong>.</p>
-            </div>
-        </div>
-    </div>";
-}
-
-// ── Envoi des emails et enregistrement ───────────────────────
-$sent = 0; $failed = 0; $lastError = '';
-foreach ($recipients as $user) {
-    try {
-        $mail = buildMailer();
-        if (!empty($imagePath) && file_exists(ph_public_file($imagePath))) {
-            $mail->addAttachment(ph_public_file($imagePath), basename($imagePath));
-        }
-        $mail->addAddress($user['email'], $user['fullname'] ?: '');
-        $mail->Subject = $title . ' — ' . $appName;
-        $mail->isHTML(true);
-        $mail->Body    = buildEmailHtml($user['fullname'] ?: 'Utilisateur', $title, $message, $appName, $imagePath);
-        $mail->AltBody = "Bonjour {$user['fullname']},\n\n{$title}\n\n{$message}\n\n— {$appName}";
-        $mail->send();
-
-        $pdo->prepare("INSERT IGNORE INTO broadcast_recipients (broadcast_id,user_id,sent_at) VALUES (?,?,NOW())")
-            ->execute([$broadcastId, $user['id']]);
-        $sent++;
-    } catch(Exception $e) {
-        $lastError = $e->getMessage();
-        $failed++;
-    }
-}
-
-// Si aucun email envoyé, supprimer le broadcast vide et retourner l'erreur réelle
-if ($sent === 0) {
-    try { $pdo->prepare("DELETE FROM broadcasts WHERE id=?")->execute([$broadcastId]); } catch(Exception $e2){}
-    $errMsg = 'Echec SMTP : ' . ($lastError ?: 'Erreur inconnue. Verifiez MAIL_FROM et MAIL_USERNAME dans config.php.');
-    jsonOut(false, $errMsg, ['sent'=>0,'failed'=>$failed]);
-}
-
-$msg = "Message envoye a {$sent} destinataire(s).";
-if ($failed > 0) $msg .= " ({$failed} echec(s).)";
-jsonOut(true, $msg, ['broadcast_id'=>$broadcastId,'sent'=>$sent,'failed'=>$failed]);
+$r = \App\Services\Diffusion::envoyer($broadcastId, $recipients);   // cadre commun, désinscrits respectés, envoi après la réponse s'ils sont nombreux
+jsonOut(true, $r['message'], ['broadcast_id' => $broadcastId, 'sent' => $r['sent'], 'failed' => $r['failed']]);

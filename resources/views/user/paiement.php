@@ -569,10 +569,10 @@
 <script>
 const BASE     = '<?= BASE_PATH ?>';
 const PLAN_ID  = <?= (int)$planId ?>;
-const PLAN_NOM = '<?= addslashes(htmlspecialchars($plan['nom'])) ?>';
+const PLAN_NOM = <?= json_encode((string) (htmlspecialchars($plan['nom'])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const IS_PAYMENT_RETURN = <?= $paymentReturn ? 'true' : 'false' ?>;
-const RETURN_REF        = '<?= addslashes(htmlspecialchars($transactionRef)) ?>';
-const DIRECT_STATUS     = '<?= addslashes(htmlspecialchars($directPaymentStatus)) ?>';
+const RETURN_REF        = <?= json_encode((string) (htmlspecialchars($transactionRef)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const DIRECT_STATUS     = <?= json_encode((string) (htmlspecialchars($directPaymentStatus)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 let transactionRef  = null;
 let pollingTimer    = null;

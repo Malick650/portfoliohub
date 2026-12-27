@@ -430,10 +430,14 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             'Portfolios' => fn ($p) => isset($p['portfolios_inclus']) && ! (int) $p['portfolios_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_portfolios_max']),
             'CV' => fn ($p) => isset($p['cv_inclus']) && ! (int) $p['cv_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_cv_max'] ?? 0),
             'Modifications par CV ou portfolio' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
+            'Recherches d’offres par jour' => fn ($p) => $quota($p, 'recherches_jour'),
             'Appels de recherche par jour' => fn ($p) => $appels($p, 'jour'),
             'Appels de recherche par mois' => fn ($p) => $appels($p, 'mois'),
             'Lettres enregistrées' => fn ($p) => $quota($p, 'lettres_max'),
             'Lettres par IA, chaque mois' => fn ($p) => $quota($p, 'lettres_ia_mois'),
+            'Documents lus par l’IA, chaque mois' => fn ($p) => $quota($p, 'imports_ia_mois'),
+            'CV adaptés à une offre, chaque mois' => fn ($p) => $quota($p, 'adaptations_mois'),
+            'Suggestions de texte, chaque mois' => fn ($p) => $quota($p, 'textes_ia_mois'),
             'Traductions, chaque mois' => fn ($p) => $quota($p, 'traductions_mois'),
             'Traduction supplémentaire' => fn ($p) => (float) ($p['prix_traduction'] ?? 0) > 0 ? number_format((float) $p['prix_traduction'], 0, ',', ' ') . ' ' . htmlspecialchars($p['devise']) : '<span class="am-non">Non vendue</span>',
         ],
@@ -617,19 +621,29 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
                 <label class="pd-check"><input type="checkbox" role="switch" id="planTempsReel" checked> <span><b>Recherche d'offres en direct sur Internet</b><small>Décoché : la recherche lit seulement les offres déjà dans la base (pas de chasse, pas de « Chercher plus loin »).</small></span></label>
                 <label class="pd-check"><input type="checkbox" role="switch" id="planAlertes" checked> <span><b>Alertes de nouvelles offres</b><small>Notifications quand une offre correspond au profil de recherche, et une recherche automatique chaque soir avec les appels du jour non utilisés.</small></span></label>
             </div>
-            <div class="pd-grid">
+            <fieldset class="pd-bloc"><legend>Offres d'emploi</legend><div class="pd-grid">
+                <div class="form-group"><label class="form-label" for="planRecherches">Recherches d'offres par jour</label><input type="number" class="form-control" id="planRecherches" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Recherches différentes par personne et par jour, dans la base comme sur Internet. 0 = aucune.</div></div>
                 <?php foreach (['Jour' => 'jour', 'Mois' => 'mois'] as $Lib => $cle): $max = $capApi[$cle]; ?>
                 <div class="form-group"><label class="form-label" for="planAppels<?= $Lib ?>">Appels de recherche par <?= $cle ?> *</label><input type="number" class="form-control" id="planAppels<?= $Lib ?>" min="1" step="1" inputmode="numeric"<?= $max !== null ? ' max="' . (int) $max . '"' : '' ?>><div class="form-hint"><?= $max !== null ? 'Par compte. Maximum permis par l’API : ' . (int) $max . '.' : 'Réglez d’abord les limites dans Administration › API.' ?></div></div>
                 <?php endforeach; ?>
-                <div class="form-group"><label class="form-label" for="planLettresMax">Lettres de motivation</label><input type="number" class="form-control" id="planLettresMax" min="0" placeholder="vide = illimité"><div class="form-hint">Nombre de lettres enregistrées.</div></div>
-                <div class="form-group"><label class="form-label" for="planLettresIa">Lettres IA par mois</label><input type="number" class="form-control" id="planLettresIa" min="0" placeholder="vide = illimité"><div class="form-hint">Générations et réécritures IA de lettres.</div></div>
-                <div class="form-group"><label class="form-label" for="planTraductions">Traductions par mois</label><input type="number" class="form-control" id="planTraductions" min="0" placeholder="vide = illimité"><div class="form-hint">Traductions du CV par l'IA. 0 = aucune.</div></div>
-                <div class="form-group"><label class="form-label" for="planPrixTraduction">Prix d'une traduction en plus</label><input type="number" class="form-control" id="planPrixTraduction" min="0" step="1" placeholder="0 = non vendue"><div class="form-hint">Affiché quand le quota du mois est épuisé.</div></div>
-            </div>
+            </div></fieldset>
+            <fieldset class="pd-bloc"><legend>Lettres de motivation et traductions</legend><div class="pd-grid">
+                <div class="form-group"><label class="form-label" for="planLettresMax">Lettres de motivation</label><input type="number" class="form-control" id="planLettresMax" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Nombre de lettres enregistrées.</div></div>
+                <div class="form-group"><label class="form-label" for="planLettresIa">Lettres IA par mois</label><input type="number" class="form-control" id="planLettresIa" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Générations et réécritures de lettres par l’IA.</div></div>
+                <div class="form-group"><label class="form-label" for="planTraductions">Traductions par mois</label><input type="number" class="form-control" id="planTraductions" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">CV et lettres. 0 = aucune.</div></div>
+                <div class="form-group"><label class="form-label" for="planPrixTraduction">Prix d'une traduction en plus</label><input type="number" class="form-control" id="planPrixTraduction" min="0" step="1" inputmode="numeric" placeholder="0 = non vendue"><div class="form-hint">Affiché quand le quota du mois est épuisé.</div></div>
+            </div></fieldset>
+            <fieldset class="pd-bloc"><legend>Intelligence artificielle</legend><div class="pd-grid">
+                <div class="form-group"><label class="form-label" for="planImports">Documents lus par mois</label><input type="number" class="form-control" id="planImports" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">CV ou portfolio rempli à partir d’un fichier ou d’une photo.</div></div>
+                <div class="form-group"><label class="form-label" for="planAdaptations">CV adaptés par mois</label><input type="number" class="form-control" id="planAdaptations" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Adaptations d’un CV à une offre.</div></div>
+                <div class="form-group"><label class="form-label" for="planTextes">Suggestions de texte par mois</label><input type="number" class="form-control" id="planTextes" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Profil, expériences, présentation du portfolio.</div></div>
+            </div></fieldset>
             <style>
             .pd-check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
                         .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:13px;font-weight:600}.pd-check small{font-size:11.5px;color:var(--text-3);line-height:1.4}
-            .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+            .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+            .pd-bloc{border:0;border-top:1px solid var(--border);margin:8px 0 0;padding:14px 0 0;min-width:0}.pd-bloc legend{float:left;width:100%;margin-bottom:12px;padding:0;font-size:14px;font-weight:600;color:var(--text)}.pd-bloc legend+.pd-grid{clear:both}
+            @media(max-width:640px){.pd-grid{grid-template-columns:minmax(0,1fr)}}
             </style>
 
         </div>
@@ -765,6 +779,10 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('planAlertes').checked = b(p.offres_alertes);
         document.getElementById('planAppelsJour').value = n(p.appels_jour);
         document.getElementById('planAppelsMois').value = n(p.appels_mois);
+        document.getElementById('planRecherches').value = n(p.recherches_jour);
+        document.getElementById('planImports').value = n(p.imports_ia_mois);
+        document.getElementById('planAdaptations').value = n(p.adaptations_mois);
+        document.getElementById('planTextes').value = n(p.textes_ia_mois);
         document.getElementById('planLettresMax').value = n(p.lettres_max);
         document.getElementById('planLettresIa').value = n(p.lettres_ia_mois);
         document.getElementById('planTraductions').value = n(p.traductions_mois);
@@ -833,6 +851,10 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             offres_alertes: document.getElementById('planAlertes').checked,
             appels_jour: document.getElementById('planAppelsJour').value,
             appels_mois: document.getElementById('planAppelsMois').value,
+            recherches_jour: document.getElementById('planRecherches').value,
+            imports_ia_mois: document.getElementById('planImports').value,
+            adaptations_mois: document.getElementById('planAdaptations').value,
+            textes_ia_mois: document.getElementById('planTextes').value,
             lettres_max: document.getElementById('planLettresMax').value,
             lettres_ia_mois: document.getElementById('planLettresIa').value,
             traductions_mois: document.getElementById('planTraductions').value,

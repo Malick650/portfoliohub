@@ -23,8 +23,8 @@ $confirm = trim($data['confirm_password'] ?? '');
 if (empty($current) || empty($newPw) || empty($confirm)) {
     echo json_encode(['success' => false, 'message' => 'Tous les champs sont obligatoires.']); ph_exit();
 }
-if (strlen($newPw) < 8) {
-    echo json_encode(['success' => false, 'message' => 'Le nouveau mot de passe doit contenir au moins 8 caractères.']); ph_exit();
+if (mb_strlen($newPw) < 10 || strlen($newPw) > 255 || !preg_match('/\pL/u', $newPw) || !preg_match('/\pN/u', $newPw)) {   // même règle qu'à l'inscription
+    echo json_encode(['success' => false, 'message' => 'Le nouveau mot de passe doit contenir au moins 10 caractères, avec des lettres et des chiffres.']); ph_exit();
 }
 if ($newPw !== $confirm) {
     echo json_encode(['success' => false, 'message' => 'Les mots de passe ne correspondent pas.']); ph_exit();

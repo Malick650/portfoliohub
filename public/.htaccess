@@ -22,6 +22,9 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Règles pour les moteurs : écrites par le site, avec le bon domaine (D-097), même si un ancien robots.txt est resté
+    RewriteRule ^robots\.txt$ index.php [L]
+
     # Photos envoyées (D-081) : version légère si elle existe, sinon fabriquée une fois par le site ; l'original pour un navigateur sans WebP.
     RewriteCond %{HTTP_ACCEPT} image/webp
     RewriteCond %{REQUEST_FILENAME} -f

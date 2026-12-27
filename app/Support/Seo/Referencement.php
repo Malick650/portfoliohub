@@ -1,0 +1,235 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Seo;
+
+use App\Models\Setting;
+use App\Services\Seo\Guides;
+use App\Services\Seo\Metiers;
+use App\Support\Ui\Plateforme;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Référencement du site (D-097) : un seul endroit décide quelles pages les moteurs lisent, et avec quels titre, description et adresse.
+ * Le reste (espace personnel, administration, aperçus, CV partagés par lien) n'est jamais proposé aux moteurs.
+ */
+final class Referencement
+{
+    /** Domaine choisi dans Administration › Paramètres, sans https:// ; vide : l'adresse visitée. */
+    public static function domaine(): string
+    {
+        return (string) rescue(fn () => trim((string) Setting::value('domaine_principal', '')), '', false);
+    }
+
+    public static function base(): string
+    {
+        $d = self::domaine();
+
+        return $d !== '' ? 'https://' . $d : rtrim(request()->getSchemeAndHttpHost(), '/');
+    }
+
+    /**
+     * Adresse à écrire dans un e-mail, un reçu ou une notification, y compris depuis une tâche planifiée qui ne connaît pas l'adresse du site :
+     * domaine principal, sinon l'adresse par laquelle un administrateur a ouvert le site en https (jamais celle qu'un inconnu met dans sa requête).
+     */
+    public static function adresse(string $chemin = ''): string
+    {
+        $retenue = (string) rescue(fn () => Setting::value('adresse_site', ''), '', false);
+        $config = rtrim((string) config('app.url'), '/');
+        $b = self::domaine() !== '' ? self::base() : ($retenue !== '' ? $retenue : ($config !== '' && parse_url($config, PHP_URL_HOST) !== 'localhost' ? $config : rtrim(url('/'), '/')));
+
+        return $b . ($chemin !== '' ? '/' . ltrim($chemin, '/') : '');
+    }
+
+    public static function retenirAdresse(\Illuminate\Http\Request $r): void
+    {
+        $h = strtolower($r->getHost());
+        if ($r->isSecure() && str_contains($h, '.') && ! filter_var($h, FILTER_VALIDATE_IP) && Setting::value('adresse_site', '') !== 'https://' . $h) {
+            Setting::put('adresse_site', 'https://' . $h);
+        }
+    }
+
+    /** Titre et description des pages du site. null : page inconnue ici (portfolio, erreur, espace privé). @return array{titre:string,desc:string}|null */
+    public static function page(string $chemin): ?array
+    {
+        $n = Setting::platformName();
+        $fixes = [
+            '' => ["CV, lettre, portfolio et offres d’emploi – $n", "Créez votre CV, votre lettre de motivation et votre portfolio en ligne, puis trouvez des offres d’emploi au Bénin, en Afrique et ailleurs. Commencez sans inscription."],
+            'login' => ["Connexion – $n", "Connectez-vous à $n pour retrouver vos CV, vos lettres, votre portfolio et vos offres d’emploi enregistrées."],
+            'register' => ["Créer un compte – $n", "Ouvrez votre compte $n en une minute : CV, lettre de motivation, portfolio en ligne et alertes d’emploi réunis au même endroit."],
+            'forgot-password' => ["Mot de passe oublié – $n", "Recevez un code par e-mail et choisissez un nouveau mot de passe pour votre compte $n."],
+            'publier-une-offre' => ["Publier une offre d’emploi – $n", "Recruteurs : publiez votre offre d’emploi ou de stage sans créer de compte. Elle est vérifiée puis proposée aux candidats dont le profil correspond."],
+            'cgu' => ["Conditions d’utilisation – $n", "Les règles d’utilisation de $n, vos droits et l’alerte aux arnaques au recrutement."],
+            'confidentialite' => ["Politique de confidentialité – $n", "Les données que $n collecte, pourquoi, et comment les corriger ou les supprimer."],
+            'mentions-legales' => ["Mentions légales – $n", "Éditeur, hébergement et contact de $n."],
+        ];
+        if (isset($fixes[$chemin])) {
+            return ['titre' => $fixes[$chemin][0], 'desc' => $fixes[$chemin][1]];
+        }
+        if ($g = Guides::tous()[$chemin] ?? null) {
+            return ['titre' => $g['seo'] . " – $n", 'desc' => $g['desc']];
+        }
+        if (preg_match('#^exemple-cv/([a-z-]+)$#', $chemin, $m) && ($e = Metiers::tous()[$m[1]] ?? null)) {
+            return ['titre' => self::titreMetier($e) . " – $n", 'desc' => 'Exemple de CV ' . $e['ce'] . ' avec accroche, missions, compétences et lettre de motivation. Reprenez-le, adaptez-le et téléchargez votre PDF.'];
+        }
+
+        return null;
+    }
+
+    public static function titreMetier(array $e): string
+    {
+        return 'Exemple de CV ' . $e['ce'] . ' et lettre';
+    }
+
+    /** La page peut-elle paraître dans un moteur de recherche ? */
+    public static function visible(string $chemin): bool
+    {
+        return self::page($chemin) !== null || preg_match('#^portfolio/[A-Za-z0-9_-]+$#', $chemin) === 1;
+    }
+
+    /** Complète l'en-tête d'une page publique : titre, description, adresse unique, aperçu de partage, données structurées. */
+    public static function entete(string $html, string $chemin): string
+    {
+        $fin = stripos($html, '</head>');
+        if ($fin === false) {
+            return $html;
+        }
+        $tete = substr($html, 0, $fin);
+        $e = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $base = self::base();
+        $url = $base . '/' . $chemin;
+        if ($p = self::page($chemin)) {
+            $tete = (string) preg_replace('#<title>.*?</title>#is', '', $tete);
+            $tete = (string) preg_replace('#<meta\s+name="(?:description|robots)"[^>]*>#i', '', $tete);
+            $plus = '<title>' . $e($p['titre']) . '</title><meta name="description" content="' . $e($p['desc']) . '">';
+        } else {
+            $p = ['titre' => trim(html_entity_decode(strip_tags(preg_match('#<title>(.*?)</title>#is', $tete, $m) ? $m[1] : ''))), 'desc' => ''];
+            $plus = '';
+            if (preg_match('#<meta\s+name="description"\s+content="([^"]*)"#i', $tete, $m)) {
+                $p['desc'] = html_entity_decode($m[1]);
+            } else {
+                $p['desc'] = $p['titre'] . ' : parcours, projets, compétences et contact.';
+                $plus = '<meta name="description" content="' . $e($p['desc']) . '">';
+            }
+        }
+        $plus .= '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">';
+        if (stripos($tete, 'rel="canonical"') === false) {
+            $plus .= '<link rel="canonical" href="' . $e($url) . '">';
+        }
+        if (stripos($tete, 'property="og:title"') === false) {
+            $plus .= '<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="' . $e(Setting::platformName()) . '">'
+                . '<meta property="og:title" content="' . $e($p['titre']) . '"><meta property="og:description" content="' . $e($p['desc']) . '"><meta property="og:url" content="' . $e($url) . '">'
+                . (stripos($tete, 'property="og:image"') === false ? '<meta property="og:image" content="' . $e($base) . '/img/app/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : '')
+                . '<meta name="twitter:card" content="summary_large_image">';
+        }
+        foreach (['google' => 'google-site-verification', 'bing' => 'msvalidate.01'] as $cle => $nom) {
+            if ($chemin === '' && ($v = (string) Setting::value('verification_' . $cle, '')) !== '') {
+                $plus .= '<meta name="' . $nom . '" content="' . $e($v) . '">';
+            }
+        }
+        if ($d = self::donnees($chemin, $p, $base, $url)) {
+            $plus .= '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@graph' => $d], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
+        }
+
+        return $tete . $plus . substr($html, $fin);
+    }
+
+    /** Données structurées : seulement ce qui est visible sur la page, jamais une note ou un avis inventé. @return list<array<string,mixed>> */
+    private static function donnees(string $chemin, array $p, string $base, string $url): array
+    {
+        $n = Setting::platformName();
+        if ($chemin === '') {
+            $liens = array_values(array_filter(array_map(fn ($r) => is_array($r) ? (string) ($r['url'] ?? $r[1] ?? '') : '', (array) rescue(fn () => Plateforme::reseaux(), [], false)), fn ($u) => str_starts_with($u, 'http')));
+
+            return [
+                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'url' => "$base/", 'logo' => "$base/img/app/icone-512.png", 'sameAs' => $liens]),
+                ['@type' => 'WebSite', '@id' => "$base/#site", 'name' => $n, 'url' => "$base/", 'inLanguage' => 'fr', 'publisher' => ['@id' => "$base/#organisation"]],
+                ['@type' => 'WebApplication', 'name' => $n, 'url' => "$base/", 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Android, iOS, Windows, macOS', 'description' => $p['desc'],
+                    'featureList' => ['Création de CV', 'Lettre de motivation', 'Portfolio en ligne', "Recherche d'offres d'emploi", "Adaptation du CV à une offre"]],
+            ];
+        }
+        $guide = Guides::tous()[$chemin] ?? null;
+        if ($guide === null && ! str_starts_with($chemin, 'exemple-cv/')) {
+            return [];
+        }
+        $fil = [['Accueil', "$base/"]];
+        if ($guide === null) {
+            $fil[] = ['Modèles de CV', "$base/modeles-de-cv"];
+        }
+        $fil[] = [$guide['menu'] ?? $p['titre'], $url];
+        $d = [
+            ['@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'inLanguage' => 'fr', 'isPartOf' => ['@type' => 'WebSite', 'name' => $n, 'url' => "$base/"]],
+            ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn ($i, $f) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $f[0], 'item' => $f[1]], array_keys($fil), $fil)],
+        ];
+        if (! empty($guide['faq'])) {
+            $d[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $guide['faq'])];
+        }
+
+        return $d;
+    }
+
+    /** @return list<array{0:string,1:?string}>  [chemin, date de modification] */
+    public static function adresses(): array
+    {
+        $a = [['', null]];
+        foreach (array_keys(Guides::tous()) as $g) {
+            $a[] = [$g, null];
+        }
+        foreach (array_keys(Metiers::tous()) as $m) {
+            $a[] = ["exemple-cv/$m", null];
+        }
+        foreach (['publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
+            $a[] = [$c, null];
+        }
+        $pf = rescue(fn () => Cache::remember('seo.portfolios', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')
+            ->where('p.est_publie', 1)->where(fn ($q) => $q->whereNull('p.desactive_admin')->orWhere('p.desactive_admin', 0))
+            ->where(fn ($q) => $q->whereNull('u.is_blocked')->orWhere('u.is_blocked', 0))->where('p.slug', '<>', '')
+            ->orderByDesc('p.updated_at')->limit(20000)->get(['p.slug', 'p.updated_at'])->map(fn ($x) => [$x->slug, substr((string) $x->updated_at, 0, 10)])->all()), [], false);   // base indisponible : les pages du site restent annoncées
+        foreach ($pf as [$s, $date]) {
+            if (preg_match('/^[A-Za-z0-9_-]+$/', $s)) {
+                $a[] = ["portfolio/$s", $date ?: null];
+            }
+        }
+
+        return $a;
+    }
+
+    public static function plan(): string
+    {
+        $base = self::base();
+        $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach (self::adresses() as [$c, $date]) {
+            $x .= '<url><loc>' . htmlspecialchars("$base/$c", ENT_XML1) . '</loc>' . ($date ? "<lastmod>$date</lastmod>" : '') . "</url>\n";
+        }
+
+        return $x . '</urlset>';
+    }
+
+    public static function robots(): string
+    {
+        $interdits = "Allow: /\nDisallow: /utilisateur/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /webhooks/\nDisallow: /interne/\nDisallow: /accueil/demo/\nDisallow: /portfolio-preview/\n";
+        // Assistants IA : nommés pour qu'il n'y ait aucun doute, avec les mêmes règles que les autres.
+        $ia = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
+
+        return "User-agent: *\n$interdits\n" . implode('', array_map(fn ($b) => "User-agent: $b\n", $ia)) . $interdits . "\nSitemap: " . self::base() . "/sitemap.xml\n";
+    }
+
+    /** Présentation du site pour les assistants IA (convention llms.txt). */
+    public static function llms(): string
+    {
+        $b = self::base();
+        $n = Setting::platformName();
+        $t = "# $n\n\n> " . self::page('')['desc'] . "\n\n$n est un site en français, utilisable sur téléphone et ordinateur. On peut commencer sans compte. Les candidats ne paient jamais pour postuler.\n\n## Outils\n\n";
+        foreach (Guides::tous() as $c => $g) {
+            $t .= "- [{$g['menu']}]($b/$c) : {$g['desc']}\n";
+        }
+        $t .= "- [Publier une offre]($b/publier-une-offre) : " . self::page('publier-une-offre')['desc'] . "\n\n## Exemples de CV par métier\n\n";
+        foreach (Metiers::tous() as $c => $m) {
+            $t .= "- [" . self::titreMetier($m) . "]($b/exemple-cv/$c)\n";
+        }
+
+        return $t . "\n## Questions fréquentes\n\n" . implode('', array_map(fn ($g) => implode('', array_map(fn ($q) => "**{$q[0]}** {$q[1]}\n\n", $g['faq'])), Guides::tous()));
+    }
+}

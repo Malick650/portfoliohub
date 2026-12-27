@@ -146,50 +146,16 @@ function checkAndNotifyAdmin(PDO $pdo, int $userId): void {
         $userName  = $pending[0]['user_name']  ?? 'Utilisateur';
         $userEmail = $pending[0]['user_email'] ?? '';
         $ids = [];
-        $messagesHtml = '';
+        $cites = [];
         foreach ($pending as $msg) {
             $ids[] = (int)$msg['id'];
-            $time = date('d/m/Y à H:i', strtotime($msg['created_at']));
-            $messagesHtml .= '<div style="background:#f4f3ff;border-left:4px solid #4361ee;padding:12px 16px;margin:8px 0;border-radius:4px">';
-            $messagesHtml .= '<div style="font-size:11px;color:#4361ee;margin-bottom:6px">' . htmlspecialchars($time) . '</div>';
-            $messagesHtml .= '<div style="color:#1a1a2c;font-size:14px">' . nl2br(htmlspecialchars(\App\Support\Chat\SupportAttachments::emailText($msg['message'], $msg['attachments'] ?? null))) . '</div>';
-            $messagesHtml .= '</div>';
+            $cites[] = [date('d/m/Y à H:i', strtotime($msg['created_at'])), \App\Support\Chat\SupportAttachments::emailText($msg['message'], $msg['attachments'] ?? null)];
         }
-
-        $appName   = defined('APP_NAME')  ? APP_NAME  : 'PortfolioHub';
-        $appUrl    = defined('APP_URL')   ? APP_URL   : '';
-        $basePath  = defined('BASE_PATH') ? BASE_PATH : '';
-        $supportUrl = $appUrl . $basePath . '/admin/support?user_id=' . $userId;
-
-        $subject = "[{$appName}] Message en attente de " . $userName;
-        $body = "
-<html><body style=\"font-family:Arial,sans-serif;background:#f0f2f8;margin:0;padding:20px\">
-<div style=\"max-width:580px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1)\">
-  <div style=\"background:linear-gradient(135deg,#4361ee,#3a0ca3);padding:24px 28px\">
-    <h2 style=\"color:#fff;margin:0;font-size:18px\">{$appName} — Support Admin</h2>
-    <p style=\"color:rgba(255,255,255,.75);margin:6px 0 0;font-size:13px\">Message en attente de réponse depuis +22 secondes</p>
-  </div>
-  <div style=\"padding:24px 28px\">
-    <p style=\"color:#1a1a2c;font-size:15px;margin:0 0 16px\">
-      L'utilisateur <strong>" . htmlspecialchars($userName) . "</strong>
-      (<a href=\"mailto:{$userEmail}\">{$userEmail}</a>) attend une réponse.
-    </p>
-    {$messagesHtml}
-    <div style=\"margin-top:24px;text-align:center\">
-      <a href=\"{$supportUrl}\" style=\"display:inline-block;background:linear-gradient(135deg,#4361ee,#3a0ca3);color:#fff;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:600;font-size:14px\">
-        Répondre depuis le panneau admin →
-      </a>
-    </div>
-  </div>
-  <div style=\"padding:16px 28px;background:#f0f2f8;font-size:11px;color:#9ba3bf;text-align:center\">
-    {$appName} · Notification automatique — ne pas répondre directement.
-  </div>
-</div>
-</body></html>";
-
-        // Envoyer à CHAQUE admin avec permission support
         foreach ($adminEmails as $admin) {
-            sendEmailNotification($admin['email'], $admin['name'] ?? '', $subject, $body);
+            rescue(fn () => \App\Services\Courriel::envoyer((string) $admin['email'], (string) ($admin['name'] ?? ''), 'Message au support : ' . $userName, [
+                'titre' => 'Un message attend une réponse', 'intro' => $userName . ' (' . $userEmail . ') attend une réponse.', 'cites' => $cites,
+                'bouton' => ['Répondre', \App\Services\Courriel::site('admin/support?user_id=' . $userId)], 'pourquoi' => 'Vous recevez cet e-mail parce que vous répondez au support.',
+            ]), null, true);
         }
 
         // Marquer comme email envoyé
@@ -254,28 +220,4 @@ function getAdminSupportEmails(PDO $pdo): array {
     } catch(Exception $e) {}
 
     return [];
-}
-
-function sendEmailNotification(string $toEmail, string $toName, string $subject, string $body): void {
-    $autoload = base_path('vendor/autoload.php');
-    if (!class_exists('PHPMailer\PHPMailer\PHPMailer') && file_exists($autoload)) require_once $autoload;
-    if (!class_exists('PHPMailer\PHPMailer\PHPMailer')) return;
-    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-    try {
-        $mail->isSMTP();
-        $mail->Host       = MAIL_HOST;
-        $mail->SMTPAuth   = true;
-        $mail->Username   = MAIL_USERNAME;
-        $mail->Password   = MAIL_PASSWORD;
-        $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = MAIL_PORT;
-        $mail->CharSet    = 'UTF-8';
-        $mail->setFrom(MAIL_FROM, MAIL_FROM_NAME);
-        $mail->addAddress($toEmail, $toName ?: $toEmail);
-        $mail->isHTML(true);
-        $mail->Subject = $subject;
-        $mail->Body    = $body;
-        $mail->AltBody = strip_tags(str_replace(['<br>','</p>','</div>'], "\n", $body));
-        $mail->send();
-    } catch(Exception $e) { /* Silencieux */ }
 }

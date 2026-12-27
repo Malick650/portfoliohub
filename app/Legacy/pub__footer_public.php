@@ -6,7 +6,7 @@ $phPiedNom = htmlspecialchars(APP_NAME);
 .ph-pied{background:#0b1f4b;padding:40px 0 0;margin-top:60px;font-family:inherit}
 .ph-pied *{box-sizing:border-box}
 .ph-pied-in{max-width:1080px;margin:0 auto;padding:0 24px}
-.ph-pied-haut{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ph-pied-haut{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.08)}
 .ph-pied-marque{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.05rem;color:#fff;margin-bottom:12px}
 .ph-pied-logo{width:34px;height:34px;background:#173dff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .ph-pied-txt{font-size:.85rem;color:rgba(255,255,255,.72);line-height:1.7;margin:0;max-width:280px}

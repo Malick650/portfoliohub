@@ -61,6 +61,7 @@ class RedirectionsSures
             return true;
         }
 
-        return strtolower($p['scheme']) === 'https' && in_array($hote, (array) config('portfoliohub.redirections', []), true);
+        return strtolower($p['scheme']) === 'https' && (in_array($hote, (array) config('portfoliohub.redirections', []), true)
+            || $hote === \App\Support\Seo\Referencement::domaine());   // domaine principal choisi par l'administrateur (D-097)
     }
 }

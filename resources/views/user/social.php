@@ -142,8 +142,8 @@ img{max-width:100%}
 .results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
 .results-count{font-size:.8rem;color:var(--text-3)}
 .results-count strong{color:var(--accent-texte, var(--primary));font-size:.88rem}
-.sort-lbl{font-size:.72rem;color:var(--text-3);display:flex;align-items:center;gap:4px}
-.sort-lbl svg{width:12px;height:12px;color:var(--accent-texte, var(--primary))}
+.sort-lbl{font-size:.85rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.sort-lbl select{min-height:40px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font:inherit;font-size:.85rem}
 
 /* ── GRID ── */
 .social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:32px;transition:opacity .2s ease}
@@ -432,15 +432,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       <div class="results-count" id="resultsCount">
         <strong><?= $total_count ?></strong> portfolio<?= $total_count > 1 ? 's' : '' ?> publiés
       </div>
-      <div class="sort-lbl">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
-          <line x1="8" y1="18" x2="21" y2="18"/>
-          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/>
-          <line x1="3" y1="18" x2="3.01" y2="18"/>
-        </svg>
-        Les plus vus d’abord
-      </div>
+      <label class="sort-lbl">Trier
+        <select id="socTri" onchange="doSearch(currentQuery || '', 1)">
+          <?php foreach (['aimes' => 'Les plus aimés', 'vues' => 'Les plus vus', 'recents' => 'Les plus récents'] as $k => $l): ?><option value="<?= $k ?>"<?= $tri === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?>
+        </select>
+      </label>
     </div>
 
     <!-- Grille -->
@@ -571,7 +567,7 @@ const BASE_PATH   = '<?= BASE_PATH ?>';
 const IS_LOGGED_IN = <?= $isLoggedIn ? 'true' : 'false' ?>;
 let currentPage   = <?= $page ?>;
 let totalPages    = <?= $total_pages ?>;
-let currentQuery  = <?= json_encode($search) ?>;
+let currentQuery  = <?= json_encode($search, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 let searchTimer   = null;
 let abortCtrl     = null;
 
@@ -649,7 +645,7 @@ window.phSocialMaj = async function () {
   if (document.querySelector('#pfPreviewModal.open, .search-spinner') || searchInput.value.trim() !== (currentQuery || '')) return;
   try {
     const url = new URL(window.location.pathname, window.location.origin);
-    url.searchParams.set('ajax', '1'); url.searchParams.set('q', currentQuery || ''); url.searchParams.set('page', String(currentPage || 1));
+    url.searchParams.set('ajax', '1'); url.searchParams.set('tri', document.getElementById('socTri').value); url.searchParams.set('q', currentQuery || ''); url.searchParams.set('page', String(currentPage || 1));
     const d = await (await fetch(url.toString())).json();
     if (!d.success) return;
     renderGrid(d.cards); updateResultsBar(d.total, currentQuery || ''); renderPaginJS(d.total_pages, currentPage || 1, currentQuery || ''); totalPages = d.total_pages;
@@ -672,6 +668,7 @@ async function doSearch(query, page) {
   try {
     const url = new URL(window.location.pathname, window.location.origin);
     url.searchParams.set('ajax', '1');
+    url.searchParams.set('tri', document.getElementById('socTri').value);
     url.searchParams.set('q', query);
     url.searchParams.set('page', String(page));
 
@@ -688,6 +685,8 @@ async function doSearch(query, page) {
     // Mettre à jour l'URL proprement
     const newUrl = new URL(window.location.href);
     query ? newUrl.searchParams.set('q', query) : newUrl.searchParams.delete('q');
+    const triUrl = document.getElementById('socTri').value;
+    triUrl !== 'aimes' ? newUrl.searchParams.set('tri', triUrl) : newUrl.searchParams.delete('tri');
     page > 1 ? newUrl.searchParams.set('page', String(page)) : newUrl.searchParams.delete('page');
     history.replaceState({}, '', newUrl.toString());
 

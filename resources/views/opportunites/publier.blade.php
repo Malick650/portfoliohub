@@ -2,7 +2,6 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Publier une offre — {{ \App\Models\Setting::platformName() }}</title>
-<meta name="robots" content="noindex">
 <link rel="stylesheet" href="{{ asset('css/ph-typography.css') }}">
 @include('opportunites.style')
 </head><body>
@@ -30,6 +29,11 @@
                     <textarea name="description" id="opTexte" rows="10" maxlength="8000" required placeholder="Collez ici le texte de votre annonce : message WhatsApp, e-mail, affiche…">{{ $v('description') }}</textarea>
                     @if ($err('description'))<span class="op-e">{{ $err('description') }}</span>@endif
                 </label>
+                <div class="op-fichier">
+                    <label class="op-b2" for="opFichier">Fichier ou photo de l’affiche</label>
+                    <input type="file" id="opFichier" accept=".pdf,.docx,.txt,image/*" data-envoi="{{ url('/publier-une-offre/fichier') }}" data-lecteur="{{ asset('js/ph-lire-photo.js') }}?v={{ @filemtime(public_path('js/ph-lire-photo.js')) }}">
+                    <span id="opFichierEtat" role="status" aria-live="polite">PDF, Word ou photo : le texte s’écrit tout seul.</span>
+                </div>
                 <p class="op-etat-lecture" id="opLu" role="status" aria-live="polite"></p>
 
                 <h2>Le poste</h2>

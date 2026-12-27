@@ -66,7 +66,15 @@ try {
     }
 
     if (empty($retrait['moneroo_payout_id'])) {
-        echo json_encode(['success' => true, 'statut' => $retrait['statut']]);
+        // Réponse de Moneroo perdue à la création (D-096) : seul l'administrateur, après avoir regardé chez Moneroo, peut dire qu'il n'est pas parti.
+        if (($input['pas_parti'] ?? false) === true) {
+            $n = $pdo->prepare("UPDATE retraits SET statut='failed', motif_echec='Pas parti : vérifié sur Moneroo par un administrateur.' WHERE id=? AND statut='pending' AND (moneroo_payout_id IS NULL OR moneroo_payout_id='')");
+            $n->execute([$id]);
+            \App\Services\JournalSecurite::noter('retrait_pas_parti', 2, 'retrait n° ' . $id);
+            echo json_encode(['success' => true, 'statut' => $n->rowCount() ? 'failed' : 'pending']);
+            ph_exit();
+        }
+        echo json_encode(['success' => true, 'statut' => $retrait['statut'], 'sans_reponse' => true]);
         ph_exit();
     }
 

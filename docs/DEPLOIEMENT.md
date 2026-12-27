@@ -54,3 +54,15 @@ L'import rejoue les migrations en attente au premier chargement : si le site loc
 3. Déposer les fichiers modifiés (ou le projet complet, sans `.env` ni `public/uploads/`).
 4. Au premier chargement, l'auto-réparation applique les migrations en attente (D-006).
 5. Étiqueter la version déployée sur GitHub et la noter dans `JOURNAL.md`.
+
+## 4. Nom de domaine (D-097)
+
+1. Chez alwaysdata : ajouter le domaine au site (Web › Sites › adresses), puis activer le certificat HTTPS.
+2. Chez le vendeur du domaine : diriger les DNS vers alwaysdata, avec les valeurs affichées par alwaysdata.
+3. Ouvrir le site avec le nouveau domaine, Administration › Paramètres, et le définir comme domaine principal. L'ancienne adresse renvoie alors vers la nouvelle.
+4. Google et Facebook : ajouter les adresses de retour `https://<domaine>/auth/google/callback` et `https://<domaine>/auth/facebook/callback`.
+5. Google Search Console et Bing Webmaster : coller le code de vérification dans Paramètres, puis déclarer `/sitemap.xml`.
+
+## 5. E-mails
+
+Créer l'adresse d'envoi sur le nouveau domaine, publier SPF, DKIM et DMARC, puis Administration › Paramètres › « Envoyer un essai et vérifier ».

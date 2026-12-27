@@ -10,6 +10,16 @@ $demarre = __DIR__.'/../storage/framework/demarre';
 $premiere = ! is_file($demarre);
 if ($premiere) {
     @set_time_limit(300);
+    // Certains hébergeurs coupent une page muette après 40 s : une page d'attente répond aussitôt et prépare le site derrière (D-096).
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ! isset($_GET['ph_demarre']) && is_writable(dirname($demarre))) {
+        http_response_code(503);
+        header('Content-Type: text/html; charset=UTF-8');
+        header('Cache-Control: no-store');
+        header('Retry-After: 30');
+        readfile(__DIR__.'/../resources/demarrage.html');
+        exit;
+    }
+    @ignore_user_abort(true);   // l'hébergeur ou le visiteur coupe : la préparation va quand même au bout
 }
 
 // Determine if the application is in maintenance mode...

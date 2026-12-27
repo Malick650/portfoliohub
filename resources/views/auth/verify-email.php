@@ -195,8 +195,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <?php for ($i = 1; $i <= 6; $i++): ?>
             <input type="text" name="d<?= $i ?>" id="d<?= $i ?>"
                    class="otp-input <?= $error ? 'error-field' : '' ?>"
-                   maxlength="1" inputmode="numeric" pattern="[0-9]"
-                   autocomplete="off" required>
+                   <?= $i === 1 ? 'maxlength="6"' : 'maxlength="1"' ?> aria-label="Chiffre <?= $i ?> du code" inputmode="numeric" pattern="[0-9]"
+                   autocomplete="<?= $i === 1 ? 'one-time-code' : 'off' ?>" required>
             <?php endfor; ?>
         </div>
 
@@ -226,6 +226,10 @@ const inputs = document.querySelectorAll('.otp-input');
 inputs.forEach((input, idx) => {
     input.addEventListener('input', (e) => {
         const val = e.target.value.replace(/\D/g, '');
+        if (idx === 0 && val.length === 6) {   // code entier proposé par le clavier du téléphone
+            val.split('').forEach((ch, i) => { inputs[i].value = ch; inputs[i].classList.add('has-value'); });
+            inputs[5].focus(); return;
+        }
         e.target.value = val.slice(-1);
         if (val && idx < inputs.length - 1) inputs[idx + 1].focus();
         e.target.classList.toggle('has-value', !!e.target.value);

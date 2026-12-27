@@ -1025,7 +1025,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
             <div class="dk-tl-title"><?= htmlspecialchars($e['lieu']) ?></div>
             <?php if(!empty($e['description'])): ?><div class="dk-tl-desc"><?= nl2br(htmlspecialchars($e['description'])) ?></div><?php endif; ?>
             <?php if(!empty($e['attestation'])): ?><span class="dk-tl-badge">Attestation : <?= htmlspecialchars($e['attestation']) ?></span><?php endif; ?>
-            <?php if(!empty($e['attestation_image'])): ?><div class="dk-tl-media" onclick="dkOpenPopup('/<?= htmlspecialchars($e['attestation_image'],ENT_QUOTES) ?>','Attestation','image')"><img src="/<?= htmlspecialchars($e['attestation_image']) ?>" alt="Attestation" loading="lazy"></div>
+            <?php if(!empty($e['attestation_image'])): ?><div class="dk-tl-media" onclick="dkOpenPopup(<?= htmlspecialchars(json_encode('/' . (string) $e['attestation_image']), ENT_QUOTES) ?>,'Attestation','image')"><img src="/<?= htmlspecialchars($e['attestation_image']) ?>" alt="Attestation" loading="lazy"></div>
             <?php elseif(!empty($e['attestation'])): ?><div class="dk-tl-media-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><?php endif; ?>
           </div>
           <?php endforeach; ?>
@@ -1044,7 +1044,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
             <div class="dk-tl-title"><?= htmlspecialchars($f['filiere']) ?></div>
             <?php if(!empty($f['ecole'])): ?><div class="dk-tl-org"><?= htmlspecialchars($f['ecole']) ?></div><?php endif; ?>
             <?php if(!empty($f['diplome'])): ?><span class="dk-tl-badge"><?= htmlspecialchars($f['diplome']) ?></span><?php endif; ?>
-            <?php if(!empty($f['diplome_image'])): ?><div class="dk-tl-media" onclick="dkOpenPopup('/<?= htmlspecialchars($f['diplome_image'],ENT_QUOTES) ?>','Diplôme','image')"><img src="/<?= htmlspecialchars($f['diplome_image']) ?>" alt="Diplôme" loading="lazy"></div>
+            <?php if(!empty($f['diplome_image'])): ?><div class="dk-tl-media" onclick="dkOpenPopup(<?= htmlspecialchars(json_encode('/' . (string) $f['diplome_image']), ENT_QUOTES) ?>,'Diplôme','image')"><img src="/<?= htmlspecialchars($f['diplome_image']) ?>" alt="Diplôme" loading="lazy"></div>
             <?php elseif(!empty($f['diplome'])): ?><div class="dk-tl-media-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><?php endif; ?>
           </div>
           <?php endforeach; ?>
@@ -1222,7 +1222,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
         $fpLien=$fp['lien']??$fp['lien_site']??$fp['lien_formation']??'';
       ?>
       <div class="dk-fp-card reveal d<?= min($i+1,5) ?>">
-        <div class="dk-fp-img"<?php if($fpImg): ?> onclick="dkOpenPopup('<?= htmlspecialchars($fpImg,ENT_QUOTES) ?>','<?= htmlspecialchars($fp['titre'],ENT_QUOTES) ?>','image')" style="cursor:pointer" role="button" tabindex="0" aria-label="Agrandir la photo"<?php endif; ?>>
+        <div class="dk-fp-img"<?php if($fpImg): ?> onclick="dkOpenPopup(<?= htmlspecialchars(json_encode((string) $fpImg), ENT_QUOTES) ?>,<?= htmlspecialchars(json_encode((string) $fp['titre']), ENT_QUOTES) ?>,'image')" style="cursor:pointer" role="button" tabindex="0" aria-label="Agrandir la photo"<?php endif; ?>>
           <?php if($fpImg): ?><img src="<?= htmlspecialchars($fpImg) ?>" alt="<?= htmlspecialchars($fp['titre']) ?>" loading="lazy">
           <?php else: ?><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><?php endif; ?>
           <?php if(!empty($fp['prix'])): ?><div class="dk-fp-badge"><?= htmlspecialchars($fp['prix']) ?></div><?php endif; ?>
@@ -1385,7 +1385,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
         </div>
         <div class="dk-field"><label>Téléphone</label><input type="tel" id="dkTel" placeholder="+229 00 00 00 00"></div>
         <div class="dk-field"><label>Message *</label><textarea id="dkMessage" rows="5" placeholder="Décrivez votre projet, vos besoins, vos questions…"></textarea></div>
-        <button class="btn-gold dk-form-submit" id="dkSubmitBtn" onclick="dkSendMessage('<?= htmlspecialchars($slug) ?>')">
+        <button class="btn-gold dk-form-submit" id="dkSubmitBtn" onclick="dkSendMessage(<?= htmlspecialchars(json_encode((string) $slug), ENT_QUOTES) ?>)">
           <svg viewBox="0 0 24 24" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           Envoyer le message
         </button>

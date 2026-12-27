@@ -26,6 +26,10 @@ class PortfolioVisitorMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.visitor');
+        $lettre = $this->kind === 'newsletter';
+
+        return \App\Services\Courriel::contenu(['titre' => $lettre ? 'Un visiteur veut suivre vos nouvelles' : 'Un visiteur vous a écrit', 'champs' => $this->fields,
+            'note' => 'Répondez directement à cet e-mail pour écrire à cette personne. Le message vient d’un formulaire public : vérifiez qui vous écrit avant de donner des informations.',
+            'pourquoi' => 'Vous recevez cet e-mail parce que votre portfolio est en ligne avec un formulaire de contact.']);
     }
 }

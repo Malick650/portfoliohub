@@ -430,10 +430,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <script>
 const BASE = '<?= BASE_PATH ?>';
 const TX_DATA = <?= $txJson ?>;
-const USER_NAME    = '<?= addslashes(htmlspecialchars($user_name)) ?>';
-const USER_EMAIL   = '<?= addslashes(htmlspecialchars($user_email)) ?>';
-const USER_AVATAR  = '<?= addslashes(htmlspecialchars($user_avatar_url ?? '')) ?>';
-const USER_INITIALS = '<?= addslashes(htmlspecialchars($user_initials)) ?>';
+const USER_NAME    = <?= json_encode((string) (htmlspecialchars($user_name)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const USER_EMAIL   = <?= json_encode((string) (htmlspecialchars($user_email)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const USER_AVATAR  = <?= json_encode((string) (htmlspecialchars($user_avatar_url ?? '')), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const USER_INITIALS = <?= json_encode((string) (htmlspecialchars($user_initials)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 let currentTab = 'all';
 
 

@@ -5,6 +5,7 @@ namespace App\Services\Billing;
 use App\Models\Abonnement;
 use App\Models\User;
 use App\Services\Opportunites\Noyau\Reglages;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -196,5 +197,46 @@ final class QuotaRecherche
         }
 
         return ['motif' => $motif, 'superieur' => $superieur, 'plan' => $d['plan']];
+    }
+
+    /** Recherches d'offres du jour : faites, permises par le plan (null = illimité), et s'il existe un plan qui en donne plus. */
+    public static function recherches(User $user): array
+    {
+        $d = PlanDroits::pour($user);
+        $max = $d['recherches_jour'];
+        $superieur = $max !== null && Abonnement::where('prix', '>', 0)->get()->contains(fn ($p) => $p->recherches_jour === null || (int) $p->recherches_jour > $max);
+        $n = Schema::hasColumn('usage_utilisateur_jour', 'recherches')
+            ? (int) DB::table('usage_utilisateur_jour')->where(['user_id' => (int) $user->id, 'jour' => date('Y-m-d')])->value('recherches') : 0;
+
+        return ['utilise' => $n, 'max' => $max, 'superieur' => $superieur, 'plan' => $d['plan']];
+    }
+
+    /**
+     * Compte une recherche d'offres. Refaire la même (page suivante, retour, rafraîchissement) ne compte pas une seconde fois ; feuilleter
+     * les offres sans rien taper non plus. Mise à jour conditionnelle : des demandes simultanées ne dépassent pas la limite.
+     */
+    public static function compterRecherche(User $user, string $q, string $lieu, string $pays, string $cat): bool
+    {
+        if (trim($q) === '' || ! Schema::hasColumn('usage_utilisateur_jour', 'recherches')) {
+            return true;
+        }
+        $jour = date('Y-m-d');
+        $vue = 'rech:' . $user->id . ':' . $jour . ':' . sha1(mb_strtolower($q . '|' . $lieu . '|' . $pays . '|' . $cat));
+        if (Cache::has($vue)) {
+            return true;
+        }
+        $max = PlanDroits::pour($user)['recherches_jour'];
+        $cle = ['user_id' => (int) $user->id, 'jour' => $jour];
+        DB::table('usage_utilisateur_jour')->insertOrIgnore($cle + ['serp' => 0, 'ia' => 0, 'chasses' => 0]);
+        $l = DB::table('usage_utilisateur_jour')->where($cle);
+        if ($max !== null) {
+            $l->where('recherches', '<', $max);
+        }
+        if ($l->update(['recherches' => DB::raw('recherches + 1')]) !== 1) {
+            return false;
+        }
+        Cache::put($vue, 1, 86400);
+
+        return true;
     }
 }

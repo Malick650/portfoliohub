@@ -42,7 +42,7 @@ class CvAiService
     private const EXTRA_ITEM_FIELDS = ['poste' => 120, 'nom' => 80, 'description' => 3000];
 
     private const MAX_ITEMS = 30;
-    private const MAX_TOTAL_CHARS = 14000;
+    private const MAX_TOTAL_CHARS = 30000;
 
 
     public function __construct(private readonly AiTextService $ai)
@@ -142,28 +142,11 @@ class CvAiService
             . "e-mails, URLs, phone numbers, numbers or dates; DO translate common words even when they are short: "
             . "nationalities (e.g. \"Béninoise\" → \"Beninese\"), language names, job titles, degrees, hobbies and skills; "
             . "keep the tone, the structure and the length; "
+            . "write like a native professional of that language: standard job-market terms (not word-for-word), correct grammar, spelling, accents and gender agreement; reread each value and fix any typo before answering; "
             . "never add or remove information; no explanations. Reply with ONLY the JSON object.";
-        $result = $this->ai->complete($system, json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 3500, 0.1, 'cv_text');
-        if (! $result['success']) {
-            return $result;
-        }
+        $r = (new \App\Services\Ai\Traducteur($this->ai))->traduire($fields, $system, fn (string $path, string $v) => $this->cleanValue($path, $v));
 
-        $data = AiTextService::extractJson($result['text']);
-        if ($data === null) {
-            return ['success' => false, 'status' => 502, 'error' => "La réponse de l'assistant n'a pas pu être lue. Réessayez."];
-        }
-
-        $clean = [];
-        foreach ($fields as $path => $original) {
-            if (! array_key_exists($path, $data) || ! is_string($data[$path]) || trim($data[$path]) === '') {
-                continue;
-            }
-            $clean[$path] = $this->cleanValue($path, $data[$path]);
-        }
-
-        return $clean === []
-            ? ['success' => false, 'status' => 502, 'error' => "L'assistant n'a renvoyé aucune traduction exploitable. Réessayez."]
-            : ['success' => true, 'translations' => $clean, 'count' => count($clean)];
+        return $r['success'] ? $r + ['count' => count($r['translations'])] : $r;
     }
 
     /* ─────────────────────────────── suggestions ─────────────────────────────── */

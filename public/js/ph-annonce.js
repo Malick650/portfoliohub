@@ -51,6 +51,33 @@
   }
   window.phAnnonce = brancher;
 
+  /* Affiche photographiée, PDF ou Word (D-096) : le texte lu va dans l'annonce, puis la lecture habituelle remplit les champs. */
+  function fichier(f, $) {
+    var c = $('opFichier'), etat = $('opFichierEtat'), zone = $('opTexte');
+    if (!c) return;
+    function lecteur() {
+      if (window.PHPhoto) return Promise.resolve();
+      return new Promise(function (ok, non) { var s = document.createElement('script'); s.src = c.dataset.lecteur; s.onload = ok; s.onerror = function () { non(new Error('Lecture impossible. Vérifiez votre connexion puis réessayez.')); }; document.head.appendChild(s); });
+    }
+    c.addEventListener('change', function () {
+      var doc = c.files[0];
+      if (!doc) return;
+      c.disabled = true; etat.className = ''; etat.textContent = 'Lecture en cours…';
+      lecteur().then(function () { return window.PHPhoto.alleger([doc]); }).then(function (l) {
+        var fd = new FormData(); fd.append('file', l[0], l[0].name);
+        return fetch(c.dataset.envoi, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': f.elements._token.value }, body: fd });
+      }).then(function (r) { return r.json(); }).then(function (r) {
+        return window.PHPhoto.secours(r, null, function (x) { etat.textContent = 'Lecture en cours… ' + Math.round(x * 100) + ' %'; });
+      }).then(function (r) {
+        if (!r.success) throw new Error(r.error || r.message || 'Fichier illisible.');
+        var avant = zone.value.trim();
+        zone.value = ((avant ? avant + '\n\n' : '') + r.text).slice(0, 8000);
+        zone.dispatchEvent(new Event('input', { bubbles: true }));
+        etat.textContent = 'Texte ajouté à votre annonce. Relisez-le avant de publier.';
+      }).catch(function (e) { etat.className = 'op-e'; etat.textContent = e instanceof TypeError ? 'Envoi interrompu. Vérifiez votre connexion puis réessayez.' : e.message; }).then(function () { c.disabled = false; c.value = ''; });
+    });
+  }
+
   function pret() {
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-copier]');
@@ -92,6 +119,7 @@
         }));
       }
     });
+    fichier(f, $);
     f.addEventListener('submit', function (e) {   // case oubliée ou poste vide : dit tout de suite, sans perdre la page
       var manque = !champ('consentement').checked ? champ('consentement') : null;
       if (manque) { e.preventDefault(); manque.focus(); manque.closest('label').classList.add('op-e'); return; }

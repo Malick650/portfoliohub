@@ -76,7 +76,7 @@ TXT;
         }
         $j = AiTextService::extractJson($r['text']);
         if (! $j) {
-            return ['success' => false, 'status' => 502, 'message' => 'La réponse de l’IA est illisible. Réessayez.'];
+            return $this->sansIa($offre, $source) ?? ['success' => false, 'status' => 502, 'message' => 'La réponse de l’IA est illisible. Réessayez.'];
         }
         // Garde-fou : un texte qui contient un nombre absent du CV est écarté (l'original reste)
         $nombres = function (string $t): array {
@@ -112,7 +112,7 @@ TXT;
             return array_values(array_unique(array_merge($voulu, $total ? range(0, $total - 1) : [])));
         };
         if ($map === []) {
-            return ['success' => false, 'status' => 502, 'message' => 'L’IA n’a proposé aucun texte fiable. Réessayez.'];
+            return $this->sansIa($offre, $source) ?? ['success' => false, 'status' => 502, 'message' => 'L’IA n’a proposé aucun texte fiable. Réessayez.'];
         }
         $manquants = [];
         foreach (array_slice((array) ($j['manquants'] ?? []), 0, 6) as $m) {

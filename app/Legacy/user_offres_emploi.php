@@ -607,6 +607,7 @@ html[data-theme="dark"] .js-nouv{background:#0f2e25;color:#a7f3d0}html[data-them
 html[data-theme="dark"] .js-list{background:#0b0b0d;border-color:rgba(255,255,255,.12)}
 html[data-theme="dark"] .js-empty{background:#0b0b0d;color:#a1a1aa}
 .js-skel{height:128px;border-top:1px solid var(--border);background:#f6f6fa;background-size:400% 100%;animation:jssk 1.3s ease infinite}
+html[data-theme="dark"] .js-skel{background:var(--bg-card)}
 @keyframes jssk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .js-more[hidden]{display:none}
 .js-more{display:block;margin:16px auto 0;padding:11px 26px;border:1px solid #e3e3ea;border-radius:6px;background:#fff;font:inherit;font-weight:600;font-size:.88rem;color:#1f2430;cursor:pointer}
@@ -649,7 +650,7 @@ html[data-theme="dark"] .js-dr-note{background:rgba(23,61,255,.12);color:#cbd5e1
 .js-voir[hidden]{display:none}
 @media (max-width:760px){
   /* téléphone : mot-clé sur toute la largeur, ville et pays côte à côte, bouton dessous : le bloc collé reste bas (D-048) */
-  .js-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .js-form{grid-template-columns:minmax(0,1fr);gap:10px}   /* un champ par ligne (D-096) */
   .js-form .js-f-q,.js-form .js-go{grid-column:1/-1}
   .js-form .js-f>span{display:none}
   .js-go{padding:0 18px;height:42px}
@@ -1048,6 +1049,7 @@ function refreshNotifBadge(){
       if (demande) { recentes(); }   // la recherche vient d'être gardée : « Vos recherches » à jour
       if (my !== S.seq) { return; }
       if (page === 1) { S.ailleurs = d.ailleurs || []; } S.page = page; S.total = d.total || 0; S.offers = page === 1 ? (d.offers || []) : S.offers.concat(d.offers || []); S.sugg = d.suggestions || [];
+      if (d.limite_recherches) { limiteJour(d.quota); return; }
       if (page === 1) { recrutent(d.metiers_qui_recrutent || []); villes(d.villes); }
       if (d.lieu_hors_pays) {
         // « Togo » + « Cotonou » : on ne mélange pas les pays, on propose de chercher dans le bon (D-048)
@@ -1070,6 +1072,12 @@ function refreshNotifBadge(){
   function postJson(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function args(q) { return { q: q != null ? q : qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }; }
   var lastCollect = { cle: '', t: 0 };
+  /** Recherches du jour épuisées (D-096) : dit dans la liste, avec la fenêtre d'explication. */
+  function limiteJour(q) {
+    S.quota = q || null; S.collecting = false; status.textContent = ''; plusBtn.hidden = true;
+    list.innerHTML = '<div class="js-empty">Vous avez fait toutes vos recherches du jour. Elles reviennent demain.' + (q && q.superieur ? ' <a href="' + BASE + '/utilisateur/abonnement">Voir les abonnements</a>' : '') + '</div>';
+    if (window.phQuota) { window.phQuota(q, true); }
+  }
   /** Limite d'appels du plan atteinte : fenêtre d'invitation (popup-quota.php). */
   function quota(q, demandee) { if (!S.offers.length && window.phQuota) { window.phQuota(q, demandee); } }
   function collect(q, demande) {
@@ -1087,6 +1095,7 @@ function refreshNotifBadge(){
       return r.json();
     }).then(function (d) {
       if (my !== S.seq) { return; }
+      if (d && d.limite_recherches) { limiteJour(d.quota); return; }
       if (d && d.offers && !S.recoMode) { S.page = 1; S.total = d.total || 0; S.offers = d.offers; S.sugg = d.suggestions || []; render(); }
       if (d && d.palier > 1 && !d.deja_fouille) { status.innerHTML = '<span class="js-spin"></span> Je cherche plus loin que la dernière fois : synonymes, pays entier, autres réseaux…'; }
       S.dejaFouille = !!(d && d.deja_fouille);
