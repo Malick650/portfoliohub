@@ -826,6 +826,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
                 </div><!-- /.form-grid-2 -->
 
+                <?= \App\Support\VerificationRobot::case('inscription') ?>
+
                 <button type="submit" class="btn-submit" id="submitBtn">
                     <span class="btn-text"><?= $selectedPlanIsPaid ? 'Continuer vers le paiement' : 'Créer mon compte gratuitement' ?></span>
                     <div class="spinner"></div>

@@ -849,6 +849,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                     <a href="<?= BASE_PATH ?>/forgot-password" class="forgot-link">Mot de passe oublié ?</a>
                 </div>
 
+                <?= \App\Support\VerificationRobot::case('connexion') ?>
+
                 <button type="submit" class="btn-submit" id="submitBtn">
                     <span class="btn-text">Se connecter</span>
                     <div class="spinner"></div>

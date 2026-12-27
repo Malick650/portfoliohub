@@ -2518,6 +2518,7 @@ require __DIR__ . '/securite_d096.php';
 require __DIR__ . '/moteur_d096.php';
 require __DIR__ . '/conseil_d098.php';
 require __DIR__ . '/services_d099.php';
+require __DIR__ . '/robot_d100.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

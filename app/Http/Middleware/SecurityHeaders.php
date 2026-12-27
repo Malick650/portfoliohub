@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\VerificationRobot;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,17 +16,19 @@ class SecurityHeaders
 
         // Scripts, styles et polices : hébergés par le site, aucun service extérieur (D-067, D-073) ; une bibliothèque piratée chez un tiers
         // ne peut donc rien exécuter ici, et une panne de ce tiers n'arrête aucune page. Restent extérieurs : les vidéos intégrées (YouTube, Vimeo, TikTok, Dailymotion, Facebook, Instagram, Drive).
+        // Seule exception (D-100) : la case Cloudflare, sur les pages de connexion, d'inscription et de mot de passe oublié.
+        $robot = $request->is(...VerificationRobot::PAGES) && VerificationRobot::active() ? ' ' . VerificationRobot::HOTE : '';
         $csp = implode('; ', [
             "default-src 'self'",
             // accounts.google.com et connect.facebook.net retirés (D-063) : la connexion Google / Facebook est une redirection côté serveur, aucun de leurs scripts n'est chargé,
             // et ces deux domaines hébergent des points d'entrée connus pour contourner une politique de scripts.
             // 'unsafe-inline' reste nécessaire tant que les modèles de portfolio/CV contiennent du JS/CSS inline.
-            "script-src 'self' 'unsafe-inline'",
+            "script-src 'self' 'unsafe-inline'" . $robot,
             "style-src 'self' 'unsafe-inline'",
             "font-src 'self' data:",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",
-            "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.dailymotion.com https://www.facebook.com https://www.instagram.com https://drive.google.com https://checkout.moneroo.io",
+            "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.dailymotion.com https://www.facebook.com https://www.instagram.com https://drive.google.com https://checkout.moneroo.io" . $robot,
             "connect-src 'self'",
             "worker-src 'self' blob:",
             "object-src 'none'",

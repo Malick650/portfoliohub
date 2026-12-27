@@ -63,6 +63,12 @@ L'import rejoue les migrations en attente au premier chargement : si le site loc
 4. Google et Facebook : ajouter les adresses de retour `https://<domaine>/auth/google/callback` et `https://<domaine>/auth/facebook/callback`.
 5. Google Search Console et Bing Webmaster : coller le code de vérification dans Paramètres, puis déclarer `/sitemap.xml`.
 
+## 4 bis. Case « Je ne suis pas un robot » (D-100)
+
+1. Compte Cloudflare gratuit › Turnstile › ajouter un widget, mode « Géré », avec les domaines du site (nouveau et ancien).
+2. Dans le `.env` du serveur : `TURNSTILE_SITE_KEY` (clé du site) et `TURNSTILE_SECRET_KEY` (clé secrète).
+3. Ouvrir `/login` : la case s'affiche. Pour la retirer, vider une des deux clés.
+
 ## 5. E-mails
 
 Créer l'adresse d'envoi sur le nouveau domaine, publier SPF, DKIM et DMARC, puis Administration › Paramètres › « Envoyer un essai et vérifier ».

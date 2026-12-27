@@ -114,6 +114,7 @@
 | D-097 | Référencement et domaine principal | Pages publiques | Active |
 | D-098 | Plan conseillé avant un paiement à l'unité | Paiements, abonnements | Active |
 | D-099 | Carnet des services extérieurs | Administration › Paramètres | Active |
+| D-100 | Case « Je ne suis pas un robot » (Cloudflare) | Sécurité | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -613,7 +614,7 @@
 - **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
 - **Entrées** : `App\Http\Middleware\EntreesPropres` passe avant tout contrôleur (texte illisible, champs démesurés, liste ou vrai / faux à la place d'un numéro ou d'un montant ; administration : numéros et prix strictement numériques) ; une liste envoyée à la place d'un texte donne une réponse 422, jamais une erreur interne. Chaque contrôleur garde ses propres règles.
 - **Liens saisis** : `App\Support\LienSur` (http, https, mailto, tel seulement), à l'enregistrement et à l'affichage.
-- **Scripts et styles** : hébergés par le site ; la politique de sécurité n'autorise plus aucun script extérieur. Ne pas ajouter de CDN.
+- **Scripts et styles** : hébergés par le site ; la politique de sécurité n'autorise plus aucun script extérieur. Ne pas ajouter de CDN. Seule exception : D-100, sur trois pages.
 - **Administration** : un sous-administrateur n'agit pas sur un administrateur ; droits retirés ou illisibles = aucun droit ; mots de passe jamais relisibles, 10 caractères au moins ; aucun texte saisi n'est écrit tel quel dans un fichier PHP.
 - **Comptes** : changer d'e-mail demande le mot de passe ; changer de mot de passe coupe les autres connexions ; un CV non publié n'est visible que de son auteur et des personnes invitées.
 - **Trace** : `App\Services\JournalSecurite` (table `journal_securite`, une ligne par événement et par minute, sans paramètres d'adresse).
@@ -824,6 +825,15 @@
 - **Jamais de secret** : ni mot de passe ni clé. Un texte qui y ressemble est refusé (`ServicesExterieurs::ressembleAUnSecret`). La page dit seulement si la clé est en place, sans l'afficher.
 - **Stockage** : un seul réglage JSON, `services_exterieurs` ; pas de nouvelle table. Les comptes réels sont écrits dans l'administration, jamais dans le code ni dans la documentation.
 - **Dates** : signalées à partir de 30 jours avant.
+
+### D-100 — Case « Je ne suis pas un robot » (Cloudflare Turnstile)
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire, exception à D-067 acceptée par lui.
+- **Où** : connexion, inscription, mot de passe oublié (`VerificationRobot::PAGES`). Ces trois pages seulement autorisent `challenges.cloudflare.com` ; le reste du site n'accepte toujours aucun script extérieur.
+- **Contrôle** : le serveur vérifie chaque réponse auprès de Cloudflare (`anti.robot`, placé après la limite d'essais). La clé secrète n'est jamais dans la page.
+- **Personne n'est enfermé dehors** : Cloudflare injoignable, en panne ou clé secrète refusée → le formulaire passe, les limites d'essais restent, et le défaut est noté dans les journaux.
+- **Activation** : `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` dans `.env`. Une clé vide = case absente et aucun contrôle.
+- **Vie privée** : la page Confidentialité cite Cloudflare dès que la case est active.
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».
