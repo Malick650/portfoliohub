@@ -860,7 +860,8 @@
 - **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire, plan validé. Pas de répartiteur de charge : un seul serveur.
 - **Rôle** : Cloudflare (offre gratuite) garde une copie des images, scripts, styles et polices près des visiteurs. Le domaine reste chez LWS, le site chez alwaysdata.
 - **Jamais copié** : pages, API, paiements, documents privés. Le site envoie `no-store` ou `private` sur ces réponses et Cloudflare suit ces en-têtes.
-- **Photos envoyées** (`/uploads/`) : la même adresse donne une version WebP ou l'original selon le navigateur. Une règle Cloudflare écarte de la copie les demandes sans WebP.
+- **Photos envoyées** (`/uploads/`) : la même adresse donne une version WebP ou l'original selon le navigateur. Une règle Cloudflare écarte de la copie les demandes sans WebP. Copie gardée 2 heures au plus (`s-maxage`), pour qu'une photo supprimée disparaisse vite.
+- **Réglages Cloudflare** : HTTPS « Full (strict) », durées données par le site, robots de recherche et d'IA autorisés, `robots.txt` du site inchangé, mode anti-robots agressif coupé, `/webhooks/` jamais filtré. `mail`, `imap`, `pop`, `smtp` et `ftp` en direct, sans relais.
 - **Vraie adresse** (`AdresseCloudflare`, premier traitement de chaque demande) : `CF-Connecting-IP` n'est cru que si la demande arrive d'un serveur de Cloudflare ; sinon il est effacé. Les limites d'essais et les adresses bloquées visent donc toujours la bonne personne. L'essai quotidien de `Relais` (D-096) tient compte de Cloudflare.
 - **D-067 inchangée** : aucun script extérieur ajouté aux pages ; Cloudflare sert les fichiers du site, à la même adresse.
 - **Retour arrière** : remettre chez LWS les serveurs `ns9` à `ns12.lwsdns.com`.

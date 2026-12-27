@@ -41,6 +41,7 @@ group('D-111 — Vraie adresse du visiteur derrière Cloudflare', function () {
         eq($r->attributes->get('relais'), ['recu' => '192.0.2.1, 41.85.1.2', 'remote' => '104.16.1.1'], 'essai quotidien : reçoit ce qui est réellement arrivé');
         ok(Relais::ignorer('192.0.2.1, 41.85.1.2', '104.16.1.1'), 'essai quotidien par Cloudflare : le réglage protecteur reste');
         ok(! Relais::ignorer('192.0.2.1, 41.85.1.2, 104.16.1.1', '10.0.0.1'), 'essai quotidien, relais d\'hébergeur : réglage inchangé');
+        ok(str_contains((string) file_get_contents(base_path('app/Http/Controllers/ImageController.php')), 'max-age=2592000, s-maxage=7200'), 'photo supprimée : absente des copies de Cloudflare en 2 heures au plus');
         $g = (new ReflectionMethod(app(Illuminate\Contracts\Http\Kernel::class), 'getGlobalMiddleware'))->invoke(app(Illuminate\Contracts\Http\Kernel::class));
         $a = array_search(C::class, $g, true);
         $b = array_search(TrustProxies::class, $g, true);
