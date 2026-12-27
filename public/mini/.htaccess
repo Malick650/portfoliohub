@@ -6,6 +6,6 @@ Options -Indexes -ExecCGI
 AddType image/webp .webp
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
-  Header set Cache-Control "public, max-age=2592000"
+  Header set Cache-Control "public, max-age=2592000, s-maxage=7200"
   Header set Vary "Accept"
 </IfModule>
