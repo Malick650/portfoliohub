@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Mise en ligne de la version v1.25.0, logo et adresse unique
+
+- **Demande** : installer la version sur jobespace.com, mettre le logo, renvoyer les anciennes adresses.
+- **Changements** : 77 fichiers installés (empreinte contrôlée). Base de production : migration `2026_12_28_000002` appliquée après accord du propriétaire, aperçu (`migrate --pretend`) et sauvegarde de `users` et `admin_permissions` sur le serveur (`~/avant-1250`). Les 2 administrateurs, sans restriction, sont devenus super administrateurs. Logo enregistré et domaine principal `jobespace.com` activé depuis l'administration (D-097).
+- **Fichiers** : documentation seulement.
+- **Décisions** : aucune.
+- **Tests lancés** : en ligne, 9 pages d'administration et 5 pages publiques sans erreur ; `www.jobespace.com` et `porfoliohub.alwaysdata.net` renvoient en 301 vers la même page de `jobespace.com` ; page Paramètres ouverte normalement dans Chrome à l'adresse de l'onglet Général.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : l'accueil a répondu 503 pendant quelques secondes, le temps de la mise à jour de la base.
+
+---
 ## 27/12/2026 — Droits des administrateurs, onglets fixes, icônes à la place des emojis
 
 - **Demande** : droits des administrateurs impossibles à contourner et interface refaite ; onglets fixes sous la barre du haut partout ; boutons pleine largeur sur téléphone ; plus d'emoji.
