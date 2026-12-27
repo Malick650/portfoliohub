@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // X-Forwarded-Host n'est PAS accepté : un visiteur pouvait faire écrire un autre domaine dans les liens et redirections (D-067).
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'), headers: (is_file(dirname(__DIR__) . '/storage/framework/adresse-directe') ? 0 : Request::HEADER_X_FORWARDED_FOR)   // réglé seul par Relais (D-096)
             | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+        // Derrière Cloudflare : la vraie adresse du visiteur, avant tout le reste (D-111).
+        $middleware->prepend(\App\Http\Middleware\AdresseCloudflare::class);
         // Aucune redirection vers une adresse que nous n'avons pas prévue (D-072).
         $middleware->append(\App\Http\Middleware\RedirectionsSures::class);
         // Adresses bloquées depuis le centre de commandement : arrêtées ici (D-095).

@@ -199,6 +199,7 @@ et neutralise les anciennes fonctions qui créaient des tables à l'exécution (
 | `ForceHttps` | web, en tête | en production, redirige http → https : **301** pour GET/HEAD, **308** pour les autres méthodes (conserve le POST) ; ignore `localhost`/`127.0.0.1` | ✅ |
 | `EnsureDatabaseHealthy` | web, en tête | auto-réparation de la base (§ 7) ; en cas de problème de connexion, page `errors.setup` (503) sans secret affiché | ✅ |
 | `InjectLiveScript` | web, en fin | sur les réponses HTML GET (hors `api/`, `uploads/`, `webhooks/`) : `Cache-Control: no-store`, injection de `window.__PH_AUTH` + `ph_live.js` avant `</body>` ; ajoute `ph-react.js` sur `/utilisateur/*` (hors aperçus et impressions) | ✅ |
+| `AdresseCloudflare` | global, en tête | derrière Cloudflare, remet la vraie adresse du visiteur ; efface les en-têtes `CF-*` inventés (D-111) | ✅ |
 | `SecurityHeaders` | web, en fin | CSP (liste blanche des CDN et services utilisés, `unsafe-inline` conservé), `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy camera=(self)`, HSTS en https, `no-store, private` si connecté | ✅ |
 | `EnsureAccountActive` | web, en fin + alias `active` | déconnecte un compte inactif ou bloqué (→ `/bloque` ou `/login`) | ✅ |
 | `MaintenanceMode` | web, en fin | si `settings.maintenance_mode = '1'` : page `pub_maintenance` (503) sauf admins, connexion, déconnexion, webhooks | ✅ |
@@ -366,7 +367,7 @@ routes `/api/push/*` ; préférences `App\Support\Ui\NotifPrefs`, notifications 
 | OpenRouter | IA : import de CV, suggestions, traductions, lettres | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | ✅ code ; ❓ non testé réellement |
 | Google / Facebook | connexion et inscription OAuth (D-061 : `state`, `nonce`, jeton d'identité vérifié, Graph API `FACEBOOK_GRAPH_VERSION`, `/debug_token`, `appsecret_proof`, page `/auth/confirmer`) | `GOOGLE_*`, `FACEBOOK_*` | ❓ non testé réellement |
 | SMTP alwaysdata | OTP, support, notifications visiteurs, diffusion | `MAIL_*` | ❓ non testé réellement |
-| CDN | aucun : scripts, styles et polices sont hébergés par le site (`public/js/lib`, `public/fonts`, D-067, D-073) | la CSP de `SecurityHeaders` refuse tout script extérieur | ✅ |
+| CDN | Cloudflare gratuit devant le site (D-111) ; scripts, styles et polices restent hébergés par le site (`public/js/lib`, `public/fonts`, D-067, D-073) | vraie adresse du visiteur : `AdresseCloudflare` ; la CSP de `SecurityHeaders` refuse tout script extérieur | ✅ |
 | SerpApi | chasses du détecteur d'opportunités (Google, Google Jobs) | clés **chiffrées en base** (`api_keys`, administration › API), repli `SERPAPI_API_KEY` ; budget dans `config/opportunites.php` | ✅ code et tests simulés ; appelé seulement depuis la file d'attente |
 | ip-api.com | géolocalisation des visiteurs | `PH_GEOIP=false` (désactivée) | ✅ |
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Commande;
 
+use App\Http\Middleware\AdresseCloudflare;
 use App\Services\Courriel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -26,8 +27,10 @@ final class Relais
     /** Faut-il ignorer X-Forwarded-For ? Vrai si le relais l'a laissé tel quel, ou si REMOTE_ADDR est déjà la vraie adresse. */
     public static function ignorer(string $recu, string $remote): bool
     {
-        $l = array_values(array_filter(array_map('trim', explode(',', $recu)), 'strlen'));
-        $dernier = $l === [] ? '' : (string) end($l);
+        if (AdresseCloudflare::estCloudflare($remote)) {
+            return true;   // Cloudflare arrive directement : c'est lui qui a complété X-Forwarded-For, pas l'hébergeur (D-111)
+        }
+        $dernier = AdresseCloudflare::derniere($recu);
 
         return $dernier === '' || $dernier === self::FAUSSE || $dernier === $remote;
     }
@@ -37,7 +40,7 @@ final class Relais
     {
         $j = (string) $r->query('j', '');
 
-        return $j !== '' && Cache::pull('relais:' . hash('sha256', $j)) ? ['recu' => (string) $r->headers->get('X-Forwarded-For', ''), 'remote' => (string) $r->server('REMOTE_ADDR', '')] : null;
+        return $j !== '' && Cache::pull('relais:' . hash('sha256', $j)) ? ($r->attributes->get('relais') ?? ['recu' => (string) $r->headers->get('X-Forwarded-For', ''), 'remote' => (string) $r->server('REMOTE_ADDR', '')]) : null;
     }
 
     /** @return ?bool null = essai impossible, réglage laissé tel quel */
