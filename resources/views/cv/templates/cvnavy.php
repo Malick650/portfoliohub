@@ -50,6 +50,7 @@ $blk=[];
   --bg-page:var(--cv-paper-d04,#eef2f2);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}
 
 .cv{display:grid;grid-template-columns:255px 1fr;max-width:960px;margin:0 auto;background:var(--paper);min-height:100vh;box-shadow:0 12px 50px rgba(0,0,0,.12)}
@@ -75,7 +76,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
 .ct-row:last-child{margin-bottom:0}
 .ct-ico{width:22px;height:22px;min-width:22px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
 .ct-ico svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2}
-.ct-val{color:rgba(255,255,255,.88);word-break:break-all;line-height:calc(1.4*var(--cv-lh,1));flex:1 1 auto;min-width:0}
+.ct-val{color:rgba(255,255,255,.88);word-break:break-word;line-height:calc(1.4*var(--cv-lh,1));flex:1 1 auto;min-width:0}
 .ct-val a{color:rgba(255,255,255,.88);text-decoration:none}
 
 /* Skills / Software — pills, nom seul */
@@ -281,7 +282,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
     <div class="entry">
       <div class="entry-meta">
         <span class="entry-meta-org"><?=htmlspecialchars($f['etablissement']??'')?></span>
-        <?php if(!empty($f['annee_debut'])||!empty($fFin)):?><span class="entry-date"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?'–'.htmlspecialchars($fFin):''?></span><?php endif;?>
+        <?php if(!empty($f['annee_debut'])||!empty($fFin)):?><span class="entry-date"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?(empty($f['annee_debut'])?'':'–').htmlspecialchars(cvDate($fFin)):''?></span><?php endif;?>
       </div>
       <?php if(!empty($f['diplome'])):?><div class="entry-role"><?=htmlspecialchars($f['diplome'])?><?=!empty($f['filiere'])?' — '.htmlspecialchars($f['filiere']):''?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?><span class="entry-loc"> · <?=htmlspecialchars(implode(', ',$fLoc))?></span><?php endif;?></div><?php endif;?>
       <?php if(!empty($f['description'])):?><div class="entry-desc"><?=cvRich($f['description'])?></div><?php endif;?>
@@ -302,7 +303,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
     <div class="entry">
       <div class="entry-meta">
         <span class="entry-meta-org"><?=htmlspecialchars($e['entreprise']??'')?></span>
-        <?php if(!empty($e['date_debut'])||!empty($exFin)):?><span class="entry-date"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?=!empty($exFin)?'–'.htmlspecialchars($exFin):''?></span><?php endif;?>
+        <?php if(!empty($e['date_debut'])||!empty($exFin)):?><span class="entry-date"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?=!empty($exFin)?(empty($e['date_debut'])?'':'–').htmlspecialchars(cvDate($exFin)):''?></span><?php endif;?>
       </div>
       <?php if(!empty($e['poste'])):?><div class="entry-role"><?=htmlspecialchars($e['poste'])?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?><span class="entry-loc"> · <?=htmlspecialchars(implode(', ',$eLoc))?></span><?php endif;?></div><?php endif;?>
       <?php if(!empty($e['description'])):?><div class="entry-desc"><?=cvRich($e['description'])?></div><?php endif;?>

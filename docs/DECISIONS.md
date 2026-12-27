@@ -103,6 +103,12 @@
 | D-086 | Recherche dans tous les pays | Détecteur | Active |
 | D-087 | Lecture de Taf4all | Détecteur | Active |
 | D-088 | Offres pour chaque personne et apprentissage livré | Détecteur | Active |
+| D-089 | Lecture automatique d'une annonce (recruteurs, administration) | Détecteur | Active |
+| D-090 | Limite du compte d'IA gratuit et secours sans IA | IA | Active |
+| D-091 | Lecture des documents importés | Import | Active |
+| D-092 | Import dans un formulaire déjà rempli | Import | Active |
+| D-093 | De l'aperçu au champ dans les trois éditeurs | Éditeurs | Active |
+| D-094 | Annonce aux utilisateurs avant une maintenance | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -720,6 +726,41 @@
 
 - **Date** : 26/12/2026. **Statut** : Active. **Source** : demandes du propriétaire.
 - Le profil suit les CV et les recherches ; deux intitulés du même métier correspondent. La recherche du soir (`opportunites:veille`) alterne les dernières recherches et les métiers des CV des abonnés, dans la limite de leur plan ; la notification cite les offres trouvées (`Alertes::dernier`, `PushService::pour`). L'abonné est invité à activer les notifications (refusable). Les données apprises pendant les essais sont dans `database/depart/apprentissage.json.gz`, livré dans le zip et jamais publié ; la migration `000008` les ajoute sans rien modifier de déjà utilisé.
+
+### D-089 — Lecture automatique d'une annonce
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demande du propriétaire (« un truc très intelligent » pour les recruteurs et l'administrateur).
+- Le recruteur ou l'administrateur colle son annonce : `AnalyseAnnonce` remplit poste, employeur, pays, ville, contrat, niveau, salaire, contact et date limite, sans IA. Une valeur saisie à la main n'est jamais remplacée ; ce qui n'est pas écrit reste vide et est signalé. Le serveur refait la même lecture à l'envoi.
+- Les offres de l'administrateur sont rangées comme celles du moteur (migration `2026_12_27_000001`). Un recrutement n'est plus classé comme bourse ; la ville vient de l'annonce, pas d'un extrait mélangé ; les métiers proches sont resserrés ; les expériences du CV comptent dans le profil.
+
+### D-090 — Limite du compte d'IA gratuit et secours sans IA
+
+- **Date** : 26/12/2026. **Statut** : Active.
+- Un compte OpenRouter sans crédit a 50 demandes par jour. La limite atteinte est retenue (`LimiteIa`) au lieu d'être redemandée ; le moteur d'offres n'en prend que 15. L'import, l'adaptation d'un CV et la lettre ont un résultat de secours sans IA. Un modèle en panne passe derrière les autres pendant 10 minutes.
+
+### D-091 — Lecture des documents importés
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : « des optimisations pour éviter les échecs des imports, peu importe la catégorie de document ».
+- `TexteDocument` et `LecteurPdf` lisent PDF, Word et texte sur le serveur : ordre d'après les positions, colonnes, lettres espacées. `CvTexteBrut` range le texte sans IA quand c'est clair ; l'IA ne sert qu'au reste.
+- Photos et scans : lus dans le navigateur (`ph-lire-photo.js`, Tesseract livré dans `public/js/ocr/`, aucun appel extérieur).
+- Titres synonymes ou voisins (français et anglais, avec ou sans accent) ramenés au même champ. Ce qui n'a pas de champ est montré à l'utilisateur, jamais jeté en silence.
+- Un compteur de limite par action (`LimiteParAction`) : un import n'épuise plus la limite des autres boutons.
+
+### D-092 — Import dans un formulaire déjà rempli
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demande du propriétaire.
+- Si des champs remplis seraient touchés, une fenêtre demande : garder mes informations (seuls les champs vides sont complétés), ajouter à la suite (sans doublon) ou remplacer. Annuler ne change rien. Même en remplaçant, ce que le document ne dit pas reste. Code commun aux trois formulaires : `public/js/ph-remplir.js`.
+
+### D-093 — De l'aperçu au champ dans les trois éditeurs
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demande du propriétaire.
+- Un clic sur un texte de l'aperçu place le curseur dans son champ. Portfolio : nouveau (`portfolio-apercu-clic.js`), champ retrouvé par son contenu, sans modifier les modèles ; sur téléphone, un appui propose « Modifier ». Lettre : chaque information d'une ligne de coordonnées mène à son propre champ. CV : niveaux de langue compris, boutons ⠿ et ⋮ hors du texte.
+- Un mot très long est coupé au lieu de dépasser. Une couleur illisible est signalée dans le CV et la lettre, avec « Rendre lisible » qui garde la teinte. Dans le portfolio, la correction est automatique (`PortfolioDesign`) : couleur principale assombrie ou éclaircie jusqu'à un contraste de 3 sur le fond, textes secondaires jusqu'à 4,5, et texte des boutons blanc ou foncé selon la couleur choisie.
+
+### D-094 — Annonce aux utilisateurs avant une maintenance
+
+- **Date** : 26/12/2026. **Statut** : Active. **Source** : demande du propriétaire.
+- Administration › Paramètres : un texte (`settings.annonce_site`, 200 caractères) s'affiche sur les pages déjà ouvertes en quelques secondes, avec « Compris ». Vide = retiré. Jamais sur un portfolio ou un CV public. Pendant la maintenance, une page restée ouverte le signale au lieu d'échouer en silence (`public/js/ph-avis.js`, transmis par la cloche).
 
 ### Q-001 — Position du bouton ⟳ « Nouvelles suggestions »
 - **Statut** : À trancher · **Source** : 📄 `MIGRATION_STATUS.md` (v58) : « captures = à DROITE du bouton, code actuel = à GAUCHE (à trancher) ».

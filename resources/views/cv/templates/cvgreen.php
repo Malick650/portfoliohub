@@ -38,6 +38,7 @@ $civ=array_filter([$ddn?cvT('Naissance :').' '.$ddn:'',$lieu?cvT('Lieu :').' '.$
 @import url('/css/polices.css?v=1');
 :root{--accent:var(--cv-accent,#1f1f1f);--ink:var(--cv-ink,#1f1f1f);--mu:var(--cv-ink-l35,#555b63);--box:var(--cv-paper-d04,#f3f3f3);--paper:var(--cv-paper,#fff);--line:#cfcfcf}
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Inter',Arial,sans-serif);background:#eceef0;color:var(--ink);font-size:calc(13.5px*var(--cv-fs,1));line-height:calc(1.55*var(--cv-lh,1))}
 .cv{max-width:960px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.08);min-height:1180px;padding:calc(44px*var(--cv-gm,1)) calc(52px*var(--cv-gm,1))}
 .hd{text-align:center;margin-bottom:calc(22px*var(--cv-gs,1))}
@@ -119,7 +120,7 @@ body{font-family:var(--cv-font,'Inter',Arial,sans-serif);background:#eceef0;colo
     <div class="sh"><?=$stt('experiences','Expériences professionnelles')?></div>
     <?php foreach($exp as $e):?>
     <div class="ex">
-      <div class="ex-h"><span class="ex-t"><?=htmlspecialchars($e['poste']??'')?></span><span class="ex-dt"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' – '.cvT('Présent');elseif(!empty($e['date_fin'])):echo ' – '.htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
+      <div class="ex-h"><span class="ex-t"><?=htmlspecialchars($e['poste']??'')?></span><span class="ex-dt"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' – '.cvT('Présent');elseif(!empty($e['date_fin'])):echo (empty($e['date_debut'])?'':' – ').htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
       <div class="ex-s"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?> · <?=htmlspecialchars(implode(', ',$eLoc))?><?php endif;?></div>
       <?php if(!empty($e['description'])):?><div class="ex-d"><?=cvRich($e['description'])?></div><?php endif;?>
     </div>
@@ -133,7 +134,7 @@ body{font-family:var(--cv-font,'Inter',Arial,sans-serif);background:#eceef0;colo
     <div class="sh"><?=$stt('formations','Formation')?></div>
     <?php foreach($form as $f):?>
     <div class="ex">
-      <div class="ex-h"><span class="ex-t"><?=htmlspecialchars($f['diplome']??'')?></span><span class="ex-dt"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?' – '.htmlspecialchars(cvDate($f['annee_fin'])):''?></span></div>
+      <div class="ex-h"><span class="ex-t"><?=htmlspecialchars($f['diplome']??'')?></span><span class="ex-dt"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?(empty($f['annee_debut'])?'':' – ').htmlspecialchars(cvDate($f['annee_fin'])):''?></span></div>
       <div class="ex-s"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?> · <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?></div>
       <?php if(!empty($f['description'])):?><div class="ex-d"><?=cvRich($f['description'])?></div><?php endif;?>
     </div>
@@ -175,7 +176,7 @@ body{font-family:var(--cv-font,'Inter',Arial,sans-serif);background:#eceef0;colo
   <?php if(!empty($int_)):?>
   <section>
     <div class="sh"><?=$stt('interets','Centres d\'intérêt')?></div>
-    <div class="ln"><?=implode('<span class="sep">|</span>',array_map(fn($i)=>htmlspecialchars(is_array($i)?($i['interet']??''):$i),$int_))?></div>
+    <div class="ln"><?=implode('<span class="sep">|</span>',array_map(fn($i)=>'<span>'.htmlspecialchars(is_array($i)?($i['interet']??''):$i).'</span>',$int_))?></div>
   </section>
   <?php endif;?>
 <?php $blk['interets']=cvSec('interets',ob_get_clean());?>

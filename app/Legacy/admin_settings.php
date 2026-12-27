@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 'app_name'         => trim($_POST['app_name'] ?? APP_NAME),
                 'app_tagline'      => trim($_POST['app_tagline'] ?? ''),
                 'maintenance_mode' => isset($_POST['maintenance_mode']) ? '1' : '0',
+                'annonce_site'     => mb_substr(trim(strip_tags((string) ($_POST['annonce_site'] ?? ''))), 0, 200),
                 // « Premier CV / portfolio gratuit » : réglés dans Abonnements depuis le 19/12/2026 (D-048), plus enregistrés ici
             ];
             foreach ($toSave as $key => $val) {
@@ -243,7 +244,7 @@ if ($isSuperAdmin) {
     try {
         $adminsList = $pdo->query("SELECT id,fullname,email,avatar_url,is_active,auth_method,created_at FROM users WHERE role=0 ORDER BY created_at ASC")->fetchAll(PDO::FETCH_ASSOC);
         foreach ($adminsList as &$a) {
-            $a['initials'] = strtoupper(substr($a['fullname']?:$a['email'],0,1));
+            $a['initials'] = mb_strtoupper(mb_substr($a['fullname']?:$a['email'],0,1));
             $pr = $pdo->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
             $pr->execute([$a['id']]);
             $a['permissions'] = $pr->fetchAll(PDO::FETCH_COLUMN);
@@ -440,6 +441,11 @@ if ($isSuperAdmin) {
                         <div class="toggle-row-desc">Les visiteurs verront la page de maintenance (les admins continuent d'accéder)</div>
                     </div>
                     <label class="toggle"><input type="checkbox" name="maintenance_mode" <?= cfgBool($settings,'maintenance_mode')?'checked':'' ?>><span class="toggle-slider"></span></label>
+                </div>
+                <div class="form-group">
+                    <label for="annonceSite">Annonce aux utilisateurs</label>
+                    <input type="text" id="annonceSite" name="annonce_site" maxlength="200" value="<?= cfg($settings,'annonce_site','') ?>" placeholder="Maintenance prévue ce soir de 22 h à 23 h. Enregistrez votre travail.">
+                    <div class="form-hint">Affichée tout de suite sur les pages ouvertes. Laissez vide pour la retirer.</div>
                 </div>
                 <p class="toggle-row-desc" style="margin:4px 0 12px">La gratuité du premier CV et du premier portfolio se règle désormais dans <a href="<?= $__base ?? '' ?>/admin/subscriptions">Abonnements</a>.</p>
                 <div class="form-actions">

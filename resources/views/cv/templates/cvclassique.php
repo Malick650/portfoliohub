@@ -36,6 +36,7 @@ $lvlLang=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','biling
 @import url('/css/polices.css?v=1');
 :root{--ac:var(--cv-accent,#1a3a6c);--ac2:var(--cv-accent-l25,#2563eb);--ink:var(--cv-ink,#1a202c);--mu:var(--cv-ink-l35,#4a5568);--bd:#d1d5db;--lt:var(--cv-accent-l94,#eff6ff);--wh:var(--cv-paper,#fff)}
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Source Sans 3',sans-serif);background:var(--cv-paper-d04,#f0f4f8);color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}
 .page{max-width:920px;margin:0 auto;background:var(--wh);min-height:100vh;display:flex;flex-direction:column}
 /* HEADER */
@@ -149,7 +150,7 @@ body{font-family:var(--cv-font,'Source Sans 3',sans-serif);background:var(--cv-p
   <div class="sec-t"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg><?=$stt('experiences','Expériences professionnelles')?></div>
   <?php foreach($exp as $e):?>
   <div class="tl">
-    <div class="tl-head"><span class="tl-ttl"><?=htmlspecialchars($e['poste']??'')?></span><span class="tl-date"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' — '.cvT('Présent');elseif(!empty($e['date_fin'])):echo ' — '.htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
+    <div class="tl-head"><span class="tl-ttl"><?=htmlspecialchars($e['poste']??'')?></span><span class="tl-date"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' — '.cvT('Présent');elseif(!empty($e['date_fin'])):echo (empty($e['date_debut'])?'':' — ').htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
     <div class="tl-sub"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$eLoc))?></span><?php endif;?></div>
     <?php if(!empty($e['description'])):?><div class="tl-desc"><?=cvRich($e['description'])?></div><?php endif;?>
   </div>
@@ -161,7 +162,7 @@ body{font-family:var(--cv-font,'Source Sans 3',sans-serif);background:var(--cv-p
   <div class="sec-t"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><?=$stt('formations','Formations académiques')?></div>
   <?php foreach($form as $f):?>
   <div class="tl">
-    <div class="tl-head"><span class="tl-ttl"><?=htmlspecialchars($f['diplome']??'')?></span><span class="tl-date"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?'–'.htmlspecialchars(cvDate($f['annee_fin'])):''?></span></div>
+    <div class="tl-head"><span class="tl-ttl"><?=htmlspecialchars($f['diplome']??'')?></span><span class="tl-date"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?(empty($f['annee_debut'])?'':'–').htmlspecialchars(cvDate($f['annee_fin'])):''?></span></div>
     <div class="tl-sub"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?>, <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?></div>
     <?php if(!empty($f['description'])):?><div class="tl-desc"><?=cvRich($f['description'])?></div><?php endif;?>
   </div>

@@ -293,9 +293,9 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
                 <input type="text" class="user-search" placeholder="Rechercher un utilisateur..." oninput="filterUsers(this.value)">
                 <div class="user-list" id="userList">
                     <?php foreach ($allUsers as $u): ?>
-                    <div class="user-item" data-id="<?= $u['id'] ?>" data-name="<?= htmlspecialchars(strtolower($u['fullname'])) ?>" data-email="<?= htmlspecialchars(strtolower($u['email'])) ?>" onclick="toggleUser(this)">
+                    <div class="user-item" data-id="<?= $u['id'] ?>" data-name="<?= htmlspecialchars(mb_strtolower($u['fullname'])) ?>" data-email="<?= htmlspecialchars(strtolower($u['email'])) ?>" onclick="toggleUser(this)">
                         <input type="checkbox" value="<?= $u['id'] ?>">
-                        <div class="ui-av"><?= strtoupper(substr($u['fullname']?:$u['email'],0,1)) ?></div>
+                        <div class="ui-av"><?= mb_strtoupper(mb_substr($u['fullname']?:$u['email'],0,1)) ?></div>
                         <div class="ui-info">
                             <div class="ui-name"><?= htmlspecialchars($u['fullname']?:'—') ?></div>
                             <div class="ui-email"><?= htmlspecialchars($u['email']) ?></div>
@@ -417,8 +417,8 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
                 <input type="text" class="user-search" placeholder="Rechercher..." oninput="filterResendUsers(this.value)" style="margin-bottom:8px">
                 <div class="user-list" id="resendUserList">
                     <?php foreach ($allUsers as $u): ?>
-                    <div class="user-item" data-id="<?= $u['id'] ?>" data-name="<?= htmlspecialchars(strtolower($u['fullname'])) ?>" data-email="<?= htmlspecialchars(strtolower($u['email'])) ?>" onclick="toggleResendUser(this)">
-                        <div class="ui-av"><?= strtoupper(substr($u['fullname']?:$u['email'],0,1)) ?></div>
+                    <div class="user-item" data-id="<?= $u['id'] ?>" data-name="<?= htmlspecialchars(mb_strtolower($u['fullname'])) ?>" data-email="<?= htmlspecialchars(strtolower($u['email'])) ?>" onclick="toggleResendUser(this)">
+                        <div class="ui-av"><?= mb_strtoupper(mb_substr($u['fullname']?:$u['email'],0,1)) ?></div>
                         <div class="ui-info"><div class="ui-name"><?= htmlspecialchars($u['fullname']?:'—') ?></div><div class="ui-email"><?= htmlspecialchars($u['email']) ?></div></div>
                         <div class="ui-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
                     </div>

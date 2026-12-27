@@ -259,6 +259,37 @@ class JobSearchEngine
     }
 
     /** Mots tapés + intitulés de la même famille de métiers (ex. « administrateur réseau » → « technicien réseau »…). */
+    private const RANGS = ['manager', 'gerant', 'directeur', 'coordinateur', 'coordonnateur', 'superviseur', 'stagiaire', 'stage', 'intern', 'internship', 'apprenti', 'alternant', 'junior', 'pilote'];
+
+    /**
+     * Métiers vraiment interchangeables, plus étroits que les familles de jobsRoleFamilies() : un soudeur ne cherche pas un poste
+     * de plombier, ni une infirmière un poste de pharmacien (D-089). Quand un groupe correspond, la famille large n'est pas utilisée.
+     */
+    private const PROCHES = [
+        ['electricien', 'electricienne', 'electrotechnicien', 'technicien electrique', 'electromecanicien', 'electrician'],
+        ['mecanicien', 'mecanicienne', 'mecanicien auto', 'technicien maintenance', 'technicien de maintenance industrielle', 'electromecanicien', 'mechanic'],
+        ['plombier', 'plomberie', 'plumber', 'chauffagiste'],
+        ['frigoriste', 'climatisation', 'technicien froid'],
+        ['soudeur', 'soudeuse', 'soudure', 'chaudronnier', 'welder'],
+        ['infirmier', 'infirmiere', 'soins infirmiers', 'nurse', 'nursing'],
+        ['aide soignant', 'aide soignante', 'agent de sante', 'caregiver'],
+        ['medecin', 'medecin generaliste', 'physician'],
+        ['pharmacien', 'pharmacienne', 'preparateur en pharmacie', 'pharmacist'],
+        ['sage femme', 'maieuticien', 'midwife'],
+        ['technicien de laboratoire', 'laborantin', 'laborantine', 'biologiste', 'lab technician'],
+        ['kinesitherapeute', 'physiotherapeute', 'physiotherapist'],
+        ['serveur', 'serveuse', 'chef de rang', 'maitre d hotel', 'waiter', 'waitress'],
+        ['barman', 'barmaid', 'bartender'],
+        ['cuisinier', 'cuisiniere', 'chef cuisinier', 'commis de cuisine', 'cook'],
+        ['patissier', 'patissiere', 'boulanger', 'boulangere', 'baker'],
+        ['agent de securite', 'gardien', 'vigile', 'agent de surveillance', 'security guard'],
+        ['hse', 'qhse', 'responsable hse', 'agent hse', 'charge hse'],
+        ['architecte', 'dessinateur projeteur', 'dessinateur'],
+        ['topographe', 'geometre', 'surveyor'],
+        ['avocat', 'avocate', 'lawyer'],
+        ['veterinaire', 'veterinarian'],
+    ];
+
     public static function variants(string $q, string $pays = ''): array
     {
         $n = self::norm($q);
@@ -275,9 +306,17 @@ class JobSearchEngine
         foreach (self::synonyms($q, $pays !== '' ? $pays : 'BJ') as $syn) {   // synonymes déjà demandés à l'IA pour ce pays (jamais d'appel ici)
             $out[$syn] = true;
         }
-        if (function_exists('jobsRoleFamilies')) {
+        // un mot de rang seul (« manager » dans « community manager ») ne désigne pas la famille ; il compte seulement s'il est cherché seul (D-089)
+        $dans = fn (array $phrases): bool => in_array($n, $phrases, true)
+            || array_filter($phrases, fn ($p) => strlen($p) >= 6 && ! in_array($p, self::RANGS, true) && str_contains(' ' . $n . ' ', ' ' . $p . ' ')) !== [];
+        $proches = array_filter(self::PROCHES, $dans);
+        if ($proches !== []) {
+            foreach (array_merge(...array_values($proches)) as $p) {
+                $out[$p] = true;
+            }
+        } elseif (function_exists('jobsRoleFamilies')) {
             foreach (jobsRoleFamilies() as $phrases) {
-                if (in_array($n, $phrases, true) || array_filter($phrases, fn ($p) => strlen($p) >= 6 && str_contains(' ' . $n . ' ', ' ' . $p . ' '))) {
+                if ($dans($phrases)) {
                     foreach (array_slice($phrases, 0, 12) as $p) {
                         $out[$p] = true;
                     }
@@ -437,6 +476,7 @@ class JobSearchEngine
         }
         if ($cat === 'bourse') {   // « Ministère de l'enseignement supérieur », « Bourse 2024 » : ni une bourse, ni une bourse ouverte
             $rows = $rows->reject(fn ($r) => \App\Services\Opportunites\Pipeline\Pipeline::anneePassee((string) $r->titre)
+                || \App\Services\Opportunites\Services\Bourse\Bourse::estUnEmploi((string) $r->titre)
                 || ! preg_match('/bours|scholar|fellow|stipend|beca|bolsa|grant|award|prix|master|licence|doctor|phd|mba|programme|program|appel|call|candidat|concours|erasmus|financ|funded/i', (string) $r->titre));
         }
         $rows = $rows->reject(fn ($r) => self::listingTitle((string) $r->titre) || self::notAnOffer((string) $r->titre))
@@ -584,7 +624,7 @@ class JobSearchEngine
         require_once app_path('Support/Legacy/jobs.php');
         $rows = collect();
         if (Schema::hasTable('cv') && Schema::hasColumn('cv', 'titre_poste')) {
-            $cols = array_values(array_filter(['titre_poste', 'localisation', 'competences'], fn ($c) => Schema::hasColumn('cv', $c)));
+            $cols = array_values(array_filter(['titre_poste', 'localisation', 'competences', 'experiences'], fn ($c) => Schema::hasColumn('cv', $c)));
             $rows = $rows->concat(DB::table('cv')->where('user_id', $userId)->orderByDesc('updated_at')->limit(12)->get($cols));
         }
         if (Schema::hasTable('portfolios') && Schema::hasColumn('portfolios', 'titre')) {
@@ -592,11 +632,25 @@ class JobSearchEngine
             $rows = $rows->concat(DB::table('portfolios')->where('user_id', $userId)->orderByDesc('updated_at')->limit(4)->get(array_merge(['titre as titre_poste'], $cols)));
         }
         $titres = [];
+        $passes = [];
         $comp = [];
         $villes = [];
         $pays = null;
         foreach ($rows as $r) {
-            $t = trim(preg_replace('/\s+/', ' ', (string) ($r->titre_poste ?? '')) ?? '');
+            $t = self::metierDuTitre((string) ($r->titre_poste ?? ''));
+            // expériences du CV : les plus récentes remplacent un titre absent ; sinon la dernière compte si elle est du même métier (D-089)
+            $exp = [];
+            foreach ((array) json_decode((string) ($r->experiences ?? ''), true) as $x) {
+                $p = is_array($x) ? self::metierDuTitre((string) ($x['poste'] ?? '')) : '';
+                if ($p !== '' && ($t === '' || array_intersect(self::variants($t), self::variants($p)) !== [])) {
+                    $exp[] = $p;
+                }
+            }
+            foreach (array_slice($exp, 0, $t === '' ? 2 : 1) as $p) {
+                if (mb_strlen($p) <= 80) {
+                    $passes[self::norm($p)] ??= $p;
+                }
+            }
             if ($t !== '' && mb_strlen($t) <= 80 && ! isset($titres[self::norm($t)]) && count($titres) < 4) {
                 $titres[self::norm($t)] = $t;
             }
@@ -621,10 +675,20 @@ class JobSearchEngine
                 }
             }
         }
+        $titres += array_slice(array_diff_key($passes, $titres), 0, max(0, 4 - count($titres)), true);
         uasort($comp, fn ($a, $b) => $b['n'] <=> $a['n']);
         $competences = array_map(fn ($x) => $x['l'], array_slice($comp, 0, 8, true));
 
         return ['titres' => $titres, 'competences' => $competences, 'villes' => $villes, 'pays' => $pays];
+    }
+
+    /** « Étudiante en marketing digital » → « marketing digital » ; « Jeune diplômé », « Mon CV » : pas un métier (D-089). */
+    public static function metierDuTitre(string $titre): string
+    {
+        $t = trim(preg_replace('/\s+/u', ' ', $titre) ?? '');
+        $t = trim((string) preg_replace('/^(?:jeune\s+)?(?:[ée]tudiant(?:\(?e\)?)?|dipl[ôo]m[ée](?:\(?e\)?)?|licenci[ée]e?|student)\s+(?:en|in|de)\s+/iu', '', $t));
+
+        return preg_match('/^(?:(?:mon |my )?(?:cv|curriculum vitae|resume|portfolio)|(?:jeune )?(?:diplomee?|etudiante?)|student|demandeu(?:r|se) d emploi|sans emploi|(?:a la )?recherche d(?:un)? emploi|candidate?|titre du poste)$/', self::norm($t)) ? '' : $t;
     }
 
     /**

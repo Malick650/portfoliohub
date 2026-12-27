@@ -53,7 +53,7 @@ try {
         return [
             'fullname' => $r['fullname'] ?: '—',
             'email'    => $r['email'],
-            'initial'  => strtoupper(substr($r['fullname'] ?: $r['email'], 0, 1)),
+            'initial'  => mb_strtoupper(mb_substr($r['fullname'] ?: $r['email'], 0, 1)),
             'sent_at'  => date('d/m/Y H:i', strtotime($r['sent_at'])),
         ];
     }, $rows);

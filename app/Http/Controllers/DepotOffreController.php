@@ -7,12 +7,15 @@ namespace App\Http\Controllers;
 use App\Services\Jobs\JobSearchEngine;
 use App\Services\Opportunites\Relation\DepotOffre;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Recruteurs, sans compte (§ 12.2, § 12.4) :
  *  GET  /publier-une-offre                  formulaire (jeton CSRF, champ piège anti-robot)
  *  POST /publier-une-offre                  dépôt : 5 par adresse IP et par jour ; pipeline complet (anti-arnaque compris)
+ *  POST /publier-une-offre/analyser         lecture de l'annonce collée (D-089)
  *  GET  /recruteur/{jeton}                  lien privé : profils qui correspondent, fiches anonymes, demandes de mise en relation
  *  POST /recruteur/{jeton}/relation         demander une mise en relation avec une fiche anonyme
  */
@@ -28,25 +31,56 @@ final class DepotOffreController extends Controller
 
     public function deposer(Request $request)
     {
-        $ancien = $request->only(['poste', 'employeur', 'pays', 'ville', 'service', 'description', 'contact_email', 'contact_tel', 'date_limite']);
+        // un champ envoyé en liste ne casse ni la lecture ni l'affichage
+        $request->merge(array_map(fn ($v) => is_scalar($v) || $v === null ? $v : '', $request->all()));
+        $ancien = $request->only(['poste', 'employeur', 'pays', 'ville', 'service', 'description', 'contact_email', 'contact_tel', 'date_limite', 'type_contrat', 'niveau_etudes', 'experience_min', 'competences', 'salaire', 'lien', 'teletravail']);
         if (trim((string) $request->input('site_web', '')) !== '') {   // champ piège : un robot le remplit, un humain ne le voit pas
             return redirect('/publier-une-offre');
         }
         if (! DepotOffre::pret()) {
             return $this->vue($ancien, [], ['ok' => false, 'message' => 'Le dépôt d\'offres sera disponible dans quelques instants.']);
         }
+        // Double clic ou réseau qui renvoie : le même lien privé est redonné, sinon la première réponse serait perdue avec lui.
+        $meme = 'depot-meme:' . hash('sha256', $request->ip() . '|' . json_encode($ancien, JSON_INVALID_UTF8_SUBSTITUTE));
+        $verrou = Cache::lock($meme . ':v', 30);
+        rescue(fn () => $verrou->block(15), null, false);
+        try {
+            return $this->enregistrer($request, $ancien, $meme);
+        } finally {
+            rescue(fn () => $verrou->release(), null, false);
+        }
+    }
+
+    private function enregistrer(Request $request, array $ancien, string $meme)
+    {
+        $deja = rescue(fn () => json_decode(Crypt::decryptString((string) Cache::get($meme, '')), true), null, false);
+        if (is_array($deja)) {
+            return $this->vue([], [], $deja);
+        }
         $cle = 'depot-offre:' . sha1((string) $request->ip());
         if (RateLimiter::tooManyAttempts($cle, self::MAX_PAR_JOUR)) {
-            return $this->vue($ancien, [], ['ok' => false, 'message' => 'Tu as déjà déposé 5 offres aujourd\'hui. Reviens demain.'], 429);
+            return $this->vue($ancien, [], ['ok' => false, 'message' => 'Vous avez déjà déposé 5 offres aujourd\'hui. Revenez demain.'], 429);
         }
         $r = DepotOffre::deposer($request->all(), (string) $request->ip());
         if ($r['ok']) {
             RateLimiter::hit($cle, 86400);
             $r['lien'] = url('/recruteur/' . $r['jeton']);
             unset($r['jeton']);
+            Cache::put($meme, Crypt::encryptString((string) json_encode($r)), 120);
         }
 
         return $this->vue($r['ok'] ? [] : $ancien, $r['erreurs'] ?? [], $r, $r['ok'] ? 200 : 422);
+    }
+
+    /** Annonce collée : champs lus et points manquants. Rien n'est enregistré, aucun appel extérieur. */
+    public function analyser(Request $request)
+    {
+        $connu = array_map(fn ($v) => mb_substr((string) $v, 0, 600), array_filter((array) $request->input('connu', []), 'is_scalar'));
+        $texte = $request->input('texte', '');
+        $r = \App\Services\Opportunites\Relation\AnalyseAnnonce::lire(is_string($texte) ? $texte : '', $connu);
+        unset($r['doublon']['id']);
+
+        return response()->json($r)->header('Cache-Control', 'no-store');
     }
 
     public function recruteur(string $jeton)
@@ -79,7 +113,7 @@ final class DepotOffreController extends Controller
     }
 
     /** @return array<string,string> */
-    private static function pays(): array
+    public static function pays(): array
     {
         $l = JobSearchEngine::COUNTRIES;
         foreach (JobSearchEngine::world() as $code => $n) {

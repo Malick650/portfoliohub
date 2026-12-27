@@ -15,6 +15,7 @@ return [
     'serp_global_jour' => 300,
     'ia_par_chasse' => 3,
     'ia_global_jour' => 800,
+    'ia_gratuite_moteur_jour' => 15,   // compte d'IA gratuit (50 par jour) : part du moteur d'offres, le reste sert aux utilisateurs (D-090)
     'exploration_part' => 0.2,
     'visiteur_recherches_ip_jour' => 30,
     'paliers_max' => 4,

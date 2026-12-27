@@ -98,7 +98,9 @@ final class Budget
     /** Appel d'IA permis pour cette chasse (ia_par_chasse) et aujourd'hui (ia_global_jour) ; réservé si oui. */
     public static function reserverIa(?int $chasseId): bool
     {
-        if (ComptesCles::totalDuJour(self::IA) >= Reglages::entier('ia_global_jour')) {
+        // compte d'IA gratuit : 50 demandes par jour pour tout le site ; le moteur n'en prend qu'une part, le reste est aux utilisateurs (D-090)
+        $max = \App\Services\Ai\LimiteIa::gratuit() ? min(Reglages::entier('ia_global_jour'), Reglages::entier('ia_gratuite_moteur_jour')) : Reglages::entier('ia_global_jour');
+        if (\App\Services\Ai\LimiteIa::epuisee() || ComptesCles::totalDuJour(self::IA) >= $max) {
             return false;
         }
         if ($chasseId) {

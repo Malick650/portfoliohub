@@ -126,7 +126,7 @@ html:not(.m-full) .hero{height:auto}
 .testi-card blockquote{font-size:clamp(25px,3.6vw,54px);font-weight:500;line-height:1.16;letter-spacing:-.03em}
 .testi-card blockquote.long{font-size:clamp(18px,1.8vw,26px);line-height:1.45;letter-spacing:-.01em}
 .testi-card .et{color:var(--ink)}.testi-card .av-p{text-align:left}
-.testi-card .av-p i{color:#fff}
+.testi-card .av-p i{background:var(--ac);color:#fff}
 .av.fixe{height:calc(var(--na)*75vh + 40vh)}
 .av.fixe .av-s{position:sticky;top:0;height:100vh;height:100svh}
 .av.fixe .testi-card{position:absolute;left:0;right:0;top:50%;margin:0 auto;transform:translateY(-50%);will-change:transform,opacity,filter}

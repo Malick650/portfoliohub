@@ -10,7 +10,7 @@
     <a class="op-marque" href="{{ url('/') }}">{{ \App\Models\Setting::platformName() }}</a>
     @if (! $depot || ! $tableau || ! $tableau['offre'])
         <h1>Lien expiré</h1>
-        <p class="op-intro">Ce lien n'est plus valable (il dure 30 jours). Tu peux <a href="{{ url('/publier-une-offre') }}">publier une nouvelle offre</a>.</p>
+        <p class="op-intro">Ce lien n'est plus valable (il dure 30 jours). Vous pouvez <a href="{{ url('/publier-une-offre') }}">publier une nouvelle offre</a>.</p>
     @else
         @php($o = $tableau['offre'])
         <h1>{{ $o->titre }}</h1>
@@ -23,9 +23,9 @@
         @if ($o->statut !== 'actif')
             <p class="op-petit">Les profils apparaîtront dès que l'offre sera publiée.</p>
         @elseif (! $tableau['fiches'])
-            <p class="op-petit">Aucun profil ne correspond encore. Les candidats dont le profil correspond reçoivent une alerte : reviens dans quelques jours.</p>
+            <p class="op-petit">Aucun profil ne correspond encore. Les candidats dont le profil correspond reçoivent une alerte : revenez dans quelques jours.</p>
         @else
-            <p class="op-petit">Fiches anonymes : aucun nom ni contact. Si tu proposes un échange, le candidat choisit d'accepter ; ses coordonnées s'affichent ici seulement s'il accepte.</p>
+            <p class="op-petit">Fiches anonymes : aucun nom ni contact. Si vous proposez un échange, le candidat choisit d'accepter ; ses coordonnées s'affichent ici seulement s'il accepte.</p>
             <div class="op-fiches">
                 @foreach ($tableau['fiches'] as $f)
                     <div class="op-fiche">

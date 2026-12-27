@@ -107,8 +107,9 @@ final class Pipeline
         $pays = $c->pays;
         // ville et pays (D-048) : lieu complété depuis le titre (« Comptable – Lomé ») ; une offre située dans une ville d'un autre pays
         // (« … – Cotonou » trouvée en cherchant au Togo) est rangée dans le pays de sa ville, jamais montrée au mauvais pays
+        $passage = $r->canal === 'facebook' && $r->chercheur !== 'depot' ? LectureReseaux::passage($titre, $texte) : $texte;
         $ville = \App\Services\Opportunites\Noyau\Villes::detecter($lieu) ?? \App\Services\Opportunites\Noyau\Villes::detecter($titre)
-            ?? ($lieu === '' ? \App\Services\Opportunites\Noyau\Villes::detecter(mb_substr($texte, 0, 300)) : null);
+            ?? ($lieu === '' ? \App\Services\Opportunites\Noyau\Villes::detecter(mb_substr($passage, 0, 300)) : null);
         if ($ville !== null) {
             if ($lieu === '' || mb_strtolower(trim($lieu)) === mb_strtolower(\App\Services\Opportunites\Noyau\Pays::nom($pays))) {
                 $lieu = $ville[0];
@@ -142,7 +143,7 @@ final class Pipeline
         if ($existe) {
             Dedoublonneur::revue($existe, $r->canal, $r->url, $texte, $ch);
             // offre déjà connue, mieux adaptée à cette recherche : sa note monte, jamais l'inverse (D-086)
-            $revue = Notation::noter($c, $titre, $texte, $ch, 0, $r->chercheur, self::fiabiliteSource($r->url, $c));
+            $revue = Notation::noter($c, $titre, $texte, $ch, 0, $r->chercheur, self::fiabiliteSource($r->url, $c), $passage);
             $avant = json_decode((string) DB::table('job_offers')->where('id', $existe->id)->value('note_details'), true);
             if ($existe->note !== null && $revue['note'] > (int) $existe->note && $revue['details']['pertinence'] > (int) ($avant['pertinence'] ?? 0)) {
                 DB::table('job_offers')->where('id', $existe->id)->where('fiabilite_arnaque', '<', 40)->update(['note' => $revue['note']]);
@@ -160,7 +161,7 @@ final class Pipeline
         }
 
         // 6. notation
-        $n = Notation::noter($c, $titre, $texte, $ch, $ar['score'], $r->chercheur, $fiabilite);
+        $n = Notation::noter($c, $titre, $texte, $ch, $ar['score'], $r->chercheur, $fiabilite, $passage);
 
         // 7. stockage
         $logo = (string) ($r->structure['logo'] ?? '');

@@ -164,6 +164,7 @@ Vignettes sans puppeteer : rendre le CV de démonstration en HTML (même princip
    Repli : premier champ de la section.
 
 Aucun modèle n'est modifié : la correspondance se fait sur le texte, donc elle marche aussi pour un futur modèle.
+Niveau de langue ou de compétence : la liste est cachée, c'est le curseur visible qui est activé (D-093). Les boutons ⠿ et ⋮ sont posés hors du cadre de la section pour ne jamais couvrir une date.
 Limite connue : un texte transformé par le modèle (« Citoyen de Côte d'Ivoire » pour « IVOIRIEN ») ne correspond à aucun champ → repli sur le premier champ.
 
 ## 10. Sécurité (règles à conserver)
@@ -226,6 +227,8 @@ Sous les onglets : « Ou partir d'un de vos portfolios » (si l'utilisateur en a
 « Analyser et remplir » envoie un `FormData` (`form_type=cv`, `progress_id` + `text_input` ou `files[]`) à `POST /api/ai/extract` avec le jeton CSRF, par **XMLHttpRequest** (pour mesurer l'envoi) ;
 la réponse remplit le formulaire via `fillCvForm()` et compte pour **une** modification dans l'historique (annuler / refaire).
 La requête est abandonnée (`xhr.abort()`) si la fenêtre est fermée ou si l'utilisateur clique « Annuler l'analyse » ; les flux caméra sont toujours arrêtés ; les noms de fichiers et messages passent par `textContent`.
+
+**Formulaire déjà rempli (D-092)** : `PHRemplir.choisir()` demande garder / ajouter à la suite / remplacer avant toute modification ; « À recopier vous-même » montre ce qui n'a pas de champ. Lecture sans IA d'abord (D-091).
 
 ### Suivi de progression (réel)
 Pendant l'analyse, la fenêtre affiche une barre, un pourcentage, un message, 4 étapes (Envoi · Lecture du document · Analyse par l'IA · Remplissage) et le temps écoulé.
@@ -360,7 +363,7 @@ Sur ordinateur : formulaire à gauche, aperçu à droite. Sur écran étroit il 
 | Nuage | `studio.topbar.js` | Normal = tout est enregistré ; **orangé + point** = modifications non enregistrées (événements `form:changed` / `form:saved`, ce dernier émis par `Studio.form.markSaved()`). Vaut aussi sur ordinateur. |
 | Bouton flottant « Voir le CV » (+ « Modèles » à sa gauche, voir § 30) | `studio.mobile.js` | (Lot A, 12/12/2026) « Modèles » **en bas à gauche** (fond blanc), « Voir le CV » **en bas à droite** (bleu), rectangulaires (angles 10 px, 44 px de haut), **sans icône** ; pulsation 3 fois ; bulle « Voyez votre CV se construire en direct » **une seule fois** (`localStorage` `ph_cv_mp_tip`, facultatif). Masqué pendant la saisie (`html.phs-typing`, clavier ouvert). |
 | Écran « Aperçu » | `studio.mobile.js` + CSS | Le panneau d'aperçu devient une page plein écran (`body.cv-mob-prev`) : flèche retour · « Aperçu » · Télécharger (même action que la barre du haut) ; CV en direct ; barre du bas Modèles · Police · Espacement · Mise en page · Couleurs ; les panneaux s'ouvrent en feuille depuis le bas. Le geste « retour » du téléphone et Échap referment l'écran sans quitter l'éditeur (une entrée d'historique est ajoutée à l'ouverture). |
-| Sélection tactile | `preview-bridge.js` (`cv-studio:touch`) + `studio.preview.js` (`touch(bool)`) | Pas de survol sur un téléphone : **un appui sélectionne** la section (cadre + ⠿ déplacer + ⋮ options). L'étiquette « ✎ Modifier » du cadre referme l'aperçu et amène au champ. Un appui dans le vide désélectionne, puis (sans sélection) bascule « page entière ». Indication « Touchez une section… » une seule fois (`ph_cv_mp_hint`). |
+| Sélection tactile | `preview-bridge.js` (`cv-studio:touch`) + `studio.preview.js` (`touch(bool)`) | Pas de survol sur un téléphone : **un appui sélectionne** la section (cadre + ⠿ déplacer + ⋮ options). Un bouton fixe « ✎ Modifier · <section> » (46 px, `.cv-mp-edit`, `studio.mobile.js`) apparaît en bas ; il envoie `cv-studio:edit` au pont, referme l'aperçu et amène au champ du texte touché (D-093 ; avant : étiquette de 26 px dans le CV réduit, cachée par ⋮ ou hors écran). Un appui dans le vide désélectionne, puis (sans sélection) bascule « page entière ». Indication « Touchez une section… » une seule fois (`ph_cv_mp_hint`). |
 
 Rien de tout cela n'existe sur ordinateur (tout est masqué par la feuille de style, le module n'écoute rien). Le bouton « Prévisualiser » de la barre du haut et la cloche de notifications ont été **retirés** de la page CV ; « Voir le CV » des cartes « Mes CV » et « Voir en ligne » du bandeau de publication restent.
 Test : `tests/cv-studio/e2e/browser/mobile-preview.cjs` (61 contrôles : 390, 320 et 820 px, balisage RÉEL de la barre extrait de `cv-editor.php` par `/__editor_chrome`) + groupe PHP « Éditeur de CV — barre du haut et aperçu mobile (#40) ».
@@ -475,6 +478,10 @@ Objectif : le formulaire du CV se comporte sur téléphone **comme sur ordinateu
 * **Formulaire (21/12/2026, D-055)** : le même réglage est visible sous « Informations personnelles » (bloc `.cvs-headsize`, `studio.toolbar.js`), avec des boutons **B** (gras) et **I** (italique) par ligne : clés `bold_name|title|contact` et `italic_name|title|contact` (vraies ou absentes, `CvDesign::HEADER_STYLE_KEYS`), rendues par `<sélecteur>,<sélecteur> *{font-weight:700|font-style:italic!important}`. Le gras impose le gras ; il ne retire pas celui d’\origine.
 * **Nouveau modèle** : déclarer `header` (classes présentes dans le fichier du modèle) ; le groupe de tests « CV : tailles de l'en-tête réglables » le vérifie.
 * **Enregistrement** : `studio.form.js › stateForDirty()` inclut les réglages de design (`__design`) : un changement de design seul déclenche l'enregistrement automatique (avant le 19/12/2026, il était perdu au rechargement).
+
+## 32. Couleurs lisibles (26/12/2026, D-093)
+
+Le panneau « Couleurs » signale un texte illisible, un fond sombre ou une couleur principale trop claire ; « Rendre lisible » garde la teinte (fond éclairci, couleur foncée). Rien n'est changé sans ce clic.
 
 ## Sauts de page et rubriques repliées (21/12/2026, D-056)
 

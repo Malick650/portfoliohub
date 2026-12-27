@@ -203,7 +203,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
     <?php if (!empty(\$portfolio['photo_path'])): ?>
       <img src="/<?= htmlspecialchars(\$portfolio['photo_path']) ?>" alt="Photo de profil">
     <?php else: ?>
-      <?= strtoupper(substr(\$portfolio['prenom'] ?? 'P', 0, 1) . substr(\$portfolio['nom'] ?? '', 0, 1)) ?>
+      <?= mb_strtoupper(mb_substr(\$portfolio['prenom'] ?? 'P', 0, 1) . mb_substr(\$portfolio['nom'] ?? '', 0, 1)) ?>
     <?php endif; ?>
   </div>
   <h1><?= \$fullName ?></h1>

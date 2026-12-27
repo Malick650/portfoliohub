@@ -39,6 +39,7 @@ $blk=[];
 @import url('/css/polices.css?v=1');
 :root{--accent:var(--cv-accent,#22b3a2);--acdk:var(--cv-accent-d20,#1b8f82);--aclt:var(--cv-accent-l88,#e1f5f3);--navy:#11233a;--navy2:#1b3150;--ink:var(--cv-ink,#1d2733);--mu:var(--cv-ink-l35,#5a6573);--white:var(--cv-paper,#fff)}
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d04,#eef1f4);color:var(--ink);font-size:calc(14px*var(--cv-fs,1));line-height:calc(1.55*var(--cv-lh,1))}
 .cv{max-width:960px;margin:0 auto;background:var(--white);box-shadow:0 0 50px rgba(0,0,0,.1);display:grid;grid-template-columns:280px 1fr;min-height:1180px;position:relative;overflow:hidden}
 
@@ -172,7 +173,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
     <?php foreach($exp as $e):?>
     <div class="ex">
       <div class="ex-t"><?=htmlspecialchars($e['poste']??'')?></div>
-      <div class="ex-s"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?> · <?=htmlspecialchars(implode(', ',$eLoc))?><?php endif;?> <span>| <?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' – '.cvT('Présent');elseif(!empty($e['date_fin'])):echo ' – '.htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
+      <div class="ex-s"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?> · <?=htmlspecialchars(implode(', ',$eLoc))?><?php endif;?> <span>| <?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' – '.cvT('Présent');elseif(!empty($e['date_fin'])):echo (empty($e['date_debut'])?'':' – ').htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
       <?php if(!empty($e['description'])):?><div class="ex-d"><?=cvRich($e['description'])?></div><?php endif;?>
     </div>
     <?php endforeach;?>
@@ -186,7 +187,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
     <?php foreach($form as $f):?>
     <div class="ex">
       <div class="ex-t"><?=htmlspecialchars($f['diplome']??'')?></div>
-      <div class="ex-s"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?> · <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?> <span>| <?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?' – '.htmlspecialchars(cvDate($f['annee_fin'])):''?></span></div>
+      <div class="ex-s"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?> · <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?> <span>| <?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?(empty($f['annee_debut'])?'':' – ').htmlspecialchars(cvDate($f['annee_fin'])):''?></span></div>
       <?php if(!empty($f['description'])):?><div class="ex-d"><?=cvRich($f['description'])?></div><?php endif;?>
     </div>
     <?php endforeach;?>

@@ -33,6 +33,10 @@ class AiTextService
             return ['success' => false, 'status' => 503, 'error' => "L'assistant IA n'est pas configuré sur ce site."];
         }
 
+        if (LimiteIa::epuisee()) {
+            return ['success' => false, 'status' => 429, 'error' => LimiteIa::MESSAGE];   // connu d'avance : pas d'attente (D-090)
+        }
+
         // Modèles à essayer pour ce service (mode Gratuit : le modèle gratuit ; mode Optimisé : le moins cher adapté, puis relève).
         $models = AiModels::forService($service);
         $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA n'a pas pu répondre. Réessayez dans un instant."];
@@ -67,6 +71,7 @@ class AiTextService
                         'reasoning' => $essai > 0 ? ['effort' => 'low', 'exclude' => true] : ['enabled' => false],
                     ]);
             } catch (Throwable $e) {
+                AiModels::signaler($model);
                 $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA est injoignable pour le moment. Réessayez dans un instant."];
 
                 continue;
@@ -79,12 +84,16 @@ class AiTextService
             if (in_array($response->status(), [401, 403], true)) {
                 return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est mal configuré sur ce site."];   // la clé elle-même est refusée
             }
+            if ($response->status() === 429 && LimiteIa::noter($response->json()) && LimiteIa::gratuit()) {
+                return ['success' => false, 'status' => 429, 'error' => LimiteIa::MESSAGE];
+            }
             if ($response->status() === 429) {
                 $fail = ['success' => false, 'status' => 429, 'error' => 'Quota momentanément dépassé. Réessayez dans quelques secondes.'];
 
                 continue;
             }
             if (! $response->successful()) {
+                AiModels::signaler($model);
                 continue;   // modèle indisponible, crédit épuisé (402)… : modèle suivant
             }
 

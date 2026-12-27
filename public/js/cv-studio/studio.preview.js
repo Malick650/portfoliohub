@@ -128,6 +128,8 @@ PHCvStudio.define('preview', function (Studio) {
     touchMode = on === true;
     frames.forEach(sendScale);
   }
+  /** Téléphone : ouvre le champ du texte sélectionné dans l'aperçu (le pont répond par « cv-studio:click »). */
+  function edit() { try { frames[front].contentWindow.postMessage({ type: 'cv-studio:edit' }, '*'); } catch (e) { /* iframe remplacée */ } }
   // Clic dans le gris autour de la page.
   scroller.addEventListener('click', function (e) { if (e.target === scroller) { fit(); } });
 
@@ -408,6 +410,7 @@ PHCvStudio.define('preview', function (Studio) {
     } else if (d.type === 'cv-studio:move' && idx === front && typeof d.section === 'string' && (d.dir === 1 || d.dir === -1)) {
       Studio.bus.emit('section:move', { section: d.section.slice(0, 40), dir: d.dir });
     } else if (d.type === 'cv-studio:hover' && idx === front) {
+      if (touchMode && typeof d.section === 'string') { Studio.bus.emit('preview:selected', { section: d.section.slice(0, 40), label: String(d.label || '').slice(0, 40) }); }
       Studio.bus.emit('section:hover', { section: typeof d.section === 'string' ? d.section.slice(0, 40) : '' });
     } else if (d.type === 'cv-studio:located' && idx === front && d.rid === locateId && d.how !== 'none' && isFinite(+d.top) && isFinite(+d.height)) {
       scrollToZone(Math.max(0, +d.top), Math.max(0, +d.height));
@@ -431,6 +434,7 @@ PHCvStudio.define('preview', function (Studio) {
     refresh: refresh,
     fit: fit,
     touch: touch,
+    edit: edit,
     state: function () { return state; },
     frameWindow: function () { return frames[front].contentWindow; },
     /** Fait défiler l'aperçu jusqu'à la zone d'une cible { keys: [clés de section], text } (voir « formulaire → aperçu » plus haut). */

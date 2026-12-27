@@ -116,9 +116,9 @@ try {
 
 $initials = '';
 foreach (explode(' ', $user_name) as $p) {
-    if (!empty($p)) $initials .= strtoupper($p[0]);
+    if (!empty($p)) $initials .= mb_strtoupper(mb_substr($p, 0, 1));
 }
-$initials = substr($initials, 0, 2) ?: ($isLoggedIn ? 'U' : 'V');
+$initials = mb_substr($initials, 0, 2) ?: ($isLoggedIn ? 'U' : 'V');
 $user_plan_display = strtoupper($user_plan_name);
 
 // ══════════════════════════════════════════════════════════
@@ -260,7 +260,7 @@ if ($isAjax) {
     $cards = [];
     foreach ($portfolios as $pf) {
         $fullname  = trim($pf['prenom'] . ' ' . $pf['nom']);
-        $initials2 = strtoupper(substr($pf['prenom'] ?? 'P', 0, 1) . substr($pf['nom'] ?? 'H', 0, 1));
+        $initials2 = mb_strtoupper(mb_substr($pf['prenom'] ?? 'P', 0, 1) . mb_substr($pf['nom'] ?? 'H', 0, 1));
         $c         = $pf['_colors'];
         $photoUrl  = html_entity_decode(social_photo($pf));   // JSON : adresse brute, échappée par buildCard()
         $skills = array_slice($pf['competences'], 0, 3);

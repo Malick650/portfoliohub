@@ -614,7 +614,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
         <?php foreach ($portfolios as $pf):
           $isSel = (int)$pf['id'] === $selected_pf_id;
           // Initials for fallback
-          $pfInitials = strtoupper(substr($pf['prenom']??'P',0,1).substr($pf['nom']??'',0,1));
+          $pfInitials = mb_strtoupper(mb_substr($pf['prenom']??'P',0,1).mb_substr($pf['nom']??'',0,1));
           // Photo path check — same logic as dashboard
           $photoSrc = '';
           if (!empty($pf['photo_path'])) {
@@ -671,7 +671,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
                 $selPhotoSrc = BASE_PATH . '/' . ltrim($selected_portfolio['photo_path'], '/');
             }
         }
-        $selInitials = strtoupper(substr($selected_portfolio['prenom']??'P',0,1).substr($selected_portfolio['nom']??'',0,1));
+        $selInitials = mb_strtoupper(mb_substr($selected_portfolio['prenom']??'P',0,1).mb_substr($selected_portfolio['nom']??'',0,1));
       ?>
       <div class="detail-panel">
 
@@ -1012,7 +1012,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
           $isSelCv    = (int)$cv['id'] === $selected_cv_id;
           $isPublie   = !empty($cv['est_publie']);
           $cvFullname = trim(($cv['nom'] ?? '') . ' ' . ($cv['prenom'] ?? ''));
-          $cvInitials = strtoupper(substr($cv['prenom'] ?? 'C', 0, 1) . substr($cv['nom'] ?? 'V', 0, 1));
+          $cvInitials = mb_strtoupper(mb_substr($cv['prenom'] ?? 'C', 0, 1) . mb_substr($cv['nom'] ?? 'V', 0, 1));
           $cvPhotoSrc = '';
           if (!empty($cv['photo_path'])) {
               $absPathCv = ph_public_file(ltrim($cv['photo_path'], '/'));
@@ -1068,7 +1068,7 @@ function closeLogoutModal(){var m=document.getElementById('logoutModal');if(m)m.
                 $selCvPhotoSrc = BASE_PATH . '/' . ltrim($selected_cv['photo_path'], '/');
             }
         }
-        $selCvInitials = strtoupper(substr($selected_cv['prenom']??'C',0,1).substr($selected_cv['nom']??'V',0,1));
+        $selCvInitials = mb_strtoupper(mb_substr($selected_cv['prenom']??'C',0,1).mb_substr($selected_cv['nom']??'V',0,1));
         $selCvFullname = trim(($selected_cv['nom'] ?? '') . ' ' . ($selected_cv['prenom'] ?? ''));
         $selCvIsPublie = !empty($selected_cv['est_publie']);
       ?>

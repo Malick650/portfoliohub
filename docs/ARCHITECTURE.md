@@ -332,6 +332,7 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 `letter/letter-editor.js`, `letter/letter-list.js`, `ph-pdf.js` (PDF à vrai texte, D-068), `ph-choix.js` (fenêtres du bas des éditeurs), `ph-volets.js` (D-077), `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
 `portfolio-editor-{studio,design,formulaire}.js` (éditeur de portfolio : disposition, barre de personnalisation, présentation du formulaire, D-065),
 `portfolio-scene.js` + `portfolio-{marron,clair,lima,ras,solo}.js` (animations des modèles publics), `lib/matter-0.20.0.min.js` (gravité, modèle Clair),
+`portfolio-apercu-clic.js` (de l'aperçu du portfolio au champ, D-093), `ph-remplir.js` (garder / ajouter / remplacer à l'import, D-092), `ph-lire-photo.js` + `ocr/` (photos et scans lus dans le navigateur, D-091), `ph-annonce.js` (lecture d'une annonce, D-089),
 `accueil-anim.js` (mouvements de l'accueil, D-064, D-066), `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
 
 ### 9.5 Application installable (PWA, D-062)
@@ -408,6 +409,12 @@ Page des offres ─► GET /api/utilisateur/opportunites/chasse/{ulid} toutes le
 - **Lot 6 (D-046)** : `Relation/Correspondance` + `Relation/Alertes` + `Jobs\TacheAlertes` (alertes à la fin de `Chasse::terminer`, après un dépôt ou un message WhatsApp ; regroupement dans `opportunites:apprendre`), `Relation/DepotOffre` + `DepotOffreController` (`/publier-une-offre`, `/recruteur/{jeton}`, vues Blade `resources/views/opportunites/`), `WhatsApp/WhatsApp` + `WhatsApp/DecoupeurOffres` + `WhatsApp/LectureMessage` + `Jobs\TacheMessageWhatsApp` + `WhatsAppController` (`/interne/whatsapp/*` hors CSRF, `/webhooks/whatsapp`), `Administration/Detecteur` (onglet « Détecteur » de `admin_offres_emploi`, actions dans `admin_api_admin_offres_emploi_api`).
 
 ---
+- **Annonces déposées (D-089)** : `Relation/AnalyseAnnonce` (lecture sans IA, appelée par la page du recruteur, par l'administration et de nouveau à l'envoi) puis `Relation/DepotOffre`.
+
+### 13 bis. Lecture des documents importés (D-091)
+
+`/api/ai/extract` → `Support/Documents/TexteDocument` (PDF par `LecteurPdf`, Word, texte ; photo ou scan : texte déjà lu dans le navigateur) → `Support/Cv/CvTexteBrut` (rangement sans IA) → IA seulement si le résultat est incomplet et si `Services/Ai/LimiteIa` ne la dit pas épuisée (D-090). Limite d'appels : `Http/Middleware/LimiteParAction`, un compteur par action.
+
 ## 12. Sécurité appliquée (rappel)
 
 Voir `SECURITY.md` pour le détail des failles corrigées. Points structurants (✅ code lu) : CSRF sur toute écriture (sauf webhooks signés et formulaires publics limités),

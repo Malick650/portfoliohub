@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, MaintenanceMode::class]);
 
         $middleware->alias([
+            'throttle' => \App\Http\Middleware\LimiteParAction::class,   // un compteur par action, pas un seul pour tout le site (D-091)
             'admin' => EnsureAdmin::class,
             'can.admin' => EnsureAdminPermission::class,
             'active' => EnsureAccountActive::class,

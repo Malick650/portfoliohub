@@ -21,6 +21,18 @@ group('Portfolio — personnalisation du modèle (D-065, 26/12/2026)', function 
     $r = PortfolioDesign::apply($html, ['colors' => ['accent' => '#7c3aed'], 'buttons' => 'pill'], 'clair');
     ok(str_contains($r, '--ac:#7c3aed') && ! str_contains($r, '#0b6b5f') && str_contains($r, 'id="pf-design"'), 'couleur principale remplacée, forme des boutons ajoutée');
 
+    // lisibilité (D-093) : couleur trop claire sur le fond, texte blanc sur un bouton clair, textes secondaires
+    $html = '<html><head><style>:root{--ac:#0b6b5f;--bg:#ffffff;--ink:#0f1413;--stone:#6b7371}.bt{background:var(--ac);color:#fff}.x{color:#fff}</style></head><body></body></html>';
+    $jaune = PortfolioDesign::apply($html, ['colors' => ['accent' => '#fde047']], 'clair');
+    preg_match('/--ac:(#[0-9a-f]{6})/i', $jaune, $m);
+    ok(\App\Support\Cv\CvColor::contrast($m[1] ?? '#ffffff', '#ffffff') >= 3, 'jaune clair sur fond blanc : foncé jusqu\'à être lisible');
+    ok(str_contains($jaune, '.x{color:#fff}'), 'un texte blanc hors bouton n\'est pas touché');
+    $pale = '<html><head><style>:root{--bg:#171721;--ink:#ededf3;--ac:#5266eb}.bt{background:var(--ac);color:#fff}.nm{background:var(--ac);color:var(--ink)}</style></head><body></body></html>';
+    $r = PortfolioDesign::apply($pale, ['colors' => ['accent' => '#fde047']], 'solo');
+    ok(str_contains($r, '--ac:#fde047') && str_contains($r, '.bt{background:var(--ac);color:#17130a}') && str_contains($r, '.nm{background:var(--ac);color:#17130a}'), 'fond sombre : la couleur choisie reste, le texte des boutons devient foncé');
+    $r = PortfolioDesign::apply($pale, ['colors' => ['ink' => '#8ea2ff']], 'solo');
+    ok(str_contains($r, '.nm{background:var(--ac);color:#ededf3}'), 'couleur de texte choisie : les boutons gardent leur texte d\'origine');
+
     foreach (config('portfolio_design.templates') as $slug => $t) {
         $src = (string) file_get_contents("$root/resources/views/portfolio/templates/$slug.php");
         ok(stripos($src, $t['accent'][0]) !== false && str_contains($src, $t['paper'][0] . ':') && str_contains($src, $t['ink'][0] . ':'), "modèle $slug : ses couleurs déclarées existent dans sa feuille de style");

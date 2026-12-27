@@ -19,7 +19,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
 require_once app_path('Support/Legacy/portfolio_clean.php');
 pf_clean_blank_sections($portfolio); // retire les lignes vides : une section sans contenu ne s'affiche pas
 
-$initials = strtoupper(substr($portfolio['nom'] ?? 'P', 0, 1) . substr($portfolio['prenom'] ?? '', 0, 1));
+$initials = mb_strtoupper(mb_substr((string) ($portfolio['nom'] ?? 'P'), 0, 1) . mb_substr((string) ($portfolio['prenom'] ?? ''), 0, 1));
 function _nv($c) { return is_array($c) ? ($c['nom'] ?? '') : (string)$c; }
 function _nv_lang($l) { return is_array($l) ? ($l['nom'] ?? '') : (string)$l; }
 function _nv_lvl($l) { return is_array($l) ? ($l['niveau'] ?? '') : ''; }
@@ -801,7 +801,7 @@ img{max-width:100%;display:block}
 
 /* ── Parcours façon "ras" : timeline verticale simple ── */
 .parcours-cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);width:100%;margin-top:40px}
-.parcours-col-hd{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2);margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.parcours-col-hd{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:24px;display:flex;align-items:center;gap:10px}
 .timeline{position:relative;padding-left:32px}
 .timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:0;width:2px;background:linear-gradient(to bottom,var(--ac) 0%,var(--acb) 60%,transparent 100%)}
 .timeline-glow{position:absolute;left:8px;top:0;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--ac2) 45%,var(--ac) 75%,transparent 100%);box-shadow:0 0 10px 3px var(--ac),0 0 22px 8px var(--acb);pointer-events:none;z-index:2;animation:tlGlowMove 3.2s ease-in-out infinite}
@@ -1366,7 +1366,7 @@ img{max-width:100%;display:block}
 <?php if (!empty($portfolio['competences'])): ?>
 <section class="orbit-section" id="skills">
   <!-- Filigrane nom en arrière-plan -->
-  <div class="orbit-watermark"><?= strtoupper($fullName) ?></div>
+  <div class="orbit-watermark"><?= mb_strtoupper($fullName) ?></div>
 
   <div class="orbit-inner">
     <div class="orbit-head reveal">
@@ -1882,7 +1882,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
         $tNom   = htmlspecialchars($t['nom'] ?? '');
         $tPoste = htmlspecialchars($t['poste'] ?? '');
         $tTexte = htmlspecialchars($t['texte'] ?? '');
-        $tInit  = $tNom ? strtoupper($tNom[0]) : 'C';
+        $tInit  = $tNom ? mb_strtoupper(mb_substr($tNom, 0, 1)) : 'C';
         $tPhoto = '';
         $tPhotoRaw = $t['photo'] ?? ($t['photo_path'] ?? '');
         if (!empty($tPhotoRaw)) {

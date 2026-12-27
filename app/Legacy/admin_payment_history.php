@@ -134,7 +134,7 @@ try {
         $tx['mode_paiement'] = strtolower(trim($tx['mode_paiement'] ?? ''));
         if (!in_array($tx['mode_paiement'], ['sandbox','live'], true)) $tx['mode_paiement'] = '';
 
-        $tx['initials'] = strtoupper(substr($tx['user_fullname']?:$tx['user_email']?:'?',0,1));
+        $tx['initials'] = mb_strtoupper(mb_substr($tx['user_fullname']?:$tx['user_email']?:'?',0,1));
         $tx['date_fmt'] = date('d/m/Y H:i', strtotime($tx['date_paiement']?:$tx['created_at']));
         $tx['_idx'] = $i;
         // D-059 : montant réellement payé, frais, moyen réel et numéro masqué quand Moneroo a été interrogé.
@@ -434,7 +434,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
                     <?php foreach($transactions as $tx): ?>
                     <tr class="tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
                         data-idx="<?= $tx['_idx'] ?>"
-                        data-search="<?= strtolower(htmlspecialchars(($tx['user_fullname']?:'').($tx['user_email']?:'').($tx['reference']?:'').($tx['abonnement_nom']?:''))) ?>"
+                        data-search="<?= mb_strtolower(htmlspecialchars(($tx['user_fullname']?:'').($tx['user_email']?:'').($tx['reference']?:'').($tx['abonnement_nom']?:''))) ?>"
                         data-statut="<?= htmlspecialchars($tx['statut']) ?>"
                         data-type="<?= htmlspecialchars(strtolower($tx['type_label']??'')) ?>"
                         data-mode="<?= htmlspecialchars($tx['mode_paiement']??'') ?>"
@@ -476,7 +476,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
         <?php foreach($transactions as $tx): ?>
         <div class="m-card tx-row" tabindex="0" data-tx-idx="<?= $tx['_idx'] ?>"
              data-idx="<?= $tx['_idx'] ?>"
-             data-search="<?= strtolower(htmlspecialchars(($tx['user_fullname']?:'').($tx['user_email']?:'').($tx['reference']?:'').($tx['abonnement_nom']?:''))) ?>"
+             data-search="<?= mb_strtolower(htmlspecialchars(($tx['user_fullname']?:'').($tx['user_email']?:'').($tx['reference']?:'').($tx['abonnement_nom']?:''))) ?>"
              data-statut="<?= htmlspecialchars($tx['statut']) ?>"
              data-type="<?= htmlspecialchars(strtolower($tx['type_label']??'')) ?>"
              data-mode="<?= htmlspecialchars($tx['mode_paiement']??'') ?>"

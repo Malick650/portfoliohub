@@ -77,7 +77,9 @@ class LetterAiService
             . 'Reply with ONLY this JSON: {"options":["version 1","version 2"]}';
         $result = $this->ai->complete($system, implode("\n", $facts) . $ad, 1500, 0.7, 'letter');
         if (! $result['success']) {
-            return $result;
+            $options = $this->sansIa($c, $company, $lang, $cv ?? null);
+
+            return $options === [] ? $result : ['success' => true, 'options' => $options, 'sans_ia' => true];
         }
 
         $data = AiTextService::extractJson($result['text']);
@@ -210,6 +212,63 @@ class LetterAiService
         }
 
         return $f;
+    }
+
+    /**
+     * L'IA ne répond pas (limite du jour, panne) : deux lettres composées avec les seuls faits du CV et de l'offre (D-090).
+     * Langues sans modèle de phrases : liste vide, le message de l'IA est alors affiché.
+     *
+     * @return list<string>
+     */
+    private function sansIa(array $c, string $entreprise, string $lang, ?Cv $cv): array
+    {
+        $poste = $c['ctx']['poste'];
+        if ($poste === '' || ! in_array($lang, ['fr', 'en', 'es', 'pt'], true)) {
+            return [];
+        }
+        $lu = $cv === null && $c['ctx']['cv_text'] !== '' ? \App\Support\Cv\CvTexteBrut::lire($c['ctx']['cv_text']) : [];
+        $exp = $cv ? $this->json($cv->experiences) : ($lu['experiences'] ?? []);
+        $form = $cv ? $this->json($cv->formations) : ($lu['formations'] ?? []);
+        $comp = array_values(array_filter(array_map(fn ($s) => is_array($s) ? LetterContent::line($s['nom'] ?? '', 60) : '', $cv ? $this->json($cv->competences) : ($lu['competences'] ?? []))));
+        // les compétences que l'annonce cite passent d'abord
+        $annonce = ' ' . \App\Services\Opportunites\Noyau\Texte::normaliser($c['ctx']['annonce']) . ' ';
+        usort($comp, fn ($a, $b) => (int) str_contains($annonce, ' ' . \App\Services\Opportunites\Noyau\Texte::normaliser($b) . ' ') <=> (int) str_contains($annonce, ' ' . \App\Services\Opportunites\Noyau\Texte::normaliser($a) . ' '));
+        $comp = array_slice($comp, 0, 4);
+        $e = is_array($exp[0] ?? null) ? $exp[0] : [];
+        $ePoste = LetterContent::line($e['poste'] ?? '', 120);
+        $eChez = LetterContent::line($e['entreprise'] ?? '', 80);
+        $diplome = LetterContent::line(is_array($form[0] ?? null) ? ($form[0]['diplome'] ?? '') : '', 120);
+        $de = fn (string $m): string => preg_match('/^[aeiouyàâéèêëîïôöûüh]/iu', $m) ? "d'" . $m : 'de ' . $m;
+        $et = ['fr' => ' et ', 'en' => ' and ', 'es' => ' y ', 'pt' => ' e '][$lang];
+        $liste = count($comp) > 1 ? implode(', ', array_slice($comp, 0, -1)) . $et . end($comp) : ($comp[0] ?? '');
+        $si = fn (string $v, string $phrase): string => $v !== '' ? $phrase : '';
+        $fin = LetterContent::texts($lang)['closing'] ?? '';
+        $versions = match ($lang) {
+            'fr' => [
+                ['Votre offre pour le poste ' . $de($poste) . $si($entreprise, ' au sein de ' . $entreprise) . ' correspond à ce que je sais faire et à ce que je recherche. Je vous propose ma candidature.',
+                    trim($si($ePoste, 'Mon expérience ' . $de($ePoste) . $si($eChez, ' chez ' . $eChez) . ' m’a appris à travailler avec méthode et à tenir mes engagements. ') . $si($liste, 'J’apporte aussi des compétences utiles à ce poste : ' . $liste . '. ') . $si($diplome, 'Ma formation (' . $diplome . ') complète ce parcours.')),
+                    'J’aimerais vous présenter mon parcours lors d’un entretien et je reste à votre disposition pour toute information.'],
+                ['Je souhaite rejoindre ' . ($entreprise !== '' ? $entreprise : 'votre équipe') . ' au poste ' . $de($poste) . '.',
+                    trim($si($liste, 'Vous trouverez dans mon CV des compétences en rapport direct avec ce poste, notamment ' . $liste . '. ') . $si($ePoste, 'J’ai travaillé comme ' . $ePoste . $si($eChez, ' chez ' . $eChez) . '. ') . $si($diplome, 'Ma formation : ' . $diplome . '.')),
+                    'Un échange me permettrait de vous montrer concrètement ce que je peux apporter.'],
+            ],
+            'en' => [
+                ['Your opening for the position of ' . $poste . $si($entreprise, ' at ' . $entreprise) . ' matches what I do and what I am looking for. I would like to apply.',
+                    trim($si($ePoste, 'My experience as ' . $ePoste . $si($eChez, ' at ' . $eChez) . ' taught me to work methodically and to keep my commitments. ') . $si($liste, 'I also bring skills that are useful for this role: ' . $liste . '. ') . $si($diplome, 'My education (' . $diplome . ') completes this background.')),
+                    'I would be glad to discuss my application in an interview and remain available for any further information.'],
+                ['I would like to join ' . ($entreprise !== '' ? $entreprise : 'your team') . ' as ' . $poste . '.',
+                    trim($si($liste, 'My CV shows skills directly related to this position, including ' . $liste . '. ') . $si($ePoste, 'I have worked as ' . $ePoste . $si($eChez, ' at ' . $eChez) . '. ') . $si($diplome, 'My education: ' . $diplome . '.')),
+                    'A conversation would let me show you what I can contribute.'],
+            ],
+            'es' => [['Su oferta para el puesto de ' . $poste . $si($entreprise, ' en ' . $entreprise) . ' corresponde a lo que sé hacer y a lo que busco. Les presento mi candidatura.',
+                trim($si($ePoste, 'Mi experiencia como ' . $ePoste . $si($eChez, ' en ' . $eChez) . ' me enseñó a trabajar con método y a cumplir mis compromisos. ') . $si($liste, 'Aporto también competencias útiles para este puesto: ' . $liste . '. ') . $si($diplome, 'Mi formación (' . $diplome . ') completa este recorrido.')),
+                'Me gustaría presentarles mi trayectoria en una entrevista y quedo a su disposición para cualquier información.']],
+            default => [['A vossa oferta para o cargo de ' . $poste . $si($entreprise, ' na empresa ' . $entreprise) . ' corresponde ao que sei fazer e ao que procuro. Apresento a minha candidatura.',
+                trim($si($ePoste, 'A minha experiência como ' . $ePoste . $si($eChez, ' na empresa ' . $eChez) . ' ensinou-me a trabalhar com método e a cumprir os meus compromissos. ') . $si($liste, 'Tenho também competências úteis para este cargo: ' . $liste . '. ') . $si($diplome, 'A minha formação (' . $diplome . ') completa este percurso.')),
+                'Gostaria de apresentar o meu percurso numa entrevista e fico ao dispor para qualquer informação.']],
+        };
+
+        return array_map(fn ($v) => implode("\n\n", array_filter([...$v, $fin])), $versions);
     }
 
     /** @return list<mixed> */

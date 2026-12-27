@@ -46,6 +46,20 @@ final class Bourse extends Service
         return ['bourse garantie', 'bourse des valeurs', 'bourse de commerce', 'cotation', 'action en bourse', 'crypto', 'frais de dossier'];
     }
 
+    /** « Appel à candidatures pour le recrutement d'un conducteur », « … pour le poste de secrétaire » : un emploi, pas une bourse (D-089). */
+    public static function estUnEmploi(string $titre): bool
+    {
+        $n = Texte::normaliser($titre);
+
+        return preg_match('/\b(recrut\w*|(?:au|aux|le|les|un|plusieurs|de) postes?|poste (?:de|d)|offres? d emploi|job vacanc\w*|vacanc\w*|hiring|recruitment)\b/', $n) === 1
+            && preg_match('/bours|scholar|fellow|stipend|\bbecas?\b|bolsa|grant|\betudes\b|\bphd\b|doctora|\bmaster\b|these\b/', $n) !== 1;
+    }
+
+    public function signal(string $titre, string $texte): int
+    {
+        return self::estUnEmploi($titre) ? 0 : parent::signal($titre, $texte);
+    }
+
     public function chercheursActifs(): array
     {
         return ['sites_web', 'facebook', 'linkedin', 'telegram'];

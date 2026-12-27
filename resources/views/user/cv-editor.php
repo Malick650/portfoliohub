@@ -1639,24 +1639,10 @@ window.handlePhotoUpload = function handlePhotoUpload(input) {
  reader.readAsDataURL(file);
 }
 
-// PREFILL FROM PORTFOLIO 
-// Appelée par la fenêtre d'import du haut (studio.importer.js) avec l'identifiant du portfolio choisi.
-window.prefillFromPortfolio = function prefillFromPortfolio(portfolioId) {
- const id = parseInt(portfolioId, 10); if (!id) return;
- const pf = PORTFOLIOS_DATA.find(p => p.id == id); if (!pf) return;
-
- // Champs de base
- document.getElementById('inp-prenom').value = pf.prenom || '';
- document.getElementById('inp-nom').value = pf.nom || '';
- document.getElementById('inp-titre').value = pf.titre || '';
- document.getElementById('inp-email').value = pf.email || '';
- document.getElementById('inp-telephone').value = pf.telephone || '';
- document.getElementById('inp-whatsapp').value = pf.whatsapp || '';
- document.getElementById('inp-localisation').value = pf.localisation || '';
- document.getElementById('inp-linkedin').value = pf.linkedin || '';
- document.getElementById('inp-profil').value = pf.bio || '';
- currentPortfolioId = pf.id;
-
+// Photo du portfolio : appelée après le choix de l'utilisateur ; une photo déjà choisie n'est remplacée que s'il l'a demandé (D-092).
+window.cvPhotoDuPortfolio = function cvPhotoDuPortfolio(portfolioId, remplacer) {
+ const pf = PORTFOLIOS_DATA.find(p => p.id == parseInt(portfolioId, 10)); if (!pf) return;
+ if (!remplacer && (photoDataUrl || (existingPhotoPath && !photoRemoved))) return;
  // Photo de profil
  if (pf.photo_url) {
  fetch(pf.photo_url)
@@ -1679,6 +1665,25 @@ window.prefillFromPortfolio = function prefillFromPortfolio(portfolioId) {
  updateCvPreview();
  });
  }
+}
+
+// PREFILL FROM PORTFOLIO 
+// Appelée par la fenêtre d'import du haut (studio.importer.js) avec l'identifiant du portfolio choisi.
+window.prefillFromPortfolio = function prefillFromPortfolio(portfolioId) {
+ const id = parseInt(portfolioId, 10); if (!id) return;
+ const pf = PORTFOLIOS_DATA.find(p => p.id == id); if (!pf) return;
+
+ // Champs de base
+ document.getElementById('inp-prenom').value = pf.prenom || '';
+ document.getElementById('inp-nom').value = pf.nom || '';
+ document.getElementById('inp-titre').value = pf.titre || '';
+ document.getElementById('inp-email').value = pf.email || '';
+ document.getElementById('inp-telephone').value = pf.telephone || '';
+ document.getElementById('inp-whatsapp').value = pf.whatsapp || '';
+ document.getElementById('inp-localisation').value = pf.localisation || '';
+ document.getElementById('inp-linkedin').value = pf.linkedin || '';
+ document.getElementById('inp-profil').value = pf.bio || '';
+ currentPortfolioId = pf.id;
 
  // Compétences
  if (Array.isArray(pf.competences) && pf.competences.length) {
@@ -3445,7 +3450,8 @@ window.fillCvForm = function fillCvForm(rawData) {
  document.getElementById('experienceSect').innerHTML = '';
  dynCounters.experience = 0;
  d.experiences.forEach(exp => {
- if (exp.poste || exp.entreprise) addExperience(exp);
+ // poste actuel : le CV affiche « 2019 – Présent » (le champ « fin » est un texte libre)
+ if (exp.poste || exp.entreprise) addExperience(exp.en_cours && !exp.date_fin ? Object.assign({}, exp, { date_fin: 'Présent' }) : exp);
  });
  }
 

@@ -37,6 +37,7 @@ $blk=[];
 @import url('/css/polices.css?v=1');
 :root{--c1:var(--cv-accent,#0f766e);--c2:var(--cv-accent-l10,#0d9488);--ac:var(--cv-accent-l25,#14b8a6);--grad:linear-gradient(135deg,var(--cv-accent,#0f766e),var(--cv-accent-l10,#0d9488));--lt:var(--cv-accent-l94,#f0fdfa);--ink:var(--cv-ink,#134e4a);--mu:var(--cv-accent-l50,#5eead4);--mu2:var(--cv-ink-l35,#64748b);--bd:var(--cv-accent-l88,#ccfbf1);--wh:var(--cv-paper,#fff)}
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 html{font-size:112%}
 body{font-family:var(--cv-font,'Outfit',sans-serif);background:var(--cv-accent-l94,#f0fdfa);color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}
 .cv{max-width:960px;margin:0 auto;background:var(--wh);box-shadow:0 0 60px rgba(var(--cv-accent-rgb,15,118,110),.12);min-height:100vh;display:flex;flex-direction:column}
@@ -150,7 +151,7 @@ body{font-family:var(--cv-font,'Outfit',sans-serif);background:var(--cv-accent-l
 <?php ob_start();?>
   <?php if(!empty($exp)):?>
   <div class="sec-t"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg><?=$stt('experiences','Expériences professionnelles')?></div>
-  <?php foreach($exp as $i=>$e):?><div class="tl"><div class="tl-dw"><div class="tl-dot"></div><?php if($i<count($exp)-1):?><div class="tl-line"></div><?php endif;?></div><div><div class="tl-h"><span class="tl-ttl"><?=htmlspecialchars($e['poste']??'')?></span><span class="tl-bge"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['date_fin'])):echo ' — '.htmlspecialchars(cvDate($e['date_fin']));elseif(!empty($e['en_cours'])):echo ' — '.cvT('Présent');endif;?></span></div><div class="tl-sub"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$eLoc))?></span><?php endif;?></div><?php if(!empty($e['description'])):?><div class="tl-desc"><?=cvRich($e['description'])?></div><?php endif;?></div></div><?php endforeach;?>
+  <?php foreach($exp as $i=>$e):?><div class="tl"><div class="tl-dw"><div class="tl-dot"></div><?php if($i<count($exp)-1):?><div class="tl-line"></div><?php endif;?></div><div><div class="tl-h"><span class="tl-ttl"><?=htmlspecialchars($e['poste']??'')?></span><span class="tl-bge"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['date_fin'])):echo (empty($e['date_debut'])?'':' — ').htmlspecialchars(cvDate($e['date_fin']));elseif(!empty($e['en_cours'])):echo ' — '.cvT('Présent');endif;?></span></div><div class="tl-sub"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$eLoc))?></span><?php endif;?></div><?php if(!empty($e['description'])):?><div class="tl-desc"><?=cvRich($e['description'])?></div><?php endif;?></div></div><?php endforeach;?>
   <?php endif;?>
 <?php $blk['experiences']=cvSec('experiences',ob_get_clean());?>
 <?php ob_start();?>
@@ -160,7 +161,7 @@ body{font-family:var(--cv-font,'Outfit',sans-serif);background:var(--cv-accent-l
     $fFin=$f['annee_fin']??'';
     if(empty($fFin)&&!empty($f['en_cours'])){$fFin=cvT('En cours');}
   $fLoc=array_filter([$f['ville']??'',$f['pays']??'']);
-  ?><div class="tl"><div class="tl-dw"><div class="tl-dot" style="background:var(--c2)"></div><?php if($i<count($form)-1):?><div class="tl-line"></div><?php endif;?></div><div><div class="tl-h"><span class="tl-ttl"><?=htmlspecialchars($f['diplome']??'')?><?=!empty($f['filiere'])?' — '.htmlspecialchars($f['filiere']):''?></span><span class="tl-bge"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?'–'.htmlspecialchars($fFin):''?></span></div><div class="tl-sub"><?=htmlspecialchars($f['etablissement']??'')?><?php if($fLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$fLoc))?></span><?php endif;?></div><?php if(!empty($f['description'])):?><div class="tl-desc"><?=cvRich($f['description'])?></div><?php endif;?></div></div><?php endforeach;?>
+  ?><div class="tl"><div class="tl-dw"><div class="tl-dot" style="background:var(--c2)"></div><?php if($i<count($form)-1):?><div class="tl-line"></div><?php endif;?></div><div><div class="tl-h"><span class="tl-ttl"><?=htmlspecialchars($f['diplome']??'')?><?=!empty($f['filiere'])?' — '.htmlspecialchars($f['filiere']):''?></span><span class="tl-bge"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?(empty($f['annee_debut'])?'':'–').htmlspecialchars(cvDate($fFin)):''?></span></div><div class="tl-sub"><?=htmlspecialchars($f['etablissement']??'')?><?php if($fLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$fLoc))?></span><?php endif;?></div><?php if(!empty($f['description'])):?><div class="tl-desc"><?=cvRich($f['description'])?></div><?php endif;?></div></div><?php endforeach;?>
   <?php endif;?>
 <?php $blk['formations']=cvSec('formations',ob_get_clean());?>
 <?php ob_start();?>

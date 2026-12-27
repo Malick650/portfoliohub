@@ -86,8 +86,19 @@ final class PortfolioDesign
         if ($colors) {
             $root = self::rootVars($html);
             if (isset($colors['accent'])) {
+                // Couleur presque invisible sur le fond : même teinte, juste assez foncée (ou claire) pour rester lisible (D-093).
+                $fond = $colors['paper'] ?? self::varHex($root, $t['paper'][0]) ?? '#ffffff';
+                [$ah, $as, $al] = self::hsl($colors['accent']);
+                $sombre = self::isDark(self::varHex($root, $t['paper'][0]) ?? $fond);
+                if (CvColor::contrast($colors['accent'], $fond) < 2.2) {
+                    for ($i = 0; $i < 40 && CvColor::contrast($colors['accent'], $fond) < 3; $i++) {
+                        $al = $sombre ? min(1, $al + 0.02) : max(0, $al - 0.02);
+                        $colors['accent'] = self::fromHsl($ah, $as, $al);
+                    }
+                }
                 $html = self::recolor($html, $t['accent'], $colors['accent']);
             }
+            $html = self::encreSurAccent($html, $colors['accent'] ?? $t['accent'][0], $t['ink'], self::varHex($root, $t['ink'][0]) ?? '#111111');
             if (isset($colors['paper']) || isset($colors['ink'])) {
                 $css .= self::paperInk($t, $root, $colors);
             }
@@ -196,7 +207,32 @@ final class PortfolioDesign
         return CvColor::normalize($v);
     }
 
-    /** Remplace la famille de la couleur principale (#hex et r,g,b) dans les styles, scripts et attributs du modèle. */
+    /**
+     * Texte posé sur la couleur principale (boutons, étiquettes) : il garde sa couleur d'origine tant qu'elle se lit, sinon il devient blanc ou foncé.
+     * La couleur choisie, elle, ne change pas ; la couleur de texte choisie pour la page ne s'applique pas sur un bouton (D-093).
+     */
+    private static function encreSurAccent(string $html, string $accent, array $encres, string $encre0): string
+    {
+        $lisible = function (string $c) use ($accent) {
+            if (CvColor::contrast($c, $accent) >= 2.6) {
+                return $c;
+            }
+
+            return CvColor::contrast('#17130a', $accent) > CvColor::contrast('#ffffff', $accent) ? '#17130a' : '#ffffff';
+        };
+        $vars = implode('|', array_map(fn ($v) => preg_quote($v, '/'), $encres));
+
+        return self::eachBlock($html, 'style', function (string $css) use ($accent, $encre0, $lisible, $vars) {
+            preg_match_all('/(--[\w-]+)\s*:\s*' . preg_quote($accent, '/') . '\s*[;}]/i', $css, $m);
+            $noms = array_map(fn ($v) => preg_quote('var(' . $v . ')', '/'), array_unique($m[1]));
+            $fond = '/background(?:-color)?\s*:\s*(?:linear-gradient\([^,]*,\s*)?(?:' . implode('|', [...$noms, preg_quote($accent, '/')]) . ')/i';
+
+            return preg_replace_callback('/\{[^{}]*\}/', fn ($r) => preg_match($fond, $r[0])
+                ? (preg_replace_callback('/(?<![\w-])color\s*:\s*(?:#fff(?:fff)?\b|white\b|(var\((?:' . $vars . ')\)))/i',
+                    fn ($x) => 'color:' . $lisible(isset($x[1]) ? $encre0 : '#ffffff'), $r[0]) ?? $r[0]) : $r[0], $css) ?? $css;
+        });
+    }
+
     private static function recolor(string $html, array $family, string $accent): string
     {
         [$h, $s, $l] = self::hsl($accent);
@@ -239,6 +275,9 @@ final class PortfolioDesign
         foreach ($t['ink'] as $i => $name) {
             $old = self::varHex($root, $name) ?? $ink0;
             $mix = max(0, min(0.62, ($li - self::hsl($old)[2]) / (($li - $lp) ?: 1)));
+            while ($i > 0 && $mix > 0 && CvColor::contrast(self::blend($ink, $paper, $mix), $paper) < 4.5) {
+                $mix = max(0, $mix - 0.05);          // textes secondaires : plus discrets, mais toujours lisibles
+            }
             $css .= $name . ':' . ($i === 0 ? $ink : self::blend($ink, $paper, $mix)) . ';';
         }
 

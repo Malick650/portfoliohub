@@ -37,6 +37,7 @@ $blk=[];
 @import url('/css/polices.css?v=1');
 :root{--navy:var(--cv-accent,#2d3e54);--navy2:var(--cv-accent-d20,#1c2a3a);--acc:var(--cv-accent,#2d3e54);--light:var(--cv-accent-l94,#f4f6f8);--ink:var(--cv-ink,#1c2a3a);--mu:var(--cv-ink-l35,#5a6a7a);--bd:#dde2e8;--wh:var(--cv-paper,#ffffff);--dot:var(--cv-accent,#2d3e54)}
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accent-l88,#e8ecf0);color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}
 .cv{max-width:920px;margin:0 auto;background:var(--wh);box-shadow:0 8px 60px rgba(0,0,0,.14);min-height:100vh}
 /* HEADER */
@@ -225,7 +226,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
         <div class="tl-it">
           <div class="tl-dw"><div class="tl-dot"></div><?php if($i<count($exp)-1):?><div class="tl-line"></div><?php endif;?></div>
           <div class="tl-body">
-            <div class="tl-hdr"><span class="tl-ttl"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$eLoc))?></span><?php endif;?></span><span class="tl-date"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' — PRÉSENT';elseif(!empty($e['date_fin'])):echo ' — '.htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
+            <div class="tl-hdr"><span class="tl-ttl"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?><span class="tl-loc"> · <?=htmlspecialchars(implode(', ',$eLoc))?></span><?php endif;?></span><span class="tl-date"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo ' — PRÉSENT';elseif(!empty($e['date_fin'])):echo (empty($e['date_debut'])?'':' — ').htmlspecialchars(cvDate($e['date_fin']));endif;?></span></div>
             <div class="tl-sub"><?=htmlspecialchars($e['poste']??'')?></div>
             <?php if(!empty($e['description'])):?><div class="tl-desc"><?=cvRich($e['description'])?></div><?php endif;?>
           </div>
@@ -247,7 +248,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
           <div class="edu-body">
             <div class="edu-hdr">
               <div class="edu-deg"><?=htmlspecialchars($f['diplome']??'')?><?=!empty($f['filiere'])?(' ('.htmlspecialchars($f['filiere']).')'):''?></div>
-              <?php if(!empty($f['annee_debut'])||!empty($fFin)):?><div class="edu-yr"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?'–'.htmlspecialchars($fFin):''?></div><?php endif;?>
+              <?php if(!empty($f['annee_debut'])||!empty($fFin)):?><div class="edu-yr"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?(empty($f['annee_debut'])?'':'–').htmlspecialchars(cvDate($fFin)):''?></div><?php endif;?>
             </div>
             <div class="edu-spec"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?>, <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?></div>
             <?php if(!empty($f['description'])):?><div class="tl-desc"><?=cvRich($f['description'])?></div><?php endif;?>

@@ -9,7 +9,7 @@ $user_id       = (int)$_SESSION['user_id'];
 $user_name     = $_SESSION['user_name']  ?? 'Utilisateur';
 $user_email    = $_SESSION['user_email'] ?? '';
 $user_prenom   = explode(' ', $user_name)[0];
-$user_initials = strtoupper(substr($user_prenom,0,1).(strpos($user_name,' ')!==false?substr(strrchr($user_name,' '),1,1):''));
+$user_initials = mb_strtoupper(mb_substr($user_prenom,0,1).(strpos($user_name,' ')!==false?mb_substr(strrchr($user_name,' '),1,1):''));
 $user_avatar_url = null;
 $user_plan_name  = 'Gratuit';
 $user_plan_id    = null;
@@ -184,7 +184,7 @@ try {
         $user_avatar_url = $dbU['avatar_url'] ?? null;
         $user_plan_id    = $dbU['plan']       ?? null;
         $user_prenom     = explode(' ', $user_name)[0];
-        $user_initials   = strtoupper(substr($user_prenom,0,1).(strpos($user_name,' ')!==false?substr(strrchr($user_name,' '),1,1):''));
+        $user_initials   = mb_strtoupper(mb_substr($user_prenom,0,1).(strpos($user_name,' ')!==false?mb_substr(strrchr($user_name,' '),1,1):''));
     }
 
     $allPlans = $pdo->query("SELECT id,nom,prix FROM abonnements ORDER BY prix ASC")->fetchAll();

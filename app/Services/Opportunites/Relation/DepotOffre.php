@@ -27,6 +27,10 @@ final class DepotOffre
 
     public const SEUIL_RECRUTEUR = 50;
 
+    public const CONTRATS = ['CDI', 'CDD', 'Stage', 'Alternance', 'Freelance', 'Consultance', 'Concours', 'Autre'];
+
+    public const NIVEAUX = ['Aucun diplôme exigé', 'BEPC / CAP', 'BAC', 'BAC+2 (BTS, DUT)', 'BAC+3 (Licence)', 'BAC+5 (Master, Ingénieur)', 'Doctorat'];
+
     public static function pret(): bool
     {
         return Schema::hasTable('depots_offres') && Schema::hasTable('mises_en_relation');
@@ -37,6 +41,13 @@ final class DepotOffre
      */
     public static function deposer(array $d, string $ip): array
     {
+        // champs laissés vides : lus dans l'annonce (même lecture qu'à l'écran, utile sans JavaScript), D-089
+        $lu = AnalyseAnnonce::lire((string) ($d['description'] ?? ''), array_filter($d, 'is_scalar'))['champs'];
+        foreach (['poste', 'employeur', 'pays', 'ville', 'type_contrat', 'niveau_etudes', 'experience_min', 'competences', 'contact_email', 'contact_tel', 'date_limite'] as $k) {
+            if (trim((string) (is_scalar($d[$k] ?? '') ? $d[$k] ?? '' : '')) === '' && ! ($k === 'date_limite' && $lu[$k] < date('Y-m-d'))) {
+                $d[$k] = $lu[$k];
+            }
+        }
         $e = [];
         $poste = Texte::valeurSure($d['poste'] ?? null, 3, 120);
         $employeur = Texte::valeurSure($d['employeur'] ?? null, 2, 120);
@@ -46,38 +57,44 @@ final class DepotOffre
         $description = trim(strip_tags(str_replace("\r", '', (string) ($d['description'] ?? ''))));
         $email = trim((string) ($d['contact_email'] ?? ''));
         $tel = preg_replace('/[^0-9+ ]/', '', (string) ($d['contact_tel'] ?? '')) ?? '';
+        $lien = trim((string) ($d['lien'] ?? ''));
+        $salaire = (string) (Texte::valeurSure($d['salaire'] ?? null, 2, 80) ?? '');
         $limite = trim((string) ($d['date_limite'] ?? ''));
         if ($poste === null) {
-            $e['poste'] = 'Indique l\'intitulé du poste (3 à 120 caractères, sans lien).';
+            $e['poste'] = 'Indiquez l\'intitulé du poste (3 à 120 caractères, sans lien).';
         }
         if ($employeur === null) {
-            $e['employeur'] = 'Indique le nom de l\'entreprise ou de l\'organisation.';
+            $e['employeur'] = 'Indiquez le nom de l\'entreprise ou de l\'organisation.';
         }
         if ($pays === null) {
-            $e['pays'] = 'Choisis le pays du poste.';
+            $e['pays'] = 'Choisissez le pays du poste.';
         }
         if ($ville === '' && trim((string) ($d['ville'] ?? '')) !== '') {
             $e['ville'] = 'Ville non valide.';
         }
         if (mb_strlen($description) < 80 || mb_strlen($description) > 8000) {
-            $e['description'] = 'Décris le poste en 80 caractères au moins (missions, profil, conditions).';
+            $e['description'] = 'Décrivez le poste en 80 caractères au moins (missions, profil, conditions).';
         }
         if ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $e['contact_email'] = 'Adresse e-mail non valide.';
         }
-        if ($email === '' && strlen(preg_replace('/\D/', '', $tel) ?? '') < 8) {
-            $e['contact_email'] = 'Indique une adresse e-mail ou un téléphone pour recevoir les candidatures.';
+        if ($lien !== '' && (! filter_var($lien, FILTER_VALIDATE_URL) || ! preg_match('#^https?://#i', $lien) || strlen($lien) > 600)) {
+            $e['lien'] = 'Le lien doit commencer par https://.';
+        }
+        if ($email === '' && $lien === '' && strlen(preg_replace('/\D/', '', $tel) ?? '') < 8) {
+            $e['contact_email'] = 'Indiquez une adresse e-mail, un téléphone ou un lien pour recevoir les candidatures.';
         }
         if ($limite !== '' && (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $limite) || strtotime($limite) < strtotime(date('Y-m-d')))) {
             $e['date_limite'] = 'La date limite doit être aujourd\'hui ou plus tard.';
         }
         if (empty($d['consentement'])) {
-            $e['consentement'] = 'Coche la case pour accepter la publication de l\'offre.';
+            $e['consentement'] = 'Cochez la case pour accepter la publication de l\'offre.';
         }
         if ($e !== []) {
-            return ['ok' => false, 'message' => 'Vérifie les champs signalés.', 'erreurs' => $e];
+            return ['ok' => false, 'message' => 'Vérifiez les champs signalés.', 'erreurs' => $e];
         }
         $texte = $description . "\n\nCandidatures : " . trim($email . ($email !== '' && $tel !== '' ? ' · ' : '') . $tel)
+            . ($lien !== '' ? "\nPostuler : " . $lien : '') . ($salaire !== '' && ! str_contains($description, $salaire) ? "\nSalaire : " . $salaire : '')
             . ($limite !== '' ? "\nDate limite : " . date('d/m/Y', strtotime($limite)) : '');
         $brut = new ResultatBrut('depot', 'depot', (string) $poste, $texte, '', ['employeur' => $employeur, 'lieu' => $ville !== '' ? $ville : null,
             'date_limite' => $limite !== '' ? $limite : null, 'structuree' => true, 'poste' => (string) $poste]);
@@ -87,7 +104,7 @@ final class DepotOffre
             return ['ok' => false, 'message' => 'Cette offre ne peut pas être publiée : elle contient des éléments interdits sur la plateforme (frais demandés aux candidats, promesses de gains…).'];
         }
         if (! $r['valide']) {
-            return ['ok' => false, 'message' => 'Cette offre n\'a pas pu être enregistrée. Vérifie l\'intitulé et la description du poste.'];
+            return ['ok' => false, 'message' => 'Cette offre n\'a pas pu être enregistrée. Vérifiez l\'intitulé et la description du poste.'];
         }
         $offreId = (int) $r['offre_id'];
         $statut = (string) DB::table('job_offers')->where('id', $offreId)->value('statut');
@@ -95,6 +112,24 @@ final class DepotOffre
             $maj = ['contact_email' => $email !== '' ? mb_substr($email, 0, 190) : null, 'contact_tel' => $tel !== '' ? mb_substr($tel, 0, 40) : null];
             if ($ville !== '') {
                 $maj['ville'] = mb_substr($ville, 0, 120);
+            }
+            if (in_array($d['type_contrat'] ?? '', self::CONTRATS, true)) {
+                $maj['type_contrat'] = $d['type_contrat'];
+            }
+            if (is_numeric($d['niveau_etudes'] ?? '') && isset(self::NIVEAUX[(int) $d['niveau_etudes']])) {
+                $maj['niveau_etudes'] = (int) $d['niveau_etudes'];
+            }
+            if (is_numeric($d['experience_min'] ?? '') && (int) $d['experience_min'] >= 0 && (int) $d['experience_min'] <= 40) {
+                $maj['experience_min'] = (int) $d['experience_min'];
+            }
+            $comp = array_slice(array_values(array_filter(array_map(fn ($x) => Texte::valeurSure($x, 2, 40), preg_split('/[,;]+/', (string) (is_scalar($d['competences'] ?? '') ? $d['competences'] ?? '' : '')) ?: []))), 0, 15);
+            if ($comp !== []) {
+                $maj['competences'] = json_encode($comp, JSON_UNESCAPED_UNICODE);
+            }
+            $maj['teletravail'] = empty($d['teletravail']) ? 0 : 1;
+            $maj['date_publication'] = date('Y-m-d');
+            if ($lien !== '') {
+                $maj['lien_source'] = $lien;
             }
             DB::table('job_offers')->where('id', $offreId)->update($maj);
         }
@@ -108,8 +143,8 @@ final class DepotOffre
         }
 
         return ['ok' => true, 'jeton' => $jeton, 'statut' => $statut, 'offre_id' => $offreId,
-            'message' => $statut === 'actif' ? 'Ton offre est publiée. Garde le lien privé ci-dessous : il montre les profils qui correspondent.'
-                : 'Ton offre est enregistrée : elle sera relue par l\'équipe avant publication. Garde le lien privé ci-dessous.'];
+            'message' => $statut === 'actif' ? 'Votre offre est publiée. Gardez le lien privé ci-dessous : il montre les profils qui correspondent.'
+                : 'Votre offre est enregistrée : elle sera relue par l\'équipe avant publication. Gardez le lien privé ci-dessous.'];
     }
 
     /** Dépôt valide pour ce jeton (non expiré), ou null. */

@@ -368,13 +368,13 @@ $__langCode = strtoupper((string) $L['langue']);
                 <p class="le-empty">Vous n'avez pas encore de CV. Créez-en un : ses informations pourront ensuite être reprises dans vos lettres.</p>
             <?php endif; ?>
             </div>
-            <!-- Onglet « Importer un CV » : PDF, Word ou texte ; le fichier est lu puis oublié, seul son texte est gardé pour l'IA -->
+            <!-- Onglet « Importer un CV » : PDF, Word, texte ou photo ; le fichier est lu puis oublié, seul son texte est gardé pour l'IA -->
             <div data-cvpane="import"<?= $cvChoices ? ' hidden' : '' ?>>
-                <input type="file" id="leCvFile" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
-                <div class="le-cvdrop" id="leCvDrop" tabindex="0" role="button" aria-label="Importer un CV (PDF, Word ou texte)">
+                <input type="file" id="leCvFile" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" hidden>
+                <div class="le-cvdrop" id="leCvDrop" tabindex="0" role="button" aria-label="Importer un CV (PDF, Word, texte ou photo)">
                     <?= $__svg('cv', 32) ?>
                     <p>Faites glisser votre CV ici ou cliquez pour le choisir.</p>
-                    <small>PDF, Word (.docx) ou texte (.txt) — 5 Mo au plus</small>
+                    <small>PDF, Word (.docx), texte ou photo : 10 Mo au plus</small>
                 </div>
                 <p class="le-cvimp" id="leCvImp" hidden><?= $__svg('cv', 18) ?><span id="leCvImpName"></span><button type="button" class="le-link" id="leCvImpDel">Retirer</button></p>
                 <p class="le-hint">Le fichier n'est pas conservé : seul son texte est gardé pour que l'IA écrive une lettre qui vous ressemble.</p>
@@ -421,7 +421,7 @@ $__langCode = strtoupper((string) $L['langue']);
                 <input type="file" id="leOfferCam" accept="image/*" capture="environment" hidden>
                 <button type="button" class="le-offpick" id="leOfferFileBtn"><?= $__svg('download', 18) ?><span>Importer un fichier ou une photo</span></button>
                 <button type="button" class="le-offpick le-offpick--cam" id="leOfferCamBtn"><?= $__svg('cam', 18) ?><span>Prendre une photo</span></button>
-                <p class="le-hint" id="leOfferImpMsg" role="status">PDF, Word, texte ou photo (5 Mo au plus). Vérifiez le texte lu avant de continuer.</p>
+                <p class="le-hint" id="leOfferImpMsg" role="status">PDF, Word, texte ou photo (10 Mo au plus). Vérifiez le texte lu avant de continuer.</p>
                 <input class="le-in" type="text" id="leOfferTitle" maxlength="120" placeholder="Intitulé du poste (facultatif)" aria-label="Intitulé du poste" data-champ-fixe>
                 <textarea class="le-in le-ta" id="leOfferText" rows="7" maxlength="<?= (int) $maxAnnonce ?>" placeholder="Collez ici le texte de l’offre : poste, missions, profil recherché…" aria-label="Texte de l’offre" data-champ-fixe></textarea>
                 <button type="button" class="le-btn le-btn--blue" id="leOfferUse" disabled>Utiliser cette offre</button>

@@ -29,8 +29,8 @@ class AiModels
             ['mistralai/mistral-small-3.2-24b-instruct', 'google/gemini-2.5-flash-lite', 'deepseek/deepseek-v3.2', 'openai/gpt-4o-mini']],
         'portfolio_import' => ['Analyse et import du portfolio', 'Lit les documents et remplit le formulaire du portfolio (réponse JSON)', true, [6000, 2500],
             ['mistralai/mistral-small-3.2-24b-instruct', 'google/gemini-2.5-flash-lite', 'openai/gpt-4.1-nano', 'openai/gpt-4o-mini']],
-        'cv_adapt' => ['Adaptation du CV à une offre', 'Réécrit le profil et les expériences selon l\'offre, sans rien inventer (réponse JSON)', true, [4000, 2500],
-            ['google/gemini-2.5-flash', 'openai/gpt-4.1-mini', 'deepseek/deepseek-v3.2']],
+        'cv_adapt' => ['Adaptation du CV à une offre', 'Réécrit le profil et les expériences selon l\'offre, sans rien inventer (réponse JSON)', false, [4000, 2500],   // texte seul : l'annonce en photo est lue avant, par « ocr » (D-091)
+            ['google/gemini-2.5-flash-lite', 'deepseek/deepseek-v3.2', 'openai/gpt-4o-mini']],
         'letter' => ['Lettre de motivation', 'Rédige ou personnalise la lettre à partir du CV et de l\'offre', false, [2000, 1200],
             ['google/gemini-2.5-flash-lite', 'deepseek/deepseek-v3.2', 'mistralai/mistral-small-3.2-24b-instruct', 'openai/gpt-4o-mini']],
         'jobs' => ['Offres d\'emploi', 'Synonymes et métiers proches pour élargir la recherche (réponse très courte)', false, [200, 150],
@@ -79,10 +79,26 @@ class AiModels
         foreach (self::ranked($service) as $row) {
             $list[] = $row['id'];
         }
-        $list = array_slice(array_values(array_unique($list)), 0, 3);   // 3 modèles payants au plus, puis le gratuit en dernier recours
+        // un modèle qui vient d'échouer passe derrière les autres : personne n'attend deux fois la même panne
+        $list = array_values(array_unique($list));
+        usort($list, fn ($a, $b) => (int) Cache::has(self::cleEchec($a)) <=> (int) Cache::has(self::cleEchec($b)));
+        $list = array_slice($list, 0, 3);   // 3 modèles payants au plus, puis le gratuit en dernier recours
         $list[] = $free;
 
         return array_values(array_unique($list));
+    }
+
+    /** Modèle payant injoignable, trop lent ou indisponible : mis derrière les autres pendant dix minutes (D-091). */
+    public static function signaler(string $modele): void
+    {
+        if ($modele !== self::freeModel()) {
+            Cache::put(self::cleEchec($modele), 1, 600);
+        }
+    }
+
+    private static function cleEchec(string $modele): string
+    {
+        return 'ia:echec:' . sha1($modele);
     }
 
     /** Modèle effectivement utilisé en premier pour ce service (affichage dans l'administration). */
@@ -112,6 +128,13 @@ class AiModels
             }
             $cost = $m ? ($m['in'] * $tin + $m['out'] * $tout) : null;
             $rows[] = ['id' => $id, 'cost' => $cost, 'in' => $m['in'] ?? null, 'out' => $m['out'] ?? null, 'i' => $i];
+        }
+        if ($rows === []) {   // tous les candidats ont disparu d'OpenRouter : ceux des autres services prennent la relève (D-091)
+            foreach (array_unique(array_merge(...array_values(array_map(fn ($s) => $s[4], self::SERVICES)))) as $i => $id) {
+                if (($m = $cat[$id] ?? null) && (! $vision || $m['image'])) {
+                    $rows[] = ['id' => $id, 'cost' => $m['in'] * $tin + $m['out'] * $tout, 'in' => $m['in'], 'out' => $m['out'], 'i' => $i];
+                }
+            }
         }
         usort($rows, fn ($a, $b) => [$a['cost'] ?? INF, $a['i']] <=> [$b['cost'] ?? INF, $b['i']]);
 

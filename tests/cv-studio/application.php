@@ -38,7 +38,7 @@ group('Application installable — manifeste, icônes, pages concernées', funct
     ok(str_contains($sw, "r.mode !== 'navigate'") && ! preg_match('/cache\.put|\.put\(/', $sw), 'programme d\'arrière-plan : aucune page mise en cache, seulement la page hors ligne');
 
     // Pages concernées.
-    foreach (['', 'login', 'register', 'tarifs', 'utilisateur/dashboard', 'utilisateur/cv', 'utilisateur/offres-emploi', 'utilisateur/cv/12/edit', 'publier-une-offre'] as $p) {
+    foreach (['', 'login', 'register', 'tarifs', 'utilisateur/dashboard', 'utilisateur/cv', 'utilisateur/offres-emploi', 'utilisateur/cv/12/edit'] as $p) {
         ok(InjectLiveScript::installable($p) && InjectLiveScript::avecInstallation($p), "application proposée : /$p");
     }
     foreach (['portfolio/mon-site', 'cv/abc123', 'accueil/demo/cv', 'utilisateur/cv/12/preview', 'utilisateur/cv/12/print', 'utilisateur/lettres/3/preview', 'utilisateur/cv/preview-template', 'utilisateur/portfolios/4/preview', 'recruteur/' . str_repeat('a', 32)] as $p) {
@@ -62,6 +62,19 @@ group('Application installable — manifeste, icônes, pages concernées', funct
     ok(! str_contains($h, 'manifest') && ! str_contains($h, 'ph-installer'), 'aperçu : rien d\'ajouté');
     $h = $html('/utilisateur/cv/12/edit');
     ok(str_contains($h, 'ph-installer.js'), 'éditeur : bouton d\'installation proposé aussi');
+
+    // Annonce de l'administration (D-094) : pages du site seulement, texte jamais exécuté.
+    \Illuminate\Support\Facades\Cache::put('ph.settings', ['annonce_site' => 'Maintenance à 22 h </script><b>'], 60);
+    $h = $html('/login');
+    ok(str_contains($h, 'ph-avis.js') && str_contains($h, 'Maintenance') && ! str_contains($h, '22 h </script>'), 'annonce présente et neutralisée');
+    ok(! str_contains($html('/portfolio/mon-site'), 'ph-avis.js') && ! str_contains($html('/admin/dashboard'), 'ph-avis.js'), 'annonce : ni sur un portfolio public, ni dans l\'administration');
+    \Illuminate\Support\Facades\Cache::put('ph.settings', [], 60);
+    ok(! str_contains($html('/login'), 'ph-avis.js'), 'sans annonce : rien d\'ajouté pour un visiteur');
+    \Illuminate\Support\Facades\Cache::forget('ph.settings');
+    // Initiale accentuée : une réponse JSON avec un octet coupé serait vide.
+    foreach (glob($root . '/app/Legacy/*.php') as $f) {
+        if (preg_match('/(?<!_)strtoupper\(\s*substr\(/', (string) file_get_contents($f))) { ok(false, 'initiale coupée au milieu d\'une lettre accentuée : ' . basename($f)); }
+    }
 
     require_once $root . '/app/Legacy/pub__liens_site.php';
     $liens = array_merge(...array_values(ph_liens_site(false)));

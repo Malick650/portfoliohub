@@ -716,8 +716,22 @@ function pfApplyCustomization(string $html, array $custom): string
             error_log('[PortfolioDesign] ' . $e->getMessage()); // le site s'affiche alors sans réglage
         }
     }
+    $html = pfMotsLongs($html);
     $out = pfApplyCustomizationMarquee($html, $custom);
     return empty($custom['riches']) ? $out : pfRichesDemarquer($out);
+}
+
+/**
+ * Un mot plus long que l'écran (24 lettres et plus) élargissait toute la page sur téléphone. Le style n'est ajouté que si un tel mot existe :
+ * les autres portfolios restent exactement comme leur modèle les dessine.
+ */
+function pfMotsLongs(string $html): string
+{
+    if (!preg_match('/>[^<>]*\p{L}{24}/u', (string)preg_replace('~<(script|style)\b.*?</\1>~is', '', $html))) return $html;
+    $style = '<style>:where(h1,h2,h3,h4,h5,p,li,blockquote,dd,dt,summary,button,a,span,strong,b){overflow-wrap:anywhere;min-width:0}'
+        . 'body{overflow-wrap:anywhere}h1,h2,h3,h4{max-width:100%}.pj-c h3{font-size:clamp(20px,2.6vw,34px)!important}.pj-c>*,.pj>*{min-width:0;max-width:100%}@media(max-width:899px){.pj,.pj-s:not(.fixe) .pj-c{grid-template-columns:minmax(0,1fr)!important}}</style>';
+    $p = stripos($html, '</head>');
+    return $p === false ? $style . $html : substr($html, 0, $p) . $style . substr($html, $p);
 }
 
 function pfApplyCustomizationMarquee(string $html, array $custom): string

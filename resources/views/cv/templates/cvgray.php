@@ -35,8 +35,9 @@ $blk=[];
 <title><?=$nom?> <?=$prenom?></title>
 <style>
 @import url('/css/polices.css?v=1');
-:root{--rose:var(--cv-accent-l75,#f2dbde);--rose2:var(--cv-accent-l50,#e4b8be);--rose-ink:var(--cv-accent-d20,#a15a64);--ac:var(--cv-accent,#c9707d);--gold:#a8763e;--ink:var(--cv-ink,#1f2328);--mu:var(--cv-ink-l35,#5b6068);--bd:#e7e7ea;--wh:var(--cv-paper,#fff)}
+:root{--rose:var(--cv-accent-l75,#f2dbde);--rose2:var(--cv-accent-l50,#e4b8be);--rose-ink:var(--cv-accent-d45,#a15a64);--ac:var(--cv-accent,#c9707d);--gold:#a8763e;--ink:var(--cv-ink,#1f2328);--mu:var(--cv-ink-l35,#5b6068);--bd:#e7e7ea;--wh:var(--cv-paper,#fff)}
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d04,#f1f1f3);color:var(--ink);font-size:calc(14.5px*var(--cv-fs,1));line-height:calc(1.6*var(--cv-lh,1))}
 .cv{max-width:960px;margin:0 auto;background:var(--wh);box-shadow:0 0 50px rgba(0,0,0,.08);overflow:hidden}
 .body{display:grid;grid-template-columns:300px 1fr;min-height:1180px}
@@ -142,7 +143,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
 <?php ob_start();?>
     <?php if(!empty($int_)):?>
     <div class="s-h"><?=$stt('interets','Centres d\'intérêt')?></div>
-    <div class="ints"><?=implode(' · ',array_map(fn($i)=>htmlspecialchars(is_array($i)?($i['interet']??''):$i),$int_))?></div>
+    <div class="ints"><?=implode(' · ',array_map(fn($i)=>'<span>'.htmlspecialchars(is_array($i)?($i['interet']??''):$i).'</span>',$int_))?></div>
     <?php endif;?>
 <?php $blk['interets']=cvSec('interets',ob_get_clean());?>
 <?php foreach(cvSectionsOfColumn($cfg,'side',["competences", "logiciels", "langues", "interets"]) as $__k){echo $blk[$__k]??cvExtra($__k);}?>
@@ -165,7 +166,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
       <div class="m-h"><?=$stt('experiences','Expériences professionnelles')?></div>
       <?php foreach($exp as $e):?>
       <div class="it">
-        <div class="dt"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo '<br>– '.cvT('Présent');elseif(!empty($e['date_fin'])):echo ' – '.htmlspecialchars(cvDate($e['date_fin']));endif;?></div>
+        <div class="dt"><?=htmlspecialchars(cvDate($e['date_debut']??''))?><?php if(!empty($e['en_cours'])):echo '<br>– '.cvT('Présent');elseif(!empty($e['date_fin'])):echo (empty($e['date_debut'])?'':' – ').htmlspecialchars(cvDate($e['date_fin']));endif;?></div>
         <div>
           <div class="it-t"><?=htmlspecialchars($e['poste']??'')?></div>
           <div class="it-s"><?=htmlspecialchars($e['entreprise']??'')?><?php $eLoc=array_filter([$e['ville']??'',$e['pays']??'']); if($eLoc):?> · <?=htmlspecialchars(implode(', ',$eLoc))?><?php endif;?></div>
@@ -182,7 +183,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
       <div class="m-h"><?=$stt('formations','Formation')?></div>
       <?php foreach($form as $f):?>
       <div class="it">
-        <div class="dt"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?' – '.htmlspecialchars(cvDate($f['annee_fin'])):''?></div>
+        <div class="dt"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($f['annee_fin'])?(empty($f['annee_debut'])?'':' – ').htmlspecialchars(cvDate($f['annee_fin'])):''?></div>
         <div>
           <div class="it-t"><?=htmlspecialchars($f['diplome']??'')?></div>
           <div class="it-s"><?=htmlspecialchars($f['etablissement']??'')?><?php $fLoc=array_filter([$f['ville']??'',$f['pays']??'']); if($fLoc):?> · <?=htmlspecialchars(implode(', ',$fLoc))?><?php endif;?></div>
@@ -199,7 +200,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
       <div class="m-h"><?=$stt('certifications','Certifications')?></div>
       <?php foreach($cert as $c):?>
       <div class="it">
-        <div class="dt"><?=!empty($c['date'])?htmlspecialchars(cvDate($c['date'])):'—'?></div>
+        <div class="dt"><?=!empty($c['date'])?htmlspecialchars(cvDate($c['date'])):''?></div>
         <div>
           <div class="it-t"><?=htmlspecialchars($c['nom']??'')?></div>
           <?php if(!empty($c['organisme'])):?><div class="it-s"><?=htmlspecialchars($c['organisme'])?></div><?php endif;?>

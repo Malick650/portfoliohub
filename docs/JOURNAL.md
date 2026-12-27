@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Annonces intelligentes, import de documents, aperçu cliquable, annonce de maintenance
+
+- **Demande** : formulaire des recruteurs et de l'administrateur « très intelligent » ; import de documents sans échec, avec le choix remplacer / ajouter / ne pas toucher ; IA la plus rapide et la moins chère ; essayer tous les modèles, tous les réglages et tous les clics dans l'aperçu sur ordinateur, tablette et téléphone, pour les trois formulaires ; administration utilisable au doigt.
+- **Changements** : fiches D-089 à D-094. Aussi : initiale d'un nom accentué (« Élise ») illisible dans 20 pages et capable de vider une réponse, corrigée ; « OUéDRAOGO » dans les portfolios Mack, Dorée, Nova et Side ; mots très longs qui débordaient ; couleurs illisibles corrigées dans les trois éditeurs ; bouton « Modifier » de l'aperçu du CV sur téléphone (26 px, parfois caché ou hors écran) remplacé par un grand bouton fixe ; pied de page de Mack et menu de Side qui débordaient ; page affichée même si l'annonce ne peut pas être lue ; dépôt d'offre envoyé deux fois : le même lien privé est redonné au lieu d'une page vide ; boutons de l'administration à 40 px au doigt ; fenêtre « On cherche pour vous » recentrée ; « — » seul du modèle Gray retiré.
+- **Fichiers** : `app/Services/Opportunites/Relation/AnalyseAnnonce.php`, `app/Services/Ai/LimiteIa.php`, `app/Support/Documents/`, `app/Support/Cv/CvTexteBrut.php`, `app/Http/Middleware/LimiteParAction.php`, `public/js/{ph-annonce,ph-lire-photo,ph-remplir,ph-avis,portfolio-apercu-clic}.js`, `public/js/ocr/` (nouveaux) ; migration `2026_12_27_000001_offres_administrateur_rangees.php` ; liste complète dans la demande de fusion.
+- **Décisions** : D-089 à D-094.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 2 733 réussis, 0 échec ; `node tools/dev/js-tests.mjs` : 21 fichiers réussis, 0 en échec. Au navigateur sur le site local : chaque texte cliqué dans l'aperçu (9 CV, 13 lettres, 9 portfolios, ordinateur, tablette, téléphone) ; chaque réglage de chaque modèle (environ 149 par CV, 49 par lettre, 38 par portfolio) ; page des recruteurs (arnaque, formulaire vide, code injecté refusés, envoi répété).
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, CV_STUDIO, LETTRES, ETAT_ACTUEL, ce journal.
+- **Reste à faire / points d'attention** : une migration au premier chargement. Non essayés en réel : photo prise avec un vrai téléphone, écriture manuscrite, IA payante, notifications, Moneroo, Google, Facebook. Le compte d'IA gratuit s'arrête à 50 demandes par jour.
+
+---
 ## 26/12/2026 — Vitesse, synchronisation, offres dans tous les pays, zip complet
 
 - **Demande** : site rapide partout, modifications visibles sans rechargement, visites guidées par page, moteur d'offres efficace dans tous les pays et sur tous les réseaux, offres choisies selon les CV et les recherches, notifications pour les abonnés, puis un premier zip complet à mettre en ligne.

@@ -69,7 +69,7 @@ $nbProjets= $portfolio['nb_projets'] ?? '';
 $nameParts = explode(' ', trim($fullName), 2);
 $heroFirst = $nameParts[0] ?? $fullName;
 $heroLast  = $nameParts[1] ?? '';
-$initials  = strtoupper(substr($portfolio['nom'] ?? 'P', 0, 1) . substr($portfolio['prenom'] ?? '', 0, 1));
+$initials  = mb_strtoupper(mb_substr((string) ($portfolio['nom'] ?? 'P'), 0, 1) . mb_substr((string) ($portfolio['prenom'] ?? ''), 0, 1));
 $photoPath = !empty($portfolio['photo_path']) ? (defined('BASE_PATH') ? rtrim(BASE_PATH,'/').'/'.$portfolio['photo_path'] : '/'.$portfolio['photo_path']) : '';
 
 $svgIcons = [
@@ -264,9 +264,9 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-hero-glow{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,0,34,.14) 0%,transparent 65%);top:-200px;right:-200px;pointer-events:none}
 .mk-hero-glow2{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,0,34,.08) 0%,transparent 65%);bottom:-100px;left:10%;pointer-events:none}
 .mk-hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 30%,transparent 100%)}
-.mk-hero-inner{position:relative;z-index:1;width:100%;margin:0 auto;padding:0 clamp(24px,4vw,72px);display:grid;grid-template-columns:1fr auto;gap:60px;align-items:center}
-.mk-hero-content{}
-.mk-hero-name{font-family:var(--fh);font-size:clamp(4.5rem,12vw,9rem);line-height:.88;color:var(--white);margin-bottom:12px}
+.mk-hero-inner{position:relative;z-index:1;width:100%;margin:0 auto;padding:0 clamp(24px,4vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:60px;align-items:center}
+.mk-hero-content{min-width:0}
+.mk-hero-name{font-family:var(--fh);font-size:clamp(4.5rem,12vw,9rem);line-height:.88;color:var(--white);margin-bottom:12px;max-width:100%;overflow-wrap:break-word}
 .mk-hero-name .line2{color:var(--white);-webkit-text-stroke:0px;display:block}
 .mk-hero-title-tag{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--white);border-left:3px solid var(--red);padding-left:14px;margin-bottom:28px}
 .mk-hero-bio{font-size:1.05rem;color:var(--white);line-height:1.75;max-width:520px;margin-bottom:36px}
@@ -278,7 +278,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-hero-img-frame img{width:100%;height:100%;object-fit:cover;object-position:top}
 .mk-hero-img-frame::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.6) 0%,transparent 60%)}
 .mk-hero-img-placeholder{width:100%;height:100%;background:var(--black3);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:5rem;color:rgba(255,0,34,.3)}
-.mk-hero-tag-badge{position:static;background:var(--red);border-radius:var(--r);padding:10px 16px;font-family:var(--fb);font-weight:700;font-size:.8rem;letter-spacing:.08em;box-shadow:var(--sh);max-width:clamp(240px,27vw,380px);white-space:normal;line-height:1.5;text-align:right;box-sizing:border-box}
+.mk-hero-tag-badge{position:static;background:var(--red);color:var(--white);border-radius:var(--r);padding:10px 16px;font-family:var(--fb);font-weight:700;font-size:.8rem;letter-spacing:.08em;box-shadow:var(--sh);max-width:clamp(240px,27vw,380px);white-space:normal;line-height:1.5;text-align:right;box-sizing:border-box}
 .mk-hero-stats{display:flex;gap:clamp(14px,4vw,28px);margin-top:40px;flex-wrap:nowrap}
 .mk-hero-stat{text-align:left;min-width:0}
 .mk-hero-stat-num{font-family:var(--fh);font-size:clamp(1.3rem,4.5vw,2.2rem);color:var(--white);line-height:1;white-space:nowrap}
@@ -289,7 +289,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-hero-social:hover{border-color:var(--red);color:var(--white)}
 .mk-hero-social svg{width:16px;height:16px}
 @media(max-width:860px){
-  .mk-hero-inner{grid-template-columns:1fr;gap:32px;text-align:center}
+  .mk-hero-inner{grid-template-columns:minmax(0,1fr);gap:32px;text-align:center}
   .mk-hero-content{display:contents}
   .mk-hero-img-wrap{order:1;display:flex;flex-direction:column;align-items:center;gap:16px;margin:0 auto}
   .mk-hero-tag-badge{position:static;transform:none;white-space:normal;max-width:88vw;text-align:center;line-height:1.4}
@@ -319,9 +319,9 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-about-photo img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s}
 .mk-about-photo:hover img{transform:scale(1.04)}
 .mk-about-photo-placeholder{width:100%;height:100%;background:var(--black3);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:6rem;color:rgba(255,0,34,.25)}
-.mk-about-accent{position:absolute;bottom:-20px;right:-20px;background:var(--red);border-radius:var(--r2);padding:20px 24px;min-width:140px;text-align:center;box-shadow:var(--sh)}
-.mk-about-accent-num{font-family:var(--fh);font-size:2.4rem;color:var(--white);line-height:1}
-.mk-about-accent-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--white);margin-top:4px}
+.mk-about-accent{position:absolute;bottom:-20px;right:-20px;background:var(--red);border-radius:var(--r2);padding:20px 24px;min-width:140px;text-align:center;box-shadow:var(--sh);color:var(--white)}
+.mk-about-accent-num{font-family:var(--fh);font-size:2.4rem;color:inherit;line-height:1}
+.mk-about-accent-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:inherit;margin-top:4px}
 .mk-about-body{}
 .mk-about-bio{font-size:1.02rem;color:var(--white);line-height:1.85;margin-bottom:32px}
 .mk-skills-wrap{margin-top:0}
@@ -710,7 +710,8 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-footer-cta-sub{font-size:.9rem;color:var(--white);margin-bottom:28px;position:relative}
 .mk-footer-main{padding:clamp(40px,6vw,60px) 0 0}
 .mk-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
-.mk-footer-brand .mk-logo{font-size:2rem;margin-bottom:14px;display:block}
+.mk-footer-grid>*{min-width:0;overflow-wrap:anywhere}
+.mk-footer-brand .mk-logo{font-size:2rem;margin-bottom:14px;display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .mk-footer-brand-bio{font-size:.88rem;color:var(--white);line-height:1.7;margin-bottom:20px}
 .mk-footer-brand-socials{display:flex;gap:8px}
 .mk-footer-brand-social{width:34px;height:34px;border-radius:var(--r);background:var(--black3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--white);transition:.2s}
@@ -761,7 +762,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 <!-- ══════════ NAVBAR ══════════ -->
 <nav class="mk-nav" id="mkNav">
   <div class="mk-nav-inner">
-    <a href="#hero" class="mk-logo"><?= strtoupper(trim($heroFirst . ' ' . $heroLast)) ?></a>
+    <a href="#hero" class="mk-logo"><?= mb_strtoupper(trim($heroFirst . ' ' . $heroLast)) ?></a>
     <div class="mk-nav-links">
       <?php if($bio): ?><a href="#about">À propos</a><?php endif; ?>
       <?php if(!empty($portfolio['competences'])): ?><a href="#competences">Compétences</a><?php endif; ?>
@@ -812,8 +813,8 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
   <div class="mk-hero-inner">
     <div class="mk-hero-content">
       <h1 class="mk-hero-name display mk-anim delay-1">
-        <?= strtoupper($heroFirst) ?>
-        <?php if($heroLast): ?><span class="line2"><?= strtoupper($heroLast) ?></span><?php endif; ?>
+        <?= mb_strtoupper($heroFirst) ?>
+        <?php if($heroLast): ?><span class="line2"><?= mb_strtoupper($heroLast) ?></span><?php endif; ?>
       </h1>
       <?php if($bio): ?>
       <p class="mk-hero-bio mk-anim delay-2"><?= nl2br($bio) ?></p>
@@ -857,7 +858,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
         <div class="mk-hero-img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="64" height="64"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
         <?php endif; ?>
       </div>
-      <?php if($titre): ?><div class="mk-hero-tag-badge"><?= strtoupper($titre) ?></div><?php endif; ?>
+      <?php if($titre): ?><div class="mk-hero-tag-badge"><?= mb_strtoupper($titre) ?></div><?php endif; ?>
     </div>
   </div>
 </section>
@@ -880,7 +881,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
         </div>
         <?php if($nbAns): ?>
         <div class="mk-about-accent">
-          <div class="mk-about-accent-num"><?= $nbAns ?><span style="color:var(--white);font-size:.6em">ans</span></div>
+          <div class="mk-about-accent-num"><?= $nbAns ?><span style="font-size:.6em">ans</span></div>
           <div class="mk-about-accent-lbl">d'expérience</div>
         </div>
         <?php endif; ?>
@@ -1258,7 +1259,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
         $nom   = htmlspecialchars($t['nom'] ?? '');
         $poste = htmlspecialchars($t['poste'] ?? '');
         $texte = htmlspecialchars($t['texte'] ?? '');
-        $init  = $nom ? strtoupper($nom[0]) : 'C';
+        $init  = $nom ? mb_strtoupper(mb_substr($nom, 0, 1)) : 'C';
         $pho   = '';
         $tPhotoRaw = $t['photo'] ?? ($t['photo_path'] ?? ''); if($tPhotoRaw!=='') $pho = strpos($tPhotoRaw,'uploads/')===0 ? '/'.ltrim($tPhotoRaw,'/') : $tPhotoRaw;
         $tvid = '';
@@ -1420,7 +1421,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
       <div class="mk-footer-grid">
         <!-- Brand -->
         <div class="mk-footer-brand">
-          <span class="mk-logo"><?= strtoupper(trim($heroFirst . ' ' . $heroLast)) ?></span>
+          <span class="mk-logo"><?= mb_strtoupper(trim($heroFirst . ' ' . $heroLast)) ?></span>
           <?php if($titre): ?><p style="font-size:.75rem;color:var(--white);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px"><?= $titre ?></p><?php endif; ?>
           <p class="mk-footer-brand-bio"><?= mb_substr(strip_tags($bio),0,120) ?><?= mb_strlen($bio)>120?'…':'' ?></p>
           <div class="mk-footer-brand-socials">

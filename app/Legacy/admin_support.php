@@ -170,7 +170,7 @@ try {
     ");
     $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach($conversations as &$c) {
-        $c['initials'] = strtoupper(substr($c['fullname']?:$c['email'],0,1));
+        $c['initials'] = mb_strtoupper(mb_substr($c['fullname']?:$c['email'],0,1));
         // Aperçu de la liste : le texte, sinon « 📎 nom du fichier » quand le dernier message n'est qu'une pièce jointe.
         $c['last_msg'] = \App\Support\Chat\SupportAttachments::preview($c['last_msg'] ?? '', $c['last_att'] ?? null);
         $diff = time() - strtotime($c['last_msg_at']);

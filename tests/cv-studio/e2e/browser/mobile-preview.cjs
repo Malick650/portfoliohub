@@ -97,7 +97,8 @@ async function open(b, w, h) {
   const pt = await frame.evaluate(() => { const e = document.querySelector('[data-cv-section="experiences"]'); const r = (e.firstElementChild || e).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.touchscreen.tap(fr.x + pt.x * fr.scale, fr.y + pt.y * fr.scale); await sleep(500);
   const sel = await frame.evaluate(() => { const h = document.getElementById('cv-studio-hover'); const g = h.querySelector('.cvh-grip').getBoundingClientRect(), m = h.querySelector('.cvh-more').getBoundingClientRect(); return { d: h.style.display, tag: h.firstChild.textContent, grip: g.width, more: m.width, k: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cvk')) }; });
-  ok(sel.d === 'block' && /Modifier/.test(sel.tag), 'un appui sélectionne la section : cadre + étiquette « ✎ Modifier »', sel);
+  const be = await box(p, '.cv-mp-edit');
+  ok(sel.d === 'block' && be && be.h >= 44, 'un appui sélectionne la section : cadre + grand bouton « ✎ Modifier »', sel);
   ok(sel.grip * fr.scale >= 28 && sel.more * fr.scale >= 28, 'poignée ⠿ et ⋮ ont une taille tactile à l\'écran (≥ 28 px)', { grip: sel.grip * fr.scale, more: sel.more * fr.scale });
   ok(await p.evaluate(() => document.body.classList.contains('cv-mob-prev')), 'l\'appui n\'a PAS refermé l\'aperçu (il ne saute pas au formulaire)');
   const mb = await frame.evaluate(() => { const r = document.querySelector('#cv-studio-hover .cvh-more').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
@@ -120,9 +121,8 @@ async function open(b, w, h) {
 
   console.log('« ✎ Modifier » → retour au formulaire');
   await p.touchscreen.tap(fr.x + pt.x * fr.scale, fr.y + pt.y * fr.scale); await sleep(400);
-  const tg = await frame.evaluate(() => { const r = document.querySelector('#cv-studio-hover > span').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  await p.touchscreen.tap(fr.x + tg.x * fr.scale, fr.y + tg.y * fr.scale); await sleep(900);
-  ok(await p.evaluate(() => !document.body.classList.contains('cv-mob-prev')), 'l\'étiquette « Modifier » referme l\'aperçu pour revenir au formulaire');
+  await p.tap('.cv-mp-edit'); await sleep(900);
+  ok(await p.evaluate(() => !document.body.classList.contains('cv-mob-prev')), 'le bouton « Modifier » referme l\'aperçu pour revenir au formulaire');
   ok(await p.evaluate(() => getComputedStyle(document.getElementById('cvMpFab')).display !== 'none'), 'le bouton flottant est de retour');
 
   console.log('Retour (flèche, geste du téléphone, Échap)');
