@@ -68,9 +68,9 @@ try {
 } catch (Exception $e) {}
 
 $user_prenom   = explode(' ', $user_name)[0];
-$user_initials = strtoupper(
-    substr($user_prenom, 0, 1) .
-    (strpos($user_name, ' ') !== false ? substr(strrchr($user_name, ' '), 1, 1) : '')
+$user_initials = mb_strtoupper(
+    mb_substr($user_prenom, 0, 1) .
+    (strpos($user_name, ' ') !== false ? mb_substr(strrchr($user_name, ' '), 1, 1) : '')
 );
 
 $member_since = !empty($user_data['created_at'])

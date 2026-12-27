@@ -232,6 +232,7 @@ PHCvStudio.define('toolbar', function (Studio) {
     var chip = U.el('span', { class: 'cv-colorchip' });
     var reset = U.el('button', { type: 'button', class: 'cv-pop-reset', text: 'Couleur d’origine du modèle' });
     var warn = U.el('div', { class: 'cv-pop-warn', role: 'alert', hidden: true });
+    var fix = U.el('button', { type: 'button', class: 'cv-pop-fix', text: 'Rendre lisible', hidden: true });
 
     function apply(v) { var c = normalizeHex(v); if (c) { D.set('colors.' + active.key, c); } }
     picker.addEventListener('input', function () { apply(picker.value); });
@@ -246,7 +247,20 @@ PHCvStudio.define('toolbar', function (Studio) {
     hex.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commitHex(); } });
     reset.addEventListener('click', function () { D.set('colors.' + active.key, null); });
 
-    var el = U.el('div', {}, [tabs, swatches, U.el('div', { class: 'cv-colorrow' }, [picker, chip, hex]), reset, warn]);
+    /** Garde la teinte choisie : fond ramené à une version claire, couleur principale foncée juste ce qu'il faut. */
+    fix.addEventListener('click', function () {
+      function mix(h, to, k) { return '#' + [1, 3, 5].map(function (i) { var c = parseInt(h.substr(i, 2), 16); return ('0' + Math.round(c + (to - c) * k).toString(16)).slice(-2); }).join(''); }
+      var paper = D.effectiveColor('paper'), acc = D.effectiveColor('accent'), k;
+      if (luminance(paper) < 0.35) { paper = mix(paper, 255, 0.94); D.set('colors.paper', paper); }
+      if (contrast(D.effectiveColor('ink'), paper) < 4.5) { D.set('colors.ink', '#111827'); }
+      if (D.value('colors.accent')) {
+        for (k = 0; k < 1 && Math.min(contrast(mix(acc, 0, k), '#ffffff'), contrast(mix(acc, 0, k), paper)) < 4.5; k += 0.04) { /* on fonce peu à peu */ }
+        if (k > 0) { D.set('colors.accent', mix(acc, 0, k)); }
+      }
+      update();
+    });
+
+    var el = U.el('div', {}, [tabs, swatches, U.el('div', { class: 'cv-colorrow' }, [picker, chip, hex]), reset, warn, fix]);
 
     function update() {
       TABS.forEach(function (t) { tabBtns[t.key].classList.toggle('is-on', t === active); tabBtns[t.key].setAttribute('aria-selected', t === active ? 'true' : 'false'); });
@@ -261,9 +275,11 @@ PHCvStudio.define('toolbar', function (Studio) {
       });
       reset.hidden = !D.value('colors.' + active.key);
       var ink = D.effectiveColor('ink'), paper = D.effectiveColor('paper');
-      var low = contrast(ink, paper) < 4.5;
-      warn.hidden = !low;
-      warn.textContent = low ? 'Contraste faible entre le texte et le fond : le CV sera difficile à lire.' : '';
+      var msg = '';
+      if (contrast(ink, paper) < 4.5 || luminance(paper) < 0.35) { msg = 'Contraste faible entre le texte et le fond : le CV sera difficile à lire.'; }
+      else if (D.value('colors.accent') && Math.min(contrast(D.effectiveColor('accent'), '#ffffff'), contrast(D.effectiveColor('accent'), paper)) < 3) { msg = 'Couleur principale trop claire : les titres du CV seront difficiles à lire.'; }
+      warn.hidden = !msg; fix.hidden = !msg;
+      warn.textContent = msg;
     }
     return { el: el, update: update };
   }

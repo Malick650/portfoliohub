@@ -96,7 +96,7 @@ RÈGLES D\'EXTRACTION AVANCÉES :
 - N\'extrais QUE les champs du schéma ci-dessous : ce portfolio ne comporte ni genre, ni date de naissance, ni situation matrimoniale — n\'en déduis pas et ne les invente pas
 
 Réponds UNIQUEMENT avec un objet JSON valide (zéro markdown, zéro backtick) :
-{"prenom":"","nom":"","titre":"","localisation":"","bio":"","email":"","telephone":"","whatsapp":"","facebook":"","instagram":"","linkedin":"","competences":[""],"langues":[""],"experiences":[{"lieu":"","date_debut":"","date_fin":"","duree":""}],"projets":[{"titre":"","description":"","lien":"","technologies":""}]}';
+{"prenom":"","nom":"","titre":"","localisation":"","bio":"","email":"","telephone":"","whatsapp":"","facebook":"","instagram":"","linkedin":"","competences":[""],"langues":[""],"experiences":[{"lieu":"","date_debut":"","date_fin":"","duree":""}],"formations":[{"filiere":"","ecole":"","annee":"","diplome":""}],"projets":[{"titre":"","description":"","lien":"","technologies":""}]}';
     }
 
     return 'Tu es un expert en extraction d\'informations pour la création de CV. Analyse MINUTIEUSEMENT tout document, image ou texte fourni.
@@ -105,7 +105,7 @@ RÈGLES D\'EXTRACTION CHIRURGICALE :
 
 ▸ IDENTITÉ
   - GENRE : détecte via civilité (M./Mme), pronoms (il/elle), accords (né=homme, née=femme, marié=homme, mariée=femme). Valeurs : "homme"|"femme"|""
-  - DATE DE NAISSANCE : cherche "né(e) le", "Date de naissance", "D.N". Convertis TOUJOURS en DD/MM/YYYY. Ex: "né le 5 août 1990"→"05/08/1990". Année seule→"01/01/YYYY"
+  - DATE DE NAISSANCE : cherche "né(e) le", "Date de naissance", "D.N". Convertis TOUJOURS en DD/MM/YYYY. Ex: "né le 5 août 1990"→"05/08/1990". Année seule→"" (ne JAMAIS inventer le jour ni le mois)
   - LIEU DE NAISSANCE : extrais SÉPARÉMENT. Ex: "né le 23/12/1990 à Bamako"→date="23/12/1990" ET lieu="Bamako". Ne JAMAIS mélanger.
   - SITUATION : cherche célibataire/marié(e)/divorcé(e)/veuf-veuve/pacsé(e) → celibataire|marie|divorce|veuf|concubinage|pacse|""
 
@@ -132,105 +132,12 @@ Réponds UNIQUEMENT avec un objet JSON valide (zéro markdown, zéro backtick) :
 Règle absolue : champ vide si info absente — ne jamais inventer.';
 }
 
-// ── Extraction DOCX ───────────────────────────────────────────
-
-function extractDocxText(string $path): string {
-    $text = '';
-    try {
-        $zip = new ZipArchive();
-        if ($zip->open($path) === true) {
-            $xml = $zip->getFromName('word/document.xml');
-            $zip->close();
-            if ($xml !== false) {
-                $xml  = preg_replace('/<w:br[^>]*\/>/i', "\n", $xml);
-                $xml  = preg_replace('/<\/w:p>/i', "\n", $xml);
-                $xml  = preg_replace('/<\/w:tc>/i', "\t", $xml);
-                $xml  = preg_replace('/<\/w:tr>/i', "\n", $xml);
-                $xml  = preg_replace('/<w:instrText[^>]*>.*?<\/w:instrText>/s', '', $xml);
-                $text = strip_tags($xml);
-                $text = html_entity_decode($text, ENT_QUOTES | ENT_XML1, 'UTF-8');
-                $text = preg_replace('/[ \t]{2,}/', ' ', $text);
-                $text = preg_replace('/\n{3,}/', "\n\n", $text);
-                $text = trim($text);
-            }
-        }
-    } catch (Exception $e) { $text = ''; }
-    return $text;
-}
-
-// ── Extraction PDF ────────────────────────────────────────────
-
-function extractPdfText(string $path): string {
-    if (function_exists('exec') && !in_array('exec', array_map('trim', explode(',', ini_get('disable_functions'))))) {
-        $ep  = escapeshellarg($path);
-        $out = [];
-        @exec("pdftotext -layout {$ep} - 2>/dev/null", $out, $rc);
-        if ($rc === 0 && !empty($out)) {
-            $t = trim(implode("\n", $out));
-            if (mb_strlen($t) >= 30) return mb_substr($t, 0, 30000);
-        }
-        $out2 = [];
-        @exec("pdftotext {$ep} - 2>/dev/null", $out2, $rc2);
-        if ($rc2 === 0 && !empty($out2)) {
-            $t2 = trim(implode("\n", $out2));
-            if (mb_strlen($t2) >= 30) return mb_substr($t2, 0, 30000);
-        }
-    }
-
-    $raw  = @file_get_contents($path);
-    if (!$raw) return '';
-    $text = '';
-
-    if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $raw, $sm)) {
-        foreach ($sm[1] as $stream) {
-            $dc = @gzuncompress($stream) ?: (@gzinflate($stream) ?: $stream);
-            if (preg_match_all('/BT(.+?)ET/s', $dc, $bm)) {
-                foreach ($bm[1] as $block) {
-                    if (preg_match_all('/\(([^)]*)\)\s*Tj/s', $block, $ss))
-                        foreach ($ss[1] as $s) $text .= pdf_decode($s) . ' ';
-                    if (preg_match_all('/\[([^\]]*)\]\s*TJ/s', $block, $as))
-                        foreach ($as[1] as $a) {
-                            preg_match_all('/\(([^)]*)\)/', $a, $ps);
-                            foreach ($ps[1] as $p) $text .= pdf_decode($p) . ' ';
-                        }
-                    if (preg_match('/T\*|Td/', $block)) $text .= "\n";
-                }
-            }
-        }
-    }
-
-    if (mb_strlen(trim($text)) < 30) {
-        $text = '';
-        if (preg_match_all('/BT(.+?)ET/s', $raw, $m)) {
-            foreach ($m[1] as $block) {
-                if (preg_match_all('/\(([^)]*)\)\s*Tj/s', $block, $ss))
-                    foreach ($ss[1] as $s) $text .= pdf_decode($s) . ' ';
-                if (preg_match_all('/\[([^\]]*)\]\s*TJ/s', $block, $as))
-                    foreach ($as[1] as $a) {
-                        preg_match_all('/\(([^)]*)\)/', $a, $ps);
-                        foreach ($ps[1] as $p) $text .= pdf_decode($p) . ' ';
-                    }
-            }
-        }
-    }
-
-    $text = preg_replace('/\s{3,}/', "\n", $text);
-    return (mb_strlen(trim($text)) >= 30) ? mb_substr(trim($text), 0, 30000) : '';
-}
-
-function pdf_decode(string $s): string {
-    $s = str_replace(['\\n','\\r','\\t','\\(','\\)','\\\\'], ["\n","\r","\t",'(',')',"\\"], $s);
-    return preg_replace_callback('/\\\\([0-3][0-7]{2}|[0-7]{1,2})/', fn($m) => chr(octdec($m[1])), $s);
-}
-
 // ── Construction du message ───────────────────────────────────
 
 $prompt         = buildPrompt($formType);
 $hasContent     = false;
 $messageContent = [];
 $hasImages      = false;
-$otherTextBlocks = [];
-$pdfRasterFallbackCandidates = [];
 
 // CAS 1 : Texte libre
 $textInput = trim($_POST['text_input'] ?? '');
@@ -282,10 +189,8 @@ if (!$hasContent) {
     $messageContent[] = ['type' => 'text', 'text' => $prompt];
     aiProgress('received', 30, count($uploadedFiles) > 1 ? count($uploadedFiles) . ' fichiers reçus' : 'Fichier reçu');
 
-    $mimeMap    = ['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp','gif'=>'image/gif'];
+    $mimeMap    = ['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'];
     $textBlocks = [];
-    $otherTextBlocks = [];              // blocs texte docx/txt — toujours fiables, réutilisés tels quels en cas de repli
-    $pdfRasterFallbackCandidates = [];   // noms des PDF dont le texte a été extrait mais qui pourraient tout de même donner un résultat vide
 
     $nbToRead = count($uploadedFiles);
     foreach ($uploadedFiles as $idx => $file) {
@@ -297,49 +202,30 @@ if (!$hasContent) {
         $ext      = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
         $fileOk   = false; // devient true seulement si on a effectivement récupéré quelque chose d'exploitable
 
+        // Lecture commune à tout le site (D-091) : texte lu sur le serveur ; photo ou PDF scanné → pages allégées pour l'IA.
         if (isset($mimeMap[$ext])) {
-            // Image → vision
-            $b64 = base64_encode(file_get_contents($tmpPath));
-            $messageContent[] = [
-                'type'      => 'image_url',
-                'image_url' => ['url' => 'data:' . $mimeMap[$ext] . ';base64,' . $b64],
-            ];
-            $hasImages = true;
-            $fileOk    = true;
-
-        } elseif ($ext === 'pdf') {
-            $pdfText = extractPdfText($tmpPath);
-            if (!empty($pdfText)) {
-                $textBlocks[] = "--- PDF : $origName ---\n" . $pdfText;
-                // Le texte a été "extrait" (≥30 caractères), mais rien ne garantit qu'il soit
-                // exploitable (mise en page multi-colonnes, police custom mal décodée…). On garde
-                // une trace de ce PDF pour le message d'erreur si le résultat final est vide.
-                $pdfRasterFallbackCandidates[] = $origName;
-                $fileOk = true;
-            }
-            // Si aucun texte n'a pu être extrait, $fileOk reste false : on ne tente plus
-            // de convertir le PDF en image. L'échec est signalé clairement plus bas et
-            // l'utilisateur peut réessayer (autre fichier, photo, ou coller le texte).
-
-        } elseif ($ext === 'docx') {
-            $docxText = extractDocxText($tmpPath);
-            if (!empty($docxText)) {
-                $block = "--- DOCX : $origName ---\n" . mb_substr($docxText, 0, 30000);
-                $textBlocks[] = $block;
-                $otherTextBlocks[] = $block;
-                $fileOk = true;
+            foreach (\App\Support\Documents\TexteDocument::images($tmpPath, $ext) as $adresse) {
+                $messageContent[] = ['type' => 'image_url', 'image_url' => ['url' => $adresse]];
+                $hasImages = $fileOk = true;
             }
 
-        } elseif (in_array($ext, ['txt','md'])) {
-            $content = @file_get_contents($tmpPath);
-            if ($content !== false && !empty(trim($content))) {
-                $block = "--- Fichier : $origName ---\n" . mb_substr($content, 0, 30000);
-                $textBlocks[] = $block;
-                $otherTextBlocks[] = $block;
+        } elseif (in_array($ext, ['pdf', 'docx', 'txt', 'md'], true)) {
+            $texte = (string) \App\Support\Documents\TexteDocument::lire($tmpPath, $ext);
+            if (mb_strlen(trim($texte)) >= 40) {
+                $textBlocks[] = "--- Document : $origName ---\n" . mb_substr($texte, 0, 30000);
                 $fileOk = true;
+            } elseif ($ext === 'pdf') {
+                foreach (\App\Support\Documents\TexteDocument::images($tmpPath, 'pdf') as $adresse) {
+                    $messageContent[] = ['type' => 'image_url', 'image_url' => ['url' => $adresse]];
+                    $hasImages = $fileOk = true;
+                }
             }
 
         } else {
+            if (count($uploadedFiles) === 1 && $ext === 'doc') {
+                echo json_encode(['success' => false, 'error' => 'Ancien format Word (.doc) : ouvrez-le et enregistrez-le en .docx ou en PDF, puis renvoyez-le.']);
+                ph_exit();
+            }
             if (count($uploadedFiles) === 1) {
                 echo json_encode(['success' => false, 'error' => "Format non supporté (.$ext). Utilisez : PDF, JPG, PNG, WEBP, DOCX, TXT"]);
                 ph_exit();
@@ -351,12 +237,12 @@ if (!$hasContent) {
         } elseif (count($uploadedFiles) === 1) {
             // Un seul fichier fourni, et rien n'a pu en être extrait : on le dit clairement
             // plutôt que de laisser l'IA répondre avec un formulaire vide déguisé en succès.
-            $reason = ($ext === 'pdf')
-                ? "ce PDF ne contient pas de texte extractible (probablement un document scanné/photographié)."
-                : "aucun contenu exploitable n'a pu être extrait de ce fichier (.$ext).";
+            $reason = isset($mimeMap[$ext]) ? "l'image est abîmée ou d'un format inattendu."
+                : ($ext !== 'pdf' ? 'le document est vide ou abîmé.'
+                : (\App\Support\Documents\LecteurPdf::protege($tmpPath) ? 'ce PDF est protégé. Enregistrez-le sans protection.' : 'aucun texte et aucune page scannée lisible dans ce PDF.'));
             echo json_encode([
                 'success' => false,
-                'error'   => "Impossible d'analyser « $origName » : $reason Réessayez avec un autre fichier, ou importez des photos/scans (JPG ou PNG) de chaque page, ou collez le texte directement dans l'onglet « Texte »."
+                'error'   => "Impossible de lire « $origName » : $reason Vous pouvez aussi envoyer une photo de chaque page ou coller le texte."
             ]);
             ph_exit();
         }
@@ -380,6 +266,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
         'messages'    => [['role' => 'user', 'content' => $messageContent]],
         'temperature' => 0.05,
         'max_tokens'  => $maxTokens,
+        'reasoning'   => ['enabled' => false],   // la réflexion ralentit et coûte sans mieux extraire
     ];
 
     $lastError     = 'Aucun modèle disponible.';
@@ -429,7 +316,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
         $curlError = curl_error($ch);
         curl_close($ch);
 
-        if ($curlError) { $lastError = 'Erreur réseau : ' . $curlError; continue; }
+        if ($curlError) { \App\Services\Ai\AiModels::signaler($model); $lastError = 'Erreur réseau : ' . $curlError; continue; }
 
         $decoded = json_decode($response, true);
 
@@ -440,12 +327,19 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
             // Modèle indisponible → essayer suivant
             if (stripos($apiMsg,'no endpoints')!==false || stripos($apiMsg,'not available')!==false ||
                 stripos($apiMsg,'unavailable')!==false || $httpCode===503) {
+                \App\Services\Ai\AiModels::signaler($model);
                 $lastError = "Modèle $model indisponible.";
                 continue;
             }
 
+            // limite du jour du compte gratuit : inutile d'insister ; limite passagère : modèle suivant, puis un nouvel essai (D-090)
+            if ($httpCode === 429 && !\App\Services\Ai\LimiteIa::noter($decoded) && $mi < $nbModels - 1) {
+                $lastError = 'Modèle très demandé.';
+                sleep(2);
+                continue;
+            }
             if ($httpCode === 429) {
-                return ['terminal' => true, 'httpCode' => 429, 'error' => 'L\'assistant IA est très demandé en ce moment. Réessayez dans une minute.', 'quota_exceeded' => true];
+                return ['terminal' => true, 'httpCode' => 429, 'error' => \App\Services\Ai\LimiteIa::epuisee() ? \App\Services\Ai\LimiteIa::MESSAGE : 'L\'assistant IA est très demandé en ce moment. Réessayez dans une minute.', 'quota_exceeded' => true];
             }
             if ($httpCode === 401 || $httpCode === 403) {
                 return ['terminal' => true, 'httpCode' => 403, 'error' => 'L\'assistant IA est momentanément indisponible. Vous pouvez remplir le formulaire à la main.'];
@@ -593,11 +487,38 @@ function parseAiJsonResponse(array $apiResponse): ?array {
 // au type de formulaire soumis, quel que soit le document fourni.
 $maxTokensForType = ($formType === 'cv') ? 8000 : 4096;
 
-$attempt = callOpenRouterModels($messageContent, $hasImages, $freeModels, $maxTokensForType);
+// Lecture directe (D-091) : quand le texte se range en entier dans les rubriques, l'IA n'apporterait rien : réponse immédiate et gratuite.
+$brut = $textInput !== '' ? $textInput : implode("\n", $textBlocks ?? []);
+if (!$hasImages && \App\Support\Cv\CvTexteBrut::complet($brut)) {
+    aiProgress('done', 100, 'Lecture terminée');
+    echo json_encode(['success' => true, 'data' => \App\Support\Cv\CvTexteBrut::lire($brut, $formType === 'portfolio' ? 'portfolio' : 'cv'), 'form_type' => $formType, 'model_used' => '']);
+    ph_exit();
+}
+
+// le modèle gratuit change à chaque appel : un second essai a de bonnes chances
+if (count($freeModels) === 1) { $freeModels[] = $freeModels[0]; }
+$attempt = \App\Services\Ai\LimiteIa::epuisee()
+    ? ['terminal' => true, 'httpCode' => 429, 'error' => \App\Services\Ai\LimiteIa::MESSAGE, 'quota_exceeded' => true]
+    : callOpenRouterModels($messageContent, $hasImages, $freeModels, $maxTokensForType);
 if ($attempt['terminal']) {
+    // Secours sans IA (D-090) : le texte du document est rangé par rubriques, l'import ne se termine plus par un simple refus
+    if (mb_strlen(trim($brut)) >= 60) {
+        $lu = \App\Support\Cv\CvTexteBrut::lire($brut, $formType === 'portfolio' ? 'portfolio' : 'cv');
+        if (\App\Support\Cv\CvTexteBrut::utile($lu)) {
+            aiProgress('done', 100, 'Lecture terminée');
+            echo json_encode(['success' => true, 'data' => $lu, 'form_type' => $formType, 'model_used' => '', 'sans_ia' => true]);
+            ph_exit();
+        }
+    }
     ph_status($attempt['httpCode']);
-    $out = ['success' => false, 'error' => $attempt['error']];
+    $out = ['success' => false, 'error' => $hasImages && !empty($attempt['quota_exceeded']) && \App\Services\Ai\LimiteIa::epuisee()
+        ? "La lecture d'une photo ou d'un scan a besoin de l'assistant IA, qui a atteint sa limite d'aujourd'hui. Envoyez votre CV en Word ou en PDF d'origine : il est lu tout de suite."
+        : $attempt['error']];
     if (!empty($attempt['quota_exceeded'])) { $out['quota_exceeded'] = true; }
+    // photo ou scan : le navigateur sait lire ces pages sans IA (public/js/ph-lire-photo.js, D-091)
+    if ($hasImages) {
+        $out['pages'] = array_slice(array_values(array_map(fn ($b) => $b['image_url']['url'], array_filter($messageContent, fn ($b) => $b['type'] === 'image_url'))), 0, 6);
+    }
     echo json_encode($out);
     ph_exit();
 }

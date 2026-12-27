@@ -74,9 +74,24 @@ class InjectLiveScript
                     . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PortfolioHub">';
             }
         }
+        // Annonce de l'administration, par exemple une maintenance prévue (D-094). Pages du site seulement, jamais les portfolios et CV publics.
+        if (self::installable($p) && ! str_starts_with($p, 'admin/') && is_file($f = public_path('js/ph-avis.js'))) {
+            $avis = (string) rescue(fn () => \App\Models\Setting::value('annonce_site', ''), '', false);     // base indisponible : la page s'affiche quand même
+            if ($avis !== '' || $request->user()) {
+                $snippet .= '<script>window.__PH_AVIS=' . json_encode($avis, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) . ';</script>';
+                $apres[] = '/js/ph-avis.js?v=' . filemtime($f);
+            }
+        }
         // Administration en direct entre appareils (D-082).
         if ($request->user() && str_starts_with($p, 'admin/') && is_file($f = public_path('js/ph-admin-live.js'))) {
             $apres[] = '/js/ph-admin-live.js?v=' . filemtime($f);
+        }
+        // Import de documents : lecture d'une photo dans le navigateur quand l'IA n'est pas disponible (D-091).
+        // Import dans un formulaire déjà rempli : garder, ajouter ou remplacer (D-092).
+        foreach (preg_match('#^utilisateur/(cv|portfolio|lettre)#', $p) ? ['ph-lire-photo', 'ph-remplir'] : [] as $n) {
+            if (is_file($f = public_path("js/$n.js"))) {
+                $apres[] = "/js/$n.js?v=" . filemtime($f);
+            }
         }
         // Visites guidées propres à chaque page (D-084).
         if (str_starts_with($p, 'utilisateur/') && self::installable($p) && is_file($f = public_path('js/ph-visite.js'))) {
@@ -161,7 +176,7 @@ HTML;
     {
         $p = ltrim($p, '/');
 
-        return ! preg_match('#^(portfolio|portfolio-preview|cv|template|modeles|accueil/demo|recruteur)(/|$)#', $p)
+        return ! preg_match('#^(portfolio|portfolio-preview|cv|template|modeles|accueil/demo|recruteur|publier-une-offre)(/|$)#', $p)
             && ! preg_match('#^utilisateur/(cv/(\d+/(preview|print)|preview-template)|lettres/(\d+/(preview|print)|modele/)|portfolios/\d+/preview)#', $p)
             && ! preg_match('#(^|/)(preview|print|apercu)(/|$)#', $p);
     }

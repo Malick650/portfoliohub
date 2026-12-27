@@ -72,7 +72,7 @@ TXT;
 
         $r = $this->ai->complete($system, $user, 4000, 0.3, 'cv_adapt');
         if (! $r['success']) {
-            return ['success' => false, 'status' => $r['status'], 'message' => $r['error']];
+            return $this->sansIa($offre, $source) ?? ['success' => false, 'status' => $r['status'], 'message' => $r['error']];
         }
         $j = AiTextService::extractJson($r['text']);
         if (! $j) {
@@ -123,5 +123,36 @@ TXT;
 
         return ['success' => true, 'map' => $map, 'competences' => $ordre($j['competences'] ?? [], $competences, 'competences'),
             'logiciels' => $ordre($j['logiciels'] ?? [], $logiciels, 'projets'), 'manquants' => $manquants];
+    }
+
+    /**
+     * L'IA ne répond pas (limite du jour, panne) : l'intitulé visé, l'ordre des compétences selon l'annonce et ce qui manque sont
+     * calculés sans elle ; aucun texte du CV n'est réécrit (D-090).
+     */
+    private function sansIa(array $offre, array $source): ?array
+    {
+        $norme = fn (string $s): string => ' ' . \App\Services\Opportunites\Noyau\Texte::normaliser($s) . ' ';
+        $annonce = $norme(($offre['titre'] ?? '') . ' ' . ($offre['annonce'] ?? ''));
+        $trier = function (array $lignes) use ($annonce, $norme): array {
+            $cites = $autres = [];
+            foreach ($lignes as $l) {
+                $n = $norme((string) $l['nom']);
+                trim($n) !== '' && str_contains($annonce, $n) ? $cites[] = $l['i'] : $autres[] = $l['i'];
+            }
+
+            return array_merge($cites, $autres);
+        };
+        $lu = \App\Services\Opportunites\Relation\AnalyseAnnonce::lire(($offre['titre'] ?? '') . "\n" . ($offre['annonce'] ?? ''))['champs'];
+        $cv = $norme((string) json_encode($source, JSON_UNESCAPED_UNICODE));
+        $manquants = [];
+        foreach (explode(',', (string) ($lu['competences'] ?? '') . ',' . (string) ($lu['langues'] ?? '')) as $c) {
+            if (trim($c) !== '' && ! str_contains($cv, $norme($c))) {
+                $manquants[] = LetterContent::line(trim($c), 120);
+            }
+        }
+        $titre = LetterContent::line((string) ($lu['poste'] ?? ''), 200);
+
+        return $titre === '' && $manquants === [] ? null : ['success' => true, 'sans_ia' => true, 'map' => $titre !== '' ? ['titre_poste' => $titre] : [],
+            'competences' => $trier($source['competences']), 'logiciels' => $trier($source['logiciels']), 'manquants' => array_slice(array_values(array_unique($manquants)), 0, 6)];
     }
 }

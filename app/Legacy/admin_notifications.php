@@ -65,7 +65,7 @@ try {
     $payments = array_slice($allPayments, 0, 50);
 
     foreach($payments as &$p) {
-        $p['initials'] = strtoupper(substr($p['fullname']??$p['email']??'?',0,1));
+        $p['initials'] = mb_strtoupper(mb_substr($p['fullname']??$p['email']??'?',0,1));
         $diff = time() - strtotime($p['created_at']);
         if ($diff < 3600) $p['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
         elseif ($diff < 86400) $p['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
@@ -94,7 +94,7 @@ try {
                 $m['message'] = \App\Support\Chat\SupportAttachments::preview('', $qAtt->fetchColumn() ?: null) ?: '📎 Fichier';
             } catch (Exception $eAtt) { $m['message'] = '📎 Fichier'; }
         }
-        $m['initials'] = strtoupper(substr($m['fullname']??$m['email']??'?',0,1));
+        $m['initials'] = mb_strtoupper(mb_substr($m['fullname']??$m['email']??'?',0,1));
         $diff = time() - strtotime($m['created_at']);
         if ($diff < 3600) $m['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
         elseif ($diff < 86400) $m['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';

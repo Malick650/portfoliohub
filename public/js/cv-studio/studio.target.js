@@ -54,6 +54,11 @@ PHCvStudio.define('target', function (Studio) {
 
   /** L'élément à activer pour un champ : l'éditeur riche s'il en existe un, sinon le champ lui-même. */
   function focusable(el) {
+    // niveau (langue, compétence) : la liste est cachée derrière le curseur « A1-A2 … Natif », c'est lui qu'il faut activer
+    if (el.tagName === 'SELECT' && el.getAttribute('aria-hidden') === 'true') {
+      var it = el.closest ? el.closest('.dyn-item') : null, vis = it && it.querySelector('.lvl-range:not([disabled]),.lvl-chip');
+      return vis || el;
+    }
     if (el.tagName !== 'TEXTAREA') { return el; }
     if (el._rte && el._rte.editor) { return el._rte.editor; }       // posé par studio.richtext.js
     var sibs = el.parentNode ? el.parentNode.children : [];          // repli : éditeur frère (tests, autre intégration)
@@ -72,11 +77,12 @@ PHCvStudio.define('target', function (Studio) {
   /** Choisit l'entrée qui ressemble le plus au texte de l'entrée cliquée. */
   function pickItem(items, d) {
     if (!items.length) { return null; }
-    var hay = norm(d.itemText || d.text), best = -1, bestScore = 0;
+    var hay = norm(d.itemText || d.text), seul = norm(d.text), best = -1, bestScore = 0;
     items.forEach(function (it, i) {
       var score = 0;
       fieldsOf(it).forEach(function (f) {
         var v = norm(valueOf(f));
+        if (seul && v === seul) { score += 1000; }                 // plusieurs entrées sur une même ligne (« Lecture · Natation ») : le texte touché décide
         if (v.length >= 3 && hay.indexOf(v) !== -1) { score += v.length; }
         else if (isDateKey(f.dataset && f.dataset.key)) { years(v).forEach(function (y) { if (hay.indexOf(y) !== -1) { score += 2; } }); }
       });
@@ -92,6 +98,7 @@ PHCvStudio.define('target', function (Studio) {
    * Sert quand la valeur affichée ne ressemble pas à la valeur saisie ou quand on clique l'intitulé lui-même (« Naissance : »).
    */
   var LABELS = [
+    { field: /lieu.?naissance|birth_?place/i, label: /^\W*(?:lieu|place of birth|birth ?place|geburtsort|lugar|luogo|local de nasc)/i, s: 210 },   // « Lieu de naissance » contient aussi « naissance »
     { field: /ddn|date_naissance|birth_?date/i, label: /naissan|n[ée]e?\(?e?\)? le|born|birth|geboren|nacimiento|nascimento|nascita|doğum|dogum|generasyon/i },
     { field: /lieu.?naissance|birth_?place/i, label: /lieu|place of birth|birthplace|geburtsort|lugar|local de nasc|luogo/i },
     { field: /nationalit|citizen/i, label: /nationalit|citizen|staatsangeh|nacionalidad|nacionalidade|nazionalit|uyruk/i },
@@ -150,7 +157,7 @@ PHCvStudio.define('target', function (Studio) {
         });
       }
       if (!s) {                                                   // pas de valeur reconnue : l'intitulé affiché désigne le champ
-        LABELS.forEach(function (h) { if (h.field.test(name) && h.label.test(d.text || '')) { s = Math.max(s, 200); } });
+        LABELS.forEach(function (h) { if (h.field.test(name) && h.label.test(d.text || '')) { s = Math.max(s, h.s || 200); } });
       }
       if (!s) {                                                   // dernier recours : l'intitulé du formulaire apparaît dans le texte cliqué
         var fl = formLabel(f);
@@ -181,6 +188,10 @@ PHCvStudio.define('target', function (Studio) {
       if (hits.length > 1) { return (d.frac || 0) > 0.5 ? hits[hits.length - 1] : hits[0]; }
       return hits[0];
     }
+
+    // Niveau d'une langue écrit selon le Cadre européen (« C1-C2 ») ou « Langue maternelle » : la valeur saisie, elle, est « avance » ou « natif »
+    var niveau = fields.filter(function (f) { return f.tagName === 'SELECT' && f.dataset && f.dataset.key === 'niveau'; })[0];
+    if (niveau && (/^(a1-a2|b1-b2|c1-c2)$/.test(t) || (niveau.value === 'natif' && /^(natif|langue maternelle|native|mother tongue|muttersprache|nativo|madrelingua)$/.test(t)))) { return niveau; }
 
     // 2) texte : égalité > inclusion dans un sens ou dans l'autre
     var best = null, bestScore = 0;

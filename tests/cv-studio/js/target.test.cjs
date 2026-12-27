@@ -27,6 +27,16 @@ t('bridge: texte de l\'entrée complet', m && /Chauffeur poids lourds/.test(m.it
 m = click('.it .d', 0);
 t('bridge: texte de la date', m && m.text === '2020 - ce jour');
 
+/* téléphone : un appui sélectionne (et prévient la page, qui montre le bouton), « cv-studio:edit » mène au texte touché */
+prev.window.eval("Element.prototype.getBoundingClientRect = function () { return { left: 10, top: 90, right: 210, bottom: 130, width: 200, height: 40 }; }");   // jsdom ne mesure rien
+prev.window.eval("window.dispatchEvent(new MessageEvent('message', { data: { type: 'cv-studio:touch', on: true }, source: window.parent }))");
+click('.it:last-of-type li', 1);
+t('téléphone : un appui ne quitte pas l\'aperçu', !sent.some((x) => x.type === 'cv-studio:click'));
+t('téléphone : la section choisie est annoncée avec son nom', sent.some((x) => x.type === 'cv-studio:hover' && x.section === 'experiences' && /Exp/.test(x.label)));
+sent.length = 0;
+prev.window.eval("window.dispatchEvent(new MessageEvent('message', { data: { type: 'cv-studio:edit' }, source: window.parent }))");
+t('téléphone : « Modifier » renvoie le texte touché, pas le début de la section', sent.some((x) => x.type === 'cv-studio:click' && x.text === 'Sécurité' && x.itemIndex === 1));
+
 /* ---------- 2. la résolution côté formulaire ---------- */
 const form = new JSDOM(`<body><div class="cv-form-col">
  <div id="experienceSect">
@@ -42,6 +52,9 @@ t('module target chargé', !!(T && T.resolve));
 const g = { def: { list: '#experienceSect' }, body: [] };
 const res = (d) => T.resolve(g, d);
 let f = res({ text: 'Chauffeur poids lourds', itemText: 'Chauffeur poids lourds Chez un particulier 2015 - 2020 Transport', itemIndex: 0 });
+f = res({ text: 'Chauffeur camion', itemText: 'Chauffeur camion Chauffeur poids lourds', itemIndex: 0 });
+t('deux entrées sur une même ligne : le texte touché décide', f && f.closest('.dyn-item').id === 'e0');
+f = res({ text: 'Chauffeur poids lourds', itemText: 'Chauffeur poids lourds Chez un particulier 2015 - 2020 Transport', itemIndex: 0 });
 t('titre de poste → bon champ de la bonne entrée (malgré un rang erroné)', f && f.dataset.key === 'poste' && f.closest('.dyn-item').id === 'e1');
 f = res({ text: 'Chez un particulier', itemText: 'Chauffeur poids lourds Chez un particulier 2015 - 2020', itemIndex: 1 });
 t('employeur → champ entreprise', f && f.dataset.key === 'entreprise');
@@ -77,6 +90,7 @@ t('identité : « 12 mai 1990 » (date formatée) → date de naissance', rs('Na
 t('identité : date seule « May 12, 1990 » → date de naissance', rs('May 12, 1990')?.id === 'inp-ddn');
 t('identité : l\'intitulé seul « Naissance : » → date de naissance', rs('Naissance :')?.id === 'inp-ddn');
 t('identité : « Born: » (modèle en anglais) → date de naissance', rs('Born:')?.id === 'inp-ddn');
+t('identité : l\'intitulé « Lieu de naissance : » → lieu, pas la date', rs('Lieu de naissance :')?.id === 'inp-lieu-naissance');
 t('identité : « Lieu : Cotonou » → lieu de naissance', rs('Lieu : Cotonou')?.id === 'inp-lieu-naissance');
 t('identité : « Nationalité : Béninoise » → nationalité', rs('Nationalité : Béninoise')?.id === 'inp-nationalite');
 t('identité : « Nationality: » seul → nationalité', rs('Nationality:')?.id === 'inp-nationalite');
@@ -85,6 +99,16 @@ t('identité : « Situation familiale : Célibataire » → situation', rs('Situ
 t('identité : e-mail affiché → champ e-mail', rs('awa@example.com')?.id === 'inp-email');
 t('identité : nom affiché → champ nom', rs('Diallo')?.id === 'inp-nom');
 t('identité : texte inconnu → repli sur le 1er champ', rs('zzz')?.id === 'inp-nom');
+
+/* ---------- niveau de langue : liste cachée, curseur visible ---------- */
+const lg = new JSDOM(`<body><div class="cv-form-col"><div id="langueSect"><div class="dyn-item"><input data-key="langue" value="Bambara"><select data-key="niveau" aria-hidden="true"><option value="natif" selected>Natif</option></select><input type="range" class="lvl-range" id="curseur"></div></div></div></body>`, { runScripts: 'outside-only' });
+const lw = lg.window;
+lw.eval(fs.readFileSync(path.join(root, 'studio.core.js'), 'utf8'));
+lw.eval(fs.readFileSync(path.join(root, 'studio.target.js'), 'utf8'));
+lw.document.dispatchEvent(new lw.Event('DOMContentLoaded'));
+const lgs = { def: { key: 'langues' }, body: [lw.document.getElementById('langueSect')] };
+const niv = lw.PHCvStudio.target.resolve(lgs, { text: 'Natif', itemText: 'Bambara Natif', itemIndex: 0, frac: 0 });
+t('langue : « Natif » → curseur du niveau', !!niv && niv.id === 'curseur');
 
 console.log(`\n${ok} réussis, ${ko} échoués`);
 process.exit(ko ? 1 : 0);

@@ -15,9 +15,9 @@ if (!function_exists('getDB')) {
 $adminName    = $_SESSION['user_name']  ?? 'Admin';
 $adminEmail   = $_SESSION['user_email'] ?? '';
 $adminId      = (int)($_SESSION['user_id'] ?? 0);
-$adminInitials = strtoupper(
-    substr($adminName, 0, 1) .
-    (strpos($adminName,' ')!==false ? substr(strrchr($adminName,' '),1,1) : '')
+$adminInitials = mb_strtoupper(
+    mb_substr($adminName, 0, 1) .
+    (strpos($adminName,' ')!==false ? mb_substr(strrchr($adminName,' '),1,1) : '')
 );
 $adminAvatar = null;
 
@@ -30,9 +30,9 @@ try {
         $adminName    = $dbA['fullname']   ?? $adminName;
         $adminEmail   = $dbA['email']      ?? $adminEmail;
         $adminAvatar  = $dbA['avatar_url'] ?? null;
-        $adminInitials = strtoupper(
-            substr($adminName,0,1) .
-            (strpos($adminName,' ')!==false ? substr(strrchr($adminName,' '),1,1) : '')
+        $adminInitials = mb_strtoupper(
+            mb_substr($adminName,0,1) .
+            (strpos($adminName,' ')!==false ? mb_substr(strrchr($adminName,' '),1,1) : '')
         );
     }
 } catch(Exception $e){}
@@ -290,6 +290,11 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .topbar-mode-btn.active.sandbox{background:rgba(248,150,30,.14);color:#c2670a}
 .topbar-mode-btn.active.live{background:rgba(6,214,160,.14);color:#059669}
 @media(max-width:640px){.topbar-mode-btn span.txt{display:none}.topbar-mode-btn{padding:6px 9px}}
+/* Au doigt : aucun bouton de l'administration sous 40 px (les styles des pages viennent après : !important). */
+@media(max-width:768px){
+  .topbar-mode-btn,.action-btn,.tpl-overlay-btn,.m-card-btn,.sn-copy,.content .btn-ghost{min-height:40px!important;min-width:40px;justify-content:center}
+  .pm-eye{width:40px!important;height:40px!important}
+}
 </style>
 <?php }
 

@@ -14,7 +14,7 @@ use App\Services\Opportunites\Noyau\Texte;
 final class Notation
 {
     /** @return array{note:int, details:array<string,int|float>} */
-    public static function noter(Contexte $c, string $titre, string $texte, array $champs, int $arnaque, string $chercheur, ?int $fiabiliteSource = null): array
+    public static function noter(Contexte $c, string $titre, string $texte, array $champs, int $arnaque, string $chercheur, ?int $fiabiliteSource = null, ?string $passage = null): array
     {
         $t = ' ' . Texte::normaliser($titre) . ' ';
         $x = ' ' . Texte::normaliser($texte) . ' ';
@@ -52,7 +52,7 @@ final class Notation
         $compl = (($champs['email'] ?? null) || ($champs['tel'] ?? null) || ($champs['whatsapp'] ?? null) ? 6 : 0)
             + (($champs['employeur'] ?? null) ? 4 : 0) + (($champs['date_limite'] ?? null) ? 3 : 0) + (($champs['lieu'] ?? null) ? 2 : 0);
         $prox = 10;
-        $ou = Texte::normaliser(($champs['lieu'] ?? '') . ' ' . $titre . ' ' . mb_substr($texte, 0, 400));
+        $ou = Texte::normaliser(($champs['lieu'] ?? '') . ' ' . $titre . ' ' . mb_substr($passage ?? $texte, 0, 400));
         if ($c->ville !== '' && array_filter(\App\Services\Opportunites\Noyau\Villes::ecritures($c->ville), fn ($v) => str_contains($ou, Texte::normaliser($v)))) {
             $prox = 15;
         }

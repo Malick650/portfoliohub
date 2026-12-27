@@ -103,9 +103,13 @@
 
   function verifier() {
     fetch(api, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        if (r.status === 503 && window.phAvis) window.phAvis('Le site est en maintenance. Gardez cette page ouverte : elle fonctionnera de nouveau dans quelques minutes.', true);
+        return r.ok ? r.json() : null;
+      })
       .then(function (d) {
         if (!d) return;
+        if (window.phAvis) window.phAvis(d.avis);
         var n = +(admin ? d.total : d.count) || 0, avant = lire();
         pastille.textContent = n > 99 ? '99+' : n;
         pastille.hidden = !n;
@@ -161,8 +165,8 @@
     var bulle = document.querySelector('[role=region][aria-label=Notifications]'); if (bulle) bulle.remove();
     var f = document.createElement('dialog');
     f.setAttribute('aria-labelledby', 'phVeilleT');
-    f.style.cssText = 'border:0;border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:#fff;color:#1f2430;font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
-    f.innerHTML = '<h2 id="phVeilleT" style="margin:0 0 8px;font-size:18px;font-weight:600">On cherche pour vous, même la nuit</h2>' +
+    f.style.cssText = 'margin:auto;border:0;border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:#fff;color:#1f2430;font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    f.innerHTML = '<h2 id="phVeilleT" style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1f2430!important">On cherche pour vous, même la nuit</h2>' +
       '<p style="margin:0 0 16px">Votre abonnement utilise vos CV et vos recherches pour trouver de nouvelles offres. Activez les notifications pour être prévenu dès qu’une offre vous correspond.</p>' +
       '<button type="button" data-oui style="width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Activer les notifications</button>' +
       '<button type="button" data-non style="width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#5b6170;font:500 14px Inter,system-ui,sans-serif;cursor:pointer">Plus tard</button>';

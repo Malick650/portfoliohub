@@ -1,0 +1,107 @@
+/* Import dans un formulaire DÉJÀ rempli (D-092) : une fenêtre demande quoi faire avant de toucher à quoi que ce soit.
+     « vides »     : seuls les champs vides sont complétés ; ce qui est écrit ne change pas ;
+     « ajouter »   : les textes longs et les listes reçoivent la suite, sans doublon ; un nom ou une adresse déjà écrits restent ;
+     « remplacer » : les informations du document prennent la place ; ce que le document ne dit pas n'est JAMAIS effacé.
+   Même règle pour le CV, le portfolio et la lettre. Fermer la fenêtre = ne rien changer. */
+(function (racine) {
+  'use strict';
+  var LONGS = /^(profil|profil_resume|objectif|objectif_professionnel|bio|body|description)$/;
+  var LISTES = { competences: 'compétences', langues: 'langues', formations: 'formations', experiences: 'expériences', projets: 'projets ou logiciels', certifications: 'certifications', centres_interet: 'centres d’intérêt', references_pro: 'références' };
+  var NOMS = { prenom: 'prénom', nom: 'nom', titre: 'titre', titre_poste: 'poste', email: 'e-mail', telephone: 'téléphone', whatsapp: 'WhatsApp', localisation: 'ville', nationalite: 'nationalité', profil_resume: 'profil', bio: 'présentation',
+    objectif_professionnel: 'objectif', date_naissance: 'date de naissance', lieu_naissance: 'lieu de naissance', adresse: 'adresse', ville: 'ville', poste: 'poste', photo: 'photo', linkedin: 'LinkedIn', github: 'GitHub', facebook: 'Facebook',
+    instagram: 'Instagram', portfolio_url: 'site', genre: 'genre', situation_matrimoniale: 'situation', entreprise: 'entreprise', objet: 'objet' };
+  var IGNORE = /^(cv_id|portfolio_id|template_id|section_config|photo_mode|photo_data|design|form_type|id)$/;
+
+  function simple(v) {
+    v = String(v === undefined || v === null ? '' : v).replace(/<[^>]*>/g, ' ').toLowerCase();
+    if (v.normalize) { v = v.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    return v.replace(/[^\p{L}\p{N}@+]+/gu, ' ').trim();
+  }
+  function vide(v) { return Array.isArray(v) ? v.length === 0 : simple(v) === ''; }
+  /** Ce qui reconnaît un élément de liste : son nom, et l'entreprise ou l'école (deux postes identiques ailleurs ne sont pas des doublons). */
+  function cle(x) {
+    if (typeof x === 'string') { return simple(x); }
+    x = x || {};
+    var t = simple(x.nom || x.langue || x.filiere || x.diplome || x.poste || x.titre || x.interet || x.lieu || ''), l = simple(x.entreprise || x.etablissement || x.ecole || x.organisme || (x.poste ? x.lieu : '') || '');
+    return t + '|' + l + '|' + (x.poste ? simple(x.date_debut).slice(-4) : '');
+  }
+  function sansDoublon(avant, neufs) {
+    var vus = {}; avant.forEach(function (x) { vus[cle(x)] = 1; });
+    return neufs.filter(function (x) { var k = cle(x); if (vus[k]) { return false; } vus[k] = 1; return true; });
+  }
+  function suite(a, b) {
+    var sa = simple(a), sb = simple(b);
+    if (sa.indexOf(sb) >= 0) { return a; }
+    return sb.indexOf(sa) >= 0 ? b : String(a).replace(/\s+$/, '') + (/<(p|div|ul|br)\b/i.test(a) ? '<br>' : '\n') + b;
+  }
+  function un(k, a, b, mode) {
+    if (vide(b)) { return a; }
+    if (vide(a)) { return b; }
+    if (mode === 'remplacer') { return b; }
+    if (mode === 'ajouter') {
+      if (Array.isArray(a) && Array.isArray(b)) { return a.concat(sansDoublon(a, b)); }
+      if (LONGS.test(k)) { return suite(a, b); }
+    }
+    return a;
+  }
+  /** avant = formulaire d'origine, lu = formulaire tel que l'import le remplirait. */
+  function fusion(avant, lu, mode) {
+    var o = {}; Object.keys(avant).forEach(function (k) { o[k] = avant[k]; });
+    Object.keys(lu).forEach(function (k) { if (!IGNORE.test(k)) { o[k] = un(k, avant[k], lu[k], mode); } });
+    return o;
+  }
+  /** Rubriques déjà remplies que l'import changerait. @return string[] noms lisibles */
+  function conflits(avant, lu) {
+    return Object.keys(lu).filter(function (k) {
+      if (IGNORE.test(k) || vide(avant[k]) || vide(lu[k])) { return false; }
+      if (Array.isArray(avant[k]) && Array.isArray(lu[k])) { return sansDoublon(avant[k], lu[k]).length > 0 || avant[k].length !== lu[k].length; }
+      return simple(avant[k]) !== simple(lu[k]);
+    }).map(function (k) { return LISTES[k] || NOMS[k] || k.replace(/_/g, ' '); }).filter(function (n, i, t) { return t.indexOf(n) === i; });
+  }
+
+  var CSS = '.phr-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,20,.55)}'
+    + '.phr{box-sizing:border-box;width:min(440px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border-radius:14px;background:#fff;color:#111827;font:400 15px/1.5 inherit;font-family:inherit;box-shadow:0 20px 50px rgba(0,0,0,.3)}'
+    + '.phr h2{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3;color:inherit}.phr p{margin:0 0 14px;font-size:14px;color:#4b5563}'
+    + '.phr button{display:block;box-sizing:border-box;width:100%;margin:0 0 10px;padding:11px 14px;min-height:48px;border:1.5px solid #d1d5db;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}'
+    + '.phr button b{display:block;font-weight:600}.phr button small{display:block;font-size:13px;color:#4b5563}.phr button:hover,.phr button:focus-visible{border-color:#173dff;outline:0;box-shadow:0 0 0 3px rgba(23,61,255,.15)}'
+    + '.phr button.phr-non{margin:0;border-color:transparent;text-align:center;color:#4b5563}'
+    + 'html[data-theme="dark"] .phr{background:#0b0d12;color:#e5e7eb;border:1px solid rgba(255,255,255,.14)}html[data-theme="dark"] .phr p,html[data-theme="dark"] .phr small,html[data-theme="dark"] .phr button.phr-non{color:#a3aab8}html[data-theme="dark"] .phr button{border-color:rgba(255,255,255,.2)}';
+
+  /** @param {string[]} noms rubriques concernées @param {{ajouter?:boolean}} o @return Promise<'vides'|'ajouter'|'remplacer'|null> */
+  function choisir(noms, o) {
+    if (!noms.length) { return Promise.resolve('remplacer'); }   // rien à perdre : pas de question
+    o = o || {};
+    return new Promise(function (ok) {
+      var d = document, avant = d.activeElement;
+      if (!d.getElementById('phr-css')) { var s = d.createElement('style'); s.id = 'phr-css'; s.textContent = CSS; d.head.appendChild(s); }
+      var ov = d.createElement('div'), b = d.createElement('div'); ov.className = 'phr-ov'; b.className = 'phr';
+      b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-labelledby', 'phr-t');
+      var h = d.createElement('h2'); h.id = 'phr-t'; h.textContent = 'Votre formulaire contient déjà des informations';
+      var p = d.createElement('p'); p.textContent = 'Déjà rempli : ' + noms.slice(0, 6).join(', ') + (noms.length > 6 ? ' et ' + (noms.length - 6) + ' autres' : '') + '. Que voulez-vous faire ?';
+      b.appendChild(h); b.appendChild(p);
+      function fin(v) { d.removeEventListener('keydown', touche, true); ov.remove(); if (avant && avant.focus) { try { avant.focus(); } catch (e) { /* élément retiré */ } } ok(v); }
+      function bouton(v, t, x, c) {
+        var e = d.createElement('button'); e.type = 'button'; e.className = c || ''; if (v) { e.setAttribute('data-mode', v); }
+        var g = d.createElement('b'); g.textContent = t; e.appendChild(g);
+        if (x) { var m = d.createElement('small'); m.textContent = x; e.appendChild(m); }
+        e.addEventListener('click', function () { fin(v); }); b.appendChild(e); return e;
+      }
+      var un = bouton('vides', 'Garder mes informations', 'Seuls les champs vides sont complétés.');
+      if (o.ajouter !== false) { bouton('ajouter', 'Ajouter à la suite', 'Les textes et les listes sont complétés, sans doublon.'); }
+      bouton('remplacer', 'Remplacer', 'Les nouvelles informations prennent la place des anciennes.');
+      bouton(null, 'Annuler', '', 'phr-non');
+      function touche(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(null); return; }
+        if (e.key !== 'Tab') { return; }
+        var l = b.querySelectorAll('button'), i = [].indexOf.call(l, d.activeElement);
+        e.preventDefault(); l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length].focus();
+      }
+      d.addEventListener('keydown', touche, true);
+      ov.appendChild(b); d.body.appendChild(ov); un.focus();
+    });
+  }
+
+  var api = { fusion: fusion, conflits: conflits, choisir: choisir, sansDoublon: sansDoublon, un: un, vide: vide };
+  racine.PHRemplir = api;
+  if (typeof module === 'object' && module.exports) { module.exports = api; }
+})(typeof window !== 'undefined' ? window : globalThis);

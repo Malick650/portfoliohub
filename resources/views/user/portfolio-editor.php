@@ -3351,16 +3351,20 @@ async function launchAiExtraction(formType) {
  if (activeTab === 'text') {
  fd.append('text_input', textInput);
  } else {
- aiSelectedFiles.forEach(f => fd.append('files[]', f));
+ (window.PHPhoto ? await window.PHPhoto.alleger(aiSelectedFiles) : aiSelectedFiles).forEach(f => fd.append('files[]', f, f.name));
  }
 
  const AI_ERROR_FALLBACK_MSG = 'Une erreur est survenue lors de l\'analyse. Veuillez cliquer sur le bouton pour réessayer ou remplissez le formulaire manuellement.';
 
  const resp = await fetch('<?= BASE_PATH ?>/api/ai/extract', { method: 'POST', body: fd });
- if (resp.status === 429) { showAiResult(' Trop de demandes : patientez quelques minutes puis réessayez.', 'error'); return; }
  const rawText = await resp.text();
  let json;
- try { json = JSON.parse(rawText); } catch (parseErr) {
+ try { json = JSON.parse(rawText); } catch (parseErr) { json = null; }
+ // photo ou scan, IA indisponible : lecture dans le navigateur (D-091)
+ if (json && !json.success && json.pages && window.PHPhoto) {
+ json = await window.PHPhoto.secours(json, { url: '<?= BASE_PATH ?>/api/ai/extract', type: 'portfolio' }, function (x) { showAiResult('Lecture de la photo sur votre appareil… ' + Math.round(100 * x) + ' %', 'info'); });
+ } else if (resp.status === 429 && !(json && json.quota_exceeded)) { showAiResult(' Trop de demandes : patientez quelques minutes puis réessayez.', 'error'); return; }
+ if (!json) {
  console.error('[AI Extract] Réponse serveur invalide (HTTP '+resp.status+') :', rawText);
  showAiResult(' ' + AI_ERROR_FALLBACK_MSG, 'error');
  return;
@@ -3377,9 +3381,9 @@ async function launchAiExtraction(formType) {
  return;
  }
 
- fillPortfolioForm(json.data);
+ if (!(await fillPortfolioForm(json.data))) { showAiResult('Rien n’a changé dans votre formulaire.', 'info'); return; }
  const modelInfo = json.model_used ? ' <span style="font-size:.75rem;opacity:.7;">(via '+json.model_used.split('/').pop()+')</span>' : '';
- showAiResult('<strong>Formulaire pré-rempli avec succès !</strong>'+modelInfo+' Vérifiez et complétez si nécessaire.', 'success');
+ showAiResult(json.sans_ia ? '<strong>Formulaire rempli sans l’IA</strong>, très demandée en ce moment. Relisez chaque rubrique.' : '<strong>Formulaire pré-rempli avec succès !</strong>'+modelInfo+' Vérifiez et complétez si nécessaire.', 'success');
 
  // Après le pré-remplissage automatique, si aucun modèle n'est encore
  // choisi, on utilise le modèle Mack par défaut, puis on lance la
@@ -3424,7 +3428,7 @@ function pfFormatDateForInput(raw) {
  return ''; // format non reconnu — laisser vide plutôt que de casser le champ date
 }
 
-function fillPortfolioForm(d) {
+async function fillPortfolioForm(d) {
  // Normaliser les variantes de noms de champs renvoyés par l'IA
  d.prenom = d.prenom || d.first_name || d.firstName || d.prénom || '';
  d.nom = d.nom || d.last_name || d.lastName || d.surname || d.family_name || '';
@@ -3451,86 +3455,46 @@ function fillPortfolioForm(d) {
  d.langues = d.languages || d.langue || [];
  }
 
- pSetVal('inp-firstname', d.prenom || '');
- pSetVal('inp-lastname', d.nom || '');
- pSetVal('inp-title', d.titre || '');
- pSetVal('inp-location', d.localisation || '');
- pSetVal('inp-bio', d.bio || '');
- pSetVal('inp-email', d.email || '');
- pSetVal('inp-whatsapp', d.whatsapp || '');
- pSetVal('inp-phone', d.telephone || '');
- pSetVal('inp-facebook', d.facebook || '');
- pSetVal('inp-linkedin', d.linkedin || '');
- pSetVal('inp-instagram', d.instagram || '');
+ // Ce que le document apporte, dans la forme des rubriques du formulaire
+ const texte = x => typeof x === 'string' ? x : (x && (x.nom || x.langue || x.name) || '');
+ const tab = x => Array.isArray(x) ? x : [];
+ const lu = {
+  prenom: d.prenom, nom: d.nom, titre: d.titre, localisation: d.localisation, bio: d.bio, email: d.email, whatsapp: d.whatsapp, telephone: d.telephone,
+  facebook: d.facebook, linkedin: d.linkedin, instagram: d.instagram,
+  competences: tab(d.competences).map(texte).filter(Boolean).map(nom => ({ nom })),
+  langues: tab(d.langues).map(texte).filter(Boolean).map(nom => ({ nom })),
+  projets: tab(d.projets).filter(p => p && (p.titre || p.description)).map(p => ({ titre: p.titre || '', description: p.description || '', lien_projet: p.lien || p.lien_projet || '' })),
+  formations: tab(d.formations).map(f => ({ filiere: f.filiere || f.diplome || '', ecole: f.ecole || f.etablissement || '', annee: f.annee || f.annee_fin || '', diplome: f.filiere ? (f.diplome || '') : '' })).filter(f => f.filiere || f.ecole),
+  experiences: tab(d.experiences).filter(e => e && (e.lieu || e.entreprise || e.company || e.poste)).map(e => ({ lieu: e.lieu || e.entreprise || e.company || e.poste,
+   date_debut: pfFormatDateForInput(e.date_debut || e.start || ''), date_fin: pfFormatDateForInput(e.date_fin || e.end || ''), duree: e.duree || '', attestation: e.attestation || '' })),
+ };
+ const champs = { prenom: 'inp-firstname', nom: 'inp-lastname', titre: 'inp-title', localisation: 'inp-location', bio: 'inp-bio', email: 'inp-email', whatsapp: 'inp-whatsapp',
+  telephone: 'inp-phone', facebook: 'inp-facebook', linkedin: 'inp-linkedin', instagram: 'inp-instagram' };
+ const listes = { competences: 'competence', langues: 'langue', projets: 'projet', formations: 'formation', experiences: 'experience' };
+ const avant = {};
+ Object.keys(champs).forEach(k => { const e = document.getElementById(champs[k]); avant[k] = e ? e.value : ''; });
+ Object.keys(listes).forEach(k => { avant[k] = collectDynSection(listes[k]); });
 
- // Compétences — utiliser addDynItem
- if (Array.isArray(d.competences) && d.competences.length > 0) {
- d.competences.forEach(comp => {
- const nom = typeof comp === 'string' ? comp : (comp.nom || '');
- const niveau = typeof comp === 'string' ? '' : (comp.niveau || '');
- if (nom) addDynItem('competence', { nom, niveau });
+ // Champs déjà remplis : garder, ajouter à la suite ou remplacer (D-092)
+ const R = window.PHRemplir;
+ const mode = R ? await R.choisir(R.conflits(avant, lu)) : 'vides';
+ if (!mode) return false;
+ Object.keys(champs).forEach(k => { const val = R ? R.un(k, avant[k], lu[k], mode) : (avant[k] || lu[k]); if (val && val !== avant[k]) pSetVal(champs[k], val); });
+ Object.keys(listes).forEach(k => {
+  if (!lu[k].length || (mode === 'vides' && avant[k].length)) return;
+  const sect = document.getElementById(sectMapping[listes[k]]); if (!sect) return;
+  if (mode === 'remplacer') sect.querySelectorAll('.dyn-item').forEach(x => x.remove());
+  (mode === 'ajouter' && R ? R.sansDoublon(avant[k], lu[k]) : lu[k]).forEach(x => addDynItem(listes[k], x));
  });
- updatePreview();
- }
-
- // Langues — utiliser addDynItem
- if (Array.isArray(d.langues) && d.langues.length > 0) {
- d.langues.forEach(lang => {
- const nom = typeof lang === 'string' ? lang : (lang.nom || '');
- const niveau = typeof lang === 'string' ? '' : (lang.niveau || '');
- if (nom) addDynItem('langue', { nom, niveau });
- });
- updatePreview();
- }
-
- // Projets — utiliser addDynItem si disponible
- if (Array.isArray(d.projets) && d.projets.length > 0) {
- const list = document.getElementById('projets-list');
- if (list) {
- list.innerHTML = '';
- d.projets.forEach(proj => {
- if (proj.titre || proj.description) {
- addDynItem('projet', {
- titre: proj.titre || '',
- description: proj.description || '',
- lien: proj.lien || '',
- technologies: proj.technologies || ''
- });
- }
- });
- }
- }
-
- // Expériences — utiliser addDynItem
- if (Array.isArray(d.experiences) && d.experiences.length > 0) {
- const expSect = document.getElementById('experienceSect');
- if (expSect) {
- expSect.innerHTML = '';
- // Réinitialiser le compteur pour ce type
- if (typeof dynCounters !== 'undefined') dynCounters.experience = 0;
- d.experiences.forEach(exp => {
- if (exp.lieu || exp.date_debut) {
- addDynItem('experience', {
- lieu: exp.lieu || exp.entreprise || exp.company || exp.poste || '',
- date_debut: pfFormatDateForInput(exp.date_debut || exp.start || ''),
- date_fin: pfFormatDateForInput(exp.date_fin || exp.end || ''),
- duree: exp.duree || '',
- attestation: exp.attestation || ''
- });
- }
- });
- }
- }
 
  // Regénérer l'aperçu
  if (typeof calcCompletion === 'function') calcCompletion();
  if (typeof updatePreview === 'function') updatePreview();
- ['projet','competence','langue','experience'].forEach(t => {
- });
 
  // Scroll vers le début du formulaire
  const el = document.getElementById('inp-firstname');
  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+ return true;
 }
 </script>
 <script>
@@ -3853,6 +3817,7 @@ body .media-thumb-remove,body .vp-remove{width:26px;height:26px;padding:0;backgr
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/portfolio-editor-design.css?v=<?= @filemtime(public_path('css/portfolio-editor-design.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/portfolio-editor-formulaire.css?v=<?= @filemtime(public_path('css/portfolio-editor-formulaire.css')) ?>">
 <script>window.PH_PF_DESIGN = <?= json_encode(\App\Support\Portfolio\PortfolioDesign::editorConfig(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;</script>
+<script src="<?= BASE_PATH ?>/js/portfolio-apercu-clic.js?v=<?= @filemtime(public_path('js/portfolio-apercu-clic.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-studio.js?v=<?= @filemtime(public_path('js/portfolio-editor-studio.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/ph-choix.js?v=<?= @filemtime(public_path('js/ph-choix.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-design.js?v=<?= @filemtime(public_path('js/portfolio-editor-design.js')) ?>" defer></script>

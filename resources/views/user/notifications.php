@@ -430,8 +430,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     $notifType = $notif['type'] ?? 'like';
                     $pfName    = trim(($notif['pf_prenom'] ?? '') . ' ' . ($notif['pf_nom'] ?? '')) ?: 'Portfolio';
                     $fromName  = $notif['from_name'] ?? 'Un utilisateur';
-                    $fromIni   = strtoupper(substr($fromName, 0, 1));
-                    $pfThumb   = strtoupper(substr($notif['pf_prenom'] ?? 'P', 0, 1) . substr($notif['pf_nom'] ?? 'H', 0, 1));
+                    $fromIni   = mb_strtoupper(mb_substr($fromName, 0, 1));
+                    $pfThumb   = mb_strtoupper(mb_substr($notif['pf_prenom'] ?? 'P', 0, 1) . mb_substr($notif['pf_nom'] ?? 'H', 0, 1));
                     $meta      = json_decode($notif['meta'] ?? '{}', true) ?? [];
                 ?>
                 <div class="notif-item <?= in_array((int)$notif['id'], $unreadIdsBeforeVisit, true) ? 'unread' : '' ?>" onclick="this.classList.remove('unread')">
@@ -556,7 +556,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     $lieu    = array_filter([$visit['ville'] ?? '', $visit['pays_nom'] ?? '']);
                     $lieuStr = implode(', ', $lieu) ?: 'Localisation inconnue';
                     $device  = ucfirst($visit['device_type'] ?? 'desktop');
-                    $pfThumb = strtoupper(substr($visit['prenom'] ?? 'P', 0, 1) . substr($visit['nom'] ?? 'H', 0, 1));
+                    $pfThumb = mb_strtoupper(mb_substr($visit['prenom'] ?? 'P', 0, 1) . mb_substr($visit['nom'] ?? 'H', 0, 1));
                     $nav     = $visit['navigateur'] ?? '';
                     $navVer  = $visit['browser_version'] ?? '';
                     $os      = $visit['os'] ?? '';
@@ -639,7 +639,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <?php else: foreach ($recent_cv_visits as $visit):
                     $cvName   = trim(($visit['prenom'] ?? '') . ' ' . ($visit['nom'] ?? '')) ?: ($visit['cv_slug'] ?? 'CV');
                     $cvTitle  = $visit['titre_poste'] ?? '';
-                    $cvThumb  = strtoupper(substr($visit['prenom'] ?? 'C', 0, 1) . substr($visit['nom'] ?? 'V', 0, 1));
+                    $cvThumb  = mb_strtoupper(mb_substr($visit['prenom'] ?? 'C', 0, 1) . mb_substr($visit['nom'] ?? 'V', 0, 1));
                     $lieuCv   = array_filter([$visit['ville'] ?? '', $visit['pays_nom'] ?? '']);
                     $lieuStrCv= implode(', ', $lieuCv) ?: 'Localisation inconnue';
                     $deviceCv = ucfirst($visit['device_type'] ?? 'desktop');

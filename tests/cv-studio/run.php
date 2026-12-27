@@ -1317,7 +1317,7 @@ group('Lettres de motivation — contenu, modèles, assistant IA, liste (#33/#37
     ok(str_contains($leJs, 'URLS.rewrite') && str_contains($leJs, 'Personnaliser avec l’IA') && str_contains((string) file_get_contents($root . '/routes/web.php'), 'lettres/ai/rewrite'), 'menu IA sur sélection branché sur /lettres/ai/rewrite');
     fakeAi(Http::response(['error' => 'quota'], 429));
     $r = $ai->generate($u, ['ctx' => ['poste' => 'Comptable']], 'fr', 'inconnu', null);
-    ok(! $r['success'], 'erreur du fournisseur : renvoyée proprement (aucune exception)');
+    ok($r['success'] && ! empty($r['sans_ia']) && ! $ai->generate($u, ['ctx' => []], 'fr', 'inconnu', null)['success'], 'erreur du fournisseur : lettre composée sans IA si le poste est connu, sinon refus propre (aucune exception)');
 
     // — CV : coordonnées reprises (assainies)
     $cv = new \App\Models\Cv();
@@ -2486,6 +2486,7 @@ require __DIR__ . '/opportunites_reseaux.php';
 require __DIR__ . '/opportunites_telegram.php';
 require __DIR__ . '/opportunites_profil.php';
 require __DIR__ . '/opportunites_relation.php';
+require __DIR__ . '/opportunites_annonces.php';
 require __DIR__ . '/opportunites_plans.php';
 require __DIR__ . '/opportunites_pays.php';
 require __DIR__ . '/recherche_paliers.php';
@@ -2503,6 +2504,8 @@ require __DIR__ . '/application.php';
 require __DIR__ . '/portfolio_design.php';
 require __DIR__ . '/securite.php';
 require __DIR__ . '/images_direct.php';
+require __DIR__ . '/secours_sans_ia.php';
+require __DIR__ . '/lecture_documents.php';
 require __DIR__ . '/vitesse_visites.php';
 require __DIR__ . '/opportunites_apprentissage.php';
 require __DIR__ . '/opportunites_monde.php';

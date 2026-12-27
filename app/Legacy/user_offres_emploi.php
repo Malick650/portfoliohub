@@ -33,7 +33,7 @@ try {
         $user_email      = $dbUser['email'] ?? $user_email;
     }
     $nameParts     = explode(' ', trim($user_name), 2);
-    $user_initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1)) ?: 'U';
+    $user_initials = mb_strtoupper(mb_substr($nameParts[0] ?? 'U', 0, 1) . mb_substr($nameParts[1] ?? '', 0, 1)) ?: 'U';
 
     if ($user_plan_id) {
         $stmtPlan = $pdo->prepare("SELECT nom FROM abonnements WHERE id = ? LIMIT 1");

@@ -205,7 +205,7 @@ group('D-060 — verrou anti-doublon, boutons verrouillés, champs qui s\'agrand
     eq($mw->handle($req(['message' => 'Autre message']), $suivant)->getStatusCode(), 200, 'action différente : jamais bloquée');
     eq($mw->handle(Request::create('/api/utilisateur/support/send', 'GET'), $suivant)->getStatusCode(), 200, 'lecture (GET) : jamais bloquée');
     $routes = file_get_contents($root . '/routes/web.php');
-    foreach (["/register'", "/api/utilisateur/support/send'", "/api/utilisateur/lettres/create'", "/api/utilisateur/cv/duplicate'", "/publier-une-offre'"] as $chemin) {
+    foreach (["/register'", "/api/utilisateur/support/send'", "/api/utilisateur/lettres/create'", "/api/utilisateur/cv/duplicate'"] as $chemin) {
         $ligne = '';
         foreach (explode("\n", $routes) as $l) {
             if (str_contains($l, $chemin) && str_contains($l, 'Route::post')) {

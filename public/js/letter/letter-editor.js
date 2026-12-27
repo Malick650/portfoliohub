@@ -799,16 +799,21 @@
     });
   });
   var cvFile = $('#leCvFile', doc), cvDrop = $('#leCvDrop', doc), cvErrEl = $('#leCvErr', doc);
+  /* photos allégées sur l'appareil avant l'envoi (D-091) */
+  function alleger(l) { return window.PHPhoto ? window.PHPhoto.alleger(l) : Promise.resolve(l); }
   function cvImport(file) {
     if (!file || !URLS.cvImport) { return; }
     if (cvErrEl) { cvErrEl.hidden = true; }
-    if (file.size > 5 * 1024 * 1024) { if (cvErrEl) { cvErrEl.textContent = 'Fichier trop lourd : 5 Mo au plus.'; cvErrEl.hidden = false; } return; }
-    var fd = new FormData(); fd.append('file', file);
+    if (file.size > 10 * 1024 * 1024 && !/^image\//.test(file.type)) { if (cvErrEl) { cvErrEl.textContent = 'Fichier trop lourd : 10 Mo au plus.'; cvErrEl.hidden = false; } return; }
     cvDrop.classList.add('is-busy');
-    fetch(URLS.cvImport, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
-      return r.json().then(function (d) { return { ok: r.ok, data: d }; }, function () { return { ok: false, data: null }; });
+    alleger([file]).then(function (l) {
+      var fd = new FormData(); fd.append('file', l[0], l[0].name);
+      return fetch(URLS.cvImport, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
     }).then(function (r) {
-      if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && (r.data.error || r.data.message)) || 'Import impossible.'); }
+      return r.json();
+    }).then(function (d) { return window.PHPhoto ? window.PHPhoto.secours(d) : d; }).then(function (d) {
+      var r = { data: d };
+      if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Import impossible.'); }
       setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
       paintCv(); changed(); closeOv();
       toast('CV importé : l’IA s’en servira pour proposer le texte.', 'success');
@@ -840,14 +845,18 @@
       cam.value = '';
       if (!files.length) { return; }
       var fd = new FormData(); fd.append('form_type', 'cv');
-      files.forEach(function (f) { fd.append('files[]', f); });
       if (cvErrEl) { cvErrEl.hidden = true; }
       camBtn.classList.add('is-busy'); if (camMsg) { camMsg.textContent = 'Lecture des photos par l’IA… (quelques secondes)'; }
-      fetch((BASE || '') + '/api/ai/extract', { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
-        return r.json().then(function (d) { return { ok: r.ok, data: d }; }, function () { return { ok: false, data: null }; });
+      alleger(files).then(function (l) {
+        l.forEach(function (f) { fd.append('files[]', f, f.name); });
+        return fetch((BASE || '') + '/api/ai/extract', { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
       }).then(function (r) {
-        if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && (r.data.error || r.data.message)) || 'Lecture impossible.'); }
-        var txt = camText(r.data.data, 0).slice(0, 6000);
+        return r.json();
+      }).then(function (d) {
+        return window.PHPhoto ? window.PHPhoto.secours(d, null, function (x) { if (camMsg) { camMsg.textContent = 'Lecture de la photo… ' + Math.round(100 * x) + ' %'; } }) : d;
+      }).then(function (d) {
+        if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Lecture impossible.'); }
+        var txt = (d.data ? camText(d.data, 0) : String(d.text || '')).slice(0, 6000);
         if (txt.trim().length < 40) { throw new Error('Rien de lisible sur ces photos. Reprenez-les bien à plat et éclairées.'); }
         setField('ctx.cv_name', 'photo du CV'); setField('ctx.cv_text', txt);
         paintCv(); changed(); closeOv();
@@ -1037,15 +1046,24 @@
     var btns = $$('.le-cvc', ovCv); btns.forEach(function (b) { b.disabled = true; });
     api('GET', url(URLS.cv, id) + '?langue=' + encodeURIComponent(S.langue)).then(function (r) {
       if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && r.data.message) || 'CV introuvable.'); }
-      var p = r.data.profil || {}, n = 0;
+      var p = r.data.profil || {}, n = 0, R = window.PHRemplir, avant = {}, lu = {}, vers = {};
       [['sender.prenom', 'prenom'], ['sender.nom', 'nom'], ['sender.email', 'email'], ['sender.telephone', 'telephone'], ['sender.adresse', 'adresse'], ['sender.ville', 'ville'], ['sender.poste', 'poste']].forEach(function (m) {
-        if (p[m[1]] !== undefined && p[m[1]] !== '' && fv(m[0]) !== p[m[1]]) { setField(m[0], p[m[1]]); n++; }
+        vers[m[1]] = m[0]; avant[m[1]] = fv(m[0]); lu[m[1]] = p[m[1]] || '';
       });
-      if (p.photo !== undefined && fv('sender.photo') !== (p.photo || '')) { setField('sender.photo', p.photo || ''); n++; }   // la photo suit le CV choisi : sans photo, celle de l'autre CV est retirée
-      n += fillEmpty('lieu', p.ville) + fillEmpty('ctx.poste', p.poste) + fillEmpty('objet', p.objet) + fillEmpty('pj', p.pj);
-      S.cvId = id; paintCv(); paintPhoto(); updateSigSamples(); changed();
-      closeOv();
-      toast(n > 0 ? 'CV sélectionné : vos coordonnées sont reprises.' : 'CV sélectionné. La lettre contenait déjà ces informations.', 'success');
+      // coordonnées déjà écrites et différentes : on demande (D-092) ; « ajouter à la suite » n'a pas de sens pour un nom ou un numéro
+      return (R ? R.choisir(R.conflits(avant, lu), { ajouter: false }) : Promise.resolve('remplacer')).then(function (mode) {
+        if (!mode) { return; }
+        Object.keys(vers).forEach(function (k) {
+          var v = R ? R.un(k, avant[k], lu[k], mode) : lu[k];
+          if (v && v !== avant[k]) { setField(vers[k], v); n++; }
+        });
+        // la photo suit le CV choisi : sans photo, celle de l'autre CV est retirée ; « garder » ne touche pas à une photo déjà là
+        if (p.photo !== undefined && fv('sender.photo') !== (p.photo || '') && (mode === 'remplacer' || fv('sender.photo') === '')) { setField('sender.photo', p.photo || ''); n++; }
+        n += fillEmpty('lieu', p.ville) + fillEmpty('ctx.poste', p.poste) + fillEmpty('objet', p.objet) + fillEmpty('pj', p.pj);
+        S.cvId = id; paintCv(); paintPhoto(); updateSigSamples(); changed();
+        closeOv();
+        toast(n > 0 ? 'CV sélectionné : vos coordonnées sont reprises.' : 'CV sélectionné. La lettre contenait déjà ces informations.', 'success');
+      });
     }).catch(function (e) {
       if (cvErr) { cvErr.textContent = e && e.message ? e.message : 'Impossible de lire le CV.'; cvErr.hidden = false; }
     }).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
@@ -1090,17 +1108,21 @@
   }
   $$('.le-offtab', doc).forEach(function (t) { t.addEventListener('click', function () { selectOffTab(t.getAttribute('data-offtab')); }); });
   var offText = $('#leOfferText'), offTitle = $('#leOfferTitle'), offUse = $('#leOfferUse'), offImpMsg = $('#leOfferImpMsg');
+  var offLu = null;   // poste, employeur et ville lus dans l'annonce importée
   function offReady() { offUse.disabled = offText.value.trim().length < 60; }
   function readOffer(input) {
     var f = input.files && input.files[0]; input.value = '';
     if (!f) { return; }
-    var fd = new FormData(); fd.append('file', f);
     offImpMsg.textContent = 'Lecture de l’offre…';
-    fetch(URLS.offerImport, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: fd })
+    alleger([f]).then(function (l) {
+      var fd = new FormData(); fd.append('file', l[0], l[0].name);
+      return fetch(URLS.offerImport, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: fd });
+    })
       .then(function (r) { return r.json(); })
+      .then(function (d) { return window.PHPhoto ? window.PHPhoto.secours(d, { url: URLS.offerImport, type: 'offre' }, function (x) { offImpMsg.textContent = 'Lecture de la photo… ' + Math.round(100 * x) + ' %'; }) : d; })
       .then(function (d) {
         if (!d || !d.success) { throw new Error((d && d.message) || ''); }
-        offText.value = d.texte; offImpMsg.textContent = 'Texte lu. Vérifiez-le puis continuez.'; offReady();
+        offText.value = d.texte; offLu = d; if (d.titre && !offTitle.value.trim()) { offTitle.value = d.titre; } offImpMsg.textContent = 'Texte lu. Vérifiez-le puis continuez.'; offReady();
       })
       .catch(function (e) { offImpMsg.textContent = e.message || 'Lecture impossible. Collez le texte de l’offre.'; });
   }
@@ -1113,19 +1135,33 @@
     offText.addEventListener('input', offReady);
     offUse.addEventListener('click', function () {
       var texte = offText.value.trim();
-      applyOffer({ titre: offTitle.value.trim() || texte.split('\n')[0].trim().slice(0, 70), annonce: texte }); closeOv();
+      var fini = function (d) {
+        d = d && d.success ? d : {};
+        applyOffer({ titre: offTitle.value.trim() || d.titre || texte.split('\n')[0].trim().slice(0, 70), employeur: d.employeur || '', lieu: d.lieu || '', annonce: texte }); closeOv();
+      };
+      if (offLu && offLu.texte === texte) { fini(offLu); return; }
+      var fd = new FormData(); fd.append('texte', texte.slice(0, 8000));
+      offUse.disabled = true;
+      fetch(URLS.offerImport, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: fd })
+        .then(function (r) { return r.json(); }).then(fini, function () { fini(null); }).then(function () { offReady(); });
     });
   }
   function applyOffer(o) {
     var T = TEXTS[S.langue] || {}, oldPoste = fv('ctx.poste').trim();
-    if (o.employeur) { setField('recipient.entreprise', o.employeur); }
-    fillEmpty('recipient.ville', o.lieu);
-    setField('ctx.poste', o.titre || ''); setField('ctx.entreprise', o.employeur || ''); setField('ctx.annonce', o.annonce || '');
-    var cur = fv('objet').trim();
-    if (o.titre && T.apply && (cur === '' || (oldPoste && cur === T.apply + oldPoste))) { setField('objet', T.apply + o.titre); }
-    setField('ctx.offre', o.titre || ''); paintOffer();
-    changed();
-    toast('Offre reprise. Vérifiez le destinataire et l’objet.', 'success');
+    var R = window.PHRemplir, avant = { entreprise: fv('recipient.entreprise'), ville: fv('recipient.ville'), objet: fv('objet').trim() };
+    var lu = { entreprise: o.employeur || '', ville: o.lieu || '', objet: o.titre && T.apply ? T.apply + o.titre : '' };
+    // entreprise reprise de l'offre précédente, objet écrit par l'éditeur lui-même : ils suivent la nouvelle offre sans question
+    if (avant.entreprise && avant.entreprise === fv('ctx.entreprise')) { avant.entreprise = ''; }
+    if (oldPoste && T.apply && avant.objet === T.apply + oldPoste) { avant.objet = ''; }
+    (R ? R.choisir(R.conflits(avant, lu), { ajouter: false }) : Promise.resolve('vides')).then(function (mode) {
+      if (!mode) { return; }
+      var mis = function (k, a) { var v = R ? R.un(k, avant[k], lu[k], mode) : (avant[k] || lu[k]); if (v) { setField(a, v); } };
+      mis('entreprise', 'recipient.entreprise'); mis('ville', 'recipient.ville'); mis('objet', 'objet');
+      setField('ctx.poste', o.titre || ''); setField('ctx.entreprise', o.employeur || ''); setField('ctx.annonce', o.annonce || '');
+      setField('ctx.offre', o.titre || ''); paintOffer();
+      changed();
+      toast('Offre reprise. Vérifiez le destinataire et l’objet.', 'success');
+    });
   }
   if (offBtn) { offBtn.addEventListener('click', openOffers); }
   if (offQ) { offQ.addEventListener('input', function () { clearTimeout(offTimer); offTimer = setTimeout(function () { loadOffers(offQ.value); }, 300); }); }
@@ -1224,6 +1260,7 @@
           card.addEventListener('click', function () { if (body.value.trim() === '') { applyBody(text, 'replace'); } else { askHow(text); } });
           list.appendChild(card);
         });
+        if (r.data.sans_ia) { list.appendChild(el('p', { class: 'le-ainote', text: 'L’IA est très demandée : ces textes sont composés avec votre CV et l’offre. Relisez-les.' })); }
         aiCaret(); return;
       }
       aiNote(r.status === 429 ? 'Trop de demandes en peu de temps. Réessayez dans quelques minutes.'
@@ -1268,7 +1305,7 @@
      Survol d'un morceau de l'aperçu → cadre léger ; clic → le champ correspondant reçoit le curseur (rubrique dépliée). */
   var PV_MAP = [
     ['.lt-name', ['sender.prenom', 'sender.nom']], ['.lt-jobtitle', ['sender.poste']], ['.lt-photo', ['sender.photo']],
-    ['.lt-contact', ['sender.email', 'sender.telephone', 'sender.adresse', 'sender.cp', 'sender.ville']],
+    ['.lt-contact,.lt-info', ['sender.email', 'sender.telephone', 'sender.adresse', 'sender.cp', 'sender.ville', 'sender.prenom', 'sender.nom']],   // .lt-info : colonne « Informations » (Informel, Horizontal)
     ['.lt-recipient', ['recipient.entreprise', 'recipient.nom', 'recipient.fonction', 'recipient.adresse', 'recipient.cp', 'recipient.ville']],
     ['.lt-place', ['lieu', 'date']], ['.lt-subject', ['objet']], ['.lt-salut', ['salutation']], ['.lt-body', ['body']], ['.lt-sign', ['signature.image']]
   ];
@@ -1285,6 +1322,31 @@
     if (pvFocus === 'body' && fields.body) { var kids = t.children, k = kids[Math.min(bodyParaAt(fields.body.selectionStart || 0), kids.length - 1)]; if (k) { t = k; } }
     t.classList.add('ph-hl');
     try { var r = t.getBoundingClientRect(), wh = d.defaultView.innerHeight; if (r.top < 0 || r.bottom > wh) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e) { /* ignoré */ }
+  }
+  /**
+   * Champ exact sous le curseur : le bloc des coordonnées réunit l'e-mail, le téléphone et l'adresse ; un appui sur le téléphone doit mener au téléphone.
+   * On compare la position du clic dans la ligne aux valeurs saisies ; sans correspondance, le premier champ rempli du bloc.
+   */
+  function pvChamp(d, e, bloc) {
+    var m = PV_MAP.filter(function (x) { return x[1][0] === bloc; })[0], cles = m ? m[1] : [bloc];
+    if (cles.length < 2) { return bloc; }
+    var plat = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }, r = null, texte = '', pos = 0;
+    try {
+      if (d.caretRangeFromPoint) { r = d.caretRangeFromPoint(e.clientX, e.clientY); if (r) { r = { n: r.startContainer, o: r.startOffset }; } }
+      else if (d.caretPositionFromPoint) { r = d.caretPositionFromPoint(e.clientX, e.clientY); if (r) { r = { n: r.offsetNode, o: r.offset }; } }
+    } catch (x) { r = null; }
+    if (r && r.n && r.n.nodeType === 3) { texte = r.n.data.toLowerCase().replace(/\s/g, ' '); pos = r.o; } else { texte = plat(e.target.textContent); pos = -1; }
+    var li = e.target.closest && e.target.closest('.lt-info'), lv = li && li.querySelector('.lt-info-v');
+    if (lv && (!texte.trim() || !lv.contains(r && r.n))) { texte = plat(lv.textContent); pos = -1; }      // appui sur l'intitulé « Téléphone » : la valeur est à côté
+    var mieux = '', long = 0;
+    cles.forEach(function (k) {
+      var v = plat(fv(k)); if (v.length < 2) { return; }
+      var i = texte.indexOf(v);
+      while (i >= 0) { if ((pos < 0 || (pos >= i && pos <= i + v.length)) && v.length > long) { mieux = k; long = v.length; } i = texte.indexOf(v, i + 1); }
+    });
+    if (mieux) { return mieux; }
+    if (bloc === 'lieu' && fields.date && /\d{4}/.test(texte) && fv('lieu') && pos > plat(fv('lieu')).length) { return 'date'; }   // « Bamako, le 26 décembre 2026 »
+    return cles.filter(function (k) { return fields[k] && plat(fv(k)); })[0] || bloc;
   }
   function pvDecorate(d) {
     if (!d || !d.body || d.getElementById('phPvLink')) { pvHighlight(); return; }
@@ -1304,6 +1366,7 @@
       }
       if (!pick) { return; }
       e.preventDefault();
+      pick = pvChamp(d, e, pick);
       if (pick === 'sender.photo') { var pa = $('#lePhotoAdd'); if (pa) { openSecOf(pa); pa.focus(); } return; }
       if (pick === 'signature.image') { var sb = $('#leSigBox'); if (sb) { openSecOf(sb); sb.scrollIntoView({ block: 'center' }); sb.focus(); } return; }
       var f = fields[pick]; if (!f) { return; }

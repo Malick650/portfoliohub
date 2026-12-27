@@ -65,10 +65,19 @@ PHCvStudio.define('mobile', function (Studio) {
   ]);
   var hint = U.el('div', { class: 'cv-mp-hint', role: 'status', hidden: true, text: 'Touchez une section pour la sélectionner, la déplacer ou la modifier.' });
 
+  var editBtn = U.el('button', { type: 'button', class: 'cv-mp-edit', hidden: true, text: '✎ Modifier' });
+  editBtn.addEventListener('click', function () { if (Studio.preview && Studio.preview.edit) { Studio.preview.edit(); } });
+  Studio.bus.on('preview:selected', function (s) {
+    editBtn.hidden = !isOpen || !s.section;
+    if (!editBtn.hidden) { hint.hidden = true; }
+    editBtn.textContent = '✎ Modifier' + (s.label ? ' · ' + s.label : '');
+  });
+
   body.appendChild(dock);
   body.appendChild(tip);
   panel.insertBefore(head, panel.firstChild);
   panel.appendChild(hint);
+  panel.appendChild(editBtn);
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Aperçu du CV');
 
@@ -198,6 +207,7 @@ PHCvStudio.define('mobile', function (Studio) {
     body.classList.remove(OPEN);
     fab.setAttribute('aria-expanded', 'false');
     hint.hidden = true;
+    editBtn.hidden = true;
     if (Studio.toolbar && Studio.toolbar.close) { Studio.toolbar.close(); }
     closeSectionMenu();
     if (Studio.preview && Studio.preview.touch) { Studio.preview.touch(false); }

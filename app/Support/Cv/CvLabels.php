@@ -42,6 +42,9 @@ final class CvLabels
     public static function periodDate(string $text, string $lang, ?string $style): string
     {
         $text = trim($text);
+        if (preg_match('/^(?:pr[ée]sent|aujourd[\'’ ]?hui|(?:à|a) ce jour|ce jour|en cours|actuel(?:lement)?|current|now)$/iu', $text)) {
+            return self::translate('Présent', $lang);
+        }
         if ($text === '' || ! in_array($style, CvDesign::DATE_FORMATS, true)) {
             return $text;
         }

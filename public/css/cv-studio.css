@@ -133,6 +133,8 @@ body.cv-editor-mode{--tb-bg:#fff;--tb-fg:var(--text,#1a1a2c);--tb-line:rgba(23,6
   .cv-pop-note{font-size:13px;color:var(--text-2);margin-top:8px}
   .cv-pop-warn{margin-top:12px;padding:9px 12px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;font-weight:600}
   .cv-pop-warn[hidden]{display:none}
+  .cv-pop-fix{display:block;width:100%;min-height:42px;margin-top:8px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+  .cv-pop-fix[hidden]{display:none}
 
   /* curseurs */
   .cv-range-row{display:flex;align-items:center;gap:14px}
@@ -835,7 +837,7 @@ html[data-theme="dark"] .cvsv-copy.is-done{border-color:#16a34a;background:rgba(
    Sur écran étroit le formulaire occupe tout l'écran (affichage d'origine) ; l'aperçu s'ouvre sur demande, en plein écran :
    bouton flottant « Aperçu » → écran « Aperçu » (flèche retour · titre · Télécharger · CV en direct · barre d'outils en bas).
    Les panneaux de la barre d'outils (Modèles, Police…) s'ouvrent en feuille depuis le bas. Rien de tout cela n'existe sur ordinateur. */
-.cv-mp-fab,.cv-mp-tip,.cv-mp-head,.cv-mp-hint,.cv-mp-dock,.cv-mps{display:none}
+.cv-mp-fab,.cv-mp-tip,.cv-mp-head,.cv-mp-hint,.cv-mp-edit,.cv-mp-dock,.cv-mps{display:none}
 .cv-mp-tip[hidden],.cv-mp-hint[hidden]{display:none !important}
 @keyframes cvMpPulse{0%{box-shadow:0 8px 24px rgba(23,61,255,.5),0 0 0 0 rgba(23,61,255,.55)}70%{box-shadow:0 8px 24px rgba(23,61,255,.5),0 0 0 16px rgba(23,61,255,0)}100%{box-shadow:0 8px 24px rgba(23,61,255,.5),0 0 0 0 rgba(23,61,255,0)}}
 /* Nuage « enregistré » : orangé tant qu'il reste des modifications non enregistrées (ordinateur et mobile). */
@@ -914,6 +916,7 @@ html[data-theme="dark"] .cvsv-copy.is-done{border-color:#16a34a;background:rgba(
   body.cv-editor-mode.cv-mob-prev .cv-live{display:block;flex:1;min-height:0;position:relative}
   body.cv-editor-mode.cv-mob-prev .cv-live-scroll{padding:10px 8px calc(92px + env(safe-area-inset-bottom,0px));scrollbar-gutter:auto;-webkit-overflow-scrolling:touch;cursor:default}
   body.cv-editor-mode.cv-mob-prev .cv-live-status{top:10px}
+  body.cv-editor-mode.cv-mob-prev .cv-mp-edit:not([hidden]){display:block;position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;max-width:calc(100% - 24px);min-height:46px;padding:0 20px;border:0;border-radius:12px;background:#173dff;color:#fff;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(15,23,42,.35)}
   body.cv-editor-mode.cv-mob-prev .cv-mp-hint{display:block;position:absolute;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:8;padding:10px 14px;border-radius:12px;background:rgba(31,41,55,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.35;text-align:center;pointer-events:none;box-shadow:0 8px 24px rgba(15,23,42,.3)}
 
   /* Barre d'outils du bas : cinq boutons pleine largeur (icône + libellé). */

@@ -207,7 +207,7 @@
   var current = null;
   /** Prévient le parent (surbrillance de la ligne correspondante du formulaire) quand la section survolée change. */
   var hovered = '';
-  function announce(key) { if (key !== hovered) { hovered = key; post({ type: 'cv-studio:hover', section: key }); } }
+  function announce(key) { if (key !== hovered) { hovered = key; post({ type: 'cv-studio:hover', section: key, label: key ? (LABELS[key] || '') : '' }); } }
   function hide() { current = null; box.style.display = 'none'; announce(''); }
 
   /* ─────────── photo du CV : cadre au survol + ⋮ (Modifier / Supprimer) ───────────
@@ -259,7 +259,8 @@
     current = s; selKey = s.getAttribute('data-cv-section');
     var sx = window.pageXOffset, sy = window.pageYOffset;
     box.style.cssText = 'display:block;left:' + (r.left + sx - 6) + 'px;top:' + (r.top + sy - 6) + 'px;width:' + (r.width + 12) + 'px;height:' + (r.height + 12) + 'px';
-    tag.textContent = (LABELS[s.getAttribute('data-cv-section')] || 'Modifier') + (touch ? ' · ✎ Modifier' : '');
+    box.classList.toggle('is-haut', r.top + sy < 42 * K);      // section tout en haut de la page : ⠿ et ⋮ passent sous le cadre
+    tag.textContent = (LABELS[s.getAttribute('data-cv-section')] || 'Modifier');
     announce(s.getAttribute('data-cv-section'));
   }
   document.addEventListener('mouseover', function (e) {
@@ -272,7 +273,8 @@
 
   /* ─────────── mode « tactile » (aperçu plein écran du mobile) ───────────
      Pas de survol sur un téléphone : un appui SÉLECTIONNE la section (cadre + ⠿ déplacer + ⋮ options) au lieu d'ouvrir le formulaire.
-     L'étiquette du cadre devient un bouton « ✎ Modifier » qui, lui, renvoie vers le formulaire. Activé par le parent (cv-studio:touch). */
+     Le bouton « ✎ Modifier » est dessiné par la page parente, en bas de l'écran (studio.mobile.js) : dans le CV réduit il ne faisait que 26 px,
+     passait sous ⋮ dans une colonne étroite et sortait de l'écran en haut de page. Il envoie « cv-studio:edit » ici. */
   var touch = false, selKey = '';
   /** Après une mise à jour du contenu (déplacement d'une section, frappe…), le cadre est reposé sur la section sélectionnée. */
   function refreshSelection() {
@@ -281,13 +283,12 @@
     current = null;
     if (el) { showSection(el); } else { hide(); }
   }
-  tag.addEventListener('click', function (e) {
+  function editTapped() {
     if (!touch || !current) { return; }
-    e.preventDefault(); e.stopPropagation();
     // « Modifier » mène au champ de la ligne touchée (e-mail, téléphone…), pas au premier champ de la section.
     var key = current.getAttribute('data-cv-section');
     post(lastTap && lastTap.section === key ? lastTap : { type: 'cv-studio:click', section: key, text: '', itemIndex: -1, itemText: '', frac: 0 });
-  });
+  }
   function setTouch(on) {
     touch = on === true;
     document.documentElement.classList.toggle('cvk-touch', touch);
@@ -312,13 +313,15 @@
     if (!current) { return; }
     e.preventDefault(); e.stopPropagation();
     var el = current, key = el.getAttribute('data-cv-section'), sent = false;
+    // la poignée est hors du cadre : on suit le déplacement du doigt, compté depuis le haut de la section
+    var depart = e.clientY, haut = (rectOf(el) || { top: e.clientY }).top + 10;
     dragging = true;
     document.documentElement.style.cursor = 'grabbing';
     try { grip.setPointerCapture(e.pointerId); } catch (x) { /* ignoré */ }
     function onMove(ev) {
       if (sent) { return; }
       var sibs = siblingSections(el), i = sibs.indexOf(el);
-      var up = sibs[i - 1], down = sibs[i + 1], y = ev.clientY, dir = 0;
+      var up = sibs[i - 1], down = sibs[i + 1], y = haut + ev.clientY - depart, dir = 0;
       var ru = up && rectOf(up), rd = down && rectOf(down);
       if (ru && y < ru.top + ru.height / 2) { dir = -1; }
       else if (rd && y > rd.top + rd.height / 2) { dir = 1; }
@@ -613,6 +616,8 @@
       rootEl.classList.remove('cvk-zoom-in', 'cvk-zoom-out');
     } else if (d.type === 'cv-studio:touch') {
       setTouch(d.on === true);
+    } else if (d.type === 'cv-studio:edit') {
+      editTapped();
     } else if (d.type === 'cv-studio:scale' && typeof d.k === 'number' && isFinite(d.k)) {
       setScale(d.k); hidePhoto();
     } else if (d.type === 'cv-studio:photo-menu-closed') {

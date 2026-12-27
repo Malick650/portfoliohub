@@ -41,6 +41,7 @@ $blk=[];
   --ink:var(--cv-ink,#1e2c39);--mu:var(--cv-ink-l35,#5a6a7e);--light:var(--cv-accent-l94,#eef6f8);--bd:#dde7ec;--wh:var(--cv-paper,#fff)
 }
 *{box-sizing:border-box;margin:0;padding:0}
+body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Poppins',sans-serif);background:#c7d3d8;color:var(--ink);font-size:calc(15.5px*var(--cv-fs,1));line-height:calc(1.7*var(--cv-lh,1));font-weight:500}
 .cv{display:grid;grid-template-columns:255px 1fr;align-items:stretch;max-width:980px;margin:0 auto;background:var(--wh);box-shadow:0 8px 50px rgba(0,0,0,.18);min-height:100vh;position:relative;overflow:hidden}
 .cv-foot-wave{position:absolute;left:0;bottom:0;width:100%;height:130px;z-index:0;pointer-events:none}
@@ -374,7 +375,7 @@ section:first-of-type .sec-wrap{margin-top:0}
           <?php if(!empty($f['description'])):?><div class="ed-desc"><?=cvRich($f['description'])?></div><?php endif;?>
         </div>
         <?php if(!empty($f['annee_debut'])||!empty($fFin)):?>
-        <div class="ed-dates"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?' – '.htmlspecialchars($fFin):''?></div>
+        <div class="ed-dates"><?=htmlspecialchars(cvDate($f['annee_debut']??''))?><?=!empty($fFin)?(empty($f['annee_debut'])?'':' – ').htmlspecialchars(cvDate($fFin)):''?></div>
         <?php endif;?>
       </div>
       <?php endforeach;?>
@@ -400,7 +401,7 @@ section:first-of-type .sec-wrap{margin-top:0}
           <?php if(!empty($e['description'])):?><div class="ex-desc"><?=cvRich($e['description'])?></div><?php endif;?>
         </div>
         <div class="ex-dates">
-          <?=htmlspecialchars(cvDate($e['date_debut']??''))?><?=!empty($exFin)?' – '.htmlspecialchars($exFin):''?>
+          <?=htmlspecialchars(cvDate($e['date_debut']??''))?><?=!empty($exFin)?(empty($e['date_debut'])?'':' – ').htmlspecialchars(cvDate($exFin)):''?>
         </div>
       </div>
       <?php endforeach;?>

@@ -22,9 +22,9 @@ if (!function_exists('adminCan')) {
 }
 
 $admin_prenom   = explode(' ', $admin_name)[0];
-$admin_initials = strtoupper(
-    substr($admin_prenom, 0, 1) .
-    (strpos($admin_name, ' ') !== false ? substr(strrchr($admin_name, ' '), 1, 1) : '')
+$admin_initials = mb_strtoupper(
+    mb_substr($admin_prenom, 0, 1) .
+    (strpos($admin_name, ' ') !== false ? mb_substr(strrchr($admin_name, ' '), 1, 1) : '')
 );
 $admin_avatar_url = null;
 
@@ -93,9 +93,9 @@ try {
         $admin_email      = $dbAdmin['email']      ?? $admin_email;
         $admin_avatar_url = $dbAdmin['avatar_url'] ?? null;
         $admin_prenom     = explode(' ', $admin_name)[0];
-        $admin_initials   = strtoupper(
-            substr($admin_prenom, 0, 1) .
-            (strpos($admin_name, ' ') !== false ? substr(strrchr($admin_name, ' '), 1, 1) : '')
+        $admin_initials   = mb_strtoupper(
+            mb_substr($admin_prenom, 0, 1) .
+            (strpos($admin_name, ' ') !== false ? mb_substr(strrchr($admin_name, ' '), 1, 1) : '')
         );
     }
 
@@ -145,7 +145,7 @@ try {
         FROM users WHERE COALESCE(is_guest, 0) = 0 ORDER BY created_at DESC LIMIT 6
     ")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($recentUsers as &$u) {
-        $u['initials'] = strtoupper(substr($u['fullname'] ?: $u['email'], 0, 1));
+        $u['initials'] = mb_strtoupper(mb_substr($u['fullname'] ?: $u['email'], 0, 1));
         $diff = time() - strtotime($u['created_at']);
         if ($diff < 3600)      $u['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
         elseif ($diff < 86400) $u['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
@@ -162,7 +162,7 @@ try {
         usort($rp, fn($a,$b) => strtotime($b['created_at']) - strtotime($a['created_at']));
         $recentPayments = array_slice($rp, 0, 6);
         foreach ($recentPayments as &$p) {
-            $p['initials'] = strtoupper(substr($p['fullname'] ?: $p['email'] ?: '?', 0, 1));
+            $p['initials'] = mb_strtoupper(mb_substr($p['fullname'] ?: $p['email'] ?: '?', 0, 1));
             $p = \App\Support\Paiement\PaiementAffichage::completer($p);   // D-059 : montant payé, moyen réel, étape (initié, en cours…)
             $diff = time() - strtotime($p['created_at']);
             if ($diff < 3600)      $p['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
@@ -307,6 +307,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .topbar-mode-btn.active.sandbox{background:rgba(248,150,30,.14);color:#c2670a}
 .topbar-mode-btn.active.live{background:rgba(6,214,160,.14);color:#059669}
 @media(max-width:640px){.topbar-mode-btn span.txt{display:none}.topbar-mode-btn{padding:6px 9px}}
+@media(max-width:768px){.topbar-mode-btn{min-width:40px;min-height:40px;justify-content:center}}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
 .card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);overflow:hidden}
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border-card);display:flex;align-items:center;justify-content:space-between}

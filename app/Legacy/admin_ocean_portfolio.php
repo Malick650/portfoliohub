@@ -25,7 +25,7 @@ try {
         ORDER BY u.fullname ASC
     ")->fetchAll(PDO::FETCH_ASSOC);
     foreach($usersWithContent as &$u) {
-        $u['initials'] = strtoupper(substr($u['fullname']?:$u['email'],0,1));
+        $u['initials'] = mb_strtoupper(mb_substr($u['fullname']?:$u['email'],0,1));
     }
     unset($u);
 } catch(Exception $e){}
@@ -38,7 +38,7 @@ if ($selectedUserId) {
         $selectedUser = $pdo->prepare("SELECT id, fullname, email, avatar_url FROM users WHERE id=? LIMIT 1");
         $selectedUser->execute([$selectedUserId]);
         $selectedUser = $selectedUser->fetch(PDO::FETCH_ASSOC);
-        if ($selectedUser) $selectedUser['initials'] = strtoupper(substr($selectedUser['fullname']?:$selectedUser['email'],0,1));
+        if ($selectedUser) $selectedUser['initials'] = mb_strtoupper(mb_substr($selectedUser['fullname']?:$selectedUser['email'],0,1));
 
         // Colonne de désactivation (modération) : créée si absente ; si elle ne peut
         // pas l'être, on retombe sur 0 pour ne rien casser à l'affichage existant.

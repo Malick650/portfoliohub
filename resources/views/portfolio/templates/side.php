@@ -24,7 +24,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
 require_once app_path('Support/Legacy/portfolio_clean.php');
 pf_clean_blank_sections($portfolio); // retire les lignes vides : une section sans contenu ne s'affiche pas
 
-$initials = strtoupper(substr($portfolio['nom'] ?? 'P', 0, 1) . substr($portfolio['prenom'] ?? '', 0, 1));
+$initials = mb_strtoupper(mb_substr((string) ($portfolio['nom'] ?? 'P'), 0, 1) . mb_substr((string) ($portfolio['prenom'] ?? ''), 0, 1));
 
 require_once app_path('Support/Legacy/video_embed.php');
 require_once app_path('Support/Legacy/video_inline.php');
@@ -160,6 +160,9 @@ foreach ($portfolio['temoignages'] as $tv) {
     }
     .nav-links { display: flex; gap: clamp(.7rem, 1.4vw, 2rem); align-items: center; white-space: nowrap; }
     .nav-links a { flex: none; }
+    /* Menu mesuré : trop large (texte agrandi, beaucoup de rubriques), il passe en bouton */
+    .nav.nav-serre .nav-links { display: none; }
+    .nav.nav-serre .nav-mobile-btn { display: flex; }
     /* Toutes les rubriques remplies : le menu passe en bouton avant que le nom soit écrasé */
     @media (max-width: 1360px) { .nav-links:has(a:nth-of-type(9)) { display: none; } .nav-links:has(a:nth-of-type(9)) ~ .nav-mobile-btn { display: flex; } }
     .nav-links a {
@@ -1849,6 +1852,19 @@ window.addEventListener('scroll', () => {
 window.addEventListener('scroll', () =>
   document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 60)
 , { passive: true });
+
+/* ── Menu trop large pour l'écran : bouton au lieu d'une ligne coupée ── */
+(function() {
+  const nav = document.getElementById('mainNav'), liens = nav && nav.querySelector('.nav-links'), nom = nav && nav.querySelector('.nav-logo');
+  if (!liens) return;
+  function mesurer() {
+    nav.classList.remove('nav-serre');
+    const s = getComputedStyle(nav), place = nav.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    if (liens.offsetWidth && liens.scrollWidth + Math.min(nom ? nom.scrollWidth : 0, 150) + 20 > place) nav.classList.add('nav-serre');
+  }
+  mesurer(); addEventListener('resize', mesurer);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mesurer);
+})();
 
 /* ── Active nav section detection (scrollspy) ── */
 (function() {

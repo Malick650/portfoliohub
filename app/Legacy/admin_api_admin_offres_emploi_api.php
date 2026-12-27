@@ -77,6 +77,11 @@ try {
             $statut    = ($_POST['statut'] ?? 'actif') === 'masque' ? 'masque' : 'actif';
             $tele      = !empty($_POST['teletravail']) ? 1 : 0;
 
+            $paysSaisi = \App\Services\Jobs\JobSearchEngine::resolveCountry((string)($_POST['pays'] ?? ''));
+            $mail = trim((string)($_POST['contact_email'] ?? ''));
+            if ($mail !== '' && !filter_var($mail, FILTER_VALIDATE_EMAIL)) jOut(false, 'Adresse e-mail non valide.');
+            $rangement = ['pays' => $paysSaisi ?? '', 'service' => (string)($_POST['service'] ?? ''), 'contact_email' => mb_substr($mail, 0, 190),
+                'contact_tel' => mb_substr((string)preg_replace('/[^0-9+ ]/', '', (string)($_POST['contact_tel'] ?? '')), 0, 40)];
             if ($titre === '' || mb_strlen($titre) > 255) jOut(false, 'Le titre est obligatoire (255 caractères max).');
             if ($contrat !== '' && !in_array($contrat, JOBS_CONTRATS, true)) jOut(false, 'Type de contrat invalide.');
 
@@ -106,7 +111,7 @@ try {
                 $niveau, $xp,
                 $comp ? json_encode($comp, JSON_UNESCAPED_UNICODE) : null,
                 $langs ? json_encode($langs, JSON_UNESCAPED_UNICODE) : null,
-                $desc !== '' ? mb_substr($desc, 0, 5000) : null,
+                $desc !== '' ? mb_substr($desc, 0, 8000) : null,
                 $lien, $tele, $dPub, $dLim, $statut, $empreinte,
             ];
             if ($id > 0) {
@@ -114,13 +119,24 @@ try {
                                      competences=?, langues=?, description=?, lien_source=?, teletravail=?, date_publication=?, date_limite=?, statut=?, empreinte=?
                                      WHERE id=?");
                 $st->execute(array_merge($vals, [$id]));
+                \App\Services\Opportunites\Relation\AnalyseAnnonce::ranger($id, $rangement);
                 jOut(true, 'Offre mise à jour.', ['id' => $id]);
             }
             $st = $pdo->prepare("INSERT INTO job_offers (titre, employeur, lieu, type_contrat, domaine, niveau_etudes, experience_min,
                                  competences, langues, description, lien_source, teletravail, date_publication, date_limite, statut, empreinte, created_by)
                                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
             $st->execute(array_merge($vals, [$adminId]));
-            jOut(true, 'Offre ajoutée.', ['id' => (int)$pdo->lastInsertId()]);
+            $neuf = (int)$pdo->lastInsertId();
+            // pays, ville, métier, note, contacts et alertes : l'offre entre dans le même moteur que les autres (D-089)
+            \App\Services\Opportunites\Relation\AnalyseAnnonce::ranger($neuf, $rangement);
+            jOut(true, 'Offre ajoutée. Les personnes concernées seront prévenues.', ['id' => $neuf]);
+        }
+
+        case 'offerLire': {
+            $connu = json_decode((string)($_POST['connu'] ?? ''), true);
+            $r = \App\Services\Opportunites\Relation\AnalyseAnnonce::lire((string)($_POST['texte'] ?? ''), array_filter(is_array($connu) ? $connu : [], 'is_scalar'));
+            $r['doublon'] = \App\Services\Opportunites\Relation\AnalyseAnnonce::doublon($r['champs'], (int)($_POST['id'] ?? 0));
+            jOut(true, '', $r);
         }
 
         case 'offerRead': {
@@ -129,7 +145,8 @@ try {
             $o = $st->fetch(PDO::FETCH_ASSOC);
             if (!$o) jOut(false, 'Cette offre n\'existe plus.');
             try { $vue = \App\Services\Jobs\JobSearchEngine::presenter((object) $o); } catch (\Throwable) { $vue = null; }
-            jOut(true, '', ['description' => (string) $o['description'], 'vue' => $vue]);
+            jOut(true, '', ['description' => (string) $o['description'], 'vue' => $vue,
+                'rangement' => ['pays' => $o['pays'] ?? '', 'service' => $o['service'] ?? '', 'contact_email' => $o['contact_email'] ?? '', 'contact_tel' => $o['contact_tel'] ?? '']]);
         }
 
         case 'offerDelete': {

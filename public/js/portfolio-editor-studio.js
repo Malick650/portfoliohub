@@ -195,6 +195,8 @@
         var d = back.contentDocument;
         if (d) {
           d.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });
+          // clic sur un texte de l'aperçu → son champ dans le formulaire (portfolio-apercu-clic.js)
+          if (window.PHPfClic) { window.PHPfClic.lier(d, { mobile: function () { return doc.body.classList.contains('pfs-mob'); }, fermer: function () { fermerApercu(); } }); }
           d.querySelectorAll('.reveal,.reveal-l,.reveal-r,[data-aos],.fade-up,.animate').forEach(function (el) { el.classList.add('vis', 'visible', 'aos-animate'); });
         }
         if (y && back.contentWindow) { back.contentWindow.scrollTo(0, y); }

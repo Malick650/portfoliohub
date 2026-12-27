@@ -536,9 +536,12 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
     <div class="fm-body">
       <input type="hidden" id="of_id" value="0">
       <div class="form-grid">
+        <div class="form-group full"><label for="of_desc">Annonce</label><textarea id="of_desc" rows="8" maxlength="8000" placeholder="Collez le texte de l'annonce : les champs se remplissent tout seuls."></textarea><div class="form-hint" id="of_lu" role="status" aria-live="polite">Un champ que vous modifiez n'est jamais remplacé.</div><div class="form-hint" id="of_alerte" role="alert" style="color:#b42318;font-weight:600"></div></div>
         <div class="form-group full"><label>Titre du poste *</label><input type="text" id="of_titre" maxlength="255" placeholder="Ex : Développeur web PHP"></div>
         <div class="form-group"><label>Employeur</label><input type="text" id="of_employeur" maxlength="255" placeholder="Ex : Société XYZ"></div>
-        <div class="form-group"><label>Lieu</label><input type="text" id="of_lieu" maxlength="255" placeholder="Ex : Cotonou"></div>
+        <div class="form-group"><label>Ville</label><input type="text" id="of_lieu" maxlength="255" placeholder="Ex : Cotonou"></div>
+        <div class="form-group"><label>Pays *</label><select id="of_pays"><option value="">Choisir…</option><?php foreach (\App\Http\Controllers\DepotOffreController::pays() as $k => $v): ?><option value="<?= $k ?>"><?= htmlspecialchars($v) ?></option><?php endforeach; ?></select></div>
+        <div class="form-group"><label>Type d'offre</label><select id="of_service"><option value="emploi">Emploi</option><option value="stage">Stage</option><option value="bourse">Bourse</option></select></div>
         <div class="form-group"><label>Type de contrat</label>
           <select id="of_contrat"><option value="">Non précisé</option><?php foreach (JOBS_CONTRATS as $c): ?><option value="<?= htmlspecialchars($c) ?>"><?= htmlspecialchars($c) ?></option><?php endforeach; ?></select></div>
         <div class="form-group"><label>Domaine</label><input type="text" id="of_domaine" maxlength="120" placeholder="Ex : Informatique, Finance, Santé…"></div>
@@ -547,8 +550,9 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
         <div class="form-group"><label>Expérience minimale (années)</label><input type="number" id="of_xp" min="0" max="40" placeholder="Vide = non précisé, 0 = débutant accepté"></div>
         <div class="form-group full"><label>Compétences demandées</label><input type="text" id="of_comp" placeholder="PHP, MySQL, Laravel"><div class="form-hint">Séparées par des virgules. Elles servent au calcul de correspondance avec les profils.</div></div>
         <div class="form-group full"><label>Langues exigées</label><input type="text" id="of_langues" placeholder="Français, Anglais"><div class="form-hint">Une offre qui exige une langue absente du profil n'est pas proposée à l'utilisateur.</div></div>
-        <div class="form-group full"><label>Description courte</label><textarea id="of_desc" maxlength="5000" placeholder="Missions principales, profil recherché…"></textarea></div>
         <div class="form-group full"><label>Lien pour postuler (page officielle de l'offre)</label><input type="url" id="of_lien" placeholder="https://…"><div class="form-hint">L'utilisateur postule sur le site d'origine : ce lien s'ouvre dans un nouvel onglet.</div></div>
+        <div class="form-group"><label>E-mail pour postuler</label><input type="email" id="of_mail" maxlength="190"></div>
+        <div class="form-group"><label>Téléphone pour postuler</label><input type="tel" id="of_tel" maxlength="40"></div>
         <div class="form-group"><label>Date de publication</label><input type="date" id="of_dpub"></div>
         <div class="form-group"><label>Date limite</label><input type="date" id="of_dlim"></div>
         <div class="form-group"><label class="check-line"><input type="checkbox" id="of_tele"> Télétravail possible</label></div>
@@ -674,7 +678,7 @@ async function lireOffre(id){
   if (!o || o.description !== undefined) return o;
   const j = await post('offerRead', {id:id});
   if (!j || !j.success) { showToast((j && j.message) || 'Offre illisible pour le moment.','error'); return null; }
-  o.description = j.description || ''; o.vue = j.vue || null;
+  o.description = j.description || ''; Object.assign(o, j.rangement || {}); o.vue = j.vue || null;
   return o;
 }
 async function openOffer(id){
@@ -698,13 +702,38 @@ async function openOffer(id){
   document.getElementById('of_dlim').value = o.date_limite||'';
   document.getElementById('of_tele').checked = !!o.teletravail;
   document.getElementById('of_masque').checked = o.statut==='masque';
+  document.getElementById('of_pays').value = o.pays||'';
+  document.getElementById('of_service').value = o.service||'emploi';
+  document.getElementById('of_mail').value = o.contact_email||'';
+  document.getElementById('of_tel').value = o.contact_tel||'';
   document.getElementById('offerModal').classList.add('open');
-  setTimeout(function(){ document.getElementById('of_titre').focus(); }, 60);
+  document.getElementById('of_alerte').textContent = '';
+  lectureAnnonce(!id);
+  setTimeout(function(){ document.getElementById(id ? 'of_titre' : 'of_desc').focus(); }, 60);
+}
+// Annonce collée : remplit les champs vides (même lecture que la page des recruteurs, D-089).
+let lecteur = null;
+function lectureAnnonce(neuve){
+  const ids = {poste:'of_titre', employeur:'of_employeur', ville:'of_lieu', pays:'of_pays', service:'of_service', type_contrat:'of_contrat', niveau_etudes:'of_niveau', experience_min:'of_xp', competences:'of_comp', langues:'of_langues', contact_email:'of_mail', contact_tel:'of_tel', lien:'of_lien', date_limite:'of_dlim', teletravail:'of_tele'};
+  if (!lecteur) lecteur = phAnnonce({
+    texte: document.getElementById('of_desc'),
+    champ: function(n){ return ids[n] ? document.getElementById(ids[n]) : null; },
+    lire: function(t, c){ return post('offerLire', {texte:t, connu:JSON.stringify(c), id:document.getElementById('of_id').value}).then(function(j){ return j.success ? j : null; }); },
+    fini: function(r, lus){
+      const m = r.manques.map(function(x){ return x.texte; }).slice(0, 4).join(' ');
+      document.getElementById('of_lu').textContent = (lus.length ? lus.length + (lus.length > 1 ? ' champs remplis. ' : ' champ rempli. ') : '') + m;
+      document.getElementById('of_alerte').textContent = r.alerte || (r.doublon ? 'Offre déjà publiée : « ' + r.doublon.titre + ' ».' : '');
+    }
+  });
+  lecteur.oublier();
+  // offre existante : tout ce qui est déjà enregistré appartient à l'administrateur
+  if (!neuve) Object.keys(ids).forEach(function(n){ document.getElementById(ids[n]).dataset.main = '1'; });
 }
 async function saveOffer(){
   const btn = document.getElementById('offerSaveBtn');
   const titre = document.getElementById('of_titre').value.trim();
   if(!titre){ showToast('Le titre est obligatoire.','error'); return; }
+  if(!document.getElementById('of_pays').value){ showToast('Choisissez le pays : sans lui, l’offre n’apparaît dans aucune recherche.','error'); document.getElementById('of_pays').focus(); return; }
   btn.disabled = true;
   const j = await post('offerSave', {
     id: document.getElementById('of_id').value,
@@ -717,6 +746,10 @@ async function saveOffer(){
     experience_min: document.getElementById('of_xp').value,
     competences: document.getElementById('of_comp').value,
     langues: document.getElementById('of_langues').value,
+    pays: document.getElementById('of_pays').value,
+    service: document.getElementById('of_service').value,
+    contact_email: document.getElementById('of_mail').value,
+    contact_tel: document.getElementById('of_tel').value,
     description: document.getElementById('of_desc').value,
     lien_source: document.getElementById('of_lien').value,
     date_publication: document.getElementById('of_dpub').value,
@@ -791,6 +824,7 @@ async function importSource(id){
   liveRefresh();
 }
 </script>
+<script src="<?= BASE_PATH ?>/js/ph-annonce.js?v=<?= (int) @filemtime(public_path('js/ph-annonce.js')) ?>"></script>
 <script src="<?= BASE_PATH ?>/js/admin-detecteur.js?v=<?= (int) @filemtime(public_path('js/admin-detecteur.js')) ?>"></script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 </body>

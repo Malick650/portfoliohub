@@ -62,3 +62,8 @@ body.pf-editor-mode .pff-panneau .section-block-title.pfs-title.is-stuck{border-
 .pff-panneau .ph-pf-rte:not(:focus-within){background:var(--bg,#f4f3ff)}
 /* Téléphone : 16 px dans les champs, sinon l'iPhone agrandit la page à chaque saisie. */
 @media(max-width:760px){body.pf-editor-mode :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:16px!important}}
+
+/* Champ désigné par un clic dans l'aperçu (D-093) */
+.pfs-vise{animation:pfsVise 1.6s ease-out;border-radius:10px}
+@keyframes pfsVise{0%,55%{box-shadow:0 0 0 3px rgba(23,61,255,.45)}100%{box-shadow:0 0 0 3px rgba(23,61,255,0)}}
+@media(prefers-reduced-motion:reduce){.pfs-vise{animation:none;outline:2px solid #173dff}}

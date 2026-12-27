@@ -109,12 +109,13 @@ PHCvStudio.define('importer', function (Studio) {
     function done(r, url) {
       var manque = r.manquants || [];
       win.setBusy(false);
-      if (!manque.length) {
+      if (!manque.length && !r.sans_ia) {
         if (url) { window.location.href = url; } else { win.close(); U.toast('CV adapté à l’offre. Relisez-le avant de l’envoyer.'); }
         return;
       }
-      msg.textContent = 'CV adapté. L’offre demande aussi ceci, absent de votre CV. Ajoutez-le seulement si c’est vrai :';
-      var ok = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: url ? 'Ouvrir la copie' : 'Non, merci' });
+      msg.textContent = r.sans_ia ? 'L’IA n’est pas disponible. Le titre visé et l’ordre des compétences sont adaptés ; vos textes n’ont pas changé.' + (manque.length ? ' L’offre demande aussi ceci, absent de votre CV :' : '')
+        : 'CV adapté. L’offre demande aussi ceci, absent de votre CV. Ajoutez-le seulement si c’est vrai :';
+      var ok = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: url ? 'Ouvrir la copie' : (manque.length ? 'Non, merci' : 'Fermer') });
       ok.addEventListener('click', function () { if (url) { window.location.href = url; } else { win.close(); } });
       row.textContent = '';
       row.appendChild(U.el('ul', { class: 'cvi-manque' }, manque.map(function (m) { return U.el('li', { text: m }); })));
@@ -145,6 +146,22 @@ PHCvStudio.define('importer', function (Studio) {
           err.textContent = e.message || 'Erreur réseau. Réessayez.'; err.hidden = false;
         });
     }
+  }
+
+  /**
+   * Formulaire déjà rempli : l'import est essayé, comparé, puis l'utilisateur choisit (D-092). Annuler remet tout comme avant.
+   * @return Promise<string|null> choix fait, null si annulé
+   */
+  function remplir(action) {
+    var avant, lu, R = window.PHRemplir;
+    try { avant = JSON.parse(JSON.stringify(Studio.form.snapshot())); action(); lu = JSON.parse(JSON.stringify(Studio.form.snapshot())); } catch (e) { if (avant) { Studio.form.restore(avant); } return Promise.reject(e); }
+    var noms = R ? R.conflits(avant, lu) : [];
+    if (!R) { return Promise.resolve('remplacer'); }
+    if (noms.length) { Studio.form.restore(avant); }                    // rien ne bouge derrière la question
+    return R.choisir(noms).then(function (mode) {
+      if (mode) { Studio.form.restore(R.fusion(avant, lu, mode)); }
+      return mode;
+    });
   }
 
   function apply(data, r) {
@@ -195,7 +212,7 @@ PHCvStudio.define('importer', function (Studio) {
     var bCam = pick(I.camera, 'Prendre une photo', {});
     bCam.removeAttribute('aria-haspopup');
     var ta = U.el('textarea', { class: 'form-textarea cvi-text', rows: '8', maxlength: '8000', 'aria-label': 'Texte de l’offre', placeholder: 'Collez ici le texte de l’offre : poste, missions, profil recherché…' });
-    var imsg = U.el('p', { class: 'cvi-hint', role: 'status', text: 'PDF, Word, texte ou photo (5 Mo au plus). Vérifiez le texte lu avant de continuer.' });
+    var imsg = U.el('p', { class: 'cvi-hint', role: 'status', text: 'PDF, Word, texte ou photo (10 Mo au plus). Vérifiez le texte lu avant de continuer.' });
     var use = U.el('button', { type: 'button', class: 'cvai-btn cvai-primary', text: 'Utiliser cette offre', disabled: '' });
     var imp = U.el('div', { class: 'cvi-oimp', hidden: '' }, [U.el('div', { class: 'cvi-orow' }, TOUCH ? [bFile, bCam] : [bFile]), picker, camera, imsg, titre, ta, use]);
 
@@ -236,13 +253,13 @@ PHCvStudio.define('importer', function (Studio) {
       var fd = new FormData(), meta = document.querySelector('meta[name="csrf-token"]');
       var headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
       if (meta) { headers['X-CSRF-TOKEN'] = meta.getAttribute('content'); }
-      fd.append('file', f);
       bFile.disabled = bCam.disabled = true; imsg.textContent = 'Lecture de l’offre…';
-      fetch(base() + '/api/utilisateur/cv/offre-import', { method: 'POST', credentials: 'same-origin', headers: headers, body: fd })
+      (window.PHPhoto ? window.PHPhoto.alleger([f]) : Promise.resolve([f])).then(function (l) { fd.append('file', l[0], l[0].name); return fetch(base() + '/api/utilisateur/cv/offre-import', { method: 'POST', credentials: 'same-origin', headers: headers, body: fd }); })
         .then(function (r) { return r.json(); })
+        .then(function (d) { return window.PHPhoto ? window.PHPhoto.secours(d, { url: base() + '/api/utilisateur/cv/offre-import', type: 'offre' }, function (x) { imsg.textContent = U.tr('Lecture de la photo… {0} %', [Math.round(100 * x)]); }) : d; })
         .then(function (d) {
           if (!d || !d.success) { throw new Error((d && d.message) || ''); }
-          ta.value = d.texte; imsg.textContent = 'Texte lu. Vérifiez-le puis continuez.'; ready();
+          ta.value = d.texte; if (d.titre && !titre.value.trim()) { titre.value = d.titre; } imsg.textContent = 'Texte lu. Vérifiez-le puis continuez.'; ready();
         })
         .catch(function (e) { imsg.textContent = e.message || 'Lecture impossible. Collez le texte de l’offre.'; })
         .then(function () { bFile.disabled = bCam.disabled = false; });
@@ -254,9 +271,15 @@ PHCvStudio.define('importer', function (Studio) {
     ta.addEventListener('input', ready);
     use.addEventListener('click', function () {
       var texte = ta.value.trim();
-      var nom = titre.value.trim() || texte.split('\n')[0].trim().slice(0, 70);
-      setOffer({ titre: nom, texte: texte });
-      win.close();
+      var fini = function (nom) { setOffer({ titre: nom || texte.split('\n')[0].trim().slice(0, 70), texte: texte }); win.close(); };
+      if (titre.value.trim()) { fini(titre.value.trim()); return; }
+      // annonce collée sans titre : le poste est lu dans le texte (la première ligne est souvent le nom de l'entreprise)
+      use.disabled = true;
+      var fd = new FormData(), meta = document.querySelector('meta[name="csrf-token"]'), h = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+      if (meta) { h['X-CSRF-TOKEN'] = meta.getAttribute('content'); }
+      fd.append('texte', texte.slice(0, 8000));
+      fetch(base() + '/api/utilisateur/cv/offre-import', { method: 'POST', credentials: 'same-origin', headers: h, body: fd })
+        .then(function (r) { return r.json(); }).then(function (d) { fini(d && d.success ? d.titre : ''); }, function () { fini(''); });
     });
     q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 300); });
     [fix, browse, imp].forEach(function (e) { win.body.appendChild(e); });
@@ -510,10 +533,13 @@ PHCvStudio.define('importer', function (Studio) {
       sel.addEventListener('change', function () { if (sel.value) { use.removeAttribute('disabled'); } else { use.setAttribute('disabled', ''); } });
       use.addEventListener('click', function () {
         if (!sel.value) { return; }
-        window.prefillFromPortfolio(sel.value);
-        Studio.bus.emit('form:changed', { source: 'import' });
-        win.close();
-        if (typeof window.showToast === 'function') { window.showToast('Informations importées depuis votre portfolio. Vérifiez et complétez.', 'success'); }
+        remplir(function () { window.prefillFromPortfolio(sel.value); }).then(function (mode) {
+          if (!mode) { return; }
+          if (typeof window.cvPhotoDuPortfolio === 'function') { window.cvPhotoDuPortfolio(sel.value, mode === 'remplacer'); }
+          Studio.bus.emit('form:changed', { source: 'import' });
+          win.close();
+          if (typeof window.showToast === 'function') { window.showToast('Informations importées depuis votre portfolio. Vérifiez et complétez.', 'success'); }
+        });
       });
       pfRow = U.el('div', { class: 'cvi-pfrow' }, [U.el('p', { class: 'cvi-pflbl', text: 'Ou partir d’un de vos portfolios' }), U.el('div', { class: 'cvi-row' }, [sel, use])]);
     }
@@ -574,9 +600,10 @@ PHCvStudio.define('importer', function (Studio) {
       var fd = new FormData();
       fd.append('form_type', 'cv');
       fd.append('progress_id', pid);
-      var sending = [];
+      var sending = [];   // les photos sont allégées sur l'appareil avant l'envoi (D-091)
+      var allege = function (l) { return window.PHPhoto ? window.PHPhoto.alleger(l) : Promise.resolve(l); };
       if (tab === 'paste') { fd.append('text_input', ta.value.trim().slice(0, MAX_TEXT)); }
-      else { sending = (tab === 'camera' ? shots.map(function (s) { return s.file; }) : files); sending.forEach(function (f) { fd.append('files[]', f, f.name); }); }
+      else { sending = (tab === 'camera' ? shots.map(function (s) { return s.file; }) : files); }
       showErr(''); setBusy(true);
       prog.reset(); prog.set(0, sending.length ? U.tr('Envoi de {0} fichier(s)…', [sending.length]) : 'Envoi du texte…', 0);
       var t0 = Date.now(); startPolling(pid, t0);
@@ -599,11 +626,26 @@ PHCvStudio.define('importer', function (Studio) {
         xhr = null;
         var j; try { j = JSON.parse(text); } catch (e) { j = null; }
         if (!j) { fail(status === 413 ? 'Les fichiers sont trop volumineux pour le serveur. Envoyez-en moins ou des fichiers plus légers.' : status === 429 ? 'Trop d’analyses en peu de temps. Patientez quelques minutes puis réessayez.' : 'Réponse inattendue du serveur. Réessayez ou remplissez le formulaire manuellement.'); return; }
-        if (!j.success) { fail(typeof j.error === 'string' && j.error ? j.error.slice(0, 400) : 'L’analyse a échoué. Réessayez ou remplissez le formulaire manuellement.'); return; }
+        // photo ou scan, IA indisponible : lecture dans le navigateur, puis le texte repart au serveur (D-091)
+        if (!j.success && j.pages && window.PHPhoto && busy) {
+          clearInterval(pollTimer);
+          prog.set(35, 'Lecture de la photo sur votre appareil…', 1);
+          window.PHPhoto.secours(j, { url: url, type: 'cv' }, function (x) { if (busy) { prog.set(35 + Math.round(50 * x), 'Lecture de la photo sur votre appareil…', 1); } })
+            .then(function (k) { if (busy) { recu(k); } });
+          return;
+        }
+        recu(j);
+      };
+      function recu(j) {
+        if (!j) { fail('L’analyse a échoué. Réessayez.'); return; }
+        if (!j.success) { j.error = j.error || j.message; fail(typeof j.error === 'string' && j.error ? j.error.slice(0, 400) : 'L’analyse a échoué. Réessayez ou remplissez le formulaire manuellement.'); return; }
         if (typeof window.fillCvForm !== 'function') { fail('Le formulaire n’est pas prêt. Rechargez la page.'); return; }
         stopTimers();
         prog.set(96, 'Remplissage de votre formulaire…', 3);
-        try { window.fillCvForm(j.data); } catch (e) { fail('Le formulaire n’a pas pu être rempli. Réessayez.'); return; }
+        remplir(function () { window.fillCvForm(j.data); }).then(function (mode) { if (mode) { termine(j); } else { setBusy(false); win.close(); } },
+          function () { fail('Le formulaire n’a pas pu être rempli. Réessayez.'); });
+      }
+      function termine(j) {
         Studio.bus.emit('form:changed', { source: 'import' });             // une seule entrée dans l'historique : tout peut être annulé
         setTimeout(function () {
           var tplField = document.getElementById('selectedTemplateId');
@@ -612,10 +654,17 @@ PHCvStudio.define('importer', function (Studio) {
         prog.finish('Formulaire rempli !');
         setTimeout(function () {
           setBusy(false); win.close();
-          if (typeof window.showToast === 'function') { window.showToast('Formulaire pré-rempli. Vérifiez et complétez si nécessaire.', 'success'); }
+          var reste = (j.data && j.data.non_ranges) || [];
+          if (reste.length && typeof window.showToast === 'function') { window.showToast('Formulaire rempli. À recopier vous-même, faute de champ prévu : ' + reste.join(', ') + '.', 'info'); }
+          else if (typeof window.showToast === 'function') { window.showToast(j.sans_ia ? 'Formulaire rempli sans l’IA, très demandée en ce moment. Relisez chaque rubrique.' : 'Formulaire pré-rempli. Vérifiez et complétez si nécessaire.', j.sans_ia ? 'info' : 'success'); }
         }, 450);
-      };
-      xhr.send(fd);
+      }
+      var envoi = xhr;
+      allege(sending).then(function (l) {
+        if (xhr !== envoi || !busy) { return; }   // annulé pendant l'allègement
+        l.forEach(function (f) { fd.append('files[]', f, f.name); });
+        envoi.send(fd);
+      });
     }
 
     win.body.appendChild(how); win.body.appendChild(seg);

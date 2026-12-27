@@ -70,7 +70,7 @@ class NotificationController extends Controller
             return response()->json(['success' => true, 'support' => $n]);
         }
 
-        return response()->json(\App\Support\Ui\NotifPrefs::etat($request->user()));
+        return response()->json(\App\Support\Ui\NotifPrefs::etat($request->user()) + ['avis' => (string) \App\Models\Setting::value('annonce_site', '')]);
     }
 
     public function preference(Request $request)

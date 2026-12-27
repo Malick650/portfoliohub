@@ -16,7 +16,7 @@ foreach (['competences','langues','pourquoi_moi','formations','experiences','pro
 }
 require_once app_path('Support/Legacy/portfolio_clean.php');
 pf_clean_blank_sections($portfolio); // retire les lignes vides : une section sans contenu ne s'affiche pas
-$initials = strtoupper(substr($portfolio['nom'] ?? 'P', 0, 1) . substr($portfolio['prenom'] ?? '', 0, 1));
+$initials = mb_strtoupper(mb_substr((string) ($portfolio['nom'] ?? 'P'), 0, 1) . mb_substr((string) ($portfolio['prenom'] ?? ''), 0, 1));
 $nameParts = explode(' ', trim($fullName), 2);
 $heroFirst = $nameParts[0] ?? $fullName;
 $heroLast  = $nameParts[1] ?? '';
@@ -849,7 +849,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
       <div class="dk-hero-img-frame">
         <?php if($photoPath): ?><img src="<?= htmlspecialchars($photoPath) ?>" alt="<?= $fullName ?>"><?php else: ?><div class="dk-hero-img-ph"><span class="dk-photo-ph-icon" title="Une photo peut être ajoutée ici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span></div><?php endif; ?>
       </div>
-      <?php if($titre): ?><div class="dk-hero-tag"><?= strtoupper($titre) ?></div><?php endif; ?>
+      <?php if($titre): ?><div class="dk-hero-tag"><?= mb_strtoupper($titre) ?></div><?php endif; ?>
     </div>
   </div>
 </section>
@@ -932,7 +932,7 @@ a.dk-footer-ct-item:hover{color:var(--gold);}
 <?php if (!empty($portfolio['langues'])): ?>
 <section class="dk-lang-orbit-section" id="langues">
   <!-- Filigrane fond -->
-  <div class="dk-orbit-watermark"><?= strtoupper($heroFirst) ?></div>
+  <div class="dk-orbit-watermark"><?= mb_strtoupper($heroFirst) ?></div>
   <div class="dk-orbit-inner">
     <!-- En-tête -->
     <div class="dk-orbit-head reveal">

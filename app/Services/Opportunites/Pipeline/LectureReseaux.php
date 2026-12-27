@@ -74,7 +74,7 @@ final class LectureReseaux
             $emp = self::employeur($emojis);
         }
         if ($lieu === '') {
-            $lieu = self::lieu($titre, $emojis);
+            $lieu = self::lieu($titre, $canal === 'facebook' ? $brut . ' ' . self::passage($titre, $texte) : $emojis);
         }
         // nom du groupe ou phrase d'accroche à la place du poste : la phrase de l'annonce le remplace
         if (in_array($canal, ['facebook', 'instagram', 'x', 'tiktok', 'telegram'], true) && self::titreSansPoste($titre, (string) ($res['source'] ?? '')) && ($p = self::poste($texte)) !== '') {
@@ -121,6 +121,22 @@ final class LectureReseaux
         }
 
         return '';
+    }
+
+    /**
+     * Google assemble parfois plusieurs publications d'un même groupe dans un seul extrait, séparées par « ... » : la ville de l'une
+     * n'est pas celle de l'autre (offre d'Ankara montrée à Istanbul). Seul le passage de l'annonce titrée compte pour le lieu (D-089).
+     */
+    public static function passage(string $titre, string $texte): string
+    {
+        $morceaux = preg_split('/\s*(?:\.{3}|…|·)\s*/u', $texte, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $debut = mb_substr(Texte::normaliser($titre), 0, 22);
+        if (count($morceaux) < 2 || mb_strlen($debut) < 10) {
+            return $texte;
+        }
+        $bons = array_filter($morceaux, fn ($m) => str_contains(Texte::normaliser($m), $debut));
+
+        return $bons === [] ? $texte : implode(' ', $bons);
     }
 
     /** « 📍 Lomé », « Lieu : Lomé », « Location: Cairo », « based in Cairo », « … - Ustrzyki Dolne, Poland ». */

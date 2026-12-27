@@ -31,10 +31,11 @@ body { -webkit-user-select: none; user-select: none; }
 }
 /* Mode tactile (aperçu plein écran du mobile) : l'étiquette devient un bouton « ✎ Modifier » qui renvoie vers le formulaire. */
 html.cvk-touch #cv-studio-hover { transition: none; }
-html.cvk-touch #cv-studio-hover > span { pointer-events: auto; cursor: pointer; background: #173dff; box-shadow: 0 calc(1px * var(--cvk)) calc(6px * var(--cvk)) rgba(17, 24, 39, .28); }
+html.cvk-touch #cv-studio-hover > span { background: #173dff; }
 html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-tap-highlight-color: transparent; }
 /* Barre d'actions (⠿ déplacer, ⋮ options) en haut à droite : 34 × 32 px, 6 px d'écart, 10 px du bord (mesures cv.fr). */
-#cv-studio-hover .cvh-bar { position: absolute; right: calc(10px * var(--cvk)); top: calc(10px * var(--cvk)); display: flex; gap: calc(6px * var(--cvk)); pointer-events: auto; }
+/* Hors du cadre : posés dessus, ⠿ et ⋮ cachaient les textes de droite (dates, niveau de langue), qu'on ne pouvait plus cliquer. */
+#cv-studio-hover .cvh-bar { position: absolute; right: 0; bottom: calc(100% - 6px); display: flex; gap: calc(6px * var(--cvk)); pointer-events: auto; }
 #cv-studio-hover .cvh-btn {
   width: calc(34px * var(--cvk)); height: calc(32px * var(--cvk)); padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: calc(1px * var(--cvk)) solid transparent; border-radius: calc(4px * var(--cvk)); background: #fff; color: #27272a; cursor: pointer;
@@ -42,6 +43,7 @@ html.cvk-touch [data-cv-section], html.cvk-touch [data-cv-section] * { -webkit-t
 }
 #cv-studio-hover .cvh-btn svg, #cv-studio-photo .cvh-btn svg { width: calc(18px * var(--cvk)); height: calc(18px * var(--cvk)); }
 #cv-studio-hover .cvh-btn:hover, #cv-studio-hover .cvh-btn.is-open { border-color: #173dff; color:var(--accent-texte, #173dff); }
+#cv-studio-hover.is-haut .cvh-bar { bottom: auto; top: calc(100% - 6px); }
 #cv-studio-hover .cvh-grip { cursor: grab; touch-action: none; }
 /* Photo du CV : cadre au survol et ⋮ (posé par preview-bridge.js ; le cadre ne capte pas la souris, seul le ⋮ le fait).
    Mesures de cv.fr : cadre arrondi à 6 px autour de la photo (marge posée par le pont), voile clair, filet d'accent d'1 px ;
