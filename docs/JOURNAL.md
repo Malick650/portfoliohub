@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — « Je ne suis pas un robot » : plus aucun vrai visiteur bloqué
+
+- **Demande** : la case, activée en ligne ce jour, affichait « Échec de la vérification » ; elle doit vérifier vraiment sans bloquer les gens.
+- **Changements** : case propre au site qui prend le relais de Cloudflare à la moindre panne ; envoi automatique dès la vérification finie ; double clic accepté ; plus de message rouge.
+- **Fichiers** : `app/Support/VerificationRobot.php`, `app/Http/Middleware/AntiRobot.php`, `tests/cv-studio/robot_d100.php`, `tests/cv-studio/js/robot.test.cjs`.
+- **Décisions** : D-110 créée, D-100 complétée.
+- **Tests lancés** : groupe D-110 : 17 réussis ; `robot.test.cjs` : 14 réussis ; suites complètes : voir la demande de fusion. Site local avec les clés d'essai de Cloudflare (échec forcé, réussite forcée) : connexion traitée dans les deux cas, case affichée sur l'inscription et le mot de passe oublié.
+- **Documentation mise à jour** : DECISIONS, DEPLOIEMENT, ce journal.
+- **Reste à faire / points d'attention** : installer en ligne.
+
+---
 ## 27/12/2026 — Mise en ligne de la version v1.25.0, logo et adresse unique
 
 - **Demande** : installer la version sur jobespace.com, mettre le logo, renvoyer les anciennes adresses.

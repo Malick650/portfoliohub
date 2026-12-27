@@ -67,7 +67,7 @@ L'import rejoue les migrations en attente au premier chargement : si le site loc
 
 1. Compte Cloudflare gratuit › Turnstile › ajouter un widget, mode « Géré », avec les domaines du site (nouveau et ancien).
 2. Dans le `.env` du serveur : `TURNSTILE_SITE_KEY` (clé du site) et `TURNSTILE_SECRET_KEY` (clé secrète).
-3. Ouvrir `/login` : la case s'affiche. Pour la retirer, vider une des deux clés.
+3. Ouvrir `/login` : la case s'affiche. Pour la retirer, vider une des deux clés. Si Cloudflare ne peut pas servir, la case du site la remplace toute seule (D-110).
 
 ## 5. E-mails
 

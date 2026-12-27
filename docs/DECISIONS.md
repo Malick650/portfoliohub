@@ -124,6 +124,7 @@
 | D-107 | Paramètres de l'administration : un seul onglet envoyé à la fois | Sécurité | Active |
 | D-108 | Droits des administrateurs : super administrateur écrit dans la base, aucune ligne = aucun accès | Sécurité | Active |
 | D-109 | Ni emoji ni sticker dans l'interface : icônes au trait | Interface | Active |
+| D-110 | « Je ne suis pas un robot » : case du site en relève de Cloudflare | Sécurité | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -843,6 +844,15 @@
 - **Personne n'est enfermé dehors** : Cloudflare injoignable, en panne ou clé secrète refusée → le formulaire passe, les limites d'essais restent, et le défaut est noté dans les journaux.
 - **Activation** : `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` dans `.env`. Une clé vide = case absente et aucun contrôle.
 - **Vie privée** : la page Confidentialité cite Cloudflare dès que la case est active.
+
+### D-110 — Case du site en relève de Cloudflare
+
+- **Date** : 27/12/2026. **Statut** : Active. Complète D-100. **Source** : demande du propriétaire (« ça va me faire perdre des utilisateurs… que ce ne soit pas à cause des erreurs techniques que ça bloque »).
+- **Constat** : Cloudflare affichait « Échec de la vérification » (codes 300010 et 600010) sur certains navigateurs, et le formulaire restait bloqué.
+- **Relève** : case de Cloudflare d'abord. Script bloqué, erreur, navigateur refusé ou attente trop longue (8 s au chargement, 12 s de vérification) → elle est retirée sans message d'erreur et la case du site la remplace.
+- **La case du site vérifie vraiment** : défi signé et daté par le serveur, calcul fait par le navigateur (environ 8 000 essais), 2 secondes au moins, une seule utilisation, 24 heures au plus. Contrôlée par le serveur, sans service extérieur.
+- **Envoi trop rapide** : le formulaire attend la vérification, puis part tout seul. Double clic : une réponse acceptée reste valable une minute pour la même adresse. Après un refus, la case du site est proposée tout de suite.
+- **Limite connue** : un robot évolué qui exécute le calcul peut passer par la case du site ; les limites d'essais (connexion, 6 inscriptions par heure et par adresse, codes) restent la vraie barrière.
 
 ### D-101 — Vrais soldes lus chez chaque passerelle
 
