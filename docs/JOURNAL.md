@@ -19,6 +19,19 @@
 ```
 
 ---
+## 27/12/2026 — Mise en ligne de la version v1.24.0
+
+- **Demande** : tout mettre en ligne sur alwaysdata ; section « tous les modèles » après les abonnements.
+- **Changements** :
+  - 193 fichiers installés sur jobespace.com après contrôle d'empreinte (commit `113056a`), copie de ce qui a changé gardée sur le serveur (`~/avant-124`) ; anciennes images de connexion et d'inscription retirées de `public/uploads/` (gardées dans la même copie) ; aucune migration ;
+  - accueil : la section « tous les modèles » passe juste après les plans d'abonnement.
+- **Fichiers** : `pub_accueil`, `accueil/modeles.php`, `tests/cv-studio/portfolio_design.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : groupe D-066 : 25 réussis, 0 échoué. En ligne : 25 adresses contrôlées, toutes conformes (pages publiques, icône, manifeste, plan du site, modèles) ; journal du serveur sans erreur nouvelle.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : clé Google à poser, logo à enregistrer en ligne, essais des connexions et des paiements en ligne, puis CDN.
+
+---
 ## 27/12/2026 — Accueil : section « tous les modèles », icône du site
 
 - **Demande** : au milieu de l'accueil, une section bien visible avec un bouton pour voir tous les modèles ; icône du site absente sur le nouveau domaine.
