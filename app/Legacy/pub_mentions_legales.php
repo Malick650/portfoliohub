@@ -10,7 +10,7 @@ ob_start();
         <h2>1. Éditeur de la plateforme</h2>
         <p><strong>Nom de la plateforme :</strong> <?= APP_NAME ?></p>
         <p><strong>Directeur de publication :</strong> L'équipe <?= APP_NAME ?></p>
-        <p><strong>Contact :</strong> <a href="<?= BASE_PATH ?>/support">Via notre page support</a></p>
+        <p><strong>Contact :</strong> <a href="<?= BASE_PATH ?>/support">Via notre page support</a><?= \App\Support\Ui\Plateforme::phraseEmail() ?></p>
     </section>
 
     <section>
@@ -43,6 +43,6 @@ ob_start();
 
     <section>
         <h2>6. Contact</h2>
-        <p>Pour toute question relative aux présentes mentions légales ou à l'utilisation de la plateforme, contactez-nous via <a href="<?= BASE_PATH ?>/support">notre page support</a>.</p>
+        <p>Pour toute question relative aux présentes mentions légales ou à l'utilisation de la plateforme, contactez-nous via <a href="<?= BASE_PATH ?>/support">notre page support</a><?= \App\Support\Ui\Plateforme::phraseEmail() ?>.</p>
     </section>
 <?php require app_path('Legacy/pub__juridique.php');

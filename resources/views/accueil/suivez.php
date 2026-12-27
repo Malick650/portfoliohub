@@ -6,6 +6,7 @@ $phSuivez = Plateforme::suivez();
 if ($phSuivez):
     $phWa = Plateforme::whatsapp();
     $phRes = Plateforme::reseaux();
+    $phMail = Plateforme::email();
 ?>
 <style>
 #suivez{background:#173dff;color:#fff;padding:clamp(48px,6vw,76px) 0}
@@ -28,6 +29,7 @@ if ($phSuivez):
         <p class="sv-p"><?= nl2br(htmlspecialchars($phSuivez['texte'])) ?></p>
         <div class="sv-g">
             <?php if ($phWa): ?><a class="sv-c" href="<?= htmlspecialchars($phWa) ?>" target="_blank" rel="noopener"><span class="sv-i"><?= Plateforme::icone('whatsapp', 24) ?></span><span><b>WhatsApp</b><strong>Nous écrire sur WhatsApp</strong></span></a><?php endif; ?>
+            <?php if ($phMail): ?><a class="sv-c" href="mailto:<?= htmlspecialchars($phMail) ?>"><span class="sv-i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span style="min-width:0"><b>E-mail</b><strong style="overflow-wrap:anywhere"><?= htmlspecialchars($phMail) ?></strong></span></a><?php endif; ?>
             <?php if ($phRes): ?><div class="sv-c"><span class="sv-i"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20 15.3 15.3 0 010-20z"/></svg></span><div><b>Réseaux sociaux</b><?= Plateforme::rangee() ?></div></div><?php endif; ?>
         </div>
     </div>

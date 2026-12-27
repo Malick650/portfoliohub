@@ -32,8 +32,9 @@ $idSave = '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2
         </div>
     </div>
     <div class="card" style="align-self:start">
-        <div class="card-header"><div><div class="card-title">WhatsApp et réseaux sociaux</div><div class="card-sub">Seuls les réseaux renseignés s'affichent, avec leur icône, sur l'accueil et dans les pieds de page.</div></div></div>
+        <div class="card-header"><div><div class="card-title">Contact et réseaux sociaux</div><div class="card-sub">Seuls les réseaux renseignés s'affichent, avec leur icône, sur l'accueil et dans les pieds de page.</div></div></div>
         <div class="card-body">
+            <div class="id-res"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><div><label for="idMail">E-mail de contact</label><input type="email" id="idMail" name="contact_email" maxlength="190" value="<?= $idV('contact_email') ?>" placeholder="contact@votre-site.com" autocomplete="off"></div></div>
             <div class="id-res"><span style="color:#25d366"><?= Plateforme::icone('whatsapp') ?></span><div><label for="idWa">Numéro WhatsApp</label><input type="tel" id="idWa" name="social_whatsapp" value="<?= $idV('social_whatsapp') ?>" placeholder="+229 01 00 00 00 00" inputmode="tel"></div></div>
             <?php foreach (Plateforme::RESEAUX as $cle => [$nom, $couleur, , $exemple]): ?>
             <div class="id-res"><span style="color:<?= $couleur ?>"><?= Plateforme::icone($cle) ?></span><div><label for="id-<?= $cle ?>"><?= $nom ?></label><input type="url" id="id-<?= $cle ?>" name="social_<?= $cle ?>" value="<?= $idV('social_' . $cle) ?>" placeholder="<?= $exemple ?>"></div></div>

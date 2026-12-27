@@ -145,7 +145,7 @@ final class Referencement
             $liens = array_values(array_filter(array_map(fn ($r) => is_array($r) ? (string) ($r['url'] ?? $r[1] ?? '') : '', (array) rescue(fn () => Plateforme::reseaux(), [], false)), fn ($u) => str_starts_with($u, 'http')));
 
             return [
-                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'url' => "$base/", 'logo' => $base . \App\Services\Marque::url('icone-512.png'), 'sameAs' => $liens]),
+                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'url' => "$base/", 'logo' => $base . \App\Services\Marque::url('icone-512.png'), 'email' => rescue(fn () => Plateforme::email(), null, false), 'sameAs' => $liens]),
                 ['@type' => 'WebSite', '@id' => "$base/#site", 'name' => $n, 'url' => "$base/", 'inLanguage' => 'fr', 'publisher' => ['@id' => "$base/#organisation"]],
                 ['@type' => 'WebApplication', 'name' => $n, 'url' => "$base/", 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Android, iOS, Windows, macOS', 'description' => $p['desc'],
                     'featureList' => ['Création de CV', 'Lettre de motivation', 'Portfolio en ligne', "Recherche d'offres d'emploi", "Adaptation du CV à une offre"]],

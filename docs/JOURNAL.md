@@ -19,6 +19,18 @@
 ```
 
 ---
+## 27/12/2026 — E-mail de contact du site
+
+- **Demande** : e-mails envoyés au nom du site (`@jobespace.com`), et e-mail de contact affiché sur le site.
+- **Changements** : champ « E-mail de contact » dans Paramètres › Réseaux et contact ; affiché dans le pied de page, « Suivez-nous », les pages légales, le support, le compte suspendu et la maintenance. La page support ne montre plus l'adresse personnelle de l'administrateur.
+- **DNS (Cloudflare)** : SPF de jobespace.com complété par `include:_spf.alwaysdata.com` ; les autorisations LWS sont gardées. Ancienne valeur : la même ligne sans cet ajout.
+- **Fichiers** : `Plateforme.php`, `Referencement.php`, `SupportController.php`, `admin__identite.php`, `pub__footer_public.php`, `pub_bloque.php`, `pub_maintenance.php`, `pub_cgu.php`, `pub_confidentialite.php`, `pub_mentions_legales.php`, `accueil/suivez.php`, `tests/cv-studio/portfolio_design.php`.
+- **Décisions** : D-113 créée.
+- **Tests lancés** : PHP (`php tests/cv-studio/run.php`) : 3 527 réussis, 0 échec ; JavaScript : 27 fichiers réussis. Site local : champ enregistré, adresse visible dans le pied de page et les pages légales.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : créer la boîte `contact@jobespace.com` chez LWS (mot de passe choisi par le propriétaire), essayer l'envoi, puis changer l'expéditeur du serveur et remplir le champ en ligne. Le domaine n'est pas déclaré chez alwaysdata : pas de signature DKIM à recopier pour l'instant.
+
+---
 ## 27/12/2026 — Référencement Google lancé, vitesse mesurée
 
 - **Demande** : référencement Google, vitesse des pages, contrôle de l'administration.
