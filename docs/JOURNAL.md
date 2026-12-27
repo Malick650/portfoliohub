@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Heures du site à l'heure du Bénin
+
+- **Demande** : les heures affichées avaient une heure de retard ; plan validé.
+- **Changements** : toutes les dates montrées passent à l'heure du Bénin, sans toucher aux dates enregistrées. Journées des statistiques comptées de minuit à minuit au Bénin. Dates écrites par l'horloge de la base (heure de Paris) lues correctement. L'historique de l'administration montre l'heure de réussite d'un paiement.
+- **Fichiers** : `app/Support/Heure.php` (créé), `tests/cv-studio/heure_d112.php` (créé), une quarantaine de pages et services d'affichage.
+- **Décisions** : D-112 créée.
+- **Tests lancés** : PHP : 3 518 réussis, 0 échec (dont 18 pour D-112) ; JavaScript : 27 fichiers réussis. Site local : 13 pages d'administration et 8 pages utilisateur sans erreur, heure affichée identique à celle du poste.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL (P-38), ce journal.
+- **Reste à faire / points d'attention** : contrôle en ligne en lecture seule de l'horloge de la base : heure de Paris. Aucune donnée de production modifiée. Connexions Google et Facebook essayées en ligne par le propriétaire : réussies.
+
+---
 ## 27/12/2026 — Paiements contrôlés à travers Cloudflare, adresse Moneroo corrigée
 
 - **Demande** : payer en mode essai pour finir le contrôle du CDN, puis corriger l'adresse des messages dans Moneroo (accords donnés).

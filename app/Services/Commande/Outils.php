@@ -16,7 +16,7 @@ final class Outils
             $s < 3600 => 'il y a ' . intdiv($s, 60) . ' min',
             $s < 86400 => 'il y a ' . intdiv($s, 3600) . ' h',
             $s < 604800 => 'il y a ' . intdiv($s, 86400) . ' j',
-            default => date('d/m/Y', (int) strtotime((string) $date)),
+            default => \App\Support\Heure::date('d/m/Y', (int) strtotime((string) $date)),
         };
     }
 

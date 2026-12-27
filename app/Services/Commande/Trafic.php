@@ -28,7 +28,7 @@ final class Trafic
             $ip = (string) $r->ip();
             $robot = $ua === '' || preg_match(self::ROBOTS, $ua, $m) === 1;
             $cle = $robot ? sha1('robot|' . strtolower($m[1] ?? 'inconnu')) : ($u ? sha1('u' . $u->id . '|' . $ua) : sha1($ip . '|' . $ua));
-            $jour = date('Y-m-d');
+            $jour = \App\Support\Heure::date('Y-m-d');
             $page = $r->isMethod('GET') && $rep->getStatusCode() === 200 && ! $r->ajax() && ! $r->expectsJson()
                 && stripos((string) $rep->headers->get('Content-Type'), 'text/html') !== false
                 && ! in_array($r->headers->get('Sec-Fetch-Dest'), ['iframe', 'empty', 'image'], true) && stripos((string) $r->headers->get('Sec-Purpose'), 'prefetch') === false;

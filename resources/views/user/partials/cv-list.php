@@ -59,7 +59,7 @@ $__initials = static function (array $r): string {
 $__date = static function (array $r): string {
     $t = strtotime((string) ($r['updated_at'] ?? $r['created_at'] ?? ''));
 
-    return $t ? date('d/m/Y', $t) : '';
+    return $t ? \App\Support\Heure::date('d/m/Y', $t) : '';
 };
 $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/' . ltrim((string) $r['photo_path'], '/') : '';
 ?>

@@ -59,7 +59,7 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
                 <span class="mq-tag"><?= htmlspecialchars($__type) ?></span>
                 <b><?= htmlspecialchars($__nom) ?></b>
                 <p><?= htmlspecialchars($__detail) ?></p>
-                <p class="mq-meta"><span class="mq-etat"><?= $__etat ?></span> Modifié le <?= date('d/m/Y') ?></p>
+                <p class="mq-meta"><span class="mq-etat"><?= $__etat ?></span> Modifié le <?= \App\Support\Heure::date('d/m/Y') ?></p>
             </div>
         </article>
 <?php endforeach; ?>

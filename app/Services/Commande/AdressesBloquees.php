@@ -64,7 +64,7 @@ final class AdressesBloquees
     public static function liste(): array
     {
         return DB::table('adresses_bloquees')->where('jusqu_au', '>', now())->orderByDesc('id')->limit(100)->get(['ip', 'motif', 'jusqu_au'])
-            ->map(fn ($l) => ['ip' => (string) $l->ip, 'motif' => $l->motif, 'jusqu_au' => date('d/m/Y à H:i', (int) strtotime((string) $l->jusqu_au))])->all();
+            ->map(fn ($l) => ['ip' => (string) $l->ip, 'motif' => $l->motif, 'jusqu_au' => \App\Support\Heure::date('d/m/Y à H:i', (int) strtotime((string) $l->jusqu_au))])->all();
     }
 
     private static function ecrire(): void

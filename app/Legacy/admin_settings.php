@@ -74,11 +74,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             try {
                 \App\Services\Courriel::envoyer((string) $moi->email, (string) $moi->fullname, 'Essai des e-mails du site', ['titre' => 'Les e-mails partent bien',
                     'texte' => 'Si vous lisez ceci dans votre boîte de réception, vos utilisateurs recevront aussi leurs codes et leurs reçus.', 'pourquoi' => 'Vous avez demandé cet essai dans l’administration.']);
-                array_unshift($points, ['nom' => 'Dernier essai', 'ok' => true, 'texte' => 'Parti le ' . date('d/m/Y à H:i')]);
+                array_unshift($points, ['nom' => 'Dernier essai', 'ok' => true, 'texte' => 'Parti le ' . \App\Support\Heure::date('d/m/Y à H:i')]);
                 $success = 'E-mail d’essai envoyé à ' . $moi->email . '.';
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('[courriel] essai : ' . $e->getMessage());
-                array_unshift($points, ['nom' => 'Dernier essai', 'ok' => false, 'texte' => 'Refusé par le serveur d’envoi, le ' . date('d/m/Y à H:i')]);
+                array_unshift($points, ['nom' => 'Dernier essai', 'ok' => false, 'texte' => 'Refusé par le serveur d’envoi, le ' . \App\Support\Heure::date('d/m/Y à H:i')]);
                 $error = 'Le serveur d’envoi a refusé l’e-mail. Vérifiez l’adresse et le mot de passe d’envoi chez l’hébergeur.';
             }
             \Illuminate\Support\Facades\Cache::forever('ph:courriels:verif', ['points' => $points]);
@@ -474,7 +474,7 @@ if ($isSuperAdmin) {
             <div class="sysrow"><span class="sysrow-l">Environnement</span><span class="sysrow-r" style="color:var(--accent-texte, var(--accent))"><?= APP_ENV ?></span></div>
             <div class="sysrow"><span class="sysrow-l">URL de base</span><span class="sysrow-r" style="font-size:.8125rem"><?= APP_URL ?></span></div>
             <div class="sysrow"><span class="sysrow-l">Fuseau horaire</span><span class="sysrow-r">UTC</span></div>
-            <div class="sysrow"><span class="sysrow-l">Date/Heure serveur</span><span class="sysrow-r"><?= date('d/m/Y H:i:s') ?></span></div>
+            <div class="sysrow"><span class="sysrow-l">Date/Heure serveur</span><span class="sysrow-r"><?= \App\Support\Heure::date('d/m/Y H:i:s') ?></span></div>
             <div class="sysrow">
                 <span class="sysrow-l">Mode maintenance</span>
                 <span class="sysrow-r" style="color:<?= cfgBool($settings,'maintenance_mode')?'var(--warning)':'var(--success)' ?>">

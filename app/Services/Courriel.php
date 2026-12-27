@@ -107,7 +107,7 @@ final class Courriel
      */
     public static function alerteCompte(string $email, string $nom, string $quoi, string $detail = ''): void
     {
-        $quand = now()->timezone('Africa/Porto-Novo')->format('d/m/Y à H:i');
+        $quand = \App\Support\Heure::date('d/m/Y à H:i');
         \Illuminate\Support\defer(static fn () => rescue(static fn () => self::envoyer($email, $nom, $quoi, ['titre' => $quoi,
             'champs' => ['Quand' => $quand . ' (heure de Cotonou)', 'Détail' => $detail],
             'texte' => 'Si c’est vous, il n’y a rien à faire. Sinon, changez votre mot de passe tout de suite et écrivez au support.',

@@ -11,6 +11,7 @@ $root = dirname(__DIR__, 3);
 if (! function_exists('resource_path')) { function resource_path(string $p = ''): string { return dirname(__DIR__, 3) . '/resources/' . $p; } }   // composant rendu sans Laravel
 if (! function_exists('public_path')) { function public_path(string $p = ''): string { return dirname(__DIR__, 3) . '/public/' . $p; } }
 define('BASE_PATH', '');
+require_once dirname(__DIR__, 3) . '/app/Support/Heure.php';   // dates à l'heure du Bénin (D-112)
 $scn = $argv[1] ?? 'normal';
 $row = static fn (int $id, string $name, string $tpl, string $accent, string $poste, string $ent, string $lang = 'fr', string $date = '2026-12-06 10:00:00'): array => [
     'id' => $id, 'doc_name' => $name, 'has_name' => true, 'template' => $tpl, 'accent' => $accent, 'langue' => $lang, 'poste' => $poste, 'entreprise' => $ent,

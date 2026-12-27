@@ -69,7 +69,7 @@ final class Securite
 
                 return ['ok' => ! str_ends_with((string) $x->type, 'echec'), 'admin' => str_contains((string) $x->type, 'admin'), 'nom' => $compte ? (string) ($compte->fullname ?: $compte->email) : 'E-mail inconnu', 'email' => (string) ($compte->email ?? ''),
                     'ip' => (string) $x->ip, 'nb' => (int) $x->nb, 'appareil' => implode(' sur ', array_filter([$t->browser((string) $x->navigateur)[0] ?? '', $t->os((string) $x->navigateur)[0] ?? ''])),
-                    'date' => date('d/m/Y H:i:s', (int) strtotime((string) $x->updated_at)), 'ilya' => Outils::ilya((string) $x->updated_at)];
+                    'date' => \App\Support\Heure::date('d/m/Y H:i:s', (int) strtotime((string) $x->updated_at)), 'ilya' => Outils::ilya((string) $x->updated_at)];
             })->all();
     }
 
@@ -181,7 +181,7 @@ final class Securite
         }
         usort($f, fn ($x, $y) => $y['t'] <=> $x['t']);
 
-        return array_map(fn ($x) => $x + ['ilya' => Outils::ilya(date('Y-m-d H:i:s', $x['t'])), 'heure' => date('d/m H:i', $x['t'])], array_slice($f, 0, $max * 2));
+        return array_map(fn ($x) => $x + ['ilya' => Outils::ilya(date('Y-m-d H:i:s', $x['t'])), 'heure' => \App\Support\Heure::date('d/m H:i', $x['t'])], array_slice($f, 0, $max * 2));
     }
 
     private static function trier(array $l): array

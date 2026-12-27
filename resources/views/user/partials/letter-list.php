@@ -46,7 +46,7 @@ $__ago = static function (array $r): array {
     elseif ($d < 3600) { $n = (int) floor($d / 60); $txt = 'il y a ' . ($n <= 1 ? 'une minute' : $n . ' minutes'); }
     elseif ($d < 86400) { $n = (int) floor($d / 3600); $txt = 'il y a ' . ($n <= 1 ? 'une heure' : $n . ' heures'); }
     elseif ($d < 86400 * 30) { $n = (int) floor($d / 86400); $txt = 'il y a ' . ($n <= 1 ? 'un jour' : $n . ' jours'); }
-    else { $txt = 'le ' . date('d/m/Y', $t); }
+    else { $txt = 'le ' . \App\Support\Heure::date('d/m/Y', $t); }
 
     return ['Modifié ' . $txt, date('c', $t)];
 };

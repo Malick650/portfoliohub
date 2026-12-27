@@ -58,7 +58,7 @@ function admin_timeAgo(string $dt): string {
     if ($diff < 3600)   return 'Il y a ' . floor($diff/60) . ' min';
     if ($diff < 86400)  return 'Il y a ' . floor($diff/3600) . 'h';
     if ($diff < 172800) return 'Hier';
-    return date('d/m/Y à H:i', strtotime($dt));
+    return \App\Support\Heure::date('d/m/Y à H:i', strtotime($dt));
 }
 
 try {
@@ -149,7 +149,7 @@ function checkAndNotifyAdmin(PDO $pdo, int $userId): void {
         $cites = [];
         foreach ($pending as $msg) {
             $ids[] = (int)$msg['id'];
-            $cites[] = [date('d/m/Y à H:i', strtotime($msg['created_at'])), \App\Support\Chat\SupportAttachments::emailText($msg['message'], $msg['attachments'] ?? null)];
+            $cites[] = [\App\Support\Heure::date('d/m/Y à H:i', strtotime($msg['created_at'])), \App\Support\Chat\SupportAttachments::emailText($msg['message'], $msg['attachments'] ?? null)];
         }
         foreach ($adminEmails as $admin) {
             rescue(fn () => \App\Services\Courriel::envoyer((string) $admin['email'], (string) ($admin['name'] ?? ''), 'Message au support : ' . $userName, [

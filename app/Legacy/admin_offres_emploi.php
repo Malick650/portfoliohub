@@ -372,7 +372,7 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
                     <span class="chip <?= $cls ?>"><?= $label ?></span>
                     <?php if ($o['date_limite']): ?><span>Limite : <?= htmlspecialchars(date('d/m/Y', strtotime($o['date_limite']))) ?></span><?php endif; ?>
                     <span><?= (int)$o['clics'] ?> clic(s) · <?= (int)$o['enregistrements'] ?> enreg.</span>
-                    <?php if ($aoDate): ?><span class="ao-date"><?= htmlspecialchars(date('d/m/Y', strtotime((string) $aoDate))) ?></span><?php endif; ?>
+                    <?php if ($aoDate): ?><span class="ao-date"><?= htmlspecialchars(\App\Support\Heure::date('d/m/Y', strtotime((string) $aoDate))) ?></span><?php endif; ?>
                 </div>
                 <div class="job-actions ao-acts">   <!-- D-052 : boutons juste sous l'annonce -->
                     <?php if (!empty($o['lien_source'])): ?><a class="btn-ghost" href="<?= htmlspecialchars($o['lien_source']) ?>" target="_blank" rel="noopener noreferrer nofollow"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir</a><?php endif; ?>
@@ -423,7 +423,7 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
                     <?php if ($s['type'] === 'rss'): ?>
                         <span>Toutes les <?= (int)$s['frequence_heures'] ?> h</span>
                         <?php if ($s['derniere_execution']): ?>
-                            <span class="chip <?= $stCls ?>">Dernière vérification : <?= htmlspecialchars(date('d/m/Y H:i', strtotime($s['derniere_execution']))) ?> (<?= htmlspecialchars($s['dernier_statut'] ?: '—') ?>)</span>
+                            <span class="chip <?= $stCls ?>">Dernière vérification : <?= htmlspecialchars(\App\Support\Heure::date('d/m/Y H:i', \App\Support\Heure::base((string) $s['derniere_execution']))) ?> (<?= htmlspecialchars($s['dernier_statut'] ?: '—') ?>)</span>
                         <?php else: ?><span class="chip grey">Jamais vérifiée</span><?php endif; ?>
                         <span><?= (int)$s['nb_importees'] ?> offre(s) importée(s)</span>
                     <?php endif; ?>

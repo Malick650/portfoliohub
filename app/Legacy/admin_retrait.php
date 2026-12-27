@@ -34,7 +34,7 @@ try {
     $retraits = $pdo->query("SELECT * FROM retraits ORDER BY created_at DESC LIMIT 500")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($retraits as $i => &$r) {
         $r['mode']     = strtolower(trim($r['mode'] ?? ''));
-        $r['date_fmt'] = date('d/m/Y H:i', strtotime($r['created_at']));
+        $r['date_fmt'] = \App\Support\Heure::date('d/m/Y H:i', \App\Support\Heure::base((string) $r['created_at']));
         $r['_idx']     = $i;
     }
     unset($r);
@@ -67,8 +67,8 @@ $voletRetrait = function (array $r): array {
         ]],
         ['titre' => 'Dates', 'lignes' => [
             ['Demandé le', (string)($r['date_fmt'] ?? ''), false],
-            ['Traité le', !empty($r['processed_at']) ? date('d/m/Y H:i', strtotime((string)$r['processed_at'])) : '', false],
-            ['Dernière vérification', !empty($r['verifie_le']) ? date('d/m/Y H:i', strtotime((string)$r['verifie_le'])) : '', false],
+            ['Traité le', !empty($r['processed_at']) ? \App\Support\Heure::date('d/m/Y H:i', \App\Support\Heure::base((string) $r['processed_at'])) : '', false],
+            ['Dernière vérification', !empty($r['verifie_le']) ? \App\Support\Heure::date('d/m/Y H:i', \App\Support\Heure::base((string) $r['verifie_le'])) : '', false],
         ]],
         ['titre' => 'Références', 'lignes' => [
             ['Référence Moneroo', (string)($r['moneroo_payout_id'] ?? ''), true], ['Référence interne', (string)($r['reference'] ?? ''), true],

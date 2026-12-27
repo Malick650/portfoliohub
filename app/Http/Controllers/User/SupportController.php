@@ -139,7 +139,7 @@ class SupportController extends Controller
             }
             SupportMessage::whereIn('id', $pending->pluck('id'))->update(['email_sent' => 1]);
             Mail::to($user->email)->send(new SupportMail('to_user', (string) $user->fullname,
-                $pending->map(fn ($m) => ['time' => \Illuminate\Support\Carbon::parse($m->created_at)->format('d/m/Y à H:i'), 'text' => SupportAttachments::emailText($m->message, $m->attachments ?? null)])->all(), url('/utilisateur/support')));
+                $pending->map(fn ($m) => ['time' => \App\Support\Heure::date('d/m/Y à H:i', (string) $m->created_at), 'text' => SupportAttachments::emailText($m->message, $m->attachments ?? null)])->all(), url('/utilisateur/support')));
         } catch (Throwable $e) {
             Log::notice('[support] ' . $e->getMessage());
         }
@@ -153,7 +153,7 @@ class SupportController extends Controller
                 $emails = User::where('role', User::ROLE_ADMIN)->whereIn('id', \App\Support\Admin\Droits::supers())->pluck('email')->all();
             }
             foreach (array_unique(array_filter($emails)) as $email) {
-                Mail::to($email)->send(new SupportMail('to_admin', 'Support', [['time' => now()->format('d/m/Y à H:i'), 'text' => $message]], url('/admin/support?user_id=' . $user->id), (string) $user->fullname));
+                Mail::to($email)->send(new SupportMail('to_admin', 'Support', [['time' => \App\Support\Heure::date('d/m/Y à H:i'), 'text' => $message]], url('/admin/support?user_id=' . $user->id), (string) $user->fullname));
             }
         } catch (Throwable $e) {
             Log::notice('[support] ' . $e->getMessage());
@@ -169,7 +169,7 @@ class SupportController extends Controller
             $diff < 3600 => 'Il y a ' . floor($diff / 60) . ' min',
             $diff < 86400 => 'Il y a ' . floor($diff / 3600) . 'h',
             $diff < 172800 => 'Hier',
-            default => date('d/m/Y', strtotime($date)),
+            default => \App\Support\Heure::date('d/m/Y', strtotime($date)),
         };
     }
 }

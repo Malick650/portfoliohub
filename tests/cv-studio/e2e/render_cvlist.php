@@ -12,6 +12,7 @@
  *   xss             : noms et titres hostiles (balises, script) : tout doit s'afficher comme TEXTE
  */
 define('BASE_PATH', '');
+require_once dirname(__DIR__, 3) . '/app/Support/Heure.php';   // dates à l'heure du Bénin (D-112)
 $root = dirname(__DIR__, 3);
 if (! function_exists('resource_path')) { function resource_path(string $p = ''): string { return dirname(__DIR__, 3) . '/resources/' . $p; } }   // composant rendu sans Laravel
 if (! function_exists('public_path')) { function public_path(string $p = ''): string { return dirname(__DIR__, 3) . '/public/' . $p; } }

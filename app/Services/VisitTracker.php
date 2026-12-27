@@ -62,7 +62,7 @@ class VisitTracker
 
                 CvVisite::create([
                     'cv_id' => $cv->id, 'cv_slug' => $cv->slug, 'ip' => $ip, 'user_agent' => $ua, 'referer' => $ref,
-                    'device_type' => $device, 'visite_date' => now()->toDateString(), 'visited_at' => now(),
+                    'device_type' => $device, 'visite_date' => \App\Support\Heure::date('Y-m-d'), 'visited_at' => now(),
                     'pays_nom' => $geo['country'] ?? null, 'pays_code' => $geo['countryCode'] ?? null,
                     'ville' => $geo['city'] ?? null, 'region' => $geo['regionName'] ?? null,
                     'navigateur' => $browser, 'browser_version' => $bv, 'os' => $os, 'os_version' => $osv,
@@ -101,7 +101,7 @@ class VisitTracker
             'user_agent' => $ua,
             'referer' => $ref,
             'device_type' => $device,
-            'visite_date' => now()->toDateString(),
+            'visite_date' => \App\Support\Heure::date('Y-m-d'),
             'visite_datetime' => now(),
             'visited_at' => now(),
             'pays_nom' => $geo['country'] ?? null,

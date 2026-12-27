@@ -15,23 +15,23 @@ final class Chiffres
     /** Période demandée : raccourci (jour, 7j, 30j, 90j, 12m) ou dates choisies. @return array{du:int,au:int,nom:string} au = exclu */
     public static function periode(string $p, string $du = '', string $au = ''): array
     {
-        $demain = (int) strtotime('tomorrow');
+        $demain = \App\Support\Heure::temps('tomorrow');
         $ok = static fn (string $d) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && checkdate((int) substr($d, 5, 2), (int) substr($d, 8, 2), (int) substr($d, 0, 4));
         if ($p === 'dates' && $ok($du) && $ok($au)) {
-            [$a, $b] = [min(strtotime($du), strtotime($au)), max(strtotime($du), strtotime($au))];
+            [$a, $b] = [\App\Support\Heure::temps(min($du, $au) . ' midnight'), \App\Support\Heure::temps(max($du, $au) . ' midnight')];
             $b = min((int) strtotime('+1 day', $b), $demain);
             $a = max((int) $a, (int) strtotime('-5 years', $b));   // cinq ans au plus : la page reste rapide
             if ($a < $b) {
-                return ['du' => $a, 'au' => $b, 'nom' => 'du ' . date('d/m/Y', $a) . ' au ' . date('d/m/Y', $b - 1)];
+                return ['du' => $a, 'au' => $b, 'nom' => 'du ' . \App\Support\Heure::date('d/m/Y', $a) . ' au ' . \App\Support\Heure::date('d/m/Y', $b - 1)];
             }
         }
         $j = ['jour' => 1, '7j' => 7, '30j' => 30, '90j' => 90][$p] ?? null;
         if ($p === '12m') {
-            return ['du' => (int) strtotime('first day of -11 months midnight'), 'au' => $demain, 'nom' => '12 derniers mois'];
+            return ['du' => \App\Support\Heure::temps('first day of -11 months midnight'), 'au' => $demain, 'nom' => '12 derniers mois'];
         }
         $j ??= 30;
 
-        return ['du' => (int) strtotime('-' . ($j - 1) . ' days midnight'), 'au' => $demain, 'nom' => $j === 1 ? 'aujourd’hui' : $j . ' derniers jours'];
+        return ['du' => \App\Support\Heure::temps('-' . ($j - 1) . ' days midnight'), 'au' => $demain, 'nom' => $j === 1 ? 'aujourd’hui' : $j . ' derniers jours'];
     }
 
     /** Cases de la courbe : heures, jours ou mois selon la durée. @return array{pas:string,format:string,cles:array<string,int>} */
@@ -40,8 +40,8 @@ final class Chiffres
         $jours = ($au - $du) / 86400;
         [$pas, $f, $saut] = $jours <= 2 ? ['heure', 'Y-m-d H', '+1 hour'] : ($jours <= 92 ? ['jour', 'Y-m-d', '+1 day'] : ['mois', 'Y-m', 'first day of next month midnight']);
         $cles = [];
-        for ($t = $du, $i = 0; $t < $au && $i < 400; $t = (int) strtotime($saut, $t), $i++) {
-            $cles[date($f, $t)] = $i;
+        for ($t = $du, $i = 0; $t < $au && $i < 400; $t = \App\Support\Heure::temps($saut, $t), $i++) {
+            $cles[\App\Support\Heure::date($f, $t)] = $i;
         }
 
         return ['pas' => $pas, 'format' => $f, 'cles' => $cles];
@@ -64,7 +64,7 @@ final class Chiffres
             'heure' => substr($k, 11) . ' h', 'jour' => date('d/m', (int) strtotime($k)), default => date('m/Y', (int) strtotime($k . '-01')),
         }, array_keys($c['cles']));
 
-        return ['periode' => ['nom' => $per['nom'], 'du' => date('Y-m-d', $du), 'au' => date('Y-m-d', $au - 1), 'pas' => $c['pas']], 'mode' => $mode, 'libelles' => $libelles, 'courbes' => $courbes,
+        return ['periode' => ['nom' => $per['nom'], 'du' => \App\Support\Heure::date('Y-m-d', $du), 'au' => \App\Support\Heure::date('Y-m-d', $au - 1), 'pas' => $c['pas']], 'mode' => $mode, 'libelles' => $libelles, 'courbes' => $courbes,
             'ventes' => $ici['ventes'], 'ventes_avant' => $avant['ventes'], 'trafic' => $ici['trafic'], 'contenus' => $ici['contenus'], 'contenus_avant' => $avant['contenus'], 'abonnes' => Ventes::abonnes()];
     }
 
@@ -73,7 +73,7 @@ final class Chiffres
     {
         $v = array_fill(0, count($cases['cles']), 0);
         foreach ($points as [$t, $n]) {
-            $i = $cases['cles'][date($cases['format'], $t)] ?? null;
+            $i = $cases['cles'][\App\Support\Heure::date($cases['format'], $t)] ?? null;
             if ($i !== null) {
                 $v[$i] += $n;
             }
@@ -119,7 +119,7 @@ final class Chiffres
         arsort($parMoyen);
         uasort($parPlan, fn ($x, $y) => $y['montant'] <=> $x['montant']);
 
-        $visites = $lire(fn () => DB::table('visites_site')->where('jour', '>=', substr($a, 0, 10))->where('jour', '<', substr($b, 0, 10))->where('appareil', '<>', 'robot')->limit(100000)
+        $visites = $lire(fn () => DB::table('visites_site')->where('jour', '>=', \App\Support\Heure::date('Y-m-d', $du))->where('jour', '<', \App\Support\Heure::date('Y-m-d', $au))->where('appareil', '<>', 'robot')->limit(100000)
             ->get(['cle', 'debut', 'pages', 'pays', 'appareil', 'source', 'entree', 'user_id']), collect());
         $premier = $visites->sortBy('debut')->unique('cle');
         $top = static fn ($champ, $sinon, $n = 6) => $visites->countBy(fn ($v) => (string) ($v->{$champ} ?: $sinon))->sortDesc()->take($n)->map(fn ($nb, $nom) => ['nom' => (string) $nom, 'nb' => $nb])->values()->all();
