@@ -19,6 +19,19 @@
 ```
 
 ---
+## 28/12/2026 — Défilement sur téléphone : la vraie cause trouvée et corrigée
+
+- **Demande** : l'accueil et la page Modèles « buguent » quand on fait défiler sur téléphone ; garder les animations.
+- **Cause** : chaque démonstration chargeait un éditeur entier dans la page, qui se figeait pendant ce temps. Mesuré dans un Chrome en format téléphone, processeur ralenti 4 fois, gestes du doigt.
+- **Changements** : sur téléphone, un film du même écran remplace l'outil vivant (D-117) ; la pastille « Installer l'application » ne mesure plus la page pendant le défilement.
+- **Mesures (pire attente entre deux images)** : haut de l'accueil 1 533 → 49 ms ; bas de l'accueil 434 → 55 ms ; page Modèles 2 457 → environ 100 à 290 ms (une page vide donne 75 à 130 ms sur ce poste).
+- **Fichiers** : `tools/dev/filmer-demos.mjs` (nouveau), `public/img/demos/`, `accueil-demos.js`, `accueil-demos.css`, `ph-modeles.css`, `ph-installer.js`, `Ecrans.php`, `accueil/demos.php`, `public/modeles.php`, `tests/cv-studio/js/accueil-demos.test.cjs`.
+- **Décisions** : D-117.
+- **Tests lancés** : PHP : 3 591 réussis, 0 échec. JavaScript : tous les fichiers réussis. Films, cadrage et retour à l'écran vivant sur ordinateur contrôlés dans le navigateur.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`, `ARCHITECTURE.md`.
+- **Reste à faire / points d'attention** : à confirmer sur un vrai téléphone après la mise en ligne. Un blocage de plusieurs secondes est encore apparu dans 3 mesures sur une vingtaine, sans activité de la page dans le relevé : origine non établie (outil de ralentissement probable).
+
+---
 ## 27/12/2026 — Administration et connexion : corrections rapides
 
 - **Demande** : interrupteur Sandbox / Live en haut de l'administration ; tableau de bord utilisateur ouvert pour un administrateur ; mot de passe oublié d'un compte Google ; flèche sur « Voir tous les modèles ».

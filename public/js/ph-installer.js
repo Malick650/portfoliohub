@@ -64,8 +64,10 @@
   else { try { installee = localStorage.getItem(CLE_INSTALLEE) === '1'; } catch (e) {} }
 
   /* La pastille se place au-dessus de la barre du bas (menu, outils de l'éditeur) pour ne rien cacher. */
-  function placer() {
-    if (!pastille) { return; }
+  var defile = 0;   // page en mouvement : mesurer maintenant ferait sauter le défilement, on attend la pause
+  window.addEventListener('scroll', function () { defile = Date.now(); }, { passive: true, capture: true });
+  function placer(tic) {
+    if (!pastille || (tic === true && Date.now() - defile < 700)) { return; }
     var bas = 0;
     if (document.elementsFromPoint) {
       [0.1, 0.5, 0.9].forEach(function (x) {
@@ -89,7 +91,7 @@
         if (r.height > 0 && r.height < 120 && r.top > window.innerHeight * 0.6) { bas = Math.max(bas, window.innerHeight - r.top); }
       });
     }
-    pastille.style.bottom = (bas ? bas + 10 : 16) + 'px';
+    var b = (bas ? bas + 10 : 16) + 'px'; if (pastille.style.bottom !== b) { pastille.style.bottom = b; }
     pastille.style.display = document.querySelector('.phs-scrim.is-open' + (window.innerWidth < 900 ? ',.phv-p,dialog[open],[role=region][aria-label=Notifications]' : '')) ? 'none' : '';   // téléphone : une seule proposition à la fois
   }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (txt) { e.textContent = txt; } return e; }
@@ -258,7 +260,7 @@
     if (installee) { document.querySelectorAll('a[href="#installer"]').forEach(function (a) { var li = a.hasAttribute('data-ph-installer') ? null : a.closest('li'); (li || a).style.display = 'none'; }); return; }
     var verif = navigator.getInstalledRelatedApps ? navigator.getInstalledRelatedApps() : Promise.resolve([]);
     verif.catch(function () { return []; }).then(function (l) {
-      setInterval(placer, 1000);
+      setInterval(function () { placer(true); }, 1000);
       if (evt) { return; }
       if (l && l.length) { installee = true; retenir(true); retirer(); if (unefois('ph_app_trouvee', 86400000)) { signaler('installee'); } return; }
       // Chrome, Edge, Samsung… annoncent eux-mêmes quand l'installation est possible. Silence = déjà installée ou impossible : pas de pastille (D-096).

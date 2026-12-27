@@ -109,12 +109,12 @@
     pile.addEventListener('pointerleave', function () { if (!petit.matches) { devant = -1; montrer(-1); peindre(); } });
     pile.addEventListener('focusout', function () { if (!petit.matches) { devant = -1; peindre(); } });
     /* Au doigt : de gauche à droite et de droite à gauche. Un geste vertical laisse la page défiler. */
-    pile.addEventListener('pointerdown', function (e) { if (petit.matches && e.isPrimary) { doigt = { id: e.pointerId, x: e.clientX, y: e.clientY, de: Math.round(pos), dx: 0, haut: window.pageYOffset }; glisse = false; } });
+    pile.addEventListener('pointerdown', function (e) { if (petit.matches && e.isPrimary) { doigt = { id: e.pointerId, x: e.clientX, y: e.clientY, de: Math.round(pos), dx: 0, haut: 0 }; glisse = false; } });
     pile.addEventListener('pointermove', function (e) {
       if (!doigt || e.pointerId !== doigt.id) { return; }
       var dx = e.clientX - doigt.x;
       if (!glisse && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - doigt.y))) { return; }
-      if (!glisse) { glisse = true; try { pile.setPointerCapture(e.pointerId); } catch (x) { /* doigt déjà levé */ } }
+      if (!glisse) { glisse = true; doigt.haut = window.pageYOffset; try { pile.setPointerCapture(e.pointerId); } catch (x) { /* doigt déjà levé */ } }
       doigt.dx = dx;
       if (liees.length) {   // la page avance avec le doigt : les cartes suivent toutes seules
         window.scrollTo({ top: doigt.haut - dx / (pile.clientWidth * 0.9) * (boite.offsetHeight - fixe.offsetHeight) / (n - 0.6), behavior: 'instant' }); return;
