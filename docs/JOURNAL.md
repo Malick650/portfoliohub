@@ -19,6 +19,19 @@
 ```
 
 ---
+## 27/12/2026 — Carnet des services extérieurs dans l'administration
+
+- **Demande** : tout noter dans l'administration (Google, Facebook, paiements, domaine…) pour ne pas se perdre ; recréer l'application Facebook.
+- **Changements** : nouvel onglet « Services extérieurs » dans Administration › Paramètres. Dix services, chacun avec son compte, son adresse de gestion, sa date de renouvellement, ses notes et l'état de sa clé. Les textes qui ressemblent à une clé ou à un mot de passe sont refusés.
+- **Application Facebook (hors code)** : application « JobEspace » créée avec le logo, les deux domaines, les adresses de retour, les liens légaux et l'autorisation e-mail. Pas encore publiée : Meta demande une confirmation d'identité pour la relier à l'entreprise vérifiée. L'ancienne application sert toujours.
+- **Fichiers** : `app/Support/Ui/ServicesExterieurs.php`, `app/Legacy/admin__services.php`, `app/Legacy/admin_settings.php`, `tests/cv-studio/services_d099.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-099 créée.
+- **Test corrigé** : « envoi répété » échouait après cinq lancements dans la même journée sur le poste (compteur du jour conservé) ; il est remis à zéro avant l'essai.
+- **Tests lancés** : ensemble PHP : 3253 réussis, 0 échoué ; ensemble JavaScript : 22 fichiers réussis ; groupe D-099 : 17 réussis. Essayé sur le site local, ordinateur et téléphone (375 points) : enregistrement sans rechargement, refus d'une clé.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : pas encore déposé en production ; fiches à remplir une fois en ligne.
+
+---
 ## 27/12/2026 — Photo Google aussi pour les comptes déjà inscrits
 
 - **Demande** : récupérer la photo du compte Google ; recréer l'application Google au nom de JobEspace.
