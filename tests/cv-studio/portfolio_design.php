@@ -58,13 +58,20 @@ group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066,
     // Marque (D-105) : logo réglé à côté du nom, et lu partout au même endroit
     $gen = substr($adm, (int) strpos($adm, 'id="tab-general"'), 2500);
     ok(str_contains($gen, 'admin__logo.php') && str_contains($gen, 'name="app_name"') && str_contains($gen, 'multipart/form-data'), 'administration : logo et nom dans le même formulaire');
+    $cacheAvant = config('cache.default');
+    config(['cache.default' => 'array']);                                // sinon le test lit le logo enregistré sur le site local
     ok(str_contains(Plateforme::symbole(), '<img') && str_contains(Plateforme::symbole(), '/marque/icone-192.png'), 'sans logo enregistré : logo d\'origine, jamais un dessin recoloré');
     $M = \App\Services\Marque::class;
+    config(['cache.default' => $cacheAvant]);
     ok($M::fichier('../../.env') === null && $M::fichier('icone-9999.png') === null && $M::fichier('connexion1.png') === null, 'images de la marque : seulement celles de la liste');
     $p = $M::fichier('partage.jpg');
     ok(is_string($p) && getimagesize($p)[0] === 1200 && getimagesize($p)[1] === 630, 'image de partage : 1200 × 630, au nom de la plateforme');
     $f = \Illuminate\Http\UploadedFile::fake()->create('logo.php', 4, 'image/png');
     ok(str_starts_with(Plateforme::enregistrerLogo($f, false), 'Logo :'), 'logo : un fichier qui n\'est pas une image est refusé');
+    $ico = app(\App\Http\Controllers\ApplicationController::class)->favicon();
+    ok($ico->headers->get('Content-Type') === 'image/x-icon' && str_starts_with($ico->getContent(), "\0\0\1\0\1\0") && substr($ico->getContent(), 23, 3) === 'PNG', '/favicon.ico : icône du site, tirée du logo');
+    $tm = (string) file_get_contents("$root/resources/views/accueil/modeles.php");
+    ok(str_contains((string) file_get_contents("$root/app/Legacy/pub_accueil.php"), 'accueil/modeles.php') && str_contains($tm, '/modeles">Voir tous les modèles') && str_contains($tm, 'Galerie::sections()'), 'accueil : section « tous les modèles » avec son bouton, nombre lu dans la galerie');
     ok(! preg_match('/PortfolioHub/', (string) preg_replace('#^\s*(/?\*|//).*$#m', '', (string) file_get_contents("$root/public/js/ph-installer.js"))), 'fenêtre d\'installation : nom lu dans la page, pas écrit en dur');
     // Pied de page unique (D-105) : l'accueil inclut celui de toutes les pages publiques, il n'a plus le sien.
     $acc = (string) file_get_contents("$root/app/Legacy/pub_accueil.php");
