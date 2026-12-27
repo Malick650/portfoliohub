@@ -95,7 +95,7 @@ class BillingPagesController extends Controller
             } else {
                 $nbEchec++;
             }
-            $tx['date_fmt'] = \App\Support\Heure::date('d/m/Y H:i', strtotime((string) ($tx['created_at'] ?? 'now')));
+            $tx['date_fmt'] = \App\Support\Heure::date('d/m/Y H:i', PaiementAffichage::instant($tx, (string) ($tx['created_at'] ?? 'now')));
             $tx['_idx'] = $i;
             foreach (['item_nom', 'reference', 'payment_gateway_id', 'ip_payeur'] as $k) {
                 $tx[$k] = $tx[$k] ?? '';

@@ -131,7 +131,7 @@ try {
             $diff = time() - strtotime($p['created_at']);
             if ($diff < 3600)      $p['time_ago'] = 'Il y a ' . floor($diff/60) . ' min';
             elseif ($diff < 86400) $p['time_ago'] = 'Il y a ' . floor($diff/3600) . 'h';
-            else                   $p['time_ago'] = \App\Support\Heure::date('d/m/Y', strtotime($p['created_at']));
+            else                   $p['time_ago'] = \App\Support\Heure::date('d/m/Y', \App\Support\Paiement\PaiementAffichage::instant($p, $p['created_at']));
         }
         unset($p);
     } catch(Exception $e){ $recentPayments = []; }

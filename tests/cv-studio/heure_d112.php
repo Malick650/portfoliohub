@@ -24,6 +24,13 @@ group('D-112 : heure du Bénin partout, dates enregistrées inchangées', functi
     eq(Heure::base('2026-12-27 10:00:00'), gmmktime(10, 0, 0, 12, 27, 2026), 'base de test : heure universelle');
     eq([Heure::base(null), Heure::base(''), Heure::base('n\'importe quoi')], [0, 0, 0], 'date vide ou illisible : zéro, jamais une erreur');
 
+    // anciens paiements : écart retrouvé grâce à l'heure donnée par Moneroo
+    $i = static fn (string $cree, ?string $initie, string $paye) => Heure::date('d/m/Y H:i', \App\Support\Paiement\PaiementAffichage::instant(['created_at' => $cree, 'initie_le' => $initie], $paye));
+    eq($i('2026-10-08 21:24:40', '2026-10-08 19:24:40', '2026-10-08 21:26:00'), '08/10/2026 20:26', 'ancien paiement d\'été : deux heures retirées');
+    eq($i('2026-11-15 23:45:10', '2026-11-15 22:45:10', '2026-11-15 23:46:08'), '15/11/2026 23:46', 'ancien paiement d\'hiver : une heure retirée');
+    eq($i('2026-11-12 00:45:39', '2026-11-12 00:45:39', '2026-11-12 00:46:00'), '12/11/2026 01:46', 'ancien paiement déjà juste : inchangé');
+    eq([$i('2026-12-27 19:19:05', '2026-12-27 17:19:05', '2026-12-27 19:19:46'), $i('2026-10-08 21:24:40', null, '2026-10-08 21:26:00')], ['27/12/2026 20:19', '08/10/2026 22:26'], 'paiement récent, ou sans heure de Moneroo : aucune correction');
+
     // périodes du centre de commandement
     $p = Chiffres::periode('jour');
     eq([Heure::date('H:i', $p['du']), Heure::date('H:i', $p['au']), $p['au'] - $p['du']], ['00:00', '00:00', 86400], 'aujourd\'hui : de minuit à minuit au Bénin');
