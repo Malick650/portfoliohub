@@ -30,6 +30,36 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
     t('téléphone : cartes non fixées, images suivantes non chargées', !d.querySelector('.est-fixe') && d.querySelectorAll('img[data-src]').length === 3);
   }
   {
+    // Téléphone : les cartes sous les boutons et le glissement au doigt (D-102)
+    const w = new JSDOM('<body><div class="mq-scene"><div class="mq-fixe"><div class="mq-pile">' + '<article class="mq-f"></article>'.repeat(3) + '</div></div></div></body>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://x.test/' }).window, d = w.document;
+    w.matchMedia = (q) => ({ matches: q.includes('max-width: 760px') });
+    w.IntersectionObserver = class { observe() {} unobserve() {} };
+    const sc = d.querySelector('.mq-scene'), fixe = d.querySelector('.mq-fixe'), pile = d.querySelector('.mq-pile'), haut = { v: 530 };
+    const vers = []; w.scrollTo = (o) => { vers.push(o); };
+    sc.getBoundingClientRect = () => ({ top: haut.v, bottom: haut.v + 2000, height: 2000 });
+    fixe.getBoundingClientRect = () => ({ top: Math.max(0, haut.v) }); pile.getBoundingClientRect = () => ({ top: Math.max(0, haut.v) + 187 });
+    Object.defineProperty(fixe, 'offsetHeight', { value: 800 });
+    [...d.querySelectorAll('.mq-f')].forEach((c, i) => Object.defineProperty(c, 'offsetLeft', { value: i * 300 }));
+    w.eval(lire('public/js/accueil-anim.js'));
+    if (w.document.readyState === 'loading') { d.dispatchEvent(new w.Event('DOMContentLoaded')); }
+    const A = w.PHAccueilAnim, actif = () => [...d.querySelectorAll('.mq-points i')].findIndex((e) => e.classList.contains('actif'));
+    const geste = async (dx, dy, fin) => {
+      let x = 200, y = 400; const ev = (type) => { const e = new w.Event(type, { bubbles: true }); Object.assign(e, { pointerId: 1, isPrimary: true, clientX: x, clientY: y }); pile.dispatchEvent(e); };
+      ev('pointerdown'); for (let k = 0; k < 5; k++) { x += dx / 5; y += dy / 5; await attendre(12); ev('pointermove'); } await attendre(100); ev(fin || 'pointerup'); await attendre(700);
+    };
+    t('téléphone : cartes remontées juste sous les boutons (187 px de vide ramenés à 30)', sc.style.marginTop === '-157px');
+    t('carte visée : petit geste → même carte, vrai geste ou geste vif → voisine, jamais hors des bords', A.cible(0, 0.1, 0, 3) === 0 && A.cible(0, 0.3, 0, 3) === 1 && A.cible(1, 0.05, -0.8, 3) === 0 && A.cible(2, 0.4, 0, 3) === 2 && A.cible(0, -0.2, 0, 3) === 0);
+    await geste(-150, 4);
+    t('doigt vers la gauche : carte suivante, la page ne bouge pas en haut de l\'accueil', actif() === 1 && vers.length === 0);
+    await geste(150, 4);
+    t('doigt vers la droite : retour à la carte précédente', actif() === 0);
+    await geste(-20, 160);
+    t('geste vertical : les cartes ne bougent pas, la page défile', actif() === 0);
+    haut.v = -10; w.dispatchEvent(new w.Event('scroll')); await geste(-150, 0);
+    t('scène fixée : la page se cale sur la carte choisie, sans à-coup', vers.length === 1 && vers[0].behavior === 'instant' && Math.abs(A.centre((vers[0].top + 10) / 1200, 3) - 1) < 0.001);
+    w.close();
+  }
+  {
     const { w, d } = page(true);
     t('« Réduire les animations » : page laissée telle quelle', !w.PHAccueilAnim && !d.querySelector('.mq-lettre-anim'));
   }

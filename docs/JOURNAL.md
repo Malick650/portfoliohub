@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Accueil sur téléphone : cartes sous les boutons et au doigt ; contrôle de sécurité
+
+- **Demande** : sur téléphone, les cartes juste après les deux boutons, et un défilement au doigt de gauche à droite ; vérifier Google, Facebook, Cloudflare, les paiements et les redirections, avec des essais de piratage.
+- **Changements** : le vide entre les boutons et les cartes est supprimé ; glissement au doigt dans les deux sens. Contrôle de sécurité : aucune faille trouvée, aucun code modifié pour cela.
+- **Fichiers** : `public/js/accueil-anim.js`, `public/css/accueil-maquette.css`, `tests/cv-studio/js/accueil-anim.test.cjs`.
+- **Décisions** : D-102 créée.
+- **Tests lancés** : test de l'accueil : 18 réussis ; ensemble JavaScript : 23 fichiers réussis ; ensemble PHP : 3324 réussis, 0 échoué. Site local à 375 points : cartes sous les boutons, glissement dans les deux sens en haut de page et scène fixée, aucun débordement. Essais d'attaque sur le site local : retours Google et Facebook falsifiés, état d'une autre session, rejeu ; redirections vers un autre site ; webhook sans signature, faux, signé avec un secret vide, trop gros ; prix falsifié, plan inexistant, faux retour de paiement ; pages d'administration et documents d'une autre personne depuis un compte simple. Tous refusés.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : une connexion Google complète et un vrai paiement n'ont pas été essayés (clés secrètes à poser par le propriétaire).
+
+---
 ## 27/12/2026 — Vrais soldes de chaque passerelle dans l'administration
 
 - **Demande** : voir le solde réel de chaque passerelle, en temps réel, sans falsification, avec une interface propre (logos, téléphone et ordinateur).
