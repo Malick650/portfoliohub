@@ -129,6 +129,10 @@
     function cadrer(n) { if (cadre === n) { return; } if (cadre) { cadre.classList.remove('ph-vise'); } cadre = n; if (n) { n.classList.add('ph-vise'); } }
     /** L'élément dont le TEXTE est sous le curseur, même si un calque décoratif du modèle (halo, images flottantes) est posé dessus. */
     function elt(e) {
+      var n = brut(e), l = n && n.closest && n.closest('.mkw,.mkm');   // modèle Mack : lettres et mots animés un par un, on remonte au texte entier (D-115)
+      return l ? l.parentElement : n;
+    }
+    function brut(e) {
       var x = e.clientX, y = e.clientY, pile = d.elementsFromPoint ? d.elementsFromPoint(x, y) : [e.target];
       function touche(c) {
         if (c.nodeType !== 3 || !/\S/.test(c.data)) { return false; }

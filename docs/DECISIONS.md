@@ -129,6 +129,7 @@
 | D-112 | Heures affichées à l'heure du Bénin | Interface | Active |
 | D-113 | E-mail de contact du site, réglé dans l'administration | Interface | Active |
 | D-114 | Signature du site en bas de chaque e-mail | Interface | Active |
+| D-115 | Modèle Mack : un film noir et rouge, un phénix qui grandit | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -992,3 +993,10 @@
 
 ### D-109 — Ni emoji ni sticker dans l'interface : icônes au trait
 - **Date** : 27/12/2026. Fonction `ico('lieu')` (`app/Support/Legacy/shims.php`). La messagerie du support garde le choix d'emojis de la personne qui écrit. Les signes ✓ et ✕ restent.
+
+### D-115 — Modèle Mack : un film noir et rouge, un phénix qui grandit
+- **Date** : 27/12/2026. **Source** : demande du propriétaire (animations haut de gamme, une par section, fond vivant, un être qui naît et grandit au fil de la page ; références : styles.refero.design).
+- **Règle** : polices, couleurs, contenu et mise en page de Mack ne changent pas. `ph-mack.js` ajoute le mouvement, `ph-mack.css` son habillage (seulement sous `html.mk-cine`), `ph-mack-phenix.js` l'oiseau.
+- **Sections** : accueil (lettres qui traversent la caméra), à propos (photo en lames, texte allumé mot à mot), compétences (mots venus de l'espace), langues (manège et médailles), parcours (laser et portes), pourquoi moi (cartes distribuées), réalisations (écrans qui se relèvent), services (blocs qui roulent), formations (vue éclatée), avis (balancement), questions (papier plié), contact (laser), fin (tunnel).
+- **Fond** : soie rouge calculée en direct, puis le phénix : œuf à l'accueil, éclosion dans « À propos », adulte à la fin.
+- **À respecter** : tout mouvement se termine avant la lecture et rend l'élément à sa place exacte ; rien ne démarre avec « réduire les animations », un réglage d'animations de l'éditeur, à l'impression ou sans script. Couleurs par `var(--red)` et `var(--black)`, jamais en dur. Appareil sans carte graphique : mode léger automatique.

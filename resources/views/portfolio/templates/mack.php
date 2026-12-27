@@ -756,6 +756,12 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--black2);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 20px;font-size:.82rem;color:var(--white);white-space:nowrap;opacity:0;transition:.4s;z-index:2000;pointer-events:none}
 .mk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+<link rel="stylesheet" href="/css/ph-mack.css?v=<?= @filemtime(public_path('css/ph-mack.css')) ?>">
+<script>
+/* Animations « cinéma » (D-115) : annoncées avant l'affichage, retirées si le script n'arrive pas. */
+(function(r){if(r.hasAttribute('data-pf-motion')||!window.matchMedia||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+r.classList.add('mk-cine');setTimeout(function(){if(!r.classList.contains('mk-pret'))r.classList.remove('mk-cine')},4000)})(document.documentElement);
+</script>
 </head>
 <body>
 
@@ -799,6 +805,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 </div>
 
 <!-- ══════════ HERO ══════════ -->
+<div class="mk-hero-piste">
 <section class="mk-hero" id="hero">
   <div class="mk-hero-bg">
     <?php if($photoPath): ?>
@@ -862,6 +869,7 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
     </div>
   </div>
 </section>
+</div>
 
 <div class="mk-stripe"></div>
 
@@ -1881,5 +1889,7 @@ document.addEventListener('keydown', e => {
 <?php pf_video_inline_assets(['accent'=>'var(--red)','accent2'=>'var(--red2)','tall_css'=>'.mk-testi-media.pfi-tall{aspect-ratio:9/16;max-height:520px}']); ?>
 <?php require app_path('Support/Legacy/testi_zoom.php'); ?>
 <?php require app_path('Support/Legacy/project_photo_zoom.php'); ?>
+<script src="/js/ph-mack-phenix.js?v=<?= @filemtime(public_path('js/ph-mack-phenix.js')) ?>" defer></script>
+<script src="/js/ph-mack.js?v=<?= @filemtime(public_path('js/ph-mack.js')) ?>" defer onerror="document.documentElement.classList.remove('mk-cine')"></script>
 </body>
 </html>

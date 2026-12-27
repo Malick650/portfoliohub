@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Modèle Mack animé : film de fond et phénix qui grandit
+
+- **Demande** : animations de grande qualité sur le modèle Mack, une différente par section, sans changer polices ni couleurs ; puis un fond vivant comme une vidéo, des animations plus fortes, et un animal qui naît et grandit quand on descend.
+- **Changements** : moteur d'animation lié au défilement, fond de soie rouge, phénix dessiné plume par plume (D-115). Dans l'éditeur, cliquer sur un mot animé de l'aperçu mène toujours au bon champ.
+- **Fichiers** : `public/js/ph-mack.js`, `public/js/ph-mack-phenix.js`, `public/css/ph-mack.css` (créés), `mack.php`, `public/js/portfolio-apercu-clic.js`, `tests/cv-studio/js/mack.test.cjs` (créé).
+- **Décisions** : D-115 créée.
+- **Tests lancés** : PHP (`php tests/cv-studio/run.php`) : 3 529 réussis, 0 échec ; JavaScript : 28 fichiers réussis, dont `mack.test.cjs` (nouveau, 8 contrôles). Site local : captures sur ordinateur (1360) et téléphone (390), sans débordement ni erreur.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : fluidité mesurée seulement sur un poste sans carte graphique (pilote en panne) : environ 15 images par seconde en défilement rapide, 35 sans animations. À regarder sur un vrai téléphone.
+
+---
 ## 27/12/2026 — Signature des e-mails, adresse contact@ ouverte
 
 - **Demande** : une signature sur les e-mails envoyés depuis l'administration, pour qu'on ne les prenne pas pour une arnaque ; finir l'adresse `contact@jobespace.com`.

@@ -231,6 +231,7 @@ Les fichiers `.blade.php` se limitent aux layouts (`layouts/app`, `layouts/auth`
 | `views/user/` | pages de l'espace utilisateur ; `partials/` : `sidebar.php`, `cv-list.php`, `cv-studio-assets.php` (ordre de chargement des modules JS du CV Studio), `letter-*.php`, `share-modal.php`, `cv-published-banner.php` |
 | `views/cv/templates/` | 9 modèles de CV : `cvclassique`, `cvgray`, `cvgreen`, `cvmoderne`, `cvnavy`, `cvorange`, `cvrouge`, `cvteal`, `cvtwocol` |
 | `views/portfolio/templates/` | modèles de portfolio (rendus par `PortfolioRenderer` / `TemplateResolver::portfolioView`) ; données communes des modèles Marron, Clair, Lima, Ras, Solo : `views/portfolio/_commun.php` ; réglages de l'utilisateur appliqués ensuite par `App\Support\Portfolio\PortfolioDesign` (`portfolios.design_config`, `config/portfolio_design.php`, D-065) |
+| `public/js/ph-mack.js`, `ph-mack-phenix.js`, `public/css/ph-mack.css` | modèle Mack : animations liées au défilement, fond et phénix en WebGL (D-115) |
 | `views/letter/` | `page.php` (coquille commune) + `templates/<clé>.php` |
 | `views/admin/` | **vide** : l'administration est entièrement rendue par les scripts `app/Legacy/admin_*.php` |
 
