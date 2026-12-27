@@ -118,6 +118,7 @@
 | D-101 | Vrais soldes lus chez chaque passerelle | Administration › Retrait | Active |
 | D-102 | Accueil sur téléphone : cartes sous les boutons, glissées au doigt | Accueil | Active |
 | D-103 | Argent : valeur réelle en francs CFA, devise choisie par l'administrateur, erreurs expliquées | Paiements | Active |
+| D-104 | En-tête à trois boutons et page « Modèles » par gammes | Pages publiques | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -877,3 +878,11 @@
 - **Cartes des passerelles** : une carte choisie affiche son montant ; un petit bouton ouvre son site. PawaPay et FedaPay : solde lu chez elles. KKiaPay, PayDunya, Moneroo : montant calculé d'après nos paiements vérifiés, et annoncé comme calculé.
 - **Erreurs expliquées** (`ErreursPasserelle`) : cause et quoi faire, à côté du message d'origine, jamais à sa place. Un message inconnu n'est jamais deviné.
 - **Prix à virgule** : arrondi à l'envoi, car Moneroo n'accepte que des entiers ; un client qui a payé n'est plus refusé pour cet écart.
+
+### D-104 — En-tête à trois boutons et page « Modèles » par gammes
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire. Remplace le menu de rubriques de l'en-tête ; le pied de page garde ces rubriques.
+- **En-tête** : Accueil, Modèles, Je suis un recruteur (vers `/publier-une-offre`), une seule liste : `ph_liens_menu()`.
+- **Page `/modeles`** : trois rubriques (CV, lettres, portfolios), chacune avec sa démonstration, puis ses gammes. Une gamme réunit des modèles construits de la même façon ; un modèle désactivé par l'administrateur disparaît, une gamme vide aussi.
+- **Mouvements** : un par gamme, jamais deux fois le même. Le défilement vertical n'est jamais retenu ; « Réduire les animations » donne une grille fixe.
+- **À respecter** : tout nouveau modèle doit recevoir une image dans `public/img/galerie/` et une place dans `Galerie`, sinon un test échoue (lettres) ou il n'apparaît pas (CV, portfolios). Les adresses des guides ne changent pas.

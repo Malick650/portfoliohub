@@ -42,6 +42,7 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         (require $root . '/database/migrations/2026_11_07_000001_create_abonnements_table.php')->up();
         (require $root . '/database/migrations/2026_11_07_000030_create_users_table.php')->up();
         (require $root . '/database/migrations/2026_12_13_000006_users_visiteur.php')->up();
+        (require $root . '/database/migrations/2026_12_26_000002_journal_securite.php')->up();
         \Illuminate\Support\Facades\Schema::table('users', fn ($t) => $t->string('remember_token', 100)->nullable());   // ajoutée en production par harden_schema
         DB::table('abonnements')->insert([['id' => 1, 'nom' => 'Gratuit', 'prix' => 0, 'duree_jours' => 30, 'nombre_portfolios_max' => 1], ['id' => 2, 'nom' => 'Pro', 'prix' => 3000, 'duree_jours' => 30, 'nombre_portfolios_max' => 1]]);
 
@@ -62,6 +63,7 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $ctl->redirect($req('/auth/google'), 'google');
         $r = $ctl->callback($req('/auth/google/callback', ['state' => 'faux', 'code' => 'c']), 'google');
         ok(str_contains($r->getTargetUrl(), '/login') && User::count() === 0, 'state falsifié → refus, aucun compte');
+        ok(DB::table('journal_securite')->where('type', 'connexion_falsifiee')->where('gravite', 2)->exists(), 'state falsifié → noté pour l\'administrateur');
 
         // — Jeton d'identité : nonce, audience, émetteur contrôlés
         $google = function (array $claims) use ($ctl, $req, $session, $reset, $jwt) {

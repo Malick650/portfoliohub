@@ -19,6 +19,23 @@
 ```
 
 ---
+## 27/12/2026 — Page Modèles, en-tête à trois boutons, alertes de fausse connexion
+
+- **Demande** : en-tête réduit à Accueil, Modèles, Je suis un recruteur ; page Modèles rangée par gammes avec démonstrations et cartes animées ; photo tout en bas des pages Connexion et Inscription sur téléphone ; être averti de toute tentative de fausse connexion Google ou Facebook.
+- **Changements** :
+  - `/modeles` : 31 modèles (9 CV, 13 lettres, 9 portfolios) en neuf gammes. Chaque rubrique s'ouvre sur l'outil en marche, puis ses gammes. Sur téléphone la gamme reste fixée et les cartes tournent au défilement, au doigt ou à l'appui ; sur ordinateur elle se déploie et la carte survolée passe devant. Neuf mouvements différents ; simple grille si les animations sont réduites.
+  - Images des modèles refaites en 520 px de large avec des personnes fictives (800 Ko pour les 31, chargées au fur et à mesure).
+  - En-tête à trois boutons sur l'accueil et les pages publiques ; les rubriques de l'accueil restent dans le pied de page.
+  - Fausse connexion (paramètre falsifié, retour qui ne correspond pas, jeton refusé) : notée dans la sécurité ; un jeton refusé déclenche une alerte grave au centre de commandement.
+  - Corrigé : la page Inscription débordait de 20 points sur le côté pendant son animation d'entrée.
+  - Images du site servies sans consigne de cache (constaté en ligne) : gardées un jour par le navigateur (`public/.htaccess`).
+- **Fichiers** : créés `app/Services/Seo/Galerie.php`, `resources/views/public/modeles.php`, `public/js/ph-modeles.js`, `public/css/ph-modeles.css`, `public/img/galerie/`, `tests/cv-studio/modeles_d104.php`, `tests/cv-studio/js/modeles.test.cjs` ; modifiés `SeoController`, `OAuthController`, `Commande/Securite`, `Referencement`, `pub_accueil`, `pub__liens_site`, `resources/views/auth/{login,register}.php`, `resources/views/public/_haut.php`, `public/css/ph-guide.css`, `routes/web.php`, tests `oauth`, `pieds_de_page`, `run`.
+- **Décisions** : D-104 créée.
+- **Tests lancés** : ensemble PHP d’un seul tenant : 3404 réussis, 0 échec ; ensemble JavaScript : 24 fichiers réussis. Site local, ordinateur et 375 points : page Modèles, accueil, connexion, inscription ; 55 adresses de la page et du pied de page ouvertes, aucune en erreur.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : les photos des pages Connexion et Inscription portent encore l'ancien nom « PortfolioHub » dans l'image ; les remplacer.
+
+---
 ## 27/12/2026 — Google et Facebook : chaque échec expliqué à la personne
 
 - **Demande** : la personne donne toujours son accord, et comprend pourquoi une inscription ou une connexion échoue (exemple : compte Facebook sans adresse e-mail).

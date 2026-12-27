@@ -64,3 +64,7 @@ img{max-width:100%;height:auto;display:block}
 }
 @media(prefers-reduced-motion:no-preference){.gd-b,.gd-gal img{transition:background .15s,border-color .15s}}
 .gd-recu{max-width:46rem}.gd-recu div{display:flex;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:1px solid var(--b)}.gd-recu dt{color:var(--d)}.gd-recu dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
+/* Menu à trois boutons (D-104) : dans l'en-tête sur ordinateur, sur une deuxième ligne sur téléphone */
+.gd-nav{display:flex;gap:4px;margin-left:auto}.gd-nav a{padding:10px 14px;border-radius:99px;color:var(--t);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.gd-nav a:hover{background:var(--f)}.gd-nav [aria-current]{color:var(--a);background:var(--f);font-weight:600}
+@media(max-width:760px){.gd-h{position:relative}.gd-h .gd-in{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;row-gap:4px}.gd-nav{order:3;width:100%;justify-content:space-between;margin:0}.gd-nav a{padding:9px 12px}}

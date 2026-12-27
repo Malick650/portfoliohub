@@ -221,6 +221,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            LAYOUT PRINCIPAL — deux colonnes sous la nav
         ============================================================ */
         .login-layout {
+            overflow-x: clip;
             display: grid;
             grid-template-columns: 1fr 1fr;
             min-height: 100vh;
@@ -884,6 +885,15 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <a href="<?= BASE_PATH ?>/register">Créer un compte gratuit →</a>
             </p>
 
+            <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
+              <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
+              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
+              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                Voir les portfolios
+              </a>
+            </div>
+
             <!-- MOBILE ONLY: version compacte du panel gauche -->
             <div class="mobile-preview-banner">
                 <?php if (!empty($loginCarouselImages)): ?>
@@ -941,15 +951,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                     </div>
                 </div>
                 <?php endif; ?>
-            </div>
-
-            <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
-              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:50px;background:#173dff;color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                Voir les portfolios
-              </a>
             </div>
 
         </div><!-- /.form-container -->

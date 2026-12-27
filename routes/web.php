@@ -38,6 +38,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'plan']);
     Route::get('/llms.txt', [\App\Http\Controllers\SeoController::class, 'llms']);
     Route::get('/exemple-cv/{metier}', [\App\Http\Controllers\SeoController::class, 'metier'])->where('metier', '[a-z-]+');
+    Route::get('/modeles', [\App\Http\Controllers\SeoController::class, 'modeles']);
     Route::get('/{cle}', [\App\Http\Controllers\SeoController::class, 'guide'])->whereIn('cle', ['creer-un-cv', 'modeles-de-cv', 'lettre-de-motivation', 'creer-un-portfolio', 'offres-d-emploi']);
     // Adresses que l'on tape de mémoire
     foreach (['connexion' => 'login', 'inscription' => 'register', 'mot-de-passe-oublie' => 'forgot-password'] as $fr => $vers) {

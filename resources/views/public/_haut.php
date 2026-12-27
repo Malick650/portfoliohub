@@ -11,5 +11,6 @@
 <body>
 <header class="gd-h"><div class="gd-in">
     <a class="gd-m" href="<?= $b ?>/"><span><?= \App\Support\Ui\Plateforme::symbole() ?></span><?= $n ?></a>
+    <nav class="gd-nav" aria-label="Menu principal"><?php require_once app_path('Legacy/pub__liens_site.php'); foreach (ph_liens_menu() as [$u, $l, $c]): ?><a href="<?= $u ?>"<?= $c === ($cle ?? '-') ? ' aria-current="page"' : '' ?>><?= $l ?></a><?php endforeach; ?></nav>
     <a class="gd-se" href="<?= $b ?>/<?= $co ? 'utilisateur/dashboard' : 'login' ?>"><?= $co ? 'Mon espace' : 'Se connecter' ?></a>
 </div></header>
