@@ -18,7 +18,7 @@ class ImageController extends Controller
 
         return response()->file($f, [
             'Content-Type' => $f === $original ? (preg_match('#\.png$#i', $f) ? 'image/png' : 'image/jpeg') : 'image/webp',
-            'Cache-Control' => 'public, max-age=2592000',
+            'Cache-Control' => 'public, max-age=2592000, s-maxage=7200',   // copie de Cloudflare : 2 h au plus, pour qu'une photo supprimée disparaisse vite (D-111)
             'Vary' => 'Accept',
             'X-Content-Type-Options' => 'nosniff',
         ]);

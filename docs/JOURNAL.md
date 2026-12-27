@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Domaine ajouté et réglé dans Cloudflare (CDN, étapes 2 et 3 sur 5)
+
+- **Demande** : suite du plan CDN validé.
+- **Changements** : jobespace.com ajouté à l'offre gratuite ; 13 réglages du domaine repris et comparés à ceux de LWS ; messagerie laissée en direct ; HTTPS strict ; règle pour les photos. Dans le site : copie des photos limitée à 2 heures.
+- **Fichiers** : `app/Http/Controllers/ImageController.php`, `tests/cv-studio/cloudflare_d111.php`.
+- **Décisions** : D-111 précisée.
+- **Tests lancés** : suite complète : 3498 réussis, 0 échoué ; groupe D-111 : 16 réussis. Étape 1 installée en ligne (3 fichiers) : accueil, connexion, inscription et dépôt d'offre répondent 200.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : aucun visiteur ne passe encore par Cloudflare. Il faut remplacer les serveurs de noms chez LWS (accord redemandé juste avant).
+
+---
 ## 27/12/2026 — Préparer le site pour Cloudflare (CDN, étape 1 sur 5)
 
 - **Demande** : images et pages plus rapides, architecture CDN sans répartiteur ; plan en 5 étapes validé.
