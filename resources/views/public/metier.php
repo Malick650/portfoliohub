@@ -1,6 +1,6 @@
 <?php require __DIR__ . '/_haut.php'; $h = 'htmlspecialchars'; ?>
 <main>
-<div class="gd-t"><div class="gd-in gd-tete gd-seul"><div>
+<div class="gd-t"><?php $fil = $m['nom']; $parent = ['Modèles de CV', '/modeles-de-cv']; require __DIR__ . '/_fil.php'; ?><div class="gd-in gd-tete gd-seul"><div>
     <h1>Exemple de CV <?= $h($m['ce']) ?></h1>
     <p>Un exemple complet à reprendre, avec la lettre qui l’accompagne. Remplacez chaque ligne par ce que vous avez vraiment fait.</p>
     <a class="gd-b" href="<?= $b ?>/utilisateur/cv">Créer mon CV</a>
@@ -27,5 +27,6 @@
         <a class="gd-b gd-b2" href="<?= $b ?>/utilisateur/lettres">Écrire ma lettre</a>
     </div>
 </div>
+<?php $g = ['groupe' => 'metier']; require __DIR__ . '/_voisins.php'; ?>
 </main>
 <?php require __DIR__ . '/_bas.php'; ?>

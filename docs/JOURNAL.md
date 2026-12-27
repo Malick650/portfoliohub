@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Référencement mondial et défilement fluide sur téléphone
+
+- **Demande** : référencer chaque service partout dans le monde, dans Google et dans les assistants IA ; améliorer les textes ; supprimer la lenteur du défilement sur téléphone et les mouvements trop forts des cartes de portfolio.
+- **Changements** : 19 guides, 16 métiers et 22 pays ajoutés, sommaire, fil de navigation, liens entre pages voisines (les exemples par métier n'étaient liés nulle part), titres de l'accueil, bande des cinq services, données structurées des portfolios, des modèles et des services, `llms.txt` et `robots.txt` complétés, IndexNow. Téléphone : cartes jouées par le navigateur, plus de portfolio vivant dans les cartes, démonstrations chargées à l'arrêt, images prêtes d'avance, titre des gammes dégagé de la barre du haut (D-116).
+- **Fichiers** : `Services/Seo/{Guides,GuidesPlus,GuidesMarque,PaysEmploi,Metiers,IndexNow}.php`, `Referencement.php`, `SeoController.php`, `Demonstrations.php`, `routes/{web,console}.php`, `pub__liens_site.php`, `accueil/demos.php`, `public/{guide,metier,sommaire,_fil,_voisins}.php`, `ph-guide.css`, `ph-modeles.css`, `accueil-maquette.css`, `ph-modeles.js`, `ph-vrai.js`, `accueil-anim.js`, `accueil-demos.js`, tests `referencement_d097.php`, `modeles.test.cjs`, `vrai.test.cjs`.
+- **Décisions** : D-116 créée.
+- **Tests lancés** : PHP (`php tests/cv-studio/run.php`) : 3 589 réussis, 0 échec ; JavaScript : 28 fichiers réussis. Site local : 85 pages du plan du site contrôlées (titre, description, liens, pages isolées), aucun lien cassé, captures sur ordinateur (1440) et téléphone (375).
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : fluidité à confirmer sur un vrai téléphone. Examen de sécurité Google à demander. Trois témoignages de l'accueil à confirmer par le propriétaire.
+
+---
 ## 27/12/2026 — Les e-mails du site partent de contact@jobespace.com
 
 - **Demande** : plan validé (e-mail de contact du site), une fois les deux essais arrivés en boîte de réception.

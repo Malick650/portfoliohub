@@ -28,6 +28,8 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   t('portfolio devant : lui seul devient vivant', P.querySelectorAll('iframe').length === 1 && P.querySelector('iframe').style.width === '1440px');
   w.PHVrai.jouer(P, false); await attendre(400);
   t('portfolio quitté : son image revient', !P.querySelector('iframe'));
+  w.innerWidth = 390; w.PHVrai.jouer(P, true);
+  t('téléphone : aucun site vivant dans une carte, l\'image reste (D-116)', !P.querySelector('iframe')); w.innerWidth = 1024;
   const clic = (e, o) => { const x = new w.MouseEvent('click', Object.assign({ bubbles: true, cancelable: true }, o)); e.dispatchEvent(x); return x.defaultPrevented; };
   t('Ctrl + clic : nouvel onglet comme partout', !clic(d.getElementById('p'), { ctrlKey: true }) && !d.querySelector('dialog'));
   t('« Visiter la démo » : fenêtre par-dessus la page, sans la quitter', clic(d.getElementById('p')) && d.querySelector('dialog[open]') && d.querySelector('#vraiNom').textContent === 'Portfolio, modèle Clair'

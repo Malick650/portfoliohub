@@ -39,9 +39,11 @@ if (! function_exists('ph_liens_site')) {
                 [$b . '/modeles', 'Tous les modèles'],
                 [$b . '/creer-un-cv', 'Créer un CV'],
                 [$b . '/modeles-de-cv', 'Modèles de CV'],
-                [$b . '/lettre-de-motivation', 'Exemple de lettre'],
+                [$b . '/lettre-de-motivation', 'Créer une lettre de motivation'],
                 [$b . '/creer-un-portfolio', 'Créer un portfolio'],
-                [$b . '/offres-d-emploi', 'Offres d\'emploi au Bénin'],
+                [$b . '/creer-un-site-web', 'Créer un site web'],
+                [$b . '/offres-d-emploi', 'Trouver des offres d’emploi'],
+                [$b . '/guides', 'Tous les guides'],
             ],
             'Recruteurs et réseau' => [
                 [$b . '/publier-une-offre', 'Publier une offre'],
@@ -51,6 +53,9 @@ if (! function_exists('ph_liens_site')) {
                 [$b . '/register', 'Créer un compte'],
                 [$b . '/login', 'Connexion'],
                 [$b . '/forgot-password', 'Mot de passe oublié'],
+                [$b . '/a-propos', 'À propos'],
+                [$b . '/comment-ca-marche', 'Comment ça marche'],
+                [$b . '/contact', 'Contact'],
                 [$b . '/support', 'Support'],
                 [$b . '/cgu#alerte', 'Alerte aux arnaques'],
                 // Application installable : ouvre la fenêtre d'installation du navigateur ou la marche à suivre (public/js/ph-installer.js).

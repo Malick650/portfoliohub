@@ -29,6 +29,7 @@ const page = (o) => {
     t('défilement : jamais de retour en arrière', n === 0);
     const G = w.PHModeles.gestes;
     t('neuf mouvements différents, tous droits au centre', Object.keys(G).length === 9 && new Set(Object.values(G).map((g) => g.tel(1))).size === 9 && Object.values(G).every((g) => /rotate\(0deg\) scale\(1\)/.test(g.tel(0))));
+    t('téléphone : jamais de grande bascule (6 degrés au plus)', Object.values(G).every((g) => [-1, 1].every((x) => Math.abs(+g.tel(x).match(/rotate\((-?[\d.]+)deg/)[1]) <= 6)));
   }
   {
     const { w, d, haut, vers, devant } = page({ tel: true });

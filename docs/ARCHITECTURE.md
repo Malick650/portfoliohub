@@ -445,7 +445,7 @@ Réponses : `POST /api/utilisateur/conseil-abonnement`. Retour après l'abonneme
 - **Statistiques de l'utilisateur** : `StatsController` → `Services/Portfolio/Statistiques` → `resources/views/user/stats.php`, `public/js/ph-stats.js`.
 - **Reçus** : `RecuController` → `Services/Payment/Recu` → `Support/Documents/PagePdf` (PDF sans bibliothèque).
 - **Traductions** : `Services/Ai/Traducteur`. File d'attente des appels à l'IA : `Services/Ai/Places`.
-- **Référencement** : middleware `Referencer` (301, en-têtes) et `SeoController` → `Support/Seo/Referencement`, textes dans `Services/Seo`, vues `resources/views/public`.
+- **Référencement** : middleware `Referencer` (301, en-têtes) et `SeoController` → `Support/Seo/Referencement`, textes dans `Services/Seo` (`Guides` réunit `GuidesPlus` et `GuidesMarque` ; `Metiers` ; `PaysEmploi` : offres réelles par pays), vues `resources/views/public` (`_fil.php` : où l'on est, `_voisins.php` : liens proches). Nouveau guide : une entrée dans un de ces fichiers et sa clé dans `Guides::CLES`. `IndexNow` : tâche de 05:00 (D-116).
 - **Sécurité** : `une.a.la.fois` (`UneALaFois`), `Commande/{Garde,Relais}`, `Support/ImageSure`.
 - **Installations** : `POST /api/application` → `Commande/Installations`.
 

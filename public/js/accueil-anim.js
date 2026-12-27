@@ -13,6 +13,7 @@
   'use strict';
   if (!window.matchMedia || !window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
 
+  var ETROIT = window.innerWidth <= 760;                       // téléphone : titres mot par mot, entrées courtes, jouées une seule fois (D-116)
   function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ── 1. Les trois cartes ─────────────────────────────────────────────── */
@@ -94,20 +95,36 @@
     if (!fixe || n < 2) { return; }
     var tel = window.matchMedia('(max-width: 760px) and (min-height: 480px)'), active = false, pos = 0, but = 0, enCours = false, points = null;
     var base = 0, ecart = 0, doigt = null;                      // carte donnée par le défilement ; ce que le doigt y ajoute ; geste en cours
+    var liees = [], repere = -1, large = 0;                       // trajets joués par le navigateur au rythme du défilement (ViewTimeline, D-116)
 
-    function peindre() {
-      var pas = cartes[1].offsetLeft - cartes[0].offsetLeft;
-      pile.style.transform = 'translate3d(' + (-pos * pas).toFixed(1) + 'px,0,0)';
-      cartes.forEach(function (c, i) {
-        var d = borne(i - pos, -1.2, 1.2);
-        c.style.transform = 'translateY(' + (Math.abs(d) * 22).toFixed(1) + 'px) rotate(' + (d * 7).toFixed(2) + 'deg) scale(' + (1 - Math.abs(d) * 0.08).toFixed(4) + ')';
-      });
-      Array.prototype.forEach.call(points.children, function (e, i) { e.classList.toggle('actif', i === Math.round(pos)); });
+    var pas = 0;
+    function place(x) { return 'translate3d(' + (-x * pas).toFixed(1) + 'px,0,0)'; }
+    function allure(i, x) {
+      var d = borne(i - x, -1.2, 1.2);
+      return 'translateY(' + (Math.abs(d) * 22).toFixed(1) + 'px) rotate(' + (d * 7).toFixed(2) + 'deg) scale(' + (1 - Math.abs(d) * 0.08).toFixed(4) + ')';
     }
+    function reperer() {
+      var i = Math.round(pos); if (i === repere) { return; } repere = i;
+      Array.prototype.forEach.call(points.children, function (e, k) { e.classList.toggle('actif', k === i); });
+    }
+    function peindre() {
+      pile.style.transform = place(pos);
+      cartes.forEach(function (c, i) { c.style.transform = allure(i, pos); });
+      reperer();
+    }
+    /** Le navigateur fait glisser les cartes lui-même : elles suivent le doigt sans attendre le script. */
+    function lier() {
+      if (liees.length || !window.ViewTimeline || !pile.animate) { return; }
+      var temps = new window.ViewTimeline({ subject: sc, axis: 'block' }), t = n * 14, x = [];
+      for (var k = 0; k <= t; k++) { x.push(centre(k / t, n)); }
+      var o = { timeline: temps, rangeStart: 'contain 0%', rangeEnd: 'contain 100%', fill: 'both', easing: 'linear' };
+      liees = [pile.animate(x.map(function (v) { return { transform: place(v) }; }), o)].concat(cartes.map(function (c, i) { return c.animate(x.map(function (v) { return { transform: allure(i, v) }; }), o); }));
+    }
+    function delier() { liees.forEach(function (a) { a.cancel(); }); liees = []; }
     function boucle() {
       pos += (but - pos) * 0.24;
       if (Math.abs(but - pos) < 0.001) { pos = but; enCours = false; } else { requestAnimationFrame(boucle); }
-      if (active) { peindre(); }
+      if (active) { peindre(); if (!enCours && !doigt && ecart === 0) { lier(); } }
     }
     function suivre() {
       if (!active) { return; }
@@ -115,10 +132,12 @@
       base = centre(-r.top / Math.max(1, r.height - fixe.offsetHeight), n);
       if (r.bottom < 0 || r.top > window.innerHeight) { ecart = 0; }   // scène hors de l'écran : elle repart au rythme du défilement
       ecart = borne(ecart, -base, n - 1 - base);
-      if (!doigt || !doigt.pris) { viser(base + ecart); }
+      if (doigt && doigt.pris) { return; }
+      if (ecart === 0 && liees.length) { but = pos = base; reperer(); return; }
+      viser(base + ecart);
     }
     function viser(v) {
-      but = v;
+      but = v; if (but !== pos && liees.length) { peindre(); delier(); }
       if (!enCours && but !== pos) { enCours = true; requestAnimationFrame(boucle); }
     }
     /** Amène la carte i au centre. Scène fixée : la page se cale sur cette carte, pour que le défilement reprenne d'ici ; sinon la page ne bouge pas. */
@@ -151,24 +170,26 @@
       pile.addEventListener('dragstart', function (e) { if (active) { e.preventDefault(); } });
     }
     function mesurer() {
-      var avant = active; active = tel.matches;
+      var avant = active; active = tel.matches; large = window.innerWidth; delier(); repere = -1;
       sc.classList.toggle('est-glisse', active);
       if (!active) { if (avant) { sc.style.marginTop = ''; pile.style.transform = ''; cartes.forEach(function (c) { c.style.transform = ''; }); } return; }
       sc.style.setProperty('--n', n);
+      cartes.forEach(function (c) { Array.prototype.forEach.call(c.querySelectorAll('.est-vue img[loading=lazy]'), function (im) { im.loading = 'eager'; }); });   // prêtes avant leur tour
       if (!points) { points = document.createElement('div'); points.className = 'mq-points'; points.setAttribute('aria-hidden', 'true'); cartes.forEach(function () { points.appendChild(document.createElement('i')); }); fixe.appendChild(points); gestes(); }
       // Les cartes arrivent juste sous les boutons, comme sur ordinateur : la moitié de l'écran laissée vide au-dessus d'elles est reprise.
       sc.style.marginTop = -Math.max(0, Math.round(pile.getBoundingClientRect().top - fixe.getBoundingClientRect().top - 30)) + 'px';
-      suivre(); pos = but; peindre();
+      pas = cartes[1].offsetLeft - cartes[0].offsetLeft;
+      suivre(); pos = but; peindre(); if (ecart === 0) { lier(); }
     }
     mesurer();
     window.addEventListener('scroll', suivre, { passive: true });
-    window.addEventListener('resize', mesurer);
+    window.addEventListener('resize', function () { if (window.innerWidth !== large || window.innerWidth > 760) { mesurer(); } });   // barre d'adresse du téléphone : la hauteur change en plein geste, rien à refaire
     window.addEventListener('load', mesurer);
   }
 
   /** Ordre d'apparition des lettres : de droite à gauche en descendant, de gauche à droite en remontant. */
   function retarder(titre, monte) {
-    titre.__lignes.forEach(function (l, k) { l.forEach(function (e, i) { e.style.transitionDelay = (k * 160 + (monte ? i : l.length - 1 - i) * 24) + 'ms'; }); });
+    titre.__lignes.forEach(function (l, k) { l.forEach(function (e, i) { e.style.transitionDelay = (k * 160 + (ETROIT ? i * 60 : (monte ? i : l.length - 1 - i) * 24)) + 'ms'; }); });
   }
 
   /* ── 2. Titres lettre par lettre ─────────────────────────────────────── */
@@ -185,7 +206,7 @@
       x[1].trim().split(/\s+/).forEach(function (mot, k) {
         if (k) { ligne.appendChild(document.createTextNode(' ')); }
         var m = document.createElement('i'); m.className = 'mq-mot';      // un mot n'est jamais coupé en fin de ligne
-        Array.from(mot).forEach(function (l) { var e = document.createElement('i'); e.className = 'mq-lettre-anim'; e.textContent = l; m.appendChild(e); lettres.push(e); });
+        (ETROIT ? [mot] : Array.from(mot)).forEach(function (l) { var e = document.createElement('i'); e.className = 'mq-lettre-anim'; e.textContent = l; m.appendChild(e); lettres.push(e); });
         ligne.appendChild(m);
       });
       x[0].parentNode.replaceChild(ligne, x[0]);
@@ -205,6 +226,7 @@
     var titres = new IntersectionObserver(function (l) {
       l.forEach(function (x) {
         var h = x.target; if (!x.isIntersecting || h.classList.contains('mq-ecrit')) { return; }
+        if (ETROIT) { h.classList.add('mq-ecrit'); titres.unobserve(h); return; }
         retarder(h, monte); h.classList.toggle('mq-monte', monte); void h.offsetWidth; h.classList.add('mq-ecrit');
       });
     }, { rootMargin: '0px 0px -12% 0px' });
@@ -217,6 +239,7 @@
         var de = { opacity: 0, transform: monte ? d.monte : d.descend };
         d.anim = e.animate(d.net ? [de, { opacity: 1, offset: d.net }, { opacity: 1, transform: 'none' }] : [de, { opacity: 1, transform: 'none' }],
           { duration: d.duree || 800, delay: monte ? d.retardMonte : d.retard, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        if (ETROIT) { entree.unobserve(e); return; }
         d.anim.onfinish = function () { d.anim = null; if (dehors(e)) { cacher(e); } };
       });
     }, { rootMargin: '0px 0px -8% 0px' });
@@ -228,13 +251,14 @@
       if (e.__mq.anim) { return; }                               // en plein mouvement : décidé à la fin
       e.__mq.vu = false; e.style.opacity = '0';
     }
-    var sortie = new IntersectionObserver(function (l) { l.forEach(function (x) { if (!x.isIntersecting && (x.target.__lignes || x.target.__mq.vu)) { cacher(x.target); } }); });
+    var sortie = ETROIT ? { observe: function () {} } : new IntersectionObserver(function (l) { l.forEach(function (x) { if (!x.isIntersecting && (x.target.__lignes || x.target.__mq.vu)) { cacher(x.target); } }); });
 
     document.querySelectorAll('.dm-title, .section-title, .cta-title').forEach(function (h) { if (decouper(h)) { h.classList.add('mq-a-ecrire'); titres.observe(h); sortie.observe(h); } });
 
     /** o : descend et monte (positions de départ), retard, retardMonte, duree, vu (déjà à l'écran à l'ouverture de la page). */
     function entrer(e, o) {
-      if (!e || !e.animate) { return; }
+      if (!e || !e.animate || (ETROIT && o.vu)) { return; }
+      if (ETROIT) { o.descend = o.monte = 'translateY(24px)'; o.duree = 520; o.net = 0; o.retard = o.retardMonte = Math.min(120, o.retard); }
       if (o.retardMonte === undefined) { o.retardMonte = o.retard; }
       e.__mq = o; if (!o.vu) { e.style.opacity = '0'; } entree.observe(e); sortie.observe(e);
     }

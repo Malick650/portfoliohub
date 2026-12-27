@@ -124,3 +124,10 @@ html body .mq-appel .btn{min-height:60px;padding:0 34px;font-size:1.12rem;displa
 /* Lisibilité sur téléphone : rien d'utile sous 14 points (tableaux des abonnements, descriptions, mentions). */
 @media(max-width:700px){html body #tarifs :is(table.ab-t,.ab-plan-desc,.am-non){font-size:.92rem}html body #tarifs table.ab-t .ab-g th{font-size:.85rem}html body .mq-hero small{font-size:.9rem}html body .testi-role{font-size:.9rem}}
 html body :is(.dm-kicker,.section-label){font-size:.875rem}html body .mq-hero small{font-size:.9rem}html body #tarifs table.ab-t .ab-g th{font-size:.85rem}
+/* Les cinq services (D-116) : une bande de liens, séparés par un filet */
+.mq-services{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:1680px;margin:0 auto;padding:clamp(40px,5vw,80px) clamp(24px,3vw,56px) 0}
+.mq-services a{padding:8px clamp(14px,1.6vw,28px) 12px;border-left:1px solid #dfe4f4;color:#12100e;text-decoration:none}.mq-services a:first-child{border-left:0;padding-left:0}
+.mq-services b{display:block;font-size:clamp(1.125rem,1.4vw,1.5rem);font-weight:600;line-height:1.2;letter-spacing:-.015em;color:#1534d6;text-wrap:balance}
+.mq-services span{display:block;margin-top:10px;font-size:1rem;line-height:1.45;color:#4d556b}
+.mq-services a:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}.mq-services a:focus-visible{outline:3px solid #1534d6;outline-offset:3px}
+@media(max-width:1000px){.mq-services{grid-template-columns:1fr;padding:40px 20px 0}.mq-services a,.mq-services a:first-child{border-left:0;border-top:1px solid #dfe4f4;padding:18px 0}.mq-services a:first-child{border-top:0}.mq-services span{margin-top:4px}}

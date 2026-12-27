@@ -11,6 +11,9 @@
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var file = [], actifs = 0, pres = null;
 
+  /* Téléphone (D-116) : les cartes gardent leur image, déjà deux fois et demie plus fine que l'écran. Un vrai site chargé et animé dans une carte
+     pendant que le doigt fait défiler la page la faisait saccader. Le modèle vivant s'ouvre en grand, à l'appui. */
+  function telephone() { return window.innerWidth <= 900; }
   function largeur(b) { return +(window.innerWidth <= 900 && b.getAttribute('data-l-tel') || b.getAttribute('data-l')) || 794; }
   function tailler(b) {
     var f = b.__vrai, l = largeur(b), w = b.clientWidth, h = b.clientHeight; if (!f || !w) { return; }
@@ -50,6 +53,7 @@
   function arreter(b) { cancelAnimationFrame(b.__anim); b.__anim = 0; }
   /** Carte devant (oui) : elle attend un instant, puis descend doucement jusqu'en bas. Carte quittée (non) : son image revient. */
   function jouer(b, oui) {
+    if (telephone()) { return; }
     b.__joue = b.__pres = oui; arreter(b);
     if (!oui) { retirer(b); return; }
     if (!b.__vrai) { charger(b); return; }                         // rappelé par charger() quand la page est prête
@@ -124,7 +128,7 @@
     document.querySelectorAll('[data-vrai]').forEach(suivre);
   }
   function suivre(b) {
-    if (!pres) { return; }
+    if (!pres || telephone()) { return; }
     if (!b.hasAttribute('data-defile')) { pres.observe(b); }
     if (window.ResizeObserver) { new ResizeObserver(function () { tailler(b); }).observe(b); }
     if (b.hasAttribute('data-defile')) { b.parentNode.addEventListener('wheel', function (e) { molette(b, e); }, { passive: false }); }
