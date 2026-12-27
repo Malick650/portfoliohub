@@ -264,14 +264,14 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .stat-bar{height:3px;background:var(--bg);border-radius:2px;margin-top:16px;overflow:hidden}
 .stat-bar-fill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);width:0;background:#1230d6}
 
-/* Interrupteur Sandbox / Live — en-tête (partagé avec l'historique des paiements) */
-.topbar-mode-switch{display:flex;align-items:center;gap:2px;padding:3px;border-radius:50px;background:var(--bg);border:1.5px solid var(--border-card);margin-right:8px}
-.topbar-mode-btn{padding:6px 13px;border-radius:8px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-3);transition:all .18s;font-family:var(--font-body);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.topbar-mode-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
-.topbar-mode-btn.active.sandbox{background:rgba(248,150,30,.14);color:#c2670a}
-.topbar-mode-btn.active.live{background:rgba(6,214,160,.14);color:#059669}
-@media(max-width:640px){.topbar-mode-btn span.txt{display:none}.topbar-mode-btn{padding:6px 9px}}
-@media(max-width:768px){.topbar-mode-btn{min-width:40px;min-height:40px;justify-content:center}}
+.topbar-mode-switch{margin-right:8px}
+.topbar-mode-btn{display:none;align-items:center;gap:9px;height:40px;padding:0 14px 0 10px;border:1px solid var(--border-card);border-radius:10px;background:var(--bg-card);color:var(--text-1,inherit);font:600 .875rem/1 'Inter',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.topbar-mode-btn.active{display:inline-flex}
+.topbar-mode-btn i{position:relative;width:34px;height:20px;border-radius:20px;background:#0a8f63;flex:none}
+.topbar-mode-btn i::after{content:"";position:absolute;top:3px;left:17px;width:14px;height:14px;border-radius:50%;background:#fff}
+.topbar-mode-btn.sandbox i{background:#c2670a}.topbar-mode-btn.sandbox i::after{left:3px}
+@media(max-width:640px){.topbar-mode-switch{margin-right:0;flex:none}.topbar-mode-btn{padding:0 9px 0 7px;gap:6px;font-size:.8125rem}.topbar-left>div{min-width:0}.topbar-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}}
+.topbar-mode-btn:focus-visible{outline:3px solid #173dff;outline-offset:2px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
 .card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);overflow:hidden}
 .card-header{padding:16px 20px;border-bottom:1px solid var(--border-card);display:flex;align-items:center;justify-content:space-between}
@@ -373,10 +373,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             </div>
         </div>
         <div class="topbar-right">
-            <div class="topbar-mode-switch" id="revModeSwitch" title="Afficher les revenus en mode Sandbox ou Live">
-                <button type="button" class="topbar-mode-btn sandbox" data-mode="sandbox" onclick="setRevMode('sandbox')"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 18a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3"/></svg><span class="txt">Sandbox</span></button>
-                <button type="button" class="topbar-mode-btn live" data-mode="live" onclick="setRevMode('live')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg><span class="txt">Live</span></button>
-            </div>
+            <?php adminModeSwitch(); ?>
             <?php adminOutils(); ?>
             <a href="<?= BASE_PATH ?>/admin/notifications" class="topbar-btn" id="adminNotifBtn" title="Notifications">
                 <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
@@ -555,7 +552,7 @@ function setRevMode(mode) { applyRevMode(mode, true); }
 
 // Applique le mode déjà choisi (ex. depuis la page Historique paiements), sinon "live" par défaut
 (function initRevMode(){
-    let saved = 'live';
+    let saved = phModeGarde();   // dernier choix fait sur cet appareil
     applyRevMode(saved, false);
 })();
 

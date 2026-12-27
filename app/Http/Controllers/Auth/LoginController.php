@@ -32,7 +32,7 @@ class LoginController extends Controller
 
         if (! $ok) {
             \App\Services\JournalSecurite::noter($user?->isAdmin() ? 'connexion_admin_echec' : 'connexion_echec', $user?->isAdmin() ? 3 : 1, $user ? 'compte n° ' . $user->id : 'e-mail inconnu');
-            throw ValidationException::withMessages(['email' => 'Identifiants incorrects.']);
+            throw ValidationException::withMessages(['email' => 'E-mail ou mot de passe incorrect. Compte créé avec Google ou Facebook ? Utilisez leur bouton, ou « Mot de passe oublié ? » pour créer un mot de passe.']);
         }
 
         if ($user->is_blocked) {

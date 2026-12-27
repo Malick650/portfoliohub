@@ -166,6 +166,14 @@ group('Connexion Google / Facebook — documentation officielle et confirmation'
         $session->put('oauth_attente', ['provider' => 'google', 'id' => '9', 'email' => 'x@exemple.com', 'nom' => 'X', 'photo' => '', 'lier' => null, 'plan' => 0, 'expire' => time() - 1]);
         ok(str_contains($ctl->confirmer($req('/auth/confirmer'))->getTargetUrl(), '/login'), 'confirmation expirée → retour à la connexion');
 
+        // — Mot de passe oublié : un compte Google n'a pas de mot de passe, il reçoit quand même le code (27/12/2026)
+        DB::table('users')->where('email', 'moussa@exemple.com')->update(['password' => null, 'reset_token' => null, 'reset_token_expires_at' => null]);
+        $oubli = fn (string $e) => (new \App\Http\Controllers\Auth\PasswordResetController())->forgot($req('/forgot-password', [], 'POST', ['email' => $e]))->getTargetUrl();
+        $a = $oubli('moussa@exemple.com');
+        ok(User::where('email', 'moussa@exemple.com')->value('reset_token') !== null, 'mot de passe oublié sur un compte Google → un code est créé');
+        eq($oubli('personne@exemple.com'), $a, 'adresse sans compte → même réponse, rien ne dit si le compte existe');
+        $session->forget('pending_reset');
+
         // — Facebook : version maintenue, debug_token, appsecret_proof, e-mail refusé
         $reset();
         $u = $ctl->redirect($req('/auth/facebook', ['redemander' => 1]), 'facebook')->getTargetUrl();

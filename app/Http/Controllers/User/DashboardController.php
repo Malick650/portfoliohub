@@ -14,6 +14,9 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         $user = $request->user();
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');   // un administrateur a son propre tableau de bord
+        }
         $shell = $this->shell($user);
 
         if ($shell['planInfo']->expired) {

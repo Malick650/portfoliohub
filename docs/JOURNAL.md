@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Administration et connexion : corrections rapides
+
+- **Demande** : interrupteur Sandbox / Live en haut de l'administration ; tableau de bord utilisateur ouvert pour un administrateur ; mot de passe oublié d'un compte Google ; flèche sur « Voir tous les modèles ».
+- **Changements** : un seul interrupteur sur toutes les pages de l'administration, qui écrit « Live » ou « Sandbox » et garde le choix (il change l'affichage, jamais le mode des paiements des clients) ; un administrateur est renvoyé vers son tableau de bord ; un compte Google ou Facebook reçoit bien le code et peut créer un mot de passe (avant, aucun e-mail ne partait) ; messages de connexion plus clairs, sans dire si un compte existe ; flèche ajoutée.
+- **Fichiers** : `admin_layout.php`, `admin_dashboard.php`, `admin_payment_history.php`, `admin_retrait.php`, `PasswordResetController.php`, `LoginController.php`, `DashboardController.php`, `auth/verify-reset.php`, `accueil/modeles.php`, `tests/cv-studio/oauth.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : PHP : 3 591 réussis, 0 échec. Interrupteur, renvoi de l’administrateur et flèche essayés dans le navigateur (format téléphone). JavaScript : aucun script touché, contrôlé par GitHub.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : le code envoyé à un vrai compte Google est à essayer en ligne.
+
+---
 ## 27/12/2026 — Référencement mondial et défilement fluide sur téléphone
 
 - **Demande** : référencer chaque service partout dans le monde, dans Google et dans les assistants IA ; améliorer les textes ; supprimer la lenteur du défilement sur téléphone et les mouvements trop forts des cartes de portfolio.

@@ -7,12 +7,16 @@ use App\Mail\OtpMail;
 use App\Models\User;
 use App\Support\Otp;
 use App\Support\OtpInput;
+use App\Support\Visiteur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules\Password;
 
-/** Réinitialisation par code à 6 chiffres (même parcours que l'ancien site). */
+/**
+ * Réinitialisation par code à 6 chiffres. Un compte ouvert avec Google ou Facebook n'a pas de mot de passe : le même code lui permet d'en créer
+ * un (la connexion Google reste possible). Avant, la page annonçait un code qui n'était jamais envoyé.
+ */
 class PasswordResetController extends Controller
 {
     private const TTL = 900;
@@ -28,7 +32,7 @@ class PasswordResetController extends Controller
         $email = strtolower($data['email']);
         $user = User::where('email', $email)->where('is_active', 1)->first();
 
-        if ($user && $user->password) {
+        if ($user && ! Visiteur::is($user)) {
             $otp = Otp::generate();
             $user->forceFill([
                 'reset_token' => Otp::hash($otp),
@@ -53,7 +57,7 @@ class PasswordResetController extends Controller
             abort_if(RateLimiter::tooManyAttempts($k, 5), 429);
             RateLimiter::hit($k, 3600);
             $user = User::where('email', $p['email'])->where('is_active', 1)->first();
-            if ($user && $user->password) {
+            if ($user && ! Visiteur::is($user)) {
                 $otp = Otp::generate();
                 $user->forceFill(['reset_token' => Otp::hash($otp), 'reset_token_expires_at' => now()->addSeconds(self::TTL)])->save();
                 $this->envoyerCode($user->email, $otp);

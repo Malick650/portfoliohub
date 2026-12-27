@@ -133,7 +133,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
     </div>
     <h1>Vérifiez votre email</h1>
-    <p class="sub">Nous avons envoyé un code de vérification à</p>
+    <p class="sub">Si un compte utilise cette adresse, un code vient d’y être envoyé. Pensez aux courriers indésirables.</p>
 
     <div class="email-badge">
         <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9"/><path d="m2 6 10 7 10-7"/></svg>
