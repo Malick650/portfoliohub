@@ -19,6 +19,18 @@
 ```
 
 ---
+## 27/12/2026 — Heures des anciens paiements
+
+- **Demande** : utiliser les heures des passerelles.
+- **Changements** : les paiements d'avant le 16/11/2026 étaient enregistrés à l'heure de Paris. Leur heure est maintenant corrigée à l'affichage grâce à l'heure donnée par Moneroo (administration, historique du client, reçu).
+- **Constat** : 0 FCFA au centre de commandement est normal. Il montre les 30 derniers jours ; les 3 paiements réels sont du 08/08, du 29/08 et du 08/10/2026.
+- **Fichiers** : `PaiementAffichage.php`, `Recu.php`, `BillingPagesController.php`, `admin_payment_history.php`, `admin_dashboard.php`, `tests/cv-studio/heure_d112.php`.
+- **Décisions** : D-112 complétée.
+- **Tests lancés** : PHP : 3 522 réussis, 0 échec ; site local : historique, tableau de bord et espace client sans erreur.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Reste à faire / points d'attention** : les heures de l'administration en ligne restent à regarder avec une session administrateur (v1.25.3 installée, pages publiques et espace client vérifiés).
+
+---
 ## 27/12/2026 — Heures du site à l'heure du Bénin
 
 - **Demande** : les heures affichées avaient une heure de retard ; plan validé.

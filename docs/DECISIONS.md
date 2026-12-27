@@ -878,6 +878,7 @@
 - **Jours et mois** : statistiques, visites et inscriptions du jour vont de minuit à minuit au Bénin (`Heure::temps()`). Les quotas et compteurs techniques gardent l'heure universelle.
 - **Horloge de la base** : chez alwaysdata, `NOW()` et `CURRENT_TIMESTAMP` donnent l'heure de Paris. Les dates écrites par la base (retraits, diffusions, sources d'offres, notifications, moyens de paiement) sont lues avec `Heure::base()`.
 - **Numéro de reçu** : inchangé, calculé comme avant.
+- **Anciens paiements** (jusqu'au 15/11/2026) : enregistrés à l'heure de Paris par l'ancien site. L'écart avec `initie_le` est retiré à l'affichage (`PaiementAffichage::instant()`), sans toucher à la base. Les autres dates anciennes (inscriptions, visites) n'ont pas de repère : elles peuvent avoir une ou deux heures de trop.
 - **Heure d'un paiement** : Moneroo donne l'heure de début (`initiated_at`, gardée dans `initie_le`), pas celle de la réussite dans sa documentation. `paye_le` est donc noté par le site quand Moneroo confirme.
 
 ### D-101 — Vrais soldes lus chez chaque passerelle

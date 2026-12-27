@@ -44,7 +44,7 @@ final class Recu
             'portfolio' => ['Portfolio en ligne', (string) ($p->portfolio_slug ?? '')],
             default => ['CV en ligne', (string) ($p->cv_slug ?? '')],
         };
-        $quand = strtotime((string) (($t['paye_le'] ?? '') ?: ($t['date_paiement'] ?? '') ?: $t['created_at']));
+        $quand = \App\Support\Paiement\PaiementAffichage::instant($t, (string) (($t['paye_le'] ?? '') ?: ($t['date_paiement'] ?? '') ?: $t['created_at']));
         $env = strtolower((string) (($t['moneroo_env'] ?? '') ?: ($t['mode'] ?? '')));
         $u = User::find(((int) ($p->collab_user_id ?? 0)) ?: $p->user_id);   // celui qui a payé
         $lettre = array_search($kind, self::LETTRES, true);

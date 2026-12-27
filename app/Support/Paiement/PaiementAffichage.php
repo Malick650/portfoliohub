@@ -23,6 +23,22 @@ final class PaiementAffichage
         return implode(', ', array_map(fn ($c) => isset($cache[$table][$c]) ? "$alias.$c" : "NULL AS $c", self::COLONNES));
     }
 
+    /**
+     * Moment exact d'une date de paiement (D-112). Jusqu'au 15/11/2026, l'ancien site enregistrait l'heure de Paris :
+     * l'heure de début donnée par Moneroo (`initie_le`, heure universelle) montre l'écart, retiré ici. Rien n'est modifié en base.
+     */
+    public static function instant(array $tx, ?string $date): int
+    {
+        $t = (int) strtotime((string) $date);
+        $cree = (string) ($tx['created_at'] ?? '');
+        if ($t === 0 || empty($tx['initie_le']) || $cree === '' || $cree >= '2026-11-20') {
+            return $t;
+        }
+        $heures = (int) round((strtotime($cree) - strtotime((string) $tx['initie_le'])) / 3600);
+
+        return in_array($heures, [1, 2], true) ? $t - $heures * 3600 : $t;
+    }
+
     /** Ajoute à une ligne d'historique les champs d'affichage (montant affiché, frais, moyen réel, numéro masqué…). */
     public static function completer(array $tx): array
     {
@@ -65,7 +81,7 @@ final class PaiementAffichage
         if (self::abandonne($tx) && empty($tx['moyen_libelle'])) {
             $tx['moyen_client'] = '—';
         }
-        $tx['paye_le_fmt'] = ! empty($tx['paye_le']) ? \App\Support\Heure::date('d/m/Y H:i', strtotime((string) $tx['paye_le'])) : '';
+        $tx['paye_le_fmt'] = ! empty($tx['paye_le']) ? \App\Support\Heure::date('d/m/Y H:i', self::instant($tx, (string) $tx['paye_le'])) : '';
         $tx['verifie_le_fmt'] = ! empty($tx['verifie_le']) ? \App\Support\Heure::date('d/m/Y H:i', strtotime((string) $tx['verifie_le'])) : '';
 
         return $tx;
@@ -187,7 +203,7 @@ final class PaiementAffichage
             ['Environnement', match ((string) ($tx['moneroo_env'] ?? $tx['mode_paiement'] ?? '')) { 'live' => 'Live (réel)', 'sandbox' => 'Sandbox (test)', default => '' }, false],
         ];
         $dates = [
-            ['Créé le', ! empty($tx['created_at']) ? \App\Support\Heure::date('d/m/Y H:i', strtotime((string) $tx['created_at'])) : '', false],
+            ['Créé le', ! empty($tx['created_at']) ? \App\Support\Heure::date('d/m/Y H:i', self::instant($tx, (string) $tx['created_at'])) : '', false],
             ['Initié chez Moneroo', ! empty($tx['initie_le']) ? \App\Support\Heure::date('d/m/Y H:i', strtotime((string) $tx['initie_le'])) : '', false],
             ['Payé le', (string) ($tx['paye_le_fmt'] ?? ''), false],
             ['Dernière vérification', (string) ($tx['verifie_le_fmt'] ?? ''), false],
@@ -241,7 +257,7 @@ final class PaiementAffichage
         }
         $ref = (string) (($tx['reference'] ?? '') ?: ($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? ''));
         $lignes = array_values(array_filter([
-            [$ton === 'ok' ? 'Date du paiement' : 'Date', $date !== '' ? \App\Support\Heure::date('d/m/Y à H:i', strtotime($date)) : '', false],
+            [$ton === 'ok' ? 'Date du paiement' : 'Date', $date !== '' ? \App\Support\Heure::date('d/m/Y à H:i', self::instant($tx, $date)) : '', false],
             [$ton === 'ok' ? 'Montant payé' : 'Montant', $montant, false],
             ['Payé en réalité', $ton === 'ok' ? (string) ($tx['montant_reel'] ?? '') : '', false],
             ['Moyen de paiement', $moyen, false],
