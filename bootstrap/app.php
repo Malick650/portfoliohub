@@ -47,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'plan.droit' => \App\Http\Middleware\PlanDroit::class,   // droits du plan d'abonnement (D-047)
             'guest' => \App\Http\Middleware\RedirectIfRealUser::class,
             'une.a.la.fois' => \App\Http\Middleware\UneALaFois::class,   // actions comptées : l'une après l'autre (D-096)
+            'anti.robot' => \App\Http\Middleware\AntiRobot::class,   // case Cloudflare des pages de connexion (D-100)
             'anti.doublon' => \App\Http\Middleware\AntiDoublon::class,   // une même création envoyée deux fois n'est faite qu'une fois (D-060)
         ]);
 

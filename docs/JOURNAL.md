@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Case « Je ne suis pas un robot » (Cloudflare)
+
+- **Demande** : ajouter la case Cloudflare vue sur un autre site. Exception à la règle « aucun script extérieur » acceptée par le propriétaire.
+- **Changements** : case Cloudflare Turnstile sur la connexion, l'inscription et le mot de passe oublié, vérifiée par le serveur. Inactive tant que les deux clés manquent. Fiche « Cloudflare Turnstile » dans Services extérieurs, mention dans la page Confidentialité.
+- **Fichiers** : `app/Support/VerificationRobot.php`, `app/Http/Middleware/AntiRobot.php`, `app/Http/Middleware/SecurityHeaders.php`, `app/Support/Ui/ServicesExterieurs.php`, `app/Legacy/pub_confidentialite.php`, `bootstrap/app.php`, `routes/web.php`, `config/portfoliohub.php`, `.env.example`, `resources/views/auth/{login,register,forgot}.php`, `tests/cv-studio/robot_d100.php`, `tests/cv-studio/run.php`.
+- **Décisions** : D-100 créée, D-067 précisée.
+- **Tests lancés** : groupe D-100 : 26 réussis ; ensemble PHP : 3282 réussis, 0 échoué ; ensemble JavaScript : 22 fichiers réussis. Essai réel sur le site local avec les clés d'essai de Cloudflare : connexion refusée sans la case, acceptée avec ; affichage vérifié sur ordinateur (connexion) et à 375 points (inscription, mot de passe oublié) ; envoi trop rapide retenu.
+- **Documentation mise à jour** : DECISIONS, DEPLOIEMENT, ce journal.
+- **Reste à faire / points d'attention** : créer le widget Cloudflare et poser les deux clés sur le serveur.
+
+---
 ## 27/12/2026 — Connexion Google et Facebook : contrôle de sécurité, vol de compte fermé
 
 - **Demande** : tout configurer côté Facebook et Google, sans faille ; sécuriser les redirections ; essayer le piratage et le détournement.

@@ -17,6 +17,7 @@ final class ServicesExterieurs
     public const LISTE = [
         'google' => ['nom' => 'Connexion Google', 'role' => 'Le bouton « Continuer avec Google » et la photo du compte', 'console' => 'https://console.cloud.google.com/auth/clients'],
         'facebook' => ['nom' => 'Connexion Facebook', 'role' => 'Le bouton « Continuer avec Facebook »', 'console' => 'https://developers.facebook.com/apps/'],
+        'cloudflare' => ['nom' => 'Cloudflare Turnstile', 'role' => 'La case « Je ne suis pas un robot » des pages de connexion', 'console' => 'https://dash.cloudflare.com/?to=/:account/turnstile'],
         'moneroo' => ['nom' => 'Moneroo', 'role' => 'Les paiements des utilisateurs et vos retraits', 'console' => 'https://app.moneroo.io'],
         'openrouter' => ['nom' => 'OpenRouter', 'role' => 'L’intelligence artificielle : lecture de CV, textes, traductions', 'console' => 'https://openrouter.ai/settings/keys'],
         'serpapi' => ['nom' => 'SerpApi', 'role' => 'La recherche des offres d’emploi', 'console' => 'https://serpapi.com/dashboard'],
@@ -95,6 +96,7 @@ final class ServicesExterieurs
         try {
             return match ($cle) {
                 'google', 'facebook' => $r($la(config("portfoliohub.oauth.$cle.client_id")) && $la(config("portfoliohub.oauth.$cle.client_secret")), 'Clé en place', 'Clé manquante'),
+                'cloudflare' => $r(\App\Support\VerificationRobot::active(), 'Vérification active', 'Clés à renseigner'),
                 'moneroo' => $r($la(config('portfoliohub.moneroo.webhook_secret')), 'Confirmation des paiements en place', 'Confirmation directe des paiements à régler'),
                 'openrouter', 'serpapi' => self::etatCles($cle),
                 'domaine' => ($d = \App\Support\Seo\Referencement::domaine()) !== '' ? $r(true, $d, '') : $r(false, '', 'Aucun domaine principal choisi'),

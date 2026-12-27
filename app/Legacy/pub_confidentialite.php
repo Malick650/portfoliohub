@@ -44,6 +44,9 @@ ob_start();
         <p>Nous ne vendons jamais vos données à des tiers. Elles peuvent être partagées uniquement avec :</p>
         <ul>
             <li>Nos prestataires techniques (hébergement, envoi d'emails) dans le cadre strict de la fourniture du service.</li>
+<?php if (\App\Support\VerificationRobot::active()): ?>
+            <li><strong>Cloudflare</strong> : sur les pages de connexion, d'inscription et de mot de passe oublié, la case « Je ne suis pas un robot » transmet à Cloudflare votre adresse IP et des informations techniques sur votre navigateur, pour écarter les robots. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Règles de confidentialité de Cloudflare</a>.</li>
+<?php endif; ?>
             <li>Les autorités compétentes si la loi l'exige.</li>
         </ul>
         <p><strong>Offres d'emploi</strong> : les offres proposées sur la plateforme sont recherchées sur Internet à partir de sources publiques (sites d'emploi, pages et publications ouvertes à tous) ou déposées par des recruteurs. Les coordonnées éventuellement affichées dans une offre sont celles que le recruteur a lui-même rendues publiques. Toute personne concernée peut en demander le retrait via la page support. Vos recherches et les offres que vous consultez servent seulement à vous proposer des offres adaptées ; vous pouvez vider cet historique à tout moment depuis la page des offres.</p>

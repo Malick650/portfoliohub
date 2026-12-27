@@ -107,16 +107,16 @@ Route::post('/interne/whatsapp/etat', [\App\Http\Controllers\WhatsAppController:
 // ── Invités ────────────────────────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    Route::post('/login', [LoginController::class, 'store'])->middleware(['throttle:login', 'anti.robot'])->name('login.store');
 
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->middleware(['throttle:register', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':64'])->name('register.store');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware(['throttle:register', 'anti.robot', 'anti.doublon:10', \App\Http\Middleware\LimitRequestSize::class.':64'])->name('register.store');
     Route::get('/verify-email', [RegisterController::class, 'verifyForm'])->name('register.verify');
     Route::post('/verify-email', [RegisterController::class, 'verify'])->middleware(['une.a.la.fois:code', 'throttle:otp'])->name('register.verify.store');
     Route::post('/verify-email/resend', [RegisterController::class, 'resend'])->middleware('throttle:forgot')->name('register.resend');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'forgotForm'])->name('password.forgot');
-    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:forgot')->name('password.forgot.store');
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware(['throttle:forgot', 'anti.robot'])->name('password.forgot.store');
     Route::get('/verify-reset', [PasswordResetController::class, 'verifyForm'])->name('password.verify');
     Route::post('/verify-reset', [PasswordResetController::class, 'verify'])->middleware(['une.a.la.fois:code', 'throttle:otp'])->name('password.verify.store');
     Route::get('/reset-password', [PasswordResetController::class, 'resetForm'])->name('password.reset');
