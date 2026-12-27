@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Pages sur téléphone : nom du site entier dans l'en-tête
+
+- **Demande** : boutons et pages sur téléphone.
+- **Changements** : sous 400 px, l'en-tête est resserré pour que « JobEspace » ne soit plus coupé à côté du bouton. Sous 350 px, le bouton reste dans le menu.
+- **Fichiers** : `public/css/ph-entete-public.css`.
+- **Décisions** : aucune.
+- **Tests lancés** : site local : en-tête mesuré à 6 largeurs (320 à 430 px), connecté et visiteur ; une trentaine de pages publiques, client et administration sans débordement à 360 ou 375 px. En ligne : les 110 liens des 9 pages publiques répondent.
+- **Documentation mise à jour** : ce journal.
+- **Reste à faire / points d'attention** : premier octet de l'accueil en ligne : environ 0,5 s, à améliorer.
+
+---
 ## 27/12/2026 — Heures des anciens paiements
 
 - **Demande** : utiliser les heures des passerelles.

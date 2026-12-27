@@ -30,6 +30,9 @@
 @media(max-width:960px){.pe-liens{display:none}.pe-ham{display:flex}.pe-act{margin-left:auto}.pe-act .pe-b:not(.pe-b1){display:none}}
 @media(min-width:961px){.pe-menu{display:none}}
 @media(max-width:480px){.pe{top:calc(var(--announce-h,0px) + 8px);height:58px;padding:0 14px}.pe-act .pe-b1{min-height:40px;padding:0 14px;font-size:.875rem}.pe-annonce{font-size:.8125rem}}
+/* Petit téléphone : le nom du site s'affiche toujours en entier ; sous 350 px, le bouton reste dans le menu. */
+@media(max-width:400px){.pe{padding:0 12px;gap:8px}.pe-logo{gap:7px}.pe-logo i{flex-basis:30px;width:30px;height:30px}.pe-act .pe-b1{padding:0 11px;font-size:.8125rem}}
+@media(max-width:349px){.pe-act{display:none}}
 @media print{.pe,.pe-annonce{display:none}}
 /* Pages sans marge propre sous l'en-tête */
 .pe-place{height:88px}
