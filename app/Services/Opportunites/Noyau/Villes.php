@@ -164,6 +164,15 @@ final class Villes
         ['København', 'Copenhague', 'Copenhagen'], ['Москва', 'Moscou', 'Moscow'], ['Beijing', 'Pékin'], ['Singapore', 'Singapour'], ['Riyadh', 'Riyad', 'الرياض'], ['Jeddah', 'Djeddah', 'جدة'],
         ['São Paulo', 'Sao Paulo'], ['Ciudad de México', 'Mexico'], ['Tangier', 'Tanger'], ['Marrakech', 'Marrakesh'], ['Den Haag', 'La Haye', 'The Hague'],
         ['Johannesburg', 'Joburg'], ['Cape Town', 'Le Cap'], ['Athens', 'Athènes'], ['Delhi', 'New Delhi'], ['Mumbai', 'Bombay'],
+        // D-095 : 13 offres sur 18 cachées en cherchant « Bangalore », écrites « Bengaluru »
+        ['Bengaluru', 'Bangalore'], ['Kolkata', 'Calcutta'], ['Chennai', 'Madras'], ['Gurugram', 'Gurgaon'], ['Dhaka', 'Dacca'], ['Chittagong', 'Chattogram'], ['Yangon', 'Rangoon'],
+        ['Hanoi', 'Hà Nội', 'Ha Noi', 'Hanoï'], ['Ho Chi Minh City', 'Hồ Chí Minh', 'Ho Chi Minh', 'Saigon', 'HCMC'], ['Da Nang', 'Đà Nẵng', 'Danang'], ['Bangkok', 'กรุงเทพ'],
+        ['Seoul', '서울', 'Séoul'], ['Busan', '부산'], ['Incheon', '인천'], ['Tokyo', '東京'], ['Osaka', '大阪'], ['Kyoto', '京都'], ['Yokohama', '横浜'], ['Nagoya', '名古屋'], ['Fukuoka', '福岡'],
+        ['Shanghai', '上海'], ['Shenzhen', '深圳'], ['Guangzhou', '广州', 'Canton'], ['Taipei', '台北', '臺北'], ['Casablanca', 'الدار البيضاء'], ['Rabat', 'الرباط'], ['Fès', 'Fez', 'فاس'],
+        ['Alger', 'Algiers', 'الجزائر العاصمة'], ['Oran', 'وهران'], ['Tunis', 'تونس العاصمة'], ['Doha', 'الدوحة'], ['Kuwait City', 'مدينة الكويت'], ['Muscat', 'Mascate', 'مسقط'], ['Manama', 'المنامة'],
+        ['Amman', 'عمان الأردن'], ['Beirut', 'Beyrouth', 'بيروت'], ['Baghdad', 'Bagdad', 'بغداد'], ['Dammam', 'الدمام'], ['Mecca', 'La Mecque', 'Makkah', 'مكة'], ['Medina', 'Médine', 'المدينة المنورة'],
+        ['Istanbul', 'İstanbul'], ['Kyiv', 'Kiev', 'Київ'], ['Beograd', 'Belgrade'], ['București', 'Bucarest', 'Bucharest'], ['Kraków', 'Cracovie', 'Krakow'], ['Göteborg', 'Gothenburg'], ['Санкт-Петербург', 'Saint-Pétersbourg', 'Saint Petersburg'],
+        ['Nicosia', 'Nicosie'], ['Tripoli', 'طرابلس'], ['Khartoum', 'الخرطوم'], ['Dar es Salaam', 'Dar es-Salaam'], ['Mogadishu', 'Mogadiscio'], ['Bogotá', 'Bogota'], ['Manila', 'Manille'], ['Jakarta', 'Djakarta'],
     ];
 
     /** Toutes les écritures d'une ville tapée, celle du pays en tête. @return list<string> */

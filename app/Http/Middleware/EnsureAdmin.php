@@ -18,9 +18,10 @@ class EnsureAdmin
             abort(404);
         }
 
-        // Session admin plus courte : 2 h d'inactivité (réglable).
+        // Session admin plus courte : 2 h d'inactivité (réglable), sauf si « Se souvenir de moi » a été coché : deux jours (D-095).
+        $souvenir = $request->cookies->has(auth()->guard('web')->getRecallerName());
         $last = (int) $request->session()->get('admin_last_activity', time());
-        if (time() - $last > (int) config('portfoliohub.admin.inactivite', 7200)) {
+        if (! $souvenir && time() - $last > (int) config('portfoliohub.admin.inactivite', 7200)) {
             auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

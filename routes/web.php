@@ -14,6 +14,15 @@ use App\Http\Controllers\PublicPortfolioController;
 use App\Http\Controllers\User;
 use Illuminate\Support\Facades\Route;
 
+// Temps d'affichage et erreurs vus par le navigateur (D-095) : aucune donnée personnelle, même site seulement
+Route::post('/api/mesure', function (\Illuminate\Http\Request $r) {
+    if (in_array($r->headers->get('Sec-Fetch-Site'), [null, 'same-origin'], true)) {
+        \App\Services\Commande\Mesures::navigateur($r);
+    }
+
+    return response()->noContent();
+})->middleware('throttle:40,1');
+
 Route::middleware('throttle:global')->group(function () {
     Route::get('/', [PublicPagesController::class, 'page'])->defaults('script', 'pub_accueil')->name('home');
     Route::get('/bloque', [PublicPagesController::class, 'page'])->defaults('script', 'pub_bloque')->name('blocked');
@@ -182,7 +191,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/lettres/ai/rewrite', [User\LetterApiController::class, 'rewrite'])->middleware(['plan.droit:lettre_ia', 'throttle:30,10', \App\Http\Middleware\LimitRequestSize::class.':32']);
     Route::post('/api/utilisateur/lettres/ai/translate', [User\LetterApiController::class, 'translate'])->middleware(['plan.droit:traduction', 'throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':64']);
     Route::post('/api/utilisateur/lettres/ai/generate', [User\LetterApiController::class, 'generate'])->middleware(['plan.droit:lettre_ia', 'throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':128']);
-    Route::post('/api/utilisateur/lettres/cv-import', [User\LetterApiController::class, 'cvImport'])->middleware(['throttle:10,1', \App\Http\Middleware\LimitRequestSize::class.':10752']);
+    Route::post('/api/utilisateur/lettres/cv-import', [User\LetterApiController::class, 'cvImport'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':10752']);
 Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 'photo'])->middleware(['throttle:20,1', \App\Http\Middleware\LimitRequestSize::class.':1024']);
     Route::get('/api/utilisateur/lettres/offres', [User\LetterApiController::class, 'offers'])->middleware('throttle:60,1');
     Route::get('/api/utilisateur/lettres/offres/{id}', [User\LetterApiController::class, 'offer'])->whereNumber('id')->middleware('throttle:60,1');

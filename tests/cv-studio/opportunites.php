@@ -167,6 +167,27 @@ group('Détecteur d\'opportunités — socle, budget, chasses (lot 1, 19/12/2026
     ok(! str_contains((string) DB::table('cache_requetes')->value('reponse'), 'aaaa') && ! isset($r2['reponse']['search_metadata']), 'cache : ni clé ni métadonnées de recherche gardées');
     eq(Budget::usageUtilisateur(501, 'serp'), 2, 'appels comptés pour l\'utilisateur du jour (une personne ne vide pas le budget de tous)');
 
+    // ── D-095 : clé refusée en pleine recherche, la suivante répond à la MÊME demande ──
+    $cles = [];
+    oppFake(function ($req) use (&$cles) {
+        if (str_contains($req->url(), 'account.json')) {
+            return Http::response(['total_searches_left' => 500]);
+        }
+        $cles[] = $c = substr((string) ($req->data()['api_key'] ?? ''), -4);
+
+        return count($cles) === 1 ? Http::response(['error' => 'Your account has run out of searches.'], 429)
+            : Http::response(['organic_results' => [['title' => 'Relève', 'link' => 'https://emploi-exemple.sn/offre/9', 'snippet' => 'recrute']]]);
+    });
+    DB::table('api_usage_cles_jour')->delete();
+    $avantU = Budget::usageUtilisateur(501, 'serp');
+    $rel = SerpApiClient::chercher(Requete::google('sites_web', 'plombier thies', $ctx), $idC, 501);
+    ok(($rel['reponse']['organic_results'][0]['title'] ?? '') === 'Relève' && count($cles) === 2 && $cles[0] !== $cles[1], 'clé épuisée : la clé suivante prend la relève, la recherche n\'est pas perdue');
+    eq(Budget::usageUtilisateur(501, 'serp') - $avantU, 1, 'relève : la personne n\'est comptée qu\'une fois');
+    SerpApiClient::chercher(Requete::google('sites_web', 'macon thies', $ctx), $idC, 501);
+    eq($cles[2], $cles[1], 'la clé refusée est laissée de côté ensuite');
+    \Illuminate\Support\Facades\Cache::flush();
+    DB::table('api_usage_cles_jour')->delete();
+
     // ── pipeline (tests 12, 13, correction 10) ──
     $pc = new Contexte('SN', 'emploi', 'comptable', ville: 'Dakar');
     $fb = Pipeline::traiter(new ResultatBrut('facebook', 'facebook', 'Avis de recrutement : Comptable', 'Groupe Kane recrute un comptable à Dakar. Contact : rh@groupekane.sn, date limite : 30/12/2027', 'https://www.facebook.com/groups/emploisn/posts/1', ['employeur' => 'Groupe Kane']), $pc);

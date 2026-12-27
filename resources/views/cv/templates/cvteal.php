@@ -237,7 +237,7 @@ section:first-of-type .sec-wrap{margin-top:0}
       <div class="c-row"><span class="c-lbl"><?=cvT('Téléphone')?></span><span class="c-val"><a href="tel:<?=preg_replace('/\s+/','',$tel)?>" style="color:inherit;text-decoration:none"><?=$tel?></a></span></div>
       <?php endif;?>
       <?php if($email):?>
-      <div class="c-row"><span class="c-lbl"><?=cvT('Email')?></span><span class="c-val"><a href="mailto:<?=$email?>" style="color:inherit;text-decoration:none"><?=$email?></a></span></div>
+      <div class="c-row"><span class="c-lbl"><?=cvT('Email')?></span><span class="c-val"><a href="mailto:<?=$email?>" style="color:inherit;text-decoration:none"><?=cvLigne($email)?></a></span></div>
       <?php endif;?>
       <?php if($wa):?>
       <div class="c-row"><span class="c-lbl">WhatsApp</span><span class="c-val"><a href="https://wa.me/<?=preg_replace('/[^0-9]+/','',$wa)?>" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><?=$wa?></a></span></div>
@@ -252,16 +252,16 @@ section:first-of-type .sec-wrap{margin-top:0}
       <div class="c-row"><span class="c-lbl"><?=cvT('Date de naissance')?></span><span class="c-val"><?=$ddn?></span></div>
       <?php endif;?>
       <?php if($linkedin):?>
-      <div class="c-row"><span class="c-lbl">LinkedIn</span><span class="c-val"><a href="<?=tteal_url($linkedin)?>"><?=$linkedin?></a></span></div>
+      <div class="c-row"><span class="c-lbl">LinkedIn</span><span class="c-val"><a href="<?=tteal_url($linkedin)?>"><?=cvLigne($linkedin)?></a></span></div>
       <?php endif;?>
       <?php if($github):?>
-      <div class="c-row"><span class="c-lbl">GitHub</span><span class="c-val"><a href="<?=tteal_url($github)?>"><?=$github?></a></span></div>
+      <div class="c-row"><span class="c-lbl">GitHub</span><span class="c-val"><a href="<?=tteal_url($github)?>"><?=cvLigne($github)?></a></span></div>
       <?php endif;?>
       <?php if($siteweb):?>
-      <div class="c-row"><span class="c-lbl"><?=cvT('Site web')?></span><span class="c-val"><a href="<?=tteal_url($siteweb)?>"><?=$siteweb?></a></span></div>
+      <div class="c-row"><span class="c-lbl"><?=cvT('Site web')?></span><span class="c-val"><a href="<?=tteal_url($siteweb)?>"><?=cvLigne($siteweb)?></a></span></div>
       <?php endif;?>
       <?php if($porturl):?>
-      <div class="c-row"><span class="c-lbl">Portfolio</span><span class="c-val"><a href="<?=tteal_url($porturl)?>"><?=$porturl?></a></span></div>
+      <div class="c-row"><span class="c-lbl">Portfolio</span><span class="c-val"><a href="<?=tteal_url($porturl)?>"><?=cvLigne($porturl)?></a></span></div>
       <?php endif;?>
     </div>
 

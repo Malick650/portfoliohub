@@ -274,7 +274,7 @@
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Modèles</span>';
     var nom = doc.createElement('span'); nom.className = 'pfs-models-cur';
     var pop = doc.createElement('div'); pop.className = 'pfs-models'; pop.hidden = true;
-    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Choisissez un modèle : l’aperçu change tout de suite.</span></div>';
+    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Touchez un modèle pour l’essayer, ou « Aperçu » pour le voir en grand.</span></div>';
     var alerte = doc.getElementById('templateChangeAlert');
     if (alerte) { pop.appendChild(alerte); }
     var list = doc.createElement('div'); list.className = 'pfs-models-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Modèles de portfolio');
@@ -313,9 +313,19 @@
         pop.hidden = true; btn.setAttribute('aria-expanded', 'false');   // la liste se ferme après le choix (21/12/2026)
       }
       c.addEventListener('click', choisir);
+      // « Aperçu » : le modèle en grand, sur ordinateur ou téléphone, sans le choisir (D-095).
+      var pied = c.querySelector('.tpl-item-footer');
+      if (pied) {
+        var oeil = doc.createElement('button'); oeil.type = 'button'; oeil.className = 'pfs-oeil'; oeil.textContent = 'Aperçu';
+        oeil.setAttribute('aria-label', 'Voir le modèle ' + (c.querySelector('.tpl-item-name') || {}).textContent + ' en grand');
+        oeil.addEventListener('click', function (e) { e.stopPropagation(); if (typeof window.previewTemplate === 'function') { window.previewTemplate(orig); } });
+        oeil.addEventListener('keydown', function (e) { e.stopPropagation(); });
+        pied.appendChild(oeil);
+      }
       c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(); } });
       list.appendChild(c);
     });
+    doc.addEventListener('pfs:modele', function () { courant(); planifier(0); pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
     btn.addEventListener('click', function () { pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if (!pop.hidden) { courant(); var s = list.querySelector('.selected'); if (s) { s.scrollIntoView({ block: 'nearest', inline: 'center' }); } } });
     doc.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });

@@ -801,6 +801,20 @@
   var cvFile = $('#leCvFile', doc), cvDrop = $('#leCvDrop', doc), cvErrEl = $('#leCvErr', doc);
   /* photos allégées sur l'appareil avant l'envoi (D-091) */
   function alleger(l) { return window.PHPhoto ? window.PHPhoto.alleger(l) : Promise.resolve(l); }
+  /* Le document importé donne aussi le nom, l'e-mail, le téléphone, la ville et le métier (D-095) : même question que pour un CV du site. */
+  function coordonnees(d) {
+    var x = d.data, pret = d.profil ? Promise.resolve(d.profil) : (x ? Promise.resolve({ prenom: x.prenom, nom: x.nom, email: x.email, telephone: x.telephone, ville: x.localisation, poste: x.titre }) : (function () {
+      var fd = new FormData(); fd.append('texte', String(d.text || '').slice(0, 8000));
+      return fetch(URLS.cvImport, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { return (j && j.profil) || {}; }).catch(function () { return {}; });
+    })());
+    return pret.then(function (p) {
+      closeOv();
+      return appliquerProfil(p).then(function (n) {
+        paintCv(); updateSigSamples(); changed();
+        toast(n > 0 ? 'CV importé : vos coordonnées sont reprises et l’IA s’en servira pour écrire.' : 'CV importé : l’IA s’en servira pour proposer le texte.', 'success');
+      });
+    });
+  }
   function cvImport(file) {
     if (!file || !URLS.cvImport) { return; }
     if (cvErrEl) { cvErrEl.hidden = true; }
@@ -815,8 +829,7 @@
       var r = { data: d };
       if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Import impossible.'); }
       setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
-      paintCv(); changed(); closeOv();
-      toast('CV importé : l’IA s’en servira pour proposer le texte.', 'success');
+      return coordonnees(r.data);
     }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Import impossible.'; cvErrEl.hidden = false; } }).then(function () { cvDrop.classList.remove('is-busy'); });
   }
   if (cvDrop && cvFile) {
@@ -859,8 +872,7 @@
         var txt = (d.data ? camText(d.data, 0) : String(d.text || '')).slice(0, 6000);
         if (txt.trim().length < 40) { throw new Error('Rien de lisible sur ces photos. Reprenez-les bien à plat et éclairées.'); }
         setField('ctx.cv_name', 'photo du CV'); setField('ctx.cv_text', txt);
-        paintCv(); changed(); closeOv();
-        toast('CV lu : l’IA s’en servira pour proposer le texte.', 'success');
+        return coordonnees(d);
       }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
         camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
       });
@@ -1041,25 +1053,32 @@
       if (cvNone) { cvNone.hidden = n > 0; }
     });
   }
+  /** Coordonnées lues dans un CV, rangées dans la lettre. @return Promise<number|null> champs remplis ; null si la personne a fermé la question */
+  function appliquerProfil(p) {
+    var n = 0, R = window.PHRemplir, avant = {}, lu = {}, vers = {};
+    [['sender.prenom', 'prenom'], ['sender.nom', 'nom'], ['sender.email', 'email'], ['sender.telephone', 'telephone'], ['sender.adresse', 'adresse'], ['sender.ville', 'ville'], ['sender.poste', 'poste']].forEach(function (m) {
+      vers[m[1]] = m[0]; avant[m[1]] = fv(m[0]); lu[m[1]] = p[m[1]] || '';
+    });
+    // coordonnées déjà écrites et différentes : on demande (D-092) ; « ajouter à la suite » n'a pas de sens pour un nom ou un numéro
+    return (R ? R.choisir(R.conflits(avant, lu), { ajouter: false }) : Promise.resolve('remplacer')).then(function (mode) {
+      if (!mode) { return null; }
+      Object.keys(vers).forEach(function (k) {
+        var v = R ? R.un(k, avant[k], lu[k], mode) : lu[k];
+        if (v && v !== avant[k]) { setField(vers[k], v); n++; }
+      });
+      // la photo suit le CV choisi : sans photo, celle de l'autre CV est retirée ; « garder » ne touche pas à une photo déjà là
+      if (p.photo !== undefined && fv('sender.photo') !== (p.photo || '') && (mode === 'remplacer' || fv('sender.photo') === '')) { setField('sender.photo', p.photo || ''); n++; }
+      n += fillEmpty('lieu', p.ville) + fillEmpty('ctx.poste', p.poste) + fillEmpty('objet', p.objet) + fillEmpty('pj', p.pj);
+      return n;
+    });
+  }
   function applyCv(id) {
     if (cvErr) { cvErr.hidden = true; }
     var btns = $$('.le-cvc', ovCv); btns.forEach(function (b) { b.disabled = true; });
     api('GET', url(URLS.cv, id) + '?langue=' + encodeURIComponent(S.langue)).then(function (r) {
       if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && r.data.message) || 'CV introuvable.'); }
-      var p = r.data.profil || {}, n = 0, R = window.PHRemplir, avant = {}, lu = {}, vers = {};
-      [['sender.prenom', 'prenom'], ['sender.nom', 'nom'], ['sender.email', 'email'], ['sender.telephone', 'telephone'], ['sender.adresse', 'adresse'], ['sender.ville', 'ville'], ['sender.poste', 'poste']].forEach(function (m) {
-        vers[m[1]] = m[0]; avant[m[1]] = fv(m[0]); lu[m[1]] = p[m[1]] || '';
-      });
-      // coordonnées déjà écrites et différentes : on demande (D-092) ; « ajouter à la suite » n'a pas de sens pour un nom ou un numéro
-      return (R ? R.choisir(R.conflits(avant, lu), { ajouter: false }) : Promise.resolve('remplacer')).then(function (mode) {
-        if (!mode) { return; }
-        Object.keys(vers).forEach(function (k) {
-          var v = R ? R.un(k, avant[k], lu[k], mode) : lu[k];
-          if (v && v !== avant[k]) { setField(vers[k], v); n++; }
-        });
-        // la photo suit le CV choisi : sans photo, celle de l'autre CV est retirée ; « garder » ne touche pas à une photo déjà là
-        if (p.photo !== undefined && fv('sender.photo') !== (p.photo || '') && (mode === 'remplacer' || fv('sender.photo') === '')) { setField('sender.photo', p.photo || ''); n++; }
-        n += fillEmpty('lieu', p.ville) + fillEmpty('ctx.poste', p.poste) + fillEmpty('objet', p.objet) + fillEmpty('pj', p.pj);
+      return appliquerProfil(r.data.profil || {}).then(function (n) {
+        if (n === null) { return; }
         S.cvId = id; paintCv(); paintPhoto(); updateSigSamples(); changed();
         closeOv();
         toast(n > 0 ? 'CV sélectionné : vos coordonnées sont reprises.' : 'CV sélectionné. La lettre contenait déjà ces informations.', 'success');

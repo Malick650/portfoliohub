@@ -52,6 +52,9 @@
   }
   /** Rubriques déjà remplies que l'import changerait. @return string[] noms lisibles */
   function conflits(avant, lu) {
+    // formulaire neuf : seul l'e-mail du compte y est déjà, il n'y a rien à protéger
+    var remplis = Object.keys(avant).filter(function (k) { return !IGNORE.test(k) && (k in lu) && !vide(avant[k]); });
+    if (remplis.length === 1 && remplis[0] === 'email') { return []; }
     return Object.keys(lu).filter(function (k) {
       if (IGNORE.test(k) || vide(avant[k]) || vide(lu[k])) { return false; }
       if (Array.isArray(avant[k]) && Array.isArray(lu[k])) { return sansDoublon(avant[k], lu[k]).length > 0 || avant[k].length !== lu[k].length; }

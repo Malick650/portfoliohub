@@ -41,6 +41,16 @@ final class Pipeline
         return (bool) preg_match('/^\s*recrutement\s+[\p{L}\s\x27’-]{2,40}:\s*cv\b/iu', $t);
     }
 
+    /** Titre abîmé par le site d'origine : « JobTitle": "Comptable", "locationName… » → « Comptable » ; un numéro de téléphone placé devant est retiré (D-095). */
+    public static function titrePropre(string $titre): string
+    {
+        if (preg_match('/(?:job ?title|"?title|"?name)"\s*:\s*"([^"]{3,})/iu', $titre, $m)) {
+            $titre = $m[1];
+        }
+
+        return trim((string) preg_replace('/^\s*\+?\d(?:[\s.\-]?\d){7,14}\s*[:|,–—-]?\s+(?=\p{L}{2,})/u', '', $titre));
+    }
+
     public static function traiter(ResultatBrut $r, Contexte $c, ?int $chasseId = null): array
     {
         $non = fn (string $motif) => ['valide' => false, 'motif' => $motif, 'offre_id' => null, 'nouvelle' => false, 'note' => 0];
@@ -49,7 +59,7 @@ final class Pipeline
         if (preg_match('/^(null|none|undefined|n\/?a|nan|-+)$/i', $poste)) {
             $poste = '';   // l'IA renvoie parfois le texte « null » : on garde le titre d'origine (offre « null » vue le 19/12/2026)
         }
-        $titre = Texte::casse(strip_tags($poste !== '' ? $poste : $r->titre));
+        $titre = Texte::casse(self::titrePropre(strip_tags($poste !== '' ? $poste : $r->titre)));
         $texte = trim(strip_tags($r->texte));
         $structuree = ($r->structure['structuree'] ?? false) === true;
 

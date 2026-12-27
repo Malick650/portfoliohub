@@ -107,6 +107,7 @@ $_cardGrads = [
   --ease: cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:clip!important}
 html{scroll-behavior:smooth;overflow-anchor:none}
 body{font-family:var(--ff);background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.6;overflow-anchor:none;font-weight:500}
 a{color:inherit;text-decoration:none}

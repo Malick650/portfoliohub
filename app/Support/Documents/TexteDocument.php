@@ -10,6 +10,9 @@ namespace App\Support\Documents;
  */
 final class TexteDocument
 {
+    /** PDF dont les lettres sont des dessins, quand l'appareil ne peut pas les lire. */
+    public const DESSINE = 'Dans ce PDF, les lettres sont des dessins (« Imprimer en PDF » de Windows). Votre navigateur n’arrive pas à les lire : envoyez le PDF d’origine, un fichier Word ou une photo de la page.';
+
     public const IMAGES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
 
     /** Texte du fichier ; vide si rien n'est lisible, null si le format n'est pas pris en charge. */
@@ -92,13 +95,18 @@ final class TexteDocument
         return mb_check_encoding($t, 'UTF-8') ? $t : (string) mb_convert_encoding($t, 'UTF-8', 'Windows-1252');
     }
 
-    /** Images du fichier prêtes pour l'IA (« data:… ») : la photo elle-même, ou les pages d'un PDF scanné. @return list<string> */
-    public static function images(string $chemin, string $ext): array
+    /**
+     * Images du fichier prêtes pour l'IA (« data:… ») : la photo elle-même, ou les pages d'un PDF scanné.
+     * $nettes devient vrai quand les pages ont été redessinées (DessinPdf) : l'appareil les lit alors mieux et plus vite que l'IA. @return list<string>
+     */
+    public static function images(string $chemin, string $ext, bool &$nettes = false): array
     {
         $ext = strtolower($ext);
         $l = isset(self::IMAGES[$ext]) ? [['mime' => self::IMAGES[$ext], 'data' => (string) @file_get_contents($chemin)]] : ($ext === 'pdf' ? LecteurPdf::images($chemin) : []);
 
-        return array_values(array_filter(array_map(fn ($i) => self::alleger($i['data'], $i['mime']), $l)));
+        $nettes = $l !== [] && array_filter($l, fn ($i) => ! isset($i['dessin'])) === [];
+
+        return array_values(array_filter(array_map(fn ($i) => isset($i['dessin']) ? 'data:image/jpeg;base64,' . base64_encode($i['data']) : self::alleger($i['data'], $i['mime']), $l)));
     }
 
     /** Photo redressée, 1700 points au plus, JPEG : dix fois moins lourde à envoyer, aussi lisible pour l'IA. */

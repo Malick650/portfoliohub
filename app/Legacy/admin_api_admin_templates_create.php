@@ -55,7 +55,7 @@ try {
     // ── Générer le nom de fichier à partir du nom du template ──
     // Ex : "Portfolio Pro" → "portfolio-pro.php"
     $fileName = strtolower(trim($nom));
-    $fileName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $fileName);   // Translitération accents
+    $fileName = \Illuminate\Support\Str::ascii($fileName);   // Translitération accents
     $fileName = preg_replace('/[^a-z0-9]+/', '-', $fileName);           // Remplacer tout sauf alphanum par -
     $fileName = trim($fileName, '-') . '.php';                          // Nettoyer les tirets en bord
 

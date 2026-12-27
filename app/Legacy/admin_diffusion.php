@@ -114,8 +114,14 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
 .bi-title{font-family:var(--font-display);font-size:15px;font-weight:400;font-style:italic;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bi-msg{font-size:12.5px;color:var(--text-3);line-height:1.55;margin-bottom:8px;word-break:break-word;overflow-wrap:break-word;white-space:pre-wrap}
 .bi-msg.collapsed{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.bi-expand{font-size:11.5px;color:var(--accent-texte, var(--accent));cursor:pointer;background:none;border:none;padding:0;margin-bottom:8px;font-family:var(--font-body);display:none}
-.bi-expand.visible{display:inline-block}
+#lireModal .modal-box.lire-box{max-width:680px;text-align:left}
+.lire-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lire-tete .modal-title{font-style:normal;font-weight:600;overflow-wrap:anywhere}
+.lire-x{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer}
+.lire-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#lireImage{max-width:100%;max-height:320px;border-radius:10px;margin-bottom:14px;display:block}#lireImage[hidden]{display:none}
+#lireCorps{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65;color:var(--text)}
+#lireCorps iframe{display:block;width:100%;min-height:120px;border:1px solid var(--border);border-radius:10px;background:#fff}
 .bi-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bi-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--text-3)}
 .bi-badge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
@@ -346,8 +352,9 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
             <div class="bi-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.64a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .85h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0120 16h2.92z"/></svg></div>
             <div class="bi-body">
                 <div class="bi-title"><?= htmlspecialchars($b['title']) ?></div>
-                <div class="bi-msg collapsed" id="bimsg-<?= $b['id'] ?>"><?= htmlspecialchars($b['message']) ?></div>
-                <button class="bi-expand" id="biexp-<?= $b['id'] ?>" onclick="toggleBiMsg(<?= $b['id'] ?>)">Voir plus ▾</button>
+                <div class="bi-msg collapsed" id="bimsg-<?= $b['id'] ?>"><?= htmlspecialchars(trim(html_entity_decode(strip_tags((string) $b['message']), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?></div>
+                <script type="application/json" id="bijson-<?= $b['id'] ?>"><?= json_encode(['titre' => $b['title'], 'texte' => $b['message'], 'date' => date('d/m/Y à H:i', strtotime($b['created_at'])), 'n' => (int) $b['recipient_count'], 'auteur' => (string) $b['author_name'],
+                    'image' => $b['image_path'] && file_exists(ph_public_file($b['image_path'])) ? BASE_PATH . '/' . $b['image_path'] : ''], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
                 <div class="bi-meta">
                     <span class="bi-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= (int)$b['recipient_count'] ?> destinataire(s)</span>
                     <span class="bi-badge"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><?= date('d/m/Y H:i', strtotime($b['created_at'])) ?></span>
@@ -355,12 +362,16 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
                 </div>
             </div>
             <?php if ($b['image_path'] && file_exists(ph_public_file($b['image_path']))): ?>
-            <img class="bi-img" src="<?= BASE_PATH ?>/<?= htmlspecialchars($b['image_path']) ?>" alt="">
+            <img class="bi-img" loading="lazy" src="<?= BASE_PATH ?>/<?= htmlspecialchars($b['image_path']) ?>" alt="">
             <?php endif; ?>
             <div class="bi-actions">
-                <button class="ba-btn view" onclick="viewRecipients(<?= $b['id'] ?>, '<?= htmlspecialchars(addslashes($b['title'])) ?>')">
+                <button type="button" class="ba-btn view" onclick="lireDiffusion(<?= $b['id'] ?>)">
+                    <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+                    Lire
+                </button>
+                <button type="button" class="ba-btn view" onclick="viewRecipients(<?= $b['id'] ?>, '<?= htmlspecialchars(addslashes($b['title'])) ?>')">
                     <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Voir
+                    Destinataires
                 </button>
                 <button class="ba-btn resend" onclick="openResendModal(<?= $b['id'] ?>, '<?= htmlspecialchars(addslashes($b['title'])) ?>')">
                     <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
@@ -378,6 +389,14 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
     </div>
 </div>
 
+<div class="modal-overlay" id="lireModal" role="dialog" aria-modal="true" aria-labelledby="lireTitre" onclick="if(event.target===this)fermerLecture()">
+    <div class="modal-box lire-box">
+        <div class="lire-tete"><div class="modal-title" id="lireTitre"></div><button type="button" id="lireFermer" class="lire-x" onclick="fermerLecture()" aria-label="Fermer"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-sub" id="lireInfos"></div>
+        <img id="lireImage" alt="Image jointe au message" hidden>
+        <div id="lireCorps"></div>
+    </div>
+</div>
 </div><!-- .content -->
 </div><!-- .main -->
 
@@ -476,27 +495,29 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
 // ── État global ────────────────────────────────────────────────
 let recipientMode = 'all';   // 'all' | 'select'
 
-// ── Expand/collapse message de diffusion ──────────────────────
-function toggleBiMsg(id) {
-    const el  = document.getElementById('bimsg-' + id);
-    const btn = document.getElementById('biexp-' + id);
-    if (!el || !btn) return;
-    const collapsed = el.classList.contains('collapsed');
-    el.classList.toggle('collapsed', !collapsed);
-    btn.textContent = collapsed ? 'Voir moins ▴' : 'Voir plus ▾';
+// ── Lire un message envoyé, en entier (D-095) ─────────────────
+function lireDiffusion(id) {
+    const j = document.getElementById('bijson-' + id);
+    if (!j) return;
+    const d = JSON.parse(j.textContent), m = document.getElementById('lireModal'), corps = document.getElementById('lireCorps');
+    document.getElementById('lireTitre').textContent = d.titre;
+    document.getElementById('lireInfos').textContent = 'Envoyé le ' + d.date + ' à ' + d.n + ' personne' + (d.n > 1 ? 's' : '') + (d.auteur ? ', par ' + d.auteur : '');
+    const img = document.getElementById('lireImage');
+    img.hidden = !d.image; if (d.image) { img.src = d.image; } else { img.removeAttribute('src'); }
+    corps.textContent = '';
+    if (/<[a-z][^>]*>/i.test(d.texte)) {
+        // message écrit en HTML : montré comme dans le courriel, dans un cadre où aucun script ne peut s'exécuter
+        const f = document.createElement('iframe');
+        f.setAttribute('sandbox', 'allow-same-origin'); f.title = 'Message envoyé';
+        f.addEventListener('load', () => { try { f.style.height = f.contentDocument.documentElement.scrollHeight + 4 + 'px'; } catch (e) {} });
+        f.srcdoc = '<meta charset="utf-8"><style>body{margin:0;padding:14px;font:15px/1.6 system-ui,sans-serif;color:#1f2430;background:#fff;overflow-wrap:anywhere}img{max-width:100%}</style>' + (/<(p|br|div|table|li|h\d)\b/i.test(d.texte) ? d.texte : d.texte.replace(/\n/g, '<br>'));
+        corps.appendChild(f);
+    } else { corps.textContent = d.texte; }
+    m.classList.add('open');
+    document.getElementById('lireFermer').focus();
 }
-
-// Initialiser les boutons "Voir plus" uniquement si le texte est tronqué
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.bi-msg.collapsed').forEach(function(el) {
-        // scrollHeight > clientHeight = texte tronqué
-        if (el.scrollHeight > el.clientHeight + 4) {
-            const id = el.id.replace('bimsg-', '');
-            const btn = document.getElementById('biexp-' + id);
-            if (btn) btn.classList.add('visible');
-        }
-    });
-});
+function fermerLecture() { document.getElementById('lireModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerLecture(); });
 let resendMode    = 'all';
 let currentResendId  = null;
 let currentDeleteId  = null;

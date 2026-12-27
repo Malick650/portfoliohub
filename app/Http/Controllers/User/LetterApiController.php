@@ -115,7 +115,13 @@ class LetterApiController extends Controller
      */
     public function cvImport(Request $request): JsonResponse
     {
-        $r = \App\Support\Letter\CvFileText::extract($request->file('file'));
+        // { texte } : texte déjà lu par l'appareil (photo, PDF aux lettres dessinées), dont on ne veut que les coordonnées
+        $texte = $request->input('texte');
+        $r = is_string($texte) && trim($texte) !== '' ? ['success' => true, 'text' => mb_substr($texte, 0, 8000)] : \App\Support\Letter\CvFileText::extract($request->file('file'));
+        if ($r['success']) {
+            $cv = \App\Support\Cv\CvTexteBrut::lire($r['text']);
+            $r['profil'] = ['prenom' => $cv['prenom'], 'nom' => $cv['nom'], 'email' => $cv['email'], 'telephone' => $cv['telephone'], 'ville' => $cv['localisation'], 'poste' => $cv['titre']];
+        }
 
         return response()->json($r, $r['success'] ? 200 : 422);
     }

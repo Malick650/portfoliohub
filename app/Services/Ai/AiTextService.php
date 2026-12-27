@@ -53,6 +53,8 @@ class AiTextService
             if ($reste < 5) {
                 break;   // service lent ou en panne : une réponse claire plutôt qu'une page qui attend plusieurs minutes
             }
+            $debut = microtime(true);
+            $mesure = static fn (int $http, mixed $corps, bool $texte = true, string $panne = '') => \App\Services\Commande\Mesures::ia($service, $model, $cles[0], $debut, $http, $corps, $texte, $panne);
             try {
                 $response = Http::withToken($cles[0])
                     ->withHeaders(['HTTP-Referer' => (string) config('app.url'), 'X-Title' => (string) config('app.name', 'PortfolioHub')])
@@ -71,12 +73,14 @@ class AiTextService
                         'reasoning' => $essai > 0 ? ['effort' => 'low', 'exclude' => true] : ['enabled' => false],
                     ]);
             } catch (Throwable $e) {
+                $mesure(0, null, false, $e->getMessage());
                 AiModels::signaler($model);
                 $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA est injoignable pour le moment. Réessayez dans un instant."];
 
                 continue;
             }
 
+            $mesure($response->status(), $response->json(), trim((string) $response->json('choices.0.message.content', '')) !== '');
             if (in_array($response->status(), [401, 402, 403, 429], true) && count($cles) > 1) {
                 array_shift($cles);   // clé refusée, crédit épuisé ou limite atteinte : clé suivante, même modèle
                 goto reessai;

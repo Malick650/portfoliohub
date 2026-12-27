@@ -40,6 +40,8 @@ class LoginController extends Controller
         }
 
         $visitor = Auth::user();   // compte visiteur en cours (D-040) : son travail passe sur le compte qui se connecte
+        // « Se souvenir de moi » : connexion gardée deux jours sur cet appareil (D-095)
+        Auth::guard('web')->setRememberDuration((int) config('portfoliohub.souvenir_minutes', 2880));
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate(); // anti « session fixation »
 

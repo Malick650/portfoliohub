@@ -152,27 +152,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 $conversations = [];
 $preselectedUserId = (int)($_GET['user_id'] ?? 0);
 try {
-    $pdo = getDB();
-    /* DDL gere par les migrations */
-    // `attachments` : colonne ajoutée par la migration 2026_12_06_000001 (pièces jointes) ; sans elle, la liste reste en texte seul.
-    $hasAtt = false;
-    try { $hasAtt = (bool) $pdo->query("SHOW COLUMNS FROM support_messages LIKE 'attachments'")->fetch(); } catch (Exception $eAtt) {}
-    $stmt = $pdo->query("
-        SELECT u.id, u.fullname, u.email, u.avatar_url,
-            (SELECT COUNT(*) FROM support_messages sm WHERE sm.user_id=u.id AND sm.sender='user' AND sm.is_read=0) as unread,
-            (SELECT MAX(created_at) FROM support_messages sm2 WHERE sm2.user_id=u.id) as last_msg_at,
-            (SELECT message FROM support_messages sm3 WHERE sm3.user_id=u.id ORDER BY created_at DESC, id DESC LIMIT 1) as last_msg"
-            . ($hasAtt ? ",
-            (SELECT attachments FROM support_messages sm4 WHERE sm4.user_id=u.id ORDER BY created_at DESC, id DESC LIMIT 1) as last_att" : "") . "
-        FROM users u
-        WHERE EXISTS (SELECT 1 FROM support_messages sm WHERE sm.user_id=u.id)
-        ORDER BY last_msg_at DESC
-    ");
-    $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $conversations = \App\Support\Chat\Discussions::liste();
     foreach($conversations as &$c) {
-        $c['initials'] = mb_strtoupper(mb_substr($c['fullname']?:$c['email'],0,1));
-        // Aperçu de la liste : le texte, sinon « 📎 nom du fichier » quand le dernier message n'est qu'une pièce jointe.
-        $c['last_msg'] = \App\Support\Chat\SupportAttachments::preview($c['last_msg'] ?? '', $c['last_att'] ?? null);
         $diff = time() - strtotime($c['last_msg_at']);
         if ($diff < 60) $c['last_time'] = 'maintenant';
         elseif ($diff < 3600) $c['last_time'] = floor($diff/60).'min';
@@ -495,7 +476,6 @@ adminTopbar($titleHtml,'Administration &rsaquo; Support',$totalNotifs,$adminInit
 <script>
 const BASE = '<?= BASE_PATH ?>';
 let currentUserId = null;
-let pollInterval = null;
 let lastMsgId = 0;
 let currentAdminName = '<?= addslashes($adminName) ?>';
 let currentAdminInitials = '<?= addslashes($adminInitials) ?>';
@@ -511,8 +491,9 @@ document.getElementById('convSearch').addEventListener('input', function(){
 });
 
 // ── Open conversation ─────────────────────────────────────────
-document.querySelectorAll('.conv-item').forEach(item => {
-    item.addEventListener('click', () => openConversation(item));
+document.getElementById('convList').addEventListener('click', e => {
+    const item = e.target.closest('.conv-item');
+    if (item) openConversation(item);
 });
 
 // Auto-open if user_id in URL
@@ -561,35 +542,33 @@ function openConversation(item) {
     document.getElementById('chatMessages').innerHTML = '<div class="chat-placeholder"><div style="opacity:.5;font-size:12px">Chargement...</div></div>';
     loadMessages(userId, true);
 
-    // Start polling
-    if (pollInterval) clearInterval(pollInterval);
-    // toutes les 2 s, jamais deux requêtes en même temps, en pause quand l'onglet est caché
-    pollInterval = setInterval(() => {
-        if (currentUserId && !document.hidden && !loadBusy) loadMessages(currentUserId, false);
-    }, 2000);
 }
 
 function closeChat() {
     document.getElementById('supportWrap').classList.remove('chat-open');
     document.querySelectorAll('.conv-item').forEach(c => c.classList.remove('active'));
     currentUserId = null;
-    if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
 }
 
 let loadBusy = false;
 function loadMessages(userId, fullReload) {
     const requestedUserId = userId; // capture at call time
     loadBusy = true;
-    fetch(`${BASE}/api/admin/support/messages?user_id=${userId}`)
-    .finally(() => { loadBusy = false; })
+    const stop = new AbortController(), garde = setTimeout(() => stop.abort(), 12000);   // une demande perdue ne bloque pas les suivantes
+    fetch(`${BASE}/api/admin/support/messages?liste=1&user_id=${userId || 0}&apres=${fullReload ? 0 : lastMsgId}`, { cache: 'no-store', signal: stop.signal })
+    .finally(() => { clearTimeout(garde); loadBusy = false; })
     .then(r => r.json())
     .then(data => {
+        if (data.maintenant) regler(data.maintenant);
+        if (data.discussions) peindreDiscussions(data.discussions);
+        if (!requestedUserId) return;
         // Ignore response if user switched conversation
         if (currentUserId !== requestedUserId) return;
         if (!data.success) {
             if (fullReload) document.getElementById('chatMessages').innerHTML = '<div class="chat-placeholder"><div style="color:var(--danger)">Erreur de chargement</div></div>';
             return;
         }
+        if (data.inchange) return;
         const msgs = data.messages || [];
         if (msgs.length === 0) {
             if (fullReload) document.getElementById('chatMessages').innerHTML = '<div class="chat-placeholder"><div style="opacity:.5;font-size:12px">Aucun message</div></div>';
@@ -611,7 +590,9 @@ function loadMessages(userId, fullReload) {
 }
 
 // Temps écoulé recalculé en continu, sur l'horloge du serveur (dates en UTC).
-const PH_SKEW = <?= time() ?> * 1000 - Date.now();
+let PH_SKEW = <?= time() ?> * 1000 - Date.now();
+// une page lente à arriver décale l'horloge : chaque réponse du serveur la corrige
+function regler(maintenant) { const k = maintenant * 1000 - Date.now(); if (k > PH_SKEW + 500) { PH_SKEW = k; refreshTimes(); } }
 function phAge(dateStr) { return Math.floor((Date.now() + PH_SKEW - new Date(dateStr.replace(' ','T')+'Z').getTime()) / 1000); }
 function formatListTime(dateStr) {
     const s = phAge(dateStr);
@@ -625,14 +606,15 @@ function refreshTimes() {
     document.querySelectorAll('.ph-rel[data-ts]').forEach(e => { e.textContent = formatRelTime(e.dataset.ts); });
     document.querySelectorAll('.conv-time[data-ts]').forEach(e => { e.textContent = formatListTime(e.dataset.ts); });
 }
-setInterval(refreshTimes, 10000);
+setInterval(refreshTimes, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTimes(); });
 
 function formatRelTime(dateStr) {
     if (!dateStr) return '';
     const utcStr = dateStr.replace(' ','T')+'Z';
     const diff = phAge(dateStr);
-    if (diff < 60)     return "À l'instant";
+    if (diff < 10)     return "À l'instant";
+    if (diff < 60)     return 'Il y a ' + diff + ' s';
     if (diff < 3600)   return 'Il y a ' + Math.floor(diff/60) + ' min';
     if (diff < 86400)  return 'Il y a ' + Math.floor(diff/3600) + 'h';
     if (diff < 172800) return 'Hier';
@@ -678,8 +660,40 @@ function renderMessages(messages) {
         </div>`;
     }).join('');
 
-    if (wasBottom || true) container.scrollTop = container.scrollHeight;
+    container.scrollTop = container.scrollHeight;
 }
+
+/* Liste des discussions en direct : nouveau message, nouvelle personne, compteur et ordre, sans recharger la page. */
+let discussionsVues = '';
+function peindreDiscussions(liste) {
+    const cle = JSON.stringify(liste) + '|' + currentUserId;
+    if (cle === discussionsVues) return;
+    discussionsVues = cle;
+    const boite = document.getElementById('convList');
+    if (!liste.length) return;
+    boite.querySelector('.conv-empty')?.remove();
+    const q = document.getElementById('convSearch').value.toLowerCase();
+    liste.forEach((c, i) => {
+        let el = boite.querySelector(`.conv-item[data-user-id="${c.id}"]`);
+        if (!el) {
+            el = document.createElement('div');
+            el.className = 'conv-item';
+            el.innerHTML = `<div class="conv-av"></div><div class="conv-body"><div class="conv-top-row"><span class="conv-name"></span><span class="conv-time"></span><span class="conv-badge" id="badge-${c.id}" style="display:none"></span></div><div class="conv-preview"></div></div>`;
+            el.dataset.userId = c.id;
+            el.querySelector('.conv-av').innerHTML = c.avatar_url ? `<img src="${escHtml(c.avatar_url).replace(/"/g, '&quot;')}" alt="">` : escHtml(c.initials);
+            el.querySelector('.conv-name').textContent = c.fullname;
+            Object.assign(el.dataset, { name: c.fullname, email: c.email, av: c.avatar_url, initials: c.initials });
+        }
+        const badge = el.querySelector('.conv-badge'), n = c.id === currentUserId ? 0 : c.unread;
+        badge.textContent = n || ''; badge.style.display = n ? '' : 'none';
+        el.querySelector('.conv-preview').textContent = c.last_msg;
+        const h = el.querySelector('.conv-time'); h.dataset.ts = c.last_msg_at; h.textContent = formatListTime(c.last_msg_at);
+        el.style.display = !q || c.fullname.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) ? '' : 'none';
+        if (boite.children[i] !== el) boite.insertBefore(el, boite.children[i] || null);
+    });
+}
+// toutes les 2 s, jamais deux requêtes en même temps, en pause quand l'onglet est caché
+setInterval(() => { if (!document.hidden && !loadBusy) loadMessages(currentUserId, false); }, 2000);
 
 // Pièces jointes d'un message : images en vignettes (ouvertes dans un nouvel onglet), autres fichiers en cartes à télécharger.
 // Les adresses viennent de /api/admin/support/messages (routes authentifiées) ; tout le texte est échappé.
@@ -735,24 +749,29 @@ function sendReply() {
 
     const btn = document.getElementById('sendBtn');
     btn.disabled = true;
+    // le message s'affiche dès l'envoi ; en cas d'échec, le texte revient dans la zone de saisie
+    const boite = document.getElementById('chatMessages'), texte = input.value;
+    boite.querySelector('.chat-placeholder')?.remove();
+    boite.insertAdjacentHTML('beforeend', `<div class="msg-row from-admin" data-envoi><div class="msg-av admin-av">${escHtml(currentAdminInitials||'A')}</div><div class="msg-content"><div class="msg-bubble admin-msg">${escHtml(msg || asFiles.map(f => f.name).join(', '))}</div><div class="msg-time">Envoi en cours…</div></div></div>`);
+    boite.scrollTop = boite.scrollHeight;
+    const echec = m => { boite.querySelector('[data-envoi]')?.remove(); if (!input.value) input.value = texte; asMode(); showToast(m, 'error'); };
     const fd = new FormData();
     fd.append('action', 'reply'); fd.append('user_id', currentUserId); fd.append('message', msg);
     asFiles.forEach(f => fd.append('files[]', f, f.name));
+    input.value = ''; input.style.height = 'auto';
 
     fetch(window.location.href, { method: 'POST', body: fd })
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            input.value = '';
-            input.style.height = 'auto';
             asFiles = []; asTray();
             loadMessages(currentUserId, true);
         } else {
-            showToast(data.error || 'Erreur envoi', 'error');
+            echec(data.error || 'Le message n\'a pas pu être envoyé.');
         }
         btn.disabled = false;
     })
-    .catch(() => { showToast('Erreur réseau', 'error'); btn.disabled = false; });
+    .catch(() => { echec('Connexion perdue : votre message est resté dans la zone de saisie.'); btn.disabled = false; });
 }
 
 document.getElementById('replyInput').addEventListener('input', function(){

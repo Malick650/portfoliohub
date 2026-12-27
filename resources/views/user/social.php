@@ -288,35 +288,42 @@ img{max-width:100%}
 .social-hero::before,.social-hero::after{display:none!important}
 .social-hero h1{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--text)!important}
 .social-hero p{color:var(--text-2,#6b7280)!important;font-size:.9rem!important;max-width:60ch}
-.social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px}
-.sc-card{display:flex;flex-direction:column;gap:10px;min-width:0}
-.sc-shot{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--border-card,#e5e7eb);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg-card,#f4f4f5);color:var(--text)}
-.sc-shot::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--sc-accent,#173dff);opacity:.85}
-.sc-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.sc-mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:600;letter-spacing:.04em;color:var(--text-3,#9ca3af)}
-.sc-hover{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;padding:14px;height:55%;background:linear-gradient(to top,rgba(0,0,0,.6),transparent);color:#fff;font-size:.86rem;font-weight:600;opacity:0;transition:opacity .2s}
-.sc-shot:hover .sc-hover,.sc-shot:focus-visible .sc-hover{opacity:1}
-.sc-shot:focus-visible{outline:2px solid #173dff;outline-offset:2px}
-.sc-info{display:flex;align-items:flex-start;gap:12px;min-width:0}
-.sc-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sc-who b{font-size:.92rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc-who span{font-size:.8rem;color:var(--text-2,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc-dot{color:var(--text-3,#9ca3af)}
-.sc-stats{display:flex;align-items:center;gap:12px;flex:0 0 auto;font-size:.78rem;color:var(--text-2,#6b7280)}
-.sc-like,.sc-views{display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit}
-.sc-like{padding:4px 6px;margin:-4px -6px;border:0;border-radius:6px;background:none;cursor:pointer}
-.sc-like:hover:not([disabled]){color:#e11d48;background:rgba(225,29,72,.08)}
-.sc-like[disabled]{cursor:default}
-.sc-like svg,.sc-views svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
-.sc-like.liked{color:#e11d48}.sc-like.liked svg{fill:currentColor}
-.sc-skills{margin:-2px 0 0;font-size:.78rem;color:var(--text-2,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.sc-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border-card,#e5e7eb);border-radius:14px;background:var(--bg-card,#fff);overflow:hidden;padding:0!important;transition:border-color .15s}
+.sc-card:hover{border-color:color-mix(in srgb,var(--sc-accent,#173dff) 55%,var(--border-card,#e5e7eb))}
+.sc-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;max-height:300px;padding:0;border:0;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--sc-accent,#173dff) 14%,var(--bg-card,#fff));color:var(--text)}
+.sc-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.sc-mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:600;color:color-mix(in srgb,var(--sc-accent,#173dff) 60%,var(--text,#111827))}
+.sc-shot:focus-visible{outline:2px solid #173dff;outline-offset:-2px}
+.sc-info{display:flex;flex-direction:column;flex:1;gap:4px;min-width:0;padding:14px 16px 12px}
+.sc-info p{margin:0}
+.sc-who{display:flex;align-items:center;gap:8px;min-width:0}
+.sc-who b{font-size:1rem;font-weight:600;line-height:1.3;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-vous{flex:0 0 auto;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--border-card,#e5e7eb);color:var(--text)}
+.sc-role{font-size:.86rem;line-height:1.4;color:var(--text-2,#4b5563);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sc-loc{display:flex;align-items:center;gap:5px;min-width:0;font-size:.8rem;color:var(--text-2,#6b7280)}
+.sc-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-loc svg{flex:0 0 auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.sc-skills{display:flex;gap:6px;min-width:0;margin-top:6px}
+.sc-skills:empty{display:none}
+.sc-skills span{min-width:0;font-size:.75rem;line-height:1.3;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--sc-accent,#173dff) 9%,transparent);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-stats{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--border-card,#e5e7eb);font-size:.84rem;font-weight:500;color:var(--text-2,#4b5563)}
+.sc-like,.sc-views{display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;min-height:40px;padding:0 10px}
+.sc-like{border:0;border-radius:10px;background:none;cursor:pointer;transition:background-color .15s,color .15s}
+.sc-like:hover:not([disabled]){color:#e11d48;background:rgba(225,29,72,.1)}
+.sc-like:focus-visible{outline:2px solid #e11d48;outline-offset:1px}
+.sc-like[disabled]{cursor:default;opacity:1}
+.sc-like svg,.sc-views svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sc-like.liked{color:#e11d48}.sc-like.liked svg{fill:currentColor;animation:sc-coeur .28s ease-out}
+html[data-theme="dark"] .sc-like.liked,html[data-theme="dark"] .sc-like:hover:not([disabled]){color:#fb7185}
+@keyframes sc-coeur{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.sc-like.liked svg{animation:none}}
 /* Recherche fixe en haut au défilement, comme la page des offres (21/12/2026, D-055) */
 .search-wrap{position:sticky;top:var(--header-h,64px);z-index:40;margin-left:-28px;margin-right:-28px;padding:10px 28px;background:var(--bg,#f4f3ff);transition:box-shadow .15s}
 .search-wrap.is-stuck{box-shadow:0 1px 0 rgba(16,24,40,.08),0 6px 12px -8px rgba(16,24,40,.18)}
 html[data-theme="dark"] .search-wrap{background:#000}
 html[data-theme="dark"] .search-wrap.is-stuck{box-shadow:0 1px 0 rgba(255,255,255,.08)}
 @media(max-width:768px){.search-wrap{margin-left:-16px;margin-right:-16px;padding:8px 16px}}
-.sc-tag{font-size:.72rem;padding:3px 9px;border:1px solid var(--border-card,#e5e7eb);border-radius:999px;color:var(--text-2,#6b7280);white-space:nowrap}
 @media(max-width:600px){.search-wrap{margin-left:calc(-1 * var(--content-pad,10px));margin-right:calc(-1 * var(--content-pad,10px));padding-left:var(--content-pad,10px);padding-right:var(--content-pad,10px)}}
 </style>
 </head>
@@ -396,20 +403,6 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       <a href="<?= BASE_PATH ?>/utilisateur/abonnement">Renouveler maintenant →</a>
     </div>
     <?php endif; ?>
-
-    <!-- Hero -->
-    <div class="social-hero">
-      <div class="hero-stats">
-        <div class="hero-stat ph-kpi ph-ok">
-          <div class="hero-stat-val ph-v" id="heroTotal"><?= $total_count ?></div>
-          <div class="hero-stat-lbl ph-l">Portfolios</div>
-        </div>
-        <div class="hero-stat ph-kpi ph-ok">
-          <div class="hero-stat-val ph-v" id="heroLikes">–</div>
-          <div class="hero-stat-lbl ph-l">J’aime</div>
-        </div>
-      </div>
-    </div>
 
     <!-- Recherche live -->
     <div class="search-wrap">
@@ -559,11 +552,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <style>
 @keyframes pfPopUp { from { opacity:0; transform:scale(.96) translateY(12px); } to { opacity:1; transform:none; } }
 @keyframes pfSpin  { to { transform:rotate(360deg); } }
-.sc-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin-top:auto;padding:0 14px;border:1px solid rgba(23,61,255,.45);border-radius:10px;background:#eef1ff;color:#173dff;font-family:inherit;font-size:.85rem;font-weight:600;line-height:1.2;cursor:pointer;transition:background-color .15s,border-color .15s}
-.sc-open:hover{background:#dfe5ff;border-color:#173dff}
+.sc-open{margin-left:auto;min-height:40px;padding:0 18px;border:0;border-radius:10px;background:#173dff;color:#fff;font-family:inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:background-color .15s}
+.sc-open:hover{background:#0f2fd0}
 .sc-open:focus-visible{outline:2px solid #173dff;outline-offset:2px}
-.sc-open svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2}
-html[data-theme="dark"] .sc-open{background:rgba(23,61,255,.2);border-color:rgba(255,255,255,.14);color:#e5e7eb}
 /* Aperçu : la fenêtre couvre l'écran (petite marge sur ordinateur, plein écran sur téléphone) */
 #portfolioPreviewModal>div{max-width:none!important;height:100%!important;max-height:100%!important}
 @media(max-width:768px){#portfolioPreviewModal{padding:0!important}#portfolioPreviewModal>div{border-radius:0!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
@@ -637,8 +628,6 @@ const searchStatus = document.getElementById('searchStatus');
 const socialGrid   = document.getElementById('socialGrid');
 const resultsCount = document.getElementById('resultsCount');
 const paginWrap    = document.getElementById('paginationWrap');
-const heroTotal    = document.getElementById('heroTotal');
-const heroLikes    = document.getElementById('heroLikes');
 
 searchInput.addEventListener('input', () => {
   const val = searchInput.value; // garder les espaces pour l'affichage
@@ -663,7 +652,7 @@ window.phSocialMaj = async function () {
     url.searchParams.set('ajax', '1'); url.searchParams.set('q', currentQuery || ''); url.searchParams.set('page', String(currentPage || 1));
     const d = await (await fetch(url.toString())).json();
     if (!d.success) return;
-    renderGrid(d.cards); updateResultsBar(d.total, currentQuery || ''); renderPaginJS(d.total_pages, currentPage || 1, currentQuery || ''); updateHero(d.total, d.cards); totalPages = d.total_pages;
+    renderGrid(d.cards); updateResultsBar(d.total, currentQuery || ''); renderPaginJS(d.total_pages, currentPage || 1, currentQuery || ''); totalPages = d.total_pages;
   } catch (e) { /* prochaine fois */ }
 };
 
@@ -694,7 +683,6 @@ async function doSearch(query, page) {
     renderGrid(data.cards);
     updateResultsBar(data.total, query);
     renderPaginJS(data.total_pages, page, query);
-    updateHero(data.total, data.cards);
     totalPages = data.total_pages;
 
     // Mettre à jour l'URL proprement
@@ -748,26 +736,26 @@ function buildCard(c, delay) {
     const lab = String((s && typeof s === 'object') ? (s.nom || '') : (s || '')).replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s*[\(\[].*$/u, '').trim();
     if (lab && noms.length < 3 && !noms.includes(lab)) noms.push(lab);
   });
-  const tags = noms.map(esc).join(' <span class="sc-dot">·</span> ');
-  const sub = esc(c.titre) + (c.loc ? ` <span class="sc-dot">·</span> ${esc(c.loc)}` : '');
+  const tags = noms.slice(0, 2).map(n => `<span>${esc(n)}</span>`).join('');
+  const lieu = c.loc ? `<p class="sc-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(c.loc)}</span></p>` : '';
   const lkOnClick = c.own ? '' : `onclick="toggleLike(${c.id})"`;
   const lkDisable = c.own ? 'disabled title="Votre portfolio"' : `title="${c.liked ? 'Retirer le j’aime' : 'J’aime'}"`;
   const views = Number(c.views).toLocaleString('fr-FR');
   const url = BASE_PATH + '/portfolio/' + encodeURIComponent(c.slug);
   return `
 <article class="sc-card" id="card-${c.id}" style="--sc-accent:${esc(c.primary || '#173dff')}">
-  <button type="button" class="sc-shot" onclick="openPortfolioPreview('${url}', '${esc(c.slug)}')" aria-label="Voir le portfolio de ${esc(c.fullname || 'Profil')}">
-    ${shot}<span class="sc-hover">Voir le portfolio</span>
-  </button>
+  <button type="button" class="sc-shot" onclick="openPortfolioPreview('${url}', '${esc(c.slug)}')" aria-label="Voir le portfolio de ${esc(c.fullname || 'Profil')}">${shot}</button>
   <div class="sc-info">
-    <div class="sc-who"><b>${esc(c.fullname || 'Profil')}</b><span>${sub}</span></div>
-    <div class="sc-stats">
-      <button class="sc-like ${c.liked ? 'liked' : ''}" id="like-btn-${c.id}" ${lkOnClick} ${lkDisable} aria-label="J’aime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span class="like-val-${c.id}">${c.likes}</span></button>
-      <span class="sc-views" title="Vues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${views}</span>
-    </div>
+    <div class="sc-who"><b>${esc(c.fullname || 'Profil')}</b>${c.own ? '<span class="sc-vous">Vous</span>' : ''}</div>
+    <p class="sc-role">${esc(c.titre)}</p>
+    ${lieu}
+    <div class="sc-skills">${tags}</div>
   </div>
-  ${tags ? `<p class="sc-skills">${tags}</p>` : ''}
-<button type="button" class="sc-open" onclick="openPortfolioPreview('${url}', '${esc(c.slug)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Voir le portfolio</button>
+  <div class="sc-stats">
+    <button type="button" class="sc-like ${c.liked ? 'liked' : ''}" id="like-btn-${c.id}" ${lkOnClick} ${lkDisable} aria-label="J’aime" aria-pressed="${c.liked ? 'true' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span class="like-val-${c.id}">${c.likes}</span></button>
+    <span class="sc-views" title="Vues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${views}</span>
+    <button type="button" class="sc-open" onclick="openPortfolioPreview('${url}', '${esc(c.slug)}')">Voir</button>
+  </div>
 </article>`;
 }
 function updateResultsBar(total, query) {
@@ -776,14 +764,6 @@ function updateResultsBar(total, query) {
     : `<strong>${total}</strong> portfolio${total > 1 ? 's' : ''} publiés`;
 }
 
-function updateHero(total, cards) {
-  if (heroTotal) heroTotal.textContent = total;
-  if (heroLikes) {
-    let likes = 0;
-    cards.forEach(c => { likes += c.likes || 0; });
-    heroLikes.textContent = likes;
-  }
-}
 
 function renderPaginJS(tp, pg, query) {
   if (tp <= 1) { paginWrap.innerHTML = ''; return; }
@@ -833,8 +813,18 @@ async function toggleLike(portfolioId) {
     return;
   }
   const btn = document.getElementById('like-btn-' + portfolioId);
-  if (!btn || btn.disabled) return;
-  btn.disabled = true;
+  if (!btn || btn.disabled || btn.dataset.enCours) return;
+  btn.dataset.enCours = '1';
+  // le cœur répond tout de suite ; en cas d'échec, il revient à son état d'avant
+  const valEl = document.querySelector('.like-val-' + portfolioId);
+  const etat = (aime, n) => {
+    btn.classList.toggle('liked', aime);
+    btn.setAttribute('aria-pressed', aime ? 'true' : 'false');
+    btn.title = aime ? 'Retirer le j’aime' : 'J’aime';
+    if (valEl) valEl.textContent = n;
+  };
+  const avant = btn.classList.contains('liked'), nAvant = parseInt(valEl ? valEl.textContent : '0', 10) || 0;
+  etat(!avant, Math.max(0, nAvant + (avant ? -1 : 1)));
 
   try {
     const res  = await fetch(BASE_PATH + '/api/utilisateur/portfolio/like', {
@@ -848,24 +838,17 @@ async function toggleLike(portfolioId) {
       const liked = data.liked;
       const count = data.count;
 
-      btn.classList.toggle('liked', liked);
-
-      const valEl = document.querySelector('.like-val-' + portfolioId);
-      if (valEl) valEl.textContent = count;
-
-      // Recalcul total hero
-      let tot = 0;
-      document.querySelectorAll('[class*="like-val-"]').forEach(el => { tot += parseInt(el.textContent) || 0; });
-      if (heroLikes) heroLikes.textContent = tot;
-
+      etat(liked, count);
       showToast(liked ? 'Ajouté à vos j’aime' : 'J’aime retiré', liked ? 'success' : 'info');
     } else {
-      showToast('⚠ ' + (data.message || 'Erreur'), 'error');
+      etat(avant, nAvant);
+      showToast(data.message || 'Le j’aime n’a pas pu être enregistré.', 'error');
     }
   } catch (e) {
-    showToast('⚠ Erreur réseau', 'error');
+    etat(avant, nAvant);
+    showToast('Connexion perdue, réessayez.', 'error');
   }
-  btn.disabled = false;
+  delete btn.dataset.enCours;
 }
 
 // ── TOAST ─────────────────────────────────────
@@ -888,12 +871,6 @@ function esc(str) {
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
-// ── INIT ──────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  let tot = 0;
-  document.querySelectorAll('[class*="like-val-"]').forEach(el => { tot += parseInt(el.textContent) || 0; });
-  if (heroLikes) heroLikes.textContent = tot;
-});
 </script>
 <script>
 // ── Polling notifications (toutes les 3s) ─────────────────

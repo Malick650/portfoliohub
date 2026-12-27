@@ -261,6 +261,9 @@ class JobSearchEngine
     /** Mots tapés + intitulés de la même famille de métiers (ex. « administrateur réseau » → « technicien réseau »…). */
     private const RANGS = ['manager', 'gerant', 'directeur', 'coordinateur', 'coordonnateur', 'superviseur', 'stagiaire', 'stage', 'intern', 'internship', 'apprenti', 'alternant', 'junior', 'pilote'];
 
+    /** Synonymes d'un seul mot qui en attrapent d'autres : « Maître d'hôtel », « International », « Promotion »… Utilisés seulement s'ils sont tapés (D-095). */
+    private const AMBIGUS = ['maitre', 'intern', 'motion', 'major', 'pao', 'sre', 'seo', 'daf', 'transit'];
+
     /**
      * Métiers vraiment interchangeables, plus étroits que les familles de jobsRoleFamilies() : un soudeur ne cherche pas un poste
      * de plombier, ni une infirmière un poste de pharmacien (D-089). Quand un groupe correspond, la famille large n'est pas utilisée.
@@ -324,7 +327,33 @@ class JobSearchEngine
             }
         }
 
+        foreach (self::AMBIGUS as $m) {
+            if ($m !== $n) {
+                unset($out[$m]);
+            }
+        }
+
         return array_slice(array_keys($out), 0, 16);
+    }
+
+    /**
+     * Le métier demandé lui-même (tapé, traduit, ou synonyme de plusieurs mots) : ses offres passent avant celles des métiers voisins (D-095).
+     *
+     * @return list<string>
+     */
+    private static function exacts(string $q, string $pays): array
+    {
+        $out = [self::norm($q)];
+        foreach (array_unique([\App\Services\Opportunites\Noyau\Pays::langue($pays), 'en']) as $l) {
+            $out[] = self::norm((string) \App\Services\Opportunites\Noyau\Traduction::metier($q, $l));
+        }
+        foreach (self::synonyms($q, $pays) as $s) {
+            if (str_contains($s, ' ')) {
+                $out[] = $s;
+            }
+        }
+
+        return array_slice(array_values(array_unique(array_filter($out))), 0, 10);
     }
 
     /**
@@ -436,6 +465,20 @@ class JobSearchEngine
         $total = (clone $qb)->count();
         if (! $all) {
             $qb->orderByRaw('CASE WHEN o.pays = ? THEN 0 ELSE 1 END', [$pays]);   // les offres sur place d'abord, puis le télétravail ouvert au pays
+        }
+        if ($vars && $cat !== 'bourse') {   // le métier exact d'abord, les métiers voisins ensuite ; les plus récentes d'abord dans chaque groupe
+            $si = [];
+            $val = [];
+            foreach (self::exacts($q, $all ? 'BJ' : $pays) as $e) {
+                $mots = array_values(array_filter(explode(' ', $e), fn ($x) => strlen($x) >= 3));
+                if ($mots !== []) {
+                    $si[] = '(' . implode(' AND ', array_fill(0, count($mots), 'o.titre LIKE ?')) . ')';
+                    array_push($val, ...array_map(fn ($m) => '%' . $m . '%', $mots));
+                }
+            }
+            if ($si !== []) {
+                $qb->orderByRaw('CASE WHEN ' . implode(' OR ', $si) . ' THEN 0 ELSE 1 END', $val);
+            }
         }
         $qb->orderByRaw('COALESCE(o.date_publication, DATE(o.created_at)) DESC')->orderByDesc('o.id');
         if ($all && $page === 1) {
@@ -1011,7 +1054,7 @@ class JobSearchEngine
         }
 
         return [
-            'id' => (int) $r->id, 'titre' => (string) $r->titre, 'employeur' => (string) ($r->employeur ?? ''),
+            'id' => (int) $r->id, 'titre' => \App\Services\Opportunites\Pipeline\Pipeline::titrePropre((string) $r->titre), 'employeur' => (string) ($r->employeur ?? ''),
             'lieu' => (string) ($r->lieu ?? ''), 'contrat' => (string) ($r->type_contrat ?? ''),
             'resume' => mb_substr($desc, 0, 260), 'description' => mb_substr(self::toText((string) $r->description), 0, 12000),
             'logo' => preg_match('#^https://#', (string) ($r->logo ?? '')) ? (string) $r->logo : '',

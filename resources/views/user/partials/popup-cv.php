@@ -51,7 +51,9 @@ html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .
       <p>Dès qu’il est créé, nous cherchons chaque jour pour vous sur Facebook, LinkedIn, Telegram et les sites locaux.</p>
       <p class="ojcv-plus">Prêt en quelques minutes, avec des modèles professionnels</p>
       <a class="ojcv-btn main-cta" href="<?= $ojcvBase ?>/utilisateur/cv">Créer mon CV</a>
+      <?php if (! auth()->check() || ! \App\Services\Billing\PlanDroits::alertesPermises((int) auth()->id())): /* déjà abonné : rien à vendre (D-095) */ ?>
       <a class="ojcv-btn" href="<?= $ojcvBase ?>/utilisateur/abonnement">Voir les abonnements</a>
+      <?php endif; ?>
       <button type="button" class="ojcv-later" data-ojcv-close>Plus tard</button>
     </div>
   </div>

@@ -32,6 +32,11 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = (int)($_GET['user_id'] ?? 0);
+$liste = !empty($_GET['liste']) ? \App\Support\Chat\Discussions::liste() : null;   // discussions à jour (D-095)
+if (!$user_id && $liste !== null) {
+    echo json_encode(['success' => true, 'maintenant' => round(microtime(true), 3), 'discussions' => $liste, 'messages' => []]);
+    ph_exit();
+}
 if (!$user_id) {
     echo json_encode(['success'=>false,'messages'=>[],'error'=>'user_id manquant']);
     ph_exit();
@@ -68,6 +73,16 @@ try {
     // ── Vérifier si un message utilisateur non lu attend depuis 30 secondes → email admin ──
     \Illuminate\Support\defer(fn () => checkAndNotifyAdmin($pdo, $user_id));   // courriel éventuel après la réponse (D-054) : la conversation se met à jour sans attendre le SMTP
 
+    // rien de nouveau depuis le dernier passage : réponse courte
+    $apres = (int) ($_GET['apres'] ?? 0);
+    if ($apres > 0) {
+        $dernier = $pdo->prepare('SELECT MAX(id) FROM support_messages WHERE user_id = ?');
+        $dernier->execute([$user_id]);
+        if ((int) $dernier->fetchColumn() <= $apres) {
+            echo json_encode(['success' => true, 'maintenant' => round(microtime(true), 3), 'inchange' => true, 'discussions' => $liste, 'messages' => []]);
+            ph_exit();
+        }
+    }
     $withFiles = admin_hasAttachmentsColumn($pdo);
     $stmt = $pdo->prepare("SELECT id, sender, message, is_read, created_at" . ($withFiles ? ", attachments" : "") . " FROM support_messages WHERE user_id=? ORDER BY created_at ASC, id ASC");
     $stmt->execute([$user_id]);
@@ -84,7 +99,7 @@ try {
     // Marquer les messages utilisateur comme lus par l'admin
     $pdo->prepare("UPDATE support_messages SET is_read = 1 WHERE user_id = ? AND sender = 'user' AND is_read = 0")->execute([$user_id]);
 
-    echo json_encode(['success'=>true,'messages'=>$msgs]);
+    echo json_encode(['success' => true, 'maintenant' => round(microtime(true), 3), 'discussions' => $liste, 'messages' => $msgs]);
 
 } catch(Exception $e) {
     echo json_encode(['success'=>false,'messages'=>[],'error'=>phErreur($e)]);

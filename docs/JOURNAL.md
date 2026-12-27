@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Centre de commandement, retraits, direct partout, PDF lisibles, offres mieux classées
+
+- **Demande** : bouton « Mes outils » puissant pour l'administrateur ; page API exacte et en direct ; retrait simple avec numéros enregistrés ; aperçu des modèles sur téléphone et ordinateur ; PDF identiques à l'aperçu et lisibles par les logiciels de tri ; chat, connexion et site plus rapides ; offres d'emploi, limites des formules et falsifications retestées.
+- **Changements** : voir la fiche D-095. Aussi : description d'un élément de portfolio remplacée par son titre (P-31), corrigée ; noms longs qui débordaient sur téléphone dans trois modèles.
+- **Fichiers** : `app/Services/Commande/`, `app/Support/{Chat,Paiement}/`, `app/Services/Payment/NumerosRetrait.php`, `app/Legacy/admin_{commande,retrait,support,diffusion,templates_index}.php`, `app/Services/Jobs/JobSearchEngine.php`, `app/Services/Opportunites/{Clients/SerpApiClient,Budget/ComptesCles}.php`, `app/Support/Documents/DessinPdf.php`, `public/js/{ph-commande,ph-retrait,ph-pdf}.js`, `public/img/modeles/`, modèles de CV et de portfolio, migrations `2026_12_27_000002` à `000005`, `tests/cv-studio/centre_d095.php`, `tests/cv-studio/js/retrait.test.cjs`.
+- **Décisions** : D-095.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 2 783 réussis, 0 échec ; `node tools/dev/js-tests.mjs` : 22 fichiers réussis, 0 en échec. Sur le site local : 9 modèles de CV et 16 de lettres téléchargés et relus ; retrait complet avec un faux service de paiement ; attaques avec un compte gratuit (documents d'un autre, modèle payant forcé, rôle, paiement, limites en rafale) toutes refusées ; vraies recherches d'offres dans douze pays.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE (§ 13 ter), ETAT_ACTUEL (P-31, P-32), `tools/dev/README.md`, ce journal.
+- **Reste à faire / points d'attention** : non essayés en réel : Moneroo, Google, Facebook, e-mails, notifications et installation sur un vrai téléphone. Bourses peu nombreuses hors du Bénin. Tâche planifiée à ajouter chez l'hébergeur (P-32).
+
+---
 ## 27/12/2026 — Première ouverture d'un site tout juste déposé
 
 - **Demande** : zip complet qui marche dès la mise en ligne.

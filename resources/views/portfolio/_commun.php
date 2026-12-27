@@ -20,7 +20,12 @@ $src  = function ($p) { $p = trim((string) $p); return $p === '' ? '' : (preg_ma
 $url  = fn($u, $base = 'https://') => preg_match('~^https?://~i', (string) $u) ? $u : $base . ltrim((string) $u, '@/');
 $mot  = fn($x, $k = 'nom') => trim(is_array($x) ? (string) ($x[$k] ?? '') : (string) $x);
 /** Longueur du mot le plus long : règle la taille des grands titres pour qu'aucun mot ne soit coupé */
-$longueur = fn($t, $min = 4) => max($min, max(array_map('mb_strlen', preg_split('/\s+/u', trim(strip_tags((string) $t))) ?: [''])));
+// Place prise par un mot, en « lettres ordinaires » : une capitale compte pour 1,3 et un M ou un W pour 1,7, sinon un nom tout en capitales sort de l'écran.
+$largeurMot = function ($m) {
+    $n = mb_strlen($m); $l = preg_match_all('/[MWÆŒ]/u', $m); $c = preg_match_all('/\p{Lu}/u', $m) - $l;
+    return (int) ceil($n + max(0, $c - 1) * .3 + $l * .7);
+};
+$longueur = fn($t, $min = 4) => max($min, max(array_map($largeurMot, preg_split('/\s+/u', trim(strip_tags((string) $t))) ?: [''])));
 $lettre = fn($t, $defaut = 'P') => $e(mb_strtoupper(mb_substr(trim((string) $t) ?: $defaut, 0, 1)));
 
 $prenom = trim((string) ($portfolio['prenom'] ?? ''));

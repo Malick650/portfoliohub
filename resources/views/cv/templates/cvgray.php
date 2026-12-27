@@ -106,14 +106,14 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
     <?php if($tel||$wa||$email||$loc||$linkedin||$github||$porturl||$siteweb||$ddn||$lieu||$nat||$genre||$sm):?>
 <div style="display:contents"<?=cvMark('identite')?>>
     <div class="s-h"><?=cvT('Informations personnelles')?></div>
-    <?php if($email):?><div class="s-row"><?=tgray_ico('mail')?><a href="mailto:<?=$email?>"><?=$email?></a></div><?php endif;?>
+    <?php if($email):?><div class="s-row"><?=tgray_ico('mail')?><a href="mailto:<?=$email?>"><?=cvLigne($email)?></a></div><?php endif;?>
     <?php if($tel):?><div class="s-row"><?=tgray_ico('tel')?><a href="tel:<?=preg_replace('/\s+/','',$tel)?>"><?=$tel?></a></div><?php endif;?>
     <?php if($wa):?><div class="s-row"><?=tgray_ico('wa')?><a href="https://wa.me/<?=preg_replace('/[^0-9]+/','',$wa)?>" target="_blank" rel="noopener noreferrer"><?=$wa?></a></div><?php endif;?>
     <?php if($loc):?><div class="s-row"><?=tgray_ico('loc')?><span><?=$loc?></span></div><?php endif;?>
-    <?php if($linkedin):?><div class="s-row"><?=tgray_ico('in')?><a href="<?=tgray_url($linkedin)?>" target="_blank" rel="noopener noreferrer"><?=$linkedin?></a></div><?php endif;?>
-    <?php if($github):?><div class="s-row"><?=tgray_ico('gh')?><a href="<?=tgray_url($github)?>" target="_blank" rel="noopener noreferrer"><?=$github?></a></div><?php endif;?>
-    <?php if($siteweb):?><div class="s-row"><?=tgray_ico('web')?><a href="<?=tgray_url($siteweb)?>" target="_blank" rel="noopener noreferrer"><?=$siteweb?></a></div><?php endif;?>
-    <?php if($porturl):?><div class="s-row"><?=tgray_ico('web')?><a href="<?=tgray_url($porturl)?>" target="_blank" rel="noopener noreferrer"><?=$porturl?></a></div><?php endif;?>
+    <?php if($linkedin):?><div class="s-row"><?=tgray_ico('in')?><a href="<?=tgray_url($linkedin)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($linkedin)?></a></div><?php endif;?>
+    <?php if($github):?><div class="s-row"><?=tgray_ico('gh')?><a href="<?=tgray_url($github)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($github)?></a></div><?php endif;?>
+    <?php if($siteweb):?><div class="s-row"><?=tgray_ico('web')?><a href="<?=tgray_url($siteweb)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($siteweb)?></a></div><?php endif;?>
+    <?php if($porturl):?><div class="s-row"><?=tgray_ico('web')?><a href="<?=tgray_url($porturl)?>" target="_blank" rel="noopener noreferrer"><?=cvLigne($porturl)?></a></div><?php endif;?>
     <?php if($ddn):?><div class="civ"><strong><?=cvT('Naissance :')?></strong> <?=$ddn?></div><?php endif;?>
     <?php if($lieu):?><div class="civ"><strong><?=cvT('Lieu :')?></strong> <?=$lieu?></div><?php endif;?>
     <?php if($nat):?><div class="civ"><strong><?=cvT('Nationalité :')?></strong> <?=$nat?></div><?php endif;?>

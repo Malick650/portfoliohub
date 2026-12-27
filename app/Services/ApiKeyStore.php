@@ -75,6 +75,8 @@ class ApiKeyStore
                     'mode' => ($r->mode ?? 'free') === 'optimized' ? 'optimized' : 'free',
                     'used_today' => $today, 'used_month' => $month, 'left' => $left,
                     'left_at' => isset($r->solde_lu_le) && $r->solde_lu_le !== null ? (string) $r->solde_lu_le : null,
+                    'left_ago' => isset($r->solde_lu_le) && $r->solde_lu_le !== null ? max(0, time() - (int) strtotime((string) $r->solde_lu_le)) : null,
+                    'service' => isset($r->service_infos) ? (json_decode((string) $r->service_infos, true) ?: null) : null,
                     'state' => $state, 'reason' => $reason];
             })->all();
     }
@@ -276,29 +278,95 @@ class ApiKeyStore
             }
         }
         try {
+            [$infos, $statut] = self::interroger((string) $row->provider, $key, 15);
+            $nom = self::PROVIDERS[$row->provider] ?? 'le service';
+            if ($infos === null) {
+                return ['success' => false, 'message' => 'Refusée par ' . $nom . ' (' . $statut . ').'];
+            }
+            if ($id > 0) {
+                self::enregistrerInfos($id, $infos);   // les chiffres de la page se mettent à jour
+            }
             if ($row->provider === 'serpapi') {
-                $r = \Illuminate\Support\Facades\Http::timeout(15)->get('https://serpapi.com/account.json', ['api_key' => $key]);
-                if (! $r->ok()) {
-                    return ['success' => false, 'message' => 'Refusée par SerpApi (' . $r->status() . ').'];
-                }
-                $d = $r->json();
-                $reste = $d['total_searches_left'] ?? $d['plan_searches_left'] ?? null;
-                if ($id > 0 && is_numeric($reste) && Schema::hasColumn('api_keys', 'solde_lu_le')) {
-                    DB::table('api_keys')->where('id', $id)->update(['solde_restant' => (int) $reste, 'solde_lu_le' => now()]);   // l'état « limite » de la page API se met à jour
-                }
-
-                return ['success' => true, 'message' => 'Valide — plan ' . ($d['plan_name'] ?? '?') . ', recherches restantes ce mois : ' . ($reste ?? '?') . '.'];
+                return ['success' => true, 'message' => 'Valide — plan ' . ($infos['plan'] ?? '?') . ', recherches restantes ce mois : ' . ($infos['reste'] ?? '?') . '.'];
             }
-            $r = \Illuminate\Support\Facades\Http::timeout(15)->withToken($key)->get('https://openrouter.ai/api/v1/key');
-            if (! $r->ok()) {
-                return ['success' => false, 'message' => 'Refusée par OpenRouter (' . $r->status() . ').'];
-            }
-            $d = (array) ($r->json('data') ?? []);
-            $left = $d['limit_remaining'] ?? null;
 
-            return ['success' => true, 'message' => 'Valide' . (! empty($d['is_free_tier']) ? ' — offre gratuite' : '') . ($left !== null ? ', crédit restant : ' . $left : '') . '.'];
+            return ['success' => true, 'message' => 'Valide' . (! empty($infos['gratuit']) ? ' — offre gratuite' : '') . (($infos['credit_reste'] ?? null) !== null ? ', crédit restant : ' . $infos['credit_reste'] : '') . '.'];
         } catch (\Throwable) {
             return ['success' => false, 'message' => 'Service injoignable, réessayez.'];
+        }
+    }
+
+    /**
+     * Chiffres réels donnés par le service (lecture gratuite, aucune recherche consommée).
+     *
+     * @return array{0:?array<string,mixed>,1:int} chiffres (null = refus), code de réponse
+     */
+    private static function interroger(string $provider, string $cle, int $delai): array
+    {
+        $n = static fn ($v) => is_numeric($v) ? $v + 0 : null;
+        if ($provider === 'serpapi') {
+            $r = \Illuminate\Support\Facades\Http::timeout($delai)->get('https://serpapi.com/account.json', ['api_key' => $cle]);
+            $d = $r->ok() ? (array) $r->json() : [];
+
+            return [$r->ok() ? ['plan' => mb_substr((string) ($d['plan_name'] ?? ''), 0, 60) ?: null, 'quota' => $n($d['searches_per_month'] ?? null), 'utilise' => $n($d['this_month_usage'] ?? null),
+                'reste' => $n($d['total_searches_left'] ?? $d['plan_searches_left'] ?? null), 'heure' => $n($d['this_hour_searches'] ?? null), 'max_heure' => $n($d['account_rate_limit_per_hour'] ?? null),
+                'renouvellement' => preg_match('/^\d{4}-\d{2}-\d{2}/', (string) ($d['plan_renewal_date'] ?? ''), $m) ? $m[0] : null] : null, $r->status()];
+        }
+        $r = \Illuminate\Support\Facades\Http::timeout($delai)->withToken($cle)->get('https://openrouter.ai/api/v1/key');
+        $d = $r->ok() ? (array) ($r->json('data') ?? []) : [];
+
+        // crédit acheté et dépensé sur tout le compte : une seconde adresse, facultative
+        $c = $r->ok() ? rescue(fn () => (array) \Illuminate\Support\Facades\Http::timeout($delai)->withToken($cle)->get('https://openrouter.ai/api/v1/credits')->json('data'), [], false) : [];
+        $g = (array) ($d['free_model_daily_requests'] ?? []);
+
+        return [$r->ok() ? ['gratuit' => ! empty($d['is_free_tier']), 'jour' => $n($d['usage_daily'] ?? null), 'semaine' => $n($d['usage_weekly'] ?? null), 'mois' => $n($d['usage_monthly'] ?? null), 'total' => $n($d['usage'] ?? null),
+            'credit' => $n($d['limit'] ?? null), 'credit_reste' => $n($d['limit_remaining'] ?? null),
+            'gratuites' => $n($g['used'] ?? null), 'gratuites_max' => $n($g['limit'] ?? null), 'compte_achete' => $n($c['total_credits'] ?? null), 'compte_depense' => $n($c['total_usage'] ?? null)] : null, $r->status()];
+    }
+
+    /** Garde les chiffres du service et recale notre compteur du mois dessus : la même clé peut servir ailleurs que sur ce site. */
+    private static function enregistrerInfos(int $id, array $infos): void
+    {
+        if (! Schema::hasColumn('api_keys', 'solde_lu_le')) {
+            return;
+        }
+        $maj = ['solde_lu_le' => now()];
+        if (array_key_exists('reste', $infos)) {
+            $maj['solde_restant'] = $infos['reste'] === null ? null : (int) $infos['reste'];
+            if ($infos['utilise'] !== null) {
+                $maj += ['mois' => date('Y-m'), 'mois_appels' => (int) $infos['utilise']];
+            }
+        }
+        if (Schema::hasColumn('api_keys', 'service_infos')) {
+            $maj['service_infos'] = json_encode($infos, JSON_UNESCAPED_UNICODE);
+        }
+        DB::table('api_keys')->where('id', $id)->update($maj);
+    }
+
+    /** Relit une clé chez le service si la dernière lecture est plus vieille que $age secondes. Service muet : les derniers chiffres restent, avec leur heure. */
+    public static function relire(int $id, int $age = 60, int $delai = 4): bool
+    {
+        if (! self::ready() || ! Schema::hasColumn('api_keys', 'solde_lu_le')) {
+            return false;
+        }
+        $k = DB::table('api_keys')->where('id', $id)->first();
+        if (! $k || ($k->solde_lu_le !== null && strtotime((string) $k->solde_lu_le) > time() - $age)
+            || ! \Illuminate\Support\Facades\Cache::add('api:lecture:' . $id, 1, max(10, min($age, 60)))) {
+            return false;   // lu récemment, ou lecture déjà en cours dans un autre onglet
+        }
+        $cle = SecretVault::decrypt($k->key_enc);
+        if (! is_string($cle) || $cle === '') {
+            return false;
+        }
+        try {
+            [$infos] = self::interroger((string) $k->provider, $cle, $delai);
+            if ($infos !== null) {
+                self::enregistrerInfos($id, $infos);
+            }
+
+            return $infos !== null;
+        } catch (\Throwable) {
+            return false;
         }
     }
 }

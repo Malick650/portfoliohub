@@ -149,7 +149,7 @@ final class CvRender
      */
     public static function head(array|object $cv, ?string $templateKey = null): string
     {
-        $html = CvDesign::head($cv, $templateKey) . CvRichText::styleBlock() . CvSectionRender::css();
+        $html = CvDesign::head($cv, $templateKey) . '<style>.cv-1l{display:block;container-type:inline-size}.cv-1l>span{white-space:nowrap}a:has(>.cv-1l),:has(>a>.cv-1l){flex:1 1 0;min-width:0}</style>' . CvRichText::styleBlock() . CvSectionRender::css();
         if (self::$studio) {
             // INTÉGRÉS dans la page, pas en <link>/<script src> : l'aperçu est un iframe isolé (sandbox sans allow-same-origin),
             // d'origine « opaque » ; la règle CSP 'self' n'y reconnaît plus le site et bloquait la feuille et le script de liaison

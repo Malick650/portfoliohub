@@ -415,6 +415,14 @@ Page des offres ─► GET /api/utilisateur/opportunites/chasse/{ulid} toutes le
 
 `/api/ai/extract` → `Support/Documents/TexteDocument` (PDF par `LecteurPdf`, Word, texte ; photo ou scan : texte déjà lu dans le navigateur) → `Support/Cv/CvTexteBrut` (rangement sans IA) → IA seulement si le résultat est incomplet et si `Services/Ai/LimiteIa` ne la dit pas épuisée (D-090). Limite d'appels : `Http/Middleware/LimiteParAction`, un compteur par action.
 
+### 13 ter. Centre de commandement (D-095)
+
+`/admin/commande` → `app/Legacy/admin_commande.php` + `public/js/ph-commande.js` + `public/css/ph-commande.css`, réservé à qui voit toute l'administration.
+Calculs dans `App\Services\Commande` : `Chiffres` et `Ventes` (argent réel ou essais), `Trafic` (visites, middleware `SuiviTrafic`), `Mesures` (IA, pages, erreurs), `Securite` et `AdressesBloquees` (middleware `AdresseBloquee`),
+`Controles` (anti-fraude), `Sante` (état du site), `Lecture` (explication écrite, avec ou sans IA). Tables : `visites_site`, `adresses_bloquees`, `mesures_ia`, `mesures_pages`, `erreurs_site`.
+Temps d'affichage et erreurs du navigateur : `POST /api/mesure`, envoyé par `ph_live.js`.
+Retraits : `ReseauxRetrait` (réseaux et numéros), `NumerosRetrait` (table `retrait_numeros`, lignes scellées), `public/js/ph-retrait.js`.
+
 ## 12. Sécurité appliquée (rappel)
 
 Voir `SECURITY.md` pour le détail des failles corrigées. Points structurants (✅ code lu) : CSRF sur toute écriture (sauf webhooks signés et formulaires publics limités),

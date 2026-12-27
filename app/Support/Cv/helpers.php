@@ -18,6 +18,20 @@ if (! function_exists('cvSec')) {
     }
 }
 
+if (! function_exists('cvLigne')) {
+    /**
+     * Adresse (e-mail, lien) dans une colonne étroite : sur UNE ligne, les lettres réduites juste ce qu'il faut (D-095).
+     * Coupée en deux (« gmail.c / om »), elle n'est plus lue par les logiciels de tri des CV. Les modèles envoient une valeur déjà protégée ; elle l'est de nouveau ici, sans doublon.
+     */
+    function cvLigne(string $v): string
+    {
+        $v = htmlspecialchars($v, ENT_QUOTES, 'UTF-8', false);
+        $n = mb_strlen(html_entity_decode($v, ENT_QUOTES));
+
+        return $n > 60 ? $v : '<span class="cv-1l"><span style="font-size:clamp(.6em,calc(100cqw/' . number_format(max(1, $n) * 0.6, 1, '.', '') . '),1em)">' . $v . '</span></span>';
+    }
+}
+
 if (! function_exists('cvMark')) {
     /** Attribut de repère d'un élément fixe (en-tête…) — voir CvRender::mark(). */
     function cvMark(string $key): string

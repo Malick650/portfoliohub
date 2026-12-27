@@ -72,9 +72,23 @@ if (-not $SansChasses) {
 # Le routeur de Laravel sert le dossier courant : on se place dans public/ (comme « php artisan serve »).
 Set-Location (Join-Path $Racine 'public')
 # Délai porté à 120 s : le premier chargement peut appliquer des migrations et reprendre des fichiers (UploadsMigrator).
+$Php = @('-d', 'zend_extension=opcache', '-d', 'opcache.enable=1', '-d', 'opcache.validate_timestamps=1', '-d', 'opcache.revalidate_freq=0', '-d', 'max_execution_time=120')
+$Routeur = Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php'
+# Le serveur PHP intégré ne traite qu'une page à la fois : six serveurs derrière un répartiteur, pour qu'une recherche ne bloque pas le reste (D-095).
+$Serveurs = @()
 try {
+    if (Get-Command node -ErrorAction SilentlyContinue) {
+        $Ports = 1..6 | ForEach-Object { $Port + 1000 + $_ }
+        foreach ($p in $Ports) {
+            $Serveurs += Start-Process -FilePath 'php' -ArgumentList ($Php + @('-S', "127.0.0.1:$p", "`"$Routeur`"")) -WorkingDirectory (Get-Location) -WindowStyle Hidden -PassThru
+        }
+        Start-Sleep -Seconds 1
+        & node (Join-Path $Racine 'tools\dev\repartiteur.mjs') ($Ecoute -replace ':\d+$', '') $Port ($Ports -join ',')
+        return
+    }
     & php -d zend_extension=opcache -d opcache.enable=1 -d opcache.validate_timestamps=1 -d opcache.revalidate_freq=0 -d max_execution_time=120 -S $Ecoute (Join-Path $Racine 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php')
 } finally {
+    foreach ($s in $Serveurs) { if (-not $s.HasExited) { & taskkill /PID $s.Id /T /F | Out-Null } }
     if ($Planif -and -not $Planif.HasExited) {
         # schedule:work lance des sous-processus (queue:work) : on arrête l'arbre entier
         & taskkill /PID $Planif.Id /T /F | Out-Null

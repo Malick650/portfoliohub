@@ -197,17 +197,46 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
 .detail-val.muted{color:var(--text-3);font-weight:500}
 
 /* Form (new withdrawal) */
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.form-grid .full{grid-column:1/-1}
-.form-group{display:flex;flex-direction:column;gap:6px}
-.form-label{font-size:12px;font-weight:600;color:var(--text-2)}
-.form-inp,.form-select{padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13.5px;color:var(--text);background:var(--bg);outline:none;transition:border-color .18s;width:100%}
-.form-inp:focus,.form-select:focus{border-color:var(--accent)}
-.form-hint{font-size:11.5px;color:var(--text-3);margin-top:2px}
-.solde-info{background:var(--accent-soft);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.solde-info strong{color:var(--accent-texte, var(--accent));font-family:var(--font-display);font-size:1.05rem;font-weight:400}
-.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
-.btn-cancel{padding:10px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer}
+.form-inp{padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font:inherit;font-size:16px;color:var(--text);background:var(--bg);outline:none;width:100%}
+.form-inp:focus,.rt-form :is(.rt-montant,.rt-tel):focus-within,.rt-form select:focus{border-color:var(--accent);outline:none}
+.rt-form,#rtBlocNouveau,#rtBlocGarde,.rt-numeros{grid-template-columns:minmax(0,1fr)}.rt-form>*,#rtBlocNouveau>*{min-width:0}
+.rt-form{display:grid;gap:20px}.rt-form [hidden]{display:none!important}
+.rt-form button{font:inherit;cursor:pointer}.rt-form button:focus-visible,.rt-garder input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rt-tete{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rt-petit{display:block;font-size:12.5px;color:var(--text-3)}.rt-tete strong{font-size:1.35rem;color:var(--text);font-variant-numeric:tabular-nums}
+.rt-mode{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:3px}
+.rt-mode button{border:0;background:none;color:var(--text-2);padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600}
+.rt-mode button[aria-pressed=true]{background:var(--accent);color:#fff}
+.rt-note{font-size:12.5px;line-height:1.5;color:var(--text-3);margin:0}
+.rt-titre{display:block;font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:8px}
+.rt-montant{display:flex;align-items:baseline;gap:8px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);padding:10px 14px}
+.rt-montant input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:28px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.rt-montant input::-webkit-inner-spin-button{display:none}.rt-montant input[aria-invalid=true]{color:#c62828}.rt-montant span{color:var(--text-3);font-weight:600}
+.rt-parts{display:flex;gap:8px;margin-top:8px}.rt-parts button{flex:1;min-height:38px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text-2);font-size:13px;font-weight:600}
+.rt-numeros{display:grid;gap:8px}
+.rt-num{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:12px;background:var(--surface)}
+.rt-num.est{border-color:var(--accent);background:var(--accent-soft)}
+.rt-num-c{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;background:none;text-align:left;color:var(--text)}
+.rt-num-t{min-width:0}.rt-num-t b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.rt-num-t small{display:block;font-size:12.5px;color:var(--text-3)}
+.rt-num-x{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:var(--text-3);font-size:12.5px;padding:0 10px}.rt-num-x.sur{color:#c62828;font-weight:600}
+.rt-num-x svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none}
+.rt-logo{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-size:12px;font-weight:600;letter-spacing:-.02em}
+.rt-lien{justify-self:start;border:0;background:none;color:var(--accent-texte,var(--accent));font-size:13.5px;font-weight:600;padding:8px 0}
+.rt-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.rt-ligne .rt-titre{margin:0}
+.rt-ligne select{border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;padding:7px 10px;max-width:60%}
+.rt-reseaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.rt-res{display:grid;justify-items:center;gap:7px;padding:12px 6px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:12.5px!important;font-weight:600;line-height:1.25;text-align:center}
+.rt-res.est{border-color:var(--accent);background:var(--accent-soft)}
+#rtBlocNouveau{display:grid;gap:18px}#rtBlocGarde{display:grid;gap:14px}
+.rt-tel{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);overflow:hidden}
+.rt-tel span{padding:0 4px 0 14px;color:var(--text-2);font-weight:600}.rt-tel input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:18px;color:var(--text);padding:13px 12px 13px 6px;letter-spacing:.02em}
+.rt-garder{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text);cursor:pointer}.rt-garder input{width:19px;height:19px;accent-color:var(--accent);flex:none}
+.rt-deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt-erreur{margin:0;padding:11px 13px;border-radius:10px;background:rgba(198,40,40,.1);color:#c62828;font-size:13.5px;line-height:1.45}
+[data-theme=dark] .rt-erreur,html.dark .rt-erreur{color:#ff9d9d}
+.rt-envoyer{justify-content:center;width:100%;min-height:50px;font-size:15px!important}
+.rt-envoyer:disabled{opacity:1!important;background:var(--bg)!important;color:var(--text-3)!important;border:1.5px solid var(--border)!important}
+@media(max-width:420px){.rt-deux{grid-template-columns:minmax(0,1fr)}}
 .btn-submit{padding:10px 20px;border-radius:var(--radius-sm);border:none;background:var(--grad);color:#fff;font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .btn-submit:disabled{opacity:.6;cursor:not-allowed}
 </style>
@@ -379,66 +408,48 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:760px}
             </button>
         </div>
         <div class="detail-body">
-            <div class="solde-info">
-                <span>Solde retirable (mode <span id="soldeModeLabel">Live</span>)</span>
-                <strong id="soldeModalVal">0 XOF</strong>
-            </div>
-            <form id="retraitForm" onsubmit="return submitRetrait(event)">
-                <div class="form-grid">
-                    <div class="form-group full">
-                        <label class="form-label">Mode du retrait</label>
-                        <select class="form-select" id="rtMode" onchange="onRtModeChange()">
-                            <option value="sandbox">Sandbox (test)</option>
-                            <option value="live">Live (réel)</option>
-                        </select>
-                        <div class="form-hint">Détermine la clé API Moneroo utilisée et le solde décompté. Doit correspondre au mode réellement voulu pour ce retrait.</div>
-                    </div>
-                    <div class="form-group full">
-                        <label class="form-label">Montant à retirer</label>
-                        <input type="number" min="1" step="1" class="form-inp" id="rtMontant" required placeholder="Ex: 50000">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Devise</label>
-                        <select class="form-select" id="rtDevise">
-                            <option value="XOF">XOF</option>
-                            <option value="XAF">XAF</option>
-                            <option value="GHS">GHS</option>
-                            <option value="USD">USD</option>
-                            <option value="NGN">NGN</option>
-                            <option value="RWF">RWF</option>
-                            <option value="UGX">UGX</option>
-                            <option value="ZMW">ZMW</option>
-                            <option value="KES">KES</option>
-                            <option value="TZS">TZS</option>
-                            <option value="MWK">MWK</option>
-                            <option value="CDF">CDF</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Pays</label>
-                        <select class="form-select" id="rtPays" required onchange="onPaysChange()">
-                            <option value="">— Sélectionner un pays —</option>
-                        </select>
-                    </div>
-                    <div class="form-group full">
-                        <label class="form-label">Moyen de paiement</label>
-                        <select class="form-select" id="rtMethode" required disabled onchange="onMethodeChange()">
-                            <option value="">— Choisissez d'abord un pays —</option>
-                        </select>
-                        <div class="form-hint">Liste des moyens de retrait disponibles chez Moneroo pour le pays sélectionné. La devise est mise à jour automatiquement selon le moyen choisi.</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Numéro (MSISDN)</label>
-                        <input type="text" class="form-inp" id="rtMsisdn" required placeholder="Ex: 22951345020">
+            <form id="retraitForm" class="rt-form" autocomplete="off" novalidate>
+                <div class="rt-tete">
+                    <div><span class="rt-petit">Solde à retirer</span><strong id="rtSolde">0 XOF</strong></div>
+                    <div class="rt-mode" id="rtMode" role="group" aria-label="Argent réel ou essai">
+                        <button type="button" data-mode="live" aria-pressed="true">Réel</button><button type="button" data-mode="sandbox" aria-pressed="false">Essai</button>
                     </div>
                 </div>
-                <div class="form-actions">
-                    <button type="button" class="btn-cancel" onclick="closeNewRetrait()">Annuler</button>
-                    <button type="submit" class="btn-submit" id="rtSubmitBtn">
-                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2.4"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-                        Envoyer le retrait
-                    </button>
+                <p class="rt-note" id="rtModeNote" hidden>Mode essai : aucun argent n'est envoyé.</p>
+
+                <div class="rt-champ">
+                    <label class="rt-titre" for="rtMontant">Montant</label>
+                    <div class="rt-montant"><input type="number" inputmode="numeric" min="1" step="1" id="rtMontant" placeholder="0"><span>XOF</span></div>
+                    <div class="rt-parts"><button type="button" data-part="25">25 %</button><button type="button" data-part="50">La moitié</button><button type="button" data-part="100">Tout</button></div>
                 </div>
+
+                <div class="rt-champ" id="rtBlocNumeros" hidden>
+                    <span class="rt-titre">Vers quel numéro ?</span>
+                    <div id="rtNumeros" class="rt-numeros"></div>
+                </div>
+
+                <div id="rtBlocNouveau" hidden>
+                    <div class="rt-champ">
+                        <div class="rt-ligne"><span class="rt-titre">Réseau</span>
+                            <select id="rtPays" aria-label="Pays"><?php foreach (\App\Support\Paiement\ReseauxRetrait::tous() as $rtc => $rtp): ?><option value="<?= $rtc ?>"><?= htmlspecialchars($rtp['nom']) ?></option><?php endforeach; ?></select></div>
+                        <div class="rt-reseaux" id="rtReseaux" role="radiogroup" aria-label="Réseau"></div>
+                    </div>
+                    <div class="rt-champ">
+                        <label class="rt-titre" for="rtMsisdn">Numéro</label>
+                        <div class="rt-tel"><span id="rtIndicatif">+229</span><input type="tel" inputmode="tel" id="rtMsisdn" autocomplete="off"></div>
+                    </div>
+                    <div id="rtBlocGarde">
+                        <label class="rt-garder"><input type="checkbox" id="rtGarder" checked><span>Enregistrer ce numéro pour la prochaine fois</span></label>
+                        <div class="rt-deux">
+                            <div class="rt-champ"><label class="rt-titre" for="rtNom">Nom du titulaire</label><input class="form-inp" id="rtNom" maxlength="60" placeholder="<?= htmlspecialchars((string) $adminName) ?>"></div>
+                            <div class="rt-champ"><label class="rt-titre" for="rtMdp">Votre mot de passe</label><input class="form-inp" type="password" id="rtMdp" autocomplete="current-password"></div>
+                        </div>
+                        <p class="rt-note">Demandé une seule fois par numéro, pour que personne d'autre ne puisse détourner un retrait.</p>
+                    </div>
+                </div>
+
+                <p class="rt-erreur" id="rtErreur" role="alert" hidden></p>
+                <button type="submit" class="btn-submit rt-envoyer" id="rtSubmitBtn">Indiquez le montant</button>
             </form>
         </div>
     </div>
@@ -488,8 +499,6 @@ function applyRevMode(mode, save) {
     document.getElementById('statSolde').textContent      = fmtMontant(solde);
     document.getElementById('statAttente').textContent    = fmtMontant(stats.attente);
     document.getElementById('statAttenteNb').textContent  = stats.nbAttente;
-    document.getElementById('soldeModeLabel').textContent = currentRevMode==='live' ? 'Live' : 'Sandbox';
-    document.getElementById('soldeModalVal').textContent  = fmtMontant(solde);
 
     filterRt();
     if (save !== false) { try { localStorage.setItem(REV_MODE_STORAGE_KEY, currentRevMode); } catch(e){} }
@@ -529,160 +538,6 @@ function filterRt() {
 document.getElementById('rtSearch').addEventListener('input', filterRt);
 document.getElementById('rtStatutFilter').addEventListener('change', filterRt);
 
-// ── MOYENS DE RETRAIT MONEROO, PAR PAYS ──────────────
-// Liste statique issue de la documentation Moneroo (docs.moneroo.io/payouts/available-methods).
-// Chaque entrée : code Moneroo, libellé lisible, devise, pays (ISO 3166-1 alpha-2), exemple de MSISDN.
-const PAYOUT_METHODS = [
-    {code:'mtn_bj',              name:'MTN MoMo',                 currency:'XOF', country:'BJ', example:'229XXXXXXXXX'},
-    {code:'moov_bj',             name:'Moov Money',               currency:'XOF', country:'BJ', example:'229XXXXXXXXX'},
-    {code:'mtn_ci',              name:'MTN MoMo',                 currency:'XOF', country:'CI', example:'225XXXXXXXXX'},
-    {code:'orange_ci',           name:'Orange Money',              currency:'XOF', country:'CI', example:'225XXXXXXXXX'},
-    {code:'moov_ci',             name:'Moov Money',               currency:'XOF', country:'CI', example:'225XXXXXXXXX'},
-    {code:'wave_ci',             name:'Wave',                     currency:'XOF', country:'CI', example:'225XXXXXXXXX'},
-    {code:'djamo_ci',            name:'Djamo',                    currency:'XOF', country:'CI', example:'225XXXXXXXXX'},
-    {code:'orange_sn',           name:'Orange Money',              currency:'XOF', country:'SN', example:'221XXXXXXXXX'},
-    {code:'wave_sn',             name:'Wave',                     currency:'XOF', country:'SN', example:'221XXXXXXXXX'},
-    {code:'freemoney_sn',        name:'Free Money',                currency:'XOF', country:'SN', example:'221XXXXXXXXX'},
-    {code:'e_money_sn',          name:'E-Money',                  currency:'XOF', country:'SN', example:'221XXXXXXXXX'},
-    {code:'djamo_sn',            name:'Djamo',                    currency:'XOF', country:'SN', example:'221XXXXXXXXX'},
-    {code:'mtn_cm',              name:'MTN MoMo',                 currency:'XAF', country:'CM', example:'237XXXXXXXXX'},
-    {code:'orange_cm',           name:'Orange Money',              currency:'XAF', country:'CM', example:'237XXXXXXXXX'},
-    {code:'eu_mobile_cm',        name:'EU Mobile Money',          currency:'XAF', country:'CM', example:'237XXXXXXXXX'},
-    {code:'mtn_gh',              name:'MTN MoMo',                 currency:'GHS', country:'GH', example:'233XXXXXXXXX'},
-    {code:'vodafone_gh',         name:'Vodafone Cash',            currency:'GHS', country:'GH', example:'233XXXXXXXXX'},
-    {code:'tigo_gh',             name:'AirtelTigo',               currency:'GHS', country:'GH', example:'233XXXXXXXXX'},
-    {code:'mtn_ng',              name:'MTN',                      currency:'NGN', country:'NG', example:'234XXXXXXXXX'},
-    {code:'airtel_ng',           name:'Airtel Money',             currency:'NGN', country:'NG', example:'234XXXXXXXXX'},
-    {code:'mtn_rw',              name:'MTN MoMo',                 currency:'RWF', country:'RW', example:'250XXXXXXXXX'},
-    {code:'airtel_rw',           name:'Airtel Money',             currency:'RWF', country:'RW', example:'250XXXXXXXXX'},
-    {code:'mtn_ug',              name:'MTN MoMo',                 currency:'UGX', country:'UG', example:'256XXXXXXXXX'},
-    {code:'airtel_ug',           name:'Airtel Money',             currency:'UGX', country:'UG', example:'256XXXXXXXXX'},
-    {code:'mtn_zm',              name:'MTN MoMo',                 currency:'ZMW', country:'ZM', example:'260XXXXXXXXX'},
-    {code:'airtel_zm',           name:'Airtel Money',             currency:'ZMW', country:'ZM', example:'260XXXXXXXXX'},
-    {code:'zamtel_zm',           name:'Zamtel Kwacha',            currency:'ZMW', country:'ZM', example:'260XXXXXXXXX'},
-    {code:'mpesa_ke',            name:'M-Pesa',                   currency:'KES', country:'KE', example:'254XXXXXXXXX'},
-    {code:'mpesa_tz',            name:'Vodacom M-Pesa',           currency:'TZS', country:'TZ', example:'255XXXXXXXXX'},
-    {code:'airtel_tz',           name:'Airtel Money',             currency:'TZS', country:'TZ', example:'255XXXXXXXXX'},
-    {code:'tigo_tz',             name:'Tigo Pesa',                currency:'TZS', country:'TZ', example:'255XXXXXXXXX'},
-    {code:'halopesa_tz',         name:'Halopesa',                 currency:'TZS', country:'TZ', example:'255XXXXXXXXX'},
-    {code:'airtel_mw',           name:'Airtel Money',             currency:'MWK', country:'MW', example:'265XXXXXXXXX'},
-    {code:'tnm_mw',              name:'TNM Mpamba',               currency:'MWK', country:'MW', example:'265XXXXXXXXX'},
-    {code:'orange_ml',           name:'Orange Money',              currency:'XOF', country:'ML', example:'223XXXXXXXXX'},
-    {code:'moov_tg',             name:'Moov Money',               currency:'XOF', country:'TG', example:'228XXXXXXXXX'},
-    {code:'togocel',             name:'Togocel Money',            currency:'XOF', country:'TG', example:'228XXXXXXXXX'},
-    {code:'airtel_cd',           name:'Airtel Money',             currency:'CDF', country:'CD', example:'243XXXXXXXXX'},
-    {code:'orange_cd',           name:'Orange Money',              currency:'CDF', country:'CD', example:'243XXXXXXXXX'},
-    {code:'vodacom_cd',          name:'Vodacom',                  currency:'CDF', country:'CD', example:'243XXXXXXXXX'},
-    {code:'moneroo_payout_demo', name:'Moyen de test Moneroo',    currency:'USD', country:'US', example:'1XXXXXXXXX'},
-];
-const COUNTRY_NAMES = {
-    BJ:'Bénin', CI:'Côte d\'Ivoire', SN:'Sénégal', CM:'Cameroun', GH:'Ghana',
-    NG:'Nigéria', RW:'Rwanda', UG:'Ouganda', ZM:'Zambie', KE:'Kenya', TZ:'Tanzanie',
-    MW:'Malawi', ML:'Mali', TG:'Togo', CD:'RD Congo', US:'États-Unis (test)',
-};
-function populatePaysSelect() {
-    const sel = document.getElementById('rtPays');
-    if (!sel) return;
-    const countries = [...new Set(PAYOUT_METHODS.map(m => m.country))]
-        .sort((a, b) => (COUNTRY_NAMES[a] || a).localeCompare(COUNTRY_NAMES[b] || b, 'fr'));
-    sel.innerHTML = '<option value="">— Sélectionner un pays —</option>' +
-        countries.map(c => `<option value="${c}">${escHtml(COUNTRY_NAMES[c] || c)}</option>`).join('');
-}
-function onPaysChange() {
-    const pays = document.getElementById('rtPays').value;
-    const methodeSel = document.getElementById('rtMethode');
-    const methods = PAYOUT_METHODS.filter(m => m.country === pays);
-    if (!pays || methods.length === 0) {
-        methodeSel.innerHTML = '<option value="">— Choisissez d\'abord un pays —</option>';
-        methodeSel.disabled = true;
-        return;
-    }
-    methodeSel.disabled = false;
-    methodeSel.innerHTML = '<option value="">— Sélectionner un moyen —</option>' +
-        methods.map(m => `<option value="${m.code}">${escHtml(m.name)}</option>`).join('');
-    onMethodeChange();
-}
-function onMethodeChange() {
-    const code = document.getElementById('rtMethode').value;
-    const method = PAYOUT_METHODS.find(m => m.code === code);
-    if (!method) return;
-    document.getElementById('rtDevise').value = method.currency;
-    const msisdnInp = document.getElementById('rtMsisdn');
-    if (!msisdnInp.value) msisdnInp.placeholder = 'Ex: ' + method.example;
-}
-populatePaysSelect();
-
-// ── NEW WITHDRAWAL MODAL ─────────────────────────
-function openNewRetrait() {
-    // Pré-sélectionne le mode du formulaire sur le mode actuellement affiché
-    // dans l'en-tête (Sandbox/Live), et rafraîchit le solde affiché en accord.
-    const modeSel = document.getElementById('rtMode');
-    if (modeSel) modeSel.value = currentRevMode;
-    onRtModeChange();
-    // Réinitialise le sélecteur pays / moyen de paiement à chaque ouverture.
-    document.getElementById('rtPays').value = '';
-    onPaysChange();
-    document.getElementById('newRetraitOverlay').classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-function closeNewRetrait() {
-    document.getElementById('newRetraitOverlay').classList.remove('open');
-    document.body.style.overflow = '';
-}
-// Quand l'admin change le mode DANS le formulaire (indépendamment du filtre
-// d'en-tête), on met à jour le libellé et le solde affichés en conséquence,
-// pour que ce qui est affiché corresponde toujours au mode qui sera
-// réellement envoyé au serveur.
-function onRtModeChange() {
-    const mode  = document.getElementById('rtMode').value === 'live' ? 'live' : 'sandbox';
-    const solde = SOLDE_DISPONIBLE[mode] || 0;
-    document.getElementById('soldeModeLabel').textContent = mode === 'live' ? 'Live' : 'Sandbox';
-    document.getElementById('soldeModalVal').textContent  = fmtMontant(solde);
-}
-
-async function submitRetrait(e) {
-    e.preventDefault();
-    const btn = document.getElementById('rtSubmitBtn');
-    btn.disabled = true;
-    const originalHtml = btn.innerHTML;
-    btn.innerHTML = 'Envoi en cours…';
-
-    const payload = {
-        montant:     parseFloat(document.getElementById('rtMontant').value || '0'),
-        devise:      document.getElementById('rtDevise').value,
-        mode:        document.getElementById('rtMode').value === 'live' ? 'live' : 'sandbox',
-        methode:     document.getElementById('rtMethode').value.trim(),
-        msisdn:      document.getElementById('rtMsisdn').value.trim(),
-        csrf_token:  CSRF_TOKEN,
-    };
-
-    try {
-        const r = await fetch('<?= BASE_PATH ?>/api/admin/retraits/create', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(payload),
-        });
-        const d = await r.json();
-        if (d.success) {
-            showToast(d.message || 'Retrait initié avec succès', 'success');
-            closeNewRetrait();
-            phRefreshRetraits();
-        } else {
-            showToast((d.message || 'Erreur lors de la demande de retrait') + (d.technique && (d.message || '').indexOf(d.technique) < 0 ? ' — ' + d.technique : ''), 'error');
-            if (d.technique) console.error('[Retrait] ' + d.technique);
-            phRefreshRetraits();
-            btn.disabled = false;
-            btn.innerHTML = originalHtml;
-        }
-    } catch (err) {
-        showToast('Erreur réseau', 'error');
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-    }
-    return false;
-}
-
-// ── VERIFY STATUS ─────────────────────────────────
 async function verifyRetrait(id, btn) {
     const originalHtml = btn.innerHTML;
     btn.disabled = true;
@@ -740,6 +595,9 @@ if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const r = RT_DATA[idx]
 
 document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeNewRetrait(); } });
 </script>
+<script>window.PH_RETRAIT = <?= json_encode(['pays' => \App\Support\Paiement\ReseauxRetrait::tous(), 'essai' => \App\Support\Paiement\ReseauxRetrait::ESSAI,
+    'numeros' => \App\Services\Payment\NumerosRetrait::liste((int) $adminId), 'jeton' => csrf_token(), 'base' => BASE_PATH], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+<script src="<?= BASE_PATH ?>/js/ph-retrait.js?v=<?= (int) @filemtime(public_path('js/ph-retrait.js')) ?>"></script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 </body>
 </html>

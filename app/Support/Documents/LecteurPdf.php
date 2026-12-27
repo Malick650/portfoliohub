@@ -395,21 +395,47 @@ final class LecteurPdf
     {
         $pages = [];
         foreach ($this->pages() as $page) {
-            $contenu = $page['/Contents'] ?? null;
-            $refs = is_array($contenu) && ($contenu[0] ?? null) === 'R' && ! is_array($this->v($contenu)[0] ?? null) ? [$contenu] : (array) $this->v($contenu);
-            if (is_array($contenu) && ($contenu[0] ?? null) === 'R' && $this->objet($contenu[1])[1] !== null) {
-                $refs = [$contenu];
+            if (! $this->aDuTexte((array) $this->v($page['/Resources'] ?? []))) {   // aucune police : rien à lire, inutile de tout parcourir
+                $pages[] = self::lignes([]);
+
+                continue;
             }
-            $flux = '';
-            foreach ($refs as $r) {
-                $flux .= is_array($r) && ($r[0] ?? null) === 'R' ? $this->flux($r[1]) . "\n" : '';
-            }
+            $flux = $this->contenu($page);
             $morceaux = [];
             $this->executer($flux, (array) $this->v($page['/Resources'] ?? []), [1, 0, 0, 1, 0, 0], $morceaux, 0);
             $pages[] = self::lignes($morceaux);
         }
 
         return trim((string) preg_replace("/\n{3,}/", "\n\n", self::assembler($pages)));
+    }
+
+    /** La page, ou un bloc qu'elle réutilise, a-t-elle au moins une police ? */
+    private function aDuTexte(array $res, int $prof = 0): bool
+    {
+        if ((array) $this->v($res['/Font'] ?? []) !== []) {
+            return true;
+        }
+        foreach ($prof < 6 ? (array) $this->v($res['/XObject'] ?? []) : [] as $r) {
+            $d = $this->v($r);
+            if (is_array($d) && ($d['/Subtype'] ?? '') === '/Form' && $this->aDuTexte((array) $this->v($d['/Resources'] ?? []), $prof + 1)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Contenu entier d'une page, qu'il soit d'un seul tenant ou en plusieurs flux. */
+    private function contenu(array $page): string
+    {
+        $contenu = $page['/Contents'] ?? null;
+        $refs = is_array($contenu) && ($contenu[0] ?? null) === 'R' && $this->objet($contenu[1])[1] !== null ? [$contenu] : (array) $this->v($contenu);
+        $flux = '';
+        foreach ($refs as $r) {
+            $flux .= is_array($r) && ($r[0] ?? null) === 'R' ? $this->flux($r[1]) . "\n" : '';
+        }
+
+        return $flux;
     }
 
     /** Exécute les opérateurs de texte d'un flux ; chaque morceau garde sa position. */
@@ -902,8 +928,17 @@ final class LecteurPdf
     private function lireImages(int $max): array
     {
         $out = [];
+        $dessinees = 0;
         foreach ($this->pages() as $page) {
             $res = (array) $this->v($page['/Resources'] ?? []);
+            if (! $this->aDuTexte($res) && ($dessins = $this->dessiner($page, $res)) !== []) {   // lettres transformées en contours (« Microsoft Print to PDF »)
+                array_push($out, ...$dessins);
+                if (++$dessinees >= $max) {
+                    break;
+                }
+
+                continue;
+            }
             $grande = null;
             $chercher = function (array $res, int $prof) use (&$chercher, &$grande): void {
                 foreach ((array) $this->v($res['/XObject'] ?? []) as $r) {
@@ -930,6 +965,34 @@ final class LecteurPdf
         }
 
         return $out;
+    }
+
+    /** @return list<array{mime:string,data:string,dessin:true}> */
+    private function dessiner(array $page, array $res): array
+    {
+        $flux = $this->contenu($page);
+        if (strlen($flux) < 30000) {   // scan ou page presque vide
+            return [];
+        }
+        $cadre = array_map(fn ($x) => (float) $this->v($x), array_values((array) $this->v($page['/CropBox'] ?? $page['/MediaBox'] ?? [])));
+        $forme = function (string $nom, array $r): ?array {
+            $x = ((array) $this->v($r['/XObject'] ?? []))[$nom] ?? null;
+            $d = $this->v($x);
+            if (! is_array($d) || ($d['/Subtype'] ?? '') !== '/Form' || ($x[0] ?? null) !== 'R') {
+                return null;
+            }
+            $m = array_map(fn ($v) => (float) $this->v($v), array_values((array) $this->v($d['/Matrix'] ?? [])));
+
+            return [$this->flux($x[1]), (array) $this->v($d['/Resources'] ?? $r), count($m) === 6 ? $m : [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]];
+        };
+        $opacite = function (string $nom, array $r): float {
+            $g = $this->v(((array) $this->v($r['/ExtGState'] ?? []))[$nom] ?? null);
+
+            return is_array($g) ? (float) $this->v($g['/ca'] ?? 1.0) : 1.0;
+        };
+        $l = DessinPdf::page($flux, $res, count($cadre) === 4 ? $cadre : [0.0, 0.0, 595.0, 842.0], $forme, $opacite, max($this->fin, microtime(true) + 6));
+
+        return array_map(fn (string $jpg): array => ['mime' => 'image/jpeg', 'data' => $jpg, 'dessin' => true], $l);
     }
 
     private function image(int $n, array $d): ?array

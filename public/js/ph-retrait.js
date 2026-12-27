@@ -1,0 +1,124 @@
+/* D-095 — Formulaire de retrait : un numéro enregistré se choisit d'un appui ; un nouveau, c'est un réseau puis le numéro.
+ * La devise, l'indicatif et le code Moneroo suivent le réseau ; le serveur les recalcule de son côté. */
+(function () {
+  'use strict';
+  var C = window.PH_RETRAIT; if (!C) return;
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var e = { mode: 'live', pays: 'BJ', methode: '', numero: 0, nouveau: false, envoi: false };
+  var solde = function () { return Math.max(0, Math.floor((typeof SOLDE_DISPONIBLE === 'object' ? SOLDE_DISPONIBLE : {})[e.mode] || 0)); };
+  var argent = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ') + ' XOF'; };
+  var logo = function (r) { return '<span class="rt-logo" style="background:' + r.fond + ';color:' + r.encre + '" aria-hidden="true">' + esc(r.court) + '</span>'; };
+  function reseau(code) {
+    var t = null;
+    Object.keys(C.pays).forEach(function (p) { C.pays[p].reseaux.forEach(function (r) { if (r.code === code) t = Object.assign({ pays: p }, r); }); });
+    return t;
+  }
+  function choisi() { return C.numeros.filter(function (n) { return n.id === e.numero; })[0]; }
+
+  function numeros() {
+    var b = $('rtNumeros'); $('rtBlocNumeros').hidden = !C.numeros.length;
+    b.innerHTML = C.numeros.map(function (n) {
+      var r = reseau(n.methode);
+      return '<div class="rt-num' + (n.id === e.numero ? ' est' : '') + '"><button type="button" class="rt-num-c" data-num="' + n.id + '" aria-pressed="' + (n.id === e.numero) + '">' + logo(r)
+        + '<span class="rt-num-t"><b>' + esc(n.masque) + '</b><small>' + esc(n.reseau + ', ' + C.pays[n.pays].nom + (n.nom ? ' (' + n.nom + ')' : '')) + '</small></span></button>'
+        + '<button type="button" class="rt-num-x" data-retirer="' + n.id + '" aria-label="Retirer ce numéro de la liste" title="Retirer de la liste">'
+        + '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>';
+    }).join('') + (e.nouveau ? '' : '<button type="button" class="rt-lien" data-nouveau>Utiliser un autre numéro</button>');
+  }
+  function reseaux() {
+    var p = C.pays[e.pays];
+    var liste = p.reseaux.slice();
+    if (e.mode === 'sandbox') liste.push({ code: C.essai, nom: 'Test Moneroo', court: 'Test', fond: '#64748b', encre: '#ffffff' });
+    if (!liste.some(function (r) { return r.code === e.methode; })) e.methode = '';
+    $('rtReseaux').innerHTML = liste.map(function (r) {
+      return '<button type="button" role="radio" class="rt-res' + (r.code === e.methode ? ' est' : '') + '" aria-checked="' + (r.code === e.methode) + '" data-res="' + r.code + '">' + logo(r) + '<span>' + esc(r.nom) + '</span></button>';
+    }).join('');
+    $('rtIndicatif').textContent = e.methode === C.essai ? 'Test' : '+' + p.indicatif;
+    $('rtMsisdn').placeholder = e.methode === C.essai ? '4149518161' : p.exemple;
+  }
+  function numeroOk() {
+    var n = $('rtMsisdn').value.replace(/\D+/g, ''), p = C.pays[e.pays];
+    if (e.methode === C.essai) return n.length >= 6;
+    if (n.slice(0, 2) === '00') n = n.slice(2);
+    return p.longueurs.indexOf(n.length) >= 0 || (n.indexOf(p.indicatif) === 0 && p.longueurs.indexOf(n.length - 3) >= 0);
+  }
+  /* Ce qui manque est dit sur le bouton lui-même : on sait toujours quoi faire ensuite. */
+  function etat() {
+    var s = solde(), m = Number($('rtMontant').value || 0), b = $('rtSubmitBtn'), n = choisi(), manque = '';
+    $('rtSolde').textContent = argent(s);
+    $('rtBlocNouveau').hidden = !e.nouveau;
+    $('rtMode').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.mode === e.mode); });
+    $('rtModeNote').hidden = e.mode === 'live';
+    var garde = e.nouveau && e.methode !== C.essai;
+    $('rtBlocGarde').hidden = !garde;
+    if (!m) manque = 'Indiquez le montant';
+    else if (m % 1 || m < 1) manque = 'Montant entier, sans virgule';
+    else if (m > s) manque = 'Le montant dépasse le solde';
+    else if (!e.nouveau && !n) manque = 'Choisissez un numéro';
+    else if (e.nouveau && !e.methode) manque = 'Choisissez le réseau';
+    else if (e.nouveau && !numeroOk()) manque = 'Complétez le numéro';
+    else if (garde && !$('rtMdp').value) manque = 'Entrez votre mot de passe';
+    $('rtMontant').setAttribute('aria-invalid', m > s);
+    b.disabled = e.envoi || !!manque;
+    var vers = n && !e.nouveau ? n.reseau : ((reseau(e.methode) || {}).nom || 'Test Moneroo');
+    b.textContent = e.envoi ? 'Envoi en cours…' : (manque || 'Retirer ' + argent(m) + ' vers ' + vers);
+  }
+  function tout() { numeros(); reseaux(); etat(); }
+  function erreur(t) { var z = $('rtErreur'); z.hidden = !t; z.textContent = t || ''; if (t) z.scrollIntoView({ block: 'nearest' }); }
+
+  window.openNewRetrait = function () {
+    e.mode = typeof currentRevMode !== 'undefined' && currentRevMode === 'sandbox' ? 'sandbox' : 'live';
+    e.numero = C.numeros.length ? C.numeros[0].id : 0; e.nouveau = !C.numeros.length; e.envoi = false;
+    $('retraitForm').reset(); $('rtPays').value = e.pays; erreur(''); tout();
+    $('newRetraitOverlay').classList.add('open'); document.body.style.overflow = 'hidden';
+    if (window.matchMedia('(min-width:640px)').matches) $('rtMontant').focus();
+  };
+  window.closeNewRetrait = function () { $('newRetraitOverlay').classList.remove('open'); document.body.style.overflow = ''; };
+  document.addEventListener('keydown', function (k) { if (k.key === 'Escape' && $('newRetraitOverlay').classList.contains('open')) window.closeNewRetrait(); });
+
+  function poster(url, d) {
+    d.csrf_token = C.jeton;
+    return fetch(C.base + url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); });
+  }
+  $('newRetraitOverlay').addEventListener('click', function (v) {
+    var b = v.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) { e.mode = b.dataset.mode; tout(); }
+    else if (b.dataset.num) { e.numero = +b.dataset.num; e.nouveau = false; tout(); }
+    else if ('nouveau' in b.dataset) { e.nouveau = true; e.numero = 0; tout(); $('rtBlocNouveau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else if (b.dataset.res) { e.methode = b.dataset.res; reseaux(); etat(); $('rtMsisdn').focus(); }
+    else if (b.dataset.part) { $('rtMontant').value = Math.floor(solde() * b.dataset.part / 100) || ''; etat(); }
+    else if (b.dataset.retirer) {
+      if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = 'Retirer ?'; setTimeout(function () { if (b.isConnected) numeros(); }, 3500); return; }
+      poster('/api/admin/retraits/numeros', { id: +b.dataset.retirer }).then(function (d) {
+        C.numeros = d.numeros || C.numeros;
+        if (!choisi()) { e.numero = C.numeros.length ? C.numeros[0].id : 0; e.nouveau = !C.numeros.length; }
+        tout();
+      }).catch(function () { erreur('Connexion impossible : le numéro n\'a pas été retiré.'); });
+    }
+  });
+  $('rtPays').addEventListener('change', function () { e.pays = this.value; e.methode = ''; reseaux(); etat(); });
+  $('retraitForm').addEventListener('input', function () { erreur(''); etat(); });
+  $('retraitForm').addEventListener('submit', function (v) {
+    v.preventDefault(); etat(); if (e.envoi || $('rtSubmitBtn').disabled) return;
+    e.envoi = true; erreur(''); etat();
+    var d = { montant: Number($('rtMontant').value), mode: e.mode };
+    if (e.nouveau) {
+      d.methode = e.methode; d.msisdn = $('rtMsisdn').value; d.nom = $('rtNom').value.trim(); d.mot_de_passe = $('rtMdp').value; d.enregistrer = $('rtGarder').checked;
+    } else d.numero_id = e.numero;
+    poster('/api/admin/retraits/create', d).then(function (r) {
+      e.envoi = false;
+      if (r.numeros) C.numeros = r.numeros;
+      if (r.success) {
+        showToast(r.message + (r.enregistre ? ' Numéro enregistré pour la prochaine fois.' : ''), 'success');
+        window.closeNewRetrait();
+      } else {
+        erreur(r.message || 'Le retrait n\'a pas été envoyé.');
+        if (r.champ === 'mot_de_passe') { $('rtMdp').value = ''; $('rtMdp').focus(); }
+        if (r.technique) console.error('[Retrait] ' + r.technique);
+        etat();
+      }
+      if (window.phRefreshRetraits) window.phRefreshRetraits();
+    }).catch(function () { e.envoi = false; erreur('Connexion interrompue : vérifiez la liste des retraits avant de recommencer.'); etat(); if (window.phRefreshRetraits) window.phRefreshRetraits(); });
+  });
+})();
