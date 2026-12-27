@@ -7,7 +7,7 @@ $msgOnglet = 'Compte suspendu';
 $msgTitre = 'Votre compte est suspendu';
 $msgTextes = ['Notre équipe a suspendu l\'accès à ce compte. Vos documents sont conservés.', 'Si vous pensez qu\'il s\'agit d\'une erreur, écrivez-nous : nous examinerons votre situation.'];
 $wa = \App\Support\Ui\Plateforme::whatsapp();
-$mail = (string) config('mail.from.address');
+$mail = \App\Support\Ui\Plateforme::email() ?? (string) config('mail.from.address');
 $msgBoutons = array_values(array_filter([
     $wa ? [$wa, 'Nous écrire sur WhatsApp'] : null,
     filter_var($mail, FILTER_VALIDATE_EMAIL) ? ['mailto:' . $mail . '?subject=Compte%20suspendu', 'Écrire au support'] : null,

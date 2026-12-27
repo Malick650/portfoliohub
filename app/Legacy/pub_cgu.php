@@ -69,7 +69,7 @@ ob_start();
     <section>
         <h2>8. Suspension et résiliation</h2>
         <p>L'utilisateur peut supprimer son compte à tout moment depuis ses paramètres. <?= APP_NAME ?> se réserve le droit de suspendre ou supprimer tout compte en cas de violation des présentes CGU, sans préavis ni remboursement.</p>
-        <p>En cas de suspension, l'utilisateur peut contacter le support via <a href="<?= BASE_PATH ?>/support">notre page support</a>.</p>
+        <p>En cas de suspension, l'utilisateur peut contacter le support via <a href="<?= BASE_PATH ?>/support">notre page support</a><?= \App\Support\Ui\Plateforme::phraseEmail() ?>.</p>
     </section>
 
     <section>
@@ -84,6 +84,6 @@ ob_start();
 
     <section>
         <h2>11. Contact</h2>
-        <p>Pour toute question relative aux présentes CGU, contactez-nous via <a href="<?= BASE_PATH ?>/support">notre page support</a>.</p>
+        <p>Pour toute question relative aux présentes CGU, contactez-nous via <a href="<?= BASE_PATH ?>/support">notre page support</a><?= \App\Support\Ui\Plateforme::phraseEmail() ?>.</p>
     </section>
 <?php require app_path('Legacy/pub__juridique.php');

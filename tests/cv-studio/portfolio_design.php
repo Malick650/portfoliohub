@@ -55,6 +55,20 @@ group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066,
     ok(Plateforme::adresse('inconnu', 'https://facebook.com/x') === null, 'réseau : seulement ceux de la liste');
     $adm = (string) file_get_contents("$root/app/Legacy/admin_settings.php");
     ok(str_contains($adm, 'save_identite') && str_contains($adm, 'admin__identite.php'), 'administration : formulaire « Réseaux et contact »');
+    // E-mail de contact (D-113) : réglé au même endroit, montré seulement s'il est valable
+    $avantMail = config('cache.default');
+    config(['cache.default' => 'array']);
+    $regle = static fn (string $m) => \Illuminate\Support\Facades\Cache::put('ph.settings', ['contact_email' => $m], 60);
+    $regle('');
+    ok(Plateforme::email() === null && Plateforme::phraseEmail() === '', 'e-mail de contact vide : rien ne s\'affiche');
+    $regle('contact@exemple.com');
+    ok(Plateforme::email() === 'contact@exemple.com' && str_contains(Plateforme::phraseEmail(), 'href="mailto:contact@exemple.com"'), 'e-mail de contact réglé : lien pour écrire');
+    $regle('"><script>@x');
+    ok(Plateforme::email() === null, 'e-mail de contact abîmé : jamais affiché');
+    \Illuminate\Support\Facades\Cache::forget('ph.settings');
+    config(['cache.default' => $avantMail]);
+    ok(str_contains(implode(' ', Plateforme::enregistrer(['contact_email' => 'contact@'])), 'E-mail de contact'), 'e-mail de contact incomplet : refusé, rien n\'est enregistré');
+    ok(! str_contains((string) file_get_contents("$root/app/Http/Controllers/User/SupportController.php"), "\$admin->email"), 'support : l\'adresse personnelle de l\'administrateur n\'est plus montrée');
     // Marque (D-105) : logo réglé à côté du nom, et lu partout au même endroit
     $gen = substr($adm, (int) strpos($adm, 'id="tab-general"'), 2500);
     ok(str_contains($gen, 'admin__logo.php') && str_contains($gen, 'name="app_name"') && str_contains($gen, 'multipart/form-data'), 'administration : logo et nom dans le même formulaire');

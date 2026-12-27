@@ -127,6 +127,7 @@
 | D-110 | « Je ne suis pas un robot » : case du site en relève de Cloudflare | Sécurité | Active |
 | D-111 | Cloudflare devant le site (CDN gratuit) | Hébergement | Active |
 | D-112 | Heures affichées à l'heure du Bénin | Interface | Active |
+| D-113 | E-mail de contact du site, réglé dans l'administration | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -880,6 +881,14 @@
 - **Numéro de reçu** : inchangé, calculé comme avant.
 - **Anciens paiements** (jusqu'au 15/11/2026) : enregistrés à l'heure de Paris par l'ancien site. L'écart avec `initie_le` est retiré à l'affichage (`PaiementAffichage::instant()`), sans toucher à la base. Les autres dates anciennes (inscriptions, visites) n'ont pas de repère : elles peuvent avoir une ou deux heures de trop.
 - **Heure d'un paiement** : Moneroo donne l'heure de début (`initiated_at`, gardée dans `initie_le`), pas celle de la réussite dans sa documentation. `paye_le` est donc noté par le site quand Moneroo confirme.
+
+### D-113 — E-mail de contact du site
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire.
+- **Réglage** : Administration › Paramètres › Réseaux et contact, champ « E-mail de contact » (`settings.contact_email`), lu par `Plateforme::email()`. Vide ou mal écrit : rien ne s'affiche.
+- **Où il apparaît** : pied de page, « Suivez-nous », pages légales, page support, compte suspendu, maintenance, fiche de l'organisation pour Google.
+- **Adresse personnelle** : l'adresse de connexion d'un administrateur n'est plus montrée sur la page support.
+- **Condition** : ne le remplir en ligne qu'avec une boîte qui reçoit vraiment les messages.
 
 ### D-101 — Vrais soldes lus chez chaque passerelle
 

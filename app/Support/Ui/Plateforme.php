@@ -68,6 +68,22 @@ class Plateforme
         return strlen($n) >= 8 ? 'https://wa.me/' . $n : null;
     }
 
+    /** E-mail de contact public, ou null. */
+    public static function email(): ?string
+    {
+        $m = self::lire('contact_email');
+
+        return filter_var($m, FILTER_VALIDATE_EMAIL) ? $m : null;
+    }
+
+    /** « par e-mail à … » pour les pages légales ; vide tant qu'aucune adresse n'est réglée. */
+    public static function phraseEmail(): string
+    {
+        $m = self::email();
+
+        return $m === null ? '' : ' ou par e-mail à <a href="mailto:' . e($m) . '">' . e($m) . '</a>';
+    }
+
     public static function icone(string $cle, int $taille = 20): string
     {
         $d = $cle === 'whatsapp' ? self::WHATSAPP : (self::RESEAUX[$cle][4] ?? '');
@@ -150,6 +166,11 @@ class Plateforme
             'suivez_texte' => mb_substr(trim((string) ($post['suivez_texte'] ?? '')), 0, 400),
             'suivez_masquer' => isset($post['suivez_afficher']) ? '0' : '1',
         ];
+        $m = trim((string) ($post['contact_email'] ?? ''));
+        if ($m !== '' && (strlen($m) > 190 || ! filter_var($m, FILTER_VALIDATE_EMAIL))) {
+            $err[] = 'E-mail de contact : cette adresse n’est pas complète. Exemple : contact@votre-site.com';
+        }
+        $val['contact_email'] = $m;
         $w = trim((string) ($post['social_whatsapp'] ?? ''));
         $n = preg_replace('/\D/', '', $w);
         if ($w !== '' && (strlen($n) < 8 || strlen($n) > 15)) {

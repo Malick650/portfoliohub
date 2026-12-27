@@ -350,7 +350,7 @@ Suivi de l'installation (D-064) : `ph-installer.js` ouvre une fenêtre d'étapes
 
 ### 9.5 bis Identité de la plateforme (D-066)
 
-✅ `App\Support\Ui\Plateforme` : logo (`settings.platform_logo`, fichier dans `public/uploads/plateforme/`), réseaux (`social_*`), section « Suivez-nous » (`suivez_*`, vue `accueil/suivez.php`).
+✅ `App\Support\Ui\Plateforme` : logo (`settings.platform_logo`, fichier dans `public/uploads/plateforme/`), réseaux (`social_*`), e-mail de contact (`contact_email`, D-113), section « Suivez-nous » (`suivez_*`, vue `accueil/suivez.php`).
 Formulaire : `app/Legacy/admin__identite.php`, inclus dans `admin_settings.php`. Tests : `tests/cv-studio/portfolio_design.php`.
 
 ### 9.6 Notifications, limites de recherche et services ajoutés (D-063)

@@ -49,6 +49,7 @@ $phPiedNom = htmlspecialchars(APP_NAME);
                     <?= $phPiedNom ?>
                 </div>
                 <p class="ph-pied-txt"><?= htmlspecialchars(ph_texte_pied()) ?></p>
+                <?php if ($phPiedMail = \App\Support\Ui\Plateforme::email()): ?><p class="ph-pied-txt" style="margin-top:10px"><a href="mailto:<?= htmlspecialchars($phPiedMail) ?>" style="display:inline-block;padding:10px 0"><?= htmlspecialchars($phPiedMail) ?></a></p><?php endif; ?>
                 <div style="margin-top:18px"><?= \App\Support\Ui\Plateforme::rangee(true) ?></div>
             </div>
             <div class="ph-pied-cols"><?php foreach (ph_liens_site(! empty($phPiedAccueil)) as $phTitre => $phLiens): ?>

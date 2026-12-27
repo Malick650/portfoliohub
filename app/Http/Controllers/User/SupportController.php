@@ -34,7 +34,7 @@ class SupportController extends Controller
 
         return response()->view('user.support', $shell + [
             'user_initials' => $shell['initials'], 'messages' => $messages,
-            'supportAdminName' => $adminName, 'supportAdminEmail' => $admin->email ?? '', 'supportAdminAvatar' => $admin->avatar_url ?? '',
+            'supportAdminName' => $adminName, 'supportAdminEmail' => \App\Support\Ui\Plateforme::email() ?? '', 'supportAdminAvatar' => $admin->avatar_url ?? '',
             'supportAdminInitials' => mb_strtoupper(mb_substr($adminName, 0, 2)), 'nb_support_unread' => 0,
             'premium_plan_id' => DB::table('abonnements')->orderByDesc('prix')->value('id'),
             'attachmentRules' => SupportAttachments::clientRules(),

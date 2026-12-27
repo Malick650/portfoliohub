@@ -8,7 +8,7 @@ ob_start();
 ?>
     <section>
         <h2>1. Responsable du traitement</h2>
-        <p><?= APP_NAME ?> est le responsable du traitement de vos données personnelles collectées via la plateforme. Pour toute question, contactez-nous via la page <a href="<?= BASE_PATH ?>/support">Support</a>.</p>
+        <p><?= APP_NAME ?> est le responsable du traitement de vos données personnelles collectées via la plateforme. Pour toute question, contactez-nous via la page <a href="<?= BASE_PATH ?>/support">Support</a><?= \App\Support\Ui\Plateforme::phraseEmail() ?>.</p>
     </section>
 
     <section>
@@ -61,7 +61,7 @@ ob_start();
             <li><strong>Droit à l'effacement</strong> : demander la suppression de votre compte et de vos données.</li>
             <li><strong>Droit à la portabilité</strong> : recevoir vos données dans un format lisible.</li>
         </ul>
-        <p>Pour exercer ces droits, contactez-nous via <a href="<?= BASE_PATH ?>/support">notre page support</a>.</p>
+        <p>Pour exercer ces droits, contactez-nous via <a href="<?= BASE_PATH ?>/support">notre page support</a><?= \App\Support\Ui\Plateforme::phraseEmail() ?>.</p>
     </section>
 
     <section>
