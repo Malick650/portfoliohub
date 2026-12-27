@@ -438,11 +438,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     <?php if (in_array($notifType, ['payment','payment_cv','payment_subscription'])): ?>
                         <!-- Notification paiement -->
                         <div class="notif-avatar" style="background:#06d6a0">
-                            💳
-                            <span class="notif-icon-badge" style="background:#06d6a0">✓</span>
+                            <?= ico('carte', '1.4rem') ?>
+                            <span class="notif-icon-badge" style="background:#06d6a0"><?= ico('ok', '.7rem') ?></span>
                         </div>
                         <div class="notif-body">
-                            <h4>Paiement confirmé ✅</h4>
+                            <h4>Paiement confirmé</h4>
                             <?php if ($notifType === 'payment'): ?>
                                 <p>Votre portfolio a été publié avec succès !</p>
                             <?php elseif ($notifType === 'payment_cv'): ?>
@@ -457,9 +457,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             $metaV  = json_decode($notif['meta'] ?? '{}', true) ?? [];
                             $devV   = $metaV['device'] ?? 'desktop';
                             $devIcoV = match($devV) {
-                                'mobile' => '📱',
-                                'tablet' => '📟',
-                                default  => '🖥️',
+                                'mobile' => ico('telephone'),
+                                'tablet' => ico('tablette'),
+                                default  => ico('ordinateur'),
                             };
                             $pfNameV = trim(($notif['pf_prenom'] ?? '') . ' ' . ($notif['pf_nom'] ?? '')) ?: ($metaV['slug'] ?? 'votre portfolio');
                         ?>
@@ -480,9 +480,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             $metaCV  = json_decode($notif['meta'] ?? '{}', true) ?? [];
                             $devCV   = $metaCV['device'] ?? 'desktop';
                             $devIcoCV = match($devCV) {
-                                'mobile' => '📱',
-                                'tablet' => '📟',
-                                default  => '🖥️',
+                                'mobile' => ico('telephone'),
+                                'tablet' => ico('tablette'),
+                                default  => ico('ordinateur'),
                             };
                             $cvNameNotif = $metaCV['cv_nom'] ?? 'votre CV';
                             $cvSlugNotif = $metaCV['cv_slug'] ?? '';
@@ -567,19 +567,19 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     $src     = $visit['traffic_source'] ?? 'direct';
                     $region  = $visit['region'] ?? '';
                     $paysCode = strtolower($visit['pays_code'] ?? '');
-                    $flag    = $paysCode ? '&#x' . (0x1F1E6 + (ord(strtoupper($paysCode)[0]) - 65)) . ';&#x' . (0x1F1E6 + (ord(strtoupper($paysCode)[1]) - 65)) . ';' : '🌍';
+                    $flag    = ico('lieu');
                     $deviceIcon = match(strtolower($visit['device_type'] ?? '')) {
                         'mobile' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>',
                         'tablet' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>',
                         default  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>',
                     };
                     $srcIcon = match(strtolower($src)) {
-                        'google'   => '🔍',
-                        'facebook' => '📘',
-                        'twitter','x' => '🐦',
-                        'linkedin' => '💼',
-                        'direct'   => '🔗',
-                        default    => '🌐',
+                        'google'   => ico('recherche'),
+                        'facebook' => ico('partage'),
+                        'twitter','x' => ico('partage'),
+                        'linkedin' => ico('partage'),
+                        'direct'   => ico('lien'),
+                        default    => ico('monde'),
                     };
                 ?>
                 <div class="notif-item visit-detail-item">
@@ -592,17 +592,17 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             Visite sur <span class="pf-name-tag"><?= htmlspecialchars($pfName) ?></span>
                         </h4>
                         <div class="visit-chips">
-                            <span class="vchip vchip-loc">🌍 <?= htmlspecialchars($lieuStr) ?><?= $region ? ' · ' . htmlspecialchars($region) : '' ?></span>
+                            <span class="vchip vchip-loc"><?= ico('lieu') ?> <?= htmlspecialchars($lieuStr) ?><?= $region ? ' · ' . htmlspecialchars($region) : '' ?></span>
                             <span class="vchip vchip-device"><?= $deviceIcon ?> <?= htmlspecialchars($device) ?><?= $phone ? ' · ' . htmlspecialchars($phone) : '' ?></span>
                             <?php if ($nav): ?>
-                            <span class="vchip vchip-browser">🌐 <?= htmlspecialchars($nav) ?><?= $navVer ? ' ' . htmlspecialchars($navVer) : '' ?></span>
+                            <span class="vchip vchip-browser"><?= ico('monde') ?> <?= htmlspecialchars($nav) ?><?= $navVer ? ' ' . htmlspecialchars($navVer) : '' ?></span>
                             <?php endif; ?>
                             <?php if ($os): ?>
-                            <span class="vchip vchip-os">💻 <?= htmlspecialchars($os) ?><?= $osVer ? ' ' . htmlspecialchars($osVer) : '' ?></span>
+                            <span class="vchip vchip-os"><?= ico('ordinateur') ?> <?= htmlspecialchars($os) ?><?= $osVer ? ' ' . htmlspecialchars($osVer) : '' ?></span>
                             <?php endif; ?>
                             <span class="vchip vchip-src"><?= $srcIcon ?> <?= htmlspecialchars(ucfirst($src)) ?></span>
                             <?php if ($isp || $org): ?>
-                            <span class="vchip vchip-isp">🏢 <?= htmlspecialchars($org ?: $isp) ?></span>
+                            <span class="vchip vchip-isp"><?= ico('entreprise') ?> <?= htmlspecialchars($org ?: $isp) ?></span>
                             <?php endif; ?>
                         </div>
                         <?php if (!empty($visit['slug'])): ?>
@@ -657,10 +657,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         default  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>',
                     };
                     $srcIconCv = match(strtolower($srcCv)) {
-                        'search'   => '🔍',
-                        'social'   => '📱',
-                        'direct'   => '🔗',
-                        default    => '🌐',
+                        'search'   => ico('recherche'),
+                        'social'   => ico('partage'),
+                        'direct'   => ico('lien'),
+                        default    => ico('monde'),
                     };
                 ?>
                 <div class="notif-item visit-detail-item">
@@ -674,19 +674,19 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                         </h4>
                         <div class="visit-chips">
                             <?php if ($cvTitle): ?>
-                            <span class="vchip" style="background:rgba(79,172,254,.1);color:#0284c7">📄 <?= htmlspecialchars($cvTitle) ?></span>
+                            <span class="vchip" style="background:rgba(79,172,254,.1);color:#0284c7"><?= ico('document') ?> <?= htmlspecialchars($cvTitle) ?></span>
                             <?php endif; ?>
-                            <span class="vchip vchip-loc">🌍 <?= htmlspecialchars($lieuStrCv) ?><?= $regionCv ? ' · ' . htmlspecialchars($regionCv) : '' ?></span>
+                            <span class="vchip vchip-loc"><?= ico('lieu') ?> <?= htmlspecialchars($lieuStrCv) ?><?= $regionCv ? ' · ' . htmlspecialchars($regionCv) : '' ?></span>
                             <span class="vchip vchip-device"><?= $deviceIconCv ?> <?= htmlspecialchars($deviceCv) ?><?= $phoneCv ? ' · ' . htmlspecialchars($phoneCv) : '' ?></span>
                             <?php if ($navCv): ?>
-                            <span class="vchip vchip-browser">🌐 <?= htmlspecialchars($navCv) ?><?= $navVerCv ? ' ' . htmlspecialchars($navVerCv) : '' ?></span>
+                            <span class="vchip vchip-browser"><?= ico('monde') ?> <?= htmlspecialchars($navCv) ?><?= $navVerCv ? ' ' . htmlspecialchars($navVerCv) : '' ?></span>
                             <?php endif; ?>
                             <?php if ($osCv): ?>
-                            <span class="vchip vchip-os">💻 <?= htmlspecialchars($osCv) ?><?= $osVerCv ? ' ' . htmlspecialchars($osVerCv) : '' ?></span>
+                            <span class="vchip vchip-os"><?= ico('ordinateur') ?> <?= htmlspecialchars($osCv) ?><?= $osVerCv ? ' ' . htmlspecialchars($osVerCv) : '' ?></span>
                             <?php endif; ?>
                             <span class="vchip vchip-src"><?= $srcIconCv ?> <?= htmlspecialchars(ucfirst($srcCv)) ?></span>
                             <?php if ($ispCv): ?>
-                            <span class="vchip vchip-isp">🏢 <?= htmlspecialchars($ispCv) ?></span>
+                            <span class="vchip vchip-isp"><?= ico('entreprise') ?> <?= htmlspecialchars($ispCv) ?></span>
                             <?php endif; ?>
                         </div>
                         <?php if (!empty($visit['cv_slug'])): ?>

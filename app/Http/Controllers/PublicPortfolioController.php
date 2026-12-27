@@ -28,7 +28,7 @@ class PublicPortfolioController extends Controller
         $viewer = $request->user();
 
         $isOwner = $viewer && (int) $viewer->id === (int) $portfolio->user_id;
-        $isAdminViewer = (bool) $viewer?->isAdmin();
+        $isAdminViewer = \App\Support\Admin\Droits::peut('portfolios', $viewer);   // D-108
         $isCollaborator = ! $isOwner && $viewer && Collaborateur::where([
             'item_type' => 'portfolio', 'item_id' => $portfolio->id, 'user_id' => $viewer->id,
         ])->exists();

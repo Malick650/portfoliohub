@@ -48,23 +48,14 @@ try {
 } catch(Exception $e) {}
 
 // ── Permissions de l'admin connecté ───────────────────────────
-// Si aucune permission définie → super-admin (accès total)
+// Super administrateur ou sections cochées, jamais autre chose (D-108)
 $GLOBALS['adminPermissions'] = [];
-$GLOBALS['adminHasAllPerms'] = true;
-try {
-    if (!isset($pdo)) $pdo = getDB();
-    $permStmt = $pdo->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
-    $permStmt->execute([$adminId]);
-    $permRows = $permStmt->fetchAll(PDO::FETCH_COLUMN);
-    if (!empty($permRows)) {
-        $GLOBALS['adminHasAllPerms'] = false;
-        $GLOBALS['adminPermissions'] = $permRows;
-    }
-} catch(Exception $e) {}
+$GLOBALS['adminHasAllPerms'] = \App\Support\Admin\Droits::estSuper();
+$GLOBALS['adminPermissions'] = auth()->check() ? \App\Support\Admin\Droits::de(auth()->user()) : [];
 
 if (!function_exists('adminCan')) {
     function adminCan(string $perm): bool {
-        if ($GLOBALS['adminHasAllPerms'] ?? true) return true;
+        if ($GLOBALS['adminHasAllPerms'] ?? false) return true;
         return in_array($perm, $GLOBALS['adminPermissions'] ?? [], true);
     }
 }
@@ -80,29 +71,7 @@ if (!function_exists('requireAdminPerm')) {
             echo json_encode(['error' => 'Acces refuse. Permission insuffisante.', 'code' => 403]);
             ph_exit();
         }
-        $redirectMap = [
-            'dashboard'       => '/admin/dashboard',
-            'users'           => '/admin/users',
-            'portfolios'      => '/admin/portfolios',
-            'templates'       => '/admin/templates',
-            'cv-templates'    => '/admin/cv-templates',
-            'payment-methods' => '/admin/payment-methods',
-            'payment-history' => '/admin/payment-history',
-            'retrait'         => '/admin/retrait',
-            'subscriptions'   => '/admin/subscriptions',
-            'diffusion'       => '/admin/diffusion',
-            'offres-emploi'   => '/admin/offres-emploi',
-            'support'         => '/admin/support',
-            'settings'        => '/admin/settings',
-        ];
-        foreach ($redirectMap as $p => $path) {
-            if ($p !== $perm && adminCan($p)) {
-                ph_header('Location: ' . BASE_PATH . $path . '?error=access_denied');
-                ph_exit();
-            }
-        }
-        ph_header('Location: ' . BASE_PATH . '/admin/settings?error=access_denied');
-        ph_exit();
+        abort(403);
     }
 }
 
@@ -122,6 +91,9 @@ try {
         /* DDL gere par les migrations */
         $nb_notifs_payments = (int)$pdo->query("SELECT COUNT(*) FROM admin_payment_notifications WHERE is_read=0")->fetchColumn();
     } catch(Exception $e){}
+    // Pas de compteur pour une section non cochée
+    if (! adminCan('support')) $nb_unread_support = $nb_support_convs = 0;
+    if (! adminCan('payment-history')) $nb_notifs_payments = 0;
     $totalNotifs = $nb_unread_support + $nb_notifs_payments;
 } catch(Exception $e){}
 
@@ -202,7 +174,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .sidebar-overlay.show{display:block}
 
 /* ── MAIN ─────────────────────────────────────── */
-.main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));overflow-x:hidden;padding-top:var(--topbar-h)}
+.main{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;width:calc(100% - var(--sidebar-w));overflow-x:clip;padding-top:var(--topbar-h)}
 
 /* ── TOPBAR ──────────────────────────────────── */
 .topbar{height:var(--topbar-h);background:rgba(240,242,248,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;transition:left .3s ease}
@@ -224,7 +196,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .mobile-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* ── CONTENT ─────────────────────────────────── */
-.content{padding:28px;flex:1;width:100%;max-width:100%;overflow-x:hidden}
+.content{padding:28px;flex:1;width:100%;max-width:100%;overflow-x:clip}
 
 /* ── MODAL LOGOUT ────────────────────────────── */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,31,54,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center}
@@ -406,8 +378,8 @@ function adminSidebar($activePage, $navItems=[], $adminInitials='A', $adminAvata
                 <span class="nav-item-text">Offres d'emploi</span>
             </a>
             <?php endif; ?>
-            <?php if(adminCan('settings')): ?>
-            <a href="<?= BASE_PATH ?>/admin/api" class="nav-item <?= in_array($activePage, ['api', 'payment-methods'], true)?'active':'' ?>">
+            <?php if(adminCan('api') || adminCan('payment-methods')): ?>
+            <a href="<?= BASE_PATH ?><?= adminCan('api') ? '/admin/api' : '/admin/payment-methods' ?>" class="nav-item <?= in_array($activePage, ['api', 'payment-methods'], true)?'active':'' ?>">
                 <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                 <span class="nav-item-text">API</span>
             </a>
@@ -511,7 +483,7 @@ function bandeauMaintenance() { ?>
 
 /** Bouton « Mes outils » de la barre du haut (D-095) : tout ce qui sert à piloter le site, avec une pastille quand quelque chose demande une action. */
 function adminOutils() {
-    $super = $GLOBALS['adminHasAllPerms'] ?? true;
+    $super = adminCan('commande');
     $l = array_filter([
         $super ? ['/admin/commande', 'Centre de commandement', 'Le site en direct : personnes, attaques, ventes', 'M3 12h4l3 8 4-16 3 8h4'] : null,
         $super ? ['/admin/commande#ventes', 'Ventes', 'Argent encaissé, formules, moyens de paiement', 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6'] : null,

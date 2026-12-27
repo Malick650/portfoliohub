@@ -150,7 +150,7 @@ class SupportController extends Controller
         try {
             $emails = DB::table('users as u')->join('admin_permissions as ap', 'ap.admin_id', '=', 'u.id')->where('ap.permission', 'support')->pluck('u.email')->all();
             if (! $emails) {
-                $emails = User::where('role', User::ROLE_ADMIN)->whereDoesntHave('permissions')->pluck('email')->all();
+                $emails = User::where('role', User::ROLE_ADMIN)->whereIn('id', \App\Support\Admin\Droits::supers())->pluck('email')->all();
             }
             foreach (array_unique(array_filter($emails)) as $email) {
                 Mail::to($email)->send(new SupportMail('to_admin', 'Support', [['time' => now()->format('d/m/Y à H:i'), 'text' => $message]], url('/admin/support?user_id=' . $user->id), (string) $user->fullname));

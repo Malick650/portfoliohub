@@ -491,7 +491,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <div style="width:64px;height:64px;border-radius:50%;background:#173dff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 30px rgba(23,61,255,.35)">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" width="28" height="28"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
     </div>
-    <div style="font-family:var(--font-display);font-size:1.2rem;color:var(--text);margin-bottom:8px">Connexion requise ✨</div>
+    <div style="font-family:var(--font-display);font-size:1.2rem;color:var(--text);margin-bottom:8px">Connexion requise</div>
     <div style="font-size:.85rem;color:var(--text-3);line-height:1.6;margin-bottom:20px">Pour liker un portfolio et soutenir ses créateurs,<br>créez un compte gratuit ou connectez-vous !</div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <a href="<?= BASE_PATH ?>/register" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 20px;border-radius:50px;background:#173dff;color:#fff;font-weight:600;font-size:.92rem;box-shadow:0 6px 20px rgba(23,61,255,.35);text-decoration:none">
@@ -694,7 +694,7 @@ async function doSearch(query, page) {
 
   } catch (err) {
     if (err.name === 'AbortError') return;
-    searchStatus.innerHTML = '⚠ Erreur lors de la recherche.';
+    searchStatus.innerHTML = 'Erreur lors de la recherche.';
     searchStatus.style.color = '#f87171';
   } finally {
     socialGrid.classList.remove('loading');

@@ -14,8 +14,7 @@ class RecuController extends Controller
         $r = Recu::lire($kind, $id);
         abort_if($r === null, 404);
         if (! in_array((int) $u->id, [$r['user_id'], $r['collab_user_id']], true)) {
-            $perms = (int) $u->role === 0 ? $u->permissions()->pluck('permission') : null;
-            if ($perms === null || ($perms->isNotEmpty() && ! $perms->contains('payment-history'))) {
+            if (! \App\Support\Admin\Droits::peut('payment-history', $u)) {
                 \App\Services\JournalSecurite::noter('recu_interdit', 2, 'reçu d’un autre compte');
                 abort(404);
             }

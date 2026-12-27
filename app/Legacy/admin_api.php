@@ -16,7 +16,7 @@ use App\Services\SiteConfig;
 $pageTitle  = 'API';
 $activePage = 'api';
 require_once app_path('Legacy/admin_layout.php');
-requireAdminPerm('settings');
+requireAdminPerm('api');
 
 /** Comptes qui ont fait des recherches en direct aujourd'hui : lignes du tableau du bas, redessinées en direct. */
 $lignesComptes = static function (): string {

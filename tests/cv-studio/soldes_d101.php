@@ -95,5 +95,5 @@ group('D-101 — Soldes lus directement chez les passerelles', function () {
     }
     $r = file_get_contents(base_path('routes/admin_legacy.php'));
     ok(preg_match_all("#/api/admin/soldes.*can\.admin:retrait.*throttle#", $r) === 2, 'droit « retrait » exigé et demandes limitées');
-    ok(str_contains(file_get_contents(app_path('Legacy/admin_api_admin_soldes_cle.php')), 'permissions()->exists()'), 'clés réservées au super administrateur');
+    ok(str_contains(file_get_contents(app_path('Legacy/admin_api_admin_soldes_cle.php')), 'Droits::estSuper('), 'clés réservées au super administrateur');
 });

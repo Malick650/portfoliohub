@@ -85,12 +85,10 @@ class PushService
         return $code;
     }
 
-    /** Montant et nom réservés aux administrateurs qui ont accès au tableau de bord. */
+    /** Montant et nom réservés aux administrateurs qui ont accès à l'historique des paiements. */
     private static function texteAdmin(User $u): string
     {
-        $droits = DB::table('admin_permissions')->where('admin_id', $u->id)->pluck('permission')->all();
-
-        return (! $droits || in_array('dashboard', $droits, true)) && ($t = PaiementNotifs::dernierAdmin()['texte']) !== ''
+        return \App\Support\Admin\Droits::peut('payment-history', $u) && ($t = PaiementNotifs::dernierAdmin()['texte']) !== ''
             ? $t : 'Vous avez reçu un nouveau paiement.';
     }
 
@@ -107,7 +105,7 @@ class PushService
         if ($u->isAdmin()) {
             return ['ev' => ['support' => (int) DB::table('support_messages')->where('sender', 'user')->max('id'),
                 'paiements' => (int) DB::table('admin_payment_notifications')->max('id')]
-                + (DB::table('admin_permissions')->where('admin_id', $u->id)->exists() ? [] : ['securite' => \App\Services\Commande\Garde::derniere()['id']]), 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
+                + (! \App\Support\Admin\Droits::estSuper($u) ? [] : ['securite' => \App\Services\Commande\Garde::derniere()['id']]), 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
         }
         $e = NotifPrefs::etat($u);
         $p = $e['prefs'];

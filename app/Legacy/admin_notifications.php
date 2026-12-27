@@ -15,7 +15,7 @@ try {
     /* DDL gere par les migrations */
 
     // Marquer toutes les notifications de paiement comme lues lors de la visite
-    $pdo->exec("UPDATE admin_payment_notifications SET is_read=1 WHERE is_read=0");
+    if (adminCan('payment-history')) $pdo->exec("UPDATE admin_payment_notifications SET is_read=1 WHERE is_read=0");
 
     // Paiements réussis récents (toutes tables) - TOUS les paiements, pas seulement les nouveaux
     $allPayments = [];
@@ -62,7 +62,7 @@ try {
 
     // Trier par date DESC
     usort($allPayments, fn($a,$b) => strtotime($b['created_at']) - strtotime($a['created_at']));
-    $payments = array_slice($allPayments, 0, 50);
+    $payments = adminCan('payment-history') ? array_slice($allPayments, 0, 50) : [];   // section non cochée : rien n'est envoyé (D-108)
 
     foreach($payments as &$p) {
         $p['initials'] = mb_strtoupper(mb_substr($p['fullname']??$p['email']??'?',0,1));
@@ -85,14 +85,15 @@ try {
         ORDER BY sm.created_at DESC
         LIMIT 50
     ")->fetchAll(PDO::FETCH_ASSOC);
+    if (! adminCan('support')) $unreadMessages = [];
     foreach($unreadMessages as &$m) {
-        // Message sans texte = pièce(s) jointe(s) seule(s) : l'aperçu affiche « 📎 nom du fichier » au lieu d'une ligne vide.
+        // Message sans texte = pièce(s) jointe(s) seule(s) : l'aperçu affiche « Fichier : nom » au lieu d'une ligne vide.
         if (trim((string) ($m['message'] ?? '')) === '') {
             try {
                 $qAtt = $pdo->prepare("SELECT attachments FROM support_messages WHERE id=?");
                 $qAtt->execute([$m['id']]);
-                $m['message'] = \App\Support\Chat\SupportAttachments::preview('', $qAtt->fetchColumn() ?: null) ?: '📎 Fichier';
-            } catch (Exception $eAtt) { $m['message'] = '📎 Fichier'; }
+                $m['message'] = \App\Support\Chat\SupportAttachments::preview('', $qAtt->fetchColumn() ?: null) ?: 'Fichier joint';
+            } catch (Exception $eAtt) { $m['message'] = 'Fichier joint'; }
         }
         $m['initials'] = mb_strtoupper(mb_substr($m['fullname']??$m['email']??'?',0,1));
         $diff = time() - strtotime($m['created_at']);
@@ -170,12 +171,12 @@ try {
 <div class="content">
 
     <div class="api-tabs">
-        <button type="button" class="api-tab active" onclick="switchTab('payments', this)">Paiements</button>
-        <button type="button" class="api-tab" onclick="switchTab('support', this)">Support sans réponse</button>
+        <?php $nP = adminCan('payment-history'); if ($nP): ?><button type="button" class="api-tab active" onclick="switchTab('payments', this)">Paiements</button><?php endif; ?>
+        <?php if (adminCan('support')): ?><button type="button" class="api-tab<?= $nP ? '' : ' active' ?>" onclick="switchTab('support', this)">Support sans réponse</button><?php endif; ?>
     </div>
 
     <!-- Payments panel -->
-    <div class="tab-panel active" id="tab-payments">
+    <div class="tab-panel<?= $nP ? ' active' : '' ?>" id="tab-payments">
         <div class="notif-section">
             <div class="ns-header">
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" width="18" height="18"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -203,7 +204,7 @@ try {
     </div>
 
     <!-- Support panel -->
-    <div class="tab-panel" id="tab-support">
+    <div class="tab-panel<?= ! $nP && adminCan('support') ? ' active' : '' ?>" id="tab-support">
         <div class="notif-section">
             <div class="ns-header">
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" width="18" height="18"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
@@ -214,7 +215,7 @@ try {
             <?php if(empty($unreadMessages)): ?>
                 <div class="empty-notif">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="margin-bottom:10px;opacity:.3"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-                    <div>Aucun message en attente 🎉</div>
+                    <div>Aucun message en attente</div>
                 </div>
             <?php else: ?>
                 <?php foreach($unreadMessages as $msg): ?>

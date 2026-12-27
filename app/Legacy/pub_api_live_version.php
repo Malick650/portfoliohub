@@ -17,7 +17,7 @@ ph_header('Content-Type: application/json; charset=utf-8');
 ph_header('Cache-Control: no-store');
 
 $uid = (int)($_SESSION['user_id'] ?? 0);
-$isAdm = $uid > 0 && function_exists('isAdmin') && isAdmin();
+$isAdm = $uid > 0 && \App\Support\Admin\Droits::peut('portfolios');
 session_write_close();
 
 $k    = (string)($_GET['k'] ?? '');

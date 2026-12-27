@@ -188,7 +188,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100v
 </div>
 
 <div class="preview-notice" style="margin-top:70px">
-  <p>⚠️ Le fichier template <strong><?= htmlspecialchars($tpl['file_path'] ?: '—') ?></strong> est introuvable sur le serveur.<br>
+  <p>Le fichier template <strong><?= htmlspecialchars($tpl['file_path'] ?: '—') ?></strong> est introuvable sur le serveur.<br>
   Aperçu générique affiché avec des données fictives.</p>
 </div>
 

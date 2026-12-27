@@ -40,7 +40,7 @@ group('Sécurité — comptes, administration, réseau (D-067, 26/12/2026)', fun
     ok(str_contains($lire('app/Legacy/admin_api_admin_users_get.php'), "'password', 'remember_token', 'reset_token'"), 'fiche utilisateur : aucune empreinte ni code renvoyé');
     $s = $lire('app/Legacy/admin_settings.php');
     ok(! str_contains($s, 'encryptSecret(') && ! str_contains($s, 'decryptSecret('), 'administrateurs : plus aucun mot de passe relisible');
-    ok(substr_count($s, 'Cochez au moins un droit') === 2, 'administrateurs : « aucun droit » ne peut plus donner tous les droits');
+    ok(str_contains($s, 'Cochez au moins une section') && substr_count($s, 'Droits::enregistrer(') === 2, 'administrateurs : création et modification passent par Droits::enregistrer (D-108)');
     foreach (glob(app_path('Legacy/admin_api_*.php')) as $f) {
         if (str_contains((string) file_get_contents($f), "catch(Exception \$e) { \$GLOBALS['adminHasAllPerms'] = true")) {
             ok(false, basename($f) . ' : une erreur donne tous les droits');
@@ -159,4 +159,79 @@ group('Sécurité — administration : fichiers créés, numéros et prix (D-067
         ok($code('/api/admin/essai', $d) === 200, 'administration, accepté : ' . json_encode($d));
     }
     ok($code('/api/utilisateur/essai', ['id' => ['x']]) === 422 && $code('/api/utilisateur/essai', ['template_id' => 'mack']) === 200, 'utilisateur : jamais de liste à la place d\'un numéro');
+});
+
+group('Paramètres : un seul onglet envoyé à la fois (D-107)', function () {
+    $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Legacy/admin_settings.php');
+    foreach (['general', 'identite', 'services', 'admins', 'password', 'securite'] as $o) {
+        ok(preg_match('/id="tab-' . $o . '"><\?php [^\n]*if \(\$onglet === \'' . $o . '\'\)/', $s) === 1, "onglet $o : contenu envoyé seulement quand il est ouvert");
+    }
+    ok(str_contains($s, "phLiveSwap(['.content']") && str_contains($s, "in_array(\$_GET['onglet'] ?? '', \$onglets, true)"), 'ouverture sans rechargement, onglets limités aux droits de la personne');
+});
+
+group('Droits des administrateurs impossibles à contourner (D-108)', function () {
+    $racine = dirname(__DIR__, 2);
+    // 1. Aucune trace de l'ancienne règle « aucune ligne = tous les droits »
+    $restes = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($racine . '/app', FilesystemIterator::SKIP_DOTS)) as $f) {
+        $t = $f->getExtension() === 'php' && $f->getFilename() !== 'Droits.php' ? (string) file_get_contents($f->getPathname()) : '';
+        if (preg_match('/adminHasAllPerms\'\] = (?:empty\(|true)|adminHasAllPerms\'\] \?\? true|->permissions\(\)|NOT IN \(\s*SELECT DISTINCT admin_id/', $t)) {
+            $restes[] = $f->getFilename();
+        }
+    }
+    ok($restes === [], 'ancienne règle absente partout : ' . implode(', ', $restes));
+    // 2. Chaque adresse de l'administration demande une section connue
+    $routes = (string) file_get_contents($racine . '/routes/admin_legacy.php');
+    preg_match_all('/^\s*Route::(?!redirect).*$/m', $routes, $l);
+    $sans = array_filter($l[0], fn ($x) => str_contains($x, "'/") && ! str_contains($x, 'can.admin:'));
+    preg_match_all("/can\.admin:([a-z-]+)/", $routes, $m);
+    ok($sans === [] && array_diff($m[1], array_keys(App\Support\Admin\Droits::SECTIONS)) === [], 'toutes les adresses exigent une section de la liste');
+    // 3. Vraie base : le contrôle lui-même
+    $avant = config('database.default');
+    config(['database.connections.droits' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'database.default' => 'droits']);
+    App\Support\Admin\Droits::oublier();
+    try {
+        Illuminate\Support\Facades\Schema::create('users', function ($t) { $t->increments('id'); $t->string('email')->nullable(); $t->integer('role'); });
+        Illuminate\Support\Facades\Schema::create('admin_permissions', function ($t) { $t->integer('admin_id'); $t->string('permission'); });
+        foreach ([1 => 0, 2 => 0, 3 => 1] as $id => $role) Illuminate\Support\Facades\DB::table('users')->insert(['id' => $id, 'email' => "u$id@essai.test", 'role' => $role]);
+        Illuminate\Support\Facades\DB::table('admin_permissions')->insert(['admin_id' => 2, 'permission' => 'support']);
+        $mig = require $racine . '/database/migrations/2026_12_28_000002_super_administrateurs.php';
+        $mig->up();
+        $u = fn ($id) => App\Models\User::find($id);
+        $D = App\Support\Admin\Droits::class;
+        ok($D::supers() === [1] && $D::estSuper($u(1)) && ! $D::estSuper($u(2)) && ! $D::estSuper($u(3)), 'mise à jour : seuls les administrateurs sans restriction deviennent super administrateurs');
+        ok($D::peut('support', $u(2)) && ! $D::peut('users', $u(2)) && ! $D::peut('support', $u(3)), 'une section cochée s’ouvre, les autres non, un utilisateur jamais');
+        Illuminate\Support\Facades\DB::table('admin_permissions')->where('admin_id', 2)->delete();
+        $mig->up();
+        ok(! $D::estSuper($u(2)) && $D::de($u(2)) === [] && $D::accueil($u(2)) === null, 'droits effacés, mise à jour rejouée : aucun accès, jamais tous les droits');
+        $D::enregistrer(2, array_merge(array_keys($D::SECTIONS), ['super_admin', 'invente', ['x']]));
+        ok(! $D::estSuper($u(2)) && count($D::de($u(2))) === count($D::SECTIONS) && Illuminate\Support\Facades\DB::table('admin_permissions')->count() === count($D::SECTIONS), 'tout coché ne fait pas un super administrateur ; un nom inventé est ignoré');
+        $D::enregistrer(2, ['settings']);
+        $essai = function (string $section, string $url) use ($u) {
+            $q = Illuminate\Http\Request::create($url); $q->setUserResolver(fn () => $u(2));
+            try {
+                return (new App\Http\Middleware\EnsureAdminPermission)->handle($q, fn () => response('ouvert'), $section);
+            } catch (Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                return response('', $e->getStatusCode());
+            }
+        };
+        ok($essai('retrait', '/admin/retrait')->getStatusCode() === 403 && $essai('settings', '/admin/settings')->getContent() === 'ouvert', 'adresse tapée à la main : refusée');
+        ok(str_ends_with((string) $essai('dashboard', '/admin/dashboard')->headers->get('Location'), '/admin/settings'), 'après la connexion : première page autorisée, pas une erreur');
+    } finally {
+        config(['database.default' => $avant]);
+        App\Support\Admin\Droits::oublier();
+    }
+});
+
+group('Ni emoji ni sticker dans l’interface (D-109)', function () {
+    $racine = dirname(__DIR__, 2); $trouves = [];
+    foreach (['app/Legacy', 'app/Support/Chat', 'app/Support/Legacy', 'resources/views'] as $d) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$racine/$d", FilesystemIterator::SKIP_DOTS)) as $f) {
+            // La messagerie garde le choix d'emojis de la personne qui écrit
+            if (in_array($f->getFilename(), ['admin_support.php', 'support.php'], true)) continue;
+            if (preg_match('/[\x{1F000}-\x{1FAFF}\x{26A0}\x{2705}\x{274C}\x{2728}\x{26D4}\x{2753}\x{23F3}]/u', (string) file_get_contents($f->getPathname()))) $trouves[] = $f->getFilename();
+        }
+    }
+    ok($trouves === [], 'aucun emoji : ' . implode(', ', $trouves));
+    ok(str_contains(ico('lieu'), '<svg') && str_contains(ico('inconnue'), '<svg'), 'icônes au trait');
 });

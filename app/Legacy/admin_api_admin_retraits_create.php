@@ -20,7 +20,7 @@ call_user_func(function() {
             $ps = $pdo_->prepare("SELECT permission FROM admin_permissions WHERE admin_id=?");
             $ps->execute([(int)$_SESSION['user_id']]);
             $rows = $ps->fetchAll(PDO::FETCH_COLUMN);
-            $GLOBALS['adminHasAllPerms'] = empty($rows);
+            $GLOBALS['adminHasAllPerms'] = \App\Support\Admin\Droits::estSuper();
             $GLOBALS['adminPermissions'] = $rows;
             $GLOBALS['adminPermissionsLoaded'] = true;
         } catch(Exception $e) { $GLOBALS['adminHasAllPerms'] = false; }

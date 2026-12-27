@@ -588,7 +588,7 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
       <!-- Champs avancés cachés (slug, fichier, description, image) — jamais affichés dans le formulaire -->
       <div id="cv-extra-fields" style="display:none;flex-direction:column;gap:14px">
         <div class="mfg"><label class="mfl">Slug</label><input type="text" class="form-control" id="cv-mslug-vis" placeholder="cv-moderne"><div class="mfhint">Minuscules et tirets</div></div>
-        <div class="mfg"><label class="mfl">Fichier (file_path)</label><input type="text" class="form-control" id="cv-mfp-vis" placeholder="pages/utilisateur/cvtemplates/cvmoderne.php"><div class="mfhint" style="color:#f59e0b;margin-top:4px">⚠ Dossier correct : <strong>cvtemplates/</strong> (ex: cvmoderne.php, cvclassique.php) — PAS <strong>templates/</strong></div></div>
+        <div class="mfg"><label class="mfl">Fichier (file_path)</label><input type="text" class="form-control" id="cv-mfp-vis" placeholder="pages/utilisateur/cvtemplates/cvmoderne.php"><div class="mfhint" style="color:#f59e0b;margin-top:4px">Dossier correct : <strong>cvtemplates/</strong> (ex: cvmoderne.php, cvclassique.php) — PAS <strong>templates/</strong></div></div>
         <div class="mfg"><label class="mfl">Description</label><textarea class="form-control" id="cv-mdesc" rows="2" placeholder="Design épuré..."></textarea></div>
         <div class="mfg"><label class="mfl">Image de prévisualisation (URL)</label><input type="text" class="form-control" id="cv-mpi" placeholder="https://..."></div>
       </div>

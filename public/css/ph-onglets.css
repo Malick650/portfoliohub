@@ -12,3 +12,6 @@ html body .settings-tabs>button>span{display:inline!important}
 /* Onglets et barre du haut : fond plein quand ils restent fixes, rien ne transparaît au défilement. */
 html body .main .content>:is(.tabs,.tabs-bar,.df-tabs){background:var(--bg)!important;box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)}
 html body .main>.topbar,html body .topbar{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Onglets fixes sous la barre du haut, sur toutes les pages de l'administration (D-108). */
+html body .main .content>:is(.settings-tabs,.api-tabs,.notif-tabs,.tabs,.tabs-bar,.tabs-wrap,.df-tabs,.cc-nav){position:sticky!important;top:var(--topbar-h,68px)!important;z-index:90!important;background:var(--bg)!important;box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)}
+@media(max-width:700px){html body .main .content form .btn-save,html body .main .content form .btn-secondary[type=submit]{width:100%!important;justify-content:center;min-height:46px}html body .main .content :is(.form-actions,.perm-actions){display:block}}

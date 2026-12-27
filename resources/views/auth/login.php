@@ -452,7 +452,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <!-- FORM HEADER -->
             <div class="form-header">
                 <p class="form-eyebrow">Connexion</p>
-                <h1 class="form-title">Bon retour<br>parmi nous <em>✦</em></h1>
+                <h1 class="form-title">Bon retour<br>parmi nous</h1>
                 <p class="form-sub">
                     Pas encore de compte ?
                     <a href="<?= BASE_PATH ?>/register">Créer un compte gratuit</a>

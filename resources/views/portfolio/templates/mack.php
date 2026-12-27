@@ -1624,9 +1624,9 @@ async function mkSendMessage(slug) {
     alertEl.scrollIntoView({behavior:'smooth',block:'nearest'});
   };
 
-  if(!nom)     return showAlert('⚠️ Veuillez saisir votre nom complet.', false);
-  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('⚠️ Veuillez saisir un email valide.', false);
-  if(!message) return showAlert('⚠️ Veuillez écrire un message.', false);
+  if(!nom)     return showAlert('Veuillez saisir votre nom complet.', false);
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('Veuillez saisir un email valide.', false);
+  if(!message) return showAlert('Veuillez écrire un message.', false);
 
   btn.disabled = true;
   btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:white;fill:none;animation:spin .8s linear infinite"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Envoi en cours…';
@@ -1643,10 +1643,10 @@ async function mkSendMessage(slug) {
       showAlert('Message envoyé avec succès. Je vous répondrai très vite.', true);
       ['mkNom','mkEmail','mkTel','mkMessage'].forEach(id => {const el=document.getElementById(id);if(el)el.value='';});
     } else {
-      showAlert('❌ ' + (json.message || "Erreur lors de l'envoi. Réessayez."), false);
+      showAlert('' + (json.message || "Erreur lors de l'envoi. Réessayez."), false);
     }
   } catch(err) {
-    showAlert('❌ Connexion impossible. Vérifiez votre réseau.', false);
+    showAlert('Connexion impossible. Vérifiez votre réseau.', false);
   }
 
   btn.disabled = false;

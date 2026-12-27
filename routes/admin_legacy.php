@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::redirect('/admin/cv-templates', '/admin/templates?tab=cv');
     Route::match(['GET'], '/admin/dashboard', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_dashboard')->name('admin.dashboard')->middleware('can.admin:dashboard');
-    Route::match(['GET', 'POST'], '/admin/commande', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_commande')->middleware(['can.admin:dashboard', 'throttle:60,1']);
+    Route::match(['GET', 'POST'], '/admin/commande', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_commande')->middleware(['can.admin:commande', 'throttle:60,1']);
     Route::match(['GET'], '/admin/users', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_users_index')->middleware('can.admin:users');
     Route::match(['POST'], '/api/admin/users/toggle-block', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_users_toggle_block')->middleware('can.admin:users');
     Route::match(['GET'], '/api/admin/users/{id}', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_users_get')->where('id', '[0-9]+')->middleware('can.admin:users');
@@ -62,8 +62,8 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     // AJOUT MANUEL (hors table générée) : pièces jointes de la conversation Support — voir App\Support\Chat\SupportAttachments.
     Route::get('/admin/support/fichier/{id}/{index}', [\App\Http\Controllers\Admin\SupportFileController::class, 'show'])->where(['id' => '[0-9]+', 'index' => '[0-9]+'])->middleware('can.admin:support')->name('admin.support.file');
     Route::match(['GET'], '/api/admin/support/messages', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_support_messages')->middleware('can.admin:support')->withoutMiddleware('throttle:api')->middleware('throttle:direct');
-    // Page « API » : clés OpenRouter, SerpApi, état des clés de paiement (super-admin)
-    Route::match(['GET', 'POST'], '/admin/api', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_api')->middleware(['can.admin:settings', 'throttle:30,1']);
+    // Page « API » : clés OpenRouter, SerpApi, état des clés de paiement (droit « API »)
+    Route::match(['GET', 'POST'], '/admin/api', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_api')->middleware(['can.admin:api', 'throttle:30,1']);
     Route::match(['GET'], '/admin/settings', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_settings')->middleware('can.admin:settings');
     Route::match(['POST'], '/admin/settings', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_settings')->middleware('can.admin:settings');
     Route::match(['GET'], '/admin/diffusion', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_diffusion')->middleware('can.admin:diffusion');

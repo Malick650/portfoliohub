@@ -1400,43 +1400,43 @@ img{max-width:100%;display:block}
 <!-- ══════════ LANGUES — Défilement automatique ══════════ -->
 <?php if (!empty($portfolio['langues'])): ?>
 <?php
-/* Prépare les drapeaux selon le nom de la langue */
+/* Prépare le code selon le nom de la langue */
 $_langFlags = [
-  'français'   => '🇫🇷', 'french'   => '🇫🇷', 'france'    => '🇫🇷',
-  'anglais'    => '🇬🇧', 'english'  => '🇬🇧', 'britain'   => '🇬🇧',
-  'espagnol'   => '🇪🇸', 'spanish'  => '🇪🇸', 'español'   => '🇪🇸',
-  'allemand'   => '🇩🇪', 'german'   => '🇩🇪', 'deutsch'   => '🇩🇪',
-  'arabe'      => '🇸🇦', 'arabic'   => '🇸🇦', 'عربي'      => '🇸🇦',
-  'portugais'  => '🇵🇹', 'portuguese'=> '🇵🇹',
-  'italien'    => '🇮🇹', 'italian'  => '🇮🇹',
-  'chinois'    => '🇨🇳', 'chinese'  => '🇨🇳', 'mandarin'  => '🇨🇳',
-  'japonais'   => '🇯🇵', 'japanese' => '🇯🇵',
-  'russe'      => '🇷🇺', 'russian'  => '🇷🇺',
-  'coréen'     => '🇰🇷', 'korean'   => '🇰🇷',
-  'turc'       => '🇹🇷', 'turkish'  => '🇹🇷',
-  'néerlandais'=> '🇳🇱', 'dutch'    => '🇳🇱',
-  'polonais'   => '🇵🇱', 'polish'   => '🇵🇱',
-  'suédois'    => '🇸🇪', 'swedish'  => '🇸🇪',
-  'danois'     => '🇩🇰', 'danish'   => '🇩🇰',
-  'norvégien'  => '🇳🇴', 'norwegian'=> '🇳🇴',
-  'finnois'    => '🇫🇮', 'finnish'  => '🇫🇮',
-  'grec'       => '🇬🇷', 'greek'    => '🇬🇷',
-  'hébreu'     => '🇮🇱', 'hebrew'   => '🇮🇱',
-  'persan'     => '🇮🇷', 'persian'  => '🇮🇷',
-  'hindi'      => '🇮🇳', 'indien'   => '🇮🇳',
-  'bengali'    => '🇧🇩',
-  'wolof'      => '🇸🇳', 'dioula'   => '🇨🇮',
-  'haoussa'    => '🇳🇬', 'yoruba'   => '🇳🇬', 'igbo' => '🇳🇬',
-  'swahili'    => '🇰🇪',
-  'amharique'  => '🇪🇹',
-  'fon'        => '🇧🇯', 'yorouba'  => '🇧🇯', 'goun' => '🇧🇯',
+  'français'   => 'FR', 'french'   => 'FR', 'france'    => 'FR',
+  'anglais'    => 'EN', 'english'  => 'EN', 'britain'   => 'EN',
+  'espagnol'   => 'ES', 'spanish'  => 'ES', 'español'   => 'ES',
+  'allemand'   => 'DE', 'german'   => 'DE', 'deutsch'   => 'DE',
+  'arabe'      => 'AR', 'arabic'   => 'AR', 'عربي'      => 'AR',
+  'portugais'  => 'PT', 'portuguese'=> 'PT',
+  'italien'    => 'IT', 'italian'  => 'IT',
+  'chinois'    => 'ZH', 'chinese'  => 'ZH', 'mandarin'  => 'ZH',
+  'japonais'   => 'JA', 'japanese' => 'JA',
+  'russe'      => 'RU', 'russian'  => 'RU',
+  'coréen'     => 'KO', 'korean'   => 'KO',
+  'turc'       => 'TR', 'turkish'  => 'TR',
+  'néerlandais'=> 'NL', 'dutch'    => 'NL',
+  'polonais'   => 'PL', 'polish'   => 'PL',
+  'suédois'    => 'SV', 'swedish'  => 'SV',
+  'danois'     => 'DA', 'danish'   => 'DA',
+  'norvégien'  => 'NO', 'norwegian'=> 'NO',
+  'finnois'    => 'FI', 'finnish'  => 'FI',
+  'grec'       => 'EL', 'greek'    => 'EL',
+  'hébreu'     => 'HE', 'hebrew'   => 'HE',
+  'persan'     => 'FA', 'persian'  => 'FA',
+  'hindi'      => 'HI', 'indien'   => 'HI',
+  'bengali'    => 'BN',
+  'wolof'      => 'WO', 'dioula'   => 'DI',
+  'haoussa'    => 'HA', 'yoruba'   => 'YO', 'igbo' => 'IG',
+  'swahili'    => 'SW',
+  'amharique'  => 'AM',
+  'fon'        => 'FON', 'yorouba'  => 'YO', 'goun' => 'GO',
 ];
 function _nv_flag($langName, $flagMap) {
   $k = mb_strtolower(trim($langName));
   foreach ($flagMap as $kw => $flag) {
     if (str_contains($k, $kw)) return $flag;
   }
-  return '🌐';
+  return mb_strtoupper(mb_substr($k, 0, 2));
 }
 function _nv_lvl_dots($niveau) {
   $lvl = mb_strtolower(trim($niveau));
@@ -1681,7 +1681,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
       </div>
       <div class="proj-hero-overlay">
         <div class="proj-hero-body">
-          <div class="proj-hero-tag">✦ Réalisation phare</div>
+          <div class="proj-hero-tag">Réalisation phare</div>
           <?php if(!empty($heroProj['titre'])): ?><div class="proj-hero-title"><?= htmlspecialchars($heroProj['titre']) ?></div><?php endif; ?>
           <?php if(!empty($heroProj['description'])): ?><div class="proj-hero-desc"><?= htmlspecialchars($heroProj['description']) ?></div><?php endif; ?>
           <div class="proj-hero-links">
@@ -1971,7 +1971,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
         <div class="sec-badge" style="justify-content:center"><span class="sec-badge-dot"></span>Contact</div>
         <h2 class="contact-title">Travaillons <em>ensemble</em></h2>
         <p class="contact-sub">Une question, une commande, une demande de rendez-vous ? Contactez-moi directement, je réponds rapidement.</p>
-        <?php if($loc): ?><div style="font-size:.84rem;color:rgba(255,255,255,.4);margin-bottom:20px">📍 <?= $loc ?></div><?php endif; ?>
+        <?php if($loc): ?><div style="font-size:.84rem;color:rgba(255,255,255,.4);margin-bottom:20px"><?= ico('lieu') ?> <?= $loc ?></div><?php endif; ?>
 
         <!-- Méthodes de contact horizontales avec illustrations -->
         <div class="contact-methods-h">
@@ -2222,9 +2222,9 @@ async function sendContactMessage(slug) {
     alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
-  if (!nom) return showAlert('⚠️ Veuillez saisir votre nom complet.', false);
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('⚠️ Veuillez saisir un email valide.', false);
-  if (!message) return showAlert('⚠️ Veuillez écrire un message.', false);
+  if (!nom) return showAlert('Veuillez saisir votre nom complet.', false);
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('Veuillez saisir un email valide.', false);
+  if (!message) return showAlert('Veuillez écrire un message.', false);
 
   if (btn) { btn.disabled = true; btn.innerHTML = 'Envoi en cours…'; }
 
@@ -2237,13 +2237,13 @@ async function sendContactMessage(slug) {
     });
     const json = await res.json();
     if (json.success) {
-      showAlert('✅ Message envoyé avec succès ! Vous recevrez une réponse bientôt.', true);
+      showAlert('Message envoyé avec succès ! Vous recevrez une réponse bientôt.', true);
       ['cfNom', 'cfEmail', 'cfTel', 'cfMessage'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     } else {
-      showAlert('❌ ' + (json.message || "Erreur lors de l'envoi. Réessayez."), false);
+      showAlert('' + (json.message || "Erreur lors de l'envoi. Réessayez."), false);
     }
   } catch (err) {
-    showAlert('❌ Connexion impossible. Vérifiez votre réseau et réessayez.', false);
+    showAlert('Connexion impossible. Vérifiez votre réseau et réessayez.', false);
   }
 
   if (btn) { btn.disabled = false; btn.innerHTML = 'Envoyer le message <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'; }

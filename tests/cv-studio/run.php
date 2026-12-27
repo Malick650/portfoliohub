@@ -904,8 +904,8 @@ group('Support — pièces jointes (sécurité et format)', function () use ($ro
     $client = $A::forClient($json, fn (int $i) => "/f/7/$i");
     eq(array_keys($client[0]), ['name', 'size', 'mime', 'image', 'url'], 'vue navigateur : aucun chemin disque ni nom stocké');
     eq($client[1]['url'], '/f/7/1', 'adresse authentifiée par pièce jointe');
-    eq($A::preview('', $json), '📎 2 fichiers', 'aperçu de liste : plusieurs fichiers');
-    eq($A::preview('', json_encode([$stored[1]])), '📎 facture.pdf', 'aperçu de liste : un fichier');
+    eq($A::preview('', $json), '2 fichiers joints', 'aperçu de liste : plusieurs fichiers');
+    eq($A::preview('', json_encode([$stored[1]])), 'Fichier : facture.pdf', 'aperçu de liste : un fichier');
     eq($A::preview('Bonjour', $json), 'Bonjour', 'aperçu de liste : le texte prime');
     ok(str_contains($A::emailText('', $json), 'capture finale.png'), 'courriel : noms des fichiers joints');
     eq($A::decode('pas du json'), [], 'JSON invalide : liste vide');
@@ -2150,7 +2150,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $admin = (string) file_get_contents($root . '/app/Legacy/admin_api.php');
     ok(str_contains($admin, 'ApiKeyStore::importEnv()') && str_contains($admin, 'payment-methods?embed=1'), 'page API : import du .env ; onglet paiement = formulaire complet de la page Moyens de paiement');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_payment_methods.php'), '$phEmbed'), 'page Moyens de paiement affichable sans menu (onglet de la page API)');
-    ok(str_contains($admin, "requireAdminPerm('settings')") && str_contains($admin, 'data-tab="serpapi"'), 'administration : page API réservée au super-admin, onglet SerpApi');
+    ok(str_contains($admin, "requireAdminPerm('api')") && str_contains($admin, 'data-tab="serpapi"'), 'administration : page API ouverte avec le droit « API » seulement, onglet SerpApi');
 
     // Détail d'une offre : l'extrait de Google est remplacé par la description complète de la page d'origine (une seule lecture)
     $ld = '<html><head><script type="application/ld+json">{"@graph":[{"@type":"WebPage"},{"@type":"JobPosting","description":"&lt;p&gt;Missions : tenue de la comptabilité générale et analytique d\'une PME de Cotonou, déclarations fiscales et sociales.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Licence en comptabilité&lt;/li&gt;&lt;li&gt;2 ans d\'expérience&lt;/li&gt;&lt;/ul&gt;"}]}</script></head><body>menu</body></html>';

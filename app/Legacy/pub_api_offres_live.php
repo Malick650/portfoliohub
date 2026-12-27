@@ -14,7 +14,7 @@ ph_header('Cache-Control: no-store');
 
 $uid = (int)($_SESSION['user_id'] ?? 0);
 if (!$uid) { ph_status(401); echo json_encode(['success' => false]); ph_exit(); }
-$wantAdmin = !empty($_GET['admin']) && function_exists('isAdmin') && isAdmin();
+$wantAdmin = !empty($_GET['admin']) && \App\Support\Admin\Droits::peut('offres-emploi');
 // Libère le verrou de session : l'import peut durer plusieurs secondes et ne doit pas bloquer les autres pages de l'utilisateur
 session_write_close();
 
