@@ -168,7 +168,7 @@
     var bulle = document.querySelector('[role=region][aria-label=Notifications]'); if (bulle) bulle.remove();
     var f = document.createElement('dialog');
     f.setAttribute('aria-labelledby', 'phVeilleT');
-    f.style.cssText = 'margin:auto;border:0;border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:var(--surface,#fff);color:var(--text,#1f2430);font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    f.style.cssText = 'margin:auto;border:1px solid var(--border,transparent);border-radius:16px;padding:22px;max-width:380px;width:calc(100% - 32px);background:var(--surface,#fff);color:var(--text,#1f2430);font:400 15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)';
     f.innerHTML = '<h2 id="phVeilleT" style="margin:0 0 8px;font-size:18px;font-weight:600;color:inherit!important">On cherche pour vous, même la nuit</h2>' +
       '<p style="margin:0 0 16px">Votre abonnement utilise vos CV et vos recherches pour trouver de nouvelles offres. Activez les notifications pour être prévenu dès qu’une offre vous correspond.</p>' +
       '<button type="button" data-oui style="width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Activer les notifications</button>' +

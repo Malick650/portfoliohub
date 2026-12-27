@@ -27,3 +27,8 @@ group('Première ouverture d\'un site déposé — jamais d\'erreur (D-096)', fu
     ok(str_contains($i, 'is_writable') && str_contains($i, 'ignore_user_abort'), 'jamais de boucle si le dossier est fermé en écriture, et la préparation va au bout');
     ok(str_contains($h, 'essais >= 25') && str_contains($h, '<noscript>') && ! str_contains($h, '//cdn'), 'essais limités, fonctionne aussi sans JavaScript');
 });
+
+group('Menu — un abonné Premium n\'est jamais invité à passer Premium (D-096)', function () {
+    $c = fn (array $v) => \App\Support\Ui\UserNav::context($v, '/utilisateur/stats')['plan']['canUpgrade'];
+    eq([$c(['user_plan_name' => 'PREMIUM']), $c(['user_plan_name' => 'Basic']), $c(['user_plan_name' => 'X', 'user_plan_id' => 3, 'premium_plan_id' => 3]), $c(['user_plan_name' => 'X', 'user_plan_id' => 1, 'premium_plan_id' => 3])], [false, true, false, true], 'plan reconnu par son numéro, sinon par son nom');
+});

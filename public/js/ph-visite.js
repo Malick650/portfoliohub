@@ -227,7 +227,7 @@
   function retenir(etat) { try { var m = lire(); m[page.nom] = etat; localStorage.setItem('ph_visites', JSON.stringify(m)); } catch (e) { /* mémoire refusée */ } }
   function retirerProposition() { var p = $('.phv-p'); if (p) { p.remove(); } }
   function occupe() {
-    return [].some.call(document.querySelectorAll('[role="dialog"],[role="alertdialog"],[aria-modal="true"],#oja'), function (e) {
+    return [].some.call(document.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"],#oja'), function (e) {
       return visible(e) && !(e.classList.contains('cv-preview-panel') && !telephone());   // l'aperçu du CV est toujours là sur ordinateur
     });
   }

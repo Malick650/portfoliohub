@@ -52,7 +52,8 @@ final class UserNav
         $premiumName = self::firstString($vars, ['premium_plan_nom']) ?: 'Premium';
         // « Peut encore passer à l'offre supérieure » : même règle que l'ancienne boîte « Passer au Premium »
         // (aucune offre premium connue => on propose quand même ; sinon seulement si l'abonnement actuel n'est pas le premium).
-        $canUpgrade = $premiumId === null || $planId != $premiumId;
+        // Page qui ne donne pas ces numéros : le nom suffit, un abonné Premium ne doit jamais lire « Passer au Premium » (D-096).
+        $canUpgrade = ($premiumId === null || $planId === null) ? mb_strtolower($planName) !== mb_strtolower($premiumName) : $planId != $premiumId;
 
         $unread = min(1, max(0, (int) ($vars['nb_support_unread'] ?? 0))); // une seule discussion côté utilisateur
 
