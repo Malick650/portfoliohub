@@ -8,6 +8,7 @@ use App\Models\Cv;
 use App\Models\MoyenPaiement;
 use App\Models\Portfolio;
 use App\Models\Setting;
+use App\Services\Billing\ConseilAbonnement;
 use App\Services\Billing\PlanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -149,7 +150,9 @@ class PaymentPagesController extends Controller
         $limit = $plan->modificationLimit;
         if ($isOwner) {
             $limitReached = $limit > 0 && (int) $item->nb_modifications >= $limit;
-            $alreadyPaid = (int) $item->est_publie === 1 && ! $limitReached;
+            // D-036 : un modèle changé depuis le paiement se paie à nouveau (même règle que PaymentService::initItem).
+            $modeleNonPaye = $isCv && $item->modele_paye_id !== null && (int) $item->modele_paye_id !== (int) $item->template_id;
+            $alreadyPaid = (int) $item->est_publie === 1 && ! $limitReached && ! $modeleNonPaye;
         } else {
             $alreadyPaid = ! ($limit > 0 && $collabMods >= $limit);
         }
@@ -167,6 +170,9 @@ class PaymentPagesController extends Controller
             'slug' => $slug, 'alreadyPaid' => $alreadyPaid, 'devise' => $devise,
             'currentPlan' => $this->currentPlan($user->id),
             'activeMoyen' => MoyenPaiement::where('active', 1)->first()?->only(['id', 'nom', 'mode']),
+            // D-098 : plan conseillé avant de payer à l'unité. Un souci ici ne doit jamais empêcher de payer.
+            'conseil' => $alreadyPaid ? null : rescue(fn () => ConseilAbonnement::pour($user, $kind, $item, (float) $price, (string) $devise,
+                $isOwner ? (int) $item->nb_modifications : $collabMods), null),
         ];
         if ($isCv) {
             $vars += ['cvId' => $item->id, 'cvNom' => trim($item->prenom . ' ' . $item->nom), 'cvTitre' => $item->titre_poste, 'isOwnerCv' => $isOwner, 'prixCv' => $price];
@@ -175,6 +181,45 @@ class PaymentPagesController extends Controller
         }
 
         return $this->render($request, $isCv ? 'user.payer-cv' : 'user.payer', $vars);
+    }
+
+    /** Réponse à la fenêtre de conseil (D-098) : vue, acceptée, ignorée ou fermée. Seulement pour un document de cette personne. */
+    public function conseil(Request $request)
+    {
+        $d = $request->validate(['type' => 'required|in:cv,portfolio', 'id' => 'required|integer|min:1', 'choix' => 'nullable|string|in:' . implode(',', ConseilAbonnement::CHOIX)]);
+        $user = $request->user();
+        $item = ($d['type'] === 'cv' ? Cv::query() : Portfolio::query())->find((int) $d['id']);
+        if (! $item) {
+            return response()->json(['success' => false], 404);
+        }
+        $mods = (int) $item->nb_modifications;
+        if ((int) $item->user_id !== (int) $user->id) {
+            $collab = DB::table('collaborateurs')->where(['item_type' => $d['type'], 'item_id' => $item->id, 'user_id' => $user->id, 'access_level' => 'edit'])->first();
+            if (! $collab) {
+                return response()->json(['success' => false], 404);
+            }
+            $mods = (int) $collab->nb_modifications;
+        }
+        ConseilAbonnement::noter($user, $d['type'], $item, $d['choix'] ?? null, $mods);
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Retour après l'abonnement pris depuis la fenêtre de conseil (D-098) : le document est publié s'il est compris dans le plan,
+     * puis la personne retrouve son éditeur, où le résultat du paiement s'affiche. Plan non payé : rien n'est publié.
+     */
+    public function apresAbonnement(Request $request, string $type, int $id)
+    {
+        $user = $request->user();
+        $isCv = $type === 'cv';
+        $item = ($isCv ? Cv::query() : Portfolio::query())->find($id);
+        if ($item && (int) $item->user_id === (int) $user->id && $this->navigationIsSafe($request)
+            && app(PlanService::class)->forUser($user)->price > 0 && ! \App\Services\Billing\Brouillons::horsFormule($user, $type, $id)) {
+            $item->forceFill($isCv ? ['est_publie' => 1, 'modele_paye_id' => $item->template_id] : ['est_publie' => 1])->save();
+        }
+
+        return redirect(\App\Support\Paiement\RetourPaiement::parDefaut($type, $item ? $id : null));
     }
 
     // ───────────── Fin du paiement (adresse de retour donnée à Moneroo, D-059) ─────────────

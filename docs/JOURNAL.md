@@ -19,6 +19,29 @@
 ```
 
 ---
+## 27/12/2026 — Fenêtre du plan conseillé : continuer se voit tout de suite sur téléphone
+
+- **Demande** : sur téléphone, la personne qui veut payer le plus petit prix doit voir tout de suite « ignorer et continuer ».
+- **Changements** : fenêtre posée en bas de l'écran sur téléphone, les deux boutons toujours visibles, bouton « Ignorer et continuer à … XOF » bien encadré. Toucher la case de son propre prix lance aussi le paiement à ce prix.
+- **Fichiers** : `public/js/ph-conseil.js`, `public/css/ph-conseil.css`, `app/Services/Billing/ConseilAbonnement.php`, `app/Legacy/admin_subscriptions_index.php`, tests de la fenêtre.
+- **Décisions** : D-098 précisée.
+- **Tests lancés** : `php tests/cv-studio/run.php D-098` : 20 réussis ; `node tools/dev/js-tests.mjs conseil` : 12 réussis. Dix tailles d'écran mesurées sur le site local, de 280 × 653 à 1366 × 650 : les deux boutons visibles sans défiler sur toutes.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **Aussi** : le contrôle « ph-react.js recompilé » échouait parfois sur GitHub (dates de fichiers à une seconde près) ; une minute de tolérance.
+- **Reste à faire / points d'attention** : paiement réel chez Moneroo non essayé.
+
+---
+## 27/12/2026 — Plan conseillé avant de payer à l'unité
+
+- **Demande** : quand une personne sans abonnement veut payer un CV ou un portfolio, lui conseiller un plan avec ses avantages ; elle accepte, ou ignore et continue.
+- **Changements** : fiche D-098. Corrigé en passant (P-37) : un CV dont le modèle avait changé après paiement ne pouvait plus être payé.
+- **Fichiers** : créés : `app/Services/Billing/ConseilAbonnement.php`, `public/js/ph-conseil.js`, `public/css/ph-conseil.css`, `database/migrations/2026_12_28_000001_conseils_abonnement.php`, `tests/cv-studio/conseil_d098.php`, `tests/cv-studio/js/conseil.test.cjs`. Modifiés : `PaymentPagesController.php`, `routes/web.php`, `payer.php`, `payer-cv.php`, `paiement.php`, `admin_subscriptions_index.php`, suppression de compte (utilisateur et administrateur), `tests/cv-studio/run.php`.
+- **Décisions** : D-098.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 3 232 réussis, 0 échec ; `node tools/dev/js-tests.mjs` : 22 fichiers réussis, 0 en échec. Sur le site local : fenêtre mesurée sur neuf tailles, de 280 × 653 à 1920 × 1080, téléphone à l’horizontale et tablette compris, clair et sombre ; croix, ignorer, accepter, publication après un abonnement simulé.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE (§ 13 quinquies), ETAT_ACTUEL (P-37), ce journal.
+- **Reste à faire / points d'attention** : paiement réel chez Moneroo non essayé.
+
+---
 ## 27/12/2026 — Revue complète de nuit
 
 - **Demande** : revoir tout le site (téléphone, statistiques, traductions, référencement, extraction, abonnements, reçus, e-mails, connexion), l'attaquer route par route, corriger les failles trouvées, améliorer les offres, retirer les fichiers inutiles.

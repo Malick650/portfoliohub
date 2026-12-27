@@ -307,6 +307,9 @@ html body .am-actions .action-btn svg{width:15px;height:15px;fill:none;stroke:cu
 .am-non{color:var(--text-3);font-weight:400}
 .am-tabs{display:none;gap:6px;padding:10px;overflow-x:auto;border-bottom:1px solid var(--border-card)}
 .am-tabs button{flex:1 0 auto;padding:9px 14px;border-radius:9px;font-size:.84rem;font-weight:600;color:var(--text-2)}
+.am-conseil{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:0;padding:16px 20px 18px}
+.am-conseil dt{font-size:.82rem;color:var(--text-3)}
+.am-conseil dd{margin:2px 0 0;font-size:1.15rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 .am-tarifs header{padding:18px 20px 14px;border-bottom:1px solid var(--border-card)}
 .am-tarifs h2{font-size:1.05rem;font-weight:600;color:var(--text)}
 .am-tarifs header p,.am-note{font-size:.82rem;color:var(--text-3);margin-top:4px}
@@ -511,6 +514,21 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     $__pg = []; try { foreach (getDB()->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('premier_cv_gratuit','premier_portfolio_gratuit')") as $__r) { $__pg[$__r['setting_key']] = $__r['setting_value']; } } catch (Exception $e) {}
     $__pgOn = fn ($k) => ($__pg[$k] ?? '1') === '1';
 ?>
+<?php $__c = rescue(fn () => \App\Services\Billing\ConseilAbonnement::bilan(30), null, false); if ($__c !== null): ?>
+<section class="am-tarifs" aria-labelledby="amConseil">
+    <header>
+        <h2 id="amConseil">Plan conseillé avant de payer à l’unité</h2>
+        <p>30 derniers jours. La fenêtre s’ouvre quand une personne sans plan payant va payer un CV ou un portfolio.</p>
+    </header>
+    <dl class="am-conseil">
+        <?php foreach (['Fenêtres vues' => $__c['vues'], '« Prendre le plan »' => $__c['acceptes'], '« Ignorer et continuer »' => $__c['ignores'], 'Abonnements payés ensuite' => $__c['payes'],
+            'Montant de ces abonnements' => number_format($__c['montant'], 0, ',', ' ') . ' ' . htmlspecialchars($deviseGlobale)] as $__l => $__v): ?>
+        <div><dt><?= $__l ?></dt><dd><?= $__v ?></dd></div>
+        <?php endforeach; ?>
+    </dl>
+</section>
+<?php endif; ?>
+
 <section class="am-tarifs" aria-labelledby="amTarifs">
     <header>
         <h2 id="amTarifs">Tarifs à l’unité</h2>

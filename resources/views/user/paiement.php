@@ -615,7 +615,7 @@ const PAY = PHPaiement.creer({
     initUrl: '/utilisateur/paiement/init',
     verifyUrl: '/utilisateur/paiement/verify',
     initBody: () => ({ plan_id: PLAN_ID }),
-    resultat: () => ({ titre: 'Paiement confirmé !', texte: 'Votre abonnement ' + <?= json_encode((string) $plan['nom'], JSON_HEX_TAG) ?> + ' est désormais actif. Merci pour votre confiance.' }),
+    resultat: () => ({ titre: 'Paiement confirmé !', texte: 'Votre abonnement ' + <?= json_encode((string) $plan['nom'], JSON_HEX_TAG) ?> + ' est désormais actif. ' + (/^\/utilisateur\/apres-abonnement\//.test(PAY.retour() || '') ? 'Votre document est publié.' : 'Merci pour votre confiance.') }),
     verifyBody: ref => ({ transaction_ref: ref, plan_id: PLAN_ID }),
     boutonPreparation: actif => {
         const b = document.getElementById('btnPay');
