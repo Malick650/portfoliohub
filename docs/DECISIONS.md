@@ -125,6 +125,7 @@
 | D-108 | Droits des administrateurs : super administrateur écrit dans la base, aucune ligne = aucun accès | Sécurité | Active |
 | D-109 | Ni emoji ni sticker dans l'interface : icônes au trait | Interface | Active |
 | D-110 | « Je ne suis pas un robot » : case du site en relève de Cloudflare | Sécurité | Active |
+| D-111 | Cloudflare devant le site (CDN gratuit) | Hébergement | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -853,6 +854,17 @@
 - **La case du site vérifie vraiment** : défi signé et daté par le serveur, calcul fait par le navigateur (environ 8 000 essais), 2 secondes au moins, une seule utilisation, 24 heures au plus. Contrôlée par le serveur, sans service extérieur.
 - **Envoi trop rapide** : le formulaire attend la vérification, puis part tout seul. Double clic : une réponse acceptée reste valable une minute pour la même adresse. Après un refus, la case du site est proposée tout de suite.
 - **Limite connue** : un robot évolué qui exécute le calcul peut passer par la case du site ; les limites d'essais (connexion, 6 inscriptions par heure et par adresse, codes) restent la vraie barrière.
+
+### D-111 — Cloudflare devant le site (CDN gratuit)
+
+- **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire, plan validé. Pas de répartiteur de charge : un seul serveur.
+- **Rôle** : Cloudflare (offre gratuite) garde une copie des images, scripts, styles et polices près des visiteurs. Le domaine reste chez LWS, le site chez alwaysdata.
+- **Jamais copié** : pages, API, paiements, documents privés. Le site envoie `no-store` ou `private` sur ces réponses et Cloudflare suit ces en-têtes.
+- **Photos envoyées** (`/uploads/`) : la même adresse donne une version WebP ou l'original selon le navigateur. Une règle Cloudflare écarte de la copie les demandes sans WebP.
+- **Vraie adresse** (`AdresseCloudflare`, premier traitement de chaque demande) : `CF-Connecting-IP` n'est cru que si la demande arrive d'un serveur de Cloudflare ; sinon il est effacé. Les limites d'essais et les adresses bloquées visent donc toujours la bonne personne. L'essai quotidien de `Relais` (D-096) tient compte de Cloudflare.
+- **D-067 inchangée** : aucun script extérieur ajouté aux pages ; Cloudflare sert les fichiers du site, à la même adresse.
+- **Retour arrière** : remettre chez LWS les serveurs `ns9` à `ns12.lwsdns.com`.
+- **Limite connue** : Cloudflare coupe une demande restée sans réponse environ 100 secondes. Aucune action ne doit dépasser ce temps.
 
 ### D-101 — Vrais soldes lus chez chaque passerelle
 

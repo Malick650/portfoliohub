@@ -15,6 +15,7 @@ function courrielsBase(callable $f): void
     config(['database.connections.d096c' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false], 'database.default' => 'd096c', 'mail.default' => 'array', 'app.url' => 'https://exemple.test']);
     DB::purge('d096c');
     Mail::purge('array');
+    Illuminate\Support\Facades\Cache::forget('ph.settings');   // réglages d'un lancement précédent, gardés 60 s
     try {
         Schema::create('users', function ($t) { $t->id(); $t->string('fullname')->nullable(); $t->string('email')->nullable(); $t->integer('plan')->default(1); $t->boolean('is_active')->default(1); $t->boolean('is_blocked')->default(0); $t->boolean('is_guest')->default(0); });
         Schema::create('settings', function ($t) { $t->string('setting_key')->primary(); $t->text('setting_value')->nullable(); $t->timestamps(); });
@@ -28,6 +29,7 @@ function courrielsBase(callable $f): void
         $f(fn () => Mail::mailer('array')->getSymfonyTransport()->messages());
     } finally {
         Carbon::setTestNow();
+        Illuminate\Support\Facades\Cache::forget('ph.settings');
         config(['database.default' => $avant[0], 'mail.default' => $avant[1], 'app.url' => $avant[2]]);
         DB::purge('d096c');
     }

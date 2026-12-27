@@ -19,6 +19,17 @@
 ```
 
 ---
+## 27/12/2026 — Préparer le site pour Cloudflare (CDN, étape 1 sur 5)
+
+- **Demande** : images et pages plus rapides, architecture CDN sans répartiteur ; plan en 5 étapes validé.
+- **Changements** : derrière Cloudflare, le site retrouve la vraie adresse de chaque visiteur ; les en-têtes Cloudflare inventés sont effacés. Sans effet tant que Cloudflare n'est pas devant le site.
+- **Fichiers** : `app/Http/Middleware/AdresseCloudflare.php` (créé), `app/Services/Commande/Relais.php`, `bootstrap/app.php`, `tests/cv-studio/cloudflare_d111.php` (créé), `tests/cv-studio/run.php`.
+- **Décisions** : D-111 créée.
+- **Tests lancés** : groupe D-111 : 15 réussis ; groupe D-096 : 124 réussis ; suite complète : voir la demande de fusion.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : ajouter le domaine dans Cloudflare, régler, puis changer les serveurs de noms chez LWS (accord redemandé juste avant).
+
+---
 ## 27/12/2026 — « Je ne suis pas un robot » : plus aucun vrai visiteur bloqué
 
 - **Demande** : la case, activée en ligne ce jour, affichait « Échec de la vérification » ; elle doit vérifier vraiment sans bloquer les gens.
@@ -27,7 +38,7 @@
 - **Décisions** : D-110 créée, D-100 complétée.
 - **Tests lancés** : groupe D-110 : 17 réussis ; `robot.test.cjs` : 14 réussis ; suites complètes : voir la demande de fusion. Site local avec les clés d'essai de Cloudflare (échec forcé, réussite forcée) : connexion traitée dans les deux cas, case affichée sur l'inscription et le mot de passe oublié.
 - **Documentation mise à jour** : DECISIONS, DEPLOIEMENT, ce journal.
-- **Reste à faire / points d'attention** : installer en ligne.
+- **Mise en ligne** : v1.25.1, le jour même (2 fichiers, sans changement de base). Envoi sans vérification refusé, case du site proposée aussitôt.
 
 ---
 ## 27/12/2026 — Mise en ligne de la version v1.25.0, logo et adresse unique
