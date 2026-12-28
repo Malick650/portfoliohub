@@ -37,8 +37,10 @@
 }
 @media(prefers-reduced-motion:reduce){.sv5 .sv5-v img{transition:none}}
 
-/* Accueil (choix du propriétaire) : téléphone et tablette, cartes avec le texte à gauche et l'image à droite ; ordinateur, boutons d'action. */
-@media(min-width:641px) and (max-width:1000px){
+/* Accueil (choix du propriétaire) : la même présentation sur téléphone, tablette et ordinateur, texte à gauche et image à droite.
+   Deux cartes par ligne dès 641 px, la dernière sur toute la largeur. */
+@media(min-width:641px){
+.mq-services .sv5 li,.mq-services .sv5 li:nth-child(-n+2){grid-column:span 3}.mq-services .sv5 li:last-child{grid-column:1/-1}
 .mq-services .sv5{gap:clamp(12px,1.3vw,22px)}
 .mq-services .sv5 .sv5-c,.mq-services .sv5 li:last-child .sv5-c{grid-template:1fr/minmax(0,1fr) 40%;gap:clamp(12px,1.4vw,26px);height:clamp(210px,19vw,320px);padding:0 0 0 clamp(20px,2vw,36px);border-radius:20px}
 .mq-services .sv5 .sv5-t{align-self:center;padding:20px 0}.mq-services .sv5 .sv5-t b{font-size:clamp(1.3rem,1.75vw,2rem);line-height:1.15}.mq-services .sv5 .sv5-t>span{font-size:clamp(1rem,1.1vw,1.15rem)}
@@ -48,11 +50,11 @@
 .mq-services .sv5 .sv5-v .sv5-ecran{width:230%;left:115%;border-radius:12px;--r:0deg}
 .mq-services .sv5 li:last-child .sv5-v img{width:min(56%,200px);left:50%}
 }
+/* Ordinateur : boutons d'action au-dessus des cartes */
+.mq-boutons{display:none}
 @media(min-width:1001px){
-.mq-services .sv5{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
-.mq-services .sv5 .sv5-c,.mq-services .sv5 li:last-child .sv5-c{display:flex;align-items:center;justify-content:center;height:auto;min-height:62px;padding:0 clamp(18px,1.7vw,34px);border-radius:10px;border:2px solid #1534d6;background:#fff;color:#1534d6;transition:background-color .15s,color .15s}
-.mq-services .sv5 .sv5-creer-un-cv{background:#1534d6;color:#fff}
-.mq-services .sv5 .sv5-t b{font-size:clamp(1.05rem,1.15vw,1.25rem);line-height:1.2;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
-.mq-services .sv5 .sv5-t>span,.mq-services .sv5 .sv5-v{display:none}
-.mq-services .sv5 .sv5-c:hover{background:#1534d6;color:#fff}.mq-services .sv5 .sv5-creer-un-cv:hover{background:#0f27a8;border-color:#0f27a8}
+.mq-boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:0 0 clamp(26px,2.6vw,44px)}
+html body .mq-boutons a{display:flex;align-items:center;min-height:62px;padding:0 clamp(18px,1.7vw,34px);border:2px solid #1534d6;border-radius:10px;background:#fff;color:#1534d6;font-size:clamp(1.05rem,1.15vw,1.25rem);font-weight:600;letter-spacing:-.01em;white-space:nowrap;text-decoration:none;transition:background-color .15s,color .15s}
+html body .mq-boutons a:first-child,html body .mq-boutons a:hover{background:#1534d6;color:#fff}html body .mq-boutons a:first-child:hover{background:#0f27a8;border-color:#0f27a8}
+.mq-boutons a:focus-visible{outline:3px solid #1534d6;outline-offset:4px}
 }

@@ -66,7 +66,10 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
     </div></div></div>
 </section>
 <?php /* Les cinq services (D-116, cartes D-124) : chacun vers sa page. Ce sont eux que les moteurs peuvent afficher sous le nom du site. */ ?>
-<nav class="mq-services" aria-label="Nos services"><?php require resource_path('views/public/_services.php'); ?></nav>
+<nav class="mq-services" aria-label="Nos services">
+    <?php /* Ordinateur : boutons d'action qui ouvrent l'outil, puis les cartes à la suite. */ ?>
+    <p class="mq-boutons"><?php $__noms = \App\Services\Seo\GuidesMarque::services(); foreach (['creer-un-cv' => $demoLienCv, 'creer-un-portfolio' => $demoLienPf, 'creer-un-site-web' => $demoLienPf, 'lettre-de-motivation' => $demoLienLettre, 'offres-d-emploi' => $demoLienOffres] as $__c => $__l): ?><a href="<?= htmlspecialchars($__l) ?>"><?= htmlspecialchars($__noms[$__c][0]) ?></a><?php endforeach; ?></p>
+    <?php require resource_path('views/public/_services.php'); ?></nav>
 <?php foreach ($__sections as $__i => [$__id, $__repere, $__lien, $__bouton, $__lien2, $__bouton2, $__points]): ?>
 <section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmH-<?= $__id ?>">
     <h2 class="dm-title mq-titre" id="dmH-<?= $__id ?>"><?= htmlspecialchars($__tetes[$__id][0]) ?></h2>
