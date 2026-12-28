@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Accueil : services en boutons d'action sur ordinateur
+
+- **Demande** : sous l'éventail de trois cartes, sur ordinateur, des boutons d'action ; les cartes restent pour le téléphone.
+- **Changements** : la bande de liens de l'ordinateur devient cinq boutons d'action ; tablette, cartes au format du téléphone ; titre clair pour une recherche de portfolio.
+- **Fichiers** : `ph-services.css`, `public/_haut.php`, `public/portfolios.php`, test `pages_legeres.php`.
+- **Décisions** : D-124 précisée.
+- **Tests lancés** : série PHP complète 3635 réussis, 0 échec ; contrôle à l'écran à 768, 1080 et 1366 px.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+- **Aussi** : v1.29.0 installée le 28/12/2026 (45 fichiers), sauvegarde `~/avant-1290`, 84 pages contrôlées, aucun lien cassé.
+
+---
 ## 28/12/2026 — Page des portfolios ouverte à tous, pages plus légères, modèles qui défilent
 
 - **Demande** : page sociale référencée et lisible sans compte ; temps de chargement amélioré par l'architecture, sans WebSocket ; modèles de portfolio qui défilent tout seuls sur l'accueil et la page Modèles ; cinq services en cartes, sur téléphone seulement pour l'accueil.
