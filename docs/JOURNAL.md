@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Accueil sur ordinateur : cartes des services à la suite des boutons
+
+- **Demande** : sur ordinateur, sous les trois cartes en arc, les boutons d'action, puis à leur suite la présentation en cartes montrée par le propriétaire (image jointe).
+- **Changements** : deux cartes par ligne, « Trouver des offres d'emploi » sur toute la largeur, comme sur tablette ; les boutons ouvrent directement l'outil ; téléphone inchangé.
+- **Fichiers** : `accueil/demos.php`, `ph-services.css`, test `pages_legeres.php`.
+- **Décisions** : D-124 modifiée.
+- **Tests lancés** : série PHP complète 3637 réussis, 0 échec ; contrôle à l'écran à 1366 et 1920 px.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+- **Aussi** : v1.29.1 installée le 28/12/2026 (4 fichiers), sauvegarde `~/avant-1291`.
+
+---
 ## 28/12/2026 — Accueil sur téléphone : boutons sous les trois cartes
 
 - **Demande** : sur téléphone, « Créer mon compte gratuit » et « Voir la démonstration » juste après les trois cartes (choix confirmé par le propriétaire).
