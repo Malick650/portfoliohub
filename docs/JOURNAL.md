@@ -19,6 +19,15 @@
 ```
 
 ---
+## 28/12/2026 — Mise en ligne de la v1.28.0
+
+- **Installé** : #112, #113, #114, #115 (code `cac50c3`), 78 fichiers ; empreintes identiques avant et après. Aucune migration.
+- **Sauvegarde** : `~/avant-1280` sur le serveur (37 fichiers remplacés).
+- **Contrôle en ligne** : 83 pages lues, aucun lien cassé, aucune nouvelle erreur dans le journal du serveur.
+- **Vitesse en ligne** : page Modèles affichée 0,24 à 0,44 s après le clic (application installée, page préparée) ; première visite, une fois 3,3 s pour recevoir la page, réseau du poste irrégulier. Accueil sur ordinateur fini en 6,6 s contre 13,3 s, une mesure chacun.
+- **Reste à faire / points d'attention** : les réponses du site ne portent pas la marque de Cloudflare alors que D-111 le place devant : à vérifier dans son tableau de bord.
+
+---
 ## 28/12/2026 — Vitesse : clics immédiats, modèles animés tout de suite
 
 - **Demande** : site lent, boutons longs à répondre, animations des modèles en retard.
