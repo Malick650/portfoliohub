@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Films des démonstrations refaits pour Solo, Nova, Side et Marron
+
+- **Demande** : suite des modèles sur la base de Mack (D-129).
+- **Changements** : les films des cartes de la page Modèles montrent les modèles actuels, sur ordinateur et téléphone.
+- **Fichiers** : `public/img/demos/`.
+- **Décisions** : aucune.
+- **Tests lancés** : films lus dans le navigateur (durée, taille, image) ; série complète par GitHub avant fusion.
+- **Documentation mise à jour** : ce journal.
+- **À noter** : v1.33.1 installée en production le 28/12/2026 (sauvegarde `~/avant-1331`).
+
+---
 ## 28/12/2026 — Administration : bouton Live / Sandbox, croix des aperçus, défilement sur téléphone
 
 - **Demande** : le bouton Live / Sandbox seulement sur le tableau de bord, l'historique des paiements et les retraits ; la croix des fenêtres d'aperçu bien à droite ; la page CV & Portfolios doit défiler sur téléphone.
