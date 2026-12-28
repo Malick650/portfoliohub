@@ -290,6 +290,14 @@ if (! function_exists('ph_public_file')) {
         return public_path($rel);
     }
 }
+if (! function_exists('ph_val')) {
+    /** Valeur JavaScript déjà encodée, propre à la page, au milieu d'un gros script fixe (D-122). */
+    function ph_val(string|int|float $js): string
+    {
+        return \App\Support\Ui\BlocsFixes::valeur($js);
+    }
+}
+
 if (! function_exists('ico')) {
     /** Icône au trait, couleur et taille du texte. Remplace les emojis partout (D-109). */
     function ico(string $nom, string $taille = '1.15em'): string

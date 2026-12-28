@@ -4,6 +4,7 @@
  *   cv lettre portfolio offres                       démonstration de l'outil, téléphone (un tour complet)
  *   cv-ordi lettre-ordi portfolio-ordi offres-ordi   la même, ordinateur
  *   site-mack site-nova …                            modèle de portfolio parcouru de haut en bas, pour les cartes de la page Modèles
+ *   site-mack-tel site-nova-tel …                    le même sur téléphone (cartes du téléphone et de l'accueil, D-123)
  * À relancer quand un de ces écrans change d'apparence.
  */
 import { spawn, execFileSync } from 'child_process';
@@ -17,6 +18,7 @@ const dors = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Taille de la page et de l'image. Téléphone : 340 px, largeur du cadre sur un écran de 390 px. */
 function format(nom) {
+  if (/^site-.+-tel$/.test(nom)) { return { l: 390, h: 650, z: 1.2, tel: true, url: `/template/${nom.slice(5, -4)}/demo` }; }
   if (nom.startsWith('site-')) { return { l: 1440, h: 915, z: 2 / 3, tel: false, url: `/template/${nom.slice(5)}/demo` }; }
   if (nom.endsWith('-ordi')) { return { l: 1440, h: 800, z: 1, tel: false, url: `/accueil/demo/${nom.slice(0, -5)}` }; }
   return { l: 340, h: 680, z: 2, tel: true, url: `/accueil/demo/${nom}` };
@@ -124,7 +126,7 @@ for (const ecran of ECRANS) {
   const f = JSON.parse(fs.readFileSync(brut, 'utf8')), cases = new Map();
   f.images.sort((a, b) => a[0] - b[0]).forEach(([t, d]) => cases.set(Math.floor(t / 33), d));      // 30 images par seconde ; la dernière de chaque pas
   const images = [...cases].map(([k, d]) => [k * 33, d]);
-  const r = await encoder(images, +(process.env.DEBIT || (ecran.startsWith('site-') ? 700000 : F.tel ? 300000 : 420000)), W, HI);
+  const r = await encoder(images, +(process.env.DEBIT || (ecran.endsWith('-tel') ? 340000 : ecran.startsWith('site-') ? 700000 : F.tel ? 300000 : 420000)), W, HI);
   const b = mp4(r, f.duree, W, HI); fs.writeFileSync(`public/img/demos/${ecran}.mp4`, b);
   fs.writeFileSync(`public/img/demos/${ecran}.jpg`, Buffer.from(images[0][1], 'base64'));
   execFileSync('php', ['-r', `$i=imagecreatefromjpeg('public/img/demos/${ecran}.jpg');imagewebp($i,'public/img/demos/${ecran}.webp',80);unlink('public/img/demos/${ecran}.jpg');`]);

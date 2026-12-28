@@ -281,7 +281,7 @@ const ICON_UNLOCK = '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" heig
 const ICON_TRASH  = '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
 
 // All users from PHP — plan_label is always a safe string
-const allUsers = <?= json_encode(array_values($users), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>;
+const allUsers = <?= ph_val(json_encode(array_values($users), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)) ?>;
 let filteredUsers = [...allUsers];
 let currentUserId = null;
 

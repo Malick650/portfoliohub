@@ -43,6 +43,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/indexnow.txt', [\App\Http\Controllers\SeoController::class, 'indexnow']);
     Route::get('/exemple-cv/{metier}', [\App\Http\Controllers\SeoController::class, 'metier'])->where('metier', '[a-z-]+');
     Route::get('/modeles', [\App\Http\Controllers\SeoController::class, 'modeles']);
+    Route::get('/portfolios', [\App\Http\Controllers\SeoController::class, 'portfolios'])->name('portfolios.publics');
     Route::get('/{cle}', [\App\Http\Controllers\SeoController::class, 'guide'])->whereIn('cle', \App\Services\Seo\Guides::CLES);
     Route::get('/offres-d-emploi/{pays}', [\App\Http\Controllers\SeoController::class, 'pays'])->whereIn('pays', \App\Services\Seo\PaysEmploi::cles());
     Route::get('/guides', [\App\Http\Controllers\SeoController::class, 'sommaire']);

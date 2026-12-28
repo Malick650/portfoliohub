@@ -2527,6 +2527,7 @@ require __DIR__ . '/heure_d112.php';
 require __DIR__ . '/soldes_d101.php';
 require __DIR__ . '/devises_d103.php';
 require __DIR__ . '/modeles_d104.php';
+require __DIR__ . '/pages_legeres.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

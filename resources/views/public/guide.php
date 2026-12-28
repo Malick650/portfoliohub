@@ -19,7 +19,8 @@
 <?php if (! empty($g['services'])): ?>
 <section class="gd-s gd-in">
     <h2>Les cinq services</h2>
-    <ul class="gd-off"><?php foreach (\App\Services\Seo\GuidesMarque::services() as $c => [$nom, $dit]): ?><li><a href="<?= $b . '/' . $c ?>"><strong><?= $h($nom) ?></strong><span><?= $h($dit) ?></span></a></li><?php endforeach; ?></ul>
+    <link rel="stylesheet" href="<?= $b ?>/css/ph-services.css?v=<?= (int) @filemtime(public_path('css/ph-services.css')) ?>">
+    <?php require __DIR__ . '/_services.php'; ?>
 </section>
 <?php endif; ?>
 

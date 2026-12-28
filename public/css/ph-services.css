@@ -1,0 +1,46 @@
+/* Les cinq services en cartes (D-124) : accueil et « À propos ». Vue : resources/views/public/_services.php
+   Ordinateur : deux grandes cartes puis trois. Tablette : deux par ligne, la dernière en largeur. Téléphone : une par ligne, l'image à droite du texte. */
+.sv5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.4vw,24px)}
+.sv5 li{margin:0;padding:0;border:0;display:grid;grid-column:span 2;min-width:0}.sv5 li:nth-child(-n+2){grid-column:span 3}
+.sv5 .sv5-c{--f:#eaeeff;--ombre:rgba(16,28,110,.22);position:relative;display:grid;grid-template-rows:auto 1fr;gap:clamp(20px,2vw,32px);height:clamp(380px,31vw,520px);padding:clamp(24px,2.3vw,40px) clamp(22px,2.3vw,40px) 0;border-radius:22px;overflow:hidden;background:var(--f);color:#12100e;text-decoration:none}
+.sv5 .sv5-creer-un-cv{--f:#1534d6;--ombre:rgba(4,12,80,.45);color:#fff}
+.sv5 .sv5-creer-un-portfolio{--f:#e3e8ff}.sv5 .sv5-creer-un-site-web{--f:#dff2ea}.sv5 .sv5-lettre-de-motivation{--f:#ffe9dd}.sv5 .sv5-offres-d-emploi{--f:#fff0c9}
+.sv5 .sv5-t{display:block;min-width:0}
+.sv5 .sv5-t b{display:block;font-size:clamp(1.45rem,1.9vw,2.15rem);font-weight:600;line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+.sv5 .sv5-t>span{display:block;margin-top:10px;max-width:34ch;font-size:clamp(1rem,1.1vw,1.15rem);line-height:1.45;color:#3f4759;text-wrap:pretty}
+.sv5 .sv5-creer-un-cv .sv5-t>span{color:#dfe5ff}
+.sv5 .sv5-v{position:relative;display:block;min-width:0}
+.sv5 .sv5-v img{position:absolute;top:0;left:50%;height:auto;max-width:none;background:#fff;box-shadow:0 18px 44px var(--ombre);transform:translateX(-50%) rotate(var(--r,0deg));transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.sv5 .sv5-feuille{width:min(72%,300px);border-radius:8px}
+.sv5 .sv5-ecran{width:100%;border-radius:14px}
+.sv5 .sv5-tel{width:min(56%,220px);border-radius:22px;border:6px solid #12100e}
+.sv5 .sv5-creer-un-cv img{width:min(48%,300px);left:32%;--r:-5deg}.sv5 .sv5-creer-un-cv img+img{left:66%;--r:4deg;top:18px}
+.sv5 .sv5-creer-un-site-web img{width:min(46%,200px);left:28%;--r:-4deg;top:26px}.sv5 .sv5-creer-un-site-web img+img{left:72%;--r:4deg;top:0}
+.sv5 .sv5-lettre-de-motivation img{--r:-3deg}
+.sv5 .sv5-c:focus-visible{outline:3px solid #1534d6;outline-offset:4px}
+@media(hover:hover){.sv5 .sv5-c:hover .sv5-v img{transform:translateX(-50%) translateY(-12px) rotate(var(--r,0deg))}.sv5 .sv5-c:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
+
+@media(max-width:1000px){
+.sv5 li,.sv5 li:nth-child(-n+2){grid-column:span 3}.sv5 li:last-child{grid-column:1/-1}
+.sv5 .sv5-c{height:clamp(360px,52vw,460px)}
+.sv5 li:last-child .sv5-c{grid-template:1fr/1fr 1fr;height:clamp(260px,34vw,330px);align-items:stretch}.sv5 li:last-child .sv5-v{margin-top:0}
+}
+@media(max-width:640px){
+.sv5{grid-template-columns:minmax(0,1fr);gap:12px}
+.sv5 li,.sv5 li:nth-child(-n+2),.sv5 li:last-child{grid-column:auto}
+.sv5 .sv5-c,.sv5 li:last-child .sv5-c{grid-template:1fr/minmax(0,1fr) 38%;gap:14px;height:auto;min-height:188px;padding:0 0 0 20px;border-radius:18px}
+.sv5 .sv5-t{align-self:center;padding:22px 0}.sv5 .sv5-t b{font-size:clamp(1.25rem,6vw,1.5rem);line-height:1.15;overflow-wrap:break-word}.sv5 .sv5-t>span{font-size:1rem;margin-top:8px}
+.sv5 .sv5-v img,.sv5 .sv5-creer-un-cv img+img,.sv5 .sv5-creer-un-site-web img+img{width:118%;left:62%;top:24px;--r:-4deg}
+.sv5 .sv5-creer-un-cv img:first-child,.sv5 .sv5-creer-un-site-web img:first-child{display:none}
+.sv5 .sv5-v .sv5-tel{width:92%;left:50%;border-width:5px;border-radius:18px}.sv5 .sv5-creer-un-site-web img+img{width:92%;left:50%}
+.sv5 .sv5-v .sv5-ecran{width:270%;left:135%;border-radius:10px;--r:0deg}
+}
+@media(prefers-reduced-motion:reduce){.sv5 .sv5-v img{transition:none}}
+
+/* Accueil sur ordinateur (choix du propriétaire) : la bande de liens, sans image. Les cartes sont pour le téléphone et la tablette. */
+@media(min-width:1001px){
+.mq-services .sv5{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.mq-services .sv5 li,.mq-services .sv5 li:nth-child(-n+2){grid-column:auto}
+.mq-services .sv5 .sv5-c{display:block;height:100%;padding:8px clamp(14px,1.6vw,28px) 12px;border-radius:0;border-left:1px solid #dfe4f4;background:none;color:#12100e;overflow:visible}.mq-services .sv5 li:first-child .sv5-c{border-left:0;padding-left:0}
+.mq-services .sv5 .sv5-t b{font-size:clamp(1.125rem,1.4vw,1.5rem);line-height:1.2;letter-spacing:-.015em;color:#1534d6}.mq-services .sv5 .sv5-t>span{font-size:1rem;color:#4d556b}
+.mq-services .sv5 .sv5-v{display:none}
+}

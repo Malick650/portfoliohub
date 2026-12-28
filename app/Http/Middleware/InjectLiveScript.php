@@ -44,7 +44,7 @@ class InjectLiveScript
         }
 
         self::$script ??= (string) file_get_contents(app_path('Support/Legacy/ph_live.js'));
-        $snippet = '<script>window.__PH_AUTH=' . ($request->user() ? '1' : '0') . ';</script><script>' . self::$script . '</script>';
+        $snippet = '<script>window.__PH_AUTH=' . ($request->user() ? '1' : '0') . ';</script>' . \App\Support\Ui\BlocsFixes::appliquer('<script>' . self::$script . '</script>');
 
         // Scripts secondaires : chargés APRÈS l'affichage de la page, qu'ils retardaient de 1 à 2 secondes.
         $apres = [];
@@ -128,6 +128,10 @@ class InjectLiveScript
 HTML;
             $body = substr_replace($body, $voile, $m[0][1] + strlen($m[0][0]), 0);
         }
+        // Pages d'un compte : gros scripts et styles fixes servis en fichiers gardés par le navigateur (D-122). Aperçus et impressions : jamais.
+        if ($request->user() && self::installable($p) && preg_match('#^(utilisateur|admin)/#', $p)) {
+            $body = \App\Support\Ui\BlocsFixes::appliquer($body);
+        }
         $response->setContent(self::avecInstallation($p) ? self::imagesDifferees($body) : $body);
 
         return $response;
@@ -144,7 +148,7 @@ HTML;
         if (! self::installable($p) && $p !== 'modeles') {
             return '';
         }
-        $l = ['/', '/modeles', '/login', '/register'];
+        $l = ['/', '/modeles', '/portfolios', '/login', '/register'];
         foreach (\App\Services\Seo\Guides::CLES as $c) {
             $l[] = '/' . $c;
         }
