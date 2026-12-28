@@ -19,6 +19,28 @@
 ```
 
 ---
+## 28/12/2026 — Liens publics : le modèle change chez le visiteur sans rechargement
+
+- **Demande** : quand l'auteur change sa photo ou son modèle, les personnes qui ont le lien ouvert doivent le voir sans rechargement ; pareil pour CV et lettres.
+- **Changements** : page complète du nouveau modèle préparée derrière, puis montrée en fondu (D-120) ; contrôle au pire toutes les 6 s (10 s avant).
+- **Fichiers** : `ph_live.js`, `pub_api_live_version.php`, `PublicPortfolioController.php`, `PublicCvController.php`, tests `lien-public-direct.test.cjs` (nouveau), `images_direct.php`, `corrections_pro.php`.
+- **Décisions** : D-120.
+- **Tests lancés** : séries PHP et JavaScript ; page ouverte pendant que la base locale change : photo, trois modèles, dépublication, republication (portfolio), modèle et photo (CV), modèle (lettre). La page d'origine n'a jamais été rechargée.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+
+---
+## 28/12/2026 — Portfolio : changement de modèle immédiat dans l'aperçu
+
+- **Demande** : l'aperçu en direct trop lent quand on change de modèle.
+- **Changements** : modèles préparés avant le clic, ancien site figé, mise en scène après l'affichage, photo envoyée une seule fois (D-119).
+- **Mesures** (site local, même ordinateur, 9 modèles, 2 passages) : avant 0,27 à 4 s ; après 0,08 à 0,46 s, une seule fois 1,2 s (Mack, premier affichage). Aucune demande au serveur au moment du clic ; en ligne, elle coûtait à elle seule 0,6 à 2 s.
+- **Fichiers** : `portfolio-editor-studio.js`, `portfolio-scene.js`, `pub_template_preview.php`, tests `portfolio-apercu-direct.test.cjs` (nouveau), `portfolio_formulaire.php`.
+- **Décisions** : D-119.
+- **Tests lancés** : série PHP complète et JavaScript, sans échec ; saisie, clics rapides et neuf modèles essayés dans le navigateur.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+- **Aussi** : v1.28.1 (témoignages retirés) installée le 28/12/2026, sauvegarde `~/avant-1281`, 83 pages contrôlées.
+
+---
 ## 28/12/2026 — Témoignages de l'accueil retirés
 
 - **Demande** : le propriétaire confirme que les trois témoignages ne sont pas réels et demande de les retirer (P-35, règle D-097 : aucun avis inventé).

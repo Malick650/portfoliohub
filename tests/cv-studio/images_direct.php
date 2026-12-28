@@ -41,6 +41,11 @@ group('Images — version légère, envoi, chargement différé (D-081)', functi
 group('Direct — deux appareils, toutes les pages (D-082)', function () {
     $js = (string) file_get_contents(app_path('Support/Legacy/ph_live.js'));
     ok(str_contains($js, 'remplacer(r.doc)') && str_contains($js, "'lettre'"), 'lien public supprimé : message à la place du contenu, sans rechargement');
+    // D-120 : modèle suivi à part (page entière remplacée), visite comptée une seule fois
+    ok(str_contains((string) file_get_contents(app_path('Legacy/pub_api_live_version.php')), "'m' => substr(md5("), 'lien public : modèle affiché suivi à part');
+    foreach (['PublicPortfolioController', 'PublicCvController'] as $c) {
+        ok(str_contains((string) file_get_contents(app_path("Http/Controllers/$c.php")), '&& ! $request->has(\'direct\')'), "$c : page remplacée en direct, visite non recomptée");
+    }
     $live = (string) file_get_contents(app_path('Http/Controllers/User/LiveController.php'));
     ok(str_contains($live, "case 'lettres'") && str_contains($live, "'c.user_id' => \$uid"), 'lettres et documents partagés suivis en direct');
     foreach (App\Http\Controllers\Admin\AdminLiveController::PAGES as $p => [$droit, $tables]) {

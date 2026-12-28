@@ -139,6 +139,7 @@
       keep.forEach(function(s){ l.appendChild(s); });
     }
   }
+  /** Rend false si la page n'a plus la même construction : elle est alors remplacée en entier (relais). */
   function patchDocument(base, nd){
     var y = window.scrollY;
     // styles du <head> (couleurs, modèle…)
@@ -150,15 +151,61 @@
     if (nd.title && nd.title !== document.title) document.title = nd.title;
     attrs(base.documentElement, nd.documentElement, document.documentElement);
     attrs(base.body, nd.body, document.body);
-    var bk = kids(base.body), nk = kids(nd.body), lk = kids(document.body);
+    var bk = kids(base.body), nk = kids(nd.body), lk = kids(document.body), fait = false;
     if (bk.length === nk.length && lk.length >= bk.length) {
       // le JavaScript de la page peut avoir ajouté des éléments : on repère les nôtres par leur position d'origine
       var map = [], j = 0;
       lk.forEach(function(el){ if (j < bk.length && el.tagName === bk[j].tagName) { map.push(el); j++; } });
-      if (map.length === bk.length) { for (var k = 0; k < nk.length; k++) patch(bk[k], nk[k], map[k]); }
+      if (map.length === bk.length) { for (var k = 0; k < nk.length; k++) patch(bk[k], nk[k], map[k]); fait = true; }
     }
     window.scrollTo(0, y);
     document.dispatchEvent(new CustomEvent('ph:livepatched'));
+    return fait;
+  }
+  /* ── Relais (D-120) : autre modèle choisi, ou construction différente. La nouvelle page entière (styles et scripts compris) se charge
+     dans un cadre plein écran, invisible ; une fois prête elle passe devant, en fondu. Adresse inchangée, aucun rechargement visible. */
+  function dansRelais(){ try { return window.parent !== window && !!window.frameElement && window.frameElement.hasAttribute('data-ph-relais'); } catch(e){ return false; } }
+  function relais(y, fini){
+    if (dansRelais()) { try { window.parent.PHRelais(y, fini); } catch(e){ fini(false); } return; }
+    var vieux = document.querySelector('iframe[data-ph-relais]'), f = document.createElement('iframe'), clos = false;
+    f.setAttribute('data-ph-relais', ''); f.title = document.title; f.setAttribute('allow', 'fullscreen; autoplay; clipboard-write');
+    f.style.cssText = 'position:fixed!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;margin:0!important;max-width:none!important;z-index:2147483000;background:transparent;opacity:0;pointer-events:none;transition:opacity .35s';
+    function fin(ok){
+      if (clos) return; clos = true; clearTimeout(garde);
+      if (!ok) { f.remove(); fini(false); return; }
+      var w = f.contentWindow;
+      try { w.scrollTo(0, y || 0); document.title = w.document.title || document.title; } catch(e){}
+      f.style.opacity = '1'; f.style.pointerEvents = 'auto';
+      setTimeout(function(){
+        if (vieux) vieux.remove(); else vider(f);
+        try { w.focus(); } catch(e){}
+      }, 400);
+      fini(true);
+    }
+    var garde = setTimeout(function(){ fin(false); }, 20000);
+    f.onload = function(){ var d = null; try { d = f.contentDocument; } catch(e){} fin(!!(d && d.body && d.body.children.length && f.contentWindow.__PH_DIRECT)); };
+    f.src = location.pathname + (location.search ? location.search + '&' : '?') + 'direct=1';
+    document.body.appendChild(f);
+  }
+  /* L'ancienne page, cachée derrière le relais : animations et minuteries arrêtées, contenu retiré. */
+  function vider(f){
+    var t = setTimeout(function(){}, 0); while (t > 0) { clearTimeout(t); clearInterval(t); t--; }
+    window.requestAnimationFrame = function(){ return 0; };
+    Array.prototype.slice.call(document.body.childNodes).forEach(function(n){ if (n !== f) n.remove(); });
+    document.documentElement.style.overflow = 'hidden';
+    // impression : tout le document, pas seulement l'écran visible
+    window.addEventListener('beforeprint', function(){ var c = document.querySelector('iframe[data-ph-relais]'); try { c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('height', c.contentDocument.documentElement.scrollHeight + 'px', 'important'); document.documentElement.style.overflow = ''; } catch(e){} });
+    window.addEventListener('afterprint', function(){ var c = document.querySelector('iframe[data-ph-relais]'); if (c) { c.style.setProperty('position', 'fixed', 'important'); c.style.setProperty('height', '100%', 'important'); } document.documentElement.style.overflow = 'hidden'; });
+  }
+  window.PHRelais = relais;
+  if (dansRelais()) {
+    window.__PH_DIRECT = true;
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]direct=1$/, '') + location.hash); } catch(e){}
+    // un lien qui quitte la page la quitte vraiment (pas seulement le cadre)
+    document.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && !a.target && !(a.pathname === location.pathname && a.origin === location.origin && a.hash)) a.target = '_top';
+    }, true);
   }
   function initDoc(){
     var p = location.pathname, m = p.match(/^(.*)\/(portfolio|portfolio-preview|cv)\/([^\/?#]+)\/?$/), im = p.match(/^(.*)\/utilisateur\/(?:cv|lettres)\/(\d+)\/preview\/?$/), lettre = /\/lettres\//.test(p);
@@ -167,15 +214,15 @@
     if (im && !window.__PH_AUTH) return;
     var basePath = m ? m[1] : im[1], kind = m ? (m[2] === 'cv' ? 'cv' : 'portfolio') : (lettre ? 'lettre' : 'cv');
     var slug = m ? decodeURIComponent(m[3]) : '', id = im ? im[2] : '';
-    var lastV = null, base = null, busy = false, started = false, timer = null, lastChange = Date.now();
+    var lastV = null, lastM = null, base = null, busy = false, started = false, timer = null, lastChange = Date.now();
     function vurl(){ return basePath + '/api/live/version?k=' + kind + (slug ? '&s=' + encodeURIComponent(slug) : '&i=' + id); }
     function getV(){ return fetch(vurl(), {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }); }
     function getDoc(){
       return fetch(location.href, {credentials:'same-origin', cache:'no-store', headers:{'X-PH-Live':'1','Accept':'text/html'}})
         .then(function(r){ return r.text().then(function(h){ return {ok: r.ok, status: r.status, doc: new DOMParser().parseFromString(h, 'text/html')}; }); });
     }
-    /* Rythme : 2 s pendant 2 minutes, puis 4 s, puis 10 s si rien ne bouge (ménage le serveur avec beaucoup de visiteurs). */
-    function delay(){ var idle = Date.now() - lastChange; return idle < 120000 ? 2000 : (idle < 600000 ? 4000 : 10000); }
+    /* Rythme : 2 s pendant 2 minutes, puis 4 s, puis 6 s si rien ne bouge (ménage le serveur avec beaucoup de visiteurs). */
+    function delay(){ var idle = Date.now() - lastChange; return idle < 120000 ? 2000 : (idle < 600000 ? 4000 : 6000); }
     /* Page supprimée, dépubliée ou bloquée : son message prend la place du contenu, sans rechargement (D-082). */
     function remplacer(nd){
       var t = setTimeout(function(){}, 0); while (t > 0) { clearTimeout(t); clearInterval(t); t--; }   // animations de l'ancienne page
@@ -192,19 +239,23 @@
       busy = true;
       getV().then(function(d){
         if (!d || !d.success || d.v === lastV) { busy = false; schedule(); return; }
+        // relais : la page arrive entière et se surveille elle-même ; en cas d'échec, nouvel essai au passage suivant
+        function remplacerPage(y){ relais(y, function(ok){ if (ok) { started = false; clearTimeout(timer); return; } busy = false; schedule(); }); }
+        if (!d.blocked && (base === null || (lastM && d.m && d.m !== lastM))) { remplacerPage(0); return; }
         return getDoc().then(function(r){
           lastV = d.v; lastChange = Date.now();
           // La page est devenue indisponible (bloquée, dépubliée, supprimée) ou vient de redevenir disponible :
           // la mise en page est entièrement différente.
           if (!r.ok) { base = null; remplacer(r.doc); busy = false; schedule(); return; }
-          if (base === null) { busy = false; location.reload(); return; }   // de nouveau en ligne : la page complète revient
-          try { patchDocument(base, r.doc); } catch(e){ if (window.console) console.warn('live patch', e); }
+          var suite = true;
+          try { suite = patchDocument(base, r.doc); } catch(e){ suite = false; if (window.console) console.warn('live patch', e); }
+          if (!suite) { remplacerPage(window.scrollY); return; }   // section ajoutée ou retirée : même endroit de la page
           base = r.doc; busy = false; schedule();
         });
       }).catch(function(){ busy = false; schedule(); });
     }
     Promise.all([getV(), getDoc()]).then(function(r){
-      if (r[0] && r[0].success) lastV = r[0].v;
+      if (r[0] && r[0].success) { lastV = r[0].v; lastM = r[0].m || null; }
       base = r[1].ok ? r[1].doc : null;   // page « indisponible » : pas de fusion possible, on rechargera dès qu'elle change
       if (!r[1].ok && r[1].doc.title !== document.title) remplacer(r[1].doc);   // supprimée pendant le chargement
       started = true; schedule();

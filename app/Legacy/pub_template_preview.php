@@ -173,6 +173,7 @@ if ($isLive) {
                     $fileName = 'live_photo.' . $ext;
                     if (@file_put_contents($tmpDir . $fileName, $bytes) !== false) {
                         $liveData['photo_path'] = 'uploads/tmp_preview/' . $currentUserId . '/' . $fileName . '?t=' . time();
+                        ph_header('X-PH-Photo: ' . $liveData['photo_path']);   // la photo n'est envoyée qu'une fois (D-119)
                     }
                 }
             } elseif (strpos($photoData, 'uploads/') === 0) {

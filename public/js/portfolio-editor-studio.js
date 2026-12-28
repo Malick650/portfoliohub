@@ -9,7 +9,7 @@
  *    Les anciens boutons (« ✏️ Personnaliser le titre… », « ▲ Monter ▼ Descendre ») restent dans le DOM, masqués.
  * 2. Aperçu en direct à droite du formulaire : le VRAI modèle choisi, rendu par POST /template/{modèle}/live
  *    (pub_template_preview.php, déjà utilisé par la fenêtre « Aperçu du modèle ») avec collectLivePreviewData().
- *    Envoi au plus toutes les 1,5 s et seulement si la saisie a changé (la route est limitée à 60 demandes / minute).
+ *    Envoi seulement si la saisie ou le modèle a changé ; les autres modèles sont préparés d'avance (D-119).
  *    Sur un écran étroit (< 1100 px), pas d'aperçu à côté : le bouton « Prévisualiser » reste.
  */
 (function () {
@@ -160,6 +160,44 @@
     holder.classList.toggle('is-mobile', DEVICE === 'mobile');
     if (pane) { pane.querySelectorAll('[data-pfs-dev]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pfs-dev') === DEVICE ? 'true' : 'false'); }); }
   }
+  /* Rendus gardés (D-119) : le site de chaque modèle, avec la saisie du moment, est préparé avant le clic ; changer de modèle n'attend plus le serveur. */
+  var rendus = {}, saisie = '', jeton = 0, enCours = '', montre = '', vus = {}, photo = ['', ''], attend = null;
+  function rendu(slug, json) {
+    if (json !== saisie) { saisie = json; rendus = {}; }
+    if (rendus[slug]) { return rendus[slug]; }
+    var token = (doc.querySelector('meta[name=csrf-token]') || {}).content || '', envoi = json, d;
+    // photo pas encore enregistrée : envoyée une seule fois au serveur, qui rend son adresse provisoire
+    if (photo[0] && json.indexOf(photo[0]) !== -1) { d = JSON.parse(json); d.photo_data = photo[1]; envoi = JSON.stringify(d); }
+    var body = new URLSearchParams(); body.append('form_data', envoi); body.append('_token', token);
+    var p = fetch(BASE + '/template/' + encodeURIComponent(slug) + '/live', { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token } })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        var ici = r.headers && r.headers.get('X-PH-Photo');
+        if (ici && envoi === json) { d = JSON.parse(json); if (/^data:image/.test(d.photo_data || '')) { photo = [d.photo_data, ici]; } }
+        return r.text();
+      }).then(function (html) { html = String(html); fichiers(html); return html; });
+    p.catch(function () { if (rendus[slug] === p) { delete rendus[slug]; } });
+    return (rendus[slug] = p);
+  }
+  /** Feuilles et scripts du modèle demandés d'avance : l'iframe les trouve dans le navigateur. */
+  function fichiers(html) {
+    (html.match(/(?:href|src)="\/[^"]+\.(?:css|js)\?v=[^"]+"/g) || []).forEach(function (x) {
+      var u = x.slice(x.indexOf('"') + 1, -1).replace(/&amp;/g, '&'); if (vus[u]) { return; } vus[u] = true;
+      var l = doc.createElement('link'); l.rel = 'prefetch'; l.href = u; doc.head.appendChild(l);
+    });
+  }
+  function slugs() {
+    return [].slice.call(doc.querySelectorAll('#templateGrid .template-item:not(.locked)')).map(function (b) { try { return JSON.parse(b.dataset.tpl || '{}').slug || ''; } catch (e) { return ''; } }).filter(Boolean);
+  }
+  /** Les autres modèles, deux par deux ; s'arrête dès que la saisie change. */
+  function preparer(d_abord) {
+    if (typeof window.collectLivePreviewData !== 'function') { return; }
+    var json; try { json = JSON.stringify(window.collectLivePreviewData()); } catch (e) { return; }
+    if (d_abord) { rendu(d_abord, json); return; }
+    var l = slugs();
+    function suivant() { var x = l.shift(); if (!x || (saisie && saisie !== json)) { return; } rendu(x, json).then(suivant, function () { /* serveur occupé : on n'insiste pas */ }); }
+    suivant(); suivant();
+  }
   function envoyer() {
     timer = null;
     if (!frame || typeof window.collectLivePreviewData !== 'function' || (doc.body.classList.contains('pfs-mob') && !ouvert)) { return; }
@@ -169,26 +207,41 @@
     var data; try { data = window.collectLivePreviewData(); } catch (e) { return; }
     var json = JSON.stringify(data), cle = slug + '|' + json;
     if (cle === lastSent) { return; }
-    if (busy) { again = true; return; }
-    busy = true; lastSent = cle;
-    var token = (doc.querySelector('meta[name=csrf-token]') || {}).content || '';
-    var body = new URLSearchParams(); body.append('form_data', json); body.append('_token', token);
-    fetch(BASE + '/template/' + encodeURIComponent(slug) + '/live', { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token } })
-      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
-      .then(function (html) { afficher(html); })
-      .catch(function () { busy = false; lastSent = ''; if (again) { again = false; planifier(1000); } });
+    // saisie : une demande à la fois ; autre modèle choisi : le rendu précédent est abandonné, on n'attend pas sa fin
+    if (busy && enCours === slug) { again = true; return; }
+    busy = true; lastSent = cle; enCours = slug;
+    var moi = ++jeton;
+    if (montre && slug !== montre) { geler(frame); }
+    clearTimeout(attend); attend = setTimeout(function () { if (moi === jeton && busy) { holder.classList.add('is-loading'); } }, 150);
+    rendu(slug, json)
+      .then(function (html) { if (moi === jeton) { afficher(html, moi, slug); } })
+      .catch(function () { if (moi !== jeton) { return; } fini(); geler(frame, true); lastSent = ''; if (again) { again = false; planifier(1000); } });
   }
+  /** Site qui s'en va : ses animations s'arrêtent (elles occupaient l'appareil pendant l'arrivée du suivant). geler(f, true) les fait repartir. */
+  function geler(f, reprendre) {
+    try {
+      var w = f.contentWindow, d = f.contentDocument; if (!w) { return; }
+      if (reprendre) { if (d && d.__phGel) { var l = d.__phGel; d.__phGel = null; w.requestAnimationFrame = w.__phRaf; l.forEach(function (x) { w.__phRaf(x); }); } return; }
+      if (!d || d.__phGel) { return; }
+      d.__phGel = []; w.__phRaf = w.requestAnimationFrame; w.requestAnimationFrame = function (x) { if (d.__phGel) { d.__phGel.push(x); } return 0; };
+      [].forEach.call(d.querySelectorAll('video'), function (v) { v.pause(); });
+    } catch (e) { /* autre origine */ }
+  }
+  function fini() { busy = false; clearTimeout(attend); holder.classList.remove('is-loading'); }
   /** Écrit le rendu dans l'iframe cachée ; à son chargement, même position de défilement que l'iframe visible, puis bascule. */
-  function afficher(html) {
+  function afficher(html, moi, slug) {
     var back = frames[0] === frame ? frames[1] : frames[0];
     // Après le premier rendu : pas d'animations d'apparition (sinon chaque frappe referait l'entrée du site)
     var calme = first ? '' : '<style id="pfs-calme">*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}</style>';
+    var change = !!montre && slug !== montre;
+    if (change) { calme += '<script>window.phApres=[];setTimeout(window.phSuite=function(){var l=window.phApres;window.phApres=null;(l||[]).forEach(function(f){f();});},1500)</scr' + 'ipt>'; }
     html = String(html);
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, calme + '</head>') : calme + html;
     var fait = false, avant = back.contentDocument;
     function pret() {
       if (fait) { return; }
       fait = true; back.onload = null;
+      if (moi !== jeton) { return; }      // un autre modèle a été choisi entre-temps
       var y = 0;
       try { y = frame.contentWindow ? (frame.contentWindow.scrollY || 0) : 0; } catch (e) { y = 0; }
       try {
@@ -199,20 +252,24 @@
           if (window.PHPfClic) { window.PHPfClic.lier(d, { mobile: function () { return doc.body.classList.contains('pfs-mob'); }, fermer: function () { fermerApercu(); } }); }
           d.querySelectorAll('.reveal,.reveal-l,.reveal-r,[data-aos],.fade-up,.animate').forEach(function (el) { el.classList.add('vis', 'visible', 'aos-animate'); });
         }
-        if (y && back.contentWindow) { back.contentWindow.scrollTo(0, y); }
+        if (y && slug === montre && back.contentWindow) { back.contentWindow.scrollTo(0, y); }      // autre modèle : on part du haut
       } catch (e) { /* autre origine */ }
-      // la bascule attend une image affichée : aucun blanc entre les deux rendus
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
+      // saisie : la bascule attend une image affichée, aucun blanc entre les deux rendus ; autre modèle : montré tout de suite
+      function basculer() {
+        if (moi !== jeton) { return; }
         back.classList.add('is-front'); frame.classList.remove('is-front');
-        frame = back; first = false; busy = false;
+        geler(frame);
+        frame = back; first = false; montre = slug; fini();
+        if (change) { var w = back.contentWindow; requestAnimationFrame(function () { setTimeout(function () { try { if (w.phSuite) { w.phSuite(); } } catch (e) { /* page déjà remplacée */ } }, 0); }); }
         if (again) { again = false; planifier(0); }
-      }); });
+      }
+      if (change) { basculer(); } else { requestAnimationFrame(function () { requestAnimationFrame(basculer); }); }
     }
     // Bascule dès que la page est lue et ses photos visibles prêtes (250 ms au plus) : on n'attend ni les vidéos ni les images du bas de page.
     back.onload = pret;
     back.srcdoc = html;
     (function guetter(n) {
-      if (fait) { return; }
+      if (fait || moi !== jeton) { return; }
       var d = null;
       try { d = back.contentDocument; } catch (e) { d = null; }
       if (d && d !== avant && d.readyState !== 'loading' && d.body) {
@@ -260,6 +317,9 @@
     if (sel) { new MutationObserver(function () { planifier(0); }).observe(sel, { attributes: true, attributeFilter: ['value'] }); }
     setInterval(function () { if (slugDuModele() && (lastSent.split('|')[0] !== slugDuModele())) { planifier(0); } }, 1000);
     planifier(300);
+    // une fois la page au calme : les autres modèles se préparent, sauf en économie de données
+    var c = navigator.connection;
+    if (!(c && (c.saveData || /2g/.test(c.effectiveType || '')))) { setTimeout(function () { if (!busy && !doc.body.classList.contains('pfs-mob')) { preparer(); } }, 4000); }
   }
 
   /* ───────────── 3. modèles sous l'aperçu, comme le CV (studio.toolbar.js) ───────────── */
@@ -313,6 +373,7 @@
         pop.hidden = true; btn.setAttribute('aria-expanded', 'false');   // la liste se ferme après le choix (21/12/2026)
       }
       c.addEventListener('click', choisir);
+      c.addEventListener('pointerenter', function () { if (orig.classList.contains('locked')) { return; } try { preparer(JSON.parse(orig.dataset.tpl || '{}').slug); } catch (e) { /* modèle sans fiche */ } });
       // « Aperçu » : le modèle en grand, sur ordinateur ou téléphone, sans le choisir (D-095).
       var pied = c.querySelector('.tpl-item-footer');
       if (pied) {
@@ -326,7 +387,7 @@
       list.appendChild(c);
     });
     doc.addEventListener('pfs:modele', function () { courant(); planifier(0); pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
-    btn.addEventListener('click', function () { pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if (!pop.hidden) { courant(); var s = list.querySelector('.selected'); if (s) { s.scrollIntoView({ block: 'nearest', inline: 'center' }); } } });
+    btn.addEventListener('click', function () { pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if (!pop.hidden) { courant(); preparer(); var s = list.querySelector('.selected'); if (s) { s.scrollIntoView({ block: 'nearest', inline: 'center' }); } } });
     doc.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
     bar.appendChild(btn); bar.appendChild(nom);
