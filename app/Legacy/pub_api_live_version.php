@@ -81,7 +81,8 @@ try {
             $extra = serialize($ps->fetch(PDO::FETCH_ASSOC));
         }
         $an = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'app_name' LIMIT 1");
-        $out = ['success' => true, 'v' => md5(serialize($row) . $extra . ($an ? (string)$an->fetchColumn() : '')), 'blocked' => false];
+        $out = ['success' => true, 'v' => md5(serialize($row) . $extra . ($an ? (string)$an->fetchColumn() : '')), 'blocked' => false,
+            'm' => substr(md5($k . ':' . ($row['template_id'] ?? $row['template'] ?? '')), 0, 8)];   // modèle affiché : s'il change, la page entière est remplacée (D-120)
     }
 } catch (Throwable $e) {
     $out = ['success' => false];

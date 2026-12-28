@@ -133,6 +133,8 @@
 | D-116 | Référencement mondial, pages par service et par pays, défilement léger sur téléphone | Interface | Active |
 | D-117 | Démonstrations : un film sur téléphone, l'outil vivant sur ordinateur | Interface | Active |
 | D-118 | Vitesse : films partout, page suivante préparée avant le clic | Interface | Active |
+| D-119 | Éditeur de portfolio : modèles préparés avant le clic | Interface | Active |
+| D-120 | Liens publics : photo et modèle suivis en direct, sans rechargement | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1024,3 +1026,16 @@
 - **Avant le clic** : `InjectLiveScript::avance()` donne au navigateur une liste fermée de pages à chercher dès que la souris s'arrête sur un lien ou que le doigt se pose. Jamais une page qui modifie quelque chose, compte une visite de portfolio, ouvre un compte visiteur, paie ou déconnecte.
 - **Réponse au clic** : un trait avance en haut de l'écran jusqu'à la page suivante. Le voile anti « ancien affichage » n'attend plus les scripts plus de 350 ms.
 - **À respecter** : nouvelle page dans la liste seulement si l'ouvrir ne change rien. Un modèle de portfolio modifié : `REFAIRE=1 node tools/dev/filmer-demos.mjs site-<modèle>`.
+
+### D-119 — Éditeur de portfolio : modèles préparés avant le clic
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« l'aperçu en direct prend trop de temps à mettre à jour quand on change de modèle »).
+- **Causes** : le site du nouveau modèle n'était demandé au serveur qu'après le clic ; il attendait la fin du rendu précédent ; l'ancien site continuait ses animations, même caché ; la mise en scène du nouveau bloquait son affichage.
+- **Règle** : tous les modèles disponibles sont préparés avec la saisie du moment (page au calme, ouverture de la liste, passage de la souris), deux à la fois, gardés tant que la saisie ne change pas. Au clic : aucun aller-retour, site montré d'abord, mise en scène ensuite. L'ancien site est figé dès le clic. Économie de données, réseau très lent ou téléphone : préparation seulement à l'ouverture de la liste.
+- **Photo pas encore enregistrée** : envoyée une fois, puis remplacée par son adresse provisoire (en-tête `X-PH-Photo`).
+- **À respecter** : tout nouveau modèle démarre sa mise en scène par `PF.pret` (`portfolio-scene.js`).
+
+### D-120 — Liens publics : photo et modèle suivis en direct, sans rechargement
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« si l'auteur change l'image ou le modèle, ça se met à jour sans le moindre rechargement »).
+- **Constat** : la photo et les textes suivaient déjà ; un changement de modèle mélangeait l'ancien et le nouveau (styles sans leurs scripts), une page republiée se rechargeait.
+- **Règle** : même modèle, même construction : mise à jour sur place. Autre modèle ou page republiée : la nouvelle page complète se charge dans un cadre invisible, puis passe devant en fondu ; l'ancienne est arrêtée et retirée ; adresse inchangée. Vaut pour portfolio, CV et lettre partagée.
+- **Technique** : `ph_live.js` (`relais()`), empreinte du modèle `m` dans `/api/live/version`, paramètre `direct=1` (visite non recomptée). Contrôle toutes les 2 s, puis 4 s, puis 6 s au plus quand rien ne bouge.

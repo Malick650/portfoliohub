@@ -130,6 +130,8 @@
       if (D.fonts && D.fonts.ready) { D.fonts.ready.then(mesurer); if (D.fonts.addEventListener) { D.fonts.addEventListener('loadingdone', mesurer); } }   // la police arrive après l'affichage
       mesurer();
     }
-    if (D.readyState === 'complete') { go(); } else { D.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); }); }
+    // aperçu de l'éditeur, modèle qui vient d'être choisi (D-119) : la page se montre d'abord, sa mise en scène démarre juste après
+    function lancer() { if (window.phApres) { window.phApres.push(go); } else { go(); } }
+    if (D.readyState === 'complete') { lancer(); } else { D.addEventListener('DOMContentLoaded', function () { setTimeout(lancer, 0); }); }
   };
 })();

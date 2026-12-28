@@ -11,6 +11,7 @@ group('Formulaire du portfolio comme le CV, admin des offres, mention légale (D
 
     $ed = $lire('resources/views/user/portfolio-editor.php');
     $js = $lire('public/js/portfolio-editor-studio.js');
+    ok(str_contains($js, 'function preparer(') && str_contains($lire('app/Legacy/pub_template_preview.php'), 'X-PH-Photo') && str_contains($lire('public/js/portfolio-scene.js'), 'window.phApres'), 'portfolio : modèles préparés avant le clic (D-119)');
     ok(str_contains($ed, '/js/portfolio-editor-studio.js') && str_contains($ed, 'window.PH_PFS'), 'portfolio : module de l\'éditeur chargé (mode éditeur)');
     ok(str_contains($ed, 'class="pf-tb-back"') && str_contains($ed, 'body.pf-editor-mode .phs'), 'portfolio : flèche « Portfolios » en haut, barre latérale masquée dans l\'éditeur (comme le CV)');
     foreach (["'Renommer la section'", "'Monter la section'", "'Descendre la section'", 'pfResetBlockOrder', 'pfs-fold'] as $m) {

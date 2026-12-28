@@ -45,7 +45,7 @@ class PublicCvController extends Controller
         $templateView = TemplateResolver::cvView($row->template_file, $row->template_slug);
         abort_if($templateView === null, 404);
 
-        if (! $isAdminViewer && ! $request->headers->has('X-PH-Live')) {
+        if (! $isAdminViewer && ! $request->headers->has('X-PH-Live') && ! $request->has('direct')) {   // direct : même visiteur, page remplacée (D-120)
             $tracker->trackCv($request, $cv, (bool) $isOwner);
         }
 

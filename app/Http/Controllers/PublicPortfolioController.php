@@ -44,7 +44,7 @@ class PublicPortfolioController extends Controller
         }
 
         // Pas de comptage pour les admins, ni pour l'aperçu « live » de l'éditeur.
-        if (! $isAdminViewer && ! $request->headers->has('X-PH-Live')) {
+        if (! $isAdminViewer && ! $request->headers->has('X-PH-Live') && ! $request->has('direct')) {   // direct : même visiteur, page remplacée (D-120)
             $tracker->track($request, $portfolio, (bool) $isOwner);
         }
 
