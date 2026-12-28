@@ -276,7 +276,7 @@
       });
     });
     // Cartes des offres et des témoignages : l'une après l'autre, de la droite en descendant, en s'ouvrant depuis la gauche en remontant.
-    ['#tarifs .ab-plan', '#temoignages .testi-card'].forEach(function (s) {
+    ['#tarifs .ab-plan'].forEach(function (s) {
       document.querySelectorAll(s).forEach(function (e, k) {
         e.classList.remove('fade-up'); e.style.transitionDelay = '';
         entrer(e, { descend: 'translateX(' + ecart + 'px)', monte: 'translate(' + -ecart / 2 + 'px,-40px) scale(.92)', retard: (k % 4) * 110, retardMonte: (3 - k % 4) * 90 });

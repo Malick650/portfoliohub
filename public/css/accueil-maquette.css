@@ -58,16 +58,7 @@ html body .dm{padding:80px 0}
 .mq-barre{padding:8px 14px;font-size:.5625rem;letter-spacing:3px;color:#8f8c86;background:#fff;border-radius:12px 12px 0 0}
 .mq-ecran .dm-ecran{margin:0;border:0;border-radius:0 0 12px 12px;box-shadow:none;max-width:none;width:100%}
 html body :is(.mq-cv,.mq-lettre){background:#fff}
-html body #tarifs,html body #temoignages{background:#f2f1ef;padding:80px 0}
-/* Avis : personne, étoiles (seulement si la note est connue), titre, texte */
-html body .testi-card{position:relative;background:#fff;border:1px solid #e3e1dd;border-radius:16px;padding:24px;justify-content:flex-start;text-align:left}
-.testi-card::after{content:"\201D";position:absolute;top:14px;right:22px;font-size:4.75rem;font-weight:700;line-height:1;color:#1534d6;opacity:.16;pointer-events:none}
-html body .testi-avatar{background:#1534d6!important;width:44px;height:44px;font-size:.8rem}
-html body .testi-name{font-size:.98rem}html body .testi-role{font-size:.84rem;color:#6b6863}
-.testi-note{display:flex;gap:2px;margin-top:16px}.testi-note svg{width:22px;height:22px;fill:#e3e1dd}.testi-note .plein{fill:#ffa41c}
-html body .testi-titre{font-size:1.12rem;line-height:1.35;margin:14px 0 6px;color:#12100e}.testi-note+.testi-titre{margin-top:8px!important}
-html body .testi-quote{font-size:.98rem;line-height:1.6;margin:0;color:#3d3b38}
-@media(max-width:900px){html body .testimonials-grid{grid-template-columns:1fr;gap:14px}}
+html body #tarifs{background:#f2f1ef;padding:80px 0}
 html body .cta-section{padding:20px 16px 70px;background:#f2f1ef}
 html body .cta-inner{max-width:1140px;margin:0 auto;padding:60px 20px;border-radius:24px;text-align:center;background:#fff;border:clamp(8px,1vw,14px) solid #1534d6}
 html body .cta-inner::before{display:none}html body .cta-title{color:#12100e}html body .cta-title span{color:#1534d6;margin-bottom:12px}
@@ -118,7 +109,7 @@ html body .mq-appel .btn{min-height:60px;padding:0 34px;font-size:1.12rem;displa
 /* Téléphone : les boutons d'action prennent toute la largeur de l'écran. */
 @media(max-width:760px){
  .mq-actions{flex-direction:column}
- html body :is(.mq-actions,.mq-appel,#temoignages,#tarifs,.cta-section) .btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:54px;margin-left:0;margin-right:0;font-size:1rem}
+ html body :is(.mq-actions,.mq-appel,#tarifs,.cta-section) .btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:54px;margin-left:0;margin-right:0;font-size:1rem}
  html body .cta-inner{padding-top:40px;padding-bottom:40px}
 }
 /* Lisibilité sur téléphone : rien d'utile sous 14 points (tableaux des abonnements, descriptions, mentions). */

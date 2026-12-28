@@ -29,13 +29,6 @@ if ($isLoggedIn) {
     }
 }
 
-// ── Statistiques ────────────────────────────────────────────
-$stats = [
-    'portfolios'  => '12 000+',
-    'users'       => '8 500+',
-    'industries'  => '40+',
-];
-
 // ── Démonstrations en tête de page (D-057, D-058) : les vrais écrans, animés dans des iframes (resources/views/accueil/demos.php) ──
 $demoOffres = \App\Services\Accueil\Demonstrations::offres();
 // sans compte, ces pages ouvrent un compte visiteur (D-040) : les boutons mènent directement à l'outil
@@ -44,14 +37,7 @@ $demoLienCv = BASE_PATH . '/utilisateur/cv';
 $demoLienPf = BASE_PATH . '/utilisateur/portfolios?nouveau=1';
 $demoLienLettre = BASE_PATH . '/utilisateur/lettres';
 
-// ── Témoignages ─────────────────────────────────────────────
-// Trois avis (26/12/2026), présentés comme sur les sites marchands : personne, étoiles, titre, texte.
-// « note » = note réelle donnée par la personne, de 1 à 5 ; null = inconnue, les étoiles ne s'affichent pas. Ne jamais inventer une note.
-$testimonials = [
-    ['note' => 5, 'titre' => 'Propre, moderne et sans coder', 'text' => 'Enfin un outil qui ne nécessite aucune compétence en code. Mon portfolio est propre, moderne et les recruteurs adorent.',    'name' => 'Lucas Moreau',    'role' => 'Développeur Full-Stack',        'avatar' => 'LM', 'color' => '#2563EB'],
-    ['note' => 5, 'titre' => 'Déjà 3 entretiens en une semaine', 'text' => (defined('APP_NAME') ? APP_NAME : 'PortfolioHub') . ' a transformé ma recherche d\'emploi. En une semaine j\'avais déjà 3 entretiens grâce à mon nouveau portfolio.', 'name' => 'Amara Diallo',    'role' => 'Designer UI/UX · Freelance',    'avatar' => 'AD', 'color' => '#173dff'],
-    ['note' => 5, 'titre' => 'Mes 3 premiers clients dès le premier mois', 'text' => 'Mon portfolio ' . (defined('APP_NAME') ? APP_NAME : 'PortfolioHub') . ' m\'a permis de décrocher mes 3 premiers clients freelance dès le premier mois. Merci !',          'name' => 'Chloé Dubois',   'role' => 'Rédactrice Web & Content',      'avatar' => 'CD', 'color' => '#D97706'],
-];
+// Avis d'utilisateurs : retirés le 28/12/2026, ils n'étaient pas réels. Seuls des avis de vrais utilisateurs pourront revenir (D-097).
 
 // ── Abonnements depuis la BDD ───────────────────────────────
 $pricing = [];
@@ -287,18 +273,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         /* btn-primary dans le menu mobile : contraste garanti (blanc sur violet plein) */
 
         /* ============================================================
-           TESTIMONIALS
-        ============================================================ */
-        .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
-        .testi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
-        .testi-card:hover { box-shadow: var(--shadow); transform:none; }
-        .testi-quote { font-size: .9rem; line-height: 1.7; color: var(--text); margin-bottom: 20px; }
-        .testi-author { display: flex; align-items: center; gap: 12px; }
-        .testi-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; color: #fff; flex-shrink: 0; }
-        .testi-name { font-size: .85rem; font-weight: 600; }
-        .testi-role { font-size: .8125rem; color: var(--text-muted); }
-
-        /* ============================================================
            PRICING
         ============================================================ */
         .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 56px; align-items: start; }
@@ -372,7 +346,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
            RESPONSIVE — TABLET (≤ 1024px)
         ============================================================ */
         @media (max-width: 1024px) {
-            .testimonials-grid  { grid-template-columns: repeat(2, 1fr); }
         }
 
         /* ============================================================
@@ -380,7 +353,6 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         ============================================================ */
         @media (max-width: 768px) {
             section { padding: 60px 0; }
-            .testimonials-grid  { grid-template-columns: 1fr; }
             .pricing-grid       { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
             .cta-inner          { padding: 56px 24px; }
             .cta-actions        { flex-direction: column; align-items: stretch; }
@@ -469,38 +441,6 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 <?php include resource_path('views/accueil/modeles.php'); ?>
 
 
-
-<!-- ============================================================
-     TESTIMONIALS
-============================================================ -->
-<section id="temoignages">
-    <div class="container">
-        <div class="text-center fade-up">
-            <p class="section-label">Témoignages</p>
-            <h2 class="section-title">Avis d’utilisateurs</h2>
-            <p class="section-sub">Ils ont créé leur CV et leur portfolio ici. Voici ce que cela leur a apporté.</p>
-        </div>
-        <div class="testimonials-grid">
-            <?php foreach ($testimonials as $i => $t): ?>
-            <div class="testi-card fade-up" style="transition-delay:<?= $i * 0.08 ?>s">
-                <div class="testi-author">
-                    <div class="testi-avatar" style="background:<?= $t['color'] ?>"><?= $t['avatar'] ?></div>
-                    <div>
-                        <div class="testi-name"><?= $t['name'] ?></div>
-                        <div class="testi-role"><?= $t['role'] ?></div>
-                    </div>
-                </div>
-<?php $n = (int) ($t['note'] ?? 0); if ($n >= 1 && $n <= 5): ?>
-                <div class="testi-note" role="img" aria-label="Note : <?= $n ?> sur 5"><?php for ($k = 1; $k <= 5; $k++): ?><svg viewBox="0 0 24 24" class="<?= $k <= $n ? 'plein' : '' ?>" aria-hidden="true"><path d="M12 2.2l3 6.3 6.8.9-5 4.8 1.3 6.8L12 17.7 5.9 21l1.3-6.8-5-4.8 6.8-.9z"/></svg><?php endfor; ?></div>
-<?php endif; ?>
-                <h3 class="testi-titre"><?= $t['titre'] ?></h3>
-                <p class="testi-quote">“<?= $t['text'] ?>”</p>
-            </div>
-            <?php endforeach; ?>
-        </div>
-        <p class="mq-appel" style="margin-top:36px"><a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn btn-primary"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?></a></p>
-    </div>
-</section>
 
 <!-- ============================================================
      CTA

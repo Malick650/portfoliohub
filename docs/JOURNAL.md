@@ -19,6 +19,16 @@
 ```
 
 ---
+## 28/12/2026 — Témoignages de l'accueil retirés
+
+- **Demande** : le propriétaire confirme que les trois témoignages ne sont pas réels et demande de les retirer (P-35, règle D-097 : aucun avis inventé).
+- **Changements** : section, styles, animation et lien « Témoignages » du pied de page supprimés ; chiffres « 12 000+ », « 8 500+ », « 40+ » (jamais affichés) supprimés du code.
+- **Fichiers** : `pub_accueil.php`, `pub__liens_site.php`, `accueil-maquette.css`, `accueil-anim.js`, tests `run.php`, `pieds_de_page.php`, `portfolio_design.php`.
+- **Tests lancés** : série PHP complète et 28 fichiers JavaScript, sans échec ; accueil vérifié dans le navigateur.
+- **Documentation mise à jour** : ce journal, `ETAT_ACTUEL.md`.
+- **Reste à faire / points d'attention** : un avis ne revient que s'il vient d'une vraie personne d'accord pour être citée.
+
+---
 ## 28/12/2026 — Mise en ligne de la v1.28.0
 
 - **Installé** : #112, #113, #114, #115 (code `cac50c3`), 78 fichiers ; empreintes identiques avant et après. Aucune migration.

@@ -2388,7 +2388,7 @@ group('IA Gratuit / Optimisé par service (13/12/2026)', function () {
     ok(str_contains($rw8, "'/accueil/demo/{ecran}'") && str_contains($rw8, "'/accueil/demo/cv/apercu/{slug}'") && str_contains($rw8, "'/accueil/demo/lettre/apercu'") && str_contains($rw8, "'/accueil/demo/cv/style/{cle}'"), 'accueil : routes des écrans de démonstration et de leurs vrais rendus');
     $dm8 = (string) file_get_contents($root . '/resources/views/accueil/demos.php');
     ok(str_contains($acc, "views/accueil/demos.php") && str_contains($dm8, '/accueil/demo/<?= $__id ?>') && str_contains((string) file_get_contents($root . '/public/css/accueil-demos.css'), 'transform-origin: 0 0; pointer-events: none') && ! is_dir($root . '/resources/views/accueil/demos'), 'accueil : chaque section montre le vrai écran dans une iframe non cliquable (anciennes répliques supprimées)');
-    ok(! str_contains($acc, 'Comment ça fonctionne, concrètement') && str_contains($acc, 'id="tarifs"') && str_contains($acc, 'id="temoignages"'), 'accueil : tarifs puis témoignages, explication des tarifs retirée');
+    ok(! str_contains($acc, 'Comment ça fonctionne, concrètement') && str_contains($acc, 'id="tarifs"') && ! preg_match('/Lucas Moreau|Amara Diallo|Chloé Dubois|testi-card|\d 000\+|8 500/u', $acc), 'accueil : tarifs présents, aucun avis ni chiffre inventé');
     $le8 = (string) file_get_contents($root . '/resources/views/user/lettre-editor.php');
     ok(strpos($le8, 'letter-toolbar.js') > strpos($le8, 'letter-editor.js'), 'lettre : la barre (Police, Espacement, Mise en page, Couleurs) est chargée après l\'éditeur qui expose window.PHLetter');
     $js8 = (string) file_get_contents($root . '/public/js/accueil-ecran.js');

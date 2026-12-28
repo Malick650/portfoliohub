@@ -86,7 +86,7 @@ group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066,
     ok($ico->headers->get('Content-Type') === 'image/x-icon' && str_starts_with($ico->getContent(), "\0\0\1\0\1\0") && substr($ico->getContent(), 23, 3) === 'PNG', '/favicon.ico : icône du site, tirée du logo');
     $tm = (string) file_get_contents("$root/resources/views/accueil/modeles.php");
     $ac = (string) file_get_contents("$root/app/Legacy/pub_accueil.php");
-    ok(strpos($ac, 'id="tarifs"') < strpos($ac, 'accueil/modeles.php') && strpos($ac, 'accueil/modeles.php') < strpos($ac, 'id="temoignages"'), 'accueil : « tous les modèles » juste après les abonnements');
+    ok(strpos($ac, 'id="tarifs"') < strpos($ac, 'accueil/modeles.php') && strpos($ac, 'accueil/modeles.php') < strpos($ac, 'class="cta-section"'), 'accueil : « tous les modèles » juste après les abonnements');
     ok(str_contains((string) file_get_contents("$root/app/Legacy/pub_accueil.php"), 'accueil/modeles.php') && str_contains($tm, '/modeles">Voir tous les modèles') && str_contains($tm, 'Galerie::sections()'), 'accueil : section « tous les modèles » avec son bouton, nombre lu dans la galerie');
     ok(! preg_match('/PortfolioHub/', (string) preg_replace('#^\s*(/?\*|//).*$#m', '', (string) file_get_contents("$root/public/js/ph-installer.js"))), 'fenêtre d\'installation : nom lu dans la page, pas écrit en dur');
     // Pied de page unique (D-105) : l'accueil inclut celui de toutes les pages publiques, il n'a plus le sien.

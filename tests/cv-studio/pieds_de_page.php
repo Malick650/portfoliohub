@@ -18,7 +18,7 @@ group('Pieds de page et en-tête de l\'accueil — liste commune de liens', func
         ok($ok, "rubrique « $id » : section présente sur l'accueil");
     }
     $ids = array_column(ph_liens_rubriques(), 0);
-    foreach (['demo-offres', 'demo-cv', 'demo-portfolio', 'demo-lettre', 'tarifs', 'temoignages'] as $id) {
+    foreach (['demo-offres', 'demo-cv', 'demo-portfolio', 'demo-lettre', 'tarifs'] as $id) {
         ok(in_array($id, $ids, true), "pied de page : « $id » proposé");
     }
 

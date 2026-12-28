@@ -22,7 +22,6 @@ if (! function_exists('ph_liens_site')) {
             ['demo-portfolio', 'Portfolio', 'Portfolio en ligne'],
             ['demo-lettre', 'Lettre', 'Lettre de motivation'],
             ['tarifs', 'Tarifs', 'Tarifs'],
-            ['temoignages', 'Témoignages', 'Témoignages'],
         ];
     }
 
