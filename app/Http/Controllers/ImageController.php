@@ -23,4 +23,20 @@ class ImageController extends Controller
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
+
+    /** Miniature d'une vidéo (D-128) : adresse signée par le serveur ; la copie faite, le serveur web la sert directement. */
+    public function video(Request $request)
+    {
+        $v = (string) $request->query('v');
+        abort_unless($v !== '' && strlen($v) <= 900 && hash_equals(\App\Services\MiniatureVideo::signer($v), (string) $request->query('s')), 404);
+        $echec = 'miniature:non:' . md5($v);
+        $f = \Illuminate\Support\Facades\Cache::has($echec) ? null : rescue(fn () => \App\Services\MiniatureVideo::fabriquer($v), null);
+        if ($f === null) {
+            \Illuminate\Support\Facades\Cache::add($echec, 1, 600);
+
+            return response('', 404, ['Cache-Control' => 'public, max-age=300']);
+        }
+
+        return response()->file(public_path('mini/video/' . $f), ['Content-Type' => 'image/webp', 'Cache-Control' => 'public, max-age=2592000', 'X-Content-Type-Options' => 'nosniff']);
+    }
 }

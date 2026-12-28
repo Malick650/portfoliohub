@@ -213,9 +213,9 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
 .fq details p{max-width:64ch;padding-bottom:28px;font-size:18px;color:var(--stone)}
 
 /* ── Contact : découvert sous la page qui se lève ── */
-.sec.ct{z-index:0;background:var(--ac);color:#fff;padding-bottom:26px}
+.sec.ct{z-index:0;background:var(--ac);color:#fff}.sec.ct>.in>.sec-title{margin-bottom:0}
 .js .ct.dessous{position:sticky;bottom:0}
-.ct .in{display:flex;flex-direction:column;min-height:min(74vh,720px)}
+.ct .in{display:flex;flex-direction:column;justify-content:center;gap:clamp(30px,4vw,56px)}
 .ct .sec-title{font-stretch:125%;font-weight:800;font-size:clamp(44px,10.4vw,168px);line-height:.9;letter-spacing:-.05em}
 .ct .bt{background:#fff;color:#0f1413}.ct .bt:hover{background:#0f1413;color:#fff}
 .ct .bt-2{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
@@ -242,6 +242,9 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
 }
 @media(max-width:560px){body{font-size:16px}.hero-a{display:grid;grid-template-columns:1fr 1fr}.hero-a .bt{padding:14px 10px}.hero-a .bt:only-child{grid-column:1/-1}.pied-l{flex-direction:column}.ct .hero-a{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.001s!important}}
+<?= $piedCss ?>
+.pp{--pp-f:var(--ink);--pp-t:var(--bg);--pp-d:color-mix(in srgb,var(--bg) 74%,var(--ink));--pp-l:color-mix(in srgb,var(--bg) 26%,transparent);--pp-a:color-mix(in srgb,var(--ac2) 45%,var(--bg));--pp-ra:4px}.pp-n{font-stretch:125%;font-weight:800}
+.js .pp:not(.vu) .pp-c{clip-path:inset(0 0 100% 0);transform:translateY(50px)}
 </style>
 </head>
 <body>
@@ -340,9 +343,9 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
 <section class="sec ct" id="contact"><div class="in">
   <h2 class="sec-title">Travaillons ensemble</h2>
   <div class="hero-a"><?= $boutonsContact() ?></div>
-  <div class="ct-l"><?= $liensContact() ?></div>
-  <div class="pied-l"><?= $credit ?></div>
+  <?php if ($boutonsContact() === ""): ?><div class="ct-l"><?= $liensContact() ?></div><?php endif; ?>
 </div></section>
+<?= $pied() ?>
 <?php $scripts('clair', ['lib/matter-0.20.0.min']); ?>
 </body>
 </html>

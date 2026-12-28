@@ -163,6 +163,10 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
   .pj-s.fixe .pj-b{margin-top:14px}
 }
 @media(max-width:560px){.hero-a{width:100%}.hero-a .bt{flex:1 1 auto}}
+<?= $piedCss ?>
+.pp{border-top:1px solid var(--line)}
+.pp-c{transition-timing-function:var(--ressort);transition-duration:1.3s}.js .pp:not(.vu) .pp-c{opacity:0;transform:translateY(70px) rotate(4deg) scale(.9)}
+.pp-g>:nth-child(2){--pp-a:var(--o)}.pp-g>:nth-child(3){--pp-a:var(--r)}.pp-g>:nth-child(4){--pp-a:var(--b)}
 </style>
 </head>
 <body>
@@ -269,10 +273,10 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
   <div class="in">
     <h2 class="sec-title">Travaillons ensemble</h2>
     <div class="hero-a" style="margin-top:44px"><?= $boutonsContact('bt bt-v', 'bt') ?></div>
-    <div class="ct-l"><?= $liensContact() ?></div>
-    <div class="pied-l"><?= $credit ?></div>
+    <?php if ($boutonsContact() === ""): ?><div class="ct-l"><?= $liensContact() ?></div><?php endif; ?>
   </div>
 </section>
+<?= $pied() ?>
 <?php $scripts('lima'); ?>
 </body>
 </html>

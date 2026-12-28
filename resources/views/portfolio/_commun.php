@@ -137,6 +137,55 @@ $liensContact = function () use ($portfolio, $e, $url) {
 };
 $credit = '<span>© ' . date('Y') . ' ' . $e($plein) . '</span><span>Propulsé par <a href="/" target="_blank" rel="noopener">' . $e(defined('APP_NAME') ? (string) APP_NAME : 'PortfolioHub') . '</a></span>';
 
+/**
+ * Pied de page (D-127), même présentation que Mack : identité et réseaux, navigation, services, contact, mentions.
+ * Couleurs : --pp-f (fond) --pp-t (texte) --pp-d (texte discret) --pp-l (traits) --pp-a (survol) ; chaque modèle a aussi son mouvement (.pp-c).
+ */
+$pied = function () use ($portfolio, $e, $url, $wa, $menu, $plein, $titre, $bio, $mot, $credit) {
+    $g = fn($k) => trim((string) ($portfolio[$k] ?? ''));
+    $ic = ['facebook' => ['Facebook', '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'], 'instagram' => ['Instagram', '<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01"/>'],
+        'linkedin' => ['LinkedIn', '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/>'],
+        'github' => ['GitHub', '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.5 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/>']];
+    $res = '';
+    foreach ($ic as $k => [$lib, $d]) if ($g($k) !== '') {
+        $base = ($k === 'instagram' && !str_contains($g($k), 'instagram.com')) ? 'https://instagram.com/' : (($k === 'github' && !str_contains($g($k), 'github.com')) ? 'https://github.com/' : 'https://');
+        $res .= '<a href="' . $e($url($g($k), $base)) . '" target="_blank" rel="noopener" aria-label="' . $lib . '"><svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg></a>';
+    }
+    $nav = ''; foreach ($menu as $id => $lib) $nav .= '<li><a href="#' . $id . '">' . $e($lib) . '</a></li>';
+    $sv = ''; foreach (array_slice($portfolio['services'], 0, 5) as $s) { $n = $mot($s) ?: $mot($s, 'titre'); if ($n !== '') $sv .= '<li><a href="#services">' . $e($n) . '</a></li>'; }
+    $co = ($g('telephone') !== '' ? '<li><a href="tel:' . $e(preg_replace('/[^\d+]/', '', $g('telephone'))) . '">' . $e($g('telephone')) . '</a></li>' : '')
+        . ($g('email') !== '' ? '<li><a href="mailto:' . $e($g('email')) . '">' . $e($g('email')) . '</a></li>' : '')
+        . ($wa !== '' ? '<li><a href="https://wa.me/' . $wa . '" target="_blank" rel="noopener">WhatsApp</a></li>' : '') . ($g('localisation') !== '' ? '<li>' . $e($g('localisation')) . '</li>' : '');
+    $court = trim(preg_replace('/\s+/u', ' ', strip_tags($bio))); if (mb_strlen($court) > 130) $court = preg_replace('/\s+\S*$/u', '', mb_substr($court, 0, 130)) . '…';
+    $col = fn($t, $l, $i) => $l === '' ? '' : '<div class="pp-c" style="--i:' . $i . '"><h2>' . $t . '</h2><ul>' . $l . '</ul></div>';
+    return '<footer class="pp rv" id="pied"><div class="pp-in"><div class="pp-g">
+  <div class="pp-c pp-m" style="--i:0"><a class="pp-n" href="#hero">' . $e($plein) . '</a>' . ($titre !== '' ? '<p class="pp-j">' . $e($titre) . '</p>' : '') . ($court !== '' ? '<p>' . $e($court) . '</p>' : '') . ($res !== '' ? '<div class="pp-r">' . $res . '</div>' : '') . '</div>
+  ' . $col('Navigation', $nav, 1) . $col('Services', $sv, 2) . $col('Contact', $co, 3) . '
+</div><div class="pied-l">' . $credit . '</div></div></footer>';
+};
+$piedCss = '.pp{position:relative;z-index:1;background:var(--pp-f,var(--bg));color:var(--pp-t,var(--ink));padding:clamp(56px,7vw,104px) clamp(20px,4.5vw,64px) 26px;overflow:hidden;--d:var(--pp-d,var(--stone));--t:var(--pp-l,var(--line))}
+.js .pp.rv:not(.vu){opacity:1;transform:none}
+.pp-in{max-width:1280px;margin:0 auto}
+.pp-g{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(auto-fit,minmax(150px,1fr));gap:44px clamp(28px,4vw,64px)}
+.pp-n{display:inline-block;font-family:var(--fd);font-size:clamp(1.75rem,2.6vw,2.5rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere}
+.pp-j{margin-top:10px;font-weight:600}.pp-j+p,.pp-n+p:not(.pp-j){margin-top:12px;max-width:38ch;color:var(--d)}
+.pp h2{font-family:var(--fd);font-size:1.0625rem;font-weight:700;line-height:1.3;letter-spacing:0}
+.pp ul{list-style:none;margin-top:14px}.pp li{color:var(--d);overflow-wrap:anywhere}
+.pp li a{display:inline-block;padding:5px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 3px)/0 1.5px no-repeat;transition:background-size .5s var(--ease),color .3s}
+.pp li a:hover,.pp li a:focus-visible{color:var(--pp-a,var(--ac));background-size:100% 1.5px}
+.pp-r{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pp-r a{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--pp-ra,50%);box-shadow:inset 0 0 0 1.5px var(--t);transition:background .3s,color .3s,transform .5s var(--ease)}
+.pp-r a:hover{background:var(--pp-a,var(--ac));color:var(--pp-f,var(--bg));transform:translateY(-3px)}
+.pp-r svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pp .pied-l{position:relative;margin-top:clamp(40px,5vw,72px);padding-top:18px;border:0;color:var(--d);font-size:.9375rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+.pp .pied-l::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--t);transform-origin:0;transition:transform 1.4s var(--ease) .3s}
+.js .pp:not(.vu) .pied-l::before{transform:scaleX(0)}
+.pp-c{transition:opacity .8s var(--ease),transform 1s var(--ease),clip-path 1s var(--ease),filter .9s;transition-delay:calc(var(--i)*90ms)}
+@media(max-width:900px){.pp-g{grid-template-columns:1fr 1fr}.pp-m{grid-column:1/-1}.pp-g:has(>:nth-child(4))>:nth-child(2){grid-row:span 2}}
+@media(max-width:560px){.pp-g{gap:34px 20px}.pp .pied-l{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.pp-c,.pp .pied-l::before{transition:none!important;opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}}
+@media print{.pp-c{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}}';
+
 /** Barre de navigation : mêmes repères partout (menus personnalisés, script commun), habillage propre au modèle */
 $navigation = function () use ($menu, $plein, $e) {
     $l = '';

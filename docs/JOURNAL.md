@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Portfolios : vidéos et images rapides, pied de page, anti-robot
+
+- **Demande** : miniatures absentes et lecture lente des vidéos, images rapides, vérification anti-robot sans erreur, publier les pieds de page prêts.
+- **Changements** : miniatures copiées sur le site au lieu d'être demandées aux autres sites pendant l'affichage ; lecteur préparé avant le clic ; première image prioritaire ; calcul de la case du site fait d'avance et page rechargée au retour arrière (une réponse ne sert qu'une fois) ; pied de page commun à cinq modèles, celui de Mack complété.
+- **Fichiers** : `MiniatureVideo.php`, `ImageController.php`, `VerificationRobot.php`, `InjectLiveScript.php`, `video_embed.php`, `video_inline.php`, `ph-video.js`, `routes/web.php`, `portfolio/_commun.php` et sept modèles, `portfolio_design.php` (tests).
+- **Décisions** : D-127, D-128.
+- **Tests lancés** : `php tests/cv-studio/run.php` complet et `js/*.test.cjs` ; contrôle à l'écran en local d'un portfolio de 18 vidéos.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Reste à faire / points d'attention** : une vidéo privée ou supprimée n'a pas de miniature (cadre sombre et bouton lecture) ; modèles sur la base de Mack à faire.
+
+---
 ## 28/12/2026 — Référencement : fichiers Word hors des robots, portfolios des membres reliés
 
 - **Demande** : suite du plan de référencement (liens entre pages).

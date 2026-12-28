@@ -57,11 +57,11 @@ function dk_video_card($info, $o = []) {
     $cls = 'dk-vp'; $inner = '';
     if ($thumb !== '') {
         if ($contain) $cls .= ' is-contain';
-        $inner .= '<span class="dk-vp-bg" style="background-image:url(\'' . $e($thumb) . '\')"></span>'
+        $inner .= '<span class="dk-vp-bg"></span>'
                 . '<img class="dk-vp-img" src="' . $e($thumb) . '" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"'
                 . ' onerror="this.style.display=\'none\';var p=this.parentNode;p.classList.add(\'no-thumb\');var b=p.querySelector(\'.dk-vp-bg\');if(b)b.style.display=\'none\'">';
     } elseif ($isFile) {
-        $inner .= '<video class="dk-vp-file" src="' . $e($info['src']) . '#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>';
+        $inner .= '<video class="dk-vp-file" data-src="' . $e($info['src']) . '" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>';
     } else {
         $cls .= ' no-thumb';
     }
@@ -1957,5 +1957,6 @@ window.addEventListener('load',()=>{document.querySelectorAll('.reveal:not(.vis)
 <?php require_once app_path('Support/Legacy/video_btn_popup.php'); pf_video_btn_popup_assets(); ?>
 <?php require app_path('Support/Legacy/testi_zoom.php'); ?>
 <?php require app_path('Support/Legacy/project_photo_zoom.php'); ?>
+<script src="/js/ph-video.js?v=<?= (int) @filemtime(public_path('js/ph-video.js')) ?>" defer></script>
 </body>
 </html>

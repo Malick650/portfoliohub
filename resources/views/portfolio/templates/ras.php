@@ -157,6 +157,9 @@ html:not(.m-full) .hero{height:auto}
   .av,.av.coule{grid-template-columns:minmax(0,1fr);height:auto;-webkit-mask-image:none;mask-image:none}
 }
 @media(max-width:560px){.hero .hero-a{width:100%}.hero .hero-a .bt{flex:1 1 auto}.ct .hero-a{flex-direction:column;align-items:stretch}}
+<?= $piedCss ?>
+.pp{--pp-f:var(--carte);--pp-a:var(--ac);--pp-ra:14px}
+.js .pp:not(.vu) .pp-c{opacity:0;transform:translateX(-60px)}
 </style>
 </head>
 <body>
@@ -249,10 +252,10 @@ html:not(.m-full) .hero{height:auto}
 <section class="sec ct" id="contact"><div class="in">
   <h2 class="sec-title">Travaillons ensemble</h2>
   <div class="hero-a"><?= $boutonsContact() ?></div>
-  <div class="ct-l"><?= $liensContact() ?></div>
+  <?php if ($boutonsContact() === ""): ?><div class="ct-l"><?= $liensContact() ?></div><?php endif; ?>
   <div class="nom-p" id="nomP" data-p="nom" data-suit style="--l:<?= $deux ? max(5, mb_strlen(strip_tags($prenom)), mb_strlen(strip_tags($nom))) : max(5, mb_strlen(strip_tags($plein))) ?>" aria-hidden="true"><?= $deux ? '<span>' . $e($prenom) . '</span><span>' . $e($nom) . '</span>' : $e($plein) ?></div>
-  <div class="pied-l"><?= $credit ?></div>
 </div></section>
+<?= $pied() ?>
 <?php $scripts('ras'); ?>
 </body>
 </html>

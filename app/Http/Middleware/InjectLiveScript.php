@@ -175,7 +175,7 @@ HTML;
         $sortie = '';
         for ($i = 0, $nb = count($morceaux); $i < $nb; $i += 3) {
             $sortie .= preg_replace_callback('#<img\b(?![^>]*\bloading\s*=)#i', function () use (&$n) {
-                return ++$n <= 3 ? '<img decoding="async"' : '<img loading="lazy" decoding="async"';
+                return ++$n <= 3 ? ($n === 1 ? '<img fetchpriority="high" decoding="async"' : '<img decoding="async"') : '<img loading="lazy" decoding="async"';
             }, $morceaux[$i]) ?? $morceaux[$i];
             $sortie .= $morceaux[$i + 1] ?? '';
         }

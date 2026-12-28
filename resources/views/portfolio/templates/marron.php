@@ -278,6 +278,9 @@ ul,ol{list-style:none}
   .pied-l{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.001s!important}}
+<?= $piedCss ?>
+.pp{--pp-f:var(--ink);--pp-t:var(--bg);--pp-d:color-mix(in srgb,var(--bg) 78%,var(--ink));--pp-l:color-mix(in srgb,var(--bg) 26%,transparent);--pp-a:color-mix(in srgb,var(--ac) 25%,var(--bg));--pp-ra:var(--r-sm)}
+.js .pp:not(.vu) .pp-c{opacity:0;filter:blur(14px);transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -445,14 +448,14 @@ ul,ol{list-style:none}
   <div class="in">
     <h2 class="sec-title">Travaillons ensemble</h2>
     <div class="hero-b" style="margin-top:0"><?= $boutonsContact() ?></div>
-    <div class="ct-l"><?= $liensContact() ?></div>
+    <?php if ($boutonsContact() === ""): ?><div class="ct-l"><?= $liensContact() ?></div><?php endif; ?>
   </div>
 </section>
 
-<footer class="pied">
+<div class="pied">
   <div class="pied-n" style="--l:<?= max(5, mb_strlen(strip_tags($plein))) ?>" aria-hidden="true"><?= $e($plein) ?></div>
-  <div class="pied-l"><?= $credit ?></div>
-</footer>
+</div>
+<?= $pied() ?>
 
 <script type="application/json" id="mrTuiles"><?= json_encode($tuiles, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php $scripts('marron'); ?>

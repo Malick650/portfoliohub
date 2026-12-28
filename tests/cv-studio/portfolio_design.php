@@ -40,6 +40,7 @@ group('Portfolio — personnalisation du modèle (D-065, 26/12/2026)', function 
     foreach (['marron', 'clair', 'lima', 'ras', 'solo'] as $slug) {
         $src = (string) file_get_contents("$root/resources/views/portfolio/templates/$slug.php");
         ok(is_file("$root/public/js/portfolio-$slug.js") && str_contains($src, "_commun.php"), "modèle $slug : données communes et animations propres");
+        ok(str_contains($src, '$pied()') && str_contains($src, '$piedCss'), "modèle $slug : pied de page commun (D-127)");
     }
     $ed = (string) file_get_contents("$root/resources/views/user/portfolio-editor.php");
     ok(str_contains($ed, 'id="pfDesign"') && str_contains($ed, 'portfolio-editor-design.js') && str_contains($ed, 'portfolio-editor-formulaire.js'), 'éditeur : barre de personnalisation et formulaire chargés');
@@ -99,4 +100,26 @@ group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066,
     foreach (['profile', 'securite', 'apparence', 'notifs', 'compte'] as $o) {
         ok(str_contains($par, 'data-onglet="' . $o . '"'), "paramètres : onglet $o");
     }
+});
+
+group('Portfolio — miniatures des vidéos (D-128, 28/12/2026)', function () {
+    require_once app_path('Support/Legacy/video_embed.php');
+    $t = microtime(true);
+    $u = pf_video_thumb(pf_video_info('https://www.instagram.com/reel/EssaiMiniature1/?x=1'));
+    ok(str_contains($u, '/miniature-video?v=') && microtime(true) - $t < 0.5, 'miniature donnée sans attendre Instagram');
+    ok(pf_video_thumb(pf_video_info('/uploads/x.mp4')) === '' && pf_video_thumb(pf_video_info('https://exemple.test/page')) === '', 'fichier déposé ou site inconnu : aucune copie');
+    parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+    ok(hash_equals(App\Services\MiniatureVideo::signer($q['v']), $q['s']), 'adresse signée');
+    $c = app(App\Http\Controllers\ImageController::class);
+    foreach (['signature changée' => ['v' => $q['v'], 's' => str_repeat('0', 32)], 'adresse interne non signée' => ['v' => base64_encode('http://127.0.0.1/'), 's' => '']] as $nom => $p) {
+        $code = 0;
+        try {
+            $c->video(Illuminate\Http\Request::create('/miniature-video', 'GET', $p));
+        } catch (Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $code = $e->getStatusCode();
+        }
+        ok($code === 404, "$nom : refusée");
+    }
+    $src = (string) file_get_contents(app_path('Support/Legacy/video_inline.php'));
+    ok(str_contains($src, 'preload="none"') && ! str_contains($src, 'background-image:url(\''), 'vidéo déposée chargée seulement à l\'approche, miniature demandée une seule fois');
 });
