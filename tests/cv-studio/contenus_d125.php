@@ -73,6 +73,7 @@ group('Contenus — exemples complets, modèles Word, offres par pays (D-125)', 
     eq([$P('BJ', 'Comptable senior', 'Essai SARL', 'Cotonou'), $P('BJ', 'Comptable', '', 'Mali'), $P('BJ', 'Responsable commerciale', 'RH-GUINEE', ''), $P('BJ', 'Appel pour pourvoir dix (10', 'ANIP', ''), $P('BJ', "BENIN Emploi's post", '', ''), $P('BJ', 'Assistant projet génie civil à', '', '')],
         [true, false, false, false, false, false], 'seules les annonces entières et du bon pays sont montrées');
     eq([\App\Services\Accueil\Demonstrations::employeur('Du même annonceur'), \App\Services\Accueil\Demonstrations::employeur('ECOMA')], ['', 'ECOMA'], 'fausse mention d’employeur retirée');
+    ok(substr_count(\App\Support\Seo\Referencement::robots(), 'Disallow: /telecharger/') === 2 && str_contains($get('/creer-un-portfolio')->getContent(), '/portfolios">Portfolios de nos membres'), 'fichiers Word non parcourus par les robots ; portfolios des membres reliés');
     ok(! str_contains(\App\Support\Seo\Referencement::plan(), '/login<') && ! str_contains(\App\Support\Seo\Referencement::plan(), '/telecharger/'), 'plan du site : ni connexion ni fichiers');
     $cache === null ? \Illuminate\Support\Facades\Cache::forget('ph.settings') : \Illuminate\Support\Facades\Cache::put('ph.settings', $cache, 60);
 });
