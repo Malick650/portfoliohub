@@ -462,3 +462,7 @@ espace admin invisible (404) avec permissions par rubrique, envois de fichiers c
 
 ❓ L'ancienne version de ce document affirmait « pas de SQL brut (Eloquent / Query Builder) » : c'est vrai pour le code natif, **pas pour les scripts hérités**,
 qui utilisent des requêtes PDO préparées (`SECURITY.md` v57 : « toutes préparées ; fragments dynamiques en liste blanche ou entiers »).
+
+### Vidéos des portfolios (D-128)
+
+`pf_video_thumb()` donne une adresse de notre site : `/miniature-video` (signée) la première fois, puis `/mini/video/<empreinte>.webp`, servie par le serveur web. `App\Services\MiniatureVideo` fabrique la copie ; `public/js/ph-video.js` prépare les cartes. Le pied de page commun (D-127) est dans `portfolio/_commun.php`.

@@ -286,7 +286,13 @@ function pf_http_get_small($url, $ua, $timeout = 3, $maxBytes = 200000) {
  * la carte affichera alors un aperçu léger de la vidéo elle-même (iframe non cliquable) à la place.
  */
 if (!function_exists('pf_video_thumb')) {
+/** Adresse de la miniature, copiée et gardée par notre site (D-128) : l'affichage de la page n'attend aucun autre site. */
 function pf_video_thumb($info) {
+    return \App\Services\MiniatureVideo::adresse($info ?: null);
+}
+}
+if (!function_exists('pf_video_thumb_source')) {
+function pf_video_thumb_source($info) {
     if (!$info) return '';
     if (!empty($info['thumb'])) return $info['thumb'];
     $pf = $info['platform'] ?? '';

@@ -103,7 +103,7 @@ final class VerificationRobot
 (function(){
 var b=document.currentScript.previousElementSibling.previousElementSibling,f=b.closest('form'),cf=b.querySelector('.ph-robot-cf'),site=b.querySelector('.ph-robot-site'),
 box=site.querySelector('input'),txt=site.querySelector('.ph-robot-txt'),rep=b.querySelector('input[type=hidden]'),msg=b.querySelector('.ph-robot-msg'),
-debut=performance.now(),mode='cf',jeton='',garde=0,id=null,envoi=null;
+debut=performance.now(),mode='cf',jeton='',pretR='',garde=0,id=null,envoi=null,parti=false;
 function dire(t){msg.textContent=t;msg.hidden=!t}
 function partir(){dire('');if(envoi){var q=envoi;envoi=null;f.requestSubmit(q.bouton||undefined)}}
 function secours(){
@@ -121,22 +121,26 @@ async function resoudre(){
   n+=256;
  }
 }
+/* Calcul de la case du site fait d'avance, en silence : si elle prend le relais, elle répond dès qu'on la coche. */
+function preparer(){resoudre().then(function(r){pretR=r}).catch(function(){})}
 box.addEventListener('change',async function(){
  if(!box.checked||site.classList.contains('cours')||rep.value){box.checked=!!rep.value;return}
  site.classList.add('cours');txt.textContent='Vérification…';dire('');
  try{
-  var r=await resoudre(),reste=2700-(performance.now()-debut);
+  var r=pretR||await resoudre(),reste=2700-(performance.now()-debut);
   if(reste>0)await new Promise(function(o){setTimeout(o,reste)});
   rep.value=r;site.classList.remove('cours');site.classList.add('ok');txt.textContent='Vérification réussie';partir();
  }catch(e){site.classList.remove('cours');box.checked=false;txt.textContent='Je ne suis pas un robot';dire('Votre navigateur est trop ancien pour cette vérification. Mettez-le à jour ou continuez avec Google.')}
 });
 f.addEventListener('submit',function(e){
- if(mode==='cf'?jeton:rep.value)return;
+ if(mode==='cf'?jeton:rep.value){parti=true;return}
  e.preventDefault();e.stopImmediatePropagation();envoi={bouton:e.submitter};
  dire(mode==='cf'?'Vérification en cours, l’envoi se fera tout seul. Si une case s’affiche, cochez-la.':'Cochez la case « Je ne suis pas un robot » pour continuer.');
  if(mode==='site'&&!site.classList.contains('cours'))box.focus();
 },true);
+window.addEventListener('pageshow',function(e){if(e.persisted&&parti)location.reload()});   // retour arrière : une réponse ne sert qu'une fois
 if(b.dataset.secours){secours();return}
+(window.requestIdleCallback||function(g){setTimeout(g,600)})(preparer);
 window.phRobotPret=function(){
  if(mode!=='cf')return;
  try{

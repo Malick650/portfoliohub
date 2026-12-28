@@ -141,6 +141,8 @@
 | D-124 | Les cinq services en cartes illustrées | Interface | Active |
 | D-125 | Pages de référencement : exemples complets, modèles Word, signature | Référencement | Active |
 | D-126 | Page publique des offres de recruteurs, après relecture | Référencement | Active |
+| D-127 | Pied de page commun des portfolios | Portfolio | Active |
+| D-128 | Miniatures des vidéos copiées sur le site | Portfolio | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1079,3 +1081,14 @@
 - **Règle** : une offre n'a une page publique (`/offre/{id}-{titre}`, données `JobPosting`) que si elle a été déposée par un recruteur prévenu, puis ouverte par un administrateur. Jamais pour une annonce venue d'un autre site. Le lien « postuler » donné par le recruteur est affiché avec son nom de domaine, en `nofollow ugc`.
 - **Fin** : date limite dépassée, 30 jours, retrait par le recruteur ou par l'administrateur : réponse 410 et sortie du plan du site.
 - **Technique** : `OffrePublique` ; `depots_offres.statut = 'page'` ; aucune migration.
+
+### D-127 — Pied de page commun des portfolios
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (présentation du modèle Mack).
+- **Règle** : Clair, Lima, Marron, Ras et Solo reçoivent le même pied de page (identité et réseaux, navigation, services, contact), aux couleurs et avec l'animation de chaque modèle. Il suit les couleurs choisies par le membre.
+- **Technique** : `$pied()` et `$piedCss` dans `portfolio/_commun.php`.
+
+### D-128 — Miniatures des vidéos copiées sur le site
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (miniatures absentes, lecture lente).
+- **Règle** : l'affichage d'un portfolio n'attend aucun autre site. La miniature d'une vidéo YouTube, Instagram, TikTok, Facebook, Vimeo, Dailymotion ou Drive est copiée une fois en WebP dans `public/mini/video/`, à la première demande du navigateur, puis servie directement.
+- **Sécurité** : `/miniature-video` n'accepte qu'une adresse signée par le serveur ; plateformes connues seulement, protection contre les adresses internes (`pf_safe_fetch`), taille bornée, image refaite, limite de demandes, échec retenu 10 minutes.
+- **Technique** : `MiniatureVideo`, `ImageController::video`, `public/js/ph-video.js` (connexion ouverte à l'approche, vidéo déposée chargée à l'approche, miniature visible pendant le chargement du lecteur).

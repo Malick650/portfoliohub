@@ -35,6 +35,9 @@ Route::post('/api/application', function (\Illuminate\Http\Request $r) {
 // Vrais modèles des cartes (D-105) : une page en affiche beaucoup, leur limite est à part pour ne pas bloquer le reste du site.
 Route::get('/modeles/vrai/{type}/{modele}', [\App\Http\Controllers\SeoController::class, 'vrai'])->whereIn('type', ['cv', 'lettre'])->where('modele', '[a-z0-9]+')->middleware('throttle:600,1,modeles');
 
+// Miniatures des vidéos (D-128) : adresse signée par le serveur, limite à part (une page en montre plusieurs).
+Route::get('/miniature-video', [\App\Http\Controllers\ImageController::class, 'video'])->withoutMiddleware('web')->middleware('throttle:120,1,mini-video');
+
 // Référencement (D-097) : fichiers des moteurs de recherche et des assistants IA, pages de guide et exemples par métier
 Route::middleware('throttle:global')->group(function () {
     Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);

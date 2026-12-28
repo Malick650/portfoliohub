@@ -153,6 +153,9 @@ html:not(.m-full) .hero{height:auto}
   .ct{min-height:100vh}
 }
 @media(max-width:560px){.hero .hero-a{width:100%}.hero .hero-a .bt{flex:1 1 auto}.ct .hero-a{flex-direction:column;align-items:stretch}}
+<?= $piedCss ?>
+.pp{--pp-f:color-mix(in srgb,var(--bg) 88%,#000);--pp-a:var(--ac2)}
+.js .pp:not(.vu) .pp-c{opacity:0;transform:translateY(60px)}
 </style>
 </head>
 <body>
@@ -244,8 +247,9 @@ html:not(.m-full) .hero{height:auto}
 <section class="sec ct vue-ciel" id="contact"><div class="in">
   <h2 class="sec-title">Travaillons ensemble</h2>
   <div class="hero-a"><?= $boutonsContact() ?></div>
-  <div class="ct-l"><?= $liensContact() ?></div>
-</div><div class="in"><div class="pied-l"><?= $credit ?></div></div></section>
+  <?php if ($boutonsContact() === ""): ?><div class="ct-l"><?= $liensContact() ?></div><?php endif; ?>
+</div></section>
+<?= $pied() ?>
 <?php $scripts('solo'); ?>
 </body>
 </html>

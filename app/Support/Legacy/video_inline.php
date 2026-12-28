@@ -32,11 +32,11 @@ function pf_video_inline_card($info, $o = []) {
     $inner = '';
     if ($thumb !== '') {
         if ($contain) $cls .= ' is-contain';
-        $inner .= '<span class="pfi-bg" style="background-image:url(\'' . $e($thumb) . '\')"></span>'
+        $inner .= '<span class="pfi-bg"></span>'
                 . '<img class="pfi-img" src="' . $e($thumb) . '" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"'
                 . ' onerror="this.style.display=\'none\';var p=this.parentNode;p.classList.add(\'no-thumb\');var b=p.querySelector(\'.pfi-bg\');if(b)b.style.display=\'none\'">';
     } elseif ($isFile) {
-        $inner .= '<video class="pfi-file" src="' . $e($info['src']) . '#t=0.1" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>';
+        $inner .= '<video class="pfi-file" data-src="' . $e($info['src']) . '" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>';
     } else {
         $cls .= ' no-thumb';
     }
@@ -128,12 +128,15 @@ function pf_video_inline_assets($opts = []) {
     /* lien non intégrable (plateforme inconnue, lien court non résolu) : on l'ouvre sur son site */
     if(!isFile&&(!d.src||d.platform==='autre')){ if(d.url) window.open(d.url,'_blank','noopener'); return; }
     document.querySelectorAll('.pfi.playing').forEach(stop);   /* une seule vidéo à la fois */
+    if(window.phVideo) phVideo.preparer(el);
+    var mini=el.querySelector('.pfi-img'), pret=el.querySelector('.pfi-file');
     el._pfiHtml=el.innerHTML;
     var stage=document.createElement('div');
     stage.className='pfi-stage'+(vert?' is-vert':'')+(d.platform==='instagram'?' is-insta':'');
     if(isFile){
-      var v=document.createElement('video');
-      v.src=d.src; v.controls=true; v.autoplay=true; v.playsInline=true; v.setAttribute('playsinline','');
+      var v=pret||document.createElement('video');   /* le fichier déjà entamé pour l'aperçu continue, sans repartir de zéro */
+      if(!pret) v.src=d.src; else {v.className='';v.muted=false;v.removeAttribute('aria-hidden');v.removeAttribute('tabindex');try{v.currentTime=0;}catch(e){}}
+      v.controls=true; v.autoplay=true; v.playsInline=true; v.setAttribute('playsinline','');
       stage.appendChild(v);
     }else{
       var f=document.createElement('iframe');
@@ -145,6 +148,7 @@ function pf_video_inline_assets($opts = []) {
       f.src=playSrc(d);
       stage.appendChild(f);
     }
+    if(mini&&mini.naturalWidth){stage.style.background='#000 url("'+mini.currentSrc+'") center/'+(vert?'contain':'cover')+' no-repeat';}   /* la miniature reste visible pendant le chargement */
     el.innerHTML=''; el.appendChild(stage);
     el.classList.add('playing'); el.removeAttribute('role'); el.removeAttribute('tabindex');
     var par=el.parentNode; if(par&&par.classList&&vert) par.classList.add('pfi-tall');
@@ -154,6 +158,7 @@ function pf_video_inline_assets($opts = []) {
   window.pfiStopAll=function(){ document.querySelectorAll('.pfi.playing').forEach(stop); };
 })();
 </script>
+<script src="<?= defined('BASE_PATH') ? BASE_PATH : '' ?>/js/ph-video.js?v=<?= (int) @filemtime(public_path('js/ph-video.js')) ?>" defer></script>
 <?php
     pf_video_btn_popup_assets();
 }

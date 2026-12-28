@@ -714,13 +714,13 @@ svg{display:block;stroke-width:2;stroke:currentColor;fill:none}
 .mk-footer-brand .mk-logo{font-size:2rem;margin-bottom:14px;display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .mk-footer-brand-bio{font-size:.88rem;color:var(--white);line-height:1.7;margin-bottom:20px}
 .mk-footer-brand-socials{display:flex;gap:8px}
-.mk-footer-brand-social{width:34px;height:34px;border-radius:var(--r);background:var(--black3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--white);transition:.2s}
+.mk-footer-brand-social{width:44px;height:44px;border-radius:var(--r);background:var(--black3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--white);transition:.2s}
 .mk-footer-brand-social:hover{border-color:var(--red);color:var(--white)}
-.mk-footer-brand-social svg{width:14px;height:14px}
+.mk-footer-brand-social svg{width:18px;height:18px}
 .mk-footer-col-title{font-family:var(--fh);font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--white);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--bdr)}
 .mk-footer-links{display:flex;flex-direction:column;gap:10px}
 .mk-footer-links a{font-size:.78rem;color:var(--white);transition:color .2s}
-.mk-footer-links a:hover{color:var(--white)}
+.mk-footer-links a:hover,.mk-footer-contact-item a:hover{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 .mk-footer-contact-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:.78rem;color:var(--white)}
 .mk-footer-contact-item svg{width:13px;height:13px;flex-shrink:0;margin-top:2px;stroke:var(--red)}
 .mk-footer-bottom{border-top:1px solid var(--bdr);padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -1418,7 +1418,7 @@ r.classList.add('mk-cine');setTimeout(function(){if(!r.classList.contains('mk-pr
       <?php if($email||$phone||$whatsapp): ?>
       <a href="#contact" class="btn-red" style="box-shadow:0 8px 28px rgba(0,0,0,.3)">
         <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        Nous Contacter
+        Me contacter
       </a>
       <?php endif; ?>
     </div>
@@ -1433,9 +1433,10 @@ r.classList.add('mk-cine');setTimeout(function(){if(!r.classList.contains('mk-pr
           <?php if($titre): ?><p style="font-size:.75rem;color:var(--white);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px"><?= $titre ?></p><?php endif; ?>
           <p class="mk-footer-brand-bio"><?= mb_substr(strip_tags($bio),0,120) ?><?= mb_strlen($bio)>120?'…':'' ?></p>
           <div class="mk-footer-brand-socials">
-            <?php if($facebook): ?><a href="<?= htmlspecialchars($facebook) ?>" target="_blank" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a><?php endif; ?>
-            <?php if($instagram): ?><a href="<?= htmlspecialchars($instagram) ?>" target="_blank" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a><?php endif; ?>
-            <?php if($linkedin): ?><a href="<?= htmlspecialchars($linkedin) ?>" target="_blank" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a><?php endif; ?>
+            <?php if($facebook): ?><a href="<?= htmlspecialchars($facebook) ?>" target="_blank" rel="noopener" aria-label="Facebook" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a><?php endif; ?>
+            <?php if($instagram): ?><a href="<?= htmlspecialchars($instagram) ?>" target="_blank" rel="noopener" aria-label="Instagram" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a><?php endif; ?>
+            <?php if($linkedin): ?><a href="<?= htmlspecialchars($linkedin) ?>" target="_blank" rel="noopener" aria-label="LinkedIn" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a><?php endif; ?>
+            <?php if($github): ?><a href="<?= htmlspecialchars($github) ?>" target="_blank" rel="noopener" aria-label="GitHub" class="mk-footer-brand-social"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></a><?php endif; ?>
           </div>
         </div>
         <!-- Nav -->
@@ -1456,8 +1457,9 @@ r.classList.add('mk-cine');setTimeout(function(){if(!r.classList.contains('mk-pr
         <!-- Contact -->
         <div>
           <div class="mk-footer-col-title">Contact</div>
-          <?php if($phone): ?><div class="mk-footer-contact-item"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012.18 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg><?= htmlspecialchars($phone) ?></div><?php endif; ?>
-          <?php if($email): ?><div class="mk-footer-contact-item"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><?= htmlspecialchars($email) ?></div><?php endif; ?>
+          <?php if($phone): ?><div class="mk-footer-contact-item"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012.18 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg><a href="tel:<?= htmlspecialchars((string) preg_replace('/[^\d+]/', '', html_entity_decode((string) $phone))) ?>"><?= htmlspecialchars($phone) ?></a></div><?php endif; ?>
+          <?php if($email): ?><div class="mk-footer-contact-item"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:<?= htmlspecialchars($email) ?>"><?= htmlspecialchars($email) ?></a></div><?php endif; ?>
+          <?php $mkWa = preg_replace('/\D/', '', (string) $whatsapp); if($mkWa !== ''): ?><div class="mk-footer-contact-item"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1121 11.5z"/></svg><a href="https://wa.me/<?= $mkWa ?>" target="_blank" rel="noopener">WhatsApp</a></div><?php endif; ?>
           <?php if($loc): ?><div class="mk-footer-contact-item"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><?= $loc ?></div><?php endif; ?>
         </div>
         <!-- Services -->
