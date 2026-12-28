@@ -144,6 +144,7 @@
 | D-127 | Pied de page commun des portfolios | Portfolio | Active |
 | D-128 | Miniatures des vidéos copiées sur le site | Portfolio | Active |
 | D-129 | Mack, base de tous les modèles de portfolio | Portfolio | Active |
+| D-130 | Modèles de lettre : même règle de formule que les CV | Lettres | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1100,3 +1101,8 @@
 - **Règle** : tous les modèles reprennent les cartes encadrées de Mack, son affichage des projets (barre de titre numérotée, mosaïque de photos, boutons) et ses polices (Instrument Serif pour les titres, Inter pour les textes). Chaque modèle garde ses couleurs, son ouverture et ses animations ; le membre peut toujours changer polices et couleurs dans le formulaire.
 - **Projets** : sur ordinateur, les cartes s'empilent comme des dossiers ; les titres déjà vus restent en haut et un clic y ramène. Chaque modèle fait arriver ses cartes à sa façon : Clair (tirages posés), Lima (manège), Marron (rideau), Ras (tunnel), Solo (fenêtre), Nova (bascule), Side (glissement). Sur téléphone, les cartes se suivent sans empilement. Mack et Doree gardent leurs propres piles.
 - **Technique** : `portfolio/_mack.php` (`$projetsListe`, `$projetsMack`, `$servicesMack`, `$mackProjetsCss`, `$mackCss`), `public/js/portfolio-projets.js`. Couleurs lues dans `--ac`, `--bg`, `--ink`, `--mk-c`.
+
+### D-130 — Modèles de lettre : même règle de formule que les CV
+- **Date** : 28/12/2026 — **Statut** : Active
+- **Décision** : l'administrateur règle le nom, la description, la formule et le statut de chaque modèle de lettre dans Templates. Un modèle est utilisable si son prix de formule ≤ prix de la formule du propriétaire de la lettre ; contrôle côté serveur.
+- **Conséquences** : réglages dans `settings.lettre_templates_reglages` ; une lettre déjà faite garde son modèle ; au moins un modèle gratuit reste actif ; formule supprimée = modèle gratuit.

@@ -209,6 +209,12 @@ body.lt-editor-page *, body.lt-editor-page *::before, body.lt-editor-page *::aft
 .le-tpls { position: relative; display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 4px 4px 10px; scroll-snap-type: x proximity; scroll-padding-left: 4px; -webkit-overflow-scrolling: touch; }
 .le-tpl { flex: 0 0 auto; width: 118px; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: transparent; color: #374151; cursor: pointer; scroll-snap-align: start; }
 .le-tpl b { font-size: .8125rem; font-weight: 600; }
+/* modèle d'une formule supérieure : montré, ouvre la page des formules */
+.le-tplus { flex: 0 0 auto; width: 118px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #374151; text-decoration: none; scroll-snap-align: start; }
+.le-tplus .le-th { opacity: .55; margin-bottom: 4px; }
+.le-tplus b { font-size: .8125rem; font-weight: 600; }
+.le-tplus small { font-size: .75rem; color: #6b7280; }
+html[data-theme="dark"] .le-tplus b, html[data-theme="dark"] .le-tplus small { color: #c4c4cc; }
 .le-th { position: relative; display: block; width: 118px; aspect-ratio: 210 / 297; border: 2px solid transparent; border-radius:6px; background: #fff; box-shadow: 0 0 0 1px rgba(26, 26, 44, .12), 0 3px 10px rgba(26, 26, 44, .1); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
 .le-th iframe { position: absolute; left: 0; top: 0; width: 794px; height: 1123px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
 .le-tpl:hover .le-th { box-shadow: 0 0 0 1px rgba(23, 61, 255, .4), 0 6px 16px rgba(26, 26, 44, .16); }

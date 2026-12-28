@@ -19,6 +19,19 @@
 ```
 
 ---
+## 28/12/2026 — Modèles de lettre réglables, aperçu des CV sur téléphone, menu à trois traits
+
+- **Demande** : compléter l'onglet « Lettres de motivation » de Templates comme celui des CV, avec des utilisations bien comptées ; aperçu d'un modèle de CV lisible sur téléphone ; icône à trois traits à la place de « Menu » dans les portfolios.
+- **Changements** : chaque modèle de lettre a un nom, une description, une formule et un statut modifiables (réglage `lettre_templates_reglages`, aucune migration) ; filtre Plan, compteurs Payants et Utilisations.
+  La formule est vérifiée côté serveur à la création et à l'enregistrement ; une lettre garde son modèle ; un modèle d'une formule supérieure est montré et mène aux formules ; un modèle gratuit reste toujours actif.
+  Les utilisations comptent chaque lettre avec le modèle qui l'affiche. L'aperçu d'un modèle de CV est réduit à la largeur de l'écran. Le bouton du menu des portfolios est une icône (trois traits, puis croix).
+- **Fichiers** : `app/Support/Letter/LetterTemplates.php`, `app/Services/Letter/LetterService.php`, `app/Http/Controllers/User/LetterController.php`, `app/Legacy/admin_templates_index.php`, `app/Legacy/admin_cv_templates_preview.php`,
+  `resources/views/user/partials/letter-editor.php`, `public/css/letter-editor.css`, `resources/views/portfolio/_commun.php`, `public/js/portfolio-scene.js`, `tests/cv-studio/lettres_modeles.php`.
+- **Décisions** : D-130.
+- **Tests lancés** : `php tests/cv-studio/run.php` (3714 réussis, 0 échoué) ; vérification à l'écran sur le site local à 375 px (9 modèles de CV, réglage d'un modèle de lettre, refus d'un modèle payant).
+- **Documentation mise à jour** : DECISIONS, ce journal.
+- **À noter** : v1.33.2 installée en production le 28/12/2026 (sauvegarde `~/avant-1332`).
+
 ## 28/12/2026 — Films des démonstrations refaits pour Solo, Nova, Side et Marron
 
 - **Demande** : suite des modèles sur la base de Mack (D-129).
