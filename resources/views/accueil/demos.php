@@ -65,8 +65,8 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
 <?php endforeach; ?>
     </div></div></div>
 </section>
-<?php /* Les cinq services (D-116) : des liens simples, chacun vers sa page. Ce sont eux que les moteurs peuvent afficher sous le nom du site. */ ?>
-<nav class="mq-services" aria-label="Nos services"><?php foreach (\App\Services\Seo\GuidesMarque::services() as $__c => [$__s, $__d]): ?><a href="<?= $__b . '/' . $__c ?>"><b><?= htmlspecialchars($__s) ?></b><span><?= htmlspecialchars($__d) ?></span></a><?php endforeach; ?></nav>
+<?php /* Les cinq services (D-116, cartes D-124) : chacun vers sa page. Ce sont eux que les moteurs peuvent afficher sous le nom du site. */ ?>
+<nav class="mq-services" aria-label="Nos services"><?php require resource_path('views/public/_services.php'); ?></nav>
 <?php foreach ($__sections as $__i => [$__id, $__repere, $__lien, $__bouton, $__lien2, $__bouton2, $__points]): ?>
 <section class="dm mq-<?= $__id ?><?= $__i % 2 ? ' mq-inverse' : '' ?>" id="demo-<?= $__id ?>" aria-labelledby="dmH-<?= $__id ?>">
     <h2 class="dm-title mq-titre" id="dmH-<?= $__id ?>"><?= htmlspecialchars($__tetes[$__id][0]) ?></h2>

@@ -37,6 +37,29 @@ class SeoController extends Controller
         return response()->view('public.modeles', ['sections' => \App\Services\Seo\Galerie::sections(), 'metiers' => Metiers::tous(), 'cle' => 'modeles']);
     }
 
+    /** Portfolios publiés par les membres, lisibles sans compte (D-121). Un membre connecté garde sa page, avec les « j'aime ». */
+    public function portfolios(\Illuminate\Http\Request $request)
+    {
+        $u = $request->user();
+        if ($u !== null && ! \App\Support\Visiteur::is($u)) {
+            return redirect('/utilisateur/social' . (($q = $request->getQueryString()) ? '?' . $q : ''));
+        }
+        foreach (['q', 'tri', 'page', 'ajax'] as $c) {   // ni liste à la place d'un mot, ni réponse JSON : cette adresse rend toujours la page
+            if ($c === 'ajax' || is_array($request->query($c))) {
+                $request->query->remove($c);
+                unset($_GET[$c]);
+            }
+        }
+        $v = array_intersect_key(\App\Support\Legacy\Runtime::page('social', $request), array_flip(['portfolios', 'total_count', 'total_pages', 'page', 'search', 'tri']));
+        if ($v['page'] > $v['total_pages']) {   // liste raccourcie depuis : retour au début
+            return redirect('/portfolios');
+        }
+        $r = response()->view('public.portfolios', $v + ['cle' => 'portfolios']);
+
+        // Résultats d'une recherche : utiles au visiteur, pas aux moteurs.
+        return $v['search'] !== '' ? $r->header('X-Robots-Tag', 'noindex, follow') : $r;
+    }
+
     /** Un CV ou une lettre d'exemple, en vrai texte, pour les cartes des pages publiques (D-105). */
     public function vrai(string $type, string $modele)
     {

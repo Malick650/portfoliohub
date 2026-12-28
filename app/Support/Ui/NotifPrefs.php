@@ -14,7 +14,7 @@ class NotifPrefs
         'Activité' => ['support' => 'Réponses du support', 'likes' => 'Nouveaux « j’aime »', 'visites_portfolio' => 'Visites de mes portfolios', 'visites_cv' => 'Visites de mes CV'],
         'Compte et offres' => ['paiements' => 'Mes paiements (réussis ou non)', 'offres' => 'Nouvelles offres d’emploi (selon le plan)', 'annonces' => 'Annonces de la plateforme'],
         'E-mails' => ['mail_offres' => 'Offres d’emploi pour vous', 'mail_annonces' => 'Annonces de la plateforme', 'mail_rappels' => 'CV ou portfolio à terminer'],
-        'Page Explorer' => ['explorer' => 'Montrer mes portfolios publiés aux autres membres'],
+        'Page Explorer' => ['explorer' => 'Montrer mes portfolios publiés sur la page Portfolios, visible par tous'],
         'Rappels' => ['rappel_cv' => 'Créer mon premier CV', 'rappel_portfolio' => 'Créer mon premier portfolio', 'rappel_lettre' => 'Créer ma première lettre de motivation'],
     ];
 

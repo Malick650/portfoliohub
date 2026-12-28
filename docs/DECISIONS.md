@@ -135,6 +135,10 @@
 | D-118 | Vitesse : films partout, page suivante préparée avant le clic | Interface | Active |
 | D-119 | Éditeur de portfolio : modèles préparés avant le clic | Interface | Active |
 | D-120 | Liens publics : photo et modèle suivis en direct, sans rechargement | Interface | Active |
+| D-121 | Portfolios des membres : page `/portfolios` ouverte à tous et référencée | Référencement | Active |
+| D-122 | Pages connectées allégées : scripts et styles fixes en fichiers, pas de WebSocket | Performance | Active |
+| D-123 | Modèles de portfolio : la page défile toute seule dans la carte | Interface | Active |
+| D-124 | Les cinq services en cartes illustrées | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1039,3 +1043,26 @@
 - **Constat** : la photo et les textes suivaient déjà ; un changement de modèle mélangeait l'ancien et le nouveau (styles sans leurs scripts), une page republiée se rechargeait.
 - **Règle** : même modèle, même construction : mise à jour sur place. Autre modèle ou page republiée : la nouvelle page complète se charge dans un cadre invisible, puis passe devant en fondu ; l'ancienne est arrêtée et retirée ; adresse inchangée. Vaut pour portfolio, CV et lettre partagée.
 - **Technique** : `ph_live.js` (`relais()`), empreinte du modèle `m` dans `/api/live/version`, paramètre `direct=1` (visite non recomptée). Contrôle toutes les 2 s, puis 4 s, puis 6 s au plus quand rien ne bouge.
+
+### D-121 — Portfolios des membres : page `/portfolios` ouverte à tous et référencée
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« la page sociale doit être référencée », « l'accès n'a pas besoin d'authentification »).
+- **Règle** : `/portfolios` montre à tous les portfolios publiés. Regarder est libre ; aimer ou publier demande un compte. Un membre connecté garde `/utilisateur/social`. Sans compte, l'ancienne adresse mène à la page publique, jamais à la connexion.
+- **Référencement** : titre, description, fil d'Ariane, plan du site, `llms.txt`. Une recherche (`?q=`) est en `noindex, follow` ; une page trop loin renvoie à la première.
+- **Vie privée** : le réglage du membre (page Portfolios) retire ses portfolios de la liste.
+
+### D-122 — Pages connectées allégées : scripts et styles fixes en fichiers, pas de WebSocket
+- **Date** : 28/12/2026. **Source** : décision du propriétaire (« laisse le WebSocket et optimise le temps de chargement en améliorant l'architecture »).
+- **Constat** : le serveur répond en moins de 0,1 s ; le reste est le poids des pages, dont les mêmes scripts et styles revenaient à chaque visite.
+- **Règle** : tout bloc `<script>` ou `<style>` d'au moins 2 000 caractères des pages `utilisateur/` et `admin/` part dans `public/blocs/<empreinte>.js|css`, gardé par le navigateur. Fabriqué **depuis le seul code source**, jamais depuis une page affichée : aucune donnée de membre ne peut y entrer.
+- **Valeurs propres à la page** : les entourer de `ph_val()` ; elles restent dans la page (`PHV_…`). Une valeur non déclarée garde tout le bloc dans la page. Fichier absent : le bloc reste dans la page, rien ne casse.
+- **Technique** : `App\Support\Ui\BlocsFixes`, `InjectLiveScript`, `ph_live.js` (`runScripts()` : un script après l'autre). Index refait après la réponse quand une vue change.
+
+### D-123 — Modèles de portfolio : la page défile toute seule dans la carte
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« les modèles défileront leur contenu comme si quelqu'un scrollait »). Remplace le départ au survol de D-118.
+- **Règle** : page Modèles et accueil. Ordinateur : toutes les cartes visibles défilent, en boucle. Téléphone : une seule à la fois, celle du milieu. Hors de l'écran, onglet caché ou fenêtre « en grand » ouverte : pause. Économie de données, connexion 2G ou animations réduites : l'image seule.
+- **Films** : `site-<modèle>.mp4` (ordinateur) et `site-<modèle>-tel.mp4` (téléphone et accueil), à refaire quand un modèle change : `REFAIRE=1 node tools/dev/filmer-demos.mjs site-<modèle> site-<modèle>-tel`.
+
+### D-124 — Les cinq services en cartes illustrées
+- **Date** : 28/12/2026. **Source** : demande du propriétaire.
+- **Règle** : chaque service a sa carte de couleur avec une vraie image du produit. « À propos » : cartes sur tous les écrans. Accueil : cartes jusqu'à 1 000 px de large (téléphone, tablette) ; au-delà, la bande de liens est gardée, à sa demande.
+- **Technique** : vue commune `public/_services.php`, styles `ph-services.css`.

@@ -30,14 +30,23 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   t('portfolio quitté : son image revient', !P.querySelector('iframe'));
   w.innerWidth = 390; w.PHVrai.jouer(P, true);
   t('téléphone : aucun site vivant dans une carte, l\'image reste (D-116)', !P.querySelector('iframe')); w.innerWidth = 1024;
-  // Portfolio avec son film (D-118) : préparé à l'approche, lancé dès que la carte passe devant, sans charger le site
-  let joue = 0, arrete = 0; w.HTMLMediaElement.prototype.play = () => { joue++; return Promise.resolve(); }; w.HTMLMediaElement.prototype.pause = () => { arrete++; };
-  const X = d.createElement('span'); X.setAttribute('data-defile', ''); X.setAttribute('data-film', '/s.mp4'); X.setAttribute('data-vrai', 'about:blank'); d.body.appendChild(X); w.PHVrai.suivre(X);
-  vus.f([{ target: X, isIntersecting: true }]); const V = X.querySelector('video');
-  t('film préparé avant la souris', V && V.preload === 'auto' && V.muted && V.getAttribute('src') === '/s.mp4' && joue === 0);
-  w.PHVrai.jouer(X, true); V.dispatchEvent(new w.Event('playing'));
-  t('carte devant : le film part tout de suite, aucun site chargé', joue === 1 && V.classList.contains('est-la') && !X.querySelector('iframe'));
-  w.PHVrai.jouer(X, false); t('carte quittée : film arrêté, l\'image revient', arrete === 1 && !V.classList.contains('est-la'));
+  // Portfolio avec son film (D-118, D-123) : joué dès que sa carte est à l'écran, sans la souris
+  Object.defineProperty(w.HTMLMediaElement.prototype, 'paused', { get() { return !this.enLecture; } });
+  let joue = 0, arrete = 0; w.HTMLMediaElement.prototype.play = function () { joue++; this.enLecture = true; this.dispatchEvent(new w.Event('playing')); return Promise.resolve(); }; w.HTMLMediaElement.prototype.pause = function () { arrete++; this.enLecture = false; };
+  const carte = (nom, haut) => { const X = d.createElement('span'); X.className = 'vrai'; X.setAttribute('data-defile', ''); X.setAttribute('data-film', '/' + nom + '.mp4'); X.setAttribute('data-film-tel', '/' + nom + '-tel.mp4'); X.setAttribute('data-vrai', 'about:blank');
+    X.haut = haut; X.getBoundingClientRect = () => ({ top: X.haut, bottom: X.haut + 200, left: 10, right: 210, width: 200, height: 200 }); d.body.appendChild(X); w.PHVrai.suivre(X); return X; };
+  const X = carte('s', 900), Y = carte('t', 2000), Z = carte('u', 100);
+  vus.f([X, Z].map((e) => ({ target: e, isIntersecting: true }))); const V = X.querySelector('video');
+  t('film préparé avant l\'arrivée de la carte, l\'autre pas encore demandé', V && V.preload === 'auto' && V.muted && V.loop && V.getAttribute('src') === '/s.mp4' && !Y.querySelector('video'));
+  await attendre(250);
+  t('carte à l\'écran : son film part seul ; carte plus bas : non', joue === 1 && Z.querySelector('video').classList.contains('est-la') && !V.classList.contains('est-la'));
+  X.haut = 300; w.dispatchEvent(new w.Event('scroll')); await attendre(250);
+  t('ordinateur : toutes les cartes visibles défilent, aucun site chargé', joue === 2 && V.classList.contains('est-la') && !X.querySelector('iframe'));
+  Z.haut = -500; w.dispatchEvent(new w.Event('scroll')); await attendre(250);
+  t('carte sortie de l\'écran : film en pause', arrete === 1);
+  w.innerWidth = 390; w.innerHeight = 800; Z.haut = 60; X.haut = 320; d.elementFromPoint = (x, y) => (y > 300 ? X : Z); w.dispatchEvent(new w.Event('resize')); await attendre(250);
+  t('téléphone : un seul film, celui de la carte du milieu, en format téléphone', X.querySelector('video').getAttribute('src') === '/s-tel.mp4' && joue === 3 && arrete <= 2);
+  w.innerWidth = 1024; w.innerHeight = 768;
   const clic = (e, o) => { const x = new w.MouseEvent('click', Object.assign({ bubbles: true, cancelable: true }, o)); e.dispatchEvent(x); return x.defaultPrevented; };
   t('Ctrl + clic : nouvel onglet comme partout', !clic(d.getElementById('p'), { ctrlKey: true }) && !d.querySelector('dialog'));
   t('« Visiter la démo » : fenêtre par-dessus la page, sans la quitter', clic(d.getElementById('p')) && d.querySelector('dialog[open]') && d.querySelector('#vraiNom').textContent === 'Portfolio, modèle Clair'

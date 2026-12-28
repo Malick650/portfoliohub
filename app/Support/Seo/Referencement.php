@@ -79,6 +79,7 @@ final class Referencement
         $fixes = [
             '' => ["$n : créer un CV, une lettre, un portfolio, un site", "$n : créez en ligne votre CV, votre lettre de motivation, votre portfolio ou votre site personnel, et trouvez des offres d’emploi. Sans inscription pour commencer."],
             'modeles' => ["Modèles de CV, lettres et portfolios – $n", "Tous les modèles de CV, de lettre de motivation et de portfolio, montrés en grand. Choisissez-en un, remplissez-le en ligne et téléchargez votre PDF."],
+            'portfolios' => ["Exemples de portfolios en ligne publiés par nos membres – $n", "Des portfolios réels publiés par les membres de $n : parcours, projets, compétences. Cherchez par métier, par nom ou par ville, sans créer de compte."],
             'guides' => ["Guides et exemples : CV, lettre, portfolio, emploi – $n", "Tous nos guides : créer un CV, écrire une lettre de motivation, faire un portfolio ou un site personnel, trouver une offre d’emploi, avec des exemples par métier."],
             'login' => ["Connexion – $n", "Connectez-vous à $n pour retrouver vos CV, vos lettres, votre portfolio et vos offres d’emploi enregistrées."],
             'register' => ["Créer un compte – $n", "Ouvrez votre compte $n en une minute : CV, lettre de motivation, portfolio en ligne et alertes d’emploi réunis au même endroit."],
@@ -184,7 +185,7 @@ final class Referencement
                 'mainEntity' => ['@type' => 'Person', 'name' => $qui, 'url' => $url]]];
         }
         $guide = Guides::un($chemin);
-        $noms = ['modeles' => 'Modèles', 'publier-une-offre' => 'Publier une offre'];
+        $noms = ['modeles' => 'Modèles', 'portfolios' => 'Portfolios', 'publier-une-offre' => 'Publier une offre'];
         if (isset($noms[$chemin])) {
             $guide = ['menu' => $noms[$chemin], 'groupe' => 'marque'];
         }
@@ -225,7 +226,7 @@ final class Referencement
                 $a[] = ["offres-d-emploi/$c", date('Y-m-d')];   // les annonces changent chaque jour
             }
         }
-        foreach (['modeles', 'guides', 'publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
+        foreach (['modeles', 'portfolios', 'guides', 'publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
             $a[] = [$c, null];
         }
         $pf = rescue(fn () => Cache::remember('seo.portfolios.v2', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')
@@ -273,6 +274,7 @@ final class Referencement
         }
         $t .= "- [Tous les guides]($b/guides)\n";
         $t .= "- [Tous les modèles]($b/modeles) : " . self::page('modeles')['desc'] . "\n";
+        $t .= "- [Portfolios publiés]($b/portfolios) : " . self::page('portfolios')['desc'] . "\n";
         $t .= "- [Publier une offre]($b/publier-une-offre) : " . self::page('publier-une-offre')['desc'] . "\n\n## Exemples de CV par métier\n\n";
         foreach (Metiers::tous() as $c => $m) {
             $t .= "- [" . self::titreMetier($m) . "]($b/exemple-cv/$c)\n";

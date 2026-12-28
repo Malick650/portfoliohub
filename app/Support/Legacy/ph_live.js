@@ -334,7 +334,7 @@
           var st = tabState(o);
           o.innerHTML = n.innerHTML;
           restoreTabs(o, st);
-          if (f.hasAttribute('data-ph-scripts')) o.querySelectorAll('script').forEach(runScript);
+          if (f.hasAttribute('data-ph-scripts')) runScripts(o);
           o.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{selector:sel}}));
         });
         if (f.hasAttribute('data-ph-scripts')) doc.querySelectorAll('script[data-ph-rerun]').forEach(function(old){ var sc = document.createElement('script'); sc.textContent = old.textContent; document.body.appendChild(sc); document.body.removeChild(sc); });
@@ -348,10 +348,17 @@
   /* ───────── 7) Navigation douce (ajouté à la migration Laravel) ─────────
      PH_LIVE.softNav(url, {regions:['.content']}) : charge la page demandée en arrière-plan, remplace les zones indiquées,
      ré-exécute leurs scripts (graphiques…) et ceux marqués data-ph-rerun, met à jour l'adresse (pushState) — sans rechargement. */
-  function runScript(old){
-    var s = document.createElement('script');
-    if (old.src) s.src = old.src; else s.textContent = old.textContent;
-    (old.parentNode || document.body).replaceChild(s, old);
+  /* Un script après l'autre, comme au chargement d'une page : un fichier (D-122) est attendu avant le suivant. */
+  function runScripts(zone){
+    var l = Array.prototype.slice.call(zone.querySelectorAll('script'));
+    (function suite(){
+      var old = l.shift(); if (!old) return;
+      if (!old.parentNode) return suite();
+      var s = document.createElement('script');
+      if (old.src) { s.onload = s.onerror = suite; s.src = old.src; old.parentNode.replaceChild(s, old); return; }
+      if (old.type) s.type = old.type;
+      s.textContent = old.textContent; old.parentNode.replaceChild(s, old); suite();
+    })();
   }
   function applyDoc(doc, regions, exec){
     regions.forEach(function(sel){
@@ -360,7 +367,7 @@
       var st = tabState(o);
       o.innerHTML = n.innerHTML;
       restoreTabs(o, st);
-      if (exec) o.querySelectorAll('script').forEach(runScript);
+      if (exec) runScripts(o);
       o.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{selector:sel}}));
     });
     if (exec) doc.querySelectorAll('script[data-ph-rerun]').forEach(function(old){

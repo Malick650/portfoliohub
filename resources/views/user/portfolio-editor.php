@@ -159,7 +159,7 @@ input,textarea,select,.form-input,.form-textarea,.form-select{max-width:100%;wid
 .completion-ring{width:56px;height:56px;flex-shrink:0;position:relative}
 .ring-svg{transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:#f0efff;stroke-width:5}
-.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring-fg{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
 .ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8125rem;font-weight:400;color:var(--accent-texte, var(--primary));font-family:var(--font-display)}
 
 /* Formulaire */
@@ -946,7 +946,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
  #btn-ai-extract:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none;}
  .ai-file-chip{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:1.5px solid #e0e4f0;border-radius:10px;font-size:.85rem;color:var(--text);margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);box-sizing:border-box;width:100%;overflow:hidden;}
  #ai-file-list{width:100%;box-sizing:border-box;overflow:visible;}.ai-chip-remove{flex-shrink:0!important;background:#ef4444!important;border:none!important;cursor:pointer!important;color:#fff!important;width:28px!important;height:28px!important;min-width:28px!important;border-radius:6px!important;font-size:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;pointer-events:all!important;}.ai-chip-remove:hover,.ai-chip-remove:active{background:#dc2626!important;}
- </style> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Mon Profil</div> <div class="panel-sub">Ces informations apparaîtront sur votre portfolio</div> </div> <div class="completion-ring" title="Complétion du profil"> <svg width="56" height="56" class="ring-svg" viewBox="0 0 60 60"> <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#173dff"/><stop offset="100%" style="stop-color:#1230d6"/></linearGradient></defs> <circle class="ring-bg" cx="30" cy="30" r="26"/> <circle class="ring-fg" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/> </svg> <div class="ring-text" id="ringPct">0%</div> </div> </div> <!-- Photo --> <div class="pfp"> <span class="form-label">Photo</span> <div class="pfp-box"> <label for="photoInput" class="pfp-add" title="Ajouter ou changer la photo" aria-label="Ajouter ou changer la photo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></label> <div id="photoPreview"><?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""><?php endif; ?></div> <button type="button" class="pfp-del" title="Retirer la photo" aria-label="Retirer la photo" onclick="retirerPhoto()">×</button> </div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </div>
+ </style> <div class="panel"> <div class="panel-header"> <div> <div class="panel-title">Mon Profil</div> <div class="panel-sub">Ces informations apparaîtront sur votre portfolio</div> </div> <div class="completion-ring" title="Complétion du profil"> <svg width="56" height="56" class="ring-svg" viewBox="0 0 60 60"> <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#173dff"/><stop offset="100%" style="stop-color:#1230d6"/></linearGradient></defs> <circle class="ring-bg" cx="30" cy="30" r="26"/> <circle class="ring-fg" stroke="url(#ringGrad)" id="ringFg" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/> </svg> <div class="ring-text" id="ringPct">0%</div> </div> </div> <!-- Photo --> <div class="pfp"> <span class="form-label">Photo</span> <div class="pfp-box"> <label for="photoInput" class="pfp-add" title="Ajouter ou changer la photo" aria-label="Ajouter ou changer la photo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></label> <div id="photoPreview"><?php if ($pfPhotoUrl): ?><img src="<?= htmlspecialchars($pfPhotoUrl) ?>" alt=""><?php endif; ?></div> <button type="button" class="pfp-del" title="Retirer la photo" aria-label="Retirer la photo" onclick="retirerPhoto()">×</button> </div> <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)"> </div>
 <style>
 .pfp{margin-bottom:20px}.pfp-box{position:relative;width:128px;height:124px;border-radius:4px;background:#f1f1f1;overflow:hidden}
 .pfp-add{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8b8b95;cursor:pointer;z-index:1}
@@ -1170,19 +1170,19 @@ function customConfirm(message, opts = {}) {
 <script>
 // CONFIG PHP → JS
 const BASE_PATH = '<?= BASE_PATH ?>';
-let PORTFOLIO_ID = <?= $portfolioId ?: 0 ?>;
-let PF_EST_PUBLIE_JS = <?= $pfIsPublished ? 'true' : 'false' ?>;
-let PF_SLUG_JS = <?= json_encode((string) ($pfSlug), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
-const MEDIA_BASE = '<?= rtrim($mediaBaseUrl, '/') ?>/';
-const APP_NAME_JS = <?= json_encode((string) (APP_NAME), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
-const PUBLIC_BASE_URL_JS = <?= json_encode((string) ($publicBaseUrl), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+let PORTFOLIO_ID = <?= ph_val($portfolioId ?: 0) ?>;
+let PF_EST_PUBLIE_JS = <?= ph_val($pfIsPublished ? 'true' : 'false') ?>;
+let PF_SLUG_JS = <?= ph_val(json_encode((string) ($pfSlug), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
+const MEDIA_BASE = <?= ph_val(json_encode(rtrim((string) $mediaBaseUrl, '/') . '/', JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)) ?>;
+const APP_NAME_JS = <?= ph_val(json_encode((string) (APP_NAME), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
+const PUBLIC_BASE_URL_JS = <?= ph_val(json_encode((string) ($publicBaseUrl), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
 // Vraie URL de base HTTPS, calculée dynamiquement à partir de l'hôte courant
 // (jamais figée : si le domaine change, ce code n'a pas besoin d'être touché).
 const SITE_BASE_URL = window.location.origin + BASE_PATH;
-const USER_PLAN_PRIX = <?= (float)$user_plan_prix ?>;
-const NB_TENTATIVES_MAX = <?= (int)$nb_tentatives_modification ?>;
-let NB_MODIFS_RESTANTES = <?= (int)$modifs_restantes_pf ?>;
-let MODIF_LIMIT_REACHED = <?= $modif_limit_reached_pf ? 'true' : 'false' ?>;
+const USER_PLAN_PRIX = <?= ph_val((float)$user_plan_prix) ?>;
+const NB_TENTATIVES_MAX = <?= ph_val((int)$nb_tentatives_modification) ?>;
+let NB_MODIFS_RESTANTES = <?= ph_val((int)$modifs_restantes_pf) ?>;
+let MODIF_LIMIT_REACHED = <?= ph_val($modif_limit_reached_pf ? 'true' : 'false') ?>;
 // Lot C (12/12/2026) : la zone des bandeaux se met à jour en direct (abonnement ou paiement faits ailleurs) ; l'état de blocage suit,
 // sans recharger la page (bandeau « verrouillé » = .limit-hero sans .warn). Le serveur reste juge à l'enregistrement.
 document.addEventListener('live:updated', function (e) {
@@ -1190,10 +1190,10 @@ document.addEventListener('live:updated', function (e) {
  var z = document.getElementById('pfModifAlertZone');
  MODIF_LIMIT_REACHED = !!(z && z.querySelector('.limit-hero:not(.warn)'));
 });
-const USER_TEMPLATE_IDS = <?= json_encode(array_values($userTemplateIds)) ?: '[]' ?>;
-const PRIX_CREATION_PF_JS = <?= (float)($prix_creation_portfolio ?? 0) ?>;
-const DEVISE_PF_JS = <?= json_encode(\App\Support\Paiement\Devises::nom($devise_pf ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
-const USER_PLAN_NAME_PF_JS = <?= json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const USER_TEMPLATE_IDS = <?= ph_val(json_encode(array_values($userTemplateIds)) ?: '[]') ?>;
+const PRIX_CREATION_PF_JS = <?= ph_val((float)($prix_creation_portfolio ?? 0)) ?>;
+const DEVISE_PF_JS = <?= ph_val(json_encode(\App\Support\Paiement\Devises::nom($devise_pf ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
+const USER_PLAN_NAME_PF_JS = <?= ph_val(json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)
 // juste après un enregistrement, sans attendre un rechargement de page —
@@ -1219,27 +1219,27 @@ function updatePfModifAlertZone(nbRestantes) {
  }
 }
 // Indique si l'utilisateur est sur le plan le plus cher (premium) — active les sections témoignages & FAQ
-const IS_PREMIUM_PLAN = <?= ($premium_plan_id !== null && $user_plan_id !== null && (int)$user_plan_id === (int)$premium_plan_id) ? 'true' : 'false' ?>;
+const IS_PREMIUM_PLAN = <?= ph_val(($premium_plan_id !== null && $user_plan_id !== null && (int)$user_plan_id === (int)$premium_plan_id) ? 'true' : 'false') ?>;
 
 // Statut de publication du portfolio courant
-const PF_IS_PUBLISHED = <?= $pfIsPublished ? 'true' : 'false' ?>;
-const PF_SLUG_INITIAL = <?= json_encode((string) ($pfSlug), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const PF_IS_PUBLISHED = <?= ph_val($pfIsPublished ? 'true' : 'false') ?>;
+const PF_SLUG_INITIAL = <?= ph_val(json_encode((string) ($pfSlug), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
 // Template d'origine pour détecter les changements (plan gratuit uniquement)
-const PF_ORIGINAL_TEMPLATE_ID = <?= (int)$pfCurrentTemplateId ?>;
+const PF_ORIGINAL_TEMPLATE_ID = <?= ph_val((int)$pfCurrentTemplateId) ?>;
 
-const initSectionTitles = <?= $pfSectionTitlesJson ?>;
-const initSectionOrder = <?= $pfSectionOrderJson ?>;
+const initSectionTitles = <?= ph_val($pfSectionTitlesJson) ?>;
+const initSectionOrder = <?= ph_val($pfSectionOrderJson) ?>;
 const initSections = {
- pourquoi_moi : <?= $pfPourquoiMoi ?>,
- formations : <?= $pfFormations ?>,
- experiences : <?= $pfExperiences ?>,
- projets : <?= $pfProjets ?>,
- services : <?= $pfServices ?>,
- formations_proposees : <?= $pfFormationsProposees ?>,
- temoignages : <?= $pfTemoignages ?>,
- faq : <?= $pfFaq ?>,
- competences : <?= $pfCompetences ?>,
- langues : <?= $pfLangues ?>
+ pourquoi_moi : <?= ph_val($pfPourquoiMoi) ?>,
+ formations : <?= ph_val($pfFormations) ?>,
+ experiences : <?= ph_val($pfExperiences) ?>,
+ projets : <?= ph_val($pfProjets) ?>,
+ services : <?= ph_val($pfServices) ?>,
+ formations_proposees : <?= ph_val($pfFormationsProposees) ?>,
+ temoignages : <?= ph_val($pfTemoignages) ?>,
+ faq : <?= ph_val($pfFaq) ?>,
+ competences : <?= ph_val($pfCompetences) ?>,
+ langues : <?= ph_val($pfLangues) ?>
 };
 
 // SIDEBAR & LOGOUT
@@ -1445,7 +1445,7 @@ addSwipeClose(document.getElementById('logoutModal'), closeLogoutModal);
 // SLUG
 // Sur un portfolio existant on ne touche jamais au slug automatiquement (il est déjà défini et publié).
 // Sur une création, tant que l'utilisateur n'a pas modifié le slug lui-même, on le génère depuis prénom+nom.
-let slugManuallyEdited = <?= $portfolioId > 0 ? 'true' : 'false' ?>;
+let slugManuallyEdited = <?= ph_val($portfolioId > 0 ? 'true' : 'false') ?>;
 
 function removeAccentsSlug(str){
  return str.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -3053,7 +3053,7 @@ async function saveProfile(previewAfter, opts){
 // Enregistrement automatique
 let PF_LAST = '', PF_SENT_PHOTO = null, pfTimer = null, pfBusy = Promise.resolve();
 let PF_SAVED_TPL = 0;
-const PF_FREE_PLAN = <?= $user_plan_prix == 0 ? 'true' : 'false' ?>;
+const PF_FREE_PLAN = <?= ph_val($user_plan_prix == 0 ? 'true' : 'false') ?>;
 function pfState(t){ const n = document.getElementById('pfTbName'); if(n) n.parentNode.title = t; }
 function pfSchedule(){ clearTimeout(pfTimer); pfTimer = setTimeout(pfRun, 2000); }
 function pfRun(){
@@ -3070,7 +3070,7 @@ function pfRun(){
 }
 window.addEventListener('load', function(){ setTimeout(function(){
   const form = document.querySelector('.dash-grid > :first-child'), sel = document.getElementById('selectedTemplateId');
-  if(!form || !sel || !document.body.classList.contains('pf-editor-mode') || <?= $pfFormFrozen ? 'true' : 'false' ?>) return;
+  if(!form || !sel || !document.body.classList.contains('pf-editor-mode') || <?= ph_val($pfFormFrozen ? 'true' : 'false') ?>) return;
   PF_SAVED_TPL = PORTFOLIO_ID ? parseInt(sel.value) || 0 : 0;
   saveProfile(false, {silent:true, baseline:true});
   ['input','change','click','drop','touchend'].forEach(function(e){ form.addEventListener(e, pfSchedule); });
@@ -3319,7 +3319,7 @@ function showAiResult(msg, type) {
  box.innerHTML = msg;
 }
 
-window.PF_DEFAULT_TEMPLATE_ID = <?= (int)$mackTemplateId ?>;
+window.PF_DEFAULT_TEMPLATE_ID = <?= ph_val((int)$mackTemplateId) ?>;
 async function launchAiExtraction(formType) {
  const btn = document.getElementById('btn-ai-extract');
  const btnIcon = document.getElementById('ai-btn-icon');

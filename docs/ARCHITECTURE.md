@@ -430,7 +430,9 @@ Temps d'affichage et erreurs du navigateur : `POST /api/mesure`, envoyé par `ph
 Retraits : `ReseauxRetrait` (réseaux et numéros), `NumerosRetrait` (table `retrait_numeros`, lignes scellées), `public/js/ph-retrait.js`.
 Soldes des passerelles (D-101) : `SoldesPasserelles` (lecture seule), `admin__soldes.php`, `admin_api_admin_soldes_{lire,cle}.php`, `public/js/ph-soldes.js`, `public/css/ph-soldes.css`, logos `public/img/passerelles/`.
 Devises (D-103) : `Support/Paiement/{Devises,TauxChange,ErreursPasserelle}`, `Admin/DeviseController` (POST `/api/admin/devise`), `admin__choix_devise.php`, `public/js/ph-devise.js`, `public/css/ph-devise.css`, tâche `taux-change` (7 h et 17 h).
-Films (D-117, D-118) : `Ecrans::film()` et `Ecrans::adresseFilm()` donnent le film et son image (`public/img/demos/`) ; `accueil-demos.js` les montre à la place de l'iframe, `ph-vrai.js` dans les cartes de portfolio ; films refaits par `tools/dev/filmer-demos.mjs`. Pages préparées avant le clic : `InjectLiveScript::avance()`.
+Blocs fixes (D-122) : `BlocsFixes` sort les gros scripts et styles des pages connectées dans `public/blocs/` (non publié, fabriqué sur place) ; entourer de `ph_val()` toute valeur PHP placée dans un gros script. Portfolios publics (D-121) : `SeoController::portfolios()`, vue `public/portfolios.php`, même source de données que `Legacy/social.php`.
+
+Films (D-117, D-118, D-123) : `Ecrans::film()` et `Ecrans::adresseFilm()` donnent le film et son image (`public/img/demos/`) ; `accueil-demos.js` les montre à la place de l'iframe, `ph-vrai.js` dans les cartes de portfolio ; films refaits par `tools/dev/filmer-demos.mjs`. Pages préparées avant le clic : `InjectLiveScript::avance()`.
 
 Page Modèles (D-104) : `/modeles` → `SeoController::modeles`, gammes dans `App\Services\Seo\Galerie` (cache de 10 minutes), vue `public/modeles.php`, `public/js/ph-modeles.js` (un mouvement par gamme), `public/css/ph-modeles.css`, images `public/img/galerie/`.
 

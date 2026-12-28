@@ -19,6 +19,18 @@
 ```
 
 ---
+## 28/12/2026 — Page des portfolios ouverte à tous, pages plus légères, modèles qui défilent
+
+- **Demande** : page sociale référencée et lisible sans compte ; temps de chargement amélioré par l'architecture, sans WebSocket ; modèles de portfolio qui défilent tout seuls sur l'accueil et la page Modèles ; cinq services en cartes, sur téléphone seulement pour l'accueil.
+- **Changements** : page `/portfolios` (D-121) ; scripts et styles fixes servis en fichiers (D-122) ; films joués dès que la carte est à l'écran, versions téléphone, accueil compris (D-123) ; cartes des services (D-124).
+- **Mesures** (site local, poids compressé d'une page) : éditeur de CV 79 → 26 Ko, tableau de bord 24 → 10 Ko, offres 53 → 16 Ko, lettres 21 → 11 Ko.
+- **Fichiers** : `BlocsFixes.php`, `public/portfolios.php`, `ph-portfolios.css`, `public/_services.php`, `ph-services.css`, `site-*-tel.mp4|webp` (nouveaux) ; `SeoController.php`, `InjectLiveScript.php`, `StartVisitor.php`, `Referencement.php`, `NotifPrefs.php`, `shims.php`, `ph_live.js`, `ph-vrai.js`, `cv-editor.php`, `portfolio-editor.php`, `admin_users_index.php`, `accueil/modeles.php`, `accueil/demos.php`, `accueil-maquette.css`, `pub_accueil.php`, `public/guide.php`, `public/modeles.php`, `login.php`, `register.php`, `pub__liens_site.php`, `.htaccess`, `web.php`, `filmer-demos.mjs`, tests `pages_legeres.php` (nouveau), `vrai.test.cjs`.
+- **Décisions** : D-121, D-122, D-123, D-124.
+- **Tests lancés** : PHP complet 3 635 réussis, 0 échec ; JavaScript 30 fichiers réussis ; vingt pages de l'espace membre et de l'administration ouvertes dans le navigateur, sans erreur de script.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`, `ARCHITECTURE.md`.
+- **Aussi** : v1.28.2 installée le 28/12/2026 (7 fichiers), sauvegarde `~/avant-1282`, 83 pages contrôlées, aucun lien cassé.
+
+---
 ## 28/12/2026 — Liens publics : le modèle change chez le visiteur sans rechargement
 
 - **Demande** : quand l'auteur change sa photo ou son modèle, les personnes qui ont le lien ouvert doivent le voir sans rechargement ; pareil pour CV et lettres.

@@ -35,6 +35,8 @@ Thumbs.db
 # Versions légères des photos, fabriquées par le site
 /public/mini/*
 !/public/mini/.htaccess
+# Scripts et styles fixes des vues, fabriqués par le site (D-122)
+/public/blocs/
 
 # Notes d'exploitation sensibles (accès à la production) : locales uniquement
 /docs/prive/

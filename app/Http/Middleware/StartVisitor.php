@@ -18,6 +18,10 @@ class StartVisitor
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Page sociale : lisible sans compte, à son adresse publique (D-121).
+        if ($request->isMethod('GET') && $request->is('utilisateur/social') && (! Auth::check() || Visiteur::is(Auth::user()))) {
+            return redirect('/portfolios' . (($q = $request->getQueryString()) ? '?' . $q : ''));
+        }
         if (! Auth::check() && $request->isMethod('GET') && Visiteur::enabled()
             && preg_match(Visiteur::ENTRY, trim($request->path(), '/')) && Visiteur::looksHuman($request)) {
             $key = 'visiteur:' . $request->ip();

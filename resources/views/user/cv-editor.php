@@ -1594,7 +1594,7 @@ let referencesPro = Array.isArray(_D.referencesPro) ? _D.referencesPro : [];
 let photoDataUrl = null;
 let existingPhotoPath = CV_EXISTING_PHOTO_PATH || null;
 let photoRemoved = false; // photo retirée par l'utilisateur : le serveur ne la supprime qu'à l'enregistrement (remove_photo)
-const USER_INITIALS = <?= json_encode((string) ($user_initials ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
+const USER_INITIALS = <?= ph_val(json_encode((string) ($user_initials ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)) ?>;
 let currentPortfolioId = (_D.portfolioId > 0) ? _D.portfolioId : null;
 
 // Sections counters
@@ -2581,13 +2581,13 @@ window.voirLeCV = function voirLeCV() {
     saveCV(true);
 }
 
-const CV_SECTION_DEFAULT_ORDER = <?= json_encode(['main' => cvSectionsOfColumn(['order'=>[]], 'main'), 'side' => cvSectionsOfColumn(['order'=>[]], 'side')]) ?>;
+const CV_SECTION_DEFAULT_ORDER = <?= ph_val(json_encode(['main' => cvSectionsOfColumn(['order'=>[]], 'main'), 'side' => cvSectionsOfColumn(['order'=>[]], 'side')])) ?>;
 // ── Sections du CV : titres + ordre (selon le modèle choisi) ──
-const CV_LAYOUTS = <?= json_encode($cvsLayouts, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-const CV_TPL_LAYOUT = <?= json_encode($cvsTplMap) ?>;
+const CV_LAYOUTS = <?= ph_val(json_encode($cvsLayouts, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>;
+const CV_TPL_LAYOUT = <?= ph_val(json_encode($cvsTplMap)) ?>;
 const CVS_COL_LABELS = {main:'Colonne principale', side:'Colonne latérale', left:'Colonne gauche', right:'Colonne droite', top:'Pleine largeur (haut du CV)', band:'Bandeau'};
 const cvsState = (function() {
- const sv = <?= json_encode($cvsSaved, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+ const sv = <?= ph_val(json_encode($cvsSaved, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>;
  // Styles, options, sections ajoutées (Stages, Signature…) et sauts de page : déjà validés par le serveur.
  // Le module « secopts » du studio les reprend (window.cvsExtSaved) ; si le studio n'est pas actif (mobile…), ils sont renvoyés tels quels à l'enregistrement.
  const ext = {};
@@ -3101,7 +3101,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Voir portfolios.php pour le même pattern éprouvé
 
 // Modèle par défaut (« Classique ») : utilisé par l'import du haut (studio.importer.js) quand aucun modèle n'est encore choisi.
-window.CV_DEFAULT_TEMPLATE_ID = <?= (int)$classiqueTemplateId ?>;
+window.CV_DEFAULT_TEMPLATE_ID = <?= ph_val((int)$classiqueTemplateId) ?>;
 
 window.setVal = function setVal(id, val) {
  const el = document.getElementById(id);

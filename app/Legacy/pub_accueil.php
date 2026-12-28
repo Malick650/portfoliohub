@@ -405,6 +405,7 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 </style>
 <link rel="stylesheet" href="/css/polices.css?v=1">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-vrai.css?v=<?= (int) @filemtime(public_path('css/ph-vrai.css')) ?>">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-services.css?v=<?= (int) @filemtime(public_path('css/ph-services.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/accueil-maquette.css?v=<?= (int) @filemtime(public_path('css/accueil-maquette.css')) ?>">
 </head>
 <body>

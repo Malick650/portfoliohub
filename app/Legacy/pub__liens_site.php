@@ -46,7 +46,7 @@ if (! function_exists('ph_liens_site')) {
             ],
             'Recruteurs et réseau' => [
                 [$b . '/publier-une-offre', 'Publier une offre'],
-                [$b . '/utilisateur/social', 'Réseau social'],
+                [$b . '/portfolios', 'Portfolios des membres'],
             ],
             'Compte' => [
                 [$b . '/register', 'Créer un compte'],
