@@ -233,7 +233,10 @@ class LetterService
 
         $c['signature']['text'] = LetterContent::fullName($c['sender']);
         $c['lieu'] = $c['sender']['ville'];
-        $template = LetterTemplates::key($opts['template'] ?? LetterTemplates::defaut());
+        $template = LetterTemplates::key($opts['template'] ?? '');
+        if (empty($opts['template']) || ! in_array($template, LetterTemplates::accessibles($user), true)) {
+            $template = LetterTemplates::defaut($user);   // modèle désactivé ou d'une formule supérieure
+        }
         $lettre = Lettre::create([
             'user_id' => $user->id,
             'cv_id' => $linkedCv,
@@ -335,6 +338,9 @@ class LetterService
         $l = $acc['lettre'];
         $lang = LetterContent::lang($data['langue'] ?? $l->langue);
         $template = LetterTemplates::key($data['template'] ?? $l->template);
+        if ($template !== LetterTemplates::key($l->template) && ! in_array($template, LetterTemplates::accessibles(User::find($l->user_id) ?? $user), true)) {
+            $template = LetterTemplates::key($l->template);   // la formule du propriétaire décide ; la lettre garde son modèle
+        }
         $content = LetterContent::normalize($data['content'] ?? [], $lang);
         $oldPhoto = (string) ($this->content($l)['sender']['photo'] ?? '');
         $content['sender']['photo'] = $this->allowedPhoto($user, (string) $content['sender']['photo'], $oldPhoto);

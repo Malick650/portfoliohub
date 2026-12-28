@@ -73,7 +73,7 @@
   function commun() {
     var nav = PF.$('nav'), volet = PF.$('volet'), navM = PF.$('navM'), dy = 0;
     if (nav && volet && navM) {
-      var menu = function (o) { volet.classList.toggle('ouvert', o); R.classList.toggle('menu-ouvert', o); navM.setAttribute('aria-expanded', o ? 'true' : 'false'); navM.textContent = o ? 'Fermer' : 'Menu'; D.body.style.overflow = o ? 'hidden' : ''; };
+      var menu = function (o) { volet.classList.toggle('ouvert', o); R.classList.toggle('menu-ouvert', o); navM.setAttribute('aria-expanded', o ? 'true' : 'false'); navM.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); navM.querySelector('path').setAttribute('d', o ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'); D.body.style.overflow = o ? 'hidden' : ''; };
       navM.addEventListener('click', function () { menu(!volet.classList.contains('ouvert')); });
       volet.addEventListener('click', function (e) { if (e.target.closest('a')) { menu(false); } });
       D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && volet.classList.contains('ouvert')) { menu(false); navM.focus(); } });

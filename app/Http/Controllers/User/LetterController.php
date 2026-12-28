@@ -37,7 +37,7 @@ class LetterController extends Controller
             'sharedLetters' => $this->letters->listShared($user),
             'letterMax' => LetterService::MAX_PER_USER,
             'cvChoices' => $this->letters->cvChoices($user),
-            'letterTemplates' => LetterTemplates::offered(),
+            'letterTemplates' => LetterTemplates::offered(null, $user),
             'letterLangs' => LetterContent::LANGS,
             'limitReached' => count($this->letters->listOwn($user)) >= LetterService::MAX_PER_USER,
         ]);
@@ -73,7 +73,8 @@ class LetterController extends Controller
             'brouillon' => $hors, 'bpCompris' => \App\Services\Billing\Brouillons::compris(\App\Models\User::find($lettre->user_id), 'lettre'),
             'readOnly' => ! $this->letters->canEdit($acc),
             'cvChoices' => $this->letters->cvChoices($user),
-            'letterTemplates' => LetterTemplates::offered($letter['template']),
+            'letterTemplates' => LetterTemplates::offered($letter['template'], $proprio = \App\Models\User::find($lettre->user_id) ?? $user),
+            'letterPlus' => LetterTemplates::superieurs($proprio, $letter['template']),
             'letterFonts' => LetterTemplates::fonts(),
             'letterAccents' => LetterTemplates::ACCENTS,
             'letterLangs' => LetterContent::LANGS,

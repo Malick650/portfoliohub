@@ -326,6 +326,12 @@ $__langCode = strtoupper((string) $L['langue']);
                         <b><?= $__e($t['name']) ?></b>
                     </button>
                 <?php endforeach; ?>
+                <?php foreach ($letterPlus ?? [] as $key => $t): ?>
+                    <a class="le-tplus" href="<?= $__e($__b) ?>/utilisateur/abonnement" title="Compris dans la formule <?= $__e($t['plan_nom']) ?>">
+                        <span class="le-th"><iframe tabindex="-1" aria-hidden="true" sandbox="allow-same-origin" title="" data-src="<?= $__e($__b . '/utilisateur/lettres/modele/' . $key) ?>"></iframe></span>
+                        <b><?= $__e($t['name']) ?></b><small>Formule <?= $__e($t['plan_nom']) ?></small>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>

@@ -115,7 +115,13 @@ if ($__cvView) { $fullPath = view()->getFinder()->find($__cvView); }
 // Si on a trouvé le fichier template, on l'inclut directement
 if ($fullPath) {
     // Inclure le template tel quel (il génère sa propre page HTML complète)
+    // Feuille entière à la largeur de l'écran (téléphone), comme l'aperçu des lettres ; un cadre masqué (largeur 0) garde son échelle.
+    ob_start();
     include $fullPath;
+    $ajuster = '<style>@media print{body{zoom:1!important}}</style><script>(function(){var b=document.body,d=document.documentElement,W=0;function f(){var w=d.clientWidth;if(w<50){return;}if(!W){W=Math.max(794,d.scrollWidth);}b.style.minWidth=W+"px";b.style.zoom=Math.min(1,w/W);}f();addEventListener("load",f);addEventListener("resize",f);})();</script>';
+    $html = (string) ob_get_clean();
+    $fin = strripos($html, '</body>');
+    echo $fin === false ? $html . $ajuster : substr($html, 0, $fin) . $ajuster . substr($html, $fin);
     ph_exit();
 }
 

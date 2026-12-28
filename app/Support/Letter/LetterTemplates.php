@@ -2,6 +2,7 @@
 
 namespace App\Support\Letter;
 
+use Illuminate\Support\Facades\DB;
 /**
  * Modèles de lettre et rendu HTML (aperçu, impression / PDF, miniatures).
  *
@@ -80,22 +81,81 @@ final class LetterTemplates
 
     public const PAGES = ['a4' => 'A4'];
 
-    /** @return array<string,array> modèles affichés dans « Modèle » (+ celui de la lettre ouverte, s'il n'en fait pas partie) */
-    public static function offered(?string $current = null): array
+    /**
+     * Modèles affichés dans « Modèle » (+ celui de la lettre ouverte, s'il n'en fait pas partie).
+     * Avec un compte : seulement ceux de sa formule, comme pour les CV.
+     *
+     * @return array<string,array>
+     */
+    public static function offered(?string $current = null, ?\App\Models\User $user = null): array
     {
-        $keys = self::actifs();
+        $keys = $user ? self::accessibles($user) : self::actifs();
         if ($current !== null && isset(self::TEMPLATES[$current]) && ! in_array($current, $keys, true)) {
             $keys[] = $current;
         }
 
-        return array_intersect_key(self::TEMPLATES, array_flip($keys));
+        return array_intersect_key(self::tous(), array_flip($keys));
+    }
+
+    /** Réglages de l'administrateur (nom, description, formule), par modèle. @return array<string,array> */
+    private static function reglages(): array
+    {
+        try {
+            $v = json_decode((string) DB::table('settings')->where('setting_key', 'lettre_templates_reglages')->value('setting_value'), true);
+        } catch (\Throwable) {
+            $v = null;
+        }
+
+        return is_array($v) ? array_intersect_key($v, self::TEMPLATES) : [];
+    }
+
+    /** Tous les modèles, avec les réglages de l'administrateur ; `plan` : formule demandée (null = gratuit). @return array<string,array> */
+    public static function tous(): array
+    {
+        $r = self::reglages();
+        $prix = [];
+        if (array_filter(array_column($r, 'plan'))) {
+            try {
+                $prix = DB::table('abonnements')->get(['id', 'nom', 'prix', 'devise'])->keyBy('id')->all();
+            } catch (\Throwable) {
+                $prix = [];
+            }
+        }
+        $sortie = [];
+        foreach (self::TEMPLATES as $k => $t) {
+            $x = is_array($r[$k] ?? null) ? $r[$k] : [];
+            $p = $prix[(int) ($x['plan'] ?? 0)] ?? null;   // formule supprimée : le modèle redevient gratuit
+            $sortie[$k] = ['name' => (string) ($x['name'] ?? '') ?: $t['name'], 'hint' => (string) ($x['hint'] ?? '') ?: $t['hint'],
+                'plan' => $p ? (int) $p->id : null, 'plan_nom' => $p ? (string) $p->nom : '', 'plan_prix' => $p ? (float) $p->prix : 0.0, 'plan_devise' => $p ? (string) $p->devise : ''] + $t;
+        }
+
+        return $sortie;
+    }
+
+    /** Modèles actifs compris dans la formule du compte (même règle que les CV : prix du modèle ≤ prix de la formule). @return list<string> */
+    public static function accessibles(\App\Models\User $user): array
+    {
+        $actifs = self::actifs();
+        $tous = self::tous();
+        if (! array_filter($actifs, fn ($k) => $tous[$k]['plan_prix'] > 0)) {
+            return $actifs;
+        }
+        $prix = app(\App\Services\Billing\PlanService::class)->forUser($user)->price;
+
+        return array_values(array_filter($actifs, fn ($k) => $tous[$k]['plan_prix'] <= $prix));
+    }
+
+    /** Modèles d'une formule supérieure, montrés avec un cadenas. @return array<string,array> */
+    public static function superieurs(\App\Models\User $user, ?string $current = null): array
+    {
+        return array_intersect_key(self::tous(), array_flip(array_diff(self::actifs(), self::accessibles($user), [(string) $current])));
     }
 
     /** Modèles activés par l'administrateur (page Templates) ; sans réglage enregistré : tous les modèles. */
     public static function actifs(): array
     {
         try {
-            $v = json_decode((string) \Illuminate\Support\Facades\DB::table('settings')->where('setting_key', 'lettre_templates_actifs')->value('setting_value'), true);
+            $v = json_decode((string) DB::table('settings')->where('setting_key', 'lettre_templates_actifs')->value('setting_value'), true);
         } catch (\Throwable) {
             $v = null;
         }
@@ -104,26 +164,65 @@ final class LetterTemplates
         return $v ?: array_keys(self::TEMPLATES);
     }
 
-    /** Active ou désactive un modèle ; au moins un modèle reste actif. */
+    /** Active ou désactive un modèle ; au moins un modèle gratuit reste actif. */
     public static function activer(string $cle, bool $actif): bool
     {
         $liste = array_values(array_diff(self::actifs(), [$cle]));
         if ($actif) {
             $liste[] = $cle;
         }
-        if (! isset(self::TEMPLATES[$cle]) || ! $liste) {
+        if (! isset(self::TEMPLATES[$cle]) || ! self::gratuitParmi($liste, self::tous())) {
             return false;
         }
-        \Illuminate\Support\Facades\DB::table('settings')->updateOrInsert(['setting_key' => 'lettre_templates_actifs'], ['setting_value' => json_encode($liste)]);
+        DB::table('settings')->updateOrInsert(['setting_key' => 'lettre_templates_actifs'], ['setting_value' => json_encode($liste)]);
 
         return true;
     }
 
-    public static function defaut(): string
+    /** Nom, description et formule d'un modèle (page Templates). */
+    public static function regler(string $cle, string $nom, string $description, ?int $plan): bool
     {
-        $a = self::actifs();
+        $nom = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($nom)) ?? ''), 0, 60);
+        if (! isset(self::TEMPLATES[$cle]) || $nom === '' || ($plan && ! DB::table('abonnements')->where('id', $plan)->exists())) {
+            return false;
+        }
+        $tous = self::tous();
+        $tous[$cle]['plan_prix'] = $plan ? (float) DB::table('abonnements')->where('id', $plan)->value('prix') : 0.0;
+        if (! self::gratuitParmi(self::actifs(), $tous)) {
+            return false;
+        }
+        $r = self::reglages();
+        $r[$cle] = ['name' => $nom, 'hint' => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($description)) ?? ''), 0, 160), 'plan' => $plan ?: null];
+        DB::table('settings')->updateOrInsert(['setting_key' => 'lettre_templates_reglages'], ['setting_value' => json_encode($r, JSON_UNESCAPED_UNICODE)]);
 
-        return in_array(self::DEFAULT_TEMPLATE, $a, true) ? self::DEFAULT_TEMPLATE : $a[0];
+        return true;
+    }
+
+    private static function gratuitParmi(array $cles, array $tous): bool
+    {
+        return (bool) array_filter($cles, fn ($k) => $tous[$k]['plan_prix'] <= 0);
+    }
+
+    /** Lettres enregistrées par modèle (même compte que les CV : documents existants). @return array<string,int> */
+    public static function utilisations(): array
+    {
+        $n = [];
+        try {
+            foreach (DB::table('lettres')->selectRaw('template, COUNT(*) AS n')->groupBy('template')->pluck('n', 'template') as $k => $v) {
+                $n[self::key($k)] = ($n[self::key($k)] ?? 0) + (int) $v;   // ancien nom de modèle : compté avec le modèle qui l'affiche
+            }
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return $n;
+    }
+
+    public static function defaut(?\App\Models\User $user = null): string
+    {
+        $a = $user ? self::accessibles($user) : self::actifs();
+
+        return in_array(self::DEFAULT_TEMPLATE, $a, true) ? self::DEFAULT_TEMPLATE : ($a[0] ?? self::DEFAULT_TEMPLATE);
     }
 
     public static function key(mixed $k): string

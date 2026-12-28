@@ -171,7 +171,7 @@ $navigation = function () use ($menu, $plein, $e) {
   <a class="nav-nom" href="#hero">' . $e($plein) . '</a>
   <div class="nav-l">
     ' . $l . '</div>
-  <button type="button" class="nav-m" id="navM" aria-expanded="false" aria-controls="volet">Menu</button>
+  <button type="button" class="nav-m" id="navM" aria-expanded="false" aria-controls="volet" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="display:block"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="nav-cta" href="#contact">Contact</a>
 </nav>
 <div class="volet" id="volet">

@@ -13,12 +13,16 @@ if (isset($_GET['lettre_apercu']) && isset($LT::TEMPLATES[$_GET['lettre_apercu']
     return;
 }
 if (request()->isMethod('post')) {
-    $ok = $LT::activer((string) request()->input('lettre'), (bool) request()->input('actif'));
+    $cle = (string) request()->input('lettre');
+    $ok = ! request()->has('nom') || $LT::regler($cle, (string) request()->input('nom'), (string) request()->input('description'), (int) request()->input('plan') ?: null);
+    $ok = $ok && ($cle !== '' && $LT::activer($cle, (bool) request()->input('actif')));
     header('Content-Type: application/json');
-    echo json_encode(['success' => $ok, 'message' => $ok ? 'Enregistré' : 'Au moins un modèle doit rester actif.']);
+    echo json_encode(['success' => $ok, 'message' => $ok ? 'Enregistré' : 'Non enregistré : donnez un nom, et gardez au moins un modèle gratuit actif.']);
     return;
 }
 $lettresActives = $LT::actifs();
+$ltModeles = $LT::tous();
+$ltUsages = $LT::utilisations();
 $activeTab = (string) ($_GET['tab'] ?? $_COOKIE['ph_tpl_tab'] ?? 'portfolio');
 if (! in_array($activeTab, ['portfolio', 'cv', 'lettre'], true)) { $activeTab = 'portfolio'; }
 
@@ -361,32 +365,30 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
 
 <!-- LETTRES -->
 <div class="tab-panel <?= $activeTab==='lettre'?'active':'' ?>" id="tab-lettre">
-  <?php
-    try { $ltUsages = \Illuminate\Support\Facades\DB::table('lettres')->selectRaw('template, COUNT(*) AS n')->groupBy('template')->pluck('n', 'template')->all(); }
-    catch (\Throwable $e) { $ltUsages = []; }
-  ?>
   <div class="stats-row">
-    <?php foreach (['Total' => count($LT::TEMPLATES), 'Actifs' => count($lettresActives), 'Inactifs' => count($LT::TEMPLATES) - count($lettresActives), 'Lettres créées' => array_sum($ltUsages)] as $l => $v): ?>
+    <?php foreach (['Total' => count($ltModeles), 'Actifs' => count($lettresActives), 'Payants' => count(array_filter($ltModeles, fn ($m) => $m['plan_prix'] > 0)), 'Utilisations' => array_sum($ltUsages)] as $l => $v): ?>
     <div class="stat-card ph-kpi ph-ok"><div><div class="stat-value ph-v"><?= (int) $v ?></div><div class="stat-lbl ph-l"><?= $l ?></div></div></div>
     <?php endforeach; ?>
   </div>
   <div class="tpl-toolbar">
     <div class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" data-tf="q" data-p="lt" placeholder="Rechercher un modèle de lettre..." aria-label="Rechercher un modèle de lettre"></div>
     <label class="tf-chip"><select data-tf="statut" data-p="lt" aria-label="Statut"><option value="">Statut</option><option value="actif">Actifs</option><option value="inactif">Inactifs</option></select></label>
+    <label class="tf-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><select data-tf="plan" data-p="lt" aria-label="Abonnement"><option value="">Plan</option><option value="gratuit">Gratuit</option><option value="premium">Payants (tous)</option><?php foreach($abonnements as $a): ?><option value="<?= (int)$a['id'] ?>"><?= htmlspecialchars($a['nom']) ?></option><?php endforeach; ?></select></label>
     <label class="tf-chip"><select data-tf="tri" data-p="lt" aria-label="Trier"><option value="">Trier</option><option value="usage">Plus utilisés</option><option value="nom">Nom (A à Z)</option></select></label>
   </div>
   <div class="tf-info" id="ltInfo" hidden><span></span><button type="button" data-tf-reset="lt">Réinitialiser les filtres</button></div>
   <div class="tpl-grid" id="ltGrid">
-    <?php $ltModeles = $LT::TEMPLATES; uksort($ltModeles, fn ($x, $y) => ($ltUsages[$y] ?? 0) <=> ($ltUsages[$x] ?? 0)); ?>
+    <?php uksort($ltModeles, fn ($x, $y) => ($ltUsages[$y] ?? 0) <=> ($ltUsages[$x] ?? 0)); ?>
     <?php foreach ($ltModeles as $k => $m): $on = in_array($k, $lettresActives, true); $n = (int) ($ltUsages[$k] ?? 0); ?>
-    <div class="tpl-card <?= $on ? '' : 'inactive' ?>" data-nom="<?= htmlspecialchars($m['name']) ?>" data-actif="<?= $on ? 'actif' : 'inactif' ?>" data-usage="<?= $n ?>">
+    <div class="tpl-card <?= $on ? '' : 'inactive' ?>" data-nom="<?= htmlspecialchars($m['name']) ?>" data-actif="<?= $on ? 'actif' : 'inactif' ?>" data-abo="<?= $m['plan'] ? 'premium' : 'gratuit' ?>" data-plan="<?= (int) $m['plan'] ?>" data-usage="<?= $n ?>">
       <div class="tpl-thumb">
         <div class="lt-vue"><iframe loading="lazy" tabindex="-1" title="<?= htmlspecialchars($m['name']) ?>" src="<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>"></iframe></div>
-        <div class="tpl-status-bar"><span class="tpl-badge <?= $on ? 'active' : 'inactive' ?>"><?= $on ? 'Actif' : 'Inactif' ?></span><span class="tpl-badge free">Gratuit</span></div>
+        <div class="tpl-status-bar"><span class="tpl-badge <?= $on ? 'active' : 'inactive' ?>"><?= $on ? 'Actif' : 'Inactif' ?></span><span class="tpl-badge <?= $m['plan'] ? 'premium' : 'free' ?>"><?= $m['plan'] ? htmlspecialchars($m['plan_nom']) : 'Gratuit' ?></span></div>
         <span class="tpl-usage-badge"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><?= number_format($n) ?> lettre<?= $n > 1 ? 's' : '' ?></span>
       </div>
-      <div class="tpl-body"><div class="tpl-name"><?= htmlspecialchars($m['name']) ?></div><div class="tpl-slug-txt">slug: <?= $k ?></div><div class="tpl-desc-txt"><?= htmlspecialchars($m['hint']) ?></div><div class="tpl-meta-row"><span class="tpl-meta-pill free-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gratuit</span></div></div>
-      <div class="tpl-voir-row"><button type="button" class="action-btn voir" onclick="openPreview('<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>&amp;plein=1','<?= htmlspecialchars(addslashes($m['name'])) ?>')">Aperçu</button></div>
+      <div class="tpl-body"><div class="tpl-name"><?= htmlspecialchars($m['name']) ?></div><div class="tpl-slug-txt">slug: <?= $k ?></div><div class="tpl-desc-txt"><?= htmlspecialchars($m['hint']) ?></div><div class="tpl-meta-row"><span class="tpl-meta-pill <?= $m['plan'] ? 'abo-pill' : 'free-pill' ?>"><?= $m['plan'] ? htmlspecialchars($m['plan_nom'] . ' — ' . number_format($m['plan_prix'], 0, ',', ' ') . ' ' . \App\Support\Paiement\Devises::nom($m['plan_devise'] ?: 'XOF')) : 'Gratuit' ?></span></div></div>
+      <div class="tpl-voir-row"><button type="button" class="action-btn voir" onclick="openPreview('<?= BASE_PATH ?>/admin/templates?lettre_apercu=<?= $k ?>&amp;plein=1','<?= htmlspecialchars(addslashes($m['name'])) ?>')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu</button>
+        <button type="button" class="action-btn modif" onclick="ltModifier(<?= htmlspecialchars(json_encode(['k' => $k, 'nom' => $m['name'], 'description' => $m['hint'], 'plan' => $m['plan'], 'actif' => $on], JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Modifier</button></div>
     <div class="tpl-actions-row"><button type="button" class="action-btn <?= $on ? 'toggle-off' : 'toggle-on' ?>" onclick="ltToggle('<?= $k ?>',<?= $on ? 0 : 1 ?>,this)"><?= $on ? 'Désactiver' : 'Activer' ?></button></div>
     </div>
     <?php endforeach; ?>
@@ -575,6 +577,21 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
   </div>
 </div>
 
+<!-- MODAL LETTRE -->
+<div class="tm-overlay" id="ltModal" onclick="if(event.target===this)ltFermer()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ltModalTitle">
+    <div class="modal-header"><div class="tm-title" id="ltModalTitle">Modifier</div><button type="button" class="modal-close" aria-label="Fermer" onclick="ltFermer()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="lt-mid">
+      <div class="mfg"><label class="mfl" for="lt-mnom">Nom du modèle <span style="color:var(--danger)">*</span></label><input type="text" class="form-control" id="lt-mnom" maxlength="60"></div>
+      <div class="mfg"><label class="mfl" for="lt-mdesc">Description</label><textarea class="form-control" id="lt-mdesc" rows="2" maxlength="160"></textarea></div>
+      <div class="mfg"><label class="mfl" for="lt-mabo">Abonnement requis</label><select class="form-control" id="lt-mabo"><option value="">&#8212; Tous les plans (gratuit) &#8212;</option><?php foreach($abonnements as $abo): ?><option value="<?= $abo['id'] ?>"><?= htmlspecialchars($abo['nom']) ?> &#8212; <?= number_format((float)$abo['prix'],0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($abo['devise'])) ?></option><?php endforeach; ?></select></div>
+      <div class="mfg"><label class="mfl" for="lt-mact">Statut</label><select class="form-control" id="lt-mact"><option value="1">Actif</option><option value="0">Inactif</option></select></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn-cancel" onclick="ltFermer()">Annuler</button><button type="button" class="btn-save" id="ltBtnSave" onclick="ltEnregistrer()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Enregistrer</span></button></div>
+  </div>
+</div>
+
 <!-- MODAL CV -->
 <div class="tm-overlay" id="cvModal" onclick="if(event.target===this)cvCloseModal()">
   <div class="modal">
@@ -632,6 +649,11 @@ async function ltToggle(k,on,b){b.disabled=true;
   const r=await apiFetch('/admin/templates',{lettre:k,actif:on});
   showToast(r.message,r.success?'success':'error');
   if(r.success)phLiveSwap(['#tab-lettre']);else b.disabled=false;}
+function ltModifier(t){const g=i=>document.getElementById(i);g('lt-mid').value=t.k;g('lt-mnom').value=t.nom;g('lt-mdesc').value=t.description;g('lt-mabo').value=t.plan||'';g('lt-mact').value=t.actif?'1':'0';g('ltModalTitle').textContent='Modifier — '+t.nom;g('ltModal').classList.add('open');document.body.style.overflow='hidden';}
+function ltFermer(){document.getElementById('ltModal').classList.remove('open');document.body.style.overflow='';}
+async function ltEnregistrer(){const v=i=>document.getElementById(i).value,b=document.getElementById('ltBtnSave');if(!v('lt-mnom').trim()){showToast('Nom requis','error');return;}b.disabled=true;
+  const r=await apiFetch('/admin/templates',{lettre:v('lt-mid'),nom:v('lt-mnom').trim(),description:v('lt-mdesc').trim(),plan:Number(v('lt-mabo'))||0,actif:Number(v('lt-mact'))});
+  b.disabled=false;showToast(r.message,r.success?'success':'error');if(r.success){ltFermer();phLiveSwap(['#tab-lettre']);}}
 function openPreview(url,name){const o=document.getElementById('previewOverlay'),i=document.getElementById('previewIframe'),l=document.getElementById('previewLoading'),t=document.getElementById('previewTitle'),a=document.getElementById('previewOpenLink');t.textContent=name?'Aperçu — '+name:'Aperçu';l.style.display='flex';i.src='';a.href=url;o.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{i.src=url;},80);}
 function closePreview(){document.getElementById('previewOverlay').classList.remove('open');document.getElementById('previewIframe').src='';document.body.style.overflow='';}
 
@@ -694,7 +716,7 @@ function closeConfirm(){document.getElementById('confirmModal').classList.remove
 function rm(id){const c=document.getElementById(id);if(c){c.style.transition='all .3s';c.style.opacity='0';c.style.transform='scale(.95)';setTimeout(()=>c.remove(),300);}}
 async function apiFetch(ep,data){try{const r=await fetch(BASE+ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return await r.json();}catch(e){return{success:false,message:'Erreur réseau'};}}
 let _tt;function showToast(msg,type='success'){const t=document.getElementById('toast'),ic=document.getElementById('toastIcon');document.getElementById('toastMsg').textContent=msg;t.className=type;ic.innerHTML=type==='success'?'<polyline points="20 6 9 17 4 12"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3500);}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){pfCloseModal();cvCloseModal();closeConfirm();closePreview();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pfCloseModal();cvCloseModal();ltFermer();closeConfirm();closePreview();}});
 </script>
 <?php adminFooterScripts(); ?>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
