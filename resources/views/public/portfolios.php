@@ -1,5 +1,6 @@
 <?php
 /** Portfolios publiés par les membres, lisibles sans compte (D-121). Données : app/Legacy/social.php, même liste que la page des membres. */
+if ($search !== '') { $titrePage = 'Portfolios : ' . $search; }
 require __DIR__ . '/_haut.php'; $h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $lien = static fn (array $x) => $b . '/portfolios' . (($q = http_build_query(array_filter($x + ['q' => $search, 'tri' => $tri === 'aimes' ? '' : $tri], fn ($v) => $v !== '' && $v !== 1))) ? '?' . $q : '');
 ?>

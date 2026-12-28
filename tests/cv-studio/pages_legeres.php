@@ -57,7 +57,7 @@ group('Les cinq services en cartes (D-124)', function () {
     foreach (array_keys(\App\Services\Seo\GuidesMarque::services()) as $c) { ok(str_contains($h, "/$c\">") && preg_match("#sv5-$c\".*?<img #s", $h) === 1, "$c : lien et image"); }
     preg_match_all('#src="[^"]*?(/img/[^?"]+)#', $h, $m);
     ok($m[1] && ! array_filter($m[1], fn ($f) => ! is_file(public_path($f))), 'toutes les images existent');
-    ok(str_contains((string) file_get_contents(public_path('css/ph-services.css')), '.mq-services .sv5 .sv5-v{display:none}'), 'accueil sur ordinateur : la bande de liens');
+    ok(str_contains((string) file_get_contents(public_path('css/ph-services.css')), "ordinateur, boutons d'action"), 'accueil : cartes sur téléphone, boutons d\'action sur ordinateur');
 });
 
 group('Portfolios publiés — page ouverte à tous (D-121)', function () {

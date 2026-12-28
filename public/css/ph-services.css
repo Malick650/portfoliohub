@@ -37,10 +37,22 @@
 }
 @media(prefers-reduced-motion:reduce){.sv5 .sv5-v img{transition:none}}
 
-/* Accueil sur ordinateur (choix du propriétaire) : la bande de liens, sans image. Les cartes sont pour le téléphone et la tablette. */
+/* Accueil (choix du propriétaire) : téléphone et tablette, cartes avec le texte à gauche et l'image à droite ; ordinateur, boutons d'action. */
+@media(min-width:641px) and (max-width:1000px){
+.mq-services .sv5{gap:clamp(12px,1.3vw,22px)}
+.mq-services .sv5 .sv5-c,.mq-services .sv5 li:last-child .sv5-c{grid-template:1fr/minmax(0,1fr) 40%;gap:clamp(12px,1.4vw,26px);height:clamp(210px,19vw,320px);padding:0 0 0 clamp(20px,2vw,36px);border-radius:20px}
+.mq-services .sv5 .sv5-t{align-self:center;padding:20px 0}.mq-services .sv5 .sv5-t b{font-size:clamp(1.3rem,1.75vw,2rem);line-height:1.15}.mq-services .sv5 .sv5-t>span{font-size:clamp(1rem,1.1vw,1.15rem)}
+.mq-services .sv5 .sv5-v img,.mq-services .sv5 .sv5-creer-un-cv img+img,.mq-services .sv5 .sv5-creer-un-site-web img+img{width:104%;left:56%;top:clamp(24px,2.4vw,40px);--r:-4deg}
+.mq-services .sv5 .sv5-creer-un-cv img:first-child,.mq-services .sv5 .sv5-creer-un-site-web img:first-child{display:none}
+.mq-services .sv5 .sv5-v .sv5-tel,.mq-services .sv5 .sv5-creer-un-site-web img+img{width:min(88%,200px);left:48%;border-radius:20px}
+.mq-services .sv5 .sv5-v .sv5-ecran{width:230%;left:115%;border-radius:12px;--r:0deg}
+.mq-services .sv5 li:last-child .sv5-v img{width:min(56%,200px);left:50%}
+}
 @media(min-width:1001px){
-.mq-services .sv5{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.mq-services .sv5 li,.mq-services .sv5 li:nth-child(-n+2){grid-column:auto}
-.mq-services .sv5 .sv5-c{display:block;height:100%;padding:8px clamp(14px,1.6vw,28px) 12px;border-radius:0;border-left:1px solid #dfe4f4;background:none;color:#12100e;overflow:visible}.mq-services .sv5 li:first-child .sv5-c{border-left:0;padding-left:0}
-.mq-services .sv5 .sv5-t b{font-size:clamp(1.125rem,1.4vw,1.5rem);line-height:1.2;letter-spacing:-.015em;color:#1534d6}.mq-services .sv5 .sv5-t>span{font-size:1rem;color:#4d556b}
-.mq-services .sv5 .sv5-v{display:none}
+.mq-services .sv5{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.mq-services .sv5 .sv5-c,.mq-services .sv5 li:last-child .sv5-c{display:flex;align-items:center;justify-content:center;height:auto;min-height:62px;padding:0 clamp(18px,1.7vw,34px);border-radius:10px;border:2px solid #1534d6;background:#fff;color:#1534d6;transition:background-color .15s,color .15s}
+.mq-services .sv5 .sv5-creer-un-cv{background:#1534d6;color:#fff}
+.mq-services .sv5 .sv5-t b{font-size:clamp(1.05rem,1.15vw,1.25rem);line-height:1.2;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
+.mq-services .sv5 .sv5-t>span,.mq-services .sv5 .sv5-v{display:none}
+.mq-services .sv5 .sv5-c:hover{background:#1534d6;color:#fff}.mq-services .sv5 .sv5-creer-un-cv:hover{background:#0f27a8;border-color:#0f27a8}
 }
