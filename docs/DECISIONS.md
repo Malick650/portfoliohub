@@ -143,6 +143,7 @@
 | D-126 | Page publique des offres de recruteurs, après relecture | Référencement | Active |
 | D-127 | Pied de page commun des portfolios | Portfolio | Active |
 | D-128 | Miniatures des vidéos copiées sur le site | Portfolio | Active |
+| D-129 | Mack, base de tous les modèles de portfolio | Portfolio | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1093,3 +1094,9 @@
 - **Règle** : l'affichage d'un portfolio n'attend aucun autre site. La miniature d'une vidéo YouTube, Instagram, TikTok, Facebook, Vimeo, Dailymotion ou Drive est copiée une fois en WebP dans `public/mini/video/`, à la première demande du navigateur, puis servie directement.
 - **Sécurité** : `/miniature-video` n'accepte qu'une adresse signée par le serveur ; plateformes connues seulement, protection contre les adresses internes (`pf_safe_fetch`), taille bornée, image refaite, limite de demandes, échec retenu 10 minutes.
 - **Technique** : `MiniatureVideo`, `ImageController::video`, `public/js/ph-video.js` (connexion ouverte à l'approche, vidéo déposée chargée à l'approche, miniature visible pendant le chargement du lecteur).
+
+### D-129 — Mack, base de tous les modèles de portfolio
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« je n'ai pas vu mieux ailleurs que Mack »).
+- **Règle** : tous les modèles reprennent les cartes encadrées de Mack, son affichage des projets (barre de titre numérotée, mosaïque de photos, boutons) et ses polices (Instrument Serif pour les titres, Inter pour les textes). Chaque modèle garde ses couleurs, son ouverture et ses animations ; le membre peut toujours changer polices et couleurs dans le formulaire.
+- **Projets** : sur ordinateur, les cartes s'empilent comme des dossiers ; les titres déjà vus restent en haut et un clic y ramène. Chaque modèle fait arriver ses cartes à sa façon : Clair (tirages posés), Lima (manège), Marron (rideau), Ras (tunnel), Solo (fenêtre), Nova (bascule), Side (glissement). Sur téléphone, les cartes se suivent sans empilement. Mack et Doree gardent leurs propres piles.
+- **Technique** : `portfolio/_mack.php` (`$projetsListe`, `$projetsMack`, `$servicesMack`, `$mackProjetsCss`, `$mackCss`), `public/js/portfolio-projets.js`. Couleurs lues dans `--ac`, `--bg`, `--ink`, `--mk-c`.

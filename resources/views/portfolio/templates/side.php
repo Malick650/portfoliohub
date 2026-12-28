@@ -72,6 +72,7 @@ foreach ($portfolio['temoignages'] as $tv) {
     $tvUrl = trim($tv['lien_video'] ?? '') ?: trim($tv['video_path'] ?? '');
     $testimonialVideos[] = ['titre' => $tv['nom'] ?? '', 'lienVideo' => $tvUrl];
 }
+require resource_path('views/portfolio/_mack.php');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -115,8 +116,8 @@ foreach ($portfolio['temoignages'] as $tv) {
       --ease:  cubic-bezier(0.16, 1, 0.3, 1);
 
       --font-display: 'Instrument Serif', Georgia, serif;
-      --font-ui:      'Syne', sans-serif;
-      --font-mono:    'DM Mono', monospace;
+      --font-ui:      'Inter', Arial, sans-serif;
+      --font-mono:    'Inter', Arial, sans-serif;
     }
 
     html { scroll-behavior: smooth; font-size: 16px; overflow-x: hidden; width: 100%; }
@@ -1104,6 +1105,12 @@ foreach ($portfolio['temoignages'] as $tv) {
       .hero-left { padding: 70px 10px 40px; }
       .hero-name { font-size: 1.7rem; }
     }
+    /* Base Mack (D-129) : cartes encadrées, projets empilés */
+    .section-title{font-size:clamp(2.75rem,6vw,5.25rem);line-height:1}
+    .why-card,.service-card,.course-card,.testi-card{border:2px solid var(--violet)}
+    html,body{overflow-x:clip}
+    .pm{--ac:var(--violet);--mk-haut:84px;--ink:var(--text);--bg:var(--off-white);--mk-c:#fff;--mk-t:#fff;--fd:var(--font-display);--fb:var(--font-ui)}
+    <?= $mackProjetsCss ?>
   </style>
 </head>
 <body><script>document.body.classList.add('js-on');</script>
@@ -1408,79 +1415,7 @@ foreach ($portfolio['temoignages'] as $tv) {
       <h2 class="section-title" style="margin-bottom:0">Mes <em>travaux</em></h2>
     </div>
 
-    <div class="proj-editorial">
-      <?php foreach ($portfolio['projets'] as $i => $p): if (empty($p['titre']) && empty($p['photos']) && empty($p['lien_video']) && empty($p['video_path']) && empty($p['lien_projet'])) continue;
-        $p['titre'] = $p['titre'] ?? '';
-        $photos     = $p['photos']      ?? [];
-        $hasPhotos  = count($photos) > 0;
-        $lienVideo  = trim($p['lien_video']  ?? '') ?: (!empty($p['video_path']) ? '/'.ltrim($p['video_path'],'/') : '');
-        $vInfo      = $lienVideo !== '' ? pf_video_info($lienVideo) : null;
-        $lienProjet = trim($p['lien_projet'] ?? '');
-        $cid        = 'mc-' . $i;
-        $isFlip     = ($i % 2) === 1;
-        $descFull   = trim($p['description'] ?? '');
-      ?>
-      <div class="proj-ed-row reveal<?= $isFlip ? ' flip' : '' ?>">
-        <div class="proj-ed-index"><?= str_pad($i+1,2,'0',STR_PAD_LEFT) ?></div>
-
-        <!-- Média (galerie interne, bien cadrée en 4:3, réutilise le carrousel existant) -->
-        <?php if ($vInfo): /* ── PRIORITÉ À LA VIDÉO : lecture directe dans la carte, sans popup ── */ ?>
-        <div class="proj-gallery proj-ed-media<?= !empty($vInfo['vertical']) ? ' is-vert' : '' ?>">
-          <?= pf_video_inline_card($vInfo, ['title' => $p['titre'], 'id' => 'pfi-sd-'.$i, 'badge' => true]) ?>
-        </div>
-        <?php elseif ($hasPhotos): ?>
-        <div class="proj-gallery proj-ed-media" id="<?= $cid ?>">
-          <div class="proj-slides" id="<?= $cid ?>-slides">
-            <?php foreach ($photos as $ph): ?>
-            <div class="proj-slide"><img src="/<?= htmlspecialchars($ph) ?>" alt="<?= htmlspecialchars($p['titre']) ?>" loading="lazy"></div>
-            <?php endforeach; ?>
-          </div>
-          <?php if (count($photos) > 1): ?>
-          <button class="proj-mini-btn prev" onclick="miniSlide('<?= $cid ?>',-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-          <button class="proj-mini-btn next" onclick="miniSlide('<?= $cid ?>',1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
-          <div class="proj-mini-dots" id="<?= $cid ?>-dots">
-            <?php foreach ($photos as $di => $ph): ?><div class="proj-mini-dot<?= $di===0?' active':'' ?>" onclick="miniGoTo('<?= $cid ?>',<?= $di ?>)"></div><?php endforeach; ?>
-          </div>
-          <?php endif; ?>
-          <div class="proj-overlay"></div>
-        </div>
-        <?php else: ?>
-        <div class="proj-gallery proj-ed-media"><?php if($lienVideo): $__ytm=[]; $lienVideoThumb = preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]+)/', $lienVideo, $__ytm) ? 'https://img.youtube.com/vi/'.$__ytm[1].'/hqdefault.jpg' : ''; ?><button type="button" class="proj-placeholder" style="cursor:pointer;border:none;background:#111<?= $lienVideoThumb ? ";background-image:url('".htmlspecialchars($lienVideoThumb,ENT_QUOTES)."');background-size:cover;background-position:center" : '' ?>;width:100%;height:100%;padding:0" onclick="openVideoModal(<?= $i ?>)" aria-label="Lire la vidéo"><svg width="46" height="46" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.45)"/><polygon points="10 8 16 12 10 16 10 8"/></svg></button><?php else: ?><div class="proj-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="46" height="46" style="opacity:.35"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><?php endif; ?></div>
-        <?php endif; ?>
-
-        <!-- Contenu éditorial -->
-        <div class="proj-ed-content">
-          <div class="proj-ed-eyebrow">Projet <?= str_pad($i+1,2,'0',STR_PAD_LEFT) ?></div>
-          <?php if(!empty($p['titre'])): ?><div class="proj-ed-title"><?= htmlspecialchars($p['titre']) ?></div><?php endif; ?>
-          <?php if ($descFull): ?>
-          <!-- Description complète : défile à l'intérieur si trop longue, la carte ne grandit pas -->
-          <div class="proj-ed-desc"><?= nl2br(htmlspecialchars($descFull)) ?></div>
-          <?php endif; ?>
-          <div class="proj-ed-links">
-            <?php if ($lienProjet): ?>
-            <button type="button" class="proj-link proj-link-primary" onclick='openLiveModal(<?= htmlspecialchars(json_encode($lienProjet), ENT_QUOTES) ?>,<?= htmlspecialchars(json_encode($p['titre']), ENT_QUOTES) ?>)'>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              Voir
-            </button>
-            <?php endif; ?>
-            <?php if ($vInfo && $hasPhotos): ?>
-            <button type="button" class="proj-link proj-link-video" onclick="openLightbox(<?= $i ?>,0)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              Photos (<?= count($photos) ?>)
-            </button>
-            <?php endif; ?>
-            <?php if ($vInfo): ?>
-            <button type="button" class="proj-link proj-link-video" onclick="pfiPopup(document.getElementById('pfi-sd-<?= $i ?>'))">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
-              Vidéo
-            </button>
-            <?php endif; ?>
-
-          </div>
-        </div>
-      </div>
-      <?php endforeach; ?>
-    </div>
+    <?= $projetsMack($projetsListe($portfolio['projets']), 'glisse') ?>
   </div>
 </section>
 <?php endif; ?>
@@ -2344,5 +2279,6 @@ window.addEventListener('load', () => {
 </script>
 <?php require app_path('Support/Legacy/testi_zoom.php'); ?>
 <?php require app_path('Support/Legacy/project_photo_zoom.php'); ?>
+<script src="/js/portfolio-projets.js?v=<?= @filemtime(public_path('js/portfolio-projets.js')) ?>" defer></script>
 </body>
 </html>

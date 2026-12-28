@@ -75,31 +75,8 @@ foreach ($portfolio['formations'] as $x) if (!empty($x['filiere'])) {
 }
 $etapes = array_filter($etapes);
 
-/** Projets affichables, médias préparés */
-$projets = [];
-foreach ($portfolio['projets'] as $i => $p) {
-    $ph   = array_values(array_filter((array) ($p['photos'] ?? []), fn($x) => is_string($x) && $x !== ''));
-    $vid  = trim((string) ($p['lien_video'] ?? '')) ?: (!empty($p['video_path']) ? $src($p['video_path']) : '');
-    $lien = trim((string) ($p['lien_projet'] ?? ''));
-    $t    = trim((string) ($p['titre'] ?? ''));
-    if ($t === '' && !$ph && $vid === '' && $lien === '') continue;
-    $projets[] = ['id' => 'pfi-pj-' . $i, 'titre' => $t, 'description' => trim((string) ($p['description'] ?? '')), 'photos' => array_map($src, $ph), 'lien' => $lien, 'video' => $vid !== '' ? pf_video_info($vid) : null];
-}
-/** Cadre du projet : vidéo lue sur place, sinon photos superposées (la première porte la classe « vue »), sinon une initiale */
-$cadreProjet = function (array $p) use ($e, $lettre) {
-    $h = '<div class="proj-gallery' . (!empty($p['video']['vertical']) ? ' is-vert' : '') . '">';
-    if ($p['video']) $h .= pf_video_inline_card($p['video'], ['title' => $p['titre'], 'id' => $p['id'], 'badge' => true]);
-    elseif ($p['photos']) foreach ($p['photos'] as $j => $s) $h .= '<img' . ($j === 0 ? ' class="vue"' : '') . ' src="' . $e($s) . '" alt="' . ($j === 0 ? $e($p['titre']) : '') . '" loading="lazy">';
-    else $h .= '<span class="pj-vide" aria-hidden="true">' . $lettre($p['titre']) . '</span>';
-    return $h . '</div>';
-};
-$liensProjet = function (array $p, string $c1 = 'bt bt-s', string $c2 = 'bt bt-2 bt-s') use ($e) {
-    $h = '';
-    if ($p['lien'] !== '') $h .= '<a class="' . $c1 . '" href="' . $e($p['lien']) . '" target="_blank" rel="noopener">Voir le projet</a>';
-    if ($p['video']) $h .= '<button type="button" class="' . $c2 . '" onclick="pfiPopup(document.getElementById(\'' . $p['id'] . '\'))">Voir la vidéo</button>';
-    elseif (count($p['photos']) > 1) $h .= '<button type="button" class="' . $c2 . '" data-photos>Voir les ' . count($p['photos']) . ' photos</button>';
-    return $h === '' ? '' : '<div class="pj-b">' . $h . '</div>';
-};
+require __DIR__ . '/_mack.php';
+$projets = $projetsListe($portfolio['projets']);
 
 /** Avis affichables */
 $avis = [];
@@ -163,7 +140,7 @@ $pied = function () use ($portfolio, $e, $url, $wa, $menu, $plein, $titre, $bio,
   ' . $col('Navigation', $nav, 1) . $col('Services', $sv, 2) . $col('Contact', $co, 3) . '
 </div><div class="pied-l">' . $credit . '</div></div></footer>';
 };
-$piedCss = '.pp{position:relative;z-index:1;background:var(--pp-f,var(--bg));color:var(--pp-t,var(--ink));padding:clamp(56px,7vw,104px) clamp(20px,4.5vw,64px) 26px;overflow:hidden;--d:var(--pp-d,var(--stone));--t:var(--pp-l,var(--line))}
+$piedCss = $mackProjetsCss . $mackCss . '.pp{position:relative;z-index:1;background:var(--pp-f,var(--bg));color:var(--pp-t,var(--ink));padding:clamp(56px,7vw,104px) clamp(20px,4.5vw,64px) 26px;overflow:hidden;--d:var(--pp-d,var(--stone));--t:var(--pp-l,var(--line))}
 .js .pp.rv:not(.vu){opacity:1;transform:none}
 .pp-in{max-width:1280px;margin:0 auto}
 .pp-g{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(auto-fit,minmax(150px,1fr));gap:44px clamp(28px,4vw,64px)}
@@ -201,8 +178,8 @@ $navigation = function () use ($menu, $plein, $e) {
     ' . $l . '</div>
 ';
 };
-/** En-tête commun ; $police : famille(s) du modèle, servies par le site (D-073). */
-$entete = fn(string $police) => '<meta charset="UTF-8">
+/** En-tête commun ; polices servies par le site (D-073). */
+$entete = fn() => '<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>' . $e($plein) . ' — Portfolio</title>
 <meta name="description" content="' . $e(mb_substr($bio, 0, 160)) . '">
@@ -210,9 +187,9 @@ $entete = fn(string $police) => '<meta charset="UTF-8">
 <link href="/css/polices.css?v=1" rel="stylesheet">
 ';
 /** Fin de page : lecteur vidéo, scripts, agrandissement des photos */
-$scripts = function (string $modele, array $avant = []) {
+$scripts = function (string $modele, array $avant = []) use ($portfolio) {   // $portfolio : lu par l'agrandissement des photos
     pf_video_inline_assets(['accent' => 'var(--ac)', 'accent2' => 'var(--ac2)']);
-    foreach ([...$avant, 'portfolio-scene', 'portfolio-' . $modele] as $s) echo '<script src="/js/' . $s . '.js?v=' . @filemtime(public_path("js/$s.js")) . '" defer></script>' . "\n";
+    foreach ([...$avant, 'portfolio-projets', 'portfolio-scene', 'portfolio-' . $modele] as $s) echo '<script src="/js/' . $s . '.js?v=' . @filemtime(public_path("js/$s.js")) . '" defer></script>' . "\n";
     require app_path('Support/Legacy/testi_zoom.php');
     require app_path('Support/Legacy/project_photo_zoom.php');
 };
@@ -252,26 +229,15 @@ ul,ol{list-style:none}
 .volet a{padding:7px 0;font-family:var(--fd);font-size:clamp(1.875rem,9vw,2.875rem);line-height:1.1;letter-spacing:-.03em}
 .hero{position:relative}
 .hero-a{display:flex;flex-wrap:wrap;gap:12px}
-.pj-c h3{text-wrap:balance}
-.pj-c p{white-space:pre-line}
-.pj-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .proj-gallery{position:relative;width:100%;aspect-ratio:var(--ar,1.4);overflow:hidden;border-radius:var(--rad);background:var(--carte)}
 .proj-gallery.is-vert{aspect-ratio:9/14}
-.proj-gallery>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
-.proj-gallery>img.vue{opacity:1}
 .proj-gallery:not(.is-vert) :is(video,.pfi img){object-fit:cover!important}
-.pj-vide{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fd);font-size:clamp(5.625rem,15vw,13.75rem);color:var(--ac)}
 .pc-img{display:inline-block;margin-top:16px}
 .pc-img img{max-height:150px;width:auto;border-radius:var(--rad)}
-.sv-h{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;text-align:left}
-.sv-h span:first-child{min-width:0;overflow-wrap:break-word}
-.sv-d{display:grid;grid-template-rows:1fr;transition:grid-template-rows .7s var(--ease)}
-.js .sv-d{grid-template-rows:0fr}.js .ouvert>.sv-d{grid-template-rows:1fr}
-.sv-d>div{overflow:hidden;min-height:0}
 .plus{position:relative;flex:0 0 22px;height:22px}
 .plus::before,.plus::after{content:"";position:absolute;left:0;top:10px;width:22px;height:2px;border-radius:2px;background:currentColor;transition:transform .6s var(--ease)}
 .plus::after{transform:rotate(90deg)}
-.ouvert>.sv-h .plus::after,details[open] .plus::after{transform:none}
+details[open] .plus::after{transform:none}
 .fo-i{aspect-ratio:4/3;overflow:hidden;border-radius:var(--rad);background:var(--carte);display:grid;place-items:center;font-family:var(--fd);font-size:7.5rem;color:var(--ac)}
 .fo-i img{width:100%;height:100%;object-fit:cover}
 .fo-c{display:flex;flex-direction:column}

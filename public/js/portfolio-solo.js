@@ -123,8 +123,7 @@
 
   PF.pret(function () {
     paysage(); PF.titres(); if (PLEIN) { constellation(); } crete();
-    var hs = D.querySelector('.hero-s'), h1 = hs.querySelector('h1'), sous = tous('.hero-job,.hero-a', hs), abP = $('abP'), pi = tous('.pi-c'), cad = tous('.pj-c .proj-gallery'), fo = $('fo'), av = $('av'), ca = av ? tous('.testi-card', av) : [];
-    cad.forEach(function (g) { if (g.classList.contains('is-vert')) { g.style.maxWidth = 'min(100%,460px)'; g.style.margin = '0 auto'; } });
+    var hs = D.querySelector('.hero-s'), h1 = hs.querySelector('h1'), sous = tous('.hero-job,.hero-a', hs), abP = $('abP'), pi = tous('.pi-c'), fo = $('fo'), av = $('av'), ca = av ? tous('.testi-card', av) : [];
     PF.mesure(function () { var haut = pi.some(function (c) { return c.offsetHeight > window.innerHeight - 110; }); pi.forEach(function (c) { c.style.position = haut ? 'relative' : ''; c.style.top = haut ? 'auto' : ''; }); });   // texte plus haut que l'écran : pas d'empilement, il resterait caché
     if (PLEIN) {
       PF.defile(function (h) {
@@ -133,12 +132,6 @@
         h1.style.transform = 'translate3d(0,' + (p * h * .3).toFixed(1) + 'px,0) scale(' + (1 - p * .14).toFixed(4) + ')'; hs.style.opacity = borne(1.5 - p * 2.1).toFixed(3); hs.style.visibility = p > .72 ? 'hidden' : '';
         if (abP) { var r = abP.getBoundingClientRect(), q = PF.doux((h * .95 - r.top) / (h * .55)); abP.style.setProperty('--cp', ((1 - q) * 34).toFixed(2) + '%'); abP.firstElementChild.style.transform = 'translateY(' + (-10 * borne((h - r.top) / (h + r.height))).toFixed(2) + '%) scale(' + (1.25 - q * .25).toFixed(3) + ')'; }
         pi.forEach(function (c, i) { if (i === pi.length - 1) { return; } var n = pi[i + 1].getBoundingClientRect(), a = c.getBoundingClientRect(), q = borne(1 - (n.top - a.top - 18) / c.offsetHeight); c.style.transform = 'scale(' + (1 - q * .05 * Math.min(3, pi.length - 1 - i)).toFixed(4) + ')'; });
-        cad.forEach(function (g) {
-          var r = g.getBoundingClientRect(); if (r.bottom < -80 || r.top > h + 80) { return; }
-          var q = PF.doux((h - r.top) / (h * .62)), c = (1 - q), im = tous(':scope > img', g); g.style.clipPath = 'inset(' + (c * 26).toFixed(2) + '% ' + (c * 24).toFixed(2) + '% round ' + (18 + c * 60).toFixed(0) + 'px)';
-          im.forEach(function (x) { x.style.transform = 'scale(' + (1.22 - q * .16).toFixed(3) + ') translateY(' + ((r.top + r.height / 2 - h / 2) / h * -5).toFixed(2) + '%)'; });
-          if (im.length > 1) { PF.photo(g, Math.min(im.length - 1, Math.floor(borne((h * .42 - r.top) / (r.height * .75)) * im.length))); }
-        });
       });
     }
     if (fo && !fo.classList.contains('grille')) {

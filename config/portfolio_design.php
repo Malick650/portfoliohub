@@ -48,12 +48,12 @@ return [
         'marron' => [
             'title' => '--fd', 'body' => '--fb', 'accent' => ['#4a2c1d', '#6b442f'],
             'paper' => ['--bg', '--paper'], 'ink' => ['--ink', '--stone'],
-            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta'],
+            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta', '.pm-b'],
         ],
         'clair' => [
             'title' => '--fd', 'body' => '--fb', 'accent' => ['#0b6b5f', '#0f8a7b'],
             'paper' => ['--bg', '--bg2'], 'ink' => ['--ink', '--stone'],
-            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1240, 'buttons' => ['.bt', '.nav-cta'],
+            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1240, 'buttons' => ['.bt', '.nav-cta', '.pm-b'],
         ],
         'doree' => [
             'title' => '--fd', 'body' => '--fb', 'accent' => ['#b8902a', '#c9a543', '#d4b86a', '#e8d4a0'],
@@ -63,7 +63,7 @@ return [
         'lima' => [
             'title' => '--fd', 'body' => '--fb', 'accent' => ['#0ae448', '#abff84'],
             'paper' => ['--bg', '--carte'], 'ink' => ['--ink', '--stone'],
-            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta'],
+            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta', '.pm-b'],
         ],
         'mack' => [
             'title' => '--fh', 'body' => '--fb', 'accent' => ['#ff0022', '#ff3347', '#c40016'],
@@ -71,25 +71,25 @@ return [
             'sections' => ['.mk-section'], 'inner' => ['.mk-inner'], 'width' => 1320, 'buttons' => ['.btn-red', '.btn-outline', '.mk-nav-cta', '.mk-stack-btn', '.mk-btn'],
         ],
         'nova' => [
-            'title' => null, 'body' => '--ff', 'accent' => ['#8b29f0', '#b06dff'],
+            'title' => '--fd', 'body' => '--ff', 'accent' => ['#8b29f0', '#b06dff'],
             'paper' => ['--bg', '--bg2', '--bg3', '--surf'], 'ink' => ['--txt', '--txt2', '--txt3'],
             'sections' => ['.section', '.orbit-section', '.lang-section'], 'inner' => ['.section-inner'], 'width' => 1200,
-            'buttons' => ['.btn-dark', '.btn-outline', '.btn-submit', '.btn-faq-contact', '.nav-cta'],
+            'buttons' => ['.btn-dark', '.btn-outline', '.btn-submit', '.btn-faq-contact', '.nav-cta', '.pm-b'],
         ],
         'ras' => [
             'title' => '--fd', 'body' => '--fb', 'accent' => ['#5eead4', '#b8f5ea'],
             'paper' => ['--bg', '--carte'], 'ink' => ['--ink', '--stone'],
-            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta'],
+            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta', '.pm-b'],
         ],
         'side' => [
             'title' => '--font-display', 'body' => '--font-ui', 'accent' => ['#6b3fa0', '#8b5cc8', '#a97de0', '#4a2b72', '#ddd0f0', '#f0e9f9'],
             'paper' => ['--off-white', '--light-gray'], 'ink' => ['--text', '--text-2', '--text-3'], 'page' => 'body,.section:not(.section-alt)',
-            'sections' => ['.section'], 'inner' => ['.section-inner'], 'width' => 1200, 'buttons' => ['.btn-primary', '.btn-outline', '.nav-cta', '.proj-link'],
+            'sections' => ['.section'], 'inner' => ['.section-inner'], 'width' => 1200, 'buttons' => ['.btn-primary', '.btn-outline', '.nav-cta', '.pm-b'],
         ],
         'solo' => [
             'title' => '--fd', 'body' => '--fb', 'accent' => ['#5266eb', '#7b8bf5'],
             'paper' => ['--bg', '--carte'], 'ink' => ['--ink', '--stone'],
-            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta'],
+            'sections' => ['.sec'], 'inner' => ['.in'], 'width' => 1280, 'buttons' => ['.bt', '.nav-cta', '.pm-b'],
         ],
     ],
 ];

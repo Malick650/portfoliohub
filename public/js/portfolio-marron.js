@@ -121,28 +121,6 @@
       });
     }
 
-    /* ── projets ── */
-    var pjS = $('pjS'), pj = tous('.pj-c');
-    if (pjS) {
-      var cadres = pj.map(function (c) { var g = c.querySelector('.proj-gallery'); PF.ratio(g, .75, 1.6); return g; }), no = $('pjNo');
-      PF.mesure(function () {
-        // titres de groupe ajoutés par la personne : la liste reste en défilement simple pour qu'ils gardent leur place
-        var fixe = MODE === 'full' && PF.grand() && pj.length > 1 && !pjS.querySelector('[data-ph-group]');
-        pjS.classList.toggle('fixe', fixe); pjS.style.setProperty('--np', pj.length);
-        if (!fixe) { pj.forEach(function (c, i) { c.classList.remove('actif', 'avant', 'apres'); PF.photo(cadres[i], 0); }); }
-      });
-      PF.defile(function (h) {
-        if (!pjS.classList.contains('fixe')) {   // téléphone : chaque image s'ouvre en entrant dans l'écran
-          if (MODE === 'full') { cadres.forEach(function (g) { var q = g.getBoundingClientRect(); if (q.bottom > -h && q.top < h * 2) { g.style.setProperty('--p', borne((h - q.top) / (h * .55)).toFixed(3)); } }); }
-          return;
-        }
-        var p = PF.avance(pjS, h) * pj.length, a = Math.min(pj.length - 1, Math.floor(p));
-        pj.forEach(function (c, i) { c.classList.toggle('avant', i < a); c.classList.toggle('actif', i === a); c.classList.toggle('apres', i > a); });
-        PF.photo(cadres[a], Math.floor((p - a) * tous(':scope > img', cadres[a]).length));
-        no.textContent = (a + 1) + ' sur ' + pj.length;
-      });
-    }
-
     /* ── formations ── */
     var foS = $('foS');
     if (foS) {

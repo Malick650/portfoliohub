@@ -140,27 +140,6 @@
     if (PF.souris) { tous('.pi-c').forEach(function (c) { c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }); }); }
     else if (PLEIN) { var pi = tous('.pi-c'); PF.defile(function (h) { pi.forEach(function (c) { var r = c.getBoundingClientRect(), q = borne((h - r.top) / (h + r.height)); c.style.setProperty('--mx', (q * 120 - 10).toFixed(0) + '%'); c.style.setProperty('--my', (100 - q * 100).toFixed(0) + '%'); c.style.setProperty('--lum', (1 - Math.abs(q - .5) * 1.6).toFixed(2)); }); }); }
 
-    var pjS = $('pjS'), pj = tous('.pj-c');
-    if (pjS) {
-      var cad = pj.map(function (c) { var g = c.querySelector('.proj-gallery'); PF.ratio(g, .85, 1.7); return g; });
-      PF.mesure(function () {
-        var fixe = PLEIN && pj.length > 1 && window.innerHeight >= 560 && !pjS.querySelector('[data-ph-group]');
-        pjS.classList.toggle('fixe', fixe); pjS.style.setProperty('--np', pj.length);
-        pj.forEach(function (c) { if (!fixe) { c.style.cssText = ''; c.classList.remove('actif'); } });
-      });
-      PF.defile(function (h) {
-        if (!pjS.classList.contains('fixe')) { return; }
-        var n = pj.length, p = PF.avance(pjS, h) * (n - .3), a = Math.min(n - 1, Math.floor(p + .25));
-        pj.forEach(function (c, i) {
-          var d = p - i, s, o;                                             // d < 0 : au fond ; 0 → 0,6 : lisible ; ensuite : passe devant l'écran
-          if (i === n - 1 && d > 0) { d = Math.min(d, .5); }
-          if (d < 0) { var e = PF.doux(1 + d / .42); s = .22 + e * .78; o = e; } else if (d < .58) { s = 1 + d * .05; o = 1; } else { var f = borne((d - .58) / .36); s = 1.029 + f * f * 2.6; o = 1 - f; }
-          c.style.transform = 'scale(' + s.toFixed(4) + ')'; c.style.opacity = o.toFixed(3); c.style.visibility = o < .01 ? 'hidden' : ''; c.style.zIndex = n - i; c.classList.toggle('actif', i === a);
-        });
-        PF.photo(cad[a], Math.floor(borne((p - a) / .58) * tous(':scope > img', cad[a]).length * .999));
-      });
-    }
-
     var av = $('av');
     if (av && PLEIN && PF.souris && PF.grand() && tous('.testi-card', av).length > 3 && !av.querySelector('.pfi,[data-ph-group]')) {
       tous('.av-k', av).forEach(function (c) {

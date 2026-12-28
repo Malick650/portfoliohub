@@ -17,15 +17,16 @@ $fond = $photo ?: ($projets[0]['photos'][0] ?? '');
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<?= $entete('Archivo:wdth,wght@100..125,400..800') ?>
+<?= $entete() ?>
 <style>
 :root{
+  --mk-c:var(--bg2);
   --bg:#ffffff; --bg2:#f2f4f3;
   --ink:#0f1413; --stone:#5d6765;
   --ac:#0b6b5f; --ac2:#0f8a7b;
   --line:color-mix(in srgb,var(--ink) 15%,transparent);
-  --fd:'Archivo',Arial,sans-serif;
-  --fb:'Archivo',Arial,sans-serif;
+  --fd:'Instrument Serif',Georgia,serif;
+  --fb:'Inter',Arial,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -77,8 +78,9 @@ ul{list-style:none}
 .hero-f img{width:100%;height:100%;object-fit:cover;object-position:50% 28%}
 .hero-f.sans{background:radial-gradient(circle at 20% 25%,color-mix(in srgb,var(--ac2) 60%,#fff),transparent 45%),radial-gradient(circle at 80% 70%,color-mix(in srgb,var(--ac) 50%,#000),transparent 55%),var(--ac)}
 #trou{position:absolute;inset:0;width:100%;height:100%}
-.hero h1{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:84px clamp(16px,3vw,40px) 0;font-family:var(--fd);font-stretch:125%;font-weight:800;font-size:min(calc(124vw/var(--n)),calc(54vh/var(--nl)),30vw);line-height:.9;letter-spacing:-.045em;text-align:center;white-space:nowrap}
+.hero h1{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:84px clamp(16px,3vw,40px) 0;font-family:var(--fd);font-stretch:125%;font-weight:800;font-size:min(calc(215vw/var(--n)),calc(66vh/var(--nl)),42vw);line-height:.9;letter-spacing:-.045em;text-align:center;white-space:nowrap}
 .hero h1 span{display:block}
+.hero-f::after{content:"";position:absolute;inset:0;background:var(--ac);mix-blend-mode:multiply;opacity:.62}
 .trou-pret h1{opacity:0}
 .hero:not(.trou-pret) .hero-f{display:none}
 .hero-b{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding:20px clamp(20px,4.5vw,64px) clamp(26px,4vh,48px)}
@@ -136,34 +138,8 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
 .pc-img img{max-height:150px;width:auto;border-radius:4px}
 
 /* ── Projets : une pile de tirages ── */
-.pj-s{position:relative}
-.pj{display:grid;gap:clamp(40px,6vw,80px)}
-.pj-c{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);background:var(--bg2);border-radius:6px;overflow:hidden}
-.pj-c>div:last-child{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(22px,3vw,48px)}
-.pj-c h3{font-family:var(--fd);font-stretch:112%;font-size:min(clamp(26px,3.3vw,50px),calc(48vw/var(--n,8)));font-weight:700;line-height:1.02;letter-spacing:-.035em;overflow-wrap:break-word}
-.pj-c p{margin-top:14px;color:var(--stone);white-space:pre-line}
-.pj-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.pj-c .bt-2{background:var(--bg)}
-.proj-gallery{position:relative;aspect-ratio:var(--ar,1.35);overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
-.proj-gallery.is-vert{aspect-ratio:9/14}
-.proj-gallery>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
-.proj-gallery>img.vue{opacity:1}
-.pj-vide{position:absolute;inset:0;display:grid;place-items:center;background:var(--ac);color:#fff;font-family:var(--fd);font-stretch:125%;font-size:clamp(90px,16vw,240px);font-weight:800}
-.pj-s.fixe{height:calc(var(--np)*85vh + 40vh)}
-.pj-s.fixe .pj{position:sticky;top:0;display:block;height:100vh;height:100svh}
-.pj-s.fixe .pj-c{position:absolute;left:0;right:0;top:50%;height:min(72vh,680px);margin-top:calc(min(72vh,680px)/-2 + 20px);transform-origin:50% 120%;will-change:transform;border:1px solid var(--line)}
-.pj-s.fixe .proj-gallery{aspect-ratio:auto;height:100%}
-.pj-s.fixe .proj-gallery :is(video,img){object-fit:cover!important}
-.pj-s.fixe .pj-c p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
 
 /* ── Services : la couleur monte dans la ligne ── */
-.sv li{position:relative;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:12px clamp(24px,5vw,80px);align-items:center;padding:clamp(24px,3.4vw,54px) clamp(0px,1.6vw,26px);border-top:2px solid var(--ink);overflow:hidden;transition:color .4s}
-.sv li:last-child{border-bottom:2px solid var(--ink)}
-.sv li::before{content:"";position:absolute;inset:0;background:var(--ac);transform:scaleY(0);transform-origin:50% 100%;transition:transform .7s var(--ease)}
-.sv li.plein{color:#fff}.sv li.plein::before{transform:none}
-.sv :is(h3,p){position:relative}
-.sv h3{font-family:var(--fd);font-stretch:118%;font-size:clamp(27px,4.4vw,66px);font-weight:700;line-height:1;letter-spacing:-.04em;overflow-wrap:break-word}
-.sv p{font-size:18px}
 
 /* ── Formations : les fiches se relèvent ── */
 .fo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:40px 24px;perspective:1400px}
@@ -233,16 +209,10 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
   .pi-c,.pi-c.actif{flex:0 0 min(80vw,380px);min-height:340px;scroll-snap-align:center}
   .pi-c h3,.pi-c.actif h3{font-size:30px}.pi-c p{width:auto;opacity:1;transform:none;margin-top:30px}
   .pc-i,.pc-i:nth-of-type(even),.pc-i:nth-of-type(odd){width:auto;margin-left:36px;padding-bottom:46px}
-  .pj-c{grid-template-columns:minmax(0,1fr)}
-  .pj-c h3{font-size:min(30px,calc(112vw/var(--n,8)))}
-  .pj-s.fixe .pj-c{grid-template-rows:minmax(0,1fr) auto;height:min(78vh,640px);margin-top:calc(min(78vh,640px)/-2 + 16px)}
-  .pj-s.fixe .pj-c p{-webkit-line-clamp:4;font-size:16px}
-  .pj-s.fixe .pj-b{margin-top:16px}
-  .sv li{grid-template-columns:minmax(0,1fr);padding-left:14px;padding-right:14px}
 }
 @media(max-width:560px){body{font-size:16px}.hero-a{display:grid;grid-template-columns:1fr 1fr}.hero-a .bt{padding:14px 10px}.hero-a .bt:only-child{grid-column:1/-1}.pied-l{flex-direction:column}.ct .hero-a{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.001s!important}}
-<?= $piedCss ?>
+<?= $piedCss ?>.js .sv li:not(.vu){transform:perspective(900px) rotateX(-80deg)}.sv li{transform-origin:50% 0;transition:color .4s,transform 1.1s var(--ease);transition-delay:0s,calc(var(--k)*110ms)}.sv li.plein .sv-n{color:#fff}.sv li::before{content:"";position:absolute;inset:0;background:var(--ac);transform:scaleY(0);transform-origin:50% 100%;transition:transform .7s var(--ease)}.sv li.plein{color:#fff}.sv li.plein::before{transform:none}
 .pp{--pp-f:var(--ink);--pp-t:var(--bg);--pp-d:color-mix(in srgb,var(--bg) 74%,var(--ink));--pp-l:color-mix(in srgb,var(--bg) 26%,transparent);--pp-a:color-mix(in srgb,var(--ac2) 45%,var(--bg));--pp-ra:4px}.pp-n{font-stretch:125%;font-weight:800}
 .js .pp:not(.vu) .pp-c{clip-path:inset(0 0 100% 0);transform:translateY(50px)}
 </style>
@@ -300,16 +270,14 @@ html:not(.js) .pi-c p,.pi.liste p{opacity:1;transform:none;width:auto;margin-top
 <?php if ($projets): ?>
 <section class="sec" id="projects"><div class="in">
   <h2 class="sec-title">Projets sélectionnés</h2>
-  <div class="pj-s" id="pjS"><div class="pj"><?php foreach ($projets as $p): ?>
-    <article class="pj-c"><?= $cadreProjet($p) ?><div><h3 style="--n:<?= $longueur($p['titre'], 8) ?>"><?= $e($p['titre']) ?></h3><?php if ($p['description'] !== ''): ?><p><?= $e($p['description']) ?></p><?php endif; ?><?= $liensProjet($p) ?></div></article>
-  <?php endforeach; ?></div></div>
+  <?= $projetsMack($projets, 'envol') ?>
 </div></section>
 <?php endif; ?>
 
 <?php if ($has('services')): ?>
 <section class="sec" id="services"><div class="in">
   <h2 class="sec-title">Ce que je propose</h2>
-  <ul class="sv" id="sv"><?php foreach ($portfolio['services'] as $s): if (empty($s['titre'])) continue; ?><li><h3><?= $e($s['titre']) ?></h3><?php if (!empty($s['description'])): ?><p><?= nl2br($e($s['description'])) ?></p><?php endif; ?></li><?php endforeach; ?></ul>
+  <?= $servicesMack($portfolio['services']) ?>
 </div></section>
 <?php endif; ?>
 
