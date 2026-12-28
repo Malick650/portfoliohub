@@ -197,10 +197,11 @@ textarea.form-control{resize:vertical;min-height:60px}
 .preview-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;margin:0;background:rgba(18,22,40,.7);backdrop-filter:blur(8px);z-index:5100;flex-direction:column;box-sizing:border-box;overflow:hidden}
 .preview-overlay.open{display:flex;animation:fadeIn .2s ease}
 .preview-box{background:var(--surface);width:100%;height:100%;max-width:100%;max-height:100%;border-radius:0;display:flex;flex-direction:column;box-shadow:none;overflow:hidden}
-.preview-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:max(14px,env(safe-area-inset-top,14px));border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;background:var(--surface);}
-.preview-title{display:flex;align-items:center;gap:8px;font-family:var(--font-display-alt);font-size:.95rem;font-weight:700;color:var(--purple)}
-.preview-title svg{width:16px;height:16px;stroke:var(--purple);fill:none;stroke-width:2}
-.preview-header-actions{display:flex;align-items:center;gap:8px}
+.preview-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;padding-top:max(14px,env(safe-area-inset-top,14px));border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;flex-wrap:nowrap;position:sticky;top:0;z-index:10;background:var(--surface);}
+.preview-title span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-title{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-family:var(--font-display-alt);font-size:.95rem;font-weight:700;color:var(--purple)}
+.preview-title svg{flex:none;width:16px;height:16px;stroke:var(--purple);fill:none;stroke-width:2}
+.preview-header-actions{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px}
 .btn-preview-open{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-xs);background:var(--purple);color:#fff;font-size:.8125rem;font-weight:700;transition:var(--transition)}
 .btn-preview-open:hover{opacity:.85}
 .btn-preview-open svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5}
@@ -214,6 +215,7 @@ textarea.form-control{resize:vertical;min-height:60px}
 .preview-iframe{width:100%;height:100%;border:none;display:block}
 @media(max-width:768px){
   .btn-preview-open span{display:none}
+  .preview-header{padding-left:14px;padding-right:12px}.btn-preview-open{height:40px;padding:0 13px}.btn-preview-open svg{width:16px;height:16px}.btn-preview-close{width:40px;height:40px}
 }
 
 /* CONFIRM */
@@ -548,8 +550,8 @@ html body .tab-panel>.tpl-toolbar{top:calc(var(--topbar-h,68px) + var(--tabs-h,4
     <div class="preview-header">
       <div class="preview-title"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span id="previewTitle">Aperçu</span></div>
       <div class="preview-header-actions">
-        <a href="#" id="previewOpenLink" target="_blank" class="btn-preview-open"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Ouvrir dans un onglet</a>
-        <button class="btn-preview-close" onclick="closePreview()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <a href="#" id="previewOpenLink" target="_blank" class="btn-preview-open" aria-label="Ouvrir dans un onglet"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Ouvrir dans un onglet</span></a>
+        <button type="button" class="btn-preview-close" aria-label="Fermer l'aperçu" onclick="closePreview()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </div>
     <div class="preview-body">

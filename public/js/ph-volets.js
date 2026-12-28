@@ -1,6 +1,7 @@
 /*
  * Volets côte à côte de l'administration : chacun défile seul, sans entraîner l'autre ni la page.
  * Hauteur calée sur le bas de l'écran ; sous 901 px (volets l'un sous l'autre) la page défile normalement.
+ * Téléphone : « overscroll-behavior: contain » interdit, il bloque le doigt posé sur une liste qui n'a rien à faire défiler.
  */
 (function () {
   'use strict';
@@ -9,7 +10,7 @@
   s.textContent = '@media(min-width:901px){'
     + 'html body .ph-volets{height:var(--ph-volets-h);align-items:start;margin-bottom:0}'
     + 'html body .content .ph-volets>*{max-height:100%;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;position:static;margin-bottom:0}'
-    + '}.user-list,.cp-body,.conv-list,.chat-messages{overscroll-behavior:contain}';
+    + '}@media(min-width:769px){.user-list,.cp-body,.conv-list,.chat-messages{overscroll-behavior:contain}}';
   document.head.appendChild(s);
 
   function caler() {

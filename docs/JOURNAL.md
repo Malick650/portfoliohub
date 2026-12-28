@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Administration : bouton Live / Sandbox, croix des aperçus, défilement sur téléphone
+
+- **Demande** : le bouton Live / Sandbox seulement sur le tableau de bord, l'historique des paiements et les retraits ; la croix des fenêtres d'aperçu bien à droite ; la page CV & Portfolios doit défiler sur téléphone.
+- **Changements** : bouton retiré des autres pages. Page Templates sur téléphone : « Ouvrir dans un onglet » poussait la croix à la ligne, à gauche ; il devient une icône et la croix reste à droite. CV & Portfolios : un réglage des volets (`overscroll-behavior: contain`) bloquait le défilement quand le doigt était sur la liste ; il ne s'applique plus au téléphone. Modèle Marron sur téléphone : les images flottantes ne passent plus devant le métier. Films des démonstrations refaits pour Doree, Clair, Lima, Marron et Ras ; les autres suivent.
+- **Fichiers** : `admin_layout.php`, `admin_templates_index.php`, `admin_ocean_portfolio.php`, `ph-volets.js`, `marron.php`, `portfolio-marron.js`, `public/img/demos/`, test `corrections_pro.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : groupe concerné et contrôle à l'écran en local (ordinateur et téléphone) ; série complète par GitHub avant fusion.
+- **Documentation mise à jour** : ce journal.
+- **À noter** : v1.33.0 installée en production le 28/12/2026 (sauvegarde `~/avant-1330`).
+
+---
 ## 28/12/2026 — Tous les modèles de portfolio sur la base de Mack
 
 - **Demande** : prendre Mack comme base de tous les modèles (cartes, projets, polices), chacun avec ses couleurs et ses animations.

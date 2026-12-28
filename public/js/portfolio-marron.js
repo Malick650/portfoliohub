@@ -19,7 +19,7 @@
       var petit = W < 700, larg = 0;
       tous('h1 span,.sec-title,.hero-b', texte).forEach(function (x) { larg = Math.max(larg, x.offsetWidth || 0); });
       rx = petit ? W * (hero ? .47 : .56) : Math.min(Math.max(larg / 2 + 90, W * .3), W * .4);
-      ry = Math.max(petit ? H * .4 : H * .36, Math.min(texte.offsetHeight / 2 + (petit ? 34 : 60), H * .62));   // jamais sur le texte, même avec un nom très long
+      ry = Math.max(petit ? H * .4 : H * .36, Math.min(texte.offsetHeight / 2 * (petit ? 1.25 : 1) + (petit ? 48 : 60), H * .62));   // jamais sur le texte, même avec un nom très long
       var rangs = petit ? [7, 11, 14] : [8, 10, 12, 18], k = 0;
       if (T.length === rangs.reduce(function (a, b) { return a + b; }, 0)) { return; }
       zone.textContent = ''; T = [];

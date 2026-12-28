@@ -545,7 +545,7 @@ function adminOutils() {
 
 /**
  * Interrupteur Sandbox / Live de la barre du haut : un seul bouton, qui écrit le mode affiché. Il choisit ce que montrent les pages d'argent
- * (tableau de bord, historique, retraits) ; il ne change jamais le mode des paiements des clients. Choix gardé sur l'appareil.
+ * (tableau de bord, historique, retraits), seules pages où il est affiché ; il ne change jamais le mode des paiements des clients. Choix gardé sur l'appareil.
  */
 function adminModeSwitch() { ?>
         <div class="topbar-mode-switch" id="revModeSwitch">
@@ -583,7 +583,7 @@ function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adm
         </div>
     </div>
     <div class="topbar-right">
-        <?php adminModeSwitch(); ?>
+        <?php if ($showRevModeSwitch) { adminModeSwitch(); }   // pages d'argent seulement ?>
         <?php adminOutils(); ?>
         <a href="<?= BASE_PATH ?>/admin/notifications" class="topbar-btn" id="adminNotifBtn" title="Notifications" onclick="markNotifSeen()">
             <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
