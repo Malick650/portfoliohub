@@ -106,38 +106,21 @@
       }
     }
 
-    /* ── parcours : l'année affichée est celle de l'étape au milieu de l'écran ── */
-    var pcA = $('pcA'), etp = tous('.pc-i');
-    if (pcA && etp.length) {
-      var sp = pcA.firstElementChild, an = null, att = 0;
+    /* ── parcours, formations, avis : les cartes passent une à une au défilement (PF.cartes) ── */
+    var pc = $('pc'), pcA = $('pcA'), etp = tous('.pc-i');
+    if (pc && pcA && etp.length) {
+      var sp = pcA.firstElementChild, an = null, att = 0, simple = true;
       var plus = Math.max.apply(null, etp.map(function (x) { return (x.getAttribute('data-an') || '').length; }));
       pcA.style.setProperty('--fs', Math.max(2.6, Math.min(7, 62 / Math.max(4, plus))).toFixed(2) + 'vw');
-      PF.defile(function (h) {
-        var cur = etp[0]; etp.forEach(function (x) { if (x.getBoundingClientRect().top < h * .5) { cur = x; } });
-        var v = cur.getAttribute('data-an') || '';
-        if (v === an) { return; }
+      var annee = function (x) {
+        var v = x.getAttribute('data-an') || ''; if (v === an) { return; }
         if (an === null || MODE !== 'full') { sp.textContent = v; } else { pcA.classList.add('change'); clearTimeout(att); att = setTimeout(function () { sp.textContent = v; pcA.classList.remove('change'); }, 220); }
         an = v;
-      });
+      };
+      PF.cartes(pc, 'cascade', function (r) { simple = r < 0; if (!simple) { annee(etp[r]); } });
+      PF.defile(function (h) { if (!simple) { return; } var cur = etp[0]; etp.forEach(function (x) { if (x.getBoundingClientRect().top < h * .5) { cur = x; } }); annee(cur); });
     }
-
-    /* ── formations ── */
-    var foS = $('foS');
-    if (foS) {
-      var fo = foS.querySelector('.fo'), dx = 0;
-      PF.mesure(function () {
-        foS.classList.remove('fixe'); dx = 0;
-        if (MODE !== 'full' || !PF.grand()) { return; }
-        foS.classList.add('fixe'); dx = Math.ceil(fo.scrollWidth - window.innerWidth);
-        if (dx < 80 || fo.offsetHeight > window.innerHeight - 90) { foS.classList.remove('fixe'); dx = 0; } else { foS.style.setProperty('--dx', dx); }
-      });
-      PF.defile(function (h) { if (dx) { fo.style.setProperty('--x', (PF.avance(foS, h) * dx).toFixed(1)); } });
-      // clavier : l'élément atteint reste à l'écran
-      fo.addEventListener('focusin', function (e) { if (dx) { var c = e.target.closest('.fo-c'); foS.querySelector('.fo-v').scrollLeft = 0; window.scrollTo(0, window.scrollY + foS.getBoundingClientRect().top + Math.min(dx, c.offsetLeft - 60)); } });
-    }
-
-    /* ── avis ── */
-    var av = $('av');
-    if (av && MODE === 'full' && PF.souris && !av.querySelector('.pfi,[data-ph-group]') && tous('.testi-card', av).length > 2) { PF.bande(av, '.testi-card', 24); }
+    if ($('foS')) { PF.cartes($('foS'), 'roue'); }
+    if ($('av')) { PF.cartes($('av'), 'livre'); }
   });
 })();

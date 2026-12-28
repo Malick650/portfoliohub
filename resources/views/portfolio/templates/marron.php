@@ -126,19 +126,39 @@ ul,ol{list-style:none}
 .pi-c p{color:var(--stone);font-size:clamp(17px,1.4vw,20px)}
 .pi-c.seul{grid-template-columns:1fr}
 
+/* ── Cartes qui passent au défilement : Parcours, Formations, Avis (PF.cartes) ── */
+.sc .sec-title{margin-bottom:clamp(36px,5vw,80px)}
+.sc-pts,.sc.fixe .pc-l+.sc-pts{display:none}
+.sec:has(.sc){overflow-x:clip}   /* cartes voisines : jamais de défilement de côté */
+.sc.fixe .sc-f{position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;padding:72px 0 28px}
+.sc.fixe .sec-title{margin-bottom:clamp(28px,5vh,56px)}
+.sc.fixe [data-pile]{display:grid;grid-template-columns:min(80vw,var(--lc,430px));justify-content:center;perspective:1400px}
+.sc.fixe [data-pile]>*{grid-area:1/1;will-change:transform;cursor:pointer}
+.sc.fixe [data-pile]>.devant{cursor:auto}
+.sc.fixe .sc-pts{display:flex;justify-content:center;gap:8px;margin-top:clamp(26px,5vh,48px)}
+.sc-pts i{width:8px;height:8px;border-radius:9px;background:var(--ac);opacity:.25;transition:width .3s,opacity .3s}
+.sc-pts .actif{width:26px;opacity:1}
+
 /* ── Parcours ── */
-.pc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(32px,6vw,96px);align-items:start}
+.pc-r{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(32px,6vw,96px);align-items:start}
 .pc-a{position:sticky;top:34vh;font-family:var(--fd);font-size:clamp(38px,var(--fs,6vw),92px);line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
 .pc-a span{display:block;transition:opacity .4s,filter .4s,transform .6s var(--ease)}
 .pc-a.change span{opacity:0;filter:blur(10px);transform:translateY(-.2em)}
-.pc-g+.pc-g{margin-top:clamp(56px,7vw,104px)}
-.pc-gt{margin-bottom:6px;color:var(--stone)}
-.pc-i{padding:clamp(24px,3vw,44px) 0;border-bottom:1px solid var(--line);transition:opacity .5s}
+.pc-gt{margin-bottom:14px;color:var(--stone)}
+.pc-i{display:flex;flex-direction:column;padding:clamp(24px,3vw,44px) 0;border-bottom:1px solid var(--line)}
 .pc-i h3{font-family:var(--fd);font-size:clamp(25px,2.9vw,42px);font-weight:400;line-height:1.1;letter-spacing:-.04em;overflow-wrap:break-word}
-.pc-i p{margin-top:8px;color:var(--stone)}
-.pc-d{display:none;margin-bottom:8px;color:var(--stone)}
-.pc-img{display:inline-block;margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pc-i p:not(.pc-gt){margin-top:8px;color:var(--stone)}
+.pc-i p.pc-d{display:none;margin:0 0 8px}
+.pc-i .rep{display:none}
+.pc-img{align-self:flex-start;margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .pc-img img{width:auto;max-height:150px;object-fit:cover}
+.sc.fixe .pc-r{align-items:center}
+.sc.fixe .pc-a{position:static}
+.sc.fixe .pc-l{grid-template-columns:minmax(0,1fr)}
+.sc.fixe .pc-i{min-height:min(44vh,380px);justify-content:flex-end;padding:clamp(24px,3vw,48px);border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.sc.fixe .pc-i .rep{display:block}
+.sc.fixe .pc-gt{margin-bottom:auto;padding-bottom:28px}
+.sc.fixe .pc-img img{height:150px}
 
 /* ── Projets ── */
 /* scène fixe (ordinateur) : l'image reste au centre, titre d'un côté, texte de l'autre */
@@ -149,31 +169,21 @@ ul,ol{list-style:none}
 .plus::after{transform:rotate(90deg)}
 details[open] .plus::after{transform:rotate(0)}
 
-/* ── Formations : défilement horizontal ── */
-.fo-s.fixe{height:calc(100vh + var(--dx)*1px)}
-.fo-s.fixe .fo-v{position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;height:100vh;overflow:hidden;margin:0 calc(50% - 50vw)}
-.fo-s.fixe .fo{padding:0 max(clamp(20px,4vw,56px),calc(50vw - 640px));overflow:visible;transform:translate3d(calc(var(--x,0)*-1px),0,0)}
-.fo{display:flex;gap:24px}
-.fo-s:not(.fixe) .fo{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(clamp(20px,4vw,56px)*-1);padding:0 clamp(20px,4vw,56px)}
-.fo::-webkit-scrollbar{display:none}
-.fo-c{flex:0 0 min(420px,82vw);scroll-snap-align:center;display:flex;flex-direction:column}
-.fo-i{aspect-ratio:4/3.4;overflow:hidden;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+/* ── Formations ── */
+.fo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),430px));gap:24px}
+.fo-c{display:flex;flex-direction:column;padding:12px 12px 20px;border:1px solid var(--line);border-radius:20px;background:var(--paper)}
+.fo-c>:not(.fo-i){margin-left:8px;margin-right:8px}
+.fo-i{aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+.sc.fixe .fo-i{aspect-ratio:auto;height:min(300px,36vh)}
 .fo-i img{width:100%;height:100%;object-fit:cover}
 .fo-i.vide{display:grid;place-items:end start;padding:22px;background:var(--ac);color:#fff;font-family:var(--fd);font-size:120px;line-height:.8;letter-spacing:-.045em}
 .fo-c h3{margin-top:18px;font-size:23px;font-weight:500;line-height:1.2;letter-spacing:-.025em;overflow-wrap:break-word}
 .fo-c p{margin-top:6px;color:var(--stone)}
 .fo-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px;font-weight:500}
 
-/* ── Avis : bande lente ── */
-.av{margin:0 calc(50% - 50vw);overflow:hidden}
-.av-r{display:flex;gap:24px;width:max-content;max-width:none;padding:0 clamp(20px,4vw,56px)}
-.av.bande .av-r{animation:defile calc(var(--na)*11s) linear infinite}
-.av.bande:hover .av-r,.av.bande:focus-within .av-r{animation-play-state:paused}
-@keyframes defile{to{transform:translateX(calc(var(--pas)*-1px))}}
-.av:not(.bande){overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
-.av:not(.bande)::-webkit-scrollbar{display:none}
-.av:not(.bande) .av-r{min-width:100%;justify-content:safe center}
-.testi-card{flex:0 0 auto;width:min(430px,84vw);display:flex;flex-direction:column;gap:20px;scroll-snap-align:center;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+/* ── Avis ── */
+.av-r{--lc:480px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),480px));gap:24px}
+.testi-card{display:flex;flex-direction:column;gap:20px;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
 .et{display:flex;gap:3px;color:var(--ac)}
 .et svg{width:18px;height:18px;fill:currentColor}
 .et .non{opacity:.2}
@@ -220,7 +230,7 @@ details[open] .plus::after{transform:rotate(0)}
   .sk{display:flex;flex-direction:column;align-items:stretch}
   .sk-g{display:contents}.lg{order:3;max-width:none;margin-top:0}
   .pi-c{grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:300px;top:calc(82px + var(--k)*10px)}
-  .pc{grid-template-columns:minmax(0,1fr)}.pc-a{display:none}.pc-d{display:block}
+  .pc-r{grid-template-columns:minmax(0,1fr);gap:24px}.pc-a{font-size:clamp(22px,calc(var(--fs,6vw)*2.2),52px)}.sc:not(.fixe) .pc-a{display:none}.sc:not(.fixe) .pc-i p.pc-d{display:block}
   .js .ab-m{clip-path:inset(calc((1 - var(--p,1))*8%) calc((1 - var(--p,1))*16%) round 16px)}
   .ab-m{--ar:1!important;max-height:none}
 }
@@ -299,24 +309,23 @@ details[open] .plus::after{transform:rotate(0)}
 <?php if ($has('formations') || $has('experiences')): ?>
 <section class="sec" id="parcours">
   <div class="in">
-    <h2 class="sec-title">Mon parcours</h2>
-    <div class="pc" id="pc">
-      <div class="pc-a" id="pcA" aria-hidden="true"><span></span></div>
-      <div>
-        <?php foreach ($etapes as $groupe => $liste): ?>
-        <div class="pc-g"><p class="pc-gt"><?= $groupe ?></p>
-          <?php foreach ($liste as $x): ?>
+    <div class="sc" id="pc"><div class="sc-f">
+      <h2 class="sec-title">Mon parcours</h2>
+      <div class="pc-r">
+        <div class="pc-a" id="pcA" aria-hidden="true"><span></span></div>
+        <div><div class="pc-l" data-pile>
+          <?php foreach ($etapes as $groupe => $liste): foreach (array_values($liste) as $i => $x): ?>
           <article class="pc-i" data-an="<?= $e($x['date']) ?>">
+            <p class="pc-gt<?= $i ? ' rep' : '' ?>"><?= $groupe ?></p>
             <?php if ($x['date'] !== ''): ?><p class="pc-d"><?= $e($x['date']) ?></p><?php endif; ?>
             <h3><?= $e($x['titre']) ?></h3>
             <?php foreach ($x['lignes'] as $l): ?><p><?= nl2br($e($l)) ?></p><?php endforeach; ?>
             <?php if ($x['img'] !== ''): ?><a class="pc-img" href="<?= $e($x['img']) ?>" target="_blank" rel="noopener"><img src="<?= $e($x['img']) ?>" alt="<?= $e($x['alt']) ?>" loading="lazy"></a><?php endif; ?>
           </article>
-          <?php endforeach; ?>
-        </div>
-        <?php endforeach; ?>
+          <?php endforeach; endforeach; ?>
+        </div></div>
       </div>
-    </div>
+    </div></div>
   </div>
 </section>
 <?php endif; ?>
@@ -342,8 +351,9 @@ details[open] .plus::after{transform:rotate(0)}
 <?php if ($has('formations_proposees')): ?>
 <section class="sec" id="formations">
   <div class="in">
-    <h2 class="sec-title">Mes formations</h2>
-    <div class="fo-s" id="foS"><div class="fo-v"><div class="fo">
+    <div class="sc" id="foS"><div class="sc-f">
+      <h2 class="sec-title">Mes formations</h2>
+      <div class="fo" data-pile>
       <?php foreach ($portfolio['formations_proposees'] as $fp): if (empty($fp['titre'])) continue; $im = $imgFormation($fp); $li = trim((string) (($fp['lien_inscription'] ?? '') ?: ($fp['lien'] ?? ''))); ?>
       <article class="fo-c">
         <?php if ($im !== ''): ?><div class="fo-i"><img src="<?= $e($im) ?>" alt="" loading="lazy"></div><?php else: ?><div class="fo-i vide" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr(trim((string) $fp['titre']), 0, 1))) ?></div><?php endif; ?>
@@ -360,12 +370,13 @@ details[open] .plus::after{transform:rotate(0)}
 <?php if ($avis): ?>
 <section class="sec" id="temoignages">
   <div class="in">
-    <h2 class="sec-title">Ce qu'ils disent</h2>
-    <div class="av" id="av"><div class="av-r">
+    <div class="sc" id="av"><div class="sc-f">
+      <h2 class="sec-title">Ce qu'ils disent</h2>
+      <div class="av-r" data-pile>
       <?php foreach ($avis as $t): ?>
       <article class="testi-card"><?= $etoiles($t['note']) ?><?php if ($t['texte'] !== ''): ?><blockquote><?= nl2br($e($t['texte'])) ?></blockquote><?php endif; ?><?= $videoAvis($t) ?><?= $auteur($t) ?></article>
       <?php endforeach; ?>
-    </div></div>
+    </div></div></div>
   </div>
 </section>
 <?php endif; ?>
