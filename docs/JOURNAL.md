@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Tous les modèles de portfolio sur la base de Mack
+
+- **Demande** : prendre Mack comme base de tous les modèles (cartes, projets, polices), chacun avec ses couleurs et ses animations.
+- **Changements** : projets, services, formations, avis et questions encadrés comme dans Mack ; projets empilés avec titres toujours visibles sur ordinateur ; polices de Mack partout ; noms et titres agrandis. L'agrandissement des photos ne marchait pas dans Marron, Clair, Lima, Ras et Solo (projets non transmis au script) : réparé. Démonstrations : projets avec plusieurs visuels dessinés pour le site, faux liens vidéo retirés ; films refaits à la suite, modèle par modèle.
+- **Fichiers** : `portfolio/_mack.php` et `portfolio-projets.js` (nouveaux), `_commun.php`, modèles Clair, Lima, Marron, Ras, Solo, Nova, Side et leurs scripts, `config/portfolio_design.php`, `pub_template_preview.php`, `public/img/demo-projets/`, `public/img/demos/`, `public/media/`.
+- **Décisions** : D-129.
+- **Tests lancés** : série complète par GitHub avant fusion ; contrôle à l'écran en local, ordinateur et téléphone (défilement vu par captures fixes).
+- **Documentation mise à jour** : ARCHITECTURE, DECISIONS, ce journal.
+- **À noter** : v1.32.0 installée en production le 28/12/2026 (sauvegarde `~/avant-1320`).
+
+---
 ## 28/12/2026 — Page Emploi sans compte : fin de la fenêtre en boucle, menu du téléphone accessible
 
 - **Demande** : « Continuer sans compte » revenait en boucle sur la page Emploi ; sur téléphone, la fenêtre cachait le menu du bas.

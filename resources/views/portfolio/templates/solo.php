@@ -9,16 +9,17 @@ require resource_path('views/portfolio/_commun.php');
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<?= $entete('Figtree:wght@400;500;600') ?>
+<?= $entete() ?>
 <style>
 :root{
+  --mk-c:var(--carte);
   --bg:#171721; --carte:#1e1e2a; --haut:#272735;
   --ink:#ededf3; --stone:#b9b9c6;
   --ac:#5266eb; --ac2:#7b8bf5;
   --line:color-mix(in srgb,var(--ink) 14%,transparent);
   --rad:18px;
-  --fd:'Figtree',Arial,sans-serif;
-  --fb:'Figtree',Arial,sans-serif;
+  --fd:'Instrument Serif',Georgia,serif;
+  --fb:'Inter',Arial,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
 }
 <?= $socle ?>
@@ -41,7 +42,7 @@ require resource_path('views/portfolio/_commun.php');
 .hero{height:200vh;z-index:1}
 html:not(.m-full) .hero{height:auto}
 .hero-s{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100svh;padding:clamp(120px,19vh,210px) 20px 40px;text-align:center;overflow:hidden}
-.hero h1{font-family:var(--fd);font-weight:500;font-size:min(clamp(46px,8.4vw,128px),calc(150vw/var(--n)));line-height:1;letter-spacing:-.04em;text-wrap:balance;will-change:transform}
+.hero h1{font-family:var(--fd);font-weight:500;font-size:min(clamp(56px,10.6vw,164px),calc(190vw/var(--n)));line-height:1;letter-spacing:-.04em;text-wrap:balance;will-change:transform}
 .hero-job{margin:18px 0 30px;max-width:36ch;font-size:clamp(18px,1.7vw,25px);line-height:1.35}
 .hero .hero-a{justify-content:center}
 
@@ -96,21 +97,8 @@ html:not(.m-full) .hero{height:auto}
 .pc-i p:not(.pc-d){margin-top:8px;color:var(--stone)}
 
 /* ── Projets : la fenêtre s'ouvre sur chacun ── */
-.pj{display:grid;gap:clamp(60px,8vw,120px)}
-.pj-o{border-radius:var(--rad);overflow:hidden}
-.pj-c .proj-gallery{will-change:clip-path}
-.pj-c .proj-gallery{--ar:1.9;max-height:86vh}
-.pj-t{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px clamp(28px,5vw,80px);padding-top:26px}
-.pj-c h3{font-family:var(--fd);font-size:min(clamp(28px,3.4vw,52px),calc(140vw/var(--n,8)));font-weight:500;line-height:1.06;letter-spacing:-.03em}
-.pj-c p{color:var(--stone)}
-.pj-t>div:only-child{grid-column:2}
 
 /* ── Services ── */
-.sv{display:grid;gap:10px}
-.sv li{border-radius:var(--rad);background:var(--carte);transition:background .6s}
-.sv li.ouvert{background:var(--ac);color:#fff}
-.sv-h{padding:clamp(20px,2.2vw,32px) clamp(20px,2.6vw,40px);font-family:var(--fd);font-size:clamp(23px,2.7vw,40px);font-weight:500;line-height:1.1;letter-spacing:-.025em}
-.sv-d p{max-width:62ch;padding:0 clamp(20px,2.6vw,40px) 32px;font-size:clamp(17px,1.35vw,20px)}
 
 /* ── Formations ── */
 .fo{display:flex;gap:18px;margin:0 calc(50% - 50vw);padding:0 max(clamp(20px,4.5vw,64px),calc(50vw - 640px));overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(clamp(20px,4.5vw,64px),calc(50vw - 640px));scrollbar-width:none}
@@ -137,7 +125,7 @@ html:not(.m-full) .hero{height:auto}
 /* ── Contact : l'aube ── */
 .ct{display:flex;flex-direction:column;justify-content:space-between;gap:60px;min-height:118vh;padding-bottom:24px;text-align:center}
 .ct .in{width:100%}
-.ct .sec-title{font-size:clamp(46px,8.4vw,128px);line-height:1;letter-spacing:-.04em;margin-bottom:36px!important}
+.ct .sec-title{font-size:clamp(54px,10vw,156px);line-height:1;letter-spacing:-.04em;margin-bottom:36px!important}
 .ct .hero-a,.ct-l{justify-content:center}
 .ct-l{margin-top:34px}
 .ct-l a{text-decoration-color:currentColor}
@@ -148,12 +136,10 @@ html:not(.m-full) .hero{height:auto}
   .hero{height:180vh}
   .ab{grid-template-columns:minmax(0,1fr)}.ab-p{max-width:420px}
   .pi-c{grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:300px;top:calc(76px + var(--k)*12px)}
-  .pj-c .proj-gallery{--ar:1.05}
-  .pj-t{grid-template-columns:minmax(0,1fr)}.pj-t>div:only-child{grid-column:1}
   .ct{min-height:100vh}
 }
 @media(max-width:560px){.hero .hero-a{width:100%}.hero .hero-a .bt{flex:1 1 auto}.ct .hero-a{flex-direction:column;align-items:stretch}}
-<?= $piedCss ?>
+<?= $piedCss ?>.js .sv li:not(.vu){background:var(--ac)}.js .sv li:not(.vu)>*{opacity:0;transform:translateY(70px)}.sv li{transition:background .8s,color .4s}.sv li>*{transition:opacity .8s,transform 1.1s var(--ease);transition-delay:calc(var(--k)*110ms)}.sv li:hover{background:var(--ac);color:#fff}.sv li:hover .sv-n{color:#fff}
 .pp{--pp-f:color-mix(in srgb,var(--bg) 88%,#000);--pp-a:var(--ac2)}
 .js .pp:not(.vu) .pp-c{opacity:0;transform:translateY(60px)}
 </style>
@@ -203,18 +189,14 @@ html:not(.m-full) .hero{height:auto}
 <?php if ($projets): ?>
 <section class="sec" id="projects"><div class="in">
   <h2 class="sec-title">Projets sélectionnés</h2>
-  <div class="pj"><?php foreach ($projets as $p): $li = $liensProjet($p); ?>
-    <article class="pj-c"><?= $cadreProjet($p) ?><div class="pj-t"><h3 style="--n:<?= $longueur($p['titre'], 8) ?>"><?= $e($p['titre']) ?></h3><div><?php if ($p['description'] !== ''): ?><p><?= $e($p['description']) ?></p><?php endif; ?><?= $li ?></div></div></article>
-  <?php endforeach; ?></div>
+  <?= $projetsMack($projets, 'fenetre') ?>
 </div></section>
 <?php endif; ?>
 
 <?php if ($has('services')): $k = 0; ?>
 <section class="sec" id="services"><div class="in">
   <h2 class="sec-title">Ce que je propose</h2>
-  <ul class="sv"><?php foreach ($portfolio['services'] as $s): if (empty($s['titre'])) continue; $d = trim((string) ($s['description'] ?? '')); $o = $k++ === 0; ?>
-    <li<?= $o ? ' class="ouvert"' : '' ?>><button type="button" class="sv-h" aria-expanded="<?= $o ? 'true' : 'false' ?>"<?= $d === '' ? ' disabled' : '' ?>><span><?= $e($s['titre']) ?></span><?php if ($d !== ''): ?><span class="plus" aria-hidden="true"></span><?php endif; ?></button><?php if ($d !== ''): ?><div class="sv-d"><div><p><?= nl2br($e($d)) ?></p></div></div><?php endif; ?></li>
-  <?php endforeach; ?></ul>
+  <?= $servicesMack($portfolio['services']) ?>
 </div></section>
 <?php endif; ?>
 

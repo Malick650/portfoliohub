@@ -10,16 +10,17 @@ require resource_path('views/portfolio/_commun.php');
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<?= $entete('Red+Hat+Display:wght@400;500;600') ?>
+<?= $entete() ?>
 <style>
 :root{
+  --mk-c:var(--carte);
   --bg:#012624; --carte:#003734;
   --ink:#edfffe; --stone:#b5c6c4;
   --ac:#5eead4; --ac2:#b8f5ea; --rose:#fde9ff;
   --line:color-mix(in srgb,var(--ink) 16%,transparent);
   --rad:16px;
-  --fd:'Red Hat Display',Arial,sans-serif;
-  --fb:'Red Hat Display',Arial,sans-serif;
+  --fd:'Instrument Serif',Georgia,serif;
+  --fb:'Inter',Arial,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
 }
 <?= $socle ?>
@@ -46,7 +47,7 @@ body{font-weight:500}
 html:not(.m-full) .hero{height:auto}
 .hero-s{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;padding:100px 20px 30vh;text-align:center;overflow:hidden}
 .hero-job{max-width:34ch;font-size:clamp(17px,1.6vw,23px);line-height:1.35;color:var(--stone)}
-.hero h1{margin:20px 0 34px;font-family:var(--fd);font-weight:500;font-size:min(clamp(44px,9.2vw,142px),calc(150vw/var(--n)));line-height:.96;letter-spacing:-.05em}
+.hero h1{margin:20px 0 34px;font-family:var(--fd);font-weight:500;font-size:min(clamp(54px,11.6vw,180px),calc(190vw/var(--n)));line-height:.96;letter-spacing:-.05em}
 .hero h1 span{display:block}
 .hero-a{justify-content:center}
 
@@ -96,23 +97,8 @@ html:not(.m-full) .hero{height:auto}
 .pc-i p:not(.pc-d){margin-top:8px;color:var(--stone)}
 
 /* ── Projets : ils arrivent du fond ── */
-.pj{display:grid;gap:56px}
-.pj-c{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px clamp(24px,4vw,64px);align-items:center}
-.pj-c h3{font-family:var(--fd);font-size:min(clamp(28px,3.6vw,56px),calc(56vw/var(--n,8)));font-weight:500;line-height:1.02;letter-spacing:-.04em}
-.pj-c p{margin-top:14px;color:var(--stone)}
-.pj-s.fixe{height:calc(var(--np)*95vh + 30vh)}
-.pj-s.fixe .pj{position:sticky;top:0;display:block;height:100vh;height:100svh;margin:0 calc(50% - 50vw);overflow:hidden}
-.pj-s.fixe .pj-c{position:absolute;inset:0;padding:70px max(clamp(20px,4.5vw,64px),calc(50vw - 640px)) 40px;will-change:transform,opacity;pointer-events:none}
-.pj-s.fixe .pj-c.actif{pointer-events:auto}
-.pj-s.fixe .proj-gallery{max-height:74vh}
-.pj-s.fixe .pj-c p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
 
 /* ── Services ── */
-.sv li{border-top:1px solid var(--line)}
-.sv li:last-child{border-bottom:1px solid var(--line)}
-.sv-h{padding:clamp(20px,2.4vw,36px) 0;font-family:var(--fd);font-size:clamp(28px,4vw,60px);font-weight:500;line-height:1.05;letter-spacing:-.04em;color:color-mix(in srgb,var(--ink) 60%,transparent);transition:color .4s,letter-spacing .8s var(--ease)}
-.sv-h:hover,.ouvert>.sv-h{color:var(--ink);letter-spacing:-.025em}
-.sv-d p{max-width:62ch;padding-bottom:36px;font-size:clamp(17px,1.4vw,21px);color:var(--stone)}
 
 /* ── Formations ── */
 .fo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
@@ -150,14 +136,10 @@ html:not(.m-full) .hero{height:auto}
   .ab{grid-template-columns:minmax(0,1fr)}.ab-p{order:-1;max-width:420px}
   .pi-c,.pi-c:nth-child(n){grid-column:1/-1;min-height:230px;gap:36px}
   .pc-i{width:86%}
-  .pj-c{grid-template-columns:minmax(0,1fr);align-content:center}
-  .pj-s.fixe .proj-gallery{max-height:50vh}
-  .pj-c h3{font-size:min(32px,calc(150vw/var(--n,8)))}
-  .pj-s.fixe .pj-c p{-webkit-line-clamp:4;margin-top:8px}.pj-s.fixe .pj-b{margin-top:14px}
   .av,.av.coule{grid-template-columns:minmax(0,1fr);height:auto;-webkit-mask-image:none;mask-image:none}
 }
 @media(max-width:560px){.hero .hero-a{width:100%}.hero .hero-a .bt{flex:1 1 auto}.ct .hero-a{flex-direction:column;align-items:stretch}}
-<?= $piedCss ?>
+<?= $piedCss ?>.js .sv li:not(.vu)>*{opacity:0;filter:blur(10px);transform:scale(1.35)}.sv li>*{transition:opacity .9s,filter .9s,transform 1.1s var(--ease);transition-delay:calc(var(--k)*110ms)}
 .pp{--pp-f:var(--carte);--pp-a:var(--ac);--pp-ra:14px}
 .js .pp:not(.vu) .pp-c{opacity:0;transform:translateX(-60px)}
 </style>
@@ -207,18 +189,14 @@ html:not(.m-full) .hero{height:auto}
 <?php if ($projets): ?>
 <section class="sec" id="projects" data-p="tunnel" data-a=".65"><div class="in">
   <h2 class="sec-title">Projets sélectionnés</h2>
-  <div class="pj-s" id="pjS"><div class="pj"><?php foreach ($projets as $p): ?>
-    <article class="pj-c"><?= $cadreProjet($p) ?><div><h3 style="--n:<?= $longueur($p['titre'], 8) ?>"><?= $e($p['titre']) ?></h3><?php if ($p['description'] !== ''): ?><p><?= $e($p['description']) ?></p><?php endif; ?><?= $liensProjet($p) ?></div></article>
-  <?php endforeach; ?></div></div>
+  <?= $projetsMack($projets, 'tunnel') ?>
 </div></section>
 <?php endif; ?>
 
 <?php if ($has('services')): $k = 0; ?>
 <section class="sec" id="services" data-p="vague" data-a=".45"><div class="in">
   <h2 class="sec-title">Ce que je propose</h2>
-  <ul class="sv"><?php foreach ($portfolio['services'] as $s): if (empty($s['titre'])) continue; $d = trim((string) ($s['description'] ?? '')); $o = $k++ === 0; ?>
-    <li<?= $o ? ' class="ouvert"' : '' ?>><button type="button" class="sv-h" aria-expanded="<?= $o ? 'true' : 'false' ?>"<?= $d === '' ? ' disabled' : '' ?>><span><?= $e($s['titre']) ?></span><?php if ($d !== ''): ?><span class="plus" aria-hidden="true"></span><?php endif; ?></button><?php if ($d !== ''): ?><div class="sv-d"><div><p><?= nl2br($e($d)) ?></p></div></div><?php endif; ?></li>
-  <?php endforeach; ?></ul>
+  <?= $servicesMack($portfolio['services']) ?>
 </div></section>
 <?php endif; ?>
 

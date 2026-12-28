@@ -336,7 +336,7 @@ rechargement automatique si la page devient indisponible ou redevient disponible
 ✅ `cv-studio/studio.*.js` + `preview-bridge.js` (CV Studio, ordre de chargement fixé dans `views/user/partials/cv-studio-assets.php`, voir `CV_STUDIO.md` § 3),
 `letter/letter-editor.js`, `letter/letter-list.js`, `ph-pdf.js` (PDF à vrai texte, D-068), `ph-choix.js` (fenêtres du bas des éditeurs), `ph-volets.js` (D-077), `ph-checkout.js` (tunnel de paiement), `ph-stats-live.js` (statistiques),
 `portfolio-editor-{studio,design,formulaire}.js` (éditeur de portfolio : disposition, barre de personnalisation, présentation du formulaire, D-065),
-`portfolio-scene.js` + `portfolio-{marron,clair,lima,ras,solo}.js` (animations des modèles publics), `lib/matter-0.20.0.min.js` (gravité, modèle Clair),
+`portfolio-projets.js` (projets de tous les modèles sauf Mack et Doree, D-129), `portfolio-scene.js` + `portfolio-{marron,clair,lima,ras,solo}.js` (animations des modèles publics), `lib/matter-0.20.0.min.js` (gravité, modèle Clair),
 `portfolio-apercu-clic.js` (de l'aperçu du portfolio au champ, D-093), `ph-remplir.js` (garder / ajouter / remplacer à l'import, D-092), `ph-lire-photo.js` + `ocr/` (photos et scans lus dans le navigateur, D-091), `ph-annonce.js` (lecture d'une annonce, D-089),
 `accueil-anim.js` (mouvements de l'accueil, D-064, D-066), `ph-sidebar.js` (menu), `ph-toast.js`, `share-modal.js`, `user-support.js`. Styles correspondants dans `public/css/`.
 
@@ -462,6 +462,10 @@ espace admin invisible (404) avec permissions par rubrique, envois de fichiers c
 
 ❓ L'ancienne version de ce document affirmait « pas de SQL brut (Eloquent / Query Builder) » : c'est vrai pour le code natif, **pas pour les scripts hérités**,
 qui utilisent des requêtes PDO préparées (`SECURITY.md` v57 : « toutes préparées ; fragments dynamiques en liste blanche ou entiers »).
+
+### Base Mack des portfolios (D-129)
+
+`views/portfolio/_mack.php` prépare les projets et rend les sections communes ; `_commun.php` (Marron, Clair, Lima, Ras, Solo), Nova et Side l'incluent. Le mouvement des projets est choisi par `data-effet`. Visuels des démonstrations : `public/img/demo-projets/`.
 
 ### Vidéos des portfolios (D-128)
 

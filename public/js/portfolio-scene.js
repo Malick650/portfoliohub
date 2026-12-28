@@ -58,13 +58,6 @@
     PF.vu(tous('.sec-title'), function (t) { t.classList.add('vu'); tous('.w,.l', t).forEach(function (w) { w.classList.add('on'); }); });
     PF.vu(tous('.rv'), function (x) { x.classList.add('vu'); });
   };
-  /** Une seule photo de projet visible à la fois */
-  PF.photo = function (cadre, k) { var l = tous(':scope > img', cadre); if (l.length > 1) { k = Math.min(l.length - 1, k); l.forEach(function (x, i) { x.classList.toggle('vue', i === k); }); } };
-  PF.ratio = function (cadre, min, max) {
-    var im = cadre.querySelector(':scope > img');
-    function f() { if (im.naturalWidth) { cadre.style.setProperty('--ar', Math.max(min, Math.min(max, im.naturalWidth / im.naturalHeight)).toFixed(3)); } }
-    if (im) { if (im.complete) { f(); } else { im.addEventListener('load', f); } }
-  };
   /** Liste qui défile seule, copiée jusqu'à remplir l'écran (rail > cartes) */
   PF.bande = function (boite, sel, ecart) {
     var rail = boite.firstElementChild, c = tous(sel, rail);
@@ -86,15 +79,7 @@
       D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && volet.classList.contains('ouvert')) { menu(false); navM.focus(); } });
       PF.defile(function (h, y) { if (Math.abs(y - dy) > 6) { nav.classList.toggle('cache', y > dy && y > h * .6 && !volet.classList.contains('ouvert')); nav.classList.toggle('descendu', y > 40); dy = y; } });
     }
-    tous('[data-photos]').forEach(function (b) { b.addEventListener('click', function () { var c = b.closest('.pj-c'), v = c && (c.querySelector('.proj-gallery > img.vue') || c.querySelector('.proj-gallery > img')); if (v) { v.click(); } }); });
-    /* accordéon (services) */
-    tous('.sv-h').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var li = b.parentNode, o = !li.classList.contains('ouvert');
-        tous(':scope > li.ouvert', li.parentNode).forEach(function (x) { x.classList.remove('ouvert'); x.querySelector('.sv-h').setAttribute('aria-expanded', 'false'); });
-        li.classList.toggle('ouvert', o); b.setAttribute('aria-expanded', o ? 'true' : 'false');
-      });
-    });
+    PF.vu(tous('.sv li'), function (x) { x.classList.add('vu'); });   // services : entrée propre à chaque modèle
     /* questions : ouverture souple */
     if (PF.mode !== 'none' && D.body.animate) {
       tous('.fq details').forEach(function (d) {

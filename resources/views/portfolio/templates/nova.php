@@ -68,6 +68,7 @@ $_cardGrads = [
   'linear-gradient(145deg,#d946ef,#db2777)',
   'linear-gradient(145deg,#4f46e5,#1d4ed8)',
 ];
+require resource_path('views/portfolio/_mack.php');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -100,7 +101,9 @@ $_cardGrads = [
   --dk2:  #0f0f1a;
   --dkb:  rgba(255,255,255,.07);
   --dkb2: rgba(255,255,255,.14);
-  --ff:   'Manrope', sans-serif;
+  --fd:   'Instrument Serif', Georgia, serif;
+  --ff:   'Inter', Arial, sans-serif;
+  --fb:   var(--ff);
   --r:    12px;
   --r2:   20px;
   --r3:   28px;
@@ -1204,7 +1207,13 @@ img{max-width:100%;display:block}
   letter-spacing:.1em;text-transform:uppercase;
 }
 
-</style>
+/* Base Mack (D-129) : polices, cartes encadrées, projets empilés */
+.sec-title,.hero-h1,.orbit-title,.contact-title,.footer-cta-title,.footer-logo,.mnav a,.astat-val,.about-photo-badge strong,.why-title,.svc-card-title,.fp-title,.why-num,.svc-card-num{font-family:var(--fd);font-weight:400;letter-spacing:-.015em}
+.sec-title{font-size:clamp(2.75rem,6vw,5.25rem);line-height:1}.hero-h1{font-size:clamp(3.25rem,7.6vw,6.75rem);line-height:.98}
+.why-title,.svc-card-title,.fp-title{font-size:1.625rem;line-height:1.12}
+.why-card,.svc-card,.fp-card,.testi-card{border:2px solid var(--ac)}
+.pm{--ink:var(--txt);--mk-haut:88px;--mk-c:#fff;--mk-t:#fff;margin-top:48px}
+<?= $mackProjetsCss ?></style>
 </head>
 <body>
 
@@ -1634,151 +1643,7 @@ $_track2 = array_merge(array_reverse($_langsList), array_reverse($_langsList), a
       <div class="sec-badge"><span class="sec-badge-dot"></span>Réalisations</div>
       <h2 class="sec-title">Mes <em>réalisations</em></h2>
     </div>
-
-    <?php
-    $allProjs = array_values(array_filter($portfolio['projets'], fn($p)=>!empty($p['titre']) || !empty($p['photos']) || !empty($p['lien_video']) || !empty($p['video_path']) || !empty($p['lien_projet'])));
-    $heroProj = $allProjs[0] ?? null;
-    $restProjs = array_slice($allProjs, 1);
-    ?>
-
-    <?php if ($heroProj):
-      $heroProj['titre'] = $heroProj['titre'] ?? '';
-      $heroPhotos = array_values(array_filter($heroProj['photos'] ?? [], fn($x)=>!empty($x)));
-      $heroVid = !empty($heroProj['lien_video']) ? $heroProj['lien_video'] : (!empty($heroProj['video_path']) ? '/'.$heroProj['video_path'] : '');
-      $heroVidType = !empty($heroProj['lien_video']) ? 'video' : (!empty($heroProj['video_path']) ? 'localvideo' : '');
-      $heroVInfo = $heroVid !== '' ? pf_video_info($heroVid) : null;
-      if ($heroVInfo && $heroVInfo['type'] === 'video') $heroVidType = 'localvideo';
-      elseif ($heroVInfo) $heroVid = $heroVInfo['url'];
-    ?>
-    <!-- Projet hero pleine largeur -->
-    <div class="proj-hero reveal<?= $heroVInfo ? ' proj-hero--video' . (!empty($heroVInfo['vertical']) ? ' is-vertical' : '') : '' ?>">
-      <div class="proj-hero-img">
-        <?php if($heroVInfo): /* lecture directe dans la carte, sans popup */ ?>
-        <?= pf_video_inline_card($heroVInfo, ['title' => $heroProj['titre'], 'id' => 'pfi-nv-hero', 'badge' => true]) ?>
-        <?php elseif(count($heroPhotos) > 1): ?>
-        <div class="proj-slideshow" id="hero-ss" style="position:absolute;inset:0">
-          <?php foreach($heroPhotos as $si=>$ph): ?>
-          <div class="proj-slide<?= $si===0?' active':'' ?>">
-            <img src="/<?= htmlspecialchars($ph) ?>" alt="<?= htmlspecialchars($heroProj['titre']) ?>" loading="lazy">
-          </div>
-          <?php endforeach; ?>
-          <button class="proj-slide-arrow prev" onclick="novaSlide('hero-ss',-1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <button class="proj-slide-arrow next" onclick="novaSlide('hero-ss',1)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-          <div class="proj-slide-dots" id="hero-ss-dots">
-            <?php foreach($heroPhotos as $si=>$ph): ?><button class="proj-slide-dot<?= $si===0?' active':'' ?>" onclick="novaGoSlide('hero-ss',<?= $si ?>)"></button><?php endforeach; ?>
-          </div>
-          <div class="proj-slide-count"><span id="hero-ss-cur">1</span>/<?= count($heroPhotos) ?></div>
-        </div>
-        <?php elseif(!empty($heroPhotos)): ?>
-        <img src="/<?= htmlspecialchars($heroPhotos[0]) ?>" alt="<?= htmlspecialchars($heroProj['titre']) ?>" loading="lazy">
-        <?php else: ?>
-        <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e,#2a1a4e);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" width="72" height="72"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
-        <?php endif; ?>
-      </div>
-      <div class="proj-hero-overlay">
-        <div class="proj-hero-body">
-          <div class="proj-hero-tag">Réalisation phare</div>
-          <?php if(!empty($heroProj['titre'])): ?><div class="proj-hero-title"><?= htmlspecialchars($heroProj['titre']) ?></div><?php endif; ?>
-          <?php if(!empty($heroProj['description'])): ?><div class="proj-hero-desc"><?= htmlspecialchars($heroProj['description']) ?></div><?php endif; ?>
-          <div class="proj-hero-links">
-            <?php if(!empty($heroProj['lien_projet'])): ?>
-            <button type="button" class="proj-hero-link-see" onclick="novaOpenPopup(<?= htmlspecialchars(json_encode($heroProj['lien_projet'])) ?>, <?= htmlspecialchars(json_encode($heroProj['titre'])) ?>, 'project')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              Voir la réalisation
-            </button>
-            <?php endif; ?>
-            <?php if(!empty($heroPhotos)): ?>
-            <button type="button" class="proj-hero-link-video" onclick="novaOpenGallery(<?= htmlspecialchars(json_encode(array_map(fn($ph)=>'/'.$ph, $heroPhotos))) ?>, <?= htmlspecialchars(json_encode($heroProj['titre'])) ?>)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              Photos (<?= count($heroPhotos) ?>)
-            </button>
-            <?php endif; ?>
-            <?php if($heroVInfo): ?>
-            <button type="button" class="proj-hero-link-video" onclick="pfiPopup(document.getElementById('pfi-nv-hero'))">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              Vidéo
-            </button>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
-    </div>
-    <?php endif; ?>
-
-    <?php if (!empty($restProjs)): ?>
-    <div class="proj-grid">
-      <?php foreach($restProjs as $i=>$p):
-        $p['titre'] = $p['titre'] ?? '';
-        $pPhotos = array_values(array_filter($p['photos'] ?? [], fn($x)=>!empty($x)));
-        $pVid = !empty($p['lien_video']) ? $p['lien_video'] : (!empty($p['video_path']) ? '/'.$p['video_path'] : '');
-        $pVidType = !empty($p['lien_video']) ? 'video' : (!empty($p['video_path']) ? 'localvideo' : '');
-        $pVInfo = $pVid !== '' ? pf_video_info($pVid) : null;
-        if ($pVInfo && $pVInfo['type'] === 'video') $pVidType = 'localvideo';
-        elseif ($pVInfo) $pVid = $pVInfo['url'];
-        $slideshowId = 'ss-'.($i+2).'-'.uniqid();
-      ?>
-      <div class="proj-card reveal d<?= min(($i%3)+1,5) ?>">
-        <div class="proj-img<?= $pVInfo ? ' is-video' . (!empty($pVInfo['vertical']) ? ' is-vertical' : '') : '' ?>">
-          <?php if($pVInfo): /* lecture directe dans la carte, sans popup */ ?>
-          <?= pf_video_inline_card($pVInfo, ['title' => $p['titre'], 'id' => 'pfi-nv-'.$i, 'badge' => true]) ?>
-          <?php elseif(count($pPhotos) > 1): ?>
-          <!-- Diaporama -->
-          <div class="proj-slideshow" id="<?= $slideshowId ?>">
-            <?php foreach($pPhotos as $si=>$ph): ?>
-            <div class="proj-slide<?= $si===0?' active':'' ?>">
-              <img src="/<?= htmlspecialchars($ph) ?>" alt="<?= htmlspecialchars($p['titre']) ?> <?= $si+1 ?>" loading="lazy">
-            </div>
-            <?php endforeach; ?>
-            <button class="proj-slide-arrow prev" onclick="novaSlide('<?= $slideshowId ?>',-1)" title="Précédent">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button class="proj-slide-arrow next" onclick="novaSlide('<?= $slideshowId ?>',1)" title="Suivant">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-            <div class="proj-slide-dots" id="<?= $slideshowId ?>-dots">
-              <?php foreach($pPhotos as $si=>$ph): ?><button class="proj-slide-dot<?= $si===0?' active':'' ?>" onclick="novaGoSlide('<?= $slideshowId ?>',<?= $si ?>)"></button><?php endforeach; ?>
-            </div>
-            <div class="proj-slide-count"><span id="<?= $slideshowId ?>-cur">1</span>/<?= count($pPhotos) ?></div>
-          </div>
-          <?php elseif(!empty($pPhotos)): ?>
-          <img src="/<?= htmlspecialchars($pPhotos[0]) ?>" alt="<?= htmlspecialchars($p['titre']) ?>" loading="lazy">
-          <?php else: ?>
-          <div class="proj-img-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="46" height="46"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
-          <?php endif; ?>
-        </div>
-        <div class="proj-body">
-          <div class="proj-cat">Réalisation <?= $i+2 ?></div>
-          <?php if(!empty($p['titre'])): ?><div class="proj-title"><?= htmlspecialchars($p['titre']) ?></div><?php endif; ?>
-          <?php if(!empty($p['description'])): ?><div class="proj-desc"><?= htmlspecialchars($p['description']) ?></div><?php endif; ?>
-          <div class="proj-links">
-            <?php if(!empty($p['lien_projet'])): ?>
-            <button type="button" class="proj-link-see" onclick="novaOpenPopup(<?= htmlspecialchars(json_encode($p['lien_projet'])) ?>, <?= htmlspecialchars(json_encode($p['titre'])) ?>, 'project')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              Découvrir
-            </button>
-            <?php endif; ?>
-            <?php if(!empty($pPhotos)): ?>
-            <button type="button" class="proj-link-video" onclick="novaOpenGallery(<?= htmlspecialchars(json_encode(array_map(fn($ph)=>'/'.$ph, $pPhotos))) ?>, <?= htmlspecialchars(json_encode($p['titre'])) ?>)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              Photos (<?= count($pPhotos) ?>)
-            </button>
-            <?php endif; ?>
-            <?php if($pVInfo): ?>
-            <button type="button" class="proj-link-video" onclick="pfiPopup(document.getElementById('pfi-nv-<?= $i ?>'))">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              Vidéo
-            </button>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
-      <?php endforeach; ?>
-    </div>
-    <?php endif; ?>
+    <?= $projetsMack($projetsListe($portfolio['projets']), 'bascule') ?>
   </div>
 </section>
 <?php endif; ?>
@@ -2834,5 +2699,6 @@ window.closeTlLightbox = function(){
 <?php pf_video_inline_assets(['accent'=>'var(--ac)','accent2'=>'var(--ac2)','tall_css'=>'.proj-hero-img .pfi-img,.proj-img .pfi-img{transform:none}.proj-card:hover .proj-img .pfi-img,.proj-hero:hover .proj-hero-img .pfi-img{transform:scale(1.03)}.testi-media.pfi-tall{aspect-ratio:9/16;max-height:520px}']); ?>
 <?php require app_path('Support/Legacy/testi_zoom.php'); ?>
 <?php require app_path('Support/Legacy/project_photo_zoom.php'); ?>
+<script src="/js/portfolio-projets.js?v=<?= @filemtime(public_path('js/portfolio-projets.js')) ?>" defer></script>
 </body>
 </html>

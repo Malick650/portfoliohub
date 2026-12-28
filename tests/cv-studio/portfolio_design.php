@@ -42,6 +42,28 @@ group('Portfolio — personnalisation du modèle (D-065, 26/12/2026)', function 
         ok(is_file("$root/public/js/portfolio-$slug.js") && str_contains($src, "_commun.php"), "modèle $slug : données communes et animations propres");
         ok(str_contains($src, '$pied()') && str_contains($src, '$piedCss'), "modèle $slug : pied de page commun (D-127)");
     }
+    // Base Mack (D-129) : mêmes projets, mêmes polices, un mouvement par modèle
+    $effets = [];
+    foreach (['marron', 'clair', 'lima', 'ras', 'solo', 'nova', 'side'] as $slug) {
+        $src = (string) file_get_contents("$root/resources/views/portfolio/templates/$slug.php");
+        preg_match("/\\\$projetsMack\\(.+, '([a-z]+)'\\)/", $src, $m); $effets[] = $m[1] ?? '';
+        ok(isset($m[1]) && str_contains($src, "'Instrument Serif'") && str_contains($src, "'Inter'"), "modèle $slug : projets et polices de Mack");
+        ok(str_contains((string) file_get_contents("$root/public/js/portfolio-projets.js"), ($m[1] ?? '?') . ': function'), "modèle $slug : son mouvement existe");
+    }
+    ok(count(array_unique($effets)) === 7, 'chaque modèle a son propre mouvement de projets');
+    if (! function_exists('pf_video_info')) require_once "$root/app/Support/Legacy/video_embed.php";
+    if (! function_exists('pf_video_inline_card')) require_once "$root/app/Support/Legacy/video_inline.php";
+    (function () use ($root) {
+        require "$root/resources/views/portfolio/_mack.php";
+        $l = $projetsListe([['titre' => '<b>Un</b>', 'photos' => ['uploads/a.jpg', 'uploads/b.jpg', 'uploads/c.jpg', 'uploads/d.jpg', 'uploads/e.jpg', 'uploads/f.jpg'], 'lien_projet' => 'https://exemple.com/"x'], ['titre' => ''], ['titre' => 'Deux', 'description' => 'Texte']]);
+        $h = $projetsMack($l, 'envol');
+        ok(count($l) === 2 && substr_count($h, 'class="pm-o"') === 2, 'projets : un projet vide est ignoré');
+        ok(str_contains($h, '&lt;b&gt;Un') && ! str_contains($h, '<b>Un') && ! str_contains($h, 'com/"x'), 'projets : textes et liens échappés');
+        ok(substr_count($h, '<img ') === 5 && str_contains($h, '+1<') && str_contains($h, 'Photos (6)') && str_contains($h, 'src="/uploads/a.jpg"'), 'projets : mosaïque de cinq photos, le reste annoncé');
+        $s = $servicesMack([['titre' => 'A', 'prix' => '5 000'], ['titre' => ''], ['titre' => 'B']]);
+        ok(substr_count($s, '<li') === 2 && str_contains($s, '>02<') && str_contains($s, 'À partir de 5 000'), 'services : numérotés, prix affiché');
+    })();
+    ok(str_contains((string) file_get_contents("$root/resources/views/portfolio/_commun.php"), 'use ($portfolio) {'), "photos agrandies : le script reçoit les projets");
     $ed = (string) file_get_contents("$root/resources/views/user/portfolio-editor.php");
     ok(str_contains($ed, 'id="pfDesign"') && str_contains($ed, 'portfolio-editor-design.js') && str_contains($ed, 'portfolio-editor-formulaire.js'), 'éditeur : barre de personnalisation et formulaire chargés');
 });

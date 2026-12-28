@@ -11,17 +11,18 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<?= $entete('Hanken+Grotesk:wght@400;500;600;700') ?>
+<?= $entete() ?>
 <style>
 :root{
+  --mk-c:var(--carte);
   --bg:#0e100f; --carte:#191b1a;
   --ink:#fffce1; --stone:#a9a898;
   --ac:#0ae448; --ac2:#abff84;
   --o:#ff8709; --r:#fec5fb; --l:#9d95ff; --b:#00bae2;
   --line:color-mix(in srgb,var(--ink) 22%,transparent);
   --rad:8px;
-  --fd:'Hanken Grotesk',Arial,sans-serif;
-  --fb:'Hanken Grotesk',Arial,sans-serif;
+  --fd:'Instrument Serif',Georgia,serif;
+  --fb:'Inter',Arial,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
   --ressort:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
 }
@@ -42,7 +43,7 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
 .hero.fixe{height:200vh}
 .hero-s{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;padding:96px clamp(20px,4.5vw,64px) 40px;overflow:hidden}
 .hero.fixe .hero-s{position:sticky;top:0;height:100vh;height:100svh}
-.hero h1{font-family:var(--fd);font-weight:600;font-size:min(calc(158vw/var(--n)),calc(62vh/var(--nl)),232px);line-height:.93;letter-spacing:-.045em}
+.hero h1{font-family:var(--fd);font-weight:600;font-size:min(calc(200vw/var(--n)),calc(62vh/var(--nl)),290px);line-height:.93;letter-spacing:-.045em}
 .hero h1>span{display:block;width:max-content;max-width:100%;white-space:nowrap}
 .hero h1>span:nth-child(even){margin-left:auto}
 .hero h1 .l{will-change:transform;transition:none}
@@ -99,29 +100,8 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
 .pc-i p:not(.pc-d){margin-top:10px;color:var(--stone)}
 
 /* ── Projets : manège ── */
-.pj{display:grid;gap:64px}
-.pj-c{display:grid;gap:20px}
-.pj-c h3{font-family:var(--fd);font-size:min(clamp(28px,3.6vw,54px),calc(150vw/var(--n,8)));font-weight:600;line-height:1;letter-spacing:-.03em}
-.pj-c p{max-width:60ch;margin-top:10px;color:var(--stone)}
-.pj-s:not(.fixe) .pj{grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
-.pj-s.fixe{height:calc(var(--np)*80vh + 60vh)}
-.pj-s.fixe .pj{position:sticky;top:0;display:block;height:100vh;height:100svh;margin:0 calc(50% - 50vw);overflow:hidden;perspective:var(--per,1400px)}
-.pj-s.fixe .pj-c{position:absolute;inset:0;display:block;transform-style:preserve-3d;pointer-events:none}
-.pj-s.fixe .proj-gallery{position:absolute;left:50%;top:41%;width:var(--lc);height:var(--hc);aspect-ratio:auto;margin:calc(var(--hc)/-2) 0 0 calc(var(--lc)/-2);backface-visibility:hidden;will-change:transform}
-.pj-s.fixe .proj-gallery::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--ombre,0);pointer-events:none}
-.pj-s.fixe .proj-gallery :is(video,img){object-fit:cover!important}
-.pj-s.fixe .pj-c>div:last-child{position:absolute;left:50%;top:calc(41% + var(--hc)/2 + 26px);width:min(var(--lt),calc(100vw - 40px));transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 36px;transition:opacity .4s,transform .7s var(--ease)}
-.pj-s.fixe .pj-c p{margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.pj-s.fixe .pj-b{grid-column:2;margin-top:12px}
-.pj-s.fixe .pj-c:not(.actif)>div:last-child{opacity:0;visibility:hidden;transform:translate(-50%,24px)}
-.pj-s.fixe .pj-c.actif{z-index:3}.pj-s.fixe .pj-c.actif>*{pointer-events:auto}
 
 /* ── Services ── */
-.sv li{border-top:1px solid var(--line)}
-.sv li:last-child{border-bottom:1px solid var(--line)}
-.sv-h{padding:clamp(18px,2.2vw,34px) 0;font-family:var(--fd);font-size:clamp(30px,5.4vw,84px);font-weight:600;line-height:1.02;letter-spacing:-.04em;transition:color .3s}
-.sv-h:hover,.ouvert>.sv-h{color:var(--c)}
-.sv-d p{max-width:60ch;padding-bottom:34px;font-size:clamp(17px,1.5vw,22px)}
 
 /* ── Formations ── */
 .fo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:44px 22px}
@@ -152,18 +132,16 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
 
 @media(max-width:899px){
   .hero.fixe{height:170vh}
-  .hero h1{font-size:min(calc(172vw/var(--n)),calc(58vh/var(--nl)))}
+  .hero h1{font-size:min(calc(212vw/var(--n)),calc(58vh/var(--nl)))}
   .hero-b{align-items:flex-start;flex-direction:column}
   .ab{grid-template-columns:minmax(0,1fr)}.ab-p{width:min(74vw,360px);order:-1}
   .pi{grid-template-columns:minmax(0,1fr)}
   .pi-f{position:sticky;top:84px;width:min(25vw,150px);margin-left:auto;z-index:0;height:0;aspect-ratio:auto}
   .pi-f svg{height:min(25vw,150px)}
   .pi-c{position:relative;z-index:1;padding-right:min(30vw,180px)}
-  .pj-s.fixe .pj-c>div:last-child{display:block}
-  .pj-s.fixe .pj-b{margin-top:14px}
 }
 @media(max-width:560px){.hero-a{width:100%}.hero-a .bt{flex:1 1 auto}}
-<?= $piedCss ?>
+<?= $piedCss ?>.js .sv li:not(.vu)>*{transform:translateY(90px) rotate(9deg);opacity:0}.sv li>*{transition:transform 1.1s var(--ressort),opacity .3s;transition-delay:calc(var(--k)*100ms)}.sv li:nth-child(5n+2) .sv-n{color:var(--o)}.sv li:nth-child(5n+3) .sv-n{color:var(--r)}.sv li:nth-child(5n+4) .sv-n{color:var(--l)}.sv li:nth-child(5n) .sv-n{color:var(--b)}
 .pp{border-top:1px solid var(--line)}
 .pp-c{transition-timing-function:var(--ressort);transition-duration:1.3s}.js .pp:not(.vu) .pp-c{opacity:0;transform:translateY(70px) rotate(4deg) scale(.9)}
 .pp-g>:nth-child(2){--pp-a:var(--o)}.pp-g>:nth-child(3){--pp-a:var(--r)}.pp-g>:nth-child(4){--pp-a:var(--b)}
@@ -227,18 +205,14 @@ $teintes = ['v', 'o', 'r', 'l', 'b'];
 <?php if ($projets): ?>
 <section class="sec" id="projects"><div class="in">
   <h2 class="sec-title">Projets sélectionnés</h2>
-  <div class="pj-s" id="pjS"><div class="pj"><?php foreach ($projets as $p): ?>
-    <article class="pj-c"><?= $cadreProjet($p) ?><div><h3 style="--n:<?= $longueur($p['titre'], 8) ?>"><?= $e($p['titre']) ?></h3><?php if ($p['description'] !== ''): ?><p><?= $e($p['description']) ?></p><?php endif; ?><?= $liensProjet($p, 'bt bt-v bt-s', 'bt bt-s') ?></div></article>
-  <?php endforeach; ?></div></div>
+  <?= $projetsMack($projets, 'manege') ?>
 </div></section>
 <?php endif; ?>
 
 <?php if ($has('services')): $k = 0; ?>
 <section class="sec" id="services"><div class="in">
   <h2 class="sec-title">Ce que je propose</h2>
-  <ul class="sv"><?php foreach ($portfolio['services'] as $s): if (empty($s['titre'])) continue; $d = trim((string) ($s['description'] ?? '')); ?>
-    <li class="c-<?= $teintes[$k % 5] ?><?= $k++ === 0 ? ' ouvert' : '' ?>"><button type="button" class="sv-h" aria-expanded="<?= $k === 1 ? 'true' : 'false' ?>"<?= $d === '' ? ' disabled' : '' ?>><span><?= $e($s['titre']) ?></span><?php if ($d !== ''): ?><span class="plus" aria-hidden="true"></span><?php endif; ?></button><?php if ($d !== ''): ?><div class="sv-d"><div><p><?= nl2br($e($d)) ?></p></div></div><?php endif; ?></li>
-  <?php endforeach; ?></ul>
+  <?= $servicesMack($portfolio['services']) ?>
 </div></section>
 <?php endif; ?>
 
