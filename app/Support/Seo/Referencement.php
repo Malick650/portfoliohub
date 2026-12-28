@@ -96,15 +96,34 @@ final class Referencement
             return ['titre' => $g['seo'] . (empty($g['sansMarque']) ? " – $n" : ''), 'desc' => $g['desc']];
         }
         if (preg_match('#^exemple-cv/([a-z-]+)$#', $chemin, $m) && ($e = Metiers::tous()[$m[1]] ?? null)) {
-            return ['titre' => self::titreMetier($e) . " – $n", 'desc' => 'Exemple de CV ' . $e['ce'] . ' avec accroche, missions, compétences et lettre de motivation. Reprenez-le, adaptez-le et téléchargez votre PDF.'];
+            return ['titre' => self::titreMetier($e) . " – $n", 'desc' => 'Exemple de CV ' . $e['ce'] . ' complet et gratuit, à télécharger en Word : accroche, expériences, phrases qui convainquent, erreurs à éviter et lettre.'];
+        }
+
+        if ($o = self::offre($chemin)) {
+            return \App\Services\Seo\OffrePublique::entete($o, $n);
         }
 
         return null;
     }
 
+    /** Offre ouverte au public pour ce chemin, ou null. */
+    private static function offre(string $chemin): ?object
+    {
+        return preg_match('#^offre/(\d{1,9})-[a-z0-9-]*$#', $chemin, $m) === 1 ? rescue(fn () => \App\Services\Seo\OffrePublique::trouver((int) $m[1]), null, false) : null;
+    }
+
     public static function titreMetier(array $e): string
     {
-        return 'Exemple de CV ' . $e['ce'] . ' et lettre';
+        return 'Exemple de CV ' . $e['ce'] . ', modèle Word';
+    }
+
+    /** Pages réécrites depuis la date commune : date de leur dernière vraie modification (jamais une date « rafraîchie »). */
+    private const MAJ_PAGES = ['modele-cv-word' => '2026-12-28', 'a-propos' => '2026-12-28', 'creer-un-cv' => '2026-12-28', 'modeles-de-cv' => '2026-12-28', 'lettre-de-motivation' => '2026-12-28',
+        'creer-un-portfolio' => '2026-12-28', 'creer-un-site-web' => '2026-12-28', 'offres-d-emploi' => '2026-12-28'];
+
+    public static function maj(string $chemin): string
+    {
+        return self::MAJ_PAGES[$chemin] ?? (str_starts_with($chemin, 'exemple-cv/') || str_starts_with($chemin, 'offres-d-emploi/') ? '2026-12-28' : self::MAJ);
     }
 
     /** La page peut-elle paraître dans un moteur de recherche ? */
@@ -168,7 +187,7 @@ final class Referencement
             $liens = array_values(array_filter(array_map(fn ($r) => is_array($r) ? (string) ($r['url'] ?? $r[1] ?? '') : '', (array) rescue(fn () => Plateforme::reseaux(), [], false)), fn ($u) => str_starts_with($u, 'http')));
 
             return [
-                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'alternateName' => self::autresNoms($n), 'description' => $p['desc'], 'knowsAbout' => ['CV', 'Lettre de motivation', 'Portfolio', 'Site personnel', 'Offres d’emploi'], 'url' => "$base/", 'logo' => $base . \App\Services\Marque::url('icone-512.png'), 'email' => rescue(fn () => Plateforme::email(), null, false), 'sameAs' => $liens]),
+                array_filter(['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n, 'alternateName' => self::autresNoms($n), 'description' => $p['desc'], 'knowsAbout' => ['CV', 'Lettre de motivation', 'Portfolio', 'Site personnel', 'Offres d’emploi'], 'founder' => \App\Services\Seo\Auteur::donnees($base), 'url' => "$base/", 'logo' => $base . \App\Services\Marque::url('icone-512.png'), 'email' => rescue(fn () => Plateforme::email(), null, false), 'sameAs' => $liens]),
                 ['@type' => 'WebSite', '@id' => "$base/#site", 'name' => $n, 'alternateName' => self::autresNoms($n), 'url' => "$base/", 'inLanguage' => 'fr', 'publisher' => ['@id' => "$base/#organisation"]],
                 ['@type' => 'ItemList', 'name' => "Services de $n", 'itemListElement' => array_map(fn ($i, $c, $s) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $s[0], 'description' => $s[1], 'url' => "$base/$c"],
                     array_keys(array_values($s = \App\Services\Seo\GuidesMarque::services())), array_keys($s), array_values($s))],
@@ -183,6 +202,9 @@ final class Referencement
 
             return $qui === '' ? [] : [['@type' => 'ProfilePage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'isPartOf' => ['@id' => "$base/#site", '@type' => 'WebSite', 'name' => $n, 'url' => "$base/"],
                 'mainEntity' => ['@type' => 'Person', 'name' => $qui, 'url' => $url]]];
+        }
+        if ($o = self::offre($chemin)) {
+            return [\App\Services\Seo\OffrePublique::donnees($o, $url, $n)];
         }
         $guide = Guides::un($chemin);
         $noms = ['modeles' => 'Modèles', 'portfolios' => 'Portfolios', 'publier-une-offre' => 'Publier une offre'];
@@ -201,9 +223,12 @@ final class Referencement
         }
         $fil[] = [$guide['menu'] ?? $p['titre'], $url];
         $d = [
-            ['@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'inLanguage' => 'fr', 'dateModified' => self::MAJ, 'isPartOf' => ['@id' => "$base/#site", '@type' => 'WebSite', 'name' => $n, 'url' => "$base/"], 'publisher' => ['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n]],
+            ['@type' => 'WebPage', '@id' => $url, 'url' => $url, 'name' => $p['titre'], 'description' => $p['desc'], 'inLanguage' => 'fr', 'dateModified' => self::maj($chemin), 'author' => \App\Services\Seo\Auteur::donnees($base), 'isPartOf' => ['@id' => "$base/#site", '@type' => 'WebSite', 'name' => $n, 'url' => "$base/"], 'publisher' => ['@type' => 'Organization', '@id' => "$base/#organisation", 'name' => $n]],
             ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn ($i, $f) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $f[0], 'item' => $f[1]], array_keys($fil), $fil)],
         ];
+        if (preg_match('#^exemple-cv/([a-z-]+)$#', $chemin, $m)) {
+            $guide['faq'] = \App\Services\Seo\MetiersDetail::un($m[1])['faq'] ?? [];
+        }
         if (! empty($guide['faq'])) {
             $d[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $guide['faq'])];
         }
@@ -216,17 +241,20 @@ final class Referencement
     {
         $a = [['', null]];
         foreach (array_keys(Guides::tous()) as $g) {
-            $a[] = [$g, self::MAJ];
+            $a[] = [$g, self::maj($g)];
         }
         foreach (array_keys(Metiers::tous()) as $m) {
-            $a[] = ["exemple-cv/$m", self::MAJ];
+            $a[] = ["exemple-cv/$m", self::maj("exemple-cv/$m")];
         }
         foreach (PaysEmploi::cles() as $c) {
             if (PaysEmploi::annoncee($c)) {
                 $a[] = ["offres-d-emploi/$c", date('Y-m-d')];   // les annonces changent chaque jour
             }
         }
-        foreach (['modeles', 'portfolios', 'guides', 'publier-une-offre', 'register', 'login', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
+        foreach (\App\Services\Seo\OffrePublique::liste() as $o) {
+            $a[] = [$o['chemin'], $o['le']];
+        }
+        foreach (['modeles', 'portfolios', 'guides', 'publier-une-offre', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
             $a[] = [$c, null];
         }
         $pf = rescue(fn () => Cache::remember('seo.portfolios.v2', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')

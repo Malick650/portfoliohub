@@ -136,6 +136,12 @@
         + faits([['Employeur', o.employeur || '—'], ['Lieu', [o.lieu, o.pays].filter(Boolean).join(', ') || '—'], ['Reçue par', val(o.canal)]]) + '<p class="dx-text">' + esc(o.extrait) + '</p>'
         + '<div class="dx-actions">' + bouton('Publier', 'data-publier="' + esc(o.id) + '"', 'dx-primary') + bouton('Rejeter', 'data-rejeter="' + esc(o.id) + '"', 'dx-danger') + '</div></article>';
     }).join('') + '</div>' : vide('Aucune offre à vérifier.'));
+    var rc = donnees.recruteurs || [];
+    h += panneau('Offres de recruteurs (' + rc.length + ')', 'Relisez l’annonce, son lien et ses contacts avant d’ouvrir sa page publique : elle sera visible dans Google.', rc.length ? '<div class="dx-list">' + rc.map(function (o) {
+      return '<article class="dx-item"><div class="dx-top"><span class="dx-name">' + esc(o.titre) + '</span>' + (o.ouverte ? '<span class="dx-badge ok">Page ouverte</span>' : '') + '</div>'
+        + faits([['Employeur', o.employeur || '—'], ['Lieu', [o.lieu, o.pays].filter(Boolean).join(', ') || '—'], ['Lien', o.lien || '—']]) + '<p class="dx-text">' + esc(o.extrait) + '</p>'
+        + '<div class="dx-actions">' + (o.ouverte ? '<a class="dx-btn" href="' + esc(o.chemin) + '" target="_blank" rel="noopener">Voir la page</a>' + bouton('Retirer la page', 'data-page-fermer="' + esc(o.id) + '"', 'dx-danger') : bouton('Ouvrir la page publique', 'data-page-ouvrir="' + esc(o.id) + '"', 'dx-primary')) + '</div></article>';
+    }).join('') + '</div>' : vide('Aucune offre déposée par un recruteur.'));
     if (w.pret) h += whatsapp(w);
     view.innerHTML = h;
   }
@@ -308,6 +314,8 @@
     if ('plus' in d) { montre += 30; return dessiner(); }
     if ('reclasser' in d) ok = await agir(b, 'catalogueReclasser', {});
     else if (d.publier) ok = await envoyer(b, 'aVerifier', {id: d.publier, decision: 'publier'});
+    else if (d.pageOuvrir) ok = await envoyer(b, 'pageOffre', {id: d.pageOuvrir, decision: 'ouvrir'});
+    else if (d.pageFermer) ok = await envoyer(b, 'pageOffre', {id: d.pageFermer, decision: 'fermer'});
     else if (d.rejeter) { if (!await customConfirm('Cette offre ne sera pas publiée.', {title: 'Rejeter l’offre ?', okText: 'Rejeter'})) return; ok = await envoyer(b, 'aVerifier', {id: d.rejeter, decision: 'rejeter'}); }
     else if ('waOff' in d) { if (!await customConfirm('Les messages transférés ne seront plus reçus.', {title: 'Déconnecter WhatsApp ?', okText: 'Déconnecter'})) return; ok = await envoyer(b, 'waDeconnecter', {}); }
     else if (d.exp) ok = await envoyer(b, 'waExpediteurActif', {id: d.exp, actif: d.actif});

@@ -129,7 +129,7 @@
                 </section>
 
                 <div>
-                <label class="op-case"><input type="checkbox" name="consentement" value="1"> J'accepte que cette offre et ses contacts soient publiés. Aucune somme ne sera demandée aux candidats.</label>
+                <label class="op-case"><input type="checkbox" name="consentement" value="1"> J'accepte que cette offre et ses contacts soient publiés sur le site et, après relecture, sur une page ouverte à tous et visible dans Google. Aucune somme ne sera demandée aux candidats.</label>
                 @if ($err('consentement'))<span class="op-e">{{ $err('consentement') }}</span>@endif
                 <button type="submit" class="op-btn op-btn-g">Publier l'offre</button>
                 </div>

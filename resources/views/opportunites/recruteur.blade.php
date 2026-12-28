@@ -18,6 +18,11 @@
         <p class="op-intro">{{ $o->employeur }}@if ($o->lieu) · {{ $o->lieu }}@endif
             · @if ($o->statut === 'actif') publiée @elseif ($o->statut === 'a_verifier') en cours de relecture par l'équipe @else non publiée @endif
             · lien valable jusqu'au {{ \App\Support\Heure::date('d/m/Y', strtotime((string) $depot->expire_le)) }}</p>
+        @php($page = \App\Services\Seo\OffrePublique::trouver((int) $o->id))
+        @if ($page)<p class="op-petit">Page publique de votre offre, à partager : <a href="{{ url('/' . \App\Services\Seo\OffrePublique::chemin((int) $o->id, (string) $o->titre)) }}">voir la page</a></p>@endif
+        @if (in_array($o->statut, ['actif', 'a_verifier'], true))
+            <form method="post" action="{{ url('/recruteur/' . $jeton . '/retirer') }}" onsubmit="return confirm('Retirer cette offre ? Les candidats ne la verront plus.')">@csrf<button type="submit" class="op-btn op-btn-2">Poste pourvu, retirer l'offre</button></form>
+        @endif
         @if (session('status'))<p class="op-ok">{{ session('status') }}</p>@endif
 
         <h2>{{ $tableau['total'] }} profil{{ $tableau['total'] > 1 ? 's' : '' }} correspondant{{ $tableau['total'] > 1 ? 's' : '' }}</h2>

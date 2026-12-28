@@ -19,6 +19,24 @@
 ```
 
 ---
+## 28/12/2026 — Référencement : exemples complets, modèles Word, offres de recruteurs, guides complétés
+
+- **Demande** : plan de référencement en sept points, validé par le propriétaire ; il a donné son profil public de fondateur pour la signature.
+- **Changements** :
+  - 28 exemples de CV complets (CV entier, versions débutant et confirmé, phrases avant et après, mots de l'annonce, erreurs, entretien, questions, annonces récentes) ;
+  - modèles Word fabriqués par le site : vierges et par métier, trois styles, lettre assortie ;
+  - offres par pays : annonces d'un autre pays, titres coupés et fausses mentions d'employeur écartés ; domaines, villes et métiers comptés sur les vraies annonces ;
+  - page publique pour une offre déposée par un recruteur, ouverte une par une par l'administrateur, avec les données de Google Emploi ; bouton « Poste pourvu, retirer l'offre » pour le recruteur ; case de consentement complétée ;
+  - guides CV, modèles, lettre, portfolio, site web et offres complétés, avec film de l'outil ;
+  - date de vraie mise à jour et signature du fondateur ; connexion et inscription retirées du plan du site.
+- **Fichiers** : `Services/Seo/` (`MetiersDetail`, `ModeleWord`, `OffresVivantes`, `OffrePublique`, `GuidesDetail`, `Auteur`, `Guides`, `GuidesPlus`, `GuidesMarque`, `PaysEmploi`), `Referencement`, `Demonstrations`, `Detecteur`, `SeoController`, `DepotOffreController`, `routes/web.php`, vues `public/` et `opportunites/`, `ph-guide.css`, `ph-vrai.js`, `admin-detecteur.js`.
+- **Décisions** : D-125, D-126.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 3667 réussis, 0 échec ; 30 fichiers JavaScript : tous réussis ; contrôle à l'écran en local, ordinateur et téléphone, dont l'ouverture d'une page d'offre depuis l'administration.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`, `ARCHITECTURE.md`, `ETAT_ACTUEL.md`.
+- **Reste à faire / points d'attention** : fichiers Word contrôlés en structure, pas ouverts dans Word (absent du poste). Aucune page d'offre n'existe tant que l'administrateur n'en ouvre pas ; les dépôts antérieurs au 28/12/2026 12 h en sont exclus, leurs auteurs n'étant pas prévenus.
+- **Aussi** : v1.29.2 installée le 28/12/2026 (2 fichiers, sauvegarde `~/avant-1292`, 84 pages contrôlées) ; demande d'examen de l'alerte Google « Pages trompeuses » envoyée le 28/12/2026, réponse attendue.
+
+---
 ## 28/12/2026 — Accueil sur ordinateur : cartes des services à la suite des boutons
 
 - **Demande** : sur ordinateur, sous les trois cartes en arc, les boutons d'action, puis à leur suite la présentation en cartes montrée par le propriétaire (image jointe).

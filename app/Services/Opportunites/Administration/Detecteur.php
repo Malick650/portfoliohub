@@ -38,7 +38,7 @@ final class Detecteur
             ->map(fn ($o) => ['id' => (int) $o->id, 'titre' => $o->titre, 'employeur' => $o->employeur, 'lieu' => $o->lieu, 'pays' => $o->pays, 'canal' => $o->canal,
                 'arnaque' => $o->fiabilite_arnaque !== null ? (int) $o->fiabilite_arnaque : null, 'extrait' => mb_substr((string) $o->description, 0, 600), 'le' => $o->created_at])->all();
 
-        return ['tableau' => $tableau, 'a_verifier' => $aVerifier, 'whatsapp' => self::whatsapp()];
+        return ['tableau' => $tableau, 'a_verifier' => $aVerifier, 'recruteurs' => \App\Services\Seo\OffrePublique::aDecider(), 'whatsapp' => self::whatsapp()];
     }
 
     private static function compteur(string $fournisseur): int

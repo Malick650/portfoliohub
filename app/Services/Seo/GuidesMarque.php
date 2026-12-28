@@ -39,12 +39,13 @@ final class GuidesMarque
                 'desc' => "$n est un site en français pour créer son CV, sa lettre de motivation, son portfolio ou son site personnel, et trouver des offres d’emploi.",
                 'intro' => 'Un seul endroit pour préparer sa candidature et montrer son travail, depuis un téléphone ou un ordinateur.',
                 'reponse' => "$n est un site web en français qui réunit cinq services : créer un CV, écrire une lettre de motivation, créer un portfolio, créer un site personnel d’une page et chercher des offres d’emploi. Il est né au Bénin et s’adresse à tous les francophones. On peut commencer sans inscription.",
-                'action' => $commencer, 'services' => true,
+                'action' => $commencer, 'services' => true, 'fondateur' => true,
                 'blocs' => [
                     ['Pour qui ?', 'liste', ['Les personnes qui cherchent un emploi, un stage ou une bourse.', 'Les étudiants et les jeunes diplômés.', 'Les indépendants, artisans et créatifs qui veulent montrer leur travail.', 'Les recruteurs, qui publient une offre sans créer de compte.']],
                     ['Nos règles', 'liste', ['Un candidat ne paie jamais pour postuler.', 'Le prix est affiché avant tout paiement.', 'La source de chaque offre d’emploi est indiquée.', 'L’assistant propose, vous décidez : il a la consigne de ne rien inventer sur votre parcours.']],
                 ],
                 'faq' => [
+                    ["Qui a créé $n ?", "$n a été fondé par " . Auteur::NOM . ', au Bénin. Son profil Facebook public est lié sur cette page.'],
                     ["$n est-il un site fiable ?", "Les mentions légales, les conditions d’utilisation et une adresse de contact sont publiques. $n ne demande jamais votre mot de passe ni votre code secret Mobile Money, par e-mail ou par téléphone."],
                     ["$n est-il gratuit ?", 'Commencer est gratuit et sans carte bancaire. Un CV non payé porte la mention « brouillon ». Les prix à l’unité et les plans sont sur la page Tarifs.'],
                     ["Que fait $n exactement ?", "Il aide à créer un CV en $langues langues, une lettre de motivation, un portfolio ou un site d’une page, et réunit des offres d’emploi venues de nombreux sites."],

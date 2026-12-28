@@ -13,6 +13,9 @@ final class Guides
         static $g = null;   // appelé plusieurs fois par page ; le nom du site et le nombre de langues ne changent pas pendant une réponse
         if ($g === null || app()->runningUnitTests() || app()->runningInConsole()) {
             $g = self::principaux() + GuidesPlus::tous() + GuidesMarque::tous();
+            foreach ($g as $c => $x) {
+                $g[$c] = GuidesDetail::completer((string) $c, $x);
+            }
         }
 
         return $g;

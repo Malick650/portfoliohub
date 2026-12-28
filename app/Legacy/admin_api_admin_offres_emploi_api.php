@@ -241,6 +241,11 @@ try {
             $ok = \App\Services\Opportunites\Administration\Detecteur::decider((int) ($_POST['id'] ?? 0), ($_POST['decision'] ?? '') === 'publier');
             jOut($ok, $ok ? (($_POST['decision'] ?? '') === 'publier' ? 'Offre publiée.' : 'Offre rejetée.') : 'Cette offre n\'est plus à vérifier.');
         }
+        case 'pageOffre': {   // page publique d'une offre de recruteur (D-126)
+            $ouvrir = ($_POST['decision'] ?? '') === 'ouvrir';
+            $ok = \App\Services\Seo\OffrePublique::decider((int) ($_POST['id'] ?? 0), $ouvrir);
+            jOut($ok, $ok ? ($ouvrir ? 'Page publique ouverte.' : 'Page publique retirée.') : 'Cette offre a changé entre-temps. Rechargez la liste.');
+        }
         case 'detSection': {
             $nom = (string) ($_POST['nom'] ?? '');
             if (! in_array($nom, \App\Services\Opportunites\Administration\Sections::NOMS, true)) jOut(false, 'Section inconnue.');

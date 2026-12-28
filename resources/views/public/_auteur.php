@@ -1,0 +1,3 @@
+<?php /* Signature et date de la dernière vraie mise à jour (D-125). Attend $b, $h, $cheminPage. */
+$majPage = \App\Support\Seo\Referencement::maj($cheminPage); $mois = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']; $t = strtotime($majPage); ?>
+<p class="gd-in gd-aut">Publié par <a href="<?= $b ?>/a-propos#fondateur"><?= $h(\App\Services\Seo\Auteur::NOM) ?></a>, <?= $h(\App\Services\Seo\Auteur::ROLE) ?> de <?= $h(APP_NAME) ?>. Mis à jour le <time datetime="<?= $h($majPage) ?>"><?= (int) date('j', $t) . (date('j', $t) === '1' ? 'er' : '') . ' ' . $mois[(int) date('n', $t)] . ' ' . date('Y', $t) ?></time>.</p>

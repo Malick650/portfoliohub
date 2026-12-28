@@ -16,6 +16,7 @@ group('Une seule police : Inter partout (D-105)', function () {
             }
             $c = (string) file_get_contents((string) $x);
             $c = preg_replace('/@font-face\s*\{[^}]*\}/', '', $c);
+            $c = $f === 'public/css/ph-guide.css' ? preg_replace('/^\.wd[-{ ].*$/m', '', $c) : $c;   // aperçus des fichiers Word : la police du document (D-125)
             preg_match_all('/(?<![\w-])font(?:-family)?:\s*([^;}"`]{3,160})/', $c, $m);
             foreach ($m[1] as $v) {
                 if (preg_match('/\b(serif|sans-serif|monospace|system-ui)\b/', $v) && ! preg_match("/Inter|--ph-font|--font-|$anciens/", $v)) {
