@@ -19,6 +19,16 @@
 ```
 
 ---
+## 28/12/2026 — Extraction du portfolio : documents longs lus en entier
+
+- **Demande** : vérifier que l'extraction est aussi bonne ailleurs que pour le CV.
+- **Changements** : CV, portfolio et lettre utilisent déjà le même moteur (photos allégées, relève entre modèles, document déjà lu gardé 15 minutes, lecture sans IA en secours). Seul écart : la réponse de l'IA pour le portfolio était limitée à 4 096 jetons contre 8 000 pour le CV ; même limite partout.
+- **Fichiers** : `pub_api_ai_extract.php`, test dans `portfolio_design.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : groupe Portfolio ; série complète par GitHub.
+- **Documentation mise à jour** : ce journal.
+
+---
 ## 28/12/2026 — Suivi de l'extraction dans le portfolio et la lettre
 
 - **Demande** : le suivi affiché pendant l'extraction du CV, aussi dans les autres formulaires ; relire la logique du bandeau « premier gratuit ».

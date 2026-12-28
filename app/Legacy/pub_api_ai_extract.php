@@ -479,15 +479,9 @@ function parseAiJsonResponse(array $apiResponse): ?array {
     return attemptJsonRepair($rawText);
 }
 
-// Le schéma JSON du CV est nettement plus riche que celui du portfolio
-// (compétences+logiciels+langues+formations+expériences+certifications+
-// centres d'intérêt+références+réseaux, avec descriptions détaillées) :
-// avec un max_tokens identique pour les deux, la réponse IA pour le CV
-// était régulièrement tronquée en plein milieu du JSON, ce qui cassait
-// systématiquement le parsing (alors que le portfolio, plus léger,
-// tenait toujours dans la limite). On adapte donc le budget de tokens
-// au type de formulaire soumis, quel que soit le document fourni.
-$maxTokensForType = ($formType === 'cv') ? 8000 : 4096;
+// Longueur de réponse : la même pour tous. Trop courte, elle coupe le JSON au milieu et les dernières rubriques
+// (projets, réseaux) d'un document long sont perdues.
+$maxTokensForType = 8000;
 
 // Lecture directe (D-091) : quand le texte se range en entier dans les rubriques, l'IA n'apporterait rien : réponse immédiate et gratuite.
 $brut = $textInput !== '' ? $textInput : implode("\n", $textBlocks ?? []);
