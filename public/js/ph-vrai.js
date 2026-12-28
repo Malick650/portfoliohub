@@ -51,9 +51,27 @@
   function reste(w) { return w.document.documentElement.scrollHeight - w.innerHeight - w.scrollY; }
   function aller(w, y) { w.scrollTo({ top: y, behavior: 'instant' }); }
   function arreter(b) { cancelAnimationFrame(b.__anim); b.__anim = 0; }
+  /** Portfolio avec son film (D-118) : prêt avant l'arrivée de la souris, il part tout de suite. Le site vivant s'ouvre en grand, au clic. */
+  function film(b) {
+    if (!b.__film) {
+      var v = b.__film = document.createElement('video');
+      v.className = 'vrai-film'; v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true;
+      v.addEventListener('playing', function () { if (b.__joue) { v.classList.add('est-la'); } });
+      v.src = b.getAttribute('data-film'); b.appendChild(v);
+    }
+    return b.__film;
+  }
+  function jouerFilm(b, oui) {
+    b.__joue = oui; if (calme) { return; }
+    var v = film(b), p;
+    if (!oui) { v.pause(); v.classList.remove('est-la'); return; }
+    if (v.currentTime > 0) { v.currentTime = 0; }
+    p = v.play(); if (p && p.catch) { p.catch(function () { /* lecture refusée : l'image reste */ }); }
+  }
   /** Carte devant (oui) : elle attend un instant, puis descend doucement jusqu'en bas. Carte quittée (non) : son image revient. */
   function jouer(b, oui) {
     if (telephone()) { return; }
+    if (b.hasAttribute('data-film')) { jouerFilm(b, oui); return; }
     b.__joue = b.__pres = oui; arreter(b);
     if (!oui) { retirer(b); return; }
     if (!b.__vrai) { charger(b); return; }                         // rappelé par charger() quand la page est prête
@@ -120,7 +138,9 @@
     if (!window.IntersectionObserver) { return; }
     pres = new IntersectionObserver(function (x) {
       x.forEach(function (o) {
-        var b = o.target; b.__pres = o.isIntersecting;
+        var b = o.target, c = navigator.connection;
+        if (b.hasAttribute('data-film')) { if (o.isIntersecting && ! calme && !(c && c.saveData)) { film(b); } return; }
+        b.__pres = o.isIntersecting;
         if (o.isIntersecting) { if (!b.__vrai && file.indexOf(b) < 0) { file.push(b); } }
       });
       suivant();
@@ -129,6 +149,7 @@
   }
   function suivre(b) {
     if (!pres || telephone()) { return; }
+    if (b.hasAttribute('data-film')) { pres.observe(b); return; }
     if (!b.hasAttribute('data-defile')) { pres.observe(b); }
     if (window.ResizeObserver) { new ResizeObserver(function () { tailler(b); }).observe(b); }
     if (b.hasAttribute('data-defile')) { b.parentNode.addEventListener('wheel', function (e) { molette(b, e); }, { passive: false }); }

@@ -109,6 +109,7 @@ class InjectLiveScript
         if ($request->user() && self::installable($p) && ! self::editeur($p) && is_file($c = public_path('js/ph-cloche.js'))) {
             $apres[] = '/js/ph-cloche.js?v=' . filemtime($c);
         }
+        $snippet .= self::avance($p, $request->user());
         if ($apres) {
             $snippet .= '<script>(function(l){function g(){requestAnimationFrame(function(){setTimeout(function(){l.forEach(function(u){var s=document.createElement("script");s.src=u;s.async=false;document.body.appendChild(s)})},0)})}'
                 . 'document.readyState==="loading"?document.addEventListener("DOMContentLoaded",g):g()})(' . json_encode($apres, JSON_UNESCAPED_SLASHES) . ')</script>';
@@ -119,16 +120,41 @@ class InjectLiveScript
             $body = substr($body, 0, $h) . $tete . substr($body, $h);
         }
         // Anti « ancien affichage » : la page reste masquée tant que toutes les feuilles de style et les scripts
-        // de mise en forme ne sont pas appliqués (4 s au maximum, pour ne jamais rester blanche).
+        // de mise en forme ne sont pas appliqués. Une connexion lente ne la garde pas blanche (D-118) : une fois le contenu et les styles là,
+        // les scripts ont 350 ms ; 4 s au maximum dans tous les cas.
         if (str_contains($body, 'ph-theme.css') && preg_match('#<head\b[^>]*>#i', $body, $m, PREG_OFFSET_CAPTURE)) {
             $voile = <<<'HTML'
-<style id="ph-voile">html{opacity:0!important}</style><noscript><style>html{opacity:1!important}</style></noscript><script>(function(){var d=document;function voir(){var v=d.getElementById('ph-voile');if(v)v.remove();}setTimeout(voir,4000);d.addEventListener('DOMContentLoaded',function attendre(){var l=[].slice.call(d.querySelectorAll('link[rel="stylesheet"]'));if(l.some(function(x){return !x.sheet&&!x.disabled;}))return setTimeout(attendre,30);setTimeout(voir,0);});})();</script>
+<style id="ph-voile">html{opacity:0!important}</style><noscript><style>html{opacity:1!important}</style></noscript><script>(function(){var d=document;function voir(){var v=d.getElementById('ph-voile');if(v)v.remove();}setTimeout(voir,4000);function attendre(){var l=[].slice.call(d.querySelectorAll('link[rel="stylesheet"]'));if(l.some(function(x){return !x.sheet&&!x.disabled;}))return setTimeout(attendre,30);setTimeout(voir,0);}d.addEventListener('DOMContentLoaded',attendre);d.addEventListener('readystatechange',function(){if(d.readyState==='interactive')setTimeout(attendre,350);});})();</script>
 HTML;
             $body = substr_replace($body, $voile, $m[0][1] + strlen($m[0][0]), 0);
         }
         $response->setContent(self::avecInstallation($p) ? self::imagesDifferees($body) : $body);
 
         return $response;
+    }
+
+    /**
+     * Pages demandées avant le clic (D-118) : dès que la souris s'arrête sur un lien ou que le doigt se pose, le navigateur va chercher la page
+     * suivante ; elle est souvent là quand la personne lâche. Liste fermée : seulement des pages qui ne font qu'afficher. Jamais une page qui
+     * marque « lu », envoie un e-mail, compte une visite de portfolio, ouvre un compte visiteur, paie ou déconnecte. Navigateur trop ancien : sans effet.
+     */
+    public static function avance(string $p, ?\App\Models\User $u): string
+    {
+        $p = ltrim($p, '/');
+        if (! self::installable($p) && $p !== 'modeles') {
+            return '';
+        }
+        $l = ['/', '/modeles', '/login', '/register'];
+        foreach (\App\Services\Seo\Guides::CLES as $c) {
+            $l[] = '/' . $c;
+        }
+        if ($u && $u->isAdmin()) {
+            array_push($l, '/admin/dashboard', '/admin/ocean-portfolio', '/admin/offres-emploi', '/admin/retrait', '/admin/subscriptions', '/admin/templates', '/admin/users');
+        } elseif ($u) {
+            array_push($l, '/utilisateur/dashboard', '/utilisateur/cv', '/utilisateur/portfolios', '/utilisateur/lettres', '/utilisateur/offres-emploi', '/utilisateur/stats', '/utilisateur/abonnement', '/utilisateur/parametres');
+        }
+
+        return '<script type="speculationrules">' . json_encode(['prefetch' => [['where' => ['and' => [['href_matches' => $l], ['not' => ['selector_matches' => '[download],[data-grand]']]]], 'eagerness' => 'moderate']]], JSON_UNESCAPED_SLASHES) . '</script>';
     }
 
     /**

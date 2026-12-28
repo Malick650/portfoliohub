@@ -19,6 +19,20 @@
 ```
 
 ---
+## 28/12/2026 — Vitesse : clics immédiats, modèles animés tout de suite
+
+- **Demande** : site lent, boutons longs à répondre, animations des modèles en retard.
+- **Mesuré en ligne** : serveur 0,02 à 0,05 s par page, stable à 12 demandes ensemble ; accueil sur ordinateur fini en 13,3 s à cause des 4 démonstrations vivantes ; pics réseau de 1 à 2 s, aussi vers d'autres sites.
+- **Changements** : films des démonstrations sur ordinateur et des 9 modèles de portfolio ; page suivante préparée avant le clic ; trait d'avancement au clic ; page montrée sans attendre tous les scripts (D-118).
+- **Mesures après** : animation d'un modèle de portfolio : départ en 1 à 5 ms (194 ms au pire), contre environ 3 s ; accueil sur ordinateur : plus aucune démonstration vivante chargée en cachette (site local, à remesurer en ligne) ; page préparée avant le clic confirmée dans Chrome 159.
+- **Fichiers** : `InjectLiveScript.php`, `ph_live.js`, `Ecrans.php`, `Galerie.php`, `public/modeles.php`, `ph-vrai.js`, `accueil-demos.js`, `accueil-demos.css`, `ph-modeles.css`, `ph-vrai.css`, `filmer-demos.mjs`, `public/img/demos/`, `Mesures.php`, `Trafic.php`, tests `vitesse_visites.php`, `centre_d095.php`, `modeles_d104.php`, `accueil-demos.test.cjs`, `vrai.test.cjs`.
+- **Décisions** : D-118.
+- **Tests lancés** : PHP complet 3 598 réussis, 0 échec ; JavaScript 28 fichiers réussis ; contrôle dans le navigateur (accueil, page Modèles, passage d'une page à l'autre).
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`, `ARCHITECTURE.md`.
+- **Statistiques** : une page préparée est comptée quand elle s'affiche vraiment, pas avant (`Trafic::preparee`).
+- **Reste à faire / points d'attention** : à confirmer en ligne, sur ordinateur et téléphone.
+
+---
 ## 28/12/2026 — Défilement sur téléphone : la vraie cause trouvée et corrigée
 
 - **Demande** : l'accueil et la page Modèles « buguent » quand on fait défiler sur téléphone ; garder les animations.

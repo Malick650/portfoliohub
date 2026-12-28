@@ -132,6 +132,7 @@
 | D-115 | Modèle Mack : un film noir et rouge, un phénix qui grandit | Interface | Active |
 | D-116 | Référencement mondial, pages par service et par pays, défilement léger sur téléphone | Interface | Active |
 | D-117 | Démonstrations : un film sur téléphone, l'outil vivant sur ordinateur | Interface | Active |
+| D-118 | Vitesse : films partout, page suivante préparée avant le clic | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1015,3 +1016,11 @@
 - **Constat** : sur un téléphone simulé (processeur ralenti 4 fois), chaque démonstration de D-058 est un éditeur entier avec d'autres pages dedans : la page se figeait de 1,5 à 2,5 s pendant le défilement.
 - **Règle** : sous 760 px, la démonstration est un film du même écran (`public/img/demos/`), muet, en boucle, chargé et joué seulement à l'écran ; l'image seule avec « économie de données » ou « réduire les animations ». Ordinateur : rien ne change.
 - **À respecter** : quand un écran de l'outil change d'apparence, refaire son film : `REFAIRE=1 node tools/dev/filmer-demos.mjs <écran>`. Sans film, l'écran vivant revient tout seul.
+
+### D-118 — Vitesse : films partout, page suivante préparée avant le clic
+- **Date** : 28/12/2026. **Source** : demande du propriétaire (« le site est devenu très lent », boutons longs à répondre, animations des modèles en retard).
+- **Constat** (mesuré en ligne) : le serveur répond en 0,02 à 0,05 s, même à 12 demandes ensemble. Le temps se perd ailleurs : l'accueil ouvrait sur ordinateur 4 éditeurs vivants en cachette (page finie en 13 s, clics en attente) ; une carte de portfolio ne chargeait son site qu'au passage de la souris ; chaque clic paie des allers-retours réseau de 0,13 s, avec des pics de 1 à 2 s, même vers Google.
+- **Films** (complète D-117) : démonstrations sur ordinateur (`<écran>-ordi`) et cartes de portfolio (`site-<modèle>`), préparés à l'approche, lancés tout de suite. Le site vivant s'ouvre toujours en grand, au clic.
+- **Avant le clic** : `InjectLiveScript::avance()` donne au navigateur une liste fermée de pages à chercher dès que la souris s'arrête sur un lien ou que le doigt se pose. Jamais une page qui modifie quelque chose, compte une visite de portfolio, ouvre un compte visiteur, paie ou déconnecte.
+- **Réponse au clic** : un trait avance en haut de l'écran jusqu'à la page suivante. Le voile anti « ancien affichage » n'attend plus les scripts plus de 350 ms.
+- **À respecter** : nouvelle page dans la liste seulement si l'ouvrir ne change rien. Un modèle de portfolio modifié : `REFAIRE=1 node tools/dev/filmer-demos.mjs site-<modèle>`.

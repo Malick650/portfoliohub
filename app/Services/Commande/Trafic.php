@@ -20,6 +20,14 @@ final class Trafic
 
     private const ROBOTS = '/(googlebot|bingbot|yandex|baiduspider|duckduckbot|applebot|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|semrush|ahrefs|mj12bot|petalbot|gptbot|claudebot|bytespider|crawler|spider|slurp|bot\b|curl|wget|python-requests|headless)/i';
 
+    /** Page préparée par le navigateur avant le clic : comptée ici, quand elle s'affiche vraiment (D-118). */
+    public static function preparee(Request $r, string $chemin): void
+    {
+        $q = Request::create($chemin, 'GET', [], [], [], ['REMOTE_ADDR' => (string) $r->ip(), 'HTTP_USER_AGENT' => (string) $r->userAgent(), 'HTTP_ACCEPT' => 'text/html']);
+        $q->setUserResolver(fn () => $r->user());
+        self::noter($q, new Response('', 200, ['Content-Type' => 'text/html']));
+    }
+
     public static function noter(Request $r, Response $rep): void
     {
         try {

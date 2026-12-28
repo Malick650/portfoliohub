@@ -21,7 +21,7 @@ final class Galerie
     /** @return list<array<string,mixed>> */
     public static function sections(): array
     {
-        return Cache::remember('galerie.modeles.v3', 600, static fn () => self::lire());
+        return Cache::remember('galerie.modeles.v4', 600, static fn () => self::lire());
     }
 
     /**
@@ -99,7 +99,7 @@ final class Galerie
                     if (! isset($noms[$c][$m]) || ! is_file(public_path($img))) {
                         continue;
                     }
-                    $l[] = ['nom' => (string) $noms[$c][$m], 'img' => $img, 'vrai' => self::vrai($c, $m), 'lien' => match ($c) {
+                    $l[] = ['cle' => $m, 'nom' => (string) $noms[$c][$m], 'img' => $img, 'vrai' => self::vrai($c, $m), 'lien' => match ($c) {
                         'cv' => '/modeles/cv/apercu/' . $m, 'portfolio' => '/template/' . $m . '/demo', default => '/utilisateur/lettres',
                     }];
                 }

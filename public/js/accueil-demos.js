@@ -2,7 +2,8 @@
    Page d'accueil : écrans des démonstrations (D-057, D-058)
    Chaque section montre le VRAI écran de l'outil (/accueil/demo/{écran}) dans une iframe, joué par public/js/accueil-ecran.js.
    Ici, seulement la taille :
-     - sur ordinateur, l'écran est rendu à sa taille d'origine (data-w × data-h, ex. 1440 × 860) puis réduit à la largeur de la section :
+     - films (D-117, D-118) : quand ils existent, la démonstration est un film du vrai écran, léger et prêt tout de suite ; sinon, l'écran vivant ;
+     - sur ordinateur, l'écran vivant est rendu à sa taille d'origine (data-w × data-h, ex. 1440 × 860) puis réduit à la largeur de la section :
        la mise en page est celle que voit l'utilisateur de l'outil ;
      - sur téléphone, un film du même écran (data-film, enregistré par tools/dev/filmer-demos.mjs) : jouer l'outil entier figeait la page
        jusqu'à 2 secondes pendant le défilement (D-117). Sans film, l'iframe prend la largeur réelle de l'écran.
@@ -14,24 +15,24 @@
   var TELEPHONE = 760;      // en dessous : vraie mise en page de téléphone
   var HAUT_TEL = 680;
 
-  /* Téléphone : le film, chargé à l'approche, joué seulement à l'écran. Économie de données ou animations réduites : l'image seule. */
+  /* Le film (D-117 sur téléphone, D-118 sur ordinateur) : chargé à l'approche, joué seulement à l'écran. Économie de données ou animations réduites : l'image seule. */
   var voit = null;
   function film(boite, tel) {
-    var v = boite.querySelector('video'), f = boite.querySelector('iframe'), src = boite.getAttribute('data-film');
+    var v = boite.querySelector('video'), f = boite.querySelector('iframe'), src = boite.getAttribute(tel ? 'data-film' : 'data-film-ordi');
+    if (v && v.getAttribute('data-de') !== src) { if (voit) { voit.unobserve(v); } v.pause(); v.remove(); v = null; f.hidden = false; }      // téléphone tourné : l'autre film
     if (!src) { return false; }
-    if (!tel) { if (v) { if (voit) { voit.unobserve(v); } v.pause(); v.remove(); f.hidden = false; } return false; }
     if (f.getAttribute('src')) { f.setAttribute('data-src', f.getAttribute('src')); f.removeAttribute('src'); }
     f.hidden = true;
     if (!v) {
       v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'none'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.poster = boite.getAttribute('data-affiche') || ''; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true;
+      v.setAttribute('data-de', src); v.poster = boite.getAttribute(tel ? 'data-affiche' : 'data-affiche-ordi') || ''; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true;
       boite.appendChild(v);
       var c = navigator.connection, calme = (c && c.saveData) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (!calme && window.IntersectionObserver) {
         voit = voit || new IntersectionObserver(function (l) {
           l.forEach(function (x) {
             var w = x.target; if (!x.isIntersecting) { w.pause(); return; }
-            if (!w.getAttribute('src')) { w.src = w.parentNode.getAttribute('data-film'); }
+            if (!w.getAttribute('src')) { w.src = w.getAttribute('data-de'); }
             var p = w.play(); if (p && p.catch) { p.catch(function () { /* lecture refusée (batterie faible) : l'image reste */ }); }
           });
         }, { threshold: 0.15 });
@@ -43,7 +44,7 @@
 
   function ajuster(boite) {
     var f = boite.querySelector('iframe'); if (!f) { return; }
-    if (film(boite, window.innerWidth < TELEPHONE)) { boite.style.height = ''; boite.setAttribute('data-mode', 'film'); return; }
+    if (film(boite, window.innerWidth < TELEPHONE)) { boite.style.height = ''; boite.setAttribute('data-mode', window.innerWidth < TELEPHONE ? 'film' : 'film-ordi'); return; }
     var W = +boite.getAttribute('data-w') || 1440, H = +boite.getAttribute('data-h') || 860, l = boite.clientWidth;
     var tel = window.innerWidth < TELEPHONE, mode = tel ? 'tel' : 'ordi';
     if (tel) {
@@ -81,7 +82,7 @@
      démonstration ne démarre qu'à l'écran. Téléphone ou économie de données : chargés seulement en approchant, comme avant. */
   function preparer(boites) {
     var c = navigator.connection; if (window.innerWidth < COTE || (c && c.saveData)) { return; }
-    var l = boites.map(function (b) { return b.querySelector('iframe[loading="lazy"]'); }).filter(Boolean);
+    var l = boites.map(function (b) { return b.querySelector('iframe[loading="lazy"]:not([hidden])'); }).filter(Boolean);
     (function suivant() {
       var f = l.shift(); if (!f) { return; }
       var fait = false, apres = function () { if (!fait) { fait = true; setTimeout(suivant, 400); } };

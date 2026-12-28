@@ -57,3 +57,19 @@ group('Visites guidées — une par page (D-084)', function () {
     $menu = file_get_contents(resource_path('views/user/partials/sidebar.php'));
     ok(substr_count($menu, 'data-ph-visite') === 2, 'menu « Aide » : visite proposée sur ordinateur et sur téléphone');
 });
+
+group('Vitesse — pages préparées avant le clic (D-118)', function () {
+    $a = fn (string $p, ?\App\Models\User $u = null) => \App\Http\Middleware\InjectLiveScript::avance($p, $u);
+    $liens = fn (string $h) => json_decode(strip_tags($h), true)['prefetch'][0]['where']['and'][0]['href_matches'] ?? [];
+    $client = (new \App\Models\User())->forceFill(['id' => 1, 'role' => \App\Models\User::ROLE_ADMIN + 1]);
+    $admin = (new \App\Models\User())->forceFill(['id' => 2, 'role' => \App\Models\User::ROLE_ADMIN]);
+    $v = $liens($a('/'));
+    ok(in_array('/modeles', $v, true) && in_array('/creer-un-cv', $v, true) && ! array_filter($v, fn ($x) => str_starts_with($x, '/utilisateur') || str_starts_with($x, '/admin')),
+        'visiteur : pages publiques seulement (aucun compte visiteur ouvert sans clic)');
+    $c = $liens($a('utilisateur/dashboard', $client));
+    ok(in_array('/utilisateur/cv', $c, true) && ! array_filter($c, fn ($x) => str_starts_with($x, '/admin')), 'client : ses pages, jamais l\'administration');
+    ok(in_array('/admin/users', $liens($a('admin/dashboard', $admin)), true), 'administrateur : ses pages');
+    $interdit = array_filter(array_merge($v, $c, $liens($a('admin/dashboard', $admin))), fn ($x) => preg_match('#logout|verify|notifications|payment-history|support|paiement$|/portfolio/|/cv/|auth/|api/|webhooks|\*#', $x));
+    eq(array_values($interdit), [], 'jamais préparé : déconnexion, e-mail, « lu », paiement, visite d\'un portfolio');
+    ok($a('accueil/demo/cv') === '' && $a('portfolio/x') === '', 'cadres et portfolios publics : rien ajouté');
+});
