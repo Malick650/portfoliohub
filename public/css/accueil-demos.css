@@ -34,6 +34,7 @@
 .dm-ecran iframe[hidden] { display: none; }
 .dm-ecran video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 html body .dm-ecran[data-mode=film] { height: auto; aspect-ratio: 1 / 2; }
+html body .dm-ecran[data-mode=film-ordi] { height: auto; aspect-ratio: 1440 / 800; }
 
 @media (max-width: 640px) {
     .dm { padding-top: 52px; }

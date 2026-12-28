@@ -67,14 +67,26 @@ final class Ecrans
         };
     }
 
-    /** Film de l'écran pour téléphone (D-117) : attributs du cadre. Vide tant que le film n'existe pas : l'écran vivant reste montré. */
+    /** Films de l'écran, téléphone (D-117) et ordinateur (D-118) : attributs du cadre. Film absent : l'écran vivant reste montré. */
     public static function film(string $ecran): string
     {
-        $f = "img/demos/$ecran";
-        if (! is_file(public_path("$f.mp4")) || ! is_file(public_path("$f.webp"))) { return ''; }
-        $u = static fn (string $x): string => BASE_PATH . "/$f.$x?v=" . (int) @filemtime(public_path("$f.$x"));
+        $h = '';
+        foreach (['' => '', '-ordi' => '-ordi'] as $suffixe => $attribut) {
+            $f = self::adresseFilm($ecran . $suffixe);
+            $h .= $f === null ? '' : " data-film$attribut=\"$f[0]\" data-affiche$attribut=\"$f[1]\"";
+        }
 
-        return ' data-film="' . $u('mp4') . '" data-affiche="' . $u('webp') . '"';
+        return $h;
+    }
+
+    /** [film, première image] de public/img/demos, avec leur date ; null si l'un des deux manque. */
+    public static function adresseFilm(string $nom): ?array
+    {
+        $f = "img/demos/$nom";
+        if (! is_file(public_path("$f.mp4")) || ! is_file(public_path("$f.webp"))) { return null; }
+        $u = static fn (string $x): string => (defined('BASE_PATH') ? BASE_PATH : '') . "/$f.$x?v=" . (int) @filemtime(public_path("$f.$x"));
+
+        return [$u('mp4'), $u('webp')];
     }
 
     /** Balisage relevé du vrai écran. */

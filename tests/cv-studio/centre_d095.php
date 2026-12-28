@@ -129,3 +129,16 @@ group('Offres — le métier demandé d\'abord (D-095)', function () {
         eq(array_column($J::search('professeur de mathématiques', '', 'CM', 1, null, 'emploi')['offers'], 'titre'), ['Professeur de mathematiques', 'Professeur de physique'], 'le métier exact passe avant le métier voisin, même plus récent');
     });
 });
+
+group('Trafic — page préparée avant le clic (D-118)', function () {
+    d095Base(function () {
+        $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130';
+        $page = new \Symfony\Component\HttpFoundation\Response('', 200, ['Content-Type' => 'text/html']);
+        $r = \Illuminate\Http\Request::create('/modeles', 'GET', [], [], [], ['HTTP_USER_AGENT' => $ua, 'REMOTE_ADDR' => '127.0.0.9', 'HTTP_SEC_PURPOSE' => 'prefetch']);
+        \App\Services\Commande\Trafic::noter($r, $page);
+        eq(DB::table('visites_site')->count(), 0, 'page préparée, pas encore ouverte : aucune visite');
+        $r = \Illuminate\Http\Request::create('/api/mesure', 'POST', ['p' => '/modeles', 'ms' => 300, 'v' => 1], [], [], ['HTTP_USER_AGENT' => $ua, 'REMOTE_ADDR' => '127.0.0.9']);
+        Mesures::navigateur($r);
+        eq([DB::table('visites_site')->value('page'), (int) DB::table('visites_site')->value('pages')], ['/modeles', 1], 'page vraiment affichée : comptée une fois');
+    });
+});

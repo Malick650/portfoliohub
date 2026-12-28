@@ -24,8 +24,8 @@ const page = (largeur, cadre, k, mot) => {
   t('téléphone et tablette : taille de la feuille de style', page(820, 500, 0.5, 5).p.style.fontSize === '');
 }
 { // Téléphone (D-117) : un film à la place de l'outil vivant, joué seulement à l'écran
-  const essai = (largeur, economie) => {
-    const w = new JSDOM('<body><div><div class="mq-ecran"><div class="dm-ecran" data-w="1440" data-h="800" data-film="/f.mp4" data-affiche="/f.webp"><iframe src="/accueil/demo/cv"></iframe></div></div></div></body>', { runScripts: 'outside-only' }).window;
+  const essai = (largeur, economie, ordi) => {
+    const w = new JSDOM('<body><div><div class="mq-ecran"><div class="dm-ecran" data-w="1440" data-h="800" data-film="/f.mp4" data-affiche="/f.webp"' + (ordi ? ' data-film-ordi="/o.mp4" data-affiche-ordi="/o.webp"' : '') + '><iframe src="/accueil/demo/cv"></iframe></div></div></div></body>', { runScripts: 'outside-only' }).window;
     w.innerWidth = largeur; const obs = []; w.joue = 0; w.arrete = 0;
     w.IntersectionObserver = class { constructor(f) { this.f = f; obs.push(this); } observe(e) { this.e = e; } unobserve() {} };
     w.HTMLMediaElement.prototype.play = () => { w.joue++; return Promise.resolve(); }; w.HTMLMediaElement.prototype.pause = () => { w.arrete++; };
@@ -37,7 +37,10 @@ const page = (largeur, cadre, k, mot) => {
   t('téléphone : film muet en boucle, outil vivant jamais chargé', v && v.muted && v.loop && !v.hasAttribute('src') && a.d.querySelector('iframe').hidden && !a.d.querySelector('iframe').getAttribute('src'));
   a.voir(true); t('film chargé et joué à l\'écran', v.getAttribute('src') === '/f.mp4' && a.w.joue === 1);
   a.voir(false); t('film en pause hors de l\'écran', a.w.arrete === 1);
+  const p = essai(1366, false, true); p.voir(true);
+  t('ordinateur (D-118) : son propre film, outil vivant jamais chargé', p.d.querySelector('video').getAttribute('src') === '/o.mp4' && !p.d.querySelector('iframe').getAttribute('src') && p.w.joue === 1);
+  p.w.innerWidth = 390; p.w.dispatchEvent(new p.w.Event('resize'));
+  setTimeout(() => { t('fenêtre rétrécie : le film change de format', p.d.querySelectorAll('video').length === 1 && p.d.querySelector('video').getAttribute('data-de') === '/f.mp4'); console.log(`\n${ok} réussis, ${ko} échoués`); process.exit(ko ? 1 : 0); }, 300);
   t('économie de données : l\'image seule', !essai(390, true).film);
-  const o = essai(1366); t('ordinateur : l\'outil vivant reste', !o.d.querySelector('video') && o.d.querySelector('iframe').getAttribute('src') === '/accueil/demo/cv');
+  const o = essai(1366); t('ordinateur sans film : l\'outil vivant reste', !o.d.querySelector('video') && o.d.querySelector('iframe').getAttribute('src') === '/accueil/demo/cv');
 }
-console.log(`\n${ok} réussis, ${ko} échoués`); process.exit(ko ? 1 : 0);

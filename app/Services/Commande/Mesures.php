@@ -130,6 +130,9 @@ final class Mesures
             if ($p === null) {
                 return;
             }
+            if ($r->boolean('v')) {
+                Trafic::preparee($r, $chemin);     // page préparée avant le clic (D-118), maintenant vraiment ouverte
+            }
             $ms = (int) $r->input('ms', 0);
             if ($ms > 50 && $ms < 120000) {
                 self::ajouter($p, ['nb_vu' => 1, 'ms_vu' => $ms], ['ms_vu_max' => $ms]);

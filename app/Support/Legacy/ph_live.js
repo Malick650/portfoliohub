@@ -4,9 +4,28 @@
   /* ───────── 0) Temps d'affichage et erreurs, pour le centre de commandement (D-095) : une mesure par page, 3 erreurs au plus ───────── */
   if (window.top === window) {
     var envoyees = 0, mesurer = function(d){ d.p = location.pathname; try { fetch('/api/mesure', {method:'POST', keepalive:true, credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}).catch(function(){}); } catch(e){} };
-    window.addEventListener('load', function(){ setTimeout(function(){ var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (n && n.loadEventStart > 0 && n.type !== 'back_forward') mesurer({ms:Math.round(n.loadEventStart)}); }, 1500); });
+    window.addEventListener('load', function(){ setTimeout(function(){ var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (n && n.loadEventStart > 0 && n.type !== 'back_forward') mesurer(n.deliveryType === 'navigational-prefetch' ? {ms:Math.round(n.loadEventStart), v:1} : {ms:Math.round(n.loadEventStart)}); }, 1500); });
     window.addEventListener('error', function(e){ if (!e.filename || e.filename.indexOf(location.origin) !== 0 || envoyees++ >= 3) return; mesurer({e:String(e.message).slice(0,300), l:e.filename.replace(location.origin,'') + ':' + e.lineno}); });
     window.addEventListener('unhandledrejection', function(e){ var r = e.reason; if (!(r instanceof Error) || /abort|failed to fetch|networkerror|load failed/i.test(r.name + r.message) || envoyees++ >= 3) return; mesurer({e:r.message.slice(0,300), l:((r.stack || '').match(/\/[\w\/.-]+\.js[^\s)]*:\d+/) || [''])[0]}); });
+  }
+  /* ───────── 0 bis) Clic sur un lien : un trait avance en haut de l'écran tant que la page suivante n'est pas là (D-118) ───────── */
+  if (window.top === window) {
+    var trait = null, finTrait = 0;
+    var oterTrait = function(){ clearTimeout(finTrait); if (trait) { trait.remove(); trait = null; } };
+    window.addEventListener('click', function(e){
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.origin !== location.origin
+        || (a.pathname === location.pathname && a.search === location.search)) return;
+      setTimeout(function(){
+        if (e.defaultPrevented || trait) return;
+        trait = document.createElement('div'); trait.setAttribute('aria-hidden', 'true');
+        trait.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:100%;z-index:2147483600;pointer-events:none;background:#173dff;box-shadow:0 0 0 1px rgba(255,255,255,.5);transform-origin:0 0';
+        document.body.appendChild(trait);
+        if (trait.animate) trait.animate([{transform:'scaleX(.06)'},{transform:'scaleX(.6)',offset:.25},{transform:'scaleX(.94)'}], {duration:6000, fill:'forwards', easing:'ease-out'});
+        finTrait = setTimeout(oterTrait, 9000);        // téléchargement ou départ refusé : le trait s'en va
+      }, 0);
+    });
+    window.addEventListener('pageshow', oterTrait);
   }
   var busy = false, pending = false, listeners = [];
 

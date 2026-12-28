@@ -30,6 +30,14 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   t('portfolio quitté : son image revient', !P.querySelector('iframe'));
   w.innerWidth = 390; w.PHVrai.jouer(P, true);
   t('téléphone : aucun site vivant dans une carte, l\'image reste (D-116)', !P.querySelector('iframe')); w.innerWidth = 1024;
+  // Portfolio avec son film (D-118) : préparé à l'approche, lancé dès que la carte passe devant, sans charger le site
+  let joue = 0, arrete = 0; w.HTMLMediaElement.prototype.play = () => { joue++; return Promise.resolve(); }; w.HTMLMediaElement.prototype.pause = () => { arrete++; };
+  const X = d.createElement('span'); X.setAttribute('data-defile', ''); X.setAttribute('data-film', '/s.mp4'); X.setAttribute('data-vrai', 'about:blank'); d.body.appendChild(X); w.PHVrai.suivre(X);
+  vus.f([{ target: X, isIntersecting: true }]); const V = X.querySelector('video');
+  t('film préparé avant la souris', V && V.preload === 'auto' && V.muted && V.getAttribute('src') === '/s.mp4' && joue === 0);
+  w.PHVrai.jouer(X, true); V.dispatchEvent(new w.Event('playing'));
+  t('carte devant : le film part tout de suite, aucun site chargé', joue === 1 && V.classList.contains('est-la') && !X.querySelector('iframe'));
+  w.PHVrai.jouer(X, false); t('carte quittée : film arrêté, l\'image revient', arrete === 1 && !V.classList.contains('est-la'));
   const clic = (e, o) => { const x = new w.MouseEvent('click', Object.assign({ bubbles: true, cancelable: true }, o)); e.dispatchEvent(x); return x.defaultPrevented; };
   t('Ctrl + clic : nouvel onglet comme partout', !clic(d.getElementById('p'), { ctrlKey: true }) && !d.querySelector('dialog'));
   t('« Visiter la démo » : fenêtre par-dessus la page, sans la quitter', clic(d.getElementById('p')) && d.querySelector('dialog[open]') && d.querySelector('#vraiNom').textContent === 'Portfolio, modèle Clair'

@@ -11,7 +11,7 @@ group('Page Modèles — gammes, images et liens (D-104)', function () {
     $avant = config('database.default');
     config(['database.connections.galerie' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'database.default' => 'galerie']);
     DB::purge('galerie');
-    Cache::forget('galerie.modeles.v3');
+    Cache::forget('galerie.modeles.v4');
     try {
         foreach (['cv_templates' => 'slug', 'templates' => 'file_path'] as $t => $col) {
             Schema::create($t, function ($b) use ($col) {
@@ -69,11 +69,11 @@ group('Page Modèles — gammes, images et liens (D-104)', function () {
         ok(array_filter(Galerie::ACCUEIL, fn ($x) => ! ($x[0] === 'cv' ? is_file($root . "/resources/views/cv/templates/$x[1].php") : isset(\App\Support\Letter\LetterTemplates::TEMPLATES[$x[1]]))) === [], 'accueil et guides : modèles existants');
 
         DB::table('cv_templates')->whereIn('slug', ['cvgray', 'cvgreen'])->update(['is_active' => 0]);
-        Cache::forget('galerie.modeles.v3');
+        Cache::forget('galerie.modeles.v4');
         $cv = Galerie::sections()[0];
         eq([$cv['total'], count($cv['gammes'])], [7, 2], 'modèle retiré par l\'administrateur : absent, et sa gamme vide disparaît');
     } finally {
-        Cache::forget('galerie.modeles.v3');
+        Cache::forget('galerie.modeles.v4');
         config(['database.default' => $avant]);
         DB::purge('galerie');
     }
