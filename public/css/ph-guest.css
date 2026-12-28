@@ -24,6 +24,7 @@
 .phg-later:hover { color: #1a1a2e; text-decoration: underline; }
 @media (max-width: 640px) {
   .phg-ov { align-items: flex-end; padding: 0; }
+  body:has(#phsBar) .phg-ov { z-index: 299; bottom: calc(var(--phs-bar-h, 64px) + env(safe-area-inset-bottom, 0px)); }   /* le menu du bas reste utilisable */
   .phg-dlg { max-width: none; border-radius: 12px 12px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   .phg-banner .phg-btn--sm { flex: 1 1 auto; }
 }

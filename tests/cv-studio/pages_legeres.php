@@ -65,10 +65,14 @@ group('Les cinq services en cartes (D-124)', function () {
 group('Portfolios publiés — page ouverte à tous (D-121)', function () {
     foreach (['login', 'register'] as $v) {
         $s = (string) file_get_contents(resource_path("views/auth/$v.php"));
-        ok(str_contains($s, '/portfolios"') && ! str_contains($s, '/utilisateur/social'), "$v : « Voir les portfolios » mène à la page ouverte à tous");
+        ok(str_contains($s, '/utilisateur/social?voir=1"') && ! str_contains($s, 'mobile-dark-panel') && ! str_contains($s, 'mobile-preview-banner'), "$v : « Voir les portfolios » ouvre la page sociale, rien entre ce bouton et le pied de page");
     }
     $r = (new \App\Http\Middleware\StartVisitor())->handle(\Illuminate\Http\Request::create('/utilisateur/social?q=dev'), fn () => response('non'));
     ok($r->isRedirect() && str_ends_with((string) $r->headers->get('Location'), '/portfolios?q=dev'), 'ancienne adresse sans compte : page publique, jamais la connexion');
+    $r = (new \App\Http\Middleware\StartVisitor())->handle(\Illuminate\Http\Request::create('/utilisateur/social?voir=1', 'GET', [], [], [], ['HTTP_USER_AGENT' => 'Mozilla/5.0 (compatible; Googlebot/2.1)']), fn () => response('non'));
+    ok($r->isRedirect(), 'robot : page publique, aucun compte visiteur ouvert');
+    ok(\App\Support\Visiteur::allowed('api/utilisateur/offres/alerte'), 'visiteur : son accord à l\'avis de vigilance est gardé, il ne revient pas en boucle');
+    ok(\App\Support\Visiteur::allowed('utilisateur/social') && ! \App\Support\Visiteur::allowed('api/utilisateur/portfolio/like'), 'visiteur : regarde, mais aimer demande un compte');
     ok(in_array('portfolios', array_column(\App\Support\Seo\Referencement::adresses(), 0), true) && \App\Support\Seo\Referencement::visible('portfolios'), 'page proposée aux moteurs, présente dans le plan du site');
     ok(str_contains(\App\Support\Seo\Referencement::llms(), '/portfolios)'), 'page annoncée aux assistants IA');
     $v = (string) file_get_contents(resource_path('views/public/portfolios.php'));

@@ -1,6 +1,7 @@
 <?php /* Avis de vigilance : accepté une seule fois par compte avant d'utiliser la page Offres d'emploi. */
 try { $ojaOk = \Illuminate\Support\Facades\DB::table('consentements_alerte')->where('user_id', (int) auth()->id())->exists(); }
 catch (\Throwable $e) { $ojaOk = false; }
+$ojaOk = $ojaOk || (\App\Support\Visiteur::is(auth()->user()) && request()->cookie('ph_avis_offres') === '1');   // visiteur : accord gardé sur l'appareil
 if ($ojaOk) { return; } ?>
 <style>
 .oja{position:fixed;inset:0;z-index:10020;display:flex;padding:16px;overflow-y:auto;background:rgba(15,16,40,.7)}
@@ -13,6 +14,8 @@ if ($ojaOk) { return; } ?>
 .oja input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
 .oja button{width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .oja button:disabled{opacity:.45;cursor:default}
+/* Téléphone : le menu du bas reste visible et utilisable, on peut partir vers un autre onglet. */
+@media(max-width:900px){body:has(#phsBar) .oja{z-index:299;bottom:calc(var(--phs-bar-h,64px) + env(safe-area-inset-bottom,0px))}body:has(#oja) .ph-chat-btn{display:none!important}}
 </style>
 <div class="oja" id="oja">
   <div class="oja-box" role="dialog" aria-modal="true" aria-labelledby="ojaTitre">
@@ -27,7 +30,7 @@ if ($ojaOk) { return; } ?>
 (function(){
   var m=document.getElementById('oja'),c=document.getElementById('ojaCase'),b=document.getElementById('ojaBtn'),e=document.getElementById('ojaErreur');
   document.body.appendChild(m);
-  var autres=[].filter.call(document.body.children,function(x){return x!==m&&!x.inert;});
+  var autres=[].filter.call(document.body.children,function(x){return x!==m&&!x.inert&&!/^phs/.test(x.id)&&!/(^| )phs-/.test(x.className)&&!x.querySelector('#phsBar');});
   autres.forEach(function(x){x.inert=true;});
   document.body.style.overflow='hidden';c.focus();
   c.addEventListener('change',function(){b.disabled=!c.checked;});

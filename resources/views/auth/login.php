@@ -305,43 +305,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @keyframes fadeInLeft  { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
 
         /* Mobile preview banner */
-        .mobile-preview-banner {
-            display: none;
-            background: #1534d6;
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            margin-bottom: 24px;
-            position: relative;
-            overflow: hidden;
-        }
-        .mobile-preview-banner::before {
-            content: '';
-            position: absolute; top: -40px; left: -40px;
-            width: 200px; height: 200px;
-            background: radial-gradient(circle, rgba(23,61,255,.4) 0%, transparent 70%);
-            pointer-events: none;
-        }
-        .mpb-inner { position: relative; z-index: 1; display: flex; gap: 12px; align-items: center; }
-        .mpb-cards { display: flex; gap: 6px; flex-shrink: 0; }
-        .mpb-card {
-            width: 48px; height: 62px;
-            background: rgba(255,255,255,.08);
-            border: 1px solid rgba(255,255,255,.14);
-            border-radius: 10px;
-            padding: 8px 6px;
-            display: flex; flex-direction: column; gap: 4px;
-        }
-        .mpb-card:last-child { background: rgba(23,61,255,.3); border-color: rgba(23,61,255,.5); }
-        .mpb-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.2); }
-        .mpb-line { height: 4px; border-radius: 2px; background: rgba(255,255,255,.15); }
-        .mpb-line.a { background: rgba(23,61,255,.6); width: 70%; }
-        .mpb-line.b { width: 90%; } .mpb-line.c { width: 60%; }
-        .mpb-text { flex: 1; }
-        .mpb-text blockquote { font-family: var(--font-display); font-size: 1.05rem; color: #fff; line-height: 1.5; margin: 0; }
-        .mpb-author { display: flex; align-items: center; gap: 7px; }
-        .mpb-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; color: #fff; flex-shrink: 0; }
-        .mpb-name { font-size: .8125rem; font-weight: 600; color: rgba(255,255,255,.7); }
-        .mpb-role { font-size: .8125rem; color: rgba(255,255,255,.35); }
 
         /* ============================================================
            RESPONSIVE — TABLET (≤ 1024px)
@@ -369,7 +332,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             .form-container { max-width: 100%; }
 
             /* Afficher le banner de preview */
-            .mobile-preview-banner { display: block; margin-top: 20px; }
 
             .form-title { font-size: 1.85rem; }
         }
@@ -390,16 +352,12 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @media (max-width: 480px) {
             :root { --nav-h: 58px; }
 
-
             .panel-right { padding: 24px 16px 40px; }
 
             .form-title { font-size: 1.55rem; }
             .form-row { flex-direction: column; align-items: flex-start; gap: 10px; }
             .social-logins { grid-template-columns: 1fr; }
 
-            .mpb-inner { flex-direction: column; gap: 14px; }
-            .mpb-cards { justify-content: center; }
-            .mpb-text blockquote { font-size: 1.05rem; }
         }
 
         /* ============================================================
@@ -409,7 +367,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             .panel-right { padding: 20px 12px 36px; }
             .form-title { font-size: 1.4rem; }
             .btn-submit { font-size: .87rem; padding: 12px; }
-            .mobile-preview-banner { padding: 16px; }
+
         }
     </style>
 </head>
@@ -553,19 +511,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
               <div style="font-size:.8125rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
-              <a href="<?= BASE_PATH ?>/portfolios" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>
-            </div>
-
-            <!-- MOBILE ONLY: version compacte du panel gauche -->
-            <div class="mobile-preview-banner">
-                <div class="mpb-inner">
-                    <div class="mpb-text">
-                        <blockquote>Vos CV, vos lettres, votre portfolio et vos offres enregistrées vous attendent.</blockquote>
-                    </div>
-                </div>
             </div>
 
         </div><!-- /.form-container -->

@@ -69,7 +69,7 @@ group('Plateforme — logo, réseaux sociaux, « Suivez-nous », onglets (D-066,
     \Illuminate\Support\Facades\Cache::forget('ph.settings');
     config(['cache.default' => $avantMail]);
     ok(str_contains(implode(' ', Plateforme::enregistrer(['contact_email' => 'contact@'])), 'E-mail de contact'), 'e-mail de contact incomplet : refusé, rien n\'est enregistré');
-    ok(! str_contains((string) file_get_contents("$root/app/Http/Controllers/User/SupportController.php"), "$admin->email"), 'support : l\'adresse personnelle de l\'administrateur n\'est plus montrée');
+    ok(! str_contains((string) file_get_contents("$root/app/Http/Controllers/User/SupportController.php"), "\$admin->email"), 'support : l\'adresse personnelle de l\'administrateur n\'est plus montrée');
     // Marque (D-105) : logo réglé à côté du nom, et lu partout au même endroit
     $gen = substr($adm, (int) strpos($adm, 'id="tab-general"'), 2500);
     ok(str_contains($gen, 'admin__logo.php') && str_contains($gen, 'name="app_name"') && str_contains($gen, 'multipart/form-data'), 'administration : logo et nom dans le même formulaire');

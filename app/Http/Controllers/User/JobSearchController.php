@@ -169,7 +169,9 @@ class JobSearchController extends Controller
     public function accepterAlerte(): JsonResponse
     {
         \Illuminate\Support\Facades\DB::table('consentements_alerte')->insertOrIgnore(['user_id' => (int) auth()->id()]);
+        $r = response()->json(['success' => true]);
 
-        return response()->json(['success' => true]);
+        // Sans compte : gardé aussi sur l'appareil, même si le compte visiteur change.
+        return \App\Support\Visiteur::is(auth()->user()) ? $r->cookie('ph_avis_offres', '1', 60 * 24 * 365) : $r;
     }
 }

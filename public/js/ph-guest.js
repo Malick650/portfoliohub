@@ -17,7 +17,7 @@
   var OPEN = [/^\/utilisateur\/cv\/?$/, /^\/utilisateur\/cv\/\d+\/(edit|preview)$/, /^\/utilisateur\/cv\/preview-template\/[^/]+$/,
     /^\/utilisateur\/portfolios\/?$/, /^\/utilisateur\/portfolios\/\d+\/edit$/,
     /^\/utilisateur\/lettres\/?$/, /^\/utilisateur\/lettres\/\d+\/(edit|preview)$/, /^\/utilisateur\/lettres\/modele\/[a-z]+$/,
-    /^\/utilisateur\/offres-emploi\/?$/, /^\/template\//];
+    /^\/utilisateur\/offres-emploi\/?$/, /^\/utilisateur\/social\/?$/, /^\/template\//];
   var SAVE = '#btnSaveTop, .btn-save-topbar, .btn-save-topbar-icon, #btnSaveMain, .btn-save, .btn-publish, .btn-publish-icon';
 
   function here() { return location.pathname.replace(BASE, '') + location.search; }
@@ -32,6 +32,8 @@
   };
   function open(kind, msg) {
     if (Date.now() - last < 1500 && ov && !ov.hidden) { return; }
+    /* « Continuer sans compte » déjà choisi sur cet appareil : plus de rappel à chaque enregistrement. */
+    if (kind === 'save') { try { if (localStorage.getItem('phg.non') === '1') { return; } } catch (e) { /* ignoré */ } }
     last = Date.now();
     var t = TXT[kind] || TXT.need;
     if (!ov) {
@@ -43,7 +45,7 @@
         + '<button type="button" class="phg-later" data-phg="close">Continuer sans compte</button></div>';
       doc.body.appendChild(ov);
       ov.addEventListener('mousedown', function (e) { if (e.target === ov) { close(); } });
-      ov.querySelector('[data-phg="close"]').addEventListener('click', close);
+      ov.querySelector('[data-phg="close"]').addEventListener('click', function () { try { localStorage.setItem('phg.non', '1'); } catch (e) { /* ignoré */ } close(); });
     }
     ov.querySelector('#phgTtl').textContent = t[0];
     ov.querySelector('.phg-txt').textContent = kind === 'need' && msg ? msg : t[1];
@@ -56,19 +58,23 @@
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); } });
 
   /* ── réponses du serveur « compte nécessaire » ── */
+  /* Seulement après un geste de la personne : une demande faite toute seule par la page (rafraîchissement, compteur) n'ouvre jamais la fenêtre. */
+  var geste = 0;
+  ['click', 'keydown', 'submit'].forEach(function (n) { doc.addEventListener(n, function (e) { if (!(ov && ov.contains(e.target))) { geste = Date.now(); } }, true); });
+  function voulu() { return Date.now() - geste < 1500; }
   function need(res) {
     if (!res || res.status !== 401 || !res.headers || res.headers.get('X-PH-Need-Account') !== '1') { return; }
     res.clone().json().then(function (d) { open('need', d && d.message); }, function () { open('need'); });
   }
   if (window.fetch) {
     var f0 = window.fetch;
-    window.fetch = function () { var p = f0.apply(this, arguments); p.then(need, function () {}); return p; };
+    window.fetch = function () { var v = voulu(), p = f0.apply(this, arguments); if (v) { p.then(need, function () {}); } return p; };
   }
   if (window.XMLHttpRequest) {
     var send0 = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.send = function () {
       var x = this;
-      x.addEventListener('load', function () { try { if (x.status === 401 && x.getResponseHeader('X-PH-Need-Account') === '1') { open('need'); } } catch (e) { /* ignoré */ } });
+      if (voulu()) x.addEventListener('load', function () { try { if (x.status === 401 && x.getResponseHeader('X-PH-Need-Account') === '1') { open('need'); } } catch (e) { /* ignoré */ } });
       return send0.apply(x, arguments);
     };
   }

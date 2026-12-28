@@ -34,6 +34,8 @@ html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .
   .ojcv-grow{flex:1}
 }
 @media (prefers-reduced-motion:reduce){.ojcv{transition:none}}
+/* Téléphone : le menu du bas reste visible et utilisable. */
+@media(max-width:900px){body:has(#phsBar) .ojcv{z-index:299;bottom:calc(var(--phs-bar-h,64px) + env(safe-area-inset-bottom,0px))}}
 </style>
 <div class="ojcv" id="ojcv" hidden>
   <div class="ojcv-box" role="dialog" aria-modal="true" aria-labelledby="ojcvTitre">
@@ -61,7 +63,9 @@ html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .
 <script>
 (function () {
   var m = document.getElementById('ojcv'), avant = '';
-  function fermer() { m.classList.remove('open'); m.hidden = true; document.body.style.overflow = avant; }
+  var VISITEUR = <?= \App\Support\Visiteur::is(auth()->user()) ? 'true' : 'false' ?>;   // sans compte : « Plus tard » est retenu un jour sur l'appareil
+  try { if (VISITEUR && Date.now() - (+localStorage.getItem('ojcv.non') || 0) < 864e5) { return; } } catch (e) { /* ignoré */ }
+  function fermer() { if (VISITEUR) { try { localStorage.setItem('ojcv.non', Date.now()); } catch (e) { /* ignoré */ } } m.classList.remove('open'); m.hidden = true; document.body.style.overflow = avant; }
   function ouvrir() {
     var q = document.getElementById('ojq'); if (q && !q.hidden) { return; }
     avant = document.body.style.overflow; document.body.style.overflow = 'hidden';

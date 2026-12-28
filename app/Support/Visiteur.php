@@ -45,7 +45,7 @@ final class Visiteur
         '#^utilisateur/cv$#', '#^utilisateur/cv/\d+/(edit|preview)$#', '#^utilisateur/cv/preview-template/[^/]+$#',
         '#^utilisateur/portfolios$#', '#^utilisateur/portfolios/\d+/edit$#',
         '#^utilisateur/lettres$#', '#^utilisateur/lettres/\d+/(edit|preview)$#', '#^utilisateur/lettres/modele/[a-z]+$#',
-        '#^utilisateur/offres-emploi$#',
+        '#^utilisateur/offres-emploi$#', '#^utilisateur/social$#',   // regarder seulement : aimer demande un compte (D-121)
         '#^template/[^/]+/(preview/\d+|live)$#',
         // API : CV
         '#^api/utilisateur/cv/(save|preview|rename|delete|duplicate)$#',
@@ -56,7 +56,8 @@ final class Visiteur
         '#^api/utilisateur/lettres/\d+/(save|rename|duplicate|delete)$#',
         // API : offres. Recherche et détail dans la base seulement : un visiteur ne déclenche aucune chasse (détecteur, R1, correction 8) ;
         // « collecte » (chasses) et « recommandées » demandent un compte.
-        '#^api/utilisateur/offres/(recherche|detail/\d+)$#', '#^api/offres-emploi/live$#',
+        // « alerte » : accord donné à l'avis de vigilance ; refusé, l'avis et la fenêtre « compte » reviennent sans fin.
+        '#^api/utilisateur/offres/(recherche|detail/\d+)$#', '#^api/utilisateur/offres/alerte$#', '#^api/offres-emploi/live$#',
         // rafraîchissement en direct, compteurs (réponses vides pour un visiteur)
         '#^api/utilisateur/live/summary$#', '#^api/utilisateur/notifications/count$#', '#^api/ai/extract/progress$#',
     ];
