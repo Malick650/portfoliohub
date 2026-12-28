@@ -1064,5 +1064,5 @@
 
 ### D-124 — Les cinq services en cartes illustrées
 - **Date** : 28/12/2026. **Source** : demande du propriétaire.
-- **Règle** : chaque service a sa carte de couleur avec une vraie image du produit. « À propos » : cartes sur tous les écrans. Accueil, sous l'éventail de trois cartes : cartes (texte à gauche, image à droite) sur téléphone et tablette ; boutons d'action sur ordinateur, à sa demande.
+- **Règle** : chaque service a sa carte de couleur avec une vraie image du produit. « À propos » : cartes sur tous les écrans. Accueil, sous l'éventail de trois cartes : cartes (texte à gauche, image à droite) sur téléphone et tablette ; boutons d'action sur ordinateur, à sa demande. Sur téléphone, « Créer mon compte gratuit » et « Voir la démonstration » viennent juste après les trois cartes.
 - **Technique** : vue commune `public/_services.php`, styles `ph-services.css`.
