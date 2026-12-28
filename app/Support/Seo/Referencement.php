@@ -283,7 +283,7 @@ final class Referencement
 
     public static function robots(): string
     {
-        $interdits = "Allow: /\nDisallow: /utilisateur/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /webhooks/\nDisallow: /interne/\nDisallow: /accueil/demo/\nDisallow: /portfolio-preview/\n";
+        $interdits = "Allow: /\nDisallow: /utilisateur/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /webhooks/\nDisallow: /interne/\nDisallow: /telecharger/\nDisallow: /accueil/demo/\nDisallow: /portfolio-preview/\n";
         // Assistants IA : nommés pour qu'il n'y ait aucun doute, avec les mêmes règles que les autres.
         $ia = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended',
             'Meta-ExternalAgent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User', 'cohere-ai', 'YouBot', 'CCBot'];

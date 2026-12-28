@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Référencement : fichiers Word hors des robots, portfolios des membres reliés
+
+- **Demande** : suite du plan de référencement (liens entre pages).
+- **Changements** : `/telecharger/` interdit aux robots (112 fichiers déjà hors index, qui prenaient la place des vraies pages) ; les guides Portfolio mènent aux portfolios des membres et à tous les modèles.
+- **Fichiers** : `Referencement.php`, `public/_voisins.php`, tests `contenus_d125.php` et `referencement_d097.php` (ne lit plus les offres gardées en mémoire par le site local).
+- **Décisions** : D-125, inchangée.
+- **Tests lancés** : `run.php 'Contenus'` et `run.php 'Référencement'`, 0 échec ; série complète par GitHub.
+- **Documentation mise à jour** : ce journal.
+- **Aussi** : v1.30.0 installée le 28/12/2026 (28 fichiers, sauvegarde `~/avant-1300`), 82 pages contrôlées en ligne. Alerte Google « Pages trompeuses » toujours affichée, examen en attente.
+
+---
 ## 28/12/2026 — Référencement : exemples complets, modèles Word, offres de recruteurs, guides complétés
 
 - **Demande** : plan de référencement en sept points, validé par le propriétaire ; il a donné son profil public de fondateur pour la signature.

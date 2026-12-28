@@ -5,7 +5,7 @@ $tousGuides = \App\Services\Seo\Guides::tous();
 $listes = [];
 $du = static fn (string $x) => array_map(fn ($y) => $y['menu'], array_filter($tousGuides, fn ($y, $k) => ($y['groupe'] ?? '') === $x && $k !== $cle, ARRAY_FILTER_USE_BOTH));
 if (in_array($gr, ['cv', 'lettre', 'portfolio'], true)) {
-    $listes['À lire aussi'] = $du($gr);
+    $listes['À lire aussi'] = $du($gr) + ($gr === 'portfolio' ? ['portfolios' => 'Portfolios de nos membres', 'modeles' => 'Tous les modèles'] : []);
 }
 if ($gr === 'cv' || $gr === 'metier') {
     $l = [];
