@@ -101,7 +101,6 @@ group('E-mails du site — domaine d\'envoi et adresse publique (D-096)', functi
     $lire = fn (string $f) => (string) file_get_contents($r . '/' . $f);
     ok(str_contains($lire('public/sw.js'), 'm.titre ||') && ! str_contains($lire('app/Services/PushService.php'), 'PortfolioHub.'), 'notifications : nom réel du site');
     ok(! str_contains($lire('resources/views/auth/register.php'), '12K+') && ! str_contains($lire('resources/views/auth/login.php') . $lire('resources/views/auth/forgot.php'), 'quote-name">'), 'connexion et inscription : ni chiffre ni avis inventé');
-    ok(strpos($lire('resources/views/auth/login.php'), 'id="loginForm"') < strpos($lire('resources/views/auth/login.php'), '<div class="mobile-preview-banner">'), 'téléphone : le formulaire avant l\'image');
     ok(preg_match_all('/8 caract|< 8\)/', $lire('resources/views/auth/register.php') . $lire('resources/views/auth/verify-reset.php') . $lire('app/Legacy/user_parametres.php') . $lire('app/Legacy/user_api_update_password.php')) === 0, 'mot de passe : la même règle annoncée et appliquée partout');
     ok(str_contains($lire('app/Legacy/social.php'), 'ub.is_blocked = 0') && str_contains($lire('app/Legacy/social.php'), 'explorer'), 'Explorer : comptes bloqués et refus de paraître respectés');
 });

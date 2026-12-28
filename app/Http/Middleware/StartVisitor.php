@@ -18,12 +18,16 @@ class StartVisitor
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Page sociale : lisible sans compte, à son adresse publique (D-121).
-        if ($request->isMethod('GET') && $request->is('utilisateur/social') && (! Auth::check() || Visiteur::is(Auth::user()))) {
+        // Page sociale (D-121) : le bouton « Voir les portfolios » (?voir=1) l'ouvre en visiteur ; toute autre arrivée sans compte
+        // (robot, lien, ancienne adresse) mène à la page publique.
+        $social = $request->isMethod('GET') && $request->is('utilisateur/social') && ! Auth::check();
+        $voir = $social && $request->query('voir') === '1' && Visiteur::enabled() && Visiteur::looksHuman($request)
+            && ! RateLimiter::tooManyAttempts('visiteur:' . $request->ip(), Visiteur::PER_IP_HOUR);
+        if ($social && ! $voir) {
             return redirect('/portfolios' . (($q = $request->getQueryString()) ? '?' . $q : ''));
         }
         if (! Auth::check() && $request->isMethod('GET') && Visiteur::enabled()
-            && preg_match(Visiteur::ENTRY, trim($request->path(), '/')) && Visiteur::looksHuman($request)) {
+            && ($voir || preg_match(Visiteur::ENTRY, trim($request->path(), '/'))) && Visiteur::looksHuman($request)) {
             $key = 'visiteur:' . $request->ip();
             if (! RateLimiter::tooManyAttempts($key, Visiteur::PER_IP_HOUR)) {
                 RateLimiter::hit($key, 3600);

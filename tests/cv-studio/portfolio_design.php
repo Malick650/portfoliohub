@@ -122,4 +122,5 @@ group('Portfolio — miniatures des vidéos (D-128, 28/12/2026)', function () {
     }
     $src = (string) file_get_contents(app_path('Support/Legacy/video_inline.php'));
     ok(str_contains($src, 'preload="none"') && ! str_contains($src, 'background-image:url(\''), 'vidéo déposée chargée seulement à l\'approche, miniature demandée une seule fois');
+    ok(str_contains((string) file_get_contents(app_path('Legacy/pub_api_ai_extract.php')), '$maxTokensForType = 8000;'), 'extraction du portfolio : même longueur de réponse que pour le CV');
 });

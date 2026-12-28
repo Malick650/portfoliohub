@@ -296,65 +296,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @keyframes fadeInRight { from { opacity: 0; transform: translateX(20px);  } to { opacity: 1; transform: translateX(0); } }
         @keyframes fadeInLeft  { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
 
-        /* Mobile dark panel */
-        .mobile-dark-panel {
-            display: none;
-            background: #1534d6;
-            border-radius: 20px;
-            padding: 28px 24px;
-            margin-bottom: 28px;
-            position: relative;
-            overflow: hidden;
-        }
-        .mobile-dark-panel::before {
-            content: '';
-            position: absolute; top: -70px; right: -70px;
-            width: 300px; height: 300px;
-            background: radial-gradient(circle, rgba(23,61,255, .35) 0%, transparent 65%);
-            pointer-events: none;
-        }
-        .mobile-dark-panel::after {
-            content: '';
-            position: absolute; bottom: -50px; left: -50px;
-            width: 240px; height: 240px;
-            background: radial-gradient(circle, rgba(79, 70, 229, .22) 0%, transparent 65%);
-            pointer-events: none;
-        }
-        .mdp-dots {
-            position: absolute; inset: 0;
-            background-image: radial-gradient(circle, rgba(255, 255, 255, .07) 1px, transparent 1px);
-            background-size: 28px 28px;
-            pointer-events: none;
-        }
-        .mdp-title {
-            font-family: var(--font-display);
-            font-size: 1.3rem;
-            color: #fff; line-height: 1.3;
-            margin-bottom: 24px;
-            position: relative; z-index: 1;
-        }
-
-        /* Carrousel d'images (panel sombre mobile) — l'image reste toujours entièrement visible */
-        .mdp-carousel {
-            position: relative; z-index: 1;
-            width: 100%; aspect-ratio: 4 / 3;
-            border-radius: var(--radius-sm, 12px);
-            overflow: hidden;
-            margin-bottom: 24px;
-            background: rgba(255, 255, 255, .05);
-            border: 1px solid rgba(255, 255, 255, .08);
-        }
-
-        .mdp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: relative; z-index: 1; }
-        .mdp-stat {
-            background: rgba(255, 255, 255, .05);
-            border: 1px solid rgba(255, 255, 255, .08);
-            border-radius: var(--radius-sm);
-            padding: 14px 8px; text-align: center;
-        }
-        .mdp-stat-value { font-family: var(--font-display); font-size: 1.4rem; color: #fff; margin-bottom: 4px; }
-        .mdp-stat-label { font-size: .85rem; color: #e4e9ff; line-height: 1.3; }
-
         /* ============================================================
            RESPONSIVE — TABLET (≤ 1024px)
         ============================================================ */
@@ -375,8 +316,6 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 justify-content: flex-start;
             }
             .form-container { max-width: 100%; }
-
-            .mobile-dark-panel { display: block; margin-top: 20px; }
 
             .form-grid-2 { grid-template-columns: 1fr; }
             .form-group.full { grid-column: auto; }
@@ -399,16 +338,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @media (max-width: 480px) {
             :root { --nav-h: 58px; }
 
-
             .panel-right { padding: 24px 16px 40px; }
             .form-title { font-size: 1.5rem; }
             .input-prefix { font-size: .8125rem; padding: 11px 8px 11px 30px; }
             .social-logins { grid-template-columns: 1fr; }
 
-            .mobile-dark-panel { padding: 22px 18px; border-radius: 16px; }
-            .mdp-title { font-size: 1.2rem; margin-bottom: 20px; }
-            .mdp-stat-value { font-size: 1.25rem; }
-            .mdp-stat-label { font-size: .82rem; }
         }
 
         /* ============================================================
@@ -418,9 +352,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             .panel-right { padding: 16px 12px 32px; }
             .form-title { font-size: 1.35rem; }
             .btn-submit { font-size: .85rem; padding: 12px; }
-            .mdp-stats { gap: 6px; }
-            .mdp-stat { padding: 10px 6px; }
-            .mdp-stat-value { font-size: 1.1rem; }
+
         }
     </style>
 </head>
@@ -592,22 +524,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
               <div style="font-size:.8125rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir avant de créer un compte</div>
               <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les membres avant de créer le vôtre.</div>
-              <a href="<?= BASE_PATH ?>/portfolios" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>
-            </div>
-
-            <!-- MOBILE ONLY: panel sombre -->
-            <div class="mobile-dark-panel">
-                <div class="mdp-dots"></div>
-                <p class="mdp-title">CV, lettres et portfolio professionnels<br>en quelques minutes</p>
-
-                <div class="mdp-stats">
-                    <div class="mdp-stat"><div class="mdp-stat-value">3 en 1</div><div class="mdp-stat-label">CV, lettre et portfolio</div></div>
-                    <div class="mdp-stat"><div class="mdp-stat-value">24</div><div class="mdp-stat-label">Langues de traduction</div></div>
-                    <div class="mdp-stat"><div class="mdp-stat-value">0 F</div><div class="mdp-stat-label">Pour commencer</div></div>
-                </div>
             </div>
 
         </div><!-- /.form-container -->

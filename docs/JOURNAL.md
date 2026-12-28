@@ -19,6 +19,36 @@
 ```
 
 ---
+## 28/12/2026 — Page Emploi sans compte : fin de la fenêtre en boucle, menu du téléphone accessible
+
+- **Demande** : « Continuer sans compte » revenait en boucle sur la page Emploi ; sur téléphone, la fenêtre cachait le menu du bas.
+- **Changements** : l'accord d'un visiteur à l'avis de vigilance est enregistré (le serveur le refusait) et gardé un an dans un cookie sur l'appareil ; « Continuer sans compte » est retenu, plus de rappel à chaque enregistrement ; « Plus tard » sur la fenêtre « Créez votre CV » est retenu un jour sans compte. Personne connectée : rien ne change, l'accord reste enregistré dans son compte ; la fenêtre « Créez votre compte » ne s'ouvre qu'après un geste de la personne ; sur téléphone, le menu du bas reste visible et utilisable sous les deux fenêtres.
+- **Fichiers** : `Visiteur.php`, `JobSearchController.php`, `popup-alerte.php`, `popup-cv.php`, `ph-guest.js`, `ph-guest.css`, tests `pages_legeres.php`, `courriels_d096.php`, `portfolio_design.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : série complète et contrôle à l'écran en local, sans compte.
+- **Documentation mise à jour** : ce journal.
+
+---
+## 28/12/2026 — Connexion et inscription : bloc du téléphone retiré, bouton vers la page sociale
+
+- **Demande** : sur téléphone, retirer ce qui se trouve entre « Voir les portfolios » et le pied de page ; ce bouton ouvre la page sociale, sans supprimer `/portfolios`.
+- **Changements** : blocs bleus du téléphone retirés (et leur style) ; bouton vers la page sociale, ouverte en visiteur sans compte.
+- **Fichiers** : `auth/login.php`, `auth/register.php`, `StartVisitor.php`, `Visiteur.php`, test `pages_legeres.php`.
+- **Décisions** : D-121 complétée.
+- **Tests lancés** : groupes concernés et contrôle à l'écran en local ; série complète par GitHub avant fusion.
+- **Documentation mise à jour** : DECISIONS, ce journal.
+
+---
+## 28/12/2026 — Extraction du portfolio : documents longs lus en entier
+
+- **Demande** : vérifier que l'extraction est aussi bonne ailleurs que pour le CV.
+- **Changements** : CV, portfolio et lettre utilisent déjà le même moteur (photos allégées, relève entre modèles, document déjà lu gardé 15 minutes, lecture sans IA en secours). Seul écart : la réponse de l'IA pour le portfolio était limitée à 4 096 jetons contre 8 000 pour le CV ; même limite partout.
+- **Fichiers** : `pub_api_ai_extract.php`, test dans `portfolio_design.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : groupe Portfolio ; série complète par GitHub.
+- **Documentation mise à jour** : ce journal.
+
+---
 ## 28/12/2026 — Suivi de l'extraction dans le portfolio et la lettre
 
 - **Demande** : le suivi affiché pendant l'extraction du CV, aussi dans les autres formulaires ; relire la logique du bandeau « premier gratuit ».

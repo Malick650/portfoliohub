@@ -1051,6 +1051,7 @@
 ### D-121 — Portfolios des membres : page `/portfolios` ouverte à tous et référencée
 - **Date** : 28/12/2026. **Source** : demande du propriétaire (« la page sociale doit être référencée », « l'accès n'a pas besoin d'authentification »).
 - **Règle** : `/portfolios` montre à tous les portfolios publiés. Regarder est libre ; aimer ou publier demande un compte. Un membre connecté garde `/utilisateur/social`. Sans compte, l'ancienne adresse mène à la page publique, jamais à la connexion.
+- **Bouton « Voir les portfolios »** (connexion et inscription, demande du propriétaire) : ouvre la page sociale, en visiteur si la personne n'a pas de compte (`?voir=1`). `/portfolios` reste, pour Google et les liens.
 - **Référencement** : titre, description, fil d'Ariane, plan du site, `llms.txt`. Une recherche (`?q=`) est en `noindex, follow` ; une page trop loin renvoie à la première.
 - **Vie privée** : le réglage du membre (page Portfolios) retire ses portfolios de la liste.
 
