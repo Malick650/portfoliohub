@@ -23,7 +23,7 @@
 
 - **Demande** : suite du plan de référencement (liens entre pages).
 - **Changements** : `/telecharger/` interdit aux robots (112 fichiers déjà hors index, qui prenaient la place des vraies pages) ; les guides Portfolio mènent aux portfolios des membres et à tous les modèles.
-- **Fichiers** : `Referencement.php`, `public/_voisins.php`, test `contenus_d125.php`.
+- **Fichiers** : `Referencement.php`, `public/_voisins.php`, tests `contenus_d125.php` et `referencement_d097.php` (ne lit plus les offres gardées en mémoire par le site local).
 - **Décisions** : D-125, inchangée.
 - **Tests lancés** : `run.php 'Contenus'` et `run.php 'Référencement'`, 0 échec ; série complète par GitHub.
 - **Documentation mise à jour** : ce journal.

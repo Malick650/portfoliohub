@@ -2,6 +2,7 @@
 
 /** Référencement et domaine principal (D-097). */
 group('Référencement — pages, en-têtes, robots, domaine (D-097)', function () {
+    \Illuminate\Support\Facades\Cache::forget('seo.offres.publiques');   // offres ouvertes sur le site local : hors de cette base isolée
     $R = \App\Support\Seo\Referencement::class;
     $cache = \Illuminate\Support\Facades\Cache::get('ph.settings');
     \Illuminate\Support\Facades\Cache::put('ph.settings', (array) $cache, 600);   // la base en mémoire n'a pas de table de réglages
