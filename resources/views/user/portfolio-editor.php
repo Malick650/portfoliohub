@@ -3339,11 +3339,15 @@ async function launchAiExtraction(formType) {
  btnIcon.textContent = '';
  btnText.textContent = 'Analyse en cours…';
  const nb = aiSelectedFiles.length;
- showAiResult(' Nous analysons ' + (activeTab === 'file' ? (nb > 1 ? nb + ' fichiers' : 'votre fichier') : 'votre texte') + ', veuillez patienter…', 'info');
+ let reussi = false;
+ const boite = document.getElementById('ai-result-box');
+ boite.style.display = 'none';
+ const suivi = PHProgression.ouvrir(boite.parentNode, { titre: activeTab === 'file' ? (nb > 1 ? 'Analyse de vos ' + nb + ' fichiers en cours' : 'Analyse de votre fichier en cours') : 'Analyse de votre texte en cours', base: '<?= BASE_PATH ?>' });
 
  try {
  const fd = new FormData();
  fd.append('form_type', formType);
+ fd.append('progress_id', suivi.id);
  if (activeTab === 'text') {
  fd.append('text_input', textInput);
  } else {
@@ -3352,13 +3356,14 @@ async function launchAiExtraction(formType) {
 
  const AI_ERROR_FALLBACK_MSG = 'Une erreur est survenue lors de l\'analyse. Veuillez cliquer sur le bouton pour réessayer ou remplissez le formulaire manuellement.';
 
+ suivi.suivre();
  const resp = await fetch('<?= BASE_PATH ?>/api/ai/extract', { method: 'POST', body: fd });
  const rawText = await resp.text();
  let json;
  try { json = JSON.parse(rawText); } catch (parseErr) { json = null; }
  // photo ou scan, IA indisponible : lecture dans le navigateur (D-091)
  if (json && !json.success && json.pages && window.PHPhoto) {
- json = await window.PHPhoto.secours(json, { url: '<?= BASE_PATH ?>/api/ai/extract', type: 'portfolio' }, function (x) { showAiResult('Lecture de la photo sur votre appareil… ' + Math.round(100 * x) + ' %', 'info'); });
+ json = await window.PHPhoto.secours(json, { url: '<?= BASE_PATH ?>/api/ai/extract', type: 'portfolio' }, function (x) { suivi.avancer(35 + 50 * x, 'Lecture de la photo sur votre appareil…', 1); });
  } else if (resp.status === 429 && !(json && json.quota_exceeded)) { showAiResult(' Trop de demandes : patientez quelques minutes puis réessayez.', 'error'); return; }
  if (!json) {
  console.error('[AI Extract] Réponse serveur invalide (HTTP '+resp.status+') :', rawText);
@@ -3377,7 +3382,10 @@ async function launchAiExtraction(formType) {
  return;
  }
 
+ suivi.avancer(96, 'Remplissage de votre formulaire…', 3);
  if (!(await fillPortfolioForm(json.data))) { showAiResult('Rien n’a changé dans votre formulaire.', 'info'); return; }
+ reussi = true;
+ suivi.fin('Formulaire rempli !');
  const modelInfo = json.model_used ? ' <span style="font-size:.8125rem;opacity:.7;">(via '+json.model_used.split('/').pop()+')</span>' : '';
  showAiResult(json.sans_ia ? '<strong>Formulaire rempli sans l’IA</strong>, très demandée en ce moment. Relisez chaque rubrique.' : '<strong>Formulaire pré-rempli avec succès !</strong>'+modelInfo+' Vérifiez et complétez si nécessaire.', 'success');
 
@@ -3397,6 +3405,7 @@ async function launchAiExtraction(formType) {
  console.error('[AI Extract] Erreur réseau :', err);
  showAiResult(' ' + AI_ERROR_FALLBACK_MSG, 'error');
  } finally {
+ if (!reussi) suivi.fermer();
  btn.disabled = false;
  btnIcon.textContent = '';
  btnText.textContent = 'Analyser & Pré-remplir automatiquement';
@@ -3820,6 +3829,8 @@ body .media-thumb-remove,body .vp-remove{width:26px;height:26px;padding:0;backgr
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-studio.js?v=<?= @filemtime(public_path('js/portfolio-editor-studio.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/ph-choix.js?v=<?= @filemtime(public_path('js/ph-choix.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-design.js?v=<?= @filemtime(public_path('js/portfolio-editor-design.js')) ?>" defer></script>
+<link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-progression.css?v=<?= @filemtime(public_path('css/ph-progression.css')) ?>">
+<script src="<?= BASE_PATH ?>/js/ph-progression.js?v=<?= @filemtime(public_path('js/ph-progression.js')) ?>" defer></script>
 <script src="<?= BASE_PATH ?>/js/portfolio-editor-formulaire.js?v=<?= @filemtime(public_path('js/portfolio-editor-formulaire.js')) ?>" defer></script>
 <?php endif; ?>
 </body>

@@ -124,6 +124,8 @@ $__boot = [
 <script src="<?= $__base ?>/js/letter/letter-i18n.js?v=<?= $__ver('js/letter/letter-i18n.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-choix.js?v=<?= $__ver('js/ph-choix.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-pdf.js?v=<?= $__ver('js/ph-pdf.js') ?>"></script>
+<link rel="stylesheet" href="<?= $__base ?>/css/ph-progression.css?v=<?= @filemtime(public_path('css/ph-progression.css')) ?>">
+<script src="<?= $__base ?>/js/ph-progression.js?v=<?= @filemtime(public_path('js/ph-progression.js')) ?>"></script>
 <script src="<?= $__base ?>/js/letter/letter-editor.js?v=<?= $__ver('js/letter/letter-editor.js') ?>"></script>
 <!-- Après letter-editor.js : la barre lit window.PHLetter, exposé par l'éditeur -->
 <script src="<?= $__base ?>/js/letter/letter-toolbar.js?v=<?= $__ver('js/letter/letter-toolbar.js') ?>"></script>

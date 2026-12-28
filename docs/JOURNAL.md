@@ -19,6 +19,17 @@
 ```
 
 ---
+## 28/12/2026 — Suivi de l'extraction dans le portfolio et la lettre
+
+- **Demande** : le suivi affiché pendant l'extraction du CV, aussi dans les autres formulaires ; relire la logique du bandeau « premier gratuit ».
+- **Changements** : barre, pourcentage, quatre étapes réelles et temps écoulé pendant l'extraction du portfolio (fichier, photo, texte) et la lecture du CV en photo dans la lettre. Bandeau relu : accueil et pages de connexion suivent déjà « Premier CV gratuit » et « Premier portfolio gratuit » (administration, Abonnements), rien à changer.
+- **Fichiers** : `ph-progression.js`, `ph-progression.css`, `portfolio-editor.php`, `lettre-editor.php`, `letter-editor.js`, test `js/progression.test.cjs`.
+- **Décisions** : aucune.
+- **Tests lancés** : série PHP et JavaScript complètes.
+- **Documentation mise à jour** : ce journal.
+- **Aussi** : v1.31.0 installée (sauvegarde `~/avant-1310`), 18 miniatures sur 18 servies en ligne.
+
+---
 ## 28/12/2026 — Portfolios : vidéos et images rapides, pied de page, anti-robot
 
 - **Demande** : miniatures absentes et lecture lente des vidéos, images rapides, vérification anti-robot sans erreur, publier les pieds de page prêts.

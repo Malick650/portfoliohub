@@ -859,21 +859,26 @@
       if (!files.length) { return; }
       var fd = new FormData(); fd.append('form_type', 'cv');
       if (cvErrEl) { cvErrEl.hidden = true; }
-      camBtn.classList.add('is-busy'); if (camMsg) { camMsg.textContent = 'Lecture des photos par l’IA… (quelques secondes)'; }
+      camBtn.classList.add('is-busy');
+      var suivi = window.PHProgression && camMsg ? window.PHProgression.ouvrir(camMsg.parentNode, { titre: 'Lecture de votre CV en cours', base: BASE || '', etapes: ['Envoi', 'Lecture des photos', 'Analyse par l’IA', 'Ajout à votre lettre'] }) : null;
+      if (suivi) { fd.append('progress_id', suivi.id); }
       alleger(files).then(function (l) {
         l.forEach(function (f) { fd.append('files[]', f, f.name); });
+        if (suivi) { suivi.suivre(); }
         return fetch((BASE || '') + '/api/ai/extract', { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
       }).then(function (r) {
         return r.json();
       }).then(function (d) {
-        return window.PHPhoto ? window.PHPhoto.secours(d, null, function (x) { if (camMsg) { camMsg.textContent = 'Lecture de la photo… ' + Math.round(100 * x) + ' %'; } }) : d;
+        return window.PHPhoto ? window.PHPhoto.secours(d, null, function (x) { if (suivi) { suivi.avancer(35 + 50 * x, 'Lecture de la photo sur votre appareil…', 1); } }) : d;
       }).then(function (d) {
         if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Lecture impossible.'); }
         var txt = (d.data ? camText(d.data, 0) : String(d.text || '')).slice(0, 6000);
         if (txt.trim().length < 40) { throw new Error('Rien de lisible sur ces photos. Reprenez-les bien à plat et éclairées.'); }
         setField('ctx.cv_name', 'photo du CV'); setField('ctx.cv_text', txt);
+        if (suivi) { suivi.fin('CV lu !'); suivi = null; }
         return coordonnees(d);
       }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
+        if (suivi) { suivi.fermer(); }
         camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
       });
     });
