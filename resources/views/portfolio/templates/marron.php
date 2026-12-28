@@ -226,6 +226,7 @@ details[open] .plus::after{transform:rotate(0)}
 }
 @media(max-width:560px){
   body{font-size:16px}
+  .hero-job{max-width:12em;margin-inline:auto}
   .hero-b .bt{flex:1 1 100%;max-width:320px}.hero-b{flex-direction:column;align-items:center}
   .hero-b .bt{flex:0 0 auto;width:100%}
   .nav-cta{padding:8px 16px}

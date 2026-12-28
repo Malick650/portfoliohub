@@ -232,6 +232,7 @@ if ($selectedUserId) {
        « sticky » exige qu'aucun parent ne soit une zone de défilement (overflow hidden). */
     html body .main,html body .main .content{overflow:visible!important}
     html body .op-layout{overflow:visible;display:block}
+    html body .op-layout .user-panel,html body .op-layout .user-list{overflow:visible}
     html body .op-layout .content-panel{overflow:visible!important;height:auto}
     html body .op-layout.user-selected .content-panel{display:flex}
     html body .op-layout .cp-body{overflow:visible}
