@@ -139,6 +139,8 @@
 | D-122 | Pages connectées allégées : scripts et styles fixes en fichiers, pas de WebSocket | Performance | Active |
 | D-123 | Modèles de portfolio : la page défile toute seule dans la carte | Interface | Active |
 | D-124 | Les cinq services en cartes illustrées | Interface | Active |
+| D-125 | Pages de référencement : exemples complets, modèles Word, signature | Référencement | Active |
+| D-126 | Page publique des offres de recruteurs, après relecture | Référencement | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1066,3 +1068,14 @@
 - **Date** : 28/12/2026. **Source** : demande du propriétaire.
 - **Règle** : chaque service a sa carte de couleur avec une vraie image du produit. « À propos » : cartes sur tous les écrans. Accueil, sous l'éventail de trois cartes : cartes (texte à gauche, image à droite) sur tous les écrans ; tablette et ordinateur, deux par ligne et la dernière sur toute la largeur. Sur ordinateur, cinq boutons d'action qui ouvrent l'outil précèdent les cartes, à sa demande. Sur téléphone, « Créer mon compte gratuit » et « Voir la démonstration » viennent juste après les trois cartes.
 - **Technique** : vue commune `public/_services.php`, styles `ph-services.css`.
+
+### D-125 — Pages de référencement : exemples complets, modèles Word, signature
+- **Date** : 28/12/2026. **Source** : plan en sept points validé par le propriétaire.
+- **Règle** : chaque page apporte un contenu propre (aucun paragraphe répété d'un métier à l'autre, contrôlé par un test), rien n'est copié d'un autre site, aucun chiffre présenté comme une étude. Les fichiers Word sont gratuits et sans compte. Les chiffres des pages de pays sont comptés sur les annonces ouvertes. Pages signées « Malick Ismael, fondateur », avec le lien de son profil public ; aucune autre information personnelle.
+- **Technique** : `MetiersDetail`, `GuidesDetail`, `ModeleWord`, `OffresVivantes`, `Auteur` ; date par page dans `Referencement::maj()`, à changer seulement quand le texte change.
+
+### D-126 — Page publique des offres de recruteurs, après relecture
+- **Date** : 28/12/2026. **Source** : plan en sept points validé par le propriétaire.
+- **Règle** : une offre n'a une page publique (`/offre/{id}-{titre}`, données `JobPosting`) que si elle a été déposée par un recruteur prévenu, puis ouverte par un administrateur. Jamais pour une annonce venue d'un autre site. Le lien « postuler » donné par le recruteur est affiché avec son nom de domaine, en `nofollow ugc`.
+- **Fin** : date limite dépassée, 30 jours, retrait par le recruteur ou par l'administrateur : réponse 410 et sortie du plan du site.
+- **Technique** : `OffrePublique` ; `depots_offres.statut = 'page'` ; aucune migration.

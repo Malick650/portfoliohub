@@ -63,3 +63,25 @@ img{max-width:100%;height:auto;display:block}
 .gd-rep p{max-width:62rem;margin-top:12px;font-size:1.25rem;line-height:1.55}
 .gd-tab{overflow-x:auto;-webkit-overflow-scrolling:touch}.gd-tab table{border-collapse:collapse;width:100%;min-width:30rem}.gd-tab th,.gd-tab td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--b)}@media(max-width:600px){.gd-tab table{min-width:0;font-size:.9375rem;line-height:1.4}.gd-tab th,.gd-tab td{padding:12px 10px 12px 0}}.gd-tab thead th{color:var(--d);font-weight:600}.gd-tab tbody th{font-weight:600}
 .gd-puces li:has(a){padding:0}.gd-puces li a{display:block;padding:9px 14px;color:var(--t);text-decoration:none;border-radius:8px}.gd-puces li a:hover{color:var(--a)}
+
+/* Exemples complets, modèles Word, signature (D-125) */
+.gd-gauche{justify-content:flex-start}.gd-tete .gd-gauche{margin-top:28px;max-width:none}
+.gd-poste{margin-top:16px!important}.gd-poste strong{display:block;color:var(--t);font-weight:600}.gd-poste span{font-size:.9375rem}.gd-poste+ul{margin-top:8px}
+.gd-note{display:block;margin-top:24px;color:var(--d);font-size:.875rem}
+.gd-ex .gd-li+h2,.gd-ex .gd-act+h2{margin-top:36px}.gd-ex h2+.gd-li{margin-top:8px}
+.gd-ch{max-width:62ch;margin-top:10px}div>.gd-ch{margin:0 0 18px}
+.gd-acc h3{font-size:1.125rem;font-weight:600}.gd-acc p{margin-top:6px}.gd-acc p+h3{margin-top:24px}
+.gd-aut{margin-top:56px;color:var(--d);font-size:1rem}
+.gd-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gd-word{list-style:none;margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px}
+.gd-word>li{display:flex;flex-direction:column}.gd-word strong{display:block;margin-top:16px;color:var(--t);font-size:1.25rem;font-weight:600}.gd-word>li>p{flex:1}.gd-word .gd-b{margin-top:16px;position:relative}
+.wd{aspect-ratio:210/260;overflow:hidden;border:1px solid var(--b);border-radius:6px;background:#fff;color:#222;padding:7%;font:400 .8125rem/1.45 Calibri,Carlito,sans-serif;box-shadow:0 10px 34px rgba(16,20,38,.08)}
+.wd *{color:inherit}.wd .wd-h b{display:block;font-size:1.75rem;line-height:1.15}.wd .wd-h span{font-size:1.0625rem;color:#444}
+.wd i{display:block;font-style:normal;font-weight:700;font-size:1rem;margin:12px 0 5px;padding-bottom:2px;border-bottom:1px solid #222}.wd p+b{display:block;margin-top:6px}
+.wd-moderne{font-family:Arial,sans-serif}.wd-moderne .wd-h{background:#1534d6;color:#fff;margin:-9% -9% 0;padding:9% 9% 14px}.wd-moderne .wd-h span{color:#fff}.wd-moderne i{color:#1534d6;border-color:#1534d6}
+.wd-elegant{font-family:Georgia,serif}.wd-elegant .wd-h{text-align:center;color:#6b2d3e}.wd-elegant i{text-align:center;color:#6b2d3e;border:0}
+.gd-fond{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px}
+@media(max-width:860px){.gd-word{grid-template-columns:minmax(0,1fr);gap:40px}.wd{aspect-ratio:auto;max-height:420px}}
+.gd-s[id]{scroll-margin-top:72px}.gd-vil{margin:18px 0 0!important}
+.gd-offre h1{font-size:clamp(1.875rem,4vw,3.25rem);overflow-wrap:anywhere}.gd-txt{margin-top:14px;overflow-wrap:anywhere}.gd-h{margin-top:36px}.gd-h+.gd-puces{margin-top:14px}
+.gd-film{display:block;width:100%;height:auto;margin-top:24px;border:1px solid var(--b);border-radius:8px;background:#fff}.gd-film-e{display:none;max-width:360px;margin-inline:auto}@media(max-width:700px){.gd-film-l{display:none}.gd-film-e{display:block}}

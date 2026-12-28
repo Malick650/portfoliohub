@@ -187,3 +187,16 @@
   // La page d'abord : les modèles se chargent quand tout le reste est affiché.
   if (document.readyState === 'complete') { lancer(); } else { window.addEventListener('load', lancer); }
 })();
+
+/* Films des guides (D-125) : lus quand ils sont à l'écran, arrêtés ensuite. Rien n'est téléchargé avant. */
+(function () {
+  'use strict';
+  var calme = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  if (calme || !('IntersectionObserver' in window)) return;
+  var o = new IntersectionObserver(function (l) {
+    l.forEach(function (e) {
+      if (e.isIntersecting) { var p = e.target.play(); if (p) p.catch(function () {}); } else e.target.pause();
+    });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('video.gd-film').forEach(function (v) { o.observe(v); });
+})();

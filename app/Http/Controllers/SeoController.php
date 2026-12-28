@@ -74,7 +74,33 @@ class SeoController extends Controller
     {
         abort_unless(isset(Metiers::tous()[$metier]), 404);
 
-        return response()->view('public.metier', ['cle' => $metier, 'm' => Metiers::tous()[$metier], 'metiers' => Metiers::tous()]);
+        return response()->view('public.metier', ['cle' => $metier, 'm' => Metiers::tous()[$metier], 'd' => \App\Services\Seo\MetiersDetail::un($metier), 'metiers' => Metiers::tous()]);
+    }
+
+    /** Modèles Word gratuits, sans compte (D-125) : /telecharger/cv-comptable-moderne.docx, /telecharger/lettre-comptable.docx */
+    public function word(string $type, string $metier, string $style = 'classique')
+    {
+        $f = $type === 'cv' ? \App\Services\Seo\ModeleWord::cv($metier, $style) : \App\Services\Seo\ModeleWord::lettre($metier);
+        abort_if($f === null, 404);
+        $nom = $type === 'cv' ? 'modele-cv-' . $metier . '-' . $style : 'lettre-de-motivation-' . $metier;
+
+        return response($f, 200, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Content-Disposition' => 'attachment; filename="' . $nom . '.docx"',
+            'Content-Length' => (string) strlen($f), 'Cache-Control' => 'private, max-age=3600', 'X-Robots-Tag' => 'noindex']);
+    }
+
+    /** Offre d'un recruteur, relue par l'administrateur (D-126). Offre finie : 410, Google la retire vite. */
+    public function offre(int $id, string $suite = '')
+    {
+        $o = \App\Services\Seo\OffrePublique::trouver($id);
+        if ($o === null) {
+            return response()->view('public.offre-finie', [], 410);
+        }
+        $chemin = \App\Services\Seo\OffrePublique::chemin($id, (string) $o->titre);
+        if ($chemin !== "offre/$id-$suite") {
+            return redirect('/' . $chemin, 301);
+        }
+
+        return response()->view('public.offre', ['o' => $o, 'cle' => $chemin, 'metiers' => Metiers::tous()]);
     }
 
     public function robots()

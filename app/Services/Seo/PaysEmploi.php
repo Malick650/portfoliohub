@@ -47,6 +47,41 @@ final class PaysEmploi
         return array_keys(self::PAYS);
     }
 
+    /** Villes citées pour chaque pays, dans la table ci-dessus. @return array<string,list<string>> */
+    public static function villes(): array
+    {
+        $r = [];
+        foreach (self::PAYS as $p) {
+            $r[$p[0]] = array_map('trim', preg_split('/, | et /u', $p[2]) ?: []);
+        }
+
+        return $r;
+    }
+
+    /** Clé d'adresse d'un pays, ou '' s'il n'a pas de page. */
+    public static function cle(string $code): string
+    {
+        foreach (self::PAYS as $c => $p) {
+            if ($p[0] === $code) {
+                return $c;
+            }
+        }
+
+        return '';
+    }
+
+    /** « au Bénin » */
+    public static function ou(string $code): string
+    {
+        foreach (self::PAYS as $p) {
+            if ($p[0] === $code) {
+                return $p[1];
+            }
+        }
+
+        return '';
+    }
+
     /** @return array<string,mixed>|null page au même format que les guides */
     public static function guide(string $cle): ?array
     {
@@ -90,6 +125,7 @@ final class PaysEmploi
     /** @return array{total:int,offres:list<array<string,mixed>>} */
     public static function offres(string $code): array
     {
-        return (array) rescue(fn () => Cache::remember('seo.offres.v1.' . $code, 1800, fn () => ['total' => self::comptes()[$code] ?? 0, 'offres' => Demonstrations::recentes($code, 15)]), ['total' => 0, 'offres' => []], false);
+        return (array) rescue(fn () => Cache::remember('seo.offres.v3.' . $code, 1800, fn () => ['total' => OffresVivantes::pays($code)['total'] ?? self::comptes()[$code] ?? 0,
+            'offres' => array_slice(array_values(array_filter(Demonstrations::recentes($code, 45), fn ($o) => OffresVivantes::presentable($code, (string) $o['titre'], (string) $o['employeur'], (string) $o['lieu']))), 0, 15)]), ['total' => 0, 'offres' => []], false);
     }
 }

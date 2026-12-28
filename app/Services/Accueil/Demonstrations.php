@@ -145,9 +145,17 @@ final class Demonstrations
     }
 
     /** Une offre au format de la vraie page des offres (carte de la liste et fenêtre de détail, voir user_offres_emploi.php). */
+    /** Nom d'employeur à montrer : les mentions passe-partout des sites d'annonces ne sont pas un employeur. */
+    public static function employeur(string $v): string
+    {
+        $v = trim($v);
+
+        return preg_match('/^(du même annonceur|non (spécifié|précisé|renseigné)e?|confidentiel|anonyme|n\/?a|-+)$/iu', $v) === 1 ? '' : $v;
+    }
+
     private static function carte(array $j): array
     {
-        $emp = trim((string) $j['employeur']);
+        $emp = self::employeur((string) $j['employeur']);
         $texte = self::texte($j);
         $t = strtotime((string) ($j['date_publication'] ?: $j['created_at']));
         $d = $t ? (int) floor((time() - $t) / 86400) : -1;

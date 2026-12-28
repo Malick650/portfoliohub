@@ -42,6 +42,10 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/llms.txt', [\App\Http\Controllers\SeoController::class, 'llms']);
     Route::get('/indexnow.txt', [\App\Http\Controllers\SeoController::class, 'indexnow']);
     Route::get('/exemple-cv/{metier}', [\App\Http\Controllers\SeoController::class, 'metier'])->where('metier', '[a-z-]+');
+    Route::get('/offre/{id}-{suite}', [\App\Http\Controllers\SeoController::class, 'offre'])->where(['id' => '[0-9]{1,9}', 'suite' => '[a-z0-9-]*'])->name('offre.publique');
+    Route::get('/telecharger/cv-{metier}-{style}.docx', fn (string $metier, string $style) => app(\App\Http\Controllers\SeoController::class)->word('cv', $metier, $style))
+        ->where('metier', '[a-z-]+')->whereIn('style', array_keys(\App\Services\Seo\ModeleWord::STYLES));
+    Route::get('/telecharger/lettre-{metier}.docx', fn (string $metier) => app(\App\Http\Controllers\SeoController::class)->word('lettre', $metier))->where('metier', '[a-z-]+');
     Route::get('/modeles', [\App\Http\Controllers\SeoController::class, 'modeles']);
     Route::get('/portfolios', [\App\Http\Controllers\SeoController::class, 'portfolios'])->name('portfolios.publics');
     Route::get('/{cle}', [\App\Http\Controllers\SeoController::class, 'guide'])->whereIn('cle', \App\Services\Seo\Guides::CLES);
@@ -107,6 +111,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::post('/publier-une-offre/fichier', [\App\Http\Controllers\DepotOffreController::class, 'fichier'])->middleware(['throttle:10,1', \App\Http\Middleware\LimitRequestSize::class.':10752']);
     Route::post('/publier-une-offre/analyser', [\App\Http\Controllers\DepotOffreController::class, 'analyser'])->middleware('throttle:60,1');
     Route::get('/recruteur/{jeton}', [\App\Http\Controllers\DepotOffreController::class, 'recruteur'])->where('jeton', '[A-Za-z0-9]{32}');
+    Route::post('/recruteur/{jeton}/retirer', [\App\Http\Controllers\DepotOffreController::class, 'retirer'])->where('jeton', '[A-Za-z0-9]{32}')->middleware('throttle:30,1');
     Route::post('/recruteur/{jeton}/relation', [\App\Http\Controllers\DepotOffreController::class, 'demander'])->where('jeton', '[A-Za-z0-9]{32}')->middleware('throttle:30,1');
 });
 Route::get('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppController::class, 'cloudVerifier'])->middleware('throttle:60,1');

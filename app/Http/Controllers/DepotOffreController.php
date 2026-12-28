@@ -114,6 +114,16 @@ final class DepotOffreController extends Controller
             : 'Ce profil n\'est plus disponible.');
     }
 
+    /** Poste pourvu : l'offre quitte la recherche et sa page publique disparaît (D-126). */
+    public function retirer(string $jeton)
+    {
+        $depot = DepotOffre::parJeton($jeton);
+        abort_if(! $depot, 404);
+        $ok = \App\Services\Seo\OffrePublique::retirer($depot);
+
+        return redirect('/recruteur/' . $jeton)->with('status', $ok ? 'Votre offre est retirée. Les candidats ne la voient plus.' : 'Cette offre n\'était déjà plus en ligne.');
+    }
+
     private function vue(array $ancien, array $erreurs, ?array $resultat, int $code = 200)
     {
         return response()->view('opportunites.publier', ['pays' => self::pays(), 'erreurs' => $erreurs, 'ancien' => $ancien, 'resultat' => $resultat], $code)
