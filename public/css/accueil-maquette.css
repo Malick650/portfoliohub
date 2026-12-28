@@ -87,6 +87,14 @@ html body .cta-inner::before{display:none}html body .cta-title{color:#12100e}htm
  .mq-points i{width:8px;height:8px;border-radius:9px;background:#1534d6;opacity:.25;transition:width .3s,opacity .3s}.mq-points .actif{width:26px;opacity:1}
 }
 
+/* Téléphone (choix du propriétaire) : titre et texte, puis les trois cartes, puis les boutons d'action. */
+@media(max-width:760px){
+ .mq-hero{display:flex;flex-direction:column}.mq-hero>*{flex:none}
+ .mq-hero>.mq-intro{margin-bottom:0}.mq-hero>.mq-scene{order:1}.mq-hero>.mq-actions{order:2;margin-top:8px;position:relative;z-index:4}.mq-hero>small{order:3}
+ /* la scène centre les cartes dans l'écran : le vide qui reste sous elles est repris, 26 px gardés */
+ .mq-hero>.est-glisse~.mq-actions,.mq-hero:has(.est-glisse)>.mq-actions{margin-top:calc(26px - max(0px,(100svh - 196px - min(110.3vw,100svh - 250px))/2))}
+}
+
 /* Sections (D-105) : titre centré, démonstration sur toute la largeur, boutons juste dessous, puis le texte et les points forts. */
 html body .dm{padding:clamp(64px,8vw,130px) clamp(16px,3vw,56px)}
 .dm>*{max-width:1500px;margin-left:auto!important;margin-right:auto!important}

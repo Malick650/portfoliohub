@@ -19,6 +19,16 @@
 ```
 
 ---
+## 28/12/2026 — Accueil sur téléphone : boutons sous les trois cartes
+
+- **Demande** : sur téléphone, « Créer mon compte gratuit » et « Voir la démonstration » juste après les trois cartes (choix confirmé par le propriétaire).
+- **Changements** : ordre titre, texte, cartes, boutons, sur téléphone seulement ; ordinateur inchangé.
+- **Fichiers** : `accueil-maquette.css`, test `pages_legeres.php`.
+- **Décisions** : D-124 complétée.
+- **Tests lancés** : série PHP complète 3636 réussis, 0 échec ; contrôle à l'écran à 375 × 812 et 360 × 640.
+- **Documentation mise à jour** : ce journal, `DECISIONS.md`.
+
+---
 ## 28/12/2026 — Accueil : services en boutons d'action sur ordinateur
 
 - **Demande** : sous l'éventail de trois cartes, sur ordinateur, des boutons d'action ; les cartes restent pour le téléphone.
