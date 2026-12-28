@@ -146,3 +146,12 @@ group('Portfolio — miniatures des vidéos (D-128, 28/12/2026)', function () {
     ok(str_contains($src, 'preload="none"') && ! str_contains($src, 'background-image:url(\''), 'vidéo déposée chargée seulement à l\'approche, miniature demandée une seule fois');
     ok(str_contains((string) file_get_contents(app_path('Legacy/pub_api_ai_extract.php')), '$maxTokensForType = 8000;'), 'extraction du portfolio : même longueur de réponse que pour le CV');
 });
+
+group('Portfolio Marron — cartes au défilement, aucun défilement de côté', function () {
+    $r = dirname(__DIR__, 2);
+    $v = (string) file_get_contents($r . '/resources/views/portfolio/templates/marron.php');
+    $j = (string) file_get_contents($r . '/public/js/portfolio-marron.js');
+    eq(substr_count($v, 'data-pile'), 6, 'Parcours, Formations et Avis : trois piles de cartes (et leurs trois règles de style)');
+    ok(! str_contains($v, 'overflow-x:auto') && ! str_contains($v, 'scroll-snap'), 'plus aucune liste à faire défiler de côté');
+    ok(str_contains($j, "PF.cartes(pc, 'cascade'") && str_contains($j, "PF.cartes(\$('foS'), 'roue')") && str_contains($j, "PF.cartes(\$('av'), 'livre')"), 'un geste propre à chaque section');
+});

@@ -66,6 +66,67 @@
     for (var tot = pas; tot < window.screen.width + pas; tot += pas) { c.forEach(function (x) { var k = x.cloneNode(true); k.setAttribute('aria-hidden', 'true'); tous('[id]', k).forEach(function (y) { y.removeAttribute('id'); }); tous('[tabindex]', k).forEach(function (y) { y.removeAttribute('tabindex'); }); rail.appendChild(k); }); }
     rail.style.setProperty('--pas', pas); rail.style.setProperty('--na', c.length); boite.classList.add('bande');
   };
+  /**
+   * Cartes qui passent une à une pendant que la section reste fixée (mêmes gestes que la page Modèles, public/js/ph-modeles.js).
+   * boite.sc > .sc-f (fixée) > [data-pile] > cartes. Aucun défilement horizontal ; sans animation, ou si une carte est plus haute que l'écran : simple liste.
+   * surRang(i) : la carte de devant change ; -1 quand la liste est simple.
+   */
+  var GESTES = {
+    roue: function (d, p) { return 'translate(' + d * (p ? 106 : 84) + '%,' + d * d * 3 + '%) rotate(' + d * 6 + 'deg) scale(' + (1 - Math.min(2, Math.abs(d)) * .06) + ')'; },
+    livre: function (d, p) { return 'translate(' + d * (p ? 98 : 88) + '%,0%) rotateY(' + Math.max(-60, Math.min(60, d * -30)) + 'deg) scale(' + (1 - Math.min(2, Math.abs(d)) * .08) + ')'; },
+    cascade: function (d) { return d > 0 ? 'translate(0%,calc(' + d * 112 + '% + ' + d * 24 + 'vh)) rotate(' + d * 5 + 'deg) scale(1)' : 'translate(0%,calc(' + d * 7 + '% + 0vh)) rotate(0deg) scale(' + (1 + Math.max(-3, d) * .06) + ')'; }
+  };
+  PF.cartes = function (boite, geste, surRang) {
+    var f = boite.querySelector('.sc-f'), pile = boite.querySelector('[data-pile]'), c = Array.prototype.slice.call(pile.children), n = c.length, g = GESTES[geste];
+    var fixe = false, rang = -2, haut = 0, liees = [], large = 0, taille = 0, points = D.createElement('div'), doigt = null;
+    surRang = surRang || function () {};
+    if (PF.mode !== 'full' || n < 2 || pile.querySelector('[data-ph-group]')) { surRang(-1); return; }
+    points.className = 'sc-pts'; points.setAttribute('aria-hidden', 'true'); c.forEach(function () { points.appendChild(D.createElement('i')); }); pile.parentNode.insertBefore(points, pile.nextSibling);
+    /** Carte au centre selon l'avancement : un temps d'arrêt sur chacune, puis le passage à la suivante */
+    function centre(p) { var x = borne(p) * (n - .6), i = Math.min(n - 1, Math.floor(x)); return i + (i === n - 1 ? 0 : PF.doux((x - i - .35) / .65)); }
+    function opacite(d) { return geste === 'cascade' ? borne(d < 0 ? 3.4 + d : 2 - d) : borne((PF.grand() ? 3 : 2) - Math.abs(d)); }
+    function course() { return Math.max(1, boite.offsetHeight - f.offsetHeight); }
+    function delier() { liees.forEach(function (a) { a.cancel(); }); liees = []; }
+    function lier() {   // le navigateur joue le trajet au rythme du défilement : rien à recalculer à chaque image
+      if (!window.ViewTimeline) { return; }
+      var t = new window.ViewTimeline({ subject: boite, axis: 'block' }), pas = n * 14, tel = !PF.grand();
+      try {
+        liees = c.map(function (x, i) {
+          var e = []; for (var k = 0; k <= pas; k++) { var d = i - centre(k / pas); e.push({ transform: g(d, tel), opacity: opacite(d) }); }
+          return x.animate(e, { timeline: t, rangeStart: 'contain ' + haut + 'px', rangeEnd: 'contain 100%', fill: 'both', easing: 'linear' });
+        });
+      } catch (err) { delier(); }
+    }
+    function peindre() {
+      if (!fixe) { return; }
+      var pos = centre((-boite.getBoundingClientRect().top - haut) / course()), r = Math.round(pos);
+      if (!liees.length) { c.forEach(function (x, i) { x.style.transform = g(i - pos, !PF.grand()); x.style.opacity = opacite(i - pos); }); }
+      if (r === rang) { return; } rang = r;
+      c.forEach(function (x, i) { x.style.zIndex = geste === 'cascade' ? i + 1 : 20 - Math.min(9, Math.abs(i - r)); x.classList.toggle('devant', i === r); points.children[i].className = i === r ? 'actif' : ''; });
+      surRang(r);
+    }
+    function aller(i) { i = Math.max(0, Math.min(n - 1, i)); window.scrollTo({ top: window.pageYOffset + boite.getBoundingClientRect().top + haut + course() * (i + .15) / (n - .6), behavior: 'smooth' }); }
+    PF.mesure(function () {
+      if (fixe && large === window.innerWidth && taille === pile.offsetHeight) { return; }   // barre d'adresse du téléphone : rien à refaire
+      delier(); boite.classList.add('fixe'); boite.style.height = ''; f.style.top = ''; large = window.innerWidth; taille = pile.offsetHeight; rang = -2;
+      fixe = taille + 96 < window.innerHeight;
+      if (!fixe) { boite.classList.remove('fixe'); c.forEach(function (x) { x.style.transform = x.style.opacity = x.style.zIndex = ''; }); surRang(-1); return; }
+      haut = Math.max(0, f.offsetHeight - window.innerHeight);   // cadre plus haut que l'écran : il se fixe une fois le titre passé
+      f.style.top = -haut + 'px'; boite.style.height = Math.round(f.offsetHeight + (n - .6) * window.innerHeight * .62) + 'px';
+      lier(); peindre();
+    });
+    PF.defile(peindre);
+    c.forEach(function (x, i) {
+      x.addEventListener('click', function (e) { if (fixe && i !== rang) { e.preventDefault(); e.stopPropagation(); aller(i); } }, true);
+      x.addEventListener('focusin', function () { if (fixe && i !== rang && x.matches(':has(:focus-visible)')) { aller(i); } });
+    });
+    // au doigt, de côté : une carte à la fois ; un geste vertical laisse la page défiler
+    pile.addEventListener('touchstart', function (e) { doigt = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    pile.addEventListener('touchend', function (e) {
+      if (!doigt || !fixe) { return; } var t = e.changedTouches[0], dx = t.clientX - doigt.x, dy = t.clientY - doigt.y; doigt = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { aller(rang + (dx < 0 ? 1 : -1)); }
+    }, { passive: true });
+  };
   /** Pointeur, de -0,5 à 0,5, adouci par l'appelant */
   PF.pointeur = { x: 0, y: 0 };
   if (PF.souris) { window.addEventListener('pointermove', function (e) { PF.pointeur.x = e.clientX / window.innerWidth - .5; PF.pointeur.y = e.clientY / window.innerHeight - .5; }, { passive: true }); }

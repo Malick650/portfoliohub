@@ -19,6 +19,16 @@
 ```
 
 ---
+## 28/12/2026 — Marron : cartes animées pour le Parcours, les Formations et les Avis
+
+- **Demande** : ne plus faire défiler de côté les Formations et « Ce qu'ils disent » du modèle Marron ; reprendre les animations des modèles de l'accueil, à partir du Parcours.
+- **Changements** : la section reste fixée et les cartes passent une à une au défilement normal (pile pour le Parcours, arc pour les Formations, page qui tourne pour les Avis). Sur téléphone, un glissement du doigt ou un appui change aussi de carte.
+  Carte plus haute que l'écran ou animations réduites : simple liste, sans défilement de côté. `PF.cartes(boite, geste, surRang)` peut servir aux autres modèles.
+- **Fichiers** : `public/js/portfolio-scene.js`, `public/js/portfolio-marron.js`, `resources/views/portfolio/templates/marron.php`, `tests/cv-studio/portfolio_design.php`.
+- **Décisions** : aucune.
+- **Tests lancés** : groupes portfolio de `php tests/cv-studio/run.php` ; vérification à l'écran à 375 px et 1366 px sur la démonstration ; série complète par GitHub avant fusion.
+- **Documentation mise à jour** : ce journal.
+
 ## 28/12/2026 — Modèles de lettre réglables, aperçu des CV sur téléphone, menu à trois traits
 
 - **Demande** : compléter l'onglet « Lettres de motivation » de Templates comme celui des CV, avec des utilisations bien comptées ; aperçu d'un modèle de CV lisible sur téléphone ; icône à trois traits à la place de « Menu » dans les portfolios.
