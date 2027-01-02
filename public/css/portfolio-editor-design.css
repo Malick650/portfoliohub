@@ -45,7 +45,15 @@ body.pfs-mob .pfs-pane>.pfs-bar{padding:6px 4px calc(6px + env(safe-area-inset-b
 body.pfs-mob .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){height:auto;min-height:52px;font-size:.875rem}
 body.pfs-mob .pfs-pane>.pfs-bar svg{width:22px;height:22px}
 body.pfs-mob .pfs-pane :is(.pfs-models,.pfs-secs){bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-@media(max-width:359px){body.pfs-mob .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){font-size:.875rem}}
+/* libellés entiers : la rangée glisse au doigt au lieu de couper les mots (D-137) */
+.pfs-pane>.pfs-bar{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.pfs-pane>.pfs-bar::-webkit-scrollbar{display:none}
+html body .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){flex:1 0 auto;width:auto;min-width:max-content;padding-inline:4px}
+html body .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn) span{max-width:none;overflow:visible}
+@media(max-width:480px){html body.pfs-mob .pfs-pane>.pfs-bar{gap:0;padding-inline:2px}html body .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){padding-inline:1px;font-size:.8rem}}
+/* bouton des cartes de modèles : « Aperçu » sur ordinateur, « Voir » sur téléphone */
+.pfs-pane :is(.pfs-l-ord,.pfs-l-tel){font-style:normal}
+body:not(.pfs-mob) .pfs-l-tel,body.pfs-mob .pfs-l-ord{display:none}
 body.pfs-mob .pfd-pop{left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:52%;border-radius:16px 16px 0 0}
 body.pfs-mob .pfd-seg button{min-height:42px}
 .pfd-chips{display:flex;flex-wrap:wrap;gap:6px}

@@ -1167,4 +1167,5 @@
 - **Minimum** : .875rem (14 points) au lieu de .8125rem, côté utilisateur et administrateur : pages, fenêtres, boutons, menus, étiquettes. Un bouton ou un champ sans taille écrite prend aussi 14 points.
 - **Formulaires CV, portfolio et lettre** (`ph-taille-formulaires.css`) : une seule échelle pour les libellés, les aides et les champs.
 - **Modèles de CV** : aucun texte sous .7rem (8,4 points imprimés). L'e-mail et les liens restent sur une seule ligne (D-095), avec une largeur comptée lettre par lettre, donc écrits plus grand.
-- **Exceptions** : dessins de l'accueil (maquettes en réduction) et aperçus de documents.
+- **Exceptions** : dessins de l'accueil (maquettes en réduction) et aperçus de documents ; étiquettes très courtes des barres du bas (D-106).
+- **Libellés** : jamais coupés par « … » dans une barre d'outils. Cartes de modèles de portfolio : bouton « Voir » sur téléphone, « Aperçu » sur ordinateur.
