@@ -27,6 +27,24 @@ final class ReseauxRetrait
         'emoney' => ['E-Money', 'EM', '#0b7a4b', '#ffffff'], 'togocel' => ['Togocel Money', 'TG', '#0f7a3d', '#ffffff'], 'eumobile' => ['EU Mobile Money', 'EU', '#173f8a', '#ffffff'],
     ];
 
+    /**
+     * Numéros d'essai publiés par les passerelles pour les RETRAITS (D-154) : code du réseau => [réussi, échoué, en attente].
+     * Moneroo : docs.moneroo.io/payouts/testing. Les autres : docs.pawapay.io/v2/docs/test_numbers, tableau « Payout » (PawaPay relié à Moneroo en mode essai).
+     * FedaPay et KKiaPay n'en publient pas pour les retraits.
+     */
+    public const ESSAIS = [
+        self::ESSAI => ['4149518161', '4149518162', '4149518163'],
+        'mtn_bj' => ['22951345789', '22951345119', '22951345129'],
+        'moov_bj' => ['22995345789', '22995345219', '22995345279'],
+        'mtn_ci' => ['2250503456789', '2250503456119', '2250503456129'],
+        'orange_ci' => ['2250734567890', '2250734567110', '2250734567130'],
+        'moov_ci' => ['2250103456789', '2250103456119', '2250103456139'],
+        'freemoney_sn' => ['221763456789', '221763456119', '221763456129'],
+        'orange_sn' => ['221773456789', '221773456119', '221773456139'],
+        'mtn_cm' => ['237653456789', '237653456119', '237653456129'],
+        'orange_cm' => ['237693456789', '237693456119', '237693456129'],
+    ];
+
     /** Liste pour l'écran. */
     public static function tous(): array
     {

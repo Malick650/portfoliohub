@@ -22,9 +22,9 @@
 ## 02/01/2027 — Retraits lisibles
 
 - **Demande** : numéro visible, fenêtre de retrait soignée et adaptée au téléphone, colonne des montants retirée du tableau pour supprimer le défilement horizontal.
-- **Changements** : voir D-153. « mtn_bj » devient « MTN MoMo, Bénin » ; un refus n'affiche plus « initiated successfully ».
-- **Fichiers** : `admin_retrait.php`, `ph-retrait.js`, `ReseauxRetrait.php`, `NumerosRetrait.php`.
-- **Décisions** : D-153.
+- **Changements** : voir D-153. « mtn_bj » devient « MTN MoMo, Bénin » ; un refus n'affiche plus « initiated successfully ». Mot de passe administrateur demandé après « Retirer », à chaque envoi ; nom du titulaire retiré. Numéros d'essai officiels en mode Essai (D-154).
+- **Fichiers** : `admin_retrait.php`, `ph-retrait.js`, `ReseauxRetrait.php`, `NumerosRetrait.php`, `admin_api_admin_retraits_create.php`.
+- **Décisions** : D-153, D-154.
 - **Tests lancés** : série PHP complète ; page et fenêtre regardées à 375, 820 et 1291 px, clair et sombre ; tableau mesuré à 910, 1024 et 1291 px. Aucun retrait envoyé.
 - **Documentation mise à jour** : DECISIONS.
 - **Reste à faire / points d'attention** : rien.

@@ -234,6 +234,7 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
 .rt-montant input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:1.75rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
 .rt-montant input::-webkit-inner-spin-button{display:none}.rt-montant input[aria-invalid=true]{color:#c62828}.rt-montant span{color:var(--text-3);font-weight:600}
 .rt-parts{display:flex;gap:.5rem;margin-top:.5rem}.rt-parts button{flex:1;min-height:2.75rem;border:1px solid var(--border);border-radius:.5625rem;background:var(--surface);color:var(--text-2);font-size:.875rem;font-weight:600}
+.rt-parts button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}.rt-parts+.rt-note{margin-top:.5rem}
 .rt-numeros{display:grid;gap:.5rem}
 .rt-num{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:.75rem;background:var(--surface)}
 .rt-num.est{border-color:var(--accent);background:var(--accent-soft)}
@@ -252,12 +253,16 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
 .rt-tel{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:.75rem;background:var(--bg);overflow:hidden}
 .rt-tel span{padding:0 .25rem 0 .875rem;color:var(--text-2);font-weight:600}.rt-tel input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:1.125rem;color:var(--text);padding:.8125rem .75rem .8125rem .375rem;letter-spacing:.02em}
 .rt-garder{display:flex;align-items:center;gap:.625rem;font-size:.875rem;color:var(--text);cursor:pointer}.rt-garder input{width:1.1875rem;height:1.1875rem;accent-color:var(--accent);flex:none}
-.rt-deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 .rt-erreur{margin:0;padding:.6875rem .8125rem;border-radius:.625rem;background:rgba(198,40,40,.1);color:#c62828;font-size:.875rem;line-height:1.45}
 [data-theme=dark] .rt-erreur,html.dark .rt-erreur{color:#ff9d9d}
 .rt-envoyer{justify-content:center;width:100%;min-height:3.125rem;font-size:.9375rem!important}
 .rt-envoyer:disabled{opacity:1!important;background:var(--bg)!important;color:var(--text-3)!important;border:1.5px solid var(--border)!important}
-@media(max-width:420px){.rt-deux{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.rt-code{margin:auto;width:calc(100% - 2rem);max-width:26rem;padding:1.5rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text)}
+.rt-code::backdrop{background:rgba(0,0,0,.6)}
+.rt-code h2{margin:0;font-size:1.125rem;font-weight:600}
+.rt-code-quoi{display:grid;gap:.125rem;margin:1rem 0 1.25rem;font-variant-numeric:tabular-nums}.rt-code-quoi strong{font-size:1.5rem;line-height:1.25}.rt-code-quoi span{font-size:.9375rem;color:var(--text-2)}
+.rt-code .rt-erreur{margin-top:.75rem}.rt-code [hidden]{display:none}
+.rt-code-pied{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-top:1.25rem}.rt-code-pied button{min-height:2.875rem;justify-content:center;font-size:.9375rem}
 .btn-submit{padding:.625rem 1.25rem;border-radius:var(--radius-sm);border:none;background:var(--grad);color:#fff;font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4375rem}
 .btn-submit:disabled{opacity:.6;cursor:not-allowed}
 </style>
@@ -439,17 +444,17 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
                             <select id="rtPays" aria-label="Pays"><?php foreach (\App\Support\Paiement\ReseauxRetrait::tous() as $rtc => $rtp): ?><option value="<?= $rtc ?>"><?= htmlspecialchars($rtp['nom']) ?></option><?php endforeach; ?></select></div>
                         <div class="rt-reseaux" id="rtReseaux" role="radiogroup" aria-label="Réseau"></div>
                     </div>
+                    <div class="rt-champ" id="rtBlocEssais" hidden>
+                        <span class="rt-titre">Résultat à essayer</span>
+                        <div class="rt-parts" id="rtEssais"></div>
+                        <p class="rt-note" id="rtEssaisNote"></p>
+                    </div>
                     <div class="rt-champ">
                         <label class="rt-titre" for="rtMsisdn">Numéro</label>
                         <div class="rt-tel"><span id="rtIndicatif">+229</span><input type="tel" inputmode="tel" id="rtMsisdn" autocomplete="off"></div>
                     </div>
                     <div id="rtBlocGarde">
                         <label class="rt-garder"><input type="checkbox" id="rtGarder" checked><span>Enregistrer ce numéro pour la prochaine fois</span></label>
-                        <div class="rt-deux">
-                            <div class="rt-champ"><label class="rt-titre" for="rtNom">Nom du titulaire</label><input class="form-inp" id="rtNom" maxlength="60" placeholder="<?= htmlspecialchars((string) $adminName) ?>"></div>
-                            <div class="rt-champ"><label class="rt-titre" for="rtMdp">Votre mot de passe</label><input class="form-inp" type="password" id="rtMdp" autocomplete="current-password"></div>
-                        </div>
-                        <p class="rt-note">Demandé une seule fois par numéro, pour que personne d'autre ne puisse détourner un retrait.</p>
                     </div>
                 </div>
 
@@ -457,13 +462,25 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
               <div class="rt-recap">
                 <p class="rt-recap-t">Ce qui va partir</p>
                 <div class="rt-part vide" id="rtPart" aria-live="polite"><strong id="rtRecapMontant"></strong><span id="rtRecapNumero"></span></div>
-                <dl><dt>Réseau</dt><dd id="rtRecapReseau"></dd><dt>Titulaire</dt><dd id="rtRecapNom"></dd><dt>Il restera</dt><dd id="rtRecapReste"></dd></dl>
+                <dl><dt>Réseau</dt><dd id="rtRecapReseau"></dd><dt>Il restera</dt><dd id="rtRecapReste"></dd></dl>
                 <p class="rt-erreur" id="rtErreur" role="alert" hidden></p>
                 <button type="submit" class="btn-submit rt-envoyer" id="rtSubmitBtn">Indiquez le montant</button>
               </div>
             </form>
     </div>
 </div>
+
+<!-- D-153 : mot de passe de l'administrateur, demandé au moment d'envoyer l'argent -->
+<dialog class="rt-code" id="rtCode" aria-labelledby="rtCodeT">
+    <form id="rtCodeForm" autocomplete="off" novalidate>
+        <h2 id="rtCodeT">Confirmer le retrait</h2>
+        <p class="rt-code-quoi"><strong id="rtCodeMontant"></strong><span id="rtCodeVers"></span></p>
+        <label class="rt-titre" for="rtMdp">Votre mot de passe administrateur</label>
+        <input class="form-inp" type="password" id="rtMdp" autocomplete="current-password">
+        <p class="rt-erreur" id="rtCodeErreur" role="alert" hidden></p>
+        <div class="rt-code-pied"><button type="button" class="btn-detail" id="rtCodeNon">Annuler</button><button type="submit" class="btn-submit" id="rtCodeOui">Confirmer</button></div>
+    </form>
+</dialog>
 
 <?php adminFooterScripts(); ?>
 <script>
@@ -628,7 +645,7 @@ if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const r = RT_DATA[idx]
 
 document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeNewRetrait(); } });
 </script>
-<script>window.PH_RETRAIT = <?= json_encode(['pays' => \App\Support\Paiement\ReseauxRetrait::tous(), 'essai' => \App\Support\Paiement\ReseauxRetrait::ESSAI,
+<script>window.PH_RETRAIT = <?= json_encode(['pays' => \App\Support\Paiement\ReseauxRetrait::tous(), 'essai' => \App\Support\Paiement\ReseauxRetrait::ESSAI, 'essais' => \App\Support\Paiement\ReseauxRetrait::ESSAIS,
     'numeros' => \App\Services\Payment\NumerosRetrait::liste((int) $adminId), 'jeton' => csrf_token(), 'base' => BASE_PATH], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="<?= BASE_PATH ?>/js/ph-retrait.js?v=<?= (int) @filemtime(public_path('js/ph-retrait.js')) ?>"></script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
