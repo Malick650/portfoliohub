@@ -224,6 +224,21 @@ final class AnalyseAnnonce
         return '';
     }
 
+    /** Ce qu'une annonce demande (texte déjà normalisé). @return array{annees:?int, niveau:?int} */
+    public static function exigences(string $n): array
+    {
+        $a = self::experience(' ' . $n . ' ');
+        $v = self::niveau(' ' . $n . ' ');
+
+        return ['annees' => $a === '' ? null : (int) $a, 'niveau' => $v === '' ? null : (int) $v];
+    }
+
+    /** Niveau d'un diplôme écrit dans un CV (0 : inconnu). */
+    public static function niveauDe(string $diplome): int
+    {
+        return (int) self::niveau(' ' . Texte::normaliser($diplome) . ' ');
+    }
+
     private static function niveau(string $n): string
     {
         return match (true) {

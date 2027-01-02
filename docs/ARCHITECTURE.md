@@ -471,6 +471,7 @@ Prix de création d'un CV ou d'un portfolio : toujours dans `abonnements.prix_cr
 - **Traductions** : `Services/Ai/Traducteur`. File d'attente des appels à l'IA : `Services/Ai/Places`.
 - **Référencement** : middleware `Referencer` (301, en-têtes) et `SeoController` → `Support/Seo/Referencement`, textes dans `Services/Seo` (`Guides` réunit `GuidesPlus` et `GuidesMarque` ; `Metiers` ; `PaysEmploi` : offres réelles par pays), vues `resources/views/public` (`_fil.php` : où l'on est, `_voisins.php` : liens proches). Nouveau guide : une entrée dans un de ces fichiers et sa clé dans `Guides::CLES`. `IndexNow` : tâche de 05:00 (D-116).
 - **Contenus et offres publiques** (D-125, D-126) : `MetiersDetail` et `GuidesDetail` complètent `Metiers` et `Guides` ; `ModeleWord` fabrique les .docx (`/telecharger/…`) ; `OffresVivantes` compte les annonces une fois par heure ; `OffrePublique` décide si une offre de recruteur a sa page.
+- **Offre partagée** (D-174) : `OffrePartagee` donne l’extrait de `/emploi/{id}-{titre}` (jamais indexé) et les offres voisines (cache 15 min). **Adapter depuis une offre** (D-173) : `ph-adapter-cv.js` choisit le CV, passe un fichier par IndexedDB, et `studio.importer.js` (`arrivee`) le reprend.
 - **Sécurité** : `une.a.la.fois` (`UneALaFois`), `Commande/{Garde,Relais}`, `Support/ImageSure`.
 - **Installations** : `POST /api/application` → `Commande/Installations`.
 

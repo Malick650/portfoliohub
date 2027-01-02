@@ -266,23 +266,21 @@ html body .content .ao-bar .btn-main{justify-content:center;white-space:nowrap}
 }
 /* ═══ Boutons des offres (23/12/2026) ═══ */
 .ao-ic{width:.9375rem;height:.9375rem;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* carte : Voir, Modifier, Masquer groupés à gauche, Supprimer seul à droite */
-#offList .ao-card .ao-acts{display:flex!important;flex-wrap:wrap;align-items:center;gap:.5rem;width:100%;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)}
-#offList .ao-card .ao-acts>*{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;width:auto;min-height:2.25rem;margin:0;padding:0 .875rem;border-radius:.5rem;font-size:.875rem;box-sizing:border-box;white-space:nowrap}
-#offList .ao-card .ao-acts>.danger{margin-left:auto;background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
-/* fenêtre d'une offre : Modifier et Supprimer tout en bas, aux deux côtés opposés */
+/* carte : tous les boutons sur une ligne, à parts égales (D-181) ; téléphone : deux par ligne, un dernier seul prend toute la largeur */
+#offList .ao-card .ao-acts{display:flex!important;flex-wrap:wrap;align-items:stretch;gap:.5rem;width:100%;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)}
+#offList .ao-card .ao-acts>*{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.4375rem;width:auto;min-height:2.625rem;margin:0;padding:0 .5rem;border-radius:.5rem;font-size:.875rem;font-weight:600;box-sizing:border-box;white-space:nowrap}
+#offList .ao-card .ao-acts>.danger{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+/* fenêtre d'une offre : Modifier et Supprimer tout en bas, à parts égales */
 #aoDrF:empty{display:none!important}
-#aoDrP{justify-content:space-between;border-bottom:0;border-top:1px solid var(--border);padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}
+#aoDrF,#aoDrP{display:flex;flex-wrap:wrap;gap:.5rem}#aoDrF>*,#aoDrP>*{flex:1 1 0;justify-content:center}
+#aoDrP{border-bottom:0;border-top:1px solid var(--border);padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}
 #aoDrP>*{min-width:8.125rem;min-height:2.625rem;justify-content:center}
-#aoDrP>[data-ao-act=delete]{margin-left:auto;background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+#aoDrP>[data-ao-act=delete]{margin-left:0;background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
 @media (max-width:760px){
-  /* Voir, Modifier, Masquer sur la même ligne ; Supprimer en dessous */
-  #offList .ao-card .ao-acts{gap:.375rem}
-  #offList .ao-card .ao-acts>*{flex:1 1 0;min-width:0;padding:0 .375rem;gap:.25rem;font-size:.875rem}
-  #offList .ao-card .ao-acts>.danger{flex:1 0 100%;margin-left:0}
+  #offList .ao-card .ao-acts>*{flex:1 1 calc(50% - .25rem)}
   #aoDrF,#aoDrP{display:flex!important;gap:.5rem}
   #aoDrF>*{flex:1 1 0;min-width:0;justify-content:center}
-  #aoDrP>*{flex:0 1 46%;min-width:0;width:auto}
+  #aoDrP>*{flex:1 1 0;min-width:0;width:auto}
 }
 /* Barre fixe : fond opaque sur toute la largeur. */
 html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax var(--bg,#f0f2f8);clip-path:inset(0 -100vmax)}
@@ -380,6 +378,7 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
                     <?php if ($st !== 'expire'): ?>
                     <button type="button" class="btn-ghost" onclick="toggleOfferStatus(<?= (int)$o['id'] ?>,'<?= $st === 'actif' ? 'masque' : 'actif' ?>')"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><?php if ($st === 'actif'): ?><path d="M4 4l16 16"/><?php endif; ?></svg><?= $st === 'actif' ? 'Masquer' : 'Afficher' ?></button>
                     <?php endif; ?>
+                    <?php if ($st === 'actif'): ?><button type="button" class="btn-ghost" data-lien="/<?= htmlspecialchars(\App\Services\Seo\OffrePartagee::chemin((int) $o['id'], (string) $o['titre'])) ?>"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copier le lien</button><?php endif; ?>
                     <button type="button" class="btn-ghost danger" onclick="deleteOffer(<?= (int)$o['id'] ?>)"><svg class="ao-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Supprimer</button>
                 </div>
             </div>
@@ -490,7 +489,8 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
       + '<dl class="ao-facts">' + rows.join('') + '</dl><h3 class="ao-dr-sub">Description</h3>'
       + '<div class="ao-desc-full" id="aoDesc">' + desc(v.description || o.description || 'Pas de description enregistrée.') + '</div>';
     F.innerHTML = (v.lien ? '<a class="btn-main" href="' + esc(v.lien) + '" target="_blank" rel="noopener noreferrer nofollow">Voir l’offre</a>' : '')
-      + (o.etat !== 'expire' ? '<button type="button" class="btn-ghost" data-ao-act="toggle">' + (o.etat === 'actif' ? 'Masquer' : 'Afficher') + '</button>' : '');
+      + (o.etat !== 'expire' ? '<button type="button" class="btn-ghost" data-ao-act="toggle">' + (o.etat === 'actif' ? 'Masquer' : 'Afficher') + '</button>' : '')
+      + (o.etat === 'actif' && v.partage ? '<button type="button" class="btn-ghost" data-lien="/' + esc(v.partage) + '">Copier le lien</button>' : '');
     document.getElementById('aoDrP').innerHTML = '<button type="button" class="btn-ghost" data-ao-act="edit">Modifier</button>'
       + '<button type="button" class="btn-ghost danger" data-ao-act="delete">Supprimer</button>';
     F.setAttribute('data-id', String(o.id)); F.setAttribute('data-etat', o.etat);
@@ -504,6 +504,13 @@ html body .content .ao-bar{background:var(--bg,#f0f2f8);box-shadow:0 0 0 100vmax
     }
   }
   function close() { ov.classList.remove('open'); document.body.style.overflow = ''; setTimeout(function () { if (!ov.classList.contains('open')) { ov.hidden = true; } }, 200); }
+  // lien public de l'offre (D-174), à envoyer à quelqu'un
+  document.addEventListener('click', function (e) {
+    var l = e.target.closest('[data-lien]'); if (!l) { return; }
+    var u = location.origin + '<?= BASE_PATH ?>' + l.getAttribute('data-lien');
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { showToast('Lien de l’offre copié. Collez-le où vous voulez.', 'success'); })
+      .catch(function () { window.prompt('Copiez ce lien :', u); });
+  });
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-ao-close]') || e.target === ov) { close(); return; }
     var act = e.target.closest('[data-ao-act]');

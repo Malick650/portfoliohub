@@ -175,6 +175,15 @@
 | D-158 | Retraits : la réponse de la passerelle est montrée telle quelle | Administration | Active |
 | D-159 | Parcours des inscrits et paiements abandonnés au centre de commandement | Administration | Active |
 | D-172 | Un texte déjà traduit ne repart plus à l'IA ; cache périmé retiré chaque nuit | IA, coûts | Active |
+| D-173 | « Adapter mon CV » sur chaque offre : CV choisi sur place, offre déjà présélectionnée dans le formulaire | Offres, CV | Active |
+| D-174 | Lien partagé d'une offre : page d'extrait, jamais indexée, avec d'autres offres | Offres, partage | Active |
+| D-175 | Notifications : plus de bouton « Supprimer l'historique » | Notifications | Active |
+| D-176 | Compatibilité d'une offre avec le profil, « Voir l'annonce » dans la liste | Offres | Active |
+| D-177 | Robots ordinaires refusés : plus d'alerte « Attaque en cours » | Sécurité, administration | Active |
+| D-178 | Pays du compte fixe ; offres proposées dans sa langue | Offres, paramètres | Active |
+| D-179 | « Ce que je cherche » : lecture plus juste des CV | Offres | Active |
+| D-180 | CV déjà adapté à une offre, marqué et ouvert en un appui | Offres, CV | Active |
+| D-181 | Fenêtres : boutons du bas à parts égales sur toute la largeur | Interface | Active |
 | D-171 | Recherche : façons de parler, quartiers et anglais simple compris | Offres | Active |
 | D-170 | Une confirmation de paiement refusée n'est pas une attaque | Sécurité, paiements | Active |
 | D-169 | Notifications : chaque appareil dit son état et peut être essayé | Notifications | Active |
@@ -1348,6 +1357,50 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-181 — Boutons des fenêtres
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : en bas d'une fenêtre, les boutons couvrent toute la largeur, à parts égales : deux, moitié-moitié ; trois, un tiers chacun. La règle est écrite une seule fois, dans `ph-polices.css` : une nouvelle fenêtre y ajoute son pied au lieu d'inventer ses tailles.
+
+### D-180 — CV déjà adapté
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : dans « Adapter mon CV », les CV déjà adaptés à cette offre sont montrés en haut, avec une coche ; un appui les ouvre. Les autres se choisissent en dessous. Dès six CV, un champ cherche dans tous les CV de la personne (nom, poste). Seule la liste défile : les boutons restent fixes en bas.
+- **Mémoire** : liste `offres` dans `cv.section_config` (30 dernières), sans nouvelle colonne. Les adaptations faites avant cette version ne sont pas connues.
+
+### D-179 — Informations tirées des CV
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : un centre d'intérêt n'est pas une compétence, un pays n'est pas une ville, « domaine de » ou « stage en » ne font pas partie d'un métier. Les profils déjà enregistrés sont corrigés à la lecture, sans écriture. Le CV lui-même n'est jamais modifié (D-139).
+
+### D-178 — Pays du compte et langue des offres
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Pays** : rempli à l'inscription ou à la connexion, affiché dans Paramètres, jamais modifiable par la personne ; le serveur ignore un pays envoyé. L'administration peut le corriger.
+- **« Pour vous »** : offres de son pays et des pays de même langue ; une offre à distance est jugée sur la langue de son texte. Un pays d'une autre langue n'apparaît que si la personne l'a cherché ou choisi (180 derniers jours). Pays inconnu : rien n'est retiré.
+- **« Tous les pays »** : rien n'est caché ; les pays de sa langue passent d'abord.
+
+### D-177 — Alertes de sécurité
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : les robots qui cherchent au hasard des fichiers d'autres logiciels sont refusés et notés, sans alerte. Une alerte dit l'adresse, ce qui a été tenté, combien de fois, et s'il y a quelque chose à faire. Le blocage automatique ne change pas.
+
+### D-176 — Compatibilité avec le profil
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : la liste montre « Adapter mon CV » et « Voir l'annonce », à parts égales. La fenêtre de l'offre donne une note sur 100 et ses raisons : métier, compétences, expérience, niveau, langues, lieu. Ce que l'annonce ne dit pas compte comme un doute, et la note le précise. Sans CV, une invitation à en créer un remplace la note.
+- **« Partager » (D-174)** se trouve dans cette fenêtre et sur la page publique. L'administration peut copier le lien de chaque offre.
+
+### D-175 — Notifications : historique non supprimable
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : le bouton, sa fenêtre et l'adresse serveur sont retirés (celle-ci effaçait aussi les visites qui servent aux statistiques). Les notifications partent seules après 30 jours.
+
+### D-174 — Partager une offre
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (« amener les gens à utiliser la plateforme »).
+- **Règle** : bouton « Partager » sur chaque offre : copier le lien, WhatsApp, Facebook, LinkedIn, Telegram, X, e-mail, autres applications. Le lien ouvre `/emploi/{id}-{titre}` : résumé, « Voir l'offre et postuler », « Adapter mon CV », puis six autres offres proches avec les mêmes boutons.
+- **Accord avec D-126** : la page n'est jamais proposée aux moteurs de recherche ; d'un autre site elle ne montre qu'un extrait et sa source ; e-mails et téléphones ne s'y lisent pas. Une offre déposée non relue s'ouvre sur la plateforme, sans page publique ; relue, elle garde sa page `/offre/…`.
+- **Arrivée par un lien** : l'offre s'ouvre tout de suite, sans fenêtre d'invitation ni de limite par-dessus.
+
+### D-173 — Adapter son CV depuis une offre
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande 76 du propriétaire.
+- **Règle** : chaque offre a « Adapter mon CV ». La fenêtre propose les CV de la personne (le dernier déjà choisi), un fichier ou une photo, et dit ce que coûte l'adaptation. « Continuer » ouvre le formulaire avec l'offre choisie ; un fichier ou une photo y est lu sans nouveau clic.
+- **Coût** : inchangé (D-144). Rien n'est compté avant l'appui sur « Adapter ».
+- **Fichier** : gardé sur l'appareil entre les deux pages, effacé dès qu'il est repris, jamais après 30 minutes. Nombre de CV atteint : dit dans la fenêtre, sans proposer d'import.
 
 ### D-172 — Traductions gardées, cache nettoyé
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande 9 du propriétaire (coût le plus bas, meilleure performance).

@@ -501,12 +501,17 @@ class JobSearchEngine
                 $pool[(string) ($code ?? '')] = (clone $qb)->where(fn ($w) => $code === null ? $w->whereNull('o.pays') : $w->where('o.pays', $code))->limit(4)->get();
             }
             $pool = $pool->sortByDesc(fn ($l) => (string) ($l->first()->date_publication ?? ''));
+            $permis = $userId ? \App\Services\Opportunites\Classement\LangueOffres::pays($userId) : [];
+            $langue = $permis ? \App\Services\Opportunites\Noyau\Pays::langue($permis[0]) : '';
             $rows = collect();
-            while ($rows->count() < self::PER_PAGE && $pool->flatten(1)->count() > 0) {
-                foreach ($pool as $k => $list) {
-                    if ($list->count() && $rows->count() < self::PER_PAGE) {
-                        $rows->push($list->shift());
-                        $pool[$k] = $list;
+            // les pays de sa langue (ou qu'elle a choisis) d'abord, les autres ensuite (D-178)
+            foreach ($permis ? $pool->partition(fn ($l, $k) => $k === '' || in_array($k, $permis, true) || \App\Services\Opportunites\Noyau\Pays::langue((string) $k) === $langue) : [$pool] as $groupe) {
+                while ($rows->count() < self::PER_PAGE && $groupe->flatten(1)->count() > 0) {
+                    foreach ($groupe as $k => $list) {
+                        if ($list->count() && $rows->count() < self::PER_PAGE) {
+                            $rows->push($list->shift());
+                            $groupe[$k] = $list;
+                        }
                     }
                 }
             }
@@ -757,8 +762,8 @@ class JobSearchEngine
                 $titres[self::norm($t)] = $t;
             }
             $loc = array_map('trim', explode(',', (string) ($r->localisation ?? '')));
-            if (($loc[0] ?? '') !== '') {
-                $villes[self::norm($loc[0])] = $loc[0];
+            if (($v = self::villeSeule($loc[0] ?? '')) !== '') {
+                $villes[self::norm($v)] = $v;
             }
             if ($pays === null && ($loc[0] ?? '') !== '') {
                 $pays = self::resolveCountry((string) end($loc)) ?? (count($loc) > 1 ? self::resolveCountry($loc[0]) : null)
@@ -775,7 +780,7 @@ class JobSearchEngine
                 if (is_array($it) && ($it['type'] ?? '') === 'titre') {   // « Centres d'intérêt » rangé dans les compétences : tout ce qui suit est un loisir
                     $rubriqueLoisirs = (bool) preg_match('/\b(interets?|loisirs?|hobb(y|ies)|passions?)\b/', $n);
                 }
-                if ($rubriqueLoisirs || isset($loisirs[$n])) {
+                if ($rubriqueLoisirs || self::estLoisir($n, $loisirs)) {
                     continue;
                 }
                 if ($l !== '' && mb_strlen($l) <= 40 && strlen($n) >= 3 && ! (is_array($it) && ($it['type'] ?? '') === 'titre')) {
@@ -808,17 +813,50 @@ class JobSearchEngine
                 }
             }
         }
-        foreach (['lecture', 'voyage', 'voyages', 'football', 'foot', 'basketball', 'basket', 'natation', 'randonnee', 'musique', 'cinema', 'danse', 'sport', 'sports', 'course a pied', 'jeux video', 'benevolat', 'volontariat', 'musculation', 'yoga', 'jardinage', 'cuisine', 'photographie', 'dessin'] as $n) {
+        foreach (['lecture', 'voyage', 'voyages', 'football', 'foot', 'basketball', 'basket', 'natation', 'randonnee', 'musique', 'cinema', 'danse', 'sport', 'sports', 'course a pied', 'jeux video', 'benevolat', 'volontariat', 'musculation', 'yoga', 'jardinage', 'cuisine', 'photographie', 'dessin',
+            'debat', 'debats', 'theatre', 'chant', 'chorale', 'echecs', 'peche', 'camping', 'velo', 'cyclisme', 'tennis', 'volleyball', 'handball', 'boxe', 'karate', 'judo', 'arts martiaux', 'marche',
+            'footing', 'fitness', 'gym', 'gymnastique', 'equitation', 'scoutisme', 'bricolage', 'jeux', 'gaming', 'films', 'series', 'music', 'reading', 'travel', 'traveling', 'travelling', 'swimming', 'cooking',
+            'dancing', 'hiking', 'running', 'soccer', 'vie associative', 'activites sociales', 'activites associatives', 'decouverte', 'decouvertes', 'nouvelles cultures', 'culture'] as $n) {
             $out[$n] = 1;
         }
 
         return array_filter($out, fn ($v, $n) => ! str_contains($metiers, ' ' . mb_substr((string) $n, 0, max(4, mb_strlen((string) $n) - 3))), ARRAY_FILTER_USE_BOTH);
     }
 
+    /** « Lecture et voyages » : un loisir aussi quand plusieurs sont écrits ensemble. */
+    public static function estLoisir(string $n, array $loisirs): bool
+    {
+        if (isset($loisirs[$n])) {
+            return true;
+        }
+        $l = array_filter(array_map('trim', preg_split('/ (?:et|and|ou|de|la|le|les|du|des|en|a) /', ' ' . $n . ' ') ?: []));
+
+        return count($l) > 1 && ! array_filter($l, fn ($x) => ! isset($loisirs[$x]));
+    }
+
+    /** Ville écrite dans un CV ; vide pour un pays (« Bénin ») ou un exemple de modèle (« Any City »). « Bamako Mali » → « Bamako ». */
+    public static function villeSeule(string $texte): string
+    {
+        $t = trim($texte, " \t.-");
+        if ($t === '' || preg_match('/^(any city|your city|city|ville|votre ville|ma ville|adresse|pays)$/', self::norm($t))) {
+            return '';
+        }
+        if (self::resolveCountry($t) !== null && \App\Services\Opportunites\Noyau\Villes::pays($t) === null) {
+            return '';
+        }
+        if (preg_match('/^(.{3,}?)[\s(]+(\p{L}[\p{L}\'’ -]{3,})\)?$/u', $t, $m) && self::resolveCountry($m[2]) !== null) {
+            return trim($m[1]);
+        }
+
+        return $t;
+    }
+
     /** « Étudiante en marketing digital » → « marketing digital » ; « Jeune diplômé », « Mon CV » : pas un métier (D-089). */
     public static function metierDuTitre(string $titre): string
     {
         $t = trim(preg_replace('/\s+/u', ' ', $titre) ?? '');
+        $t = trim(preg_split('/\s*[|•]\s*/u', $t)[0] ?: $t, ' .');   // « Responsable communication | Événementiel » : le premier métier
+        $t = trim((string) preg_replace('/^(?:(?:(?:le |dans le )?domaine|le secteur|secteur) (?:de la |de l[’\']|des |du |de )|stage (?:professionnel |acad[ée]mique )?(?:en|de) |stagiaire (?:en|de) )/iu', '', $t));
         $t = trim((string) preg_replace('/^(?:jeune\s+)?(?:[ée]tudiant(?:\(?e\)?)?|dipl[ôo]m[ée](?:\(?e\)?)?|licenci[ée]e?|student)\s+(?:en|in|de)\s+/iu', '', $t));
 
         return preg_match('/^(?:(?:mon |my )?(?:cv|curriculum vitae|resume|portfolio)|(?:jeune )?(?:diplomee?|etudiante?)|student|demandeu(?:r|se) d emploi|sans emploi|(?:a la )?recherche d(?:un)? emploi|candidate?|titre du poste)$/', self::norm($t)) ? '' : $t;
@@ -865,10 +903,14 @@ class JobSearchEngine
         if (! $titres && ! $competences && ! $cherches) {
             return ['offers' => [], 'titres' => [], 'competences' => [], 'stale' => []];
         }
+        $permis = \App\Services\Opportunites\Classement\LangueOffres::pays($userId);   // offres dans la langue de son pays (D-178)
+        if ($permis !== [] && $pays !== self::ALL && ! in_array($pays, $permis, true)) {
+            $permis[] = $pays;   // choisi dans la liste des pays
+        }
         $byId = [];
         $stale = [];
-        $add = function (array $offers, string $why) use (&$byId) {
-            foreach ($offers as $o) {
+        $add = function (array $offers, string $why) use (&$byId, $permis) {
+            foreach (\App\Services\Opportunites\Classement\LangueOffres::garder($permis, $offers) as $o) {
                 $byId[$o['id']] ??= $o + ['_why' => $why];
             }
         };
@@ -1021,6 +1063,7 @@ class JobSearchEngine
         }
         $n = self::norm(mb_substr($text, 0, 3000));
         $hits = preg_match_all('/page (introuvable|not found|non trouvee)|introuvable|cannot be found|could not be found|not be found|n existe plus|nicht gefunden|no encontrada|niet gevonden|non trovata|nao encontrada|tidak ditemui|ikke siden|sign in to|connectez vous pour|log in to|se connecter|error 404|erreur 404|\b404\b|access denied|acces refuse/', $n);
+        $hits += 2 * (int) preg_match('/you have been blocked|please enable cookies|verify you are human|verifiez que vous etes humain|checking your browser|attention required|unusual traffic|enable javascript and cookies/', $n);   // barrière anti-robot du site d'origine
         $scripts = (int) preg_match('/[\x{AC00}-\x{D7AF}]/u', $text) + (int) preg_match('/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}]/u', $text)
             + (int) preg_match('/[\x{0400}-\x{04FF}]/u', $text) + (int) preg_match('/[\x{0E00}-\x{0E7F}]/u', $text);
 
@@ -1145,6 +1188,7 @@ class JobSearchEngine
 
         return [
             'id' => (int) $r->id, 'titre' => \App\Services\Opportunites\Pipeline\Qualite::titre(\App\Services\Opportunites\Pipeline\Pipeline::titrePropre((string) $r->titre), (string) $r->description), 'employeur' => \App\Services\Opportunites\Pipeline\Qualite::employeur((string) ($r->employeur ?? '')),
+            'partage' => \App\Services\Seo\OffrePartagee::chemin((int) $r->id, (string) $r->titre),
             'lieu' => (string) ($r->lieu ?? ''), 'contrat' => (string) ($r->type_contrat ?? ''),
             'resume' => mb_substr($desc, 0, 260), 'description' => mb_substr(self::toText((string) $r->description), 0, 12000),
             'logo' => preg_match('#^https://#', (string) ($r->logo ?? '')) ? (string) $r->logo : '',

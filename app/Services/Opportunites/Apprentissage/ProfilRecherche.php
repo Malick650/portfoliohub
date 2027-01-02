@@ -109,7 +109,34 @@ final class ProfilRecherche
             }
         }
 
-        return $out;
+        return self::nettoyer($out);
+    }
+
+    /** Ce qu'une ancienne lecture des CV a mal rangé (D-179) : un pays parmi les villes, « domaine de la caisse » pour un métier, tout en majuscules. */
+    private static function nettoyer(array $p): array
+    {
+        $n = ['metiers' => [], 'villes' => []];
+        foreach (['metiers' => JobSearchEngine::metierDuTitre(...), 'villes' => JobSearchEngine::villeSeule(...)] as $axe => $lire) {
+            foreach ($p[$axe] as $v) {
+                $l = $lire($v['l']);
+                $k = Texte::normaliser($l);
+                if ($k !== '' && (! isset($n[$axe][$k]) || $n[$axe][$k]['p'] < $v['p'])) {
+                    $n[$axe][$k] = ['l' => self::casse($l), 'p' => $v['p']];
+                }
+            }
+        }
+
+        return $n + $p;
+    }
+
+    private static function casse(string $l): string
+    {
+        if (mb_strlen($l) < 5 || mb_strtoupper($l) !== $l) {
+            return $l;
+        }
+        $m = array_map(fn ($w) => preg_match('/^(RH|IT|BTP|SIG|HSE|QHSE|SEO|UX|UI|PHP|SQL|CM|RSE|ONG|TP|VTC|PL|VL)$/', $w) ? $w : mb_strtolower($w), explode(' ', $l));
+
+        return mb_strtoupper(mb_substr($m[0], 0, 1)) . mb_substr(implode(' ', $m), 1);
     }
 
     private static function vide(): array

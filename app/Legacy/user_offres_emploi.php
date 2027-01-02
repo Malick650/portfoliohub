@@ -63,7 +63,7 @@ try {
     //  - pays par défaut : celui du profil, sinon celui d'où l'utilisateur visite le site, sinon « Tous les pays ».
     $ojProfil = \App\Services\Jobs\JobSearchEngine::profile((int) $user_id);
     $ojDefaultQ = (string) (reset($ojProfil['titres']) ?: '');
-    $ojDefaultPays = $ojProfil['pays'] ?? (\App\Services\Jobs\JobSearchEngine::visitorCountry(request()) ?? 'ALL');
+    $ojDefaultPays = (empty($ojGuest) ? \App\Services\Opportunites\Classement\LangueOffres::reference((int) $user_id) : null) ?? $ojProfil['pays'] ?? (\App\Services\Jobs\JobSearchEngine::visitorCountry(request()) ?? 'ALL');
     $ojHasProfil = (bool) ($ojProfil['titres'] || $ojProfil['competences']);
     if (!$ojHasProfil) {   // profil de recherche (« Ce que je cherche », recherches, actions) : « Pour vous » s'ouvre aussi
         $ojPr = \App\Services\Opportunites\Apprentissage\ProfilRecherche::charger((int) $user_id);
@@ -99,6 +99,9 @@ function ojDaysLeft(?string $d): ?int {
 <title>Offres d'emploi — <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-sidebar.css?v=<?= (int) @filemtime(public_path('css/ph-sidebar.css')) ?>">
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-adapter-cv.css?v=<?= (int) @filemtime(public_path('css/ph-adapter-cv.css')) ?>">
+<script defer src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-adapter-cv.js?v=<?= (int) @filemtime(public_path('js/ph-adapter-cv.js')) ?>"></script>
+<script defer src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-partager-offre.js?v=<?= (int) @filemtime(public_path('js/ph-partager-offre.js')) ?>"></script>
 <style>
 :root {
     --bg:#F4F3FF; --bg-card:#FFFFFF; --sidebar:#12112a; --sidebar-border:rgba(255,255,255,.04);
@@ -846,7 +849,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <aside class="js-dr" role="dialog" aria-modal="true" aria-labelledby="jsDrT">
             <div class="js-dr-h"><span id="jsDrT"></span><button type="button" class="js-x" data-close aria-label="Fermer">&times;</button></div>
             <div class="js-dr-b" id="jsDrB"></div>
-            <div class="js-dr-f"><button type="button" class="js-save2" id="jsDrSave"></button><a class="js-voir" id="jsDrVoir" href="#" target="_blank" rel="noopener noreferrer nofollow">Voir l'offre</a></div>
+            <div class="js-dr-f"><button type="button" class="js-save2" id="jsDrSave"></button><div class="js-dr-duo"><button type="button" class="js-adapter" id="jsDrAdapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v5M14 3v4h4M6 3v18h5M9 11h5M9 15h3"/><path d="M14 20l6-6 2 2-6 6h-2z"/></svg><span>Adapter mon CV<span class="js-long"> à l’offre d’emploi</span></span></button><button type="button" class="js-adapter js-partager" id="jsDrPartager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>Partager</button></div><a class="js-voir" id="jsDrVoir" href="#" target="_blank" rel="noopener noreferrer nofollow">Ouvrir le site</a></div>
         </aside>
     </div>
 
@@ -956,7 +959,7 @@ function refreshNotifBadge(){
     if (oui) { h.style.marginBottom = (parseFloat(getComputedStyle(h).marginBottom) + Math.max(0, avant - h.offsetHeight)) + 'px'; }
   }
   try { var lc = localStorage.getItem('ph_jobs_cat'); if (lc && lc !== 'tout') { setCat(lc, true); } } catch (e) {}
-  cats.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b && b.getAttribute('data-cat') !== S.cat) { setCat(b.getAttribute('data-cat')); } });
+  cats.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b && (b.getAttribute('data-cat') !== S.cat || profilOuvert())) { setCat(b.getAttribute('data-cat')); } });   // « Tout » déjà choisi : ferme aussi « Ce que je cherche »
   // Ombre sous le formulaire quand il est collé sous la barre du haut
   if ('IntersectionObserver' in window) {
     var head = document.getElementById('jsHead') || form, sentinel = document.createElement('div'); sentinel.style.height = '1px'; head.parentNode.insertBefore(sentinel, head);
@@ -1009,13 +1012,19 @@ function refreshNotifBadge(){
   var PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   var DOC = '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';
   var CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var VENUE = /[?&]offre=(\d{1,9})\b/.exec(location.search);   // arrivée par le lien d'une offre
+  var PARTAGER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>';   // lien public de l'offre (D-174)
+  var OEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  function partager(o) { if (window.PHPartagerOffre && o.partage) { window.PHPartagerOffre.ouvrir(o, BASE); } }
+  var ADAPTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v5M14 3v4h4M6 3v18h5M9 11h5M9 15h3"/><path d="M14 20l6-6 2 2-6 6h-2z"/></svg>';   // l'offre arrive déjà choisie dans le formulaire du CV (D-173)
+  function adapter(o) { if (window.PHAdapterCv) { window.PHAdapterCv.ouvrir({ id: o.id, titre: o.titre, employeur: o.employeur }, BASE, prefetch(o)); } }
   function card(o) {
     return '<article class="js-card" data-id="' + o.id + '" tabindex="0">' + logo(o)
       + '<div class="js-c"><h3 dir="auto">' + esc(o.titre) + '</h3><p class="js-emp" dir="auto">' + esc(o.employeur) + '</p>' + (o.match ? '<p class="js-match">' + (o.score ? '<b>' + o.score + ' %</b> · ' : '') + esc(o.match) + '</p>' : '')
       + (o.resume ? '<p class="js-res" dir="auto">' + esc(o.resume) + (o.resume.length >= 255 ? '…' : '') + '</p>' : '')
       + '<div class="js-meta">' + (o.lieu ? '<span>' + PIN + esc(o.lieu) + '</span>' : '') + (o.contrat ? '<span>' + DOC + esc(o.contrat) + '</span>' : '')
       + (o.teletravail ? '<span>Télétravail</span>' : '') + (paysIn.value === 'ALL' && o.pays ? '<span class="js-pays">' + esc(o.pays) + '</span>' : '') + '<span class="js-ago">' + CLOCK + esc(o.date_sure === false ? 'repérée ' + ago(o.publie) : ago(o.publie)) + '</span></div></div>'
-      + '<button type="button" class="js-star' + (o.saved ? ' on' : '') + '" data-star aria-pressed="' + (o.saved ? 'true' : 'false') + '" aria-label="Sauvegarder l’offre">' + STAR + '</button></article>';
+      + '<button type="button" class="js-star' + (o.saved ? ' on' : '') + '" data-star aria-pressed="' + (o.saved ? 'true' : 'false') + '" aria-label="Sauvegarder l’offre">' + STAR + '</button><div class="js-acts"><button type="button" class="js-adapter" data-adapter>' + ADAPTER + '<span>Adapter mon CV<span class="js-long"> à l’offre d’emploi</span></span></button><button type="button" class="js-adapter js-partager" data-voir>' + OEIL + 'Voir l’annonce</button></div></article>';
   }
   // « Métiers qui recrutent le plus en ce moment » (§ 10 ter) : un clic lance la recherche de ce métier
   function recrutent(l) {
@@ -1098,7 +1107,7 @@ function refreshNotifBadge(){
     if (window.phQuota) { window.phQuota(q, true); }
   }
   /** Limite d'appels du plan atteinte : fenêtre d'invitation (popup-quota.php). */
-  function quota(q, demandee) { if ((demandee || !S.offers.length) && window.phQuota) { window.phQuota(q, demandee); } }
+  function quota(q, demandee) { if ((demandee || !S.offers.length && !VENUE) && window.phQuota) { window.phQuota(q, demandee); } }
   function collect(q, demande) {
     if (GUEST || paysIn.value === 'ALL') { return; }
     // la même recherche demandée deux fois de suite (pays tapé puis « Rechercher », double clic) ne part qu'une fois : sinon le serveur
@@ -1435,7 +1444,7 @@ function refreshNotifBadge(){
     villes: ['Votre ville', 'Les offres proches de chez vous passent devant les autres.'],
     competences: ['Vos compétences (trois au moins)', 'Une offre qui demande ce que vous savez faire monte en haut de la liste.'] };
   function inviter() {
-    if (GUEST || !prBtn || !prEl || profilOuvert()) { return; }
+    if (GUEST || !prBtn || !prEl || profilOuvert() || VENUE) { return; }
     try { if (+localStorage.getItem('ph_profil_non') > Date.now()) { return; } } catch (e) {}
     if ([].some.call(document.querySelectorAll('dialog[open],[aria-modal=true]'), function (x) { return x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; }) || document.querySelector('.phv-p')) { return; }
     fetch(OPP + 'profil', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
@@ -1534,19 +1543,34 @@ function refreshNotifBadge(){
     return '<dl class="js-facts">' + rows.join('') + '</dl>';
   }
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  // Compatibilité avec les CV de la personne (D-176) : chaque point dit oui ou non, et pourquoi
+  var OUI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function compat(o) {
+    function poser(h) { var z = document.getElementById('jsCompat'); if (z && S.current === o) { z.innerHTML = h; } }
+    function peindre(d) {
+      if (d.etat === 'sans_cv') { poser('<p class="js-cp-non">Enregistrez votre CV pour voir si cette annonce vous convient. <a href="' + BASE + '/utilisateur/cv">Créer mon CV</a></p>'); return; }
+      if (d.etat !== 'ok') { poser('<p class="js-cp-non">L’annonce ou votre CV ne dit pas assez de choses pour calculer la compatibilité.</p>'); return; }
+      poser('<details class="js-cp" open><summary><span>Compatibilité avec votre profil : <b data-n="' + (d.note >= 65 ? 'bon' : d.note >= 40 ? 'moyen' : 'bas') + '">' + d.note + '/100</b></span></summary><ul>'
+        + d.points.map(function (p) { return '<li class="' + (p.ok ? 'oui' : 'non') + '">' + (p.ok ? OUI : NON) + '<span>' + esc(p.texte) + '</span></li>'; }).join('') + (d.court ? '<li class="js-cp-c">L’annonce ou votre CV donne peu de détails : la note reste prudente.</li>' : '') + '</ul></details>');
+    }
+    if (GUEST) { peindre({ etat: 'sans_cv' }); return; }
+    if (o._cp) { peindre(o._cp); return; }
+    poser('<p class="js-cp-non">Compatibilité avec votre profil…</p>');
+    fetch(API + 'compatibilite/' + o.id, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) { if (!d || !d.success) { throw new Error(); } o._cp = d; peindre(d); }).catch(function () { poser(''); });
+  }
   function openDrawer(o) {
     S.current = o;
     drT.textContent = o.titre;
     drB.innerHTML = '<div class="js-dr-top">' + logo(o) + '<div><h2>' + esc(o.titre) + '</h2><p class="js-emp">' + esc(o.employeur) + '</p></div></div>'
-      + facts(o)
+      + '<div id="jsCompat" aria-live="polite"></div>' + facts(o)
       + '<h3 class="js-dr-sub">' + (o.reseau ? 'Texte de la publication' : 'Description') + '</h3>'
       + '<div class="js-desc" id="jsDesc" dir="auto">' + descHtml(o.description || o.resume || 'Description complète sur le site d’origine.') + '</div>'
-      + (o.reseau ? '<p class="js-dr-note">Publication ' + esc(o.reseau) + ' : le texte complet, les commentaires et la façon de postuler se trouvent sur la publication (« Voir l’offre »). Les coordonnées repérées dans le texte sont reprises ci-dessus.</p>' : '')
+      + (o.reseau ? '<p class="js-dr-note">Publication ' + esc(o.reseau) + ' : le texte complet, les commentaires et la façon de postuler se trouvent sur la publication (« Ouvrir le site »). Les coordonnées repérées dans le texte sont reprises ci-dessus.</p>' : '')
       + '<p class="js-desc-load" id="jsDescLoad" hidden>Chargement de la description complète…</p>';
     if (o.lien) { drVoir.href = o.lien; drVoir.hidden = false; } else { drVoir.hidden = true; }
     // Seul un extrait est connu (Google, flux RSS) : le serveur lit la page d'origine et renvoie le texte complet.
     // La fenêtre s'ouvre tout de suite avec l'extrait ; le texte complet arrive ensuite (souvent déjà préchargé au survol).
-    paintDrawer();
+    paintDrawer(); compat(o);
     ov.hidden = false; document.body.style.overflow = 'hidden';
     void ov.offsetWidth; ov.classList.add('open');   // ouverture immédiate (la transition CSS part de l'état fermé)
     if (!o.full && (o.description || '').length < 700 && !SOCIAL.test(o.lien || '')) {
@@ -1581,9 +1605,12 @@ function refreshNotifBadge(){
     var c = e.target.closest('.js-card'); if (!c) { return; }
     var o = find(+c.getAttribute('data-id')); if (!o) { return; }
     if (e.target.closest('[data-star]')) { toggleSave(o); return; }
+    if (e.target.closest('[data-adapter]')) { adapter(o); return; }
     openDrawer(o);
   });
   list.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList.contains('js-card')) { var o = find(+e.target.getAttribute('data-id')); if (o) { openDrawer(o); } } });
+  document.getElementById('jsDrPartager').addEventListener('click', function () { if (S.current) { partager(S.current); } });
+  document.getElementById('jsDrAdapter').addEventListener('click', function () { var o = S.current; if (o) { closeDrawer(); adapter(o); } });
   drSave.addEventListener('click', function () { if (S.current) { toggleSave(S.current); } });
   drVoir.addEventListener('click', function () { if (S.current) { var fd = new FormData(); fd.append('offer_id', S.current.id); fetch(BASE + '/api/utilisateur/offres-emploi/click', { method: 'POST', body: fd }); } });
   ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-close]')) { closeDrawer(); } });
@@ -1591,11 +1618,21 @@ function refreshNotifBadge(){
 
   // arrivée : profil connu (CV / portfolio) → « Pour vous » ; sinon toutes les offres du pays
   if (window.PH_JOBS_PROFIL) { reco(false); } else { run(); }
+  // arrivée par le lien partagé d'une offre : elle s'ouvre tout de suite, la liste se charge derrière
+  if (VENUE) {
+    var puis = /[?&]adapter=1\b/.test(location.search);
+    history.replaceState(null, '', location.pathname);
+    fetch(API + 'detail/' + VENUE[1], { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.offer) { status.textContent = 'Cette offre n’est plus disponible. En voici d’autres.'; return; }
+      d.offer.full = true;
+      if (puis && window.PHAdapterCv && !document.documentElement.classList.contains('ph-sans-adaptation')) { adapter(d.offer); } else { openDrawer(d.offer); }
+    }).catch(function () { /* la liste reste utilisable */ });
+  }
 })();
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
-<?php include resource_path('views/user/partials/popup-alerte.php'); ?>
-<?php if ($ojSansCv) { include resource_path('views/user/partials/popup-cv.php'); } ?>
+<?php if (! request()->query('offre')) { include resource_path('views/user/partials/popup-alerte.php'); } /* venue pour une offre précise : rien par-dessus (D-174) */ ?>
+<?php if ($ojSansCv && ! request()->query('offre')) { include resource_path('views/user/partials/popup-cv.php'); } ?>
 <?php if (!$ojGuest) { include resource_path('views/user/partials/popup-quota.php'); } ?>
 </body>
 </html>

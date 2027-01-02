@@ -19,6 +19,24 @@
 ```
 
 ---
+## 02/01/2027 — Offres : compatibilité, langue du pays, CV déjà adaptés ; fenêtres et alertes
+
+- **Demande** : voir l'annonce et la compatibilité ; copier le lien en administration ; « Attaque en cours » incompréhensible ; pays du compte fixe et offres dans sa langue ; « Ce que je cherche » resté coché et mal rempli ; CV déjà adapté repéré, recherche parmi les CV, boutons fixes ; boutons de fenêtres à parts égales ; offres d'emploi en dernier dans la barre latérale ; boutons des offres de l'administration à parts égales ; onglet « Services » des paiements contrôlé.
+- **Changements** : voir D-176 à D-181. L'onglet restait coché quand on rappuyait sur une catégorie déjà choisie. L'alerte venait d'un robot cherchant des fichiers WordPress, absents du site : tout avait été refusé.
+- **Fichiers** : `Compatibilite`, `LangueOffres` (créés) ; `JobSearchEngine`, `ProfilRecherche`, `AnalyseAnnonce`, `JobSearchController`, `CvAiController`, `CvService`, `Securite`, `Garde`, `user_offres_emploi.php`, `user_parametres.php`, `user_api_update_profile.php`, `admin_offres_emploi.php`, `admin_payment_methods.php`, `admin_payment_history.php`, `ph_nav.php`, `ph-adapter-cv.js/css`, `ph-polices.css`, `studio.form.js`, `studio.importer.js`.
+- **Décisions** : D-176 à D-181.
+- **Tests lancés** : séries PHP et JavaScript complètes ; nouveaux groupes dans `offres_d173.php` ; écrans regardés à 390 et 1366 px.
+- **Reste à faire / points d'attention** : pas encore installé en ligne.
+
+## 02/01/2027 — Adapter son CV et partager depuis chaque offre
+
+- **Demande** : bouton pour adapter son CV à une offre, avec l'offre et le CV déjà choisis à l'arrivée ; lien de chaque offre à copier ou partager, vers une page soignée avec d'autres offres en bas ; retirer « Supprimer l'historique » des notifications.
+- **Changements** : boutons « Adapter mon CV » et « Partager » sur chaque offre et dans sa fiche ; fenêtre de choix du CV (existant, fichier, photo) ; formulaire ouvert avec l'offre, document lu tout seul ; page publique `/emploi/{id}-{titre}` ; offres voisines ; fenêtres d'invitation retenues quand on vient pour une offre précise ; bouton, fenêtre et adresse de suppression des notifications retirés.
+- **Fichiers** : `OffrePartagee`, `offre-partagee.php`, `ph-adapter-cv.js/css`, `ph-partager-offre.js` (créés) ; `user_offres_emploi.php`, `studio.importer.js`, `CvStudioBoot`, `CvAiController`, `SeoController`, `JobSearchEngine`, `NotificationController`, `notifications.php`, `popup-quota.php`, `_haut.php`, `ph-guide.css`, `cv-studio.css`, `routes/web.php`.
+- **Décisions** : D-173, D-174, D-175.
+- **Tests lancés** : séries PHP et JavaScript complètes ; `offres_d173.php` et `offres.test.cjs` (nouveaux) ; parcours essayé sur le site local avec un CV existant et avec un fichier, à 390 et 1366 px.
+- **Reste à faire / points d'attention** : pas encore installé en ligne. La prise de photo se vérifie sur un vrai téléphone ; l'aperçu dans WhatsApp et Facebook se vérifie en ligne.
+
 ## 02/01/2027 — Recherches retirables, notifications par appareil, phrases comprises
 
 - **Demande** : historique des recherches visible et retirable, toutes les compétences des CV, invitation à compléter ses réglages ; notifications égales selon les comptes ; langage naturel ; « attaque en cours » affiché pour un paiement ; administration sans rechargement.

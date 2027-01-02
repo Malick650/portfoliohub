@@ -114,6 +114,7 @@ PHCvStudio.define('form', function (Studio) {
         p.photo_data = dataUrl || existing || null;
         // retrait voulu (⋮ › Supprimer) : signal explicite, un champ vide ne supprime jamais la photo enregistrée
         if (!p.photo_data && S().photoRemoved) { p.remove_photo = 1; }
+        if (Studio.offreAdaptee) { p.offre_adaptee = Studio.offreAdaptee; }   // offre à laquelle ce CV vient d'être adapté (D-180)
       }
       return p;
     },

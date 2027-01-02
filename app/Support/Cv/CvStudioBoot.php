@@ -53,9 +53,19 @@ final class CvStudioBoot
             'ai' => ['traduction' => app(\App\Services\Ai\AiTextService::class)->isConfigured() && \App\Services\Billing\PlanDroits::pourInterface(function_exists('auth') ? auth()->user() : null)['traduction'],
                 'enabled' => app(\App\Services\Ai\AiTextService::class)->isConfigured()
                 && \App\Services\Billing\PlanDroits::pour(function_exists('auth') ? auth()->user() : null)['ia']],   // plan sans IA (D-047) : assistant masqué
+            'offre' => self::offre(),
             'templates' => self::templates($cvTemplates, $allowedIds, $base),
             'options' => self::options(),
         ];
+    }
+
+    /** Offre choisie sur la page des offres (« Adapter mon CV », D-173) : seulement si elle est encore publiée. @return array{id:int,titre:string}|null */
+    private static function offre(): ?array
+    {
+        $id = (int) request()->query('offre', 0);
+        $o = $id > 0 ? rescue(fn () => \App\Models\JobOffer::where(['id' => $id, 'statut' => 'actif'])->first(['id', 'titre']), null, false) : null;
+
+        return $o ? ['id' => (int) $o->id, 'titre' => (string) $o->titre] : null;
     }
 
     /** @return list<array<string,mixed>> */

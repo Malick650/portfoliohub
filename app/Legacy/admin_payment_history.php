@@ -458,7 +458,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
                         <td class="tx-moyen"><span class="<?= $tx['verifie'] ? '' : 'tx-nonverif' ?>"><?= htmlspecialchars($tx['moyen_affiche']) ?></span><?php if ($tx['payeur_affiche'] !== '' || $tx['passerelle'] !== ''): ?><div class="tx-sub"><?= htmlspecialchars(trim($tx['payeur_affiche'] . ($tx['payeur_affiche'] !== '' && $tx['passerelle'] !== '' ? ' · ' : '') . $tx['passerelle'])) ?></div><?php endif; ?></td>
                         <td><span class="statut-pill <?= htmlspecialchars($tx['statut']) ?>"><?= htmlspecialchars($tx['etape_libelle']) ?></span></td>
                         <td>
-                            <span class="type-badge <?= strtolower($tx['type_label']??'') ?>"><?= htmlspecialchars($tx['type_label']??'—') ?></span>
+                            <span class="type-badge <?= strtolower($tx['type_label']??'') ?>"><?= htmlspecialchars($tx['type_label']??'—') ?></span><?php if (($tx['type_label'] ?? '') === 'Service'): ?><small style="display:block;margin-top:.25rem;font-size:.875rem;color:var(--text-2)"><?= htmlspecialchars((string) ($tx['item_nom'] ?? '')) ?></small><?php endif; ?>
                         </td>
                         <td style="white-space:nowrap;font-size:.875rem;color:var(--text-3)"><?= htmlspecialchars($tx['date_fmt']) ?></td>
                         <td>

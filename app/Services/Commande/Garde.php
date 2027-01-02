@@ -27,7 +27,7 @@ final class Garde
         $bloquees = rescue(static fn () => self::bloquer(), []);
         $neuves = array_values(array_filter(Securite::alertes(), static fn (array $a): bool => $a['niveau'] === 'grave' && Cache::add('garde:' . sha1($a['titre']), 1, 6 * 3600)));
         foreach ($bloquees as $ip) {
-            $neuves[] = ['titre' => 'Adresse ' . $ip . ' bloquée une heure', 'texte' => 'Elle attaquait le site sans arrêt. Vous pouvez la débloquer dans le centre de commandement.'];
+            $neuves[] = ['titre' => 'Adresse ' . $ip . ' bloquée une heure', 'texte' => 'Elle envoyait sans arrêt des demandes suspectes, toutes refusées. Le blocage est automatique : vous n’avez rien à faire. Pour la débloquer : Mes outils, partie Sécurité.'];
         }
         if ($neuves === []) {
             return ['alertes' => 0, 'bloquees' => 0];

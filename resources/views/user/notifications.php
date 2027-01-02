@@ -143,22 +143,6 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .notif-tab-panel{display:none}
 .notif-tab-panel.active{display:block}
 .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
-.btn-clear-history{display:inline-flex;align-items:center;gap:.375rem;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#ef4444;font-size:.875rem;font-weight:600;padding:.4375rem .875rem;border-radius:.5rem;cursor:pointer;transition:var(--transition);white-space:nowrap}
-.btn-clear-history:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);transform:none}
-.btn-clear-history svg{width:.8125rem;height:.8125rem;stroke:currentColor;fill:none;flex-shrink:0}
-.modal-clear{display:none;position:fixed;inset:0;z-index:500;background:rgba(18,17,42,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center}
-.modal-clear.open{display:flex}
-.modal-clear-box{background:var(--bg-card);border:1px solid var(--border-card);border-radius:1.25rem;padding:2rem 1.75rem;max-width:25rem;width:calc(100% - 2.5rem);box-shadow:0 24px 60px rgba(0,0,0,.3);text-align:center}
-.modal-clear-icon{width:3.25rem;height:3.25rem;background:rgba(239,68,68,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
-.modal-clear-icon svg{width:1.5rem;height:1.5rem;stroke:#ef4444;fill:none}
-.modal-clear-box h3{font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
-.modal-clear-box p{font-size:.875rem;color:var(--text-2);margin-bottom:1.5rem;line-height:1.6}
-.modal-clear-actions{display:flex;gap:.625rem;justify-content:center}
-.btn-cancel-clear{padding:.625rem 1.375rem;border-radius:.5rem;font-size:.875rem;font-weight:600;border:1px solid var(--border-card);background:transparent;color:var(--text-2);cursor:pointer;transition:var(--transition)}
-.btn-cancel-clear:hover{background:var(--bg)}
-.btn-confirm-clear{padding:.625rem 1.375rem;border-radius:.5rem;font-size:.875rem;font-weight:600;border:none;background:#ef4444;color:#fff;cursor:pointer;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.btn-confirm-clear:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.btn-confirm-clear:disabled{opacity:.6;cursor:not-allowed;transform:none}
 
 /* ═══════════════════════════════════════════
    NOTIFICATION LIST
@@ -285,14 +269,14 @@ html body .notif-link{font-size:.875rem;font-weight:600}
 html body .notif-time{font-size:.875rem!important;font-weight:600!important;color:var(--text-2,#4a5568)}
 html body :is(.vchip,.device-chip,.country-chip){font-size:.875rem;font-weight:600}
 html body .nt-retention{font-size:.875rem;font-weight:500}
-html body :is(.notif-tab,.btn-clear-history){font-size:.875rem;font-weight:600}
+html body .notif-tab{font-size:.875rem;font-weight:600}
 html body .notif-tab-panel .panel-header span{font-size:.875rem!important;color:var(--text-2,#4a5568)!important}
 html body .content{font-weight:500}
 </style>
 <style>
 /* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
 .nt-barre{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:1.375rem;position:sticky;top:var(--header-h);z-index:40;background:var(--bg)}
-@media(max-width:760px){.nt-barre{display:contents}.nt-barre .notif-tabs{position:sticky;top:var(--header-h);z-index:40;width:100%;margin-bottom:.75rem!important;background:var(--bg)!important}.nt-barre .btn-clear-history{display:flex;width:fit-content;margin:0 0 1rem auto}}
+@media(max-width:760px){.nt-barre{display:contents}.nt-barre .notif-tabs{position:sticky;top:var(--header-h);z-index:40;width:100%;margin-bottom:.75rem!important;background:var(--bg)!important}}
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-notifs.css?v=<?= (int) @filemtime(public_path('css/ph-notifs.css')) ?>">
 </head>
@@ -395,7 +379,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             </span>
         </div>
 
-        <!-- TABS + BOUTONS SUPPRIMER -->
+        <!-- TABS -->
         <div class="api-tabs">
                 <button class="api-tab active" onclick="switchTab('likes', this)">
                     Notifications
@@ -407,13 +391,6 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     CV
                 </button>
             </div>
-        <div class="nf-actions">
-            <button type="button" class="nf-btn danger" id="btnClearActive" onclick="clearActiveTab()">
-                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-                Supprimer l'historique
-            </button>
-        </div>
-
         <!-- Panel LIKES -->
         <div class="notif-tab-panel active" id="panel-likes">
             <div class="panel-header">
@@ -727,11 +704,6 @@ function switchTab(name, btn) {
     btn.classList.add('active');
 }
 
-function clearActiveTab() {
-    if (_activeTab === 'likes') openClearModal('notifs');
-    else if (_activeTab === 'visites') openClearModal('portfolio');
-    else if (_activeTab === 'visites-cv') openClearModal('cv');
-}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogoutModal(); });
 </script>
 <script>
@@ -751,96 +723,6 @@ function refreshNotifBadge() {
 }
 (function(){var f=refreshNotifBadge,t=setInterval(function(){if(!document.hidden)f();},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)f();});})();
 })();
-</script>
-<!-- Modal confirmation suppression historique -->
-<div class="modal-clear" id="clearHistoryModal">
-    <div class="modal-clear-box">
-        <div class="modal-clear-icon">
-            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-        </div>
-        <h3 id="clearModalTitle">Supprimer l'historique</h3>
-        <p id="clearModalText">Cette action est irréversible. Toutes les visites seront définitivement supprimées.</p>
-        <div class="modal-clear-actions">
-            <button class="btn-cancel-clear" onclick="closeClearModal()">Annuler</button>
-            <button class="btn-confirm-clear" id="btnConfirmClear" onclick="confirmClearHistory()">
-                Supprimer
-            </button>
-        </div>
-    </div>
-</div>
-
-<script>
-var _clearType = null;
-
-function openClearModal(type) {
-    _clearType = type;
-    var title = document.getElementById('clearModalTitle');
-    var text  = document.getElementById('clearModalText');
-    if (type === 'portfolio') {
-        title.textContent = 'Supprimer l\'historique des visites';
-        text.textContent  = 'Cette action est irréversible. Toutes les visites de vos portfolios seront définitivement supprimées.';
-    } else if (type === 'cv') {
-        title.textContent = 'Supprimer l\'historique des visites CV';
-        text.textContent  = 'Cette action est irréversible. Toutes les visites de vos CV seront définitivement supprimées.';
-    } else {
-        title.textContent = 'Supprimer l\'historique des notifications';
-        text.textContent  = 'Cette action est irréversible. Toutes vos notifications (likes, visites) seront définitivement supprimées.';
-    }
-    document.getElementById('clearHistoryModal').classList.add('open');
-}
-
-function closeClearModal() {
-    document.getElementById('clearHistoryModal').classList.remove('open');
-    _clearType = null;
-}
-
-document.getElementById('clearHistoryModal').addEventListener('click', function(e) {
-    if (e.target === this) closeClearModal();
-});
-
-function confirmClearHistory() {
-    if (!_clearType) return;
-    var btn = document.getElementById('btnConfirmClear');
-    btn.disabled = true;
-    btn.textContent = 'Suppression…';
-
-    fetch('<?= BASE_PATH ?>/api/utilisateur/notifications/clear-history', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-        body: 'type=' + encodeURIComponent(_clearType)
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-        if (d.success) {
-            var t = _clearType;
-            closeClearModal();
-            if (t === 'notifs') {
-                var listN = document.getElementById('list-notifs');
-                if (listN) listN.innerHTML = '<div class="notif-empty"><div class="notif-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div><h3>Aucune notification</h3><p>L\'historique a été supprimé avec succès.</p></div>';
-                var btnA = document.getElementById('btnClearActive');
-                if (btnA) btnA.style.display = 'none';
-            }
-            if (t === 'portfolio') {
-                var list = document.getElementById('list-visites');
-                if (list) list.innerHTML = '<div class="notif-empty"><div class="notif-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Aucune visite enregistrée</h3><p>L\'historique a été supprimé avec succès.</p></div>';
-                var btnA = document.getElementById('btnClearActive');
-                if (btnA) btnA.style.display = 'none';
-            }
-            if (t === 'cv') {
-                var listCv = document.getElementById('list-visites-cv');
-                if (listCv) listCv.innerHTML = '<div class="notif-empty"><div class="notif-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h3>Aucune visite enregistrée</h3><p>L\'historique a été supprimé avec succès.</p></div>';
-                var btnA = document.getElementById('btnClearActive');
-                if (btnA) btnA.style.display = 'none';
-            }
-        } else {
-            (window.showToast || alert)('Une erreur est survenue : ' + (d.error || 'Veuillez réessayer.'), 'error');
-        }
-    })
-    .catch(function() { (window.showToast || alert)('Erreur réseau. Veuillez réessayer.', 'error'); })
-    .finally(function() { btn.disabled = false; btn.textContent = 'Supprimer'; });
-}
-
-
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-notifs.js?v=<?= (int) @filemtime(public_path('js/ph-notifs.js')) ?>"></script>

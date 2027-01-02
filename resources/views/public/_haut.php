@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="<?= csrf_token() ?>">
 <title><?= isset($titrePage) ? htmlspecialchars((string) $titrePage) . ' – ' : '' ?><?= $n ?></title>
-<link rel="stylesheet" href="<?= $b ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
+<?= $enTete ?? '' ?><link rel="stylesheet" href="<?= $b ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <link rel="stylesheet" href="<?= $b ?>/css/ph-guide.css?v=<?= (int) @filemtime(public_path('css/ph-guide.css')) ?>">
 </head>
 <body>

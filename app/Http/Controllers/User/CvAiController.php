@@ -44,6 +44,55 @@ class CvAiController extends Controller
         return response()->json($result, $result['success'] ? 200 : (int) $result['status']);
     }
 
+    /** GET /api/utilisateur/cv/choix?offre= : CV de la personne, et ce que coûte l'adaptation, avant d'ouvrir le formulaire (D-173). */
+    public function choix(Request $request): JsonResponse
+    {
+        if (! \App\Models\JobOffer::where(['id' => (int) $request->query('offre', 0), 'statut' => 'actif'])->exists()) {
+            return response()->json(['success' => false, 'message' => 'Cette offre n’est plus publiée. Choisissez-en une autre.'], 404);
+        }
+        $offre = (int) $request->query('offre', 0);
+        $q = trim(mb_substr((string) $request->query('q', ''), 0, 80));
+        $base = \App\Models\Cv::where('user_id', $request->user()->id);
+        $total = (clone $base)->count();
+        foreach (array_slice(preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 5) as $mot) {   // chaque mot, dans le nom du document, le poste ou le nom
+            $m = '%' . addcslashes($mot, '%_\\') . '%';
+            $base->where(fn ($w) => $w->where('doc_name', 'like', $m)->orWhere('titre_poste', 'like', $m)->orWhere('prenom', 'like', $m)->orWhere('nom', 'like', $m));
+        }
+        $cols = ['id', 'doc_name', 'prenom', 'nom', 'titre_poste', 'updated_at', 'section_config'];
+        $fait = fn ($c) => in_array($offre, \App\Services\Portfolio\CvService::offresAdaptees($c->section_config), true);
+        // ceux déjà adaptés à cette offre d'abord, même anciens (D-180)
+        $faits = (clone $base)->where('section_config', 'like', '%"offres":%' . $offre . '%')->orderByDesc('updated_at')->limit(40)->get($cols)->filter($fait);
+        $cv = $faits->concat($base->orderByDesc('updated_at')->orderByDesc('id')->limit(40)->get($cols))->unique('id')->values()
+            ->map(function ($c) use ($fait) {
+                $poste = trim(strip_tags((string) $c->titre_poste));
+                $nom = trim((string) $c->doc_name) ?: (trim($c->prenom . ' ' . $c->nom) ?: 'CV sans nom');
+
+                return ['id' => (int) $c->id, 'nom' => $nom, 'poste' => $poste !== $nom ? $poste : '', 'date' => $c->updated_at ? 'modifié le ' . $c->updated_at->format('d/m/Y') : '',
+                    'adapte' => $fait($c)];
+            })->all();
+
+        return response()->json(['success' => true, 'cv' => $cv, 'total' => $total, 'tarif' => self::tarifAdaptation($request->user()),
+            'plein' => \App\Services\Billing\Brouillons::plein($request->user(), 'cv')])->header('Cache-Control', 'private, no-store');
+    }
+
+    /** Une phrase : compris dans l'abonnement, déjà acheté, ou le prix. Rien n'est compté ici. */
+    private static function tarifAdaptation(\App\Models\User $u): string
+    {
+        $reste = \App\Services\Billing\PlanDroits::reste($u, 'adaptation');
+        if ($reste === null) {
+            return 'L’adaptation est comprise dans votre abonnement.';
+        }
+        if ($reste > 0) {
+            return 'Comprise dans votre abonnement : encore ' . $reste . ' ce mois-ci.';
+        }
+        if (\App\Services\Billing\Tarifs::disponible((int) $u->id, 'adaptation')) {
+            return 'Vous avez déjà acheté cette adaptation : rien de plus à payer.';
+        }
+        $t = \App\Services\Billing\Tarifs::un('adaptation');
+
+        return $t && $t['en_vente'] ? 'L’adaptation coûte ' . \App\Support\Paiement\Devises::prix($t['prix'], $t['devise']) . '. Vous payez seulement au moment d’adapter.' : 'Votre abonnement ne comprend plus d’adaptation ce mois-ci.';
+    }
+
     /** GET /api/utilisateur/cv/offres?onglet=enregistrees|autres&q= : offres publiées, enregistrées par l'utilisateur ou les autres. */
     public function offres(Request $request): JsonResponse
     {

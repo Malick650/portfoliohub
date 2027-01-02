@@ -106,6 +106,6 @@ html[data-theme="dark"] .ojq-btn:not(.main-cta){color:#9fb0ff}
     if (document.getElementById('oja') || (cv && !cv.hidden)) { setTimeout(arrivee, 500); return; }
     window.phQuota(etat);
   }
-  if (etat && etat.motif) { setTimeout(arrivee, 700); }
+  if (etat && etat.motif && <?= request()->query('offre') ? 'false' : 'true' /* venue pour une offre précise (D-174) */ ?>) { setTimeout(arrivee, 700); }
 })();
 </script>

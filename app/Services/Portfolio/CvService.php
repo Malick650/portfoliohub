@@ -161,6 +161,7 @@ class CvService
         // v49 : personnalisation des sections du CV (titres + ordre), nettoyée côté serveur ; seuls les écarts du modèle sont stockés.
         if (array_key_exists('section_config', $data)) {
             $clean = cvSanitizeSectionConfig($data['section_config']);
+            $clean['offres'] = self::offresAdaptees($current?->section_config, $data['offre_adaptee'] ?? 0);
             $attributes['section_config'] = array_filter($clean) ? json_encode(array_filter($clean), JSON_UNESCAPED_UNICODE) : null;
         }
 
@@ -206,6 +207,18 @@ class CvService
                 $attributes['slug'] = $slug;
             }
         }
+    }
+
+    /** Offres auxquelles ce CV a été adapté (D-180), gardées à côté des rubriques ; les 30 dernières. @return list<int> */
+    public static function offresAdaptees(mixed $config, mixed $nouvelle = 0): array
+    {
+        $c = is_string($config) ? json_decode($config, true) : $config;
+        $l = array_map('intval', array_filter((array) (is_array($c) ? ($c['offres'] ?? []) : []), 'is_numeric'));
+        if (is_numeric($nouvelle) && (int) $nouvelle > 0) {
+            $l[] = (int) $nouvelle;
+        }
+
+        return array_slice(array_values(array_unique(array_filter($l, fn ($i) => $i > 0))), -30);
     }
 
     /**

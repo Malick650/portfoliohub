@@ -15,14 +15,13 @@ if (!$data) {
     echo json_encode(['success' => false, 'message' => 'Données invalides.']); ph_exit();
 }
 
-foreach (['fullname', 'username', 'email', 'phone', 'country', 'current_password'] as $k) {
+foreach (['fullname', 'username', 'email', 'phone', 'current_password'] as $k) {
     if (isset($data[$k]) && !is_string($data[$k])) { echo json_encode(['success' => false, 'message' => 'Données invalides.']); ph_exit(); }
 }
 $fullname = trim(strip_tags($data['fullname'] ?? ''));
 $username = strtolower(trim($data['username'] ?? ''));
 $email    = strtolower(trim($data['email'] ?? ''));
 $phone    = trim($data['phone']    ?? '');
-$country  = trim($data['country']  ?? '');
 
 // Validations
 if (empty($fullname)) {
@@ -33,9 +32,6 @@ if (strlen($fullname) > 100) {
 }
 if (mb_strlen($phone) > 30 || !preg_match('/^[0-9+().\s\-]*$/', $phone)) {
     echo json_encode(['success' => false, 'message' => 'Numéro de téléphone invalide.']); ph_exit();
-}
-if (mb_strlen($country) > 100 || $country !== strip_tags($country)) {
-    echo json_encode(['success' => false, 'message' => 'Pays invalide.']); ph_exit();
 }
 if (!preg_match('/^[a-z0-9_\-]{3,20}$/', $username)) {
     echo json_encode(['success' => false, 'message' => 'Nom d\'utilisateur invalide (3-20 caractères : lettres, chiffres, _ ou -).']); ph_exit();
@@ -89,7 +85,7 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
 
     $stmt = $pdo->prepare("
         UPDATE users
-        SET fullname = ?, username = ?, email = ?, phone = ?, country = ?, updated_at = NOW()
+        SET fullname = ?, username = ?, email = ?, phone = ?, updated_at = NOW()
         WHERE id = ?
     ");
     $stmt->execute([
@@ -97,7 +93,6 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
         $username,
         $email,
         $phone ?: null,
-        $country ?: null,
         $_SESSION['user_id']
     ]);
 

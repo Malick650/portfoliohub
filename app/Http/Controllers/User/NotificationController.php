@@ -99,25 +99,4 @@ class NotificationController extends Controller
 
         return response()->json(['success' => true]);
     }
-
-    public function clearHistory(Request $request)
-    {
-        $uid = $request->user()->id;
-        $type = (string) $request->input('type');
-        $deleted = 0;
-
-        if ($type === 'notifs') {
-            $deleted += DB::table('portfolio_notifications')->where('user_id', $uid)->delete();
-            $deleted += PaiementNotifs::vider($uid);
-        }
-        if (in_array($type, ['portfolio', 'all'], true)) {
-            $deleted += DB::table('portfolio_visites as v')->join('portfolios as p', 'p.id', '=', 'v.portfolio_id')->where('p.user_id', $uid)->delete();
-            $deleted += DB::table('portfolio_notifications')->where(['user_id' => $uid, 'type' => 'visit'])->delete();
-        }
-        if (in_array($type, ['cv', 'all'], true)) {
-            $deleted += DB::table('cv_visites as v')->join('cv as c', 'c.id', '=', 'v.cv_id')->where('c.user_id', $uid)->delete();
-        }
-
-        return response()->json(['success' => true, 'deleted' => $deleted]);
-    }
 }

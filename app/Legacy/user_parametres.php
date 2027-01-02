@@ -18,6 +18,7 @@ $user_plan_id     = null;
 $premium_plan_id  = null;
 $premium_plan_nom = 'Premium';
 $can_create_cv = true;
+$paysCompte = '';
 $nb_notifs_unread = 0;
 $nb_support_unread = 0;
 
@@ -32,6 +33,13 @@ try {
     if (!$user_data || (int)$user_data['is_blocked'] === 1) {
         ph_header('Location: ' . BASE_PATH . '/bloque'); ph_exit();
     }
+
+    if (trim((string) $user_data['country']) === '') {   // jamais saisi par la personne : lu d'après sa connexion (D-178)
+        \App\Support\PaysInscription::remplir(auth()->user());
+        $user_data['country'] = (string) (auth()->user()->country ?? '');
+    }
+    $paysCode   = \App\Services\Jobs\JobSearchEngine::resolveCountry((string) $user_data['country']);
+    $paysCompte = $paysCode ? \App\Services\Jobs\JobSearchEngine::countryName($paysCode) : (string) $user_data['country'];
 
     $user_name       = $user_data['fullname']   ?? $user_name;
     $user_email      = $user_data['email']       ?? $user_email;
@@ -216,6 +224,7 @@ html body .set-layout { display: block; }
 .set-label { min-width: 0; }
 .set-label .form-label { display: block; }
 .set-help { font-size: .875rem; color: var(--text-3); line-height: 1.5; margin-top: .1875rem; }
+.set-pays { margin: 0; line-height: 1.5; } .set-pays b { font-weight: 600; } .set-pays small { display: block; font-size: .875rem; color: var(--text-2); }
 .set-field { min-width: 0; max-width: 28.75rem; display: flex; flex-direction: column; gap: .4375rem; }
 .set-value { font-size: .92rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; padding-top: .125rem; }
 .set-value.is-ok { color: var(--green); }
@@ -533,11 +542,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                     </div>
 
                     <div class="set-row">
-                        <div class="set-label"><label class="form-label" for="country">Pays <span class="opt">(optionnel)</span></label></div>
+                        <div class="set-label"><span class="form-label" id="paysLabel">Pays</span></div>
                         <div class="set-field">
-                            <input class="form-input" type="text" id="country" name="country"
-                                   value="<?= htmlspecialchars($user_data['country'] ?? '') ?>"
-                                   placeholder="France, Côte d'Ivoire, Sénégal…" maxlength="100" autocomplete="country-name">
+                            <p class="set-pays" aria-labelledby="paysLabel"><b><?= htmlspecialchars($paysCompte !== '' ? $paysCompte : 'Pas encore connu') ?></b>
+                                <small><?= $paysCompte !== '' ? 'Renseigné automatiquement à l’inscription, il sert à choisir vos offres d’emploi. Une erreur ? Écrivez au support.' : 'Il sera renseigné automatiquement à votre prochaine connexion.' ?></small></p>
                         </div>
                     </div>
 
@@ -903,7 +911,6 @@ function saveProfile(e) {
         username: document.getElementById('username').value.trim().toLowerCase(),
         email:    document.getElementById('email').value.trim(),
         phone:    document.getElementById('phone').value.trim(),
-        country:  document.getElementById('country').value.trim(),
     };
     const mdp = document.getElementById('profil_mot_de_passe');
     if (mdp && mdp.value) data.current_password = mdp.value;

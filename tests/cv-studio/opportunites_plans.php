@@ -118,7 +118,7 @@ group('Outils de la barre du haut et droits des plans d\'abonnement (D-047, 19/1
     $ctx = \App\Support\Ui\UserNav::context([], '/utilisateur/cv');
     $outils = array_column($ctx['outils'], 'key');
     $espace = array_column($ctx['espace'], 'key');
-    eq($espace, ['portfolios', 'cv', 'offres', 'lettre'], 'menu : les 4 entrées de l\'espace de travail restent dans la barre latérale');
+    eq($espace, ['portfolios', 'cv', 'lettre', 'offres'], 'menu : les 4 entrées de l\'espace de travail restent dans la barre latérale');
     ok(in_array('dashboard', $outils, true) && in_array('support', $outils, true) && ! in_array('parametres', $outils, true) && ! in_array('cv', $outils, true),
         'menu : le reste passe dans « Mes outils », Paramètres reste dans la barre latérale');
     ok(array_filter($ctx['aide'], fn ($a) => str_contains($a['href'], '/guide')) !== [], 'menu : « Aide » ouvre le guide (D-160)');
