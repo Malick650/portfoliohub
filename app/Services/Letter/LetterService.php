@@ -201,7 +201,7 @@ class LetterService
         $lang = LetterContent::lang($opts['lang'] ?? 'fr');
         $c = LetterContent::defaults($lang);
         [$c['sender']['prenom'], $c['sender']['nom']] = $this->splitName(LetterContent::line($user->fullname, 160));
-        $c['sender']['email'] = (string) $user->email;
+        $c['sender']['email'] = \App\Support\Visiteur::emailPublic($user->email);
         $c['sender']['telephone'] = (string) ($user->phone ?? '');
         $name = null;
         $linkedCv = null;   // CV rattaché (vérifié : il appartient à l'utilisateur)
@@ -231,6 +231,9 @@ class LetterService
             }
         }
 
+        if ($linkedCv !== null && trim((string) $c['body']) === '') {   // CV choisi : la lettre arrive déjà écrite, à relire (D-133)
+            $c['body'] = app(LetterAiService::class)->composer($c, $lang, $cv)[0] ?? '';
+        }
         $c['signature']['text'] = LetterContent::fullName($c['sender']);
         $c['lieu'] = $c['sender']['ville'];
         $template = LetterTemplates::key($opts['template'] ?? '');
@@ -260,7 +263,12 @@ class LetterService
     {
         $cv = $cvId > 0 ? Cv::where(['id' => $cvId, 'user_id' => $user->id])->first() : null;
 
-        return $cv ? $this->profileOf($cv, LetterContent::lang($lang)) : null;
+        if (! $cv) {
+            return null;
+        }
+        $lang = LetterContent::lang($lang);
+
+        return $this->profileOf($cv, $lang) + ['textes' => app(LetterAiService::class)->composer(LetterContent::defaults($lang), $lang, $cv)];
     }
 
     /** « Prénom Nom » → [prénom, nom] (dernier mot = nom ; un seul mot = nom). @return array{0:string,1:string} */
@@ -276,7 +284,7 @@ class LetterService
     private function profileOf(Cv $cv, string $lang): array
     {
         $poste = LetterContent::line($cv->titre_poste, 160);
-        $email = LetterContent::line($cv->email, 160);
+        $email = \App\Support\Visiteur::emailPublic(LetterContent::line($cv->email, 160));
         $t = LetterContent::texts($lang);
 
         return [

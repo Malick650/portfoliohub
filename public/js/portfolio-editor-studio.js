@@ -440,7 +440,7 @@
     ['input', 'change'].forEach(function (ev) { zone.addEventListener(ev, function () { if (restaure) { return; } clearTimeout(tmr); tmr = setTimeout(noter, 700); }, true); });
 
     // Langue : liste seulement (la traduction viendra plus tard)
-    var LANGS = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['it', 'Italiano'], ['ar', 'العربية']];
+    var LANGS = [['fr', 'Français'], ['en', 'English']];   // français et anglais seulement (D-133)
     var wrap = doc.createElement('div'); wrap.className = 'pfs-lang';
     var lb = bouton('pfs-lang-btn', 'Langue du portfolio', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg><span>FR</span>');
     lb.setAttribute('aria-haspopup', 'listbox'); lb.setAttribute('aria-expanded', 'false');

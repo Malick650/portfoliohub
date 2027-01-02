@@ -20,6 +20,7 @@ PHCvStudio.define('history', function (Studio) {
 
   var stack = [];        // états, du plus ancien au plus récent
   var index = -1;        // état courant
+  var traduit = false;   // le prochain état vient d'une traduction
   var applying = false;  // vrai pendant une restauration : on ne l'enregistre pas comme une modification
 
   function capture() {
@@ -35,6 +36,11 @@ PHCvStudio.define('history', function (Studio) {
     if (applying || index < 0) { return; }
     var now = capture();
     if (sameAs(stack[index], now)) { return; }
+    // Langue puis traduction du texte : une seule étape, un seul « Annuler » remet le CV dans sa langue d'origine (D-133)
+    if (traduit && index > 0 && index === stack.length - 1 && stack[index].design.lang !== stack[index - 1].design.lang && U.equal(stack[index].form, stack[index - 1].form)) {
+      traduit = false; stack[index] = now; notify(); return;
+    }
+    traduit = false;
     stack = stack.slice(0, index + 1);   // une nouvelle modification efface le « refaire »
     stack.push(now);
     if (stack.length > LIMIT) { stack.shift(); }
@@ -68,7 +74,7 @@ PHCvStudio.define('history', function (Studio) {
     reset: function () { stack = [capture()]; index = 0; notify(); },
   };
 
-  Studio.bus.on('form:changed', function (d) { if (!(d && d.source === 'restore')) { recordSoon(); } });
+  Studio.bus.on('form:changed', function (d) { if (d && d.source === 'translate') { traduit = true; } if (!(d && d.source === 'restore')) { recordSoon(); } });
   Studio.bus.on('design:changed', function () { recordSoon(); });
   Studio.bus.on('template:changed', function () { recordSoon(); });
 

@@ -71,7 +71,10 @@ class AiModels
     {
         $free = self::freeModel();
         if (self::mode() !== 'optimized' || ! isset(self::SERVICES[$service])) {
-            return [$free];
+            // Le routeur gratuit choisit un modèle au hasard : celui qui vient de bien répondre passe devant (D-133).
+            $bons = array_values(array_filter(self::bons($service), fn ($m) => $m !== $free && ! Cache::has(self::cleEchec($m))));
+
+            return array_values(array_unique(array_filter([$bons[0] ?? null, $free, $bons[1] ?? null])));
         }
         $list = [];
         $forced = trim((string) SiteConfig::get('ai_model.' . $service, ''));
@@ -88,6 +91,31 @@ class AiModels
         $list[] = $free;
 
         return array_values(array_unique($list));
+    }
+
+    /** Modèle gratuit qui vient de réussir : retenu trois jours, à part pour les images. Seuls les noms « …:free » sont gardés (jamais de modèle payant). */
+    public static function retenir(string $service, mixed $reel): void
+    {
+        if (self::mode() === 'optimized' || ! is_string($reel) || ! preg_match('~^[a-z0-9._-]+/[a-z0-9._-]+:free$~', $reel) || $reel === self::freeModel()) {
+            return;
+        }
+        $liste = self::bons($service);
+        if (($liste[0] ?? '') !== $reel) {
+            Cache::put(self::cleBons($service), array_slice(array_values(array_unique([$reel, ...$liste])), 0, 3), 259200);
+        }
+    }
+
+    /** @return list<string> */
+    private static function bons(string $service): array
+    {
+        $l = Cache::get(self::cleBons($service), []);
+
+        return is_array($l) ? array_values(array_filter($l, 'is_string')) : [];
+    }
+
+    private static function cleBons(string $service): string
+    {
+        return 'ia:bons:' . ((self::SERVICES[$service][2] ?? false) ? 'image' : 'texte');
     }
 
     /** Modèle payant injoignable, trop lent ou indisponible : mis derrière les autres pendant dix minutes (D-091). */

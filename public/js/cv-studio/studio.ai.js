@@ -91,8 +91,46 @@ PHCvStudio.define('ai', function (Studio) {
     return ['experiences', 'formations', 'competences'].some(function (k) { return Array.isArray(c[k]) && c[k].length; });
   }
 
-  function offerTranslation(code, name) {
-    if (!enabled() || !hasTranslatableText()) { return; }
+  /* Textes d'origine gardés avant chaque traduction (sur l'appareil, par CV) : revenir à la langue de départ les remet mot pour mot,
+     sans rappeler l'IA. { de: langue d'origine, t: { texte traduit : texte d'origine } } */
+  function cle() { var c = Studio.boot.cv || {}; return 'ph_cv_orig_' + (c.id || (window.CvEditorState && window.CvEditorState.cvId) || 0); }
+  function memoire() { try { var m = JSON.parse(localStorage.getItem(cle()) || 'null'); return m && m.t ? m : null; } catch (e) { return null; } }
+  function textes() {          // chemin → texte, mêmes chemins que la traduction
+    var c = Studio.form.collect({ photo: 'mode' }), out = {};
+    Object.keys(c).forEach(function (k) {
+      if (typeof c[k] === 'string') { out[k] = c[k]; }
+      else if (Array.isArray(c[k])) { c[k].forEach(function (it, i) { if (it && typeof it === 'object') { Object.keys(it).forEach(function (f) { if (typeof it[f] === 'string') { out[k + '.' + i + '.' + f] = it[f]; } }); } }); }
+    });
+    var x = (c.section_config && c.section_config.extras) || {};
+    Object.keys(x).forEach(function (k) {
+      if (!x[k] || typeof x[k] !== 'object') { return; }
+      ['title', 'html'].forEach(function (f) { if (typeof x[k][f] === 'string') { out['x.' + k + '.' + f] = x[k][f]; } });
+      (Array.isArray(x[k].items) ? x[k].items : []).forEach(function (it, i) { if (it && typeof it === 'object') { Object.keys(it).forEach(function (f) { if (typeof it[f] === 'string') { out['x.' + k + '.' + i + '.' + f] = it[f]; } }); } });
+    });
+    return out;
+  }
+  function plat(s) { return String(s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function retenir(avant, traductions, de) {
+    var m = memoire() || { de: de, t: {} }, n = {};
+    Object.keys(traductions).forEach(function (p) { if (avant[p] && plat(avant[p]) !== plat(traductions[p])) { n[plat(traductions[p])] = m.t[plat(avant[p])] || avant[p]; } });
+    try { localStorage.setItem(cle(), JSON.stringify({ de: m.de, t: n })); } catch (e) { /* stockage plein ou refusé : l'IA reste possible */ }
+  }
+  /** Retour à la langue d'origine : remet les textes d'origine. Renvoie true si c'est fait. */
+  function revenir(code) {
+    var m = memoire();
+    if (!m || m.de !== code) { return false; }
+    var t = textes(), map = {};
+    Object.keys(t).forEach(function (p) { var o = m.t[plat(t[p])]; if (t[p] && o) { map[p] = o; } });
+    if (!Object.keys(map).length || !Studio.form.applyTranslations(map)) { return false; }
+    try { localStorage.removeItem(cle()); } catch (e) { /* ignoré */ }
+    return true;
+  }
+
+  function offerTranslation(code, name, de) {
+    if (!hasTranslatableText()) { return; }
+    try { name = new Intl.DisplayNames(['fr'], { type: 'language' }).of(code) || name; } catch (e) { /* nom de la liste */ }   // « en anglais », pas « en English »
+    if (revenir(code)) { U.toast(U.tr('Votre CV est de nouveau en {0}, avec vos textes d’origine.', [name]), 'success'); return; }
+    if (!enabled()) { return; }
     var chosen = U.el('div', { class: 'cvai-error', role: 'alert', hidden: true });
     var go = button('Traduire avec l’IA', 'cvai-primary', function () { run(); }, SPARKLES);
     var keep = button('Conserver mon texte', '', function () { m.close(); });
@@ -105,7 +143,7 @@ PHCvStudio.define('ai', function (Studio) {
       go.disabled = keep.disabled = true;
       go.querySelector('span').textContent = 'Traduction en cours…';
       chosen.hidden = true;
-      translate(code).then(function (n) { m.close(); U.toast(U.tr(n > 1 ? '{0} éléments traduits. Vous pouvez annuler avec le bouton ↶.' : '{0} élément traduit. Vous pouvez annuler avec le bouton ↶.', [n]), 'success'); })
+      translate(code, de).then(function (n) { m.close(); U.toast(U.tr(n > 1 ? '{0} éléments traduits. Vous pouvez annuler avec le bouton ↶.' : '{0} élément traduit. Vous pouvez annuler avec le bouton ↶.', [n]), 'success'); })
         .catch(function (e) {
           go.disabled = keep.disabled = false;
           go.querySelector('span').textContent = 'Réessayer';
@@ -115,12 +153,13 @@ PHCvStudio.define('ai', function (Studio) {
   }
 
   /** Traduit le texte du formulaire dans la langue `code` et l'applique. Promesse du nombre d'éléments traduits. */
-  function translate(code) {
-    var payload = { lang: code, cv: Studio.form.collect({ photo: 'mode' }) };
+  function translate(code, de) {
+    var payload = { lang: code, cv: Studio.form.collect({ photo: 'mode' }) }, avant = textes();
     return U.postJson(urls.aiTranslate, payload).then(function (r) {
       if (!r || !r.success) { throw new Error(failureText(r, TRANSLATE_ERR_TEXT)); }
       var n = Studio.form.applyTranslations(r.translations);
       if (!n) { throw new Error(TRANSLATE_ERR_TEXT); }
+      retenir(avant, r.translations, de || 'fr');
       return n;
     });
   }

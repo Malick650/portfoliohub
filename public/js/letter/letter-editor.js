@@ -416,13 +416,15 @@
   /* ───────────────────────────── aperçu en direct (deux iframes échangées) ───────────────────────────── */
   var frameA = $('#lePrevA'), frameB = $('#lePrevB'), front = frameA, back = frameB, prevErr = $('#lePrevErr');
   var pvTimer = null, pvSeq = 0, pvCtl = null;
+  var bascule = 0;
   function swapFrames(html) {
+    var moi = ++bascule;   // deux mises à jour rapprochées : seule la dernière passe devant (sinon page blanche, et clics sans effet)
     var y = 0, nb = back, old = front;
     try { y = old.contentWindow.pageYOffset || 0; } catch (e) { /* iframe pas encore prête */ }
     var fait = false, avant = null;
     try { avant = nb.contentDocument; } catch (e) { /* ignoré */ }
     function pret() {
-      if (fait || nb !== back) { return; }
+      if (fait || moi !== bascule) { return; }
       fait = true; nb.onload = null;
       try { nb.contentWindow.scrollTo(0, y); } catch (e) { /* ignoré */ }
       try { pvDecorate(nb.contentDocument); } catch (e) { /* aperçu sans liaison : rien de grave */ }
@@ -434,10 +436,10 @@
     nb.srcdoc = html;
     // Bascule dès que la page est lue : on n'attend pas les images
     (function guetter(n) {
-      if (fait || n > 200) { return; }
+      if (fait || moi !== bascule || n > 200) { return; }
       var d = null;
       try { d = nb.contentDocument; } catch (e) { d = null; }
-      if (d && d !== avant && d.readyState !== 'loading' && d.body) { pret(); return; }
+      if (d && d !== avant && d.readyState !== 'loading' && d.body && d.body.firstElementChild) { pret(); return; }
       setTimeout(function () { guetter(n + 1); }, 10);
     })(0);
   }
@@ -477,7 +479,7 @@
     hi = hist.length - 1; histButtons();
   }
   function changed() {
-    markDirty(); schedulePreview();
+    markDirty(); schedulePreview(); peindrePropositions();
     if (!restoring) { clearTimeout(recTimer); recTimer = setTimeout(record, 600); }
   }
   function restore(s) {
@@ -494,7 +496,7 @@
     ['font', 'margin', 'align', 'page', 'ink', 'paper', 'fs', 'gp', 'gs'].forEach(function (k) { if (d[k]) { S.design[k] = d[k]; } });
     S.design.bg = typeof d.bg === 'string' ? d.bg : '';
     if (isFinite(parseFloat(d.lh))) { S.design.lh = parseFloat(d.lh); }
-    paintAll(); updateCount(); updateSigSamples();
+    paintAll(); updateCount(); updateSigSamples(); peindrePropositions();
     restoring = false; markDirty(); schedulePreview();
   }
   function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); histButtons(); } }
@@ -703,7 +705,7 @@
     designListeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignoré */ } });
   }
   var langCode = $('#leLangCode');
-  function paintLang() { if (langCode) { langCode.textContent = S.langue.toUpperCase(); } if (window.PHLetterI18n) { window.PHLetterI18n.apply(S.langue); } }
+  function paintLang() { if (langCode) { langCode.textContent = S.langue.toUpperCase(); } }   // la page reste en français, seule la lettre change (D-133)
   var cvBtn = $('#leCvBtn'), cvBtnT = $('#leCvBtnT'), aiCv = $('#leAiCv'), cvNoneBtn = $('#leCvNoneBtn');
   function cvLabel(id) { var b = $('.le-cvc[data-cv="' + id + '"] .le-cvc-t b', doc); return b ? b.textContent : ''; }
   function paintCv() {
@@ -1024,6 +1026,7 @@
     if (!LANGS[code]) { return; }
     if (code === S.langue) { if (code !== 'fr') { offerTranslation(code); } return; }   // rechoisir la langue repropose la traduction
     record();
+    var de = S.langue, depart = hi;
     var A = TEXTS[S.langue] || {}, B = TEXTS[code] || {};
     // Les formules d'origine suivent la langue ; un texte modifié par l'utilisateur n'est jamais touché
     ['salutation', 'closing'].forEach(function (k) { if (fields[k] && A[k] && B[k] && fields[k].value === A[k]) { fields[k].value = B[k]; } });
@@ -1031,23 +1034,32 @@
     var poste = fv('ctx.poste').trim();
     if (fields.objet && poste && A.apply && B.apply && fields.objet.value === A.apply + poste) { fields.objet.value = B.apply + poste; }
     S.langue = code; paintLang(); changed();
+    if (origine && origine.de === code) {          // retour à la langue de départ : les textes d'origine, mot pour mot, sans l'IA
+      var n = 0;
+      Object.keys(origine.t).forEach(function (k) { if (fv(k) === origine.t[k][1]) { setField(k, origine.t[k][0]); n++; } });
+      origine = null;
+      if (n) { updateCount(); hideUndo(); changed(); record(); toast('Votre lettre est de nouveau en ' + nomLangue(code) + ', avec vos textes d’origine.', 'success'); return; }
+    }
+    trDe = de; trDepart = depart;
     offerTranslation(code);
   }
 
   /* — traduction du texte rédigé par l'IA (même principe que l'éditeur de CV) */
-  var ovTr = $('#leOvTr'), trGo = $('#leTrGo'), trKeep = $('#leTrKeep'), trErr = $('#leTrErr'), trCode = '';
+  var ovTr = $('#leOvTr'), trGo = $('#leTrGo'), trKeep = $('#leTrKeep'), trErr = $('#leTrErr'), trCode = '', trDe = 'fr', trDepart = -1;
+  var origine = null;   // textes d'avant la traduction : { de: langue, t: { champ: [origine, traduit] } }
   var TR_KEYS = ['objet', 'salutation', 'body', 'sender.poste', 'recipient.fonction', 'closing', 'pj'];
   var TR_FAIL = 'La traduction n’a pas abouti. Veuillez réessayer dans un instant.';
-  function tr(s) { return window.PHLetterI18n ? window.PHLetterI18n.t(s) : s; }
+  function tr(s) { return s; }
   function trFields(code) {
     var out = {}, T = TEXTS[code] || {};
     TR_KEYS.forEach(function (k) { var v = fv(k); if (v.trim() && !((k === 'salutation' || k === 'closing') && v === T[k]) && !(k === 'pj' && v === T.cv)) { out[k] = v; } });
     return out;
   }
+  function nomLangue(code) { try { return new Intl.DisplayNames(['fr'], { type: 'language' }).of(code) || LANGS[code]; } catch (e) { return LANGS[code]; } }   // « anglais », pas « English »
   function offerTranslation(code) {
     if (!ovTr || !Object.keys(trFields(code)).length) { return; }
     trCode = code; trErr.hidden = true; trGo.disabled = false; trGo.textContent = 'Traduire avec l’IA';
-    $('#leTrT').textContent = tr('Traduire en {0} ?').replace('{0}', LANGS[code]);
+    $('#leTrT').textContent = tr('Traduire en {0} ?').replace('{0}', nomLangue(code));
     openOv(ovTr);
   }
   if (trGo) {
@@ -1059,7 +1071,16 @@
         if (!r.ok || !r.data || !r.data.success) { fail(r.data && (r.data.error || r.data.message)); return; }
         if (ovCur !== ovTr || S.langue !== code) { return; }   // fenêtre fermée entre-temps : on ne touche à rien
         record();
-        Object.keys(r.data.translations).forEach(function (k) { if (sent[k] !== undefined && fv(k) === sent[k]) { setField(k, r.data.translations[k]); } });
+        // la langue et le texte forment une seule étape : un seul « Annuler » remet la lettre dans sa langue d'origine
+        if (trDepart >= 0 && hi === trDepart + 1) { hist = hist.slice(0, hi); hi = trDepart; }
+        trDepart = -1;
+        var o = { de: origine ? origine.de : trDe, t: {} };
+        Object.keys(r.data.translations).forEach(function (k) {
+          if (sent[k] === undefined || fv(k) !== sent[k]) { return; }
+          setField(k, r.data.translations[k]);
+          o.t[k] = [origine && origine.t[k] && origine.t[k][1] === sent[k] ? origine.t[k][0] : sent[k], fv(k)];
+        });
+        origine = o;
         updateCount(); hideUndo(); changed(); record(); closeOv();
         toast(tr('Texte traduit. Vous pouvez annuler avec le bouton ↶.'), 'success');
       }).catch(function () { fail(); });
@@ -1102,9 +1123,11 @@
       if (!r.ok || !r.data || !r.data.success) { throw new Error((r.data && r.data.message) || 'CV introuvable.'); }
       return appliquerProfil(r.data.profil || {}).then(function (n) {
         if (n === null) { return; }
+        var textes = (r.data.profil || {}).textes || [];
+        if (textes.length && body.value.trim() === '') { body.value = textes[0]; updateCount(); hideUndo(); n++; if (aiBtn && !aiBtn.disabled) { aiCartes(textes.slice(1), true); } }   // lettre déjà écrite, autres textes proposés sous le champ
         S.cvId = id; paintCv(); paintPhoto(); updateSigSamples(); changed();
         closeOv();
-        toast(n > 0 ? 'CV sélectionné : vos coordonnées sont reprises.' : 'CV sélectionné. La lettre contenait déjà ces informations.', 'success');
+        toast(n > 0 ? 'CV sélectionné : votre lettre est remplie. Relisez-la et adaptez-la.' : 'CV sélectionné. La lettre contenait déjà ces informations.', 'success');
       });
     }).catch(function (e) {
       if (cvErr) { cvErr.textContent = e && e.message ? e.message : 'Impossible de lire le CV.'; cvErr.hidden = false; }
@@ -1282,6 +1305,43 @@
     rp.addEventListener('click', function () { applyBody(text, 'replace'); });
     l.appendChild(ap); l.appendChild(rp); aiCaret();
   }
+  /** Une carte par texte proposé ; `suite` : le bouton « Nouvelles suggestions » apparaît aussi (texte déjà mis depuis le CV). */
+  function aiCartes(textes, suite) {
+    if (!textes.length || !rte) { return; }
+    var list = aiList();
+    textes.forEach(function (text) {
+      var card = el('button', { type: 'button', class: 'le-aicard', title: 'Ajouter cette suggestion' }, [el('span', { class: 'le-aiplus', html: IC_PLUS }), el('span', { class: 'le-aitext', text: text })]);
+      card.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      card.addEventListener('click', function () { if (body.value.trim() === '') { applyBody(text, 'replace'); } else { askHow(text); } });
+      list.appendChild(card);
+    });
+    if (suite && aiGroup) { aiGroup.classList.add('is-used'); }
+    aiCaret();
+  }
+
+  /* ─────────────── propositions sous les champs courts (D-133) : un appui remplit le champ ; rien n'est envoyé à l'IA ─────────────── */
+  function propositions(path) {
+    var fr = S.langue === 'fr', p = (fv('ctx.poste') || fv('sender.poste')).trim(), nom = fv('recipient.nom').trim(), T = TEXTS[S.langue] || {};
+    if (path === 'objet') { return !p ? [] : [(T.apply || '') + p].concat(fr ? ['Candidature spontanée : ' + p, 'Demande de stage : ' + p] : []); }
+    if (path === 'salutation') { return fr ? (/^(mme|madame|m\.|monsieur)\b/i.test(nom) ? [(/^(mme|madame)/i.test(nom) ? 'Madame ' : 'Monsieur ') + nom.replace(/^\S+\s*/, '').split(' ').pop() + ','] : []).concat(['Madame, Monsieur,', 'Madame,', 'Monsieur,']) : [T.salutation].filter(Boolean); }
+    if (path === 'recipient.fonction') { return fr ? ['Responsable des ressources humaines', 'Direction générale', 'Chef du service recrutement'] : []; }
+    return [];
+  }
+  function peindrePropositions() {
+    ['objet', 'salutation', 'recipient.fonction'].forEach(function (path) {
+      var f = fields[path]; if (!f) { return; }
+      var z = f.parentNode.querySelector('.le-puces');
+      if (!z) { z = el('div', { class: 'le-puces', 'aria-label': 'Propositions' }); f.parentNode.appendChild(z); }
+      var l = propositions(path).filter(function (v) { return v !== f.value.trim(); }), cle = l.join('|');
+      if (z.getAttribute('data-l') === cle) { return; }
+      z.setAttribute('data-l', cle); z.textContent = ''; z.hidden = !l.length;
+      l.forEach(function (v) {
+        var b = el('button', { type: 'button', class: 'le-puce', text: v });
+        b.addEventListener('click', function () { setField(path, v); changed(); });
+        z.appendChild(b);
+      });
+    });
+  }
   function aiLoad() {
     var c = collect();
     if (!c.content.ctx.poste.trim() && !c.cv_id && !String(c.content.ctx.cv_text || '').trim() && !c.content.objet.trim()) {
@@ -1295,13 +1355,8 @@
     api('POST', URLS.generate, { content: c.content, langue: c.langue, tone: 'professionnel', cv_id: c.cv_id }).then(function (r) {
       if (!aiPanel) { return; }
       if (r.ok && r.data && r.data.success && r.data.options && r.data.options.length) {
-        var list = aiList();
-        r.data.options.forEach(function (text) {
-          var card = el('button', { type: 'button', class: 'le-aicard', title: 'Ajouter cette suggestion' }, [el('span', { class: 'le-aiplus', html: IC_PLUS }), el('span', { class: 'le-aitext', text: text })]);
-          card.addEventListener('mousedown', function (e) { e.preventDefault(); });
-          card.addEventListener('click', function () { if (body.value.trim() === '') { applyBody(text, 'replace'); } else { askHow(text); } });
-          list.appendChild(card);
-        });
+        aiCartes(r.data.options);
+        var list = aiPanel.firstChild;
         if (r.data.sans_ia) { list.appendChild(el('p', { class: 'le-ainote', text: 'L’IA est très demandée : ces textes sont composés avec votre CV et l’offre. Relisez-les.' })); }
         aiCaret(); return;
       }
@@ -1310,6 +1365,7 @@
         : ((r.data && (r.data.error || r.data.message)) || 'L’IA n’a pas pu répondre. Réessayez dans un instant.'), 'error');
     }).catch(function () { if (aiPanel) { aiNote('Connexion impossible. Vérifiez votre réseau puis réessayez.', 'error'); } }).then(function () { aiBtn.disabled = false; });
   }
+  peindrePropositions();
   if (aiBtn && rte) {
     aiBtn.addEventListener('click', function () { if (aiPanel) { aiClose(); return; } aiLoad(); });     // second clic : referme
     if (aiAgain) { aiAgain.addEventListener('click', aiLoad); }
@@ -1349,7 +1405,7 @@
     ['.lt-name', ['sender.prenom', 'sender.nom']], ['.lt-jobtitle', ['sender.poste']], ['.lt-photo', ['sender.photo']],
     ['.lt-contact,.lt-info', ['sender.email', 'sender.telephone', 'sender.adresse', 'sender.cp', 'sender.ville', 'sender.prenom', 'sender.nom']],   // .lt-info : colonne « Informations » (Informel, Horizontal)
     ['.lt-recipient', ['recipient.entreprise', 'recipient.nom', 'recipient.fonction', 'recipient.adresse', 'recipient.cp', 'recipient.ville']],
-    ['.lt-place', ['lieu', 'date']], ['.lt-subject', ['objet']], ['.lt-salut', ['salutation']], ['.lt-body', ['body']], ['.lt-sign', ['signature.image']]
+    ['.lt-sidetitle', ['sender.prenom']], ['.lt-place', ['lieu', 'date']], ['.lt-subject', ['objet']], ['.lt-salut', ['salutation']], ['.lt-body', ['body']], ['.lt-sign', ['signature.image']]
   ];
   var pvFocus = '';
   function pvDoc() { try { return front.contentDocument; } catch (e) { return null; } }
@@ -1406,8 +1462,11 @@
         if (n.getAttribute('data-ph-pick')) { pick = n.getAttribute('data-ph-pick'); break; }
         n = n.parentNode;
       }
+      if (e.target.closest && e.target.closest('a')) { e.preventDefault(); }   // un lien de la lettre ne doit pas remplacer l'aperçu
       if (!pick) { return; }
       e.preventDefault();
+      if (full) { toggleFull(false); }
+      if (MOBILE.matches) { closePops(); setPane('form'); }   // téléphone : le formulaire est derrière l'aperçu
       pick = pvChamp(d, e, pick);
       if (pick === 'sender.photo') { var pa = $('#lePhotoAdd'); if (pa) { openSecOf(pa); pa.focus(); } return; }
       if (pick === 'signature.image') { var sb = $('#leSigBox'); if (sb) { openSecOf(sb); sb.scrollIntoView({ block: 'center' }); sb.focus(); } return; }

@@ -118,7 +118,7 @@ class CvController extends Controller
             'cvIsReadOnly' => $readOnly, 'cvFormFrozen' => $readOnly,
             'cvAccessLevel' => $access,
             'pfPrenom' => $h($pf['prenom'] ?? ''), 'pfNom' => $h($pf['nom'] ?? ''), 'pfTitre' => $h($pf['titre_poste'] ?? ''),
-            'pfEmail' => $h($pf['email'] ?? $user->email), 'pfTelephone' => $h($pf['telephone'] ?? ''), 'pfWhatsapp' => $h($pf['whatsapp'] ?? ''),
+            'pfEmail' => $h(\App\Support\Visiteur::emailPublic($pf['email'] ?? $user->email)), 'pfTelephone' => $h($pf['telephone'] ?? ''), 'pfWhatsapp' => $h($pf['whatsapp'] ?? ''),
             'pfLocalisation' => $h($pf['localisation'] ?? ''), 'pfNationalite' => $h($pf['nationalite'] ?? ''),
             'pfSituationMatrimoniale' => $h($pf['situation_matrimoniale'] ?? ''), 'pfDdn' => $h($pf['date_naissance'] ?? ''),
             'pfLieuNaissance' => $h($pf['lieu_naissance'] ?? ''), 'pfProfil' => $h($pf['profil_resume'] ?? ''),

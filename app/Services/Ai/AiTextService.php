@@ -46,6 +46,8 @@ class AiTextService
         }
         $cles = \App\Services\ApiKeyStore::clesIa() ?: [(string) config('portfoliohub.openrouter.key')];
         $fin = microtime(true) + self::DELAI_TOTAL;
+        $illisible = null;   // réponse reçue mais sans le JSON demandé : gardée si aucun autre modèle ne fait mieux
+        $attendJson = str_contains($system, 'ONLY this JSON') || str_contains($system, 'ONLY the JSON');
         foreach ($models as $model) {
             $essai = 0;
             reessai:
@@ -92,6 +94,7 @@ class AiTextService
                 return ['success' => false, 'status' => 429, 'error' => LimiteIa::MESSAGE];
             }
             if ($response->status() === 429) {
+                AiModels::signaler($model);
                 $fail = ['success' => false, 'status' => 429, 'error' => 'Quota momentanément dépassé. Réessayez dans quelques secondes.'];
 
                 continue;
@@ -102,7 +105,14 @@ class AiTextService
             }
 
             $text = trim((string) $response->json('choices.0.message.content', ''));
+            if ($text !== '' && $attendJson && self::extractJson($text) === null) {   // un autre modèle est essayé tout de suite, sans refaire cliquer (D-133)
+                AiModels::signaler($model);
+                $illisible ??= ['success' => true, 'text' => $text, 'model' => $model];
+                continue;
+            }
             if ($text !== '') {
+                AiModels::retenir($service, $response->json('model'));
+
                 return ['success' => true, 'text' => $text, 'model' => $model];
             }
             // réponse vide coupée par la limite de jetons : même modèle, une fois, avec de la marge et une réflexion courte
@@ -113,8 +123,9 @@ class AiTextService
             $fail = ['success' => false, 'status' => 502, 'error' => "L'assistant IA a renvoyé une réponse vide. Réessayez."];
         }
 
-        return $fail;
+        return $illisible ?? $fail;
     }
+
     /** Extrait un objet JSON d'une réponse de modèle (avec ou sans bloc ```json … ```). */
     public static function extractJson(string $text): ?array
     {

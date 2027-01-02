@@ -672,6 +672,7 @@ PHCvStudio.define('importer', function (Studio) {
         prog.finish('Formulaire rempli !');
         setTimeout(function () {
           setBusy(false); win.close();
+          if (window.PHSuggestions) { setTimeout(window.PHSuggestions.manquants, 500); }
           var reste = (j.data && j.data.non_ranges) || [];
           if (reste.length && typeof window.showToast === 'function') { window.showToast('Formulaire rempli. À recopier vous-même, faute de champ prévu : ' + reste.join(', ') + '.', 'info'); }
           else if (typeof window.showToast === 'function') { window.showToast(j.sans_ia ? 'Formulaire rempli sans l’IA, très demandée en ce moment. Relisez chaque rubrique.' : 'Formulaire pré-rempli. Vérifiez et complétez si nécessaire.', j.sans_ia ? 'info' : 'success'); }

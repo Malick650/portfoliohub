@@ -235,6 +235,19 @@ class LetterAiService
      *
      * @return list<string>
      */
+    /**
+     * Textes prêts à relire, composés sans IA avec un de SES CV (et l'offre si elle est connue) : servent à remplir la lettre dès que le CV est choisi (D-133).
+     *
+     * @param  array<string,mixed>  $c  contenu normalisé
+     * @return list<string>
+     */
+    public function composer(array $c, string $lang, Cv $cv): array
+    {
+        $c['ctx']['poste'] = $c['ctx']['poste'] ?: LetterContent::line($cv->titre_poste, 160);
+
+        return $this->sansIa($c, $c['ctx']['entreprise'] ?: $c['recipient']['entreprise'], $lang, $cv);
+    }
+
     private function sansIa(array $c, string $entreprise, string $lang, ?Cv $cv): array
     {
         $poste = $c['ctx']['poste'];
@@ -258,9 +271,10 @@ class LetterAiService
         $liste = count($comp) > 1 ? implode(', ', array_slice($comp, 0, -1)) . $et . end($comp) : ($comp[0] ?? '');
         $si = fn (string $v, string $phrase): string => $v !== '' ? $phrase : '';
         $fin = LetterContent::texts($lang)['closing'] ?? '';
+        $libre = $c['ctx']['annonce'] === '' && $c['ctx']['entreprise'] === '';   // aucune offre connue : ne pas écrire « votre offre »
         $versions = match ($lang) {
             'fr' => [
-                ['Votre offre pour le poste ' . $de($poste) . $si($entreprise, ' au sein de ' . $entreprise) . ' correspond à ce que je sais faire et à ce que je recherche. Je vous propose ma candidature.',
+                [$libre ? 'Je vous propose ma candidature au poste ' . $de($poste) . $si($entreprise, ' au sein de ' . $entreprise) . '.' : 'Votre offre pour le poste ' . $de($poste) . $si($entreprise, ' au sein de ' . $entreprise) . ' correspond à ce que je sais faire et à ce que je recherche. Je vous propose ma candidature.',
                     trim($si($ePoste, 'Mon expérience ' . $de($ePoste) . $si($eChez, ' chez ' . $eChez) . ' m’a appris à travailler avec méthode et à tenir mes engagements. ') . $si($liste, 'J’apporte aussi des compétences utiles à ce poste : ' . $liste . '. ') . $si($diplome, 'Ma formation (' . $diplome . ') complète ce parcours.')),
                     'J’aimerais vous présenter mon parcours lors d’un entretien et je reste à votre disposition pour toute information.'],
                 ['Je souhaite rejoindre ' . ($entreprise !== '' ? $entreprise : 'votre équipe') . ' au poste ' . $de($poste) . '.',
@@ -268,17 +282,17 @@ class LetterAiService
                     'Un échange me permettrait de vous montrer concrètement ce que je peux apporter.'],
             ],
             'en' => [
-                ['Your opening for the position of ' . $poste . $si($entreprise, ' at ' . $entreprise) . ' matches what I do and what I am looking for. I would like to apply.',
+                [$libre ? 'I would like to apply for the position of ' . $poste . $si($entreprise, ' at ' . $entreprise) . '.' : 'Your opening for the position of ' . $poste . $si($entreprise, ' at ' . $entreprise) . ' matches what I do and what I am looking for. I would like to apply.',
                     trim($si($ePoste, 'My experience as ' . $ePoste . $si($eChez, ' at ' . $eChez) . ' taught me to work methodically and to keep my commitments. ') . $si($liste, 'I also bring skills that are useful for this role: ' . $liste . '. ') . $si($diplome, 'My education (' . $diplome . ') completes this background.')),
                     'I would be glad to discuss my application in an interview and remain available for any further information.'],
                 ['I would like to join ' . ($entreprise !== '' ? $entreprise : 'your team') . ' as ' . $poste . '.',
                     trim($si($liste, 'My CV shows skills directly related to this position, including ' . $liste . '. ') . $si($ePoste, 'I have worked as ' . $ePoste . $si($eChez, ' at ' . $eChez) . '. ') . $si($diplome, 'My education: ' . $diplome . '.')),
                     'A conversation would let me show you what I can contribute.'],
             ],
-            'es' => [['Su oferta para el puesto de ' . $poste . $si($entreprise, ' en ' . $entreprise) . ' corresponde a lo que sé hacer y a lo que busco. Les presento mi candidatura.',
+            'es' => [[$libre ? 'Les presento mi candidatura al puesto de ' . $poste . $si($entreprise, ' en ' . $entreprise) . '.' : 'Su oferta para el puesto de ' . $poste . $si($entreprise, ' en ' . $entreprise) . ' corresponde a lo que sé hacer y a lo que busco. Les presento mi candidatura.',
                 trim($si($ePoste, 'Mi experiencia como ' . $ePoste . $si($eChez, ' en ' . $eChez) . ' me enseñó a trabajar con método y a cumplir mis compromisos. ') . $si($liste, 'Aporto también competencias útiles para este puesto: ' . $liste . '. ') . $si($diplome, 'Mi formación (' . $diplome . ') completa este recorrido.')),
                 'Me gustaría presentarles mi trayectoria en una entrevista y quedo a su disposición para cualquier información.']],
-            default => [['A vossa oferta para o cargo de ' . $poste . $si($entreprise, ' na empresa ' . $entreprise) . ' corresponde ao que sei fazer e ao que procuro. Apresento a minha candidatura.',
+            default => [[$libre ? 'Apresento a minha candidatura ao cargo de ' . $poste . $si($entreprise, ' na empresa ' . $entreprise) . '.' : 'A vossa oferta para o cargo de ' . $poste . $si($entreprise, ' na empresa ' . $entreprise) . ' corresponde ao que sei fazer e ao que procuro. Apresento a minha candidatura.',
                 trim($si($ePoste, 'A minha experiência como ' . $ePoste . $si($eChez, ' na empresa ' . $eChez) . ' ensinou-me a trabalhar com método e a cumprir os meus compromissos. ') . $si($liste, 'Tenho também competências úteis para este cargo: ' . $liste . '. ') . $si($diplome, 'A minha formação (' . $diplome . ') completa este percurso.')),
                 'Gostaria de apresentar o meu percurso numa entrevista e fico ao dispor para qualquer informação.']],
         };

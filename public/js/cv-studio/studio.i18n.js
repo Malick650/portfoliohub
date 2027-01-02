@@ -1,22 +1,16 @@
 /**
- * CV STUDIO — module « i18n » : le formulaire s'affiche dans la langue choisie pour le CV
+ * CV STUDIO — module « i18n » : les titres de sections du formulaire suivent la langue du CV (D-133)
  * ─────────────────────────────────────────────────
- * Quand la langue du CV change (menu langue de la barre du haut → réglage `lang` de Studio.design), tous les
- * textes de l'INTERFACE (titres, libellés, boutons, placeholders, info-bulles) passent dans cette langue,
- * sans recharger la page et sans toucher aux données saisies.
+ * Seuls les titres de sections, ceux qu'on retrouve sur le CV, changent de langue. Le reste de la page (libellés, boutons,
+ * aides, fenêtres) reste en français : la langue du site est un autre sujet. Le texte saisi est traduit par Studio.ai, à la demande.
  *
- * Fonctionnement
- *  • Le français est la langue source : le texte français exact sert de clé (voir config/cv_studio_ui.php).
- *  • Le dictionnaire est demandé au serveur (GET urls.ui, mis en cache ici et dans sessionStorage).
- *  • On parcourt le DOM : nœuds texte + attributs placeholder / title / aria-label / alt, et on mémorise le français
- *    d'origine sur l'élément pour pouvoir revenir au français ou changer de langue sans perte.
- *  • Un MutationObserver traduit aussi ce que le JavaScript ajoute plus tard (nouvelles entrées, fenêtres, menus).
+ *  • Le français est la langue source : le texte français exact sert de clé (dictionnaire GET urls.ui, gardé dans sessionStorage).
+ *  • Le français d'origine est mémorisé sur chaque titre : revenir en français le remet exactement.
+ *  • Un titre renommé par la personne n'est jamais traduit ici.
  *
- * Sécurité : le dictionnaire n'est jamais injecté en HTML — uniquement via nodeValue / setAttribute (texte brut).
- * Ce qui est saisi par l'utilisateur n'est jamais traduit : on saute <textarea>, <input>, les éditeurs de texte
- * enrichi, tout [contenteditable], les <iframe> (aperçu) et tout élément marqué data-no-i18n.
+ * Sécurité : le dictionnaire n'est jamais injecté en HTML, uniquement en texte brut.
  *
- * API (Studio.i18n) : apply(code) → promesse    current()    t(texteFrançais) → texte dans la langue courante
+ * API (Studio.i18n) : apply(code) → promesse    current()    t(texteFrançais) → le même texte (la page est en français)
  * Message émis une fois la langue appliquée : 'i18n:changed' { lang } (voir docs/CV_STUDIO.md §Messages).
  */
 PHCvStudio.define('i18n', function (Studio) {
@@ -25,129 +19,32 @@ PHCvStudio.define('i18n', function (Studio) {
   var boot = Studio.boot;
   var urls = boot.urls || {};
   var DEFAULT = (boot.options && boot.options.defaultLanguage) || 'fr';
-  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
-  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 0, IFRAME: 1, NOSCRIPT: 1, CODE: 1, PRE: 1 };
-  /* Exemples de saisie : traduits seulement comme placeholder, jamais comme texte affiché (ce pourrait être une saisie). */
-  var ATTR_ONLY = { 'Développeur Web': 1, 'Directeur Technique': 1, 'Licence en Informatique': 1 };
+  var TITRES = '.section-block-title .cvs-acc-title,.section-block-title.cvs-acc-title';   // pas la phrase d'aide des informations personnelles
   var CACHE_PREFIX = 'ph_cv_ui_';
 
   var dict = null;               // français → traduction pour la langue courante (null = français)
   var lang = DEFAULT;
   var memo = {};                 // code → dictionnaire déjà chargé
-  var orig = new WeakMap();      // nœud / élément → texte français d'origine
   var token = 0;                 // protège contre une réponse arrivée après un nouveau changement de langue
 
   function norm(s) { return String(s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); }
 
-  function editable(n) {
-    if (n.isContentEditable) { return true; }
-    var c = n.getAttribute && n.getAttribute('contenteditable');
-    return c !== null && c !== undefined && c !== 'false';
+  function titre(el) {
+    // texte changé depuis (rubrique renommée) : il devient la nouvelle source
+    if (el.__phFr === undefined || el.textContent !== el.__phTr) { el.__phFr = el.textContent; }
+    var v = dict && dict[norm(el.__phFr)], out = typeof v === 'string' && v ? v : el.__phFr;
+    el.__phTr = out;
+    if (el.textContent !== out) { el.textContent = out; }
   }
-  /** Le CONTENU de cet élément ne doit pas être traduit (saisie de l'utilisateur, code, aperçu…). */
-  function skipped(el) {
-    for (var n = el; n && n.nodeType === 1; n = n.parentNode) {
-      if (SKIP_TAGS[n.tagName] || editable(n)) { return true; }
-      if (n.hasAttribute('data-no-i18n') || n.classList.contains('cv-rte-editor') || n.classList.contains('cv-rte-ed')) { return true; }
-    }
-    return false;
-  }
-  /** Les ATTRIBUTS de cet élément (placeholder, title…) : un champ de saisie garde son placeholder traduisible. */
-  function attrsSkipped(el) {
-    if (el.hasAttribute('data-no-i18n') || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') { return true; }
-    return skipped(el.parentNode);
-  }
-
-  /** Texte à afficher pour un original français, ou null s'il n'y a pas de traduction. */
-  function lookup(fr, attr) {
-    if (!dict) { return fr; }
-    var k = norm(fr);
-    if (!k) { return null; }
-    if (!attr && ATTR_ONLY[k]) { return null; }
-    var v = dict[k];
-    return typeof v === 'string' && v ? v : null;
-  }
-
-  function doText(node) {
-    var parent = node.parentNode;
-    if (!parent || skipped(parent)) { return; }
-    var fr = orig.has(node) ? orig.get(node) : node.nodeValue;
-    // Un nœud déjà traduit dont le texte a changé depuis (le JS a réécrit la valeur) devient la nouvelle source.
-    if (orig.has(node) && node.__phTr !== undefined && node.nodeValue !== node.__phTr) { fr = node.nodeValue; }
-    if (!norm(fr)) { return; }
-    var t = lookup(fr, false);
-    if (t === null) {
-      if (orig.has(node)) { orig.delete(node); delete node.__phTr; }
-      return;
-    }
-    orig.set(node, fr);
-    // On garde les espaces de début / fin du nœud d'origine (mise en page).
-    var lead = (fr.match(/^\s*/) || [''])[0], trail = (fr.match(/\s*$/) || [''])[0];
-    var out = dict ? lead + t + trail : fr;
-    if (node.nodeValue !== out) { node.nodeValue = out; }
-    node.__phTr = out;
-  }
-
-  function doAttrs(el) {
-    if (el.nodeType !== 1 || attrsSkipped(el)) { return; }
-    for (var i = 0; i < ATTRS.length; i++) {
-      var a = ATTRS[i];
-      if (!el.hasAttribute(a)) { continue; }
-      var store = orig.get(el) || {};
-      var cur = el.getAttribute(a);
-      var fr = (a in store && store['__tr_' + a] === cur) ? store[a] : cur;
-      var t = lookup(fr, true);
-      if (t === null) { if (a in store) { delete store[a]; delete store['__tr_' + a]; } continue; }
-      store[a] = fr; store['__tr_' + a] = dict ? t : fr;
-      orig.set(el, store);
-      if (cur !== store['__tr_' + a]) { el.setAttribute(a, store['__tr_' + a]); }
-    }
-  }
-
-  function walk(root) {
-    if (!root) { return; }
-    if (root.nodeType === 3) { doText(root); return; }
-    if (root.nodeType !== 1) { return; }
-    doAttrs(root);
-    if (skipped(root)) { return; }
-    var w = document.createTreeWalker(root, 1 | 4, {
-      acceptNode: function (n) {
-        if (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'IFRAME' || n.hasAttribute('data-no-i18n') || editable(n))) { return 2; }
-        return 1;
-      }
-    });
-    var n;
-    while ((n = w.nextNode())) {
-      if (n.nodeType === 3) { doText(n); } else { doAttrs(n); }
-    }
-  }
-
-  /* Observateur : ce que le JavaScript ajoute / modifie après coup est traduit à son tour (regroupé par image). */
-  var pending = [], scheduled = false, busy = false;
-  var observer = new MutationObserver(function (list) {
-    if (busy) { return; }
-    list.forEach(function (m) {
-      if (m.type === 'childList') { for (var i = 0; i < m.addedNodes.length; i++) { pending.push(m.addedNodes[i]); } }
-      else if (m.type === 'characterData') { pending.push(m.target); }
-      else if (m.type === 'attributes') { pending.push(m.target); }
-    });
-    if (!scheduled && pending.length) { scheduled = true; requestAnimationFrame(flush); }
-  });
-  function flush() {
-    scheduled = false;
-    var items = pending; pending = [];
-    busy = true;
-    try { items.forEach(function (n) { if (n.isConnected !== false) { walk(n); } }); } finally { busy = false; observer.takeRecords(); }
-  }
-  function observe() {
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-  }
-
   function run() {
-    busy = true;
-    try { walk(document.body); } finally { busy = false; observer.takeRecords(); }
+    [].forEach.call(document.querySelectorAll(TITRES), titre);
     document.documentElement.setAttribute('data-ui-lang', lang);
   }
+
+  /* Rubrique ajoutée après coup : son titre est traduit à son tour. */
+  new MutationObserver(function (list) {
+    if (dict && list.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches(TITRES) || n.querySelector(TITRES)); }); })) { run(); }
+  }).observe(document.body, { childList: true, subtree: true });
 
   /* ───────────────────────────── chargement du dictionnaire ───────────────────────────── */
 
@@ -178,19 +75,17 @@ PHCvStudio.define('i18n', function (Studio) {
     code = code || DEFAULT;
     var my = ++token;
     if (code === DEFAULT) { dict = null; lang = code; run(); Studio.bus.emit('i18n:changed', { lang: lang }); return Promise.resolve(); }
-    document.documentElement.classList.add('cv-i18n-loading');
     return load(code).then(function (d) {
       if (my !== token) { return; }
       dict = d; lang = code; run();
       Studio.bus.emit('i18n:changed', { lang: lang });   // les modules qui composent des textes (aria-label…) les recalculent
     }).catch(function () {
-      if (my === token) { U.toast('La traduction du formulaire est indisponible pour le moment.', 'error'); }
-    }).then(function () { if (my === token) { document.documentElement.classList.remove('cv-i18n-loading'); } });
+      /* titres laissés en français : le CV, lui, est bien traduit par le serveur */
+    });
   }
 
-  function t(fr) { var v = lookup(fr, true); return v === null ? fr : v; }
+  function t(fr) { return fr; }
 
-  observe();
   Studio.bus.on('design:changed', function () {
     var code = (Studio.design && Studio.design.value('lang')) || DEFAULT;
     if (code !== lang) { apply(code); }

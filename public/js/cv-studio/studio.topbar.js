@@ -183,7 +183,7 @@ PHCvStudio.define('topbar', function (Studio) {
         var changed = l.code !== lang;
         D.set('lang', l.code === (opts.defaultLanguage || 'fr') ? null : l.code);
         syncLangButton(); closeLang();
-        if (changed && Studio.ai && Studio.ai.offerTranslation) { Studio.ai.offerTranslation(l.code, l.name); }
+        if (changed && Studio.ai && Studio.ai.offerTranslation) { Studio.ai.offerTranslation(l.code, l.name, lang); }
       }, l.code.toUpperCase());
     });
 

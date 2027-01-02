@@ -90,6 +90,8 @@
 
     inp.parentNode.insertBefore(ta, inp.nextSibling);
     inp.classList.add('ph-champ-auto-src');
+    // L'input caché est en position absolue : sans repère, il sortait du cadre qui défile et la page glissait dans le vide (écran blanc au clic dans l'aperçu).
+    if (getComputedStyle(inp.parentNode).position === 'static') { inp.parentNode.style.position = 'relative'; }
     inp.setAttribute('tabindex', '-1');
     inp.setAttribute('aria-hidden', 'true');
 
@@ -105,6 +107,7 @@
     });
     // Le code qui « focalise » l'input (clic dans l'aperçu, erreurs) focalise la zone.
     inp.focus = function (o) { ta.focus(o); };
+    inp.scrollIntoView = function (o) { ta.scrollIntoView(o); };
     inp.select = function () { ta.select(); };
     inp.setSelectionRange = function (a, b, d) { ta.setSelectionRange(a, b, d); };
     inp.addEventListener('focus', function () { ta.focus(); });

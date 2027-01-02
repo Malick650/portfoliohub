@@ -1386,3 +1386,9 @@ body.cv-editor-mode :is(.main,.topbar,.cv-form-col,.cvd-dialog) :is(button,input
 :where(body.cv-editor-mode) :where(input,select,textarea){font-size:.875rem}
 /* Téléphone : 16 px dans les champs, sinon l'iPhone agrandit la page à chaque saisie. */
 @media(max-width:760px){body.cv-editor-mode :is(.main,.cv-form-col,.cvd-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:1rem!important}}
+
+/* Téléphone étroit : « Annuler » et « Rétablir » se chevauchaient ; l'icône suffit (le nom reste dit par aria-label) */
+@media (max-width:430px){
+ body [data-studio-action="undo"]::after,body [data-studio-action="redo"]::after{content:none!important}
+ body [data-studio-action="undo"],body [data-studio-action="redo"]{min-width:42px!important}
+}

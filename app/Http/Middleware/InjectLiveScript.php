@@ -95,7 +95,7 @@ class InjectLiveScript
         }
         // Import de documents : lecture d'une photo dans le navigateur quand l'IA n'est pas disponible (D-091).
         // Import dans un formulaire déjà rempli : garder, ajouter ou remplacer (D-092).
-        foreach (preg_match('#^utilisateur/(cv|portfolio|lettre)#', $p) ? ['ph-lire-photo', 'ph-remplir'] : [] as $n) {
+        foreach (preg_match('#^utilisateur/(cv|portfolio|lettre)#', $p) ? ['ph-lire-photo', 'ph-remplir', ...(str_starts_with($p, 'utilisateur/lettre') ? [] : ['ph-suggestions'])] : [] as $n) {
             if (is_file($f = public_path("js/$n.js"))) {
                 $apres[] = "/js/$n.js?v=" . filemtime($f);
             }

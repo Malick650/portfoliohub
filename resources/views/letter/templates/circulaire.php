@@ -17,7 +17,7 @@ CSS;
 ob_start(); ?>
 <aside class="lt-side">
  <?= $partPhoto() ?>
- <div class="lt-sidetitle">Informations personnelles</div>
+ <div class="lt-sidetitle"><?= $e($LBL['infos']) ?></div>
  <div class="lt-contact"><?= $partContacts(false) ?></div>
 </aside>
 <div class="lt-main">

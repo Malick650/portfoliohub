@@ -147,6 +147,7 @@
 | D-130 | Modèles de lettre : même règle de formule que les CV | Lettres | Active |
 | D-131 | Mise à jour en place, offre à la place d'un CV, IA arrêtée par l'administration | Général | Active |
 | D-132 | Offres : un seul tri, phrase comprise sans IA, recherche par entreprise | Offres | Active |
+| D-133 | Éditeurs en français, traduction réversible, suggestions par métier, IA du premier coup | CV / Lettre / Portfolio / IA | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1125,3 +1126,12 @@
 - **Entreprise** : « chez SUNU » cherche l'employeur ; le nom est retenu 90 jours pour les recherches de tous, sans synonymes inventés.
 - **Réseaux** : chaque recherche réserve une requête à Facebook (3 requêtes ou plus) et une à Instagram (5 ou plus).
 - **Limite** : la fenêtre d'explication s'ouvre à chaque recherche demandée une fois la limite atteinte, même si des offres enregistrées sont affichées.
+
+### D-133 — Éditeurs en français, traduction réversible, suggestions par métier, IA du premier coup
+- **Date** : 02/01/2027 — **Statut** : Active ; remplace en partie D-019 (l'interface de l'éditeur ne change plus de langue). **Source** : demandes du propriétaire du 02/01/2027 (points 3, 13, 29, 31, 34, 35, 37).
+- **Traduction** : elle ne touche que le contenu et les titres de rubriques. Annuler, ou rechoisir la langue d'origine, remet les mots exacts. Portfolios : français et anglais seulement (traduction à faire plus tard, à la demande du propriétaire).
+- **Rubriques** : toutes dépliées à l'ouverture (CV, lettre, portfolio).
+- **Suggestions par métier** : affichées dès que le titre est écrit, sans IA pour un métier connu du site ; sinon une seule demande à l'IA, gardée 90 jours pour tous. Elle ne contient que l'intitulé du métier. Rien n'est ajouté sans un appui.
+- **Éléments manquants** : après une lecture automatique, une fenêtre propose de préparer le profil, les compétences, les logiciels et les centres d'intérêt, ou de le faire soi-même. Le téléphone, l'e-mail et la ville ne sont jamais inventés.
+- **Lettre** : un CV choisi remplit aussi le texte, composé sans IA avec les faits du CV ; les autres textes sont proposés sous le champ. Un texte déjà écrit n'est jamais remplacé.
+- **IA** : une réponse illisible fait partir un autre modèle sans nouveau clic ; en mode Gratuit, le modèle qui vient de réussir est essayé avant le routeur.
