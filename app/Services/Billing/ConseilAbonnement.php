@@ -131,7 +131,7 @@ final class ConseilAbonnement
 
     private static function gratuit(): ?Abonnement
     {
-        return Abonnement::orderBy('prix')->get()->first(fn ($p) => (float) $p->prix === 0.0);
+        return PlanService::secours();
     }
 
     /** « Jusqu'à 5 CV et 5 portfolios ». */

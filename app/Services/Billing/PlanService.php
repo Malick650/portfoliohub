@@ -4,6 +4,8 @@ namespace App\Services\Billing;
 
 use App\Models\Abonnement;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Photographie de l'abonnement effectif d'un utilisateur (même règles que l'ancien site) :
@@ -14,11 +16,11 @@ class PlanService
     public function forUser(User $user): object
     {
         $plans = Abonnement::orderBy('prix')->get();
-        $plan = $plans->firstWhere('id', $user->plan) ?? $plans->first(fn ($p) => (float) $p->prix === 0.0);
+        $plan = $plans->firstWhere('id', $user->plan) ?? self::secours($plans);
         $premium = $plans->sortByDesc('prix')->first();
         // D-075 : une formule payante écrite directement dans la base ne donne aucun droit.
         if ($plan && (float) $plan->prix > 0 && ! \App\Services\Payment\IntegritePaiements::formuleValide((int) $user->id)) {
-            $plan = $plans->first(fn ($p) => (float) $p->prix === 0.0);
+            $plan = self::secours($plans);
         }
 
         $daysLeft = null;
@@ -28,7 +30,7 @@ class PlanService
 
         // Formule échue : l'écran garde son nom et sa date, mais TOUS les droits (prix, nombres, publication) redeviennent ceux de la formule gratuite.
         $expired = $daysLeft !== null && $daysLeft <= 0;
-        $droits = $expired ? $plans->first(fn ($p) => (float) $p->prix === 0.0) : $plan;
+        $droits = $expired ? self::secours($plans) : $plan;
 
         $creationPrice = (float) ($droits->prix_creation_portfolio ?? 0);
         $currency = $droits->devise ?? $plan->devise ?? 'XOF';
@@ -70,6 +72,41 @@ class PlanService
         return (int) (Abonnement::where('prix', 0)->orderBy('id')->value('id') ?? 0);
     }
 
+    /**
+     * Plan qui prend la suite quand un compte n'a plus (ou pas) de plan reconnu : celui à 0 sans limite de durée. Un plan à 0 limité à N jours (D-145)
+     * n'est jamais redonné tout seul, sinon sa durée ne voudrait rien dire.
+     */
+    public static function secours(?\Illuminate\Support\Collection $plans = null): ?Abonnement
+    {
+        return ($plans ?? Abonnement::orderBy('prix')->get())->first(fn ($p) => (float) $p->prix === 0.0 && (int) $p->duree_jours === 0);
+    }
+
+    /** Nouveau compte : si son plan à 0 a une durée, elle commence maintenant. À appeler juste après la création. */
+    public static function demarrer(User $user): void
+    {
+        $p = Abonnement::find((int) $user->plan);
+        if ($p && (float) $p->prix === 0.0 && (int) $p->duree_jours > 0) {
+            $user->forceFill(['plan_end_date' => now()->addDays((int) $p->duree_jours)])->save();
+            self::noterUtilise((int) $user->id, (int) $p->id);
+        }
+        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
+    }
+
+    /** Un plan à 0 limité dans le temps ne se prend qu'une fois par compte. */
+    public static function dejaUtilise(User $user, object $p): bool
+    {
+        return (float) $p->prix === 0.0 && (int) $p->duree_jours > 0 && (((int) $user->plan === (int) $p->id && $user->plan_end_date !== null)
+            || Schema::hasTable('usage_plan') && DB::table('usage_plan')->where(['user_id' => $user->id, 'droit' => 'plan_zero', 'periode' => (string) $p->id])->exists());
+    }
+
+    public static function noterUtilise(int $userId, int $planId): void
+    {
+        if (! Schema::hasTable('usage_plan')) {
+            return;
+        }
+        DB::table('usage_plan')->insertOrIgnore(['user_id' => $userId, 'droit' => 'plan_zero', 'periode' => (string) $planId, 'n' => 1]);
+    }
+
     /** Page qui suit la création du compte : paiement de la formule choisie, choix d'une formule s'il n'en existe aucune à 0, sinon null (suite normale). */
     public static function suiteInscription(int $planId): ?string
     {
@@ -109,6 +146,6 @@ class PlanService
     {
         static $nom = null;
 
-        return $nom ??= (string) (rescue(fn () => \Illuminate\Support\Facades\DB::table('abonnements')->where('prix', 0)->orderBy('id')->value('nom'), null, false) ?: 'Sans formule');
+        return $nom ??= (string) (rescue(fn () => \Illuminate\Support\Facades\DB::table('abonnements')->where('prix', 0)->orderBy('id')->value('nom'), null, false) ?: 'Aucun plan');
     }
 }

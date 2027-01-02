@@ -528,6 +528,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
 <?php endif; ?>
 
 <?php include app_path('Legacy/admin__services_unite.php'); ?>
+<?php include app_path('Legacy/admin__envois_auto.php'); ?>
 
     </div>
 </div><!-- /main -->
@@ -576,7 +577,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
                         <option value="NGN">Naira</option>
                     </select></div>
                 <div class="form-group"><label class="form-label" for="planPrix">Prix du plan</label><input type="number" class="form-control" id="planPrix" min="0" step="1" inputmode="numeric"><div class="form-hint">Un plan à 0 est donné à l’inscription, sans paiement.</div></div>
-                <?php $nombre('planDuree', 'Combien de jours dure le plan ?', '30 pour un mois, 365 pour un an.', '0'); ?>
+                <?php $nombre('planDuree', 'Combien de jours dure le plan ?', '30 pour un mois, 365 pour un an. Un plan à 0 avec une durée ne se prend qu’une fois par client.', '0'); ?>
                 <div class="form-group pd-large"><label class="form-label" for="planDesc">Description montrée au client</label><textarea class="form-control" id="planDesc" placeholder="Ce que ce plan apporte, en une ou deux phrases"></textarea></div>
             </div></fieldset>
 

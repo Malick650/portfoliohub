@@ -80,13 +80,13 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
         <div class="ab-alert ab-alert--expired" role="alert">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
             <span>Votre abonnement <strong><?= $__e($currentSub['name']) ?></strong> a expiré le <strong><?= $__e($currentSub['expires_at']) ?></strong>.</span>
-            <a href="#plans-section">Renouveler maintenant &rarr;</a>
+            <a href="#plans-section"><?= (float) $currentSub['price'] > 0 ? 'Renouveler maintenant' : 'Choisir un abonnement' ?> &rarr;</a>
         </div>
         <?php elseif ($__isSoon): ?>
         <div class="ab-alert" role="status">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
             <span>Votre abonnement <strong><?= $__e($currentSub['name']) ?></strong> expire dans <strong><?= (int) $daysLeft ?> jour<?= $daysLeft > 1 ? 's' : '' ?></strong>.</span>
-            <a href="#plans-section">Renouveler maintenant &rarr;</a>
+            <a href="#plans-section"><?= (float) $currentSub['price'] > 0 ? 'Renouveler maintenant' : 'Choisir un abonnement' ?> &rarr;</a>
         </div>
         <?php endif; ?>
 

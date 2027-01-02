@@ -21,7 +21,7 @@ class BillingPagesController extends Controller
 
         $allPlans = DB::table('abonnements')->orderBy('prix')
             ->get()
-            ->map(fn ($r) => (array) $r)->all();
+            ->map(fn ($r) => (array) $r + ['deja_utilise' => \App\Services\Billing\PlanService::dejaUtilise($user, $r)])->all();
 
         $currentSub = null;
         $daysLeft = null;

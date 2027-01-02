@@ -159,6 +159,7 @@
 | D-142 | Téléchargement visible partout, PDF identique à l'écran | Interface | Active |
 | D-143 | Inscription : plans montrés d'abord, nom du plan lu dans la base, relances d'abonnement | Abonnements | Active |
 | D-144 | Services vendus à l'unité, réglés par l'administrateur et gardés en base | Abonnements | Active |
+| D-145 | Durée des plans à 0, fin des accès jamais payés, cases des e-mails automatiques | Abonnements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1225,3 +1226,9 @@
 - **Modifications d'un document** : celles du plan pour un abonné qui a payé, celles du tarif sinon.
 - **Sécurité** : prix et contenu viennent de la base, jamais du navigateur ; ils sont comparés à ce que le prestataire a réellement encaissé ; une ligne ajoutée ou changée en base ne donne aucun droit ; un achat de service ne débloque aucun CV.
 - **Formulaires** : une question simple par champ, case « Sans limite », jamais de valeur codée à connaître.
+
+### D-145 — Durée des plans à 0, fin des accès jamais payés, cases des e-mails automatiques
+- **Date** : 02/01/2027 — **Statut** : Active. Complète D-143. **Source** : demandes du propriétaire du 02/01/2027.
+- **Plan à 0 avec une durée** : elle commence à la création du compte ; à la fin, ses droits s'arrêtent ; un compte ne le prend qu'une fois ; il n'est jamais redonné tout seul après un abonnement terminé. **Sans limite** : il prend la suite d'un abonnement terminé, comme avant. Un compte déjà ouvert sans date de fin la garde ainsi.
+- **Comptes STANDARD jamais payés** : accès gardé 30 jours, un e-mail annonce la date, puis plus aucun droit payant. Jamais appliqué à un client qui a payé, à un visiteur ou à un administrateur.
+- **E-mails automatiques** : une case par sorte dans Administration → Abonnements ; décochée, rien ne part. Les codes de connexion, les reçus et les réponses du support ne sont pas concernés.

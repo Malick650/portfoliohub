@@ -19,6 +19,18 @@
 ```
 
 ---
+## 02/01/2027 — Durée d'un plan à 0, comptes jamais payés, cases des e-mails, boutons sur une ligne
+
+- **Demande** : donner 30 jours aux comptes STANDARD jamais payés et les prévenir (« Oui, 30 jours ») ; durée d'un plan à 0 réglable ou illimitée ; cases pour autoriser chaque e-mail automatique ; bouton « Modifier » sur la même ligne que les autres (CV, portfolios, lettres).
+- **Constat** : la durée d'un plan à 0 n'était ni posée à l'inscription, ni respectée à la fin ; 80 vrais comptes STANDARD sans paiement ni date de fin (les 80 autres lignes sont des visiteurs sans compte, laissés tels quels).
+- **Changements** : voir D-145. Commande `ph:fin-non-payes` (compte seulement sans `--appliquer`). « Aucun plan » au lieu de « Plan Sans formule ».
+- **Fichiers** : `EnvoisAuto.php`, `EnvoisAutoController.php`, `admin__envois_auto.php`, `FinComptesNonPayes.php`, `durees_d145.php` (créés) ; `PlanService`, `PlanDroits`, `RelancesAbonnement`, `Relances`, inscription, abonnement, `cv-list.css`.
+- **Décisions** : D-145.
+- **Base de production** : plan validé par le propriétaire ; `users.plan_end_date` et `plan_sceau` des comptes concernés, après sauvegarde. Aucune migration.
+- **Tests lancés** : groupe D-145, série PHP complète, 34 tests JavaScript ; écrans 320, 360, 768 et 1366 px sur le site local.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL.
+- **Reste à faire / points d'attention** : les notifications de chaque administrateur (autre demande) viennent à l'étape « E-mails et notifications ».
+
 ## 02/01/2027 — Tarifs à l'unité réglables, formulaires d'abonnement compréhensibles
 
 - **Demande** : point 45 (services payables un par un, nombres de modifications réglables par l'administrateur et gardés en base, champs de formulaire compréhensibles).

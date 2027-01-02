@@ -150,7 +150,7 @@ class RegisterController extends Controller
         $user->is_active = true;
         $user->is_blocked = false;
         $user->save();
-        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
+        PlanService::demarrer($user);
 
         $request->session()->forget('pending_register');
         Auth::login($user);

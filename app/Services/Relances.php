@@ -24,6 +24,9 @@ final class Relances
     /** @return array{envoyes:int,erreurs:int} */
     public static function envoyer(string $sorte, int $max = 60): array
     {
+        if (! EnvoisAuto::actif($sorte)) {
+            return ['envoyes' => 0, 'erreurs' => 0];   // arrêté par l'administrateur (D-145)
+        }
         [$table, $journal, $cle, $lien, $quoi, $mot] = self::SORTES[$sorte];
         $lignes = DB::table($table . ' as d')->join('users as u', 'u.id', '=', 'd.user_id')->leftJoin('abonnements as a', 'a.id', '=', 'u.plan')
             ->where('d.est_publie', 0)->where(fn ($q) => $q->whereNull('a.prix')->orWhere('a.prix', 0))
