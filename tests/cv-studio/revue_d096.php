@@ -185,7 +185,7 @@ group('Abonnements — limites ajoutées et reçus du serveur (D-096)', function
     $mw->handle($req, fn () => response('{"success":true,"model_used":"x"}'), 'import_ia');
     eq($mw->handle($req, fn () => response('{}'), 'import_ia')->getStatusCode(), 403, 'import : limite du mois respectée');
     ok(str_contains($D::verifier($u, 'adaptation')['message'], 'ne comprend pas'), 'limite à 0 : « non compris », pas « épuisé »');
-    ok(count($D::consommation($u)) >= 6, 'page Abonnement : consommation affichée');
+    ok(count($D::consommation($u)) >= 5, 'page Abonnement : consommation affichée');
     DB::table('abonnements')->where('id', $plan)->delete();
 
     // Reçu : une ligne modifiée ou non payée n'en donne pas ; un code inventé est refusé

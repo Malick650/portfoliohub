@@ -105,7 +105,7 @@ final class RelancesAbonnement
                 if (! $u || ((float) $u->prix > 0 && (! $u->plan_end_date || strtotime((string) $u->plan_end_date) > time()))) {
                     continue;
                 }
-                [$quoi, $lien] = match ($sorte) {
+                [$quoi, $lien] = ($p->service ?? null) ? ['le service « ' . \App\Services\Billing\Tarifs::nom((string) $p->service) . ' »', 'utilisateur/service/' . $p->service] : match ($sorte) {
                     'abonnement' => ['votre abonnement ' . DB::table('abonnements')->where('id', $p->abonnement_id)->value('nom'), 'utilisateur/paiement/' . (int) $p->abonnement_id],
                     'cv' => ['votre CV', 'utilisateur/payer_cv/' . rawurlencode($cible)],
                     default => ['votre portfolio', 'utilisateur/payer/' . rawurlencode($cible)],

@@ -81,7 +81,11 @@ try {
             LEFT JOIN users u ON u.id = p.user_id
             ORDER BY p.created_at DESC LIMIT 300
         ")->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($rows as $r) { $r['_table']='paiement_cv'; $allTransactions[]=$r; }
+        $services = \Illuminate\Support\Facades\Schema::hasColumn('paiement_cv', 'service') ? \Illuminate\Support\Facades\DB::table('paiement_cv')->whereIn('id', array_column($rows, 'id'))->whereNotNull('service')->pluck('service', 'id') : [];
+        foreach ($rows as $r) {
+            if ($s = $services[$r['id']] ?? null) { $r['type_label'] = 'Service'; $r['item_nom'] = \App\Services\Billing\Tarifs::nom((string) $s); }
+            $r['_table']='paiement_cv'; $allTransactions[]=$r;
+        }
     } catch(Exception $e){}
 
     // Table paiements (abonnements)
@@ -241,6 +245,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .type-badge.cv{background:rgba(76,201,240,.12);color:#0891b2}
 .type-badge.portfolio{background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent))}
 .type-badge.abonnement{background:rgba(6,214,160,.12);color:#059669}
+.type-badge.service{background:rgba(180,83,9,.12);color:#b45309}
 .empty-tx{text-align:center;padding:40px;color:var(--text-3);font-size:.875rem}
 
 /* ── DETAIL BUTTON ────────────────────────────── */
@@ -365,6 +370,9 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
         <button class="tab-btn" id="tab-cv" onclick="switchTab('cv')">
             CV
         </button>
+        <button class="tab-btn" id="tab-service" onclick="switchTab('service')">
+            Services
+        </button>
         <button class="tab-btn" id="tab-abonnement" onclick="switchTab('abonnement')">
             Abonnements
         </button>
@@ -402,6 +410,7 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
             <option value="all">Tous types</option>
             <option value="portfolio">Portfolios</option>
             <option value="cv">CV</option>
+            <option value="service">Services</option>
             <option value="abonnement">Abonnements</option>
         </select>
         <span class="tx-count" id="txCount"><?= $totalTx ?> transaction<?= $totalTx>1?'s':'' ?></span>

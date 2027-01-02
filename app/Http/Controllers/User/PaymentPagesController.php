@@ -10,6 +10,7 @@ use App\Models\Portfolio;
 use App\Models\Setting;
 use App\Services\Billing\ConseilAbonnement;
 use App\Services\Billing\PlanService;
+use App\Services\Billing\Tarifs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -147,7 +148,7 @@ class PaymentPagesController extends Controller
             }
         }
 
-        $limit = $plan->modificationLimit;
+        $limit = $isCv ? $plan->cvModificationLimit : $plan->portfolioModificationLimit;
         if ($isOwner) {
             $limitReached = $limit > 0 && (int) $item->nb_modifications >= $limit;
             // D-036 : un modèle changé depuis le paiement se paie à nouveau (même règle que PaymentService::initItem).
@@ -181,6 +182,19 @@ class PaymentPagesController extends Controller
         }
 
         return $this->render($request, $isCv ? 'user.payer-cv' : 'user.payer', $vars);
+    }
+
+    /** Achat d'un service à l'unité (D-144) : traduction, adaptation ou lettre. */
+    public function service(Request $request, string $code)
+    {
+        $t = Tarifs::un($code);
+        abort_if(! $t || Tarifs::SERVICES[$code][1] === null, 404);
+
+        return $this->render($request, 'user.payer-cv', [
+            'service' => $t, 'alreadyPaid' => false, 'cvId' => 0, 'slug' => '', 'prixCv' => $t['prix'], 'devise' => $t['devise'], 'isOwnerCv' => true, 'cvTitre' => '', 'cvNom' => $t['nom'], 'contenu' => Tarifs::contenu($t), 'solde' => Tarifs::solde((int) $request->user()->id, $code),
+            'retour' => \App\Support\Paiement\RetourPaiement::valider((string) $request->query('retour', '')) ?? ($code === 'lettre' ? '/utilisateur/lettres' : '/utilisateur/cv'),
+            'activeMoyen' => MoyenPaiement::where('active', 1)->first()?->only(['id', 'nom', 'mode']),
+        ]);
     }
 
     /** Réponse à la fenêtre de conseil (D-098) : vue, acceptée, ignorée ou fermée. Seulement pour un document de cette personne. */
@@ -261,6 +275,10 @@ class PaymentPagesController extends Controller
         $ab = DB::table('paiements')->where(['user_id' => $userId, 'reference' => $ref])->value('abonnement_id');
         if ($ab) {
             return '/utilisateur/paiement/' . (int) $ab;
+        }
+        $service = DB::table('paiement_cv')->where('user_id', $userId)->where(fn ($q) => $q->where('moneroo_payment_id', $ref)->orWhere('reference', $ref))->first();
+        if ($service->service ?? null) {
+            return '/utilisateur/service/' . $service->service;
         }
         foreach (['paiement_cv' => ['cv_slug', '/utilisateur/payer_cv/'], 'paiement' => ['portfolio_slug', '/utilisateur/payer/']] as $t => [$col, $prefix]) {
             $slug = DB::table($t)->where('user_id', $userId)->where(fn ($q) => $q->where('moneroo_payment_id', $ref)->orWhere('reference', $ref))->value($col);

@@ -9,7 +9,7 @@ namespace App\Support\Paiement;
  */
 final class RetourPaiement
 {
-    private const INTERDITS = ['/utilisateur/paiement', '/utilisateur/payer', '/api/', '/webhooks/', '/logout', '/login', '/register', '/verify-email'];
+    private const INTERDITS = ['/utilisateur/paiement', '/utilisateur/payer', '/utilisateur/service/', '/api/', '/webhooks/', '/logout', '/login', '/register', '/verify-email'];
 
     public static function valider(?string $adresse, ?string $hoteSite = null): ?string
     {

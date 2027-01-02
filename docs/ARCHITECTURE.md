@@ -448,6 +448,12 @@ Réponses : `POST /api/utilisateur/conseil-abonnement`. Retour après l'abonneme
 `PlanService::depart()` (plan à 0, sinon aucun) et `suiteInscription()` servent à l'inscription par e-mail, à Google / Facebook et aux visiteurs. `/register` sans plan affiche `auth/choisir-formule.php`.
 `RelancesAbonnement` est lancé chaque heure par `ph:abonnements-relance` ; mémoire des envois dans `settings`, clé `relances_abo_<id>` (aucune table).
 
+### 13 septies. Services à l'unité (D-144)
+
+`Services/Billing/Tarifs` lit `tarifs_services` et tient le compte des achats. Un achat est une ligne de `paiement_cv` (`cv_id` 0, `service`, `quantite`, `modifications`), donc soldes, ventes et historiques le comptent déjà ; l'usage est dans `usage_service`, une ligne par document.
+Le middleware `plan.droit` utilise d'abord le plan, puis un achat ; sinon il répond 403 avec `achat`, que `public/js/ph-achat.js` montre dans une fenêtre. Page : `/utilisateur/service/{code}` ; paiement : `POST /api/utilisateur/service/init` ; réglage : `POST /api/admin/subscriptions/services`.
+Prix de création d'un CV ou d'un portfolio : toujours dans `abonnements.prix_creation_*`, écrits pour tous les plans à la fois.
+
 ### 13 quater. Revue du 27/12/2026 (D-096, D-097)
 
 - **E-mails** : `Services/Courriel` (présentation, texte, désinscription) ← `Relances`, `Diffusion`, classes de `app/Mail`. Contrôle SPF/DKIM/DMARC : `ControleCourriel`.

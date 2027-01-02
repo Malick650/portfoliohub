@@ -77,7 +77,7 @@ async function open(path, cookie = COOKIE) {
     const before = d.querySelectorAll('#cardsGrid .plan-card, #cardsGrid > *').length;
     w.eval('openCreateModal && openCreateModal()'); d.getElementById('planId').value = '';
     d.getElementById('planNom').value = 'UI_PLAN'; d.getElementById('planPrix').value = '1111'; d.getElementById('planDevise').value = 'XOF';
-    d.getElementById('planDuree').value = '30'; d.getElementById('planCvMax').value = '3'; d.getElementById('planTentatives').value = '0'; d.getElementById('planPortfolios').value = '2';
+    d.getElementById('planDuree').value = '30'; d.getElementById('planCvMax').value = '3'; d.getElementById('planTentatives').value = '3'; d.getElementById('planPortfolios').value = '2';
     await w.savePlan(); await sleep(1800);
     const after = d.querySelectorAll('#cardsGrid .plan-card, #cardsGrid > *').length;
     ok('Abonnements : création -> carte ajoutée sans rechargement', after === before + 1 && p.nav.length === 0, `cartes ${before}->${after}, navigations=${p.nav.length}`);

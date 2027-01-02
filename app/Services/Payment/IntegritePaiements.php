@@ -32,6 +32,8 @@ final class IntegritePaiements
             $kind, (int) $p['id'], (int) ($p['user_id'] ?? 0), (int) ($p[['abonnement' => 'abonnement_id', 'portfolio' => 'portfolio_id', 'cv' => 'cv_id'][$kind]] ?? 0),
             (int) ($p['collab_user_id'] ?? 0), $n('montant'), strtoupper($t('devise')), $t('mode'), $t('reference'), $t('moneroo_payment_id'), $t('statut'),
             $n('montant_paye'), strtoupper($t('devise_payee')), $t('payeur_numero'),
+            // Service à l'unité (D-144) : ce qui a été acheté est scellé aussi. Les anciens sceaux restent valables.
+            ...($t('service') !== '' ? [$t('service'), $t('quantite'), $t('modifications')] : []),
         ]);
     }
 
@@ -62,11 +64,11 @@ final class IntegritePaiements
     public static function documentPaye(string $kind, int $itemId): bool
     {
         $table = self::TABLES[$kind];
-        if (! Schema::hasTable($table)) {
+        if ($itemId <= 0 || ! Schema::hasTable($table)) {   // 0 = achat d'un service, jamais un document
             return false;
         }
 
-        return DB::table($table)->where([$kind . '_id' => $itemId, 'statut' => 'success'])->get()->contains(fn ($p) => self::valide($kind, $p));
+        return DB::table($table)->where([$kind . '_id' => $itemId, 'statut' => 'success'])->get()->contains(fn ($p) => ($p->service ?? null) === null && self::valide($kind, $p));
     }
 
     // ───────────────────────────── Formules des comptes ─────────────────────────────

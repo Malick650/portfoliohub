@@ -82,7 +82,7 @@ class PortfolioController extends Controller
             }
         }
 
-        $limit = $plan->modificationLimit;
+        $limit = $plan->portfolioModificationLimit;
         $done = $portfolio ? ($collabEditor ? $collabMods : (int) ($portfolio['nb_modifications'] ?? 0)) : 0;
         $limitReached = $limit > 0 && $portfolio && $done >= $limit;
         $nbPortfolios = count($list);
@@ -95,7 +95,7 @@ class PortfolioController extends Controller
         $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $j = fn ($k) => $this->jsonForScript($pf[$k] ?? []);
 
-        return response()->view('user.portfolio-editor', $shell + [
+        return response()->view('user.portfolio-editor', ['nb_tentatives_modification' => $limit] + $shell + [
             'portfolioId' => $portfolioId, 'portfolio' => $portfolio,
             'userPortfolioList' => $list, 'sharedPfList' => $shared,
             'nb_portfolios' => $nbPortfolios, 'nb_portfolios_total' => $nbPortfolios + count($shared),

@@ -340,6 +340,7 @@
                         <div class="recap-nom"><?= htmlspecialchars(($portfolio['prenom'] ?? '') . ' ' . ($portfolio['nom'] ?? '')) ?></div>
                         <?php if (!empty($portfolio['titre'])): ?><div class="recap-sous"><?= htmlspecialchars($portfolio['titre']) ?></div><?php endif; ?>
                         <div class="recap-sous"><?= htmlspecialchars(APP_NAME) ?>/portfolio/<?= htmlspecialchars($slug) ?></div>
+                        <div class="recap-sous">Paiement unique<?php $__m = \App\Services\Billing\Tarifs::un('creation_portfolio'); if ($__m): ?>, <?= htmlspecialchars(\App\Services\Billing\Tarifs::contenu($__m)) ?><?php endif; ?></div>
                     </div>
                 </div>
                 <?php if (!$alreadyPaid): ?>

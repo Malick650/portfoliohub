@@ -80,7 +80,7 @@ group('Recherche par pays et par ville (D-048, 19/12/2026)', function () {
     ok(str_contains($sup, '}, 2000);') && str_contains($sup, '!loadBusy'), 'admin support : actualisation toutes les 2 s, jamais deux requêtes à la fois (plus de 429)');
     $set = (string) file_get_contents($root . '/app/Legacy/admin_settings.php');
     $sub = (string) file_get_contents($root . '/app/Legacy/admin_subscriptions_index.php');
-    ok(! str_contains($set, "'premier_cv_gratuit'        => isset") && str_contains($sub, 'data-pg="<?= $cle ?>"') && str_contains($sub, "'premier_cv_gratuit', 'Premier CV gratuit'"), 'gratuité du premier CV / portfolio : réglée dans Abonnements, plus écrasée par Paramètres');
+    ok(! str_contains($set, "'premier_cv_gratuit'        => isset") && str_contains($sub, 'Legacy/admin__services_unite.php') && str_contains((string) file_get_contents($root . '/app/Legacy/admin__services_unite.php'), 'data-pg="<?= $cle ?>"'), 'gratuité du premier CV / portfolio : réglée dans Abonnements, plus écrasée par Paramètres');
 
     // ── portfolios ──
     $pf = (string) file_get_contents($root . '/resources/views/user/portfolio-editor.php');

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\Billing\PlanDroits;
+use App\Services\Billing\Tarifs;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,16 +22,26 @@ class PlanDroit
         }
         $v = PlanDroits::verifier($user, $droit);
         if (! $v['ok']) {
-            return response()->json(['success' => false, 'plan_limite' => true, 'message' => $v['message'], 'error' => $v['message']], 403);
+            return response()->json(['success' => false, 'plan_limite' => true, 'message' => $v['message'], 'error' => $v['message']] + array_intersect_key($v, ['achat' => 1]), 403);
         }
         if (! isset(PlanDroits::DROITS_COMPTES[$droit])) {
             return $next($request);
         }
         $periode = date('Y-m');
-        if (! PlanDroits::reserver($user, $droit)) {
-            $m = PlanDroits::verifier($user, $droit)['message'] ?: 'Vous avez atteint la limite de ce mois.';
+        $usage = null;   // utilisation prise sur un achat à l'unité (D-144)
+        if (isset($v['credit'])) {
+            $usage = Tarifs::reserver((int) $user->id, $v['credit'], Tarifs::cle($user, $v['credit'], (array) $request->json()->all()));
+            if ($usage === null) {
+                $t = Tarifs::un($v['credit']);
+                $m = 'Les modifications comprises dans votre achat sont utilisées pour ce document.';
 
-            return response()->json(['success' => false, 'plan_limite' => true, 'message' => $m, 'error' => $m], 403);
+                return response()->json(['success' => false, 'plan_limite' => true, 'message' => $m, 'error' => $m] + ($t['en_vente'] ? ['achat' => PlanDroits::achat($t)] : []), 403);
+            }
+        } elseif (! PlanDroits::reserver($user, $droit)) {
+            $r = PlanDroits::verifier($user, $droit);
+            $m = $r['message'] ?: 'Vous avez atteint la limite de ce mois.';
+
+            return response()->json(['success' => false, 'plan_limite' => true, 'message' => $m, 'error' => $m] + array_intersect_key($r, ['achat' => 1]), 403);
         }
         $reussi = false;
         try {
@@ -41,7 +52,9 @@ class PlanDroit
 
             return $reponse;
         } finally {
-            if (! $reussi) {
+            if (! $reussi && $usage !== null) {
+                Tarifs::rendre($usage);
+            } elseif (! $reussi) {
                 PlanDroits::rendre((int) $user->id, $droit, $periode);
             }
         }

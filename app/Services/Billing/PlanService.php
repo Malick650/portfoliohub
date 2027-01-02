@@ -52,6 +52,9 @@ class PlanService
             'portfoliosInclus' => $droits !== null && (bool) ($droits->portfolios_inclus ?? true),
             'cvInclus' => $droits !== null && (bool) ($droits->cv_inclus ?? true),
             'modificationLimit' => (int) ($droits->nb_tentatives_modification ?? 0),
+            // Sans abonnement payant, un document se paie à l'unité : ses modifications viennent du tarif (D-144).
+            'cvModificationLimit' => (float) ($droits->prix ?? 0) > 0 ? (int) $droits->nb_tentatives_modification : Tarifs::modifications('cv', (int) ($droits->nb_tentatives_modification ?? 0)),
+            'portfolioModificationLimit' => (float) ($droits->prix ?? 0) > 0 ? (int) $droits->nb_tentatives_modification : Tarifs::modifications('portfolio', (int) ($droits->nb_tentatives_modification ?? 0)),
             'portfolioCreationPrice' => $creationPrice,
             'cvCreationPrice' => (float) ($droits->prix_creation_cv ?? 0),
             'daysLeft' => $daysLeft,

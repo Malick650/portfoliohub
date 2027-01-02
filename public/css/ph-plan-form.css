@@ -30,3 +30,5 @@ html body #formModal .modal-footer button{min-height:46px;min-width:150px;justif
  html body #formModal .modal-footer{display:grid;grid-template-columns:1fr 1.4fr;padding-left:14px;padding-right:14px}
  html body #formModal .modal-footer button{min-width:0;width:100%}
 }
+/* Message au-dessus de la fenêtre ouverte, en haut : il ne cache ni le champ à corriger ni le bouton « Enregistrer ». */
+html body:has(#formModal.open) .toast{top:max(16px,env(safe-area-inset-top,0px))!important;bottom:auto!important;left:16px;right:16px;max-width:560px;margin-inline:auto}
