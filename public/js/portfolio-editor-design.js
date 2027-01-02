@@ -57,6 +57,7 @@
     doc.head.appendChild(l);
   }
 
+  var partieVoulue = '';
   var PANNEAUX = {
     police: function () {
       chargerPolices();
@@ -125,10 +126,62 @@
       return { el: d, maj: function () { c.maj(); b.maj(); } };
     },
     animations: function () {
-      var d = el('div'), c = choix('motion', [['', 'Complètes'], ['soft', 'Douces'], ['none', 'Aucune']]);
-      d.appendChild(ligne('Animations du site', c.el));
-      d.appendChild(el('p', 'pfd-note', 'Pour les voir en entier, ouvrez l’aperçu en grand.'));
-      return { el: d, maj: c.maj };
+      var F = O.effets, d = el('div'), c = choix('motion', [['', 'Complètes'], ['soft', 'Douces'], ['none', 'Aucune']]), partie = partieVoulue || 'tout', carte = '';
+      partieVoulue = '';
+      var amb = el('div', 'pfd-chips'), sel = el('select', 'pfd-sel'), selC = el('select', 'pfd-sel'), lig = el('div', 'pfd-line'), ent = el('div', 'pfd-chips'), sur = el('div', 'pfd-chips');
+      var ligE = ligne('Apparition', ent), ligS = ligne('Carte survolée ou au milieu de l’écran', sur);
+      function puce(t, f) { var b = el('button', 'pfd-chip', t); b.addEventListener('click', f); return b; }
+      function voir(p) { window.PHPfEffetVu = p; }
+      function poser(s) { if (s.motion === 'none') { delete s.motion; } ecrire(s); }
+      function tirer(l, sauf) { var k = Object.keys(l).filter(function (x) { return x !== sauf; }); return k[Math.floor(Math.random() * k.length)]; }
+      function mixer() {
+        var s = etat(), e = {}, v = {}, avant = '';
+        Object.keys(F.parties).forEach(function (p) { e[p] = avant = tirer(F.entrees, avant); });
+        ['tout', 'projets', 'services', 'temoignages'].forEach(function (p) { v[p] = avant = tirer(F.survols, avant); });
+        s.effets = e; s.survol = v; voir('tout'); poser(s);
+      }
+      /** cle : effets | survol ; '' = comme le reste du site (ou le modèle) */
+      function regle(cle, v) {
+        var s = etat(), t = s[cle] || {}, k = partie + (carte ? ':' + carte : '');
+        if (v) { t[k] = v; } else { delete t[k]; }
+        if (Object.keys(t).length) { s[cle] = t; } else { delete s[cle]; }
+        voir(partie); if (v) { poser(s); } else { ecrire(s); }
+      }
+      amb.appendChild(puce('Mélanger', mixer)); amb.firstChild.classList.add('fort');
+      Object.keys(F.ambiances).forEach(function (n) { amb.appendChild(puce(n, function () { var s = etat(), a = JSON.parse(JSON.stringify(F.ambiances[n])); s.effets = a.effets; s.survol = a.survol; voir('tout'); poser(s); })); });
+      amb.appendChild(puce('Ceux du modèle', function () { var s = etat(); delete s.effets; delete s.survol; ecrire(s); }));
+      Object.keys(F.parties).forEach(function (p) { var o = el('option', '', F.parties[p]); o.value = p; sel.appendChild(o); });
+      sel.value = partie; sel.setAttribute('aria-label', 'Partie du site'); selC.setAttribute('aria-label', 'Carte');
+      function nombre() {
+        var t = { why: 'whySect', projets: 'projetSect', services: 'serviceSect', offres: 'formationPropoSect', temoignages: 'temoignageSect', faq: 'faqSect' }[partie], b = t && doc.getElementById(t);
+        return b ? Math.min(F.cartes, b.querySelectorAll(':scope > .dyn-item').length) : 0;
+      }
+      function cartes() {
+        var n = nombre(); selC.textContent = ''; carte = ''; selC.hidden = n < 2;
+        for (var i = 0; i <= n; i++) { var o = el('option', '', i ? 'Carte ' + i : 'Toutes les cartes'); o.value = i || ''; selC.appendChild(o); }
+      }
+      sel.addEventListener('change', function (e) { e.stopPropagation(); partie = sel.value; cartes(); majE(); });
+      selC.addEventListener('change', function (e) { e.stopPropagation(); carte = selC.value; majE(); });
+      [[ent, 'effets', F.entrees], [sur, 'survol', F.survols]].forEach(function (g) {
+        var l = { '': '' }; Object.keys(g[2]).forEach(function (k) { l[k] = g[2][k]; });
+        Object.keys(l).forEach(function (k) { var b = puce(l[k], function () { regle(g[1], k); }); b.dataset.v = k; g[0].appendChild(b); });
+      });
+      function majE() {
+        var s = etat(), k = partie + (carte ? ':' + carte : '');
+        [[ent, 'effets'], [sur, 'survol']].forEach(function (g) {
+          var v = (s[g[1]] || {})[k] || '';
+          g[0].firstChild.textContent = carte ? 'Comme les autres' : partie === 'tout' || partie === 'titres' || !(s[g[1]] || {}).tout ? 'Du modèle' : 'Comme le reste';
+          [].forEach.call(g[0].children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); });
+        });
+        ligS.hidden = partie === 'titres'; c.maj();
+      }
+      lig.appendChild(sel); lig.appendChild(selC);
+      d.appendChild(ligne('Proposer un mélange', amb)); d.appendChild(ligne('Partie à régler', lig)); d.appendChild(ligE); d.appendChild(ligS);
+      d.appendChild(ligne('Animations du modèle', c.el));
+      // ordinateur : la fenêtre reste ouverte, on compare plusieurs effets à côté de l'aperçu ; téléphone : elle se ferme et laisse voir le résultat
+      d.addEventListener('click', function (e) { if (!doc.body.classList.contains('pfs-mob')) { e.stopPropagation(); } });
+      cartes();
+      return { el: d, maj: majE };
     }
   };
   var BOUTONS = [
@@ -185,6 +238,8 @@
     champ.addEventListener('change', maj);   // Annuler / Rétablir
     maj();
   }
+  /** Menu ⋮ d'une rubrique du formulaire : ses effets (portfolio-editor-studio.js) */
+  window.PHPfEffets = { parties: O.effets.parties, ouvrir: function (p) { var b = pane && pane.querySelector('[data-pfd="animations"]'); if (!b) { return; } fermer(); partieVoulue = p; ouvrir('animations', b); } };
   function pret(fn) { if (doc.readyState === 'complete') { setTimeout(fn, 0); } else { doc.addEventListener('DOMContentLoaded', fn); } }
   pret(monter);
 })();

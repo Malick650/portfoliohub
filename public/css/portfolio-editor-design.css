@@ -48,3 +48,9 @@ body.pfs-mob .pfs-pane :is(.pfs-models,.pfs-secs){bottom:calc(66px + env(safe-ar
 @media(max-width:359px){body.pfs-mob .pfs-pane>.pfs-bar :is(.pfd-btn,.pfs-models-btn){font-size:.8125rem}}
 body.pfs-mob .pfd-pop{left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:52%;border-radius:16px 16px 0 0}
 body.pfs-mob .pfd-seg button{min-height:42px}
+.pfd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pfd-chip{min-height:36px;padding:0 12px;border:1px solid var(--border-card,#e5e7eb);border-radius:9px;background:transparent;color:inherit;font:600 .8125rem/1.1 inherit;font-family:inherit;cursor:pointer}
+.pfd-chip:hover{border-color:#173dff}
+.pfd-chip[aria-pressed="true"]{border-color:#173dff;background:#173dff;color:#fff}
+.pfd-chip.fort{border-color:#173dff;color:var(--accent-texte,#173dff);background:rgba(23,61,255,.1)}
+.pfd-sel{flex:1;min-width:0;height:40px;padding:0 8px;border:1px solid var(--border-card,#e5e7eb);border-radius:9px;background:var(--bg-card,#fff);color:inherit;font:600 .8125rem/1 inherit;font-family:inherit}

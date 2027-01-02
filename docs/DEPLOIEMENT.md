@@ -72,3 +72,11 @@ L'import rejoue les migrations en attente au premier chargement : si le site loc
 ## 5. E-mails
 
 Créer l'adresse d'envoi sur le nouveau domaine, publier SPF, DKIM et DMARC, puis Administration › Paramètres › « Envoyer un essai et vérifier ».
+
+## Installer une version depuis GitHub
+
+Dans le terminal du serveur, une seule ligne (commits sur 40 caractères) :
+
+`curl -fsS https://raw.githubusercontent.com/Malick650/portfoliohub/<voulu>/tools/dev/installer.php | php -- <installé> <voulu> 1370`
+
+Dernière ligne attendue : `INSTALLE 1370`. Les anciens fichiers sont dans `~/avant-1370`. « RATE » : rien n'a été installé, la raison est affichée (sauf « écriture impossible » : reprendre les fichiers de la sauvegarde).
