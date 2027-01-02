@@ -75,6 +75,7 @@ final class CvStudioBoot
                 'planName' => (string) ($row['abonnement_nom'] ?? ''),
                 'defaults' => $meta['defaults'] ?? null,
                 'swap' => ! empty($meta['swap']),
+                'header' => array_map('strval', (array) ($meta['header'] ?? [])),   // éléments du nom, du titre et des coordonnées : taille appliquée sans attendre le serveur
                 'studio' => $meta !== null,     // modèle branché au studio (design personnalisable)
                 'thumb' => $thumb,
             ];

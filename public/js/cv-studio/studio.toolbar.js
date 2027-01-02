@@ -85,7 +85,7 @@ PHCvStudio.define('toolbar', function (Studio) {
       var sel = cards[id];
       if (sel && sel.scrollIntoView && !sel._seen) { sel._seen = true; list.scrollLeft = Math.max(0, sel.offsetLeft - list.clientWidth / 2 + sel.clientWidth / 2); }
     }
-    return { el: el, update: update, wide: true };
+    return { el: el, update: function () { update(); if (!el.hidden && Studio.preview && Studio.preview.prepare) { Studio.preview.prepare(); } }, wide: true };
   }
 
   /* ───────────────────────────────── POLICE ───────────────────────────────── */

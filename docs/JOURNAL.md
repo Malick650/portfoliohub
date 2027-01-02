@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Changer de modèle de CV sans attendre
+
+- **Demande** : point 40, le changement de modèle de CV pouvait prendre 5 à 6 secondes ; point 41, la taille des coordonnées s'appliquait lentement. « Voir » au lieu de « Aperçu » sur téléphone pour les modèles de portfolio (fait dans la demande de fusion 140).
+- **Changements** : voir D-138.
+- **Mise en production** : v1.37.0 (D-136, D-137) et bouton « Voir » installés le 02/01/2027 avec `tools/dev/installer.php`.
+- **Fichiers** : `public/js/cv-studio/{preview-bridge,studio.preview,studio.mobile,studio.toolbar}.js`, `app/Support/Cv/CvStudioBoot.php`, `resources/views/user/cv-editor.php`, `tests/cv-studio/js/modeles-prepares.test.cjs`.
+- **Décisions** : D-138.
+- **Tests lancés** : série PHP, tests JavaScript. Site local : première ouverture d'un modèle 2,7 à 3,3 s avant, 0,14 à 0,24 s après pour sept modèles sur neuf ; deux modèles encore à 1,2 et 1,7 s pendant un enregistrement (serveur local).
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : mesurer en ligne sur un vrai téléphone.
+
 ## 02/01/2027 — Textes adaptés à l'écran sur tout le site
 
 - **Demande** : la taille des textes du formulaire de CV ne suit pas l'écran ; vérifier les autres formulaires, la police, puis tout le site (popups, boutons, administration).

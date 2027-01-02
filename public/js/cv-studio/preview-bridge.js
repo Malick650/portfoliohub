@@ -13,6 +13,7 @@
  * dessus nœud par nœud (« morph »). Seul ce qui a changé est touché : pas de clignotement, défilement et survol conservés.
  *   cv-studio:patch {id, html}   → mise à jour ; réponse cv-studio:patched {id, height}
  *   cv-studio:echo  {from, to}   → remplacement immédiat d'un texte tapé (le rendu serveur confirme ensuite)
+ *   cv-studio:sizes {list: [[sélecteur, coefficient]]} → tailles du nom, du titre et des coordonnées, sans attendre le serveur (D-138)
  *   cv-studio:locate {rid, keys, text} → position de la zone d'un champ du formulaire ; réponse cv-studio:located {rid, how, top, height}
  * Sécurité : seuls les messages venant de la fenêtre PARENTE sont pris en compte ; <script>, attributs on*, liens
  * javascript: et nœuds du pont sont ignorés ; tailles bornées.
@@ -494,6 +495,19 @@
     for (i = nc.length; i < oc.length; i++) { op.removeChild(oc[i]); }
   }
 
+  /* Toujours égal au dernier réglage choisi : le rendu du serveur, qui suit, donne le même résultat. Hors de <head> : applyPatch n'y touche pas. */
+  var tailleEl = null;
+  function tailles(list) {
+    var css = '';
+    list.slice(0, 3).forEach(function (x) {
+      var sel = x && x[0], k = x && x[1];
+      if (typeof sel !== 'string' || !/^[a-z0-9 .,>:_()-]{1,300}$/i.test(sel) || typeof k !== 'number' || !(k >= 0.3 && k <= 4)) { return; }
+      css += sel + '{zoom:' + k + '!important}';
+    });
+    if (!tailleEl) { tailleEl = document.createElement('style'); document.documentElement.appendChild(tailleEl); }
+    if (tailleEl.textContent !== css) { tailleEl.textContent = css; }
+  }
+
   function applyPatch(d) {
     var doc;
     try { doc = new DOMParser().parseFromString(d.html, 'text/html'); } catch (e) { return false; }
@@ -616,6 +630,8 @@
       rootEl.classList.remove('cvk-zoom-in', 'cvk-zoom-out');
     } else if (d.type === 'cv-studio:touch') {
       setTouch(d.on === true);
+    } else if (d.type === 'cv-studio:sizes' && Array.isArray(d.list)) {
+      tailles(d.list);
     } else if (d.type === 'cv-studio:edit') {
       editTapped();
     } else if (d.type === 'cv-studio:scale' && typeof d.k === 'number' && isFinite(d.k)) {

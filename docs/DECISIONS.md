@@ -152,6 +152,7 @@
 | D-135 | Portfolio : effets à combiner, par partie ou par carte | Portfolio | Active |
 | D-136 | Lecture des documents et adaptation : réussir du premier clic, ne garder que le vrai | IA | Active |
 | D-137 | Textes de l'interface : 14 points au moins, agrandis sur tablette, partout | Interface | Active |
+| D-138 | Changer de modèle de CV : aperçus préparés d'avance | CV | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1169,3 +1170,11 @@
 - **Modèles de CV** : aucun texte sous .7rem (8,4 points imprimés). L'e-mail et les liens restent sur une seule ligne (D-095), avec une largeur comptée lettre par lettre, donc écrits plus grand.
 - **Exceptions** : dessins de l'accueil (maquettes en réduction) et aperçus de documents ; étiquettes très courtes des barres du bas (D-106).
 - **Libellés** : jamais coupés par « … » dans une barre d'outils. Cartes de modèles de portfolio : bouton « Voir » sur téléphone, « Aperçu » sur ordinateur.
+
+### D-138 — Changer de modèle de CV : aperçus préparés d'avance
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (point 40 : « ça peut prendre 5 à 6 secondes »).
+- **Choix** : à l'ouverture de la liste des modèles, chaque modèle accessible est rendu avec le contenu du moment et ses polices sont chargées, deux demandes à la fois (`Studio.preview.prepare`).
+- **Au clic** : rendu préparé affiché tout de suite. Sinon, la demande en cours pour l'ancien modèle est abandonnée, on n'attend plus sa fin.
+- **Exactitude** : la clé est le contenu complet envoyé au serveur ; une lettre, une couleur ou un ordre changé donne une autre clé, donc un rendu périmé n'est jamais montré. Quatorze rendus gardés au plus, dans la page seulement.
+- **Limites** : modèles verrouillés jamais préparés ; serveur occupé (429) : la préparation s'arrête.
+- **Tailles du nom, du titre et des coordonnées** : appliquées dans l'aperçu pendant que le curseur glisse (`cv-studio:sizes`), puis confirmées par le serveur (point 41).

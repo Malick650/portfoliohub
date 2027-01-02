@@ -137,6 +137,7 @@ PHCvStudio.define('mobile', function (Studio) {
     if (sheetOpen || isOpen) { return; }
     if (!sheet) { sheet = buildSheet(); }
     sheetOpen = true;
+    if (Studio.preview && Studio.preview.prepare) { Studio.preview.prepare(); }   // chaque modèle est prêt avant d'être choisi (D-138)
     hideTip();
     if (Studio.topbar && Studio.topbar.closeMenus) { Studio.topbar.closeMenus(); }
     sheet.hidden = false;

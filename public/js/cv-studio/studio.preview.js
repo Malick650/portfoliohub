@@ -165,9 +165,58 @@ PHCvStudio.define('preview', function (Studio) {
   function settled() { clearTimeout(loadingTimer); loadingTimer = null; if (state !== 'idle') { setState('idle'); } }
   function patching() { return frames.some(function (f) { return !!f._patchId; }); }
 
+  /* ───────── modèles préparés d'avance (D-138) ─────────
+   * Dès que la liste des modèles s'ouvre, chaque modèle est rendu avec le contenu du moment et ses polices sont chargées :
+   * le choix s'affiche alors sans attendre le serveur. Une lettre tapée change la clé : un rendu périmé n'est jamais montré. */
+  var prets = {}, ordre = [], demande = null, enPrepa = 0, file = [], prepaId = 0;
+  function garder(cle, html) {
+    if (!prets[cle]) { ordre.push(cle); }
+    prets[cle] = html;
+    while (ordre.length > 14) { delete prets[ordre.shift()]; }
+  }
+  function entetes() {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var h = { 'Content-Type': 'application/json', 'Accept': 'text/html,application/json', 'X-Requested-With': 'XMLHttpRequest' };
+    if (meta) { h['X-CSRF-TOKEN'] = meta.getAttribute('content'); }
+    return h;
+  }
+  function polices(html) {
+    if (!document.fonts || !document.fonts.load) { return; }
+    var vues = {}, re = /font-family:\s*(?:var\(--cv-font,\s*)?'([^']+)'/g, m;
+    while ((m = re.exec(html))) { vues[m[1]] = 1; }
+    if (!document.querySelector('link[href^="/css/polices.css"]')) { document.head.appendChild(U.el('link', { rel: 'stylesheet', href: '/css/polices.css?v=1' })); }
+    Object.keys(vues).forEach(function (f) { [400, 600, 700].forEach(function (g) { document.fonts.load(g + ' 16px "' + f + '"').catch(function () { /* police absente : sans gravité */ }); }); });
+  }
+  function suivant(id) {
+    if (id !== prepaId || !file.length || enPrepa >= 2) { return; }
+    var cle = file.shift();
+    if (prets[cle]) { suivant(id); return; }
+    enPrepa++;
+    fetch(urls.preview, { method: 'POST', headers: entetes(), credentials: 'same-origin', body: cle })
+      .then(function (r) { if (!r.ok) { if (r.status === 429) { file = []; } throw new Error('HTTP ' + r.status); } return r.text(); })
+      .then(function (html) { garder(cle, html); setTimeout(function () { polices(html); }, 0); })
+      .catch(function () { /* le choix du modèle fera la demande lui-même */ })
+      .then(function () { enPrepa--; suivant(id); });
+    suivant(id);
+  }
+  /** Prépare tous les modèles que l'utilisateur peut choisir. */
+  function prepare() {
+    if (!Studio.form) { return; }
+    var corps; try { corps = buildBody(); } catch (e) { return; }
+    var id = ++prepaId, actuel = Studio.form.getTemplateId();
+    file = (Studio.boot.templates || []).filter(function (t) { return !t.locked && t.id !== actuel; })
+      .map(function (t) { corps.template_id = t.id; if (typeof window.collectCvSectionConfig === 'function') { corps.section_config = window.collectCvSectionConfig(t.id); } return JSON.stringify(corps); });
+    suivant(id);
+  }
+
   function render() {
     if (!visible()) { pendingWhileHidden = true; return; }
     pendingWhileHidden = false;
+    if (inflight && demande && demande.tpl !== Studio.form.getTemplateId()) {      // autre modèle choisi : la demande en cours ne sert plus à rien
+      demande.nul = true; inflight = false;
+      if (demande.stop) { demande.stop.abort(); }
+      lastStart = 0;
+    }
     if (inflight) { again = true; return; }              // la dernière demande sera servie dès que la requête en cours est finie
     var wait = MIN_GAP - (Date.now() - lastStart);
     if (wait > 0) { clearTimeout(gapTimer); gapTimer = setTimeout(render, wait); return; }
@@ -178,13 +227,14 @@ PHCvStudio.define('preview', function (Studio) {
     inflight = true; again = false; lastStart = Date.now();
     var mine = ++seq;
     var tpl = Studio.form.getTemplateId();
+    var cle = JSON.stringify(buildBody());
+    if (prets[cle]) { inflight = false; montrer(prets[cle], mine, tpl); return; }
     loadingSoon();
+    var moi = demande = { tpl: tpl, nul: false, stop: window.AbortController ? new AbortController() : null };
+    var envoi = { method: 'POST', headers: entetes(), credentials: 'same-origin', body: cle };
+    if (moi.stop) { envoi.signal = moi.stop.signal; }
 
-    var meta = document.querySelector('meta[name="csrf-token"]');
-    var headers = { 'Content-Type': 'application/json', 'Accept': 'text/html,application/json', 'X-Requested-With': 'XMLHttpRequest' };
-    if (meta) { headers['X-CSRF-TOKEN'] = meta.getAttribute('content'); }
-
-    fetch(urls.preview, { method: 'POST', headers: headers, credentials: 'same-origin', body: JSON.stringify(buildBody()) })
+    fetch(urls.preview, envoi)
       .then(function (res) {
         if (res.status === 429) {                           // trop de requêtes : on patiente puis on réessaie, sans message d'erreur
           var e = new Error('limit'); e.retryAfter = Math.min(10, Math.max(1, parseInt(res.headers.get('Retry-After'), 10) || 2)); throw e;
@@ -194,21 +244,26 @@ PHCvStudio.define('preview', function (Studio) {
         }
         return res.text();
       }).then(function (html) {
+        if (moi.nul) { return; }
         inflight = false;
+        garder(cle, html);
         var stale = again && tpl !== Studio.form.getTemplateId();      // le modèle a changé pendant la requête : ce rendu ne servirait qu'à clignoter
-        if (!stale) {
-          var photo = Studio.form.photoDataUrl();
-          if (photo) { html = html.split(PHOTO_TOKEN).join(photo); }
-          show(html, mine, tpl);
-        }
+        if (!stale) { montrer(html, mine, tpl); }
         if (again) { render(); }
       }).catch(function (err) {
+        if (moi.nul) { return; }
         inflight = false;
         if (err && err.message === 'limit') { loadingOff(); clearTimeout(gapTimer); gapTimer = setTimeout(render, err.retryAfter * 1000); return; }
         loadingOff();
         setState('error', err && err.message ? U.tr('Aperçu indisponible : {0}', [err.message]) : 'Aperçu indisponible');
         if (again) { setTimeout(render, 1000); }
       });
+  }
+
+  function montrer(html, mine, tpl) {
+    var photo = Studio.form.photoDataUrl();
+    if (photo) { html = html.split(PHOTO_TOKEN).join(photo); }
+    show(html, mine, tpl);
   }
 
   /**
@@ -425,7 +480,13 @@ PHCvStudio.define('preview', function (Studio) {
   var immediate = U.debounce(function () { refresh(0); }, 0);
   Studio.bus.on('form:changed', function () { refresh(); });
   Studio.bus.on('template:changed', function () { immediate(); });
-  Studio.bus.on('design:changed', function () { refresh('design'); });
+  function tailles() {
+    var id = Studio.form.getTemplateId(), t = (Studio.boot.templates || []).filter(function (x) { return x.id === id; })[0], h = (t && t.header) || {};
+    var list = [['name', 'size_name'], ['title', 'size_title'], ['contact', 'size_contact']].filter(function (x) { return h[x[0]]; })
+      .map(function (x) { return [h[x[0]], +Studio.design.value(x[1]) || 1]; });
+    try { frames[front].contentWindow.postMessage({ type: 'cv-studio:sizes', list: list }, '*'); } catch (e) { /* iframe remplacée */ }
+  }
+  Studio.bus.on('design:changed', function (d) { if (d && /^(size_|\*)/.test(d.key || '')) { tailles(); } refresh('design'); });
 
   layout();
   setTimeout(function () { refresh(0); }, 250);            // premier rendu une fois le formulaire initialisé
@@ -435,6 +496,7 @@ PHCvStudio.define('preview', function (Studio) {
     fit: fit,
     touch: touch,
     edit: edit,
+    prepare: prepare,
     state: function () { return state; },
     frameWindow: function () { return frames[front].contentWindow; },
     /** Fait défiler l'aperçu jusqu'à la zone d'une cible { keys: [clés de section], text } (voir « formulaire → aperçu » plus haut). */
