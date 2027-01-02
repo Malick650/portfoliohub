@@ -165,6 +165,7 @@
 | D-148 | CV, lettre et portfolio : même présentation d'éditeur | Interface | Active |
 | D-149 | Aperçus non payés : filigrane décidé par le serveur ; en-têtes des éditeurs | Sécurité / Interface | Active |
 | D-150 | Modifications épuisées : téléchargement du CV toujours permis, blocage au choix de l'administrateur | Paiement | Active |
+| D-151 | Clés reconnaissables à leur début et leur fin ; notifications de jobespace.com seulement | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1279,3 +1280,9 @@
 - **Une seule règle** : `PlanService::forUser()->cvModificationLimit` vaut 0 tant que la case n'est pas cochée.
 - **Case cochée** : le serveur garde la dernière version comptée (`cv.version_payee`, `VersionPayee`) et la page publique la montre, pour que le lien ne permette pas de télécharger sans limite. Un nouveau paiement couvre la version du moment.
 - **Inchangé** : paiement du CV, modèle payé, nombre de CV du plan, limites des portfolios.
+
+### D-151 — Clés reconnaissables à leur début et leur fin ; notifications de jobespace.com seulement
+- **Date** : 02/01/2027 — **Statut** : Active ; précise D-146 (« jamais renvoyée à l'écran » : jamais **entière**). **Source** : demandes du propriétaire.
+- **Clés** : nom entier, puis début et quatre derniers caractères, pour OpenRouter, SerpApi et les moyens de paiement. Une clé de moins de 20 caractères (paiement) n'est pas montrée.
+- **Présentation** : une ligne par clé sur toute la largeur ; nom et clé à gauche, état et boutons à droite, chiffres dessous ; sur téléphone, tout s'empile.
+- **Notifications** : sur l'ancien domaine, `sw.js` est remplacé par `sw-ancien.js`, qui désinscrit l'appareil et se retire. Pages et e-mails utilisent déjà le domaine principal (D-097).

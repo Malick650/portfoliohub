@@ -19,6 +19,18 @@
 ```
 
 ---
+## 02/01/2027 — Clés d'API lisibles, notifications de l'ancienne adresse arrêtées
+
+- **Demande** : dans la page API, clés et moyens de paiement, montrer le nom entier, le début puis la fin de la clé, bien rangés sur tous les écrans ; plus aucune notification au nom de l'ancien domaine.
+- **Constat** : la première colonne, trop étroite, coupait le nom. Pages et e-mails étaient déjà sur jobespace.com, mais l'ancienne adresse servait encore `sw.js` : les appareils inscrits avant le changement y restaient.
+- **Changements** : chaque clé occupe toute la largeur (nom et clé à gauche, état et boutons à droite, chiffres en dessous) ; `sw-ancien.js` désinscrit les appareils de l'ancienne adresse (D-151).
+- **Aussi** : nom des passerelles trop gros (une règle générale des titres l'agrandissait), « openrouter/free » coupé en fin de ligne, cloche et trois boutons de l'accueil blancs en mode sombre, bande du menu visible sur tablette (retrait de 260 px pour un menu en `rem`).
+- **Fichiers** : `ph-cloche.js`, `ph-theme.css`, `user-dashboard-mobile.css`, `admin_layout.php`, `admin_dashboard.php`, `admin_subscriptions_index.php`, `admin_api.php`, `admin_payment_methods.php`, `MoyensAdmin.php`, `.htaccess`, `public/sw-ancien.js` (créé), `tests/cv-studio/domaine_d151.php` (créé).
+- **Décisions** : D-151.
+- **Tests lancés** : série PHP complète ; page API regardée à 320, 375, 820 et 1291 px.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : sur un appareil inscrit à l'ancienne adresse, les notifications s'activent une fois sur jobespace.com.
+
 ## 02/01/2027 — Téléchargement libre après les modifications, moyens de paiement à la bonne taille
 
 - **Demande** : un client qui a utilisé toutes ses modifications télécharge toujours son CV ; une case dans les plans pour bloquer plus tard ; dans la page API, les « Moyens de paiement » sont trop gros à côté du retrait.

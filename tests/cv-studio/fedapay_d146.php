@@ -104,7 +104,7 @@ group('FedaPay en direct : paiement, relecture et fraudes (D-146)', function () 
         DB::table('moyens_paiements')->update(['active' => 0]);
         DB::table('moyens_paiements')->insert($r['cols'] + ['id' => 2]);
         $etat = json_encode(MoyensAdmin::etat(DB::table('moyens_paiements')->find(2)));
-        ok(! str_contains($etat, 'lv1:') && ! str_contains($etat, 'sk_') && str_contains($etat, '"live":true'), 'écran : présence des clés seulement, jamais leur valeur');
+        ok(! str_contains($etat, 'lv1:') && ! str_contains($etat, 'bonabc') && str_contains($etat, 'sk_live_\\u2026ghij') && str_contains($etat, '"live":true'), 'écran : début et fin des clés seulement, jamais leur valeur entière');
         eq(MoyensAdmin::preparer(['mode' => 'Live', 'active' => '1', 'passerelle' => 'moneroo'], DB::table('moyens_paiements')->find(2))['cols']['passerelle'] ?? null, null, 'réglage : la passerelle d’une ligne ne change jamais');
 
         // ── Paiement ──

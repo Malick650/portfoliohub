@@ -232,7 +232,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 
 /* ── RESPONSIVE ──────────────────────────────── */
 @media(max-width:1024px){
-    .sidebar{transform:translateX(-260px)}
+    .sidebar{transform:translateX(-100%)}
     .sidebar.open{transform:translateX(0)}
     .main{margin-left:0;width:100%}
     .topbar{left:0;right:0}

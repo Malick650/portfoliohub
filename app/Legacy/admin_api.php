@@ -228,7 +228,6 @@ html[data-tab="openrouter"] .api-pane[data-pane="openrouter"],html[data-tab="ser
 tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 .ak-name{font-weight:600;color:var(--text,#111827);overflow-wrap:anywhere}
 .ak-hint{display:block;font-family:inherit;font-variant-numeric:tabular-nums;font-size:.875rem;color:var(--text-3,#6b7280);margin-top:.125rem}
-.ak-masque{display:none}
 .ak-state-wrap{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
 .ak-state{display:inline-flex;align-items:center;gap:.375rem;font-size:.875rem;font-weight:600;padding:.1875rem .5625rem;border-radius:999px;border:1px solid var(--border,#e5e7eb);background:var(--bg,#f3f4f6);color:var(--text-2,#4b5563);white-space:nowrap}
 .ak-state i{width:.4375rem;height:.4375rem;border-radius:50%;background:currentColor}
@@ -279,6 +278,7 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 .ak-submit[disabled]{opacity:.6;cursor:progress}
 /* modèles par service */
 .ak-ai td code{font-family:inherit;font-variant-numeric:tabular-nums;font-size:.875rem;background:var(--bg,#f3f4f6);padding:.125rem .375rem;border-radius:.3125rem;color:var(--text,#111827);overflow-wrap:anywhere}
+@media (min-width:761px){.ak-ai td code{white-space:nowrap}}
 .ak-ai td small{display:block;color:var(--text-3,#6b7280);font-size:.875rem;margin-top:.25rem;line-height:1.45}
 .ak-ai .ak-need{color:var(--text-2,#4b5563);font-size:.875rem}
 .ak-ai .ak-md{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
@@ -320,15 +320,38 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
   .ak-actions .ak-btn svg{display:none}
   .api-alert{flex-wrap:wrap}.api-alert a{margin-left:1.8125rem}
 }
+/* ═══ Une clé = une carte sur toute la largeur : nom et clé à gauche, état et boutons à droite, chiffres en dessous ═══ */
+[data-list] .ak-table,[data-list] .ak-table tbody{display:block;width:100%}
+[data-list] .ak-table thead{display:none}
+[data-list] .ak-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:1rem 1.25rem;padding:1.125rem;border-bottom:1px solid var(--border,#e5e7eb)}
+[data-list] .ak-table tbody tr:last-child{border-bottom:0}
+[data-list] .ak-table tbody td{display:block;width:auto;min-width:0;padding:0;border:0}
+[data-list] .ak-table tbody td::before{display:none!important}
+[data-list] .ak-table tbody tr.is-limit{background:var(--bad-bg);box-shadow:inset 3px 0 0 var(--bad)}
+[data-list] .ak-table tbody tr.is-limit td,[data-list] .ak-table tbody tr:hover td{background:transparent;box-shadow:none}
+[data-list] .ak-first .ak-name{display:block;font-size:1rem;line-height:1.35}
+[data-list] .ak-first .ak-hint{margin-top:.1875rem;white-space:nowrap}
+[data-list] .ak-table td.ak-etat{order:1}[data-list] .ak-table td.ak-acts{order:2;padding-top:0}
+[data-list] .ak-table td.ak-chiffres{order:3;grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem 2rem;align-items:start}
+[data-list] .ak-chiffres .ak-use{min-width:0;margin:0}
+[data-list] .ak-chiffres .ak-use-row{align-items:baseline}
+[data-list] .ak-chiffres .ak-use-row span{min-width:0}
+[data-list] .ak-chiffres :is(.ak-lu,.ak-mode){grid-column:1/-1;margin:0}
+.ak-mode{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap;font-size:.875rem;color:var(--text-3,#6b7280)}
+.ak-mode .ak-sel{width:auto;min-width:8.5rem}
+[data-list] .ak-msg{text-align:right}
+@media (max-width:1100px){
+  [data-list] .ak-table tbody tr{grid-template-columns:minmax(0,1fr) auto}
+  [data-list] .ak-table td.ak-chiffres{order:2}[data-list] .ak-table td.ak-acts{order:3;grid-column:1/-1}
+  [data-list] .ak-msg{text-align:left}
+}
 @media (max-width:760px){
-  .ak-court{display:none}.ak-masque{display:block;overflow-wrap:anywhere}
-  [data-list="openrouter"] .ak-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem}
-  [data-list="openrouter"] .ak-table tbody td{grid-column:1/-1;width:auto;min-width:0}
-  [data-list="openrouter"] .ak-table tbody td[data-label="État"]{order:1}
-  [data-list="openrouter"] .ak-table tbody td[data-label="Mode"]{order:2}
-  [data-list="openrouter"] .ak-table tbody td.ak-acts{order:3}
-  [data-list="openrouter"] .ak-sel{width:100%;height:2.25rem;min-height:2.25rem}
-  [data-list="openrouter"] .ak-state-wrap{min-height:2.25rem;gap:.5rem;flex-wrap:nowrap}
+  [data-list] .ak-table tbody tr{padding:1rem .875rem;gap:.875rem .75rem;align-items:start}
+  [data-list] .ak-table td.ak-chiffres{gap:.625rem}
+}
+@media (max-width:520px){
+  [data-list] .ak-table td:is(.ak-first,.ak-etat){grid-column:1/-1}
+  [data-list] .ak-etat .ak-state-wrap{flex-direction:row-reverse;justify-content:space-between;flex-wrap:nowrap}
 }
 /* ═══ Consommation en direct et tableaux du bas (D-095) : sur téléphone, un vrai tableau à trois colonnes au lieu d'une ligne par chiffre ═══ */
 .ak-lu{margin-top:.375rem;font-size:.875rem;color:var(--text-3,#6b7280)}
@@ -566,6 +589,9 @@ window.addEventListener('message', function (e) {
       + plain('Offre', s.gratuit ? 'Gratuite' : 'Payante') + lu(k, 'OpenRouter');
   }
 
+  /* Début de la clé, trois points, fin de la clé : assez pour la reconnaître, jamais la clé entière. */
+  function cle(masque, fin) { var m = /^(.*?)•+(.*)$/.exec(masque || ''); return esc((m ? m[1] : '') + '…' + (m && m[2] ? m[2] : (fin || ''))); }
+
   function render(p) {
     var box = document.querySelector('[data-list="' + p + '"]'), list = KEYS[p] || [];
     var count = document.querySelector('[data-count="' + p + '"]');
@@ -574,19 +600,19 @@ window.addEventListener('message', function (e) {
     var col2 = p === 'openrouter' ? 'Mode' : 'Utilisation';
     var rows = '';
     if (ENV[p]) {
-      rows += '<tr data-id="0"><td class="ak-first"><span class="ak-name">Fichier .env</span><span class="ak-hint ak-court">…' + esc(ENV[p]) + '</span><span class="ak-hint ak-masque">' + esc(ENVM[p]) + '</span></td>'
-        + '<td data-label="' + col2 + '"><span class="ak-hint" style="margin:0">Réglages du fichier .env</span></td>'
-        + '<td data-label="État"><div class="ak-state-wrap"><span class="ak-state env"><i></i>' + (on ? 'Non utilisée' : 'Utilisée') + '</span></div></td>'
+      rows += '<tr data-id="0"><td class="ak-first"><span class="ak-name">Fichier .env</span><span class="ak-hint">' + cle(ENVM[p], ENV[p]) + '</span></td>'
+        + '<td class="ak-chiffres" data-label="' + col2 + '"><span class="ak-hint" style="margin:0">Réglages du fichier .env</span></td>'
+        + '<td class="ak-etat" data-label="État"><div class="ak-state-wrap"><span class="ak-state env"><i></i>' + (on ? 'Non utilisée' : 'Utilisée') + '</span></div></td>'
         + '<td class="ak-acts"><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button></div><p class="ak-msg"></p></td></tr>';
     }
     rows += list.map(function (k) {
       var c2 = p === 'openrouter'
-        ? '<select class="ak-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select>' + depenseIa(k)
+        ? '<label class="ak-mode">Mode <select class="ak-sel" data-act="mode" aria-label="Mode de la clé"><option value="free"' + (k.mode === 'optimized' ? '' : ' selected') + '>Gratuit</option><option value="optimized"' + (k.mode === 'optimized' ? ' selected' : '') + '>Optimisé</option></select></label>' + depenseIa(k)
         : usageCell(k);
       var st = k.state || (k.active ? 'ok' : 'off');
-      return '<tr data-id="' + k.id + '"' + (st === 'limit' ? ' class="is-limit"' : '') + '><td class="ak-first"><span class="ak-name">' + esc(k.label) + '</span><span class="ak-hint ak-court">…' + esc(k.hint) + '</span><span class="ak-hint ak-masque">' + esc(k.masked || ('••••••••' + k.hint)) + '</span></td>'
-        + '<td data-label="' + col2 + '">' + c2 + '</td>'
-        + '<td data-label="État"><div class="ak-state-wrap"><label class="ak-toggle" title="' + (k.active ? 'Active : cliquer pour désactiver' : 'Désactivée : cliquer pour activer') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label>'
+      return '<tr data-id="' + k.id + '"' + (st === 'limit' ? ' class="is-limit"' : '') + '><td class="ak-first"><span class="ak-name">' + esc(k.label) + '</span><span class="ak-hint">' + cle(k.masked, k.hint) + '</span></td>'
+        + '<td class="ak-chiffres" data-label="' + col2 + '">' + c2 + '</td>'
+        + '<td class="ak-etat" data-label="État"><div class="ak-state-wrap"><label class="ak-toggle" title="' + (k.active ? 'Active : cliquer pour désactiver' : 'Désactivée : cliquer pour activer') + '"><input type="checkbox" data-act="toggle"' + (k.active ? ' checked' : '') + ' aria-label="Clé active"><span></span></label>'
         + '<span class="ak-state ' + st + '"><i></i>' + STATE[st] + '</span></div>'
         + (k.reason && k.reason !== STATE[st] && st !== 'ok' && st !== 'off' ? '<span class="ak-reason ' + (st === 'warn' ? 'warn' : '') + '">' + esc(k.reason) + '</span>' : '') + '</td>'
         + '<td class="ak-acts"><div class="ak-actions"><button type="button" class="ak-btn" data-act="test">' + SVG.test + '<span>Tester</span></button>'
