@@ -1115,7 +1115,7 @@ function refreshNotifBadge(){
       suivre(my, (d && d.chasses) || []);
     }).catch(function (e) {
       S.collecting = false; lastCollect = { cle: '', t: 0 };
-      if (my === S.seq) { status.textContent = e && e.trop ? 'Beaucoup de recherches en peu de temps : patiente une minute, puis relance la recherche.' : ''; render(); }
+      if (my === S.seq) { status.textContent = e && e.trop ? 'Beaucoup de recherches en peu de temps : patientez une minute, puis relancez la recherche.' : ''; render(); }
     });
   }
   function suivre(my, chasses) {
@@ -1146,7 +1146,7 @@ function refreshNotifBadge(){
           if (!e.termine) { fini = false; }
         });
         if (fini || Date.now() - t0 > 150000) { arret = true; fin(my, etats); return; }
-        status.innerHTML = '<span class="js-spin"></span> ' + esc('Je cherche pour toi' + (canaux.length ? ' sur ' + canaux.join(', ') : '') + '…');
+        status.innerHTML = '<span class="js-spin"></span> ' + esc('Je cherche pour vous' + (canaux.length ? ' sur ' + canaux.join(', ') : '') + '…');
         var next = function () { setTimeout(tour, Date.now() - t0 > 60000 ? 10000 : Date.now() - t0 < 15000 ? 1500 : 3000); };
         if (neuf) { rafraichir(my).then(next, next); } else { next(); }
       });
@@ -1167,7 +1167,10 @@ function refreshNotifBadge(){
     var limite = !!(S.quota && S.quota.motif);
     if (limite && !S.offers.length) { quota(S.quota, false); }
     var epuise = (etats || []).some(function (e) { return e && e.budget_epuise; });
-    var done = function () { if (my !== S.seq) { return; } status.textContent = S.dejaFouille ? 'Cette recherche a déjà été faite à fond il y a peu : voici tout ce qui a été trouvé. Les nouvelles offres s\'ajoutent ici dès qu\'elles sont publiées.' : ''; S.dejaFouille = false; plusBtn.hidden = GUEST || BASEONLY || limite || epuise || paysIn.value === 'ALL' || S.savedMode; render(); };
+    var done = function () { if (my !== S.seq) { return; } status.textContent = S.dejaFouille ? 'Cette recherche a déjà été faite à fond il y a peu : voici tout ce qui a été trouvé. Les nouvelles offres s\'ajoutent ici dès qu\'elles sont publiées.' : ''; S.dejaFouille = false; plusBtn.hidden = GUEST || BASEONLY || limite || epuise || paysIn.value === 'ALL' || S.savedMode; render();
+      // moins de 5 offres : le site va plus loin tout seul, une fois par recherche, sans attendre un clic (D-164)
+      var cle = JSON.stringify(args());
+      if (!plusBtn.hidden && !S.recoMode && qIn.value.trim() && (etats || []).length && S.total < 5 && S.etendue !== cle) { plusLoin(true); } };
     rafraichir(my).then(done, done);
   }
   /** Ce qui a été fouillé, et quoi faire ensuite : jamais un simple « aucune offre disponible ». */
@@ -1180,11 +1183,14 @@ function refreshNotifBadge(){
       + (BASEONLY ? '' : epuise ? ' Je reprends la recherche approfondie demain.' : ' Je peux chercher plus loin : synonymes, pays entier, autres réseaux.'))
       + '<span class="js-sugg">' + (epuise || BASEONLY ? '' : '<button type="button" data-plus>Chercher plus loin</button>') + (lieuIn.value.trim() ? '<button type="button" data-sansville>Sans la ville</button>' : '') + '</span>';
   }
-  function plusLoin() {
+  function plusLoin(auto) {
+    auto = auto === true;
+    S.etendue = JSON.stringify(args());
     if (GUEST || BASEONLY) { return; }
     var my = ++S.seq; S.collecting = true; plusBtn.hidden = true;
-    status.innerHTML = '<span class="js-spin"></span> Je cherche plus loin : synonymes, pays entier, autres réseaux…';
-    postJson(OPP + 'plus', args()).then(function (d) {
+    status.innerHTML = '<span class="js-spin"></span> ' + (auto ? 'Peu d’offres pour l’instant : je continue avec les métiers proches, tout le pays et d’autres réseaux…' : 'Je cherche plus loin : synonymes, pays entier, autres réseaux…');
+    var corps = args(); if (auto) { corps.auto = 1; }
+    postJson(OPP + 'plus', corps).then(function (d) {
       if (my !== S.seq) { return; }
       if (d && d.quota) { S.quota = d.quota; if (d.quota.motif && !(d.chasses || []).length) { quota(d.quota, true); S.collecting = false; status.textContent = ''; render(); return; } }
       suivre(my, (d && d.chasses) || []);

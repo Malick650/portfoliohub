@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
  * Sans les deux clés (TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY), rien n'est affiché ni contrôlé.
  * Si la case de Cloudflare ne peut pas servir (navigateur refusé, script bloqué), une case propre au site prend le relais (D-110).
  * La réponse de la case est toujours vérifiée par le serveur auprès de Cloudflare ; elle ne sert qu'une fois.
- * Cloudflare injoignable ou clé secrète refusée : la personne passe (les limites d'essais restent actives) et le défaut est noté.
+ * Cloudflare injoignable ou clé secrète refusée : personne ne passe sans contrôle, la case du site est demandée à la place (D-166), et le défaut est noté.
  */
 final class VerificationRobot
 {
@@ -186,15 +186,15 @@ JS;
                 'secret' => (string) config('portfoliohub.turnstile.secret_key'), 'response' => $reponse, 'remoteip' => $ip,
             ], static fn ($v) => $v !== null));
         } catch (\Throwable $e) {
-            Log::warning('[robot] Cloudflare injoignable, vérification passée : ' . $e->getMessage());
+            Log::warning('[robot] Cloudflare injoignable, case du site demandée : ' . $e->getMessage());
 
-            return true;
+            return false;
         }
         $json = $r->json();
         if ($r->serverError() || ! is_array($json) || ! array_key_exists('success', $json)) {
-            Log::warning('[robot] Réponse de Cloudflare illisible (HTTP ' . $r->status() . '), vérification passée.');
+            Log::warning('[robot] Réponse de Cloudflare illisible (HTTP ' . $r->status() . '), case du site demandée.');
 
-            return true;
+            return false;
         }
         if ($json['success'] === true) {
             return true;
@@ -203,7 +203,7 @@ JS;
         if (array_intersect($codes, ['missing-input-secret', 'invalid-input-secret', 'internal-error']) !== []) {
             Log::error('[robot] Vérification impossible (' . implode(', ', $codes) . ') : contrôlez TURNSTILE_SECRET_KEY.');
 
-            return true;
+            return false;
         }
         JournalSecurite::noter('robot_refuse', JournalSecurite::SUSPECT, 'case « Je ne suis pas un robot » absente ou refusée');
 

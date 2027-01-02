@@ -57,8 +57,10 @@ final class OpportunitesController extends Controller
             ->where('created_at', '>=', now()->subMinutes(30))->max('palier') : 0;
         $palier = min(max(1, Reglages::entier('paliers_max')), max(1, $avant) + 1);
         $chasses = Lancement::chasses($uid, $q, $lieu, $pays, $cat, $palier);
-        DB::table('actions_journal')->insert(['user_id' => $uid, 'chasse_id' => null, 'type' => 'relance', 'created_at' => now()]);   // signal d'insatisfaction
-        ProfilRecherche::relance($uid);   // § 11 : canaux des offres montrées sans clic −0,1
+        if (! $request->boolean('auto')) {   // suite lancée par le site (D-164) : la personne ne s'est plainte de rien
+            DB::table('actions_journal')->insert(['user_id' => $uid, 'chasse_id' => null, 'type' => 'relance', 'created_at' => now()]);   // signal d'insatisfaction
+            ProfilRecherche::relance($uid);   // § 11 : canaux des offres montrées sans clic −0,1
+        }
         if ($q !== '') {
             Historique::enregistrer($uid, $q, $pays, $cat, $lieu, 0, null, $palier);
         }

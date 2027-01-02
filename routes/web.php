@@ -199,6 +199,8 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/api/utilisateur/cv/offres', [User\CvAiController::class, 'offres'])->middleware('throttle:60,1');
     Route::post('/api/utilisateur/cv/offre-import', [User\CvAiController::class, 'offreImport'])->middleware(['plan.droit:extraction', 'throttle:20,10', \App\Http\Middleware\LimitRequestSize::class.':10752']);
     Route::post('/api/utilisateur/cv/ai/adapt', [User\CvAiController::class, 'adapt'])->middleware(['plan.droit:adaptation', 'throttle:8,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
+    Route::get('/api/utilisateur/assistant', User\AssistantController::class)->middleware('throttle:60,1');
+    Route::post('/api/utilisateur/assistant', User\AssistantController::class)->middleware(['throttle:12,1', \App\Http\Middleware\LimitRequestSize::class.':12']);
     Route::get('/api/utilisateur/suggestions-metier', User\SuggestionController::class)->middleware('throttle:60,1');
     Route::post('/api/utilisateur/suggestions-metier', User\SuggestionController::class)->middleware(['plan.droit:texte_ia', 'throttle:10,10', \App\Http\Middleware\LimitRequestSize::class.':4']);
     Route::post('/api/utilisateur/cv/ai/suggest', [User\CvAiController::class, 'suggest'])->middleware(['plan.droit:texte_ia', 'throttle:15,10', \App\Http\Middleware\LimitRequestSize::class.':512']);

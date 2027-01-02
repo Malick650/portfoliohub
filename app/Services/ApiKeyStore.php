@@ -223,13 +223,22 @@ class ApiKeyStore
 
         return $done;
     }
-    /** Clés IA à essayer dans l'ordre : celle en service, puis les autres clés actives (relève si la première est refusée ou épuisée). @return list<string> */
+
+    /**
+     * Clés IA à essayer dans l'ordre, relues en base à CHAQUE demande : une clé désactivée n'est plus jamais appelée, même par une tâche
+     * commencée avant (D-165). La clé du .env ne sert que si aucune clé n'est enregistrée, ou si celle qui est active est illisible.
+     *
+     * @return list<string>
+     */
     public static function clesIa(): array
     {
-        $l = [(string) config('portfoliohub.openrouter.key')];
+        $env = (string) config('portfoliohub.openrouter.key');
+        $l = [$env];
         try {
-            foreach (self::ready() ? DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->pluck('key_enc') : [] as $enc) {
-                $l[] = (string) SecretVault::decrypt($enc);
+            $lignes = self::ready() ? DB::table('api_keys')->where('provider', 'openrouter')->orderBy('id')->get(['key_enc', 'is_active']) : collect();
+            if ($lignes->isNotEmpty()) {
+                [$actives, $arretees] = $lignes->partition(fn ($k) => (int) $k->is_active === 1)->map(fn ($g) => $g->map(fn ($k) => (string) SecretVault::decrypt($k->key_enc))->filter()->all())->all();
+                $l = $actives ?: ($lignes->contains(fn ($k) => (int) $k->is_active === 1) && ! in_array($env, $arretees, true) ? [$env] : []);
             }
         } catch (\Throwable) {
             // base indisponible : la clé en service suffit
@@ -350,7 +359,7 @@ class ApiKeyStore
             return false;
         }
         $k = DB::table('api_keys')->where('id', $id)->first();
-        if (! $k || ($k->solde_lu_le !== null && strtotime((string) $k->solde_lu_le) > time() - $age)
+        if (! $k || (int) $k->is_active !== 1 || ($k->solde_lu_le !== null && strtotime((string) $k->solde_lu_le) > time() - $age)
             || ! \Illuminate\Support\Facades\Cache::add('api:lecture:' . $id, 1, max(10, min($age, 60)))) {
             return false;   // lu récemment, ou lecture déjà en cours dans un autre onglet
         }

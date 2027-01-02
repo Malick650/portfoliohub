@@ -43,6 +43,8 @@ class AiModels
             ['google/gemini-2.5-flash-lite', 'deepseek/deepseek-v3.2', 'openai/gpt-4o-mini']],
         'ocr' => ['Lecture d\'images', 'Transcrit le texte d\'une affiche ou d\'une capture d\'offre', true, [1500, 1200],
             ['google/gemini-2.5-flash-lite', 'mistralai/mistral-small-3.2-24b-instruct', 'openai/gpt-4.1-nano']],
+        'assistant' => ['Assistant du site', 'Répond aux questions des utilisateurs à côté du support (réponse courte)', false, [1300, 150],
+            ['google/gemini-2.5-flash-lite', 'mistralai/mistral-small-3.2-24b-instruct', 'openai/gpt-4.1-nano', 'openai/gpt-4o-mini']],
         'analyse' => ['Analyse des chiffres', 'Interprète les ventes et le trafic pour l\'administrateur (totaux seulement)', false, [1500, 900],
             ['deepseek/deepseek-v3.2', 'google/gemini-2.5-flash-lite', 'openai/gpt-4o-mini']],
         'i18n' => ['Traduction de l\'interface', 'Traduit les textes fixes du formulaire dans une nouvelle langue (long, JSON)', false, [3000, 4000],

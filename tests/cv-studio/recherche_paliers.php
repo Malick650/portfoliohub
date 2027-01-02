@@ -49,7 +49,7 @@ group('Recherche relancée, IA, admin des offres, saut de page, paiement (D-050,
     ok(str_contains($page, '(d.stale || explicit) && !BASEONLY') && str_contains($page, "form.addEventListener('submit', function (e) { e.preventDefault(); run(true); });"),
         'bouton « Rechercher » : la plateforme repart chercher même si la base a déjà des offres');
     ok(str_contains($page, 'lastCollect') && str_contains($page, 'Date.now() - lastCollect.t < 20000'), 'la même recherche demandée deux fois de suite ne part qu\'une fois (pas de refus « trop de demandes »)');
-    ok(str_contains($page, 'r.status === 429') && str_contains($page, 'patiente une minute'), 'refus du serveur annoncé au lieu d\'un silence');
+    ok(str_contains($page, 'r.status === 429') && str_contains($page, 'patientez une minute'), 'refus du serveur annoncé au lieu d\'un silence');
     ok(str_contains($page, 'run(!!qIn.value.trim())'), 'pays choisi sans métier : affichage des offres du pays sans lancer de chasse');
     ok(str_contains($page, 'Je cherche plus loin que la dernière fois') && str_contains($page, 'S.dejaFouille'), 'messages du palier suivant et de la recherche déjà faite à fond');
     ok(str_contains($lire('routes/web.php'), "'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1,oj-offres-collecte-post'])"), 'lancements limités à 12 par minute');

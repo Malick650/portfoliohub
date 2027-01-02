@@ -19,6 +19,15 @@
 ```
 
 ---
+## 02/01/2027 — Assistant du site, suivi d'une personne, recherche qui continue seule
+
+- **Demande** : chat IA « un peu comme l'icône de support », à côté de lui ; dans « Mes outils », réussite des extractions, résultats des recherches réseau par réseau, parcours d'une personne, suivi de la tâche planifiée ; chercher plus et mieux sans attendre.
+- **Changements** : assistant (guide, réponse gardée, puis IA) ; recherche d'une personne et son pas à pas ; onglet « Recherches d'offres » ; réussite comptée par demande et non par modèle essayé ; suite automatique sous 5 offres ; recherche du soir tournée vers les recherches mal servies ; clé API désactivée plus jamais appelée (une tâche en cours gardait la clé IA en mémoire, et la lecture de CV la reprenait en secours) ; case « Je ne suis pas un robot » exigée même quand Cloudflare est en panne.
+- **Fichiers** : `ApiKeyStore`, `AiTextService`, `pub_api_ai_extract.php` ; `Assistant`, `AssistantController`, `Suivi`, `Recherches` (créés) ; `ph-chat.js/css`, `ph-commande.js/css`, `admin_commande.php`, `Mesures`, `Trafic`, `Parcours`, `AiModels`, `OpportunitesVeille`, `OpportunitesController`, `user_offres_emploi.php`, `sidebar.php`.
+- **Décisions** : D-162 à D-166.
+- **Tests lancés** : séries PHP et JavaScript complètes ; 32 contrôles nouveaux ; écrans regardés à 390 px et sur ordinateur.
+- **Reste à faire / points d'attention** : v1.47.0 installée et essayée en ligne le même jour. Ce lot-ci n'est pas encore installé. La qualité des réponses de l'assistant avec la vraie IA se vérifie en ligne.
+
 ## 02/01/2027 — Suggestions dans tout le formulaire, vidéos plus rapides
 
 - **Demande** : des suggestions aux bons endroits (projets, formation, « Pourquoi me choisir », témoignages…), à accepter ou non ; démarrage rapide des vidéos.

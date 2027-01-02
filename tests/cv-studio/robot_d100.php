@@ -48,11 +48,11 @@ group('D-100 — Vérification Cloudflare des pages de connexion', function () {
         ok(! V::accepte('jeton', null), 'seul un vrai « oui » de Cloudflare compte');
 
         $fake(Http::response('panne', 503));
-        ok(V::accepte(null, null), 'Cloudflare en panne → on peut se connecter');
+        ok(! V::accepte(null, null), 'Cloudflare en panne → la case du site est demandée (D-166)');
         $fake(fn () => throw new Illuminate\Http\Client\ConnectionException('délai dépassé'));
-        ok(V::accepte(null, null), 'Cloudflare injoignable → on peut se connecter');
+        ok(! V::accepte(null, null), 'Cloudflare injoignable → la case du site est demandée (D-166)');
         $fake(Http::response(['success' => false, 'error-codes' => ['invalid-input-secret']], 400));
-        ok(V::accepte('jeton', null), 'mauvaise clé secrète → personne n\'est enfermé dehors');
+        ok(! V::accepte('jeton', null), 'mauvaise clé secrète → la case du site est demandée, personne ne passe sans contrôle');
 
         $fake(Http::response(['success' => false, 'error-codes' => ['missing-input-response']]));
         $passe = false;

@@ -100,6 +100,12 @@ final class Parcours
                 'explication' => $p['motif'] !== '' ? (ErreursPasserelle::expliquer($p['motif'], 'paiement')['cause'] ?? '') : ''], array_slice($liste, 0, 60))];
     }
 
+    /** Paiements d'une seule personne (D-163). @return list<array<string,mixed>> */
+    public static function paiementsDe(int $id, string $mode): array
+    {
+        return self::tentatives($mode, fn ($q) => $q, [$id]);
+    }
+
     /** @return list<array<string,mixed>> */
     private static function tentatives(string $mode, callable $filtre, ?array $ids = null): array
     {
@@ -154,7 +160,7 @@ final class Parcours
 
         return self::PAGES[$p] ?? match (true) {
             (bool) preg_match('#^/utilisateur/cv/\d+#', $p) => 'Éditeur de CV', (bool) preg_match('#^/utilisateur/portfolios/\d+#', $p) => 'Éditeur de portfolio', (bool) preg_match('#^/utilisateur/lettres/\d+#', $p) => 'Éditeur de lettre',
-            str_starts_with($p, '/accueil/demo') => 'Essai sans compte', str_starts_with($p, '/guide') => 'Guide', str_contains($p, 'paiement') || str_contains($p, 'payer') => 'Paiement', default => mb_substr($p, 0, 60),
+            str_starts_with($p, '/accueil/demo') => 'Essai sans compte', str_starts_with($p, '/guide') => 'Guide', str_starts_with($p, '/admin') => 'Administration', str_contains($p, 'paiement') || str_contains($p, 'payer') => 'Paiement', default => mb_substr($p, 0, 60),
         };
     }
 
