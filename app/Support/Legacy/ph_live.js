@@ -258,8 +258,8 @@
       return fetch(location.href, {credentials:'same-origin', cache:'no-store', headers:{'X-PH-Live':'1','Accept':'text/html'}})
         .then(function(r){ return r.text().then(function(h){ return {ok: r.ok, status: r.status, doc: new DOMParser().parseFromString(h, 'text/html')}; }); });
     }
-    /* Rythme : 2 s pendant 2 minutes, puis 4 s, puis 6 s si rien ne bouge (ménage le serveur avec beaucoup de visiteurs). */
-    function delay(){ var idle = Date.now() - lastChange; return idle < 120000 ? 2000 : (idle < 600000 ? 4000 : 6000); }
+    /* Rythme (D-120, D-141) : 2 s pendant 10 minutes, puis 3 s si rien ne bouge ; onglet caché : aucune demande. */
+    function delay(){ var idle = Date.now() - lastChange; return idle < 600000 ? 2000 : 3000; }
     /* Page supprimée, dépubliée ou bloquée : son message prend la place du contenu, sans rechargement (D-082). */
     function remplacer(nd){
       var t = setTimeout(function(){}, 0); while (t > 0) { clearTimeout(t); clearInterval(t); t--; }   // animations de l'ancienne page
