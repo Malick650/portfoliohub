@@ -24,8 +24,8 @@ const carte = (n, v) => `<div class="dyn-item"><div class="dyn-item-header"><but
   t('le premier ne monte pas, le dernier ne descend pas', it()[0].querySelector('.dyn-move-btn').disabled && it()[1].querySelectorAll('.dyn-move-btn')[1].disabled && !it()[1].querySelector('.dyn-move-btn').disabled);
   t('le nom saisi apparaît dans l\'en-tête', it()[1].querySelector('.pff-nom').textContent === 'B');
   t('explication placée sous le champ, « facultatif » gardé à côté du libellé', it()[0].querySelector('.form-group').lastElementChild.className === 'pff-aide' && it()[0].querySelector('.pff-mention').textContent === 'facultatif');
-  t('section de liste repliée au départ, avec le nombre d\'éléments', pli.getAttribute('aria-expanded') === 'false' && d.querySelector('.pff-liste .pfs-tools').getAttribute('data-n') === '2');
-  d.querySelector('.pff-liste').click(); t('un clic sur le titre déplie la section', pli.getAttribute('aria-expanded') === 'true');
+  t('section de liste dépliée au départ, avec le nombre d\'éléments', pli.getAttribute('aria-expanded') === 'true' && d.querySelector('.pff-liste .pfs-tools').getAttribute('data-n') === '2');
+  d.querySelector('.pff-liste').click(); t('un clic sur le titre replie la section', pli.getAttribute('aria-expanded') === 'false');
   it()[0].querySelector('.pff-pli').click(); t('un élément se replie', it()[0].classList.contains('pff-replie'));
   d.getElementById('l').insertAdjacentHTML('beforeend', carte(3, 'C')); await attendre(80);
   t('élément ajouté ensuite : équipé et compté', !!it()[2].querySelector('.pff-pli') && d.querySelector('.pff-liste .pfs-tools').getAttribute('data-n') === '3' && !it()[1].querySelectorAll('.dyn-move-btn')[1].disabled);

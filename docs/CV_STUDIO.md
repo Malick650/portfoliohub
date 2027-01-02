@@ -85,7 +85,7 @@ Chaque fichier commence par un en-tête qui décrit son rôle, ses données, son
 | `studio.toolbar.js` | Barre d'outils sous l'aperçu (Modèles, Police, Espacement, Mise en page, Couleurs, plein écran) et ses panneaux. |
 | `studio.topbar.js` | Barre du haut : renommer, dupliquer, langue, partager, télécharger. |
 | `studio.mobile.js` | **Téléphone et tablette (≤ 1024 px)** : boutons flottants « Modèles » (feuille à défilement horizontal) et « Voir le CV » → écran « Aperçu » plein écran (flèche retour, Télécharger, barre d'outils en bas, panneaux en feuille). Voir § 23 ci-dessous. |
-| `studio.i18n.js` | Interface dans la langue du CV : traduit tous les textes du formulaire (§ 16). **Chargé en dernier.** |
+| `studio.i18n.js` | Titres des rubriques dans la langue du CV ; le reste de l'interface reste en français (§ 16, D-133). **Chargé en dernier.** |
 | `preview-bridge.js` | Tourne **dans** l'iframe : hauteur, survol, clic, cadre + ⋮ de la photo, **mise à jour en place** (§ 13). |
 | `App\Support\Cv\CvSectionRender` | Place des rubriques, écrite par le serveur (D-076, sans script dans l'aperçu). |
 
@@ -250,11 +250,12 @@ Pendant l'analyse, la fenêtre affiche une barre, un pourcentage, un message, 4 
   Tant que le CV n'est pas enregistré, rien n'est supprimé côté serveur.
 Changement de comportement à connaître : la photo est désormais **recadrée en carré** (avant : conservée entière, sans recadrage).
 
-## 16. Langues : interface et libellés livrés dans le code (`CvI18nBundle`)
+## 16. Langues : libellés du CV livrés dans le code (`CvI18nBundle`)
 
-**Principe** : le français est la langue source ; le **texte français exact sert de clé**. Quand la langue du CV change, `studio.i18n.js` demande le dictionnaire
-(`GET urls.ui` → `CvAiController::ui` → `CvI18n::ui($lang)`), puis traduit tous les nœuds texte et les attributs `placeholder / title / aria-label / alt` — y compris ce que le JavaScript
-ajoute plus tard (observateur du DOM). Jamais traduits : `<textarea>`, `<input>`, éditeurs enrichis, `[contenteditable]`, l'iframe d'aperçu, `[data-no-i18n]` (ce que l'utilisateur écrit).
+**Principe (D-133)** : l'interface de l'éditeur reste toujours en français. Quand la langue du CV change, seuls changent le CV lui-même et, dans le formulaire, le **titre des rubriques**
+(`.section-block-title .cvs-acc-title`), traduits par `studio.i18n.js` avec le dictionnaire (`GET urls.ui`). Un titre renommé par la personne n'est jamais traduit. `U.tr()` et `t()` rendent le français.
+**Contenu écrit** : `studio.ai.js` le traduit sur demande et garde les textes d'origine (`localStorage`, `ph_cv_orig_<id>`) : rechoisir la langue d'origine remet les mots exacts, sans IA.
+Langue et traduction forment une seule étape d'« Annuler » (`studio.history.js`).
 
 **D'où viennent les traductions** (par priorité) :
 1. `config/cv_studio_ui.php` (bloc `en`, écrit à la main ; `es`, `de`… si présents) et `config/cv_studio_labels.php` (`words`, `months` pour en, es, de, pt, it) ;

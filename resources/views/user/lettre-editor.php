@@ -79,7 +79,6 @@ $__boot = [
     ],
     'templates' => array_map(static fn ($t) => ['name' => (string) $t['name'], 'accent' => (string) $t['accent'], 'font' => (string) $t['font']], (array) $letterTemplates),
     'langs' => (array) $letterLangs,
-    'ui' => array_combine(array_keys((array) $letterLangs), array_map([\App\Support\Letter\LetterContent::class, 'ui'], array_keys((array) $letterLangs))),
     'texts' => (array) ($letterTexts ?? []),
     'maxBody' => (int) ($maxBody ?? 6000),
 ];
@@ -121,7 +120,6 @@ $__boot = [
 </script>
 <?php /* Menu du bas sur téléphone (le même que sur les autres pages) ; la barre latérale reste masquée dans l’éditeur. */ $ph_nav_active = 'lettre'; include resource_path('views/user/partials/sidebar.php'); ?>
 <script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
-<script src="<?= $__base ?>/js/letter/letter-i18n.js?v=<?= $__ver('js/letter/letter-i18n.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-choix.js?v=<?= $__ver('js/ph-choix.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-pdf.js?v=<?= $__ver('js/ph-pdf.js') ?>"></script>
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-progression.css?v=<?= @filemtime(public_path('css/ph-progression.css')) ?>">

@@ -108,7 +108,7 @@ class PortfolioController extends Controller
             'pfAccessLevel' => $access,
             'pfSlug' => $h($pf['slug'] ?? ''), 'pfPrenom' => $h($pf['prenom'] ?? ''), 'pfNom' => $h($pf['nom'] ?? ''),
             'pfTitre' => $h($pf['titre'] ?? ''), 'pfLocalisation' => $h($pf['localisation'] ?? ''), 'pfBio' => $h($pf['bio'] ?? ''),
-            'pfEmail' => $h($pf['email'] ?? $user->email), 'pfWhatsapp' => $h($pf['whatsapp'] ?? ''), 'pfTelephone' => $h($pf['telephone'] ?? ''),
+            'pfEmail' => $h(\App\Support\Visiteur::emailPublic($pf['email'] ?? $user->email)), 'pfWhatsapp' => $h($pf['whatsapp'] ?? ''), 'pfTelephone' => $h($pf['telephone'] ?? ''),
             'pfFacebook' => $h($pf['facebook'] ?? ''), 'pfInstagram' => $h($pf['instagram'] ?? ''), 'pfLinkedin' => $h($pf['linkedin'] ?? ''),
             'pfNbProjets' => $h($pf['nb_projets'] ?? ''), 'pfNbClients' => $h($pf['nb_clients'] ?? ''), 'pfNbAnnees' => $h($pf['nb_annees'] ?? ''),
             'pfStatCustom' => $h($pf['stat_custom'] ?? ''), 'pfTemplateId' => (int) ($pf['template_id'] ?? 0),

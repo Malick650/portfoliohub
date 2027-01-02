@@ -150,7 +150,46 @@
     });
   }
 
-  var api = { offre: offre, fusion: fusion, conflits: conflits, choisir: choisir, sansDoublon: sansDoublon, un: un, vide: vide };
+  /**
+   * Éléments attendus qui manquent après une lecture automatique (D-133). auto = [{k, nom}] que le site peut préparer ; seul = noms à écrire soi-même.
+   * @return Promise<string[]|null> clés cochées ; null = « je le ferai moi-même »
+   */
+  function manques(auto, seul) {
+    return new Promise(function (ok) {
+      var d = document, avant = d.activeElement;
+      if (!d.getElementById('phr-css')) { var s = d.createElement('style'); s.id = 'phr-css'; s.textContent = CSS; d.head.appendChild(s); }
+      var ov = d.createElement('div'), b = d.createElement('div'); ov.className = 'phr-ov'; b.className = 'phr';
+      b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-labelledby', 'phr-t');
+      function mot(t, txt, c) { var e = d.createElement(t); if (txt) { e.textContent = txt; } if (c) { e.className = c; } return e; }
+      var h = mot('h2', 'Il manque des informations'); h.id = 'phr-t'; b.appendChild(h);
+      var boites = [];
+      if (auto.length) {
+        b.appendChild(mot('p', 'Votre document ne les contient pas. Voulez-vous que nous les préparions d’après votre métier ? Vous relisez et gardez seulement ce qui est vrai.'));
+        var f = mot('fieldset', '', 'phr-g');
+        auto.forEach(function (x) {
+          var c = mot('label', '', 'phr-c'), i = d.createElement('input'); i.type = 'checkbox'; i.value = x.k; i.checked = true;
+          c.appendChild(i); c.appendChild(mot('span', x.nom)); f.appendChild(c); boites.push(i);
+        });
+        b.appendChild(f);
+      }
+      if (seul.length) { b.appendChild(mot('p', 'À écrire vous-même : ' + seul.join(', ') + '.')); }
+      function fin(v) { d.removeEventListener('keydown', touche, true); ov.remove(); if (avant && avant.focus) { try { avant.focus(); } catch (e) { /* élément retiré */ } } ok(v); }
+      var oui = mot('button', auto.length ? 'Remplir pour moi' : 'Compléter maintenant', 'phr-oui'); oui.type = 'button';
+      oui.addEventListener('click', function () { fin(boites.filter(function (i) { return i.checked; }).map(function (i) { return i.value; })); });
+      var non = mot('button', 'Ignorer, je le ferai moi-même', 'phr-non'); non.type = 'button'; non.addEventListener('click', function () { fin(null); });
+      b.appendChild(oui); b.appendChild(non);
+      function touche(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(null); return; }
+        if (e.key !== 'Tab') { return; }
+        var l = b.querySelectorAll('input,button'), i = [].indexOf.call(l, d.activeElement);
+        e.preventDefault(); l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length].focus();
+      }
+      d.addEventListener('keydown', touche, true);
+      ov.appendChild(b); d.body.appendChild(ov); oui.focus();
+    });
+  }
+
+  var api = { offre: offre, manques: manques, fusion: fusion, conflits: conflits, choisir: choisir, sansDoublon: sansDoublon, un: un, vide: vide };
   racine.PHRemplir = api;
   if (typeof module === 'object' && module.exports) { module.exports = api; }
 })(typeof window !== 'undefined' ? window : globalThis);

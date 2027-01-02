@@ -1,7 +1,7 @@
 /**
  * ÉDITEUR DE PORTFOLIO : présentation du formulaire, comme celui du CV (D-065)
  * Chargé après portfolio-editor-studio.js. Ne change ni les champs, ni leur ordre, ni ce qui est enregistré :
- * 1. photo à côté du prénom, du nom et du titre ; chaque section dans sa carte ; sections de listes repliées, avec le nombre d'éléments ;
+ * 1. photo à côté du prénom, du nom et du titre ; chaque section dans sa carte ; sections dépliées, avec le nombre d'éléments ;
  * 2. éléments répétables : à gauche la poignée et le nom, à droite monter, descendre, supprimer, replier ;
  * 3. aides : une courte mention « facultatif » à côté du nom du champ, les explications sous le champ.
  */
@@ -87,7 +87,7 @@
       var pli = titre.querySelector('.pfs-fold'), liste = corps(titre).some(function (e) { return e.matches('.dynamic-section') || e.querySelector('.dynamic-section'); });
       if (!pli) { return; }
       titre.addEventListener('click', function (e) { if (!e.target.closest('.pfs-tools,.pf-mv,button,a,input')) { pli.click(); } });
-      if (liste) { titre.classList.add('pff-liste'); compter(titre); if (pli.getAttribute('aria-expanded') === 'true') { pli.click(); } }
+      if (liste) { titre.classList.add('pff-liste'); compter(titre); }   // tout reste déplié : personne ne passe à côté d'une section (D-133)
     });
   }
   function identite() {

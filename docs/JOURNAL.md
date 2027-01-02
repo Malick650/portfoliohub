@@ -19,6 +19,16 @@
 ```
 
 ---
+## 02/01/2027 — Traduction réversible, suggestions par métier, lettre remplie depuis le CV, page blanche corrigée
+
+- **Demande** : ne traduire que le contenu et pouvoir revenir au français ; lettre remplie depuis un CV ; suggestions à accepter ; fenêtre quand il manque des éléments ; formulaires dépliés ; clic dans l'aperçu de la lettre ; IA qui réussit du premier coup.
+- **Changements** : voir D-133. Cause de la page blanche sur téléphone : les champs cachés de `ph-champ-auto.js` sortaient du cadre qui défile, et la page glissait dans le vide. Deux aperçus rapprochés ne se doublent plus. L'adresse provisoire d'un essai sans compte n'est plus écrite dans les documents. « Annuler » et « Rétablir » ne se chevauchent plus sur téléphone étroit.
+- **Fichiers** : `public/js/cv-studio/studio.{i18n,ai,history,topbar,sections,importer}.js`, `public/js/letter/letter-editor.js` (`letter-i18n.js` supprimé), `public/js/ph-{suggestions,remplir,champ-auto}.js`, `public/js/portfolio-editor-{studio,formulaire}.js`, `app/Services/Suggestions/SuggestionsMetier.php`, `app/Http/Controllers/User/SuggestionController.php`, `app/Services/Letter/*`, `app/Services/Ai/{AiModels,AiTextService}.php`, `app/Legacy/pub_api_ai_extract.php`, `app/Support/Visiteur.php`, `routes/web.php`, tests.
+- **Décisions** : D-133.
+- **Tests lancés** : série PHP complète en trois parties, tous les fichiers JavaScript, groupes D-133. Site local : traduction d'un CV en 4 s puis annulation ; clic sur chaque texte des treize modèles de lettre, tous au bon champ ; aperçu rafraîchi 12 fois de suite sans page blanche ; cinq zones essayées à 375 px ; suggestions et fenêtre vues sur le CV, puces vues sur le portfolio.
+- **Documentation mise à jour** : DECISIONS, CV_STUDIO § 16, ARCHITECTURE.
+- **Reste à faire / points d'attention** : traduction des portfolios (à la fin, à la demande du propriétaire) ; documents flous et mémoire des synonymes de l'extraction.
+
 ## 02/01/2027 — Fenêtre « Créez votre CV » avec le modèle Classique, message d'abonnement devant la recherche
 
 - **Demande** : sur ordinateur, montrer le modèle de CV Classique dans la fenêtre qui invite à créer un CV ; sur les listes, le bloc d'abonnement passait sous la barre de recherche avant de se fixer.
@@ -26,7 +36,7 @@
 - **Fichiers** : `resources/views/user/partials/popup-cv.php`, `public/js/ph-bandeau-fixe.js`, `app/Services/Opportunites/Apprentissage/ProfilRecherche.php`, `tests/cv-studio/lot2_d132.php`.
 - **Décisions** : aucune (suite de D-132).
 - **Tests lancés** : série PHP complète en trois parties (`PH_GROUPES`) et groupes D-132. Site local à 1366 px : fenêtre vue, les neuf modèles passent dans l'ordre ; croisement du message et de la recherche mesuré avec un message d'essai dans la liste des CV.
-- **Documentation mise à jour** : ce journal. Version v1.35.0 mise en ligne le même jour (sauvegarde `avant-1350`).
+- **Documentation mise à jour** : ce journal. Versions v1.35.0 puis v1.35.1 mises en ligne le même jour (sauvegardes `avant-1350`, `avant-1351`).
 
 ## 02/01/2027 — Offres d'emploi : vraies offres, recherche en phrase et par entreprise
 

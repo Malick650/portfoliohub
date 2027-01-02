@@ -119,6 +119,14 @@ final class Visiteur
         return $u;
     }
 
+    /** Adresse à écrire dans un document : celle d'un essai sans compte n'est pas une vraie adresse, elle n'apparaît jamais (D-133). */
+    public static function emailPublic(?string $email): string
+    {
+        $email = trim((string) $email);
+
+        return str_ends_with(strtolower($email), '@visiteur.invalid') ? '' : $email;
+    }
+
     /**
      * Inscription depuis un compte visiteur : le compte visiteur devient le vrai compte (identifiant inchangé, tout le travail reste).
      *

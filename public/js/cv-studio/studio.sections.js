@@ -102,8 +102,8 @@ PHCvStudio.define('sections', function (Studio) {
       var found = def.list ? listGroup(def) : personal[def.key];
       if (found) { makeGroup(def, found); }
     });
-    // État initial : seules les « Informations personnelles » sont dépliées.
-    built.forEach(function (g) { apply(g, g.def.key === 'identite'); });
+    // État initial : tout est déplié, pour que personne ne passe à côté d'une rubrique (D-133). Chaque titre la replie.
+    built.forEach(function (g) { apply(g, true); });
   }
 
   /** Crée le groupe (état + boutons) à partir de ses éléments DOM ; sert au formulaire d'origine ET aux sections ajoutées. */
@@ -529,7 +529,7 @@ PHCvStudio.define('sections', function (Studio) {
     g.first = found.first || null; g.clear = found.clear || null; g.count = found.count || null;
     g.getTitle = found.getTitle || null;
     syncTitle(g);
-    apply(g, false);
+    apply(g, true);
     return g;
   }
   function unregister(key) {

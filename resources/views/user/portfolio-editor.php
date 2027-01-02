@@ -3395,6 +3395,7 @@ async function launchAiExtraction(formType) {
  if (!(await fillPortfolioForm(json.data))) { showAiResult('Rien n’a changé dans votre formulaire.', 'info'); return; }
  reussi = true;
  suivi.fin('Formulaire rempli !');
+ if (window.PHSuggestions) { setTimeout(window.PHSuggestions.manquants, 900); }
  const modelInfo = json.model_used ? ' <span style="font-size:.8125rem;opacity:.7;">(via '+json.model_used.split('/').pop()+')</span>' : '';
  showAiResult(json.sans_ia ? '<strong>Formulaire rempli sans l’IA</strong>, très demandée en ce moment. Relisez chaque rubrique.' : '<strong>Formulaire pré-rempli avec succès !</strong>'+modelInfo+' Vérifiez et complétez si nécessaire.', 'success');
 

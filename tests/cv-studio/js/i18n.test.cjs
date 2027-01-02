@@ -1,44 +1,48 @@
-/* Test du module i18n (jsdom) : NODE_PATH=/tmp/jt/node_modules node tests/cv-studio/js/i18n.test.cjs */
+/* Traduction du CV (D-133) : seuls les titres de sections changent de langue, la page reste en français ; retour exact ; une seule étape d'annulation. */
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 let ok = 0, ko = 0; const t = (n, c) => { c ? ok++ : (ko++, console.log('ÉCHEC:', n)); };
-const html = `<body><h2>Langues</h2><label>Nom complet</label><input placeholder="Prénom(s)" value="Prénom(s)">
-<textarea>Compétences</textarea><div id="rte" contenteditable="true">Profil</div><button title="Annuler">Annuler</button>
-<span data-no-i18n>Enregistrer</span><div id="box"></div><select><option>Célibataire</option></select><p>Développeur Web</p><input placeholder="Développeur Web"></body>`;
+const html = `<body><h2 class="section-block-title"><span class="cvs-acc-title">Langues</span></h2><h2 class="section-block-title"><span class="cvs-acc-title" id="perso">Mes passions</span></h2><label>Nom complet</label>
+<input placeholder="Prénom(s)" value="Prénom(s)"><textarea>Compétences</textarea><button title="Annuler">Annuler</button><div id="box"></div></body>`;
 const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/' });
 const w = dom.window; w.sessionStorage.clear();
-const listeners = {}, emitted = []; let designLang = 'fr';
-w.PHCvStudio = { util: { toast() {}, ready: f => f() }, boot: { urls: { ui: '/ui/{lang}' }, options: { defaultLanguage: 'fr' } },
-  bus: { on: (e, f) => { (listeners[e] = listeners[e] || []).push(f); }, emit: (e, d) => { emitted.push([e, d && d.lang]); } }, design: { value: () => designLang },
-  define(n, f) { this.modules = this.modules || {}; this.modules[n] = f(this); this[n] = this.modules[n]; } };
+const listeners = {}, emitted = []; let designLang = 'fr', etat = { titre_poste: 'Comptable', experiences: [{ poste: 'Caissier' }] }, design = {};
+const clone = o => JSON.parse(JSON.stringify(o));
+const S = w.PHCvStudio = { util: { toast() {}, ready: f => f(), equal: (a, b) => JSON.stringify(a) === JSON.stringify(b), debounce(f) { f.cancel = () => {}; return f; }, tr: s => s, el: () => w.document.createElement('div'), esc: s => s, $: () => null, $$: () => [],
+    postJson: () => Promise.resolve({ success: true, translations: { titre_poste: 'Accountant', 'experiences.0.poste': 'Cashier' } }) },
+  boot: { cv: { id: 7 }, ai: { enabled: true }, urls: { ui: '/ui/{lang}' }, options: { defaultLanguage: 'fr' } },
+  bus: { on: (e, f) => { (listeners[e] = listeners[e] || []).push(f); }, emit: (e, d) => { emitted.push(e); (listeners[e] || []).forEach(f => f(d)); } },
+  design: { value: () => designLang, get: () => clone(design), replace: d => { design = clone(d); designLang = d.lang || 'fr'; } },
+  form: { collect: () => clone(etat), snapshot: () => clone(etat), restore: s => { etat = clone(s); }, applyTranslations(m) { if (m.titre_poste) { etat.titre_poste = m.titre_poste; } if (m['experiences.0.poste']) { etat.experiences[0].poste = m['experiences.0.poste']; } S.bus.emit('form:changed', { source: 'translate' }); return Object.keys(m).length; } },
+  define(n, f) { this[n] = f(this); } };
 let calls = 0;
-w.fetch = (u) => { calls++; return Promise.resolve({ json: () => Promise.resolve({ success: true, lang: 'en', dict: { 'Langues': 'Languages', 'Nom complet': 'Full name', 'Prénom(s)': 'First name(s)', 'Compétences': 'Skills', 'Profil': 'Profile', 'Annuler': 'Cancel', 'Enregistrer': 'Save', 'Célibataire': 'Single', 'Développeur Web': 'Web Developer', 'Ajouter une langue': 'Add a language' } }) }); };
-w.eval(fs.readFileSync(path.join(__dirname, '../../../public/js/cv-studio/studio.i18n.js'), 'utf8'));
-const S = w.PHCvStudio, d = w.document, sleep = ms => new Promise(r => setTimeout(r, ms));
+w.fetch = () => { calls++; return Promise.resolve({ json: () => Promise.resolve({ success: true, dict: { 'Langues': 'Languages', 'Nom complet': 'Full name', 'Prénom(s)': 'First name(s)', 'Annuler': 'Cancel', 'Compétences': 'Skills' } }) }); };
+const lire = f => w.eval(fs.readFileSync(path.join(__dirname, '../../../public/js/cv-studio/' + f), 'utf8'));
+['studio.i18n.js', 'studio.ai.js', 'studio.history.js'].forEach(lire);
+const d = w.document, sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   await S.i18n.apply('en');
-  t('titre', d.querySelector('h2').textContent === 'Languages');
-  t('label', d.querySelector('label').textContent === 'Full name');
-  t('placeholder', d.querySelector('input').getAttribute('placeholder') === 'First name(s)');
-  t('valeur saisie intacte', d.querySelector('input').value === 'Prénom(s)');
-  t('textarea intact', d.querySelector('textarea').textContent === 'Compétences');
-  t('contenteditable intact', d.getElementById('rte').textContent === 'Profil');
-  t('title', d.querySelector('button').getAttribute('title') === 'Cancel' && d.querySelector('button').textContent === 'Cancel');
-  t('data-no-i18n', d.querySelector('[data-no-i18n]').textContent === 'Enregistrer');
-  t('option', d.querySelector('option').textContent === 'Single');
-  t('exemple: texte non traduit', d.querySelector('p').textContent === 'Développeur Web');
-  t('exemple: placeholder traduit', d.querySelectorAll('input')[1].getAttribute('placeholder') === 'Web Developer');
-  d.getElementById('box').innerHTML = '<button>Ajouter une langue</button>'; await sleep(60);
-  t('ajout dynamique', d.querySelector('#box button').textContent === 'Add a language');
-  t('lang attr', d.documentElement.getAttribute('data-ui-lang') === 'en');
+  t('titre de section traduit', d.querySelector('.cvs-acc-title').textContent === 'Languages');
+  t('titre renommé par la personne intact', d.getElementById('perso').textContent === 'Mes passions');
+  t('libellé, aide, bouton et saisie restent en français', d.querySelector('label').textContent === 'Nom complet' && d.querySelector('input').placeholder === 'Prénom(s)' && d.querySelector('input').value === 'Prénom(s)'
+    && d.querySelector('button').textContent === 'Annuler' && d.querySelector('button').title === 'Annuler' && d.querySelector('textarea').textContent === 'Compétences');
+  t('messages en français', S.i18n.t('Annuler') === 'Annuler');
+  d.getElementById('box').innerHTML = '<div class="section-block-title"><span class="cvs-acc-title">Compétences</span></div>'; await sleep(60);
+  t('rubrique ajoutée ensuite', d.querySelector('#box span').textContent === 'Skills');
   await S.i18n.apply('fr');
-  t('message i18n:changed émis à chaque changement de langue', emitted.length === 2 && emitted[0][0] === 'i18n:changed' && emitted[0][1] === 'en' && emitted[1][1] === 'fr');
-  t('retour fr titre', d.querySelector('h2').textContent === 'Langues');
-  t('retour fr placeholder', d.querySelector('input').getAttribute('placeholder') === 'Prénom(s)');
-  t('retour fr dynamique', d.querySelector('#box button').textContent === 'Ajouter une langue');
-  await S.i18n.apply('en'); await S.i18n.apply('fr'); await S.i18n.apply('en');
-  t('un seul appel réseau (cache)', calls === 1);
-  t('t()', S.i18n.t('Annuler') === 'Cancel' && S.i18n.t('Inconnu') === 'Inconnu');
-  designLang = 'fr'; (listeners['design:changed'] || []).forEach(f => f()); await sleep(30);
-  t('bus design:changed → fr', d.querySelector('h2').textContent === 'Langues');
+  t('retour au français', d.querySelector('.cvs-acc-title').textContent === 'Langues' && d.querySelector('#box span').textContent === 'Compétences');
+  await S.i18n.apply('en'); await S.i18n.apply('fr');
+  t('un seul appel réseau', calls === 1);
+
+  await sleep(950);                                   // l'historique démarre
+  design = { lang: 'en' }; designLang = 'en'; S.bus.emit('design:changed');
+  await S.ai.translate('en', 'fr');
+  t('texte traduit', etat.titre_poste === 'Accountant' && etat.experiences[0].poste === 'Cashier');
+  S.history.undo();
+  t('un seul « Annuler » : textes et langue d\'origine', etat.titre_poste === 'Comptable' && etat.experiences[0].poste === 'Caissier' && !design.lang);
+  await sleep(250); S.history.redo(); await sleep(250);
+  t('rétablir', etat.titre_poste === 'Accountant' && design.lang === 'en');
+  etat.experiences[0].poste = 'Head cashier';
+  design = {}; designLang = 'fr'; S.ai.offerTranslation('fr', 'Français', 'en');
+  t('rechoisir le français : textes d\'origine remis, texte réécrit gardé', etat.titre_poste === 'Comptable' && etat.experiences[0].poste === 'Head cashier');
   console.log(ok + ' réussis, ' + ko + ' échoués'); process.exit(ko ? 1 : 0);
 })();

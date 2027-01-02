@@ -305,7 +305,7 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
                 'HTTP-Referer: ' . (defined('APP_URL') ? APP_URL : 'https://localhost'),
                 'X-Title: ' . (defined('APP_NAME') ? APP_NAME : 'PortfolioHub'),
             ],
-            CURLOPT_TIMEOUT        => $hasImages && $nbModels === 1 ? 16 : 35,
+            CURLOPT_TIMEOUT        => $hasImages && \App\Services\Ai\AiModels::mode() !== 'optimized' ? 18 : 35,
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
@@ -381,6 +381,8 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
 
         $finalResponse = $decoded;
         $modelUsed     = $model;
+        if ($mi < $nbModels - 1 && parseAiJsonResponse($decoded) === null) { \App\Services\Ai\AiModels::signaler($model); $lastError = 'Réponse illisible.'; continue; }   // réponse illisible : modèle suivant, sans refaire cliquer
+        \App\Services\Ai\AiModels::retenir('cv_import', $decoded['model'] ?? null);
         break;
     }
 
@@ -507,7 +509,8 @@ if ($hasImages && !empty($toutNet) && empty($textBlocks) && count($uploadedFiles
 
 // le modèle gratuit change à chaque appel : un second essai a de bonnes chances
 // ; pour une photo, un seul essai court : l'appareil la lit en 2 à 3 secondes si l'IA gratuite ne répond pas (D-096)
-$photoGratuite = $hasImages && count($freeModels) === 1;
+$photoGratuite = $hasImages && \App\Services\Ai\AiModels::mode() !== 'optimized';
+if ($photoGratuite) { $freeModels = array_slice($freeModels, 0, 2); }   // le modèle qui vient de réussir, puis le routeur gratuit
 if (count($freeModels) === 1 && !$photoGratuite) { $freeModels[] = $freeModels[0]; }
 // Même document renvoyé (double envoi, page rechargée) : la lecture déjà faite est rendue tout de suite (D-096). Chiffrée, propre au compte, 15 minutes.
 $memeDoc = 'ia-lu:' . (int) $_SESSION['user_id'] . ':' . hash('sha256', $formType . json_encode($messageContent, JSON_INVALID_UTF8_SUBSTITUTE));

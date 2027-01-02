@@ -2512,6 +2512,7 @@ require __DIR__ . '/police.php';
 require __DIR__ . '/lettres_modeles.php';
 require __DIR__ . '/lot1_d131.php';
 require __DIR__ . '/lot2_d132.php';
+require __DIR__ . '/lot3_d133.php';
 require __DIR__ . '/oauth.php';
 require __DIR__ . '/application.php';
 require __DIR__ . '/portfolio_design.php';
