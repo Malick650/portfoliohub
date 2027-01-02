@@ -213,11 +213,13 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .pq-adresse button{flex-shrink:0;min-height:44px;width:auto}
 .pq-err{color:var(--danger);font-size:.9375rem;line-height:1.5;margin:0 0 14px}
 .pq-form [hidden]{display:none!important}
-@media(max-width:600px){.pq-actions>*{flex:1 1 100%!important}.emodal-overlay{align-items:flex-end}.emodal{max-height:92dvh;overflow-y:auto;width:100%;border-radius:16px 16px 0 0}}
+@media(max-width:600px){.pq-actions>*{flex:1 1 100%!important}
+html body .emodal-overlay#editModal{padding:0!important;align-items:stretch}
+html body #editModal .emodal{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important}}
 .sandbox-info{max-width:860px;margin-top:20px}.sandbox-info .sn-number{font-size:1.125rem}.sandbox-info .sn-copy{min-height:40px}
 </style>
 <?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
-<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}</style><?php endif; ?>
+<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}.pq-liste,.sandbox-info{max-width:none!important}html{scrollbar-width:none}.pq-plein{overflow:hidden}.pq-plein .content{visibility:hidden}</style><?php endif; ?>
 </head>
 <body<?= $phEmbed ? ' class="ph-embed"' : '' ?>>
 <?php if (! $phEmbed) { adminSidebar($activePage,$navItems ?? [],$adminInitials,$adminAvatar,$adminName,$adminEmail,$adminId,$totalNotifs); } ?>
@@ -250,6 +252,7 @@ tr:hover td{background:rgba(23,61,255,.02)}
             <div class="pq-actions">
                 <?php if (! $m['active']): ?><button type="button" class="btn-primary" onclick="pqEncaisser(<?= $m['id'] ?>)">Encaisser avec <?= htmlspecialchars(\App\Services\Payment\Passerelles::NOMS[$m['passerelle']]) ?></button><?php endif; ?>
                 <button type="button" class="btn-secondary" onclick="pqOuvrir(<?= $m['id'] ?>)">Modifier</button>
+                <?php if ($m['active']): ?><button type="button" class="pq-sup" onclick="pqArreter(<?= $m['id'] ?>)">Désactiver</button><?php endif; ?>
                 <?php if (! $m['active']): ?><button type="button" class="pq-sup" onclick="pqSupprimer(<?= $m['id'] ?>)">Supprimer</button><?php endif; ?>
             </div>
         </article>
@@ -399,7 +402,6 @@ function pqOuvrir(id, code) {
     document.getElementById('pqLogo').src = `${BASE}/img/passerelles/${m.passerelle}.png`;
     document.getElementById('pqMode').value = m.mode;
     document.getElementById('pqActif').checked = !!m.active;
-    document.getElementById('pqActif').disabled = !!m.active;   // pour arrêter celle-ci, on choisit l'autre : il y a toujours une passerelle qui encaisse
     f.querySelectorAll('[data-fedapay]').forEach(x => { x.hidden = !feda; });
     f.querySelectorAll('[data-aide]').forEach(x => {
         const c = x.dataset.aide, essai = c.indexOf('sandbox') !== -1;
@@ -421,6 +423,7 @@ document.getElementById('pqForm').addEventListener('submit', async e => {
     e.preventDefault();
     const btn = document.getElementById('pqOk'), fd = new FormData(e.target);
     fd.set('active', document.getElementById('pqActif').checked ? '1' : '0');
+    if (pqCourant.active && !document.getElementById('pqActif').checked && !await pqDemandeArret(pqCourant)) return;
     fd.set('passerelle', pqCourant.passerelle); fd.set('id', pqCourant.id); fd.set('csrf_token', CSRF_TOKEN);
     btn.disabled = true; btn.textContent = 'Vérification…'; pqErreur('');
     try {
@@ -433,9 +436,17 @@ function closeEditModal() { document.getElementById('editModal').classList.remov
 document.getElementById('editModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
 
-async function pqEnvoyer(action, id) {
+function pqDemandeArret(m) {
+    const nom = PQ_NOMS[m.passerelle];
+    return customConfirm(`Plus aucun client ne pourra payer tant qu’aucune passerelle n’encaisse. Les paiements déjà lancés seront quand même confirmés. Les clés sont gardées.`, { title: `Désactiver ${nom} ?`, okText: 'Désactiver' });
+}
+async function pqArreter(id) {
+    const m = methodsData.find(x => x.id == id);
+    if (m && await pqDemandeArret(m)) pqEnvoyer('toggle', id, 0);
+}
+async function pqEnvoyer(action, id, actif) {
     try {
-        const d = await (await fetch(`${BASE}/api/admin/payment_methods/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, csrf_token: CSRF_TOKEN }) })).json();
+        const d = await (await fetch(`${BASE}/api/admin/payment_methods/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, actif, csrf_token: CSRF_TOKEN }) })).json();
         showToast(d.message || d.error || 'Erreur', d.success ? 'success' : 'error');
         if (d.success) phRefreshMethods();
     } catch { showToast('Le site ne répond pas. Réessayez.', 'error'); }
@@ -443,7 +454,7 @@ async function pqEnvoyer(action, id) {
 async function pqEncaisser(id) {
     const m = methodsData.find(x => x.id == id); if (!m) return;
     const nom = PQ_NOMS[m.passerelle];
-    if (await customConfirm(`Tous les nouveaux paiements passeront par ${nom}` + (m.mode === 'Live' ? '.' : ', en mode essai : aucun client ne pourra payer vraiment.'), { title: `Encaisser avec ${nom} ?`, okText: 'Encaisser' })) pqEnvoyer('toggle', id);
+    if (await customConfirm(`Tous les nouveaux paiements passeront par ${nom}` + (m.mode === 'Live' ? '.' : ', en mode essai : aucun client ne pourra payer vraiment.'), { title: `Encaisser avec ${nom} ?`, okText: 'Encaisser' })) pqEnvoyer('toggle', id, 1);
 }
 async function pqSupprimer(id) {
     const m = methodsData.find(x => x.id == id); if (!m) return;
@@ -484,6 +495,15 @@ async function pqSupprimer(id) {
   }
   new MutationObserver(annoncer).observe(document.body, { childList: true, subtree: true });
   annoncer();
+  /* Fenêtre ouverte : le cadre prend tout l'écran (menu et barre du haut compris), et reprend sa place à la fermeture. */
+  var fen = [document.getElementById('editModal'), document.getElementById('cconfirmOverlay')].filter(Boolean), plein = false;
+  function etendre() {
+    var o = fen.some(function (x) { return x.classList.contains('active'); });
+    if (o === plein) { return; }
+    plein = o; document.body.classList.toggle('pq-plein', o);
+    parent.postMessage({ phPayPlein: o }, location.origin);
+  }
+  fen.forEach(function (x) { new MutationObserver(etendre).observe(x, { attributes: true, attributeFilter: ['class'] }); });
 })();
 </script>
 <?php endif; ?>

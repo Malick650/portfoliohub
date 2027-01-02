@@ -19,6 +19,16 @@
 ```
 
 ---
+## 02/01/2027 — Moyens de paiement : désactiver, fenêtre sur tout l'écran
+
+- **Demande** : plus d'option pour désactiver un moyen de paiement ; la fenêtre doit couvrir tout l'écran.
+- **Changements** : bouton « Désactiver » sur la passerelle qui encaisse (et case décochable dans « Modifier »), avec confirmation ; noté au journal de sécurité. L'écran envoie l'état voulu : deux clics simultanés ne s'annulent pas. Dans la page API, le cadre des moyens de paiement s'étend à tout l'écran pendant qu'une fenêtre est ouverte ; sur téléphone, la fenêtre prend tout l'écran.
+- **Fichiers** : `admin_payment_methods.php`, `admin_api.php`, `admin_api_admin_payment_methods_toggle.php`, `fedapay_d146.php`.
+- **Décisions** : D-146 précisée.
+- **Tests lancés** : groupe D-146 (50 réussis) ; désactivation puis réactivation sur le site local, 431 et 1280 px. Série complète : GitHub.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : aucun.
+
 ## 02/01/2027 — FedaPay encaisse directement, page des moyens de paiement refaite
 
 - **Demande** : plan FedaPay validé (« Oui, commence ») ; tous les moyens de paiement visibles chez FedaPay, carte bancaire comprise ; logo de chaque passerelle et fenêtre soignée dans l'administration.
