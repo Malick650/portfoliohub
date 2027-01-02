@@ -2706,10 +2706,21 @@ window.cvsReset = function cvsReset() {
  cvsRebuild();
 };
 // Ne renvoie que les écarts par rapport au modèle (titres modifiés, ordre changé).
-window.collectCvSectionConfig = function collectCvSectionConfig() {
+// « pour » (facultatif) : un autre modèle, sans le choisir ; le résultat est celui qu'on aurait après l'avoir choisi (aperçus préparés, D-138).
+window.collectCvSectionConfig = function collectCvSectionConfig(pour) {
  cvsSync();
- const lay = cvsLayout();
+ const autre = pour && CV_LAYOUTS[CV_TPL_LAYOUT[pour]];
+ const lay = autre || cvsLayout();
+ const titres = Object.assign({}, cvsState.titles);
  let order = cvsState.order.slice();
+ if (autre) {
+  const cols = []; lay.forEach(function(s) { if (cols.indexOf(s.col) < 0) cols.push(s.col); });
+  const rang = function(s) { const i = order.indexOf(s.key); return i < 0 ? 999 : i; };
+  const ks = [];
+  cols.forEach(function(col) { lay.filter(function(s) { return s.col === col; }).sort(function(a, b) { return rang(a) - rang(b) || lay.indexOf(a) - lay.indexOf(b); }).forEach(function(s) { ks.push(s.key); }); });
+  lay.forEach(function(s) { if (titres[s.key] && titres[s.key].toLowerCase() === s.label.toLowerCase()) delete titres[s.key]; });
+  order = ks.concat(order.filter(function(k) { return ks.indexOf(k) < 0; }));
+ }
  if (lay) {
   const keys = lay.map(function(s) { return s.key; });
   const cur = order.filter(function(k) { return keys.indexOf(k) > -1; });
@@ -2720,7 +2731,7 @@ window.collectCvSectionConfig = function collectCvSectionConfig() {
   const colsAll = []; lay.forEach(function(s) { if (colsAll.indexOf(s.col) < 0) colsAll.push(s.col); });
   if (same(colsAll)) order = order.filter(function(k) { return keys.indexOf(k) < 0; });
  }
- const cfg = { titles: Object.assign({}, cvsState.titles), order: order };
+ const cfg = { titles: titres, order: order };
  // Styles / options / sections ajoutées / sauts de page : l'état vivant du studio, à défaut celui enregistré.
  const studio = window.PHCvStudio && window.PHCvStudio.secopts;
  const ext = studio && studio.toConfig ? studio.toConfig() : (window.cvsExtSaved || {});
