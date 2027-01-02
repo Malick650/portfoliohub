@@ -177,6 +177,10 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
                 <span class="pht-item-ic"><?= $__phsIc('sparkles', 'pht-ic') ?></span>
                 <span class="pht-item-tx"><b>Visite guidée de cette page</b><small>Les boutons utiles, montrés un par un</small></span>
             </button>
+            <button type="button" class="pht-item" role="menuitem" data-assistant style="width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer">
+                <span class="pht-item-ic"><?= $__phsIc('help', 'pht-ic') ?></span>
+                <span class="pht-item-tx"><b>Poser une question</b><small>Réponse tout de suite, sans attendre l’équipe</small></span>
+            </button>
             <?php foreach ($__phs['aide'] as $__a): ?>
             <a class="pht-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                 <span class="pht-item-ic"><?= $__phsIc($__a['icon'], 'pht-ic') ?></span>
@@ -297,6 +301,7 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
         <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>
     <nav class="phs-full-nav" aria-label="Toutes les options">
+        <button type="button" class="phs-item" data-assistant style="width:100%;text-align:left"><?= $__phsIc('help') ?><span class="phs-item-tx">Poser une question</span></button>
         <?php foreach ($__phs['groups'] as $__g):
             // tout ce que « Mes outils » liste sur ordinateur est ici ; « Paramètres » reste dans le menu du compte (en bas)
             $__g['items'] = array_values(array_filter($__g['items'], fn ($i) => $i['key'] !== 'parametres'));

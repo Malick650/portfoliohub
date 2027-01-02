@@ -2554,6 +2554,9 @@ require __DIR__ . '/domaine_d151.php';
 require __DIR__ . '/alertes_d152.php';
 require __DIR__ . '/parcours_d159.php';
 require __DIR__ . '/guide_d160.php';
+require __DIR__ . '/assistant_d162.php';
+require __DIR__ . '/suivi_d163.php';
+require __DIR__ . '/cles_d165.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

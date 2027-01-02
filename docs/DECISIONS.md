@@ -174,6 +174,11 @@
 | D-157 | Devise du site : un seul réglage, pour tous les prix (remplace D-103 pour l'affichage chez le client) | Paiement | Active |
 | D-158 | Retraits : la réponse de la passerelle est montrée telle quelle | Administration | Active |
 | D-159 | Parcours des inscrits et paiements abandonnés au centre de commandement | Administration | Active |
+| D-166 | Case « Je ne suis pas un robot » : jamais de passage sans contrôle | Sécurité, Connexion | Active |
+| D-165 | Une clé API désactivée n'est plus jamais appelée | IA, offres, paiements | Active |
+| D-164 | Peu d'offres trouvées : la recherche va plus loin toute seule | Offres | Active |
+| D-163 | Suivre une personne, réussite par demande, bilan des recherches | Commande | Active |
+| D-162 | Assistant du site, à côté du support | Aide, IA | Active |
 | D-161 | Suggestions dans tout le formulaire CV et portfolio, avis demandé au client et jamais écrit | IA | Active |
 | D-160 | Guide d'utilisation illustré, visite guidée étendue, « Guide » dans le menu Aide | Aide | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
@@ -892,7 +897,7 @@
 - **Date** : 27/12/2026. **Statut** : Active. **Source** : demande du propriétaire, exception à D-067 acceptée par lui.
 - **Où** : connexion, inscription, mot de passe oublié (`VerificationRobot::PAGES`). Ces trois pages seulement autorisent `challenges.cloudflare.com` ; le reste du site n'accepte toujours aucun script extérieur.
 - **Contrôle** : le serveur vérifie chaque réponse auprès de Cloudflare (`anti.robot`, placé après la limite d'essais). La clé secrète n'est jamais dans la page.
-- **Personne n'est enfermé dehors** : Cloudflare injoignable, en panne ou clé secrète refusée → le formulaire passe, les limites d'essais restent, et le défaut est noté dans les journaux.
+- **Personne n'est enfermé dehors** : Cloudflare injoignable, en panne ou clé secrète refusée → case du site demandée (D-166), les limites d'essais restent, et le défaut est noté dans les journaux.
 - **Activation** : `TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` dans `.env`. Une clé vide = case absente et aucun contrôle.
 - **Vie privée** : la page Confidentialité cite Cloudflare dès que la case est active.
 
@@ -1337,6 +1342,37 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-166 — Case « Je ne suis pas un robot » : jamais de passage sans contrôle
+
+- **Date** : 02/01/2027 (demande n° 75). Remplace « le formulaire passe » de D-100.
+- **Décision** : Cloudflare en panne, réponse illisible ou clé secrète refusée : l'envoi est refusé une fois et la case du site (D-110) est affichée à la place. Personne n'est enfermé dehors, personne ne passe sans contrôle.
+- **Portée** : administrateurs et utilisateurs se connectent par la même page, donc avec le même contrôle ; aussi l'inscription (étape 2) et le mot de passe oublié.
+
+### D-165 — Clé désactivée, clé jamais appelée
+
+- **Date** : 02/01/2027 (demande n° 74).
+- **Décision** : les clés IA sont relues en base à chaque demande. Une clé désactivée est écartée aussitôt, même par une tâche déjà commencée ; la clé du `.env` ne prend pas le relais. Même règle pour la recherche d'offres et la lecture des soldes. Seul le bouton « Tester », appuyé par l'administrateur, interroge une clé désactivée.
+- **Paiements** : un moyen désactivé n'encaisse plus rien. Comme prévu par D-146, sa clé sert encore à relire un paiement déjà commencé (le client a pu payer) et aux retraits demandés par l'administrateur.
+
+### D-164 — La recherche d'offres continue seule
+
+- **Date** : 02/01/2027 (demande n° 43).
+- **Décision** : une recherche par métier qui finit avec moins de 5 offres passe une fois au niveau suivant sans clic (métiers proches, pays entier, autres réseaux). Les limites du plan s'appliquent. Cette suite n'est pas comptée comme une insatisfaction. La recherche du soir reprend d'abord, et plus souvent, les recherches mal servies.
+
+### D-163 — Suivre une personne, mesurer ce qu'elle vit
+
+- **Date** : 02/01/2027 (demande n° 17).
+- **Décision** : dans le centre de commandement (droit « Centre de commandement »), chercher une personne montre ses pages, recherches, analyses, documents et paiements dans l'ordre. Le fil des pages est gardé 30 jours dans le cache (200 pages), jamais dans la base ; il ne contient que des adresses de page et des temps de réponse.
+- **Réussite des analyses** : plusieurs modèles essayés à la suite pour une même demande comptent pour une seule demande. Le pourcentage est celui que la personne a vécu.
+- **Onglet « Recherches d'offres »** : offres par recherche, recherches vides ou relancées, apport de chaque réseau, travail de la tâche planifiée. Rien n'y bloque qui que ce soit.
+
+### D-162 — Assistant du site
+
+- **Date** : 02/01/2027 (demande n° 18, confirmée par l'utilisateur : le support n'est pas remplacé, chacun a son onglet).
+- **Décision** : l'icône de support ne change pas et ouvre le support. Une deuxième icône, à côté, ouvre l'assistant ; dans la fenêtre, chacun a son onglet. Sur téléphone : « Menu » › « Poser une question », en plein écran.
+- **Coût** : une question du guide reçoit sa réponse écrite, sans IA ; une question déjà posée, la réponse gardée un jour ; sinon une seule demande courte avec les passages utiles du guide. 40 demandes à l'IA par personne et par jour. Sans IA : l'explication la plus proche du guide et un bouton vers l'équipe.
+- **Sécurité** : ni nom, ni e-mail, ni document envoyés ; aucune question enregistrée ; les liens sont choisis par le site parmi ses pages ; la réponse est affichée comme du texte.
 
 ### D-161 — Suggestions dans tout le formulaire
 

@@ -70,6 +70,48 @@ final class Mesures
         return mb_substr($noms[sha1($cle)] ?? 'Clé du serveur', 0, 60);
     }
 
+    /**
+     * Ce que la personne a vécu (D-163) : plusieurs modèles essayés à la suite pour la même demande ne font qu'une action, réussie si l'un a répondu.
+     * Lignes attendues de la plus ancienne à la plus récente.
+     *
+     * @return list<array{nom:string,service:string,ok:bool,essais:int,ms:int,t:int}>
+     */
+    public static function actions(iterable $lignes): array
+    {
+        $out = $ouverte = [];
+        foreach ($lignes as $x) {
+            $k = ($x->user_id ?? 0) . '|' . $x->service;
+            $fin = (int) strtotime((string) $x->created_at);
+            $i = $ouverte[$k] ?? null;
+            if ($i !== null && ! $out[$i]['ok'] && $fin - (int) round($x->duree_ms / 1000) - $out[$i]['t'] <= 20) {
+                $out[$i] = ['ok' => (bool) $x->ok, 'essais' => $out[$i]['essais'] + 1, 'ms' => $out[$i]['ms'] + (int) $x->duree_ms, 't' => $fin] + $out[$i];
+
+                continue;
+            }
+            $out[] = ['nom' => self::nomService((string) $x->service), 'service' => (string) $x->service, 'ok' => (bool) $x->ok, 'essais' => 1, 'ms' => (int) $x->duree_ms, 't' => $fin];
+            $ouverte[$k] = count($out) - 1;
+        }
+
+        return $out;
+    }
+
+    /** Réussite vue par les utilisateurs, service par service. @return list<array<string,mixed>> */
+    private static function parAction(callable $q): array
+    {
+        $l = [];
+        foreach (self::actions($q()->orderByDesc('id')->limit(20000)->get(['user_id', 'service', 'ok', 'duree_ms', 'created_at'])->reverse()) as $a) {
+            $l[$a['service']] ??= ['nom' => $a['nom'], 'nb' => 0, 'ok' => 0, 'premier' => 0, 'ms' => 0];
+            $l[$a['service']]['nb']++;
+            $l[$a['service']]['ok'] += $a['ok'] ? 1 : 0;
+            $l[$a['service']]['premier'] += $a['ok'] && $a['essais'] === 1 ? 1 : 0;
+            $l[$a['service']]['ms'] += $a['ms'];
+        }
+        $l = array_map(fn ($x) => ['nom' => $x['nom'], 'nb' => $x['nb'], 'reussite' => (int) round(100 * $x['ok'] / $x['nb']), 'premier' => (int) round(100 * $x['premier'] / $x['nb']), 'ms' => (int) round($x['ms'] / $x['nb'])], array_values($l));
+        usort($l, fn ($x, $y) => $y['nb'] <=> $x['nb']);
+
+        return $l;
+    }
+
     /** @return array<string,mixed> */
     public static function lectureIa(int $du, int $au): array
     {
@@ -82,7 +124,7 @@ final class Mesures
                 'modele' => (string) $x->modele, 'cle' => (string) $x->cle, 'mode' => (string) $x->mode, 'ok' => (bool) $x->ok, 'raison' => self::RAISONS[$x->raison] ?? '', 'ms' => (int) $x->duree_ms, 'jetons' => (int) $x->jetons, 'cout' => (float) $x->cout, 'ilya' => Outils::ilya((string) $x->created_at)])->all();
 
         return ['nb' => (int) $t->n, 'reussite' => $t->n ? (int) round(100 * $t->ok / $t->n) : null, 'ms' => (int) $t->ms, 'jetons' => (int) $t->jetons, 'cout' => (float) $t->cout, 'gens' => (int) $t->gens, 'mode' => AiModels::mode() === 'optimized' ? 'Optimisé' : 'Gratuit',
-            'services' => $par('service'), 'modeles' => $par('modele'), 'cles' => $par('cle'),
+            'actions' => self::parAction($q), 'services' => $par('service'), 'modeles' => $par('modele'), 'cles' => $par('cle'),
             'raisons' => $q()->where('ok', 0)->selectRaw('raison, COUNT(*) n')->groupBy('raison')->orderByRaw('COUNT(*) DESC')->get()->map(fn ($x) => ['nom' => self::RAISONS[$x->raison] ?? 'Autre erreur', 'nb' => (int) $x->n])->all(),
             'gros' => DB::table('mesures_ia as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.created_at', '>=', date('Y-m-d H:i:s', $du))->where('m.created_at', '<', date('Y-m-d H:i:s', $au))->selectRaw('u.fullname, u.email, COUNT(*) n')
                 ->groupBy('u.fullname', 'u.email')->orderByRaw('COUNT(*) DESC')->limit(6)->get()->map(fn ($x) => ['nom' => (string) ($x->fullname ?: $x->email), 'nb' => (int) $x->n])->all(), 'dernier' => $dernier];

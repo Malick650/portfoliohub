@@ -110,12 +110,42 @@
 
   /* ───────── Parcours des inscrits (D-159) ───────── */
   function dessinerParcours(p) {
-    var ligne = function (titre, droite, texte, grave) { return '<div class="cc-ligne' + (grave ? ' grave' : '') + '"><b>' + esc(titre) + '</b><span class="cc-d">' + esc(droite) + '</span><small>' + esc(texte) + '</small></div>'; }, n = p.inscrits, l = p.laisses;
+    var ligne = function (titre, droite, texte, grave, id) { return '<div class="cc-ligne' + (grave ? ' grave' : '') + '"><b>' + (id ? '<button type="button" class="cc-nom" data-suivre="' + id + '">' + esc(titre) + '</button>' : esc(titre)) + '</b><span class="cc-d">' + esc(droite) + '</span><small>' + esc(texte) + '</small></div>'; }, n = p.inscrits, l = p.laisses;
     poser('ccPaGros', gros([['Inscrits', nb(n), 'sur la période'], ['Pages ouvertes', p.pages === null ? '–' : virg(p.pages), 'en moyenne par inscrit'], ['Paiements abandonnés', nb(p.abandons.nb), nb(p.abandons.personnes) + ' personne' + s(p.abandons.personnes), p.abandons.nb ? 'attention' : ''], ['Montant abandonné', p.abandons.total, E.mode === 'live' ? 'demandé, jamais payé' : 'fictif'], ['Documents laissés', nb(l.cv + l.portfolios), nb(l.cv) + ' CV, ' + nb(l.portfolios) + ' portfolio' + s(l.portfolios)]]));
     poser('ccPaEtapes', n ? barres(p.etapes.map(function (x) { return { nom: x.nom, val: x.nb, max: n, dit: nb(x.nb) + ' (' + Math.round(100 * x.nb / n) + ' %)', note: '' }; })) : vide('Personne ne s’est inscrit sur cette période.'));
-    poser('ccPaDerniers', p.derniers.map(function (x) { return ligne(x.nom, x.quand, x.etape + (x.pages ? ', ' + nb(x.pages) + ' page' + s(x.pages) + ' ouverte' + s(x.pages) : '') + (x.derniere ? ', vu en dernier sur : ' + x.derniere : '')); }).join('') || vide('Personne ne s’est inscrit sur cette période.'));
-    poser('ccPaAbandons', p.abandons.liste.map(function (x) { return ligne(x.nom, x.quand, x.montant + ', ' + x.quoi + (x.essais > 1 ? ', ' + nb(x.essais) + ' essais' : '') + '. ' + (x.refuse ? 'Refusé : ' : '') + x.raison + (x.explication ? ' ' + x.explication : ''), x.refuse); }).join('') || vide('Aucun paiement abandonné sur cette période.'));
-    poser('ccPaLaisses', l.liste.map(function (x) { return ligne(x.nom, x.quand, x.quoi + ', rempli à ' + x.rempli + ' %'); }).join('') || vide('Aucun document laissé en chemin sur cette période.'));
+    poser('ccPaDerniers', p.derniers.map(function (x) { return ligne(x.nom, x.quand, x.etape + (x.pages ? ', ' + nb(x.pages) + ' page' + s(x.pages) + ' ouverte' + s(x.pages) : '') + (x.derniere ? ', vu en dernier sur : ' + x.derniere : ''), false, x.id); }).join('') || vide('Personne ne s’est inscrit sur cette période.'));
+    poser('ccPaAbandons', p.abandons.liste.map(function (x) { return ligne(x.nom, x.quand, x.montant + ', ' + x.quoi + (x.essais > 1 ? ', ' + nb(x.essais) + ' essais' : '') + '. ' + (x.refuse ? 'Refusé : ' : '') + x.raison + (x.explication ? ' ' + x.explication : ''), x.refuse, x.id); }).join('') || vide('Aucun paiement abandonné sur cette période.'));
+    poser('ccPaLaisses', l.liste.map(function (x) { return ligne(x.nom, x.quand, x.quoi + ', rempli à ' + x.rempli + ' %', false, x.id); }).join('') || vide('Aucun document laissé en chemin sur cette période.'));
+  }
+
+  /* ───────── Suivre une personne (D-163) ───────── */
+  var qui = 0, quiT = 0;
+  $('ccQui').addEventListener('input', function () {
+    var q = this.value.trim(), moi = ++quiT; if (q.length < 2) { poser('ccQuiListe', ''); return; }
+    setTimeout(function () { if (moi !== quiT) { return; } envoyer({ action: 'chercher', q: q }).then(function (r) { if (moi !== quiT || !r.success) { return; }
+      poser('ccQuiListe', r.personnes.length ? '<div class="cc-gens">' + r.personnes.map(function (p) { return '<button type="button" class="cc-btn" data-suivre="' + p.id + '">' + esc(p.nom) + (p.nom !== p.email ? '<small>' + esc(p.email) + '</small>' : '') + '</button>'; }).join('') + '</div>' : vide('Personne avec ce nom.')); }); }, 250);
+  });
+  function suivre(id, doux) {
+    qui = id; if (!doux) { poser('ccQuiListe', ''); $('ccSuivi').innerHTML = '<p class="cc-info">Lecture…</p>'; $('ccQui').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return envoyer({ action: 'suivre', id: id, mode: E.mode }).then(function (r) {
+      if (qui !== id) { return; } if (!r.success) { $('ccSuivi').innerHTML = vide(r.message || 'Lecture impossible.'); return; }
+      var p = r.suivi, jour = '';
+      poser('ccSuivi', '<div class="cc-qui"><div><b>' + esc(p.nom) + '</b><small>' + esc([p.nom !== p.email ? p.email : '', 'plan ' + p.plan, 'inscription le ' + p.inscrit].filter(Boolean).join(', ')) + '</small></div><span class="cc-marque ' + (p.en_ligne ? 'bon' : '') + '">' + esc(p.en_ligne ? 'En ligne' : 'Vu ' + p.vu) + '</span><button type="button" class="cc-btn" data-suivre="0">Fermer</button></div>'
+        + '<div class="cc-gros">' + gros([['Pages ouvertes', nb(p.pages), 'les 30 derniers jours'], ['Vitesse de ses pages', p.ms === null ? '–' : duree(p.ms), 'travail du serveur', p.ms > 1500 ? 'attention' : ''], ['Analyses réussies', p.ia.nb ? Math.round(100 * p.ia.ok / p.ia.nb) + ' %' : '–', p.ia.nb ? nb(p.ia.ok) + ' sur ' + nb(p.ia.nb) : 'aucune', p.ia.nb && p.ia.ok / p.ia.nb < 0.7 ? 'attention' : ''], ['Recherches d’offres', nb(p.recherches), '']]) + '</div>'
+        + (p.preferees.length ? '<h3>Pages les plus ouvertes</h3>' + barres(p.preferees.map(function (x) { return { nom: x.nom, val: x.nb }; })) : '')
+        + '<h3>Pas à pas</h3>' + (p.pas.length ? '<ol class="cc-pas">' + p.pas.map(function (x) { var t = x.jour !== jour ? '<li class="jour">' + esc(x.jour) + '</li>' : ''; jour = x.jour; return t + '<li class="' + esc(x.ton) + '"><time>' + esc(x.heure) + '</time><b>' + esc(x.titre) + '</b>' + (x.texte ? '<small>' + esc(x.texte) + '</small>' : '') + '</li>'; }).join('') + '</ol>' : vide('Rien d’enregistré pour cette personne.')));
+    });
+  }
+
+  /* ───────── Recherches d'offres (D-163) ───────── */
+  function dessinerRecherches(d) {
+    var r = d.recherches, ligne = function (t, droite, texte) { return '<div class="cc-ligne"><b>' + esc(t) + '</b><span class="cc-d">' + esc(droite) + '</span><small>' + esc(texte) + '</small></div>'; }, pc = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
+    poser('ccReGros', gros([['Recherches', nb(r.nb), nb(r.personnes) + ' personne' + s(r.personnes)], ['Offres par recherche', r.moyenne === null ? '–' : virg(r.moyenne), 'en moyenne'], ['Sans résultat', r.mesurees ? pc(r.vides, r.mesurees) + ' %' : '–', nb(r.vides) + ' recherche' + s(r.vides), pc(r.vides, r.mesurees) > 15 ? 'attention' : ''],
+      ['Relancées', r.nb ? pc(r.relances, r.nb) + ' %' : '–', 'même recherche dans la journée', pc(r.relances, r.nb) > 20 ? 'attention' : ''], ['Suivies d’une offre ouverte', r.nb ? pc(r.ouvertes, r.nb) + ' %' : '–', ''], ['Durée complète', d.site.duree === null ? '–' : duree(d.site.duree * 1000), 'les premières offres arrivent avant']]));
+    poser('ccReReseaux', barres(d.reseaux.map(function (x) { return { nom: x.nom, val: x.nb, dit: nb(x.nb) + ' offre' + s(x.nb), note: nb(x.nouvelles) + ' nouvelle' + s(x.nouvelles) + ', utile dans ' + x.utile + ' % des recherches' + (x.appels ? ', ' + nb(x.valides) + ' offres gardées en ' + nb(x.appels) + ' appels depuis le début' : ''), ton: x.nb ? '' : 'attention' }; }), 'Aucune recherche sur cette période.'));
+    poser('ccReFaibles', d.faibles.map(function (x) { return ligne(x.nom, nb(x.nb) + ' fois', [x.vides ? nb(x.vides) + ' sans résultat' : '', x.relances ? nb(x.relances) + ' relancée' + s(x.relances) : ''].filter(Boolean).join(', ')); }).join('') || vide('Aucune recherche mal servie sur cette période.'));
+    var c = d.cron; poser('ccReCron', '<div class="cc-gros">' + gros([['Passages', nb(c.nb), ''], ['Offres nouvelles', nb(c.nouvelles), 'sur ' + nb(c.offres) + ' trouvées'], ['Passages vides', nb(c.vides), '', c.nb && c.vides > c.nb / 2 ? 'attention' : ''], ['Jamais terminés', nb(c.inacheves), '', c.inacheves ? 'attention' : ''], ['Durée', c.duree === null ? '–' : duree(c.duree * 1000), 'd’habitude']]) + '</div>');
+    poser('ccReDerniers', d.derniers.map(function (x) { return ligne(x.quoi, x.quand, x.fin ? 'pas terminé (' + x.fin + ')' : nb(x.offres) + ' offre' + s(x.offres) + ', dont ' + nb(x.nouvelles) + ' nouvelle' + s(x.nouvelles)); }).join('') || vide('Aucun passage sur cette période.'));
   }
 
   /* ───────── Performances ───────── */
@@ -135,6 +165,7 @@
   function dessinerIa(d) {
     var ligne = function (l) { return l.map(function (x) { return { nom: x.nom, val: x.nb, dit: x.reussite + ' % réussies', note: nb(x.nb) + ' fois, ' + duree(x.ms) + (x.cout ? ', ' + virg(x.cout.toFixed(4)) + ' $' : ''), ton: x.reussite < 50 ? 'grave' : (x.reussite < 80 ? 'attention' : '') }; }); }, rien = 'Aucune analyse sur cette période.';
     poser('ccIaGros', gros([['Tentatives', nb(d.nb), d.gens + ' personne' + s(d.gens)], ['Réussies', d.reussite === null ? '–' : d.reussite + ' %', '', d.reussite !== null && d.reussite < 70 ? 'attention' : ''], ['Temps de réponse', d.ms ? duree(d.ms) : '–', 'en moyenne'], ['Dépense', virg(d.cout.toFixed(d.cout && d.cout < 1 ? 4 : 2)) + ' $', nb(d.jetons) + ' jetons'], ['Mode en service', d.mode, 'réglé dans la page API']]));
+    poser('ccIaActions', barres(d.actions.map(function (x) { return { nom: x.nom, val: x.reussite, max: 100, dit: x.reussite + ' % réussies', note: nb(x.nb) + ' demande' + s(x.nb) + ', ' + x.premier + ' % du premier coup, ' + duree(x.ms), ton: x.reussite < 70 ? 'grave' : (x.reussite < 90 ? 'attention' : '') }; }), rien));
     poser('ccIaServices', barres(ligne(d.services), rien)); poser('ccIaModeles', barres(ligne(d.modeles), rien)); poser('ccIaCles', barres(ligne(d.cles), rien));
     poser('ccIaRaisons', barres(d.raisons.map(function (x) { return { nom: x.nom, val: x.nb }; }), 'Aucun échec sur cette période.')); poser('ccIaGens', barres(d.gros.map(function (x) { return { nom: x.nom, val: x.nb }; }), rien));
     poser('ccIaDernier', d.dernier.map(function (x) { return '<div class="cc-ligne"><b>' + esc(x.qui) + '</b><span class="cc-marque ' + (x.ok ? 'bon' : 'grave') + '">' + (x.ok ? 'Réussie' : esc(x.raison || 'Échec')) + '</span><small>' + esc(x.service) + ', ' + esc(x.ilya) + '</small><small>' + esc([x.modele, 'clé : ' + x.cle, x.mode === 'optimise' ? 'mode optimisé' : 'mode gratuit', duree(x.ms), x.jetons ? nb(x.jetons) + ' jetons' : ''].filter(Boolean).join(', ')) + '</small></div>'; }).join('') || vide('Les prochaines analyses apparaîtront ici.'));
@@ -159,7 +190,7 @@
   }
 
   /* ───────── Onglets : un sujet à la fois, l'adresse le retient ───────── */
-  var AVEC_PERIODE = { ensemble: 1, ventes: 1, parcours: 1, visiteurs: 1, performances: 1, ia: 1 }, AVEC_MODE = { ensemble: 1, ventes: 1, parcours: 1, controles: 1 };
+  var AVEC_PERIODE = { ensemble: 1, ventes: 1, parcours: 1, visiteurs: 1, recherches: 1, performances: 1, ia: 1 }, AVEC_MODE = { ensemble: 1, ventes: 1, parcours: 1, controles: 1 };
   function ouvrir(o, doux) {
     if (!$('p-' + o)) { o = 'ensemble'; }
     E.onglet = o;
@@ -172,11 +203,11 @@
   function charger(frais) {
     var o = E.onglet; boutons();
     if (o === 'ensemble' || o === 'ventes' || o === 'visiteurs') { return chiffres(); }
-    if (o !== 'parcours' && o !== 'performances' && o !== 'ia' && o !== 'controles' && o !== 'application') { return Promise.resolve(); }
+    if (o !== 'parcours' && o !== 'recherches' && o !== 'performances' && o !== 'ia' && o !== 'controles' && o !== 'application') { return Promise.resolve(); }
     var moi = ++tour;
     return envoyer({ action: o === 'performances' ? 'pages' : o, periode: E.periode, du: E.du, au: E.au, mode: E.mode, frais: frais ? 1 : 0 }).then(function (r) {
       if (moi !== tour || !r.success) { return; }
-      if (o === 'parcours') { dessinerParcours(r.parcours); } else if (o === 'performances') { dessinerPages(r.pages); } else if (o === 'ia') { dessinerIa(r.ia); } else if (o === 'application') { dessinerApp(r.application); } else { dessinerControles(r); }
+      if (o === 'parcours') { dessinerParcours(r.parcours); if (qui) { suivre(qui, true); } } else if (o === 'recherches') { dessinerRecherches(r.recherches); } else if (o === 'performances') { dessinerPages(r.pages); } else if (o === 'ia') { dessinerIa(r.ia); } else if (o === 'application') { dessinerApp(r.application); } else { dessinerControles(r); }
     });
   }
   function palier(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), r = [1, 2, 5, 10].map(function (x) { return x * p; }); for (var i = 0; i < 4; i++) { if (r[i] >= m) { return r[i]; } } return m; }
@@ -226,6 +257,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !$('cc').contains(b)) { return; }
     if (b.dataset.o) { ouvrir(b.dataset.o, true); return; }
+    if (b.dataset.suivre !== undefined) { if (+b.dataset.suivre) { suivre(+b.dataset.suivre); } else { qui = 0; $('ccSuivi').innerHTML = ''; $('ccQui').value = ''; } return; }
     if (b.id === 'ccRecontroler') { b.disabled = true; charger(true).then(function () { b.disabled = false; }); return; }
     if (b.dataset.corrigee || b.dataset.reconnaitre) { b.disabled = true; envoyer(b.dataset.corrigee ? { action: 'corrigee', id: +b.dataset.corrigee } : { action: 'reconnaitre', id: +b.dataset.reconnaitre }).then(function (r) { dire(r.message, r.success); b.disabled = false; charger(true); }); return; }
     if (b.dataset.p) {

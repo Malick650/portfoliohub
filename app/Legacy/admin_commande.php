@@ -11,8 +11,10 @@ use App\Services\Commande\Installations;
 use App\Services\Commande\Lecture;
 use App\Services\Commande\Mesures;
 use App\Services\Commande\Parcours;
+use App\Services\Commande\Recherches;
 use App\Services\Commande\Sante;
 use App\Services\Commande\Securite;
+use App\Services\Commande\Suivi;
 use App\Services\Commande\Trafic;
 
 $pageTitle  = 'Centre de commandement';
@@ -39,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'chiffres' => ['success' => true, 'chiffres' => $chiffres()],
         'ia' => ['success' => true, 'ia' => Mesures::lectureIa($entre()['du'], $entre()['au'])],
         'parcours' => ['success' => true, 'parcours' => Parcours::lire($entre(), $mode)],
+        'recherches' => ['success' => true, 'recherches' => Recherches::lire($entre()['du'], $entre()['au'])],
+        'chercher' => ['success' => true, 'personnes' => Suivi::chercher((string) ($in['q'] ?? ''))],
+        'suivre' => ($suivi = Suivi::lire((int) ($in['id'] ?? 0), $mode)) ? ['success' => true, 'suivi' => $suivi] : ['success' => false, 'message' => 'Ce compte n’existe plus.'],
         'pages' => ['success' => true, 'pages' => Mesures::lecturePages($entre()['du'], $entre()['au'])],
         'application' => ['success' => true, 'application' => Installations::lire()],
         'controles' => ['success' => true, 'heure' => \App\Support\Heure::date('H:i:s'), 'mode' => $mode, 'controles' => Controles::tout($mode, ! empty($in['frais']))],
@@ -75,7 +80,7 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
 
     <section class="cc-etat" id="ccEtat" aria-live="polite"><div class="cc-etat-tete"><span class="cc-voyant"></span><div><h1 id="ccPhrase">Lecture du site…</h1><p id="ccSous"></p></div></div><div id="ccAlertes"></div></section>
 
-    <nav class="cc-nav" role="tablist" aria-label="Parties du centre"><button type="button" role="tab" id="o-ensemble" data-o="ensemble" aria-controls="p-ensemble">Vue d’ensemble</button><button type="button" role="tab" id="o-direct" data-o="direct" aria-controls="p-direct">En direct</button><button type="button" role="tab" id="o-ventes" data-o="ventes" aria-controls="p-ventes">Ventes</button><button type="button" role="tab" id="o-parcours" data-o="parcours" aria-controls="p-parcours">Parcours</button><button type="button" role="tab" id="o-visiteurs" data-o="visiteurs" aria-controls="p-visiteurs">Visiteurs</button><button type="button" role="tab" id="o-application" data-o="application" aria-controls="p-application">Application</button><button type="button" role="tab" id="o-performances" data-o="performances" aria-controls="p-performances">Performances</button><button type="button" role="tab" id="o-ia" data-o="ia" aria-controls="p-ia">Intelligence artificielle</button><button type="button" role="tab" id="o-securite" data-o="securite" aria-controls="p-securite">Sécurité</button><button type="button" role="tab" id="o-controles" data-o="controles" aria-controls="p-controles">Contrôles</button><button type="button" role="tab" id="o-etat" data-o="etat" aria-controls="p-etat">État du site</button></nav>
+    <nav class="cc-nav" role="tablist" aria-label="Parties du centre"><button type="button" role="tab" id="o-ensemble" data-o="ensemble" aria-controls="p-ensemble">Vue d’ensemble</button><button type="button" role="tab" id="o-direct" data-o="direct" aria-controls="p-direct">En direct</button><button type="button" role="tab" id="o-ventes" data-o="ventes" aria-controls="p-ventes">Ventes</button><button type="button" role="tab" id="o-parcours" data-o="parcours" aria-controls="p-parcours">Parcours</button><button type="button" role="tab" id="o-visiteurs" data-o="visiteurs" aria-controls="p-visiteurs">Visiteurs</button><button type="button" role="tab" id="o-application" data-o="application" aria-controls="p-application">Application</button><button type="button" role="tab" id="o-recherches" data-o="recherches" aria-controls="p-recherches">Recherches d’offres</button><button type="button" role="tab" id="o-performances" data-o="performances" aria-controls="p-performances">Performances</button><button type="button" role="tab" id="o-ia" data-o="ia" aria-controls="p-ia">Intelligence artificielle</button><button type="button" role="tab" id="o-securite" data-o="securite" aria-controls="p-securite">Sécurité</button><button type="button" role="tab" id="o-controles" data-o="controles" aria-controls="p-controles">Contrôles</button><button type="button" role="tab" id="o-etat" data-o="etat" aria-controls="p-etat">État du site</button></nav>
 
     <div class="cc-barre" id="ccBarre" hidden>
         <div class="cc-puces" id="ccPeriodes" role="group" aria-label="Période"><button type="button" data-p="jour">Aujourd’hui</button><button type="button" data-p="7j">7 jours</button><button type="button" data-p="30j" aria-pressed="true">30 jours</button><button type="button" data-p="90j">90 jours</button><button type="button" data-p="12m">12 mois</button><button type="button" data-p="dates">Dates…</button></div>
@@ -109,6 +114,8 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
 
     <!-- D-159 : ce que deviennent les inscrits -->
     <div class="cc-page" role="tabpanel" id="p-parcours" aria-labelledby="o-parcours" hidden>
+        <section class="cc-bloc"><header><h2>Suivre une personne</h2><span class="cc-info">pages, recherches, analyses, paiements, dans l’ordre</span></header>
+            <input type="search" class="cc-chercher" id="ccQui" placeholder="Nom ou e-mail" aria-label="Nom ou e-mail de la personne" autocomplete="off"><div id="ccQuiListe"></div><div id="ccSuivi" aria-live="polite"></div></section>
         <div class="cc-gros" id="ccPaGros"></div>
         <div class="cc-deux">
         <section class="cc-bloc"><header><h2>Jusqu’où vont les inscrits</h2></header><div id="ccPaEtapes"></div></section>
@@ -136,6 +143,16 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
             <p class="cc-info">Compté seulement quand le navigateur confirme l’installation ou quand l’application est ouverte, jamais sur un clic. Sur iPhone, l’installation apparaît à la première ouverture, et une suppression n’est pas signalée : regardez la dernière ouverture.</p></section>
     </div>
 
+    <!-- D-163 : ce que la recherche d'offres donne vraiment -->
+    <div class="cc-page" role="tabpanel" id="p-recherches" aria-labelledby="o-recherches" hidden>
+        <div class="cc-gros" id="ccReGros"></div>
+        <div class="cc-deux">
+        <section class="cc-bloc"><header><h2>Ce que chaque réseau rapporte</h2></header><div id="ccReReseaux"></div></section>
+        <section class="cc-bloc"><header><h2>Recherches mal servies</h2><span class="cc-info">sans résultat ou relancées</span></header><div id="ccReFaibles"></div></section>
+        <section class="cc-bloc"><header><h2>La recherche automatique</h2><span class="cc-info">sans personne devant l’écran</span></header><div id="ccReCron"></div><div class="cc-defile cc-defile--haut" id="ccReDerniers"></div></section>
+        </div>
+    </div>
+
     <div class="cc-page" role="tabpanel" id="p-performances" aria-labelledby="o-performances" hidden>
         <div class="cc-gros" id="ccVitesse"></div>
         <section class="cc-bloc "><header><h2>Les pages les plus lentes</h2><span class="cc-info">à corriger en premier, en haut</span></header><div id="ccLentes"></div></section>
@@ -144,6 +161,7 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
 
     <div class="cc-page" role="tabpanel" id="p-ia" aria-labelledby="o-ia" hidden>
         <div class="cc-gros" id="ccIaGros"></div>
+        <section class="cc-bloc "><header><h2>Réussite vue par les utilisateurs</h2><span class="cc-info">une demande compte une fois, même si plusieurs modèles ont été essayés</span></header><div id="ccIaActions"></div></section>
         <div class="cc-deux">
         <section class="cc-bloc "><header><h2>Par usage</h2></header><div id="ccIaServices"></div></section>
         <section class="cc-bloc "><header><h2>Par modèle</h2></header><div id="ccIaModeles"></div></section>

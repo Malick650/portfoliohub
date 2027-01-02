@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Sans clé d'IA, un texte, un Word ou un PDF d'origine est quand même lu par le site (D-096) ; une photo est lue par l'appareil.
-$sansCle = \App\Services\ApiKeyStore::clesIa() === [] && (!defined('OPENROUTER_API_KEY') || empty(OPENROUTER_API_KEY) || OPENROUTER_API_KEY === 'VOTRE_CLE_OPENROUTER_ICI');
+$sansCle = \App\Services\ApiKeyStore::clesIa() === [];   // clé désactivée = pas de clé (D-165)
 
 // ── Garde-fou : upload rejeté silencieusement par PHP avant même que ce
 // script ne s'exécute ──────────────────────────────────────────────────
@@ -278,9 +278,9 @@ function callOpenRouterModels(array $messageContent, bool $hasImages, array $fre
     $requestStartedAt = microtime(true);
     $maxTotalSeconds   = 45;
 
-    $cles = \App\Services\ApiKeyStore::clesIa() ?: [OPENROUTER_API_KEY];   // relève si la première clé est refusée ou épuisée
+    $cles = \App\Services\ApiKeyStore::clesIa();   // relève si la première clé est refusée ou épuisée
     $nbModels = max(1, count($freeModels));
-    foreach (array_values($freeModels) as $mi => $model) {
+    foreach ($cles === [] ? [] : array_values($freeModels) as $mi => $model) {
         aiProgress('analysing', 48 + intdiv(40 * $mi, $nbModels), $mi === 0
             ? "Analyse de votre CV par l'IA…"
             : "Analyse de votre CV par l'IA… (nouvel essai " . ($mi + 1) . ' sur ' . $nbModels . ')');

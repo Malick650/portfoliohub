@@ -32,11 +32,12 @@ class OpportunitesVeille extends Command
      */
     public static function pistes(int $id): array
     {
-        $out = [];
+        $out = $servi = [];
         foreach (DB::table('recherches_historique')->where('user_id', $id)->where('requete', '<>', '')->where('pays', '<>', 'ALL')->orderByDesc('id')->limit(40)->get() as $h) {
             $cle = JobSearchEngine::norm($h->requete . ' ' . $h->ville) . $h->pays;
             if (count($out) < 5 && preg_match('/^\p{L}/u', (string) $h->requete)) {
                 $out[$cle] ??= [(string) $h->requete, (string) $h->ville, (string) $h->pays, (string) $h->service];
+                $servi[$cle] = max($servi[$cle] ?? 0, (int) $h->nb_resultats);
             }
         }
         $p = JobSearchEngine::profile($id);
@@ -48,7 +49,11 @@ class OpportunitesVeille extends Command
             $out[JobSearchEngine::norm($q) . $pays] ??= [$q, '', $pays, 'emploi'];
         }
 
-        return array_values($out);
+        // recherches mal servies (moins de 5 offres) d'abord, et une deuxième fois dans la rotation : elles reviennent plus souvent (D-164)
+        $faibles = array_values(array_intersect_key($out, array_filter($servi, static fn (int $n): bool => $n < 5)));
+        $autres = array_values(array_diff_key($out, array_filter($servi, static fn (int $n): bool => $n < 5)));
+
+        return $autres === [] ? $faibles : array_merge($faibles, $autres, $faibles);
     }
 
     public function handle(): int

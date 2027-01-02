@@ -49,6 +49,11 @@ final class Trafic
                 return;
             }
             $chemin = mb_substr('/' . ltrim($r->path(), '/'), 0, 190);
+            if ($u && ! $robot) {
+                $t0 = (float) $r->server('REQUEST_TIME_FLOAT', 0);
+                $ms = $t0 > 0 ? (int) round((microtime(true) - $t0) * 1000) : 0;
+                Suivi::noter((int) $u->id, $chemin, $ms >= 5 && $ms < 300000 ? $ms : null);   // page préparée avant le clic : temps inconnu
+            }
             $maj = ['vu_le' => now(), 'page' => $chemin, 'pages' => DB::raw('pages + 1')] + ($u ? ['user_id' => $u->id] : []);
             if (DB::table('visites_site')->where(['jour' => $jour, 'cle' => $cle])->update($maj) > 0) {
                 return;

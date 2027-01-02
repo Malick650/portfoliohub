@@ -19,9 +19,7 @@ class AiTextService
 
     public function isConfigured(): bool
     {
-        $key = (string) config('portfoliohub.openrouter.key');
-
-        return $key !== '' && $key !== 'VOTRE_CLE_OPENROUTER_ICI';
+        return \App\Services\ApiKeyStore::clesIa() !== [];
     }
 
     /**
@@ -31,7 +29,8 @@ class AiTextService
      */
     public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = [], ?callable $valide = null): array
     {
-        if (! $this->isConfigured()) {
+        $cles = \App\Services\ApiKeyStore::clesIa();
+        if ($cles === []) {
             return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est désactivé pour le moment."];
         }
 
@@ -46,7 +45,6 @@ class AiTextService
         if (count($models) === 1) {
             $models[] = $models[0];
         }
-        $cles = \App\Services\ApiKeyStore::clesIa() ?: [(string) config('portfoliohub.openrouter.key')];
         $fin = microtime(true) + self::DELAI_TOTAL;
         $illisible = null;   // réponse reçue mais sans le JSON demandé : gardée si aucun autre modèle ne fait mieux
         $attendJson = str_contains($system, 'ONLY this JSON') || str_contains($system, 'ONLY the JSON') || str_contains($system, 'UNIQUEMENT en JSON');
