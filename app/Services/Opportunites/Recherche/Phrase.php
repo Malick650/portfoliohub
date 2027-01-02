@@ -24,6 +24,29 @@ final class Phrase
         . '|(des |les |une? |l )?(offres?|annonces?|opportunites?|postes?|places?)( d| de)?( emplois?| travail| recrutements?)?|(un |du |des |d )?(emplois?|travail|boulot|job|jobs)|travailler|dans (le |la |l )?(domaines?|secteurs?|metiers?|milieux?)( de| du| des| d)?|(le |la |les )?(domaines?|secteurs?)( de| du| des| d)?'
         . '|(comme|en tant que|en qualite de)|aux? (environs?|alentours)( de| d)?|pres( de| d)|autour( de| d)|vers|proche( de| d)?|cote de|zone( de)?|region( de)?|ville( de)?|recents?|recentes?|urgents?|en ce moment|actuellement|disponibles?|moi|merci)\b/u';
 
+    /** Façons de parler sans métier (D-171) ; retirées seulement dans une phrase. */
+    private const PAROLES = [
+        '/\b(i am|i m|im) (looking|searching) for\b|\b(looking|searching) for\b|\bi (want|need|would like)( to (work|find|get))?( as)?\b/u',
+        '/\bquelque chose\b|\bn importe (quel|quoi)\w*|\b(j ai |j aurais |nous avons )?besoin( d(e|u)?)?\b|\bque (puis je|peux je|je peux|je puis) faire\b|\bpuis je\b|\bs il y a\b|\b(est ce qu il y a|y a t il)\b/u',
+        '/\b(j ai|je possede|titulaire d|avec|ayant) (une? )?(licence|master|bts|dut|bac( \d)?|doctorat|diplome|formation|cap|bepc)( professionnelle?)?( (en|de|d))?\b/u',
+        '/\b(avec )?(au moins |plus de )?\d+ an(nee)?s?( d)?( experience)?\b/u',
+        '/^(avis de )?recrutements?( d| de| en)? (?=\S)/u',
+    ];
+
+    /** Précisions qui ne sont pas un métier : retirées, sauf quand la personne n'a rien écrit d'autre. */
+    private const PRECISIONS = '/\b((tres )?bien (paye|remunere)\w*|sans (diplome|experience|qualification)s?|(pour )?(debutant|junior accepte)e?s?|(a|en) temps (partiel|plein)|a mi temps|serieu(x|se)s?|rapidement|vite|maintenant|aujourd hui)\b/u';
+
+    /** Quartiers et communes que les gens écrivent à la place de la ville (D-171). */
+    private const QUARTIERS = [
+        'BJ' => ['Abomey-Calavi' => 'godomey|akassato|togoudo|zogbadje|tankpe|arconville|cococodji|cocotomey|glo djigbe|ouedo|hevie|zinvie', 'Cotonou' => 'akpakpa|fidjrosse|cadjehoun|gbegamey|menontin|zogbo|dantokpa|vedoko|fifadji|agontikon|haie vive|sainte rita|kouhounou|ganhi',
+            'Porto-Novo' => 'ouando|djegan kpevi', 'Sèmè-Kpodji' => 'ekpe|krake|agblangandan|seme podji'],
+        'TG' => ['Lomé' => 'agoe|agoe nyive|adidogome|tokoin|hedzranawoe|nyekonakpoe|baguida|avepozo'],
+        'CI' => ['Abidjan' => 'cocody|yopougon|marcory|abobo|adjame|treichville|koumassi|port bouet|attecoube|riviera palmeraie|angre'],
+        'SN' => ['Dakar' => 'almadies|ouakam|parcelles assainies|grand yoff|yoff|liberte 6|sacre coeur|ngor'],
+        'CM' => ['Douala' => 'bonanjo|bonaberi|bonamoussadi|akwa|deido', 'Yaoundé' => 'bastos|mvan|biyem assi|nlongkak'],
+        'BF' => ['Ouagadougou' => 'ouaga 2000|ouaga|tampouy|pissy|gounghin'],
+    ];
+
     private const LIAISONS = ['a', 'au', 'aux', 'de', 'du', 'des', 'd', 'la', 'le', 'les', 'l', 'un', 'une', 'et', 'ou', 'en', 'dans', 'pour', 'sur', 'chez', 'par', 'avec', 'the', 'in', 'of', 'for'];
 
     /**
@@ -37,13 +60,30 @@ final class Phrase
             return $r;
         }
         $avant = $r;
-        $phrase = str_word_count($n) >= 4 || preg_match('/\b(chez|entreprise|societe|dans|domaine|secteur|cherche|environs|vers|a|au|en|ou)\b/', $n);
+        $phrase = str_word_count($n) >= 4 || preg_match('/\b(chez|entreprise|societe|dans|domaine|secteur|cherche|environs|vers|a|au|en|ou|looking|searching|besoin)\b/', $n);
 
         // 1. entreprise : « chez SUNU », « l'entreprise Bénin Télécoms »
         if (preg_match('/\b(?:chez|(?:dans |de |pour )?l?[\x27’ ]?\s?(?:entreprise|soci[ée]t[ée]|compagnie|groupe|cabinet))\s+(?!de\b|du\b|d[\x27’])([\p{L}\p{N}][\p{L}\p{N}&.\x27’ -]{1,50}?)(?=\s+(?:[àa]|au|aux|en|dans|pour|comme|vers|pr[èe]s)\s|[,;.]|$)/iu', $q, $m)) {
             $r['entreprise'] = trim($m[1]);
             $n = trim((string) preg_replace('/\b(chez|(dans |de |pour )?(l )?(entreprise|societe|compagnie|groupe|cabinet)) ' . preg_quote(Texte::normaliser($m[1]), '/') . '\b/u', ' ', $n));
         }
+
+        // phrase entière : les façons de parler s'en vont ; un quartier devient sa ville
+        $dit = $n;
+        if ($phrase || str_contains($n, 'recrutement')) {
+            $court = self::net((string) preg_replace(self::PAROLES, ' ', $n));
+            $sans = self::net((string) preg_replace(self::PRECISIONS, ' ', $court));
+            $n = trim((string) preg_replace(self::VIDE, ' ', $sans)) !== '' ? $sans : $court;
+        }
+        foreach ($r['lieu'] === '' ? self::QUARTIERS : [] as $code => $villes) {
+            if ($r['pays'] !== $code && $r['pays'] !== Pays::TOUS) {
+                continue;
+            }
+            foreach ($villes as $ville => $noms) {
+                $n = (string) preg_replace('/\b(' . $noms . ')\b/u', 'a ' . Texte::normaliser(str_replace('-', ' ', $ville)), $n);
+            }
+        }
+        $phrase = $phrase || $n !== $dit;
 
         // 2. pays nommé : « au Togo », « en Côte d'Ivoire »
         if (preg_match_all('/\b(?:au|aux|en|du|in) (\p{L}+(?: \p{L}+){0,2})/u', $n, $mm)) {
@@ -61,11 +101,16 @@ final class Phrase
             }
         }
 
+        // pays cherché répété à la fin : « recrutement ONG Bénin »
+        if ($phrase && $r['pays'] !== Pays::TOUS && preg_match('/^(.+) (\p{L}{4,}(?: \p{L}+){0,2})$/u', $n, $m) && JobSearchEngine::resolveCountry($m[2]) === $r['pays']) {
+            $n = $m[1];
+        }
+
         // 3. villes du pays cherché ; une ville d'ailleurs seulement si la phrase dit « à … », « vers … »
         if ($r['lieu'] === '') {
             $villes = [];
             foreach (Villes::toutes($n) as [$nom, $code, $cle]) {
-                $dit = (bool) preg_match('/\b(a|vers|de|sur|pres de|environs de|autour de) ' . preg_quote($cle, '/') . '\b/u', $n);
+                $dit = (bool) preg_match('/\b(a|vers|de|sur|pres de|environs de|autour de|in|near|around) ' . preg_quote($cle, '/') . '\b/u', $n);
                 if ($r['pays'] === Pays::TOUS ? ! $dit : ($code !== $r['pays'] && ! ($dit && $villes === []))) {
                     continue;
                 }
@@ -90,6 +135,9 @@ final class Phrase
         // 5. ce qui reste : le ou les métiers, séparés par « ou » ou une virgule (« web et mobile » reste un seul métier)
         if ($phrase || $r !== $avant) {
             $n = (string) preg_replace('/\s+/', ' ', (string) preg_replace(self::VIDE, ' ', $n));
+            if ($r['cat'] === 'bourse') {
+                $n = (string) preg_replace('/\b(etudier|etudes?)\b/u', ' ', $n);
+            }
             $parts = [];
             foreach (preg_split('/\bou\b|,/u', $n) ?: [] as $p) {
                 $mots = preg_split('/\s+/', trim($p), -1, PREG_SPLIT_NO_EMPTY) ?: [];
@@ -104,6 +152,7 @@ final class Phrase
                 }
             }
             $metier = self::rendre(implode(', ', array_slice(array_unique($parts), 0, 3)), $q);
+            $metier = $metier === 'nuit' ? 'travail de nuit' : $metier;
             $r['q'] = trim($metier . ($r['entreprise'] !== '' ? ' ' . $r['entreprise'] : ''));
         }
         if ($r['entreprise'] !== '') {
@@ -115,6 +164,11 @@ final class Phrase
         }
 
         return $r;
+    }
+
+    private static function net(string $t): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $t));
     }
 
     /** La recherche est-elle le nom d'une entreprise ? (dite par quelqu'un, ou déjà vue comme employeur) : ni synonymes, ni traduction. */

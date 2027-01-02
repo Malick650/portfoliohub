@@ -36,6 +36,16 @@ self.addEventListener('push', function (e) {
       return self.registration.showNotification(m.titre || self.location.hostname, { body: m.texte || 'Vous avez une nouvelle notification.', icon: '/marque/icone-192.png', badge: '/marque/icone-192.png', vibrate: [120, 60, 120], data: { url: m.url || '/' } });
     }));
 });
+// Le navigateur renouvelle parfois l'adresse de l'appareil : elle est enregistrée aussitôt, sinon les notifications s'arrêteraient sans prévenir (D-169).
+self.addEventListener('pushsubscriptionchange', function (e) {
+  e.waitUntil(fetch('/api/push/cle', { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (c) {
+    var brut = atob(c.cle.replace(/-/g, '+').replace(/_/g, '/')), k = new Uint8Array(brut.length);
+    for (var i = 0; i < brut.length; i++) { k[i] = brut.charCodeAt(i); }
+    return self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }).then(function (s) {
+      return fetch('/api/push/abonner', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': c.csrf }, body: JSON.stringify({ url: s.endpoint }) });
+    });
+  }).catch(function () {}));
+});
 // Au toucher : revient dans l'application déjà ouverte, sinon l'ouvre.
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();

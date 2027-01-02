@@ -15,7 +15,7 @@ final class Securite
         'fichier_interdit' => ['Recherche de fichiers interdits', 'attaque'], 'entree_invalide' => ['Données piégées envoyées', 'attaque'], 'trop_de_requetes' => ['Beaucoup de demandes en peu de temps', 'autre'],
         'fichier_refuse' => ['Fichier refusé à l’envoi', 'attaque'], 'redirection_refusee' => ['Redirection piégée bloquée', 'attaque'], 'redirection_tentee' => ['Redirection piégée tentée', 'attaque'],
         'connexion_falsifiee' => ['Fausse connexion Google ou Facebook', 'attaque'],
-        'webhook_faux' => ['Fausse confirmation de paiement', 'attaque'], 'admin_interdit' => ['Accès refusé à l’administration', 'attaque'],
+        'webhook_faux' => ['Confirmation de paiement refusée', 'autre'], 'admin_interdit' => ['Accès refusé à l’administration', 'attaque'],
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
         'admin_droits' => ['Droits d’un administrateur modifiés', 'compte'], 'formule_offerte' => ['Formule offerte à un compte', 'compte'], 'adresse_bloquee' => ['Adresse bloquée', 'compte'], 'adresse_debloquee' => ['Adresse débloquée', 'compte'],
@@ -23,8 +23,9 @@ final class Securite
         'formule_falsifiee' => ['Abonnement falsifié dans la base', 'attaque'], 'paiement_falsifie' => ['Paiement falsifié dans la base', 'attaque'],
     ];
 
-    /** Gestes qui visent vraiment le site. Un paiement à vérifier, un retrait ou un clic répété n'en sont pas (D-131). */
-    private const ATTAQUES = ['fichier_interdit', 'entree_invalide', 'fichier_refuse', 'redirection_refusee', 'redirection_tentee', 'connexion_falsifiee', 'webhook_faux', 'admin_interdit', 'connexion_admin_echec', 'robot_refuse'];
+    /** Gestes qui visent vraiment le site. Un paiement à vérifier, un retrait ou un clic répété n'en sont pas (D-131) ;
+     *  une confirmation de paiement refusée non plus : c'est souvent la clé de signature à remettre, et bloquer la passerelle couperait les paiements (D-170). */
+    private const ATTAQUES = ['fichier_interdit', 'entree_invalide', 'fichier_refuse', 'redirection_refusee', 'redirection_tentee', 'connexion_falsifiee', 'admin_interdit', 'connexion_admin_echec', 'robot_refuse'];
 
     public static function nom(string $type): string
     {
@@ -129,7 +130,7 @@ final class Securite
         $essai(function () {
             $n = (int) DB::table('journal_securite')->where('type', 'webhook_faux')->where('created_at', '>=', now()->subDay())->sum('nb');
             if ($n > 0) {
-                yield ['niveau' => 'grave', 'titre' => 'Fausses confirmations de paiement', 'texte' => $n . ' en 24 heures, toutes refusées. Vérifiez que la clé de signature de la passerelle (Moneroo ou FedaPay) est à jour.', 'action' => ['type' => 'aller', 'label' => 'Voir les paiements', 'valeur' => '/admin/payment-history']];
+                yield ['niveau' => 'grave', 'titre' => 'Confirmations de paiement refusées', 'texte' => $n . ' en 24 heures : leur signature ne correspond pas. Aucun paiement n’est validé ainsi. Vérifiez d’abord que la clé de signature de la passerelle (Moneroo ou FedaPay) est à jour.', 'action' => ['type' => 'aller', 'label' => 'Voir les paiements', 'valeur' => '/admin/payment-history']];
             }
         });
         $essai(function () {   // jeton Google ou Facebook fabriqué : la personne n'est jamais connectée

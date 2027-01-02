@@ -115,6 +115,22 @@ final class Historique
         return array_slice($out, 0, $n, true);
     }
 
+    /** Retire une seule recherche de l'historique (toutes ses répétitions), et ce qu'elle avait appris au profil. */
+    public static function retirer(int $userId, string $requete, string $pays, string $service, string $ville): int
+    {
+        if (! self::pret() || $userId <= 0) {
+            return 0;
+        }
+        $norm = mb_substr(Texte::normaliser(mb_substr(trim($requete), 0, 160)), 0, 160);
+        $n = DB::table('recherches_historique')->where(['user_id' => $userId, 'requete_norm' => $norm, 'pays' => mb_substr($pays, 0, 3),
+            'service' => mb_substr($service, 0, 10)])->whereRaw('LOWER(TRIM(ville)) = ?', [mb_strtolower(trim(mb_substr($ville, 0, 120)))])->delete();
+        if ($n && ! DB::table('recherches_historique')->where(['user_id' => $userId, 'requete_norm' => $norm])->exists()) {
+            ProfilRecherche::oublier($userId, $requete);
+        }
+
+        return $n;
+    }
+
     public static function vider(int $userId): int
     {
         return self::pret() ? DB::table('recherches_historique')->where('user_id', $userId)->delete() : 0;

@@ -231,7 +231,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/api/utilisateur/opportunites/chasse/{id}', [User\OpportunitesController::class, 'etat'])->where('id', '[0-9A-Za-z]{26}')->middleware('throttle:150,1,oj-opportunites-chasse-get');
     Route::post('/api/utilisateur/opportunites/plus', [User\OpportunitesController::class, 'plus'])->middleware(['plan.droit:offres_temps_reel', 'throttle:6,1,oj-opportunites-plus-post']);
     Route::get('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'historique'])->middleware('throttle:30,1,oj-opportunites-historique-get');
-    Route::delete('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'viderHistorique'])->middleware('throttle:10,1,oj-opportunites-historique-delete');
+    Route::delete('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'viderHistorique'])->middleware('throttle:40,1,oj-opportunites-historique-delete');
     Route::get('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'profil'])->middleware('throttle:30,1,oj-opportunites-profil-get');
     Route::put('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'modifierProfil'])->middleware('throttle:20,1,oj-opportunites-profil-put');
     Route::delete('/api/utilisateur/opportunites/profil', [User\OpportunitesController::class, 'viderProfil'])->middleware('throttle:10,1,oj-opportunites-profil-delete');
@@ -353,6 +353,7 @@ Route::match(['get', 'post'], '/desinscription/{jeton}', [\App\Http\Controllers\
 // Notifications sur l'appareil (Web Push)
 Route::middleware('auth')->prefix('api/push')->group(function () {
     Route::get('/cle', fn () => response()->json(['cle' => \App\Services\PushService::cles()['pub'], 'csrf' => csrf_token()]));
+    Route::post('/essai', fn (\Illuminate\Http\Request $r) => response()->json(['success' => \App\Services\PushService::essai($r->user(), is_string($r->input('url')) ? $r->input('url') : '')]))->middleware('throttle:6,1');
     Route::post('/abonner', fn (\Illuminate\Http\Request $r) => response()->json(['success' => \App\Services\PushService::abonner($r->user(), (string) $r->input('url'))]))->middleware('throttle:20,1');
 });
 Route::get('/api/push/message', fn (\Illuminate\Http\Request $r) => response()->json(\App\Services\PushService::message((string) $r->header('X-Appareil'))))->middleware('throttle:60,1');

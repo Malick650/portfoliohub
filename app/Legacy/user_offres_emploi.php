@@ -538,7 +538,7 @@ html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3
 .js-pr-load{margin:0;padding:1.125rem;font-size:.875rem;color:#6b7280}
 .js-pr-l{display:grid;grid-template-columns:minmax(10rem,14.375rem) 1fr;gap:.375rem 1.5rem;align-items:start;padding:.875rem 1.125rem;border-bottom:1px solid var(--border-card,#eef0f4)}
 .js-pr-k b{display:block;font-size:.875rem;font-weight:600}.js-pr-k small{display:block;margin-top:.125rem;font-size:.875rem;line-height:1.4;color:#6b7280}
-.js-pr-c{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-height:2.125rem}
+.js-pr-c{min-width:0;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-height:2.125rem}
 .js-pr-chip{display:inline-flex;align-items:center;gap:.375rem;height:2rem;padding:0 .375rem 0 .75rem;border-radius:.5rem;background:#eef2ff;color:#1f2a5a;font-size:.875rem;font-weight:500}
 .js-pr-chip button{width:1.25rem;height:1.25rem;border:0;border-radius:.375rem;background:transparent;color:inherit;cursor:pointer;font-size:1rem;line-height:1;padding:0}
 .js-pr-chip button:hover{background:rgba(31,79,255,.14)}
@@ -562,6 +562,16 @@ html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3
 @media(max-width:700px){.js-pr-l{grid-template-columns:1fr}.js-pr-c input[type=text]{flex:1 1 100%}}
 html[data-theme="dark"] .js-pr-h,html[data-theme="dark"] .js-pr-l{border-color:#2d313b}html[data-theme="dark"] .js-pr-chip{background:#26304d;color:#dbe3ff}
 html[data-theme="dark"] .js-pr-pill span,html[data-theme="dark"] .js-pr-a button.js-pr-v{border-color:#3a3f4b}html[data-theme="dark"] .js-pr-c input[type=text]{border-color:#4a4f5c}html[data-theme="dark"] .js-pr-sw i{background:#4a4f5c}
+.js-hr{display:inline-flex;align-items:stretch;flex:0 0 auto;max-width:100%;border:1px solid var(--border-card,#e3e3ea);border-radius:.5rem;overflow:hidden}
+html body .js-sugrow .js-recent .js-recent-l .js-hr button,.js-pr .js-hr button{flex:0 1 auto;min-width:0;min-height:2.125rem;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:.875rem;cursor:pointer;padding:.25rem .25rem .25rem .75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+html body .js-sugrow .js-recent .js-recent-l .js-hr button[data-hx],.js-pr .js-hr button[data-hx]{flex:0 0 2.25rem;padding:0;text-align:center;font-size:1.125rem;line-height:1;opacity:.7}
+html body .js-sugrow .js-recent .js-recent-l .js-hr button:hover,.js-pr .js-hr button:hover{background:rgba(31,79,255,.08);color:#1f4fff;opacity:1}
+.js-pr-vide{color:var(--text-2,#6b7280)}html[data-theme="dark"] .js-hr{border-color:#3a3f4b}
+.js-inv{margin:auto;border:1px solid var(--border-card,#e5e7eb);border-radius:1rem;padding:1.375rem;width:calc(100% - 2rem);max-width:26rem;max-height:calc(100dvh - 2rem);overflow:auto;background:var(--bg-card,#fff);color:var(--text-1,inherit);font-size:.9375rem;line-height:1.5}
+.js-inv::backdrop{background:rgba(0,0,0,.6)}.js-inv h2{margin:0 0 .5rem;font-size:1.1875rem;font-weight:600;color:inherit}.js-inv p{margin:0 0 .75rem}
+.js-inv ul{list-style:none;margin:0 0 .875rem;padding:0}.js-inv li{padding:.625rem 0;border-top:1px solid var(--border-card,#e5e7eb)}.js-inv li b,.js-inv li span{display:block}.js-inv li b{font-weight:600}.js-inv li span{color:var(--text-2,#5b6170);font-size:.875rem}
+.js-inv button{display:block;width:100%;min-height:2.875rem;border:0;border-radius:.625rem;font:inherit;font-weight:600;cursor:pointer}.js-inv [data-oui]{background:#1f4fff;color:#fff}.js-inv [data-non]{margin-top:.375rem;background:none;color:var(--text-2,#5b6170);font-weight:500}
+html[data-theme="dark"] .js-inv{border-color:#2d313b}html[data-theme="dark"] .js-inv li{border-color:#2d313b}
 .js-nouv,.js-sug{display:flex;align-items:center;gap:.625rem;margin:0 0 .625rem;padding:.5rem .75rem;border-radius:.625rem;font-size:.875rem}
 .js-legal{margin:1.125rem 0 .375rem;font-size:.875rem;line-height:1.5;color:#6b7280;text-align:center}.js-legal a{color:inherit;text-decoration:underline}
 .js-pr[hidden],.js-nouv[hidden],.js-sug[hidden],.js-al[hidden],.js-rel[hidden]{display:none}
@@ -1202,7 +1212,7 @@ function refreshNotifBadge(){
   var recent = document.getElementById('jsRecent');
   function recentes() {
     if (GUEST || !recent) { return; }
-    fetch(OPP + 'historique', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+    return fetch(OPP + 'historique', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       var l = (d && d.recherches) || [];
       recent.hidden = !l.length;
       recent.innerHTML = l.length ? '<div class="js-recent-h"><span>Vos recherches (' + l.length + ')</span>'
@@ -1214,9 +1224,11 @@ function refreshNotifBadge(){
         if (h.pays && h.pays !== 'ALL') { parts.push(PAYS.fr[h.pays] || h.pays); }
         var SV = { emploi: 'Emploi', stage: 'Stage', bourse: 'Bourse' }; if (SV[h.service]) { parts.push(SV[h.service]); }
         var lib = parts.join(' · ');
-        return '<button type="button" data-hq="' + esc(h.requete) + '" data-hv="' + esc(h.ville || '') + '" data-hp="' + esc(h.pays) + '" data-hc="' + esc(h.service) + '" title="Relancer : ' + esc(lib) + '">' + esc(lib) + '</button>';
+        return '<span class="js-hr"><button type="button" data-hq="' + esc(h.requete) + '" data-hv="' + esc(h.ville || '') + '" data-hp="' + esc(h.pays) + '" data-hc="' + esc(h.service) + '" title="Relancer : ' + esc(lib) + '">' + esc(lib) + '</button><button type="button" data-hx aria-label="Retirer la recherche ' + esc(lib) + '" title="Retirer">×</button></span>';
       }).join('') + '</div>' : '';
       recentVoirTout();
+      var copie = document.getElementById('jsPrRech');   // la même liste dans « Ce que je cherche »
+      if (copie) { copie.innerHTML = l.length ? recent.querySelector('.js-recent-l').innerHTML : '<span class="js-pr-vide">Aucune recherche gardée.</span>'; }
     }).catch(function () {});
   }
   /** « Voir tout » n'apparaît que si la liste dépasse la ligne (ou pour la replier). */
@@ -1232,12 +1244,24 @@ function refreshNotifBadge(){
     window.addEventListener('resize', recentVoirTout);
     recent.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) { return; }
+      if (b.hasAttribute('data-hx')) { retirerRecherche(b); return; }
       if (b.hasAttribute('data-hall')) { recent.classList.toggle('is-open'); recentVoirTout(); return; }
       if (b.hasAttribute('data-hclear')) { fetch(OPP + 'historique', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { recentes(); }); return; }
+      relancer(b);
+    });
+  }
+  function relancer(b) {
       qIn.value = b.getAttribute('data-hq') || ''; lieuIn.value = b.getAttribute('data-hv') || ''; var hp = b.getAttribute('data-hp'); if (hp && PAYS.fr[hp]) { setPays(hp); }
       var hc = b.getAttribute('data-hc'); if (hc && CAT_TXT[hc] && hc !== S.cat) { setCat(hc, true); }
       run(true);
-    });
+  }
+  /** Retire une seule recherche : elle disparaît tout de suite et ne sert plus à choisir les offres. */
+  function retirerRecherche(x) {
+    var b = x.previousElementSibling, bloc = x.parentNode; bloc.style.opacity = '.45'; x.disabled = true;
+    fetch(OPP + 'historique', { method: 'DELETE', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ requete: b.getAttribute('data-hq') || '', ville: b.getAttribute('data-hv') || '', pays: b.getAttribute('data-hp') || '', service: b.getAttribute('data-hc') || '' }) })
+      .then(function (r) { if (!r.ok) { throw 0; } return recentes(); })
+      .catch(function () { bloc.style.opacity = ''; x.disabled = false; if (window.showToast) { window.showToast('Impossible de retirer cette recherche. Réessayez.', 'error'); } });
   }
   recentes();
   // explicit = l'utilisateur a demandé la recherche (bouton, Entrée, pays, recherche récente, suggestion) : la plateforme repart
@@ -1352,6 +1376,8 @@ function refreshNotifBadge(){
         return '<span class="js-pr-chip">' + esc(x.libelle) + '<button type="button" data-prx="' + a[0] + '" data-pri="' + i + '" aria-label="Retirer ' + esc(x.libelle) + '">×</button></span>';
       }).join('') + '<input type="text" maxlength="60" data-pra="' + a[0] + '" placeholder="+ ' + a[2] + '" aria-label="' + a[2] + '"></div></div>';
     });
+    h += '<div class="js-pr-l"><div class="js-pr-k"><b>Vos recherches</b><small>Elles aident aussi à choisir vos offres. Touchez une recherche pour la relancer, × pour la retirer.</small></div><div class="js-pr-c js-pr-rech" id="jsPrRech">'
+      + ((recent && recent.querySelector('.js-recent-l')) ? recent.querySelector('.js-recent-l').innerHTML : '<span class="js-pr-vide">Aucune recherche gardée.</span>') + '</div></div>';
     var sv = (PR.services || []).map(function (x) { return x.libelle; });
     h += '<div class="js-pr-l"><div class="js-pr-k"><b>Types d’offres</b><small>Aucun coché : tous les types.</small></div><div class="js-pr-c">' + [['emploi', 'Emploi'], ['stage', 'Stage'], ['bourse', 'Bourse']].map(function (s) {
       return '<label class="js-pr-pill"><input type="checkbox" data-prs="' + s[0] + '"' + (sv.indexOf(s[0]) >= 0 ? ' checked' : '') + '><span>' + s[1] + '</span></label>';
@@ -1384,6 +1410,8 @@ function refreshNotifBadge(){
     });
     prEl.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || !PR) { return; }
+      if (b.hasAttribute('data-hx')) { retirerRecherche(b); return; }
+      if (b.hasAttribute('data-hq')) { relancer(b); return; }
       if (b.hasAttribute('data-prx')) { prAjouterSaisies(); PR[b.getAttribute('data-prx')].splice(+b.getAttribute('data-pri'), 1); prPeindre(''); return; }
       if (b.hasAttribute('data-prok')) {
         prAjouterSaisies();
@@ -1402,6 +1430,32 @@ function refreshNotifBadge(){
       }
     });
   }
+  // Réglages incomplets : une fenêtre explique ce qui manque et ce que cela change, une fois tous les 4 jours au plus (D-168)
+  var INVITE = { metiers: ['Le métier que vous visez', 'Sans lui, la plateforme ne sait pas quelles offres choisir pour vous.'],
+    villes: ['Votre ville', 'Les offres proches de chez vous passent devant les autres.'],
+    competences: ['Vos compétences (trois au moins)', 'Une offre qui demande ce que vous savez faire monte en haut de la liste.'] };
+  function inviter() {
+    if (GUEST || !prBtn || !prEl || profilOuvert()) { return; }
+    try { if (+localStorage.getItem('ph_profil_non') > Date.now()) { return; } } catch (e) {}
+    if ([].some.call(document.querySelectorAll('dialog[open],[aria-modal=true]'), function (x) { return x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; }) || document.querySelector('.phv-p')) { return; }
+    fetch(OPP + 'profil', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      var m = (d && d.success && d.profil.manque) || [], f = document.createElement('dialog');
+      if (!m.length || !f.showModal || profilOuvert()) { return; }
+      f.className = 'js-inv'; f.setAttribute('aria-labelledby', 'jsInvT');
+      f.innerHTML = '<h2 id="jsInvT">De meilleures offres en une minute</h2><p>Il manque ' + (m.length > 1 ? 'quelques informations' : 'une information') + ' pour trouver les offres qui vous conviennent :</p><ul>'
+        + m.map(function (k) { return '<li><b>' + INVITE[k][0] + '</b><span>' + INVITE[k][1] + '</span></li>'; }).join('')
+        + '</ul><p>Vous pourrez changer ces réglages quand vous voulez.</p><button type="button" data-oui>Compléter maintenant</button><button type="button" data-non>Plus tard</button>';
+      function fermer() { try { localStorage.setItem('ph_profil_non', Date.now() + 4 * 864e5); } catch (e) {} f.close(); f.remove(); }
+      f.querySelector('[data-non]').onclick = fermer;
+      f.querySelector('[data-oui]').onclick = function () {
+        fermer(); prBtn.click();
+        var n = 0, t = setInterval(function () { var c = prEl.querySelector('[data-pra="' + m[0] + '"]'); if (c || ++n > 40) { clearInterval(t); if (c) { c.scrollIntoView({ block: 'center' }); c.focus(); } } }, 100);
+      };
+      f.addEventListener('cancel', function (e) { e.preventDefault(); fermer(); });
+      document.body.appendChild(f); f.showModal();
+    }).catch(function () {});
+  }
+  setTimeout(inviter, 4000);
   // Alertes (§ 12.1) : « N nouvelles offres correspondent à ton profil » ; demandes des recruteurs (§ 12.4) : accepter ou refuser
   var alEl = document.getElementById('jsAl'), relEl = document.getElementById('jsRel');
   function alertes() {

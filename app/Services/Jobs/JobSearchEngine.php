@@ -726,7 +726,7 @@ class JobSearchEngine
         $rows = collect();
         if (Schema::hasTable('cv') && Schema::hasColumn('cv', 'titre_poste')) {
             $cols = array_values(array_filter(['titre_poste', 'localisation', 'competences', 'experiences', 'centres_interet'], fn ($c) => Schema::hasColumn('cv', $c)));
-            $rows = $rows->concat(DB::table('cv')->where('user_id', $userId)->orderByDesc('updated_at')->limit(12)->get($cols));
+            $rows = $rows->concat(DB::table('cv')->where('user_id', $userId)->orderByDesc('updated_at')->limit(30)->get($cols));
         }
         if (Schema::hasTable('portfolios') && Schema::hasColumn('portfolios', 'titre')) {
             $cols = array_values(array_filter(['localisation', 'competences'], fn ($c) => Schema::hasColumn('portfolios', $c)));
@@ -788,7 +788,9 @@ class JobSearchEngine
         uasort($comp, fn ($a, $b) => $b['n'] <=> $a['n']);
         $competences = array_map(fn ($x) => $x['l'], array_slice($comp, 0, 8, true));
 
-        return ['titres' => $titres, 'competences' => $competences, 'villes' => $villes, 'pays' => $pays, 'loisirs' => $loisirs];
+        // « competences » : les plus répétées, pour lancer les recherches ; « competences_toutes » : celles de tous les CV, pour « Ce que je cherche » et le classement
+        return ['titres' => $titres, 'competences' => $competences, 'competences_toutes' => array_map(fn ($x) => $x['l'], array_slice($comp, 0, 40, true)),
+            'villes' => $villes, 'pays' => $pays, 'loisirs' => $loisirs];
     }
 
     /** Loisirs à ne jamais prendre pour des compétences : ceux du CV, et les plus courants sauf s'ils sont le métier (« Professeur de danse »). @return array<string,1> */

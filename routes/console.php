@@ -35,3 +35,5 @@ Schedule::call(fn () => rescue(fn () => \App\Services\Seo\IndexNow::envoyer(), n
 Schedule::call(fn () => \App\Support\Paiement\TauxChange::duJour())->name('taux-change')->withoutOverlapping()->cron('0 7,12,17,21 * * *');   // la Banque centrale publie vers 16 h les jours ouvrés
 // Signe de vie de la tâche planifiée, montré dans le centre de commandement (D-095)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('ph:cron:vu', time()))->name('signe-de-vie')->everyMinute();
+// Entrées périmées du cache en fichiers : retirées chaque nuit, l'espace disque reste stable (D-172)
+Schedule::call(fn () => \App\Support\MenageCache::passer())->name('menage-cache')->withoutOverlapping()->dailyAt('04:10');

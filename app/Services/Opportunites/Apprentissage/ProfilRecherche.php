@@ -31,6 +31,8 @@ final class ProfilRecherche
 
     public const MAX = 3.0;
 
+    private const CORRIGES = ['metiers', 'competences', 'villes'];
+
     public static function pret(): bool
     {
         static $ok = false;   // seul « prêt » est retenu : la table peut apparaître pendant l'exécution (migration automatique)
@@ -56,7 +58,7 @@ final class ProfilRecherche
         }
         $row = DB::table('profils_recherche')->where('user_id', $userId)->first();
         $cv = JobSearchEngine::profile($userId);
-        $empreinte = sha1(json_encode([array_values($cv['titres']), array_values($cv['competences']), array_values($cv['villes']), $cv['pays'], array_keys($cv['loisirs'] ?? [])]));
+        $empreinte = sha1(json_encode([array_values($cv['titres']), array_values($cv['competences_toutes'] ?? $cv['competences']), array_values($cv['villes']), $cv['pays'], array_keys($cv['loisirs'] ?? [])]));
         if (! $row) {
             $poids = self::vide();
             self::depuisCv($poids, $cv);
@@ -66,9 +68,10 @@ final class ProfilRecherche
         } elseif ((string) $row->cv_empreinte !== $empreinte) {
             // un CV a changé : ses nouveaux postes, compétences et villes entrent au poids 1 (ce qui a été appris est gardé)
             $poids = self::poids($row->poids);
-            self::depuisCv($poids, $cv);
+            $retires = self::retires($row->poids);
+            self::depuisCv($poids, $cv, $retires);
             $poids['competences'] = array_diff_key($poids['competences'], $cv['loisirs'] ?? []);   // un loisir pris autrefois pour une compétence
-            DB::table('profils_recherche')->where('id', $row->id)->update(['poids' => json_encode($poids, JSON_UNESCAPED_UNICODE), 'cv_empreinte' => $empreinte,
+            DB::table('profils_recherche')->where('id', $row->id)->update(['poids' => self::encoder($poids, $retires), 'cv_empreinte' => $empreinte,
                 'pays' => $row->pays ?: $cv['pays'], 'maj_le' => now()]);
             $row = DB::table('profils_recherche')->where('id', $row->id)->first();
         }
@@ -114,12 +117,12 @@ final class ProfilRecherche
         return array_fill_keys(self::AXES, []);
     }
 
-    private static function depuisCv(array &$poids, array $cv): void
+    private static function depuisCv(array &$poids, array $cv, array $retires = []): void
     {
-        foreach (['metiers' => $cv['titres'], 'competences' => $cv['competences'], 'villes' => $cv['villes']] as $axe => $liste) {
+        foreach (['metiers' => $cv['titres'], 'competences' => $cv['competences_toutes'] ?? $cv['competences'], 'villes' => $cv['villes']] as $axe => $liste) {
             foreach ($liste as $libelle) {
                 $k = Texte::normaliser((string) $libelle);
-                if ($k !== '' && ! isset($poids[$axe][$k])) {
+                if ($k !== '' && ! isset($poids[$axe][$k]) && ! isset($retires[$axe][$k])) {
                     $poids[$axe][$k] = ['l' => mb_substr((string) $libelle, 0, 80), 'p' => 1.0];
                 }
             }
@@ -128,7 +131,45 @@ final class ProfilRecherche
 
     private static function ecrire(int $userId, array $poids): void
     {
-        DB::table('profils_recherche')->where('user_id', $userId)->update(['poids' => json_encode($poids, JSON_UNESCAPED_UNICODE), 'maj_le' => now()]);
+        $retires = self::retires(DB::table('profils_recherche')->where('user_id', $userId)->value('poids'));
+        DB::table('profils_recherche')->where('user_id', $userId)->update(['poids' => self::encoder($poids, $retires), 'maj_le' => now()]);
+    }
+
+    /** Ce que la personne a retiré elle-même : jamais remis par un CV (D-168). Rangé à côté des poids. @return array<string,array<string,1>> */
+    private static function retires(mixed $json): array
+    {
+        $out = [];
+        foreach ((array) ((json_decode((string) $json, true) ?: [])['retires'] ?? []) as $axe => $liste) {
+            if (in_array($axe, self::CORRIGES, true) && is_array($liste)) {
+                $out[$axe] = array_fill_keys(array_slice(array_filter($liste, 'is_string'), -80), 1);
+            }
+        }
+
+        return $out;
+    }
+
+    private static function encoder(array $poids, array $retires): string
+    {
+        foreach ($retires as $axe => $liste) {   // tapé ou cherché de nouveau : il n'est plus retiré
+            $retires[$axe] = array_map('strval', array_keys(array_diff_key($liste, $poids[$axe] ?? [])));
+        }
+        $retires = array_filter($retires);
+
+        return (string) json_encode($poids + ($retires ? ['retires' => $retires] : []), JSON_UNESCAPED_UNICODE);
+    }
+
+    /** Une recherche retirée de l'historique n'influence plus le choix des offres ; un métier venu d'un CV reste. */
+    public static function oublier(int $userId, string $requete): void
+    {
+        $k = Texte::normaliser($requete);
+        if ($k === '' || ($p = self::charger($userId)) === null || ! isset($p['poids']['metiers'][$k])) {
+            return;
+        }
+        if (in_array($k, array_map(Texte::normaliser(...), JobSearchEngine::profile($userId)['titres']), true)) {
+            return;
+        }
+        unset($p['poids']['metiers'][$k]);
+        self::ecrire($userId, $p['poids']);
     }
 
     /**
@@ -331,7 +372,8 @@ final class ProfilRecherche
             return null;
         }
         $poids = $p['poids'];
-        $listes = ['metiers' => 12, 'competences' => 20, 'villes' => 6, 'services' => 3, 'canaux' => 8];
+        $retires = self::retires(DB::table('profils_recherche')->where('user_id', $userId)->value('poids'));
+        $listes = ['metiers' => 20, 'competences' => 60, 'villes' => 12, 'services' => 3, 'canaux' => 8];
         foreach ($listes as $axe => $max) {
             if (! array_key_exists($axe, $d) || ! is_array($d[$axe])) {
                 continue;
@@ -347,9 +389,12 @@ final class ProfilRecherche
                     $nouveau[$k] = $poids[$axe][$k] ?? ['l' => $v, 'p' => 1.0];
                 }
             }
+            if (in_array($axe, self::CORRIGES, true)) {
+                $retires[$axe] = ($retires[$axe] ?? []) + array_fill_keys(array_keys(array_diff_key($poids[$axe], $nouveau)), 1);
+            }
             $poids[$axe] = $nouveau;
         }
-        $maj = ['poids' => json_encode($poids, JSON_UNESCAPED_UNICODE), 'onboarding_fait' => true, 'maj_le' => now()];
+        $maj = ['poids' => self::encoder($poids, $retires), 'onboarding_fait' => true, 'maj_le' => now()];
         if (array_key_exists('pays', $d)) {
             $maj['pays'] = JobSearchEngine::resolveCountry((string) $d['pays']);
         }
@@ -433,7 +478,7 @@ final class ProfilRecherche
                     $poids[$axe][$k]['p'] = round($v['p'] * 0.98, 3);
                 }
             }
-            DB::table('profils_recherche')->where('id', $row->id)->update(['poids' => json_encode($poids, JSON_UNESCAPED_UNICODE), 'decroissance_le' => now()]);
+            DB::table('profils_recherche')->where('id', $row->id)->update(['poids' => self::encoder($poids, self::retires($row->poids)), 'decroissance_le' => now()]);
             $n++;
         }
 
@@ -450,6 +495,9 @@ final class ProfilRecherche
             uasort($l, fn ($a, $b) => $b['p'] <=> $a['p']);
             $out[$axe] = array_values(array_map(fn ($v) => ['libelle' => $v['l'], 'poids' => round($v['p'], 2)], $l));
         }
+
+        // ce qui manque pour trouver les bonnes offres (fenêtre « Complétez vos réglages »)
+        $out['manque'] = array_keys(array_filter(['metiers' => ! $out['metiers'], 'villes' => ! $out['villes'], 'competences' => count($out['competences']) < 3]));
 
         return $out;
     }
