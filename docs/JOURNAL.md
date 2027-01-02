@@ -19,6 +19,18 @@
 ```
 
 ---
+## 02/01/2027 — Offres d'emploi : vraies offres, recherche en phrase et par entreprise
+
+- **Demande** : ne plus afficher d'articles ni de CV à la place des offres, comprendre une recherche écrite comme on parle, chercher par entreprise, montrer qu'on peut écrire son pays, expliquer la limite de recherche, premiers résultats rapides.
+- **Changements** : un même tri (`Qualite`) à l'enregistrement, à l'affichage et avant les alertes, écrit d'après les 2 075 offres actives lues en production (lecture seule) : environ 95 fausses offres masquées, et les annonces « Offre d'emploi : … » qui étaient cachées à tort reviennent.
+  Titres et faux employeurs nettoyés. Phrase comprise sans IA (`Phrase`) : métiers, villes, pays, type d'offre, entreprise ; la page dit ce qu'elle a compris. Facebook puis Instagram ont une requête réservée dans chaque recherche.
+  Les synonymes de l'IA sont demandés après les premières offres, et la page lit l'avancement toutes les 1,5 s au début. La fenêtre de limite s'ouvre aussi quand des offres enregistrées sont affichées.
+- **Fichiers** : `app/Services/Opportunites/Pipeline/Qualite.php`, `app/Services/Opportunites/Recherche/Phrase.php`, `tests/cv-studio/lot2_d132.php` (créés) ; `Pipeline.php`, `Villes.php`, `Contexte.php`, `Comprehension.php`, `Planificateur.php`, `Alertes.php`, `TacheLectures.php`, `JobSearchEngine.php`, `JobSearchController.php`, `user_offres_emploi.php`, `routes/web.php`, `tests/cv-studio/run.php`, `tests/cv-studio/opportunites_pays.php`.
+- **Décisions** : D-132.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 3777 réussis, 1 échec (contrôle du texte d'un fichier, mis à jour puis réussi) ; tests jsdom. Site local à 427 px : phrase avec deux villes comprise, liste des pays ouverte.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal. Version v1.34.0 mise en ligne le même jour (sauvegarde `avant-1340`).
+- **Points d'attention** : Facebook, Instagram et LinkedIn passent par le service de recherche payant : sans crédit, seuls les sites lus directement répondent. `PH_GROUPES` permet de lancer la série en parties sur le poste ; GitHub lance toujours la série entière.
+
 ## 02/01/2027 — Listes sans clignotement, offre envoyée à la place d'un CV, contrôle de l'IA
 
 - **Demande** : premières corrections de la liste du 02/01/2027 : suppression instantanée, IA vraiment arrêtée quand elle est désactivée, photo d'une offre refusée à l'import, fausse « attaque en cours », « Gratuit » à la place du nom du plan, installation et cloche hors de l'accueil.

@@ -40,6 +40,10 @@ final class Alertes
         $n = 0;
         $users = [];
         foreach (array_slice(array_unique(array_map('intval', $offreIds)), 0, 200) as $id) {
+            $o = DB::table('job_offers')->where('id', $id)->first();
+            if ($o && \App\Services\Jobs\JobSearchEngine::pasUneOffre($o)) {
+                continue;   // jamais de notification pour un article ou un CV (D-132)
+            }
             foreach (Correspondance::pourOffre($id, 'alertes') as $m) {
                 if (! \App\Services\Billing\PlanDroits::alertesPermises((int) $m['user_id'])) {
                     continue;   // plan sans alertes (D-047)

@@ -160,7 +160,7 @@ final class Villes
         ['Genève', 'Geneva', 'Genf'], ['Basel', 'Bâle'], ['Bern', 'Berne'], ['Zürich', 'Zurich'], ['Luzern', 'Lucerne'], ['Dubai', 'Dubaï'], ['Abu Dhabi', 'Abou Dabi'],
         ['Sharjah', 'Charjah'], ['Cairo', 'Le Caire', 'Caire', 'القاهرة'], ['Alexandria', 'Alexandrie', 'الإسكندرية'], ['Giza', 'Gizeh'], ['Addis Ababa', 'Addis-Abeba', 'Addis Abeba'],
         ['Lisboa', 'Lisbonne', 'Lisbon'], ['Roma', 'Rome'], ['Milano', 'Milan'], ['Napoli', 'Naples'], ['Torino', 'Turin'], ['Firenze', 'Florence'], ['Venezia', 'Venise'],
-        ['Madrid'], ['Sevilla', 'Séville'], ['Valencia', 'Valence'], ['Wien', 'Vienne', 'Vienna'], ['Warszawa', 'Varsovie', 'Warsaw'], ['Praha', 'Prague'],
+        ['Madrid'], ['Abomey-Calavi', 'Calavi'], ['Sevilla', 'Séville'], ['Valencia', 'Valence'], ['Wien', 'Vienne', 'Vienna'], ['Warszawa', 'Varsovie', 'Warsaw'], ['Praha', 'Prague'],
         ['København', 'Copenhague', 'Copenhagen'], ['Москва', 'Moscou', 'Moscow'], ['Beijing', 'Pékin'], ['Singapore', 'Singapour'], ['Riyadh', 'Riyad', 'الرياض'], ['Jeddah', 'Djeddah', 'جدة'],
         ['São Paulo', 'Sao Paulo'], ['Ciudad de México', 'Mexico'], ['Tangier', 'Tanger'], ['Marrakech', 'Marrakesh'], ['Den Haag', 'La Haye', 'The Hague'],
         ['Johannesburg', 'Joburg'], ['Cape Town', 'Le Cap'], ['Athens', 'Athènes'], ['Delhi', 'New Delhi'], ['Mumbai', 'Bombay'],
@@ -226,6 +226,29 @@ final class Villes
         }
 
         return $meilleur === null ? null : [$meilleur[0], $meilleur[1]];
+    }
+
+    /**
+     * Toutes les villes citées dans un texte normalisé, dans l'ordre du texte : [nom, pays, écriture trouvée]. « Porto Novo » passe avant « Porto ».
+     *
+     * @return list<array{0:string,1:string,2:string}>
+     */
+    public static function toutes(string $texte): array
+    {
+        $t = ' ' . Texte::normaliser($texte) . ' ';
+        $out = [];
+        $cles = array_filter(array_keys(self::index()), fn ($v) => mb_strlen((string) $v) >= 3 && str_contains($t, ' ' . $v . ' '));
+        usort($cles, fn ($a, $b) => mb_strlen((string) $b) <=> mb_strlen((string) $a));
+        foreach ($cles as $v) {
+            $pos = strpos($t, ' ' . $v . ' ');
+            if ($pos !== false) {
+                $out[$pos] = [self::libelle((string) $v, self::index()[$v]), self::index()[$v], (string) $v];
+                $t = substr_replace($t, str_repeat('#', strlen((string) $v)), $pos + 1, strlen((string) $v));
+            }
+        }
+        ksort($out);
+
+        return array_values($out);
     }
 
     /** @return array<string,string> */

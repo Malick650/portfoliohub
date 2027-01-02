@@ -146,6 +146,7 @@
 | D-129 | Mack, base de tous les modèles de portfolio | Portfolio | Active |
 | D-130 | Modèles de lettre : même règle de formule que les CV | Lettres | Active |
 | D-131 | Mise à jour en place, offre à la place d'un CV, IA arrêtée par l'administration | Général | Active |
+| D-132 | Offres : un seul tri, phrase comprise sans IA, recherche par entreprise | Offres | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1116,3 +1117,11 @@
 - **Photos** : un document imprimé net est lu sur l'appareil avant tout appel à l'IA.
 - **Alertes** : « Attaque en cours » ne compte ni les paiements, ni les retraits, ni les demandes répétées.
 - **Accueil et pages publiques** : ni pastille d'installation, ni cloche. L'installation est proposée dans l'espace utilisateur.
+
+### D-132 — Offres : un seul tri, phrase comprise sans IA, recherche par entreprise
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demandes du propriétaire du 02/01/2027 (points 20, 22 à 24, 26, 28).
+- **Tri** : CV de candidats, appels d'offres, pages de site, articles, publications sans métier ne sont ni enregistrés, ni affichés, ni envoyés en alerte. Les anciennes lignes restent en base, masquées : aucune donnée supprimée.
+- **Phrase** : « comptabilité aux environs de Cotonou, Calavi » est découpée sans IA, et la page dit ce qu'elle a compris. Une ville ou un pays écrit dans la phrase passe avant le pays choisi.
+- **Entreprise** : « chez SUNU » cherche l'employeur ; le nom est retenu 90 jours pour les recherches de tous, sans synonymes inventés.
+- **Réseaux** : chaque recherche réserve une requête à Facebook (3 requêtes ou plus) et une à Instagram (5 ou plus).
+- **Limite** : la fenêtre d'explication s'ouvre à chaque recherche demandée une fois la limite atteinte, même si des offres enregistrées sont affichées.

@@ -55,7 +55,7 @@ group('Recherche par pays et par ville (D-048, 19/12/2026)', function () {
 
     // ── contrôleur : ville d'un autre pays → message clair, pas de mélange ──
     $ctl = (string) file_get_contents($root . '/app/Http/Controllers/User/JobSearchController.php');
-    ok(str_contains($ctl, "'lieu_hors_pays'") && str_contains($ctl, 'Villes::pays($lieu)'), 'contrôleur : « Togo » + « Cotonou » → lieu_hors_pays (ville, pays de la ville, pays choisi en noms complets)');
+    ok(str_contains($ctl, "'lieu_hors_pays'") && str_contains($ctl, 'Villes::pays(trim(explode('), 'contrôleur : « Togo » + « Cotonou » → lieu_hors_pays (ville, pays de la ville, pays choisi en noms complets)');
     ok(str_contains($ctl, "\$res['stale'] = true;"), 'aucune offre en base : la plateforme part chercher tout de suite');
 
     // ── pages de liste : lien du pays, segment de pays remplacé ──

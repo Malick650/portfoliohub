@@ -486,6 +486,8 @@ html[data-theme="dark"] .js-sugg button{border-color:#8ea2ff;color:#8ea2ff}
 .js-head.is-stuck{box-shadow:0 1px 0 rgba(16,24,40,.08),0 6px 12px -8px rgba(16,24,40,.18)}
 html[data-theme="dark"] .js-head{background:#000}html[data-theme="dark"] .js-head.is-stuck{box-shadow:0 1px 0 rgba(255,255,255,.08)}
 .js-cats{align-self:flex-start;margin:0}
+.js-f>span small{font-size:.75rem;font-weight:400;opacity:.85}
+.js-compris{margin:0 0 8px;font-size:.875rem;color:var(--text-2,#4b5563)}
 .js-f>span{font-size:.8125rem;font-weight:600;color:var(--text-2,#4b5563)}
 html[data-theme="dark"] .js-f>span{color:#a1a1aa}
 .js-combo{position:relative}
@@ -652,7 +654,7 @@ html[data-theme="dark"] .js-dr-note{background:rgba(23,61,255,.12);color:#cbd5e1
   /* téléphone : mot-clé sur toute la largeur, ville et pays côte à côte, bouton dessous : le bloc collé reste bas (D-048) */
   .js-form{grid-template-columns:minmax(0,1fr);gap:10px}   /* un champ par ligne (D-096) */
   .js-form .js-f-q,.js-form .js-go{grid-column:1/-1}
-  .js-form .js-f>span{display:none}
+  .js-form .js-f:not(.js-f-pays)>span{display:none}
   .js-go{padding:0 18px;height:42px}
   .js-cats{display:flex;width:100%}.js-cats button{flex:1 1 0;padding:8px 6px}
   .js-savedbtn{margin-left:0}
@@ -782,10 +784,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <svg class="js-combo-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 <ul class="js-combo-pop" id="jsCatPop" role="listbox" aria-label="Type d'offre" hidden></ul>
             </div></div>
-            <label class="js-f js-f-q"><span id="jsQLab">Que recherchez-vous ?</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ : 'Ex. comptable, stage en marketing, bourse de master') ?>" value=""></label>
+            <label class="js-f js-f-q"><span id="jsQLab">Que recherchez-vous ?</span><input type="search" id="jsQ" maxlength="120" placeholder="<?= htmlspecialchars($ojDefaultQ !== '' ? 'Ex. ' . $ojDefaultQ . ', ou une entreprise' : 'Métier, entreprise ou phrase') ?>" value=""></label>
             <label class="js-f"><span>Ville</span><input type="search" id="jsLieu" maxlength="80" placeholder="Ville" aria-label="Ville" list="jsVillesList"><datalist id="jsVillesList"></datalist></label>
             <div class="js-f js-f-pays">
-                <span id="jsPaysLab">Pays</span>
+                <span id="jsPaysLab">Pays <small>écrivez ou choisissez</small></span>
                 <?php
                 // Pays : liste proposée (Afrique francophone d'abord) + TOUS les pays du monde ; l'utilisateur peut aussi taper le sien (13/12/2026).
                 $ojPaysNoms = ['ALL' => 'Tous les pays'];
@@ -798,7 +800,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <div class="js-combo">
                     <input type="hidden" id="jsPays" value="<?= htmlspecialchars($ojDefaultPays) ?>">
                     <input type="text" id="jsPaysTxt" class="js-paystxt" role="combobox" aria-labelledby="jsPaysLab" aria-autocomplete="list" aria-expanded="false" aria-controls="jsPaysPop"
-                           autocomplete="off" spellcheck="false" placeholder="Choisir ou taper un pays" value="<?= htmlspecialchars($ojPaysNoms[$ojDefaultPays] ?? 'Tous les pays') ?>">
+                           autocomplete="off" spellcheck="false" placeholder="Écrivez votre pays" value="<?= htmlspecialchars($ojPaysNoms[$ojDefaultPays] ?? 'Tous les pays') ?>">
                     <svg class="js-combo-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                     <ul class="js-combo-pop" id="jsPaysPop" role="listbox" aria-label="Pays" hidden></ul>
                 </div>
@@ -823,6 +825,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <div class="js-plan" id="jsPlan" hidden></div>
         <?php if (!$ojGuest): ?><div class="js-al" id="jsAl" hidden></div><div class="js-rel" id="jsRel" hidden></div><?php endif; ?>
         <div class="js-nouv" id="jsNouv" hidden></div><div class="js-sug" id="jsSug" hidden></div>
+        <p class="js-compris" id="jsCompris" role="status" hidden></p>
         <p class="js-status" id="jsStatus" role="status" aria-live="polite"></p>
         <div class="js-list" id="jsList"></div>
         <button type="button" class="js-more" id="jsMore" hidden>Voir plus d'offres</button>
@@ -898,7 +901,7 @@ function refreshNotifBadge(){
   var S = { offers: [], total: 0, page: 1, seq: 0, savedMode: false, current: null, cat: 'tout' };
   // Catégorie (tout | emploi | stage | bourse) : libellé et exemple du champ adaptés ; choix gardé pour la visite suivante
   var cats = document.querySelector('.js-cats'), qLab = document.getElementById('jsQLab');
-  var CAT_TXT = { tout: ['Que recherchez-vous ?', 'Ex. comptable, stage en marketing, bourse de master'], emploi: ['Emploi recherché', 'Ex. comptable, développeur web, infirmier'],
+  var CAT_TXT = { tout: ['Que recherchez-vous ?', 'Métier, entreprise ou phrase'], emploi: ['Emploi recherché', 'Ex. comptable, développeur web, infirmier'],
     stage: ['Stage recherché', 'Ex. stage en marketing, stage comptable'], bourse: ['Bourse recherchée', 'Ex. master en informatique, bourse doctorale, licence'] };
   function setCat(c, silent) {
     if (!CAT_TXT[c]) { c = 'tout'; }
@@ -1059,6 +1062,7 @@ function refreshNotifBadge(){
         return;
       }
       status.textContent = '';
+      if (page === 1) { comprendre(d.compris); }
       render();
       if (then) { then(d); }
     }).catch(function (e) { if (my === S.seq && !silence) { list.innerHTML = '<div class="js-empty">' + (e && e.trop ? 'Beaucoup de recherches en peu de temps. Patientez une minute, puis relancez.' : 'Impossible de charger les offres. Vérifiez votre connexion.') + '</div>'; } });
@@ -1071,6 +1075,13 @@ function refreshNotifBadge(){
   var GUEST = form.getAttribute('data-guest') === '1', OPP = BASE + '/api/utilisateur/opportunites/', plusBtn = document.getElementById('jsPlus');
   function postJson(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function args(q) { return { q: q != null ? q : qIn.value.trim(), lieu: lieuIn.value.trim(), pays: paysIn.value, cat: S.cat }; }
+  /** Ce que la plateforme a compris quand la personne écrit une phrase (D-132). */
+  function comprendre(c) {
+    var el = document.getElementById('jsCompris'); if (!el) { return; }
+    el.hidden = !c; if (!c) { return; }
+    var p = [c.metier || 'toutes les offres', c.ville, c.pays !== paysIn.value ? (PAYS.fr[c.pays] || '') : '', c.cat !== S.cat ? ({ stage: 'Stage', bourse: 'Bourse' })[c.cat] : ''].filter(Boolean);
+    el.textContent = 'Recherche comprise : ' + p.join(', ');
+  }
   var lastCollect = { cle: '', t: 0 };
   /** Recherches du jour épuisées (D-096) : dit dans la liste, avec la fenêtre d'explication. */
   function limiteJour(q) {
@@ -1079,7 +1090,7 @@ function refreshNotifBadge(){
     if (window.phQuota) { window.phQuota(q, true); }
   }
   /** Limite d'appels du plan atteinte : fenêtre d'invitation (popup-quota.php). */
-  function quota(q, demandee) { if (!S.offers.length && window.phQuota) { window.phQuota(q, demandee); } }
+  function quota(q, demandee) { if ((demandee || !S.offers.length) && window.phQuota) { window.phQuota(q, demandee); } }
   function collect(q, demande) {
     if (GUEST || paysIn.value === 'ALL') { return; }
     // la même recherche demandée deux fois de suite (pays tapé puis « Rechercher », double clic) ne part qu'une fois : sinon le serveur
@@ -1101,7 +1112,7 @@ function refreshNotifBadge(){
       S.dejaFouille = !!(d && d.deja_fouille);
       S.quota = (d && d.quota) || null;
       if (d && d.quota && d.quota.motif && !(d.chasses || []).length) {   // limite atteinte : rien n'est lancé
-        if (!S.offers.length) { quota(d.quota, demande); } S.collecting = false; status.textContent = ''; plusBtn.hidden = true; render(); return;
+        quota(d.quota, demande); S.collecting = false; status.textContent = ''; plusBtn.hidden = true; render(); return;
       }
       suivre(my, (d && d.chasses) || []);
     }).catch(function (e) {
@@ -1138,7 +1149,7 @@ function refreshNotifBadge(){
         });
         if (fini || Date.now() - t0 > 150000) { arret = true; fin(my, etats); return; }
         status.innerHTML = '<span class="js-spin"></span> ' + esc('Je cherche pour toi' + (canaux.length ? ' sur ' + canaux.join(', ') : '') + '…');
-        var next = function () { setTimeout(tour, Date.now() - t0 > 60000 ? 10000 : 3000); };
+        var next = function () { setTimeout(tour, Date.now() - t0 > 60000 ? 10000 : Date.now() - t0 < 15000 ? 1500 : 3000); };
         if (neuf) { rafraichir(my).then(next, next); } else { next(); }
       });
     })();
@@ -1239,7 +1250,7 @@ function refreshNotifBadge(){
       S.quota = d.quota || S.quota;
       var limite = !!(d.quota && d.quota.motif);
       if (limite) { S.collecting = false; }   // en limite : la recherche reste dans la base, rien n'est lancé sur Internet
-      if (explicit && !(d.offers || []).length) { quota(d.quota, true); }
+      if (explicit && limite) { quota(d.quota, true); }   // limite atteinte : toujours expliquée, même avec des offres enregistrées (D-132)
       if ((d.stale || explicit) && !BASEONLY && !limite) { collect(undefined, explicit); } if (explicit) { setTimeout(recentes, 400); } });   // même sans mot-clé : offres de tout métier du pays
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); run(true); });
@@ -1257,7 +1268,7 @@ function refreshNotifBadge(){
   function popItems() { return pop ? Array.prototype.slice.call(pop.querySelectorAll('li[data-code]')) : []; }
   function popOpen(all) {
     if (!pop) { return; }
-    var k = all ? '' : norm(paysTxt.value).replace(/[^a-z0-9]/g, ''), html = '', n = 0, sep = false, codes = Object.keys(PAYS.fr);
+    var k = all ? '' : norm(paysTxt.value).replace(/[^a-z0-9]/g, ''), html = all ? '<li class="js-combo-vide" role="presentation">Écrivez le nom de votre pays, ou choisissez</li>' : '', n = 0, sep = false, codes = Object.keys(PAYS.fr);
     codes.forEach(function (code, i) {
       var fr = PAYS.fr[code], en = PAYS.en[code] || '';
       if (k && norm(fr).replace(/[^a-z0-9]/g, '').indexOf(k) < 0 && norm(en).replace(/[^a-z0-9]/g, '').indexOf(k) < 0 && code.toLowerCase() !== k) { return; }

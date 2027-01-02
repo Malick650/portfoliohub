@@ -53,6 +53,12 @@ function group(string $name, callable $fn): void
     if ($only !== '' && stripos($name, $only) === false) {
         return;
     }
+    // PH_GROUPES=1-44,90-99 : seulement ces groupes, pour lancer la série en plusieurs parties à la fois sur le poste
+    $rang = $GLOBALS['__t']['rang'] = ($GLOBALS['__t']['rang'] ?? 0) + 1;
+    $parties = array_filter(explode(',', (string) getenv('PH_GROUPES')));
+    if ($parties !== [] && array_filter($parties, fn ($p) => $rang >= (int) strtok($p, '-') && $rang <= (int) substr($p, (int) strrpos('-' . $p, '-'))) === []) {
+        return;
+    }
     set_time_limit(0);   // une limite posée par le code testé (240 s) ne coupe plus la suite
     $GLOBALS['__t']['group'] = $name;
     echo "\n» $name\n";
@@ -2505,6 +2511,7 @@ require __DIR__ . '/pieds_de_page.php';
 require __DIR__ . '/police.php';
 require __DIR__ . '/lettres_modeles.php';
 require __DIR__ . '/lot1_d131.php';
+require __DIR__ . '/lot2_d132.php';
 require __DIR__ . '/oauth.php';
 require __DIR__ . '/application.php';
 require __DIR__ . '/portfolio_design.php';

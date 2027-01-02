@@ -220,7 +220,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::get('/api/utilisateur/offres/recommandees', [User\JobSearchController::class, 'recommended'])->middleware('throttle:30,1,oj-offres-recommandees-get');
     Route::get('/api/utilisateur/offres/detail/{id}', [User\JobSearchController::class, 'detail'])->whereNumber('id')->middleware('throttle:120,1,oj-offres-detail-get');
     // Détecteur d'opportunités (§ 13.1) : état des chasses, « Chercher plus loin », historique des recherches
-    Route::get('/api/utilisateur/opportunites/chasse/{id}', [User\OpportunitesController::class, 'etat'])->where('id', '[0-9A-Za-z]{26}')->middleware('throttle:40,1,oj-opportunites-chasse-get');
+    Route::get('/api/utilisateur/opportunites/chasse/{id}', [User\OpportunitesController::class, 'etat'])->where('id', '[0-9A-Za-z]{26}')->middleware('throttle:150,1,oj-opportunites-chasse-get');
     Route::post('/api/utilisateur/opportunites/plus', [User\OpportunitesController::class, 'plus'])->middleware(['plan.droit:offres_temps_reel', 'throttle:6,1,oj-opportunites-plus-post']);
     Route::get('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'historique'])->middleware('throttle:30,1,oj-opportunites-historique-get');
     Route::delete('/api/utilisateur/opportunites/historique', [User\OpportunitesController::class, 'viderHistorique'])->middleware('throttle:10,1,oj-opportunites-historique-delete');
