@@ -153,6 +153,7 @@
 | D-136 | Lecture des documents et adaptation : réussir du premier clic, ne garder que le vrai | IA | Active |
 | D-137 | Textes de l'interface : 14 points au moins, agrandis sur tablette, partout | Interface | Active |
 | D-138 | Changer de modèle de CV : aperçus préparés d'avance | CV | Active |
+| D-139 | Modèles de CV : le texte saisi garde sa casse | CV | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1178,3 +1179,9 @@
 - **Exactitude** : la clé est le contenu complet envoyé au serveur ; une lettre, une couleur ou un ordre changé donne une autre clé, donc un rendu périmé n'est jamais montré. Quatorze rendus gardés au plus, dans la page seulement.
 - **Limites** : modèles verrouillés jamais préparés ; serveur occupé (429) : la préparation s'arrête.
 - **Tailles du nom, du titre et des coordonnées** : appliquées dans l'aperçu pendant que le curseur glisse (`cv-studio:sizes`), puis confirmées par le serveur (point 41).
+
+### D-139 — Modèles de CV : le texte saisi garde sa casse
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (point 41 : « si j'écris en minuscules, l'aperçu devrait afficher le texte comme il est écrit »).
+- **Règle** : nom, prénom, titre, postes, langues et niveaux ne sont plus mis en majuscules par le modèle. Une rubrique renommée s'affiche comme elle est écrite.
+- **Gardé** : les titres d'origine des rubriques restent en majuscules dans les modèles dessinés ainsi.
+- **Effet** : les CV déjà créés avec ces modèles affichent aussi la casse saisie.

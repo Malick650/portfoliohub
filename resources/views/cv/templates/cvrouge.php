@@ -25,7 +25,7 @@ $lvlPct=['1'=>20,'2'=>40,'3'=>60,'4'=>80,'5'=>100];
 $lvlLang=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','bilingue'=>cvT('Bilingue'),'natif'=>cvT('Natif')];
 if(!function_exists('cvLoadSectionConfig')){$__h=__DIR__.'/../../../config/cv_custom.php';if(is_file($__h))require_once $__h;}
 $cfg=function_exists('cvLoadSectionConfig')?cvLoadSectionConfig($cv):['titles'=>[],'order'=>[]];
-$stt=function($k,$d) use($cfg){return htmlspecialchars($cfg['titles'][$k]??cvT($d),ENT_QUOTES,'UTF-8');};
+$stt=function($k,$d) use($cfg){return isset($cfg['titles'][$k])?'<span style="text-transform:none">'.htmlspecialchars($cfg['titles'][$k],ENT_QUOTES,'UTF-8').'</span>':htmlspecialchars(cvT($d),ENT_QUOTES,'UTF-8');};
 $blk=[];
 ?>
 <!DOCTYPE html>
@@ -46,7 +46,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
 .h-av-i{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.22);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:calc(1.9rem*var(--cv-fs,1));font-weight:700;color:rgba(255,255,255,.85)}
 .h-info{flex:1}
 .h-title{font-size:calc(1.75rem*var(--cv-fs,1));font-weight:700;color:#fff;line-height:calc(1.15*var(--cv-lh,1));margin-bottom:5px;letter-spacing:.01em}
-.h-name{font-size:calc(.8rem*var(--cv-fs,1));color:rgba(255,255,255,.65);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.h-name{font-size:calc(.8rem*var(--cv-fs,1));color:rgba(255,255,255,.65);font-weight:500;letter-spacing:.08em;}
 /* BODY */
 .cv-body{display:grid;grid-template-columns:220px 1fr}
 /* LEFT SIDEBAR */

@@ -25,7 +25,7 @@ $int_=tgreen_a($cv,'centres_interet');$ref=tgreen_a($cv,'references_pro');
 $lvlLangCECR=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','bilingue'=>cvT('Bilingue'),'natif'=>cvT('Natif')];
 if(!function_exists('cvLoadSectionConfig')){$__h=__DIR__.'/../../../config/cv_custom.php';if(is_file($__h))require_once $__h;}
 $cfg=function_exists('cvLoadSectionConfig')?cvLoadSectionConfig($cv):['titles'=>[],'order'=>[]];
-$stt=function($k,$d) use($cfg){return htmlspecialchars($cfg['titles'][$k]??cvT($d),ENT_QUOTES,'UTF-8');};
+$stt=function($k,$d) use($cfg){return isset($cfg['titles'][$k])?'<span style="text-transform:none">'.htmlspecialchars($cfg['titles'][$k],ENT_QUOTES,'UTF-8').'</span>':htmlspecialchars(cvT($d),ENT_QUOTES,'UTF-8');};
 $blk=[];
 $civ=array_filter([$ddn?cvT('Naissance :').' '.$ddn:'',$lieu?cvT('Lieu :').' '.$lieu:'',$nat?cvT('Nationalité :').' '.$nat:'',$genre?cvT('Genre :').' '.$genre:'',$sm?cvT('Situation :').' '.$sm:'']);
 ?>
@@ -42,8 +42,8 @@ body{overflow-wrap:break-word}.cv>*{min-width:0}
 body{font-family:var(--cv-font,'Inter',Arial,sans-serif);background:#eceef0;color:var(--ink);font-size:calc(13.5px*var(--cv-fs,1));line-height:calc(1.55*var(--cv-lh,1))}
 .cv{max-width:960px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.08);min-height:1180px;padding:calc(44px*var(--cv-gm,1)) calc(52px*var(--cv-gm,1))}
 .hd{text-align:center;margin-bottom:calc(22px*var(--cv-gs,1))}
-.hd-n{font-size:calc(30px*var(--cv-fs,1));font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:calc(1.15*var(--cv-lh,1))}
-.hd-t{margin-top:6px;font-size:calc(17px*var(--cv-fs,1));font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
+.hd-n{font-size:calc(30px*var(--cv-fs,1));font-weight:800;letter-spacing:.06em;color:var(--ink);line-height:calc(1.15*var(--cv-lh,1))}
+.hd-t{margin-top:6px;font-size:calc(17px*var(--cv-fs,1));font-weight:500;letter-spacing:.04em;color:var(--mu)}
 .hd-c{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;margin-top:12px;font-size:calc(12.5px*var(--cv-fs,1));color:var(--ink)}
 .hd-c span{display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-left:1px solid var(--line)}
 .hd-c span:first-child{border-left:0}
