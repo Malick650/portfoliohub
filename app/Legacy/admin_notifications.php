@@ -5,7 +5,7 @@ $activePage = 'notifications';
 require_once app_path('Legacy/admin_layout.php');
 
 // ── Vérification accès ──────────────────────────────────────
-requireAdminPerm('dashboard');
+if (! adminCan('support') && ! adminCan('payment-history')) { requireAdminPerm('dashboard'); }   // D-152 : chacun y voit ses sections seulement
 
 $payments = $unreadMessages = [];
 try {

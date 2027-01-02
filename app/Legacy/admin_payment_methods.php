@@ -17,13 +17,6 @@ try {
 $pmAjoutables = array_diff_key(\App\Services\Payment\Passerelles::NOMS, array_flip(array_column($paymentMethods, 'passerelle')));
 $pmActif = current(array_filter($paymentMethods, fn ($m) => $m['active'])) ?: null;
 $pmWebhook = url('/webhooks/fedapay');
-
-// Numéros d'essai, montrés tant qu'un moyen est en mode essai.
-$sandboxNumbers = [
-    'KKiaPay' => ['number' => '0197000000', 'desc' => 'Paiement d’essai réussi'],
-    'FedaPay' => ['number' => '64000001', 'desc' => 'Paiement d’essai réussi'],
-];
-$hasSandbox = (bool) array_filter($paymentMethods, fn ($m) => $m['mode'] === 'Sandbox');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -100,20 +93,6 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .form-actions{display:flex;gap:.625rem;margin-top:1.25rem;flex-wrap:wrap}
 
 /* Sandbox info box */
-.sandbox-info{background:rgba(248,150,30,.07);border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.25rem}
-.sandbox-info-header{display:flex;align-items:center;gap:.625rem;margin-bottom:.875rem}
-.sandbox-info-header svg{width:1.25rem;height:1.25rem;stroke:var(--warning);fill:none;stroke-width:2;flex-shrink:0}
-.sandbox-info-title{font-family:var(--font-display);font-size:.875rem;font-weight:600;color:var(--warning)}
-.sandbox-info-sub{font-size:.875rem;color:var(--text-3);margin-top:1px}
-.sandbox-numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.75rem}
-.sandbox-number-card{background:var(--surface);border:1px solid rgba(248,150,30,.2);border-radius:var(--radius);padding:1.25rem;transition:all .25s}
-.sandbox-number-card:hover{transform:none;box-shadow:0 4px 24px rgba(248,150,30,.15)}
-.sn-provider{font-size:.875rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-3);margin-bottom:.4375rem}
-.sn-number{font-family:var(--font-display);font-size:2rem;font-weight:400;color:var(--text);letter-spacing:1px;margin-bottom:.25rem;cursor:pointer;transition:color .18s;line-height:1}
-.sn-number:hover{color:var(--warning)}
-.sn-desc{font-size:.875rem;color:var(--text-3)}
-.sn-copy{display:inline-flex;align-items:center;gap:.3125rem;font-size:.875rem;font-weight:600;padding:.25rem .625rem;border-radius:.5rem;background:var(--warning-soft);color:var(--warning);cursor:pointer;border:none;margin-top:.5rem;font-family:var(--font-body);transition:all .18s}
-.sn-copy:hover{background:var(--warning);color:#fff}
 
 /* Edit modal */
 .emodal-overlay{display:none;position:fixed;inset:0;background:rgba(10,14,36,.65);backdrop-filter:blur(5px);z-index:9998;align-items:center;justify-content:center;padding:1rem}
@@ -157,7 +136,6 @@ tr:hover td{background:rgba(23,61,255,.02)}
 }
 @media(max-width:600px){
     .form-row{grid-template-columns:1fr}
-    .sandbox-numbers{grid-template-columns:1fr}
     /* Reduce padding on mobile table */
     th{padding:.5rem .625rem;font-size:.875rem}
     td{padding:.5rem .625rem;font-size:.875rem}
@@ -223,13 +201,9 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .pq-actions .btn-primary{grid-column:1/-1}.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:2.75rem}
 html body .emodal-overlay#editModal{padding:0!important;align-items:stretch}
 html body #editModal .emodal{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important}}
-.sandbox-info{max-width:53.75rem;margin-top:1.25rem}.sandbox-info{padding:.875rem 1rem}.sandbox-info-header{margin-bottom:.75rem}
-.sandbox-info .sandbox-number-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.125rem .75rem;padding:.625rem .75rem}
-.sandbox-info .sn-provider{margin:0}.sandbox-info .sn-number{grid-column:1;margin:0;font-family:inherit;font-size:.90625rem;font-weight:600;line-height:1.4;letter-spacing:0;font-variant-numeric:tabular-nums}.sandbox-info .sn-desc{grid-column:1}
-.sandbox-info .sn-copy{grid-column:2;grid-row:1/4;margin:0;min-height:2.25rem}.sandbox-info .sn-copy svg{fill:none;stroke:currentColor;stroke-width:2}
 </style>
 <?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
-<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}.pq-liste,.sandbox-info{max-width:none!important}html{scrollbar-width:none}.pq-plein{overflow:hidden}.pq-plein .content{visibility:hidden}</style>
+<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}.pq-liste{max-width:none!important}html{scrollbar-width:none}.pq-plein{overflow:hidden}.pq-plein .content{visibility:hidden}</style>
 <script>/* Cadre plus étroit que la page : il reprend la taille de texte de la page, sinon il se croit sur une tablette et grossit tout (D-147) */
 (function(){function t(){try{var p=window.parent;if(p!==window){document.documentElement.style.fontSize=p.getComputedStyle(p.document.documentElement).fontSize;}}catch(e){}}t();window.addEventListener('resize',t);try{window.parent.addEventListener('resize',t);}catch(e){}})();
 </script><?php endif; ?>
@@ -278,29 +252,7 @@ html body #editModal .emodal{width:100%!important;max-width:none!important;heigh
         <?php endforeach; ?>
     </div>
     </div>
-    <!-- Sandbox test numbers — visible seulement si au moins un moyen est en mode Sandbox -->
-    <div class="sandbox-info" id="sandboxInfoBox" style="<?= $hasSandbox ? '' : 'display:none' ?>">
-        <div class="sandbox-info-header">
-            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <div>
-                <div class="sandbox-info-title">Mode essai : numéros à utiliser</div>
-                <div class="sandbox-info-sub">Aucun argent ne bouge. Ces numéros disparaissent en mode réel.</div>
-            </div>
-        </div>
-        <div class="sandbox-numbers">
-            <?php foreach($sandboxNumbers as $provider => $info): ?>
-            <div class="sandbox-number-card">
-                <div class="sn-provider"><?= $provider ?></div>
-                <div class="sn-number" onclick="copyNumber('<?= $info['number'] ?>', this)"><?= $info['number'] ?></div>
-                <div class="sn-desc"><?= $info['desc'] ?></div>
-                <button class="sn-copy" onclick="copyNumber('<?= $info['number'] ?>', this)">
-                    <svg viewBox="0 0 24 24" width="11" height="11"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                    Copier
-                </button>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
+    <?php require app_path('Legacy/admin__numeros_essai.php'); ?>
 </div>
 </div>
 
@@ -368,7 +320,6 @@ html body #editModal .emodal{width:100%!important;max-width:none!important;heigh
 const BASE = '<?= BASE_PATH ?>';
 const CSRF_TOKEN = <?= json_encode(csrfToken(), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>;
 let methodsData = <?= json_encode($paymentMethods, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>;
-const sandboxNums = <?= json_encode($sandboxNumbers, JSON_HEX_TAG) ?>;
 function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
         return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -382,15 +333,7 @@ function phRefreshMethods() {
             var j = r && r.doc && r.doc.getElementById('methodsJson');
             if (j) methodsData = JSON.parse(j.textContent);
         } catch (e) {}
-        updateSandboxBox();
     });
-}
-
-/* Les numéros de test s'affichent dès qu'un moyen enregistré est en Sandbox ; masqués sinon. */
-function updateSandboxBox() {
-    var hasSandbox = methodsData.some(function (m) { return m.mode && String(m.mode).toLowerCase() === 'sandbox'; });
-    var box = document.getElementById('sandboxInfoBox');
-    if (box) box.style.display = hasSandbox ? '' : 'none';
 }
 
 function copyNumber(num, el) {

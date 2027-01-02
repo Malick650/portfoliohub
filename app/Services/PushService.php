@@ -103,9 +103,12 @@ class PushService
     private static function etat(User $u): array
     {
         if ($u->isAdmin()) {
-            return ['ev' => ['support' => (int) DB::table('support_messages')->where('sender', 'user')->max('id'),
-                'paiements' => (int) DB::table('admin_payment_notifications')->max('id')]
-                + (! \App\Support\Admin\Droits::estSuper($u) ? [] : ['securite' => \App\Services\Commande\Garde::derniere()['id']]), 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
+            // D-152 : seulement les alertes cochées pour lui, dans les sections qui lui sont ouvertes
+            $ev = array_intersect_key(['support' => static fn () => (int) DB::table('support_messages')->where('sender', 'user')->max('id'),
+                'paiements' => static fn () => (int) DB::table('admin_payment_notifications')->max('id'),
+                'securite' => static fn () => \App\Services\Commande\Garde::derniere()['id']], array_flip(\App\Support\Admin\Droits::alertes($u)));
+
+            return ['ev' => array_map(static fn ($f) => $f(), $ev), 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
         }
         $e = NotifPrefs::etat($u);
         $p = $e['prefs'];

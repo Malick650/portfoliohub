@@ -102,6 +102,9 @@ try {
         /* DDL gere par les migrations */
         $nb_notifs_payments = (int)$pdo->query("SELECT COUNT(*) FROM admin_payment_notifications WHERE is_read=0")->fetchColumn();
     } catch(Exception $e){ $nb_notifs_payments = 0; }
+    // Alerte décochée ou section fermée : rien n'est compté (D-152)
+    if (! \App\Support\Admin\Droits::alerte('support')) $nb_notifs_support = 0;
+    if (! \App\Support\Admin\Droits::alerte('paiements')) $nb_notifs_payments = 0;
     $nb_notifs_total = $nb_notifs_support + $nb_notifs_payments;
 
     $recentUsers = $pdo->query("
@@ -373,7 +376,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             </div>
         </div>
         <div class="topbar-right">
-            <?php adminModeSwitch(); ?>
+            <?php if (adminCan('payment-history')) { adminModeSwitch(); } ?>
             <?php adminOutils(); ?>
             <a href="<?= BASE_PATH ?>/admin/notifications" class="topbar-btn" id="adminNotifBtn" title="Notifications">
                 <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
@@ -401,7 +404,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
                 <strong>Accès restreint</strong> — Vous avez accès aux sections suivantes uniquement :
                 <div class="perm-tags" style="margin-top:.3125rem">
                     <?php foreach ($perms as $p): ?>
-                    <span class="perm-tag"><?= htmlspecialchars($p) ?></span>
+                    <span class="perm-tag"><?= htmlspecialchars(\App\Support\Admin\Droits::SECTIONS[$p][0] ?? $p) ?></span>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -534,14 +537,14 @@ document.getElementById('logoutModal').addEventListener('click',function(e){if(e
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLogoutModal()});
 
 // ── Interrupteur Sandbox / Live des revenus (partagé avec Historique paiements) ──
-const REV_MODE_STATS = <?= json_encode($modeStats, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>;
-const REV_TOTAL_ALL = <?= (float)$totalRevenue ?>;
+const REV_MODE_STATS = <?= json_encode(adminCan('payment-history') ? $modeStats : (object) [],   /* jamais un montant sans le droit (D-152) */ JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP) ?>;
 const REV_MODE_STORAGE_KEY = 'ph_admin_rev_mode';
 
 function applyRevMode(mode, save) {
 
     const valueEl  = document.getElementById('revValue');
     const switchEl = document.getElementById('revModeSwitch');
+    if (!valueEl || !switchEl) return;
     const stats = REV_MODE_STATS[mode] || {count:0, total:0};
     valueEl.textContent = phArgent(stats.total);
 

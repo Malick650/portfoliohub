@@ -16,7 +16,7 @@ final class NumerosRetrait
 {
     public const MAX = 10;
 
-    /** @return array<int, array{id:int,methode:string,reseau:string,pays:string,masque:string,nom:string}> */
+    /** @return array<int, array{id:int,methode:string,reseau:string,pays:string,masque:string,numero:string,nom:string}> */
     public static function liste(int $admin): array
     {
         if (! Schema::hasTable('retrait_numeros')) {
@@ -27,7 +27,7 @@ final class NumerosRetrait
             $n = self::ouvrir($l, $admin);
             $res = $n ? ReseauxRetrait::trouver($n['methode']) : null;
             if ($res !== null) {
-                $r[] = ['id' => (int) $l->id, 'methode' => $n['methode'], 'reseau' => $res['nom'], 'pays' => $res['pays'], 'masque' => ReseauxRetrait::masque($n['msisdn']), 'nom' => $n['nom']];
+                $r[] = ['id' => (int) $l->id, 'methode' => $n['methode'], 'reseau' => $res['nom'], 'pays' => $res['pays'], 'masque' => ReseauxRetrait::masque($n['msisdn']), 'numero' => ReseauxRetrait::lisible($n['msisdn']), 'nom' => $n['nom']];
             }
         }
 

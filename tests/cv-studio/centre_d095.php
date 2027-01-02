@@ -31,6 +31,11 @@ group('Retrait — réseau, numéro et numéros enregistrés (D-095)', function 
     }
     eq(ReseauxRetrait::numero('mtn_bj', '2250712345678'), null, 'numéro ivoirien refusé pour MTN Bénin');
     eq(ReseauxRetrait::numero('orange_ci', '07 12 34 56 78'), '2250712345678', 'indicatif ajouté tout seul');
+    eq([ReseauxRetrait::lisible('22990466289'), ReseauxRetrait::lisible('221771234567'), ReseauxRetrait::lisible('237677123456'), ReseauxRetrait::lisible('4149518161')], ['+229 90 46 62 89', '+221 77 123 45 67', '+237 6 77 12 34 56', '4149518161'], 'numéros écrits comme on les lit ; un numéro inconnu reste tel quel');
+    eq([ReseauxRetrait::pastille('mtn_bj')['nom'] ?? '', ReseauxRetrait::pastille('xx_bj')], ['MTN MoMo', null], 'nom du réseau à la place du code technique');
+    $faux = array_filter(ReseauxRetrait::ESSAIS, fn ($l, $m) => count($l) !== 3 || ($m !== ReseauxRetrait::ESSAI && array_filter($l, fn ($n) => ReseauxRetrait::numero($m, $n) !== $n)), ARRAY_FILTER_USE_BOTH);
+    eq($faux, [], 'numéros d\'essai : trois résultats par réseau, tous acceptés par le serveur (D-154)');
+    ok(str_contains((string) file_get_contents(dirname(__DIR__, 2) . '/app/Legacy/admin_api_admin_retraits_create.php'), "\$modeInput === 'live' && in_array(\$msisdn, array_merge(...array_values("), 'numéro d\'essai refusé en mode réel : pas d\'argent envoyé à un inconnu');
     eq(ReseauxRetrait::numero('paypal_us', '0197123456'), null, 'réseau inventé refusé');
     ok(collect(ReseauxRetrait::tous())->every(fn ($p) => in_array($p['devise'], ['XOF', 'XAF'], true)), 'seulement des pays payés en francs CFA : le solde n\'est jamais compté dans une autre monnaie');
 
@@ -40,6 +45,7 @@ group('Retrait — réseau, numéro et numéros enregistrés (D-095)', function 
         $l = NumerosRetrait::liste(1);
         eq([count($l), $l[0]['reseau'], $l[0]['nom']], [1, 'MTN MoMo', 'Awa'], 'numéro proposé au retrait suivant');
         ok(! str_contains(json_encode(DB::table('retrait_numeros')->get()), '97123456') && ! str_contains($l[0]['masque'], '97123456'), 'numéro illisible dans la base, masqué à l\'écran');
+        eq($l[0]['numero'], '+229 01 97 12 34 56', 'son propre numéro lisible en entier avant d\'envoyer (D-153)');
         eq([NumerosRetrait::liste(2), NumerosRetrait::lire(2, 1)], [[], null], 'un autre administrateur ne le voit pas');
         DB::table('retrait_numeros')->where('id', 1)->update(['admin_id' => 2]);
         eq(NumerosRetrait::lire(2, 1), null, 'ligne déplacée à la main vers un autre compte : refusée');
@@ -49,6 +55,8 @@ group('Retrait — réseau, numéro et numéros enregistrés (D-095)', function 
 
     $c = file_get_contents(dirname(__DIR__, 2) . '/app/Legacy/admin_api_admin_retraits_create.php');
     ok(! str_contains($c, "\$input['devise']") && str_contains($c, 'password_verify') && strpos($c, 'password_verify') < strpos($c, 'MonerooRetraits($apiKey)'), 'devise décidée par le serveur ; mot de passe vérifié avant tout envoi');
+    $avantMdp = (string) strstr($c, 'password_verify(', true);
+    ok(! str_contains($avantMdp, 'if ($numeroId === null)') && str_contains($avantMdp, "is_string(\$input['mot_de_passe'] ?? null)"), 'mot de passe demandé à chaque retrait, même vers un numéro enregistré (D-153)');
 });
 
 group('Centre de commandement — mesures et adresses bloquées (D-095)', function () {

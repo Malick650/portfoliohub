@@ -15,7 +15,8 @@ class EnsureAdminPermission
 {
     public function handle(Request $request, Closure $next, string $permission): Response
     {
-        if (! Droits::peut($permission, $request->user())) {
+        // « a|b » : une seule des sections suffit (page des notifications, D-152)
+        if (array_filter(explode('|', $permission), static fn (string $p): bool => Droits::peut($p, $request->user())) === []) {
             // Arrivée après la connexion : première page à laquelle la personne a droit
             if ($permission === 'dashboard' && $request->is('admin/dashboard') && ($vers = Droits::accueil($request->user())) !== null) {
                 return redirect($vers);

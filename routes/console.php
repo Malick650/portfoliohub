@@ -32,6 +32,6 @@ Schedule::call(fn () => \App\Services\Commande\Garde::passer())->name('garde')->
 // Bing et Copilot prévenus chaque jour des pages publiques nouvelles ou modifiées (D-116)
 Schedule::call(fn () => rescue(fn () => \App\Services\Seo\IndexNow::envoyer(), null, false))->name('indexnow')->withoutOverlapping()->dailyAt('05:00');
 // Taux officiel du jour, seulement si la devise d'affichage en a besoin (D-103)
-Schedule::call(fn () => \App\Support\Paiement\TauxChange::duJour())->name('taux-change')->withoutOverlapping()->twiceDaily(7, 17);
+Schedule::call(fn () => \App\Support\Paiement\TauxChange::duJour())->name('taux-change')->withoutOverlapping()->cron('0 7,12,17,21 * * *');   // la Banque centrale publie vers 16 h les jours ouvrés
 // Signe de vie de la tâche planifiée, montré dans le centre de commandement (D-095)
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('ph:cron:vu', time()))->name('signe-de-vie')->everyMinute();

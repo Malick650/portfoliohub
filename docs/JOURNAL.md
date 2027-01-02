@@ -19,6 +19,37 @@
 ```
 
 ---
+## 02/01/2027 — Numéros d'essai des paiements
+
+- **Demande** : mettre tous les numéros d'essai, sur une rangée qui défile, avec l'icône de chaque passerelle.
+- **Changements** : voir D-155. L'ancien encadré (deux numéros) est remplacé.
+- **Fichiers** : `NumerosEssai.php`, `admin__numeros_essai.php`, `admin_payment_methods.php`.
+- **Décisions** : D-155.
+- **Tests lancés** : série PHP complète ; page regardée à 375 et 1291 px.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : numéros recopiés des documentations, pas essayés un par un chez les passerelles. Alerte GitHub sur `esbuild` 0.21.5 (outil de construction sur le poste, pas sur le site) : passer à 0.25.
+
+## 02/01/2027 — Retraits lisibles
+
+- **Demande** : numéro visible, fenêtre de retrait soignée et adaptée au téléphone, colonne des montants retirée du tableau pour supprimer le défilement horizontal.
+- **Changements** : voir D-153. « mtn_bj » devient « MTN MoMo, Bénin » ; un refus n'affiche plus « initiated successfully ». Mot de passe administrateur demandé après « Retirer », à chaque envoi ; nom du titulaire retiré. Numéros d'essai officiels en mode Essai (D-154). Choix de la devise et pourcentages retirés de la fenêtre ; taux relus à 7, 12, 17 et 21 h (ceux de la production comparés à la Banque centrale européenne : identiques).
+- **Fichiers** : `admin_retrait.php`, `ph-retrait.js`, `ReseauxRetrait.php`, `NumerosRetrait.php`, `admin_api_admin_retraits_create.php`.
+- **Décisions** : D-153, D-154.
+- **Tests lancés** : série PHP complète ; page et fenêtre regardées à 375, 820 et 1291 px, clair et sombre ; tableau mesuré à 910, 1024 et 1291 px. Aucun retrait envoyé.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : rien.
+
+## 02/01/2027 — Alertes de chaque administrateur, une par une
+
+- **Demande** : en ajoutant un administrateur, choisir aussi les notifications qu'il reçoit ; respect strict, essais de contournement.
+- **Constat** : tout administrateur était averti des messages du support et des paiements, même sans ces sections. Le compteur de la cloche donnait le nom et le montant du dernier paiement à qui n'avait que le tableau de bord, et la page contenait les revenus. Un administrateur limité au support n'avait pas accès à ses notifications.
+- **Changements** : voir D-152. Cases « Alertes reçues » à la création et sur chaque compte ; le super administrateur règle aussi les siennes.
+- **Fichiers** : `Droits.php`, `EnsureAdminPermission.php`, `PushService.php`, `Garde.php`, `SupportController.php`, `admin_legacy.php`, `admin_settings.php`, `admin__admins.php`, `admin_layout.php`, `admin_dashboard.php`, `admin_notifications.php`, `admin_api_admin_notifications_api_count.php`, `admin_api_admin_support_messages.php`.
+- **Décisions** : D-152.
+- **Tests lancés** : série PHP complète (nouveau : `alertes_d152.php`) ; compte d'essai « support » : 11 adresses interdites essayées, toutes refusées (403) ; page regardée à 375 et 1291 px. Un test d'offres dépendait d'un repère laissé par le site local : corrigé.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : rien.
+
 ## 02/01/2027 — Clés d'API lisibles, notifications de l'ancienne adresse arrêtées
 
 - **Demande** : dans la page API, clés et moyens de paiement, montrer le nom entier, le début puis la fin de la clé, bien rangés sur tous les écrans ; plus aucune notification au nom de l'ancien domaine.

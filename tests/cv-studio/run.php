@@ -2167,6 +2167,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
     $calls = 0;
     $GLOBALS['JOBS_HTTP_STUB'] = function ($u) use (&$calls, $ld) { $calls++; return ['body' => $ld, 'final_url' => $u, 'error' => '']; };
     $oid = \Illuminate\Support\Facades\DB::table('job_offers')->insertGetId(['titre' => 'Comptable', 'description' => 'Extrait de deux lignes…', 'lien_source' => 'https://emploi.bj/o/77', 'statut' => 'actif', 'empreinte' => 'detail-77', 'created_at' => now()]);
+    foreach (range($oid, $oid + 6) as $n) { \Illuminate\Support\Facades\Cache::forget('ph_job_full_' . $n); }   // repère laissé par le site local pour le même numéro d'offre
     $d1 = $E::detail($oid, 1);
     $E::detail($oid, 1);
     unset($GLOBALS['JOBS_HTTP_STUB']);
@@ -2550,6 +2551,7 @@ require __DIR__ . '/pages_legeres.php';
 require __DIR__ . '/apercus_d149.php';
 require __DIR__ . '/telechargement_d150.php';
 require __DIR__ . '/domaine_d151.php';
+require __DIR__ . '/alertes_d152.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

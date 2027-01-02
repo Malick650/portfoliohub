@@ -46,16 +46,31 @@ $soldeDisponible = [
     'live'    => (float)($modeStats['live']['retirable'] ?? 0),
 ];
 
+/** D-153 : nom du réseau comme on le dit (« MTN MoMo, Bénin »), pastille, et raison d'un refus en clair. */
+$reseauNom = function (string $m): string {
+    $p = \App\Support\Paiement\ReseauxRetrait::pastille($m);
+    return $p ? $p['nom'] . ($p['pays'] !== '' ? ', ' . $p['pays'] : '') : $m;
+};
+$reseauPastille = function (string $m): string {
+    $p = \App\Support\Paiement\ReseauxRetrait::pastille($m) ?? ['court' => '?', 'fond' => '#64748b', 'encre' => '#ffffff'];
+    return '<span class="rt-logo" style="background:' . $p['fond'] . ';color:' . $p['encre'] . '" aria-hidden="true">' . htmlspecialchars($p['court']) . '</span>';
+};
+$raison = function (array $r): string {
+    $m = trim((string) ($r['motif_echec'] ?? ''));
+    if ($m === '' || (($r['statut'] ?? '') !== 'failed' && ! empty($r['moneroo_payout_id']))) { return ''; }
+    return \App\Support\Paiement\ErreursPasserelle::expliquer($m . ' ' . (string) ($r['erreur_technique'] ?? ''))['cause'] ?? $m;
+};
+
 /** D-060 : contenu du volet « Détail » d'un retrait (même présentation que les transactions). */
-$voletRetrait = function (array $r): array {
+$voletRetrait = function (array $r) use ($reseauNom): array {
     $n = fn ($v) => \App\Support\Paiement\Devises::montant($v, $r['devise'] ?? '');
     $st = (string)($r['statut'] ?? 'pending');
     $lib = ['success' => 'Réussi', 'failed' => 'Échoué', 'processing' => 'En cours'][$st] ?? 'En attente';
     $brut = (string)($r['moneroo_statut'] ?? '');
     $sections = [
         ['titre' => 'Destinataire', 'lignes' => [
-            ['Nom', (string)($r['destinataire_nom'] ?? ''), false], ['Numéro', (string)($r['destinataire_msisdn'] ?? ''), true],
-            ['E-mail', (string)($r['destinataire_email'] ?? ''), false], ['Méthode', (string)($r['methode'] ?? ''), true],
+            ['Nom', (string)($r['destinataire_nom'] ?? ''), false], ['Numéro', \App\Support\Paiement\ReseauxRetrait::lisible((string)($r['destinataire_msisdn'] ?? '')), true],
+            ['E-mail', (string)($r['destinataire_email'] ?? ''), false], ['Réseau', $reseauNom((string)($r['methode'] ?? '')), false],
         ]],
         ['titre' => 'Statut', 'lignes' => [
             ['Statut sur le site', $lib, false],
@@ -142,24 +157,19 @@ $nbEchec   = count(array_filter($retraits, fn($r) => $r['statut']==='failed'));
 /* ── TABLE (desktop) ──────────────────────────── */
 .table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
+table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(--text-2);font-weight:600;font-variant-numeric:tabular-nums}
 .tx-table th{padding:.625rem .875rem;text-align:left;font-size:.875rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
 .tx-table td{padding:.6875rem .875rem;border-bottom:1px solid var(--border);font-size:.875rem;color:var(--text);vertical-align:middle}
 .tx-table tr:last-child td{border-bottom:none}
 .tx-table tr:hover td{background:rgba(23,61,255,.02)}
-.amount{font-family:var(--font-display);font-size:.9375rem;font-weight:400;color:var(--text);white-space:nowrap}
 .statut-pill{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;padding:.1875rem .625rem;border-radius:.5rem}
 .statut-pill.success{background:var(--success-soft);color:var(--success)}
 .statut-pill.pending,.statut-pill.processing{background:var(--warning-soft);color:var(--warning)}
 .statut-pill.failed{background:var(--danger-soft);color:var(--danger)}
-.mode-badge{display:inline-flex;align-items:center;font-size:.875rem;font-weight:600;padding:.125rem .5625rem;border-radius:.5rem;white-space:nowrap;margin-left:.375rem}
-.mode-badge.sandbox{background:rgba(248,150,30,.12);color:#c2670a}
-.mode-badge.live{background:rgba(6,214,160,.12);color:#059669}
-.dest-cell{display:flex;flex-direction:column;gap:1px}
-.dest-name{font-weight:600;font-size:.875rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.375rem}
-.dest-sub{font-size:.875rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.375rem}
-.method-badge{font-size:.875rem;font-weight:600;padding:.125rem .5625rem;border-radius:.5rem;background:var(--accent-soft);color:var(--accent-texte, var(--accent));white-space:nowrap}
-.motif-echec-inline{display:block;font-size:.875rem;color:var(--danger);margin-top:.1875rem;max-width:13.75rem;white-space:normal;line-height:1.3}
+/* Destinataire d'un retrait : réseau et numéro entier (D-153) */
+.rt-vers{display:flex;align-items:center;gap:.75rem;min-width:0}.rt-vers>span:last-child{min-width:0}.rt-vers b{display:block;font-size:.9375rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}.rt-vers small{display:block;font-size:.875rem;color:var(--text-3)}
+.motif-echec-inline{display:block;font-size:.875rem;color:var(--danger);margin-top:.25rem;max-width:22rem;white-space:normal;line-height:1.4}
+.tx-table .rt-quand{white-space:nowrap;color:var(--text-2)}.rt-quand small{display:block;font-size:.875rem;color:var(--text-3)}
 .empty-tx{text-align:center;padding:2.5rem;color:var(--text-3);font-size:.875rem}
 .btn-detail{display:inline-flex;align-items:center;justify-content:center;gap:.3125rem;padding:.3125rem .75rem;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
 .btn-detail:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:var(--accent-soft)}
@@ -170,52 +180,61 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
 .mobile-list{display:none;flex-direction:column;gap:.625rem}
 .m-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem}
 .m-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;gap:.5rem}
-.m-card-mid{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
-.m-card-amount{font-family:var(--font-display);font-size:1.2rem;color:var(--text)}
-.m-card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem}
+.m-card-amount{font-size:1.1875rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.m-card-foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.625rem}.m-card .motif-echec-inline{max-width:none;min-width:0;margin-top:.5rem}
 .m-card-date{font-size:.875rem;color:var(--text-3)}
-.m-card-btn{display:inline-flex;align-items:center;gap:.3125rem;padding:.375rem .75rem;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer}
+.m-card-btn{min-height:2.5rem;display:inline-flex;align-items:center;gap:.3125rem;padding:.375rem .75rem;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer}
 .m-card-btn svg{width:.8125rem;height:.8125rem;stroke:currentColor;fill:none;stroke-width:2}
 @media(max-width:900px){.table-card{display:none}.mobile-list{display:flex}}
 
 /* ── DETAIL / NEW WITHDRAWAL MODAL (shared bottom-sheet style) ── */
-.detail-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,14,36,.55);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
-.detail-overlay.open{display:flex;animation:fadeIn .18s ease}
+.rt-voile{display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,14,36,.6);align-items:center;justify-content:center}
+.rt-voile.open{display:flex;animation:fadeIn .18s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.detail-modal{background:var(--surface);width:100%;max-width:35rem;border-radius:1.25rem 1.25rem 0 0;max-height:88vh;overflow-y:auto;padding:0 0 1.375rem;animation:slideUp .22s ease}
-@media(min-width:640px){.detail-overlay{align-items:center}.detail-modal{border-radius:1.25rem;max-height:85vh;margin:1.25rem}}
-@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
-.detail-handle{width:2.5rem;height:.25rem;background:var(--border);border-radius:3.125rem;margin:.75rem auto .25rem}
-.detail-header{display:flex;align-items:center;justify-content:space-between;padding:.625rem 1.375rem .875rem;border-bottom:1px solid var(--border)}
-.detail-title{font-family:var(--font-display);font-size:1.15rem;color:var(--text)}
-.detail-close{width:2rem;height:2rem;border-radius:.625rem;border:none;background:var(--bg);color:var(--text-3);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.detail-close svg{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:2}
-.detail-body{padding:1.25rem 1.375rem 0}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
-.detail-item{background:var(--bg);border-radius:var(--radius-sm);padding:.6875rem .8125rem}
-.detail-item.full{grid-column:1/-1}
-.detail-lbl{font-size:.875rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:.25rem}
-.detail-val{font-size:.875rem;color:var(--text);font-weight:600;word-break:break-word}
-.detail-val.mono{font-family:inherit;font-variant-numeric:tabular-nums;font-size:.875rem}
-.detail-val.muted{color:var(--text-3);font-weight:500}
+.rt-fenetre{color:var(--text);display:flex;flex-direction:column;background:var(--surface);width:100%;height:100vh;height:100dvh;overflow:hidden}
+.rt-haut{flex:none;display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;padding-top:calc(.75rem + env(safe-area-inset-top,0px));border-bottom:1px solid var(--border)}
+.rt-titre-f{flex:1;min-width:0;font-size:1.125rem;font-weight:600;color:var(--text)}
+.rt-fermer{flex:none;width:2.75rem;height:2.75rem;margin-right:-.5rem;border-radius:.625rem;border:none;background:none;color:var(--text-2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rt-fermer:hover{background:var(--bg);color:var(--text)}
+.rt-fermer svg{width:1.25rem;height:1.25rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+/* Téléphone : plein écran, le récapitulatif et le bouton restent sous le pouce. Ordinateur : la saisie à gauche, ce qui va partir à droite. */
+.rt-form{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+.rt-saisie{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1.25rem 1rem;display:grid;gap:1.5rem;align-content:start;grid-template-columns:minmax(0,1fr)}
+.rt-recap{border-top:1px solid var(--border);background:var(--surface);padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom,0px));display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr)}
+.rt-recap-t,.rt-recap dl{display:none}
+.rt-part{display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-variant-numeric:tabular-nums;color:var(--text)}
+.rt-part strong{font-size:1.0625rem;white-space:nowrap}.rt-part span{font-size:.9375rem;text-align:right}.rt-part.vide{display:none}
+@media(min-width:760px){
+.rt-voile{padding:1.5rem}
+.rt-fenetre{max-width:56rem;height:auto;max-height:min(52rem,calc(100vh - 3rem));border-radius:1rem;border:1px solid var(--border)}
+.rt-haut{padding:1rem 1.5rem}
+.rt-form{grid-template:minmax(0,1fr)/minmax(0,1fr) 20rem}
+.rt-saisie{padding:1.5rem}
+.rt-recap{border-top:0;border-left:1px solid var(--border);background:var(--bg);padding:1.5rem;gap:1rem;align-content:start;overflow-y:auto}
+.rt-recap-t{display:block;margin:0;font-size:1rem;font-weight:600;color:var(--text)}
+.rt-part,.rt-part.vide{display:grid;justify-content:stretch;gap:.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.rt-part strong{font-size:1.75rem;line-height:1.2;white-space:normal}.rt-part span{text-align:left;font-size:1.0625rem;font-weight:600}
+.rt-recap dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.625rem 1rem;margin:0;font-size:.875rem}.rt-recap dt{color:var(--text-3)}.rt-recap dd{margin:0;text-align:right;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+}
 
 /* Form (new withdrawal) */
 .form-inp{padding:.6875rem .8125rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font:inherit;font-size:1rem;color:var(--text);background:var(--bg);outline:none;width:100%}
 .form-inp:focus,.rt-form :is(.rt-montant,.rt-tel):focus-within,.rt-form select:focus{border-color:var(--accent);outline:none}
-.rt-form,#rtBlocNouveau,#rtBlocGarde,.rt-numeros{grid-template-columns:minmax(0,1fr)}.rt-form>*,#rtBlocNouveau>*{min-width:0}
-.rt-form{display:grid;gap:1.25rem}.rt-form [hidden]{display:none!important}
+#rtBlocNouveau,#rtBlocGarde,.rt-numeros{grid-template-columns:minmax(0,1fr)}.rt-form>*,#rtBlocNouveau>*{min-width:0}
+.rt-form [hidden]{display:none!important}
 .rt-form button{font:inherit;cursor:pointer}.rt-form button:focus-visible,.rt-garder input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rt-tete{display:flex;justify-content:space-between;align-items:center;gap:.75rem}
 .rt-petit{display:block;font-size:.875rem;color:var(--text-3)}.rt-tete strong{font-size:1.35rem;color:var(--text);font-variant-numeric:tabular-nums}
 .rt-mode{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:.625rem;padding:.1875rem}
-.rt-mode button{border:0;background:none;color:var(--text-2);padding:.4375rem .8125rem;border-radius:.4375rem;font-size:.875rem;font-weight:600}
+.rt-mode button{border:0;background:none;color:var(--text-2);min-height:2.5rem;padding:0 .875rem;border-radius:.4375rem;font-size:.875rem;font-weight:600}
 .rt-mode button[aria-pressed=true]{background:var(--accent);color:#fff}
 .rt-note{font-size:.875rem;line-height:1.5;color:var(--text-3);margin:0}
 .rt-titre{display:block;font-size:.875rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
 .rt-montant{display:flex;align-items:baseline;gap:.5rem;border:1.5px solid var(--border);border-radius:.75rem;background:var(--bg);padding:.625rem .875rem}
 .rt-montant input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:1.75rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
 .rt-montant input::-webkit-inner-spin-button{display:none}.rt-montant input[aria-invalid=true]{color:#c62828}.rt-montant span{color:var(--text-3);font-weight:600}
-.rt-parts{display:flex;gap:.5rem;margin-top:.5rem}.rt-parts button{flex:1;min-height:2.375rem;border:1px solid var(--border);border-radius:.5625rem;background:var(--surface);color:var(--text-2);font-size:.875rem;font-weight:600}
+.rt-parts{display:flex;gap:.5rem;margin-top:.5rem}.rt-parts button{flex:1;min-height:2.75rem;border:1px solid var(--border);border-radius:.5625rem;background:var(--surface);color:var(--text-2);font-size:.875rem;font-weight:600}
+.rt-parts button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}.rt-parts+.rt-note{margin-top:.5rem}
 .rt-numeros{display:grid;gap:.5rem}
 .rt-num{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:.75rem;background:var(--surface)}
 .rt-num.est{border-color:var(--accent);background:var(--accent-soft)}
@@ -226,20 +245,24 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
 .rt-logo{flex:none;display:grid;place-items:center;width:2.625rem;height:2.625rem;border-radius:.75rem;font-size:.875rem;font-weight:600;letter-spacing:-.02em}
 .rt-lien{justify-self:start;border:0;background:none;color:var(--accent-texte,var(--accent));font-size:.875rem;font-weight:600;padding:.5rem 0}
 .rt-ligne{display:flex;align-items:center;justify-content:space-between;gap:.625rem;margin-bottom:.5rem}.rt-ligne .rt-titre{margin:0}
-.rt-ligne select{border:1px solid var(--border);border-radius:.5625rem;background:var(--surface);color:var(--text);font:inherit;font-size:.875rem;padding:.4375rem .625rem;max-width:60%}
-.rt-reseaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.125rem,1fr));gap:.5rem}
+.rt-ligne select{border:1px solid var(--border);border-radius:.5625rem;background:var(--surface);color:var(--text);font:inherit;font-size:.875rem;padding:.4375rem .625rem;max-width:60%;min-height:2.5rem}
+.rt-reseaux{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.5rem}
 .rt-res{display:grid;justify-items:center;gap:.4375rem;padding:.75rem .375rem;border:1.5px solid var(--border);border-radius:.75rem;background:var(--surface);color:var(--text);font-size:.875rem!important;font-weight:600;line-height:1.25;text-align:center}
 .rt-res.est{border-color:var(--accent);background:var(--accent-soft)}
 #rtBlocNouveau{display:grid;gap:1.125rem}#rtBlocGarde{display:grid;gap:.875rem}
 .rt-tel{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:.75rem;background:var(--bg);overflow:hidden}
 .rt-tel span{padding:0 .25rem 0 .875rem;color:var(--text-2);font-weight:600}.rt-tel input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:1.125rem;color:var(--text);padding:.8125rem .75rem .8125rem .375rem;letter-spacing:.02em}
 .rt-garder{display:flex;align-items:center;gap:.625rem;font-size:.875rem;color:var(--text);cursor:pointer}.rt-garder input{width:1.1875rem;height:1.1875rem;accent-color:var(--accent);flex:none}
-.rt-deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 .rt-erreur{margin:0;padding:.6875rem .8125rem;border-radius:.625rem;background:rgba(198,40,40,.1);color:#c62828;font-size:.875rem;line-height:1.45}
 [data-theme=dark] .rt-erreur,html.dark .rt-erreur{color:#ff9d9d}
 .rt-envoyer{justify-content:center;width:100%;min-height:3.125rem;font-size:.9375rem!important}
 .rt-envoyer:disabled{opacity:1!important;background:var(--bg)!important;color:var(--text-3)!important;border:1.5px solid var(--border)!important}
-@media(max-width:420px){.rt-deux{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.rt-code{margin:auto;width:calc(100% - 2rem);max-width:26rem;padding:1.5rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text)}
+.rt-code::backdrop{background:rgba(0,0,0,.6)}
+.rt-code h2{margin:0;font-size:1.125rem;font-weight:600}
+.rt-code-quoi{display:grid;gap:.125rem;margin:1rem 0 1.25rem;font-variant-numeric:tabular-nums}.rt-code-quoi strong{font-size:1.5rem;line-height:1.25}.rt-code-quoi span{font-size:.9375rem;color:var(--text-2)}
+.rt-code .rt-erreur{margin-top:.75rem}.rt-code [hidden]{display:none}
+.rt-code-pied{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-top:1.25rem}.rt-code-pied button{min-height:2.875rem;justify-content:center;font-size:.9375rem}
 .btn-submit{padding:.625rem 1.25rem;border-radius:var(--radius-sm);border:none;background:var(--grad);color:#fff;font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4375rem}
 .btn-submit:disabled{opacity:.6;cursor:not-allowed}
 </style>
@@ -300,10 +323,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
             <table class="tx-table">
                 <thead>
                     <tr>
-                        <th>Référence</th>
-                        <th>Montant</th>
-                        <th>Méthode</th>
-                        <th>Destinataire</th>
+                        <th>Versé à</th>
                         <th>Statut</th>
                         <th>Date</th>
                         <th>Actions</th>
@@ -311,33 +331,24 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
                 </thead>
                 <tbody id="rtTableBody">
                 <?php if(empty($retraits)): ?>
-                    <tr><td colspan="7"><div class="empty-tx">Aucun retrait effectué pour le moment</div></td></tr>
+                    <tr><td colspan="4"><div class="empty-tx">Aucun retrait effectué pour le moment</div></td></tr>
                 <?php else: foreach($retraits as $r): ?>
                     <tr class="tx-row" tabindex="0" data-tx-idx="<?= $r['_idx'] ?>"
                         data-idx="<?= $r['_idx'] ?>"
-                        data-search="<?= strtolower(htmlspecialchars(($r['reference']??'').($r['destinataire_nom']??'').($r['destinataire_msisdn']??'').($r['methode']??''))) ?>"
+                        data-search="<?= strtolower(htmlspecialchars(($r['reference']??'').($r['destinataire_nom']??'').($r['destinataire_msisdn']??'').' '.\App\Support\Paiement\ReseauxRetrait::lisible((string)($r['destinataire_msisdn']??'')).' '.$reseauNom((string)($r['methode']??'')))) ?>"
                         data-statut="<?= htmlspecialchars($r['statut']) ?>"
                         data-mode="<?= htmlspecialchars($r['mode']) ?>"
                         data-montant="<?= (float)($r['montant']??0) ?>">
-                        <td class="mono" style="font-size:.875rem;color:var(--text-3)"><?= htmlspecialchars($r['reference']) ?></td>
-                        <td><span class="amount"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></span></td>
-                        <td><span class="method-badge"><?= htmlspecialchars($r['methode']) ?></span></td>
                         <td>
-                            <div class="dest-cell">
-                                <span class="dest-name"><?= htmlspecialchars($r['destinataire_nom']?:'—') ?></span>
-                                <span class="dest-sub"><?= htmlspecialchars($r['destinataire_msisdn']?:'') ?></span>
+                            <div class="rt-vers"><?= $reseauPastille((string) $r['methode']) ?>
+                                <span><b><?= htmlspecialchars(\App\Support\Paiement\ReseauxRetrait::lisible((string) $r['destinataire_msisdn']) ?: '—') ?></b><small><?= htmlspecialchars($reseauNom((string) $r['methode']) . ($r['destinataire_nom'] ? ' (' . $r['destinataire_nom'] . ')' : '')) ?></small><small class="rt-somme"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></small></span>
                             </div>
                         </td>
                         <td>
                             <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(['success'=>'Réussi','pending'=>'En attente','processing'=>'En cours','failed'=>'Échoué'][$r['statut']] ?? $r['statut']) ?></span>
-                            <?php if ($r['mode'] === 'sandbox'): ?><span class="mode-badge sandbox">Sandbox</span>
-                            <?php elseif ($r['mode'] === 'live'): ?><span class="mode-badge live">Live</span>
-                            <?php endif; ?>
-                            <?php if (!empty($r['motif_echec']) && ($r['statut'] === 'failed' || empty($r['moneroo_payout_id']))): ?>
-                                <span class="motif-echec-inline"><?= htmlspecialchars($r['motif_echec']) ?></span>
-                            <?php endif; ?>
+                            <?php if (($pq = $raison($r)) !== ''): ?><span class="motif-echec-inline"><?= htmlspecialchars($pq) ?></span><?php endif; ?>
                         </td>
-                        <td style="white-space:nowrap;font-size:.875rem;color:var(--text-3)"><?= htmlspecialchars($r['date_fmt']) ?></td>
+                        <td class="rt-quand"><?= htmlspecialchars($r['date_fmt']) ?><small><?= htmlspecialchars($r['reference']) ?></small></td>
                         <td>
 <div style="display:flex;gap:.375rem;flex-wrap:nowrap;align-items:center">
                             <button class="btn-detail" onclick="openDetail(<?= $r['_idx'] ?>)">
@@ -364,27 +375,18 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
         <?php foreach($retraits as $r): ?>
         <div class="m-card tx-row" tabindex="0" data-tx-idx="<?= $r['_idx'] ?>"
              data-idx="<?= $r['_idx'] ?>"
-             data-search="<?= strtolower(htmlspecialchars(($r['reference']??'').($r['destinataire_nom']??'').($r['destinataire_msisdn']??'').($r['methode']??''))) ?>"
+             data-search="<?= strtolower(htmlspecialchars(($r['reference']??'').($r['destinataire_nom']??'').($r['destinataire_msisdn']??'').' '.\App\Support\Paiement\ReseauxRetrait::lisible((string)($r['destinataire_msisdn']??'')).' '.$reseauNom((string)($r['methode']??'')))) ?>"
              data-statut="<?= htmlspecialchars($r['statut']) ?>"
              data-mode="<?= htmlspecialchars($r['mode']) ?>"
              data-montant="<?= (float)($r['montant']??0) ?>">
             <div class="m-card-top">
-                <span class="method-badge"><?= htmlspecialchars($r['methode']) ?></span>
+                <span class="m-card-amount"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></span>
                 <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(['success'=>'Réussi','pending'=>'En attente','processing'=>'En cours','failed'=>'Échoué'][$r['statut']] ?? $r['statut']) ?></span>
             </div>
-            <div class="m-card-mid">
-                <div class="m-card-amount"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></div>
-                <?php if ($r['mode'] === 'sandbox'): ?><span class="mode-badge sandbox">Sandbox</span>
-                <?php elseif ($r['mode'] === 'live'): ?><span class="mode-badge live">Live</span>
-                <?php endif; ?>
+            <div class="rt-vers"><?= $reseauPastille((string) $r['methode']) ?>
+                <span><b><?= htmlspecialchars(\App\Support\Paiement\ReseauxRetrait::lisible((string) $r['destinataire_msisdn']) ?: '—') ?></b><small><?= htmlspecialchars($reseauNom((string) $r['methode']) . ($r['destinataire_nom'] ? ' (' . $r['destinataire_nom'] . ')' : '')) ?></small></span>
             </div>
-            <?php if (!empty($r['motif_echec']) && ($r['statut'] === 'failed' || empty($r['moneroo_payout_id']))): ?>
-                <span class="motif-echec-inline" style="margin-bottom:.5rem;max-width:none"><?= htmlspecialchars($r['motif_echec']) ?></span>
-            <?php endif; ?>
-            <div class="dest-cell" style="margin-bottom:.5rem">
-                <span class="dest-name"><?= htmlspecialchars($r['destinataire_nom']?:'—') ?></span>
-                <span class="dest-sub"><?= htmlspecialchars($r['destinataire_msisdn']?:'') ?></span>
-            </div>
+            <?php if (($pq = $raison($r)) !== ''): ?><span class="motif-echec-inline"><?= htmlspecialchars($pq) ?></span><?php endif; ?>
             <div class="m-card-foot">
                 <span class="m-card-date"><?= htmlspecialchars($r['date_fmt']) ?></span>
                 <div style="display:flex;gap:.375rem">
@@ -405,17 +407,16 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
 </div>
 
 <!-- NEW WITHDRAWAL MODAL -->
-<div class="detail-overlay" id="newRetraitOverlay" onclick="if(event.target===this) closeNewRetrait()">
-    <div class="detail-modal">
-        <div class="detail-handle"></div>
-        <div class="detail-header">
-            <div class="detail-title">Nouveau retrait</div>
-            <button class="detail-close" onclick="closeNewRetrait()">
+<div class="rt-voile" id="newRetraitOverlay" onclick="if(event.target===this) closeNewRetrait()">
+    <div class="rt-fenetre" role="dialog" aria-modal="true" aria-labelledby="rtTitre">
+        <div class="rt-haut">
+            <div class="rt-titre-f" id="rtTitre">Nouveau retrait</div>
+            <button type="button" class="rt-fermer" onclick="closeNewRetrait()" aria-label="Fermer">
                 <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
-        <div class="detail-body">
             <form id="retraitForm" class="rt-form" autocomplete="off" novalidate>
+              <div class="rt-saisie">
                 <div class="rt-tete">
                     <div><span class="rt-petit">Solde à retirer</span><strong id="rtSolde">0 FCFA</strong></div>
                     <div class="rt-mode" id="rtMode" role="group" aria-label="Argent réel ou essai">
@@ -428,8 +429,6 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
                     <label class="rt-titre" for="rtMontant">Montant</label>
                     <div class="rt-montant"><input type="number" inputmode="decimal" min="0" step="any" id="rtMontant" placeholder="0"><span id="rtUnite">FCFA</span></div>
                     <p class="rt-note" id="rtEnvoi" aria-live="polite" hidden></p>
-                    <?php $phDevId = 'rtDevise'; include app_path('Legacy/admin__choix_devise.php'); unset($phDevId); ?>
-                    <div class="rt-parts"><button type="button" data-part="25">25 %</button><button type="button" data-part="50">La moitié</button><button type="button" data-part="100">Tout</button></div>
                 </div>
 
                 <div class="rt-champ" id="rtBlocNumeros" hidden>
@@ -443,26 +442,43 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:47.5rem}
                             <select id="rtPays" aria-label="Pays"><?php foreach (\App\Support\Paiement\ReseauxRetrait::tous() as $rtc => $rtp): ?><option value="<?= $rtc ?>"><?= htmlspecialchars($rtp['nom']) ?></option><?php endforeach; ?></select></div>
                         <div class="rt-reseaux" id="rtReseaux" role="radiogroup" aria-label="Réseau"></div>
                     </div>
+                    <div class="rt-champ" id="rtBlocEssais" hidden>
+                        <span class="rt-titre">Résultat à essayer</span>
+                        <div class="rt-parts" id="rtEssais"></div>
+                        <p class="rt-note" id="rtEssaisNote"></p>
+                    </div>
                     <div class="rt-champ">
                         <label class="rt-titre" for="rtMsisdn">Numéro</label>
                         <div class="rt-tel"><span id="rtIndicatif">+229</span><input type="tel" inputmode="tel" id="rtMsisdn" autocomplete="off"></div>
                     </div>
                     <div id="rtBlocGarde">
                         <label class="rt-garder"><input type="checkbox" id="rtGarder" checked><span>Enregistrer ce numéro pour la prochaine fois</span></label>
-                        <div class="rt-deux">
-                            <div class="rt-champ"><label class="rt-titre" for="rtNom">Nom du titulaire</label><input class="form-inp" id="rtNom" maxlength="60" placeholder="<?= htmlspecialchars((string) $adminName) ?>"></div>
-                            <div class="rt-champ"><label class="rt-titre" for="rtMdp">Votre mot de passe</label><input class="form-inp" type="password" id="rtMdp" autocomplete="current-password"></div>
-                        </div>
-                        <p class="rt-note">Demandé une seule fois par numéro, pour que personne d'autre ne puisse détourner un retrait.</p>
                     </div>
                 </div>
 
+              </div>
+              <div class="rt-recap">
+                <p class="rt-recap-t">Ce qui va partir</p>
+                <div class="rt-part vide" id="rtPart" aria-live="polite"><strong id="rtRecapMontant"></strong><span id="rtRecapNumero"></span></div>
+                <dl><dt>Réseau</dt><dd id="rtRecapReseau"></dd><dt>Il restera</dt><dd id="rtRecapReste"></dd></dl>
                 <p class="rt-erreur" id="rtErreur" role="alert" hidden></p>
                 <button type="submit" class="btn-submit rt-envoyer" id="rtSubmitBtn">Indiquez le montant</button>
+              </div>
             </form>
-        </div>
     </div>
 </div>
+
+<!-- D-153 : mot de passe de l'administrateur, demandé au moment d'envoyer l'argent -->
+<dialog class="rt-code" id="rtCode" aria-labelledby="rtCodeT">
+    <form id="rtCodeForm" autocomplete="off" novalidate>
+        <h2 id="rtCodeT">Confirmer le retrait</h2>
+        <p class="rt-code-quoi"><strong id="rtCodeMontant"></strong><span id="rtCodeVers"></span></p>
+        <label class="rt-titre" for="rtMdp">Votre mot de passe administrateur</label>
+        <input class="form-inp" type="password" id="rtMdp" autocomplete="current-password">
+        <p class="rt-erreur" id="rtCodeErreur" role="alert" hidden></p>
+        <div class="rt-code-pied"><button type="button" class="btn-detail" id="rtCodeNon">Annuler</button><button type="submit" class="btn-submit" id="rtCodeOui">Confirmer</button></div>
+    </form>
+</dialog>
 
 <?php adminFooterScripts(); ?>
 <script>
@@ -627,7 +643,7 @@ if (window.PHTxVolet) PHTxVolet.brancher(function (idx) { const r = RT_DATA[idx]
 
 document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeNewRetrait(); } });
 </script>
-<script>window.PH_RETRAIT = <?= json_encode(['pays' => \App\Support\Paiement\ReseauxRetrait::tous(), 'essai' => \App\Support\Paiement\ReseauxRetrait::ESSAI,
+<script>window.PH_RETRAIT = <?= json_encode(['pays' => \App\Support\Paiement\ReseauxRetrait::tous(), 'essai' => \App\Support\Paiement\ReseauxRetrait::ESSAI, 'essais' => \App\Support\Paiement\ReseauxRetrait::ESSAIS,
     'numeros' => \App\Services\Payment\NumerosRetrait::liste((int) $adminId), 'jeton' => csrf_token(), 'base' => BASE_PATH], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="<?= BASE_PATH ?>/js/ph-retrait.js?v=<?= (int) @filemtime(public_path('js/ph-retrait.js')) ?>"></script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>

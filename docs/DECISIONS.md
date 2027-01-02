@@ -166,6 +166,10 @@
 | D-149 | Aperçus non payés : filigrane décidé par le serveur ; en-têtes des éditeurs | Sécurité / Interface | Active |
 | D-150 | Modifications épuisées : téléchargement du CV toujours permis, blocage au choix de l'administrateur | Paiement | Active |
 | D-151 | Clés reconnaissables à leur début et leur fin ; notifications de jobespace.com seulement | Administration | Active |
+| D-152 | Alertes de chaque administrateur choisies une par une, respectées par le serveur | Administration | Active |
+| D-153 | Retraits : numéro entier visible, montant relu avant l'envoi, tableau sans défilement horizontal | Administration | Active |
+| D-154 | Numéros d'essai des retraits : ceux publiés par les passerelles, en mode essai seulement | Administration | Active |
+| D-155 | Numéros d'essai des paiements : rangée qui défile, avec l'icône de la passerelle | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1286,3 +1290,32 @@
 - **Clés** : nom entier, puis début et quatre derniers caractères, pour OpenRouter, SerpApi et les moyens de paiement. Une clé de moins de 20 caractères (paiement) n'est pas montrée.
 - **Présentation** : une ligne par clé sur toute la largeur ; nom et clé à gauche, état et boutons à droite, chiffres dessous ; sur téléphone, tout s'empile.
 - **Notifications** : sur l'ancien domaine, `sw.js` est remplacé par `sw-ancien.js`, qui désinscrit l'appareil et se retire. Pages et e-mails utilisent déjà le domaine principal (D-097).
+
+### D-152 — Alertes de chaque administrateur choisies une par une, respectées par le serveur
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-108. **Source** : demande du propriétaire.
+- **Cinq alertes** (`Droits::ALERTES`) : support, support par e-mail, paiements, sécurité, sécurité par e-mail. Chacune dépend d'une section : section fermée = alerte jamais envoyée, même si la case est cochée ou le formulaire falsifié.
+- **Une seule règle** : `Droits::alertes()` / `Droits::destinataires()`, utilisés par la cloche, le son, les notifications du téléphone et les e-mails. Un compte bloqué ne reçoit plus rien.
+- **Sans choix enregistré** : un administrateur limité reçoit support et paiements de ses sections ; un super administrateur, tout (e-mails du support seulement si personne d'autre ne s'en charge).
+- **Notifications** : la page et son compteur s'ouvrent avec l'une des sections Tableau de bord, Support ou Historique des paiements ; chacun n'y lit que les siennes.
+- **Montants** : jamais écrits dans le tableau de bord d'un administrateur sans « Historique des paiements ».
+
+### D-153 — Retraits : numéro entier visible, montant relu avant l'envoi
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-095. **Source** : demandes du propriétaire.
+- **Numéro** : un administrateur lit ses propres numéros en entier, dans la fenêtre et dans la liste. En base, ils restent chiffrés ; un autre administrateur ne voit pas les numéros enregistrés par son collègue.
+- **Fenêtre** : plein écran sur téléphone, avec le montant, le numéro et le bouton toujours visibles en bas ; sur ordinateur, la saisie à gauche et « Ce qui va partir » à droite.
+- **Devise** : celle choisie sur la page, sans la redemander ; plus de boutons 25 %, moitié, tout. Le solde et les montants restent en francs CFA en base ; taper le solde affiché retire exactement le solde. Taux officiels relus quatre fois par jour (D-103 : deux).
+- **Mot de passe** : demandé dans une petite fenêtre après « Retirer », à chaque retrait, même vers un numéro enregistré (D-095 ne le demandait que pour un nouveau numéro). Vérifié par le serveur ; un refus est noté au journal de sécurité. Le nom du titulaire n'est plus demandé : celui du compte sert.
+- **Liste** : nom du réseau et raison du refus en clair. Pas de colonne « Montant » ni de défilement horizontal : le montant est sous le numéro.
+- **Carte bancaire** : aucun des réseaux proposés ne verse vers une carte ; rien n'est affiché qui le laisse croire.
+
+### D-154 — Numéros d'essai des retraits
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **En mode Essai**, on choisit le résultat voulu (réussi, échoué, en attente) et le numéro se remplit. Trois numéros viennent de Moneroo (« Test Moneroo », en dollars d'essai), les autres du tableau « Payout » de PawaPay, qui doit être relié à Moneroo en mode essai.
+- **Jamais inventés** : FedaPay et KKiaPay ne publient pas de numéros d'essai pour les retraits ; la documentation de PayDunya n'a pas pu être lue.
+- **Mode réel** : ces numéros sont refusés par le serveur, et aucun numéro d'essai n'est enregistré dans la liste.
+
+### D-155 — Numéros d'essai des paiements
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Page Moyens de paiement** : numéros et cartes publiés par Moneroo, KKiaPay et PawaPay, plus les deux numéros FedaPay de D-146. Une carte par numéro (icône, réseau, résultat attendu, « Copier »), sur une rangée qui défile ; un bouton par passerelle.
+- **Une seule source** : `App\Support\Paiement\NumerosEssai`. Rien d'inventé : PayDunya n'apparaît pas, sa documentation n'a pas pu être lue.
+- **Toujours visibles**, même si tout est en mode réel, avec la mention qu'ils ne marchent qu'en mode Essai.

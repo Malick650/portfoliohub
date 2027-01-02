@@ -1,7 +1,7 @@
 <?php
 // pages/admin/retraits/create.php
 // POST /api/admin/retraits/create
-// Body JSON: { montant, mode, numero_id } ou { montant, mode, methode, msisdn, nom, mot_de_passe, enregistrer }
+// Body JSON: { montant, mode, mot_de_passe, numero_id } ou { montant, mode, mot_de_passe, methode, msisdn, enregistrer }
 // Initialise un retrait (payout) via l'API Moneroo — POST /v1/payouts/initialize
 // Doc officielle : https://docs.moneroo.io/payouts/initialize-payout
 // Insère une ligne dans la table `retraits` avec le statut retourné.
@@ -104,19 +104,19 @@ try {
         if ($msisdn === null) $refus('Ce numéro n\'est pas un numéro ' . $reseau['nom'] . ' du pays choisi (' . $reseau['nom_pays'] . '). Exemple : ' . $reseau['exemple'] . '.');
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $refus('L\'e-mail du destinataire est requis et doit être valide.');
+    if ($modeInput === 'live' && in_array($msisdn, array_merge(...array_values(\App\Support\Paiement\ReseauxRetrait::ESSAIS)), true)) $refus('C\'est un numéro d\'essai : il ne reçoit pas d\'argent réel. Passez en mode Essai ou changez de numéro.');
     if (!in_array($modeInput, ['sandbox', 'live'], true)) $refus('Le mode (sandbox ou live) est requis et doit être valide.');
 
-    // D-095 : un numéro jamais enregistré demande le mot de passe : une session volée ne suffit pas pour détourner l'argent.
-    $numeroId = $choisi ? (int)$input['numero_id'] : ($methode === \App\Support\Paiement\ReseauxRetrait::ESSAI ? 0 : \App\Services\Payment\NumerosRetrait::connu($adminId, $methode, $msisdn));
-    if ($numeroId === null) {
-        $empreinteMdp = (string)$pdo->query('SELECT password FROM users WHERE id=' . $adminId)->fetchColumn();
-        if ($empreinteMdp === '') $refus('Définissez d\'abord un mot de passe dans Paramètres : il est demandé pour tout nouveau numéro de retrait.');
-        if (!password_verify((string)($input['mot_de_passe'] ?? ''), $empreinteMdp)) {
-            ph_status(422);
-            echo json_encode(['success' => false, 'champ' => 'mot_de_passe', 'message' => 'Mot de passe incorrect. Il est demandé pour tout nouveau numéro de retrait.']);
-            ph_exit();
-        }
+    // D-153 : le mot de passe de l'administrateur est demandé à CHAQUE retrait, même vers un numéro enregistré : une session volée ne suffit jamais.
+    $empreinteMdp = (string)$pdo->query('SELECT password FROM users WHERE id=' . $adminId)->fetchColumn();
+    if ($empreinteMdp === '') $refus('Définissez d\'abord un mot de passe dans Paramètres : il est demandé pour chaque retrait.');
+    if (!is_string($input['mot_de_passe'] ?? null) || !password_verify($input['mot_de_passe'], $empreinteMdp)) {
+        \App\Services\JournalSecurite::noter('retrait_mdp_refuse', 2, 'mot de passe refusé pour un retrait');
+        ph_status(422);
+        echo json_encode(['success' => false, 'champ' => 'mot_de_passe', 'message' => 'Mot de passe incorrect.']);
+        ph_exit();
     }
+    $numeroId = $choisi ? (int)$input['numero_id'] : ($methode === \App\Support\Paiement\ReseauxRetrait::ESSAI ? 0 : \App\Services\Payment\NumerosRetrait::connu($adminId, $methode, $msisdn));
 
     $nameParts = explode(' ', $nom ?: 'Beneficiaire', 2);
     $firstName = trim($nameParts[0] ?? 'Beneficiaire') ?: 'Beneficiaire';
@@ -175,7 +175,7 @@ try {
         if ($res['ok']) {
             $noter('moneroo_payout_id = ?, metadata = ?, motif_echec = NULL', [$res['id'], json_encode($res['brut']['data'] ?? [])]);
             \App\Services\JournalSecurite::noter('retrait_envoye', 1, 'retrait ' . $refInterne . ' (' . $mode . ')');
-            $enregistre = $numeroId === null && !empty($input['enregistrer']) && \App\Services\Payment\NumerosRetrait::enregistrer($adminId, $methode, $msisdn, $nom);
+            $enregistre = $mode === 'live' && $numeroId === null && !empty($input['enregistrer']) && \App\Services\Payment\NumerosRetrait::enregistrer($adminId, $methode, $msisdn, $nom);
             if ($numeroId) \App\Services\Payment\NumerosRetrait::servi($adminId, $numeroId);
             echo json_encode([
                 'success' => true, 'id' => $nouvelId, 'payout_id' => $res['id'], 'statut' => 'pending', 'enregistre' => $enregistre, 'numeros' => \App\Services\Payment\NumerosRetrait::liste($adminId),
