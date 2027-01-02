@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Portfolio : effets à combiner
+
+- **Demande** : pouvoir changer, mélanger et proposer les effets d'un portfolio, y compris pour une carte donnée.
+- **Changements** : voir D-135. L'aperçu va à la partie réglée et y joue l'effet choisi.
+- **Installation** : `tools/dev/installer.php` installe une version sur le serveur en une ligne courte (le terminal coupait les longues commandes) ; essayé sur une copie du site.
+- **Fichiers** : `public/js/portfolio-effets.js`, `public/css/portfolio-effets.css`, `public/js/portfolio-editor-{design,studio}.js`, `public/css/portfolio-editor-design.css`, `config/portfolio_design.php`, `app/Support/Portfolio/PortfolioDesign.php`, `tests/cv-studio/portfolio_effets_d135.php`.
+- **Décisions** : D-135.
+- **Tests lancés** : groupe D-135, série PHP complète, tests JavaScript. Site local : cartes reconnues dans les neuf modèles, effets joués dans l'aperçu.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE.
+- **Reste à faire / points d'attention** : essai sur un vrai téléphone.
+
 ## 02/01/2027 — Portfolio : témoignages et FAQ ouverts à tous les plans
 
 - **Demande** : enlever les blocages « plan Premium » du formulaire de portfolio.

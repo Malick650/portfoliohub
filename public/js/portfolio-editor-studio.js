@@ -60,6 +60,12 @@
     return out;
   }
 
+  /** Rubrique du formulaire → partie du site dont on règle les effets (portfolio-editor-design.js) */
+  function partieEffets(nom) {
+    var l = [['Pourquoi', 'why'], ['Votre parcours', 'parcours'], ['Vos exp', 'parcours'], ['Vos réal', 'projets'], ['Ce que vous prop', 'services'], ['Offres', 'offres'], ['Témoignages', 'temoignages'], ['Questions', 'faq'], ['Coordonnées', 'contact']];
+    for (var i = 0; i < l.length; i++) { if (nom.indexOf(l[i][0]) === 0) { return l[i][1]; } }
+    return '';
+  }
   function decorate() {
     doc.querySelectorAll('.section-block-title').forEach(function (title) {
       if (title.dataset.pfsDone) { return; }
@@ -83,6 +89,8 @@
               try { stBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) { /* ancien navigateur */ }
             }]);
           }
+          var fx = partieEffets(name);
+          if (fx && window.PHPfEffets) { items.push(['Effets de cette section', function () { if (doc.body.classList.contains('pfs-mob')) { ouvrirApercu(); } window.PHPfEffets.ouvrir(fx); }]); }
           if (wrap && typeof window.pfMoveBlock === 'function') {
             var up = wrap.querySelector('.pf-mv-up'), dn = wrap.querySelector('.pf-mv-down');
             if (items.length) { items.push('-'); }

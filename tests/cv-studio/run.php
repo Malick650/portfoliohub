@@ -2514,6 +2514,7 @@ require __DIR__ . '/lot1_d131.php';
 require __DIR__ . '/lot2_d132.php';
 require __DIR__ . '/lot3_d133.php';
 require __DIR__ . '/portfolio_ouvert_d134.php';
+require __DIR__ . '/portfolio_effets_d135.php';
 require __DIR__ . '/oauth.php';
 require __DIR__ . '/application.php';
 require __DIR__ . '/portfolio_design.php';

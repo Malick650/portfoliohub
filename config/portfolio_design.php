@@ -41,6 +41,19 @@ return [
     'corners'     => ['square', 'round'],
     'buttons'     => ['square' => '0', 'soft' => '12px', 'pill' => '999px'],
     'motion'      => ['soft', 'none'],
+    // D-135 : effets choisis par le membre, par partie (ou par carte : « projets:2 »). Mêmes noms dans public/js/portfolio-effets.js.
+    'effets' => [
+        'parties'  => ['tout' => 'Tout le site', 'titres' => 'Les titres', 'why' => 'Pourquoi me choisir', 'parcours' => 'Parcours', 'projets' => 'Réalisations', 'services' => 'Services',
+            'offres' => 'Offres et formations', 'temoignages' => 'Témoignages', 'faq' => 'Questions fréquentes', 'contact' => 'Contact'],
+        'entrees'  => ['montee' => 'Montée', 'chute' => 'Chute', 'cotes' => 'Des côtés', 'zoom' => 'Zoom', 'rebond' => 'Rebond', 'eventail' => 'Éventail', 'pliage' => 'Pliage', 'volet' => 'Volet', 'rideau' => 'Rideau', 'brume' => 'Brume'],
+        'survols'  => ['souleve' => 'Soulevée', 'agrandit' => 'Agrandie', 'incline' => 'Inclinée', 'trait' => 'Contour', 'lueur' => 'Lueur', 'reflet' => 'Reflet'],
+        'cartes'   => 12,
+        'ambiances' => [
+            'Élégante'  => ['effets' => ['tout' => 'rideau', 'titres' => 'volet', 'faq' => 'montee', 'contact' => 'montee'], 'survol' => ['tout' => 'trait']],
+            'Dynamique' => ['effets' => ['tout' => 'rebond', 'titres' => 'cotes', 'projets' => 'eventail', 'temoignages' => 'chute'], 'survol' => ['tout' => 'incline', 'services' => 'agrandit']],
+            'Cinéma'    => ['effets' => ['tout' => 'brume', 'titres' => 'zoom', 'projets' => 'volet', 'why' => 'pliage'], 'survol' => ['tout' => 'lueur', 'projets' => 'reflet']],
+        ],
+    ],
 
     'palettes' => ['#4a2c1d', '#1534d6', '#0f766e', '#15803d', '#7c3aed', '#be123c', '#c2410c', '#b8902a', '#334155', '#111827'],
 

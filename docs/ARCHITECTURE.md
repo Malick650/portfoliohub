@@ -474,3 +474,5 @@ qui utilisent des requêtes PDO préparées (`SECURITY.md` v57 : « toutes prép
 Offres, tri et compréhension (D-132) : `JobSearchController` → `Opportunites/Recherche/Phrase` (métier, villes, pays, entreprise) → `JobSearchEngine::search` ; `Opportunites/Pipeline/Qualite` décide si une ligne est une vraie offre (enregistrement dans `Pipeline`, affichage par `JobSearchEngine::pasUneOffre`, alertes dans `Alertes`).
 
 Suggestions par métier (D-133) : `public/js/ph-suggestions.js` (CV et portfolio) → `User\SuggestionController` (`GET` sans IA, `POST` avec IA et droit `texte_ia`) → `Services\Suggestions\SuggestionsMetier`. Fenêtre des éléments manquants : `PHRemplir.manques`. Mémoire du modèle gratuit : `AiModels::retenir`.
+
+Effets de portfolio (D-135) : réglages `effets` et `survol` de `design_config` → `PortfolioDesign::apply` les pose sur `<html data-pf-effets>` et charge `portfolio-effets.js` et `.css`, seulement s'il y en a. Un nouveau modèle doit déclarer ses cartes dans `PARTIES` (`portfolio-effets.js`).

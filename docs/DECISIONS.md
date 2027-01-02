@@ -149,6 +149,7 @@
 | D-132 | Offres : un seul tri, phrase comprise sans IA, recherche par entreprise | Offres | Active |
 | D-133 | Éditeurs en français, traduction réversible, suggestions par métier, IA du premier coup | CV / Lettre / Portfolio / IA | Active |
 | D-134 | Portfolio : témoignages et FAQ ouverts à tous les plans | Portfolio / Abonnements | Active |
+| D-135 | Portfolio : effets à combiner, par partie ou par carte | Portfolio | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1140,3 +1141,10 @@
 ### D-134 — Portfolio : témoignages et FAQ ouverts à tous les plans
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (« au niveau de certains du formulaire de portfolio où ça demande le plan premium, enlève ces barrières »).
 - **Règle** : aucune rubrique du formulaire de portfolio ne dépend du plan. Les limites qui restent sont celles des plans : nombre de portfolios, nombre de modifications, modèles payants, rédaction par l'IA.
+
+### D-135 — Portfolio : effets à combiner, par partie ou par carte
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-065. **Source** : demande du propriétaire (point 2 du 02/01/2027).
+- **Choix** : dix apparitions et six effets de carte, pour tous les modèles, sur tout le site, sur une partie ou sur une seule carte (repérée par sa position). « Mélanger » propose une combinaison au hasard ; trois mélanges sont tout prêts.
+- **Accès** : bouton « Effets » sous l'aperçu, et menu ⋮ de chaque rubrique du formulaire (« Effets de cette section »).
+- **Règles** : l'effet choisi s'ajoute à la mise en scène du modèle sans la remplacer (propriétés CSS `translate`, `rotate`, `scale`). Rien ne reste après l'apparition. Aucun effet avec « Aucune », « réduire les animations » ou à l'impression. Sans réglage, aucun fichier n'est chargé.
+- **Stockage** : `portfolios.design_config` (`effets`, `survol`), sans changement de base ; liste fermée dans `config/portfolio_design.php`.

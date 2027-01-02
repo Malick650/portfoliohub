@@ -11,7 +11,8 @@ use App\Support\Cv\CvColor;
  * Toute valeur hors liste blanche (config/portfolio_design.php) est ignorée : aucune chaîne de l'utilisateur n'atteint le CSS.
  *
  * Forme : font_title | font_body (clé de police), font_size xs|s|l|xl, line_height (coefficient), gap s|l, width s|l,
- *         colors { accent, paper, ink } en #rrggbb, corners square|round, buttons square|soft|pill, motion soft|none.
+ *         colors { accent, paper, ink } en #rrggbb, corners square|round, buttons square|soft|pill, motion soft|none,
+ *         effets { partie[:n°] : apparition }, survol { partie[:n°] : effet de carte } (D-135).
  *
  * Application : on retouche le CSS du modèle déjà rendu, donc tous les modèles sont servis par le même code.
  * Un modèle clair reste clair et un modèle sombre reste sombre (la teinte choisie est gardée, la clarté bornée),
@@ -43,6 +44,15 @@ final class PortfolioDesign
         foreach (['corners', 'motion'] as $k) {
             if (in_array($raw[$k] ?? null, $c[$k], true)) {
                 $out[$k] = $raw[$k];
+            }
+        }
+        foreach (['effets' => 'entrees', 'survol' => 'survols'] as $k => $choix) {
+            foreach (is_array($raw[$k] ?? null) ? array_slice($raw[$k], 0, 80, true) : [] as $partie => $v) {
+                [$nom, $n] = explode(':', (string) $partie, 2) + [1 => null];
+                $carte = $n === null || (ctype_digit($n) && (int) $n >= 1 && (int) $n <= $c['effets']['cartes'] && ! in_array($nom, ['tout', 'titres'], true));
+                if (is_string($v) && isset($c['effets'][$choix][$v], $c['effets']['parties'][$nom]) && $carte && ($k === 'effets' || $nom !== 'titres')) {
+                    $out[$k][$n === null ? $nom : $nom . ':' . (int) $n] = $v;
+                }
             }
         }
         if (is_numeric($raw['line_height'] ?? null)) {
@@ -148,9 +158,18 @@ final class PortfolioDesign
                 : '*,*::before,*::after{animation-iteration-count:1!important}body [class*="reveal"]{transform:none!important;clip-path:none!important}';
         }
 
+        $fx = array_intersect_key($config, ['effets' => 1, 'survol' => 1]);
+        $effets = '';
+        if ($fx && ($config['motion'] ?? '') !== 'none') {
+            $html = preg_replace('/<html\b/i', '<html data-pf-effets="' . htmlspecialchars((string) json_encode($fx), ENT_QUOTES) . '"', $html, 1) ?? $html;
+            $css .= ':root{--pfx-c:' . ($colors['accent'] ?? $t['accent'][0]) . '}';
+            $v = fn (string $f) => '/' . $f . '?v=' . @filemtime(public_path($f));
+            $effets = '<link rel="stylesheet" href="' . $v('css/portfolio-effets.css') . '"><script src="' . $v('js/portfolio-effets.js') . '" defer></script>';
+        }
+
         $links = array_unique(array_filter($links));
         $add = ($links ? '<link rel="stylesheet" href="/css/polices.css?v=1">' : '')
-            . ($css !== '' ? '<style id="pf-design">' . $css . '</style>' : '');
+            . ($css !== '' ? '<style id="pf-design">' . $css . '</style>' : '') . $effets;
         $head = (int) stripos($html, '</head>');
 
         return substr($html, 0, $head) . $add . substr($html, $head);
@@ -171,7 +190,7 @@ final class PortfolioDesign
             'fonts' => array_map(fn ($k, $f) => ['key' => $k] + $f, array_keys($c['fonts']), $c['fonts']),
             'fontSizes' => array_keys($c['font_size']), 'lineHeight' => $c['line_height'],
             'gap' => array_keys($c['gap']), 'width' => array_keys($c['width']),
-            'palettes' => $c['palettes'], 'templates' => $tpl,
+            'palettes' => $c['palettes'], 'templates' => $tpl, 'effets' => $c['effets'],
         ];
     }
 
