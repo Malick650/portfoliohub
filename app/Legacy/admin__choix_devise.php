@@ -1,3 +1,5 @@
-<?php /* Choix de la devise des montants, côté administration (D-103). $phDevId : identifiant du champ. */ ?>
-<label class="ph-devise"><span>Devise</span><select id="<?= $phDevId ?? 'phDevise' ?>" data-devise aria-label="Devise des montants"><?php foreach (\App\Support\Paiement\Devises::CHOIX as $phC => $phN): ?><option value="<?= $phC ?>"<?= $phC === \App\Support\Paiement\Devises::affichage() ? ' selected' : '' ?>><?= htmlspecialchars($phN . ' (' . \App\Support\Paiement\Devises::nom($phC) . ')') ?></option><?php endforeach; ?></select></label>
-<small class="ph-devise-note" data-devise-note><?= htmlspecialchars(\App\Support\Paiement\Devises::pourJs()['note']) ?></small>
+<?php /* D-157 : rappel de la devise du site, réglée dans Administration › Paramètres. */
+$phD = \App\Support\Paiement\Devises::pourJs(); ?>
+<span class="ph-devise">Montants en <?= htmlspecialchars(mb_strtolower(\App\Support\Paiement\Devises::CHOIX[$phD['code']] ?? $phD['code'])) ?></span>
+<?php if ($phD['note'] !== ''): ?><small class="ph-devise-note" data-devise-note><?= htmlspecialchars($phD['note']) ?></small><?php endif; ?>
+<?php if (! empty($GLOBALS['adminHasAllPerms'])): ?><a class="ph-devise-lien" href="<?= BASE_PATH ?>/admin/settings?onglet=general#deviseSite">Changer de devise</a><?php endif; ?>

@@ -278,8 +278,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             </div>
             <div class="recap-total">
                 <span>Total à payer</span>
-                <strong><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($prixCv, $devise)) ?></strong>
+                <strong><?= htmlspecialchars(\App\Support\Paiement\Devises::prix($prixCv, $devise)) ?></strong>
             </div>
+                <?php if ($__x = \App\Support\Paiement\Devises::debite($prixCv, $devise)): ?><p style="margin:.5rem 0 0;font-size:.875rem;line-height:1.45;color:var(--text-2)"><?= htmlspecialchars($__x) ?></p><?php endif; ?>
         </div>
 
         <div class="user-info-card">
@@ -306,7 +307,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <?php endif; ?>
             <button class="btn-pay" id="btnPay" onclick="initPayment()" <?= !$activeMoyen || ($service && ! $service['en_vente']) ? 'disabled' : '' ?>>
                 <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                <?= $service ? 'Payer ' . htmlspecialchars(\App\Support\Paiement\Devises::montant($prixCv, $devise)) : 'Payer mon CV' ?>
+                <?= $service ? 'Payer ' . htmlspecialchars(\App\Support\Paiement\Devises::prix($prixCv, $devise)) : 'Payer mon CV' ?>
             </button>
             <div class="secure-note">Paiement sécurisé</div>
             <?php if ($service && ! $service['en_vente']): ?><div class="no-pay-alert">Ce service n’est pas vendu à l’unité pour le moment.</div><?php endif; ?>
@@ -340,7 +341,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
 <script>
 const BASE     = '<?= BASE_PATH ?>';
-const SERVICE  = <?= json_encode($service ? ['code' => $service['code'], 'nom' => $service['nom'], 'texte' => 'Vous pouvez maintenant l’utiliser : revenez à votre document et recommencez.', 'bouton' => 'Payer ' . \App\Support\Paiement\Devises::montant($prixCv, $devise)] : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+const SERVICE  = <?= json_encode($service ? ['code' => $service['code'], 'nom' => $service['nom'], 'texte' => 'Vous pouvez maintenant l’utiliser : revenez à votre document et recommencez.', 'bouton' => 'Payer ' . \App\Support\Paiement\Devises::prix($prixCv, $devise)] : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
 const CV_ID    = <?= $cvId ?>;
 const CV_SLUG  = <?= json_encode((string) (htmlspecialchars($slug)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 

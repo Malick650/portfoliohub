@@ -125,15 +125,6 @@ if (!empty($abonnements)) {
         textarea.form-control { resize: vertical; min-height: 5rem; }
         .form-hint { font-size: .875rem; color: var(--text-3); margin-top: .3125rem; }
 
-        /* Alerte devise unique dans le modal */
-        .devise-lock-info {
-            display: flex; align-items: flex-start; gap: .5625rem;
-            background: var(--warning-soft); border: 1px solid rgba(248,150,30,.3);
-            border-radius: var(--radius-sm); padding: .625rem .8125rem;
-            margin-bottom: 1.125rem; font-size: .875rem; color: var(--text-2); line-height: 1.5;
-        }
-        .devise-lock-info svg { width: .9375rem; height: .9375rem; stroke: var(--warning); fill: none; stroke-width: 2; flex-shrink: 0; margin-top: 1px; }
-        .devise-lock-info strong { color: var(--warning); }
 
         .modal-footer {
             padding: 1rem 1.625rem; border-top: 1px solid var(--border);
@@ -373,7 +364,7 @@ html body #formModal .modal-close{flex:0 0 auto;background:none;color:#fff;borde
 html body #formModal .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html body #formModal .modal-footer{flex:0 0 auto;margin:0;padding:.75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
 html body #formModal :is(.form-label,.pd-check b){font-size:.875rem;font-weight:600}
-html body #formModal :is(.form-hint,.pd-check small,.devise-lock-info){font-size:.875rem;font-weight:400}
+html body #formModal :is(.form-hint,.pd-check small){font-size:.875rem;font-weight:400}
 html body #formModal .form-control{font-size:.875rem;font-weight:500}
 /* interrupteurs « pilule », comme « Premier CV gratuit » */
 html body #formModal .pd-check{gap:.75rem}
@@ -463,12 +454,12 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             $part = $totalComptes > 0 ? (int) round($nb * 100 / $totalComptes) : 0; ?>
         <article class="am-offre">
             <div class="am-nom"><?= htmlspecialchars($plan['nom']) ?></div>
-            <div class="am-prix"><?= number_format((float) $plan['prix'], 0, ',', ' ') ?> <small><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($plan['devise'])) ?></small></div>
+            <div class="am-prix"><?php [$__n, $__m] = \App\Support\Paiement\Devises::parts($plan['prix'], $plan['devise']); ?><?= htmlspecialchars($__n) ?> <small><?= htmlspecialchars($__m) ?></small></div>
             <?php if (! empty($plan['description'])): ?><div class="am-desc"><?= htmlspecialchars($plan['description']) ?></div><?php endif; ?>
             <div class="am-part"><b><?= $nb ?></b> compte<?= $nb > 1 ? 's' : '' ?> · <?= $part ?> %</div>
             <div class="am-jauge" aria-hidden="true"><i style="width:<?= $part ?>%"></i></div>
             <div class="am-actions">
-                <button type="button" class="action-btn edit" onclick="editPlanById(<?= (int) $plan['id'] ?>)" data-plan="<?= htmlspecialchars(json_encode($plan), ENT_QUOTES) ?>"><svg class="am-ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Modifier</button>
+                <button type="button" class="action-btn edit" onclick="editPlanById(<?= (int) $plan['id'] ?>)" data-plan="<?= htmlspecialchars(json_encode($plan + ['prix_saisi' => \App\Support\Paiement\Devises::valeur($plan['prix'], $plan['devise'])]), ENT_QUOTES) ?>"><svg class="am-ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Modifier</button>
                 <button type="button" class="action-btn delete" onclick="confirmDelete(<?= (int) $plan['id'] ?>, '<?= htmlspecialchars(addslashes($plan['nom']), ENT_QUOTES) ?>')" aria-label="Supprimer <?= htmlspecialchars($plan['nom']) ?>" title="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg><span class="am-del-txt">Supprimer</span></button>
             </div>
         </article>
@@ -521,7 +512,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     </header>
     <dl class="am-conseil">
         <?php foreach (['Fenêtres vues' => $__c['vues'], '« Prendre le plan »' => $__c['acceptes'], '« Ignorer et continuer »' => $__c['ignores'], 'Abonnements payés ensuite' => $__c['payes'],
-            'Montant de ces abonnements' => number_format($__c['montant'], 0, ',', ' ') . ' ' . htmlspecialchars(\App\Support\Paiement\Devises::nom($deviseGlobale))] as $__l => $__v): ?>
+            'Montant de ces abonnements' => htmlspecialchars(\App\Support\Paiement\Devises::prix($__c['montant'], $deviseGlobale))] as $__l => $__v): ?>
         <div><dt><?= $__l ?></dt><dd><?= $__v ?></dd></div>
         <?php endforeach; ?>
     </dl>
@@ -550,12 +541,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         <div class="modal-body">
             <input type="hidden" id="planId">
 
-            <!-- Alerte devise unique (affichée si abonnements existent déjà) -->
-            <div class="devise-lock-info" id="deviseLockInfo" style="display:none">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <span>La devise est verrouillée sur <strong id="deviseLockLabel">FCFA</strong> car des abonnements existent déjà. Tous les abonnements partagent la même devise.</span>
-            </div>
-
             <?php
             // Un nombre et sa case « Sans limite » (D-144) : plus de code à connaître (0, vide…). data-vide = valeur gardée en base quand c'est sans limite.
             $nombre = function (string $id, string $question, string $aide, string $vide = '', string $sans = 'Sans limite') { ?>
@@ -568,16 +553,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             <?php }; ?>
             <fieldset class="pd-bloc pd-premier"><legend>Le plan</legend><div class="pd-grid">
                 <div class="form-group"><label class="form-label" for="planNom">Nom du plan</label><input type="text" class="form-control" id="planNom" placeholder="Premium" maxlength="100"></div>
-                <div class="form-group"><label class="form-label" for="planDevise">Monnaie</label>
-                    <select class="form-control" id="planDevise">
-                        <option value="XOF">Franc CFA (FCFA)</option>
-                        <option value="EUR">Euro</option>
-                        <option value="USD">Dollar</option>
-                        <option value="GNF">Franc guinéen</option>
-                        <option value="MAD">Dirham</option>
-                        <option value="NGN">Naira</option>
-                    </select></div>
-                <div class="form-group"><label class="form-label" for="planPrix">Prix du plan</label><input type="number" class="form-control" id="planPrix" min="0" step="1" inputmode="numeric"><div class="form-hint">Un plan à 0 est donné à l’inscription, sans paiement.</div></div>
+                <div class="form-group"><label class="form-label" for="planPrix">Prix du plan, en <?= htmlspecialchars($__mon = \App\Support\Paiement\Devises::nom(\App\Support\Paiement\Devises::cadre($deviseGlobale)[0])) ?></label><input type="number" class="form-control" id="planPrix" min="0" step="<?= $__mon === 'FCFA' ? '1' : '0.01' ?>" inputmode="decimal"><div class="form-hint">Un plan à 0 est donné à l’inscription, sans paiement.</div></div>
                 <?php $nombre('planDuree', 'Combien de jours dure le plan ?', '30 pour un mois, 365 pour un an. Un plan à 0 avec une durée ne se prend qu’une fois par client.', '0'); ?>
                 <div class="form-group pd-large"><label class="form-label" for="planDesc">Description montrée au client</label><textarea class="form-control" id="planDesc" placeholder="Ce que ce plan apporte, en une ou deux phrases"></textarea></div>
             </div></fieldset>
@@ -665,10 +641,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
 
 <script>
     const API           = '<?= BASE_PATH ?>/api/admin/subscriptions';
-    // Devise globale courante (depuis PHP)
-    let deviseGlobale   = '<?= htmlspecialchars($deviseGlobale) ?>';
-    // Y a-t-il déjà des abonnements ? (pour verrouiller la devise)
-    const hasAbonnements = <?= !empty($abonnements) ? 'true' : 'false' ?>;
 
     let deleteId = null;
 
@@ -685,15 +657,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         setTimeout(() => t.classList.remove('show'), 3500);
     }
 
-    // ── Devise — toujours éditable ──
-    function applyDeviseLock() {
-        const select = document.getElementById('planDevise');
-        const lockInfo = document.getElementById('deviseLockInfo');
-        // Devise is always editable; lock info hidden
-        select.disabled = false;
-        if (lockInfo) lockInfo.style.display = 'none';
-    }
-
     // ── Modals ──
 
     function openCreateModal() {
@@ -701,7 +664,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('planNom').value = '';
         document.getElementById('planDesc').value = '';
         document.getElementById('planPrix').value = '';
-        document.getElementById('planDevise').value = deviseGlobale;
         document.getElementById('planDuree').value = '';
         document.getElementById('planPortfolios').value = '';
         // Pré-remplir le prix portfolio avec la valeur actuelle
@@ -711,7 +673,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('modalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" style="width:1.125rem;height:1.125rem;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nouvel abonnement`;
-        applyDeviseLock();
         document.getElementById('formModal').classList.add('open');
         document.querySelector('#formModal .modal-body').scrollTop = 0;
     }
@@ -729,8 +690,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('planId').value = plan.id;
         document.getElementById('planNom').value = plan.nom;
         document.getElementById('planDesc').value = plan.description || '';
-        document.getElementById('planPrix').value = parseFloat(plan.prix);
-        document.getElementById('planDevise').value = plan.devise;
+        document.getElementById('planPrix').value = plan.prix_saisi;
         document.getElementById('planDuree').value = plan.duree_jours;
         document.getElementById('planPortfolios').value = plan.nombre_portfolios_max;
         document.getElementById('planCvMax').value = plan.nombre_cv_max ?? 0;
@@ -739,7 +699,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('modalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" style="width:1.125rem;height:1.125rem;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Modifier l'abonnement`;
-        applyDeviseLock();
         document.getElementById('formModal').classList.add('open');
         document.querySelector('#formModal .modal-body').scrollTop = 0;
     }
@@ -823,14 +782,10 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         btn.disabled = true;
         btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:.9375rem;height:.9375rem;stroke:currentColor;fill:none;stroke-width:2;animation:spin .7s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Enregistrement…';
 
-        // Devise : si verrouillée, on force la valeur globale
-        const devise = hasAbonnements ? deviseGlobale : document.getElementById('planDevise').value;
-
         const payload = {
             nom,
             description: document.getElementById('planDesc').value.trim(),
             prix: parseFloat(prix),
-            devise,
             duree_jours: parseInt(duree),
             nombre_portfolios_max: parseInt(portfolios),
             nombre_cv_max: parseInt(cvMax),

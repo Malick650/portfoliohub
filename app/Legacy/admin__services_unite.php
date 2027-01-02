@@ -10,7 +10,7 @@ $__textes = [
 ];
 $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SERVICES);
 ?>
-<section class="am-tarifs su" aria-labelledby="amTarifs" data-devise="<?= $__e(\App\Support\Paiement\Devises::nom($deviseGlobale)) ?>" data-mots="<?= $__e(json_encode($__mots, JSON_UNESCAPED_UNICODE)) ?>">
+<section class="am-tarifs su" aria-labelledby="amTarifs" data-devise="<?= $__e(\App\Support\Paiement\Devises::nom(\App\Support\Paiement\Devises::cadre($deviseGlobale)[0])) ?>" data-mots="<?= $__e(json_encode($__mots, JSON_UNESCAPED_UNICODE)) ?>">
     <header>
         <h2 id="amTarifs">Services vendus à l’unité</h2>
         <p>Ce que paie un client quand le service n’est pas compris dans son plan, ou qu’il a déjà tout utilisé. Un achat déjà fait garde ses conditions.</p>
@@ -27,7 +27,7 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
         <?php endif; ?>
         <div class="su-champs">
             <div class="su-champ"><label for="su-<?= $code ?>-prix">Prix payé par le client</label>
-                <div class="am-saisie"><input type="number" id="su-<?= $code ?>-prix" data-k="prix" min="1" step="1" inputmode="numeric" value="<?= $__e((string) (float) $s['prix']) ?>"><span><?= $__e(\App\Support\Paiement\Devises::nom($deviseGlobale)) ?></span></div></div>
+                <div class="am-saisie"><input type="number" id="su-<?= $code ?>-prix" data-k="prix" min="0" step="any" inputmode="decimal" value="<?= $__e((string) \App\Support\Paiement\Devises::valeur($s['prix'], $s['devise'])) ?>"><span><?= $__e(\App\Support\Paiement\Devises::nom(\App\Support\Paiement\Devises::cadre($deviseGlobale)[0])) ?></span></div></div>
             <?php if (! $creation): ?>
             <div class="su-champ"><label for="su-<?= $code ?>-q">Combien de documents pour ce prix ?</label>
                 <div class="am-saisie"><input type="number" id="su-<?= $code ?>-q" data-k="quantite" min="1" max="1000" step="1" inputmode="numeric" value="<?= (int) $s['quantite'] ?>"></div></div>
@@ -79,7 +79,7 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
         c.classList.toggle('off', !d.en_vente);
         var bl = c.querySelector('.su-bloque'); if (bl) { bl.hidden = d.sans_limite; }
         c.querySelector('.su-phrase').textContent = !d.en_vente ? 'Ce service n’est pas vendu à l’unité. Seuls les plans qui le comprennent y donnent accès.'
-            : 'Le client paie ' + Math.round(Number(d.prix) || 0).toLocaleString('fr-FR') + ' ' + devise + ' et reçoit ' + q + ' ' + m[q > 1 ? 1 : 0]
+            : 'Le client paie ' + (Number(d.prix) || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + devise + ' et reçoit ' + q + ' ' + m[q > 1 ? 1 : 0]
                 + (d.sans_limite ? ', avec des modifications sans limite.' : n === 0 ? ', sans modification ensuite.' : '. Il peut ensuite ' + (q > 1 ? 'modifier chacun ' : 'le modifier ') + n + ' fois.' + (!bl ? '' : d.bloque ? ' Ensuite, il doit payer à nouveau pour télécharger.' : ' Il peut toujours le télécharger.'));
     }
     var cartes = Array.prototype.slice.call(sec.querySelectorAll('.su-carte'));

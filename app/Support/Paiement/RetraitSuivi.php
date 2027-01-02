@@ -47,6 +47,15 @@ final class RetraitSuivi
         }
         $q = DB::table('retraits')->where('id', $id)->whereNotIn('statut', ['success', 'failed']);
         if ($brut === 'success') {
+            // D-158 : Moneroo peut répondre « success » avec un message d'échec de la passerelle dans la même réponse. Jamais annoncé réussi.
+            if ($m = self::contradiction($r['data'])) {
+                $essai = strtolower((string) ($retrait['mode'] ?? '')) !== 'live';
+                \App\Services\JournalSecurite::noter('retrait_contradictoire', $essai ? 1 : 3, 'retrait n° ' . $id . ' : ' . $m);
+                // Argent réel : la somme reste sortie du solde tant qu'un humain n'a pas regardé chez la passerelle.
+                $q->update($maj + ['statut' => $essai ? 'failed' : 'success', 'motif_echec' => $m, 'processed_at' => $maintenant]);
+
+                return ['success' => true, 'statut' => $essai ? 'failed' : 'doute', 'message' => $m, 'moneroo' => $brut];
+            }
             $q->update($maj + ['statut' => 'success', 'processed_at' => $maintenant]);
 
             return ['success' => true, 'statut' => 'success', 'moneroo' => $brut];
@@ -61,6 +70,56 @@ final class RetraitSuivi
         $q->update($maj);   // initiated, pending… : reste en attente
 
         return ['success' => true, 'statut' => 'pending', 'moneroo' => $brut];
+    }
+
+    /** Message d'échec de la passerelle glissé dans une réponse « success » ; null si la réponse est cohérente (D-158). */
+    public static function contradiction(array $d): ?string
+    {
+        $g = is_array($d['disburse']['gateway'] ?? null) ? $d['disburse']['gateway'] : [];
+        $m = trim(is_string($g['transaction_failure_message'] ?? null) ? $g['transaction_failure_message'] : '') ?: trim(is_string($d['disburse']['failure_message'] ?? null) ? $d['disburse']['failure_message'] : '');
+        if ($m !== '' && ! preg_match('/^(success|successful|succeeded|completed|approved|ok|none|null)\b/i', $m)) {
+            return mb_substr($m, 0, 250);
+        }
+        $s = strtolower(trim(is_string($g['transaction_status'] ?? null) ? $g['transaction_status'] : ''));
+
+        return preg_match('/fail|error|reject|declin|cancel|expire/', $s) ? 'Statut de la passerelle : ' . mb_substr($s, 0, 60) : null;
+    }
+
+    /** Statut à montrer pour une ligne de la base : celui de la passerelle, contradictions comprises, même pour un ancien retrait. @return array{0:string,1:string} [statut, motif] */
+    public static function vu(array $r): array
+    {
+        $st = (string) ($r['statut'] ?? 'pending');
+        $motif = trim((string) ($r['motif_echec'] ?? ''));
+        if ($st !== 'success') {
+            return [$st, $motif];
+        }
+        $d = json_decode((string) ($r['metadata'] ?? ''), true);
+        $m = is_array($d) ? self::contradiction($d) : null;
+
+        return $m === null ? [$st, ''] : [strtolower((string) ($r['mode'] ?? '')) === 'live' ? 'doute' : 'failed', $m];
+    }
+
+    /** @return array{0:string,1:string} libellé et ton (ok, ko, attente) d'un statut montré */
+    public static function libelle(string $statut): array
+    {
+        return ['success' => ['Réussi', 'ok'], 'failed' => ['Échoué', 'ko'], 'doute' => ['À vérifier', 'attente'], 'processing' => ['En cours', 'attente']][$statut] ?? ['En attente', 'attente'];
+    }
+
+    /** Ce que la fenêtre de retrait affiche : titre, ton, message de la passerelle et quoi faire. */
+    public static function ecran(array $r): array
+    {
+        [$st, $motif] = self::vu($r);
+        [$lib, $ton] = self::libelle($st);
+        $x = $motif !== '' ? ErreursPasserelle::expliquer($motif . ' ' . (string) ($r['erreur_technique'] ?? '')) : null;
+
+        return ['statut' => $st, 'ton' => $ton, 'titre' => ['success' => 'Retrait réussi', 'failed' => 'Retrait échoué', 'doute' => 'Retrait à vérifier'][$st] ?? 'En attente de la passerelle', 'libelle' => $lib,
+            'passerelle' => $st === 'success' ? '' : $motif,
+            'explication' => $x ? trim($x['cause'] . ' ' . $x['faire']) : match ($st) {
+                'success' => 'Moneroo et la passerelle confirment l’envoi.',
+                'failed' => 'La passerelle n’a pas donné d’autre explication.',
+                'doute' => 'Moneroo annonce un succès, mais la passerelle donne ce message. Vérifiez l’arrivée de l’argent avant de recommencer.',
+                default => 'Moneroo a reçu la demande. La passerelle n’a pas encore répondu : le statut changera tout seul dans la liste.',
+            }];
     }
 
     /**

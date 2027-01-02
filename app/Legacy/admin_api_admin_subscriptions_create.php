@@ -50,7 +50,7 @@ if ($refus = \App\Services\Billing\PlanDroits::valider($input)) jsonOut(['succes
 $nom                      = trim($input['nom'] ?? '');
 $description              = trim($input['description'] ?? '');
 $prix                     = isset($input['prix']) ? (float)$input['prix'] : null;
-$devise                   = strtoupper(trim($input['devise'] ?? 'XOF'));
+$devise                   = 'XOF';   // les prix restent gardés en francs CFA (D-157)
 $duree_jours              = isset($input['duree_jours']) ? (int)$input['duree_jours'] : null;
 $nombre_portfolios_max    = isset($input['nombre_portfolios_max']) ? (int)$input['nombre_portfolios_max'] : null;
 $nombre_cv_max            = isset($input['nombre_cv_max']) ? (int)$input['nombre_cv_max'] : 0;
@@ -64,9 +64,6 @@ if ($nombre_portfolios_max === null || $nombre_portfolios_max < 0)
 
 // Appels de recherche du plan : obligatoires et jamais au-dessus des limites de la page « API »
 if ($refus = \App\Services\Billing\QuotaRecherche::validerPlan($input)) jsonOut(['success' => false, 'message' => $refus], 422);
-
-$devisesAutorisees = ['XOF', 'EUR', 'USD', 'GNF', 'MAD', 'NGN'];
-if (!in_array($devise, $devisesAutorisees))    jsonOut(['success' => false, 'message' => 'Devise non autorisée.'], 422);
 
 try {
     $pdo = getDB();
@@ -85,6 +82,10 @@ try {
         // Forcer la devise existante silencieusement (le front l'a déjà fait, sécurité côté serveur)
         $devise = $deviseLock;
     }
+
+    // D-157 : prix tapé dans la devise du site, gardé en francs CFA
+    $saisi = $prix;
+    $prix = \App\Support\Paiement\PrixSaisis::entree($saisi, null, $devise);
 
     // Le prix de création CV et le prix de création portfolio sont des réglages
     // globaux, uniformes sur tous les abonnements : on récupère ceux déjà en
@@ -110,6 +111,7 @@ try {
     ]);
 
     $nouvelId = (int)$pdo->lastInsertId();
+    \App\Support\Paiement\PrixSaisis::noter('plan:' . $nouvelId, $saisi, $devise);
     \App\Services\Billing\PlanDroits::enregistrer($pdo, $nouvelId, $input);   // droits du plan (D-047)
 
     jsonOut([

@@ -187,7 +187,7 @@ final class PlanDroits
     /** Ce que la fenêtre « Payer ce service » affiche. */
     public static function achat(array $t): array
     {
-        return ['code' => $t['code'], 'nom' => $t['nom'], 'prix' => \App\Support\Paiement\Devises::montant($t['prix'], $t['devise']), 'contenu' => Tarifs::contenu($t), 'url' => '/utilisateur/service/' . $t['code']];
+        return ['code' => $t['code'], 'nom' => $t['nom'], 'prix' => \App\Support\Paiement\Devises::prix($t['prix'], $t['devise']), 'contenu' => Tarifs::contenu($t), 'url' => '/utilisateur/service/' . $t['code']];
     }
 
     /** Colonnes de droits réglables dans /admin/subscriptions : nom => type (bool, int ou null = illimité, prix). */

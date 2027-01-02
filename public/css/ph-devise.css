@@ -7,3 +7,4 @@
 .ph-devise-ligne .rt-calcul{margin:0}
 @media(max-width:600px){.ph-devise-ligne>div{width:100%}.ph-devise{width:100%}.ph-devise select{flex:1;font-size:1rem}}
 .rt-champ #rtEnvoi{margin:.5rem 0 0;font-weight:600;color:var(--text)}.rt-champ .ph-devise{margin:.625rem .5rem .625rem 0}
+.ph-devise-lien{font-size:.875rem;font-weight:600;color:var(--accent-texte,var(--accent))}

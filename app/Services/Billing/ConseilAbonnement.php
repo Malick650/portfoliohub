@@ -180,7 +180,7 @@ final class ConseilAbonnement
 
     private static function montant(float $n, string $devise): string
     {
-        return \App\Support\Paiement\Devises::montant($n, $devise);
+        return \App\Support\Paiement\Devises::prix($n, $devise);
     }
 
     /** « STANDARD » s'affiche « Standard ». */

@@ -155,7 +155,7 @@ try {
             'method'      => $methode,
             'customer'    => ['email' => $email, 'first_name' => $firstName, 'last_name' => $lastName],
             'metadata'    => ['source' => 'admin_retrait', 'admin_id' => (string)($_SESSION['user_id'] ?? ''), 'reference' => $refInterne],
-            'recipient'   => [($methode === 'moneroo_payout_demo' ? 'account_number' : 'msisdn') => $msisdn],
+            'recipient'   => [$methode === 'moneroo_payout_demo' ? 'account_number' : 'msisdn' => $methode === 'moneroo_payout_demo' ? (int)$msisdn : $msisdn /* compte d'essai : un nombre (doc Moneroo) */],
         ];
         // D-103 : le retrait est écrit et réservé AVANT l'appel. Si le serveur tombe pendant l'envoi, la ligne reste : l'argent n'est jamais parti sans trace,
         // et le montant reste retiré du solde. Le webhook retrouve la ligne par cette référence interne (RetraitSuivi::rattacher).
@@ -181,7 +181,7 @@ try {
             if ($numeroId) \App\Services\Payment\NumerosRetrait::servi($adminId, $numeroId);
             echo json_encode([
                 'success' => true, 'id' => $nouvelId, 'payout_id' => $res['id'], 'statut' => 'pending', 'enregistre' => $enregistre, 'numeros' => \App\Services\Payment\NumerosRetrait::liste($adminId),
-                'message' => 'Retrait envoyé à Moneroo (HTTP ' . $res['http'] . '). Statut : en attente de l\'opérateur ; il se met à jour seul.',
+                'message' => 'Demande reçue par Moneroo. Réponse de la passerelle en attente.',
             ]);
         } elseif (!empty($res['incertain'])) {
             // Réponse de Moneroo perdue : l'argent est peut-être parti. Le montant reste réservé tant qu'on ne sait pas, sinon un second essai paierait deux fois.

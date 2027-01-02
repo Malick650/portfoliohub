@@ -161,3 +161,75 @@ group('D-103 — prix à virgule : le client qui a payé est toujours servi', fu
     eq([$m->invoke($svc, 'abonnement', $p, $lu(2000)), $m->invoke($svc, 'abonnement', $p, $lu(1999))], [null, null], '1 999,90 demandé : 2 000 payé, ou 1 999 pour une ancienne demande');
     eq([$m->invoke($svc, 'abonnement', $p, $lu(1998)), $m->invoke($svc, 'abonnement', $p, $lu(20))], array_fill(0, 2, 'montant différent de celui attendu'), 'montant inférieur : toujours refusé');
 });
+
+group('D-157 — devise du site : un seul réglage, des prix exacts', function () {
+    $avant = config('database.default');
+    config(['database.connections.d157' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''], 'database.default' => 'd157']);
+    DB::purge('d157');
+    Cache::forget('ph.settings');
+    Devises::oublier();
+    Devises::$administration = false;
+    $choisir = function (string $d) { Setting::put('devise_site', $d); Devises::oublier(); };
+    $taux = function (array $t) { Setting::put('taux_change', json_encode(['date' => date('Y-m-d'), 'taux' => $t, 'lu' => time()])); Devises::oublier(); };
+    $S = \App\Support\Paiement\PrixSaisis::class;
+    try {
+        Schema::create('settings', function ($t) { $t->id(); $t->string('setting_key'); $t->text('setting_value')->nullable(); $t->timestamps(); });
+        Schema::create('abonnements', function ($t) { $t->id(); $t->string('nom'); $t->decimal('prix', 12, 2); $t->string('devise')->default('XOF'); $t->decimal('prix_creation_cv', 12, 2)->default(0); $t->decimal('prix_creation_portfolio', 12, 2)->default(0); });
+        Schema::create('tarifs_services', function ($t) { $t->id(); $t->string('code'); $t->boolean('en_vente')->default(1); $t->decimal('prix', 12, 2)->default(0); $t->integer('quantite')->default(1); $t->integer('modifications')->nullable(); $t->timestamps(); });
+        DB::table('abonnements')->insert([['nom' => 'A', 'prix' => 4999], ['nom' => 'B', 'prix' => 9999]]);
+        DB::table('tarifs_services')->insert(['code' => 'lettre', 'prix' => 300]);
+        $taux(['USD' => 1.0585, 'GBP' => 0.833, 'CAD' => 1.5278, 'CHF' => 0.9209]);
+
+        Setting::put('devise_affichage', 'USD');
+        Devises::oublier();
+        eq([Devises::prix(9999), Devises::debite(9999)], ['9 999 FCFA', ''], 'ancienne devise de l\'administration : les clients ne changent pas de devise tant que rien n\'est choisi dans les Paramètres');
+        $choisir('EUR');
+        eq([Devises::prix(9999), Devises::parts(9999), Devises::prix(0), Devises::debite(9999)], ['15,24 €', ['15,24', '€'], '0 €', 'Somme exacte demandée au paiement : 9 999 FCFA'], 'euro : prix converti, somme débitée annoncée');
+        eq(Devises::prix(20, 'USD'), '18,89 €', 'prix gardé en dollars, montré en euros');
+        Devises::$administration = true;
+        eq(Devises::total(655957), '1 000,00 €', 'administration : même devise que le site');
+        Devises::$administration = false;
+
+        $ecarts = [];
+        foreach (array_keys(Devises::CHOIX) as $c) {
+            $choisir($c);
+            foreach ([1, 99, 300, 499, 500, 4999, 9999, 19999, 123457] as $f) {
+                if ($S::entree(Devises::valeur($f), (float) $f) !== (float) $f) { $ecarts[] = "$c $f non touché"; }
+            }
+            foreach ([0.99, 1.0, 4.99, 9.9, 15.0, 29.99, 1234.56] as $m) {
+                $m = $c === 'XOF' ? round($m * 100) : $m;
+                if (Devises::valeur($S::entree($m, null)) !== (float) $m) { $ecarts[] = "$c $m tapé"; }
+            }
+        }
+        eq($ecarts, [], 'six devises : enregistrer sans toucher au prix ne le change jamais, un prix tapé se relit à l\'identique');
+        $choisir('USD');
+        foreach (['EUR', 'GBP', 'CAD', 'CHF', 'XOF'] as $c) { $choisir($c); Devises::prix(9999); }
+        eq([(float) DB::table('abonnements')->find(2)->prix, Devises::prix(9999)], [9999.0, '9 999 FCFA'], 'faire le tour des devises et revenir : même prix, base intacte');
+
+        $choisir('USD');
+        $f = $S::entree(15.0, 9999.0);
+        DB::table('abonnements')->where('id', 2)->update(['prix' => $f]);
+        $S::noter('plan:2', 15.0);
+        eq(App\Services\Billing\Tarifs::enregistrer(['lettre' => ['en_vente' => 1, 'prix' => '0.99', 'quantite' => '1', 'modifications' => '3']]), null, 'service tapé en dollars : accepté');
+        eq([$f, (float) DB::table('tarifs_services')->value('prix'), array_keys($S::lire())], [9296.0, 614.0, ['plan:2', 'service:lettre']], '15 $ et 0,99 $ gardés en francs CFA, prix tapés retenus');
+        $taux(['USD' => 1.10, 'GBP' => 0.833, 'CAD' => 1.5278, 'CHF' => 0.9209]);
+        $S::suivreLesTaux();
+        $p = DB::table('abonnements')->orderBy('id')->pluck('prix')->map(fn ($v) => (float) $v)->all();
+        eq([$p, Devises::prix($p[1]), Devises::prix(DB::table('tarifs_services')->value('prix'))], [[4999.0, 8945.0], '15 $ US', '0,99 $ US'], 'nouveau taux : 15 $ reste 15 $, la somme en francs CFA suit, les autres prix ne bougent pas');
+        $choisir('XOF');
+        $S::noter('plan:2', 9000.0);
+        eq(array_keys($S::lire()), ['service:lettre'], 'prix retapé en francs CFA : il ne suit plus aucun taux');
+        $choisir('USD');
+        Setting::put('taux_change', json_encode(['date' => date('Y-m-d', time() - 20 * 86400), 'taux' => ['USD' => 1.1]]));
+        Devises::oublier();
+        eq(Devises::prix(9999), '9 999 FCFA', 'taux trop ancien : prix en francs CFA, jamais un montant faux');
+    } finally {
+        config(['database.default' => $avant]);
+        DB::purge('d157');
+        Devises::$administration = null;
+        Cache::forget('ph.settings');
+        Devises::oublier();
+    }
+    $r = dirname(__DIR__, 2);
+    ok(str_contains((string) file_get_contents($r . '/app/Http/Controllers/Admin/DeviseController.php'), 'abort_unless(\App\Support\Admin\Droits::estSuper('), 'seul l\'administrateur principal change la devise du site');
+});

@@ -501,7 +501,7 @@ function loadPlansIntoSelect(currentPlanId) {
             return;
         }
         sel.innerHTML = plans.map(p => {
-            const label = `${p.nom} — ${Number(p.prix) > 0 ? Number(p.prix).toLocaleString('fr-FR') + ' ' + (({XOF:'FCFA',XAF:'FCFA'})[p.devise]||p.devise||'') : 'prix 0'}`;
+            const label = `${p.nom} — ${Number(p.prix) > 0 ? (p.prix_ecrit || p.prix) : 'prix 0'}`;
             const selected = String(p.id) === String(currentPlanId) ? 'selected' : '';
             return `<option value="${p.id}" ${selected}>${esc(label)}</option>`;
         }).join('');

@@ -84,7 +84,7 @@ class LiveController extends Controller
                 case 'plan':
                     $out['user'] = ['name' => $user->fullname, 'email' => $user->email, 'avatar' => (string) $user->avatar_url, 'plan_name' => app(PlanService::class)->forUser($user)->name];
                     $out['v']['plan'] = md5(json_encode([$user->plan, (string) $user->plan_end_date, $out['user'],
-                        DB::table('abonnements')->orderBy('id')->get()->all()]));   // prix ou droits changés par l'administration
+                        DB::table('abonnements')->orderBy('id')->get()->all(), \App\Support\Paiement\Devises::cadre()]));   // prix ou droits changés par l'administration
 
                     break;
             }
