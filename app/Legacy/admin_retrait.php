@@ -36,6 +36,7 @@ try {
         $r['mode']     = strtolower(trim($r['mode'] ?? ''));
         $r['date_fmt'] = \App\Support\Heure::date('d/m/Y H:i', \App\Support\Heure::base((string) $r['created_at']));
         $r['_idx']     = $i;
+        [$r['statut'], $r['motif_echec']] = \App\Support\Paiement\RetraitSuivi::vu($r);   // D-158 : statut de la passerelle, contradictions comprises
     }
     unset($r);
 
@@ -57,7 +58,7 @@ $reseauPastille = function (string $m): string {
 };
 $raison = function (array $r): string {
     $m = trim((string) ($r['motif_echec'] ?? ''));
-    if ($m === '' || (($r['statut'] ?? '') !== 'failed' && ! empty($r['moneroo_payout_id']))) { return ''; }
+    if ($m === '' || (! in_array($r['statut'] ?? '', ['failed', 'doute'], true) && ! empty($r['moneroo_payout_id']))) { return ''; }
     return \App\Support\Paiement\ErreursPasserelle::expliquer($m . ' ' . (string) ($r['erreur_technique'] ?? ''))['cause'] ?? $m;
 };
 
@@ -65,7 +66,7 @@ $raison = function (array $r): string {
 $voletRetrait = function (array $r) use ($reseauNom): array {
     $n = fn ($v) => \App\Support\Paiement\Devises::montant($v, $r['devise'] ?? '');
     $st = (string)($r['statut'] ?? 'pending');
-    $lib = ['success' => 'Réussi', 'failed' => 'Échoué', 'processing' => 'En cours'][$st] ?? 'En attente';
+    [$lib, $ton] = \App\Support\Paiement\RetraitSuivi::libelle($st);
     $brut = (string)($r['moneroo_statut'] ?? '');
     $sections = [
         ['titre' => 'Destinataire', 'lignes' => [
@@ -75,8 +76,8 @@ $voletRetrait = function (array $r) use ($reseauNom): array {
         ['titre' => 'Statut', 'lignes' => [
             ['Statut sur le site', $lib, false],
             ['Statut chez Moneroo', $brut !== '' ? \App\Support\Paiement\PaiementAffichage::statutMoneroo($brut) : (empty($r['moneroo_payout_id']) ? ($st === 'pending' ? 'Réponse non reçue, à vérifier' : 'Refusé avant création chez Moneroo') : 'Pas encore lu'), false],
-            ['Motif', (string)($r['motif_echec'] ?? ''), false],
-            ['Explication', $st === 'failed' ? \App\Support\Paiement\ErreursPasserelle::phrase((string)($r['motif_echec'] ?? '') . ' ' . (string)($r['erreur_technique'] ?? '')) : '', false],
+            ['Message de la passerelle', (string)($r['motif_echec'] ?? ''), false],
+            ['Explication', in_array($st, ['failed', 'doute'], true) ? \App\Support\Paiement\ErreursPasserelle::phrase((string)($r['motif_echec'] ?? '') . ' ' . (string)($r['erreur_technique'] ?? '')) : '', false],
             ['Erreur technique', (string)($r['erreur_technique'] ?? ''), true],
             ['Environnement', ($r['mode'] ?? '') === 'live' ? 'Live (réel)' : 'Sandbox (test)', false],
         ]],
@@ -94,7 +95,7 @@ $voletRetrait = function (array $r) use ($reseauNom): array {
     foreach ($sections as &$sec) { $sec['lignes'] = array_values(array_filter($sec['lignes'], fn ($l) => trim((string)$l[1]) !== '')); }
     unset($sec);
     return ['titre' => 'Retrait #' . ($r['id'] ?? ''), 'montant' => $n($r['montant'] ?? 0), 'sous_montant' => '', 'statut' => $lib,
-        'ton' => $st === 'success' ? 'ok' : ($st === 'failed' ? 'ko' : 'attente'), 'copier' => (string)(($r['moneroo_payout_id'] ?? '') ?: ($r['reference'] ?? '')),
+        'ton' => $ton, 'copier' => (string)(($r['moneroo_payout_id'] ?? '') ?: ($r['reference'] ?? '')),
         'sections' => array_values(array_filter($sections, fn ($x) => $x['lignes'] !== []))];
 };
 
@@ -163,6 +164,7 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
 .tx-table tr:last-child td{border-bottom:none}
 .tx-table tr:hover td{background:rgba(23,61,255,.02)}
 .statut-pill{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;padding:.1875rem .625rem;border-radius:.5rem}
+.statut-pill.doute{background:var(--warning-soft,rgba(245,158,11,.14));color:var(--warning-texte,#b45309)}[data-theme=dark] .statut-pill.doute{color:#fbbf24}
 .statut-pill.success{background:var(--success-soft);color:var(--success)}
 .statut-pill.pending,.statut-pill.processing{background:var(--warning-soft);color:var(--warning)}
 .statut-pill.failed{background:var(--danger-soft);color:var(--danger)}
@@ -266,6 +268,11 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
 .rt-manque{margin:0;font-size:.9375rem;line-height:1.4;color:var(--text-2);text-align:center}.rt-manque.appel{color:var(--danger);font-weight:600}
 .rt-code{margin:auto;width:calc(100% - 2rem);max-width:26rem;padding:1.5rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text)}
 .rt-code::backdrop{background:rgba(0,0,0,.6)}
+.rt-suite{text-align:center}.rt-suite-i{display:grid;place-items:center;width:3.5rem;height:3.5rem;margin:0 auto 1rem;border-radius:50%;background:rgba(245,158,11,.16);color:#b45309}[data-theme=dark] .rt-suite-i{color:#fbbf24}
+.rt-suite-i svg{width:1.75rem;height:1.75rem;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.rt-suite-i path{display:none}.rt-suite-i[data-ton=ok] .ok,.rt-suite-i[data-ton=ko] .ko,.rt-suite-i[data-ton=attente] .attente{display:block}
+.rt-suite-i[data-ton=ok]{background:var(--success-soft);color:var(--success)}.rt-suite-i[data-ton=ko]{background:var(--danger-soft,rgba(239,68,68,.14));color:var(--danger)}
+.rt-suite-i[data-ton=cours]{background:none;border:3px solid var(--border);border-top-color:var(--accent);animation:rtTour .8s linear infinite}@keyframes rtTour{to{transform:rotate(360deg)}}
+.rt-suite blockquote{margin:0 0 .75rem;padding:.75rem .875rem;border-radius:.625rem;background:var(--bg);font-size:.9375rem;line-height:1.45;color:var(--text);overflow-wrap:anywhere}.rt-suite-x{margin:0 0 1.25rem;font-size:.9375rem;line-height:1.5;color:var(--text-2)}.rt-suite .rt-envoyer{width:100%;justify-content:center}
 .rt-code h2{margin:0;font-size:1.125rem;font-weight:600}
 .rt-code-quoi{display:grid;gap:.125rem;margin:1rem 0 1.25rem;font-variant-numeric:tabular-nums}.rt-code-quoi strong{font-size:1.5rem;line-height:1.25}.rt-code-quoi span{font-size:.9375rem;color:var(--text-2)}
 .rt-code .rt-erreur{margin-top:.75rem}.rt-code [hidden]{display:none}
@@ -352,7 +359,7 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
                             </div>
                         </td>
                         <td>
-                            <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(['success'=>'Réussi','pending'=>'En attente','processing'=>'En cours','failed'=>'Échoué'][$r['statut']] ?? $r['statut']) ?></span>
+                            <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(\App\Support\Paiement\RetraitSuivi::libelle($r['statut'])[0]) ?></span>
                             <?php if (($pq = $raison($r)) !== ''): ?><span class="motif-echec-inline"><?= htmlspecialchars($pq) ?></span><?php endif; ?>
                         </td>
                         <td class="rt-quand"><?= htmlspecialchars($r['date_fmt']) ?><small><?= htmlspecialchars($r['reference']) ?></small></td>
@@ -388,7 +395,7 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
              data-montant="<?= (float)($r['montant']??0) ?>">
             <div class="m-card-top">
                 <span class="m-card-amount"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($r['montant'], $r['devise'])) ?></span>
-                <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(['success'=>'Réussi','pending'=>'En attente','processing'=>'En cours','failed'=>'Échoué'][$r['statut']] ?? $r['statut']) ?></span>
+                <span class="statut-pill <?= htmlspecialchars($r['statut']) ?>"><?= htmlspecialchars(\App\Support\Paiement\RetraitSuivi::libelle($r['statut'])[0]) ?></span>
             </div>
             <div class="rt-vers"><?= $reseauPastille((string) $r['methode']) ?>
                 <span><b><?= htmlspecialchars(\App\Support\Paiement\ReseauxRetrait::lisible((string) $r['destinataire_msisdn']) ?: '—') ?></b><small><?= htmlspecialchars($reseauNom((string) $r['methode']) . ($r['destinataire_nom'] ? ' (' . $r['destinataire_nom'] . ')' : '')) ?></small></span>
@@ -497,6 +504,15 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
         <p class="rt-erreur" id="rtCodeErreur" role="alert" hidden></p>
         <div class="rt-code-pied"><button type="button" class="btn-detail" id="rtCodeNon">Annuler</button><button type="submit" class="btn-submit" id="rtCodeOui">Confirmer</button></div>
     </form>
+</dialog>
+<!-- D-158 : la fenêtre attend la réponse de la passerelle et la montre telle quelle -->
+<dialog class="rt-code rt-suite" id="rtSuite" aria-labelledby="rtSuiteT">
+    <div class="rt-suite-i" id="rtSuiteI" data-ton="cours" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ok" d="M5 12.5l4.5 4.5L19 7.5"/><path class="ko" d="M7 7l10 10M17 7L7 17"/><path class="attente" d="M12 7v5.5l3.5 2"/></svg></div>
+    <h2 id="rtSuiteT" aria-live="polite"></h2>
+    <p class="rt-code-quoi"><strong id="rtSuiteM"></strong><span id="rtSuiteV"></span></p>
+    <blockquote id="rtSuiteP" hidden></blockquote>
+    <p class="rt-suite-x" id="rtSuiteX"></p>
+    <button type="button" class="btn-submit rt-envoyer" id="rtSuiteF">Fermer</button>
 </dialog>
 
 <?php adminFooterScripts(); ?>
@@ -618,11 +634,12 @@ async function verifyRetrait(id, btn, pasParti) {
         }
         if (d.success) {
             if (d.statut === 'pending') {
-                showToast('Retrait toujours en attente chez Moneroo', 'success');
+                showToast('Toujours en attente chez la passerelle.', 'error');
                 btn.disabled = false;
                 btn.innerHTML = originalHtml;
             } else {
-                showToast('Statut mis à jour : ' + (d.statut === 'success' ? 'Réussi' : 'Échoué'), 'success');
+                const e = d.ecran || {};
+                showToast((e.titre || 'Statut mis à jour') + (e.passerelle ? ' : ' + e.passerelle : '.'), e.ton === 'ok' ? 'success' : 'error');
                 phRefreshRetraits();
             }
         } else {

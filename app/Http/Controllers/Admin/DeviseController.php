@@ -12,12 +12,12 @@ use App\Support\Paiement\TauxChange;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Devise des montants de l'administration (D-103), choisie sur l'historique ou la page Retrait. Aucun calcul ni solde n'en dépend. */
+/** Devise du site (D-157), choisie dans Administration › Paramètres : prix montrés à tous et montants de l'administration. Aucun solde ni paiement n'en dépend. */
 class DeviseController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
-        abort_if(array_intersect(\App\Support\Admin\Droits::de($request->user()), ['retrait', 'payment-history']) === [], 403);   // réglage commun à toute l'administration
+        abort_unless(\App\Support\Admin\Droits::estSuper($request->user()), 403);   // vu par tous les visiteurs
         $d = $request->input('devise');
         if (! is_string($d) || ! isset(Devises::CHOIX[$d])) {
             return response()->json(['success' => false, 'message' => 'Choisissez une devise de la liste.'], 422);
@@ -25,9 +25,9 @@ class DeviseController extends Controller
         if (in_array($d, TauxChange::DEVISES, true) && ! TauxChange::duJourLu() && ! TauxChange::actualiser() && ! TauxChange::pour($d)) {
             return response()->json(['success' => false, 'message' => 'Le taux officiel du jour n’a pas pu être lu. Réessayez dans quelques minutes.'], 503);
         }
-        if (Setting::value('devise_affichage', 'XOF') !== $d) {
-            Setting::put('devise_affichage', $d);
-            JournalSecurite::noter('reglage', 1, 'devise d’affichage : ' . $d);
+        if (Setting::value('devise_site', '') !== $d) {
+            Setting::put('devise_site', $d);
+            JournalSecurite::noter('reglage', 1, 'devise du site : ' . $d);
         }
         Devises::oublier();
 

@@ -161,6 +161,14 @@ group('Paiements D-060 — soldes, retraits Moneroo, webhook payout', function (
         eq([$res['statut'], DB::table('retraits')->where('id', 101)->value('motif_echec')], ['failed', 'Numéro inactif (code recipient_inactive)'], 'retrait échoué : motif et code de l\'opérateur');
         $res = RetraitSuivi::verifier((array) DB::table('retraits')->find(102));
         eq([$res['statut'], DB::table('retraits')->where('id', 102)->value('statut')], ['pending', 'pending'], 'retrait en attente chez Moneroo : reste en attente');
+        // D-158 : « success » avec un message d'échec dans la même réponse (reçu de Moneroo le 02/01/2027)
+        $d = fn (string $m, string $s = 'SUCCESS') => ['status' => 'success', 'disburse' => ['failure_message' => null, 'gateway' => ['transaction_status' => $s, 'transaction_failure_message' => $m]]];
+        eq([RetraitSuivi::contradiction($d('This is a failed test payout.')), RetraitSuivi::contradiction($d('')), RetraitSuivi::contradiction($d('Successful')), RetraitSuivi::contradiction($d('', 'FAILED'))],
+            ['This is a failed test payout.', null, null, 'Statut de la passerelle : failed'], 'succès contredit par la passerelle : reconnu');
+        $l = ['statut' => 'success', 'metadata' => json_encode($d('This is a failed test payout.'))];
+        eq([RetraitSuivi::vu($l + ['mode' => 'sandbox'])[0], RetraitSuivi::vu($l + ['mode' => 'live'])[0], RetraitSuivi::vu(['statut' => 'success', 'mode' => 'live', 'metadata' => json_encode($d(''))])], ['failed', 'doute', ['success', '']], 'essai : échoué ; réel : à vérifier ; jamais « réussi »');
+        $x = RetraitSuivi::ecran(['statut' => 'failed', 'mode' => 'live', 'motif_echec' => 'Request failed. Message from Gateway: Unknown error (code 401)']);
+        ok($x['ton'] === 'ko' && $x['passerelle'] === 'Request failed. Message from Gateway: Unknown error (code 401)' && str_contains($x['explication'], 'reconnectez'), 'écran : message de la passerelle mot pour mot, puis quoi faire');
         DB::table('retraits')->where('id', 101)->update(['moneroo_payout_id' => 'po_ok']);
         RetraitSuivi::verifier((array) DB::table('retraits')->find(101));
         eq(DB::table('retraits')->where('id', 101)->value('statut'), 'failed', 'un statut final n\'est jamais modifié');

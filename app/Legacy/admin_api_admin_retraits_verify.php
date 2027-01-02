@@ -61,7 +61,7 @@ try {
 
     // Déjà dans un état final → pas besoin d'interroger Moneroo
     if (in_array($retrait['statut'], ['success', 'failed'], true)) {
-        echo json_encode(['success' => true, 'statut' => $retrait['statut']]);
+        echo json_encode(['success' => true, 'statut' => $retrait['statut'], 'ecran' => \App\Support\Paiement\RetraitSuivi::ecran($retrait)]);
         ph_exit();
     }
 
@@ -104,7 +104,8 @@ try {
 
     // D-060 : GET /v1/payouts/{id}/verify (doc Moneroo) ; mise à jour commune avec le webhook payout.*.
     $res = \App\Support\Paiement\RetraitSuivi::verifier($retrait, $apiKey);
-    echo json_encode($res);
+    $relu = (array) \Illuminate\Support\Facades\DB::table('retraits')->find($retrait['id']);
+    echo json_encode($res + ['ecran' => \App\Support\Paiement\RetraitSuivi::ecran($relu)]);   // D-158 : ce que dit la passerelle, mot pour mot
 
 } catch (Exception $e) {
     error_log('[Admin/Retrait/Verify] ' . $e->getMessage());

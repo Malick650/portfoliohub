@@ -913,7 +913,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
     <div class="limit-hero-actions">
       <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Voir les plans disponibles →</a>
       <?php if (!empty($pfSlug)): ?>
-      <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= $pfSlug ?>" class="limit-hero-cta-outline">Payer <?= number_format($prix_creation_portfolio,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($devise_pf)) ?> pour réinitialiser ce portfolio →</a>
+      <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= $pfSlug ?>" class="limit-hero-cta-outline">Payer <?= htmlspecialchars(\App\Support\Paiement\Devises::prix($prix_creation_portfolio, $devise_pf)) ?> pour réinitialiser ce portfolio →</a>
       <?php endif; ?>
     </div>
   </div>
@@ -1168,8 +1168,7 @@ document.addEventListener('live:updated', function (e) {
  MODIF_LIMIT_REACHED = !!(z && z.querySelector('.limit-hero:not(.warn)'));
 });
 const USER_TEMPLATE_IDS = <?= ph_val(json_encode(array_values($userTemplateIds)) ?: '[]') ?>;
-const PRIX_CREATION_PF_JS = <?= ph_val((float)($prix_creation_portfolio ?? 0)) ?>;
-const DEVISE_PF_JS = <?= ph_val(json_encode(\App\Support\Paiement\Devises::nom($devise_pf ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
+const PRIX_ECRIT_PF_JS = <?= ph_val(json_encode(\App\Support\Paiement\Devises::prix($prix_creation_portfolio ?? 0, $devise_pf ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
 const USER_PLAN_NAME_PF_JS = <?= ph_val(json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)
@@ -1184,11 +1183,10 @@ function updatePfModifAlertZone(nbRestantes) {
  if (!zone) return;
  const abonnementUrl = BASE_PATH + '/utilisateur/abonnement';
  const payerUrl = BASE_PATH + '/utilisateur/payer/' + encodeURIComponent(PF_SLUG_JS || '');
- const prixFmt = Math.round(PRIX_CREATION_PF_JS).toLocaleString('fr-FR');
  const lockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>';
  const warnIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
  if (MODIF_LIMIT_REACHED) {
- zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Modifications de ce portfolio verrouillées</h2><p class="limit-hero-text">Ce portfolio comprend <strong>${NB_TENTATIVES_MAX} modification(s)</strong>, et vous les avez toutes utilisées. C'est pour ça que le formulaire ci-dessous est en lecture seule : vous pouvez toujours consulter vos informations, mais plus les enregistrer.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a>${PF_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${prixFmt} ${DEVISE_PF_JS} pour réinitialiser ce portfolio →</a>` : ''}</div></div></div>`;
+ zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Modifications de ce portfolio verrouillées</h2><p class="limit-hero-text">Ce portfolio comprend <strong>${NB_TENTATIVES_MAX} modification(s)</strong>, et vous les avez toutes utilisées. C'est pour ça que le formulaire ci-dessous est en lecture seule : vous pouvez toujours consulter vos informations, mais plus les enregistrer.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a>${PF_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${PRIX_ECRIT_PF_JS} pour réinitialiser ce portfolio →</a>` : ''}</div></div></div>`;
  } else if (nbRestantes <= 2) {
  zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce portfolio</h2><p class="limit-hero-text">Ce portfolio comprend <strong>${NB_TENTATIVES_MAX} modification(s)</strong>. Ensuite, vous pourrez encore le consulter, mais plus le modifier.</p><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a></div></div>`;
  } else {

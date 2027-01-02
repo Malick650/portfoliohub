@@ -295,7 +295,7 @@
         .recap-liste { list-style: none; margin: 1rem 0 0; padding: .875rem 0 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr)); gap: .4375rem 1.25rem; }
         .recap-liste li { position: relative; padding-left: 1.125rem; font-size: .875rem; color: var(--text-2); line-height: 1.45; }
         .recap-liste li::before { content: ""; position: absolute; left: .125rem; top: .38em; width: .5rem; height: .25rem; border-left: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3); transform: rotate(-45deg); }
-        .recap-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1rem; padding-top: .875rem; border-top: 1px solid var(--border); font-size: .9rem; color: var(--text-2); }
+.recap-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1rem; padding-top: .875rem; border-top: 1px solid var(--border); font-size: .9rem; color: var(--text-2); }
         .recap-total strong { font-size: 1rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
         .user-info-card, .action-box { border-width: 1px !important; border-radius: .75rem; box-shadow: none !important; }
         .user-info-title, .box-title { font-family: inherit; font-weight: 600; font-size: .98rem; }
@@ -374,7 +374,7 @@
                         <div class="recap-nom">Formule <?= htmlspecialchars($recapNom) ?></div>
                     </div>
                     <div class="recap-prix">
-                        <span class="recap-montant"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($planPrix, $plan['devise'] ?? '')) ?></span>
+                        <span class="recap-montant"><?= htmlspecialchars(\App\Support\Paiement\Devises::prix($planPrix, $plan['devise'] ?? '')) ?></span>
                         <span class="recap-duree"><?= $recapDuree ?></span>
                     </div>
                 </div>
@@ -387,8 +387,9 @@
                 <?php endif; ?>
                 <div class="recap-total">
                     <span>Total à payer</span>
-                    <strong><?= number_format($planPrix, 0, ',', ' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($plan['devise'] ?? '')) ?></strong>
+                    <strong><?= htmlspecialchars(\App\Support\Paiement\Devises::prix($planPrix, $plan['devise'] ?? '')) ?></strong>
                 </div>
+                <?php if ($__x = \App\Support\Paiement\Devises::debite($planPrix, $plan['devise'] ?? '')): ?><p style="margin:.5rem 0 0;font-size:.875rem;line-height:1.45;color:var(--text-2)"><?= htmlspecialchars($__x) ?></p><?php endif; ?>
             </div>
 
             <!-- ── Informations de facturation (données utilisateur) ── -->

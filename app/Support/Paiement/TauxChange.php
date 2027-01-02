@@ -61,6 +61,7 @@ final class TauxChange
         }
         Setting::put('taux_change', json_encode(['date' => $d[1], 'taux' => $taux, 'lu' => time()]));
         Devises::oublier();
+        rescue(fn () => PrixSaisis::suivreLesTaux());   // D-157
 
         return true;
     }
@@ -71,10 +72,10 @@ final class TauxChange
         return self::lire() !== null && (int) (json_decode((string) Setting::value('taux_change', ''), true)['lu'] ?? 0) > time() - 43200;
     }
 
-    /** Lancé chaque jour ; aucun appel quand la devise affichée est à parité fixe. */
+    /** Lancé chaque jour ; aucun appel quand aucune devise choisie ni aucun prix tapé ne dépend d'un taux. */
     public static function duJour(): void
     {
-        if (in_array(Setting::value('devise_affichage', 'XOF'), self::DEVISES, true)) {
+        if (array_intersect([Setting::value('devise_site', ''), Setting::value('devise_affichage', 'XOF')], self::DEVISES) !== [] || PrixSaisis::lire() !== []) {
             self::actualiser();
         }
     }

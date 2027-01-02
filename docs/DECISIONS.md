@@ -171,6 +171,8 @@
 | D-154 | Numéros d'essai des retraits : ceux publiés par les passerelles, en mode essai seulement | Administration | Active |
 | D-155 | Numéros d'essai des paiements : rangée qui défile, avec l'icône de la passerelle | Administration | Active |
 | D-156 | Retrait : passerelle choisie et affichée en haut de la fenêtre | Administration | Active |
+| D-157 | Devise du site : un seul réglage, pour tous les prix (remplace D-103 pour l'affichage chez le client) | Paiement | Active |
+| D-158 | Retraits : la réponse de la passerelle est montrée telle quelle | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1325,3 +1327,16 @@
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
 - **Fenêtre de retrait** : en haut, la passerelle qui enverra l'argent (icône, nom, solde) ; un appui ouvre la liste. Elle est aussi écrite dans le récapitulatif et la demande de mot de passe.
 - **Moneroo seulement pour l'instant** (`SoldesPasserelles::RETRAITS`) : les autres sont montrées, non sélectionnables, avec la raison. Le serveur refuse une passerelle hors de cette liste. En ajouter une demande son envoi programmé, essayé en mode Essai, et les clés collées par le propriétaire.
+
+### D-157 — Devise du site
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire. Remplace la partie de D-103 qui laissait les clients en francs CFA.
+- **Un réglage** : Administration › Paramètres › Général, administrateur principal seulement. Il vaut pour l'accueil, les plans, les services, les pages de paiement et l'administration. Tant qu'aucun choix n'y est fait, les clients voient des francs CFA.
+- **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
+- **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
+- **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-158 — Retraits : réponse de la passerelle, mot pour mot
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (« tout doit être le reflet de la passerelle »).
+- **Constat** : Moneroo a répondu « success » avec, dans la même réponse, un message d'échec de la passerelle. Le site affichait « Réussi ». Le message vert d'envoi laissait aussi croire à un succès.
+- **Règle** : « accepté par Moneroo » n'est jamais annoncé comme réussi. La fenêtre relit le retrait jusqu'à la réponse de la passerelle, puis montre le résultat et son message tel quel, suivi d'une explication simple.
+- **Réponse contradictoire** : « Échoué » en mode Essai, « À vérifier » en réel (la somme reste sortie du solde tant que personne n'a contrôlé).

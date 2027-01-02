@@ -98,7 +98,7 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
                     <div class="ab-cur-tx">
                         <span class="ab-status<?= $isActive ? '' : ' ab-status--off' ?>"><?= $isActive ? 'Abonnement actif' : 'Abonnement expiré' ?></span>
                         <h2 class="ab-cur-name"><?= $__e($currentSub['name']) ?></h2>
-                        <p class="ab-cur-price"><?php if ((float) ($currentSub['price'] ?? 0) > 0): ?><?= $__fmt($currentSub['price']) ?> <?= $__e(\App\Support\Paiement\Devises::nom($currentSub['currency'] ?? '')) ?><?php if ((int) ($currentSub['duration_days'] ?? 0) > 0): ?> / <?= (int) $currentSub['duration_days'] ?> jours<?php endif; ?><?php else: ?><?= $__e(\App\Support\Paiement\Devises::montant(0, $currentSub['currency'] ?? 'XOF')) ?><?php endif; ?></p>
+                        <p class="ab-cur-price"><?php if ((float) ($currentSub['price'] ?? 0) > 0): ?><?= $__e(\App\Support\Paiement\Devises::prix($currentSub['price'], $currentSub['currency'] ?? '')) ?><?php if ((int) ($currentSub['duration_days'] ?? 0) > 0): ?> / <?= (int) $currentSub['duration_days'] ?> jours<?php endif; ?><?php else: ?><?= $__e(\App\Support\Paiement\Devises::prix(0, $currentSub['currency'] ?? 'XOF')) ?><?php endif; ?></p>
                     </div>
                 </div>
 

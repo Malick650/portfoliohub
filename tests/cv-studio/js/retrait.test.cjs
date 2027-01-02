@@ -3,13 +3,13 @@ const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = requi
 const racine = path.resolve(__dirname, '../../..');
 let n = 0, ko = 0; const ok = (c, m) => { c ? n++ : ko++; console.log((c ? '  ✔ ' : '  ✘ ') + m); };
 const page = fs.readFileSync(racine + '/app/Legacy/admin_retrait.php', 'utf8');
-const forme = page.slice(page.indexOf('<div class="rt-voile" id="newRetraitOverlay"'), page.indexOf('</dialog>', page.indexOf('id="rtCode"')) + 9).replace(/<\?php[\s\S]*?\?>|<\?=[\s\S]*?\?>/g, '');
+const forme = page.slice(page.indexOf('<div class="rt-voile" id="newRetraitOverlay"'), page.indexOf('</dialog>', page.indexOf('id="rtSuite"')) + 9).replace(/<\?php[\s\S]*?\?>|<\?=[\s\S]*?\?>/g, '');
 const pays = { BJ: { nom: 'Bénin', indicatif: '229', devise: 'XOF', longueurs: [10, 8], exemple: '01 97 12 34 56', reseaux: [{ code: 'mtn_bj', nom: 'MTN MoMo', court: 'MTN', fond: '#fc0', encre: '#111' }] } };
 function ouvrir(numeros) {
   const w = new JSDOM('<!doctype html><body>' + forme, { runScripts: 'outside-only', url: 'https://x.test/' }).window;
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; };
   w.matchMedia = () => ({ matches: false }); w.Element.prototype.scrollIntoView = () => {}; w.showToast = () => {}; w.envois = [];
-  w.fetch = (u, o) => { w.envois.push([u, JSON.parse(o.body)]); return Promise.resolve({ json: () => Promise.resolve({ success: true, message: 'ok', numeros: [] }) }); };
+  w.fetch = (u, o) => { if (/verify/.test(u)) { w.lus = (w.lus || 0) + 1; return Promise.resolve({ json: () => Promise.resolve({ success: true, ecran: w.ecrans.shift() }) }); } w.envois.push([u, JSON.parse(o.body)]); return Promise.resolve({ json: () => Promise.resolve({ success: true, message: 'ok', numeros: [] }) }); };
   w.PH_RETRAIT = { pays, essai: 'demo', numeros, jeton: 'j', base: '' };
   const s = w.document.getElementById('rtPays'); s.innerHTML = '<option value="BJ">Bénin</option>';
   w.eval("var SOLDE_DISPONIBLE={live:3200,sandbox:0}, currentRevMode='live';" + fs.readFileSync(racine + '/public/js/ph-retrait.js', 'utf8'));
@@ -44,4 +44,13 @@ f.ecrire('rtMontant', '2'); ok(/1.312 FCFA/.test(f.$('rtEnvoi').textContent) && 
 f.ecrire('rtMontant', '5'); ok(!f.pret() && /dépasse/.test(f.manque()), '5 € dépassent 3 200 FCFA');
 f.ecrire('rtMontant', '4.88'); f.code('x');
 ok(f.w.envois[0][1].montant === 3200 && f.w.envois[0][1].saisi === 4.88 && f.w.envois[0][1].devise_saisie === 'EUR', 'solde affiché tapé en euros : 3 200 FCFA exactement, avec ce qui a été tapé');
+(async () => {
+  const g = ouvrir([{ id: 7, methode: 'mtn_bj', reseau: 'MTN MoMo', pays: 'BJ', numero: '+229 01 97 12 34 56', nom: 'A' }]);
+  g.w.setTimeout = (fn) => { setImmediate(fn); return 1; };
+  g.w.ecrans = [{ statut: 'pending', ton: 'attente', titre: 'En attente' }, { statut: 'failed', ton: 'ko', titre: 'Retrait échoué', passerelle: '<b>Unknown error (code 401)</b>', explication: 'Reconnectez la passerelle.' }];
+  let verts = 0; g.w.showToast = (m, t) => { if (t !== 'error') verts++; };
+  g.ecrire('rtMontant', '500'); g.code('x'); for (let i = 0; i < 100 && g.$('rtSuiteI').dataset.ton !== 'ko'; i++) await new Promise(r => setTimeout(r, 50));
+  ok(g.$('rtSuite').open && g.w.lus === 2 && g.$('rtSuiteI').dataset.ton === 'ko' && g.$('rtSuiteT').textContent === 'Retrait échoué', 'après l\'envoi : la passerelle est relue jusqu\'à sa réponse, l\'échec est annoncé comme un échec');
+  ok(g.$('rtSuiteP').textContent === '<b>Unknown error (code 401)</b>' && !g.$('rtSuiteP').querySelector('b') && verts === 0, 'message de la passerelle mot pour mot, jamais de message vert de succès');
 console.log('\nRÉSULTAT : ' + n + ' réussis, ' + ko + ' échoués'); process.exit(ko ? 1 : 0);
+})();

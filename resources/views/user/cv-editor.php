@@ -1275,7 +1275,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     <div class="limit-hero-actions">
       <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Voir les plans disponibles →</a>
       <?php if (!empty($pfSlug)): ?>
-      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= $pfSlug ?>" class="limit-hero-cta-outline">Débloquer pour <?= number_format($prix_creation_cv,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($devise_cv)) ?> →</a>
+      <a href="<?= BASE_PATH ?>/utilisateur/payer_cv/<?= $pfSlug ?>" class="limit-hero-cta-outline">Débloquer pour <?= htmlspecialchars(\App\Support\Paiement\Devises::prix($prix_creation_cv, $devise_cv)) ?> →</a>
       <?php endif; ?>
     </div>
   </div>
@@ -1520,8 +1520,7 @@ const CV_EST_PUBLIE = <?= ($pfEstPublie ?? false) ? 'true' : 'false' ?>;
 let CV_SLUG_JS = <?= json_encode((string) (htmlspecialchars($pfSlug ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const NB_TENTATIVES_MAX = <?= (int)$nb_tentatives_modification ?>;
 let NB_MODIFS_RESTANTES = <?= (int)$modifs_restantes ?>;
-const PRIX_CREATION_CV_JS = <?= (float)($prix_creation_cv ?? 0) ?>;
-const DEVISE_CV_JS = <?= json_encode(\App\Support\Paiement\Devises::nom($devise_cv ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
+const PRIX_ECRIT_CV_JS = <?= json_encode(\App\Support\Paiement\Devises::prix($prix_creation_cv ?? 0, $devise_cv ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 const USER_PLAN_NAME_CV_JS = <?= json_encode((string) (htmlspecialchars($user_plan_name ?? '', ENT_QUOTES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
 // Reconstruit dynamiquement l'alerte de quota de modifications (plan gratuit)
@@ -1537,11 +1536,10 @@ function updateCvModifAlertZone(nbRestantes) {
  if (!zone) return;
  const abonnementUrl = BASE_PATH + '/utilisateur/abonnement';
  const payerUrl = BASE_PATH + '/utilisateur/payer_cv/' + encodeURIComponent(CV_SLUG_JS || '');
- const prixFmt = Math.round(PRIX_CREATION_CV_JS).toLocaleString('fr-FR');
  const lockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>';
  const warnIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
  if (MODIF_LIMIT_REACHED) {
- zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Nouvelles versions de ce CV : téléchargement à débloquer</h2><p class="limit-hero-text">Ce CV comprend <strong>${NB_TENTATIVES_MAX} modification(s)</strong>, et vous les avez toutes téléchargées. Vous pouvez continuer à modifier ce CV : tout est enregistré automatiquement. Pour télécharger la nouvelle version, débloquez-la.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a>${CV_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${prixFmt} ${DEVISE_CV_JS} pour réinitialiser ce CV →</a>` : ''}</div></div></div>`;
+ zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Nouvelles versions de ce CV : téléchargement à débloquer</h2><p class="limit-hero-text">Ce CV comprend <strong>${NB_TENTATIVES_MAX} modification(s)</strong>, et vous les avez toutes téléchargées. Vous pouvez continuer à modifier ce CV : tout est enregistré automatiquement. Pour télécharger la nouvelle version, débloquez-la.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a>${CV_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${PRIX_ECRIT_CV_JS} pour réinitialiser ce CV →</a>` : ''}</div></div></div>`;
  } else if (nbRestantes <= 2) {
  zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce CV</h2><p class="limit-hero-text">Ce CV comprend <strong>${NB_TENTATIVES_MAX} modification(s)</strong> à télécharger. Tout ce que vous écrivez reste enregistré.</p><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a></div></div>`;
  } else {

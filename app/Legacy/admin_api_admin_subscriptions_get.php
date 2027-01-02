@@ -41,11 +41,11 @@ try {
             echo json_encode(['success' => false, 'message' => 'Abonnement introuvable.']);
             ph_exit();
         }
-        echo json_encode(['success' => true, 'data' => $plan]);
+        echo json_encode(['success' => true, 'data' => $plan + ['prix_ecrit' => \App\Support\Paiement\Devises::prix($plan['prix'], $plan['devise'])]]);
     } else {
         $stmt = $pdo->query("SELECT * FROM abonnements ORDER BY prix ASC");
         $plans = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        echo json_encode(['success' => true, 'data' => $plans]);
+        echo json_encode(['success' => true, 'data' => array_map(fn ($p) => $p + ['prix_ecrit' => \App\Support\Paiement\Devises::prix($p['prix'], $p['devise'])], $plans)]);
     }
 
 } catch (Exception $e) {

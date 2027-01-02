@@ -183,6 +183,34 @@
   $('rtCodeNon').addEventListener('click', fermerCode);
   code.addEventListener('cancel', function (v) { v.preventDefault(); if (!e.envoi) fermerCode(); });
   code.addEventListener('keydown', function (k) { if (k.key === 'Escape') k.stopPropagation(); });   // Échap ferme la demande, pas le formulaire derrière
+  /* D-158 : accepté par Moneroo ne veut pas dire versé. On relit la passerelle jusqu'à sa vraie réponse, montrée mot pour mot. */
+  var suite = $('rtSuite'), lecture = 0;
+  function montrer(x) {
+    $('rtSuiteI').dataset.ton = x.ton; $('rtSuiteT').textContent = x.titre; $('rtSuiteX').textContent = x.explication || '';
+    $('rtSuiteP').hidden = !x.passerelle; $('rtSuiteP').textContent = x.passerelle || '';
+  }
+  function attendre(r) {
+    var moi = ++lecture, essais = 0;
+    $('rtSuiteM').textContent = $('rtCodeMontant').textContent; $('rtSuiteV').textContent = $('rtCodeVers').textContent;
+    montrer({ ton: 'cours', titre: 'Réponse de la passerelle…', explication: 'Moneroo a reçu la demande. Nous attendons la confirmation.' });
+    if (!suite.open) suite.showModal();
+    (function lire() {
+      setTimeout(function () {
+        if (moi !== lecture) return;
+        poster('/api/admin/retraits/verify', { id: r.id }).catch(function () { return {}; }).then(function (d) {
+          if (moi !== lecture) return;
+          var x = d.ecran, fini = x && (x.statut === 'success' || x.statut === 'failed' || x.statut === 'doute');
+          if (fini || ++essais >= 8) {
+            montrer(x || { ton: 'attente', titre: 'Statut pas encore connu', explication: 'La lecture du statut n’a pas abouti. Il se mettra à jour dans la liste. Ne refaites pas ce retrait.' });
+            if (window.phRefreshRetraits) window.phRefreshRetraits();
+          } else lire();
+        });
+      }, essais ? 2500 : 1500);
+    })();
+  }
+  $('rtSuiteF').addEventListener('click', function () { suite.close(); });
+  suite.addEventListener('close', function () { lecture++; });
+  suite.addEventListener('keydown', function (k) { if (k.key === 'Escape') k.stopPropagation(); });
   $('rtCodeForm').addEventListener('submit', function (v) {
     v.preventDefault(); if (e.envoi) return;
     if (!$('rtMdp').value) { codeErreur('Entrez votre mot de passe.'); $('rtMdp').focus(); return; }
@@ -196,7 +224,7 @@
       if (r.champ === 'mot_de_passe') { $('rtMdp').value = ''; codeErreur(r.message); $('rtMdp').focus(); return; }
       fermerCode();
       if (r.success) {
-        showToast(r.message + (r.enregistre ? ' Numéro enregistré pour la prochaine fois.' : ''), 'success');
+        attendre(r);
         window.closeNewRetrait();
       } else {
         erreur(r.message || 'Le retrait n\'a pas été envoyé.');

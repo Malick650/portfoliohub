@@ -13,6 +13,7 @@ final class ErreursPasserelle
 {
     /** @var list<array{0:string,1:string,2:string}> motif, cause, quoi faire. Du plus précis au plus général. */
     private const RETRAIT = [
+        ['failed test payout|valid test phone', 'Essai refusé : la passerelle d’essai ne reconnaît pas ce numéro comme un numéro qui réussit.', 'Aucun argent réel n’est concerné. Reprenez un numéro d’essai proposé dans la fenêtre.'],
         ['PAWAPAY_WALLET_OUT_OF_FUNDS|WALLET_OUT_OF_FUNDS|INSUFFICIENT|not enough (funds|balance)|solde (est )?insuffisant|fonds insuffisants', 'La passerelle n’a pas assez d’argent sur le compte de ce pays.', 'Regardez le solde du pays qui reçoit : l’argent encaissé dans un autre pays n’y est pas disponible.'],
         ['RECIPIENT_NOT_FOUND|PAYER_NOT_FOUND|recipient.*(not found|introuvable)', 'Ce numéro n’a pas de compte Mobile Money chez cet opérateur.', 'Vérifiez le numéro et le réseau choisi (MTN, Moov, Orange…).'],
         // Messages réellement reçus par le site (août à décembre 2026).

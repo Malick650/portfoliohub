@@ -346,8 +346,9 @@
                 <?php if (!$alreadyPaid): ?>
                 <div class="recap-total">
                     <span>Total à payer</span>
-                    <strong><?= htmlspecialchars(\App\Support\Paiement\Devises::montant($prixPortfolio, $devise)) ?></strong>
+                    <strong><?= htmlspecialchars(\App\Support\Paiement\Devises::prix($prixPortfolio, $devise)) ?></strong>
                 </div>
+                <?php if ($__x = \App\Support\Paiement\Devises::debite($prixPortfolio, $devise)): ?><p style="margin:.5rem 0 0;font-size:.875rem;line-height:1.45;color:var(--text-2)"><?= htmlspecialchars($__x) ?></p><?php endif; ?>
                 <?php endif; ?>
             </div>
 

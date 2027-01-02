@@ -332,7 +332,7 @@ if ($isSuperAdmin) {
 .card-body{padding:1.25rem}
 .form-group{margin-bottom:1rem}
 .form-group label{display:block;font-size:.875rem;font-weight:600;color:var(--text-2);margin-bottom:.375rem}
-.form-group input[type=text],.form-group input[type=email],.form-group input[type=password]{width:100%;padding:.5625rem .8125rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
+.form-group input[type=text],.form-group select,.form-group input[type=email],.form-group input[type=password]{width:100%;padding:.5625rem .8125rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
 .form-group input:focus{border-color:var(--accent)}
 .form-hint{font-size:.875rem;color:var(--text-3);margin-top:.3125rem}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
@@ -477,6 +477,7 @@ if ($isSuperAdmin) {
             </form>
         </div>
     </div>
+    <?php include app_path('Legacy/admin__devise_site.php'); ?>
     <div class="card">
         <div class="card-header">
             <div class="card-icon orange"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>

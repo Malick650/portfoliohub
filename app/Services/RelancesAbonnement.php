@@ -183,7 +183,7 @@ final class RelancesAbonnement
             $n = strtotime((string) $l->created_at) <= time() - 21 * 86400 ? 2 : 1;
             yield self::message($l, 'offre:' . $n, 'annonces', $n === 1 ? 'Ce que l’abonnement ' . $plan->nom . ' vous apporte' : 'Allez plus loin avec l’abonnement ' . $plan->nom, [
                 'titre' => 'L’abonnement ' . $plan->nom,
-                'texte' => 'Il coûte ' . Devises::montant($plan->prix, $plan->devise ?? 'XOF') . ((int) $plan->duree_jours > 0 ? ' pour ' . (int) $plan->duree_jours . ' jours' : ', sans limite de durée')
+                'texte' => 'Il coûte ' . Devises::prix($plan->prix, $plan->devise ?? 'XOF') . ((int) $plan->duree_jours > 0 ? ' pour ' . (int) $plan->duree_jours . ' jours' : ', sans limite de durée')
                     . '. Rien n’est prélevé automatiquement à la fin.',
                 'liste' => PlanService::avantages($plan),
                 'bouton' => ['Voir les abonnements', Courriel::site('utilisateur/abonnement')],

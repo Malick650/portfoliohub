@@ -19,6 +19,15 @@
 ```
 
 ---
+## 02/01/2027 — Devise du site, et réponse exacte de la passerelle
+
+- **Demande** : un retrait affichait « succès » alors que la passerelle montrait une erreur ; tout doit refléter la passerelle. Une seule devise, réglée dans les Paramètres, pour tous les prix.
+- **Changements** : la fenêtre de retrait attend la réponse de la passerelle et montre son message mot pour mot ; une réponse « success » contredite par la passerelle n'est plus « Réussi », même pour les anciens retraits. Compte d'essai envoyé comme un nombre (documentation Moneroo). Devise du site dans Paramètres › Général : accueil, plans, services, paiement, administration ; somme en francs CFA écrite avant de payer.
+- **Fichiers** : `RetraitSuivi`, `ErreursPasserelle`, `PrixSaisis` (créé), `Devises`, `TauxChange`, `DeviseController`, `admin__devise_site.php` (créé), `admin_retrait.php`, `ph-retrait.js`, `admin_subscriptions_index.php`, `Tarifs`, pages de prix et de paiement.
+- **Décisions** : D-157, D-158.
+- **Tests lancés** : séries PHP complètes et tests JavaScript ; six devises en aller-retour ; pages regardées à 375 et 1291 px.
+- **Reste à faire / points d'attention** : essai en ligne groupé, à la fin du lot. La passerelle KKiaPay reliée à Moneroo refuse les retraits réels (code 401) : à reconnecter par le propriétaire.
+
 ## 02/01/2027 — Numéros d'essai des paiements
 
 - **Demande** : mettre tous les numéros d'essai, sur une rangée qui défile, avec l'icône de chaque passerelle.

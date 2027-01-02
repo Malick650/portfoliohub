@@ -9,7 +9,8 @@ namespace App\Support\Paiement;
  *  - Monnaie de référence : le franc CFA. Les codes officiels (XOF, XAF) restent en base et dans les échanges avec Moneroo ; à l'écran on écrit « FCFA ».
  *  - Parités officielles et fixes seulement : 1 XOF = 1 XAF, 1 EUR = 655,957 FCFA.
  *  - Toute autre monnaie est convertie avec ce que Moneroo a réellement échangé pour CE paiement (montant payé contre montant crédité).
- *  - La devise d'affichage se choisit sur l'historique des paiements ou la page Retrait, et ne vaut que dans l'administration (les clients voient des francs CFA) : les calculs restent en francs CFA, seul le résultat est converti (parité fixe ou taux officiel du jour).
+ *  - D-157 : la devise du site se choisit dans Administration › Paramètres et vaut partout (accueil, plans, services, administration). Les calculs et le
+ *    paiement restent en francs CFA, seul le montant écrit est converti (parité fixe ou taux officiel du jour). Un paiement déjà fait garde sa monnaie chez le client.
  *  - Aucun taux inventé : si rien ne permet de convertir, la valeur est null, montrée à part et jamais additionnée.
  */
 final class Devises
@@ -21,12 +22,14 @@ final class Devises
 
     private static ?string $affichage = null;
 
+    private static ?string $site = null;
+
     /** null : selon l'adresse demandée (administration ou non). */
     public static ?bool $administration = null;
 
     public static function oublier(): void
     {
-        self::$affichage = null;
+        self::$affichage = self::$site = null;
     }
 
     /** Devise choisie par l'administrateur ; franc CFA tant qu'aucun taux récent ne permet une conversion exacte. */
@@ -37,10 +40,66 @@ final class Devises
         }
 
         return self::$affichage ??= rescue(function () {
-            $c = self::code(\App\Models\Setting::value('devise_affichage', 'XOF'));
+            $c = self::voulue();
 
             return isset(self::CHOIX[$c]) && self::unites($c) !== null ? $c : 'XOF';
         }, 'XOF', false);
+    }
+
+    /** Choix de l'administrateur ; avant le premier choix dans les Paramètres (D-157), l'ancienne devise de l'administration. */
+    private static function voulue(): string
+    {
+        return self::code(\App\Models\Setting::value('devise_site', '') ?: \App\Models\Setting::value('devise_affichage', 'XOF'));
+    }
+
+    /** Devise des prix, pour tout le monde (D-157). Franc CFA tant que rien n'est choisi ou qu'aucun taux récent n'existe. */
+    public static function site(): string
+    {
+        return self::$site ??= rescue(function () {
+            $c = self::code(\App\Models\Setting::value('devise_site', 'XOF'));
+
+            return isset(self::CHOIX[$c]) && self::unites($c) !== null ? $c : 'XOF';
+        }, 'XOF', false);
+    }
+
+    /** Pour un prix gardé en $base : [monnaie écrite, combien de $base vaut une unité de cette monnaie]. @return array{0:string,1:float} */
+    public static function cadre(mixed $base = 'XOF'): array
+    {
+        $b = self::code($base);
+        $c = self::site();
+        if ($c === $b || self::nom($c) === self::nom($b) || ($ub = self::unites($b)) === null) {
+            return [$b, 1.0];
+        }
+
+        return [$c, (float) self::unites($c) / $ub];
+    }
+
+    /** Prix dans la devise du site, en nombre : ce que montre et attend un champ de saisie. */
+    public static function valeur(mixed $v, mixed $base = 'XOF'): float
+    {
+        [$c, $r] = self::cadre($base);
+
+        return $r === 1.0 ? (float) $v : round((float) $v / $r, self::nom($c) === 'FCFA' ? 0 : 2);
+    }
+
+    /** Prix écrit dans la devise du site : « 9 999 FCFA », « 15,24 € ». */
+    public static function prix(mixed $v, mixed $base = 'XOF'): string
+    {
+        return self::montant(self::valeur($v, $base), self::cadre($base)[0]);
+    }
+
+    /** Le même, en deux morceaux pour les grands chiffres : [nombre, monnaie]. @return array{0:string,1:string} */
+    public static function parts(mixed $v, mixed $base = 'XOF'): array
+    {
+        $nom = self::nom(self::cadre($base)[0]);
+
+        return [trim(substr(self::prix($v, $base), 0, -strlen($nom))), $nom];
+    }
+
+    /** Avant de payer : la somme exacte envoyée à la passerelle, quand elle n'est pas dans la monnaie affichée ; sinon vide. */
+    public static function debite(mixed $v, mixed $base = 'XOF'): string
+    {
+        return self::cadre($base)[1] === 1.0 ? '' : 'Somme exacte demandée au paiement : ' . self::montant($v, $base);
     }
 
     /** Nombre de francs CFA pour une unité : parité fixe, sinon taux officiel du jour. Pour l'affichage seulement. */
@@ -76,7 +135,7 @@ final class Devises
     public static function pourJs(): array
     {
         $c = self::affichage();
-        $voulue = self::code(rescue(fn () => \App\Models\Setting::value('devise_affichage', 'XOF'), 'XOF', false));
+        $voulue = rescue(fn () => self::voulue(), 'XOF', false);
         $note = match (true) {
             $c !== $voulue => 'Aucun taux officiel récent : montants laissés en francs CFA.',
             $c === 'XOF' => '',

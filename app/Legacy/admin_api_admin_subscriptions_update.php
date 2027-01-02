@@ -50,7 +50,7 @@ $id                       = isset($input['id']) ? (int)$input['id'] : 0;
 $nom                      = trim($input['nom'] ?? '');
 $description              = trim($input['description'] ?? '');
 $prix                     = isset($input['prix']) ? (float)$input['prix'] : null;
-$devise                   = strtoupper(trim($input['devise'] ?? 'XOF'));
+$devise                   = 'XOF';   // les prix restent gardés en francs CFA (D-157)
 $duree_jours              = isset($input['duree_jours']) ? (int)$input['duree_jours'] : null;
 $nombre_portfolios_max    = isset($input['nombre_portfolios_max']) ? (int)$input['nombre_portfolios_max'] : null;
 $nombre_cv_max            = isset($input['nombre_cv_max']) ? (int)$input['nombre_cv_max'] : 0;
@@ -66,15 +66,12 @@ if ($nombre_portfolios_max === null || $nombre_portfolios_max < 0)
 // Appels de recherche du plan : obligatoires et jamais au-dessus des limites de la page « API »
 if ($refus = \App\Services\Billing\QuotaRecherche::validerPlan($input)) jsonOut(['success' => false, 'message' => $refus], 422);
 
-$devisesAutorisees = ['XOF', 'EUR', 'USD', 'GNF', 'MAD', 'NGN'];
-if (!in_array($devise, $devisesAutorisees))    jsonOut(['success' => false, 'message' => 'Devise non autorisée.'], 422);
-
 try {
     $pdo = getDB();
 
-    $check = $pdo->prepare("SELECT id FROM abonnements WHERE id = ?");
+    $check = $pdo->prepare("SELECT id, prix FROM abonnements WHERE id = ?");
     $check->execute([$id]);
-    if (!$check->fetch()) {
+    if (!$actuel = $check->fetch()) {
         jsonOut(['success' => false, 'message' => 'Abonnement introuvable.'], 404);
     }
 
@@ -89,6 +86,11 @@ try {
     if ($deviseLock !== false) {
         $devise = $deviseLock;
     }
+
+    // D-157 : prix tapé dans la devise du site, gardé en francs CFA ; prix non touché = base inchangée
+    $saisi = $prix;
+    $avant = (float) $actuel['prix'];
+    $prix = \App\Support\Paiement\PrixSaisis::entree($saisi, $avant, $devise);
 
     // Mise à jour de cet abonnement
     $stmt = $pdo->prepare("
@@ -110,6 +112,7 @@ try {
         $id
     ]);
 
+    if ($prix !== $avant) \App\Support\Paiement\PrixSaisis::noter('plan:' . $id, $saisi, $devise);
     \App\Services\Billing\PlanDroits::enregistrer($pdo, $id, $input);   // droits du plan (D-047)
 
     jsonOut(['success' => true, 'message' => 'Abonnement mis à jour avec succès.']);

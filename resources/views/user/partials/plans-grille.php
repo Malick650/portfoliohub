@@ -26,8 +26,8 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
             'Traductions, chaque mois' => fn ($p) => $quota($p, 'traductions_mois'),
         ],
         'Tarifs à l’unité' => [
-            'Création d’un portfolio' => fn ($p) => (float) $p['prix'] > 0 || (float) ($p['prix_creation_portfolio'] ?? 0) == 0 ? 'Inclus' : $__fmt($p['prix_creation_portfolio']) . ' ' . $__e(\App\Support\Paiement\Devises::nom($p['devise'])),
-            'Création d’un CV' => fn ($p) => (float) $p['prix'] > 0 || (float) ($p['prix_creation_cv'] ?? 500) == 0 ? 'Inclus' : $__fmt($p['prix_creation_cv'] ?? 500) . ' ' . $__e(\App\Support\Paiement\Devises::nom($p['devise'])),
+            'Création d’un portfolio' => fn ($p) => (float) $p['prix'] > 0 || (float) ($p['prix_creation_portfolio'] ?? 0) == 0 ? 'Inclus' : $__e(\App\Support\Paiement\Devises::prix($p['prix_creation_portfolio'], $p['devise'])),
+            'Création d’un CV' => fn ($p) => (float) $p['prix'] > 0 || (float) ($p['prix_creation_cv'] ?? 500) == 0 ? 'Inclus' : $__e(\App\Support\Paiement\Devises::prix($p['prix_creation_cv'] ?? 500, $p['devise'])),
         ],
         'Fonctions' => [
             'Suggestions et analyse par l’IA' => fn ($p) => $droit($p, 'ia_active'),
@@ -50,7 +50,7 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
                 <h3><?= $__e($plan['nom']) ?></h3>
                 <?php if ($isCurrent): ?><span class="ab-plan-tag">Plan actuel</span><?php endif; ?>
             </header>
-            <div class="ab-plan-price"><?= $__fmt($plan['prix']) ?> <small><?= $__e(\App\Support\Paiement\Devises::nom($plan['devise'])) ?></small></div>
+            <div class="ab-plan-price"><?php [$__n, $__m] = \App\Support\Paiement\Devises::parts($plan['prix'], $plan['devise']); ?><?= $__e($__n) ?> <small><?= $__e($__m) ?></small></div>
             <?php if (! empty($plan['description'])): ?><p class="ab-plan-desc"><?= $__e($plan['description']) ?></p><?php endif; ?>
             </div>
             <table class="ab-t">

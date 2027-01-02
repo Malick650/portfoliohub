@@ -5,6 +5,7 @@ namespace App\Services\Billing;
 use App\Models\User;
 use App\Services\Payment\IntegritePaiements;
 use App\Support\Paiement\Devises;
+use App\Support\Paiement\PrixSaisis;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -88,7 +89,7 @@ final class Tarifs
     /** @return list<array{0:string,1:string,2:string}> lignes [nom, prix écrit, contenu] des services en vente, pour les pages qui montrent les plans */
     public static function lignes(): array
     {
-        return array_values(array_map(fn ($t) => [$t['nom'], Devises::montant($t['prix'], $t['devise']), self::contenu($t)], array_filter(self::tous(), fn ($t) => $t['en_vente'])));
+        return array_values(array_map(fn ($t) => [$t['nom'], Devises::prix($t['prix'], $t['devise']), self::contenu($t)], array_filter(self::tous(), fn ($t) => $t['en_vente'])));
     }
 
     /**
@@ -116,6 +117,8 @@ final class Tarifs
     public static function enregistrer(array $entree): ?string
     {
         $lignes = [];
+        $saisis = [];
+        $tous = self::tous();
         foreach (self::SERVICES as $code => $s) {
             if (! is_array($e = $entree[$code] ?? null)) {
                 continue;
@@ -125,6 +128,13 @@ final class Tarifs
             $prix = $e['prix'] ?? '';
             if (! is_numeric($prix) || (float) $prix < 0 || (float) $prix > 9999999) {
                 return $s[0] . ' : écrivez un prix, par exemple 500.';
+            }
+            // D-157 : prix tapé dans la devise du site, gardé en francs CFA ; prix non touché = base inchangée
+            $base = $tous[$code]['devise'] ?? 'XOF';
+            $avant = $tous[$code]['prix'] ?? null;
+            $saisi = (float) $prix;
+            if (($prix = PrixSaisis::entree($saisi, $avant, $base)) !== $avant) {
+                $saisis[($creation ? '' : 'service:') . $code] = [$saisi, $base];
             }
             if ($vente && (float) $prix < 1) {
                 return $s[0] . ' : le prix doit être au moins 1.' . ($creation ? '' : ' Pour ne plus vendre ce service, décochez « En vente ».');
@@ -154,6 +164,9 @@ final class Tarifs
                 DB::table('tarifs_services')->updateOrInsert(['code' => $code], $l);
             }
         });
+        foreach ($saisis as $cle => [$saisi, $base]) {
+            PrixSaisis::noter($cle, $saisi, $base);
+        }
 
         return null;
     }
