@@ -169,6 +169,7 @@
 | D-152 | Alertes de chaque administrateur choisies une par une, respectées par le serveur | Administration | Active |
 | D-153 | Retraits : numéro entier visible, montant relu avant l'envoi, tableau sans défilement horizontal | Administration | Active |
 | D-154 | Numéros d'essai des retraits : ceux publiés par les passerelles, en mode essai seulement | Administration | Active |
+| D-155 | Numéros d'essai des paiements : rangée qui défile, avec l'icône de la passerelle | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1302,6 +1303,7 @@
 - **Date** : 02/01/2027 — **Statut** : Active ; complète D-095. **Source** : demandes du propriétaire.
 - **Numéro** : un administrateur lit ses propres numéros en entier, dans la fenêtre et dans la liste. En base, ils restent chiffrés ; un autre administrateur ne voit pas les numéros enregistrés par son collègue.
 - **Fenêtre** : plein écran sur téléphone, avec le montant, le numéro et le bouton toujours visibles en bas ; sur ordinateur, la saisie à gauche et « Ce qui va partir » à droite.
+- **Devise** : celle choisie sur la page, sans la redemander ; plus de boutons 25 %, moitié, tout. Le solde et les montants restent en francs CFA en base ; taper le solde affiché retire exactement le solde. Taux officiels relus quatre fois par jour (D-103 : deux).
 - **Mot de passe** : demandé dans une petite fenêtre après « Retirer », à chaque retrait, même vers un numéro enregistré (D-095 ne le demandait que pour un nouveau numéro). Vérifié par le serveur ; un refus est noté au journal de sécurité. Le nom du titulaire n'est plus demandé : celui du compte sert.
 - **Liste** : nom du réseau et raison du refus en clair. Pas de colonne « Montant » ni de défilement horizontal : le montant est sous le numéro.
 - **Carte bancaire** : aucun des réseaux proposés ne verse vers une carte ; rien n'est affiché qui le laisse croire.
@@ -1311,3 +1313,9 @@
 - **En mode Essai**, on choisit le résultat voulu (réussi, échoué, en attente) et le numéro se remplit. Trois numéros viennent de Moneroo (« Test Moneroo », en dollars d'essai), les autres du tableau « Payout » de PawaPay, qui doit être relié à Moneroo en mode essai.
 - **Jamais inventés** : FedaPay et KKiaPay ne publient pas de numéros d'essai pour les retraits ; la documentation de PayDunya n'a pas pu être lue.
 - **Mode réel** : ces numéros sont refusés par le serveur, et aucun numéro d'essai n'est enregistré dans la liste.
+
+### D-155 — Numéros d'essai des paiements
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Page Moyens de paiement** : numéros et cartes publiés par Moneroo, KKiaPay et PawaPay, plus les deux numéros FedaPay de D-146. Une carte par numéro (icône, réseau, résultat attendu, « Copier »), sur une rangée qui défile ; un bouton par passerelle.
+- **Une seule source** : `App\Support\Paiement\NumerosEssai`. Rien d'inventé : PayDunya n'apparaît pas, sa documentation n'a pas pu être lue.
+- **Toujours visibles**, même si tout est en mode réel, avec la mention qu'ils ne marchent qu'en mode Essai.

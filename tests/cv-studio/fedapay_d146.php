@@ -229,3 +229,13 @@ group('FedaPay en direct : paiement, relecture et fraudes (D-146)', function () 
         DB::purge('fdp');
     }
 });
+
+group('Numéros d\'essai des paiements (D-155)', function () {
+    $tous = App\Support\Paiement\NumerosEssai::tous();
+    $cles = array_map(fn ($n) => $n['passerelle'] . '|' . $n['numero'], $tous);
+    ok(count($tous) > 40 && count($cles) === count(array_unique($cles)), 'chaque numéro une seule fois par passerelle');
+    eq(array_filter($tous, fn ($n) => ! isset(App\Support\Paiement\NumerosEssai::RESULTATS[$n['resultat']]) || ! ctype_digit($n['numero'])), [], 'numéros en chiffres, résultat connu');
+    eq(array_filter(App\Support\Paiement\NumerosEssai::passerelles(), fn ($l) => ! is_file(public_path("img/passerelles/$l.png"))), [], 'une icône pour chaque passerelle');
+    $page = (string) file_get_contents(app_path('Legacy/admin_payment_methods.php'));
+    ok(str_contains($page, 'admin__numeros_essai.php') && ! str_contains($page, 'sandboxNumbers'), 'moyens de paiement : rangée qui défile à la place de l\'ancien encadré');
+});

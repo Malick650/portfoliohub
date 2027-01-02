@@ -429,8 +429,6 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
                     <label class="rt-titre" for="rtMontant">Montant</label>
                     <div class="rt-montant"><input type="number" inputmode="decimal" min="0" step="any" id="rtMontant" placeholder="0"><span id="rtUnite">FCFA</span></div>
                     <p class="rt-note" id="rtEnvoi" aria-live="polite" hidden></p>
-                    <?php $phDevId = 'rtDevise'; include app_path('Legacy/admin__choix_devise.php'); unset($phDevId); ?>
-                    <div class="rt-parts"><button type="button" data-part="25">25 %</button><button type="button" data-part="50">La moitié</button><button type="button" data-part="100">Tout</button></div>
                 </div>
 
                 <div class="rt-champ" id="rtBlocNumeros" hidden>

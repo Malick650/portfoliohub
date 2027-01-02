@@ -12,7 +12,9 @@
   var dev = function () { return window.PH_DEVISE || { code: 'XOF', nom: 'FCFA', par: 1, dec: 0 }; };
   var essai = function () { return e.nouveau && e.methode === C.essai; };   // réseau de test Moneroo : dollars d'essai
   var saisi = function () { return Number($('rtMontant').value || 0); };
-  var envoi = function () { return essai() ? saisi() : (e.exact || Math.round(saisi() * dev().par)); };
+  /* Le solde affiché est arrondi au centime : le taper en entier retire exactement le solde, jamais un franc de plus ou de moins. */
+  var arrondi = function (fcfa) { var p = Math.pow(10, dev().dec); return Math.round(fcfa / dev().par * p) / p; };
+  var envoi = function () { return essai() ? saisi() : (e.exact || (saisi() && saisi() === arrondi(solde()) ? solde() : Math.round(saisi() * dev().par))); };
   var ecrit = function (n) { var d = dev(); return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d.dec, maximumFractionDigits: d.dec }).replace(/ /g, ' ') + ' ' + d.nom; };
   var somme = function () { return essai() ? saisi() + ' $ US d’essai' : (dev().code === 'XOF' ? fcfa(envoi()) : ecrit(saisi()) + ' (' + fcfa(envoi()) + ')'); };
   var logo = function (r) { return '<span class="rt-logo" style="background:' + r.fond + ';color:' + r.encre + '" aria-hidden="true">' + esc(r.court) + '</span>'; };
@@ -111,7 +113,7 @@
 
   window.openNewRetrait = function () {
     $('retraitForm').reset(); e.envoi = false;
-    passer(typeof currentRevMode !== 'undefined' && currentRevMode === 'sandbox' ? 'sandbox' : 'live'); e.exact = 0; document.querySelectorAll('select[data-devise]').forEach(function (x) { x.value = dev().code; }); $('rtPays').value = e.pays; erreur(''); tout();
+    passer(typeof currentRevMode !== 'undefined' && currentRevMode === 'sandbox' ? 'sandbox' : 'live'); e.exact = 0; $('rtPays').value = e.pays; erreur(''); tout();
     $('newRetraitOverlay').classList.add('open'); document.body.style.overflow = 'hidden';
     if (window.matchMedia('(min-width:760px)').matches) $('rtMontant').focus();
   };
@@ -129,7 +131,6 @@
     else if (b.dataset.num) { e.numero = +b.dataset.num; e.nouveau = false; tout(); }
     else if ('nouveau' in b.dataset) { e.nouveau = true; e.numero = 0; tout(); $('rtBlocNouveau').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     else if (b.dataset.res) { if (e.mode === 'sandbox') $('rtMsisdn').value = ''; e.methode = b.dataset.res; reseaux(); etat(); $('rtMsisdn').focus(); }
-    else if (b.dataset.part) { var f = Math.floor(solde() * b.dataset.part / 100), p = Math.pow(10, dev().dec); $('rtMontant').value = Math.floor(f / dev().par * p) / p || ''; e.exact = $('rtMontant').value && !essai() ? f : 0; etat(); }
     else if (b.dataset.retirer) {
       if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = 'Retirer ?'; setTimeout(function () { if (b.isConnected) numeros(); }, 3500); return; }
       poster('/api/admin/retraits/numeros', { id: +b.dataset.retirer }).then(function (d) {
