@@ -626,7 +626,7 @@ html[data-theme="dark"] .js-skel{background:var(--bg-card)}
 .js-more{display:block;margin:1rem auto 0;padding:.6875rem 1.625rem;border:1px solid #e3e3ea;border-radius:.375rem;background:#fff;font:inherit;font-weight:600;font-size:.88rem;color:#1f2430;cursor:pointer}
 .js-ov{position:fixed;inset:0;z-index:1200;background:rgba(17,17,30,0);transition:background .2s}
 .js-ov.open{background:rgba(17,17,30,.45)}
-.js-dr{position:absolute;top:0;right:0;bottom:0;width:min(35rem,100%);display:flex;flex-direction:column;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .16s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.js-dr{position:absolute;top:0;right:0;bottom:0;width:min(40rem,100%);display:flex;flex-direction:column;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .16s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .js-ov.open .js-dr{transform:none}
 .js-dr-h{display:flex;align-items:center;gap:.625rem;height:3.375rem;padding:0 .875rem 0 1.25rem;background:#1f2430;color:#fff;font-weight:600;font-size:.9rem}
 .js-dr-h span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
