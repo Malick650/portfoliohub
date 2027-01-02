@@ -1,4 +1,4 @@
-/* Icônes : ordinateur seulement. Fenêtre : plein écran sur téléphone et tablette (D-162). */
+/* Icône : ordinateur seulement. Fenêtre : plein écran sur téléphone et tablette (D-162). */
 .ph-chat-btn{display:none}
 .ph-chat-box{display:flex;flex-direction:column;position:fixed;inset:0;z-index:1200;background:var(--surface,#fff)}
 .ph-chat-head{display:flex;align-items:center;gap:.75rem;padding:.5rem .625rem .5rem 1rem;border-bottom:1px solid var(--border,#e5e7eb);color:var(--text,#111827);font-size:.875rem}
@@ -6,9 +6,6 @@
 .ph-chat-box iframe{flex:1;width:100%;border:0}
 html body .ph-chat-head .ph-chat-x{width:2.5rem;height:2.5rem;border:0;border-radius:.5rem;background:none;color:inherit;font-size:1.5rem;cursor:pointer}
 .ph-chat-head a[hidden]{display:none}.ph-chat-head a[hidden]+.ph-chat-x{margin-left:auto}
-.ph-chat-onglets{display:flex;gap:.25rem}
-html body .ph-chat-onglets button{min-height:2.5rem;padding:0 .75rem;border:0;border-bottom:2px solid transparent;background:none;color:var(--text-2,#4b5563);font:inherit;font-weight:600;cursor:pointer}
-html body .ph-chat-onglets button[aria-selected=true]{border-color:#173dff;color:var(--text,#111827)}
 .ph-chat-corps{flex:1;min-height:0;display:flex;flex-direction:column}
 .ph-as-fil{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1rem;display:flex;flex-direction:column;gap:.75rem;font-size:.9375rem;line-height:1.5;color:var(--text,#111827)}
 .ph-as-msg{align-self:flex-start;max-width:88%;padding:.625rem .875rem;border-radius:.25rem .875rem .875rem;background:var(--surface-2,#f1f4fa)}
@@ -24,7 +21,6 @@ html body .ph-as-envoi{display:flex;align-items:center;justify-content:center;fl
 .ph-as-envoi:disabled{opacity:.5}.ph-as-envoi svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:1025px){
  html body .ph-chat-btn{display:flex;position:fixed;right:1.5rem;bottom:1.5rem;z-index:900;width:3.5rem;height:3.5rem;padding:0;align-items:center;justify-content:center;border:0;border-radius:50%;background:#1230d6;color:#fff;box-shadow:0 8px 24px rgba(16,24,40,.28);cursor:pointer}
- html body .ph-as-btn{right:5.75rem;background:var(--surface,#fff);color:var(--accent-texte,#1230d6);border:1px solid var(--border,#d5dbe8)}
  .ph-chat-btn svg{width:1.625rem;height:1.625rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .ph-chat-btn i{position:absolute;top:-.125rem;right:-.125rem;min-width:1.375rem;height:1.375rem;box-sizing:border-box;padding:0 .3125rem;border-radius:.6875rem;background:#d92d20;border:2px solid #fff;color:#fff;font:700 .875rem/18px Inter,system-ui,sans-serif;font-style:normal;text-align:center}
  .ph-chat-btn i[hidden]{display:none}
