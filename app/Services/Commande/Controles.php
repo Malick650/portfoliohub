@@ -59,14 +59,14 @@ final class Controles
         $voir('sceau', 'Paiements écrits à la main', 'Chaque paiement réussi porte une signature secrète. Une ligne ajoutée ou changée directement dans la base ne l’a pas, et ne donne aucun droit.', function () use ($paies, $cas, $ligne) {
             return array_values(array_map(fn ($p) => $cas($ligne($p), '/admin/payment-history'), array_filter($paies, fn ($p) => ! IntegritePaiements::valide($p->genre, collect((array) $p)->except('genre')->all()))));
         });
-        $voir('montant', 'Montant reçu différent du prix', 'Le montant payé chez Moneroo doit être celui demandé.', function () use ($paies, $cas, $ligne) {
+        $voir('montant', 'Montant reçu différent du prix', 'Le montant payé chez le prestataire doit être celui demandé.', function () use ($paies, $cas, $ligne) {
             return array_values(array_map(fn ($p) => $cas($ligne($p) . ' : payé ' . Devises::montant($p->montant_paye, $p->devise_payee ?: $p->devise), '/admin/payment-history'), array_filter($paies, fn ($p) => $p->montant_paye !== null
                 && self::tropPeu($p))));
         });
-        $voir('verifie', 'Paiements jamais confirmés par Moneroo', 'Un paiement réussi doit avoir été relu chez Moneroo.', function () use ($paies, $cas, $ligne) {
+        $voir('verifie', 'Paiements jamais confirmés par le prestataire', 'Un paiement réussi doit avoir été relu chez le prestataire.', function () use ($paies, $cas, $ligne) {
             return array_values(array_map(fn ($p) => $cas($ligne($p), '/admin/payment-history'), array_filter($paies, fn ($p) => $p->verifie_le === null)));
         }, 'attention');
-        $voir('doublon', 'Même paiement utilisé deux fois', 'Une référence Moneroo ne doit servir qu’une seule fois, tous achats confondus.', function () use ($paies, $cas, $ligne) {
+        $voir('doublon', 'Même paiement utilisé deux fois', 'Une référence de paiement ne doit servir qu’une seule fois, tous achats confondus.', function () use ($paies, $cas, $ligne) {
             $vus = $r = [];
             foreach ($paies as $p) {
                 $k = (string) ($p->moneroo_id ?: ($p->moneroo_payment_id ?? ''));

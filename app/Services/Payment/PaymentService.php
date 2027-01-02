@@ -25,7 +25,8 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
- * Paiements Moneroo (abonnement, publication de portfolio, publication de CV).
+ * Paiements (abonnement, publication de portfolio, publication de CV, services), encaissés par Moneroo ou directement par FedaPay (D-146, Passerelles).
+ * Les colonnes « moneroo_* » gardent leur nom d'origine et servent aux deux passerelles.
  *
  * Règles de sécurité (corrigent l'ancien site) :
  *  - le plan / l'élément activé vient TOUJOURS de l'enregistrement du paiement, jamais d'un paramètre du navigateur ;
@@ -85,7 +86,7 @@ class PaymentService
             }
 
             [$first, $last] = $this->names($user);
-            $created = $this->client($key)->initialize([
+            $created = $this->clientDe($moyen, $key)->initialize([
                 'amount' => (int) round((float) $plan->prix), 'currency' => $devise,
                 'description' => 'Abonnement ' . $plan->nom,
                 'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
@@ -141,7 +142,7 @@ class PaymentService
                 return $repris;
             }
             [$first, $last] = $this->names($user);
-            $created = $this->client($key)->initialize([
+            $created = $this->clientDe($moyen, $key)->initialize([
                 'amount' => (int) round($t['prix']), 'currency' => $t['devise'],
                 'description' => $t['nom'],
                 'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
@@ -231,7 +232,7 @@ class PaymentService
         }
 
         [$first, $last] = $this->names($user);
-        $created = $this->client($key)->initialize([
+        $created = $this->clientDe($moyen, $key)->initialize([
             'amount' => (int) round((float) $amount), 'currency' => $currency,
             'description' => ($isCv ? 'Publication CV ' : 'Publication portfolio ') . $slug,
             'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
@@ -285,7 +286,11 @@ class PaymentService
             return ['success' => true, 'payment_status' => 'success', 'deja_paye' => true, 'transaction_ref' => $ref, 'recu' => $r['recu'] ?? null, 'retour_url' => $this->retourDe($kind, $p->fresh() ?? $p)];
         }
         // « cancelled » n'est renvoyé que pour un abandon encore ouvert chez Moneroo (un échec définitif renvoie « failed »).
-        if (! in_array($statut, ['pending', 'cancelled'], true) || ! $this->lienMoneroo($lien)) {
+        if (! in_array($statut, ['pending', 'cancelled'], true) || ! Passerelles::lienSur($lien)) {
+            return null;
+        }
+        // L'administrateur a changé de passerelle : un paiement que le client n'a pas commencé repart chez la nouvelle (D-146).
+        if (Passerelles::de($ref) !== Passerelles::duMoyen($moyen) && ($p->fresh()->moneroo_statut ?? '') !== 'pending') {
             return null;
         }
         // Fermé sans que rien n'ait été commencé : aucun débit possible, on repart avec un lien neuf (l'ancienne page
@@ -303,14 +308,6 @@ class PaymentService
         Log::info('[paiement] Paiement repris', ['kind' => $kind, 'payment' => $p->id]);
 
         return ['success' => true, 'checkout_url' => $lien, 'transaction_ref' => $ref, 'reprise' => true];
-    }
-
-    /** Lien de paiement acceptable pour une reprise : https, sur un domaine Moneroo. */
-    private function lienMoneroo(string $url): bool
-    {
-        $h = strtolower((string) parse_url($url, PHP_URL_HOST));
-
-        return str_starts_with($url, 'https://') && ($h === 'moneroo.io' || str_ends_with($h, '.moneroo.io'));
     }
 
     /** Adresse de retour donnée à Moneroo : page légère qui prévient la page de départ (fenêtre) ou y renvoie (onglet). */
@@ -421,7 +418,8 @@ class PaymentService
         if ($dejaReussi && $payment->verifie_le !== null && $payment->moneroo_statut === 'success') {
             return ['success' => true, 'payment_status' => 'success'];
         }
-        $abandon = $this->estAbandonne($payment);
+        // FedaPay laisse réessayer sur la même page après un refus : ce paiement peut encore aboutir, comme un paiement fermé par le client.
+        $abandon = $this->estAbandonne($payment) || ($onlyUserId === null && $this->refusRattrapable($payment));
         if ($this->isFailed($payment) && ! $abandon && $payment->verifie_le !== null) {
             return ['success' => true, 'payment_status' => 'failed', 'message' => 'Ce paiement a déjà été marqué comme échoué.'];
         }
@@ -466,7 +464,12 @@ class PaymentService
         if ($abandon && in_array($status, ['pending', 'initiated', 'inconnu'], true)) {
             $this->enregistrer($payment, $lecture);
 
-            return $this->reponseAbandon($payment);
+            return $this->estAbandonne($payment) ? $this->reponseAbandon($payment) : ['success' => true, 'payment_status' => 'failed'];
+        }
+        if ($abandon && $status === 'failed' && ! $this->estAbandonne($payment)) {   // toujours refusé : déjà noté, aucune seconde notification
+            $this->enregistrer($payment, $lecture, true);
+
+            return ['success' => true, 'payment_status' => 'failed'];
         }
         if (in_array($status, ['pending', 'initiated'], true)) {
             $this->enregistrer($payment, $lecture);
@@ -518,7 +521,8 @@ class PaymentService
                 ->where(function ($q) use ($statuts, $avecMotif) {
                     $q->whereIn('statut', $statuts);
                     if ($avecMotif) {
-                        $q->orWhere('motif_echec', 'like', self::MOTIF_ABANDON . '%');
+                        $q->orWhere('motif_echec', 'like', self::MOTIF_ABANDON . '%')
+                            ->orWhere(fn ($w) => $w->where('reference', 'like', 'fp%')->whereIn('statut', ['failed', 'echec'])->where('motif_echec', 'not like', 'Refusé par le site%'));
                     }
                 })
                 ->where('created_at', '>=', $depuis)->where('created_at', '<=', now()->subMinutes(2))
@@ -679,10 +683,11 @@ class PaymentService
     {
         $intact = IntegritePaiements::valide($kind, $p->getAttributes());
         $sujet = "{$kind}:{$p->id}";
+        $chez = Passerelles::nom((string) ($p->moneroo_payment_id ?? $p->reference ?? ''));
         $nom = ['abonnement' => 'd’abonnement', 'portfolio' => 'de portfolio', 'cv' => 'de CV'][$kind] . " n° {$p->id}";
         if ((string) ($p->moneroo_payment_id ?? $p->reference ?? '') === '') {
             if (! $intact) {
-                IntegritePaiements::alerter('paiement_falsifie', "Le paiement {$nom} a été marqué « réussi » directement dans la base, sans référence Moneroo. Il ne donne aucun droit.", (int) $p->user_id, $sujet);
+                IntegritePaiements::alerter('paiement_falsifie', "Le paiement {$nom} a été marqué « réussi » directement dans la base, sans référence de paiement. Il ne donne aucun droit.", (int) $p->user_id, $sujet);
             }
 
             return $intact ? 'conforme' : 'inconnu';
@@ -694,7 +699,7 @@ class PaymentService
             if (! str_ends_with($e->getMessage(), 'HTTP 404')) {
                 Log::warning('[paiement] Actualisation impossible : ' . $e->getMessage(), ['kind' => $kind, 'payment' => $p->id]);
                 if (! $intact) {
-                    IntegritePaiements::alerter('paiement_falsifie', "Le paiement {$nom} a été modifié directement dans la base. Il ne donne aucun droit tant que Moneroo ne l’a pas confirmé.", (int) $p->user_id, $sujet);
+                    IntegritePaiements::alerter('paiement_falsifie', "Le paiement {$nom} a été modifié directement dans la base. Il ne donne aucun droit tant que {$chez} ne l’a pas confirmé.", (int) $p->user_id, $sujet);
                 }
 
                 return $intact ? 'conforme' : 'inconnu';
@@ -702,6 +707,11 @@ class PaymentService
             $statut = 'absent';
         }
 
+        if ($statut === 'success' && ! $intact && $lecture->metadonnee('user_id') === null && Passerelles::de((string) ($p->moneroo_payment_id ?? $p->reference)) === 'fedapay') {
+            IntegritePaiements::alerter('paiement_falsifie', "Le paiement {$nom} a été modifié directement dans la base, et {$chez} ne dit pas à quel compte il appartient. Il ne donne aucun droit. À vérifier.", (int) $p->user_id, $sujet);
+
+            return 'inconnu';
+        }
         if ($statut === 'success') {
             if (! $intact) {
                 // Moneroo est la seule source : montant, devise, compte et élément reprennent les valeurs payées.
@@ -717,9 +727,9 @@ class PaymentService
                 $change = array_keys(array_filter($vrai, fn ($v, $k) => is_numeric($v) ? (float) $v !== (float) $avant[$k] : (string) $v !== (string) $avant[$k], ARRAY_FILTER_USE_BOTH));
                 $p->forceFill($vrai)->save();
                 IntegritePaiements::alerter('paiement_falsifie', "Le paiement {$nom} a été modifié directement dans la base" . ($change ? ' (' . implode(', ', $change) . ')' : '')
-                    . '. Les informations de Moneroo ont été rétablies.', (int) $p->user_id, $sujet);
+                    . '. Les informations de ' . $chez . ' ont été rétablies.', (int) $p->user_id, $sujet);
             } elseif (($refus = $this->controler($kind, $p, $lecture)) !== null) {
-                IntegritePaiements::alerter('paiement_different', "Le paiement {$nom} ne correspond plus à Moneroo : {$refus}. À vérifier.", (int) $p->user_id, $sujet);
+                IntegritePaiements::alerter('paiement_different', "Le paiement {$nom} ne correspond plus à {$chez} : {$refus}. À vérifier.", (int) $p->user_id, $sujet);
 
                 return 'conforme';
             }
@@ -729,7 +739,7 @@ class PaymentService
             return 'conforme';
         }
         if ($intact) {
-            IntegritePaiements::alerter('paiement_different', "Moneroo n’indique plus le paiement {$nom} comme réussi (réponse : {$statut}). À vérifier dans le tableau de bord Moneroo.", (int) $p->user_id, $sujet);
+            IntegritePaiements::alerter('paiement_different', "{$chez} n’indique plus le paiement {$nom} comme réussi (réponse : {$statut}). À vérifier dans le tableau de bord {$chez}.", (int) $p->user_id, $sujet);
             if (array_key_exists('verifie_le', $p->getAttributes())) {
                 $p->forceFill(['verifie_le' => now()])->save();
             }
@@ -738,9 +748,9 @@ class PaymentService
         }
 
         // Sceau absent ou faux, et Moneroo ne confirme pas : la ligne a été fabriquée.
-        $cols = ['statut' => $kind === 'abonnement' ? 'echec' : 'failed', 'sceau' => null, 'verifie_le' => now(), 'motif_echec' => 'Refusé par le site : paiement non confirmé par Moneroo'];
+        $cols = ['statut' => $kind === 'abonnement' ? 'echec' : 'failed', 'sceau' => null, 'verifie_le' => now(), 'motif_echec' => 'Refusé par le site : paiement non confirmé par ' . $chez];
         $p->forceFill(array_intersect_key($cols, $p->getAttributes()))->save();
-        IntegritePaiements::alerter('paiement_falsifie', "Faux paiement {$nom} : il était marqué « réussi » dans la base, Moneroo ne le confirme pas ({$statut}). Il a été annulé.", (int) $p->user_id, $sujet);
+        IntegritePaiements::alerter('paiement_falsifie', "Faux paiement {$nom} : il était marqué « réussi » dans la base, {$chez} ne le confirme pas ({$statut}). Il a été annulé.", (int) $p->user_id, $sujet);
 
         return 'refuse';
     }
@@ -748,6 +758,13 @@ class PaymentService
     private function estAbandonne(Model $p): bool
     {
         return $this->isFailed($p) && str_starts_with((string) ($p->motif_echec ?? ''), self::MOTIF_ABANDON);
+    }
+
+    /** Refusé par l'opérateur chez FedaPay (jamais un refus décidé par le site). */
+    private function refusRattrapable(Model $p): bool
+    {
+        return $this->isFailed($p) && Passerelles::de((string) ($p->moneroo_payment_id ?? $p->reference ?? '')) === 'fedapay'
+            && ! str_starts_with((string) ($p->motif_echec ?? ''), 'Refusé par le site');
     }
 
     private function reponseAbandon(Model $p): array
@@ -763,15 +780,17 @@ class PaymentService
     /** Lecture en lecture seule auprès de Moneroo, avec la clé du moyen ET du mode enregistrés avec le paiement. */
     public function lire(Model $payment): MonerooPaiement
     {
-        $moyen = MoyenPaiement::find($payment->moyen_paiement_id ?? null) ?? MoyenPaiement::where('active', 1)->orderBy('id')->first();
-        $key = $moyen ? SecretVault::decrypt($payment->mode === 'Live' ? $moyen->cle_live : $moyen->cle_sandbox) : null;
+        $ref = (string) ($payment->moneroo_payment_id ?? $payment->reference);
+        $passerelle = Passerelles::de($ref);   // celle qui a encaissé, pas celle qui encaisse aujourd'hui (D-146)
+        $moyen = MoyenPaiement::find($payment->moyen_paiement_id ?? null);
+        $moyen = $moyen && Passerelles::duMoyen($moyen) === $passerelle ? $moyen : Passerelles::moyen($passerelle);
+        $key = $moyen ? Passerelles::cle($moyen, $payment->mode === 'Live') : null;
         if (! $key) {
             throw new RuntimeException('Clé API introuvable pour la vérification.');
         }
-        $ref = (string) ($payment->moneroo_payment_id ?? $payment->reference);
-        $lecture = MonerooPaiement::depuis($this->client($key)->verify($ref)['data']);
+        $lecture = MonerooPaiement::depuis(Passerelles::client($passerelle, $key, $payment->mode === 'Live')->verify($ref)['data']);
         if ($lecture->id() !== $ref) {   // identifiant absent ou différent : la réponse n'est pas celle de ce paiement
-            throw new RuntimeException('Moneroo a renvoyé une autre transaction que celle demandée.');
+            throw new RuntimeException(Passerelles::NOMS[$passerelle] . ' a renvoyé une autre transaction que celle demandée.');
         }
 
         return $lecture;
@@ -797,7 +816,7 @@ class PaymentService
         }
         $env = $l->environnement();
         if ($env !== null && ($payment->mode === 'Live') !== ($env === 'live')) {
-            return 'environnement Moneroo différent du mode enregistré';
+            return 'environnement différent du mode enregistré';
         }
         $encaisse = $l->montantCapture();
         if ($encaisse !== null && $l->deviseCapture() === $l->devise() && $encaisse + 1 < (float) $payment->montant) {
@@ -923,6 +942,35 @@ class PaymentService
 
     // ───────────────────────────── Utilitaires ─────────────────────────────
 
+    /**
+     * Référence du paiement au retour du client. FedaPay ajoute « id=123 » à l'adresse, ou rien : on cherche alors, parmi les paiements
+     * de CE compte seulement, celui de ce numéro, sinon le dernier resté ouvert. Ne décide jamais du statut (D-146).
+     */
+    public static function referenceDeRetour(\Illuminate\Http\Request $r, ?int $userId): string
+    {
+        foreach (['paymentId', 'monerooPaymentId', 'payment_id'] as $c) {
+            if (is_string($r->query($c)) && $r->query($c) !== '') {
+                return substr((string) preg_replace('/[^A-Za-z0-9_\-]/', '', $r->query($c)), 0, 191);
+            }
+        }
+        if (! $userId) {
+            return '';
+        }
+        $id = $r->query('id');
+        $id = is_string($id) && preg_match('/^\d{1,18}$/D', $id) ? $id : null;
+        $trouve = null;
+        foreach ([PaiementAbonnement::class, PaiementPortfolio::class, PaiementCv::class] as $m) {
+            $p = $m::query()->where('user_id', $userId)
+                ->when($id !== null, fn ($q) => $q->whereIn('reference', ['fpl_' . $id, 'fps_' . $id]), fn ($q) => $q->where('reference', 'like', 'fp%')->where('created_at', '>=', now()->subHours(2)))
+                ->orderByDesc('id')->first(['id', 'reference', 'created_at']);
+            if ($p && Passerelles::de($p->reference) === 'fedapay' && ($trouve === null || $p->created_at > $trouve->created_at)) {
+                $trouve = $p;
+            }
+        }
+
+        return (string) ($trouve->reference ?? '');
+    }
+
     private function find(string $kind, string $reference, ?int $userId): ?Model
     {
         $reference = trim($reference);
@@ -964,9 +1012,9 @@ class PaymentService
         return [$moyen, $key, null];
     }
 
-    private function client(string $key): MonerooClient
+    private function clientDe(MoyenPaiement $moyen, string $key): MonerooClient|FedapayClient
     {
-        return new MonerooClient($key);
+        return Passerelles::client(Passerelles::duMoyen($moyen), $key, $moyen->mode === 'Live');
     }
 
     private function names(User $user): array

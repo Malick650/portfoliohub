@@ -2535,6 +2535,7 @@ require __DIR__ . '/courriels_d096.php';
 require __DIR__ . '/relances_d143.php';
 require __DIR__ . '/tarifs_d144.php';
 require __DIR__ . '/durees_d145.php';
+require __DIR__ . '/fedapay_d146.php';
 require __DIR__ . '/securite_d096.php';
 require __DIR__ . '/moteur_d096.php';
 require __DIR__ . '/conseil_d098.php';

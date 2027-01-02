@@ -24,91 +24,34 @@ call_user_func(function() {
     }
 });
 
-// pages/admin/payment_methods/update.php
-// POST /api/admin/payment_methods/update
-
-
-
-$raw = file_get_contents('php://input');
-$input = !empty($_POST) ? $_POST : (json_decode($raw, true) ?? []);
+// POST /api/admin/payment_methods/update : modifie une passerelle (D-146). Un champ de clé laissé vide garde la clé en place.
+$input = !empty($_POST) ? $_POST : (json_decode(file_get_contents('php://input'), true) ?? []);
 requireCsrfToken($input['csrf_token'] ?? null);
 
-$id         = isset($input['id']) ? (int)$input['id'] : 0;
-$nom        = trim($input['nom'] ?? '');
-$mode       = trim($input['mode'] ?? '');
-$cle_api    = trim($input['cle_api'] ?? '');
-$cle_secret = trim($input['cle_secret'] ?? '');
-$active     = isset($input['active']) ? (int)$input['active'] : 0;
-
-if ($id <= 0) {
-    ph_status(422);
-    echo json_encode(['success' => false, 'message' => 'ID invalide.']);
-    ph_exit();
-}
-if (empty($nom)) {
-    ph_status(422);
-    echo json_encode(['success' => false, 'message' => 'Le nom est requis.']);
-    ph_exit();
-}
-$modesAutorisés = ['Sandbox', 'Live'];
-if (!in_array($mode, $modesAutorisés)) {
-    ph_status(422);
-    echo json_encode(['success' => false, 'message' => 'Mode invalide.']);
-    ph_exit();
-}
-
 try {
-    $pdo = getDB();
-    $pdo->beginTransaction();
-
-    // Vérifier existence
-    $check = $pdo->prepare("SELECT id FROM moyens_paiements WHERE id = ?");
-    $check->execute([$id]);
-    if (!$check->fetch()) {
-        $pdo->rollBack();
+    $moyen = \Illuminate\Support\Facades\DB::table('moyens_paiements')->find((int) ($input['id'] ?? 0));
+    if (!$moyen) {
         ph_status(404);
         echo json_encode(['success' => false, 'message' => 'Moyen de paiement introuvable.']);
         ph_exit();
     }
-
-    // Vérifier doublon de nom
-    $dup = $pdo->prepare("SELECT id FROM moyens_paiements WHERE nom = ? AND id != ?");
-    $dup->execute([$nom, $id]);
-    if ($dup->fetch()) {
-        $pdo->rollBack();
-        ph_status(409);
-        echo json_encode(['success' => false, 'message' => 'Un autre moyen porte déjà ce nom.']);
+    $r = \App\Services\Payment\MoyensAdmin::preparer($input, $moyen);
+    if ($r['erreur'] !== null) {
+        ph_status(422);
+        echo json_encode(['success' => false, 'message' => $r['erreur']]);
         ph_exit();
     }
-
-    // Si on active ce moyen, désactiver les autres
-    if ($active === 1) {
-        $deact = $pdo->prepare("UPDATE moyens_paiements SET active = 0 WHERE id != ?");
-        $deact->execute([$id]);
-    }
-
-    // Construire la requête dynamiquement (ne pas écraser les clés si non fournies)
-    $setClauses = ['nom = ?', 'mode = ?', 'active = ?'];
-    $params     = [$nom, $mode, $active];
-
-    if (!empty($cle_api)) {
-        $setClauses[] = 'cle_live = ?';
-        $params[]     = encryptSecret($cle_api);
-    }
-    if (!empty($cle_secret)) {
-        $setClauses[] = 'cle_sandbox = ?';
-        $params[]     = encryptSecret($cle_secret);
-    }
-
-    $params[] = $id;
-    $sql = "UPDATE moyens_paiements SET " . implode(', ', $setClauses) . " WHERE id = ?";
-    $pdo->prepare($sql)->execute($params);
-
-    $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Moyen de paiement mis à jour avec succès.']);
-
+    \Illuminate\Support\Facades\DB::transaction(function () use ($r, $moyen) {
+        if ($r['cols']['active'] === 1) {
+            \Illuminate\Support\Facades\DB::table('moyens_paiements')->where('id', '!=', $moyen->id)->update(['active' => 0]);
+        }
+        \Illuminate\Support\Facades\DB::table('moyens_paiements')->where('id', $moyen->id)->update($r['cols']);
+    });
+    $cles = array_keys(array_diff_key($r['cols'], ['nom' => 1, 'mode' => 1, 'active' => 1]));
+    \App\Services\JournalSecurite::noter('encaissement_change', 1, $r['cols']['nom'] . ' (' . $r['cols']['mode'] . ')' . ($r['cols']['active'] ? ', encaisse les paiements' : ', n’encaisse pas') . ($cles ? ', clé changée' : ''));
+    echo json_encode(['success' => true, 'message' => 'Modifications enregistrées.']);
 } catch (Exception $e) {
-    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) throw $e;
     error_log('[payment_methods/update] ' . $e->getMessage());
     ph_status(500);
     echo json_encode(['success' => false, 'message' => 'Une erreur est survenue.']);

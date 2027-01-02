@@ -28,7 +28,7 @@ class SecurityHeaders
             "font-src 'self' data:",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",
-            "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.dailymotion.com https://www.facebook.com https://www.instagram.com https://drive.google.com https://checkout.moneroo.io" . $robot,
+            "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.dailymotion.com https://www.facebook.com https://www.instagram.com https://drive.google.com https://checkout.moneroo.io https://*.fedapay.com" . $robot,
             "connect-src 'self'",
             "worker-src 'self' blob:",
             "object-src 'none'",

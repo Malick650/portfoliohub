@@ -373,11 +373,11 @@ final class MonerooPaiement
     public static function typeDepuisCode(string $c): string
     {
         return match (true) {
-            str_starts_with($c, 'card') || $c === 'cc' => 'carte',
+            preg_match('/^(card|visa|mastercard)/', $c) === 1 || $c === 'cc' => 'carte',
             str_starts_with($c, 'crypto') => 'crypto',
             str_starts_with($c, 'bank') || str_starts_with($c, 'ussd') || str_starts_with($c, 'qr_') => 'virement',
             str_contains($c, 'demo') || str_contains($c, 'test') => 'test',
-            (bool) preg_match('/^(mtn|moov|orange|wave|airtel|mpesa|tigo|vodacom|vodafone|free|e_money|eu_mobile|wizall|togocel|mobi_cash|halopesa|tnm|zamtel|barter)/', $c) => 'mobile_money',
+            (bool) preg_match('/^(mtn|moov|orange|wave|airtel|mpesa|tigo|vodacom|vodafone|free|e_money|eu_mobile|wizall|togocel|mobi_cash|halopesa|tnm|zamtel|barter|sbin|celtiis|coris|bestcash)/', $c) => 'mobile_money',
             default => 'autre',
         };
     }

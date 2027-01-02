@@ -54,7 +54,7 @@
 
   /** Page de paiement : uniquement chez Moneroo, en https (D-072). */
   function lienPaiement(a) {
-    try { var u = new URL(a); return u.protocol === 'https:' && !u.username && /(^|\.)moneroo\.io$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
+    try { var u = new URL(a); return u.protocol === 'https:' && !u.username && /(^|\.)(moneroo\.io|fedapay\.com)$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
   }
 
   function stocker(cle, val) { try { if (val === null) { sessionStorage.removeItem(cle); } else { sessionStorage.setItem(cle, val); } } catch (e) {} }

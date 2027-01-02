@@ -97,6 +97,7 @@ Route::post('/api/portfolio/newsletter', [PublicFormsController::class, 'newslet
 
 // Webhook Moneroo (signature HMAC vérifiée, pas de CSRF)
 Route::post('/webhooks/moneroo', MonerooWebhookController::class)->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':512'])->name('webhooks.moneroo');
+Route::post('/webhooks/fedapay', \App\Http\Controllers\FedapayWebhookController::class)->middleware(['throttle:120,1', \App\Http\Middleware\LimitRequestSize::class.':512'])->name('webhooks.fedapay');
 
 // Application installable (PWA) : description lue par le navigateur ; programme d'arrière-plan et icônes = fichiers de public/.
 // Retour de Moneroo vers l'application installée : sans connexion (le téléphone peut l'ouvrir dans son navigateur), page neutre (D-071).

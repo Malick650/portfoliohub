@@ -19,6 +19,18 @@
 ```
 
 ---
+## 02/01/2027 — FedaPay encaisse directement, page des moyens de paiement refaite
+
+- **Demande** : plan FedaPay validé (« Oui, commence ») ; tous les moyens de paiement visibles chez FedaPay, carte bancaire comprise ; logo de chaque passerelle et fenêtre soignée dans l'administration.
+- **Constat** : l'ancien formulaire rangeait la « clé publique » à la place de la clé réelle et la « clé secrète » à la place de la clé d'essai ; les retraits prenaient la clé de la passerelle active, quelle qu'elle soit.
+- **Changements** : voir D-146.
+- **Base** : migration `2027_01_02_000002_passerelle_des_moyens` (trois colonnes ajoutées à `moyens_paiements`, aucune donnée modifiée).
+- **Fichiers** : `Passerelles.php`, `FedapayClient.php`, `MoyensAdmin.php`, `FedapayWebhookController.php`, `fedapay_d146.php` (créés) ; `PaymentService`, `Soldes`, `RetraitSuivi`, `PaiementAffichage`, `PaymentPagesController`, `admin_payment_methods.php` et ses quatre API, `ph-paiement.js`, `SecurityHeaders`.
+- **Décisions** : D-146.
+- **Tests lancés** : groupe D-146 (FedaPay simulé), série PHP complète, tests JavaScript ; écrans de l'administration sur le site local.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL.
+- **Reste à faire / points d'attention** : jamais essayé avec une vraie clé FedaPay (collée par le propriétaire). Retraits directs FedaPay, PayPal et Google Pay : lots suivants.
+
 ## 02/01/2027 — Durée d'un plan à 0, comptes jamais payés, cases des e-mails, boutons sur une ligne
 
 - **Demande** : donner 30 jours aux comptes STANDARD jamais payés et les prévenir (« Oui, 30 jours ») ; durée d'un plan à 0 réglable ou illimitée ; cases pour autoriser chaque e-mail automatique ; bouton « Modifier » sur la même ligne que les autres (CV, portfolios, lettres).

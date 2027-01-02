@@ -114,6 +114,7 @@ cohérente avec la structure des routes ; non recomptée une à une).
 | Version « live » des liens publics | `throttle:240,1` (hors `global`) | `GET /api/live/version` |
 | Formulaires publics des portfolios | `throttle:public-forms` (5 / 10 min / IP), `anti.doublon:10`, corps ≤ 64 Ko, **sans CSRF** | `POST /api/portfolio/contact`, `/newsletter` |
 | Webhook Moneroo | `throttle:120,1`, corps ≤ 512 Ko, **sans CSRF** (signature HMAC) ; `payment.*` et `payout.*` (retrait relu chez Moneroo, D-060) | `POST /webhooks/moneroo` |
+| Webhook FedaPay | `throttle:120,1`, corps ≤ 512 Ko, sans CSRF (signature HMAC horodatée, D-146) ; transaction relue chez FedaPay | `POST /webhooks/fedapay` |
 | Invités | `guest` (= `RedirectIfRealUser` : un compte visiteur peut s'inscrire ou se connecter, D-040) + limiteurs `login`, `register`, `otp`, `forgot` | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/auth/{google|facebook}` |
 | Déconnexion | `POST /logout` (CSRF) ; `GET /logout` ne déconnecte pas, redirige | |
 | Espace utilisateur | `visiteur` + `auth` + `visiteur.limites` + `throttle:api` (120/min) — sans compte, CV / portfolio / lettres / offres ouvrent un compte visiteur (D-040) ; certaines routes ajoutent un limiteur propre et `LimitRequestSize:<Ko>` | `/utilisateur/*`, `/api/utilisateur/*` |
@@ -452,6 +453,9 @@ Réponses : `POST /api/utilisateur/conseil-abonnement`. Retour après l'abonneme
 
 `PlanService::demarrer()` pose la date de fin d'un plan à 0 limité ; `secours()` donne le plan qui prend la suite (à 0 et sans limite) ; `dejaUtilise()` lit `usage_plan` (`droit` = `plan_zero`, `periode` = numéro du plan).
 `Services/EnvoisAuto` : une clé `envoi_<sorte>` dans `settings`, lue par `Relances` et `RelancesAbonnement` avant tout envoi ; réglage : `POST /api/admin/subscriptions/courriels`.
+
+### 13 nonies. Passerelles de paiement (D-146)
+`Services/Payment/Passerelles.php` dit qui encaisse (`moyens_paiements.passerelle`) et chez qui relire un paiement (préfixe de la référence). `MonerooClient` et `FedapayClient` ont les mêmes méthodes (`initialize`, `verify`) ; la réponse de FedaPay est traduite dans la forme lue par `MonerooPaiement`, et suit donc les mêmes contrôles de `PaymentService`. Les colonnes `moneroo_*` servent aux deux. Réglages : `MoyensAdmin.php`.
 
 ### 13 septies. Services à l'unité (D-144)
 

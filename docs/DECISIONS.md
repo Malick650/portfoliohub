@@ -160,6 +160,7 @@
 | D-143 | Inscription : plans montrés d'abord, nom du plan lu dans la base, relances d'abonnement | Abonnements | Active |
 | D-144 | Services vendus à l'unité, réglés par l'administrateur et gardés en base | Abonnements | Active |
 | D-145 | Durée des plans à 0, fin des accès jamais payés, cases des e-mails automatiques | Abonnements | Active |
+| D-146 | FedaPay encaisse directement, l'administrateur choisit la passerelle | Paiements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1232,3 +1233,11 @@
 - **Plan à 0 avec une durée** : elle commence à la création du compte ; à la fin, ses droits s'arrêtent ; un compte ne le prend qu'une fois ; il n'est jamais redonné tout seul après un abonnement terminé. **Sans limite** : il prend la suite d'un abonnement terminé, comme avant. Un compte déjà ouvert sans date de fin la garde ainsi.
 - **Comptes STANDARD jamais payés** : accès gardé 30 jours, un e-mail annonce la date, puis plus aucun droit payant. Jamais appliqué à un client qui a payé, à un visiteur ou à un administrateur.
 - **E-mails automatiques** : une case par sorte dans Administration → Abonnements ; décochée, rien ne part. Les codes de connexion, les reçus et les réponses du support ne sont pas concernés.
+
+### D-146 — FedaPay encaisse directement, l'administrateur choisit la passerelle
+- **Date** : 02/01/2027 — **Statut** : Active. Complète D-059, D-075, D-101. **Source** : plan validé par le propriétaire.
+- **Une seule passerelle encaisse** à la fois, Moneroo ou FedaPay, choisie dans Moyens de paiement ; impossible sans la clé du mode. Changer de passerelle ne touche pas un paiement déjà commencé : sa référence (`fpl_` réel, `fps_` essai) dit chez qui le relire.
+- **Page FedaPay** : aucun moyen imposé par le site ; elle affiche tous ceux ouverts sur le compte, cartes comprises. Aucun numéro ni carte ne passe par le site. Prix en XOF seulement.
+- **Confiance** : ni l'adresse de retour, ni le contenu d'un message FedaPay ne valident un paiement ; signature contrôlée (5 minutes au plus), puis transaction relue chez FedaPay : montant, monnaie, mode, compte et achat comparés. Un refus de l'opérateur suivi d'un paiement réussi sur la même page est accepté ; un refus décidé par le site ne l'est jamais.
+- **Retraits** : toujours avec la clé de Moneroo ; l'argent encaissé par FedaPay n'entre pas dans le montant retirable par Moneroo.
+- **Clés** : clé FedaPay essayée avant d'être gardée, chiffrée, jamais renvoyée à l'écran.

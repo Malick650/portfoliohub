@@ -114,7 +114,7 @@ final class RetraitSuivi
 
     public static function cle(string $mode): ?string
     {
-        $moyen = DB::table('moyens_paiements')->where('active', 1)->first();
+        $moyen = \App\Services\Payment\Passerelles::moyen('moneroo');   // jamais la clé d'une autre passerelle (D-146)
         if (! $moyen) {
             return null;
         }
