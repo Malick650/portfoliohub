@@ -49,7 +49,8 @@ try {
     $cv = $cvRow;
     $cvNom = htmlspecialchars(trim(($cv['prenom'] ?? '') . ' ' . ($cv['nom'] ?? '')) ?: 'CV');
     $templateNom = htmlspecialchars($cv['template_nom'] ?? 'CV');
-    $isPublished = !empty($cv['est_publie']);
+    // D-149 : publié ne suffit pas, ce modèle doit être celui payé (ou compris dans la formule).
+    $isPublished = !empty($cv['est_publie']) && \App\Services\Billing\Deblocage::cv(request()->user(), $cvId, (int) $cv['template_id']);
 
     // ── Statut de la limite de modification (propriétaire) ─────────────
     $modifLimitReached = false;
@@ -367,6 +368,7 @@ html,body{overflow-x:hidden;}
 <?php require $templateFile; ?>
 <?php if (!$isPublished): ?>
 <div class="cv-watermark" style="background-image:url('<?= $wmDataUri ?>')"></div>
+<?php if (!$isThumb) { echo \App\Support\Filigrane::garde('cv-watermark'); } ?>
 <?php endif; ?>
 </div>
 </div>

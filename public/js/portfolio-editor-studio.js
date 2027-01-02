@@ -176,7 +176,7 @@
     var token = (doc.querySelector('meta[name=csrf-token]') || {}).content || '', envoi = json, d;
     // photo pas encore enregistrée : envoyée une seule fois au serveur, qui rend son adresse provisoire
     if (photo[0] && json.indexOf(photo[0]) !== -1) { d = JSON.parse(json); d.photo_data = photo[1]; envoi = JSON.stringify(d); }
-    var body = new URLSearchParams(); body.append('form_data', envoi); body.append('_token', token);
+    var body = new URLSearchParams(); body.append('form_data', envoi); body.append('_token', token); body.append('portfolio_id', typeof PORTFOLIO_ID === 'undefined' ? 0 : PORTFOLIO_ID || 0);
     var p = fetch(BASE + '/template/' + encodeURIComponent(slug) + '/live', { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token } })
       .then(function (r) {
         if (!r.ok) { throw new Error('HTTP ' + r.status); }
@@ -420,6 +420,44 @@
     courant();
   }
 
+  /* Même en-tête que le CV (D-149) : menu « ⋮ » et bouton principal. Ils n'appellent que les fonctions de la page. */
+  function enLigne() { return typeof PF_EST_PUBLIE_JS !== 'undefined' && !!PF_EST_PUBLIE_JS && !!PF_SLUG_JS; }
+  function dire(t, erreur) { if (typeof window.showToast === 'function') { window.showToast(t, erreur ? 'error' : undefined); } }
+  function copierLien() {
+    var u = window.location.origin + BASE + '/portfolio/' + encodeURIComponent(PF_SLUG_JS);
+    if (!navigator.clipboard) { window.prompt('Lien de votre portfolio', u); return; }
+    navigator.clipboard.writeText(u).then(function () { dire('Lien copié.'); }, function () { window.prompt('Lien de votre portfolio', u); });
+  }
+  function plus() {
+    var b = doc.createElement('button'); b.type = 'button'; b.className = 'pfs-tb-btn pfs-dots pfs-plus'; b.title = 'Plus d’actions'; b.innerHTML = DOTS;
+    b.setAttribute('aria-label', 'Plus d’actions'); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var id = typeof PORTFOLIO_ID === 'undefined' ? 0 : +PORTFOLIO_ID, l = [['Voir le portfolio', function () { window.voirLePortfolio(); }]];
+      if (enLigne()) { l.push(['Copier le lien', copierLien]); }
+      l.push(['Inviter quelqu’un à le modifier', function () { window.openCollabModal('portfolio', id, txt(doc.getElementById('pfTbName')) || 'Portfolio'); }, !id]);
+      l.push(['Statistiques', function () { window.location.href = BASE + '/utilisateur/stats?tab=portfolios&pf=' + id; }, !id]);
+      l.push(['Mes portfolios', function () { window.location.href = BASE + '/utilisateur/portfolios'; }]);
+      openMenu(b, l);
+    });
+    return b;
+  }
+  /** « Publier » (puis « Partager ») : enregistre, puis la fenêtre de la page propose la suite : payer, voir, copier le lien. */
+  function publier() {
+    var b = doc.createElement('button'), s = doc.createElement('span'); b.type = 'button'; b.className = 'pfs-pub';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+    b.appendChild(s);
+    function mot() { var t = enLigne() ? 'Partager' : 'Publier'; if (s.textContent !== t) { s.textContent = t; b.title = t + ' mon portfolio'; } }
+    b.addEventListener('click', function () {
+      if (enLigne() && typeof MODIF_LIMIT_REACHED !== 'undefined' && MODIF_LIMIT_REACHED) { window.showSaveModal(PF_SLUG_JS, PORTFOLIO_ID, true, false); return; }
+      if (b.disabled) { return; }
+      b.disabled = true;
+      Promise.resolve(window.saveProfile(false)).catch(function () { /* motif déjà affiché par la page */ }).then(function () { b.disabled = false; mot(); });
+    });
+    mot(); setInterval(mot, 1500);      // l'enregistrement automatique peut publier (plan qui le comprend) ou non (modèle changé)
+    return b;
+  }
+
   /* Barre du haut comme le CV (21/12/2026, D-055) : Annuler / Rétablir (valeurs des champs) et bouton de langue.
      La langue ne fait que LISTER les langues pour l'instant : aucune traduction n'est lancée. */
   function outils() {
@@ -452,7 +490,7 @@
     // Langue : liste seulement (la traduction viendra plus tard)
     var LANGS = [['fr', 'Français'], ['en', 'English']];   // français et anglais seulement (D-133)
     var wrap = doc.createElement('div'); wrap.className = 'pfs-lang';
-    var lb = bouton('pfs-lang-btn', 'Langue du portfolio', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg><span>FR</span>');
+    var lb = bouton('pfs-lang-btn', 'Langue du portfolio', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg><span>Français</span>');
     lb.setAttribute('aria-haspopup', 'listbox'); lb.setAttribute('aria-expanded', 'false');
     var menu = doc.createElement('div'); menu.className = 'pfs-lang-menu'; menu.hidden = true; menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-label', 'Langues');
     menu.innerHTML = '<div class="pfs-lang-note">Traduction automatique bientôt disponible.</div>' + LANGS.map(function (l) {
@@ -468,6 +506,7 @@
     grp.appendChild(undo); grp.appendChild(redo);
     var ancre = right.querySelector('.btn-publish') || null;
     right.insertBefore(grp, ancre); right.insertBefore(wrap, ancre);
+    right.insertBefore(plus(), ancre); right.insertBefore(publier(), ancre);
     noter();
   }
 

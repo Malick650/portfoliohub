@@ -188,7 +188,7 @@ html{overflow:hidden}.lt-ph{display:none}
 </head>
 <body class="lt lt-<?= $e($template) ?>"><div class="sheet">
 <?= $tplBody ?>
-<?php if (! empty($filigrane)): ?><div class="lt-wm" aria-hidden="true" style="display:block!important;position:absolute;inset:0;z-index:500;pointer-events:none;background:url('<?= \App\Support\Filigrane::image() ?>') repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div>
+<?php if (! empty($filigrane)): ?><div class="lt-wm" aria-hidden="true" style="display:block!important;position:absolute;inset:0;z-index:500;pointer-events:none;background:url('<?= \App\Support\Filigrane::image() ?>') repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact"></div><?= $preview ? \App\Support\Filigrane::garde('lt-wm') : '' ?>
 <?php endif; ?></div>
 <?php if ($print): /* « ?pdf=1 » : lue par ph-pdf.js, qui enregistre le fichier sans fenêtre d'impression (D-068) */ ?><script>if(!/[?&]pdf=1/.test(location.search))window.addEventListener('load',function(){setTimeout(function(){window.print()},350)});</script>
 <?php elseif (! $thumb): ?><script>/* Écran étroit (téléphone, panneau d'aperçu) : la feuille (<?= (int) $page['px'] ?> px) est réduite pour tenir en largeur, sans défilement horizontal. */

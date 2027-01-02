@@ -46,6 +46,11 @@ final class CvPreviewService
             CvRender::setStudio(false); // ne jamais laisser le mode studio actif pour la suite de la requête
         }
 
+        // D-149 : l'aperçu d'un CV non débloqué dans ce modèle porte le filigrane, comme la page privée et la page publique.
+        if (! \App\Services\Billing\Deblocage::cv($user, (int) ($payload['cv_id'] ?? 0), (int) $template->id)) {
+            $html = \App\Support\Filigrane::poser($html);
+        }
+
         return ['success' => true, 'html' => $html, 'template' => pathinfo((string) $view, PATHINFO_FILENAME)];
     }
 

@@ -62,7 +62,7 @@ const hasPop = (p, n) => p.evaluate(x => { const e = document.querySelector('[da
   ok(await p.evaluate(() => { const a = document.getElementById('lePrint'); return a && a.getAttribute('href') === '/utilisateur/lettres/77/print' && a.target === '_blank' && /noopener/.test(a.rel); }), 'Télécharger : lien d\'impression, nouvel onglet, noopener');
   ok(await p.evaluate(() => document.getElementById('leName').textContent.trim() === 'Lettre — Banque Atlantique'), 'nom de la lettre affiché');
   ok((await status(p)).s === 'saved', 'état de départ : enregistré');
-  ok(await p.evaluate(() => document.getElementById('leLangCode').textContent === 'FR'), 'bouton langue : FR');
+  ok(await p.evaluate(() => document.getElementById('leLangCode').textContent === 'Français'), 'bouton langue : Français');
   ok(!(await p.evaluate(() => document.getElementById('leUndoAll').disabled === false)), 'annuler : désactivé au départ');
   ok(await vis(p, '#leCvBtn') && await vis(p, '#leOfferBtn'), 'boutons « Sélectionner un CV » et « Sélectionner une offre » visibles');
   ok(await p.evaluate(() => document.getElementById('leCvBtnT').textContent.trim() === 'CV Développeuse'), 'le CV lié à la lettre est affiché dans le bouton');
@@ -225,7 +225,7 @@ const hasPop = (p, n) => p.evaluate(x => { const e = document.querySelector('[da
   const salFr = await val(p, 'salutation');
   await p.evaluate(() => { const i = Array.prototype.find.call(document.querySelectorAll('#leMenu .le-mi'), x => x.getAttribute('data-act') === 'lang:en'); i && i.click(); });
   await sleep(300);
-  ok(await p.evaluate(() => document.getElementById('leLangCode').textContent === 'EN'), 'bouton langue : EN');
+  ok(await p.evaluate(() => document.getElementById('leLangCode').textContent === 'Anglais'), 'bouton langue : Anglais');
   ok((await val(p, 'salutation')) !== salFr && /Dear|Sir|Madam/i.test(await val(p, 'salutation')), 'la formule d\'appel suit la langue', await val(p, 'salutation'));
   await sleep(900);
   ok((await last(/lettres\/preview$/, 'POST')).body.langue === 'en', 'l\'aperçu est demandé en anglais');

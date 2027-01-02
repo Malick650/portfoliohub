@@ -121,3 +121,43 @@ html body.cv-editor-mode .dash-welcome-text p{font-size:clamp(.875rem,.8rem + .3
 html body .cvo-longueur .cvo-lbl{font-size:clamp(.9375rem,.88rem + .25vw,1.0625rem)}
 html body .cvo-longueur .cvo-btn{min-height:clamp(2.75rem,2.5rem + .9vw,3.25rem);padding:.5rem clamp(.375rem,1.6vw,1rem);border-width:1px;font-family:var(--ph-font,Inter,system-ui,sans-serif);font-size:clamp(.875rem,.82rem + .25vw,1rem);line-height:1.25}
 @media (max-width:359px){html body .cvo-longueur .cvo-seg{gap:.5rem}}
+
+/* ── Bouton « Traduire » (D-149) : le mot seul sur téléphone ; ailleurs, la langue actuelle en entier sur une deuxième ligne ── */
+html body :is(b.ph-langue,.pfs-lang-btn>span){max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem;font-weight:500;line-height:1.15}
+@media (max-width:599px){
+  html body :is(#leLangBtn,button)>b.ph-langue,html body .pfs-lang-btn>span{display:none}
+  html body :is(#leLangBtn,button):has(>b.ph-langue)>svg,html body .pfs-lang-btn>svg{display:none!important}
+}
+@media (min-width:600px){
+  html body :is(#leLangBtn,button):has(>b.ph-langue),html body button.pfs-lang-btn{display:inline-grid!important;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-content:center;align-items:center;justify-content:center;column-gap:.5rem;row-gap:0;height:2.625rem!important;width:auto!important;padding:0 .75rem!important;line-height:1.15;text-align:left}
+  html body :is(#leLangBtn,button):has(>b.ph-langue)>svg:first-child,html body .pfs-lang-btn>svg:first-child{display:block!important;grid-column:1;grid-row:1 / 3}
+  html body :is(#leLangBtn,button):has(>b.ph-langue)::after,html body button.pfs-lang-btn::after{grid-column:2;grid-row:1;line-height:1.15!important;text-align:left}
+  html body :is(#leLangBtn,button)>b.ph-langue,html body .pfs-lang-btn>span{grid-column:2!important;grid-row:2;justify-self:start!important}
+  html body :is(b.ph-langue,.pfs-lang-btn>span)::before{content:"Langue : ";font-weight:400}
+  html body :is(#leLangBtn,button):has(>b.ph-langue)>svg:last-child:not(:first-child){grid-column:3;grid-row:1 / 3}
+}
+
+[data-sans-cloche]{display:none!important}
+
+/* ── En-tête du portfolio : « ⋮ » et bouton principal, mesures de celui du CV (D-149) ── */
+html body .pfs-tb-btn.pfs-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:2.375rem;height:2.375rem;padding:0}
+html body .pfs-pub{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;flex:0 0 auto;height:2.375rem;padding:0 1rem;border:0;border-radius:.5625rem;background:#3a5bff;color:#fff;font:600 .875rem/1 var(--ph-font,Inter,system-ui,sans-serif);white-space:nowrap;cursor:pointer}
+html body .pfs-pub svg{width:1rem;height:1rem}
+html body .pfs-pub:hover{filter:brightness(1.08)}
+html body .pfs-pub:disabled{opacity:.7;cursor:wait}
+html body .pfs-pub:focus-visible{outline:2px solid #173dff;outline-offset:2px}
+@media (max-width:1024px){
+  html body.pf-editor-mode .topbar-right{flex:1;margin-left:0;justify-content:space-between;gap:.25rem}
+  html body .pfs-tb-btn.pfs-plus{height:2.75rem}
+  html body .pfs-pub{flex-direction:column;gap:.125rem;min-width:3.5rem;height:2.75rem;padding:0 .5rem}
+}
+@media (min-width:1025px){
+  html body.pf-editor-mode .pf-tb-center{position:static;transform:none;flex:1 1 0;min-width:0;max-width:none;padding:0 1rem}
+  html body.pf-editor-mode .topbar-right{flex:0 0 auto}
+}
+@media (max-width:359px){
+  html body .pfs-tb-group .pfs-tb-btn{width:1.75rem;min-width:1.75rem!important}
+  html body.cv-editor-mode :is([data-studio-action="undo"],[data-studio-action="redo"]){width:1.75rem!important;min-width:1.75rem!important}
+  html body .pfs-pub{min-width:0;padding:0 .375rem}
+  html body .pfs-tb-btn.pfs-plus{width:2rem;min-width:2rem}
+}

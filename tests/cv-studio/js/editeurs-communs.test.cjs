@@ -26,5 +26,7 @@ ap.click();
   ok('bouton passé à la ligne : classe is-wrapped', x.classList.contains('is-wrapped'));
   for (const [n, f] of [['CV', 'public/js/cv-studio/studio.toolbar.js'], ['lettre', 'public/js/letter/letter-editor.js'], ['portfolio', 'public/js/portfolio-editor-studio.js']]) { ok(n + ' : mêmes flèches', lire(f).includes('PHEditeurs.defiler(')); }
   for (const f of ['public/js/letter/letter-editor.js', 'public/js/ph-portfolio-texte.js']) { ok(f + ' : « Suggestions de l’IA » sur toute la largeur', lire(f).includes('PHEditeurs.passage(')); }
+  const bl = d.createElement('button'), mo = d.createElement('b'); w.PHEditeurs.langue(bl, mo, 'pt', 'Langue de ce CV');
+  ok('langue du document écrite en entier', mo.textContent === 'Portugais' && bl.title.startsWith('Langue de ce CV : Portugais'));
   console.log(ko ? ko + ' échec(s)' : 'OK'); process.exit(ko ? 1 : 0);
 })();

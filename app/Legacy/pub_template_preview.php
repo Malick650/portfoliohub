@@ -260,4 +260,12 @@ $pfCustom = pfPrepareCustom($portfolio, $data, $demoData, $portfolioData);
 $pfCustom['modele'] = basename($templateFile, '.php');
 ob_start();
 require $templateFile;
-echo pfApplyCustomization(ob_get_clean(), $pfCustom);
+$pfHtml = pfApplyCustomization(ob_get_clean(), $pfCustom);
+// D-149 : ce que l'utilisateur a saisi porte le filigrane tant que ce portfolio n'est pas débloqué dans ce modèle (la démonstration, jamais).
+if ($isLive) {
+    $pfActeur = request()->user();
+    if (! $pfActeur || ! \App\Services\Billing\Deblocage::portfolio($pfActeur, (int) ($_POST['portfolio_id'] ?? 0), $pfCustom['modele'])) {
+        $pfHtml = \App\Support\Filigrane::poser($pfHtml);
+    }
+}
+echo $pfHtml;

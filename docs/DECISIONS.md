@@ -163,6 +163,7 @@
 | D-146 | FedaPay encaisse directement, l'administrateur choisit la passerelle | Paiements | Active |
 | D-147 | Tout suit la taille de l'écran : textes, boutons, marges, menus, fenêtres | Interface | Active |
 | D-148 | CV, lettre et portfolio : même présentation d'éditeur | Interface | Active |
+| D-149 | Aperçus non payés : filigrane décidé par le serveur ; en-têtes des éditeurs | Sécurité / Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1260,3 +1261,12 @@
 - **Barre de l'aperçu** : tous les boutons visibles à toutes les largeurs, sans rien faire glisser. Ordinateur : icônes comme le CV. Sous 360 px, les sept boutons du portfolio sont des icônes seules.
 - **En-tête sur téléphone** : « Traduire » seulement ; texte entier sur ordinateur.
 - **Titre « Modifier mon CV » et boutons de longueur** : écriture des autres pages, taille selon l'écran.
+
+### D-149 — Aperçus non payés : filigrane décidé par le serveur ; en-têtes des éditeurs
+- **Date** : 02/01/2027 — **Statut** : Active ; étend D-069 aux portfolios et à tous les aperçus. **Source** : demandes du propriétaire.
+- **Une seule règle** : `App\Services\Billing\Deblocage` (même règle que le téléchargement). L'identifiant et le modèle reçus du navigateur sont recoupés avec la base : document d'un autre, autre modèle, plan sans sceau ou modifications épuisées = filigrane.
+- **Filigrane** : posé dans la page par le serveur, lisible sur fond clair et sombre. Sa garde le remet s'il est retiré, bloque copie, clic droit, impression et enregistrement, et floute l'aperçu quand on quitte la fenêtre ou appuie sur une touche de capture. Un document payé n'est jamais touché.
+- **Limite assumée** : un site ne peut pas empêcher totalement une capture d'écran ; l'image capturée porte « BROUILLON ».
+- **Bouton « Traduire »** : ce mot seul sur téléphone ; sur un écran plus large, la langue actuelle sur une deuxième ligne, écrite en entier (« Langue : Portugais »), jamais un code.
+- **En-tête du portfolio** : comme le CV, menu « ⋮ » et bouton « Publier », qui devient « Partager » une fois en ligne. Voir ou partager sans rien changer n'utilise pas de modification.
+- **Cloche** : pas d'icône de notification sur les pages de formulaire (création, modification, paiement, paramètres) ; messages et son gardés.
