@@ -10,6 +10,7 @@ use App\Services\Commande\Controles;
 use App\Services\Commande\Installations;
 use App\Services\Commande\Lecture;
 use App\Services\Commande\Mesures;
+use App\Services\Commande\Parcours;
 use App\Services\Commande\Sante;
 use App\Services\Commande\Securite;
 use App\Services\Commande\Trafic;
@@ -37,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'connexions' => Securite::connexions(), 'bloquees' => AdressesBloquees::liste(), 'sante' => Sante::etat(), 'mon_ip' => (string) request()->ip()],
         'chiffres' => ['success' => true, 'chiffres' => $chiffres()],
         'ia' => ['success' => true, 'ia' => Mesures::lectureIa($entre()['du'], $entre()['au'])],
+        'parcours' => ['success' => true, 'parcours' => Parcours::lire($entre(), $mode)],
         'pages' => ['success' => true, 'pages' => Mesures::lecturePages($entre()['du'], $entre()['au'])],
         'application' => ['success' => true, 'application' => Installations::lire()],
         'controles' => ['success' => true, 'heure' => \App\Support\Heure::date('H:i:s'), 'mode' => $mode, 'controles' => Controles::tout($mode, ! empty($in['frais']))],
@@ -73,7 +75,7 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
 
     <section class="cc-etat" id="ccEtat" aria-live="polite"><div class="cc-etat-tete"><span class="cc-voyant"></span><div><h1 id="ccPhrase">Lecture du site…</h1><p id="ccSous"></p></div></div><div id="ccAlertes"></div></section>
 
-    <nav class="cc-nav" role="tablist" aria-label="Parties du centre"><button type="button" role="tab" id="o-ensemble" data-o="ensemble" aria-controls="p-ensemble">Vue d’ensemble</button><button type="button" role="tab" id="o-direct" data-o="direct" aria-controls="p-direct">En direct</button><button type="button" role="tab" id="o-ventes" data-o="ventes" aria-controls="p-ventes">Ventes</button><button type="button" role="tab" id="o-visiteurs" data-o="visiteurs" aria-controls="p-visiteurs">Visiteurs</button><button type="button" role="tab" id="o-application" data-o="application" aria-controls="p-application">Application</button><button type="button" role="tab" id="o-performances" data-o="performances" aria-controls="p-performances">Performances</button><button type="button" role="tab" id="o-ia" data-o="ia" aria-controls="p-ia">Intelligence artificielle</button><button type="button" role="tab" id="o-securite" data-o="securite" aria-controls="p-securite">Sécurité</button><button type="button" role="tab" id="o-controles" data-o="controles" aria-controls="p-controles">Contrôles</button><button type="button" role="tab" id="o-etat" data-o="etat" aria-controls="p-etat">État du site</button></nav>
+    <nav class="cc-nav" role="tablist" aria-label="Parties du centre"><button type="button" role="tab" id="o-ensemble" data-o="ensemble" aria-controls="p-ensemble">Vue d’ensemble</button><button type="button" role="tab" id="o-direct" data-o="direct" aria-controls="p-direct">En direct</button><button type="button" role="tab" id="o-ventes" data-o="ventes" aria-controls="p-ventes">Ventes</button><button type="button" role="tab" id="o-parcours" data-o="parcours" aria-controls="p-parcours">Parcours</button><button type="button" role="tab" id="o-visiteurs" data-o="visiteurs" aria-controls="p-visiteurs">Visiteurs</button><button type="button" role="tab" id="o-application" data-o="application" aria-controls="p-application">Application</button><button type="button" role="tab" id="o-performances" data-o="performances" aria-controls="p-performances">Performances</button><button type="button" role="tab" id="o-ia" data-o="ia" aria-controls="p-ia">Intelligence artificielle</button><button type="button" role="tab" id="o-securite" data-o="securite" aria-controls="p-securite">Sécurité</button><button type="button" role="tab" id="o-controles" data-o="controles" aria-controls="p-controles">Contrôles</button><button type="button" role="tab" id="o-etat" data-o="etat" aria-controls="p-etat">État du site</button></nav>
 
     <div class="cc-barre" id="ccBarre" hidden>
         <div class="cc-puces" id="ccPeriodes" role="group" aria-label="Période"><button type="button" data-p="jour">Aujourd’hui</button><button type="button" data-p="7j">7 jours</button><button type="button" data-p="30j" aria-pressed="true">30 jours</button><button type="button" data-p="90j">90 jours</button><button type="button" data-p="12m">12 mois</button><button type="button" data-p="dates">Dates…</button></div>
@@ -102,6 +104,17 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
         <section class="cc-bloc "><header><h2>Ce qui se vend</h2></header><div id="ccTypes"></div></section>
         <section class="cc-bloc "><header><h2>Moyens de paiement</h2></header><div id="ccMoyens"></div></section>
         <section class="cc-bloc "><header><h2>Abonnés</h2><span class="cc-info">en ce moment</span></header><div id="ccAbonnes"></div></section>
+        </div>
+    </div>
+
+    <!-- D-159 : ce que deviennent les inscrits -->
+    <div class="cc-page" role="tabpanel" id="p-parcours" aria-labelledby="o-parcours" hidden>
+        <div class="cc-gros" id="ccPaGros"></div>
+        <div class="cc-deux">
+        <section class="cc-bloc"><header><h2>Jusqu’où vont les inscrits</h2></header><div id="ccPaEtapes"></div></section>
+        <section class="cc-bloc"><header><h2>Derniers inscrits</h2></header><div class="cc-defile" id="ccPaDerniers"></div></section>
+        <section class="cc-bloc"><header><h2>Paiements abandonnés</h2></header><div class="cc-defile cc-defile--haut" id="ccPaAbandons"></div></section>
+        <section class="cc-bloc"><header><h2>Documents laissés en chemin</h2></header><div class="cc-defile cc-defile--haut" id="ccPaLaisses"></div></section>
         </div>
     </div>
 

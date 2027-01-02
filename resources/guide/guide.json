@@ -1,0 +1,1332 @@
+{
+ "chapitres": [
+  {
+   "cle": "demarrer",
+   "menu": "Premiers pas",
+   "titre": "Premiers pas",
+   "intro": "Après la connexion, vous arrivez sur votre tableau de bord. Tout part de là.",
+   "ecrans": [
+    {
+     "id": "tableau",
+     "titre": "Votre tableau de bord",
+     "url": "/utilisateur/dashboard",
+     "points": [
+      {
+       "n": "Le menu",
+       "x": "Vos quatre outils : portfolio, CV, offres d’emploi et lettre. Sur téléphone, ils sont en bas de l’écran.",
+       "o": ".phs nav||.phs-item~portfolio",
+       "t": ".phs-bar"
+      },
+      {
+       "n": "Votre compte",
+       "x": "Paramètres, mode clair ou sombre, abonnement, installation de l’application et déconnexion.",
+       "o": "#phsUserBtn",
+       "t": "#phsMoreBtn"
+      },
+      {
+       "n": "Créer",
+       "x": "Un clic ouvre un nouveau CV ou un nouveau portfolio.",
+       "o": ".create-cta-card",
+       "t": "#phsFab||.dm-new"
+      },
+      {
+       "n": "Mes outils",
+       "x": "Un raccourci vers chaque outil, avec une phrase qui l’explique.",
+       "o": ".pht-btn~outils",
+       "t": ""
+      },
+      {
+       "n": "Aide",
+       "x": "La visite guidée de la page, ce guide, et le contact de l’équipe.",
+       "o": ".pht-btn~Aide",
+       "t": ""
+      },
+      {
+       "n": "Notifications",
+       "x": "Offres trouvées, paiements, réponses du support. Le nombre change tout seul.",
+       "s": "#notifBtn"
+      }
+     ]
+    },
+    {
+     "id": "reprendre",
+     "titre": "Reprendre un document",
+     "url": "/utilisateur/dashboard",
+     "points": [
+      {
+       "n": "Nouveau document",
+       "x": "Ce bouton existe pour les CV, les lettres et les portfolios.",
+       "s": ".dm-new"
+      },
+      {
+       "n": "Vos derniers documents",
+       "x": "Un clic rouvre le document là où vous l’avez laissé.",
+       "s": ".dm-card"
+      },
+      {
+       "n": "Voir tout",
+       "x": "La liste complète, avec la recherche et toutes les options.",
+       "s": ".dm-more"
+      }
+     ],
+     "voir": "section.dm-row",
+     "ordi": {
+      "cadre": [
+       0.14,
+       0,
+       0.86,
+       1
+      ]
+     },
+     "marge": 90
+    }
+   ]
+  },
+  {
+   "cle": "cv",
+   "menu": "Le CV",
+   "titre": "Faire son CV",
+   "intro": "Le formulaire est à gauche, votre CV à droite. Sur téléphone, le bouton « Voir le CV » montre le résultat. Tout est enregistré pendant que vous écrivez.",
+   "ecrans": [
+    {
+     "id": "cv-liste",
+     "titre": "La liste de vos CV",
+     "url": "/utilisateur/cv",
+     "points": [
+      {
+       "n": "Nouveau CV",
+       "x": "Choisissez d’abord un modèle. Vous pourrez en changer plus tard sans perdre vos textes.",
+       "s": "a.phb--primary"
+      },
+      {
+       "n": "Rechercher",
+       "x": "Écrivez une partie du nom : la liste se réduit tout de suite.",
+       "s": ".cvl-search-input"
+      },
+      {
+       "n": "Trois affichages",
+       "x": "Cartes, grille ou liste, selon votre goût.",
+       "o": ".cvl button~Grille",
+       "t": ""
+      },
+      {
+       "n": "Ouvrir un CV",
+       "x": "Touchez son nom ou son image pour le modifier.",
+       "s": ".cvl a~CV comptable"
+      },
+      {
+       "n": "Les trois points",
+       "x": "Renommer, dupliquer, partager, télécharger ou supprimer. Une suppression est définitive.",
+       "s": ".phb--line~Plus d"
+      }
+     ]
+    },
+    {
+     "id": "cv-haut",
+     "titre": "Le haut du formulaire",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Importer",
+       "x": "Un ancien CV en PDF, en Word ou en photo remplit le formulaire. Relisez ensuite chaque partie.",
+       "s": ".cvi-pick@0"
+      },
+      {
+       "n": "Adapter à une offre",
+       "x": "Choisissez une offre : le CV met en avant ce qu’elle demande, sans inventer d’expérience.",
+       "s": ".cvi-pick~Adapter"
+      },
+      {
+       "n": "La longueur",
+       "x": "« Tenir sur 1 page » resserre le texte. « Plusieurs pages » garde de la place.",
+       "s": ".cvo-btn"
+      },
+      {
+       "n": "Replier une partie",
+       "x": "La flèche ferme ou rouvre la partie.",
+       "s": ".cvs-acc-btn"
+      },
+      {
+       "n": "Options de la partie",
+       "x": "Renommer le titre, déplacer ou masquer la partie.",
+       "s": ".cvs-acc-more"
+      },
+      {
+       "n": "La photo",
+       "x": "Ajoutez, recadrez ou retirez votre photo.",
+       "s": ".photo-upload-area"
+      },
+      {
+       "n": "Le titre du poste",
+       "x": "Le métier visé, pas seulement l’actuel. Il sert aussi à vous proposer des compétences et des offres.",
+       "s": "textarea[placeholder*=\"Développeur Full\"]"
+      }
+     ],
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "cv-identite",
+     "titre": "Coordonnées et options",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Champs en plus",
+       "x": "Date de naissance, nationalité, situation : ajoutez seulement ce que l’offre demande.",
+       "s": ".cvopt-chip"
+      },
+      {
+       "n": "E-mail",
+       "x": "Une adresse sérieuse, avec votre nom.",
+       "s": "#inp-email"
+      },
+      {
+       "n": "Téléphone",
+       "x": "Avec l’indicatif du pays, par exemple +229 au Bénin.",
+       "s": "#inp-telephone"
+      },
+      {
+       "n": "Réseaux et site",
+       "x": "LinkedIn, GitHub ou votre portfolio, si utile pour le poste.",
+       "s": ".cvopt-chip~LinkedIn"
+      }
+     ],
+     "voir": ".cvopt-chip",
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     },
+     "marge": 130,
+     "tel": {
+      "voir": "#inp-email",
+      "marge": 300
+     }
+    },
+    {
+     "id": "cv-profil",
+     "titre": "Votre profil",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Mise en forme",
+       "x": "Gras, italique, liens et listes, comme dans Word.",
+       "s": ".cv-rte-btn"
+      },
+      {
+       "n": "Suggestions de l’IA",
+       "x": "Écrivez quelques mots, puis demandez une meilleure version. Vous choisissez de la garder ou non.",
+       "s": ".cv-rte-action"
+      },
+      {
+       "n": "Changer de colonne",
+       "x": "Sur un modèle à deux colonnes, envoie la partie de l’autre côté.",
+       "s": ".cvs-acc-col"
+      },
+      {
+       "n": "Votre texte",
+       "x": "Trois ou quatre phrases : votre métier, vos années de pratique, votre point fort, ce que vous cherchez.",
+       "s": ".cv-rte-area||[contenteditable=true]"
+      }
+     ],
+     "voir": ".cvs-acc-btn~Profil",
+     "marge": 150,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "cv-experience",
+     "titre": "Vos expériences",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Écriture des dates",
+       "x": "Choisissez « janv. 2027 » ou « 01/2027 » pour tout le CV.",
+       "s": ".cvo-btn~janv"
+      },
+      {
+       "n": "Changer l’ordre",
+       "x": "Glissez par la poignée, ou utilisez les flèches. La plus récente se met en premier.",
+       "s": ".dyn-drag-handle||.dyn-move-btn"
+      },
+      {
+       "n": "Supprimer",
+       "x": "Retire cette ligne.",
+       "s": ".btn-dyn-remove"
+      },
+      {
+       "n": "Type",
+       "x": "Emploi, stage, alternance, bénévolat… Facultatif.",
+       "s": "select.form-input"
+      },
+      {
+       "n": "Poste occupé",
+       "x": "Le nom exact du poste.",
+       "s": "textarea[placeholder=\"Développeur Web\"]"
+      },
+      {
+       "n": "Entreprise",
+       "x": "Le nom connu de l’entreprise. Ajoutez la ville si elle aide à la situer.",
+       "s": "textarea[placeholder*=\"entreprise\"]"
+      }
+     ],
+     "voir": ".cvs-acc-btn~Expériences",
+     "marge": 150,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "cv-competences",
+     "titre": "Compétences, logiciels, langues",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Idées pour votre métier",
+       "x": "Touchez une proposition pour l’ajouter. Elles suivent le titre du poste.",
+       "s": ".phsug-b"
+      },
+      {
+       "n": "Le nom",
+       "x": "Une seule compétence par ligne, en peu de mots.",
+       "s": "textarea[placeholder*=\"JavaScript, Photoshop\"]"
+      },
+      {
+       "n": "Le niveau",
+       "x": "Glissez pour le régler. Il s’affiche si le modèle le prévoit.",
+       "s": ".lvl-range"
+      },
+      {
+       "n": "L’ordre",
+       "x": "La plus importante en premier : les flèches ou la poignée la déplacent.",
+       "s": ".dyn-move-btn"
+      }
+     ],
+     "voir": ".cvs-acc-btn~Compétences",
+     "marge": 150,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     },
+     "tel": {
+      "marge": 190
+     }
+    },
+    {
+     "id": "cv-rubriques",
+     "titre": "D’autres rubriques",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Rubriques prêtes",
+       "x": "Cours, qualités, réalisations, signature : touchez pour ajouter la rubrique au CV.",
+       "s": ".cvx-pill"
+      },
+      {
+       "n": "À votre nom",
+       "x": "Créez une rubrique avec le titre de votre choix.",
+       "s": ".cvx-custombtn"
+      }
+     ],
+     "voir": ".cvx-pill~Cours||.cvx-pill",
+     "marge": 330,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "cv-apercu",
+     "titre": "L’aperçu en direct",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Survoler une partie",
+       "x": "Passez le curseur sur une partie du CV : un cadre et des boutons apparaissent pour la modifier, la déplacer ou changer son style.",
+       "s": "#cvLive"
+      },
+      {
+       "n": "Modèles",
+       "x": "Essayez une autre présentation. Les textes restent.",
+       "s": ".cv-pt-btn~Modèles"
+      },
+      {
+       "n": "Police",
+       "x": "L’écriture et sa taille.",
+       "s": ".cv-pt-btn~Police"
+      },
+      {
+       "n": "Espacement",
+       "x": "Les marges et l’air entre les lignes.",
+       "s": ".cv-pt-btn~Espacement"
+      },
+      {
+       "n": "Mise en page",
+       "x": "Colonnes, place de la photo, pied de page.",
+       "s": ".cv-pt-btn~Mise en page"
+      },
+      {
+       "n": "Couleurs",
+       "x": "Une teinte pour les titres et les fonds.",
+       "s": ".cv-pt-btn~Couleurs"
+      },
+      {
+       "n": "Plein écran",
+       "x": "Pour relire tranquillement.",
+       "s": ".cv-pt-full"
+      }
+     ],
+     "survol": "#cvLive",
+     "tel": false,
+     "ordi": {
+      "cadre": [
+       0.505,
+       0.0,
+       0.495,
+       1
+      ]
+     }
+    },
+    {
+     "id": "cv-modeles",
+     "titre": "Changer de modèle",
+     "url": "/utilisateur/cv/90250/edit",
+     "neuf": true,
+     "tel": false,
+     "attente": 2500,
+     "avant": "document.querySelector('.cv-pt-btn').click()",
+     "ordi": {
+      "cadre": [
+       0.5,
+       0,
+       0.5,
+       1
+      ]
+     },
+     "points": [
+      {
+       "n": "Un modèle",
+       "x": "Touchez une image pour essayer. Le CV change tout de suite, vos textes restent.",
+       "s": ".cv-pop-models .cv-model.is-selected||.cv-pop-models"
+      },
+      {
+       "n": "Les flèches",
+       "x": "Font défiler les autres modèles.",
+       "s": ".cv-pop-models .ph-defile button"
+      },
+      {
+       "n": "Le bouton Modèles",
+       "x": "Ouvre et ferme cette fenêtre.",
+       "s": ".cv-pt-btn"
+      }
+     ]
+    },
+    {
+     "id": "cv-apercu-tel",
+     "titre": "L’aperçu sur téléphone",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Voir le CV",
+       "x": "Ouvre l’aperçu, tel qu’il sera imprimé.",
+       "s": "#cvMpFab"
+      },
+      {
+       "n": "Modèles",
+       "x": "Change la présentation sans toucher aux textes.",
+       "s": "#cvMpModels"
+      },
+      {
+       "n": "Télécharger",
+       "x": "Le PDF à envoyer.",
+       "s": "#btnDownloadTop"
+      },
+      {
+       "n": "Traduire",
+       "x": "Le CV entier, titres compris, dans une autre langue.",
+       "s": ".cv-tb-lang"
+      }
+     ],
+     "ordi": false
+    },
+    {
+     "id": "cv-actions",
+     "titre": "Terminer : traduire, partager, télécharger",
+     "url": "/utilisateur/cv/90250/edit",
+     "points": [
+      {
+       "n": "Annuler et rétablir",
+       "x": "Revient sur vos derniers changements.",
+       "s": ".cv-tb-ico"
+      },
+      {
+       "n": "Traduire",
+       "x": "Le CV entier, titres compris, dans une autre langue.",
+       "s": ".cv-tb-lang"
+      },
+      {
+       "n": "Plus d’actions",
+       "x": "Renommer, dupliquer, partager par un lien.",
+       "s": "#cvTbMenuBtn"
+      },
+      {
+       "n": "Télécharger",
+       "x": "Le PDF est prêt pour les recruteurs et leurs logiciels de tri.",
+       "s": "#btnDownloadTop"
+      }
+     ],
+     "avant": "document.querySelector('#cvTbMenuBtn').click()",
+     "neuf": true,
+     "ordi": {
+      "cadre": [
+       0,
+       0,
+       1,
+       0.62
+      ]
+     }
+    }
+   ],
+   "champs": [
+    [
+     "Prénom et nom",
+     "Comme sur votre pièce d’identité.",
+     "Awa Koffi"
+    ],
+    [
+     "Titre du poste",
+     "Le métier visé.",
+     "Comptable confirmée"
+    ],
+    [
+     "Localisation",
+     "Ville et pays. L’adresse complète n’est pas utile.",
+     "Cotonou, Bénin"
+    ],
+    [
+     "Profil",
+     "Trois ou quatre phrases sur vous.",
+     "Comptable, huit ans de pratique dans le commerce…"
+    ],
+    [
+     "Dates",
+     "Mois et année. « En cours » si vous y êtes encore.",
+     "01/2020 à 12/2024"
+    ],
+    [
+     "Description d’une expérience",
+     "Ce que vous faisiez, avec des chiffres si possible.",
+     "Suivi de 60 fournisseurs"
+    ],
+    [
+     "Diplôme",
+     "L’intitulé exact, puis l’école et l’année.",
+     "Licence en comptabilité"
+    ],
+    [
+     "Certification",
+     "Le nom, l’organisme, l’année.",
+     "Sage Comptabilité, 2023"
+    ],
+    [
+     "Centres d’intérêt",
+     "Ce qui dit quelque chose de vous. Deux ou trois suffisent.",
+     "Bénévolat, lecture"
+    ],
+    [
+     "Référence",
+     "Une personne d’accord pour parler de vous.",
+     "M. Dossou, directeur, Sogema"
+    ]
+   ]
+  },
+  {
+   "cle": "lettre",
+   "menu": "La lettre",
+   "titre": "Écrire une lettre de motivation",
+   "intro": "La lettre reprend vos informations et celles de l’offre. Vous gardez la main sur chaque phrase.",
+   "ecrans": [
+    {
+     "id": "le-haut",
+     "titre": "Le départ",
+     "url": "/utilisateur/lettres/20/edit",
+     "points": [
+      {
+       "n": "Votre CV",
+       "x": "Vos coordonnées et votre parcours viennent de là.",
+       "s": "#leCvBtn"
+      },
+      {
+       "n": "L’offre",
+       "x": "L’entreprise et le poste sont repris dans la lettre.",
+       "s": "#leOfferBtn"
+      },
+      {
+       "n": "Vos informations",
+       "x": "L’en-tête de la lettre : nom, adresse, téléphone.",
+       "s": "#leH-perso"
+      },
+      {
+       "n": "Photo",
+       "x": "Facultative. Elle s’affiche si le modèle le prévoit.",
+       "s": "#lePhotoAdd"
+      }
+     ],
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "le-dest",
+     "titre": "Le destinataire",
+     "url": "/utilisateur/lettres/20/edit",
+     "points": [
+      {
+       "n": "À qui vous écrivez",
+       "x": "L’entreprise, puis la personne si vous la connaissez.",
+       "s": "#leH-dest"
+      },
+      {
+       "n": "Réponses prêtes",
+       "x": "Touchez une proposition pour remplir le champ.",
+       "s": ".le-puce"
+      }
+     ],
+     "voir": "#leH-dest",
+     "marge": 120,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "le-contenu",
+     "titre": "L’objet et la formule d’appel",
+     "url": "/utilisateur/lettres/20/edit",
+     "points": [
+      {
+       "n": "Objet",
+       "x": "Des propositions évitent la page blanche.",
+       "s": ".le-puce~Candidature"
+      },
+      {
+       "n": "Formule d’appel",
+       "x": "« Madame, Monsieur, » si vous ne connaissez pas le nom.",
+       "s": ".le-puce~Madame"
+      }
+     ],
+     "voir": ".le-puce~Candidature",
+     "marge": 120,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "le-texte",
+     "titre": "Le texte",
+     "url": "/utilisateur/lettres/20/edit",
+     "voir": "#leAiBtn",
+     "marge": 640,
+     "ordi": {
+      "cadre": [
+       0,
+       0,
+       0.515,
+       1
+      ]
+     },
+     "points": [
+      {
+       "n": "Votre texte",
+       "x": "Trois paragraphes courts : pourquoi eux, ce que vous savez faire, la demande d’entretien.",
+       "s": "#leRte"
+      },
+      {
+       "n": "Mise en forme",
+       "x": "Gras, titres et listes.",
+       "s": ".le-fmt-b"
+      },
+      {
+       "n": "Proposition de l’IA",
+       "x": "Un texte tiré de l’offre et de votre CV. Relisez-le, corrigez ce qui ne vous ressemble pas.",
+       "s": "#leAiBtn"
+      }
+     ]
+    },
+    {
+     "id": "le-apercu",
+     "titre": "L’aperçu et le PDF",
+     "url": "/utilisateur/lettres/20/edit",
+     "points": [
+      {
+       "n": "La lettre en direct",
+       "x": "Elle se met en page pendant que vous écrivez.",
+       "s": "#lePreview",
+       "t": "#leDockPrev"
+      },
+      {
+       "n": "Modèles et couleurs",
+       "x": "Choisissez le même style que votre CV : le dossier est plus soigné.",
+       "s": ".cv-pt-btn||button~Modèles"
+      },
+      {
+       "n": "Traduire",
+       "x": "La lettre entière, dans une autre langue.",
+       "s": "#leLangBtn"
+      },
+      {
+       "n": "Télécharger",
+       "x": "La lettre en PDF.",
+       "s": "#lePrint"
+      }
+     ],
+     "neuf": true,
+     "ordi": {
+      "cadre": [
+       0.4,
+       0,
+       0.6,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "cle": "portfolio",
+   "menu": "Le portfolio",
+   "titre": "Créer son portfolio",
+   "intro": "Le portfolio est votre site personnel : une seule adresse à envoyer, qui montre ce que vous savez faire.",
+   "ecrans": [
+    {
+     "id": "pf-haut",
+     "titre": "Le haut du formulaire",
+     "url": "/utilisateur/portfolios/57/edit",
+     "points": [
+      {
+       "n": "Importer",
+       "x": "Un CV ou un autre document remplit le formulaire.",
+       "s": ".pfi-pick"
+      },
+      {
+       "n": "Votre progression",
+       "x": "Plus le cercle se remplit, plus le site est complet.",
+       "s": "#ringPct"
+      },
+      {
+       "n": "Replier et options",
+       "x": "La flèche ferme la partie, les trois points la renomment, la déplacent ou la masquent.",
+       "s": ".pfs-fold"
+      }
+     ],
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "pf-adresse",
+     "titre": "L’adresse et la présentation",
+     "url": "/utilisateur/portfolios/57/edit",
+     "voir": "#inp-slug",
+     "marge": 170,
+     "ordi": {
+      "cadre": [
+       0,
+       0,
+       0.515,
+       1
+      ]
+     },
+     "points": [
+      {
+       "n": "Votre adresse",
+       "x": "Le lien de votre site. Court, sans accent.",
+       "s": "#inp-slug"
+      },
+      {
+       "n": "Mise en forme",
+       "x": "Gras, liens et listes pour votre présentation.",
+       "s": ".cv-rte-btn"
+      },
+      {
+       "n": "Suggestions de l’IA",
+       "x": "Une meilleure version de ce que vous avez écrit. Vous acceptez ou non.",
+       "s": ".cv-rte-action"
+      },
+      {
+       "n": "Chiffres clés",
+       "x": "Projets, clients, années. Laissez vide ce que vous ne voulez pas montrer.",
+       "s": "#inp-projects"
+      }
+     ]
+    },
+    {
+     "id": "pf-contenu",
+     "titre": "Les compétences",
+     "url": "/utilisateur/portfolios/57/edit",
+     "points": [
+      {
+       "n": "Idées pour votre métier",
+       "x": "Touchez une proposition pour l’ajouter.",
+       "s": ".phsug-b"
+      },
+      {
+       "n": "La compétence",
+       "x": "Une seule par ligne, en peu de mots.",
+       "s": ".comp-nom"
+      },
+      {
+       "n": "Changer l’ordre",
+       "x": "Glissez par la poignée, ou utilisez les flèches.",
+       "s": ".dyn-drag-handle||.dyn-move-btn"
+      },
+      {
+       "n": "Supprimer",
+       "x": "Retire cette ligne.",
+       "s": ".btn-dyn-remove"
+      }
+     ],
+     "voir": ".phsug-b",
+     "marge": 200,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "pf-ajouter",
+     "titre": "Ajouter du contenu",
+     "url": "/utilisateur/portfolios/57/edit",
+     "voir": ".btn-add-sep",
+     "marge": 440,
+     "ordi": {
+      "cadre": [
+       0,
+       0,
+       0.515,
+       1
+      ]
+     },
+     "points": [
+      {
+       "n": "Ajouter une compétence",
+       "x": "Une ligne de plus.",
+       "s": ".btn-add-dyn~compétence"
+      },
+      {
+       "n": "Ajouter une catégorie",
+       "x": "Un titre qui regroupe plusieurs compétences.",
+       "s": ".btn-add-sep"
+      }
+     ]
+    },
+    {
+     "id": "pf-projets",
+     "titre": "Réalisations",
+     "url": "/utilisateur/portfolios/57/edit",
+     "points": [
+      {
+       "n": "Titre",
+       "x": "Ce que vous avez fait, en quelques mots.",
+       "s": "textarea[placeholder*=\"e-commerce\"]"
+      },
+      {
+       "n": "Description",
+       "x": "Le besoin, votre travail, le résultat.",
+       "s": "textarea[placeholder*=\"Détails, résultats\"]"
+      },
+      {
+       "n": "Vidéo",
+       "x": "Un lien YouTube, si vous en avez un.",
+       "s": ".proj-video-link"
+      },
+      {
+       "n": "Lien du projet",
+       "x": "L’adresse du travail en ligne.",
+       "s": ".proj-lien-projet"
+      }
+     ],
+     "voir": "textarea[placeholder*=\"e-commerce\"]",
+     "marge": 160,
+     "ordi": {
+      "cadre": [
+       0.0,
+       0.0,
+       0.515,
+       1
+      ]
+     }
+    },
+    {
+     "id": "pf-apercu",
+     "titre": "L’aperçu en direct",
+     "url": "/utilisateur/portfolios/57/edit",
+     "points": [
+      {
+       "n": "Votre site",
+       "x": "Passez le curseur sur une partie : ses réglages apparaissent sur place.",
+       "s": "iframe"
+      },
+      {
+       "n": "Modèles",
+       "x": "Changez toute la présentation. Vos textes et photos restent.",
+       "s": ".pfs-models-btn"
+      },
+      {
+       "n": "Police",
+       "x": "L’écriture et sa taille.",
+       "s": ".pfd-btn~Police"
+      },
+      {
+       "n": "Couleurs",
+       "x": "Les teintes du site.",
+       "s": ".pfd-btn~Couleurs"
+      },
+      {
+       "n": "Animations",
+       "x": "Les mouvements à l’ouverture et au défilement. Vous pouvez tout arrêter.",
+       "s": ".pfd-btn~Animations"
+      },
+      {
+       "n": "Voir en grand",
+       "x": "Votre site comme chez un visiteur.",
+       "s": ".pfs-full"
+      }
+     ],
+     "tel": false,
+     "neuf": true,
+     "ordi": {
+      "cadre": [
+       0.505,
+       0.0,
+       0.495,
+       1
+      ]
+     }
+    },
+    {
+     "id": "pf-actions",
+     "titre": "Publier et partager",
+     "url": "/utilisateur/portfolios/57/edit",
+     "points": [
+      {
+       "n": "Partager",
+       "x": "Met le site en ligne et donne son lien : WhatsApp, e-mail, réseaux sociaux.",
+       "s": ".pfs-pub"
+      },
+      {
+       "n": "Traduire",
+       "x": "Le site dans une autre langue.",
+       "s": ".pfs-lang-btn"
+      },
+      {
+       "n": "Plus d’actions",
+       "x": "Renommer, dupliquer, retirer de la ligne.",
+       "s": ".pfs-tb-btn.pfs-dots"
+      },
+      {
+       "n": "Voir le portfolio",
+       "x": "Sur téléphone, ouvre l’aperçu.",
+       "o": "",
+       "t": ".pfs-view-btn"
+      },
+      {
+       "n": "Modèles",
+       "x": "Change la présentation.",
+       "o": "",
+       "t": ".pfs-models-btn"
+      }
+     ],
+     "neuf": true,
+     "ordi": {
+      "cadre": [
+       0,
+       0,
+       1,
+       0.5
+      ]
+     }
+    }
+   ],
+   "champs": [
+    [
+     "Bio",
+     "Deux ou trois phrases : qui vous aidez et comment.",
+     "J’aide les commerces à tenir des comptes justes."
+    ],
+    [
+     "Chiffres clés",
+     "Projets, clients, années. Seulement des vrais.",
+     "8 ans, 20 clients"
+    ],
+    [
+     "Pourquoi me choisir",
+     "Un point fort par ligne, avec un fait.",
+     "Aucun retard de déclaration en huit ans"
+    ],
+    [
+     "Service",
+     "Ce que vous vendez, et ce que le client reçoit.",
+     "Tenue de comptes, chaque mois"
+    ],
+    [
+     "Témoignage",
+     "Les mots exacts d’un client, avec son accord.",
+     "« Travail soigné et rapide. »"
+    ],
+    [
+     "Question fréquente",
+     "Ce que vos clients demandent toujours.",
+     "Travaillez-vous à distance ?"
+    ]
+   ]
+  },
+  {
+   "cle": "offres",
+   "menu": "Les offres",
+   "titre": "Trouver une offre d’emploi",
+   "intro": "Emplois, stages et bourses de plusieurs sites, réunis au même endroit.",
+   "ecrans": [
+    {
+     "id": "of-recherche",
+     "titre": "Rechercher",
+     "url": "/utilisateur/offres-emploi",
+     "points": [
+      {
+       "n": "Ce que vous cherchez",
+       "x": "Tout, emploi, stage ou bourse.",
+       "s": "#jsHead button@0"
+      },
+      {
+       "n": "Le métier",
+       "x": "Un mot simple suffit : « comptable », « chauffeur ». Les métiers proches sont cherchés aussi.",
+       "s": "#jsQ"
+      },
+      {
+       "n": "La ville",
+       "x": "Laissez vide pour tout le pays.",
+       "s": "#jsLieu"
+      },
+      {
+       "n": "Le pays",
+       "x": "Écrivez les premières lettres, puis choisissez dans la liste.",
+       "s": "#jsPaysTxt"
+      },
+      {
+       "n": "Rechercher",
+       "x": "Les premières offres arrivent vite, les suivantes s’ajoutent toutes seules. Votre plan fixe le nombre de recherches par jour.",
+       "s": ".js-go"
+      },
+      {
+       "n": "Pour vous",
+       "x": "Les offres proches de votre CV.",
+       "s": "#jsTabReco"
+      },
+      {
+       "n": "Ce que je cherche",
+       "x": "Dites le poste, les pays et le contrat voulus : le site cherche pour vous et vous prévient.",
+       "s": "#jsTabPr"
+      },
+      {
+       "n": "Publié",
+       "x": "Ne garde que les annonces récentes.",
+       "s": "#jsDate"
+      },
+      {
+       "n": "Sauvegardées",
+       "x": "Toutes les offres que vous avez gardées.",
+       "s": "#jsSavedBtn"
+      },
+      {
+       "n": "L’étoile",
+       "x": "Garde cette offre pour plus tard.",
+       "s": ".js-star"
+      }
+     ]
+    },
+    {
+     "id": "of-fiche",
+     "titre": "La fiche d’une offre",
+     "url": "/utilisateur/offres-emploi",
+     "neuf": true,
+     "attente": 2500,
+     "avant": "for(let i=0;i<20&&!document.querySelector('.js-card');i++)await new Promise(r=>setTimeout(r,300));document.querySelector('.js-card').click()",
+     "points": [
+      {
+       "n": "Garder",
+       "x": "Met l’offre de côté dans « Offres sauvegardées ».",
+       "s": "#jsDrSave"
+      },
+      {
+       "n": "Voir l’offre",
+       "x": "Ouvre l’annonce d’origine dans un nouvel onglet. C’est là que vous postulez.",
+       "s": "#jsDrVoir"
+      },
+      {
+       "n": "L’annonce",
+       "x": "Le poste, le lieu, la date et la source. Vérifiez toujours l’employeur avant d’envoyer vos papiers.",
+       "s": "#jsDrB"
+      },
+      {
+       "n": "Fermer",
+       "x": "Revient à la liste, là où vous étiez.",
+       "s": ".js-dr .js-x"
+      }
+     ],
+     "tel": {
+      "dessus": true
+     }
+    },
+    {
+     "id": "of-profil",
+     "titre": "Ce que je cherche",
+     "url": "/utilisateur/offres-emploi",
+     "neuf": true,
+     "attente": 1800,
+     "avant": "document.querySelector('#jsTabPr').click()",
+     "voir": ".js-pr",
+     "marge": 170,
+     "points": [
+      {
+       "n": "Métiers",
+       "x": "Écrivez un poste, puis appuyez sur Entrée. La croix retire ce qui ne vous convient pas.",
+       "s": "[data-pra=metiers]"
+      },
+      {
+       "n": "Villes",
+       "x": "Laissez vide pour tout le pays.",
+       "s": "[data-pra=villes]"
+      },
+      {
+       "n": "Compétences",
+       "x": "Ce que vous savez faire, pas vos loisirs. Elles classent les offres.",
+       "s": "[data-pra=competences]"
+      },
+      {
+       "n": "Types d’offres",
+       "x": "Aucun choisi : tous les types.",
+       "s": ".js-pr-pill"
+      },
+      {
+       "n": "Alertes",
+       "x": "Le site vous prévient quand une nouvelle offre correspond.",
+       "s": ".js-pr-sw"
+      },
+      {
+       "n": "Enregistrer",
+       "x": "Vos réglages servent à toutes les prochaines recherches.",
+       "s": "[data-prok]"
+      }
+     ],
+     "tel": {
+      "voir": "[data-pra=competences]",
+      "marge": 260
+     },
+     "ordi": {
+      "marge": 60
+     }
+    }
+   ]
+  },
+  {
+   "cle": "plans",
+   "menu": "Plans et paiement",
+   "titre": "Plans et paiement",
+   "intro": "Vous voyez toujours ce que vous payez avant de payer.",
+   "ecrans": [
+    {
+     "id": "ab-conso",
+     "titre": "Votre consommation",
+     "url": "/utilisateur/abonnement",
+     "points": [
+      {
+       "n": "Ce qui reste",
+       "x": "Documents, recherches et services utilisés ce mois-ci.",
+       "s": ".ab-conso"
+      }
+     ]
+    },
+    {
+     "id": "ab-plans",
+     "titre": "Choisir un plan",
+     "url": "/utilisateur/abonnement",
+     "points": [
+      {
+       "n": "Souscrire",
+       "x": "Ouvre la page de paiement : Mobile Money ou carte, selon votre pays. Rien n’est débité avant votre accord.",
+       "s": "#plans-section .phb--primary"
+      }
+     ],
+     "voir": "#plans-section .phb--primary",
+     "marge": 560
+    },
+    {
+     "id": "ab-unite",
+     "titre": "Payer un seul service",
+     "url": "/utilisateur/abonnement",
+     "points": [
+      {
+       "n": "Sans plan",
+       "x": "Une traduction ou une lettre se paie aussi à l’unité.",
+       "s": ".ab-unite"
+      }
+     ],
+     "voir": ".ab-unite",
+     "marge": 100
+    }
+   ]
+  },
+  {
+   "cle": "compte",
+   "menu": "Le compte",
+   "titre": "Votre compte",
+   "intro": "Vos informations, votre mot de passe et vos alertes.",
+   "ecrans": [
+    {
+     "id": "compte",
+     "titre": "Les paramètres",
+     "url": "/utilisateur/parametres",
+     "points": [
+      {
+       "n": "Les onglets",
+       "x": "Profil, sécurité, apparence, notifications, compte.",
+       "s": ".tab-btn"
+      },
+      {
+       "n": "Sécurité",
+       "x": "Changez votre mot de passe ici.",
+       "s": ".tab-btn~Sécurité"
+      },
+      {
+       "n": "Photo",
+       "x": "Même lourde, elle est allégée avant l’envoi.",
+       "s": ".btn-outline~photo"
+      }
+     ]
+    },
+    {
+     "id": "compte-infos",
+     "titre": "Vos informations",
+     "url": "/utilisateur/parametres",
+     "voir": "#saveProfileBtn",
+     "marge": 600,
+     "points": [
+      {
+       "n": "Nom",
+       "x": "Il apparaît sur vos reçus.",
+       "s": "#fullname"
+      },
+      {
+       "n": "E-mail",
+       "x": "Il sert à vous connecter et à recevoir vos reçus.",
+       "s": "#email"
+      },
+      {
+       "n": "Téléphone",
+       "x": "Il remplit la page de paiement à votre place.",
+       "s": "#phone"
+      },
+      {
+       "n": "Enregistrer",
+       "x": "Ici, rien ne change tant que vous n’avez pas enregistré.",
+       "s": "#saveProfileBtn"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "faq": [
+  [
+   "Je n’arrive pas à me connecter.",
+   "Vérifiez l’adresse e-mail, puis utilisez « Mot de passe oublié ? ». Si le compte a été créé avec Google ou Facebook, touchez leur bouton."
+  ],
+  [
+   "Mon paiement a échoué.",
+   "Ouvrez « Transactions » : la raison donnée par l’opérateur y est écrite. Vérifiez le solde et le numéro, puis recommencez. Si l’argent est parti et que rien n’a changé, écrivez au support avec la référence."
+  ],
+  [
+   "L’import a mal lu mon CV.",
+   "Une photo floue ou inclinée donne un mauvais résultat. Reprenez-la à plat, en pleine lumière, ou envoyez le fichier PDF. Relisez toujours les dates et les noms."
+  ],
+  [
+   "Mon CV dépasse une page.",
+   "Touchez « Tenir sur 1 page ». Si le texte devient trop serré, réduisez les descriptions les plus anciennes."
+  ],
+  [
+   "Le lien de mon portfolio ne s’ouvre pas.",
+   "Le portfolio doit être publié. Ouvrez-le, touchez « Partager », puis copiez le lien proposé."
+  ],
+  [
+   "Je ne reçois pas d’alertes.",
+   "Ouvrez les paramètres de votre compte, onglet « Notifications », puis autorisez-les sur chaque appareil."
+  ],
+  [
+   "J’ai effacé quelque chose par erreur.",
+   "Dans un éditeur, touchez la flèche « Annuler ». Un document supprimé depuis la liste ne revient pas."
+  ],
+  [
+   "Comment installer l’application ?",
+   "Touchez « Installer l’application » dans votre menu. Sur iPhone, utilisez Safari : bouton Partager, puis « Sur l’écran d’accueil »."
+  ],
+  [
+   "Pourquoi un avis rouge s’ouvre sur la page des offres ?",
+   "Il rappelle de ne jamais payer pour être recruté. Cochez la case, puis « Continuer » : il ne revient plus."
+  ],
+  [
+   "Une fenêtre parle d’un plan pendant une recherche, pourquoi ?",
+   "Votre plan fixe le nombre de recherches par jour et de pays à la fois. Quand il est atteint, la fenêtre montre le plan qui va plus loin. Les offres déjà trouvées restent visibles."
+  ]
+ ]
+}

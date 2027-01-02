@@ -54,7 +54,7 @@ final class ErreursPasserelle
     /** @return array{cause:string, faire:string}|null null : message inconnu, à montrer tel quel. */
     public static function expliquer(string $technique, string $genre = 'retrait'): ?array
     {
-        $liste = $genre === 'paiement' ? [...self::PAIEMENT, ...array_slice(self::RETRAIT, 2)] : self::RETRAIT;
+        $liste = $genre === 'paiement' ? [...self::PAIEMENT, ...array_slice(self::RETRAIT, 3)] : self::RETRAIT;
         foreach ($liste as [$motif, $cause, $faire]) {
             if ($technique !== '' && preg_match('~' . $motif . '~iu', $technique)) {
                 return ['cause' => $cause, 'faire' => $faire];

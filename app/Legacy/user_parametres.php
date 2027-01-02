@@ -45,9 +45,7 @@ try {
         usort($sorted, fn($a, $b) => (float)$b['prix'] <=> (float)$a['prix']);
         $premium_plan_id  = $sorted[0]['id'];
         $premium_plan_nom = $sorted[0]['nom'];
-        foreach ($allPlans as $p) {
-            if ($p['id'] == $user_plan_id) { $user_plan_name = $p['nom']; break; }
-        }
+        $user_plan_name = \App\Services\Billing\PlanService::nomPour((int) $user_id);
     }
     // CV accessible à tous les plans
     // Compute can_create_cv based on actual user plan

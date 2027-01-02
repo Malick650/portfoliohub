@@ -121,7 +121,7 @@ group('Outils de la barre du haut et droits des plans d\'abonnement (D-047, 19/1
     eq($espace, ['portfolios', 'cv', 'offres', 'lettre'], 'menu : les 4 entrées de l\'espace de travail restent dans la barre latérale');
     ok(in_array('dashboard', $outils, true) && in_array('support', $outils, true) && ! in_array('parametres', $outils, true) && ! in_array('cv', $outils, true),
         'menu : le reste passe dans « Mes outils », Paramètres reste dans la barre latérale');
-    ok(array_filter($ctx['aide'], fn ($a) => str_contains($a['href'], '/utilisateur/support')) !== [], 'menu : « Aide » mène à l\'aide et au support');
+    ok(array_filter($ctx['aide'], fn ($a) => str_contains($a['href'], '/guide')) !== [], 'menu : « Aide » ouvre le guide (D-160)');
     ok(array_filter($ctx['aide'], fn ($a) => $a['externe'] && ! str_starts_with($a['href'], 'https://')) === [], 'menu : lien externe d\'aide seulement en https');
     $sb = file_get_contents($root . '/resources/views/user/partials/sidebar.php');
     ok(str_contains($sb, 'id="phtModele"') && str_contains($sb, "querySelector('.topbar-right')"), 'menu : « Mes outils » et « Aide » posés dans la barre du haut de chaque page');

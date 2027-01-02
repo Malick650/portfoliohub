@@ -53,6 +53,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/portfolios', [\App\Http\Controllers\SeoController::class, 'portfolios'])->name('portfolios.publics');
     Route::get('/{cle}', [\App\Http\Controllers\SeoController::class, 'guide'])->whereIn('cle', \App\Services\Seo\Guides::CLES);
     Route::get('/offres-d-emploi/{pays}', [\App\Http\Controllers\SeoController::class, 'pays'])->whereIn('pays', \App\Services\Seo\PaysEmploi::cles());
+    Route::get('/guide', fn () => response()->view('public.guide-utilisation', ['cle' => 'guide']));
     Route::get('/guides', [\App\Http\Controllers\SeoController::class, 'sommaire']);
     // Adresses que l'on tape de mémoire
     foreach (['connexion' => 'login', 'inscription' => 'register', 'mot-de-passe-oublie' => 'forgot-password',

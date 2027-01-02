@@ -80,6 +80,7 @@ final class Referencement
             '' => ["$n : créer un CV, une lettre, un portfolio, un site", "$n : créez en ligne votre CV, votre lettre de motivation, votre portfolio ou votre site personnel, et trouvez des offres d’emploi. Sans inscription pour commencer."],
             'modeles' => ["Modèles de CV, lettres et portfolios – $n", "Tous les modèles de CV, de lettre de motivation et de portfolio, montrés en grand. Choisissez-en un, remplissez-le en ligne et téléchargez votre PDF."],
             'portfolios' => ["Exemples de portfolios en ligne publiés par nos membres – $n", "Des portfolios réels publiés par les membres de $n : parcours, projets, compétences. Cherchez par métier, par nom ou par ville, sans créer de compte."],
+            'guide' => ["Guide d’utilisation illustré – $n", "Comment utiliser $n, écran par écran : faire son CV, écrire une lettre, créer un portfolio, chercher une offre, payer. Chaque bouton est encerclé et expliqué."],
             'guides' => ["Guides et exemples : CV, lettre, portfolio, emploi – $n", "Tous nos guides : créer un CV, écrire une lettre de motivation, faire un portfolio ou un site personnel, trouver une offre d’emploi, avec des exemples par métier."],
             'login' => ["Connexion – $n", "Connectez-vous à $n pour retrouver vos CV, vos lettres, votre portfolio et vos offres d’emploi enregistrées."],
             'register' => ["Créer un compte – $n", "Ouvrez votre compte $n en une minute : CV, lettre de motivation, portfolio en ligne et alertes d’emploi réunis au même endroit."],
@@ -254,7 +255,7 @@ final class Referencement
         foreach (\App\Services\Seo\OffrePublique::liste() as $o) {
             $a[] = [$o['chemin'], $o['le']];
         }
-        foreach (['modeles', 'portfolios', 'guides', 'publier-une-offre', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
+        foreach (['modeles', 'portfolios', 'guide', 'guides', 'publier-une-offre', 'cgu', 'confidentialite', 'mentions-legales'] as $c) {
             $a[] = [$c, null];
         }
         $pf = rescue(fn () => Cache::remember('seo.portfolios.v2', 1800, fn () => DB::table('portfolios as p')->join('users as u', 'u.id', '=', 'p.user_id')

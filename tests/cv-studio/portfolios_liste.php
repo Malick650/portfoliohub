@@ -45,7 +45,7 @@ group('Mes portfolios comme Mes CV, en-tête du CV, recherches récentes (D-051,
 
     // ── « Ce que je cherche » ──
     $of = $lire('app/Legacy/user_offres_emploi.php');
-    ok(str_contains($of, 'PR_AIDE') && str_contains($of, 'js-pr-sw') && str_contains($of, 'js-pr-pill') && str_contains($of, 'Chargement de tes réglages'), '« Ce que je cherche » : explication par réglage, interrupteurs, pastilles, plus de bloc blanc au chargement');
+    ok(str_contains($of, 'PR_AIDE') && str_contains($of, 'js-pr-sw') && str_contains($of, 'js-pr-pill') && str_contains($of, 'Chargement de vos réglages'), '« Ce que je cherche » : explication par réglage, interrupteurs, pastilles, plus de bloc blanc au chargement');
 
     // ── recherches récentes : la recherche entière (métier, ville, pays, type), même sans métier ──
     DB::table('recherches_historique')->where('user_id', 9301)->delete();

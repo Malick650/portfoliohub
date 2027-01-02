@@ -7,7 +7,8 @@
  */
 (function () {
   'use strict';
-  var CHAMPS = '#inp-bio,textarea.form-textarea[oninput*="renderDynPreview"]';
+  // Repérés par leur bloc (dyn-projet-1…), pas par un attribut : en retirer un avait fait disparaître ces boutons de six parties (D-161)
+  var CHAMPS = '#inp-bio,.dyn-item[id^="dyn-"] textarea.form-textarea:not(.sep-texte)';
   var natif = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
   var SUGGESTIBLES = { bio: 1, why: 1, projet: 1, service: 1, formationPropo: 1, faq: 1 };
   var zones = [];
@@ -67,8 +68,8 @@
   }
   function type(ta) {
     if (ta.id === 'inp-bio') { return 'bio'; }
-    var m = /renderDynPreview\('(\w+)'/.exec(ta.getAttribute('oninput') || '');
-    return m ? m[1] : (ta.classList.contains('faq-reponse') ? 'faq' : '');
+    var b = ta.closest('.dyn-item'), m = b && /^dyn-([a-zA-Z]+)-/.exec(b.id);
+    return m ? m[1] : '';
   }
 
   /* HTML de la zone → texte simple (listes rendues par « • » ou « 1. »). */

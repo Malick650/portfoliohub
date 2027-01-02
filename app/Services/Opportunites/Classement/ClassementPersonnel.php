@@ -152,7 +152,7 @@ final class ClassementPersonnel
         }
         $N = max(0, min(100, $note + $bonus)) / 100;
         if ($metier !== null) {
-            $apports[] = [0.45 * 0.35, 'Correspond à ton métier : ' . $metier];
+            $apports[] = [0.45 * 0.35, 'Correspond à votre métier : ' . $metier];
         }
         if ($ville !== null) {
             $apports[] = [0.45 * 0.15, 'À ' . $ville];

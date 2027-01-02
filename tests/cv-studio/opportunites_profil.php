@@ -89,7 +89,7 @@ group('Détecteur d\'opportunités — profil de recherche et classement personn
     $liste = [['id' => $B, 'titre' => 'Comptable junior'], ['id' => $C, 'titre' => 'Chauffeur'], ['id' => $A, 'titre' => 'Comptable confirmé']];
     $r = ClassementPersonnel::classer(601, $liste, false);
     ok(count($r) === 2 && $r[0]['id'] === $A, 'classement : l\'offre masquée est exclue ; métier, ville et entreprise sauvegardée passent devant');
-    ok(str_contains($r[0]['match'], 'Correspond à ton métier : Comptable') && str_contains($r[0]['match'], 'À Cotonou'), 'raisons affichées : phrases fixes à partir des composantes');
+    ok(str_contains($r[0]['match'], 'Correspond à votre métier : Comptable') && str_contains($r[0]['match'], 'À Cotonou'), 'raisons affichées : phrases fixes à partir des composantes');
     ok(str_contains($r[1]['match'], 'Date limite dans 5 jours'), 'raison « Date limite dans 5 jours » quand l\'échéance compte');
     $imp = DB::table('impressions')->where('user_id', 601)->orderBy('position')->get();
     $comp = json_decode((string) $imp[0]->composantes, true);
@@ -158,6 +158,6 @@ group('Détecteur d\'opportunités — profil de recherche et classement personn
     ok($a('GET', 'api/utilisateur/opportunites/profil') && $a('PUT', 'api/utilisateur/opportunites/profil') && $a('DELETE', 'api/utilisateur/opportunites/profil')
         && $a('POST', 'api/utilisateur/opportunites/suggestion/masquer'), 'routes « Ce que je cherche » et suggestion déclarées');
     $vue = file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
-    ok(str_contains($vue, 'id="jsTabPr"') && str_contains($vue, 'Nouveau depuis ta dernière visite') && str_contains($vue, "OPP + 'profil'")
+    ok(str_contains($vue, 'id="jsTabPr"') && str_contains($vue, 'Nouveau depuis votre dernière visite') && str_contains($vue, "OPP + 'profil'")
         && ! preg_match('/serpapi|openrouter/i', substr($vue, strpos($vue, 'Ce que je cherche'))), 'page des offres : panneau « Ce que je cherche », bandeau des nouveautés, aucun nom de fournisseur');
 });

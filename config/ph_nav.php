@@ -89,7 +89,7 @@ return [
      | Menu « Aide » de la barre du haut (ordinateur). 'href' vide => entrée masquée (ex. chaîne WhatsApp non réglée).
      */
     'aide' => [
-        ['label' => 'Aide et questions fréquentes', 'desc' => 'Réponses et contact de l’équipe', 'href' => '/utilisateur/support', 'icon' => 'life-buoy'],
+        ['label' => 'Guide', 'desc' => 'Chaque écran expliqué, en images', 'href' => '/guide', 'icon' => 'life-buoy'],
         ['label' => 'Rejoindre la chaîne WhatsApp', 'desc' => 'Offres, conseils et nouveautés', 'href' => (string) env('PH_WHATSAPP_CHAINE', ''), 'icon' => 'whatsapp', 'externe' => true],
     ],
 

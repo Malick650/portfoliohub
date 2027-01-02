@@ -14,6 +14,11 @@ class SuggestionController extends Controller
     {
         $poste = $request->input('poste');
 
-        return response()->json(['success' => true] + $s->pour(is_string($poste) ? $poste : '', $request->isMethod('post')));
+        $poste = is_string($poste) ? $poste : '';
+        $ia = $request->isMethod('post');
+        $a = $s->pour($poste, $ia);
+        $b = $s->enPlus($poste, $ia);
+
+        return response()->json(['success' => true, 'complet' => $a['complet'] && $b['complet']] + $a + $b);
     }
 }

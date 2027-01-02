@@ -13,6 +13,14 @@ use Illuminate\Support\Facades\Schema;
  */
 class PlanService
 {
+    /** Nom du plan vraiment ouvert pour ce compte : un plan écrit dans la base sans paiement scellé n'est pas affiché (D-075). */
+    public static function nomPour(int $userId): string
+    {
+        $u = User::find($userId);
+
+        return $u ? (string) app(self::class)->forUser($u)->name : self::nomDefaut();
+    }
+
     public function forUser(User $user): object
     {
         $plans = Abonnement::orderBy('prix')->get();

@@ -718,14 +718,14 @@ class JobSearchEngine
      *  - villes : villes indiquées (« Cotonou, Bénin » → Cotonou) ;
      *  - pays : pays de la localisation la plus récente, s'il est reconnu.
      *
-     * @return array{titres:array<string,string>,competences:array<string,string>,villes:array<string,string>,pays:?string}
+     * @return array{titres:array<string,string>,competences:array<string,string>,villes:array<string,string>,pays:?string,loisirs:array<string,1>}
      */
     public static function profile(int $userId): array
     {
         require_once app_path('Support/Legacy/jobs.php');
         $rows = collect();
         if (Schema::hasTable('cv') && Schema::hasColumn('cv', 'titre_poste')) {
-            $cols = array_values(array_filter(['titre_poste', 'localisation', 'competences', 'experiences'], fn ($c) => Schema::hasColumn('cv', $c)));
+            $cols = array_values(array_filter(['titre_poste', 'localisation', 'competences', 'experiences', 'centres_interet'], fn ($c) => Schema::hasColumn('cv', $c)));
             $rows = $rows->concat(DB::table('cv')->where('user_id', $userId)->orderByDesc('updated_at')->limit(12)->get($cols));
         }
         if (Schema::hasTable('portfolios') && Schema::hasColumn('portfolios', 'titre')) {
@@ -737,6 +737,7 @@ class JobSearchEngine
         $comp = [];
         $villes = [];
         $pays = null;
+        $loisirs = self::loisirs($rows);
         foreach ($rows as $r) {
             $t = self::metierDuTitre((string) ($r->titre_poste ?? ''));
             // expériences du CV : les plus récentes remplacent un titre absent ; sinon la dernière compte si elle est du même métier (D-089)
@@ -767,9 +768,16 @@ class JobSearchEngine
             if (! is_array($list)) {
                 $list = preg_split('/[,;\n]+/', (string) ($r->competences ?? '')) ?: [];
             }
+            $rubriqueLoisirs = false;
             foreach ($list as $it) {
                 $l = trim(jobsLabelOf($it));
                 $n = self::norm($l);
+                if (is_array($it) && ($it['type'] ?? '') === 'titre') {   // « Centres d'intérêt » rangé dans les compétences : tout ce qui suit est un loisir
+                    $rubriqueLoisirs = (bool) preg_match('/\b(interets?|loisirs?|hobb(y|ies)|passions?)\b/', $n);
+                }
+                if ($rubriqueLoisirs || isset($loisirs[$n])) {
+                    continue;
+                }
                 if ($l !== '' && mb_strlen($l) <= 40 && strlen($n) >= 3 && ! (is_array($it) && ($it['type'] ?? '') === 'titre')) {
                     $comp[$n] = ($comp[$n] ?? ['l' => $l, 'n' => 0]);
                     $comp[$n]['n']++;
@@ -780,7 +788,29 @@ class JobSearchEngine
         uasort($comp, fn ($a, $b) => $b['n'] <=> $a['n']);
         $competences = array_map(fn ($x) => $x['l'], array_slice($comp, 0, 8, true));
 
-        return ['titres' => $titres, 'competences' => $competences, 'villes' => $villes, 'pays' => $pays];
+        return ['titres' => $titres, 'competences' => $competences, 'villes' => $villes, 'pays' => $pays, 'loisirs' => $loisirs];
+    }
+
+    /** Loisirs à ne jamais prendre pour des compétences : ceux du CV, et les plus courants sauf s'ils sont le métier (« Professeur de danse »). @return array<string,1> */
+    public static function loisirs(iterable $rows): array
+    {
+        $out = [];
+        $metiers = ' ';
+        foreach ($rows as $r) {
+            $metiers .= self::norm((string) ($r->titre_poste ?? '')) . ' ';
+            $l = json_decode((string) ($r->centres_interet ?? ''), true);
+            foreach (is_array($l) ? $l : (preg_split('/[,;\n]+/', (string) ($r->centres_interet ?? '')) ?: []) as $x) {
+                $n = self::norm(is_array($x) ? (string) ($x['interet'] ?? $x['nom'] ?? '') : (string) $x);
+                if ($n !== '') {
+                    $out[$n] = 1;
+                }
+            }
+        }
+        foreach (['lecture', 'voyage', 'voyages', 'football', 'foot', 'basketball', 'basket', 'natation', 'randonnee', 'musique', 'cinema', 'danse', 'sport', 'sports', 'course a pied', 'jeux video', 'benevolat', 'volontariat', 'musculation', 'yoga', 'jardinage', 'cuisine', 'photographie', 'dessin'] as $n) {
+            $out[$n] = 1;
+        }
+
+        return array_filter($out, fn ($v, $n) => ! str_contains($metiers, ' ' . mb_substr((string) $n, 0, max(4, mb_strlen((string) $n) - 3))), ARRAY_FILTER_USE_BOTH);
     }
 
     /** « Étudiante en marketing digital » → « marketing digital » ; « Jeune diplômé », « Mon CV » : pas un métier (D-089). */
