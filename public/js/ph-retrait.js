@@ -5,7 +5,7 @@
   var C = window.PH_RETRAIT; if (!C) return;
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var e = { mode: 'live', pays: 'BJ', methode: '', numero: 0, nouveau: false, envoi: false, exact: 0 };
+  var e = { mode: 'live', pays: 'BJ', methode: '', numero: 0, passerelle: 'moneroo', nouveau: false, envoi: false, exact: 0 };
   var solde = function () { return Math.max(0, Math.floor((typeof SOLDE_DISPONIBLE === 'object' ? SOLDE_DISPONIBLE : {})[e.mode] || 0)); };
   var fcfa = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ') + ' FCFA'; };
   /* Le montant se tape dans la devise choisie sur la page ; ce qui part est toujours un nombre entier de francs CFA, écrit avant de confirmer. */
@@ -55,6 +55,14 @@
     $('rtEssaisNote').textContent = !l ? 'Aucun numéro d\'essai n\'est publié pour ce réseau. Choisissez « Test Moneroo ».'
       : (e.methode === C.essai ? 'Numéros donnés par Moneroo. Montant en dollars d\'essai.' : 'Numéros donnés par PawaPay : il doit être relié à Moneroo en mode essai. Sinon, choisissez « Test Moneroo ».');
   }
+  /* D-156 : la passerelle qui envoie l'argent est toujours écrite ; un appui ouvre la liste. */
+  function listePass(o) { $('rtPassL').hidden = !o; $('rtPassB').setAttribute('aria-expanded', o); }
+  function passerelle(b) {
+    e.passerelle = b.dataset.pass;
+    $('rtPassL').querySelectorAll('[data-pass]').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+    $('rtPassI').src = b.querySelector('img').src; $('rtPassN').textContent = $('rtRecapPass').textContent = b.dataset.nom;
+    listePass(false); etat(); $('rtPassB').focus();
+  }
   function passer(mode) {
     e.mode = mode; $('rtMsisdn').value = '';   // un numéro d'essai ne reste jamais dans le champ du mode réel
     var s = mode === 'sandbox';
@@ -83,8 +91,10 @@
     $('rtRecapReseau').textContent = r ? r.nom + (r.pays ? ', ' + C.pays[r.pays].nom : '') : 'À choisir';
     $('rtRecapReste').textContent = essai() ? 'Essai' : (m > s ? 'Solde dépassé' : (d.code === 'XOF' ? fcfa(s - m) : ecrit((s - m) / d.par)));
   }
-  /* Ce qui manque est dit sur le bouton lui-même : on sait toujours quoi faire ensuite. */
+  /* Le bouton dit toujours « Retirer » ; ce qui manque est écrit juste au-dessus. Appuyer trop tôt amène au champ à remplir. */
+  var champ = '';
   function etat() {
+    champ = 'rtMontant';
     var s = solde(), m = envoi(), b = $('rtSubmitBtn'), n = choisi(), manque = '';
     var d = dev(), autre = d.code !== 'XOF' && !essai();
     $('rtSolde').textContent = d.code === 'XOF' ? fcfa(s) : ecrit(s / d.par);
@@ -104,15 +114,17 @@
     else if (e.nouveau && !numeroOk()) manque = 'Complétez le numéro';
     $('rtMontant').setAttribute('aria-invalid', m > s);
     recap(m, s, n);
-    b.disabled = e.envoi || !!manque;
+    if (m && m <= s) champ = e.nouveau ? (e.methode ? 'rtMsisdn' : 'rtReseaux') : 'rtNumeros';
+    b.disabled = e.envoi; b.dataset.pret = manque ? '' : '1';
+    $('rtManque').textContent = manque; $('rtManque').hidden = !manque; $('rtManque').classList.remove('appel');
     var vers = n && !e.nouveau ? n.reseau : ((reseau(e.methode) || {}).nom || 'Test Moneroo');
-    b.textContent = e.envoi ? 'Envoi en cours…' : (manque || 'Retirer ' + somme() + ' vers ' + vers);
+    b.textContent = e.envoi ? 'Envoi en cours…' : (manque ? 'Retirer' + (m && m <= s ? ' ' + somme() : '') : 'Retirer ' + somme() + ' vers ' + vers);
   }
   function tout() { numeros(); reseaux(); etat(); }
   function erreur(t) { var z = $('rtErreur'); z.hidden = !t; z.textContent = t || ''; if (t) z.scrollIntoView({ block: 'nearest' }); }
 
   window.openNewRetrait = function () {
-    $('retraitForm').reset(); e.envoi = false;
+    $('retraitForm').reset(); e.envoi = false; listePass(false);
     passer(typeof currentRevMode !== 'undefined' && currentRevMode === 'sandbox' ? 'sandbox' : 'live'); e.exact = 0; $('rtPays').value = e.pays; erreur(''); tout();
     $('newRetraitOverlay').classList.add('open'); document.body.style.overflow = 'hidden';
     if (window.matchMedia('(min-width:760px)').matches) $('rtMontant').focus();
@@ -126,6 +138,8 @@
   }
   $('newRetraitOverlay').addEventListener('click', function (v) {
     var b = v.target.closest('button'); if (!b) return;
+    if (b.id === 'rtPassB') { listePass($('rtPassL').hidden); return; }
+    if (b.dataset.pass) { passerelle(b); return; }
     if (b.dataset.mode) { passer(b.dataset.mode); tout(); }
     else if (b.dataset.essai) { $('rtMsisdn').value = b.dataset.essai; etat(); }
     else if (b.dataset.num) { e.numero = +b.dataset.num; e.nouveau = false; tout(); }
@@ -155,10 +169,15 @@
   function fermerCode() { $('rtMdp').value = ''; codeErreur(''); if (code.open) code.close(); }
   function envoyant(o) { e.envoi = o; $('rtCodeOui').disabled = $('rtCodeNon').disabled = o; $('rtCodeOui').textContent = o ? 'Envoi en cours…' : 'Confirmer'; etat(); }
   $('retraitForm').addEventListener('submit', function (v) {
-    v.preventDefault(); etat(); if (e.envoi || $('rtSubmitBtn').disabled) return;
+    v.preventDefault(); etat(); if (e.envoi) return;
+    if (!$('rtSubmitBtn').dataset.pret) {
+      $('rtManque').classList.add('appel'); var c = $(champ); c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (c.tagName !== 'INPUT') c = c.querySelector('button'); if (c) c.focus({ preventScroll: true });
+      return;
+    }
     erreur(''); codeErreur('');
     $('rtCodeMontant').textContent = somme();
-    $('rtCodeVers').textContent = 'vers ' + $('rtRecapNumero').textContent + ' (' + $('rtRecapReseau').textContent + ')';
+    $('rtCodeVers').textContent = 'vers ' + $('rtRecapNumero').textContent + ' (' + $('rtRecapReseau').textContent + '), par ' + $('rtPassN').textContent;
     code.showModal(); $('rtMdp').focus();
   });
   $('rtCodeNon').addEventListener('click', fermerCode);
@@ -168,7 +187,7 @@
     v.preventDefault(); if (e.envoi) return;
     if (!$('rtMdp').value) { codeErreur('Entrez votre mot de passe.'); $('rtMdp').focus(); return; }
     codeErreur(''); envoyant(true);
-    var d = { montant: envoi(), mode: e.mode, mot_de_passe: $('rtMdp').value };
+    var d = { passerelle: e.passerelle, montant: envoi(), mode: e.mode, mot_de_passe: $('rtMdp').value };
     if (!essai() && dev().code !== 'XOF') { d.saisi = saisi(); d.devise_saisie = dev().code; }
     if (e.nouveau) { d.methode = e.methode; d.msisdn = $('rtMsisdn').value; d.enregistrer = $('rtGarder').checked; } else d.numero_id = e.numero;
     poster('/api/admin/retraits/create', d).then(function (r) {

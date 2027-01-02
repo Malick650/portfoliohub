@@ -80,6 +80,8 @@ try {
     $description = mb_substr(trim((string)($input['description'] ?? '')) ?: 'Retrait administrateur', 0, 250);
 
     $refus = function (string $m) { ph_status(422); echo json_encode(['success' => false, 'message' => $m]); ph_exit(); };
+    // D-156 : passerelle choisie dans la fenêtre ; jamais envoyé par une autre que celle affichée.
+    if (!in_array($input['passerelle'] ?? 'moneroo', \App\Services\Payment\SoldesPasserelles::RETRAITS, true)) $refus('Les retraits par cette passerelle ne sont pas encore disponibles ici.');
     if ($montant <= 0 || floor($montant) != $montant) $refus('Montant invalide : Moneroo n\'accepte que des montants entiers, supérieurs à zéro.');
     // D-103 : montant tapé dans une autre devise. Le serveur refait la conversion avec son propre taux : ce qui part est ce qui était écrit sur le bouton.
     $devSaisie = strtoupper(trim(is_string($input['devise_saisie'] ?? null) ? $input['devise_saisie'] : ''));

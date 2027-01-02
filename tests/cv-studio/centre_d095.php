@@ -55,6 +55,16 @@ group('Retrait — réseau, numéro et numéros enregistrés (D-095)', function 
 
     $c = file_get_contents(dirname(__DIR__, 2) . '/app/Legacy/admin_api_admin_retraits_create.php');
     ok(! str_contains($c, "\$input['devise']") && str_contains($c, 'password_verify') && strpos($c, 'password_verify') < strpos($c, 'MonerooRetraits($apiKey)'), 'devise décidée par le serveur ; mot de passe vérifié avant tout envoi');
+    ok(App\Services\Payment\SoldesPasserelles::RETRAITS === ['moneroo'] && strpos($c, 'SoldesPasserelles::RETRAITS') < strpos($c, 'password_verify'), 'retrait : seules les passerelles qui savent envoyer sont acceptées (D-156)');
+    $ouvertes = [];
+    foreach (glob(dirname(__DIR__, 2) . '/app/Legacy/admin_*.php') as $f) {
+        preg_match_all('#<style[^>]*>(.*?)</style>#s', (string) file_get_contents($f), $st);
+        foreach ($st[1] as $css) {
+            $css = preg_replace('#<\?.*?\?>|/\*.*?\*/#s', '', $css);
+            if (substr_count($css, '{') !== substr_count($css, '}')) { $ouvertes[] = basename($f); }
+        }
+    }
+    eq($ouvertes, [], 'administration : aucune règle de style laissée ouverte (le bouton « Retirer » disparaissait sur ordinateur)');
     $avantMdp = (string) strstr($c, 'password_verify(', true);
     ok(! str_contains($avantMdp, 'if ($numeroId === null)') && str_contains($avantMdp, "is_string(\$input['mot_de_passe'] ?? null)"), 'mot de passe demandé à chaque retrait, même vers un numéro enregistré (D-153)');
 });

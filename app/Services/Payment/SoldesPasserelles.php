@@ -22,6 +22,9 @@ final class SoldesPasserelles
 {
     public const MODES = ['live', 'sandbox'];
 
+    /** Passerelles par lesquelles le site sait envoyer un retrait (D-156). Une autre n'entre ici qu'une fois son envoi programmé et vérifié. */
+    public const RETRAITS = ['moneroo'];
+
     /** @var array<string,array{nom:string,direct:bool,console:string,note:string,cle?:string,page?:array<string,string>}> */
     public const LISTE = [
         'pawapay' => ['nom' => 'PawaPay', 'direct' => true, 'console' => 'https://dashboard.pawapay.io/', 'note' => 'Chaque portefeuille sert aux retraits de son pays.',
