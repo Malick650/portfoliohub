@@ -330,6 +330,8 @@ Route::get('/api/admin/paiements/version', [\App\Http\Controllers\Admin\Paiement
     ->middleware(['auth', 'admin', 'can.admin:payment-history', 'throttle:120,1']);
 // D-144 : prix, quantité et modifications des services vendus à l'unité.
 Route::post('/api/admin/subscriptions/services', \App\Http\Controllers\Admin\TarifsController::class)->middleware(['auth', 'admin', 'can.admin:subscriptions', 'throttle:30,1']);
+// D-145 : e-mails automatiques, une case par sorte.
+Route::post('/api/admin/subscriptions/courriels', \App\Http\Controllers\Admin\EnvoisAutoController::class)->middleware(['auth', 'admin', 'can.admin:subscriptions', 'throttle:60,1']);
 // D-103 : devise des montants de l'administration (affichage seulement).
 Route::post('/api/admin/devise', \App\Http\Controllers\Admin\DeviseController::class)->middleware(['auth', 'admin', 'throttle:30,1']);
 require __DIR__ . '/admin_legacy.php';

@@ -103,7 +103,7 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
     <a class="phs-plan" href="<?= $__phsB ?>/utilisateur/abonnement" title="<?= $__phsE($__phs['plan']['canUpgrade'] ? 'Passer au '.$__phs['plan']['premiumName'] : 'Votre abonnement') ?>">
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
         <span class="phs-plan-tx">
-            <b>Plan <?= $__phsE($__phs['plan']['name']) ?></b>
+            <b><?= $__phs['plan']['name'] === 'Aucun plan' ? '' : 'Plan ' ?><?= $__phsE($__phs['plan']['name']) ?></b>
             <small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small>
         </span>
         <?= $__phsIc('chevrons', 'phs-ic phs-ic--sm phs-muted') ?>
@@ -293,7 +293,7 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
     <a class="phs-plan" href="<?= $__phsB ?><?= $__phs['guest'] ? '/register' : '/utilisateur/abonnement' ?>"<?= $__phs['guest'] ? ' data-ph-guest-signup' : '' ?>>
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
         <?php if ($__phs['guest']): ?><span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Garde votre travail</small></span><?php else: ?>
-        <span class="phs-plan-tx"><b>Plan <?= $__phsE($__phs['plan']['name']) ?></b><small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small></span><?php endif; ?>
+        <span class="phs-plan-tx"><b><?= $__phs['plan']['name'] === 'Aucun plan' ? '' : 'Plan ' ?><?= $__phsE($__phs['plan']['name']) ?></b><small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small></span><?php endif; ?>
         <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>
     <nav class="phs-full-nav" aria-label="Toutes les options">

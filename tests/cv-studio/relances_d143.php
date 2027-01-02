@@ -20,7 +20,7 @@ function relancesBase(callable $f): void
     try {
         Schema::create('users', function ($t) { $t->id(); $t->string('fullname'); $t->string('email'); $t->integer('role')->default(App\Models\User::ROLE_USER); $t->integer('plan')->default(0); $t->dateTime('plan_end_date')->nullable();
             $t->boolean('is_active')->default(1); $t->boolean('is_blocked')->default(0); $t->boolean('is_guest')->default(0); $t->dateTime('created_at'); });
-        Schema::create('settings', function ($t) { $t->string('setting_key')->primary(); $t->text('setting_value')->nullable(); $t->timestamps(); });
+        Schema::create('settings', function ($t) { $t->increments('id'); $t->string('setting_key')->unique(); $t->text('setting_value')->nullable(); $t->timestamps(); });
         Schema::create('abonnements', function ($t) { $t->integer('id')->primary(); $t->string('nom'); $t->string('devise')->default('XOF'); $t->decimal('prix', 10, 2); $t->integer('duree_jours')->default(30); });
         foreach (['paiements' => 'abonnement_id', 'paiement_cv' => 'cv_slug', 'paiement' => 'portfolio_slug'] as $n => $c) {
             Schema::create($n, function ($t) use ($c) { $t->id(); $t->integer('user_id'); $t->integer('collab_user_id')->nullable(); $t->string($c); $t->decimal('montant', 10, 2)->default(1000); $t->string('devise')->default('XOF');

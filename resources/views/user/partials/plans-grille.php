@@ -65,6 +65,7 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
             </table>
             <div class="ab-plan-action">
                 <?php if ($isCurrent): ?><button type="button" class="phb phb--soft" disabled>Plan actuel</button>
+                <?php elseif ($plan['deja_utilise'] ?? false): ?><button type="button" class="phb phb--soft" disabled>Déjà utilisé</button>
                 <?php else: ?><a href="<?= $__lien($plan) ?>" class="phb <?= $isFree ? 'phb--line' : 'phb--primary' ?>"<?php if ($isFree): ?> data-free-id="<?= (int) $plan['id'] ?>" data-free-name="<?= $__e($plan['nom']) ?>"<?php endif; ?>><?= $isFree ? 'Continuer avec le plan ' . $__e($plan['nom']) : 'Souscrire' ?></a><?php endif; ?>
             </div>
         </article>

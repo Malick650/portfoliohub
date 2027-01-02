@@ -28,7 +28,7 @@ ob_start(); require resource_path('views/public/_haut.php'); echo str_replace('<
     <?php foreach ($formules as $p): $z = (float) $p->prix === 0.0; $jours = (int) $p->duree_jours; ?>
         <section class="cf-p">
             <h2><?= $h($p->nom) ?></h2>
-            <div class="cf-prix"><?= $h(\App\Support\Paiement\Devises::montant($p->prix, $p->devise ?? 'XOF')) ?> <small><?= $jours > 0 && ! $z ? 'pour ' . $jours . ' jours' : 'sans limite de durée' ?></small></div>
+            <div class="cf-prix"><?= $h(\App\Support\Paiement\Devises::montant($p->prix, $p->devise ?? 'XOF')) ?> <small><?= $jours > 0 ? 'pour ' . $jours . ' jours' : 'sans limite de durée' ?></small></div>
             <?php if (trim((string) $p->description) !== ''): ?><p class="cf-desc"><?= $h($p->description) ?></p><?php endif; ?>
             <ul><?php foreach (\App\Services\Billing\PlanService::avantages($p) as $a): ?><li><?= $h($a) ?></li><?php endforeach; ?></ul>
             <?php if ($z): ?><div class="cf-unite"><b>Vous payez seulement ce que vous utilisez</b><ul><?php foreach (\App\Services\Billing\Tarifs::lignes() as [$n, $px, $c]): ?><li><?= htmlspecialchars($n) ?> : <strong><?= htmlspecialchars($px) ?></strong><small><?= htmlspecialchars($c) ?></small></li><?php endforeach; ?></ul></div><?php endif; ?>

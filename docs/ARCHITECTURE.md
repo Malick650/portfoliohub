@@ -448,6 +448,11 @@ Réponses : `POST /api/utilisateur/conseil-abonnement`. Retour après l'abonneme
 `PlanService::depart()` (plan à 0, sinon aucun) et `suiteInscription()` servent à l'inscription par e-mail, à Google / Facebook et aux visiteurs. `/register` sans plan affiche `auth/choisir-formule.php`.
 `RelancesAbonnement` est lancé chaque heure par `ph:abonnements-relance` ; mémoire des envois dans `settings`, clé `relances_abo_<id>` (aucune table).
 
+### 13 octies. Durée des plans et e-mails automatiques (D-145)
+
+`PlanService::demarrer()` pose la date de fin d'un plan à 0 limité ; `secours()` donne le plan qui prend la suite (à 0 et sans limite) ; `dejaUtilise()` lit `usage_plan` (`droit` = `plan_zero`, `periode` = numéro du plan).
+`Services/EnvoisAuto` : une clé `envoi_<sorte>` dans `settings`, lue par `Relances` et `RelancesAbonnement` avant tout envoi ; réglage : `POST /api/admin/subscriptions/courriels`.
+
 ### 13 septies. Services à l'unité (D-144)
 
 `Services/Billing/Tarifs` lit `tarifs_services` et tient le compte des achats. Un achat est une ligne de `paiement_cv` (`cv_id` 0, `service`, `quantite`, `modifications`), donc soldes, ventes et historiques le comptent déjà ; l'usage est dans `usage_service`, une ligne par document.

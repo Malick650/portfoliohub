@@ -40,11 +40,11 @@ final class PlanDroits
         $snap = app(PlanService::class)->forUser($user);
         $plan = $snap->plan;
         if ($snap->expired) {
-            $plan = \App\Models\Abonnement::orderBy('prix')->get()->first(fn ($p) => (float) $p->prix === 0.0);   // échue et aucune formule à 0 : aucun droit payant
+            $plan = PlanService::secours();   // échue et aucune formule à 0 : aucun droit payant
         }
         if (! $plan) {
             // Compte sans plan reconnu : les droits du plan gratuit ; aucun plan gratuit non plus : aucun droit payant (jamais « tout permis »).
-            $plan = \App\Models\Abonnement::orderBy('prix')->get()->first(fn ($p) => (float) $p->prix === 0.0);
+            $plan = PlanService::secours();
         }
         if (! $plan) {
             return ['ia' => false, 'extraction' => false, 'imports_ia_mois' => 0, 'adaptations_mois' => 0, 'textes_ia_mois' => 0, 'lettres_max' => 1, 'lettres_ia_mois' => 0, 'traductions_mois' => 0, 'offres_temps_reel' => false, 'offres_alertes' => false,

@@ -38,6 +38,9 @@ final class RelancesAbonnement
             return $b;
         }
         foreach (['fin' => self::fins(), 'abandon' => self::abandons(), 'offre' => self::offres()] as $sorte => $messages) {
+            if (! EnvoisAuto::actif($sorte)) {
+                continue;   // arrêté par l'administrateur (D-145)
+            }
             foreach ($messages as $m) {
                 if (array_sum($b) >= $max || $b['erreurs'] >= 5) {
                     break 2;
@@ -62,25 +65,71 @@ final class RelancesAbonnement
             ->where('u.email', '<>', '')->whereRaw('COALESCE(u.is_guest, 0) = 0');
     }
 
-    /** Abonnement payant qui se termine dans trois jours au plus, ou terminé depuis trois jours au plus. */
+    /** Abonnement qui se termine dans trois jours au plus, ou terminé depuis trois jours au plus. */
     private static function fins(): \Generator
     {
-        $lignes = self::comptes()->join('abonnements as a', 'a.id', '=', 'u.plan')->where('a.prix', '>', 0)->where('a.duree_jours', '>', 0)
+        $lignes = self::comptes()->join('abonnements as a', 'a.id', '=', 'u.plan')->where('a.duree_jours', '>', 0)
             ->whereBetween('u.plan_end_date', [now()->subDays(3), now()->addDays(3)])
-            ->orderBy('u.plan_end_date')->limit(300)->get(['u.id', 'u.fullname', 'u.email', 'u.plan_end_date', 'a.id as plan_id', 'a.nom']);
+            ->orderBy('u.plan_end_date')->limit(300)->get(['u.id', 'u.fullname', 'u.email', 'u.plan_end_date', 'a.id as plan_id', 'a.nom', 'a.prix']);
         foreach ($lignes as $l) {
+            $payant = (float) $l->prix > 0;   // un plan à 0 limité dans le temps ne se renouvelle pas
             $finie = strtotime((string) $l->plan_end_date) <= time();
             $jour = Heure::date('d/m/Y', (string) $l->plan_end_date);
             yield self::message($l, ($finie ? 'fin:' : 'bientot:') . substr((string) $l->plan_end_date, 0, 10), '', $finie ? 'Votre abonnement ' . $l->nom . ' est terminé' : 'Votre abonnement ' . $l->nom . ' se termine le ' . $jour, [
                 'titre' => $finie ? 'Votre abonnement est terminé' : 'Votre abonnement se termine bientôt',
                 'champs' => ['Abonnement' => (string) $l->nom, $finie ? 'Terminé le' : 'Se termine le' => $jour],
                 'texte' => $finie
-                    ? "Vos CV, portfolios et lettres restent enregistrés : rien n’est effacé.\nPour retrouver tous vos avantages, renouvelez votre abonnement."
-                    : "Rien ne sera prélevé automatiquement.\nSi vous le renouvelez avant cette date, les jours restants s’ajoutent au nouveau.",
-                'bouton' => ['Renouveler mon abonnement', Courriel::site('utilisateur/paiement/' . (int) $l->plan_id)],
-                'pourquoi' => 'Vous recevez cet e-mail parce que vous avez un abonnement payé sur le site.',
+                    ? "Vos CV, portfolios et lettres restent enregistrés : rien n’est effacé.\nPour retrouver tous vos avantages, " . ($payant ? 'renouvelez votre abonnement.' : 'choisissez un abonnement.')
+                    : "Rien ne sera prélevé automatiquement." . ($payant ? "\nSi vous le renouvelez avant cette date, les jours restants s’ajoutent au nouveau." : ''),
+                'bouton' => $payant ? ['Renouveler mon abonnement', Courriel::site('utilisateur/paiement/' . (int) $l->plan_id)] : ['Voir les abonnements', Courriel::site('utilisateur/abonnement')],
+                'pourquoi' => 'Vous recevez cet e-mail parce que vous avez un abonnement sur le site.',
             ]);
         }
+    }
+
+    /**
+     * Comptes qui ont un plan payant sans date de fin et sans aucun paiement réussi (ancien défaut de l'inscription) : ils gardent leur accès $jours jours
+     * et sont prévenus (D-145). Relancer est sans effet sur un compte déjà traité ; un envoi en panne laisse le compte intact pour le passage suivant.
+     *
+     * @return array{concernes:int,dates:int,envoyes:int,erreurs:int}
+     */
+    public static function finNonPayes(int $jours, int $max, bool $appliquer): array
+    {
+        $lignes = self::comptes()->join('abonnements as a', 'a.id', '=', 'u.plan')->where('a.prix', '>', 0)->where('a.duree_jours', '>', 0)->whereNull('u.plan_end_date')
+            ->whereNotExists(fn ($q) => $q->from('paiements as p')->whereColumn('p.user_id', 'u.id')->whereIn('p.statut', self::REUSSIS))
+            ->orderBy('u.id')->get(['u.id', 'u.fullname', 'u.email', 'a.id as plan_id', 'a.nom']);
+        $b = ['concernes' => count($lignes), 'dates' => 0, 'envoyes' => 0, 'erreurs' => 0];
+        if (! $appliquer) {
+            return $b;
+        }
+        $fin = now()->addDays($jours)->endOfDay()->startOfSecond();
+        $jour = Heure::date('d/m/Y', $fin->toDateTimeString());
+        foreach ($lignes->take($max) as $l) {
+            if ($b['erreurs'] >= 5) {
+                break;
+            }
+            try {
+                if (EnvoisAuto::actif('depart') && self::partir(self::message($l, 'depart', '', 'Votre abonnement ' . $l->nom . ' reste ouvert jusqu’au ' . $jour, [
+                    'titre' => 'Votre abonnement a maintenant une date de fin',
+                    'champs' => ['Abonnement' => (string) $l->nom, 'Ouvert jusqu’au' => $jour],
+                    'texte' => "Depuis votre inscription, vous utilisez cet abonnement sans l’avoir payé. Il reste ouvert jusqu’à cette date, et vous n’avez rien à payer pour cette période.\n"
+                        . "Rien ne sera prélevé. Après cette date, vos CV, portfolios et lettres restent enregistrés.\nPour continuer ensuite, choisissez un abonnement ou payez seulement ce que vous utilisez.",
+                    'bouton' => ['Voir les abonnements', Courriel::site('utilisateur/abonnement')],
+                    'pourquoi' => 'Vous recevez cet e-mail parce que votre compte a cet abonnement.',
+                ]))) {
+                    $b['envoyes']++;
+                }
+            } catch (\Throwable $e) {
+                $b['erreurs']++;
+                Log::warning('[fin non payés] ' . $e->getMessage());
+
+                continue;
+            }
+            $b['dates'] += DB::table('users')->where('id', $l->id)->where('plan', $l->plan_id)->whereNull('plan_end_date')->update(['plan_end_date' => $fin]);
+            \App\Services\Payment\IntegritePaiements::scellerFormule((int) $l->id);
+        }
+
+        return $b;
     }
 
     /** Paiement réel commencé il y a 3 heures à 3 jours, jamais terminé, sans achat réussi depuis. */

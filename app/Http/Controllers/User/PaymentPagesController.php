@@ -50,13 +50,16 @@ class PaymentPagesController extends Controller
     {
         $user = $request->user();
         $plan = DB::table('abonnements')->where('id', (int) $request->input('plan_id'))->first();
-        if (! $plan || (float) $plan->prix !== 0.0) {
+        if (! $plan || (float) $plan->prix !== 0.0 || \App\Services\Billing\PlanService::dejaUtilise($user, $plan)) {
             return redirect('/utilisateur/abonnement');
         }
 
         DB::transaction(function () use ($user, $plan) {
             $end = ! empty($plan->duree_jours) ? now()->addDays((int) $plan->duree_jours) : null;
             DB::table('users')->where('id', $user->id)->update(['plan' => $plan->id, 'plan_end_date' => $end, 'updated_at' => now()]);
+            if ($end) {
+                \App\Services\Billing\PlanService::noterUtilise((int) $user->id, (int) $plan->id);   // une seule fois par compte (D-145)
+            }
             \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
 
             $tpl = DB::table('templates')->where('abonnement_id', $plan->id)->orderBy('nb_utilisations')->first();

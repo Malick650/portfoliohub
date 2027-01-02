@@ -257,7 +257,7 @@ class OAuthController extends Controller
         $user->is_active = true;
         $user->is_blocked = false;
         $user->save();
-        \App\Services\Payment\IntegritePaiements::scellerFormule((int) $user->id);
+        \App\Services\Billing\PlanService::demarrer($user);
         $request->session()->forget('oauth_attente');
 
         return $this->connecter($request, $user, (int) $p['plan'], 'Bienvenue ! Votre compte est créé.');
