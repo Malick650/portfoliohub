@@ -53,3 +53,11 @@ group('Offres : limite expliquée, pays à écrire, premiers résultats sans att
     ok(str_contains($v, 'id="jsCompris"') && str_contains($v, 'comprendre(d.compris)'), 'la recherche comprise est montrée');
     ok(str_contains((string) file_get_contents($root . '/app/Services/Opportunites/Noyau/Comprehension.php'), '! $attend &&') && str_contains((string) file_get_contents($root . '/app/Jobs/Opportunites/TacheLectures.php'), 'apprendreSynonymes'), 'l\'IA n\'est plus attendue avant les premières offres');
 });
+
+group('Fenêtre « Créez votre CV », message d\'abonnement et rang sans métier (D-132)', function () use ($root) {
+    $v = (string) file_get_contents($root . '/resources/views/user/partials/popup-cv.php');
+    ok(str_contains($v, "['classique', 'moderne'") && str_contains($v, 'defiler();') && is_file($root . '/public/img/galerie/cv-classique.webp') && ! str_contains($v, 'ojcv-job'), 'les vrais modèles de CV se succèdent, le Classique d\'abord');
+    ok(str_contains((string) file_get_contents($root . '/public/js/ph-bandeau-fixe.js'), "toggle('ph-devant', croise)"), 'le message passe devant la barre de recherche en montant');
+    $m = fn (string $k, string $t) => \App\Services\Opportunites\Apprentissage\ProfilRecherche::metierDe(['metiers' => [$k => ['l' => $k, 'p' => 1.0]]], $t)['l'] ?? null;
+    eq([$m('manager', 'Community Manager - Cotonou'), $m('manager', 'Manager H/F'), $m('comptable', 'Comptable junior')], [null, 'manager', 'comptable'], '« Manager » seul ne correspond plus à « Community Manager »');
+});

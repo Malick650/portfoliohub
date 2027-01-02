@@ -19,6 +19,15 @@
 ```
 
 ---
+## 02/01/2027 — Fenêtre « Créez votre CV » avec le modèle Classique, message d'abonnement devant la recherche
+
+- **Demande** : sur ordinateur, montrer le modèle de CV Classique dans la fenêtre qui invite à créer un CV ; sur les listes, le bloc d'abonnement passait sous la barre de recherche avant de se fixer.
+- **Changements** : les vrais modèles de CV se succèdent toutes les 2,6 s, le Classique d'abord (chaque image chargée juste avant son tour, rien sur téléphone où le dessin est caché, image fixe si les animations sont réduites) ; le message passe devant la barre de recherche au moment où ils se croisent ; un rang seul (« Manager ») n'est plus pris pour le métier de la personne.
+- **Fichiers** : `resources/views/user/partials/popup-cv.php`, `public/js/ph-bandeau-fixe.js`, `app/Services/Opportunites/Apprentissage/ProfilRecherche.php`, `tests/cv-studio/lot2_d132.php`.
+- **Décisions** : aucune (suite de D-132).
+- **Tests lancés** : série PHP complète en trois parties (`PH_GROUPES`) et groupes D-132. Site local à 1366 px : fenêtre vue, les neuf modèles passent dans l'ordre ; croisement du message et de la recherche mesuré avec un message d'essai dans la liste des CV.
+- **Documentation mise à jour** : ce journal. Version v1.35.0 mise en ligne le même jour (sauvegarde `avant-1350`).
+
 ## 02/01/2027 — Offres d'emploi : vraies offres, recherche en phrase et par entreprise
 
 - **Demande** : ne plus afficher d'articles ni de CV à la place des offres, comprendre une recherche écrite comme on parle, chercher par entreprise, montrer qu'on peut écrire son pays, expliquer la limite de recherche, premiers résultats rapides.

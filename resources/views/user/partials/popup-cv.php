@@ -22,16 +22,13 @@ html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .
   .ojcv-txt{padding:40px 34px 24px;text-align:left}
   .ojcv h2{margin:0 0 12px;font-size:1.5rem}
   .ojcv-later{display:block;margin:8px auto 0}
-  .ojcv-art{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 26px;background:linear-gradient(160deg,#173dff,#0d1f8f)}
-  .ojcv-cv,.ojcv-job{background:#fff;border-radius:14px;box-shadow:0 14px 30px rgba(3,8,50,.3)}
-  .ojcv-cv{padding:18px;width:82%;transform:rotate(-3deg);margin-bottom:8px}
-  .ojcv-job{display:flex;align-items:center;gap:10px;padding:12px}
-  .ojcv-job.b{margin-left:30px}
-  .ojcv-art i{display:block;height:7px;border-radius:4px;background:#dde2f5;margin-top:8px}
-  .ojcv-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-  .ojcv-av{width:42px;height:42px;border-radius:50%;background:#c3ccff;flex-shrink:0}
-  .ojcv-job b{width:30px;height:30px;border-radius:9px;background:#e6e9ff;color:#173dff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .ojcv-grow{flex:1}
+  .ojcv-art{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px 30px;background:linear-gradient(160deg,#173dff,#0d1f8f)}
+  /* les vrais modèles de CV se succèdent, le Classique d'abord : la feuille suivante entre par la droite */
+  .ojcv-art{overflow:hidden}
+  .ojcv-pile{position:relative;width:100%;aspect-ratio:720/1004}
+  .ojcv-pile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:6px;background:#fff;box-shadow:0 16px 34px rgba(3,8,50,.38);opacity:0;transform:translateX(112%);transition:transform .7s cubic-bezier(.22,.8,.24,1),opacity .7s}
+  .ojcv-pile img.vu{opacity:1;transform:none}
+  .ojcv-pile img.parti{opacity:0;transform:translateX(-112%)}
 }
 @media (prefers-reduced-motion:reduce){.ojcv{transition:none}}
 /* Téléphone : le menu du bas reste visible et utilisable. */
@@ -40,12 +37,10 @@ html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .
 <div class="ojcv" id="ojcv" hidden>
   <div class="ojcv-box" role="dialog" aria-modal="true" aria-labelledby="ojcvTitre">
     <div class="ojcv-art" aria-hidden="true">
-      <div class="ojcv-cv">
-        <div class="ojcv-head"><span class="ojcv-av"></span><span class="ojcv-grow"><i style="width:90%;background:#173dff"></i><i style="width:60%"></i></span></div>
-        <i></i><i style="width:85%"></i><i style="width:40%;background:#173dff"></i><i></i><i style="width:70%"></i>
-      </div>
-      <div class="ojcv-job"><b>✓</b><span class="ojcv-grow"><i style="width:80%;margin:0;background:#9aa8ee"></i><i style="width:55%"></i></span></div>
-      <div class="ojcv-job b"><b>✓</b><span class="ojcv-grow"><i style="width:65%;margin:0;background:#9aa8ee"></i><i style="width:80%"></i></span></div>
+      <div class="ojcv-pile"><?php foreach (['classique', 'moderne', 'navy', 'twocol', 'green', 'orange', 'teal', 'rouge', 'gray'] as $i => $ojcvM):
+          $ojcvF = 'img/galerie/cv-' . $ojcvM . '.webp';
+          if (! is_file(public_path($ojcvF))) { continue; }
+          $ojcvU = $ojcvBase . '/' . $ojcvF . '?v=' . (int) @filemtime(public_path($ojcvF)); ?><img <?= $i === 0 ? 'class="vu" loading="lazy" src' : 'data-src' ?>="<?= $ojcvU ?>" alt="" width="720" height="1004" decoding="async"><?php endforeach; ?></div>
     </div>
     <div class="ojcv-txt">
       <h2 id="ojcvTitre">Créez votre CV, nous cherchons les offres pour vous</h2>
@@ -71,6 +66,23 @@ html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .
     avant = document.body.style.overflow; document.body.style.overflow = 'hidden';
     m.hidden = false; void m.offsetWidth; m.classList.add('open');
     m.querySelector('.main-cta').focus();
+    defiler();
+  }
+  // Modèles à la suite, sur ordinateur seulement ; chaque image est chargée juste avant son tour. Animations réduites : le Classique reste.
+  function defiler() {
+    var im = m.querySelectorAll('.ojcv-pile img'), n = 0;
+    if (im.length < 2 || !im[0].offsetParent || matchMedia('(prefers-reduced-motion:reduce)').matches) { return; }
+    function charger(i) { var x = im[i % im.length]; if (x.dataset.src) { x.src = x.dataset.src; x.removeAttribute('data-src'); } return x; }
+    charger(1);
+    var tour = setInterval(function () {
+      if (m.hidden) { clearInterval(tour); return; }
+      var s = charger(n + 1);
+      if (document.hidden || !s.complete || !s.naturalWidth) { return; }   // pas encore prête : on garde la feuille en place
+      im.forEach(function (x, k) { if (k !== n) { x.classList.remove('parti'); } });
+      void s.offsetWidth;
+      im[n].classList.replace('vu', 'parti'); s.classList.add('vu');
+      n = (n + 1) % im.length; charger(n + 1);
+    }, 2600);
   }
   // Une seule fenêtre à la fois : l'avis d'alerte d'abord, puis celle-ci.
   if (document.getElementById('oja')) { document.addEventListener('oja:ok', function () { setTimeout(ouvrir, 400); }, { once: true }); }
