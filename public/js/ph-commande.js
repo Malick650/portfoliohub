@@ -50,6 +50,14 @@
     }).join('') || vide('Aucune adresse suspecte depuis 24 heures.'));
     poser('ccCibles', d.cibles.length ? barres(d.cibles.map(function (x) { return { nom: x.chemin, val: x.nb }; })) : vide('Aucun fichier interdit demandé cette semaine.'));
     poser('ccBloquees', d.bloquees.map(function (x) { return '<div class="cc-ligne"><b>' + esc(x.ip) + '</b><button type="button" class="cc-btn" data-debloquer="' + esc(x.ip) + '">Débloquer</button><small>Jusqu’au ' + esc(x.jusqu_au) + '</small></div>'; }).join('') || vide('Aucune.'));
+    // Mots de passe et codes essayés, par adresse puis par compte visé (D-187)
+    [['ccEssaisIp', 'ip'], ['ccEssaisCible', 'cible']].forEach(function (c) {
+      poser(c[0], ((d.essais || {})[c[1]] || []).map(function (x) {
+        var act = c[1] !== 'ip' ? '' : (x.bloquee ? '<span class="cc-marque bon">Bloquée</span>' : (x.nom === d.mon_ip ? '<span class="cc-info">Votre adresse</span>' : '<button type="button" class="cc-btn" data-bloquer="' + esc(x.nom) + '" data-h="24">Bloquer</button>'));
+        return '<div class="cc-ligne"><b>' + esc(x.nom) + '</b>' + (act || '<span class="cc-d">' + esc(x.dernier) + '</span>') + '<small>' + x.nb + ' essai' + s(x.nb) + ' refusé' + s(x.nb) + (!x.autres ? '' : c[1] === 'ip' ? ', ' + x.autres + ' compte' + s(x.autres) + ' visé' + s(x.autres) : ', depuis ' + x.autres + ' adresse' + s(x.autres)) + (act ? ', ' + esc(x.dernier) : '') + '</small>'
+          + (x.limites.length ? '<small>Limite atteinte : ' + esc(x.limites.join(' ; ')) + '</small>' : '') + '</div>';
+      }).join('') || vide('Aucun essai refusé depuis 24 heures.'));
+    });
     poser('ccConnexions', d.connexions.map(function (x) {
       return '<div class="cc-ligne' + (x.ok ? '' : ' grave') + '"><b>' + esc(x.nom) + '</b><time title="' + esc(x.date) + '">' + esc(x.date) + '</time><small>' + (x.ok ? 'Connexion réussie' : 'Connexion refusée' + (x.nb > 1 ? ' ' + x.nb + ' fois' : '')) + (x.admin ? ', administration' : '') + (x.email ? ', ' + esc(x.email) : '') + '</small><small>' + esc([x.appareil, x.ip].filter(Boolean).join(', ')) + '</small></div>';
     }).join('') || vide('Aucune connexion enregistrée. Elles apparaîtront ici dès la prochaine.'));

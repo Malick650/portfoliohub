@@ -51,61 +51,7 @@ $__cvView = \App\Services\Portfolio\TemplateResolver::cvView($filePath, $slug)
 if ($__cvView) { $fullPath = view()->getFinder()->find($__cvView); }
 
 // Données fictives pour l'aperçu
-$cv = [
-    'prenom'                  => 'Jean',
-    'nom'                     => 'Dupont',
-    'titre_poste'             => 'Développeur Web Full Stack',
-    'date_naissance'          => '1996-04-12',
-    'lieu_naissance'          => 'Cotonou, Bénin',
-    'nationalite'             => 'Béninoise',
-    'genre'                   => 'homme',
-    'situation_matrimoniale'  => 'celibataire',
-    'email'                   => 'jean.dupont@email.com',
-    'telephone'               => '+229 97 00 00 00',
-    'whatsapp'                => '+229 97 00 00 00',
-    'localisation'            => 'Cotonou, Bénin',
-    'linkedin'                => 'linkedin.com/in/jeandupont',
-    'github'                  => 'github.com/jeandupont',
-    'portfolio_url'           => 'jeandupont.dev',
-    'site_web'                => 'jeandupont.dev',
-    'profil_resume'           => 'Développeur passionné avec 5 ans d\'expérience dans la création d\'applications web modernes. Spécialisé en PHP, JavaScript et frameworks modernes.',
-    'objectif_professionnel'  => 'Intégrer une équipe dynamique pour contribuer à des projets innovants.',
-    'photo_path'              => 'uploads/demo/cv_demo_photo.svg',
-    'competences'             => [
-        ['nom' => 'PHP / Laravel',          'niveau' => '5'],
-        ['nom' => 'JavaScript / Vue.js',    'niveau' => '4'],
-        ['nom' => 'MySQL / PostgreSQL',      'niveau' => '4'],
-        ['nom' => 'HTML / CSS',             'niveau' => '5'],
-        ['nom' => 'Git / DevOps',           'niveau' => '3'],
-    ],
-    'langues'                 => [
-        ['langue' => 'Français',  'niveau' => 'natif'],
-        ['langue' => 'Anglais',   'niveau' => 'avance'],
-        ['langue' => 'Espagnol',  'niveau' => 'intermediaire'],
-    ],
-    'formations'              => [
-        ['diplome' => 'Master Informatique',          'etablissement' => 'Université d\'Abomey-Calavi', 'ville' => 'Abomey-Calavi', 'pays' => 'Bénin', 'annee_debut' => '2017', 'annee_fin' => '2019', 'description' => 'Spécialisation en génie logiciel et architectures web.'],
-        ['diplome' => 'Licence Sciences Informatiques','etablissement' => 'UAC',                        'ville' => 'Cotonou',       'pays' => 'Bénin', 'annee_debut' => '2014', 'annee_fin' => '2017', 'description' => ''],
-    ],
-    'experiences'             => [
-        ['poste' => 'Lead Developer',       'entreprise' => 'TechStart Africa',       'ville' => 'Cotonou', 'pays' => 'Bénin', 'date_debut' => '2021', 'date_fin' => '', 'en_cours' => true,  'description' => 'Conception et développement d\'une plateforme SaaS B2B.'],
-        ['poste' => 'Développeur Full Stack','entreprise' => 'Digital Agency Cotonou', 'ville' => 'Cotonou', 'pays' => 'Bénin', 'date_debut' => '2019', 'date_fin' => '2021', 'en_cours' => false, 'description' => 'Développement de sites web et d\'applications mobiles.'],
-    ],
-    'projets'                 => [
-        ['nom' => 'Photoshop', 'niveau' => '4'],
-        ['nom' => 'Microsoft Excel', 'niveau' => '5'],
-        ['nom' => 'AutoCAD', 'niveau' => '3'],
-    ],
-    'certifications'          => [
-        ['nom' => 'AWS Solutions Architect', 'organisme' => 'Amazon Web Services', 'date' => 'Juin 2022', 'url' => ''],
-    ],
-    'centres_interet'         => [
-        ['interet' => 'Open Source'],['interet' => 'IA'],['interet' => 'Musique'],['interet' => 'Voyage'],
-    ],
-    'references_pro'          => [
-        ['nom' => 'M. Jean Koua', 'poste' => 'Directeur Technique', 'entreprise' => 'TechStart Africa', 'telephone' => '+229 96 00 00 00', 'email' => 'jean.koua@techstart.africa'],
-    ],
-];
+$cv = \App\Services\Accueil\Ecrans::cvFictif(0);   // le même exemple partout (D-186)
 
 $realTemplateHtml = '';
 if ($fullPath) {
@@ -266,34 +212,34 @@ if (window.self !== window.top) {
   <div class="cv-header">
     <div class="cv-avatar">JD</div>
     <div class="cv-name">Jean Dupont</div>
-    <div class="cv-title">Développeur Web Full Stack</div>
+    <div class="cv-title">Responsable commercial</div>
   </div>
   <div class="cv-body">
     <div class="cv-col">
       <div class="cv-section-title">Expériences</div>
       <div class="cv-exp-item">
-        <div class="cv-exp-title">Lead Developer</div>
-        <div class="cv-exp-sub">TechStart Africa</div>
+        <div class="cv-exp-title">Chef des ventes</div>
+        <div class="cv-exp-sub">Distribution du Golfe</div>
         <div class="cv-exp-period">2021 — Aujourd'hui</div>
       </div>
       <div class="cv-exp-item">
-        <div class="cv-exp-title">Développeur Full Stack</div>
-        <div class="cv-exp-sub">Digital Agency Cotonou</div>
+        <div class="cv-exp-title">Conseiller de vente</div>
+        <div class="cv-exp-sub">Maison Azur</div>
         <div class="cv-exp-period">2019 — 2021</div>
       </div>
       <div class="cv-section-title" style="margin-top:18px">Formations</div>
       <div class="cv-exp-item">
-        <div class="cv-exp-title">Master Informatique</div>
+        <div class="cv-exp-title">Master Marketing et Vente</div>
         <div class="cv-exp-sub">Université d'Abomey-Calavi</div>
         <div class="cv-exp-period">2017 — 2019</div>
       </div>
     </div>
     <div class="cv-col">
       <div class="cv-section-title">Compétences</div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>PHP / Laravel</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>JavaScript</span><span>80%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:80%"></div></div></div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>MySQL</span><span>80%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:80%"></div></div></div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>HTML / CSS</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Négociation</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Prospection</span><span>80%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:80%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Gestion de stock</span><span>80%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:80%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Relation client</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
       <div class="cv-section-title" style="margin-top:18px">Langues</div>
       <div class="cv-lang-item"><span>Français</span><span class="cv-lang-level">Natif</span></div>
       <div class="cv-lang-item"><span>Anglais</span><span class="cv-lang-level">Avancé</span></div>

@@ -75,6 +75,13 @@ final class Garde
             }
         }
 
+        foreach (EssaisConnexion::aBloquer() as $ip) {   // beaucoup de comptes essayés depuis une adresse où personne n'a de compte (D-187)
+            if (! in_array($ip, [...$deja, ...$f], true) && ! DB::table('visites_site')->where('ip', $ip)->whereNotNull('user_id')->where('vu_le', '>=', now()->subDays(30))->exists()
+                && AdressesBloquees::bloquer($ip, 1, 0, '', 'beaucoup de comptes essayés (automatique)')['success']) {
+                $f[] = $ip;
+            }
+        }
+
         return $f;
     }
 }

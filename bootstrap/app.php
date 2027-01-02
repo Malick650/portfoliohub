@@ -72,7 +72,8 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         // Trop de requêtes : message en français, jamais « Too Many Attempts. ».
         $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, \Illuminate\Http\Request $request) {
-            \App\Services\JournalSecurite::noter('trop_de_requetes', $request->is('login', 'verify-reset', 'verify-email', 'reset-password') ? 3 : 2);
+            \App\Services\JournalSecurite::noter('trop_de_requetes', $request->is('login', 'verify-reset', 'verify-email', 'reset-password') ? 3 : 2,
+                (string) rescue(static fn () => \App\Services\Commande\EssaisConnexion::limite($request), '', false));
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['success' => false, 'message' => 'Beaucoup de demandes en peu de temps. Patientez une minute, puis réessayez.'], 429, $e->getHeaders());
             }

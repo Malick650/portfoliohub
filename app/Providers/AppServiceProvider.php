@@ -122,10 +122,15 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
 
         // ── Limitation de débit (anti brute-force / anti-flood) ───────────────────────────────
-        RateLimiter::for('login', fn (Request $r) => [
-            Limit::perMinute(20)->by('ip:' . $r->ip()),
-            Limit::perMinutes(15, 5)->by('email:' . strtolower((string) $r->input('email'))),
-        ]);
+        // Appareil déjà connecté à ce compte : compteur à part. Une attaque sur son e-mail ne ferme pas la porte au vrai titulaire (D-187).
+        RateLimiter::for('login', function (Request $r) {
+            $email = is_string($e = $r->input('email')) ? strtolower(trim($e)) : '';
+
+            return [
+                Limit::perMinute(20)->by('ip:' . $r->ip()),
+                Limit::perMinutes(15, 5)->by(\App\Services\Commande\EssaisConnexion::estConnu($r, $email) ? 'email-connu:' . $r->ip() . '|' . $email : 'email:' . $email),
+            ];
+        });
         RateLimiter::for('register', fn (Request $r) => Limit::perHour(6)->by($r->ip()));
         // Codes à usage unique (D-063) : en plus de la limite par adresse + session, une limite PAR ADRESSE E-MAIL CIBLÉE. Les essais comptés dans la
         // seule session ne protègent pas : un robot repart d'une session neuve. L'e-mail vient de la session (inscription ou réinitialisation en cours).

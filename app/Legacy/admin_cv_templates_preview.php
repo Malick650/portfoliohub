@@ -49,59 +49,7 @@ a{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;background:#7
 }
 
 // Données fictives pour l'aperçu
-$cv = [
-    'prenom'                  => 'Jean',
-    'nom'                     => 'Dupont',
-    'titre_poste'             => 'Développeur Web Full Stack',
-    'email'                   => 'jean.dupont@email.com',
-    'telephone'               => '+229 97 00 00 00',
-    'localisation'            => 'Cotonou, Bénin',
-    'linkedin'                => 'linkedin.com/in/jeandupont',
-    'github'                  => 'github.com/jeandupont',
-    'site_web'                => 'jeandupont.dev',
-    'profil_resume'           => 'Développeur passionné avec 5 ans d\'expérience dans la création d\'applications web modernes. Spécialisé en PHP, JavaScript et frameworks modernes. Rigoureux, créatif et toujours à la recherche de nouvelles technologies pour optimiser les performances.',
-    'objectif_professionnel'  => 'Intégrer une équipe dynamique pour contribuer à des projets innovants tout en continuant à développer mes compétences.',
-    'photo_path'              => null,
-    'competences'             => [
-        ['nom' => 'PHP / Laravel', 'niveau' => '5'],
-        ['nom' => 'JavaScript / Vue.js', 'niveau' => '4'],
-        ['nom' => 'MySQL / PostgreSQL', 'niveau' => '4'],
-        ['nom' => 'HTML / CSS', 'niveau' => '5'],
-        ['nom' => 'Git / DevOps', 'niveau' => '3'],
-    ],
-    'langues'                 => [
-        ['nom' => 'Français', 'langue' => 'Français', 'niveau' => 'natif'],
-        ['nom' => 'Anglais', 'langue' => 'Anglais', 'niveau' => 'avance'],
-        ['nom' => 'Espagnol', 'langue' => 'Espagnol', 'niveau' => 'intermediaire'],
-    ],
-    'formations'              => [
-        ['diplome' => 'Master Informatique', 'etablissement' => 'Université d\'Abomey-Calavi', 'annee_debut' => '2017', 'annee_fin' => '2019', 'description' => 'Spécialisation en génie logiciel et systèmes distribués.'],
-        ['diplome' => 'Licence Sciences Informatiques', 'etablissement' => 'UAC', 'annee_debut' => '2014', 'annee_fin' => '2017', 'description' => ''],
-    ],
-    'experiences'             => [
-        ['poste' => 'Lead Developer', 'entreprise' => 'TechStart Africa', 'date_debut' => '2021', 'date_fin' => 'Aujourd\'hui', 'en_cours' => true, 'description' => 'Conception et développement d\'une plateforme SaaS B2B. Management d\'une équipe de 4 développeurs. Mise en place de l\'architecture microservices.'],
-        ['poste' => 'Développeur Full Stack', 'entreprise' => 'Digital Agency Cotonou', 'date_debut' => '2019', 'date_fin' => '2021', 'en_cours' => false, 'description' => 'Développement de sites web et d\'applications mobiles pour des clients locaux et internationaux.'],
-        ['poste' => 'Développeur Junior', 'entreprise' => 'WebSolutions BJ', 'date_debut' => '2018', 'date_fin' => '2019', 'en_cours' => false, 'description' => 'Intégration HTML/CSS, développement PHP et maintenance de sites existants.'],
-    ],
-    'projets'                 => [
-        ['nom' => 'Portfolio Builder', 'lien' => '', 'description' => 'Application permettant de créer des portfolios professionnels en quelques minutes.'],
-        ['nom' => 'GestionStock Pro', 'lien' => '', 'description' => 'Logiciel de gestion de stock pour PME avec tableau de bord analytique.'],
-    ],
-    'certifications'          => [
-        ['nom' => 'AWS Solutions Architect', 'organisme' => 'Amazon Web Services', 'annee' => '2022'],
-        ['nom' => 'Google Analytics Certified', 'organisme' => 'Google', 'annee' => '2021'],
-    ],
-    'centres_interet'         => [
-        ['nom' => 'Open Source', 'interet' => 'Open Source'],
-        ['nom' => 'Intelligence Artificielle', 'interet' => 'Intelligence Artificielle'],
-        ['nom' => 'Musique', 'interet' => 'Musique'],
-        ['nom' => 'Voyage', 'interet' => 'Voyage'],
-        ['nom' => 'Photographie', 'interet' => 'Photographie'],
-    ],
-    'references_pro'          => [
-        ['nom' => 'Marie Kossou', 'poste' => 'CTO, TechStart Africa', 'contact' => 'marie@techstart.bj'],
-    ],
-];
+$cv = \App\Services\Accueil\Ecrans::cvFictif(0);   // le même exemple partout (D-186)
 
 // Résoudre le file_path du template
 $filePath = $tpl['file_path'] ?? '';
@@ -202,7 +150,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100v
   <div class="cv-header">
     <div class="cv-avatar">JD</div>
     <div class="cv-name">Jean Dupont</div>
-    <div class="cv-title">Développeur Web Full Stack</div>
+    <div class="cv-title">Responsable commercial</div>
     <div class="cv-contacts">
       <div class="cv-contact"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>jean.dupont@email.com</div>
       <div class="cv-contact"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.64a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .85h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0120 16h2.92z"/></svg>+229 97 00 00 00</div>
@@ -213,30 +161,30 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100v
   <div class="cv-body">
     <div class="cv-col">
       <div class="cv-section-title">Profil</div>
-      <p class="cv-profil">Développeur passionné avec 5 ans d'expérience dans la création d'applications web modernes. Spécialisé en PHP, JavaScript et frameworks modernes.</p>
+      <p class="cv-profil">Commercial passionné avec 5 ans d'expérience dans la vente et la fidélisation des clients.</p>
 
       <div class="cv-section-title">Expériences</div>
       <div class="cv-exp-item">
-        <div class="cv-exp-title">Lead Developer</div>
-        <div class="cv-exp-sub">TechStart Africa</div>
+        <div class="cv-exp-title">Chef des ventes</div>
+        <div class="cv-exp-sub">Distribution du Golfe</div>
         <div class="cv-exp-period">2021 — Aujourd'hui</div>
-        <div class="cv-exp-desc">Conception et développement d'une plateforme SaaS B2B. Management d'une équipe de 4 développeurs.</div>
+        <div class="cv-exp-desc">Animation d'une équipe de six vendeurs et suivi des clients professionnels.</div>
       </div>
       <div class="cv-exp-item">
-        <div class="cv-exp-title">Développeur Full Stack</div>
-        <div class="cv-exp-sub">Digital Agency Cotonou</div>
+        <div class="cv-exp-title">Conseiller de vente</div>
+        <div class="cv-exp-sub">Maison Azur</div>
         <div class="cv-exp-period">2019 — 2021</div>
-        <div class="cv-exp-desc">Développement de sites web et d'applications mobiles pour des clients locaux et internationaux.</div>
+        <div class="cv-exp-desc">Accueil et conseil des clients, tenue de la caisse, mise en rayon.</div>
       </div>
 
       <div class="cv-section-title" style="margin-top:20px">Formations</div>
       <div class="cv-formation-item">
-        <div class="cv-form-title">Master Informatique</div>
+        <div class="cv-form-title">Master Marketing et Vente</div>
         <div class="cv-form-school">Université d'Abomey-Calavi</div>
         <div class="cv-form-year">2017 — 2019</div>
       </div>
       <div class="cv-formation-item">
-        <div class="cv-form-title">Licence Sciences Informatiques</div>
+        <div class="cv-form-title">Licence en Gestion</div>
         <div class="cv-form-school">UAC</div>
         <div class="cv-form-year">2014 — 2017</div>
       </div>
@@ -244,11 +192,11 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f0f2f8;min-height:100v
 
     <div class="cv-col">
       <div class="cv-section-title">Compétences</div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>PHP / Laravel</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Négociation</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
       <div class="cv-skill"><div class="cv-skill-name"><span>JavaScript / Vue.js</span><span>80%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:80%"></div></div></div>
       <div class="cv-skill"><div class="cv-skill-name"><span>MySQL / PostgreSQL</span><span>80%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:80%"></div></div></div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>HTML / CSS</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
-      <div class="cv-skill"><div class="cv-skill-name"><span>Git / DevOps</span><span>60%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:60%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Relation client</span><span>95%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:95%"></div></div></div>
+      <div class="cv-skill"><div class="cv-skill-name"><span>Encadrement</span><span>60%</span></div><div class="cv-skill-bar"><div class="cv-skill-fill" style="width:60%"></div></div></div>
 
       <div class="cv-section-title" style="margin-top:20px">Langues</div>
       <div class="cv-lang-item"><span class="cv-lang-name">Français</span><span class="cv-lang-level">Natif</span></div>

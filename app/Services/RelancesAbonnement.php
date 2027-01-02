@@ -33,7 +33,7 @@ final class RelancesAbonnement
     public static function envoyer(int $max = 40): array
     {
         $b = ['fin' => 0, 'abandon' => 0, 'offre' => 0, 'erreurs' => 0];
-        $h = (int) Heure::date('G');
+        $h = (int) Heure::date('G', now()->getTimestamp());
         if ($h < 8 || $h >= 20) {
             return $b;
         }

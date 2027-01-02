@@ -160,3 +160,55 @@ group('Trafic — page préparée avant le clic (D-118)', function () {
         eq([DB::table('visites_site')->value('page'), (int) DB::table('visites_site')->value('pages')], ['/modeles', 1], 'page vraiment affichée : comptée une fois');
     });
 });
+
+group('Essais de connexion répartis : compteurs, alertes, titulaire jamais bloqué (D-187)', function () {
+    d095Base(function () {
+        $E = \App\Services\Commande\EssaisConnexion::class;
+        (require base_path('database/migrations/2026_12_26_000002_journal_securite.php'))->up();
+        if (! Schema::hasTable('visites_site')) { Schema::create('visites_site', function ($t) { $t->id(); $t->string('ip')->nullable(); $t->integer('user_id')->nullable(); $t->timestamp('vu_le')->nullable(); }); }
+        $cache = config('cache.default');
+        config(['cache.default' => 'array']);
+        \Illuminate\Support\Facades\Cache::flush();
+        $avant = request();
+        $essai = function (string $ip, string $email, string $mdp) use ($E) {
+            $r = Illuminate\Http\Request::create('/login', 'POST', ['email' => $email], server: ['REMOTE_ADDR' => $ip]);
+            app()->instance('request', $r);
+            \App\Services\JournalSecurite::noter('connexion_echec', 1, 'e-mail inconnu, cible ' . $E::masquer($email));
+            $E::echec($r, $email, $mdp);
+
+            return $r;
+        };
+        try {
+            eq([$E::masquer('Aicha.Dossou@exemple.com'), $E::masquer('ab@exemple.com'), $E::masquer('<b>x')], ['ai***@exemple.com', 'a***@exemple.com', ''], 'e-mail toujours masqué');
+
+            for ($i = 1; $i <= 6; $i++) { $essai('198.51.100.' . $i, 'victime@exemple.com', 'mdp-' . $i); }
+            $b = $E::bilan();
+            eq([$b['cible'][0]['nom'], $b['cible'][0]['nb'], $b['cible'][0]['autres'], count($b['ip'])], ['vi***@exemple.com', 6, 6, 6], 'un compte visé depuis six adresses : vu en une ligne');
+            ok(str_contains($E::alertes()[0]['titre'] ?? '', 'vi***@exemple.com'), 'et signalé');
+
+            for ($i = 1; $i <= 10; $i++) { $essai('203.0.113.' . $i, 'compte' . $i . '@exemple.com', 'Secret-Commun-1'); }
+            eq(DB::table('journal_securite')->where('type', 'mdp_en_serie')->count(), 1, 'le même mot de passe sur dix comptes : signalé une fois');
+            ok(! str_contains(json_encode(DB::table('journal_securite')->get()), 'Secret-Commun'), 'aucun mot de passe dans le journal');
+            eq($E::aBloquer(), [], 'dix adresses différentes : aucune bloquée à tort');
+            for ($i = 1; $i <= 10; $i++) { $essai('192.0.2.50', 'autre' . $i . '@exemple.com', 'x' . $i); }
+            eq($E::aBloquer(), ['192.0.2.50'], 'une adresse qui essaie dix comptes : à bloquer');
+
+            // limites : l'attaquant épuise le compteur du compte, l'appareil du titulaire garde le sien
+            $cles = fn ($r) => array_map(fn ($l) => $l->key, (\Illuminate\Support\Facades\RateLimiter::limiter('login'))($r));
+            $titulaire = Illuminate\Http\Request::create('/login', 'POST', ['email' => 'Victime@exemple.com'], server: ['REMOTE_ADDR' => '10.0.0.9']);
+            $E::reconnaitre($titulaire, 'victime@exemple.com');
+            $temoin = collect(\Illuminate\Support\Facades\Cookie::getQueuedCookies())->last(fn ($c) => $c->getName() === 'ph_connu');
+            $titulaire->cookies->set('ph_connu', $temoin->getValue());
+            $pirate = Illuminate\Http\Request::create('/login', 'POST', ['email' => 'victime@exemple.com'], server: ['REMOTE_ADDR' => '198.51.100.1']);
+            ok($E::estConnu($titulaire, 'victime@exemple.com') && ! $E::estConnu($titulaire, 'autre@exemple.com') && ! $E::estConnu($pirate, 'victime@exemple.com'), 'appareil reconnu pour ce compte seulement');
+            ok($cles($titulaire)[1] !== $cles($pirate)[1], 'compteurs séparés : l’attaque ne ferme pas la porte au titulaire');
+            $pirate->cookies->set('ph_connu', 'faux.temoin');
+            ok($cles($pirate)[1] === 'email:victime@exemple.com', 'témoin inventé : aucun avantage');
+            ok($E::limite($pirate) === 'limite atteinte : connexion, 5 essais en 15 minutes sur un compte, cible vi***@exemple.com' && $E::limite(Illuminate\Http\Request::create('/modeles')) === '', 'la limite touchée est écrite en clair');
+        } finally {
+            app()->instance('request', $avant);
+            config(['cache.default' => $cache]);
+            \Illuminate\Support\Facades\Cookie::flushQueuedCookies();
+        }
+    });
+});

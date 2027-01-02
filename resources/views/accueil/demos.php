@@ -30,7 +30,7 @@ $__tetes = [
 // Cartes du haut de page : [images, place (g = gauche, c = centre, d = droite), type, nom, détail, état]
 $__cartes = [
     ['lettre', 'g', 'Lettre de motivation', 'Aïcha Dossou', 'Comptable', 'Enregistré'],
-    ['cv', 'c', 'CV', 'Jean Dupont', 'Développeur Web Full Stack', 'Enregistré'],
+    ['cv', 'c', 'CV', 'Jean Dupont', 'Responsable commercial', 'Enregistré'],
     ['portfolio', 'd', 'Portfolio', 'Marie Kouassi', 'Designer UI/UX & Développeuse Front-End', 'Publié'],
 ];
 $__compte = $isLoggedIn ? $dashUrl : $registerUrl;

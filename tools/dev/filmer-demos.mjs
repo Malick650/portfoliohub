@@ -51,7 +51,7 @@ async function filmer(ecran) {
       .replace(/await scenario\(/g, 'window.__tour=(window.__tour||0)+1;await scenario(').replace('var i = 1; ;', 'var i = 1; ; ');
     c('Fetch.fulfillRequest', { requestId: e.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript; charset=utf-8' }], body: Buffer.from(s).toString('base64') });
   };
-  await c('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__k=1;document.addEventListener(\'DOMContentLoaded\',function(){var s=document.createElement(\'style\');s.textContent=\'.phi-pill{display:none!important}\';document.head.appendChild(s)});(function(){var s=window.setTimeout;window.setTimeout=function(f,d){var a=[].slice.call(arguments,2);return s.apply(window,[f,(d||0)*window.__k].concat(a))}})()' });
+  await c('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__k=1;document.addEventListener(\'DOMContentLoaded\',function(){var w=document.createTreeWalker(document.body,4),x;while((x=w.nextNode())){if(x.data.indexOf(location.host)>-1){x.data=x.data.split(location.origin).join(\'https://jobespace.com\').split(location.host).join(\'jobespace.com\')}}var s=document.createElement(\'style\');s.textContent=\'.phi-pill{display:none!important}\';document.head.appendChild(s)});(function(){var s=window.setTimeout;window.setTimeout=function(f,d){var a=[].slice.call(arguments,2);return s.apply(window,[f,(d||0)*window.__k].concat(a))}})()' });
   const images = []; let garde = false;
   ecoute['Page.screencastFrame'] = (e) => { c('Page.screencastFrameAck', { sessionId: e.sessionId }); if (garde) { images.push([e.metadata.timestamp * 1000, e.data]); } };
   await c('Page.navigate', { url: BASE + F.url });
@@ -122,7 +122,7 @@ for (const ecran of ECRANS) {
   const F = format(ecran), W = Math.round(F.l * F.z), HI = Math.round(F.h * F.z);
   // Images brutes gardées dans le dossier temporaire : régler le poids (DEBIT) ne demande pas de refilmer. REFAIRE=1 pour refilmer.
   const brut = path.join(process.env.TEMP || '/tmp', `ph-film-${ecran}.json`);
-  if (process.env.REFAIRE || !fs.existsSync(brut)) { fs.writeFileSync(brut, JSON.stringify(await filmer(ecran))); }
+  if (process.env.REFAIRE || !fs.existsSync(brut)) { const n = await filmer(ecran), un = new Map(); n.images.forEach((x) => un.set(Math.floor(x[0] / 33), x)); n.images = [...un.values()]; fs.writeFileSync(brut, JSON.stringify(n)); }   // une image par pas : un long film dépassait la taille d'un texte
   const f = JSON.parse(fs.readFileSync(brut, 'utf8')), cases = new Map();
   f.images.sort((a, b) => a[0] - b[0]).forEach(([t, d]) => cases.set(Math.floor(t / 33), d));      // 30 images par seconde ; la dernière de chaque pas
   const images = [...cases].map(([k, d]) => [k * 33, d]);

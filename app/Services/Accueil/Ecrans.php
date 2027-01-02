@@ -125,16 +125,16 @@ final class Ecrans
 
     /** Valeurs tapées dans la démonstration (identifiant du champ du vrai formulaire => valeur affichée par le modèle). */
     public const CV_TAPE = [
-        'inp-prenom' => 'Jean', 'inp-nom' => 'Dupont', 'inp-titre' => 'Développeur Web Full Stack',
+        'inp-prenom' => 'Jean', 'inp-nom' => 'Dupont', 'inp-titre' => 'Responsable commercial',
         'inp-localisation' => 'Cotonou, Bénin', 'inp-email' => 'jean.dupont@email.com', 'inp-telephone' => '+229 97 00 00 00',
     ];
 
     /** Champs remplis d'avance (comme après l'import d'un ancien CV) ; les champs facultatifs (date de naissance…) restent repliés, comme dans le vrai formulaire. */
     public const CV_PREREMPLI = [
         'inp-whatsapp' => '+229 61 00 00 00', 'inp-linkedin' => 'linkedin.com/in/jeandupont',
-        'inp-github' => 'github.com/jeandupont', 'inp-portfolio-url' => 'jeandupont.dev',
-        'inp-profil' => "Développeur passionné avec 5 ans d'expérience dans la création d'applications web modernes. Spécialisé en PHP, JavaScript et frameworks modernes.",
-        'inp-objectif' => 'Intégrer une équipe dynamique pour contribuer à des projets innovants.',
+        'inp-portfolio-url' => 'jeandupont.com',
+        'inp-profil' => "Commercial passionné avec 5 ans d'expérience dans la vente et la fidélisation des clients. À l'aise sur le terrain comme dans la conduite d'une équipe.",
+        'inp-objectif' => 'Rejoindre une entreprise ambitieuse et développer durablement ses ventes.',
     ];
 
     /**
@@ -152,26 +152,26 @@ final class Ecrans
             'id' => 0, 'user_id' => 0, 'template_id' => $templateId, 'slug' => 'demo', 'est_publie' => 1,
             'prenom' => $t['inp-prenom'], 'nom' => $t['inp-nom'], 'titre_poste' => $t['inp-titre'],
             'email' => $t['inp-email'], 'telephone' => $t['inp-telephone'], 'whatsapp' => $p['inp-whatsapp'], 'localisation' => $t['inp-localisation'],
-            'linkedin' => $p['inp-linkedin'], 'github' => $p['inp-github'], 'portfolio_url' => $p['inp-portfolio-url'], 'site_web' => $p['inp-portfolio-url'],
+            'linkedin' => $p['inp-linkedin'], 'github' => '', 'portfolio_url' => $p['inp-portfolio-url'], 'site_web' => $p['inp-portfolio-url'],
             'profil_resume' => $p['inp-profil'], 'objectif_professionnel' => $p['inp-objectif'],
             'photo_path' => 'uploads/demo/cv_demo_photo.svg',
             'competences' => [
-                ['nom' => 'PHP / Laravel', 'niveau' => '5'], ['nom' => 'JavaScript / Vue.js', 'niveau' => '4'], ['nom' => 'MySQL / PostgreSQL', 'niveau' => '4'],
-                ['nom' => 'HTML / CSS', 'niveau' => '5'], ['nom' => 'Git / DevOps', 'niveau' => '3'],
+                ['nom' => 'Négociation', 'niveau' => '5'], ['nom' => 'Prospection', 'niveau' => '4'], ['nom' => 'Relation client', 'niveau' => '5'],
+                ['nom' => 'Gestion de stock', 'niveau' => '4'], ['nom' => 'Encadrement', 'niveau' => '3'],
             ],
             'langues' => [['langue' => 'Français', 'niveau' => 'natif'], ['langue' => 'Anglais', 'niveau' => 'avance'], ['langue' => 'Espagnol', 'niveau' => 'intermediaire']],
             'formations' => [
-                ['diplome' => 'Master Informatique', 'etablissement' => "Université d'Abomey-Calavi", 'ville' => 'Abomey-Calavi', 'pays' => 'Bénin', 'annee_debut' => '2017', 'annee_fin' => '2019', 'description' => 'Spécialisation en génie logiciel et architecture des systèmes.'],
-                ['diplome' => 'Licence Sciences Informatiques', 'etablissement' => 'UAC', 'ville' => 'Abomey-Calavi', 'pays' => 'Bénin', 'annee_debut' => '2014', 'annee_fin' => '2017', 'description' => ''],
+                ['diplome' => 'Master Marketing et Vente', 'etablissement' => "Université d'Abomey-Calavi", 'ville' => 'Abomey-Calavi', 'pays' => 'Bénin', 'annee_debut' => '2017', 'annee_fin' => '2019', 'description' => 'Spécialisation en stratégie commerciale et étude de marché.'],
+                ['diplome' => 'Licence en Gestion', 'etablissement' => 'UAC', 'ville' => 'Abomey-Calavi', 'pays' => 'Bénin', 'annee_debut' => '2014', 'annee_fin' => '2017', 'description' => ''],
             ],
             'experiences' => [
-                ['poste' => 'Lead Developer', 'entreprise' => 'TechStart Africa', 'ville' => 'Lomé', 'pays' => 'Togo', 'date_debut' => '2021', 'date_fin' => '', 'en_cours' => true, 'description' => "Conception et développement d'une plateforme SaaS de gestion pour les PME."],
-                ['poste' => 'Développeur Full Stack', 'entreprise' => 'Digital Agency', 'ville' => 'Porto-Novo', 'pays' => 'Bénin', 'date_debut' => '2019', 'date_fin' => '2021', 'en_cours' => false, 'description' => "Développement de sites web et d'applications pour des clients locaux."],
+                ['poste' => 'Chef des ventes', 'entreprise' => 'Distribution du Golfe', 'ville' => 'Lomé', 'pays' => 'Togo', 'date_debut' => '2021', 'date_fin' => '', 'en_cours' => true, 'description' => "Animation d'une équipe de six vendeurs et suivi des clients professionnels."],
+                ['poste' => 'Conseiller de vente', 'entreprise' => 'Maison Azur', 'ville' => 'Porto-Novo', 'pays' => 'Bénin', 'date_debut' => '2019', 'date_fin' => '2021', 'en_cours' => false, 'description' => "Accueil et conseil des clients, tenue de la caisse, mise en rayon."],
             ],
-            'projets' => [['nom' => 'Photoshop', 'niveau' => '4'], ['nom' => 'Microsoft Excel', 'niveau' => '5'], ['nom' => 'AutoCAD', 'niveau' => '3']],
-            'certifications' => [['nom' => 'AWS Solutions Architect', 'organisme' => 'Amazon Web Services', 'date' => 'Juin 2022', 'url' => '']],
-            'centres_interet' => [['interet' => 'Open Source'], ['interet' => 'IA'], ['interet' => 'Musique'], ['interet' => 'Voyage']],
-            'references_pro' => [['nom' => 'Mme Awa Koné', 'poste' => 'Directrice technique', 'entreprise' => 'TechStart Africa', 'telephone' => '+229 96 00 00 00', 'email' => 'awa.kone@techstart.africa']],
+            'projets' => [['nom' => 'Microsoft Excel', 'niveau' => '5'], ['nom' => 'Microsoft Word', 'niveau' => '4'], ['nom' => 'Sage', 'niveau' => '3']],
+            'certifications' => [['nom' => 'Techniques de vente', 'organisme' => 'Institut du Commerce', 'date' => 'Juin 2022', 'url' => '']],
+            'centres_interet' => [['interet' => 'Football'], ['interet' => 'Lecture'], ['interet' => 'Musique'], ['interet' => 'Voyage']],
+            'references_pro' => [['nom' => 'Mme Awa Koné', 'poste' => 'Directrice commerciale', 'entreprise' => 'Distribution du Golfe', 'telephone' => '+229 96 00 00 00', 'email' => 'awa.kone@email.com']],
             'section_config' => null, 'design_config' => null,
         ];
     }
@@ -196,7 +196,7 @@ final class Ecrans
         $m = null;
         foreach (self::modelesCv() as $x) { if ($x['slug'] === $slug) { $m = $x; break; } }
         if (! $m) { return null; }
-        return self::memoTexte('accueil.ecrans.cv.apercu.v2.' . $slug, static function () use ($m): string {
+        return self::memoTexte('accueil.ecrans.cv.apercu.v3.' . $slug, static function () use ($m): string {
             $t = DB::table('cv_templates')->where('id', $m['id'])->first(['file_path', 'slug']);
             $vue = $t ? TemplateResolver::cvView((string) $t->file_path, (string) $t->slug) : null;
             if (! $vue) { return ''; }

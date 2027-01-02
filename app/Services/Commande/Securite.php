@@ -17,6 +17,7 @@ final class Securite
         'connexion_falsifiee' => ['Fausse connexion Google ou Facebook', 'attaque'],
         'webhook_faux' => ['Confirmation de paiement refusée', 'autre'], 'admin_interdit' => ['Accès refusé à l’administration', 'attaque'],
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
+        'mdp_en_serie' => ['Même mot de passe essayé sur beaucoup de comptes', 'connexion'], 'comptes_en_serie' => ['Beaucoup de comptes essayés depuis une adresse', 'connexion'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
         'admin_droits' => ['Droits d’un administrateur modifiés', 'compte'], 'formule_offerte' => ['Formule offerte à un compte', 'compte'], 'adresse_bloquee' => ['Adresse bloquée', 'compte'], 'adresse_debloquee' => ['Adresse débloquée', 'compte'],
         'retrait_envoye' => ['Retrait envoyé', 'compte'], 'retrait_mdp_refuse' => ['Mot de passe refusé pour un retrait', 'compte'], 'retrait_different' => ['Retrait différent chez Moneroo', 'compte'], 'retrait_rouvert' => ['Retrait déclaré non parti, mais retrouvé chez Moneroo', 'compte'], 'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'encaissement_change' => ['Passerelle de paiement modifiée', 'compte'], 'reglage' => ['Réglage du site modifié', 'compte'],
@@ -74,7 +75,7 @@ final class Securite
                 }
                 $t = app(\App\Services\VisitTracker::class);
 
-                return ['ok' => ! str_ends_with((string) $x->type, 'echec'), 'admin' => str_contains((string) $x->type, 'admin'), 'nom' => $compte ? (string) ($compte->fullname ?: $compte->email) : 'E-mail inconnu', 'email' => (string) ($compte->email ?? ''),
+                return ['ok' => ! str_ends_with((string) $x->type, 'echec'), 'admin' => str_contains((string) $x->type, 'admin'), 'nom' => $compte ? (string) ($compte->fullname ?: $compte->email) : 'E-mail inconnu', 'email' => (string) ($compte->email ?? (preg_match('/cible (\S+)/u', (string) $x->detail, $c) ? $c[1] : '')),
                     'ip' => (string) $x->ip, 'nb' => (int) $x->nb, 'appareil' => implode(' sur ', array_filter([$t->browser((string) $x->navigateur)[0] ?? '', $t->os((string) $x->navigateur)[0] ?? ''])),
                     'date' => \App\Support\Heure::date('d/m/Y H:i:s', (int) strtotime((string) $x->updated_at)), 'ilya' => Outils::ilya((string) $x->updated_at)];
             })->all();
@@ -122,6 +123,7 @@ final class Securite
                     'texte' => $x->n . ' connexions refusées en 30 minutes. Si ce n’est pas vous ou un client, bloquez l’adresse.', 'action' => ['type' => 'bloquer', 'label' => 'Bloquer 24 heures', 'valeur' => (string) $x->ip]];
             }
         });
+        $essai(fn () => EssaisConnexion::alertes());   // attaques réparties (D-187)
         $essai(function () {   // administrateur connecté depuis une adresse jamais vue
             foreach (DB::table('journal_securite')->where('type', 'connexion_admin')->where('created_at', '>=', now()->subDay())->orderByDesc('id')->limit(10)->get(['id', 'ip', 'user_id', 'created_at']) as $x) {
                 $avant = DB::table('journal_securite')->where('type', 'connexion_admin')->where('user_id', $x->user_id)->where('id', '<', $x->id);

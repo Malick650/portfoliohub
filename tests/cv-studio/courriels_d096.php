@@ -196,4 +196,9 @@ group('Exemples des champs : personnes inventées, métiers variés (D-186)', fu
     $vus = [];
     for ($i = 0; $i < 60; $i++) { $p = \App\Support\Ui\Exemples::personne(); $vus[$p['prenom']] = count($p); }
     ok(count($vus) > 2 && count(array_unique($vus)) === 1, 'une personne différente selon l’ouverture');
+    $cv = json_encode([\App\Services\Accueil\Ecrans::cvFictif(0), \App\Services\Accueil\Ecrans::CV_TAPE], JSON_UNESCAPED_UNICODE);
+    ok(! preg_match('/développeu|laravel|javascript|informatique|github\.com|aws\b/iu', $cv), 'CV d’exemple : pas un développeur');
+    foreach (['user_cv_template_preview', 'pub_cv_template_public_preview', 'admin_cv_templates_preview'] as $f) {
+        ok(str_contains((string) file_get_contents("$r/app/Legacy/$f.php"), 'Ecrans::cvFictif('), $f . ' : le même CV d’exemple partout');
+    }
 });
