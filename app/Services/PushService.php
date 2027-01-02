@@ -169,6 +169,20 @@ class PushService
         return true;
     }
 
+    /** Essai demandé dans les paramètres : seulement vers un appareil déjà relié à ce compte. */
+    public static function essai(User $u, string $url): bool
+    {
+        $d = self::lire('push_abo_' . $u->id);
+        if (! in_array($url, $d['appareils'] ?? [], true)) {
+            return false;
+        }
+        $d['message'] = ['texte' => 'Essai réussi : cet appareil reçoit vos notifications.', 'url' => '/'];
+        self::ecrire('push_abo_' . $u->id, $d);
+        $code = self::envoyer($url);
+
+        return $code >= 200 && $code < 300;
+    }
+
     /** L'adresse de l'appareil, connue de lui seul, sert de clé : pas besoin de session ouverte. */
     public static function message(string $appareil): array
     {

@@ -663,6 +663,29 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <div class="tab-panel" id="tab-notifs">
             <?php $np = \App\Support\Ui\NotifPrefs::lire((int) auth()->id()); ?>
             <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:.875rem;margin-bottom:.875rem;overflow:hidden}.np h3{margin:0;padding:.75rem 1.125rem;font-size:.875rem;color:var(--accent-texte, #173dff)}.np label{display:flex;justify-content:space-between;align-items:center;gap:.875rem;padding:.8125rem 1.125rem;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:2.875rem;height:1.625rem;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:.1875rem;left:.1875rem;width:1.25rem;height:1.25rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.875rem}</style>
+            <div class="np" id="npAppareil" hidden><h3>Cet appareil</h3>
+                <div class="np-a"><span id="npAppTexte"></span><button type="button" id="npAppBtn">Activer et essayer</button></div></div>
+            <style>.np-a{display:flex;align-items:center;justify-content:space-between;gap:.875rem;padding:.8125rem 1.125rem;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;line-height:1.5}.np-a button{flex:none;min-height:2.5rem;padding:0 1rem;border:0;border-radius:.5rem;background:#173dff;color:#fff;font:inherit;font-weight:600;cursor:pointer}.np-a button[hidden]{display:none}.np-a button:disabled{opacity:.6}@media(max-width:600px){.np-a{flex-wrap:wrap}.np-a button{width:100%}}</style>
+            <script>
+            (function () {
+                var boite = document.getElementById('npAppareil'), t = document.getElementById('npAppTexte'), b = document.getElementById('npAppBtn'), n = 0;
+                var T = { actif: 'Les notifications sont activées ici, même quand l’application est fermée.', inactif: 'Les notifications ne sont pas encore activées sur cet appareil.',
+                    bloque: 'Votre navigateur bloque les notifications. Touchez le cadenas à côté de l’adresse du site, puis autorisez « Notifications ».',
+                    iphone: 'Sur iPhone, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite l’application et revenez ici.',
+                    impossible: 'Ce navigateur ne reçoit pas de notifications. Essayez avec Chrome, Edge, Firefox ou Safari.' };
+                function peindre() {
+                    var e = window.phNotifs.etat(); boite.hidden = false; t.textContent = T[e];
+                    b.hidden = e !== 'actif' && e !== 'inactif'; b.textContent = e === 'actif' ? 'Envoyer un essai' : 'Activer et essayer';
+                }
+                var i = setInterval(function () { if (window.phNotifs) { clearInterval(i); peindre(); } else if (++n > 50) { clearInterval(i); } }, 200);
+                b.addEventListener('click', function () {
+                    b.disabled = true; t.textContent = 'Envoi de l’essai…';
+                    window.phNotifs.essai().then(function () { peindre(); t.textContent = 'Essai envoyé : la notification arrive dans quelques secondes. Si vous ne la voyez pas, vérifiez le mode « Ne pas déranger » du téléphone.'; })
+                        .catch(function () { peindre(); if (window.phNotifs.etat() === 'actif') { t.textContent = 'L’essai n’est pas parti. Vérifiez votre connexion, puis réessayez.'; } })
+                        .then(function () { b.disabled = false; });
+                });
+            })();
+            </script>
             <p id="npEtat" role="status"></p>
             <?php foreach (\App\Support\Ui\NotifPrefs::GROUPES as $titre => $options): ?>
             <div class="np">

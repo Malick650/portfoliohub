@@ -76,7 +76,14 @@ final class OpportunitesController extends Controller
 
     public function viderHistorique(Request $request): JsonResponse
     {
-        return response()->json(['success' => true, 'supprimees' => Historique::vider((int) $request->user()->id)]);
+        $uid = (int) $request->user()->id;
+        if ($request->has('requete')) {   // une seule recherche
+            $v = array_map(static fn ($k) => is_string($x = $request->input($k)) ? $x : '', ['requete', 'pays', 'service', 'ville']);
+
+            return response()->json(['success' => true, 'supprimees' => Historique::retirer($uid, ...$v)]);
+        }
+
+        return response()->json(['success' => true, 'supprimees' => Historique::vider($uid)]);
     }
 
     public function profil(Request $request): JsonResponse

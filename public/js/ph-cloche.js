@@ -9,6 +9,7 @@
   var cle = 'ph-cloche-' + (admin ? 'admin' : 'user');
   /* Page de formulaire : pas d'icône (les messages et le son restent). */
   var formulaire = /\/edit$|\/(paiement|payer|payer_cv|service|parametres)(\/|$)/.test(location.pathname) || /[?&]nouveau=/.test(location.search);
+  var relier = null;
   var ctx = null, enAttente = false, btn, pastille, prefs = {};
 
   function lire() { try { var v = localStorage.getItem(cle); return v === null ? null : +v; } catch (e) { return window[cle]; } }
@@ -143,12 +144,17 @@
         fetch('/api/push/cle', { credentials: 'same-origin' }).then(function (r) { return r.json(); })]).then(function (x) {
         var brut = atob(x[1].cle.replace(/-/g, '+').replace(/_/g, '/')), cleV = new Uint8Array(brut.length);
         for (var i = 0; i < brut.length; i++) cleV[i] = brut.charCodeAt(i);
-        return x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleV }).then(function (s) {
-          return fetch('/api/push/abonner', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': x[1].csrf }, body: JSON.stringify({ url: s.endpoint }) });
+        var opt = { userVisibleOnly: true, applicationServerKey: cleV };
+        // abonnement laissé par une ancienne clé du site : le navigateur refuse le nouveau ; il est remplacé (D-169)
+        return x[0].pushManager.subscribe(opt).catch(function () {
+          return x[0].pushManager.getSubscription().then(function (v) { return v ? v.unsubscribe() : null; }).then(function () { return x[0].pushManager.subscribe(opt); });
+        }).then(function (s) {
+          return fetch('/api/push/abonner', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': x[1].csrf }, body: JSON.stringify({ url: s.endpoint }) }).then(function (r) { if (!r.ok) throw new Error('refus'); return s.endpoint; });
         });
-      }).catch(function (e) { console.warn('push', e); });
+      });
     }
-    if (Notification.permission === 'granted') { abonner(); return; }
+    relier = abonner;
+    if (Notification.permission === 'granted') { abonner().catch(function (e) { console.warn('push', e); }); return; }
     if (/\/edit$|[?&]nouveau=/.test(location.pathname + location.search)) return;   // jamais par-dessus les outils d'un éditeur : proposée sur les autres pages
     // Proposition discrète et refusable : « × » la masque 7 jours sur cet appareil.
     try { if (+localStorage.getItem('ph_push_non') > Date.now()) return; } catch (e) {}
@@ -158,7 +164,7 @@
     oui.type = non.type = 'button'; oui.textContent = 'Activer les notifications sur cet appareil'; non.textContent = '×'; non.setAttribute('aria-label', 'Plus tard');
     oui.style.cssText = 'padding:11px 4px 11px 16px;border:0;background:none;color:#fff;font:600 .875rem Inter,system-ui,sans-serif;cursor:pointer';
     non.style.cssText = 'width:38px;height:38px;border:0;background:none;color:#fff;font:400 1.25rem/1 Inter,system-ui,sans-serif;cursor:pointer';
-    oui.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner(); }); };
+    oui.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner().catch(function () {}); }); };
     non.onclick = function () { b.remove(); try { localStorage.setItem('ph_push_non', Date.now() + 7 * 864e5); } catch (e) {} };
     b.appendChild(oui); b.appendChild(non);
     document.body.appendChild(b);
@@ -189,6 +195,26 @@
     document.body.appendChild(f);
     if (f.showModal) f.showModal(); else fermer();
   }
+
+  /* Paramètres, « Cet appareil » : l'état réel, et un essai reçu tout de suite (D-169). */
+  window.phNotifs = {
+    etat: function () {
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !window.PushManager) return 'iphone';
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return 'impossible';
+      return Notification.permission === 'denied' ? 'bloque' : Notification.permission === 'granted' ? 'actif' : 'inactif';
+    },
+    essai: function () {
+      return Promise.resolve(Notification.permission === 'granted' ? 'granted' : Notification.requestPermission()).then(function (r) {
+        if (r !== 'granted') throw new Error('refuse');
+        if (!relier) push();
+        return relier();
+      }).then(function (url) {
+        return fetch('/api/push/cle', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (c) {
+          return fetch('/api/push/essai', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': c.csrf }, body: JSON.stringify({ url: url }) });
+        });
+      }).then(function (r) { return r.json(); }).then(function (d) { if (!d.success) throw new Error('envoi'); });
+    }
+  };
 
   function demarrer() { push(); debloquer(); installer(); verifier(); setInterval(function () { if (!document.hidden) { verifier(); } }, 5000); setInterval(function () { if (document.hidden) { verifier(); } }, 20000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();

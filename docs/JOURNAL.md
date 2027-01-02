@@ -19,6 +19,16 @@
 ```
 
 ---
+## 02/01/2027 — Recherches retirables, notifications par appareil, phrases comprises
+
+- **Demande** : historique des recherches visible et retirable, toutes les compétences des CV, invitation à compléter ses réglages ; notifications égales selon les comptes ; langage naturel ; « attaque en cours » affiché pour un paiement ; administration sans rechargement.
+- **Changements** : croix sur chaque recherche ; un réglage retiré ne revient plus ; fenêtre d'invitation ; état et essai des notifications dans Paramètres ; abonnement ancien remplacé ; signature de paiement refusée sortie des attaques et du blocage automatique ; façons de parler, quartiers et anglais simple compris ; un texte déjà traduit ne repart plus à l'IA ; cache périmé retiré chaque nuit.
+- **Contrôle de l'administration** : 18 pages ouvertes une par une sur le site local, sans erreur ; aucune action ne recharge la page.
+- **Fichiers** : `Historique`, `ProfilRecherche`, `JobSearchEngine`, `Phrase`, `OpportunitesController`, `user_offres_emploi.php`, `PushService`, `ph-cloche.js`, `sw.js`, `user_parametres.php`, `Garde`, `Securite`, `Traducteur`, `MenageCache` (créé), `routes/web.php`, `routes/console.php`.
+- **Décisions** : D-168 à D-172.
+- **Tests lancés** : séries PHP et JavaScript complètes ; `recherches_d168.php` (nouveau) ; écrans regardés à 390 px.
+- **Reste à faire / points d'attention** : pas encore installé en ligne. L'arrivée d'une vraie notification se vérifie en ligne (impossible sur le site local, P-26).
+
 ## 02/01/2027 — Assistant du site, suivi d'une personne, recherche qui continue seule
 
 - **Demande** : chat IA « un peu comme l'icône de support », placé dans le menu Aide ; dans « Mes outils », réussite des extractions, résultats des recherches réseau par réseau, parcours d'une personne, suivi de la tâche planifiée ; chercher plus et mieux sans attendre.

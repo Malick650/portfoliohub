@@ -174,6 +174,11 @@
 | D-157 | Devise du site : un seul réglage, pour tous les prix (remplace D-103 pour l'affichage chez le client) | Paiement | Active |
 | D-158 | Retraits : la réponse de la passerelle est montrée telle quelle | Administration | Active |
 | D-159 | Parcours des inscrits et paiements abandonnés au centre de commandement | Administration | Active |
+| D-172 | Un texte déjà traduit ne repart plus à l'IA ; cache périmé retiré chaque nuit | IA, coûts | Active |
+| D-171 | Recherche : façons de parler, quartiers et anglais simple compris | Offres | Active |
+| D-170 | Une confirmation de paiement refusée n'est pas une attaque | Sécurité, paiements | Active |
+| D-169 | Notifications : chaque appareil dit son état et peut être essayé | Notifications | Active |
+| D-168 | Recherches retirables une par une, réglages retirés jamais remis | Offres | Active |
 | D-167 | « Je ne suis pas un robot » aussi avant Google et Facebook, réponses non réutilisables | Sécurité, Connexion | Active |
 | D-166 | Case « Je ne suis pas un robot » : jamais de passage sans contrôle | Sécurité, Connexion | Active |
 | D-165 | Une clé API désactivée n'est plus jamais appelée | IA, offres, paiements | Active |
@@ -1343,6 +1348,31 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-172 — Traductions gardées, cache nettoyé
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande 9 du propriétaire (coût le plus bas, meilleure performance).
+- **Traductions** : ce qui a été traduit pour une personne est gardé 7 jours, chiffré, par langue, jamais partagé. Après une correction, seuls les textes changés partent à l'IA ; après une panne au milieu, seule la suite. Vaut pour les CV et les lettres.
+- **Espace disque** : chaque nuit, `MenageCache` retire du cache en fichiers les entrées dont la date est dépassée, et rien d'autre.
+
+### D-171 — Recherche écrite comme on parle, suite
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-132. **Source** : demande 23 du propriétaire.
+- **Règle** : les façons de parler (« quelque chose dans », « besoin de », « j'ai une licence en », « avec 2 ans d'expérience », « i am looking for ») sont retirées avant la recherche ; un quartier connu devient sa ville (Godomey : Abomey-Calavi ; Akpakpa : Cotonou). Sans IA, donc immédiat et sans coût. Un nom de métier court n'est jamais modifié.
+
+### D-170 — Confirmation de paiement refusée
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-131. **Source** : demande 23 (« attaque en cours » affiché pendant un paiement).
+- **Constat** : une signature de paiement refusée comptait comme une attaque. Or elle vient le plus souvent de la vraie passerelle, quand la clé de signature n'est plus la bonne, et son adresse pouvait être bloquée automatiquement.
+- **Règle** : ce n'est plus une attaque et l'adresse n'est jamais bloquée seule. La confirmation reste refusée, et une alerte demande de vérifier la clé de signature.
+
+### D-169 — Notifications égales pour tous
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande 44 du propriétaire.
+- **Constat** : huit comptes sur douze abonnés n'avaient plus aucun appareil relié. Un appareil ne sert qu'au dernier compte qui l'a activé (confidentialité), et un abonnement expiré ou fait avec une ancienne clé n'était pas remplacé.
+- **Règle** : l'ancien abonnement est remplacé tout seul, l'adresse renouvelée par le navigateur est enregistrée aussitôt. Dans Paramètres, « Cet appareil » dit si les notifications arrivent, pourquoi sinon, et envoie un essai (vers un appareil du compte seulement).
+
+### D-168 — « Ce que je cherche » et l'historique
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-051. **Source** : demande 43 du propriétaire.
+- **Historique** : chaque recherche a sa croix, dans la liste et dans « Ce que je cherche ». Retirée, elle ne sert plus à choisir les offres ; un métier venu d'un CV reste.
+- **Réglages** : ce que la personne retire ne revient pas quand elle change un CV, sauf si elle l'écrit ou le cherche de nouveau. Les compétences de tous les CV comptent (40 au plus ; 30 CV lus), les 8 plus fréquentes lancent les recherches.
+- **Invitation** : s'il manque le métier, la ville ou trois compétences, une fenêtre explique pourquoi, une fois tous les 4 jours au plus, jamais par-dessus une autre.
 
 ### D-167 — La case d'abord, partout, sans réponse recopiée
 

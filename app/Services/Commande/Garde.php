@@ -64,7 +64,7 @@ final class Garde
     {
         $deja = array_column(AdressesBloquees::liste(), 'ip');
         $f = [];
-        foreach (DB::table('journal_securite')->where('gravite', '>=', 2)->whereNotIn('type', ['trop_de_requetes', 'jeton_invalide'])->where('updated_at', '>=', now()->subMinutes(15))->whereNotNull('ip')
+        foreach (DB::table('journal_securite')->where('gravite', '>=', 2)->whereNotIn('type', ['trop_de_requetes', 'jeton_invalide', 'webhook_faux'])->where('updated_at', '>=', now()->subMinutes(15))->whereNotNull('ip')
             ->selectRaw('ip, SUM(nb) AS n')->groupBy('ip')->havingRaw('SUM(nb) >= ' . self::SEUIL)->limit(10)->get() as $x) {
             $ip = (string) $x->ip;
             if (in_array($ip, $deja, true) || DB::table('visites_site')->where('ip', $ip)->whereNotNull('user_id')->where('vu_le', '>=', now()->subDays(30))->exists()) {
