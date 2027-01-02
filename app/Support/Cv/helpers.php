@@ -26,9 +26,13 @@ if (! function_exists('cvLigne')) {
     function cvLigne(string $v): string
     {
         $v = htmlspecialchars($v, ENT_QUOTES, 'UTF-8', false);
-        $n = mb_strlen(html_entity_decode($v, ENT_QUOTES));
+        $texte = html_entity_decode($v, ENT_QUOTES);
+        $n = mb_strlen($texte);
+        // largeur estimée lettre par lettre (« i » étroit, « m » large) : l'adresse reste aussi grande que la colonne le permet (D-137)
+        $large = $n * .63 - preg_match_all('/[iljI.,:;\'|!]/', $texte) * .33 - preg_match_all('~[tfr/()-]~', $texte) * .21
+            + preg_match_all('/[mwMW@]/', $texte) * .35 + preg_match_all('/[A-HJ-LN-VX-Z]/', $texte) * .11;
 
-        return $n > 60 ? $v : '<span class="cv-1l"><span style="font-size:clamp(.6em,calc(100cqw/' . number_format(max(1, $n) * 0.6, 1, '.', '') . '),1em)">' . $v . '</span></span>';
+        return $n > 60 ? $v : '<span class="cv-1l"><span style="font-size:clamp(.6em,calc(100cqw/' . number_format(max(1, $large), 1, '.', '') . '),1em)">' . $v . '</span></span>';
     }
 }
 

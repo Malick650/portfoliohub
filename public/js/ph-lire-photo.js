@@ -81,25 +81,91 @@
     return lignesD >= 4 && phrases >= 0.6 * lignesD ? sortie.join('\n') : null;
   }
 
-  /** Photo sombre, pâle ou petite : agrandie, en gris, contraste étiré, puis relue (D-131). */
-  function renforcer(page) {
+  /** Moyenne autour de chaque point (rayon r), en temps constant : sert à l'éclairage de la page et à la netteté. */
+  function moyenne(g, l, h, r) {
+    var t = new Float32Array(g.length), o = new Float32Array(g.length), x, y, s, n;
+    for (y = 0; y < h; y++) {
+      for (x = 0, s = 0, n = 0; x < r && x < l; x++) { s += g[y * l + x]; n++; }
+      for (x = 0; x < l; x++) { if (x + r < l) { s += g[y * l + x + r]; n++; } if (x - r - 1 >= 0) { s -= g[y * l + x - r - 1]; n--; } t[y * l + x] = s / n; }
+    }
+    for (x = 0; x < l; x++) {
+      for (y = 0, s = 0, n = 0; y < r && y < h; y++) { s += t[y * l + x]; n++; }
+      for (y = 0; y < h; y++) { if (y + r < h) { s += t[(y + r) * l + x]; n++; } if (y - r - 1 >= 0) { s -= t[(y - r - 1) * l + x]; n--; } o[y * l + x] = s / n; }
+    }
+    return o;
+  }
+
+  /** Inclinaison du texte en degrés (de -12 à 12) : l'angle où l'encre se range le mieux en lignes. 0 si rien de net. */
+  function pente(g, l, h) {
+    var pas = Math.max(1, Math.round(Math.max(l, h) / 700)), pts = [], f = moyenne(g, l, h, Math.max(4, Math.round(h / 60))), x, y;
+    for (y = 2 * pas; y < h - 2 * pas; y += pas) { for (x = Math.round(l * .06); x < l * .94; x += pas) { if (g[y * l + x] < f[y * l + x] - 28) { pts.push(x / pas, y / pas); } } }
+    if (pts.length < 600) { return 0; }
+    function note(a) {
+      var t = Math.tan(a * Math.PI / 180), c = new Uint32Array(Math.ceil((h + l) / pas) + 400), i, s = 0;
+      for (i = 0; i < pts.length; i += 2) { c[Math.round(pts[i + 1] - pts[i] * t) + 200 + 0]++; }
+      for (i = 1; i < c.length; i++) { s += (c[i] - c[i - 1]) * (c[i] - c[i - 1]); }
+      return s;
+    }
+    var droit = note(0), mieux = 0, max = droit, a;
+    for (a = -12; a <= 12; a += 1) { var v = note(a); if (v > max) { max = v; mieux = a; } }
+    for (var k = -.75, base = mieux; k <= .75; k += .25) { var w = note(base + k); if (w > max) { max = w; mieux = base + k; } }
+    return max > 1.15 * droit ? mieux : 0;
+  }
+
+  /**
+   * Photo difficile (D-131, D-136) : agrandie, redressée, ombres et éclairage retirés, contraste étiré, remise au net, puis relue.
+   * o = { flou: force de la netteté, tour: 180 pour une page à l'envers }
+   */
+  function renforcer(page, o) {
+    o = o || {};
     return new Promise(function (ok) {
-      var im = new Image(); setTimeout(function () { ok(null); }, 8000); im.onerror = function () { ok(null); };
+      var im = new Image(); setTimeout(function () { ok(null); }, 9000); im.onerror = function () { ok(null); };
       im.onload = function () {
         try {
-          var k = Math.min(2.5, Math.max(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight))), c = document.createElement('canvas'), x, t, p, i, v, n = 0, h = new Uint32Array(256), bas = 0, haut = 255;
-          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-          x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
-          t = x.getImageData(0, 0, c.width, c.height); p = t.data;
-          for (i = 0; i < p.length; i += 4) { v = (p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8; p[i] = v; h[v]++; n++; }
-          for (i = 0, v = 0; i < 256; i++) { v += h[i]; if (v > 0.02 * n) { bas = i; break; } }
-          for (i = 255, v = 0; i >= 0; i--) { v += h[i]; if (v > 0.05 * n) { haut = i; break; } }
-          for (i = 0; i < p.length; i += 4) { v = Math.max(0, Math.min(255, 255 * (p[i] - bas) / Math.max(30, haut - bas))); p[i] = p[i + 1] = p[i + 2] = v; }
+          var k = Math.min(2.5, Math.max(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight))), c = document.createElement('canvas'), x, l, h, g;
+          function gris(angle) {
+            l = c.width = Math.round(im.naturalWidth * k); h = c.height = Math.round(im.naturalHeight * k);
+            x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.fillStyle = '#999'; x.fillRect(0, 0, l, h);
+            x.translate(l / 2, h / 2); x.rotate(angle * Math.PI / 180); x.drawImage(im, -l / 2, -h / 2, l, h); x.setTransform(1, 0, 0, 1, 0, 0);
+            var p = x.getImageData(0, 0, l, h).data; g = new Float32Array(l * h);
+            for (var i = 0; i < g.length; i++) { g[i] = (p[4 * i] * 77 + p[4 * i + 1] * 150 + p[4 * i + 2] * 29) / 256; }
+          }
+          gris(0);
+          var a = o.pente !== undefined ? o.pente : pente(g, l, h), i, v, n = l * h, t, H = new Uint32Array(256), bas = 0, haut = 255;
+          o.pente = a; if (a || o.tour) { gris((o.tour || 0) - a); }
+          // lumière du papier autour de chaque point : moyenne des points plus clairs que leur voisinage
+          var m = moyenne(g, l, h, Math.round(h / 45)), q = new Float32Array(n);
+          for (i = 0; i < n; i++) { q[i] = g[i] > m[i] ? g[i] : m[i]; }
+          m = moyenne(q, l, h, Math.round(h / 45));
+          for (i = 0; i < n; i++) { g[i] = Math.min(255, 235 * g[i] / Math.max(12, m[i])); }
+          if (o.flou) { m = moyenne(moyenne(g, l, h, o.rayon || 3), l, h, o.rayon || 3); for (i = 0; i < n; i++) { g[i] = Math.max(0, Math.min(255, g[i] + o.flou * (g[i] - m[i]))); } }
+          for (i = 0; i < n; i++) { H[g[i] | 0]++; }
+          for (i = 0, v = 0; i < 256; i++) { v += H[i]; if (v > 0.015 * n) { bas = i; break; } }
+          for (i = 255, v = 0; i >= 0; i--) { v += H[i]; if (v > 0.3 * n) { haut = i; break; } }
+          t = x.createImageData(l, h);
+          for (i = 0; i < n; i++) { v = 255 * (g[i] - bas) / Math.max(30, haut - bas); t.data[4 * i] = t.data[4 * i + 1] = t.data[4 * i + 2] = v; t.data[4 * i + 3] = 255; }
           x.putImageData(t, 0, 0); ok(c.toDataURL('image/jpeg', 0.92));
         } catch (e) { ok(null); }
       };
       im.src = page;
     });
+  }
+
+  /** Mots d'au moins trois lettres réellement lus */
+  function mots(d) { return (String(d.text || '').match(/\p{L}{3,}/gu) || []).length; }
+
+  /** Essais successifs, du plus simple au plus fort ; s'arrête dès que la page est bien lue. Rend la meilleure lecture. */
+  function insister(page, a, passe, bon, max) {
+    var o = {}, essais = [{}, { flou: 2.5, rayon: 3 }, { flou: 5, rayon: 5 }, { tour: 180 }].slice(0, max || 4);
+    return essais.reduce(function (p, e, i) {
+      return p.then(function (m) {
+        if (m.confidence >= bon && (i > 0 || mots(m) >= 90)) { return m; }   // peu de mots : page peut-être lue en partie, un essai de plus
+        return renforcer(page, Object.assign({}, e, o.pente !== undefined ? { pente: o.pente } : {})).then(function (u) {
+          if (!u) { return m; }
+          return passe(u).then(function (b) { return b.confidence >= 40 && b.confidence * mots(b) > 1.05 * m.confidence * mots(m) ? b : m; });
+        });
+      });
+    }, Promise.resolve(a));
   }
 
   /** Texte des pages, dans l'ordre. suivi(0 → 1) facultatif. */
@@ -111,9 +177,10 @@
           moteur.suivi = suivi ? function (x) { suivi((i + x) / n); } : null;
           var passe = function (u) { return w.recognize(u, {}, { text: true, blocks: true }).then(function (r) { return r.data; }); };
           return passe(page).then(function (a) {
-            if (exige && a.confidence < exige) { throw new Error('Pas assez net'); }
-            if (a.confidence >= 65) { return a; }
-            return renforcer(page).then(function (u) { return u ? passe(u).then(function (b) { return b.confidence > a.confidence ? b : a; }) : a; });
+            return a.confidence >= (exige || 70) && mots(a) >= 90 ? a : insister(page, a, passe, exige || 70, exige ? 2 : 4);
+          }).then(function (r) {
+            if (exige && r.confidence < exige) { throw new Error('Pas assez net'); }
+            return r;
           }).then(function (r) { if (r.confidence >= 40) { textes.push(ordre(r).trim()); } });
         });
       }, Promise.resolve());
@@ -178,5 +245,18 @@
     }));
   }
 
-  window.PHPhoto = { lire: lire, secours: secours, dabord: dabord, alleger: alleger };
+  /**
+   * Envoi d'un document à lire, répété UNE fois tout seul si le réseau ou le serveur a flanché (D-136). Rend { statut, json } ; json null = réponse illisible.
+   * Un vrai refus du serveur (limite, document vide…) n'est jamais répété.
+   */
+  function envoyer(url, fd, fait) {
+    var t0 = Date.now(), o = { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } };
+    return window.fetch(url, o).then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { j = null; } return { statut: r.status, json: j }; }); }, function () { return { statut: 0, json: null }; })
+      .then(function (r) {
+        if (r.json || fait || Date.now() - t0 > 40000 || (r.statut && r.statut < 500)) { return r; }
+        return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return envoyer(url, fd, true); });
+      });
+  }
+
+  window.PHPhoto = { envoyer: envoyer, lire: lire, secours: secours, dabord: dabord, alleger: alleger };
 })();

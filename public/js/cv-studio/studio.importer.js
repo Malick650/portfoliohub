@@ -608,6 +608,14 @@ PHCvStudio.define('importer', function (Studio) {
       prog.reset(); prog.set(0, sending.length ? U.tr('Envoi de {0} fichier(s)…', [sending.length]) : 'Envoi du texte…', 0);
       var t0 = Date.now(); startPolling(pid, t0);
 
+      var repete = false;   // réseau ou serveur qui flanche : un second envoi part tout seul (D-136)
+      function encore() {
+        if (repete || !busy || Date.now() - t0 > 60000) { return false; }
+        repete = true; prog.set(0, 'Connexion interrompue : nouvel envoi…', 0);
+        setTimeout(function () { if (busy) { ouvrir(); xhr.send(fd); } }, 1200);
+        return true;
+      }
+      function ouvrir() {
       xhr = new XMLHttpRequest();
       xhr.open('POST', url, true);
       xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest'); xhr.setRequestHeader('Accept', 'application/json');
@@ -618,13 +626,14 @@ PHCvStudio.define('importer', function (Studio) {
         prog.set(Math.round(30 * e.loaded / e.total), U.tr('Envoi en cours… {0} sur {1}', [human(e.loaded), human(e.total)]), 0);
       };
       xhr.upload.onload = function () { if (busy) { prog.set(30, 'Envoi terminé. Lecture de votre document…', 1); } };
-      xhr.onerror = function () { fail('Erreur réseau. Vérifiez votre connexion puis réessayez.'); };
+      xhr.onerror = function () { if (encore()) { return; } fail('Erreur réseau. Vérifiez votre connexion puis réessayez.'); };
       xhr.ontimeout = function () { fail('L’analyse a pris trop de temps. Réessayez, avec moins de fichiers ou un document plus court.'); };
       xhr.onabort = function () { stopTimers(); };
       xhr.onload = function () {
         var status = xhr.status, text = xhr.responseText || '';
         xhr = null;
         var j; try { j = JSON.parse(text); } catch (e) { j = null; }
+        if (!j && status >= 500 && encore()) { return; }
         if (!j) { fail(status === 413 ? 'Les fichiers sont trop volumineux pour le serveur. Envoyez-en moins ou des fichiers plus légers.' : status === 429 ? 'Trop d’analyses en peu de temps. Patientez quelques minutes puis réessayez.' : 'Réponse inattendue du serveur. Réessayez ou remplissez le formulaire manuellement.'); return; }
         // photo ou scan, IA indisponible : lecture dans le navigateur, puis le texte repart au serveur (D-091)
         if (!j.success && j.pages && window.PHPhoto && busy) {
@@ -636,6 +645,8 @@ PHCvStudio.define('importer', function (Studio) {
         }
         recu(j);
       };
+      }
+      ouvrir();
       function recu(j) {
         if (!j) { fail('L’analyse a échoué. Réessayez.'); return; }
         if (!j.success) { j.error = j.error || j.message; fail(typeof j.error === 'string' && j.error ? j.error.slice(0, 400) : 'L’analyse a échoué. Réessayez ou remplissez le formulaire manuellement.'); return; }

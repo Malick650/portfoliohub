@@ -41,7 +41,7 @@ final class Galerie
     {
         // Nom vérifié avant toute mise en cache : une adresse inventée ne remplit pas le cache.
         if (! ($type === 'lettre' ? isset(LetterTemplates::TEMPLATES[$modele]) : preg_match('/^[a-z0-9]+$/', $modele) && is_file(resource_path('views/cv/templates/' . $modele . '.php')))) { return ''; }
-        return (string) Cache::remember('galerie.feuille.v1.' . self::vrai($type, $modele), 3600, static function () use ($type, $modele): string {
+        return (string) Cache::remember('galerie.feuille.v2.' . self::vrai($type, $modele), 3600, static function () use ($type, $modele): string {
             $html = $type === 'cv' ? (string) \App\Services\Accueil\Ecrans::apercuCv($modele) : \App\Services\Accueil\Ecrans::lettreExemple($modele);
             if ($html === '') { return ''; }
             $html = (string) preg_replace('#<script\b[^>]*>.*?</script>#is', '', $html);

@@ -82,7 +82,7 @@
   function installer() {
     var css = document.createElement('style');
     css.textContent = '.ph-cl{position:relative}.ph-cl>*:not(svg):not(.ph-n){display:none!important}' +
-      '.ph-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5243b;color:#fff;font:700 .8125rem/18px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}' +
+      '.ph-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5243b;color:#fff;font:700 .875rem/18px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}' +
       '.ph-cl-f,.ph-cl-b{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#173dff;border:1px solid rgba(23,61,255,.18);flex:none}' +
       '.ph-cl-f{position:fixed;z-index:900;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px rgba(0,0,0,.15)}';
     document.head.appendChild(css);
@@ -147,7 +147,7 @@
     b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Notifications');
     b.style.cssText = 'position:fixed;z-index:880;left:12px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);bottom:' + (innerWidth < 900 ? 'calc(140px + env(safe-area-inset-bottom,0px))' : '16px') + ';display:flex;align-items:center;border-radius:12px;background:#173dff;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)';
     oui.type = non.type = 'button'; oui.textContent = 'Activer les notifications sur cet appareil'; non.textContent = '×'; non.setAttribute('aria-label', 'Plus tard');
-    oui.style.cssText = 'padding:11px 4px 11px 16px;border:0;background:none;color:#fff;font:600 .8438rem Inter,system-ui,sans-serif;cursor:pointer';
+    oui.style.cssText = 'padding:11px 4px 11px 16px;border:0;background:none;color:#fff;font:600 .875rem Inter,system-ui,sans-serif;cursor:pointer';
     non.style.cssText = 'width:38px;height:38px;border:0;background:none;color:#fff;font:400 1.25rem/1 Inter,system-ui,sans-serif;cursor:pointer';
     oui.onclick = function () { b.remove(); Notification.requestPermission().then(function (r) { if (r === 'granted') abonner(); }); };
     non.onclick = function () { b.remove(); try { localStorage.setItem('ph_push_non', Date.now() + 7 * 864e5); } catch (e) {} };

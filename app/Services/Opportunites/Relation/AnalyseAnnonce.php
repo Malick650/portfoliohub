@@ -130,10 +130,13 @@ final class AnalyseAnnonce
         // titre seul sur une ligne : « COMPTABLE CONFIRMÉ (H/F) – Dakar »
         foreach (array_slice($lignes, 0, 4) as $k => $l) {
             $l = (string) preg_replace('/^\s*(offre d[\'’]emploi|avis de recrutement|recrutement|urgent)\s*[:\-–—!]*\s*/iu', '', $l);
-            $l = (string) preg_split('/\s[-–—|]\s/u', $l)[0];
+            $l = (string) preg_split('/\s[-–—|]\s|[.]\s/u', $l)[0];
             if (mb_strlen($l) >= 3 && mb_strlen($l) <= 90 && ! preg_match('/[!:@]|\d{4}|\b(?:recrut\w*|recherch\w*|embauch\w*|hiring|contrata\w*|busca\w*)\s*$/iu', $l)
-                && (Intitules::reperer($l) !== null || preg_match('/\(\s*[hfm]\s*\/\s*[hfm]/iu', $l) || ($k === 0 && count($lignes) > 1 && str_word_count(Texte::normaliser($l)) <= 6))) {
-                return self::propre($l);
+                && (Intitules::reperer($l) !== null || preg_match('/(?:\(\s*|\s)[hfm]\s*\/\s*[hfm]\b/iu', $l) || ($k === 0 && count($lignes) > 1 && str_word_count(Texte::normaliser($l)) <= 6))) {
+                $p = self::propre((string) preg_replace('~\s+[hfm]\s*/\s*[hfm]\s*$~iu', '', $l));   // « Chef comptable H/F » sans parenthèses
+                if ($p !== '') {
+                    return $p;
+                }
             }
         }
         $i = Intitules::reperer($plat);

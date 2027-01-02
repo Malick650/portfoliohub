@@ -476,3 +476,7 @@ Offres, tri et compréhension (D-132) : `JobSearchController` → `Opportunites/
 Suggestions par métier (D-133) : `public/js/ph-suggestions.js` (CV et portfolio) → `User\SuggestionController` (`GET` sans IA, `POST` avec IA et droit `texte_ia`) → `Services\Suggestions\SuggestionsMetier`. Fenêtre des éléments manquants : `PHRemplir.manques`. Mémoire du modèle gratuit : `AiModels::retenir`.
 
 Effets de portfolio (D-135) : réglages `effets` et `survol` de `design_config` → `PortfolioDesign::apply` les pose sur `<html data-pf-effets>` et charge `portfolio-effets.js` et `.css`, seulement s'il y en a. Un nouveau modèle doit déclarer ses cartes dans `PARTIES` (`portfolio-effets.js`).
+
+Taille des textes (D-106, D-137) : base dans `ph-typography.css` (chargée par toutes les pages), formulaires dans `ph-taille-formulaires.css`, jamais sous .875rem ; contrôlé par `tests/cv-studio/taille_textes_d137.php`.
+
+Fidélité des textes de l'IA (D-136) : `CvAdaptService` et `LetterAiService` → `AiTextService::complete(…, $valide)` (réponse inutilisable : autre modèle) → `Services/Ai/Fidelite` (retire ce que le CV ne montre pas, calcule les durées). Envoi des documents : `PHPhoto.envoyer` (un second essai) et `PHPhoto.dabord` (lecture sur l'appareil).

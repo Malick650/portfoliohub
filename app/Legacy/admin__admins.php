@@ -16,18 +16,18 @@ $droitsGrille = function (array $coches, string $form = ''): void {
 ?>
 <style>
 .dr-tete{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 20px 4px;font-size:.875rem;color:var(--text-2)}.dr-tete>span{flex:1 1 200px}.dr-tete b{color:var(--text)}
-.dr-tout{min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:600 .8125rem var(--font-body);cursor:pointer}.dr-tout:hover{border-color:var(--accent)}
-.dr-groupe{border:0;margin:0;padding:12px 20px 4px;min-width:0}.dr-groupe legend{padding:0;margin-bottom:8px;font-size:.8125rem;font-weight:600;color:var(--text-3)}
+.dr-tout{min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:600 .875rem var(--font-body);cursor:pointer}.dr-tout:hover{border-color:var(--accent)}
+.dr-groupe{border:0;margin:0;padding:12px 20px 4px;min-width:0}.dr-groupe legend{padding:0;margin-bottom:8px;font-size:.875rem;font-weight:600;color:var(--text-3)}
 .dr-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:10px}
 .dr-case{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer}
 .dr-case input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
 .dr-case svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--text-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dr-case span{flex:1;min-width:0}.dr-case b{display:block;font-size:.875rem;font-weight:600;color:var(--text)}.dr-case small{display:block;margin-top:1px;font-size:.8125rem;line-height:1.4;color:var(--text-3)}
+.dr-case span{flex:1;min-width:0}.dr-case b{display:block;font-size:.875rem;font-weight:600;color:var(--text)}.dr-case small{display:block;margin-top:1px;font-size:.875rem;line-height:1.4;color:var(--text-3)}
 .dr-case i{width:20px;height:20px;flex:0 0 auto;border:1.5px solid var(--text-3);border-radius:5px;background:var(--surface)}
 .dr-case:hover{border-color:var(--accent)}.dr-case:has(:checked){border-color:var(--accent);background:var(--accent-soft)}.dr-case:has(:checked) svg{stroke:var(--accent)}
 .dr-case:has(:checked) i{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat}
 .dr-case:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.dr-note{margin:12px 20px 0;font-size:.8125rem;line-height:1.5;color:var(--text-3)}
+.dr-note{margin:12px 20px 0;font-size:.875rem;line-height:1.5;color:var(--text-3)}
 .dr-pied{display:flex;justify-content:flex-end;margin-top:16px;padding:14px 20px;border-top:1px solid var(--border)}
 .dr-pied button{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
 .dr-mdp{border-top:1px solid var(--border)}.dr-mdp summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;font-size:.875rem;font-weight:600;color:var(--text);cursor:pointer;list-style:none}

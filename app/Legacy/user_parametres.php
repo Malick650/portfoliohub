@@ -179,12 +179,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .topbar { height: var(--header-h); background: rgba(244,243,255,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(23,61,255,.1); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 100; }
 .topbar-left { display: flex; align-items: center; gap: 14px; }
 .topbar-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; font-style: italic; color: var(--text); line-height: 1; }
-.topbar-breadcrumb { font-size: .8125rem; color: var(--text-3); margin-top: 3px; }
+.topbar-breadcrumb { font-size: .875rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; }
 .topbar-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.12); display: flex; align-items: center; justify-content: center; color: var(--text-2); transition: var(--transition); position: relative; text-decoration: none; cursor: pointer; }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color:var(--accent-texte, var(--accent)); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.8125rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 
 
 /* ═══════════════ CONTENT ═══════════════ */
@@ -211,13 +211,13 @@ html body .set-layout { display: block; }
 .set-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
 .set-card-head { padding: 20px 24px; border-bottom: 1px solid var(--border-card); }
 .set-card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.3; }
-.set-card-sub { font-size: .84rem; color: var(--text-3); line-height: 1.55; margin-top: 4px; }
+.set-card-sub { font-size: .875rem; color: var(--text-3); line-height: 1.55; margin-top: 4px; }
 .set-row { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 8px 32px; align-items: start; padding: 18px 24px; border-bottom: 1px solid var(--border-card); }
 .set-row:last-child { border-bottom: 0; }
 .set-row[hidden] { display: none; }
 .set-label { min-width: 0; }
 .set-label .form-label { display: block; }
-.set-help { font-size: .8125rem; color: var(--text-3); line-height: 1.5; margin-top: 3px; }
+.set-help { font-size: .875rem; color: var(--text-3); line-height: 1.5; margin-top: 3px; }
 .set-field { min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 7px; }
 .set-value { font-size: .92rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; padding-top: 2px; }
 .set-value.is-ok { color: var(--green); }
@@ -232,12 +232,12 @@ html body .set-layout { display: block; }
 .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
 .avatar-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .avatar-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.avatar-actions p { font-size: .8125rem; color: var(--text-3); line-height: 1.5; }
+.avatar-actions p { font-size: .875rem; color: var(--text-3); line-height: 1.5; }
 
 /* Champs */
-.form-label { font-size: .85rem; font-weight: 600; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.4; }
-.form-label .badge-oauth { font-size: .8125rem; font-weight: 600; background: rgba(23,61,255,.1); color:var(--accent-texte, var(--accent)); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
-.form-label .opt { font-weight: 400; color: var(--text-3); font-size: .8125rem; }
+.form-label { font-size: .875rem; font-weight: 600; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.4; }
+.form-label .badge-oauth { font-size: .875rem; font-weight: 600; background: rgba(23,61,255,.1); color:var(--accent-texte, var(--accent)); padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(23,61,255,.2); }
+.form-label .opt { font-weight: 400; color: var(--text-3); font-size: .875rem; }
 .input-wrap { position: relative; width: 100%; }
 .form-input { display: block; width: 100%; min-width: 0; height: 44px; padding: 0 14px; background: var(--bg); border: 1.5px solid var(--border-card); border-radius: 8px; font-family: var(--font-body); font-size: .9rem; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s, background-color .15s; }
 .form-input.has-toggle { padding-right: 92px; }
@@ -246,7 +246,7 @@ html body .set-layout { display: block; }
 .form-input:disabled { opacity: .55; cursor: not-allowed; background: rgba(0,0,0,.03); }
 .form-input.success { border-color: var(--green); box-shadow: 0 0 0 3px rgba(5,150,105,.1); }
 .form-input.error   { border-color: var(--red);   box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
-.form-hint { font-size: .8125rem; color: var(--text-3); line-height: 1.5; }
+.form-hint { font-size: .875rem; color: var(--text-3); line-height: 1.5; }
 .form-hint.error   { color: var(--red); }
 .form-hint.success { color: var(--green); }
 
@@ -256,8 +256,8 @@ html body .set-layout { display: block; }
 .pw-seg.weak   { background: #ef4444; }
 .pw-seg.medium { background: #f59e0b; }
 .pw-seg.strong { background: var(--green); }
-.pw-strength-label { font-size: .8125rem; color: var(--text-3); }
-.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color:var(--accent-texte, var(--accent)); font-size: .8125rem; font-weight: 600; transition: var(--transition); }
+.pw-strength-label { font-size: .875rem; color: var(--text-3); }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color:var(--accent-texte, var(--accent)); font-size: .875rem; font-weight: 600; transition: var(--transition); }
 .pw-toggle:hover { background: var(--grad-soft); }
 
 /* Boutons */
@@ -274,20 +274,20 @@ html body .set-layout { display: block; }
 .btn .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
 .btn.loading .spinner { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: .84rem; font-weight: 600; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: .875rem; font-weight: 600; transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap; }
 .btn-sm.outline { background: var(--bg-card); border: 1.5px solid var(--border-card); color: var(--text-2); }
 .btn-sm.outline:hover { border-color: rgba(23,61,255,.3); color:var(--accent-texte, var(--accent)); }
 .btn-sm.danger { background: #dc2626; color: #fff; }
 .btn-sm.danger:hover { background: #b91c1c; }
 
 /* Notification */
-.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; max-width: calc(100vw - 32px); padding: 14px 20px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-card); box-shadow: var(--shadow); font-size: .86rem; font-weight: 600; line-height: 1.4; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; max-width: calc(100vw - 32px); padding: 14px 20px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-card); box-shadow: var(--shadow); font-size: .875rem; font-weight: 600; line-height: 1.4; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .toast.success { border-color: rgba(5,150,105,.3); background: #ecfdf5; color: #065f46; }
 .toast.error   { border-color: rgba(220,38,38,.3);  background: #fef2f2; color: #991b1b; }
 
 /* Encadré d'information */
-.alert { padding: 13px 16px; border-radius: 8px; font-size: .84rem; line-height: 1.55; margin: 0 0 20px; }
+.alert { padding: 13px 16px; border-radius: 8px; font-size: .875rem; line-height: 1.55; margin: 0 0 20px; }
 .alert-info    { background: rgba(23,61,255,.07); border: 1px solid rgba(23,61,255,.2); color: #3730a3; }
 .alert-warning { background: rgba(245,158,11,.08);  border: 1px solid rgba(245,158,11,.25);  color: #92400e; }
 .set-card .alert { margin: 18px 24px 0; }
@@ -349,7 +349,7 @@ html body .set-layout { display: block; }
 <style>
 /* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
 html body nav.settings-tabs{position:sticky;top:var(--header-h);z-index:40;align-self:flex-start;width:100%;background:var(--bg)!important}
-.set-lien{color:var(--accent-texte, var(--accent));font-size:.84rem;font-weight:600;width:fit-content}
+.set-lien{color:var(--accent-texte, var(--accent));font-size:.875rem;font-weight:600;width:fit-content}
 .set-lien:hover{text-decoration:underline}
 @media (max-width:860px){html body nav.settings-tabs{overflow-x:auto;scrollbar-width:none}html body nav.settings-tabs .tab-btn{flex:1 0 auto;white-space:nowrap}}
 </style>
@@ -664,7 +664,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <!-- ══════════ NOTIFICATIONS ══════════ -->
         <div class="tab-panel" id="tab-notifs">
             <?php $np = \App\Support\Ui\NotifPrefs::lire((int) auth()->id()); ?>
-            <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:14px;margin-bottom:14px;overflow:hidden}.np h3{margin:0;padding:12px 18px;font-size:.85rem;color:var(--accent-texte, #173dff)}.np label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.82rem}</style>
+            <style>.np{background:var(--bg-card,#fff);border:1px solid rgba(23,61,255,.14);border-radius:14px;margin-bottom:14px;overflow:hidden}.np h3{margin:0;padding:12px 18px;font-size:.875rem;color:var(--accent-texte, #173dff)}.np label{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid rgba(23,61,255,.1);font-size:.9rem;cursor:pointer}.np span{min-width:0}.np input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#cbd0da;cursor:pointer;transition:background .2s}.np input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.np input[type=checkbox]:checked{background:#173dff}.np input[type=checkbox]:checked::after{transform:translateX(20px)}.np input[type=checkbox]:focus-visible{outline:2px solid #173dff;outline-offset:2px}html[data-theme="dark"] .np input[type=checkbox]:not(:checked){background:#3f3f46}#npEtat{min-height:1.4em;font-size:.875rem}</style>
             <p id="npEtat" role="status"></p>
             <?php foreach (\App\Support\Ui\NotifPrefs::GROUPES as $titre => $options): ?>
             <div class="np">

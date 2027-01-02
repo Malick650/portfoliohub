@@ -91,7 +91,7 @@ body{font-family:var(--cv-font,'Source Sans 3',sans-serif);background:var(--cv-p
 .proj-nm{font-size:calc(.95rem*var(--cv-fs,1));font-weight:700;color:var(--ink);margin-bottom:3px}
 .proj-ds{font-size:calc(.88rem*var(--cv-fs,1));color:var(--mu);line-height:calc(1.5*var(--cv-lh,1));margin-bottom:6px}
 .proj-ts{display:flex;flex-wrap:wrap;gap:3px}
-.proj-t{font-size:calc(.63rem*var(--cv-fs,1));background:var(--lt);color:var(--ac2);padding:2px 7px;border-radius:50px;border:1px solid var(--cv-accent-l75,#bfdbfe)}
+.proj-t{font-size:calc(.7rem*var(--cv-fs,1));background:var(--lt);color:var(--ac2);padding:2px 7px;border-radius:50px;border:1px solid var(--cv-accent-l75,#bfdbfe)}
 /* Refs */
 .ref{border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:calc(10px*var(--cv-gp,1));background:#fafbff}
 .ref-nm{font-size:calc(.93rem*var(--cv-fs,1));font-weight:700;color:var(--ink)}

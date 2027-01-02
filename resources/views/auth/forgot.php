@@ -57,7 +57,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border-radius:8px;
             font-family: var(--font-body);
             font-weight: 500;
-            font-size: .85rem;
+            font-size: .875rem;
             transition: var(--transition);
             white-space: nowrap;
             cursor: pointer;
@@ -105,7 +105,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             margin-top: 24px;
         }
         .panel-tagline p {
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 600;
             letter-spacing:0;
             text-transform:none;
@@ -188,11 +188,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: var(--accent);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-size: .8125rem; font-weight: 600; color: #fff;
+            font-size: .875rem; font-weight: 600; color: #fff;
             flex-shrink: 0;
         }
-        .quote-name { font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.85); }
-        .quote-role { font-size: .8125rem; color: rgba(255,255,255,.38); }
+        .quote-name { font-size: .875rem; font-weight: 600; color: rgba(255,255,255,.85); }
+        .quote-role { font-size: .875rem; color: rgba(255,255,255,.38); }
 
         /* ============================================================
            RIGHT PANEL
@@ -214,7 +214,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border: 1px solid rgba(23,61,255, .18);
             border-radius:8px;
             padding: 5px 12px;
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 600;
             color: var(--accent);
             margin-bottom: 20px;
@@ -231,7 +231,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-group { margin-bottom: 20px; }
         .form-label {
             display: block;
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 600;
             color: var(--text-muted);
             letter-spacing:0;
@@ -383,7 +383,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <a href="<?= BASE_PATH ?>/login" class="btn btn-primary" style="display:inline-flex;padding:12px 28px;">
                     ← Retour à la connexion
                 </a>
-                <p style="margin-top:14px;font-size:.8125rem;color:var(--text-light);">Vérifiez aussi vos spams si vous ne trouvez pas l'email.</p>
+                <p style="margin-top:14px;font-size:.875rem;color:var(--text-light);">Vérifiez aussi vos spams si vous ne trouvez pas l'email.</p>
             </div>
 
             <?php elseif ($oauthMethod): ?>

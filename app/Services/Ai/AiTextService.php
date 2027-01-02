@@ -25,9 +25,11 @@ class AiTextService
     }
 
     /**
+     * $valide(texte) : false si la réponse est inutilisable (vide de sens, champs manquants) ; un autre modèle est alors essayé sans nouveau clic (D-136).
+     *
      * @return array{success:true,text:string,model:string}|array{success:false,error:string,status:int}
      */
-    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = []): array
+    public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = [], ?callable $valide = null): array
     {
         if (! $this->isConfigured()) {
             return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est désactivé pour le moment."];
@@ -47,7 +49,7 @@ class AiTextService
         $cles = \App\Services\ApiKeyStore::clesIa() ?: [(string) config('portfoliohub.openrouter.key')];
         $fin = microtime(true) + self::DELAI_TOTAL;
         $illisible = null;   // réponse reçue mais sans le JSON demandé : gardée si aucun autre modèle ne fait mieux
-        $attendJson = str_contains($system, 'ONLY this JSON') || str_contains($system, 'ONLY the JSON');
+        $attendJson = str_contains($system, 'ONLY this JSON') || str_contains($system, 'ONLY the JSON') || str_contains($system, 'UNIQUEMENT en JSON');
         foreach ($models as $model) {
             $essai = 0;
             reessai:
@@ -105,7 +107,7 @@ class AiTextService
             }
 
             $text = trim((string) $response->json('choices.0.message.content', ''));
-            if ($text !== '' && $attendJson && self::extractJson($text) === null) {   // un autre modèle est essayé tout de suite, sans refaire cliquer (D-133)
+            if ($text !== '' && (($attendJson && self::extractJson($text) === null) || ($valide !== null && ! $valide($text)))) {   // un autre modèle est essayé tout de suite, sans refaire cliquer (D-133)
                 AiModels::signaler($model);
                 $illisible ??= ['success' => true, 'text' => $text, 'model' => $model];
                 continue;

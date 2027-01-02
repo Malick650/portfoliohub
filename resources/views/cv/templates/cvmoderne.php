@@ -75,14 +75,14 @@ body{font-family:var(--cv-font,'Inter',sans-serif);background:var(--cv-paper-d04
 /* Compétences sidebar */
 .sk-pills{display:flex;flex-direction:column;gap:6px}
 .sk-pill{font-size:calc(.9rem*var(--cv-fs,1));color:rgba(255,255,255,.92);font-weight:600;line-height:calc(1.5*var(--cv-lh,1))}
-.sk-pct{font-size:calc(.6rem*var(--cv-fs,1));color:rgba(255,255,255,.3);font-weight:400}
+.sk-pct{font-size:calc(.7rem*var(--cv-fs,1));color:rgba(255,255,255,.3);font-weight:400}
 .sk-bar{height:4px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden}
 .sk-fill{height:100%;background:linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.75));border-radius:4px}
 
 /* Langues */
 .lg-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:calc(.9rem*var(--cv-fs,1))}
 .lg-name{color:rgba(255,255,255,.78);font-weight:600}
-.lg-lvl{font-size:calc(.59rem*var(--cv-fs,1));color:rgba(255,255,255,.4);background:rgba(255,255,255,.07);padding:2px 7px;border-radius:50px}
+.lg-lvl{font-size:calc(.7rem*var(--cv-fs,1));color:rgba(255,255,255,.4);background:rgba(255,255,255,.07);padding:2px 7px;border-radius:50px}
 
 /* Tags intérêts */
 .tags{display:flex;flex-wrap:wrap;gap:5px}
@@ -105,7 +105,7 @@ body{font-family:var(--cv-font,'Inter',sans-serif);background:var(--cv-paper-d04
 /* flex-wrap:wrap garantit que si le titre est long, le badge passe en dessous proprement */
 .tl-h{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px 10px;margin-bottom:3px}
 .tl-ttl{font-size:calc(1.04rem*var(--cv-fs,1));font-weight:700;color:var(--ink);flex:1 1 auto;min-width:0;word-break:break-word;line-height:calc(1.35*var(--cv-lh,1));order:1}
-.tl-bge{font-size:calc(.62rem*var(--cv-fs,1));font-weight:600;color:var(--p);background:var(--faint);padding:3px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:1px;margin-left:auto;order:2}
+.tl-bge{font-size:calc(.7rem*var(--cv-fs,1));font-weight:600;color:var(--p);background:var(--faint);padding:3px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:1px;margin-left:auto;order:2}
 .tl-sub{font-size:calc(.92rem*var(--cv-fs,1));color:var(--mu);margin-bottom:3px;font-weight:500}
 .tl-loc{opacity:.7;font-weight:400}
 .tl-desc{font-size:calc(.9rem*var(--cv-fs,1));color:var(--mu);line-height:calc(1.62*var(--cv-lh,1));margin-top:calc(4px*var(--cv-gp,1))}
@@ -114,7 +114,7 @@ body{font-family:var(--cv-font,'Inter',sans-serif);background:var(--cv-paper-d04
 .ck-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
 .ck{background:var(--faint);border:1px solid var(--cv-accent-l88,#dbeafe);border-radius:8px;padding:9px 12px}
 .ck-nm{font-size:calc(.9rem*var(--cv-fs,1));font-weight:600;color:var(--ink)}
-.ck-p{font-size:calc(.58rem*var(--cv-fs,1));color:var(--mu);margin-top:3px}
+.ck-p{font-size:calc(.7rem*var(--cv-fs,1));color:var(--mu);margin-top:3px}
 
 /* Projets */
 .pj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
@@ -122,16 +122,16 @@ body{font-family:var(--cv-font,'Inter',sans-serif);background:var(--cv-paper-d04
 .pj-nm{font-size:calc(.95rem*var(--cv-fs,1));font-weight:700;color:var(--ink);margin-bottom:4px}
 .pj-ds{font-size:calc(.88rem*var(--cv-fs,1));color:var(--mu);line-height:calc(1.52*var(--cv-lh,1));margin-bottom:7px}
 .pj-ts{display:flex;flex-wrap:wrap;gap:3px}
-.pj-t{font-size:calc(.6rem*var(--cv-fs,1));font-weight:600;background:var(--faint);color:var(--p);padding:2px 6px;border-radius:50px}
-.pj-lk{font-size:calc(.63rem*var(--cv-fs,1));color:#0ea5e9;text-decoration:none;display:flex;align-items:center;gap:3px;margin-top:6px}
+.pj-t{font-size:calc(.7rem*var(--cv-fs,1));font-weight:600;background:var(--faint);color:var(--p);padding:2px 6px;border-radius:50px}
+.pj-lk{font-size:calc(.7rem*var(--cv-fs,1));color:#0ea5e9;text-decoration:none;display:flex;align-items:center;gap:3px;margin-top:6px}
 
 /* Certifications */
 .ct-list{display:flex;flex-direction:column;gap:7px}
 .ct{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 13px;border:1px solid var(--bd);border-radius:8px;background:var(--cv-accent-l94,#fafbff)}
 .ct-nm{font-size:calc(.95rem*var(--cv-fs,1));font-weight:700;color:var(--ink)}
 .ct-og{font-size:calc(.88rem*var(--cv-fs,1));color:var(--mu);margin-top:2px}
-.ct-dt{font-size:calc(.62rem*var(--cv-fs,1));color:var(--p);background:var(--faint);padding:3px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;margin-left:10px;margin-top:2px}
-.ct-url{font-size:calc(.66rem*var(--cv-fs,1));color:var(--p);margin-top:3px;text-decoration:none;display:inline-flex;align-items:center;gap:3px;word-break:break-all}
+.ct-dt{font-size:calc(.7rem*var(--cv-fs,1));color:var(--p);background:var(--faint);padding:3px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;margin-left:10px;margin-top:2px}
+.ct-url{font-size:calc(.7rem*var(--cv-fs,1));color:var(--p);margin-top:3px;text-decoration:none;display:inline-flex;align-items:center;gap:3px;word-break:break-all}
 .ct-url:hover{text-decoration:underline}
 .ct-url svg{width:9px;height:9px;stroke:var(--p);fill:none;stroke-width:2.5;flex-shrink:0}
 
@@ -312,7 +312,7 @@ body{font-family:var(--cv-font,'Inter',sans-serif);background:var(--cv-paper-d04
     <div class="ck-g">
       <?php foreach($comp as $c):?>
       <div class="ck">
-        <div class="ck-nm"><?=htmlspecialchars($c['nom']??'')?><?=!empty($c['categorie'])?'<span style="font-size:.58rem;color:#94a3b8;font-weight:500;margin-left:5px">'.htmlspecialchars($c['categorie']).'</span>':''?></div>
+        <div class="ck-nm"><?=htmlspecialchars($c['nom']??'')?><?=!empty($c['categorie'])?'<span style="font-size:.7rem;color:#94a3b8;font-weight:500;margin-left:5px">'.htmlspecialchars($c['categorie']).'</span>':''?></div>
       </div>
       <?php endforeach;?>
     </div>

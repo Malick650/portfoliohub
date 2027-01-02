@@ -33,7 +33,7 @@ html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(.section-title,.cv
 @media (max-width:520px){
   html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar{padding:0 14px}
   html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-title{font-size:1.1rem}
-  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-breadcrumb{font-size:.8125rem}
+  html body:not(.cv-editor-mode):not(.pf-editor-mode) header.topbar .topbar-breadcrumb{font-size:.875rem}
   html body:not(.cv-editor-mode):not(.pf-editor-mode) .main h1{font-size:1.45rem}
   html body:not(.cv-editor-mode):not(.pf-editor-mode) .main :is(.section-title,.cvl-title){font-size:1.1rem}
 }

@@ -31,10 +31,10 @@
 .dm-thumb { position: relative; display: grid; place-items: center; height: 198px; border-radius:8px; overflow: hidden; background: #173dff; box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 16px rgba(15, 23, 42, .08); margin-bottom: 7px; }
 .dm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dm-thumb b { font-size: 2.125rem; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .92); }
-.dm-chip { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: .8125rem; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius:6px; background: rgba(255, 255, 255, .92); color: #5b6478; }
+.dm-chip { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: .875rem; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius:6px; background: rgba(255, 255, 255, .92); color: #5b6478; }
 .dm-chip.is-on { background: #dcfce7; color: #166534; }
 .dm-name { font-size: .875rem; font-weight: 600; color: var(--text, #1a1a2c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dm-sub { font-size: .8125rem; color: #7b849a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-sub { font-size: .875rem; color: #7b849a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Ordinateur : les mêmes rangées, les cartes passent à la ligne au lieu de défiler. */
 @media (min-width: 1025px) {

@@ -59,7 +59,7 @@ group('Page Modèles — gammes, images et liens (D-104)', function () {
             $f = Galerie::feuille('lettre', $k);
             if (! str_contains($f, 'Dossou') || stripos($f, '<script') !== false) { ok(false, "lettre $k : vrai texte, sans script"); }
         }
-        $cle = 'galerie.feuille.v1.' . Galerie::vrai('cv', 'inventé');
+        $cle = 'galerie.feuille.v2.' . Galerie::vrai('cv', 'inventé');
         ok(Galerie::feuille('cv', 'inconnu') === '' && Galerie::feuille('lettre', '../x') === '' && Galerie::feuille('cv', 'inventé') === '' && ! Cache::has($cle), 'adresse inventée : rien, et rien en cache');
         $rq = \Illuminate\Http\Request::create('/modeles/vrai/lettre/bandeau');
         $rp = (new \App\Http\Middleware\InjectLiveScript())->handle($rq, fn () => app(\App\Http\Controllers\SeoController::class)->vrai('lettre', 'bandeau'));

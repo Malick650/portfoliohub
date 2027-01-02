@@ -11,11 +11,11 @@ html body :is(.plan-recap-name,.pf-name,.ab-plan-name,.ab-cur-name,.ud-name,.res
 html body :is(.plan-recap-price,.pf-price,.price-summary-amount,.ab-price-amt,.ab-cur-price,.summary-val){font-size:1.4rem!important;font-weight:600!important;line-height:1.2!important}
 /* Boutons et onglets */
 html body .main :is(.btn-pay,.btn-back,.btn-res,.btn-sm,.btn-view-portfolio,.btn-clear-history,.notif-tab,.tab-btn),
-html body :is(.modal,.modal-box,.modal-clear-box) :is(button,a){font-size:.8438rem!important;font-weight:600!important;letter-spacing:normal!important}
+html body :is(.modal,.modal-box,.modal-clear-box) :is(button,a){font-size:.875rem!important;font-weight:600!important;letter-spacing:normal!important}
 html body .main .btn-pay{font-size:.9375rem!important}
 /* Notifications et libellés */
-html body .notif-item{font-size:.8438rem;line-height:1.45}
-html body :is(.summary-lbl,.notif-time){font-size:.8125rem!important;font-weight:500!important}
+html body .notif-item{font-size:.875rem;line-height:1.45}
+html body :is(.summary-lbl,.notif-time){font-size:.875rem!important;font-weight:500!important}
 html body :is(.pay-title,.status-title){font-size:1.125rem!important;font-weight:600!important}
 html body .price-amount{font-size:1.8rem!important;font-weight:600!important}
 /* Fenêtres (pop-up) : référence = fenêtre de déconnexion du tableau de bord. */
@@ -30,7 +30,7 @@ html body .cvd-confirm .cvai-close{display:none}
 html body :is(.result-icon-wrap,.modal-icon,.confirm-icon,.cconfirm-icon,.modal-clear-icon){width:60px!important;height:60px!important;margin:0 auto 18px!important;border-radius:8px!important;display:flex;align-items:center;justify-content:center}
 html body :is(.result-icon-wrap,.modal-icon,.confirm-icon,.cconfirm-icon,.modal-clear-icon) svg{width:26px;height:26px}
 html body :is(.modal-actions,.result-actions,.modal-acts,.confirm-footer,.confirm-actions,.cconfirm-actions,.modal-clear-actions,.modal-footer,.umodal-actions,.pay-wait-actions,.asg-foot,.phd-foot,.cvd-confirm .cvd-actions,.cvd-actions){display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center!important;gap:10px!important;margin-top:24px}
-html body :is(.modal-actions,.result-actions,.modal-acts,.confirm-footer,.confirm-actions,.cconfirm-actions,.modal-clear-actions,.modal-footer,.umodal-actions,.pay-wait-actions,.asg-foot,.phd-foot,.cvd-confirm .cvd-actions,.cvd-actions)>:is(button,a){flex:1 1 0!important;width:auto!important;min-width:110px!important;height:auto!important;min-height:38px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;margin:0!important;padding:8px 16px!important;border-radius:6px!important;border:1.5px solid var(--border-card,#e5e7eb)!important;background:var(--bg-card,var(--surface,#fff))!important;color:var(--text-2,#4a5568)!important;box-shadow:none!important;font-size:.8125rem!important;font-weight:600!important;text-decoration:none!important;line-height:1.3}
+html body :is(.modal-actions,.result-actions,.modal-acts,.confirm-footer,.confirm-actions,.cconfirm-actions,.modal-clear-actions,.modal-footer,.umodal-actions,.pay-wait-actions,.asg-foot,.phd-foot,.cvd-confirm .cvd-actions,.cvd-actions)>:is(button,a){flex:1 1 0!important;width:auto!important;min-width:110px!important;height:auto!important;min-height:38px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;margin:0!important;padding:8px 16px!important;border-radius:6px!important;border:1.5px solid var(--border-card,#e5e7eb)!important;background:var(--bg-card,var(--surface,#fff))!important;color:var(--text-2,#4a5568)!important;box-shadow:none!important;font-size:.875rem!important;font-weight:600!important;text-decoration:none!important;line-height:1.3}
 html body :is(.modal-actions,.result-actions,.modal-acts,.confirm-footer,.confirm-actions,.cconfirm-actions,.modal-clear-actions,.modal-footer,.umodal-actions,.pay-wait-actions,.asg-foot,.phd-foot,.cvd-confirm .cvd-actions,.cvd-actions)>:is(button,a) svg{width:13px;height:13px;flex-shrink:0}
 html body :is(.modal-actions,.result-actions,.modal-acts,.confirm-footer,.confirm-actions,.cconfirm-actions,.modal-clear-actions,.modal-footer,.umodal-actions,.pay-wait-actions,.asg-foot,.phd-foot,.cvd-confirm .cvd-actions,.cvd-actions)>:is(button,a):is(.primary,.ok,.success-btn,.btn-save,.cvai-primary){background:var(--accent,#173dff)!important;border-color:var(--accent,#173dff)!important;color:#fff!important}
 html body :is(.modal-actions,.result-actions,.modal-acts,.confirm-footer,.confirm-actions,.cconfirm-actions,.modal-clear-actions,.modal-footer,.umodal-actions,.pay-wait-actions,.asg-foot,.phd-foot,.cvd-confirm .cvd-actions,.cvd-actions)>:is(button,a):is(.danger,.btn-danger,.cvai-danger,.btn-confirm-clear,.btn-confirm-delete,.btn-confirm-del){background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
@@ -47,9 +47,9 @@ html body :is(.phd-title,.detail-title,.tm-title){font-size:1.4rem!important;fon
 /* ── Retouches du 22/12/2026 ─────────────────────────────── */
 /* CV et portfolio : mêmes polices que le tableau Utilisateurs */
 html body .op-layout, html body .op-layout *{font-family:var(--ph-font,Inter,system-ui,sans-serif)!important;font-style:normal!important}
-html body .op-layout :is(.u-name,.cp-user-name,.pf-name,.cv-name){font-size:.8125rem!important;font-weight:600!important}
-html body .op-layout :is(.u-email,.cp-user-email,.pf-title,.cv-title){font-size:.8125rem!important;font-weight:400}
-html body .op-layout .up-header h3,html body .op-layout .up-header .count-num{font-size:.8125rem!important;font-weight:600!important;color:var(--text-3)!important}
+html body .op-layout :is(.u-name,.cp-user-name,.pf-name,.cv-name){font-size:.875rem!important;font-weight:600!important}
+html body .op-layout :is(.u-email,.cp-user-email,.pf-title,.cv-title){font-size:.875rem!important;font-weight:400}
+html body .op-layout .up-header h3,html body .op-layout .up-header .count-num{font-size:.875rem!important;font-weight:600!important;color:var(--text-3)!important}
 html body .op-layout .u-count{font-weight:600}
 /* Abonnements : supprimer en rouge */
 html body .am-actions .action-btn.delete{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
@@ -58,7 +58,7 @@ html body .am-actions .action-btn.delete{background:#dc2626!important;border-col
 html body #userModal .umodal-actions>#resetModifBtn{flex:1 0 100%!important;width:100%!important}
 @media(max-width:768px){
   html body #userModal .umodal-close{width:auto!important;display:inline-flex;align-items:center;gap:6px;padding:0 10px!important}
-  html body #userModal .um-x-txt{display:inline;font-size:.8125rem;font-weight:600}
+  html body #userModal .um-x-txt{display:inline;font-size:.875rem;font-weight:600}
   html body #userModal #modalCloseBtnAlt{display:none!important}
   /* Moyens de paiement : Éditer et Supprimer sur la même ligne */
   html body .action-btns{flex-wrap:nowrap!important}

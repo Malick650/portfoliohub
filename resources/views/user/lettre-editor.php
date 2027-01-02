@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="<?= $__base ?>/css/signature-pad.css?v=<?= $__ver('css/signature-pad.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/letter-toolbar.css?v=<?= $__ver('css/letter-toolbar.css') ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-uniform.css?v=<?= $__ver('css/ph-uniform.css') ?>">
+<link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-taille-formulaires.css?v=<?= (int) @filemtime(public_path('css/ph-taille-formulaires.css')) ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-sidebar.css?v=<?= $__ver('css/ph-sidebar.css') ?>">
 <?= \App\Support\Ui\Theme::head() ?>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="<?= $__base ?>/fonts/signature/dancing-script.woff2">

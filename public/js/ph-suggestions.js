@@ -10,7 +10,7 @@
   if (!titre || !d.getElementById('competenceSect')) { return; }
   var BASE = String(typeof BASE_PATH === 'string' ? BASE_PATH : '').replace(/\/$/, ''), MAX = 8;
   var S = null, recu = null, demande = '', minuterie = null;
-  var CSS = '.phsug{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.phsug[hidden],.phsug.cvs-acc-hidden{display:none}.phsug-t{flex:1 0 100%;font-size:.8125rem;color:var(--text-2,#4b5563)}'
+  var CSS = '.phsug{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.phsug[hidden],.phsug.cvs-acc-hidden{display:none}.phsug-t{flex:1 0 100%;font-size:.875rem;color:var(--text-2,#4b5563)}'
     + '.phsug-b{min-height:38px;max-width:100%;padding:6px 12px;border:1px dashed var(--border-card,#c3cad6);border-radius:8px;background:transparent;color:var(--text,#111827);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}'
     + '.phsug-b:hover,.phsug-b:focus-visible{border-style:solid;border-color:#173dff;outline:0}@media(max-width:768px){.phsug-b{min-height:42px}}';
   var style = d.createElement('style'); style.textContent = CSS; d.head.appendChild(style);
