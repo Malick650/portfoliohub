@@ -190,6 +190,7 @@
 | D-185 | Offres des recruteurs : toujours validées par l'administrateur | Offres d'emploi, sécurité | Active |
 | D-186 | Exemples des champs : personnes inventées, métiers variés | Interface | Active |
 | D-187 | Essais de connexion : compteurs par adresse et par e-mail, attaques réparties | Sécurité | Active |
+| D-188 | Deuxième vérification des administrateurs : appareil, code par e-mail, codes de secours | Sécurité | Active |
 | D-171 | Recherche : façons de parler, quartiers et anglais simple compris | Offres | Active |
 | D-170 | Une confirmation de paiement refusée n'est pas une attaque | Sécurité, paiements | Active |
 | D-169 | Notifications : chaque appareil dit son état et peut être essayé | Notifications | Active |
@@ -1363,6 +1364,14 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-188 — Deuxième vérification des administrateurs
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : accord du propriétaire (« Oui, ajoute-la »), table `cles_admin` comprise.
+- **Règle** : un mot de passe d'administrateur ne suffit plus. Trois moyens : l'appareil (clé d'accès : empreinte, visage ou code, valable seulement sur la vraie adresse du site), un code par e-mail, huit codes de secours à usage unique. Vaut pour toutes les portes : mot de passe, Google, Facebook, « se souvenir de moi ».
+- **Jamais enfermé dehors** : elle s'active quand l'administrateur a recopié un code reçu par e-mail. Avant, elle est proposée à chaque connexion avec « Plus tard ». Dernier recours, depuis le serveur : `php artisan ph:double-admin <e-mail>`.
+- **Durée** : 12 heures par appareil. Retraits, clés de paiement, droits et comptes des administrateurs, mot de passe : confirmation de moins de 10 minutes, dans une petite fenêtre ; l'action repart ensuite seule.
+- **Sécurité** : défi au hasard à usage unique (5 min), adresse, site, présence et signature contrôlés (`App\Support\Securite\CleAcces`, openssl, aucune bibliothèque) ; codes hachés ; 8 essais par 30 minutes, 6 e-mails par heure ; l'appareil du titulaire passe même quand un pirate a épuisé les essais. Changer de mot de passe ferme les autres appareils.
+- **Limite connue** : qui possède à la fois la boîte e-mail et le mot de passe entre encore. La boîte doit avoir sa propre double vérification.
 
 ### D-187 — Essais de mots de passe et de codes
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (force brute, limites par adresse IP et par e-mail visibles au centre de commandement).

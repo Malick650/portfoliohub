@@ -18,6 +18,7 @@ final class Securite
         'webhook_faux' => ['Confirmation de paiement refusée', 'autre'], 'admin_interdit' => ['Accès refusé à l’administration', 'attaque'],
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
         'mdp_en_serie' => ['Même mot de passe essayé sur beaucoup de comptes', 'connexion'], 'comptes_en_serie' => ['Beaucoup de comptes essayés depuis une adresse', 'connexion'],
+        'double_ok' => ['Administration ouverte, identité confirmée', 'connexion'], 'double_refus' => ['Deuxième vérification refusée', 'connexion'], 'double_modifie' => ['Moyens de vérification modifiés', 'compte'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
         'admin_droits' => ['Droits d’un administrateur modifiés', 'compte'], 'formule_offerte' => ['Formule offerte à un compte', 'compte'], 'adresse_bloquee' => ['Adresse bloquée', 'compte'], 'adresse_debloquee' => ['Adresse débloquée', 'compte'],
         'retrait_envoye' => ['Retrait envoyé', 'compte'], 'retrait_mdp_refuse' => ['Mot de passe refusé pour un retrait', 'compte'], 'retrait_different' => ['Retrait différent chez Moneroo', 'compte'], 'retrait_rouvert' => ['Retrait déclaré non parti, mais retrouvé chez Moneroo', 'compte'], 'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'encaissement_change' => ['Passerelle de paiement modifiée', 'compte'], 'reglage' => ['Réglage du site modifié', 'compte'],
@@ -121,6 +122,12 @@ final class Securite
                 ->groupBy('ip')->havingRaw('SUM(nb) >= 5')->limit(5)->get() as $x) {
                 yield ['niveau' => (int) $x->adm === 1 ? 'grave' : 'attention', 'titre' => ((int) $x->adm === 1 ? 'Quelqu’un essaie d’entrer dans l’administration' : 'Mots de passe essayés en série') . ' depuis ' . $x->ip,
                     'texte' => $x->n . ' connexions refusées en 30 minutes. Si ce n’est pas vous ou un client, bloquez l’adresse.', 'action' => ['type' => 'bloquer', 'label' => 'Bloquer 24 heures', 'valeur' => (string) $x->ip]];
+            }
+        });
+        $essai(function () {   // mot de passe juste, mais deuxième vérification ratée : il est peut-être connu de quelqu'un (D-188)
+            foreach (DB::table('journal_securite')->where('type', 'double_refus')->where('gravite', 3)->where('updated_at', '>=', now()->subHour())->selectRaw('user_id, SUM(nb) AS n')->groupBy('user_id')->havingRaw('SUM(nb) >= 3')->limit(3)->get() as $x) {
+                yield ['niveau' => 'grave', 'titre' => 'Mot de passe d’administrateur peut-être connu', 'texte' => 'Compte n° ' . $x->user_id . ' : ' . $x->n . ' deuxièmes vérifications refusées en une heure, après un mot de passe juste. Si ce n’est pas vous, changez-le.',
+                    'action' => ['type' => 'aller', 'label' => 'Changer le mot de passe', 'valeur' => '/admin/settings?onglet=securite']];
             }
         });
         $essai(fn () => EssaisConnexion::alertes());   // attaques réparties (D-187)

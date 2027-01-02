@@ -36,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
 
         $middleware->web(prepend: [\App\Http\Middleware\Referencer::class, ForceHttps::class, EnsureDatabaseHealthy::class]);
-        $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, MaintenanceMode::class, \App\Http\Middleware\SuiviTrafic::class]);
+        $middleware->web(append: [InjectLiveScript::class, SecurityHeaders::class, EnsureAccountActive::class, \App\Http\Middleware\DoubleVerification::class, MaintenanceMode::class, \App\Http\Middleware\SuiviTrafic::class]);
 
         $middleware->alias([
             'throttle' => \App\Http\Middleware\LimiteParAction::class,   // un compteur par action, pas un seul pour tout le site (D-091)

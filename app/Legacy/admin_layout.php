@@ -598,6 +598,7 @@ function adminTopbar($pageTitle, $breadcrumb, $totalNotifs, $adminInitials, $adm
 
 // ── adminFooterScripts ────────────────────────────────────────
 function adminFooterScripts() { ?>
+<script src="<?= BASE_PATH ?>/js/ph-double.js?v=<?= (int) @filemtime(public_path('js/ph-double.js')) ?>"></script>
 <script src="<?= BASE_PATH ?>/js/ph-volets.js?v=<?= (int) @filemtime(public_path('js/ph-volets.js')) ?>" defer></script>
 <div id="adminToast" class="toast">
     <svg class="toast-icon" id="adminToastIcon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>

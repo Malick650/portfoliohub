@@ -114,7 +114,10 @@ if (! function_exists('motDePasseChange')) {
     {
         \Illuminate\Support\Facades\DB::table('users')->where('id', $userId)->update(['remember_token' => \Illuminate\Support\Str::random(60)]);
         if (auth()->id() === $userId) {
-            auth()->user()->refresh();
+            $moi = auth()->user();
+            $confirme = $moi->isAdmin() && \App\Services\DoubleAdmin::quand(request(), $moi) > 0;
+            $moi->refresh();
+            if ($confirme) { \App\Services\DoubleAdmin::confirmer(request(), $moi, 'mot de passe changé'); }   // D-188 : cet appareil reste ouvert, les autres se ferment
         }
         \App\Services\JournalSecurite::noter('mot_de_passe_change', 1, 'compte n° ' . $userId);
         $u = \Illuminate\Support\Facades\DB::table('users')->where('id', $userId)->first(['email', 'fullname']);

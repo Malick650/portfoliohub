@@ -551,6 +551,15 @@ if ($isSuperAdmin) {
 
 <!-- TAB MOT DE PASSE — tous les admins -->
 <div class="tab-panel<?= $ongletActif('securite') ?>" id="tab-securite"><?php if ($onglet === 'securite'): ?>
+<?php if (\App\Services\DoubleAdmin::table()): $dvMoi = auth()->user(); $dvActive = \App\Services\DoubleAdmin::active($dvMoi); ?>
+<div class="card" style="max-width:30rem">
+    <div class="card-header">
+        <div class="card-icon blue"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><div class="card-title">Deuxième vérification</div><div class="card-sub"><?= $dvActive ? 'Activée : ' . count(\App\Services\DoubleAdmin::cles($dvMoi)) . ' appareil(s), ' . \App\Services\DoubleAdmin::secoursRestants($dvMoi) . ' code(s) de secours' : 'Pas encore activée : votre mot de passe suffit pour entrer' ?></div></div>
+    </div>
+    <div class="card-body"><div class="form-actions"><a class="btn-save" href="<?= BASE_PATH ?>/admin-verification" style="text-decoration:none"><?= $dvActive ? 'Gérer mes appareils et mes codes' : 'Activer maintenant' ?></a></div></div>
+</div>
+<?php endif; ?>
 <div class="card" style="max-width:30rem">
     <div class="card-header">
         <div class="card-icon blue"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
