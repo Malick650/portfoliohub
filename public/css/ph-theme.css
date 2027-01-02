@@ -439,3 +439,6 @@ html[data-theme="dark"] body .sgp-dlg :is(.sgp-seg-btn:hover:not(.is-on), .sgp-b
 html[data-theme="dark"] body .sgp-dlg .sgp-text { background: transparent !important; }
 html[data-theme="dark"] body .sgp-drop p { color: #a9b8ff; }
 html[data-theme="dark"] body .sp-aside { background: #000; }
+
+/* Icône des cartes de l’administration : restait claire (D-151) */
+html[data-theme="dark"] .card-icon.blue { background: var(--accent-soft) !important; color: var(--accent-texte) !important; }

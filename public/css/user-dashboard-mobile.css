@@ -65,3 +65,4 @@
 @media (max-width: 768px) {
   html body .main .content .stats-row > .stat-card:nth-child(3):last-child { grid-column: 1 / -1; }
 }
+html[data-theme="dark"] .dm-more { background: #0d0f14; border-color: rgba(255, 255, 255, .16); color: #e5e7eb; }

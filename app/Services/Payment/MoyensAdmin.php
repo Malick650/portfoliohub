@@ -8,15 +8,24 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Réglage des passerelles par l'administrateur (D-146) : contrôle des champs, chiffrement des clés, et refus d'encaisser avec une
- * passerelle qui n'a pas la clé du mode choisi. Une clé n'est jamais renvoyée à l'écran.
+ * passerelle qui n'a pas la clé du mode choisi. Une clé entière n'est jamais renvoyée à l'écran : seulement son début et sa fin (D-151).
  */
 final class MoyensAdmin
 {
-    /** État d'un moyen pour l'écran : présence des clés seulement. */
+    /** État d'un moyen pour l'écran : présence des clés, début et fin des clés de paiement. */
     public static function etat(object $m): array
     {
         return ['id' => (int) $m->id, 'nom' => (string) $m->nom, 'mode' => (string) $m->mode, 'active' => (int) $m->active, 'passerelle' => Passerelles::duMoyen($m),
-            'cles' => array_map(fn ($c) => (string) ($m->$c ?? '') !== '', ['live' => 'cle_live', 'sandbox' => 'cle_sandbox', 'signature_live' => 'signature_live', 'signature_sandbox' => 'signature_sandbox'])];
+            'cles' => array_map(fn ($c) => (string) ($m->$c ?? '') !== '', ['live' => 'cle_live', 'sandbox' => 'cle_sandbox', 'signature_live' => 'signature_live', 'signature_sandbox' => 'signature_sandbox']),
+            'masques' => ['live' => self::masque($m->cle_live ?? null), 'sandbox' => self::masque($m->cle_sandbox ?? null)]];
+    }
+
+    /** Début et fin d'une clé, pour la reconnaître. Trop courte ou illisible : rien. */
+    private static function masque(?string $gardee): string
+    {
+        $c = $gardee ? (string) SecretVault::decrypt($gardee) : '';
+
+        return strlen($c) < 20 ? '' : substr($c, 0, 8) . '…' . substr($c, -4);
     }
 
     /** @return array{erreur:?string, cols:array<string,mixed>} */

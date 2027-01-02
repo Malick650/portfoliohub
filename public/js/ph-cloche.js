@@ -86,7 +86,8 @@
     css.textContent = '.ph-cl{position:relative}.ph-cl>*:not(svg):not(.ph-n){display:none!important}' +
       '.ph-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5243b;color:#fff;font:700 .875rem/18px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}' +
       '.ph-cl-f,.ph-cl-b{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#173dff;border:1px solid rgba(23,61,255,.18);flex:none}' +
-      '.ph-cl-f{position:fixed;z-index:900;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px rgba(0,0,0,.15)}';
+      '.ph-cl-f{position:fixed;z-index:900;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px rgba(0,0,0,.15)}' +
+      'html[data-theme="dark"] .ph-cl-f,html[data-theme="dark"] .ph-cl-b{background:#0d0f14;color:#e5e7eb;border-color:rgba(255,255,255,.16)}';
     document.head.appendChild(css);
     if (formulaire && !admin) {
       btn = document.querySelector('#notifBtn') || document.createElement('a');

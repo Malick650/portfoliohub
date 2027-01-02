@@ -187,17 +187,21 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .pq-liste{display:grid;gap:.875rem;max-width:53.75rem}
 .pq-carte{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
 .pq-carte.on{border-color:var(--success)}
-.pq-tete{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-.pq-tete img{width:2.125rem;height:2.125rem;object-fit:contain;border-radius:.5rem;flex-shrink:0}
-.content .pq-tete h2{margin:0!important;font-size:1rem!important;font-weight:600;color:var(--text);flex:1 1 7.5rem;min-width:0;overflow-wrap:anywhere}
-.pq-etat{font-size:.875rem;font-weight:600;padding:.25rem .625rem;border-radius:.5rem;background:var(--bg);color:var(--text-2)}
+.pq-tete{display:grid;grid-template-columns:2rem minmax(0,1fr) auto auto;align-items:center;gap:.75rem 1rem}
+.pq-tete img{width:2rem;height:2rem;object-fit:contain;border-radius:.5rem}
+.pq-nom{display:block;font-size:.90625rem;line-height:1.35;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.pq-cle{display:block;font-size:.875rem;line-height:1.5;color:var(--text-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pq-etats{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+.pq-etat{font-size:.875rem;font-weight:600;padding:.25rem .625rem;border-radius:.5rem;background:var(--bg);color:var(--text-2);white-space:nowrap}
 .pq-carte.on .pq-etat{background:var(--success-soft);color:var(--success)}
 .pq-etat.essai{background:var(--warning-soft)!important;color:var(--warning)!important}
-.pq-cles{list-style:none;margin:.875rem 0 0;padding:0;display:grid;gap:.25rem;font-size:.875rem;color:var(--text-2)}
-.pq-cles b{font-weight:600;color:var(--text)}
+.pq-cles{list-style:none;margin:1rem 0 0;padding:.875rem 0 0;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.5rem 2rem;font-size:.875rem;color:var(--text-2)}
+.pq-cles li{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.pq-cles b,.pq-cles span{text-align:right;font-weight:600}
+.pq-cles b{color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pq-cles .non{color:var(--warning)}
-.pq-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:2.5rem;flex:0 1 auto;width:auto;padding:.5rem .875rem;font-size:.875rem;justify-content:center}
+.pq-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:2.25rem;flex:0 1 auto;width:auto;padding:.4375rem .875rem;font-size:.875rem;justify-content:center}
 .pq-sup{border:1.5px solid var(--border);background:none;color:var(--danger);border-radius:var(--radius-sm);font-weight:600;cursor:pointer;font-family:inherit}
 .pq-titre{display:flex;align-items:center;gap:.75rem;font-size:1.0625rem}
 .pq-titre img{width:2.25rem;height:2.25rem;object-fit:contain;border-radius:.5rem}
@@ -213,10 +217,16 @@ tr:hover td{background:rgba(23,61,255,.02)}
 .pq-adresse button{flex-shrink:0;min-height:2.75rem;width:auto}
 .pq-err{color:var(--danger);font-size:.9375rem;line-height:1.5;margin:0 0 .875rem}
 .pq-form [hidden]{display:none!important}
-@media(max-width:600px){.pq-actions>*{flex:1 1 100%!important}
+@media(max-width:760px){.pq-tete{grid-template-columns:2rem minmax(0,1fr) auto}.pq-actions{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:600px){.pq-etats{grid-column:1/-1;justify-content:flex-start}
+.pq-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.pq-actions>*{width:100%!important}
+.pq-actions .btn-primary{grid-column:1/-1}.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:2.75rem}
 html body .emodal-overlay#editModal{padding:0!important;align-items:stretch}
 html body #editModal .emodal{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important}}
-.sandbox-info{max-width:53.75rem;margin-top:1.25rem}.sandbox-info .sn-number{font-size:1.125rem}.sandbox-info .sn-copy{min-height:2.5rem}
+.sandbox-info{max-width:53.75rem;margin-top:1.25rem}.sandbox-info{padding:.875rem 1rem}.sandbox-info-header{margin-bottom:.75rem}
+.sandbox-info .sandbox-number-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.125rem .75rem;padding:.625rem .75rem}
+.sandbox-info .sn-provider{margin:0}.sandbox-info .sn-number{grid-column:1;margin:0;font-family:inherit;font-size:.90625rem;font-weight:600;line-height:1.4;letter-spacing:0;font-variant-numeric:tabular-nums}.sandbox-info .sn-desc{grid-column:1}
+.sandbox-info .sn-copy{grid-column:2;grid-row:1/4;margin:0;min-height:2.25rem}.sandbox-info .sn-copy svg{fill:none;stroke:currentColor;stroke-width:2}
 </style>
 <?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
 <?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}.pq-liste,.sandbox-info{max-width:none!important}html{scrollbar-width:none}.pq-plein{overflow:hidden}.pq-plein .content{visibility:hidden}</style>
@@ -239,31 +249,31 @@ html body #editModal .emodal{width:100%!important;max-width:none!important;heigh
         <?php endif; ?>
         <?php foreach ($paymentMethods as $m): $reel = $m['mode'] === 'Live'; ?>
         <article class="pq-carte <?= $m['active'] ? 'on' : '' ?>" data-moyen="<?= $m['id'] ?>">
+            <?php $cle = $m['masques'][$reel ? 'live' : 'sandbox']; ?>
             <div class="pq-tete">
                 <img src="<?= BASE_PATH ?>/img/passerelles/<?= $m['passerelle'] ?>.png" alt="" width="40" height="40">
-                <h2 class="method-name"><?= htmlspecialchars($m['nom']) ?></h2>
-                <span class="pq-etat status-badge <?= $m['active'] ? 'active' : 'inactive' ?>"><?= $m['active'] ? 'Encaisse les paiements' : 'N’encaisse pas' ?></span>
-                <?php if (! $reel): ?><span class="pq-etat essai">Mode essai</span><?php endif; ?>
+                <div><strong class="pq-nom method-name" role="heading" aria-level="2"><?= htmlspecialchars($m['nom']) ?></strong><?php if ($cle !== ''): ?><span class="pq-cle"><?= htmlspecialchars($cle) ?></span><?php endif; ?></div>
+                <div class="pq-etats"><span class="pq-etat status-badge <?= $m['active'] ? 'active' : 'inactive' ?>"><?= $m['active'] ? 'Encaisse les paiements' : 'N’encaisse pas' ?></span><?php if (! $reel): ?><span class="pq-etat essai">Mode essai</span><?php endif; ?></div>
+                <div class="pq-actions">
+                    <?php if (! $m['active']): ?><button type="button" class="btn-primary" onclick="pqEncaisser(<?= $m['id'] ?>)">Encaisser avec <?= htmlspecialchars(\App\Services\Payment\Passerelles::NOMS[$m['passerelle']]) ?></button><?php endif; ?>
+                    <button type="button" class="btn-secondary" onclick="pqOuvrir(<?= $m['id'] ?>)">Modifier</button>
+                    <?php if ($m['active']): ?><button type="button" class="pq-sup" onclick="pqArreter(<?= $m['id'] ?>)">Désactiver</button><?php endif; ?>
+                    <?php if (! $m['active']): ?><button type="button" class="pq-sup" onclick="pqSupprimer(<?= $m['id'] ?>)">Supprimer</button><?php endif; ?>
+                </div>
             </div>
             <ul class="pq-cles">
-                <li>Paiements réels : <?= $m['cles']['live'] ? '<b>clé en place</b>' : '<span class="non">clé à ajouter</span>' ?></li>
-                <li>Essais : <?= $m['cles']['sandbox'] ? '<b>clé en place</b>' : '<span>pas de clé</span>' ?></li>
+                <li>Clé des paiements réels <?= $m['cles']['live'] ? '<b>' . htmlspecialchars($m['masques']['live'] ?: 'en place') . '</b>' : '<span class="non">à ajouter</span>' ?></li>
+                <li>Clé d’essai <?= $m['cles']['sandbox'] ? '<b>' . htmlspecialchars($m['masques']['sandbox'] ?: 'en place') . '</b>' : '<span>aucune</span>' ?></li>
                 <?php if ($m['passerelle'] === 'fedapay'): $sig = $m['cles'][$reel ? 'signature_live' : 'signature_sandbox']; ?>
-                <li>Confirmation immédiate : <?= $sig ? '<b>en place</b>' : '<span class="non">à régler dans « Modifier »</span>' ?></li>
+                <li>Confirmation immédiate <?= $sig ? '<b>en place</b>' : '<span class="non">à régler dans « Modifier »</span>' ?></li>
                 <?php endif; ?>
             </ul>
-            <div class="pq-actions">
-                <?php if (! $m['active']): ?><button type="button" class="btn-primary" onclick="pqEncaisser(<?= $m['id'] ?>)">Encaisser avec <?= htmlspecialchars(\App\Services\Payment\Passerelles::NOMS[$m['passerelle']]) ?></button><?php endif; ?>
-                <button type="button" class="btn-secondary" onclick="pqOuvrir(<?= $m['id'] ?>)">Modifier</button>
-                <?php if ($m['active']): ?><button type="button" class="pq-sup" onclick="pqArreter(<?= $m['id'] ?>)">Désactiver</button><?php endif; ?>
-                <?php if (! $m['active']): ?><button type="button" class="pq-sup" onclick="pqSupprimer(<?= $m['id'] ?>)">Supprimer</button><?php endif; ?>
-            </div>
         </article>
         <?php endforeach; ?>
         <?php foreach ($pmAjoutables as $code => $nom): ?>
         <div class="pq-carte">
-            <div class="pq-tete"><img src="<?= BASE_PATH ?>/img/passerelles/<?= $code ?>.png" alt="" width="40" height="40"><h2><?= $nom ?></h2><span class="pq-etat">Pas encore relié</span></div>
-            <div class="pq-actions"><button type="button" class="btn-primary" onclick="pqOuvrir(0, '<?= $code ?>')">Relier <?= $nom ?></button></div>
+            <div class="pq-tete"><img src="<?= BASE_PATH ?>/img/passerelles/<?= $code ?>.png" alt="" width="40" height="40"><strong class="pq-nom" role="heading" aria-level="2"><?= $nom ?></strong><div class="pq-etats"><span class="pq-etat">Pas encore relié</span></div>
+            <div class="pq-actions"><button type="button" class="btn-primary" onclick="pqOuvrir(0, '<?= $code ?>')">Relier <?= $nom ?></button></div></div>
         </div>
         <?php endforeach; ?>
     </div>

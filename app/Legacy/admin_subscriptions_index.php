@@ -236,7 +236,7 @@ if (!empty($abonnements)) {
         .modal-actions .btn-sm-m.danger { background:#ef4444; color:#fff; }
         .modal-actions .btn-sm-m.danger:hover { background:#dc2626; }
         @media (max-width: 1024px) {
-            .sidebar { transform: translateX(-260px); transition: transform .25s ease; z-index: 200; position: fixed; }
+            .sidebar { transform: translateX(-100%); transition: transform .25s ease; z-index: 200; position: fixed; }
             .sidebar.open { transform: translateX(0); }
             .main { margin-left: 0 !important; }
             .mobile-toggle { display: flex; }

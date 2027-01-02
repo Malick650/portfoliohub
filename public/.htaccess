@@ -22,6 +22,10 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Ancienne adresse du site (D-151) : les appareils inscrits là-bas aux notifications se désinscrivent, tout part de jobespace.com
+    RewriteCond %{HTTP_HOST} (^|\.)alwaysdata\.net$ [NC]
+    RewriteRule ^sw\.js$ sw-ancien.js [L]
+
     # Règles pour les moteurs : écrites par le site, avec le bon domaine (D-097), même si un ancien robots.txt est resté
     RewriteRule ^robots\.txt$ index.php [L]
 

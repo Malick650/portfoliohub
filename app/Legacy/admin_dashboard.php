@@ -335,7 +335,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 /* Responsive */
 @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:1024px){
-    .sidebar{transform:translateX(-260px)}.sidebar.open{transform:translateX(0)}
+    .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
     .main{margin-left:0;width:100%}.topbar{left:0;right:0}
     .mobile-toggle{display:flex}.content{padding:1.25rem 1.125rem}.topbar{padding:0 1.125rem}
     .two-col{grid-template-columns:1fr}
