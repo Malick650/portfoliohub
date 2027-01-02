@@ -19,6 +19,16 @@
 ```
 
 ---
+## 02/01/2027 — Retraits lisibles
+
+- **Demande** : numéro visible, fenêtre de retrait soignée et adaptée au téléphone, colonne des montants retirée du tableau pour supprimer le défilement horizontal.
+- **Changements** : voir D-153. « mtn_bj » devient « MTN MoMo, Bénin » ; un refus n'affiche plus « initiated successfully ».
+- **Fichiers** : `admin_retrait.php`, `ph-retrait.js`, `ReseauxRetrait.php`, `NumerosRetrait.php`.
+- **Décisions** : D-153.
+- **Tests lancés** : série PHP complète ; page et fenêtre regardées à 375, 820 et 1291 px, clair et sombre ; tableau mesuré à 910, 1024 et 1291 px. Aucun retrait envoyé.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : rien.
+
 ## 02/01/2027 — Alertes de chaque administrateur, une par une
 
 - **Demande** : en ajoutant un administrateur, choisir aussi les notifications qu'il reçoit ; respect strict, essais de contournement.

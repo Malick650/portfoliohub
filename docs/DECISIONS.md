@@ -167,6 +167,7 @@
 | D-150 | Modifications épuisées : téléchargement du CV toujours permis, blocage au choix de l'administrateur | Paiement | Active |
 | D-151 | Clés reconnaissables à leur début et leur fin ; notifications de jobespace.com seulement | Administration | Active |
 | D-152 | Alertes de chaque administrateur choisies une par une, respectées par le serveur | Administration | Active |
+| D-153 | Retraits : numéro entier visible, montant relu avant l'envoi, tableau sans défilement horizontal | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1295,3 +1296,10 @@
 - **Sans choix enregistré** : un administrateur limité reçoit support et paiements de ses sections ; un super administrateur, tout (e-mails du support seulement si personne d'autre ne s'en charge).
 - **Notifications** : la page et son compteur s'ouvrent avec l'une des sections Tableau de bord, Support ou Historique des paiements ; chacun n'y lit que les siennes.
 - **Montants** : jamais écrits dans le tableau de bord d'un administrateur sans « Historique des paiements ».
+
+### D-153 — Retraits : numéro entier visible, montant relu avant l'envoi
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-095. **Source** : demandes du propriétaire.
+- **Numéro** : un administrateur lit ses propres numéros en entier, dans la fenêtre et dans la liste. En base, ils restent chiffrés ; un autre administrateur ne voit pas les numéros enregistrés par son collègue.
+- **Fenêtre** : plein écran sur téléphone, avec le montant, le numéro et le bouton toujours visibles en bas ; sur ordinateur, la saisie à gauche et « Ce qui va partir » à droite.
+- **Liste** : nom du réseau et raison du refus en clair. Pas de colonne « Montant » ni de défilement horizontal : le montant est sous le numéro.
+- **Carte bancaire** : aucun des réseaux proposés ne verse vers une carte ; rien n'est affiché qui le laisse croire.

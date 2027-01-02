@@ -28,7 +28,7 @@
     b.innerHTML = C.numeros.map(function (n) {
       var r = reseau(n.methode);
       return '<div class="rt-num' + (n.id === e.numero ? ' est' : '') + '"><button type="button" class="rt-num-c" data-num="' + n.id + '" aria-pressed="' + (n.id === e.numero) + '">' + logo(r)
-        + '<span class="rt-num-t"><b>' + esc(n.masque) + '</b><small>' + esc(n.reseau + ', ' + C.pays[n.pays].nom + (n.nom ? ' (' + n.nom + ')' : '')) + '</small></span></button>'
+        + '<span class="rt-num-t"><b>' + esc(n.numero || n.masque) + '</b><small>' + esc(n.reseau + ', ' + C.pays[n.pays].nom + (n.nom ? ' (' + n.nom + ')' : '')) + '</small></span></button>'
         + '<button type="button" class="rt-num-x" data-retirer="' + n.id + '" aria-label="Retirer ce numéro de la liste" title="Retirer de la liste">'
         + '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>';
     }).join('') + (e.nouveau ? '' : '<button type="button" class="rt-lien" data-nouveau>Utiliser un autre numéro</button>');
@@ -50,6 +50,24 @@
     if (n.slice(0, 2) === '00') n = n.slice(2);
     return p.longueurs.indexOf(n.length) >= 0 || (n.indexOf(p.indicatif) === 0 && p.longueurs.indexOf(n.length - 3) >= 0);
   }
+  /* Numéro tapé, remis au propre : c'est celui-là qu'on relit avant d'envoyer. */
+  function tape() {
+    var n = $('rtMsisdn').value.replace(/\D+/g, ''), p = C.pays[e.pays];
+    if (!n || e.methode === C.essai) return n;
+    if (n.slice(0, 2) === '00') n = n.slice(2);
+    if (n.indexOf(p.indicatif) === 0 && p.longueurs.indexOf(n.length - 3) >= 0) n = n.slice(3);
+    var i = n.length % 2;
+    return '+' + p.indicatif + ' ' + ((i ? n[0] + ' ' : '') + (n.slice(i).match(/../g) || []).join(' ')).trim();
+  }
+  function recap(m, s, n) {
+    var num = n && !e.nouveau ? n.numero || n.masque : (e.nouveau ? tape() : ''), r = n && !e.nouveau ? reseau(n.methode) : (e.nouveau && e.methode ? reseau(e.methode) || { nom: 'Test Moneroo' } : null), d = dev();
+    $('rtPart').classList.toggle('vide', !m || !num);
+    $('rtRecapMontant').textContent = m ? (essai() ? saisi() + ' $ US' : fcfa(m)) : 'Aucun montant';
+    $('rtRecapNumero').textContent = num || 'Aucun numéro';
+    $('rtRecapReseau').textContent = r ? r.nom + (r.pays ? ', ' + C.pays[r.pays].nom : '') : 'À choisir';
+    $('rtRecapNom').textContent = (n && !e.nouveau ? n.nom : $('rtNom').value.trim()) || 'Non précisé';
+    $('rtRecapReste').textContent = essai() ? 'Essai' : (m > s ? 'Solde dépassé' : (d.code === 'XOF' ? fcfa(s - m) : ecrit((s - m) / d.par)));
+  }
   /* Ce qui manque est dit sur le bouton lui-même : on sait toujours quoi faire ensuite. */
   function etat() {
     var s = solde(), m = envoi(), b = $('rtSubmitBtn'), n = choisi(), manque = '';
@@ -70,6 +88,7 @@
     else if (e.nouveau && !numeroOk()) manque = 'Complétez le numéro';
     else if (garde && !$('rtMdp').value) manque = 'Entrez votre mot de passe';
     $('rtMontant').setAttribute('aria-invalid', m > s);
+    recap(m, s, n);
     b.disabled = e.envoi || !!manque;
     var vers = n && !e.nouveau ? n.reseau : ((reseau(e.methode) || {}).nom || 'Test Moneroo');
     b.textContent = e.envoi ? 'Envoi en cours…' : (manque || 'Retirer ' + somme() + ' vers ' + vers);
@@ -82,7 +101,7 @@
     e.numero = C.numeros.length ? C.numeros[0].id : 0; e.nouveau = !C.numeros.length; e.envoi = false;
     $('retraitForm').reset(); e.exact = 0; document.querySelectorAll('select[data-devise]').forEach(function (x) { x.value = dev().code; }); $('rtPays').value = e.pays; erreur(''); tout();
     $('newRetraitOverlay').classList.add('open'); document.body.style.overflow = 'hidden';
-    if (window.matchMedia('(min-width:640px)').matches) $('rtMontant').focus();
+    if (window.matchMedia('(min-width:760px)').matches) $('rtMontant').focus();
   };
   window.closeNewRetrait = function () { $('newRetraitOverlay').classList.remove('open'); document.body.style.overflow = ''; };
   document.addEventListener('keydown', function (k) { if (k.key === 'Escape' && $('newRetraitOverlay').classList.contains('open')) window.closeNewRetrait(); });

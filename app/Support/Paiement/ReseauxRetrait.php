@@ -74,6 +74,37 @@ final class ReseauxRetrait
         return in_array(strlen($n), $r['longueurs'], true) ? $r['indicatif'] . $n : null;
     }
 
+    /** « 2290197123456 » → « +229 01 97 12 34 56 » : le numéro entier, facile à relire avant d'envoyer de l'argent (D-153). */
+    public static function lisible(string $msisdn): string
+    {
+        $n = preg_replace('/\D+/', '', $msisdn) ?? '';
+        $ind = substr($n, 0, 3);
+        $reste = substr($n, 3);
+        if (! in_array($ind, array_column(self::PAYS, 1), true) || strlen($reste) < 8) {
+            return $msisdn;
+        }
+
+        return '+' . $ind . ' ' . ($ind === '221' ? preg_replace('/^(\d{2})(\d{3})(\d{2})(\d{2})$/', '$1 $2 $3 $4', $reste)
+            : trim((strlen($reste) % 2 ? $reste[0] . ' ' : '') . implode(' ', str_split(substr($reste, strlen($reste) % 2), 2))));
+    }
+
+    /** Pastille du réseau : [nom, court, fond, encre, pays], ou null pour un code inconnu. @return array{nom:string,court:string,fond:string,encre:string,pays:string}|null */
+    public static function pastille(string $methode): ?array
+    {
+        if ($methode === self::ESSAI) {
+            return ['nom' => 'Test Moneroo', 'court' => 'Test', 'fond' => '#64748b', 'encre' => '#ffffff', 'pays' => ''];
+        }
+        foreach (self::PAYS as [$pays, , , , , $res]) {
+            if (isset($res[$methode])) {
+                [$nom, $court, $fond, $encre] = self::RESEAUX[$res[$methode]];
+
+                return compact('nom', 'court', 'fond', 'encre', 'pays');
+            }
+        }
+
+        return null;
+    }
+
     /** « 2290197123456 » → « +229 01 •• •• •• 56 » : assez pour le reconnaître. */
     public static function masque(string $msisdn): string
     {
