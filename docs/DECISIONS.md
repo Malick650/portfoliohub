@@ -164,6 +164,7 @@
 | D-147 | Tout suit la taille de l'écran : textes, boutons, marges, menus, fenêtres | Interface | Active |
 | D-148 | CV, lettre et portfolio : même présentation d'éditeur | Interface | Active |
 | D-149 | Aperçus non payés : filigrane décidé par le serveur ; en-têtes des éditeurs | Sécurité / Interface | Active |
+| D-150 | Modifications épuisées : téléchargement du CV toujours permis, blocage au choix de l'administrateur | Paiement | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1270,3 +1271,11 @@
 - **Bouton « Traduire »** : ce mot seul sur téléphone ; sur un écran plus large, la langue actuelle sur une deuxième ligne, écrite en entier (« Langue : Portugais »), jamais un code.
 - **En-tête du portfolio** : comme le CV, menu « ⋮ » et bouton « Publier », qui devient « Partager » une fois en ligne. Voir ou partager sans rien changer n'utilise pas de modification.
 - **Cloche** : pas d'icône de notification sur les pages de formulaire (création, modification, paiement, paramètres) ; messages et son gardés.
+
+### D-150 — Modifications épuisées : téléchargement du CV toujours permis, blocage au choix de l'administrateur
+- **Date** : 02/01/2027 — **Statut** : Active ; remplace le refus « limite » de D-036 (lot B) par un réglage décoché par défaut. **Source** : demande du propriétaire.
+- **Par défaut** : un CV payé, ou compris dans un plan, se télécharge sans barrière, même après toutes ses modifications. Aucun message ne demande de payer.
+- **Réglage** : « Bloquer le téléchargement quand les modifications sont épuisées », dans chaque plan et pour le CV vendu à l'unité (`telechargement_bloque`). Caché quand les modifications sont sans limite.
+- **Une seule règle** : `PlanService::forUser()->cvModificationLimit` vaut 0 tant que la case n'est pas cochée.
+- **Case cochée** : le serveur garde la dernière version comptée (`cv.version_payee`, `VersionPayee`) et la page publique la montre, pour que le lien ne permette pas de télécharger sans limite. Un nouveau paiement couvre la version du moment.
+- **Inchangé** : paiement du CV, modèle payé, nombre de CV du plan, limites des portfolios.

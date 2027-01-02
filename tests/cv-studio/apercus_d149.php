@@ -20,7 +20,7 @@ group('Aperçus non payés : filigrane décidé par le serveur (D-149)', functio
             $t->increments('id'); $t->string('nom'); $t->decimal('prix', 10, 2)->default(0); $t->integer('duree_jours')->default(30); $t->string('devise')->default('XOF');
             foreach (['nombre_cv_max', 'nombre_portfolios_max', 'nb_tentatives_modification'] as $c) { $t->integer($c)->default(0); }
             $t->decimal('prix_creation_cv', 10, 2)->default(500); $t->decimal('prix_creation_portfolio', 10, 2)->default(5000);
-            foreach (['ia_active', 'offres_temps_reel', 'offres_alertes', 'cv_inclus', 'portfolios_inclus'] as $c) { $t->boolean($c)->default(1); }
+            foreach (['ia_active', 'offres_temps_reel', 'offres_alertes', 'cv_inclus', 'portfolios_inclus', 'telechargement_bloque'] as $c) { $t->boolean($c)->default(1); }
             foreach (['lettres_max', 'lettres_ia_mois'] as $c) { $t->integer($c)->nullable(); }
         });
         Schema::create('settings', function ($t) { $t->string('setting_key')->primary(); $t->text('setting_value')->nullable(); $t->timestamps(); });

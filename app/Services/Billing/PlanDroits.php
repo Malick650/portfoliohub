@@ -191,7 +191,7 @@ final class PlanDroits
     }
 
     /** Colonnes de droits réglables dans /admin/subscriptions : nom => type (bool, int ou null = illimité, prix). */
-    public const COLONNES = ['portfolios_inclus' => 'bool', 'cv_inclus' => 'bool', 'ia_active' => 'bool', 'extraction_active' => 'bool', 'lettres_max' => 'max', 'lettres_ia_mois' => 'max', 'traductions_mois' => 'max',
+    public const COLONNES = ['telechargement_bloque' => 'bool', 'portfolios_inclus' => 'bool', 'cv_inclus' => 'bool', 'ia_active' => 'bool', 'extraction_active' => 'bool', 'lettres_max' => 'max', 'lettres_ia_mois' => 'max', 'traductions_mois' => 'max',
         'prix_traduction' => 'prix', 'offres_temps_reel' => 'bool', 'offres_alertes' => 'bool',
         'appels_jour' => 'max', 'appels_mois' => 'max', 'recherches_jour' => 'max', 'imports_ia_mois' => 'max', 'adaptations_mois' => 'max', 'textes_ia_mois' => 'max'];
 
@@ -258,6 +258,9 @@ final class PlanDroits
         foreach (self::COLONNES as $col => $type) {
             if (! array_key_exists($col, $entree)) {
                 continue;
+            }
+            if ($col === 'telechargement_bloque' && ! Schema::hasColumn('abonnements', $col)) {
+                continue;   // colonne créée au prochain chargement : les autres droits s'enregistrent quand même
             }
             $v = $entree[$col];
             $sets[] = $col . ' = ?';

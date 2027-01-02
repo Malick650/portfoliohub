@@ -214,7 +214,7 @@ class CvService
      *  2. nombre de CV de la formule du propriétaire (seuls ses N premiers CV se téléchargent sans formule supérieure) ;
      *  3. modèle réservé à une formule supérieure ;
      *  4. publication : formule payante = incluse ; sinon le modèle actuel doit être celui payé (modele_paye_id) ;
-     *  5. limite de modifications : un téléchargement compte une modification seulement si le CV a changé depuis le précédent
+     *  5. limite de modifications, seulement si l'administrateur a coché ce blocage (D-150) : un téléchargement compte une modification seulement si le CV a changé depuis le précédent
      *     (le premier téléchargement et le re-téléchargement de la même version sont gratuits).
      * Échec : ['success' => false, 'reason' => forbidden|cv_limit|template|payment|limit, 'message', 'action_url', 'action_label'].
      */
@@ -285,6 +285,9 @@ class CvService
         }
 
         DB::table('cv')->where('id', $cv->id)->update($publish + ['telecharge_le' => now()]);
+        if ($limit > 0) {
+            VersionPayee::garder($cv);   // blocage activé : c'est cette version que la page publique montre (D-150)
+        }
 
         return ['success' => true, 'url' => '/cv/' . rawurlencode((string) $cv->slug) . '?print=1', 'counted' => $remaining !== null, 'remaining' => $remaining];
     }
@@ -335,7 +338,7 @@ class CvService
         }
 
         $slug = $this->uniqueSlug((string) $source->slug);
-        $attributes = Arr::except($source->getAttributes(), ['id', 'created_at', 'updated_at', 'photo_path', 'nb_modifications', 'desactive_admin']);
+        $attributes = Arr::except($source->getAttributes(), ['id', 'created_at', 'updated_at', 'photo_path', 'nb_modifications', 'desactive_admin', 'version_payee']);
         $attributes['slug'] = $slug;
         $attributes['est_publie'] = $plan->price > 0 && ! \App\Services\Billing\Brouillons::horsFormule($actor, 'cv') ? 1 : 0;
         $attributes['doc_name'] = self::cleanDocName(($source->doc_name ?: trim($source->prenom . ' ' . $source->nom)) . ' (copie)');

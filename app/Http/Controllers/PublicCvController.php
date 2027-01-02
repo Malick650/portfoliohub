@@ -42,6 +42,12 @@ class PublicCvController extends Controller
             return response()->view('portfolio.unavailable', ['reason' => 'unpaid', 'label' => 'CV'], 403);
         }
 
+        $affiche = \App\Services\Portfolio\VersionPayee::affichee($cv);   // D-150 : version actuelle, ou dernière version autorisée
+        $modele = (int) ($affiche['modele_paye_id'] ?? 0);
+        if ($modele > 0 && $modele !== (int) $cv->modele_paye_id && ($t = DB::table('cv_templates')->where('id', $modele)->first(['file_path', 'slug', 'nom']))) {
+            [$row->template_file, $row->template_slug, $row->template_nom] = [$t->file_path, $t->slug, $t->nom];
+        }
+
         $templateView = TemplateResolver::cvView($row->template_file, $row->template_slug);
         abort_if($templateView === null, 404);
 
@@ -49,7 +55,7 @@ class PublicCvController extends Controller
             $tracker->trackCv($request, $cv, (bool) $isOwner);
         }
 
-        $cvRow = array_merge($cv->getAttributes(), (array) $row);
+        $cvRow = array_merge($affiche, (array) $row);
         foreach (self::JSON_FIELDS as $f) {
             if (isset($cvRow[$f]) && is_string($cvRow[$f])) {
                 $cvRow[$f] = json_decode($cvRow[$f], true) ?: [];

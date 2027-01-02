@@ -185,19 +185,19 @@ tr:hover td{background:rgba(23,61,255,.02)}
 }
 /* D-146 : qui encaisse, cartes des passerelles, formulaire */
 .pq-liste{display:grid;gap:.875rem;max-width:53.75rem}
-.pq-carte{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.125rem}
+.pq-carte{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
 .pq-carte.on{border-color:var(--success)}
 .pq-tete{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-.pq-tete img{width:2.5rem;height:2.5rem;object-fit:contain;border-radius:.5rem;flex-shrink:0}
-.pq-tete h2{margin:0;font-size:1.0625rem;font-weight:600;color:var(--text);flex:1 1 7.5rem;min-width:0;overflow-wrap:anywhere}
+.pq-tete img{width:2.125rem;height:2.125rem;object-fit:contain;border-radius:.5rem;flex-shrink:0}
+.content .pq-tete h2{margin:0!important;font-size:1rem!important;font-weight:600;color:var(--text);flex:1 1 7.5rem;min-width:0;overflow-wrap:anywhere}
 .pq-etat{font-size:.875rem;font-weight:600;padding:.25rem .625rem;border-radius:.5rem;background:var(--bg);color:var(--text-2)}
 .pq-carte.on .pq-etat{background:var(--success-soft);color:var(--success)}
 .pq-etat.essai{background:var(--warning-soft)!important;color:var(--warning)!important}
-.pq-cles{list-style:none;margin:.875rem 0 0;padding:0;display:grid;gap:.375rem;font-size:.9375rem;color:var(--text-2)}
+.pq-cles{list-style:none;margin:.875rem 0 0;padding:0;display:grid;gap:.25rem;font-size:.875rem;color:var(--text-2)}
 .pq-cles b{font-weight:600;color:var(--text)}
 .pq-cles .non{color:var(--warning)}
 .pq-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:2.625rem;flex:0 1 auto;width:auto;padding:.5625rem 1rem;font-size:.9375rem;justify-content:center}
+.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:2.5rem;flex:0 1 auto;width:auto;padding:.5rem .875rem;font-size:.875rem;justify-content:center}
 .pq-sup{border:1.5px solid var(--border);background:none;color:var(--danger);border-radius:var(--radius-sm);font-weight:600;cursor:pointer;font-family:inherit}
 .pq-titre{display:flex;align-items:center;gap:.75rem;font-size:1.0625rem}
 .pq-titre img{width:2.25rem;height:2.25rem;object-fit:contain;border-radius:.5rem}
@@ -219,7 +219,10 @@ html body #editModal .emodal{width:100%!important;max-width:none!important;heigh
 .sandbox-info{max-width:53.75rem;margin-top:1.25rem}.sandbox-info .sn-number{font-size:1.125rem}.sandbox-info .sn-copy{min-height:2.5rem}
 </style>
 <?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
-<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}.pq-liste,.sandbox-info{max-width:none!important}html{scrollbar-width:none}.pq-plein{overflow:hidden}.pq-plein .content{visibility:hidden}</style><?php endif; ?>
+<?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}.pq-liste,.sandbox-info{max-width:none!important}html{scrollbar-width:none}.pq-plein{overflow:hidden}.pq-plein .content{visibility:hidden}</style>
+<script>/* Cadre plus étroit que la page : il reprend la taille de texte de la page, sinon il se croit sur une tablette et grossit tout (D-147) */
+(function(){function t(){try{var p=window.parent;if(p!==window){document.documentElement.style.fontSize=p.getComputedStyle(p.document.documentElement).fontSize;}}catch(e){}}t();window.addEventListener('resize',t);try{window.parent.addEventListener('resize',t);}catch(e){}})();
+</script><?php endif; ?>
 </head>
 <body<?= $phEmbed ? ' class="ph-embed"' : '' ?>>
 <?php if (! $phEmbed) { adminSidebar($activePage,$navItems ?? [],$adminInitials,$adminAvatar,$adminName,$adminEmail,$adminId,$totalNotifs); } ?>

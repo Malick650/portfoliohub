@@ -25,7 +25,7 @@ final class Tarifs
         'lettre' => ['Lettre de motivation écrite par l’IA', 'lettre_ia', 'lettre écrite', 'lettres écrites'],
     ];
 
-    /** @return array<string,array{code:string,nom:string,en_vente:bool,prix:float,devise:string,quantite:int,modifications:?int}> */
+    /** @return array<string,array{code:string,nom:string,en_vente:bool,prix:float,devise:string,quantite:int,modifications:?int,bloque:bool}> */
     public static function tous(): array
     {
         if (! Schema::hasTable('tarifs_services')) {
@@ -42,7 +42,8 @@ final class Tarifs
             $creation = $s[1] === null;
             $prix = $creation ? (float) ($plan->{'prix_' . $code} ?? 0) : (float) $l->prix;
             $out[$code] = ['code' => $code, 'nom' => $s[0], 'en_vente' => $prix > 0 && ($creation || (bool) $l->en_vente), 'prix' => $prix, 'devise' => $devise,
-                'quantite' => $creation ? 1 : max(1, (int) $l->quantite), 'modifications' => $l->modifications === null ? null : (int) $l->modifications];
+                'quantite' => $creation ? 1 : max(1, (int) $l->quantite), 'modifications' => $l->modifications === null ? null : (int) $l->modifications,
+                'bloque' => (bool) ($l->telechargement_bloque ?? false)];
         }
 
         return $out;
@@ -101,6 +102,14 @@ final class Tarifs
         return $t === null ? $limiteDuPlan : (int) ($t['modifications'] ?? 0);
     }
 
+    /** CV payé à l'unité : le téléchargement est-il bloqué une fois les modifications épuisées ? (D-150) Sans la table : le réglage du plan. */
+    public static function cvBloque(bool $duPlan): bool
+    {
+        $t = self::un('creation_cv');
+
+        return $t === null ? $duPlan : $t['bloque'];
+    }
+
     // ───────────────────────────── Réglage par l'administrateur ─────────────────────────────
 
     /** Enregistre le formulaire des services. Renvoie un message de refus, ou null si tout est enregistré. */
@@ -131,7 +140,8 @@ final class Tarifs
             if ($creation && $m !== null && (int) $m < 1) {
                 return $s[0] . ' : permettez au moins 1 modification, ou choisissez « Sans limite ».';
             }
-            $lignes[$code] = ['en_vente' => $vente, 'prix' => round((float) $prix, 2), 'quantite' => (int) $q, 'modifications' => $m === null ? null : (int) $m, 'updated_at' => now()];
+            $lignes[$code] = ['en_vente' => $vente, 'prix' => round((float) $prix, 2), 'quantite' => (int) $q, 'modifications' => $m === null ? null : (int) $m, 'updated_at' => now()]
+                + ($code === 'creation_cv' && array_key_exists('bloque', $e) && Schema::hasColumn('tarifs_services', 'telechargement_bloque') ? ['telechargement_bloque' => ! empty($e['bloque']) ? 1 : 0] : []);
         }
         if ($lignes === []) {
             return 'Rien à enregistrer.';

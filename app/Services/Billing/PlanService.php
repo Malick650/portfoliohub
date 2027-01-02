@@ -55,7 +55,10 @@ class PlanService
             'cvInclus' => $droits !== null && (bool) ($droits->cv_inclus ?? true),
             'modificationLimit' => (int) ($droits->nb_tentatives_modification ?? 0),
             // Sans abonnement payant, un document se paie à l'unité : ses modifications viennent du tarif (D-144).
-            'cvModificationLimit' => (float) ($droits->prix ?? 0) > 0 ? (int) $droits->nb_tentatives_modification : Tarifs::modifications('cv', (int) ($droits->nb_tentatives_modification ?? 0)),
+            // CV : la limite ne bloque le téléchargement que si l'administrateur l'a coché (D-150) ; 0 = aucune barrière.
+            'cvModificationLimit' => (float) ($droits->prix ?? 0) > 0
+                ? (($droits->telechargement_bloque ?? 0) ? (int) $droits->nb_tentatives_modification : 0)
+                : (Tarifs::cvBloque((bool) ($droits->telechargement_bloque ?? 0)) ? Tarifs::modifications('cv', (int) ($droits->nb_tentatives_modification ?? 0)) : 0),
             'portfolioModificationLimit' => (float) ($droits->prix ?? 0) > 0 ? (int) $droits->nb_tentatives_modification : Tarifs::modifications('portfolio', (int) ($droits->nb_tentatives_modification ?? 0)),
             'portfolioCreationPrice' => $creationPrice,
             'cvCreationPrice' => (float) ($droits->prix_creation_cv ?? 0),

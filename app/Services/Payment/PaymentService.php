@@ -877,7 +877,8 @@ class PaymentService
                     // D-036 : pour un CV, le paiement couvre le modèle actuel (mémorisé dans modele_paye_id).
                     DB::table($isCv ? 'cv' : 'portfolios')
                         ->where(['id' => $isCv ? $locked->cv_id : $locked->portfolio_id, 'user_id' => $locked->user_id])
-                        ->update(['est_publie' => 1, 'nb_modifications' => 0, 'updated_at' => now()] + ($isCv ? ['modele_paye_id' => DB::raw('template_id')] : []));
+                        ->update(['est_publie' => 1, 'nb_modifications' => 0, 'updated_at' => now()] + ($isCv ? ['modele_paye_id' => DB::raw('template_id')]
+                            + (Schema::hasColumn('cv', 'version_payee') ? ['version_payee' => null] : []) : []));   // nouvelle version payée (D-150)
                 }
             }
 

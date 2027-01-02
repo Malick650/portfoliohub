@@ -36,6 +36,9 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
                 <div class="su-duo"><div class="am-saisie"><input type="number" id="su-<?= $code ?>-m" data-k="modifications" min="<?= $creation ? 1 : 0 ?>" max="10000" step="1" inputmode="numeric" value="<?= $s['modifications'] === null ? '' : (int) $s['modifications'] ?>"<?= $s['modifications'] === null ? ' disabled' : '' ?>></div>
                 <label class="su-sl"><input type="checkbox" data-k="sans_limite" <?= $s['modifications'] === null ? 'checked' : '' ?>>Sans limite</label></div></div>
         </div>
+        <?php if ($code === 'creation_cv'): ?>
+        <label class="su-bloque"><input type="checkbox" data-k="bloque" <?= $s['bloque'] ? 'checked' : '' ?>><span><b>Bloquer le téléchargement quand les modifications sont épuisées</b><small>Décoché : le client télécharge toujours son CV.</small></span></label>
+        <?php endif; ?>
         <p class="su-phrase" aria-live="polite"></p>
     </fieldset>
     <?php endforeach; ?>
@@ -54,6 +57,7 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
 .su-duo{display:flex;align-items:center;gap:.875rem}.su-duo .am-saisie{flex:1 1 auto;min-width:0}
 .su-sl{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;font-size:.875rem;font-weight:500;color:var(--text);white-space:nowrap;cursor:pointer}
 .su-sl input{width:1.25rem;height:1.25rem;margin:0;accent-color:#173dff}
+.su-bloque{display:flex;align-items:flex-start;gap:.75rem;cursor:pointer;font-size:.875rem;line-height:1.5;color:var(--text)}.su-bloque[hidden]{display:none}.su-bloque input{flex:0 0 auto;width:1.25rem;height:1.25rem;margin:.0625rem 0 0;accent-color:#173dff}.su-bloque b{display:block;font-weight:600}.su-bloque small{font-size:.875rem;color:var(--text-3)}
 .su-phrase{margin-top:auto;padding:.75rem .875rem;border-radius:.625rem;background:rgba(23,61,255,.07);font-size:.875rem;line-height:1.5;color:var(--text)}
 .su-carte.off .su-champs{opacity:.5}.su-carte.off .su-phrase{background:var(--bg);color:var(--text-3)}
 .su-pied{display:flex;align-items:center;gap:1.125rem;padding:1rem 1.25rem;border-top:1px solid var(--border-card)}
@@ -67,15 +71,16 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
     function champ(c, k) { return c.querySelector('[data-k="' + k + '"]'); }
     function lire(c) {
         var v = champ(c, 'en_vente'), q = champ(c, 'quantite'), s = champ(c, 'sans_limite').checked;
-        return { en_vente: v ? v.checked : true, prix: champ(c, 'prix').value.trim(), quantite: q ? q.value.trim() : '1', modifications: s ? null : champ(c, 'modifications').value.trim(), sans_limite: s };
+        return { en_vente: v ? v.checked : true, prix: champ(c, 'prix').value.trim(), quantite: q ? q.value.trim() : '1', modifications: s ? null : champ(c, 'modifications').value.trim(), sans_limite: s, bloque: !!champ(c, 'bloque') && champ(c, 'bloque').checked };
     }
     function phrase(c) {
         var d = lire(c), m = mots[c.dataset.service], q = Number(d.quantite) || 0, n = Number(d.modifications) || 0;
         champ(c, 'modifications').disabled = d.sans_limite;
         c.classList.toggle('off', !d.en_vente);
+        var bl = c.querySelector('.su-bloque'); if (bl) { bl.hidden = d.sans_limite; }
         c.querySelector('.su-phrase').textContent = !d.en_vente ? 'Ce service n’est pas vendu à l’unité. Seuls les plans qui le comprennent y donnent accès.'
             : 'Le client paie ' + Math.round(Number(d.prix) || 0).toLocaleString('fr-FR') + ' ' + devise + ' et reçoit ' + q + ' ' + m[q > 1 ? 1 : 0]
-                + (d.sans_limite ? ', avec des modifications sans limite.' : n === 0 ? ', sans modification ensuite.' : '. Il peut ensuite ' + (q > 1 ? 'modifier chacun ' : 'le modifier ') + n + ' fois.');
+                + (d.sans_limite ? ', avec des modifications sans limite.' : n === 0 ? ', sans modification ensuite.' : '. Il peut ensuite ' + (q > 1 ? 'modifier chacun ' : 'le modifier ') + n + ' fois.' + (!bl ? '' : d.bloque ? ' Ensuite, il doit payer à nouveau pour télécharger.' : ' Il peut toujours le télécharger.'));
     }
     var cartes = Array.prototype.slice.call(sec.querySelectorAll('.su-carte'));
     cartes.forEach(function (c) { phrase(c); c.addEventListener('input', function () { phrase(c); }); c.addEventListener('change', function () { phrase(c); }); });

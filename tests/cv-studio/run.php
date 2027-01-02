@@ -1849,7 +1849,7 @@ group('Lot B — téléchargement : contrôles d\'abonnement (D-036)', function 
     config(['database.connections.dltest' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false], 'database.default' => 'dltest']);
     DB::purge('dltest');
     try {
-        Schema::create('abonnements', function ($t) { $t->increments('id'); $t->string('nom'); $t->decimal('prix', 10, 2)->default(0); $t->integer('duree_jours')->default(0); $t->integer('nombre_portfolios_max')->default(0); $t->integer('nombre_cv_max')->default(0); $t->integer('nb_tentatives_modification')->default(0); $t->decimal('prix_creation_portfolio', 10, 2)->default(0); $t->decimal('prix_creation_cv', 10, 2)->default(0); $t->string('devise')->default('XOF'); });
+        Schema::create('abonnements', function ($t) { $t->increments('id'); $t->string('nom'); $t->decimal('prix', 10, 2)->default(0); $t->integer('duree_jours')->default(0); $t->integer('nombre_portfolios_max')->default(0); $t->integer('nombre_cv_max')->default(0); $t->integer('nb_tentatives_modification')->default(0); $t->decimal('prix_creation_portfolio', 10, 2)->default(0); $t->decimal('prix_creation_cv', 10, 2)->default(0); $t->string('devise')->default('XOF'); $t->boolean('telechargement_bloque')->default(1); });   // blocage coché (D-150)
         Schema::create('cv_templates', function ($t) { $t->increments('id'); $t->string('nom'); $t->string('slug')->nullable(); $t->string('file_path')->nullable(); $t->unsignedInteger('abonnement_id')->nullable(); $t->boolean('is_active')->default(true); });
         Schema::create('cv', function ($t) { $t->increments('id'); $t->unsignedInteger('user_id'); $t->unsignedInteger('template_id')->nullable(); $t->string('slug'); $t->boolean('est_publie')->default(false); $t->integer('nb_modifications')->default(0); $t->dateTime('telecharge_le')->nullable(); $t->unsignedInteger('modele_paye_id')->nullable(); $t->timestamps(); });
         Schema::create('collaborateurs', function ($t) { $t->increments('id'); $t->string('item_type'); $t->unsignedInteger('item_id'); $t->unsignedInteger('user_id'); $t->string('access_level')->default('view'); $t->integer('nb_modifications')->default(0); });
@@ -2548,6 +2548,7 @@ require __DIR__ . '/devises_d103.php';
 require __DIR__ . '/modeles_d104.php';
 require __DIR__ . '/pages_legeres.php';
 require __DIR__ . '/apercus_d149.php';
+require __DIR__ . '/telechargement_d150.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";
