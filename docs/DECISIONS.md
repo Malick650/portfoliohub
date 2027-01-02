@@ -158,6 +158,7 @@
 | D-141 | Liens publics : contrôle toutes les 2 à 3 secondes | Interface | Active |
 | D-142 | Téléchargement visible partout, PDF identique à l'écran | Interface | Active |
 | D-143 | Inscription : plans montrés d'abord, nom du plan lu dans la base, relances d'abonnement | Abonnements | Active |
+| D-144 | Services vendus à l'unité, réglés par l'administrateur et gardés en base | Abonnements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1215,3 +1216,12 @@
 - **Plan à 0** : donné sans paiement. **Aucun plan à 0** : le plan choisi doit être payé ; un compte qui n'a pas payé n'a aucun plan, jamais un plan payant offert. Une formule échue sans plan à 0 ne garde aucun droit payant.
 - **Mots** : jamais « gratuit » pour un plan ou un compte, car des services restent payants à l'unité ; le nom vient de la base. Le bandeau « premier CV / portfolio gratuit » reste : il dépend d'un réglage de l'administration et il est exact.
 - **E-mails** : fin d'abonnement (3 jours avant et après), paiement réel abandonné (après 3 heures), proposition de plan (5 et 21 jours après l'inscription) ; de 8 h à 20 h, chacun une seule fois, 48 heures entre deux rappels, désinscription possible sauf pour la fin d'abonnement.
+
+### D-144 — Services vendus à l'unité, réglés par l'administrateur et gardés en base
+- **Date** : 02/01/2027 — **Statut** : Active. Complète D-047 et D-143. **Source** : accord du propriétaire (point 45).
+- **Services** : création d'un CV (1 CV, 5 modifications), création d'un portfolio (10), traduction (499 F, 3), adaptation à une offre (300 F, 3), lettre de motivation (300 F, 3). Ce sont les valeurs de départ ; prix, quantité, modifications et mise en vente se changent dans Administration → Abonnements.
+- **Jamais vendus** : suggestions et analyse de l'IA, lecture de documents. Une case par plan décide s'ils sont compris.
+- **Achat** : possible sans abonnement, sans limite de durée. Le contenu acheté est copié et scellé au paiement : un changement de tarif ne touche pas un achat déjà fait. Échec de l'IA : rien n'est décompté.
+- **Modifications d'un document** : celles du plan pour un abonné qui a payé, celles du tarif sinon.
+- **Sécurité** : prix et contenu viennent de la base, jamais du navigateur ; ils sont comparés à ce que le prestataire a réellement encaissé ; une ligne ajoutée ou changée en base ne donne aucun droit ; un achat de service ne débloque aucun CV.
+- **Formulaires** : une question simple par champ, case « Sans limite », jamais de valeur codée à connaître.

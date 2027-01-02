@@ -11,6 +11,7 @@ use App\Models\PaiementPortfolio;
 use App\Models\Portfolio;
 use App\Models\User;
 use App\Services\Billing\PlanService;
+use App\Services\Billing\Tarifs;
 use App\Support\Paiement\PaiementAffichage;
 use App\Support\Paiement\PaiementNotifs;
 use App\Support\Paiement\RetourPaiement;
@@ -117,6 +118,55 @@ class PaymentService
         return $this->verrouille("{$kind}:{$user->id}:{$itemId}", fn () => $this->initItemVerrouille($user, $kind, $item, $itemId, $slug, $ip, $retour, $fenetre, $application));
     }
 
+    /**
+     * Achat d'un service à l'unité (D-144) : traduction, adaptation ou lettre. Prix, quantité et modifications viennent de la base au moment du clic,
+     * jamais du navigateur ; ils sont gardés sur le paiement, scellés avec lui, et un changement de tarif ne touche pas un achat déjà fait.
+     */
+    public function initService(User $user, string $code, string $ip, ?string $retour = null, bool $fenetre = false, bool $application = false): array
+    {
+        $t = Tarifs::un($code);
+        if (! $t || Tarifs::SERVICES[$code][1] === null || ! $t['en_vente']) {
+            return $this->fail('Ce service n’est pas vendu à l’unité pour le moment.');
+        }
+
+        return $this->verrouille("service:{$user->id}:{$code}", function () use ($user, $code, $t, $ip, $retour, $fenetre, $application) {
+            [$moyen, $key, $err] = $this->activeMethod();
+            if ($err) {
+                return $this->fail($err);
+            }
+            $retour = RetourPaiement::valider($retour);
+            $repris = $this->reprendre('cv', $user, PaiementCv::where(['user_id' => $user->id, 'service' => $code, 'quantite' => $t['quantite'], 'modifications' => $t['modifications']]),
+                $t['prix'], $t['devise'], $moyen, $retour);
+            if ($repris !== null) {
+                return $repris;
+            }
+            [$first, $last] = $this->names($user);
+            $created = $this->client($key)->initialize([
+                'amount' => (int) round($t['prix']), 'currency' => $t['devise'],
+                'description' => $t['nom'],
+                'customer' => ['email' => $user->email, 'first_name' => $first, 'last_name' => $last],
+                'return_url' => $this->urlFin($fenetre, $application),
+                'metadata' => ['service' => self::marqueService($code, $t['quantite'], $t['modifications']), 'user_id' => (string) $user->id],
+            ]);
+            PaiementCv::create($this->colonnesExistantes('paiement_cv', [
+                'user_id' => $user->id, 'cv_id' => 0, 'cv_slug' => 'service:' . $code, 'service' => $code, 'quantite' => $t['quantite'], 'modifications' => $t['modifications'],
+                'montant' => $t['prix'], 'devise' => $t['devise'], 'mode' => $moyen->mode,
+                'moneroo_payment_id' => $created['id'], 'checkout_url' => $created['checkout_url'], 'statut' => 'pending',
+                'metadata' => json_encode(['id' => $created['id']]), 'ip_payeur' => $ip, 'reference' => $created['id'],
+                'moneroo_id' => $created['id'], 'moneroo_statut' => 'initiated', 'initie_le' => now(), 'retour_url' => $retour,
+            ]));
+            Log::info('[paiement] Paiement lancé', ['kind' => 'service', 'service' => $code, 'user' => $user->id]);
+
+            return ['success' => true, 'checkout_url' => $created['checkout_url'], 'transaction_ref' => $created['id'], 'reprise' => false];
+        });
+    }
+
+    /** « traduction/1/3 » : ce qui a été vendu, connu du prestataire aussi. « x » = modifications sans limite. */
+    private static function marqueService(string $code, mixed $quantite, mixed $modifications): string
+    {
+        return $code . '/' . (int) $quantite . '/' . ($modifications === null ? 'x' : (int) $modifications);
+    }
+
     private function initItemVerrouille(User $user, string $kind, Model $item, int $itemId, string $slug, string $ip, ?string $retour, bool $fenetre, bool $application): array
     {
         $isCv = $kind === 'cv';
@@ -145,7 +195,7 @@ class PaymentService
             return $this->fail("Votre abonnement ne limite pas vos modifications, rien à payer.");
         }
 
-        $limit = $plan->modificationLimit;
+        $limit = $isCv ? $plan->cvModificationLimit : $plan->portfolioModificationLimit;
         if ($isOwner) {
             $limitReached = $limit > 0 && (int) $item->nb_modifications >= $limit;
             // D-036 : un CV publié dont le modèle a changé depuis le paiement (modele_paye_id) se paie à nouveau pour être téléchargé.
@@ -277,6 +327,9 @@ class PaymentService
     public function retourDe(string $kind, Model $p): string
     {
         $r = RetourPaiement::valider($p->retour_url ?? null);
+        if ($r === null && ($p->service ?? null)) {
+            return $p->service === 'lettre' ? '/utilisateur/lettres' : '/utilisateur/cv';
+        }
 
         return $r ?? RetourPaiement::parDefaut($kind, $kind === 'cv' ? (int) $p->cv_id : ($kind === 'portfolio' ? (int) $p->portfolio_id : null));
     }
@@ -344,6 +397,9 @@ class PaymentService
             'portfolio' => $p->portfolio_slug,
             default => $p->cv_slug,
         };
+        if ($p->service ?? null) {
+            [$t['type_label'], $t['item_nom']] = ['Service', Tarifs::nom((string) $p->service)];
+        }
         $t = PaiementAffichage::completer($t);
 
         return PaiementAffichage::volet($t, false) + ['facture' => ['lien' => Recu::lien(IntegritePaiements::TABLES[$kind], (int) $p->id)]];
@@ -650,6 +706,11 @@ class PaymentService
             if (! $intact) {
                 // Moneroo est la seule source : montant, devise, compte et élément reprennent les valeurs payées.
                 $champ = ['abonnement' => ['plan_id', 'abonnement_id'], 'portfolio' => ['portfolio_id', 'portfolio_id'], 'cv' => ['cv_id', 'cv_id']][$kind];
+                if (preg_match('#^([a-z]+)/(\d+)/(\d+|x)$#', (string) $lecture->metadonnee('service'), $s)) {
+                    $p->forceFill(['cv_id' => 0, 'cv_slug' => 'service:' . $s[1], 'service' => $s[1], 'quantite' => (int) $s[2], 'modifications' => $s[3] === 'x' ? null : (int) $s[3]]);
+                } elseif ($kind === 'cv' && ($p->service ?? null)) {
+                    $p->forceFill(['service' => null, 'quantite' => null, 'modifications' => null]);   // un CV payé déguisé en service
+                }
                 $vrai = array_filter(['montant' => $lecture->montant(), 'devise' => $lecture->devise(), 'user_id' => $lecture->metadonnee('user_id'),
                     $champ[1] => $lecture->metadonnee($champ[0])], fn ($v) => $v !== null && $v !== '');
                 $avant = $p->only(array_keys($vrai));
@@ -746,6 +807,12 @@ class PaymentService
         if ($uid !== null && (int) $uid !== (int) $payment->user_id) {
             return 'paiement fait pour un autre compte';
         }
+        if ($kind === 'cv') {
+            $vendu = (string) $l->metadonnee('service');
+            if ($vendu !== (($payment->service ?? null) ? self::marqueService((string) $payment->service, $payment->quantite, $payment->modifications) : '')) {
+                return 'service payé différent de celui enregistré';
+            }
+        }
         $champ = match ($kind) { 'abonnement' => ['plan_id', 'abonnement_id'], 'cv' => ['cv_id', 'cv_id'], default => ['portfolio_id', 'portfolio_id'] };
         $meta = $l->metadonnee($champ[0]);
         if ($meta !== null && (int) $meta !== (int) $payment->{$champ[1]}) {
@@ -779,6 +846,8 @@ class PaymentService
                 User::whereKey($locked->user_id)->update(['plan' => $plan->id, 'plan_end_date' => $end]);
                 IntegritePaiements::scellerFormule((int) $locked->user_id);
                 $out['plan_end_date'] = $end->toDateTimeString();
+            } elseif ($locked->service ?? null) {
+                $locked->forceFill(['statut' => 'success'] + $details)->save();   // aucun document touché : l'achat est consommé par Tarifs::reserver
             } else {
                 $isCv = $kind === 'cv';
                 $locked->forceFill(['statut' => 'success'] + $details)->save();
@@ -795,7 +864,7 @@ class PaymentService
 
             IntegritePaiements::sceller($kind, (int) $locked->id);
             DB::table('admin_payment_notifications')->insert([
-                'type' => $kind, 'user_id' => $locked->user_id, 'montant' => $locked->montant_paye ?? $locked->montant,
+                'type' => ($locked->service ?? null) ? 'service' : $kind, 'user_id' => $locked->user_id, 'montant' => $locked->montant_paye ?? $locked->montant,
                 'devise' => $locked->devise_payee ?: ($locked->devise ?: 'XOF'), 'reference' => (string) ($locked->reference ?? ''), 'is_read' => 0, 'created_at' => now(),
             ]);
             PaiementNotifs::noter($kind, $locked, true);

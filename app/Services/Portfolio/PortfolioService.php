@@ -49,7 +49,7 @@ class PortfolioService
                 if (! $collab || $collab->access_level !== 'edit') {
                     return ['success' => false, 'message' => "Vous n'avez pas la permission de modifier ce portfolio."];
                 }
-                $collabLimit = $this->plans->forUser($actor)->modificationLimit;
+                $collabLimit = $this->plans->forUser($actor)->portfolioModificationLimit;
                 if ($collabLimit > 0 && ! $this->alreadyCounted($data, $portfolioId) && (int) $collab->nb_modifications >= $collabLimit) {
                     return ['success' => false, 'limit_reached' => true,
                         'message' => "Vous avez atteint la limite de {$collabLimit} modification(s) autorisée(s) par votre abonnement pour les éléments partagés avec vous."];
@@ -78,11 +78,11 @@ class PortfolioService
         $owner = $ownerId === $actor->id ? $actor : User::findOrFail($ownerId);
         $plan = $this->plans->forUser($owner);
 
-        if (! $collab && $plan->modificationLimit > 0 && $portfolioId > 0 && ! $this->alreadyCounted($data, $portfolioId)) {
+        if (! $collab && $plan->portfolioModificationLimit > 0 && $portfolioId > 0 && ! $this->alreadyCounted($data, $portfolioId)) {
             $done = (int) Portfolio::where(['id' => $portfolioId, 'user_id' => $ownerId])->value('nb_modifications');
-            if ($done >= $plan->modificationLimit) {
+            if ($done >= $plan->portfolioModificationLimit) {
                 return ['success' => false, 'limit_reached' => true,
-                    'message' => "Vous avez atteint la limite de {$plan->modificationLimit} modification(s) autorisée(s) pour votre abonnement. Passez à un autre plan."];
+                    'message' => "Vous avez atteint la limite de {$plan->portfolioModificationLimit} modification(s) autorisée(s) pour votre abonnement. Passez à un autre plan."];
             }
         }
 
@@ -214,13 +214,13 @@ class PortfolioService
                 if ($counted) {
                     // même session d'édition (enregistrement automatique)
                 } elseif ($collab) {
-                    if ($plan->modificationLimit > 0) {
+                    if ($plan->portfolioModificationLimit > 0) {
                         $collab->increment('nb_modifications');
-                        $remaining = max(0, $plan->modificationLimit - (int) $collab->fresh()->nb_modifications);
+                        $remaining = max(0, $plan->portfolioModificationLimit - (int) $collab->fresh()->nb_modifications);
                     }
-                } elseif ($plan->modificationLimit > 0) {
+                } elseif ($plan->portfolioModificationLimit > 0) {
                     $current->increment('nb_modifications');
-                    $remaining = max(0, $plan->modificationLimit - (int) $current->fresh()->nb_modifications);
+                    $remaining = max(0, $plan->portfolioModificationLimit - (int) $current->fresh()->nb_modifications);
                 }
                 if (! $counted || $templateChanged) {
                     Template::whereKey($templateId)->increment('nb_utilisations');

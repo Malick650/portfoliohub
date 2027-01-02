@@ -57,6 +57,7 @@ if (isset($_SESSION['user_id'])) checkUserStillExists();
             WHERE c.user_id = ?
         ")->execute([$uid]);
     } catch (Exception $e) {}
+    try { $pdo->prepare("DELETE FROM usage_service WHERE user_id = ?")->execute([$uid]); } catch (Exception $e) {}
     try { $pdo->prepare("DELETE FROM paiement_cv WHERE user_id = ?")->execute([$uid]); } catch (Exception $e) {}
     try { $pdo->prepare("DELETE FROM paiement WHERE user_id = ?")->execute([$uid]); } catch (Exception $e) {}
     try { $pdo->prepare("DELETE FROM conseils_abonnement WHERE user_id = ?")->execute([$uid]); } catch (Exception $e) {}

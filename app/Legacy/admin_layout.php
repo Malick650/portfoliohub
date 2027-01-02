@@ -224,7 +224,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* ── TOAST ───────────────────────────────────── */
-.toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--text);color:#fff;font-size:.875rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9999;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .3s ease;max-width:340px}
+.toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--text);color:#fff;font-size:.875rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:10050;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .3s ease;max-width:340px}
 .toast.show{transform:translateY(0);opacity:1}
 .toast.success{background:#0f9b6e}
 .toast.error{background:#c92335}

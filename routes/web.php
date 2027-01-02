@@ -195,7 +195,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/cv/ai/translate', [User\CvAiController::class, 'translate'])->middleware(['plan.droit:traduction', 'throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
     Route::get('/api/utilisateur/cv/ui/{lang}', [User\CvAiController::class, 'ui'])->where('lang', '[a-z]{2}')->middleware('throttle:20,10');
     Route::get('/api/utilisateur/cv/offres', [User\CvAiController::class, 'offres'])->middleware('throttle:60,1');
-    Route::post('/api/utilisateur/cv/offre-import', [User\CvAiController::class, 'offreImport'])->middleware(['plan.droit:ia', 'throttle:20,10', \App\Http\Middleware\LimitRequestSize::class.':10752']);
+    Route::post('/api/utilisateur/cv/offre-import', [User\CvAiController::class, 'offreImport'])->middleware(['plan.droit:extraction', 'throttle:20,10', \App\Http\Middleware\LimitRequestSize::class.':10752']);
     Route::post('/api/utilisateur/cv/ai/adapt', [User\CvAiController::class, 'adapt'])->middleware(['plan.droit:adaptation', 'throttle:8,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
     Route::get('/api/utilisateur/suggestions-metier', User\SuggestionController::class)->middleware('throttle:60,1');
     Route::post('/api/utilisateur/suggestions-metier', User\SuggestionController::class)->middleware(['plan.droit:texte_ia', 'throttle:10,10', \App\Http\Middleware\LimitRequestSize::class.':4']);
@@ -251,6 +251,7 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
         Route::post('/utilisateur/paiement/init', [User\PaymentController::class, 'initSubscription']);
         Route::post('/api/utilisateur/payer/init', [User\PaymentController::class, 'initPortfolio']);
         Route::post('/api/utilisateur/payer_cv/init', [User\PaymentController::class, 'initCv']);
+        Route::post('/api/utilisateur/service/init', [User\PaymentController::class, 'initService']);   // vérification et abandon : ceux de payer_cv (même table)
     });
     // D-059 : vérifications du suivi séparées des lancements (le suivi seul dépasserait 10 requêtes par minute).
     Route::middleware('throttle:payments-verify')->group(function () {
@@ -291,6 +292,7 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::get('/utilisateur/apres-abonnement/{type}/{id}', [User\PaymentPagesController::class, 'apresAbonnement'])->where('type', 'cv|portfolio')->whereNumber('id');
     Route::get('/utilisateur/payer/{slug}', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer');
     Route::get('/utilisateur/payer/{slug}/retour', [User\PaymentPagesController::class, 'portfolio'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer.retour');
+    Route::get('/utilisateur/service/{code}', [User\PaymentPagesController::class, 'service'])->where('code', '[a-z]{3,20}')->name('service');
     Route::get('/utilisateur/payer_cv/{slug}', [User\PaymentPagesController::class, 'cv'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer_cv');
     Route::get('/utilisateur/payer_cv/{slug}/retour', [User\PaymentPagesController::class, 'cv'])->where('slug', '[A-Za-z0-9_\-%]+')->name('payer_cv.retour');
 
@@ -326,6 +328,8 @@ Route::get('/api/admin/direct/{page}', [\App\Http\Controllers\Admin\AdminLiveCon
     ->middleware(['auth', 'admin', 'throttle:120,1']);
 Route::get('/api/admin/paiements/version', [\App\Http\Controllers\Admin\PaiementsLiveController::class, 'version'])
     ->middleware(['auth', 'admin', 'can.admin:payment-history', 'throttle:120,1']);
+// D-144 : prix, quantité et modifications des services vendus à l'unité.
+Route::post('/api/admin/subscriptions/services', \App\Http\Controllers\Admin\TarifsController::class)->middleware(['auth', 'admin', 'can.admin:subscriptions', 'throttle:30,1']);
 // D-103 : devise des montants de l'administration (affichage seulement).
 Route::post('/api/admin/devise', \App\Http\Controllers\Admin\DeviseController::class)->middleware(['auth', 'admin', 'throttle:30,1']);
 require __DIR__ . '/admin_legacy.php';

@@ -2,6 +2,7 @@
 
 namespace App\Support\Paiement;
 
+use App\Services\Billing\Tarifs;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -27,7 +28,7 @@ final class PaiementNotifs
             $attente = ! $reussi && ($p->moneroo_statut ?? '') === 'pending' && str_contains((string) ($p->motif_echec ?? ''), 'confirmation sur téléphone');
             $url = match ($kind) {
                 'abonnement' => '/utilisateur/paiement/' . (int) $p->abonnement_id,
-                'cv' => '/utilisateur/payer_cv/' . rawurlencode((string) $p->cv_slug),
+                'cv' => ($p->service ?? null) ? '/utilisateur/service/' . $p->service : '/utilisateur/payer_cv/' . rawurlencode((string) $p->cv_slug),
                 default => '/utilisateur/payer/' . rawurlencode((string) $p->portfolio_slug),
             };
             $liste = self::liste($uid);
@@ -40,7 +41,7 @@ final class PaiementNotifs
             $liste = array_filter($liste, fn ($e) => $e['cle'] !== $cle && ! ($reussi && ! $e['ok'] && $e['url'] === $url));
 
             $montant = self::montant($p->montant_paye ?? $p->montant, $p->devise_payee ?? $p->devise);
-            $objet = self::objet($kind, (int) ($p->abonnement_id ?? 0));
+            $objet = ($p->service ?? null) ? 'pour : ' . lcfirst(Tarifs::nom((string) $p->service)) : self::objet($kind, (int) ($p->abonnement_id ?? 0));
             $texte = $reussi
                 ? "Vous avez bien effectué votre paiement de {$montant} {$objet}. Merci !"
                 : ($attente
@@ -128,6 +129,9 @@ final class PaiementNotifs
 
     private static function objet(string $kind, int $abonnementId = 0): string
     {
+        if ($kind === 'service') {
+            return 'pour un service à l’unité';
+        }
         if ($kind !== 'abonnement') {
             return $kind === 'cv' ? 'pour la publication de CV' : 'pour la publication de portfolio';
         }

@@ -85,7 +85,7 @@ class CvController extends Controller
             }
         }
 
-        $limit = $plan->modificationLimit;
+        $limit = $plan->cvModificationLimit;
         $done = $cv ? ($collabEditor ? $collabMods : (int) ($cv['nb_modifications'] ?? 0)) : 0;
         $limitReached = $limit > 0 && $cv && $done >= $limit;
         $count = count($list);
@@ -102,7 +102,7 @@ class CvController extends Controller
             $photoRel = ltrim($pf['photo_path'], '/');
         }
 
-        return response()->view('user.cv-editor', $shell + [
+        return response()->view('user.cv-editor', ['nb_tentatives_modification' => $limit] + $shell + [
             'user_initials' => $shell['initials'],
             'cvId' => $cvId, 'cv' => $cv, 'pf' => $pf,
             'userCvList' => $list, 'sharedCvList' => $shared, 'nb_cvs_total' => $count + count($shared),

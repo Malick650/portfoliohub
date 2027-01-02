@@ -29,7 +29,7 @@
   var INIT = CFG.init || {};
   var RO = !!CFG.readOnly;
   var OWNER = (CFG.access || 'owner') === 'owner';
-  var BASE = CFG.base || '';
+  var BASE = CFG.base || '', LETTRE_ID = CFG.id || 0;
   var doc = document;
   var root = doc.getElementById('leRoot');
   if (!root) { return; }
@@ -1068,7 +1068,7 @@
       var code = trCode, sent = trFields(code);
       trGo.disabled = true; trGo.textContent = 'Traduction en cours…'; trErr.hidden = true;
       function fail(msg) { trGo.disabled = false; trGo.textContent = 'Réessayer'; trErr.textContent = msg || tr(TR_FAIL); trErr.hidden = false; }
-      api('POST', URLS.translate, { lang: code, fields: sent }).then(function (r) {
+      api('POST', URLS.translate, { lang: code, fields: sent, lettre_id: LETTRE_ID }).then(function (r) {
         if (!r.ok || !r.data || !r.data.success) { fail(r.data && (r.data.error || r.data.message)); return; }
         if (ovCur !== ovTr || S.langue !== code) { return; }   // fenêtre fermée entre-temps : on ne touche à rien
         record();
@@ -1353,7 +1353,7 @@
     var l = aiList(); l.appendChild(el('div', { class: 'le-ailoading' }, [el('span'), el('span'), el('span')])); aiCaret();
     if (aiGroup) { aiGroup.classList.add('is-used'); }
     aiBtn.disabled = true;
-    api('POST', URLS.generate, { content: c.content, langue: c.langue, tone: 'professionnel', cv_id: c.cv_id }).then(function (r) {
+    api('POST', URLS.generate, { content: c.content, langue: c.langue, tone: 'professionnel', cv_id: c.cv_id, lettre_id: LETTRE_ID }).then(function (r) {
       if (!aiPanel) { return; }
       if (r.ok && r.data && r.data.success && r.data.options && r.data.options.length) {
         aiCartes(r.data.options);
@@ -1548,7 +1548,7 @@
     var f = fields.body; if (!f || !aimSel || aimBusy || !URLS.rewrite) { return; }
     var s = aimSel, text = f.value.slice(s[0], s[1]);
     aimBusy = true; if (aim) { aim.classList.add('is-busy'); }
-    api('POST', URLS.rewrite, { text: text, action: action, langue: S.langue, poste: fv('sender.poste') || fv('ctx.poste') }).then(function (r) {
+    api('POST', URLS.rewrite, { text: text, action: action, langue: S.langue, poste: fv('sender.poste') || fv('ctx.poste'), lettre_id: LETTRE_ID }).then(function (r) {
       aimBusy = false; aimClose();
       if (!(r.ok && r.data && r.data.success && r.data.text)) {
         toast(r.status === 429 ? 'Trop de demandes en peu de temps. Réessayez dans quelques minutes.' : ((r.data && (r.data.error || r.data.message)) || 'L’IA n’a pas pu répondre. Réessayez.'), 'error'); return;

@@ -265,7 +265,7 @@ class CvService
             $publish = ['modele_paye_id' => $paidTpl];
         }
 
-        $limit = $plan->modificationLimit;
+        $limit = $plan->cvModificationLimit;
         $changedSinceLast = $cv->telecharge_le !== null && $cv->updated_at !== null && strtotime((string) $cv->updated_at) > strtotime((string) $cv->telecharge_le);
         $remaining = null;
         if ($limit > 0 && $changedSinceLast) {

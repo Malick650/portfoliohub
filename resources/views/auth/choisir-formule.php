@@ -17,6 +17,7 @@ ob_start(); require resource_path('views/public/_haut.php'); echo str_replace('<
 .cf-p li::before{content:"";position:absolute;left:4px;top:11px;width:6px;height:11px;border:solid var(--a);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .cf-p .gd-b{margin-top:auto;width:100%;min-height:48px;padding:10px 14px;line-height:1.3;text-wrap:balance;text-align:center;justify-content:center}.cf-unite{margin:0 0 18px;padding-top:12px;border-top:1px solid var(--b);font-size:1rem;color:var(--d)}.cf-unite b{display:block;font-weight:600;color:inherit}.cf-bas{margin-top:22px;color:var(--d)}.cf-non{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 @media(max-width:600px){.cf{padding-top:96px;padding-bottom:48px}.cf-l{gap:14px;margin-top:20px}.cf-p{padding:18px}}
+.cf-unite ul{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}.cf-unite li small{display:block;font-size:.875rem;opacity:.8}
 </style></head>', (string) ob_get_clean()); ?>
 <main class="gd-in cf">
     <p class="cf-etape">Étape 1 sur 2</p>
@@ -30,7 +31,7 @@ ob_start(); require resource_path('views/public/_haut.php'); echo str_replace('<
             <div class="cf-prix"><?= $h(\App\Support\Paiement\Devises::montant($p->prix, $p->devise ?? 'XOF')) ?> <small><?= $jours > 0 && ! $z ? 'pour ' . $jours . ' jours' : 'sans limite de durée' ?></small></div>
             <?php if (trim((string) $p->description) !== ''): ?><p class="cf-desc"><?= $h($p->description) ?></p><?php endif; ?>
             <ul><?php foreach (\App\Services\Billing\PlanService::avantages($p) as $a): ?><li><?= $h($a) ?></li><?php endforeach; ?></ul>
-            <?php if ($z): ?><p class="cf-unite"><b>Payant à l’unité</b><?php foreach (['prix_creation_cv' => 'Création d’un CV', 'prix_creation_portfolio' => 'Création d’un portfolio'] as $c => $nom): if ((float) ($p->$c ?? 0) > 0): ?><?= $nom ?> : <?= $h(\App\Support\Paiement\Devises::montant($p->$c, $p->devise ?? 'XOF')) ?><br><?php endif; endforeach; ?></p><?php endif; ?>
+            <?php if ($z): ?><div class="cf-unite"><b>Vous payez seulement ce que vous utilisez</b><ul><?php foreach (\App\Services\Billing\Tarifs::lignes() as [$n, $px, $c]): ?><li><?= htmlspecialchars($n) ?> : <strong><?= htmlspecialchars($px) ?></strong><small><?= htmlspecialchars($c) ?></small></li><?php endforeach; ?></ul></div><?php endif; ?>
             <a class="gd-b" href="<?= $lien($p) ?>">Continuer avec le plan <?= $h($p->nom) ?></a>
         </section>
     <?php endforeach; ?>

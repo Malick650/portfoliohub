@@ -152,11 +152,11 @@ group('Outils de la barre du haut et droits des plans d\'abonnement (D-047, 19/1
     ok(PlanDroits::verifier($gratuit, 'offres_alertes')['ok'] === false, 'plans : alertes refusées au plan gratuit');
 
     DB::table('abonnements')->where('id', 91)->update(['ia_active' => 0]);
-    ok(! PlanDroits::verifier($gratuit, 'ia')['ok'] && ! PlanDroits::verifier($gratuit, 'traduction')['ok'] && ! PlanDroits::verifier($gratuit, 'lettre_ia')['ok'],
-        'plans : IA désactivée = assistant, traductions et lettres IA refusés');
+    ok(! PlanDroits::verifier($gratuit, 'ia')['ok'] && ! PlanDroits::verifier($gratuit, 'texte_ia')['ok'] && PlanDroits::verifier($gratuit, 'traduction')['ok'],
+        'plans : « suggestions et analyse » décoché ne ferme pas les traductions, qui ont leur propre réglage (D-144)');
     ok(PlanDroits::pourInterface($gratuit)['ia'] === false, 'plans : l\'interface reçoit l\'ordre de masquer les boutons IA');
     $sb = file_get_contents($root . '/resources/views/user/partials/sidebar.php');
-    ok(str_contains($sb, "classList.add('ph-sans-ia')") && str_contains(file_get_contents($root . '/public/css/ph-sidebar.css'), 'html.ph-sans-ia #leAiGroup'), 'plans : boutons IA masqués partout (classe ph-sans-ia)');
+    ok(str_contains($sb, "classList.add('ph-sans-ia')") && str_contains(file_get_contents($root . '/public/css/ph-sidebar.css'), 'html.ph-sans-ia .cv-rte-action') && str_contains(file_get_contents($root . '/public/css/ph-sidebar.css'), 'html.ph-sans-lettre #leAiGroup'), 'plans : boutons IA masqués partout (classe ph-sans-ia)');
     ok(str_contains(file_get_contents($root . '/app/Support/Cv/CvStudioBoot.php'), "PlanDroits::pour("), 'plans : l\'assistant IA du CV suit le plan');
 
     DB::table('abonnements')->where('id', 92)->update(['traductions_mois' => 2, 'prix_traduction' => 500]);
@@ -172,7 +172,7 @@ group('Outils de la barre du haut et droits des plans d\'abonnement (D-047, 19/1
     $mw->handle($req, $okRep, 'traduction');
     $refus = $mw->handle($req, $okRep, 'traduction');
     $j = json_decode($refus->getContent(), true);
-    ok($refus->getStatusCode() === 403 && ! empty($j['plan_limite']) && str_contains($j['message'], '500'), 'plans : quota épuisé → refus avec le prix d\'une traduction en plus');
+    ok($refus->getStatusCode() === 403 && ! empty($j['plan_limite']) && str_contains($j['message'], 'Vous avez utilisé toutes vos'), 'plans : quota épuisé → refus expliqué (achat à l\'unité : groupe D-144)');
 
     if (! Schema::hasTable('lettres')) {
         Schema::create('lettres', function ($t) { $t->increments('id'); $t->integer('user_id'); });

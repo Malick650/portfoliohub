@@ -46,6 +46,12 @@ class PaymentController extends Controller
         return $this->initItem($request, 'cv', (int) $request->json('cv_id', 0), (string) $request->json('cv_slug', ''));
     }
 
+    /** Achat d'un service à l'unité (D-144) : seul le nom du service vient du navigateur. */
+    public function initService(Request $request)
+    {
+        return $this->run(fn () => $this->payments->initService($request->user(), (string) $request->json('service', ''), (string) $request->ip(), $this->retour($request), (bool) $request->json('fenetre', false), (bool) $request->json('application', false)));
+    }
+
     public function verifyCv(Request $request)
     {
         return $this->verifyKind($request, 'cv');

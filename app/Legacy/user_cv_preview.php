@@ -60,6 +60,7 @@ try {
         $stmtOwnerPlanPv->execute([$userId]);
         $ownerPlanRowPv = $stmtOwnerPlanPv->fetch(PDO::FETCH_ASSOC);
         if ($ownerPlanRowPv) {
+            if ((float) $ownerPlanRowPv['prix'] <= 0) { $ownerPlanRowPv['nb_tent'] = \App\Services\Billing\Tarifs::modifications('cv', (int) $ownerPlanRowPv['nb_tent']); }   // document payé à l'unité (D-144)
             $modifLimitReached = ((int)$ownerPlanRowPv['nb_tent'] > 0 && (int)($cv['nb_modifications'] ?? 0) >= (int)$ownerPlanRowPv['nb_tent']);
             $resetPrix   = (float)$ownerPlanRowPv['prix_reset'];
             $resetDevise = $ownerPlanRowPv['devise'];

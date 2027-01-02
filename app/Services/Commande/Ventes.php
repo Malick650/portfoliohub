@@ -30,7 +30,7 @@ final class Ventes
                 foreach (DB::table($table)->whereRaw("$env = ?", [$mode])->whereRaw("$date >= ? AND $date < ?", [date('Y-m-d H:i:s', $du), date('Y-m-d H:i:s', $au)])
                     ->selectRaw("*, $date AS quand")->limit(20000)->cursor() as $l) {
                     $v = Devises::valeurs($l);
-                    $out[] = ['type' => $type, 'ok' => in_array($l->statut, ['succes', 'success'], true), 'montant' => Devises::affiche($v['recu'] ?? 0.0), 'frais' => Devises::affiche($v['frais'] ?? 0.0), 'date' => (int) strtotime((string) $l->quand),
+                    $out[] = ['type' => ($l->service ?? null) ? 'Service' : $type, 'ok' => in_array($l->statut, ['succes', 'success'], true), 'montant' => Devises::affiche($v['recu'] ?? 0.0), 'frais' => Devises::affiche($v['frais'] ?? 0.0), 'date' => (int) strtotime((string) $l->quand),
                         'user_id' => (int) $l->user_id, 'plan' => ($l->abonnement_id ?? null) === null ? null : (int) $l->abonnement_id, 'devise' => Devises::nom(Devises::affichage()), 'moyen' => (string) ($l->moyen_libelle ?? ''),
                         'hors' => $v['recu'] === null ? Devises::montant($l->montant_recu ?? $l->montant, ($l->devise_recue ?? '') ?: ($l->devise ?? '')) : null];
                 }

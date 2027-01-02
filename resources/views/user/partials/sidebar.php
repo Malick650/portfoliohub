@@ -82,7 +82,8 @@ $__phsCompte = static function (string $__p) use ($__phs, $__phsB, $__phsE, $__p
 // Droits du plan d'abonnement (D-047) : l'interface masque ce que le plan n'inclut pas (le serveur refuse de toute façon, middleware plan.droit).
 $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('auth') ? auth()->user() : null);
 ?>
-<script>window.PH_PLAN = <?= json_encode($__phsPlan) ?>;<?php if (! $__phsPlan['ia']): ?> document.documentElement.classList.add('ph-sans-ia');<?php endif; ?></script>
+<script>window.PH_PLAN = <?= json_encode($__phsPlan) ?>;<?php if (! $__phsPlan['ia']): ?> document.documentElement.classList.add('ph-sans-ia');<?php endif; ?><?php foreach (['extraction', 'adaptation', 'lettre'] as $__phsD): if (! $__phsPlan[$__phsD]): ?> document.documentElement.classList.add('ph-sans-<?= $__phsD ?>');<?php endif; endforeach; ?></script>
+<script src="<?= $__phsB ?>/js/ph-achat.js?v=<?= (int) @filemtime(public_path('js/ph-achat.js')) ?>"></script>
 <!-- ═══════════ MENU (composant partagé : config/ph_nav.php · docs/SIDEBAR.md) ═══════════ -->
 <aside class="phs" id="sidebar" aria-label="Navigation principale">
     <a class="phs-brand" href="<?= $__phsB ?>/">

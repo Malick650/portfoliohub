@@ -404,8 +404,9 @@ body.cv-editor-mode .phs, body.cv-editor-mode .phs-fab, body.lt-editor-page .phs
 }
 
 /* ═══ Plan d'abonnement sans IA (D-047) : boutons IA masqués partout (CV, lettres, portfolio) ═══ */
-html.ph-sans-ia .cv-rte-action, html.ph-sans-ia .cvi-bar, html.ph-sans-ia #ai-import-panel, html.ph-sans-ia #leAiGroup,
-html.ph-sans-ia .le-aimhint, html.ph-sans-ia [data-ia], html.ph-sans-ia .cvai-chip { display: none !important; }
+html.ph-sans-ia .cv-rte-action, html.ph-sans-ia [data-ia], html.ph-sans-ia .cvai-chip,
+html.ph-sans-lettre #leAiGroup, html.ph-sans-lettre .le-aimhint, html.ph-sans-extraction #ai-import-panel, html.ph-sans-extraction .cvi-bar [data-import],
+html.ph-sans-adaptation .cvi-offerw, html.ph-sans-extraction.ph-sans-adaptation .cvi-bar { display: none !important; }
 
 /* ═══ 5. Éditeurs sur téléphone / tablette : le menu du bas reste affiché, leurs boutons passent au-dessus (22/12/2026) ═══ */
 @media (max-width: 1024px) {

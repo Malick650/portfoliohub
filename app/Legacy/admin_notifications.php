@@ -43,7 +43,7 @@ try {
             WHERE p.statut='success'
             ORDER BY p.created_at DESC LIMIT 30
         ")->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($rows as $r) { $r['type_label'] = 'CV'; $allPayments[] = $r; }
+        foreach ($rows as $r) { $r['type_label'] = ($r['service'] ?? null) ? \App\Services\Billing\Tarifs::nom((string) $r['service']) : 'CV'; $allPayments[] = $r; }
     } catch(Exception $e){}
 
     // Table paiements (abonnements)
@@ -191,7 +191,7 @@ try {
                 </div>
             <?php else: ?>
                 <?php foreach($payments as $pay):
-                    $objet = $pay['source'] === 'abonnement' ? 'l’' . lcfirst($pay['type_label']) : 'la publication de ' . ($pay['source'] === 'cv' ? 'CV' : 'portfolio');
+                    $objet = ($pay['service'] ?? null) ? 'le service « ' . $pay['type_label'] . ' »' : ($pay['source'] === 'abonnement' ? 'l’' . lcfirst($pay['type_label']) : 'la publication de ' . ($pay['source'] === 'cv' ? 'CV' : 'portfolio'));
                     $somme = \App\Support\Paiement\Devises::montant($pay['montant_paye'] ?? $pay['montant'], ($pay['devise_payee'] ?? '') ?: ($pay['devise'] ?? ''));
                 ?>
                 <div class="nf-item">

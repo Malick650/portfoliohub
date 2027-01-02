@@ -130,7 +130,7 @@ PHCvStudio.define('ai', function (Studio) {
     if (!hasTranslatableText()) { return; }
     try { name = new Intl.DisplayNames(['fr'], { type: 'language' }).of(code) || name; } catch (e) { /* nom de la liste */ }   // « en anglais », pas « en English »
     if (revenir(code)) { U.toast(U.tr('Votre CV est de nouveau en {0}, avec vos textes d’origine.', [name]), 'success'); return; }
-    if (!enabled()) { return; }
+    if (!(boot.ai && (boot.ai.traduction === undefined ? boot.ai.enabled : boot.ai.traduction))) { return; }   // comprise ou vendue à l'unité (D-144)
     var chosen = U.el('div', { class: 'cvai-error', role: 'alert', hidden: true });
     var go = button('Traduire avec l’IA', 'cvai-primary', function () { run(); }, SPARKLES);
     var keep = button('Conserver mon texte', '', function () { m.close(); });

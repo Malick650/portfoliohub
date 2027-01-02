@@ -65,8 +65,9 @@ class BillingPagesController extends Controller
                 'p.moneroo_payment_id as payment_gateway_id', 'p.ip_payeur', DB::raw("'paiement' AS _table"), DB::raw(PaiementAffichage::select('paiement'))]);
         $cv = DB::table('paiement_cv as p')->where('p.user_id', $uid)->orderByDesc('p.created_at')->limit(200)
             ->get(['p.id', 'p.reference', 'p.montant', DB::raw("COALESCE(p.devise,'XOF') AS devise"), 'p.statut', 'p.created_at',
-                DB::raw("'CV' AS type_label"), DB::raw("COALESCE(p.cv_slug,'') AS item_nom"),
-                'p.moneroo_payment_id as payment_gateway_id', DB::raw('NULL AS ip_payeur'), DB::raw("'paiement_cv' AS _table"), DB::raw(PaiementAffichage::select('paiement_cv'))]);
+                'p.*', DB::raw("'CV' AS type_label"), DB::raw("COALESCE(p.cv_slug,'') AS item_nom"),
+                'p.moneroo_payment_id as payment_gateway_id', DB::raw('NULL AS ip_payeur'), DB::raw("'paiement_cv' AS _table"), DB::raw(PaiementAffichage::select('paiement_cv'))])
+            ->each(function ($p) { if ($p->service ?? null) { [$p->type_label, $p->item_nom] = ['Service', \App\Services\Billing\Tarifs::nom((string) $p->service)]; } });
         $ab = DB::table('paiements as p')->leftJoin('abonnements as a', 'a.id', '=', 'p.abonnement_id')->where('p.user_id', $uid)
             ->orderByDesc('p.created_at')->limit(200)
             ->get(['p.id', 'p.reference', 'p.montant', DB::raw("COALESCE(p.devise,'XOF') AS devise"), 'p.statut',

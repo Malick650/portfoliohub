@@ -14,7 +14,7 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
             'Durée' => fn ($p) => (int) $p['duree_jours'] === 0 ? 'Illimitée' : (int) $p['duree_jours'] . ' jours',
             'Portfolios' => fn ($p) => isset($p['portfolios_inclus']) && ! (int) $p['portfolios_inclus'] ? $non : $limite($p['nombre_portfolios_max']),
             'CV' => fn ($p) => isset($p['cv_inclus']) && ! (int) $p['cv_inclus'] ? $non : $limite($p['nombre_cv_max'] ?? 0),
-            'Modifications par CV ou portfolio' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
+            'Modifications par document' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
             'Recherches d’offres, chaque jour' => fn ($p) => $quota($p, 'recherches_jour'),
             'Recherches en direct sur Internet, chaque jour' => fn ($p) => (string) $appels($p)['jour'],
             'Recherches en direct sur Internet, chaque mois' => fn ($p) => (string) $appels($p)['mois'],
@@ -24,14 +24,14 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
             'CV adaptés à une offre, chaque mois' => fn ($p) => $quota($p, 'adaptations_mois'),
             'Suggestions de texte, chaque mois' => fn ($p) => $quota($p, 'textes_ia_mois'),
             'Traductions, chaque mois' => fn ($p) => $quota($p, 'traductions_mois'),
-            'Traduction supplémentaire' => fn ($p) => (float) ($p['prix_traduction'] ?? 0) > 0 ? number_format((float) $p['prix_traduction'], 0, ',', ' ') . ' ' . htmlspecialchars(\App\Support\Paiement\Devises::nom($p['devise'])) : '<span class="am-non">Non vendue</span>',
         ],
         'Tarifs à l’unité' => [
             'Création d’un portfolio' => fn ($p) => (float) $p['prix'] > 0 || (float) ($p['prix_creation_portfolio'] ?? 0) == 0 ? 'Inclus' : $__fmt($p['prix_creation_portfolio']) . ' ' . $__e(\App\Support\Paiement\Devises::nom($p['devise'])),
             'Création d’un CV' => fn ($p) => (float) $p['prix'] > 0 || (float) ($p['prix_creation_cv'] ?? 500) == 0 ? 'Inclus' : $__fmt($p['prix_creation_cv'] ?? 500) . ' ' . $__e(\App\Support\Paiement\Devises::nom($p['devise'])),
         ],
         'Fonctions' => [
-            'Intelligence artificielle' => fn ($p) => $droit($p, 'ia_active'),
+            'Suggestions et analyse par l’IA' => fn ($p) => $droit($p, 'ia_active'),
+            'Lecture de documents par l’IA' => fn ($p) => $droit($p, 'extraction_active'),
             'Offres d’emploi en direct' => fn ($p) => $droit($p, 'offres_temps_reel'),
             'Alertes de nouvelles offres' => fn ($p) => $droit($p, 'offres_alertes'),
         ],
@@ -71,4 +71,21 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
-        
+<?php $__lignes = rescue(fn () => \App\Services\Billing\Tarifs::lignes(), [], false); if ($__lignes): /* D-144 : mêmes prix et quantités que ceux réglés par l'administrateur */ ?>
+<section class="ab-unite" aria-labelledby="abUnite">
+    <h3 id="abUnite">Payer un seul service</h3>
+    <p>Sans changer de plan, ou quand vous avez utilisé tout ce qu’il comprend. L’achat reste disponible jusqu’à ce que vous l’utilisiez.</p>
+    <ul>
+        <?php foreach ($__lignes as [$__n, $__prix, $__c]): ?><li><span><b><?= $__e($__n) ?></b><small><?= $__e($__c) ?></small></span><strong><?= $__e($__prix) ?></strong></li><?php endforeach; ?>
+    </ul>
+</section>
+<style>
+.ab-unite{margin-top:28px;padding:24px;border:1px solid var(--border-card,rgba(16,24,40,.12));border-radius:16px;background:var(--surface,#fff);text-align:left}
+.ab-unite h3{margin:0;font-size:1.1rem;font-weight:600;color:var(--text,#101828)}.ab-unite>p{max-width:62ch;margin:6px 0 16px;font-size:.9375rem;line-height:1.55;color:var(--text-3,#5b6474)}
+.ab-unite ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 36px;margin:0;padding:0;list-style:none}
+.ab-unite li{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--border-card,rgba(16,24,40,.12))}
+.ab-unite li span{min-width:0}.ab-unite li b{display:block;font-size:.9375rem;font-weight:600;color:var(--text,#101828)}.ab-unite li small{display:block;margin-top:2px;font-size:.875rem;line-height:1.45;color:var(--text-3,#5b6474)}
+.ab-unite li strong{flex:none;font-size:.9375rem;font-weight:600;white-space:nowrap;color:var(--text,#101828)}
+@media(max-width:640px){.ab-unite{padding:18px 16px}}
+</style>
+<?php endif; ?>

@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Tarifs à l'unité réglables, formulaires d'abonnement compréhensibles
+
+- **Demande** : point 45 (services payables un par un, nombres de modifications réglables par l'administrateur et gardés en base, champs de formulaire compréhensibles).
+- **Changements** : voir D-144. Section « Services vendus à l'unité » dans Abonnements ; formulaire d'un plan en phrases simples, case « Sans limite » au lieu d'un 0 ou d'un champ vide ; fenêtre « Payer » quand un service n'est pas compris ou épuisé ; page d'achat ; liste des services sur l'accueil, l'abonnement et le choix du plan ; historique, reçu et notifications des services. Message d'erreur de l'administration visible au-dessus de la fenêtre ouverte.
+- **Base** : table `tarifs_services`, table `usage_service`, colonnes `paiement_cv.service/quantite/modifications`, colonne `abonnements.extraction_active`. Pour un plan dont l'IA était décochée, les traductions, adaptations et lettres vides deviennent 0 : mêmes accès, écrits en clair.
+- **Fichiers** : `Services/Billing/Tarifs.php`, `Admin/TarifsController.php`, `admin__services_unite.php`, `ph-achat.js`, migration `2027_01_02_000001_tarifs_unite.php`, `tarifs_d144.php` (créés) ; `PlanDroits`, `PlanService`, `PaymentService`, `IntegritePaiements`, `Recu`, pages d'abonnement, de paiement et d'administration.
+- **Décisions** : D-144.
+- **Tests lancés** : groupe D-144, série PHP complète, 34 tests JavaScript ; réglage administrateur, refus et page d'achat de bout en bout sur le site local, écrans 360, 768 et 1366 px.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL.
+- **Reste à faire / points d'attention** : premier achat réel d'un service à faire par le propriétaire (le prestataire n'est pas joignable depuis le site local, il est simulé dans les tests) ; comptes déjà inscrits avec un plan payant non payé (à décider).
+
 ## 02/01/2027 — Abonnements : plans montrés d'abord, noms de la base, e-mails de relance
 
 - **Demande** : points 19, 32, 44 et 45 (plan demandé à l'inscription, aucun nom figé, essai avec tous les plans payants, relances sans spam).

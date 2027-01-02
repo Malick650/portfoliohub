@@ -190,7 +190,7 @@ if (!empty($abonnements)) {
 
         /* ── TOAST ── */
         .toast {
-            position: fixed; bottom: 24px; right: 24px; z-index: 500;
+            position: fixed; bottom: 24px; right: 24px; z-index: 10050;
             display: flex; align-items: center; gap: 12px;
             padding: 14px 18px; border-radius: var(--radius-sm);
             background: var(--surface); border: 1px solid var(--border);
@@ -432,20 +432,20 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             'Durée' => fn ($p) => (int) $p['duree_jours'] === 0 ? 'Illimitée' : (int) $p['duree_jours'] . ' jours',
             'Portfolios' => fn ($p) => isset($p['portfolios_inclus']) && ! (int) $p['portfolios_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_portfolios_max']),
             'CV' => fn ($p) => isset($p['cv_inclus']) && ! (int) $p['cv_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_cv_max'] ?? 0),
-            'Modifications par CV ou portfolio' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
+            'Modifications par document' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
             'Recherches d’offres par jour' => fn ($p) => $quota($p, 'recherches_jour'),
-            'Appels de recherche par jour' => fn ($p) => $appels($p, 'jour'),
-            'Appels de recherche par mois' => fn ($p) => $appels($p, 'mois'),
+            'Recherches sur Internet par jour' => fn ($p) => $appels($p, 'jour'),
+            'Recherches sur Internet par mois' => fn ($p) => $appels($p, 'mois'),
             'Lettres enregistrées' => fn ($p) => $quota($p, 'lettres_max'),
             'Lettres par IA, chaque mois' => fn ($p) => $quota($p, 'lettres_ia_mois'),
             'Documents lus par l’IA, chaque mois' => fn ($p) => $quota($p, 'imports_ia_mois'),
             'CV adaptés à une offre, chaque mois' => fn ($p) => $quota($p, 'adaptations_mois'),
             'Suggestions de texte, chaque mois' => fn ($p) => $quota($p, 'textes_ia_mois'),
             'Traductions, chaque mois' => fn ($p) => $quota($p, 'traductions_mois'),
-            'Traduction supplémentaire' => fn ($p) => (float) ($p['prix_traduction'] ?? 0) > 0 ? number_format((float) $p['prix_traduction'], 0, ',', ' ') . ' ' . htmlspecialchars(\App\Support\Paiement\Devises::nom($p['devise'])) : '<span class="am-non">Non vendue</span>',
         ],
         'Fonctions' => [
-            'Intelligence artificielle' => fn ($p) => $droit($p, 'ia_active'),
+            'Suggestions et analyse par l’IA' => fn ($p) => $droit($p, 'ia_active'),
+            'Lecture de documents par l’IA' => fn ($p) => $droit($p, 'extraction_active'),
             'Offres d’emploi en direct' => fn ($p) => $droit($p, 'offres_temps_reel'),
             'Alertes de nouvelles offres' => fn ($p) => $droit($p, 'offres_alertes'),
         ],
@@ -509,8 +509,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
 </section>
 
 <?php
-    $prixPortfolio = ! empty($abonnements) ? (float) $abonnements[0]['prix_creation_portfolio'] : 0;
-    $prixCv = ! empty($abonnements) ? (float) $abonnements[0]['prix_creation_cv'] : 500;
     $__pg = []; try { foreach (getDB()->query("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('premier_cv_gratuit','premier_portfolio_gratuit')") as $__r) { $__pg[$__r['setting_key']] = $__r['setting_value']; } } catch (Exception $e) {}
     $__pgOn = fn ($k) => ($__pg[$k] ?? '1') === '1';
 ?>
@@ -529,27 +527,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
 </section>
 <?php endif; ?>
 
-<section class="am-tarifs" aria-labelledby="amTarifs">
-    <header>
-        <h2 id="amTarifs">Tarifs à l’unité</h2>
-        <p>Les mêmes pour toutes les offres, en <strong id="deviseBannerLabel"><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($deviseGlobale)) ?></strong>. Saisissez 0 pour la gratuité.</p>
-    </header>
-    <?php foreach ([
-        ['Portfolio', 'globalPortfolioPrice', $prixPortfolio, 'ppbSaveBtn', 'savePortfolioPrice()', 'premier_portfolio_gratuit', 'Premier portfolio gratuit'],
-        ['CV', 'globalCvPrice', $prixCv, 'cvPriceBtn', 'saveCvPrice()', 'premier_cv_gratuit', 'Premier CV gratuit'],
-    ] as [$nom, $champ, $val, $btn, $action, $cle, $premier]): ?>
-    <div class="am-tarif">
-        <label class="am-tarif-nom" for="<?= $champ ?>">Création d’un <?= $nom === 'CV' ? 'CV' : 'portfolio' ?></label>
-        <div class="am-saisie">
-            <input type="number" id="<?= $champ ?>" value="<?= number_format($val, 2, '.', '') ?>" min="0" step="0.01">
-            <span><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($deviseGlobale)) ?></span>
-        </div>
-        <button type="button" class="am-appliquer" id="<?= $btn ?>" onclick="<?= $action ?>">Appliquer à tous</button>
-        <label class="am-inter"><input type="checkbox" role="switch" data-pg="<?= $cle ?>" <?= $__pgOn($cle) ? 'checked' : '' ?>><i aria-hidden="true"></i><?= $premier ?></label>
-    </div>
-    <?php endforeach; ?>
-    <p class="am-note">Si les deux « premier gratuit » sont désactivés, le bandeau « gratuit » disparaît de la page d’accueil.</p>
-</section>
+<?php include app_path('Legacy/admin__services_unite.php'); ?>
 
     </div>
 </div><!-- /main -->
@@ -576,89 +554,70 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
                 <span>La devise est verrouillée sur <strong id="deviseLockLabel">FCFA</strong> car des abonnements existent déjà. Tous les abonnements partagent la même devise.</span>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="planNom">Nom du plan <span>*</span></label>
-                    <input type="text" class="form-control" id="planNom" placeholder="Ex: Premium, Standard…" maxlength="100">
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="planDevise">Devise <span>*</span></label>
+            <?php
+            // Un nombre et sa case « Sans limite » (D-144) : plus de code à connaître (0, vide…). data-vide = valeur gardée en base quand c'est sans limite.
+            $nombre = function (string $id, string $question, string $aide, string $vide = '', string $sans = 'Sans limite') { ?>
+                <div class="form-group"><label class="form-label" for="<?= $id ?>"><?= $question ?></label>
+                    <div class="pd-duo"><input type="number" class="form-control" id="<?= $id ?>" min="<?= $vide === '0' ? 1 : 0 ?>" step="1" inputmode="numeric" data-vide="<?= $vide ?>"><label class="pd-sl"><input type="checkbox" data-sl="<?= $id ?>"><?= $sans ?></label></div>
+                    <?php if ($aide !== ''): ?><div class="form-hint"><?= $aide ?></div><?php endif; ?></div>
+            <?php };
+            $oui = function (string $id, string $titre, string $aide) { ?>
+                <label class="pd-check"><input type="checkbox" role="switch" id="<?= $id ?>" checked> <span><b><?= $titre ?></b><small><?= $aide ?></small></span></label>
+            <?php }; ?>
+            <fieldset class="pd-bloc pd-premier"><legend>Le plan</legend><div class="pd-grid">
+                <div class="form-group"><label class="form-label" for="planNom">Nom du plan</label><input type="text" class="form-control" id="planNom" placeholder="Premium" maxlength="100"></div>
+                <div class="form-group"><label class="form-label" for="planDevise">Monnaie</label>
                     <select class="form-control" id="planDevise">
                         <option value="XOF">Franc CFA (FCFA)</option>
-                        <option value="EUR">EUR — Euro</option>
-                        <option value="USD">USD — Dollar</option>
-                        <option value="GNF">GNF — Franc Guinéen</option>
-                        <option value="MAD">MAD — Dirham</option>
-                        <option value="NGN">NGN — Naira</option>
-                    </select>
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="planDesc">Description</label>
-                <textarea class="form-control" id="planDesc" placeholder="Décrivez les avantages de ce plan…"></textarea>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="planPrix">Prix abonnement <span>*</span></label>
-                    <input type="number" class="form-control" id="planPrix" placeholder="0.00" min="0" step="0.01">
-                    <div class="form-hint">Saisir 0 : ce plan est donné à l’inscription, les services à l’unité restent payants</div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="planDuree">Durée (jours) <span>*</span></label>
-                    <input type="number" class="form-control" id="planDuree" placeholder="0 = Illimité" min="0">
-                    <div class="form-hint">0 pour une durée illimitée</div>
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="planPortfolios">Portfolios max <span>*</span></label>
-                <input type="number" class="form-control" id="planPortfolios" placeholder="0 = Illimité" min="0">
-                <div class="form-hint">0 pour un nombre illimité de portfolios</div>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="planCvMax">CV max <span>*</span></label>
-                <input type="number" class="form-control" id="planCvMax" placeholder="0 = Illimité" min="0">
-                <div class="form-hint">0 pour un nombre illimité de CV</div>
-            </div>
+                        <option value="EUR">Euro</option>
+                        <option value="USD">Dollar</option>
+                        <option value="GNF">Franc guinéen</option>
+                        <option value="MAD">Dirham</option>
+                        <option value="NGN">Naira</option>
+                    </select></div>
+                <div class="form-group"><label class="form-label" for="planPrix">Prix du plan</label><input type="number" class="form-control" id="planPrix" min="0" step="1" inputmode="numeric"><div class="form-hint">Un plan à 0 est donné à l’inscription, sans paiement.</div></div>
+                <?php $nombre('planDuree', 'Combien de jours dure le plan ?', '30 pour un mois, 365 pour un an.', '0'); ?>
+                <div class="form-group pd-large"><label class="form-label" for="planDesc">Description montrée au client</label><textarea class="form-control" id="planDesc" placeholder="Ce que ce plan apporte, en une ou deux phrases"></textarea></div>
+            </div></fieldset>
 
-            <!-- Modifications CV/Portfolio -->
-            <div class="form-group" id="tentativesGroup">
-                <label class="form-label" for="planTentatives">
-                    Nb. modifications CV/Portfolio
-                    <span style="font-size:.875rem;color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;">(tous les plans — 0 = illimité)</span>
-                </label>
-                <input type="number" class="form-control" id="planTentatives" placeholder="0 = illimité" min="0" value="0">
-                <div class="form-hint">Nombre de modifications de CV et de portfolio autorisées par élément, quel que soit le plan (gratuit ou payant). Mettre 0 pour des modifications illimitées.</div>
-            </div>
-            <!-- Info IA pour tous les plans -->
-            <!-- Droits du plan (D-047) : IA, lettres, traductions, offres d'emploi -->
-            <div class="form-group" style="margin-top:6px">
-                <div class="form-label" style="margin-bottom:8px">Droits du plan</div>
-                <label class="pd-check"><input type="checkbox" role="switch" id="planPfInclus" checked> <span><b>Portfolios</b><small>Décoché : le client peut remplir un portfolio, mais il reste un brouillon privé que lui seul voit.</small></span></label>
-                <label class="pd-check"><input type="checkbox" role="switch" id="planCvInclus" checked> <span><b>CV</b><small>Décoché : le client peut remplir un CV, mais il ne peut ni le télécharger ni le partager.</small></span></label>
-                <label class="pd-check"><input type="checkbox" role="switch" id="planIa" checked> <span><b>Intelligence artificielle</b><small>Assistant du CV, import par IA, lettres générées, traductions. Décoché : les boutons IA disparaissent partout.</small></span></label>
-                <label class="pd-check"><input type="checkbox" role="switch" id="planTempsReel" checked> <span><b>Recherche d'offres en direct sur Internet</b><small>Décoché : la recherche lit seulement les offres déjà dans la base (pas de chasse, pas de « Chercher plus loin »).</small></span></label>
-                <label class="pd-check"><input type="checkbox" role="switch" id="planAlertes" checked> <span><b>Alertes de nouvelles offres</b><small>Notifications quand une offre correspond au profil de recherche, et une recherche automatique chaque soir avec les appels du jour non utilisés.</small></span></label>
-            </div>
-            <fieldset class="pd-bloc"><legend>Offres d'emploi</legend><div class="pd-grid">
-                <div class="form-group"><label class="form-label" for="planRecherches">Recherches d'offres par jour</label><input type="number" class="form-control" id="planRecherches" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Recherches différentes par personne et par jour, dans la base comme sur Internet. 0 = aucune.</div></div>
+            <fieldset class="pd-bloc"><legend>CV, portfolios et lettres</legend>
+                <?php $oui('planCvInclus', 'Les CV sont compris', 'Si vous désactivez : le client remplit son CV, mais doit payer pour le télécharger ou le partager.'); ?>
+                <?php $oui('planPfInclus', 'Les portfolios sont compris', 'Si vous désactivez : le client remplit son portfolio, mais doit payer pour le mettre en ligne.'); ?>
+                <div class="pd-grid">
+                <?php $nombre('planCvMax', 'Combien de CV ?', '', '0'); ?>
+                <?php $nombre('planPortfolios', 'Combien de portfolios ?', '', '0'); ?>
+                <?php $nombre('planLettresMax', 'Combien de lettres de motivation ?', 'Lettres gardées dans son espace.'); ?>
+                <div id="tentativesGroup"><?php $nombre('planTentatives', 'Combien de modifications par document ?', 'Pour chaque CV et chaque portfolio.', '0'); ?></div>
+            </div></fieldset>
+
+            <fieldset class="pd-bloc"><legend>Aide de l’intelligence artificielle</legend>
+                <?php $oui('planIa', 'Suggestions et analyse', 'L’IA propose des textes et analyse le CV.'); ?>
+                <?php $oui('planExtraction', 'Lecture de documents', 'L’IA lit un ancien CV, une photo ou une annonce et remplit le formulaire.'); ?>
+                <p class="pd-aide">Écrivez 0 si le service n’est pas compris. Le client pourra alors le payer à l’unité, si vous le vendez.</p>
+                <div class="pd-grid">
+                <?php $nombre('planTextes', 'Combien de suggestions par mois ?', ''); ?>
+                <?php $nombre('planImports', 'Combien de documents lus par mois ?', ''); ?>
+                <?php $nombre('planTraductions', 'Combien de traductions par mois ?', 'CV et lettres.'); ?>
+                <?php $nombre('planAdaptations', 'Combien de CV adaptés à une offre par mois ?', ''); ?>
+                <?php $nombre('planLettresIa', 'Combien de lettres écrites par l’IA par mois ?', 'Réécrire un passage compte aussi.'); ?>
+            </div></fieldset>
+
+            <fieldset class="pd-bloc"><legend>Offres d’emploi</legend>
+                <?php $oui('planTempsReel', 'Recherche en direct sur Internet', 'Si vous désactivez : le client voit seulement les offres déjà trouvées par le site.'); ?>
+                <?php $oui('planAlertes', 'Alertes de nouvelles offres', 'Le client est prévenu quand une offre correspond à son profil.'); ?>
+                <div class="pd-grid">
+                <?php $nombre('planRecherches', 'Combien de recherches par jour ?', 'Toutes les recherches d’offres du client.'); ?>
+                <div></div>
                 <?php foreach (['Jour' => 'jour', 'Mois' => 'mois'] as $Lib => $cle): $max = $capApi[$cle]; ?>
-                <div class="form-group"><label class="form-label" for="planAppels<?= $Lib ?>">Appels de recherche par <?= $cle ?> *</label><input type="number" class="form-control" id="planAppels<?= $Lib ?>" min="1" step="1" inputmode="numeric"<?= $max !== null ? ' max="' . (int) $max . '"' : '' ?>><div class="form-hint"><?= $max !== null ? 'Par compte. Maximum permis par l’API : ' . (int) $max . '.' : 'Réglez d’abord les limites dans Administration › API.' ?></div></div>
+                <div class="form-group"><label class="form-label" for="planAppels<?= $Lib ?>">Combien de recherches sur Internet par <?= $cle ?> ?</label><input type="number" class="form-control" id="planAppels<?= $Lib ?>" min="1" step="1" inputmode="numeric"<?= $max !== null ? ' max="' . (int) $max . '"' : '' ?>><div class="form-hint"><?= $max !== null ? (int) $max . ' au plus, selon votre contrat de recherche.' : 'Réglez d’abord les limites dans la page API.' ?></div></div>
                 <?php endforeach; ?>
-            </div></fieldset>
-            <fieldset class="pd-bloc"><legend>Lettres de motivation et traductions</legend><div class="pd-grid">
-                <div class="form-group"><label class="form-label" for="planLettresMax">Lettres de motivation</label><input type="number" class="form-control" id="planLettresMax" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Nombre de lettres enregistrées.</div></div>
-                <div class="form-group"><label class="form-label" for="planLettresIa">Lettres IA par mois</label><input type="number" class="form-control" id="planLettresIa" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Générations et réécritures de lettres par l’IA.</div></div>
-                <div class="form-group"><label class="form-label" for="planTraductions">Traductions par mois</label><input type="number" class="form-control" id="planTraductions" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">CV et lettres. 0 = aucune.</div></div>
-                <div class="form-group"><label class="form-label" for="planPrixTraduction">Prix d'une traduction en plus</label><input type="number" class="form-control" id="planPrixTraduction" min="0" step="1" inputmode="numeric" placeholder="0 = non vendue"><div class="form-hint">Affiché quand le quota du mois est épuisé.</div></div>
-            </div></fieldset>
-            <fieldset class="pd-bloc"><legend>Intelligence artificielle</legend><div class="pd-grid">
-                <div class="form-group"><label class="form-label" for="planImports">Documents lus par mois</label><input type="number" class="form-control" id="planImports" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">CV ou portfolio rempli à partir d’un fichier ou d’une photo.</div></div>
-                <div class="form-group"><label class="form-label" for="planAdaptations">CV adaptés par mois</label><input type="number" class="form-control" id="planAdaptations" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Adaptations d’un CV à une offre.</div></div>
-                <div class="form-group"><label class="form-label" for="planTextes">Suggestions de texte par mois</label><input type="number" class="form-control" id="planTextes" min="0" step="1" inputmode="numeric" placeholder="vide = illimité"><div class="form-hint">Profil, expériences, présentation du portfolio.</div></div>
             </div></fieldset>
             <style>
             .pd-check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
                         .pd-check span{display:flex;flex-direction:column}.pd-check b{font-size:.875rem;font-weight:600}.pd-check small{font-size:.875rem;color:var(--text-3);line-height:1.4}
+            .pd-duo{display:flex;align-items:center;gap:12px}.pd-duo .form-control{flex:1 1 auto;min-width:0}.pd-duo .form-control:disabled{opacity:.5}
+            .pd-sl{display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;font-size:.875rem;font-weight:500;color:var(--text);cursor:pointer}.pd-sl input{width:20px;height:20px;margin:0;accent-color:#173dff}
+            .pd-large{grid-column:1/-1}.pd-aide{margin:6px 0 14px;font-size:.875rem;line-height:1.5;color:var(--text-3)}html body #formModal .pd-bloc .form-group{margin-bottom:16px}html body #formModal .pd-premier{border-top:0;padding-top:0;margin-top:0!important}html body #formModal .pd-bloc legend{font-size:1rem}html body #formModal [hidden]{display:none!important}
             .pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
             .pd-bloc{border:0;border-top:1px solid var(--border);margin:8px 0 0;padding:14px 0 0;min-width:0}.pd-bloc legend{float:left;width:100%;margin-bottom:12px;padding:0;font-size:.875rem;font-weight:600;color:var(--text)}.pd-bloc legend+.pd-grid{clear:both}
             @media(max-width:640px){.pd-grid{grid-template-columns:minmax(0,1fr)}}
@@ -704,8 +663,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     const API           = '<?= BASE_PATH ?>/api/admin/subscriptions';
     // Devise globale courante (depuis PHP)
     let deviseGlobale   = '<?= htmlspecialchars($deviseGlobale) ?>';
-    // Prix portfolio courant (pré-rempli depuis PHP)
-    let prixPortfolioCourant = <?= number_format($prixPortfolio, 2, '.', '') ?>;
     // Y a-t-il déjà des abonnements ? (pour verrouiller la devise)
     const hasAbonnements = <?= !empty($abonnements) ? 'true' : 'false' ?>;
 
@@ -745,9 +702,8 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('planPortfolios').value = '';
         // Pré-remplir le prix portfolio avec la valeur actuelle
         document.getElementById('planCvMax').value = '';
-        document.getElementById('planTentatives').value = '0';
-        pdRemplir({});
-        document.getElementById('tentativesGroup').style.display = 'block';
+        document.getElementById('planTentatives').value = '';
+        pdRemplir({}, true);
         document.getElementById('modalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nouvel abonnement`;
@@ -769,15 +725,13 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('planId').value = plan.id;
         document.getElementById('planNom').value = plan.nom;
         document.getElementById('planDesc').value = plan.description || '';
-        document.getElementById('planPrix').value = plan.prix;
+        document.getElementById('planPrix').value = parseFloat(plan.prix);
         document.getElementById('planDevise').value = plan.devise;
         document.getElementById('planDuree').value = plan.duree_jours;
         document.getElementById('planPortfolios').value = plan.nombre_portfolios_max;
         document.getElementById('planCvMax').value = plan.nombre_cv_max ?? 0;
         document.getElementById('planTentatives').value = plan.nb_tentatives_modification ?? 0;
         pdRemplir(plan);
-        // Champ « modifications » disponible pour tous les plans (0 = illimité)
-        document.getElementById('tentativesGroup').style.display = 'block';
         document.getElementById('modalTitle').innerHTML = `
             <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Modifier l'abonnement`;
@@ -786,13 +740,31 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.querySelector('#formModal .modal-body').scrollTop = 0;
     }
 
-    // Droits du plan (D-047) : champs vides = illimité ; un plan sans les colonnes (avant migration) garde tout permis.
-    function pdRemplir(p) {
+    // Droits du plan (D-047, D-144) : la case « Sans limite » remplace les codes de la base (0 ou vide).
+    const pdCases = () => Array.from(document.querySelectorAll('#formModal [data-sl]'));
+    const pdChamp = (c) => document.getElementById(c.getAttribute('data-sl'));
+    pdCases().forEach((c) => c.addEventListener('change', () => { const n = pdChamp(c); n.disabled = c.checked; if (c.checked) { n.value = ''; } else { n.focus(); } }));
+    // Un droit désactivé cache son nombre : il ne sert plus à rien.
+    const PD_LIES = { planCvInclus: ['planCvMax'], planPfInclus: ['planPortfolios'], planIa: ['planTextes'], planExtraction: ['planImports'], planTempsReel: ['planAppelsJour', 'planAppelsMois'] };
+    function pdLier() { Object.keys(PD_LIES).forEach((k) => PD_LIES[k].forEach((n) => { document.getElementById(n).closest('.form-group').hidden = !document.getElementById(k).checked; })); }
+    Object.keys(PD_LIES).forEach((k) => document.getElementById(k).addEventListener('change', pdLier));
+    /** Valeur à garder en base, ou null avec un message si le champ visible est vide. */
+    function pdValeur(id) {
+        const n = document.getElementById(id), c = document.querySelector(`#formModal [data-sl="${id}"]`), vide = n.getAttribute('data-vide');
+        if (c.checked || n.closest('.form-group').hidden) { return vide; }
+        const v = n.value.trim();
+        if (/^\d+$/.test(v) && !(vide === '0' && Number(v) === 0)) { return v; }
+        showToast(n.closest('.form-group').querySelector('.form-label').textContent + ' Écrivez un nombre' + (vide === '0' ? ' (1 au moins)' : '') + ' ou cochez « Sans limite ».', 'error');
+        n.focus();
+        return null;
+    }
+    function pdRemplir(p, nouveau) {
         const b = (v) => v === undefined || v === null ? true : (v === true || v === 1 || v === '1');
         const n = (v) => v === undefined || v === null ? '' : String(v);
         document.getElementById('planPfInclus').checked = b(p.portfolios_inclus);
         document.getElementById('planCvInclus').checked = b(p.cv_inclus);
         document.getElementById('planIa').checked = b(p.ia_active);
+        document.getElementById('planExtraction').checked = b(p.extraction_active);
         document.getElementById('planTempsReel').checked = b(p.offres_temps_reel);
         document.getElementById('planAlertes').checked = b(p.offres_alertes);
         document.getElementById('planAppelsJour').value = n(p.appels_jour);
@@ -804,7 +776,11 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         document.getElementById('planLettresMax').value = n(p.lettres_max);
         document.getElementById('planLettresIa').value = n(p.lettres_ia_mois);
         document.getElementById('planTraductions').value = n(p.traductions_mois);
-        document.getElementById('planPrixTraduction').value = p.prix_traduction ? String(parseFloat(p.prix_traduction)) : '';
+        pdCases().forEach((c) => {
+            const el = pdChamp(c), sans = !nouveau && el.value === el.getAttribute('data-vide');
+            c.checked = sans; el.disabled = sans; if (sans) { el.value = ''; }
+        });
+        pdLier();
     }
 
     function closeModal() {
@@ -816,26 +792,16 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     }
 
     // ── Save abonnement ──
-    // Afficher/masquer le champ tentatives selon le prix
-    document.getElementById('planPrix').addEventListener('input', function() {
-        const val = parseFloat(this.value);
-        document.getElementById('tentativesGroup').style.display = 'block';
-    });
-
     async function savePlan() {
         const id             = document.getElementById('planId').value;
         const nom            = document.getElementById('planNom').value.trim();
         const prix           = document.getElementById('planPrix').value;
-        const duree          = document.getElementById('planDuree').value;
-        const portfolios     = document.getElementById('planPortfolios').value;
-        const cvMax          = document.getElementById('planCvMax').value;
-        const tentatives     = document.getElementById('planTentatives').value;
 
         if (!nom)             { showToast('Le nom est requis.', 'error'); return; }
         if (prix === '')      { showToast('Le prix est requis.', 'error'); return; }
-        if (duree === '')     { showToast('La durée est requise.', 'error'); return; }
-        if (portfolios === '') { showToast('Le nombre de portfolios est requis.', 'error'); return; }
-        if (cvMax === '')     { showToast('Le nombre de CV est requis.', 'error'); return; }
+        const lim = {};
+        for (const c of pdCases()) { const k = c.getAttribute('data-sl'); lim[k] = pdValeur(k); if (lim[k] === null) { return; } }
+        const duree = lim.planDuree, portfolios = lim.planPortfolios, cvMax = lim.planCvMax, tentatives = lim.planTentatives;
 
         // Appels de recherche : obligatoires si la recherche en direct est activée, jamais au-dessus de l'API
         if (document.getElementById('planTempsReel').checked) {
@@ -865,18 +831,18 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             portfolios_inclus: document.getElementById('planPfInclus').checked,
             cv_inclus: document.getElementById('planCvInclus').checked,
             ia_active: document.getElementById('planIa').checked,
+            extraction_active: document.getElementById('planExtraction').checked,
             offres_temps_reel: document.getElementById('planTempsReel').checked,
             offres_alertes: document.getElementById('planAlertes').checked,
             appels_jour: document.getElementById('planAppelsJour').value,
             appels_mois: document.getElementById('planAppelsMois').value,
-            recherches_jour: document.getElementById('planRecherches').value,
-            imports_ia_mois: document.getElementById('planImports').value,
-            adaptations_mois: document.getElementById('planAdaptations').value,
-            textes_ia_mois: document.getElementById('planTextes').value,
-            lettres_max: document.getElementById('planLettresMax').value,
-            lettres_ia_mois: document.getElementById('planLettresIa').value,
-            traductions_mois: document.getElementById('planTraductions').value,
-            prix_traduction: document.getElementById('planPrixTraduction').value || 0
+            recherches_jour: lim.planRecherches,
+            imports_ia_mois: lim.planImports,
+            adaptations_mois: lim.planAdaptations,
+            textes_ia_mois: lim.planTextes,
+            lettres_max: lim.planLettresMax,
+            lettres_ia_mois: lim.planLettresIa,
+            traductions_mois: lim.planTraductions
         };
 
         const url = id ? `${API}/update` : `${API}/create`;
@@ -913,48 +879,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         }
     }
 
-    // ── Sauvegarder le prix portfolio depuis la banner (applique à TOUS) ──
-    async function savePortfolioPrice() {
-        const prix = document.getElementById('globalPortfolioPrice').value;
-        if (prix === '' || parseFloat(prix) < 0) {
-            showToast('Veuillez saisir un prix valide (≥ 0).', 'error');
-            return;
-        }
-
-        const btn = document.getElementById('ppbSaveBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;animation:spin .7s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Enregistrement…';
-
-        try {
-            const res     = await fetch(`${API}/update-portfolio-price`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prix_creation_portfolio: parseFloat(prix) })
-            });
-            const rawText = await res.text();
-            let data;
-            try { data = JSON.parse(rawText); }
-            catch (_) {
-                console.error('Réponse non-JSON :', rawText);
-                showToast('Erreur serveur — réponse invalide.', 'error');
-                return;
-            }
-
-            if (data.success) {
-                prixPortfolioCourant = parseFloat(prix);
-                showToast('Prix de création portfolio mis à jour pour tous les abonnements !', 'success');
-                phLiveSwap(['#cardsGrid', '#amResume']);
-            } else {
-                showToast(data.message || 'Une erreur est survenue.', 'error');
-            }
-        } catch (e) {
-            showToast('Erreur réseau : ' + e.message, 'error');
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Appliquer à tous';
-        }
-    }
-
     // ── Gratuité du premier CV / portfolio : enregistrée dès le clic ──
     document.querySelectorAll('[data-pg]').forEach(function (cb) {
         cb.addEventListener('change', async function () {
@@ -966,36 +890,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             } catch (e) { cb.checked = !cb.checked; showToast('Erreur réseau.', 'error'); }
         });
     });
-
-    // ── Sauvegarder le prix CV (applique à TOUS) ──
-    async function saveCvPrice() {
-        const prix = document.getElementById('globalCvPrice').value;
-        if (prix === '' || parseFloat(prix) < 0) {
-            showToast('Veuillez saisir un prix valide (≥ 0).', 'error');
-            return;
-        }
-        const btn = document.getElementById('cvPriceBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;animation:spin .7s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Application…';
-        try {
-            const res  = await fetch(`${API}/update-cv-price`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prix_creation_cv: parseFloat(prix) })
-            });
-            const data = await res.json();
-            if (data.success) {
-                showToast('Prix de création CV mis à jour pour tous les abonnements !', 'success');
-                phLiveSwap(['#cardsGrid', '#amResume']);
-            } else {
-                showToast(data.message || 'Une erreur est survenue.', 'error');
-            }
-        } catch(e) {
-            showToast('Erreur réseau : ' + e.message, 'error');
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Appliquer à tous';
-        }
-    }
 
     // ── Delete ──
     function confirmDelete(id, nom) {

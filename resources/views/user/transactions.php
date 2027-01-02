@@ -103,6 +103,7 @@ table.tx-table{width:100%;border-collapse:collapse;min-width:680px}
 .type-badge.cv{background:rgba(8,145,178,.1);color:#0891b2}
 .type-badge.portfolio{background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent))}
 .type-badge.abonnement{background:rgba(5,150,105,.1);color:#059669}
+.type-badge.service{background:rgba(180,83,9,.12);color:#b45309}
 .empty-tx{text-align:center;padding:40px;color:var(--text-3);font-size:.875rem}
 .btn-detail{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
 .btn-detail:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent));background:rgba(23,61,255,.08)}
@@ -304,6 +305,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <button class="tab-btn" id="tab-cv" onclick="switchTab('cv')">
                 CV
             </button>
+            <button class="tab-btn" id="tab-service" onclick="switchTab('service')">
+                Services
+            </button>
             <button class="tab-btn" id="tab-abonnement" onclick="switchTab('abonnement')">
                 Abonnements
             </button>
@@ -339,6 +343,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 <option value="all">Tous types</option>
                 <option value="portfolio">Portfolios</option>
                 <option value="cv">CV</option>
+                <option value="service">Services</option>
                 <option value="abonnement">Abonnements</option>
             </select>
             <span class="tx-count" id="txCount"><?= $totalTx ?> transaction<?= $totalTx > 1 ? 's' : '' ?></span>

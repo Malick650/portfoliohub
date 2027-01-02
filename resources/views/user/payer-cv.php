@@ -1,3 +1,6 @@
+<?php /* Paiement d'un CV, ou achat d'un service à l'unité ($service, D-144) : même page, mêmes étapes. */
+$service = $service ?? null;
+$__suite = $service ? $retour : '/utilisateur/cv/' . (int) $cvId . '/edit'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,7 +8,7 @@
 <script>(function(){var t=document.querySelector('meta[name=csrf-token]').content,f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});h.set('X-CSRF-TOKEN',t);h.set('X-Requested-With','XMLHttpRequest');o.headers=h;o.credentials=o.credentials||'same-origin';}return f.call(this,u,o);};})();</script>
 
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Publier mon CV — <?= htmlspecialchars(APP_NAME) ?></title>
+<title><?= $service ? htmlspecialchars($service['nom']) : 'Publier mon CV' ?> — <?= htmlspecialchars(APP_NAME) ?></title>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-sidebar.css?v=<?= (int) @filemtime(public_path('css/ph-sidebar.css')) ?>">
 <style>
@@ -205,8 +208,8 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 <header class="topbar">
   <div class="topbar-left">
     <div>
-      <div class="topbar-title">Publier mon CV</div>
-      <div class="topbar-breadcrumb">Accueil &rsaquo; CV &rsaquo; Publication</div>
+      <div class="topbar-title"><?= $service ? 'Payer un service' : 'Publier mon CV' ?></div>
+      <div class="topbar-breadcrumb">Accueil &rsaquo; <?= $service ? htmlspecialchars($service['nom']) : 'CV &rsaquo; Publication' ?></div>
     </div>
   </div>
   <div class="topbar-right">
@@ -262,10 +265,15 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <div class="recap">
             <div class="recap-head">
                 <div>
-                    <div class="recap-kicker">Publication du CV</div>
+                    <div class="recap-kicker"><?= $service ? 'Service à l’unité' : 'Publication du CV' ?></div>
                     <div class="recap-nom"><?= htmlspecialchars($cvNom) ?></div>
                     <?php if (!empty($cvTitre)): ?><div class="recap-sous"><?= htmlspecialchars($cvTitre) ?></div><?php endif; ?>
-                    <div class="recap-sous">Paiement unique, CV enregistré définitivement</div>
+                    <?php if ($service): ?>
+                    <div class="recap-sous">Vous recevez : <?= htmlspecialchars($contenu) ?>. Sans limite de durée.</div>
+                    <?php if ($solde['documents'] > 0): ?><div class="recap-sous"><strong>Il vous reste déjà <?= (int) $solde['documents'] ?> achat<?= $solde['documents'] > 1 ? 's' : '' ?> non utilisé<?= $solde['documents'] > 1 ? 's' : '' ?>.</strong></div><?php endif; ?>
+                    <?php else: ?>
+                    <div class="recap-sous">Paiement unique<?php $__m = \App\Services\Billing\Tarifs::un('creation_cv'); if ($__m): ?>, <?= htmlspecialchars(\App\Services\Billing\Tarifs::contenu($__m)) ?><?php endif; ?></div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="recap-total">
@@ -296,12 +304,13 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <?php if (!$activeMoyen): ?>
             <div class="no-pay-alert">Aucun moyen de paiement actif. Contactez l'administrateur.</div>
             <?php endif; ?>
-            <button class="btn-pay" id="btnPay" onclick="initPayment()" <?= !$activeMoyen ? 'disabled' : '' ?>>
+            <button class="btn-pay" id="btnPay" onclick="initPayment()" <?= !$activeMoyen || ($service && ! $service['en_vente']) ? 'disabled' : '' ?>>
                 <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                Payer mon CV
+                <?= $service ? 'Payer ' . htmlspecialchars(\App\Support\Paiement\Devises::montant($prixCv, $devise)) : 'Payer mon CV' ?>
             </button>
             <div class="secure-note">Paiement sécurisé</div>
-            <a href="<?= BASE_PATH ?>/utilisateur/cv/<?= $cvId ?>/edit" class="btn-back">← Retour à l'édition du CV</a>
+            <?php if ($service && ! $service['en_vente']): ?><div class="no-pay-alert">Ce service n’est pas vendu à l’unité pour le moment.</div><?php endif; ?>
+            <a href="<?= BASE_PATH . htmlspecialchars($__suite) ?>" class="btn-back">← <?= $service ? 'Retour à mon document' : "Retour à l'édition du CV" ?></a>
         </div>
     </div>
 </div>
@@ -331,6 +340,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
 
 <script>
 const BASE     = '<?= BASE_PATH ?>';
+const SERVICE  = <?= json_encode($service ? ['code' => $service['code'], 'nom' => $service['nom'], 'texte' => 'Vous pouvez maintenant l’utiliser : revenez à votre document et recommencez.', 'bouton' => 'Payer ' . \App\Support\Paiement\Devises::montant($prixCv, $devise)] : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
 const CV_ID    = <?= $cvId ?>;
 const CV_SLUG  = <?= json_encode((string) (htmlspecialchars($slug)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
@@ -346,11 +356,11 @@ let popupWatchTimer  = null;
    Lancer ou REPRENDRE le même paiement, fenêtre ouverte dès le clic, croix ≠ échec (paiement conservé, « Reprendre »),
    suivi en direct par le serveur (qui interroge Moneroo), retour à la page d'origine après la confirmation. */
 const PAY = PHPaiement.creer({
-    resultat: () => ({ titre: 'CV enregistré !', texte: 'Votre CV est maintenant accessible publiquement.' }),
+    resultat: () => SERVICE ? ({ titre: 'Paiement réussi', texte: SERVICE.texte }) : ({ titre: 'CV enregistré !', texte: 'Votre CV est maintenant accessible publiquement.' }),
     base: BASE,
-    initUrl: '/api/utilisateur/payer_cv/init',
+    initUrl: SERVICE ? '/api/utilisateur/service/init' : '/api/utilisateur/payer_cv/init',
     verifyUrl: '/api/utilisateur/payer_cv/verify',
-    initBody: () => ({ cv_id: CV_ID, cv_slug: CV_SLUG }),
+    initBody: () => SERVICE ? ({ service: SERVICE.code }) : ({ cv_id: CV_ID, cv_slug: CV_SLUG }),
     verifyBody: ref => ({ transaction_ref: ref, cv_id: CV_ID, cv_slug: CV_SLUG }),
     boutonPreparation: actif => {
         const b = document.getElementById('btnPay');
@@ -371,7 +381,7 @@ function resetPayBtn() {
   const btn = document.getElementById('btnPay');
   if (!btn) return;
   btn.disabled = false;
-  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Payer mon CV';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> ' + (SERVICE ? SERVICE.bouton : 'Payer mon CV');
 }
 
 /* ── Succès ── */
@@ -380,8 +390,8 @@ function showResultSuccess() {
     <div class="result-icon-wrap success">
       <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
     </div>
-    <div class="result-title">CV enregistré !</div>
-    <p class="result-text">Votre CV est maintenant accessible publiquement.</p>
+    <div class="result-title">${SERVICE ? 'Paiement réussi' : 'CV enregistré !'}</div>
+    <p class="result-text">${SERVICE ? SERVICE.texte : 'Votre CV est maintenant accessible publiquement.'}</p>
     <div class="result-actions">
       <button type="button" onclick="closeResultModal()" class="btn-res secondary">Fermer</button>
     </div>`;
@@ -456,7 +466,7 @@ function copyLink(url, btn) {
 /* ── Retour depuis Moneroo (téléphone, ou fenêtre sans page de départ) : vérification serveur ── */
 document.addEventListener('DOMContentLoaded', () => {
 <?php if ($paymentReturn && $transactionRef): ?>
-  PAY.retourMoneroo(<?= json_encode((string) $transactionRef) ?>, BASE + '/utilisateur/payer_cv/' + encodeURIComponent(CV_SLUG));
+  PAY.retourMoneroo(<?= json_encode((string) $transactionRef) ?>, BASE + (SERVICE ? '/utilisateur/service/' + SERVICE.code : '/utilisateur/payer_cv/' + encodeURIComponent(CV_SLUG)));
 <?php endif; ?>
 });
 
