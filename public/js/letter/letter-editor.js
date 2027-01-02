@@ -1490,8 +1490,14 @@
     fr.addEventListener('load', function () { try { pvDecorate(fr.contentDocument); } catch (e) { /* ignoré */ } });
     try { if (fr.contentDocument && fr.contentDocument.readyState === 'complete') { pvDecorate(fr.contentDocument); } } catch (e) { /* ignoré */ }
   });
-  root.addEventListener('focusin', function (e) { var p = e.target && e.target.getAttribute && e.target.getAttribute('data-f'); if (p && pvSelFor(p)) { pvFocus = p; pvHighlight(); } });
-  root.addEventListener('focusout', function () { setTimeout(function () { var a = doc.activeElement, p = a && a.getAttribute && a.getAttribute('data-f'); if (!p || !pvSelFor(p)) { pvFocus = ''; pvHighlight(); } }, 0); });
+  /** Nom du champ actif. Un champ court est remplacé à l'écran par une zone qui grandit (« data-ph-auto-de » = identifiant du vrai champ) : on remonte au vrai champ. */
+  function cheminDe(n) {
+    if (!n || !n.getAttribute) { return ''; }
+    var de = n.getAttribute('data-ph-auto-de'), v = de ? doc.getElementById(de) : n;
+    return (v && v.getAttribute('data-f')) || '';
+  }
+  root.addEventListener('focusin', function (e) { var p = cheminDe(e.target); if (p && pvSelFor(p)) { pvFocus = p; pvHighlight(); } });
+  root.addEventListener('focusout', function () { setTimeout(function () { var p = cheminDe(doc.activeElement); if (!p || !pvSelFor(p)) { pvFocus = ''; pvHighlight(); } }, 0); });
   if (fields.body) { ['keyup', 'click', 'select'].forEach(function (ev) { fields.body.addEventListener(ev, function () { if (pvFocus === 'body') { pvHighlight(); } }); }); }
 
   /* ───────────── « Personnaliser avec l'IA » sur une phrase sélectionnée (comme cv.fr) ───────────── */

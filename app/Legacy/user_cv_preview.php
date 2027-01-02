@@ -285,8 +285,7 @@ html,body{overflow-x:hidden;}
     :root{--toolbar-h:56px}
     .cv-toolbar{padding:0 10px;gap:6px}
     .cv-btn{padding:7px 10px;font-size:.875rem;gap:4px}
-    .cv-toolbar-back span{display:block;font-size:.875rem;line-height:1}
-    .cv-toolbar-back{flex-direction:column;align-items:center;gap:1px;padding:5px 8px}
+    .cv-toolbar-back{font-size:.875rem;padding:7px 10px;white-space:nowrap}
     .cv-toolbar-logo{display:none}
     /* Sur mobile : le JS scale le CV pour tenir dans la largeur */
     .cv-preview-wrap{margin:0;border-radius:0}

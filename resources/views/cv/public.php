@@ -159,7 +159,7 @@ html,body{overflow-x:hidden;}
       <?php if ($isPaid): ?>
       <button type="button" class="phb phb--glass" id="cvBtnDownload" onclick="handleDownloadPdf()" title="Télécharger le CV en PDF (format A4)" aria-label="Télécharger le CV en PDF">
         <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span class="btn-label cvp-lbl-hide">Télécharger</span>
+        <span class="btn-label">Télécharger</span>
       </button>
       <?php elseif ($isOwner): ?>
       <a href="<?= htmlspecialchars(BASE_PATH) ?>/utilisateur/payer_cv/<?= htmlspecialchars($slug) ?>" class="phb phb--primary" title="Payer pour télécharger ce CV">

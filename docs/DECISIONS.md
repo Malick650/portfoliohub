@@ -156,6 +156,7 @@
 | D-139 | Modèles de CV : le texte saisi garde sa casse | CV | Active |
 | D-140 | Menu ⋮ du CV : options sans effet retirées, libellés clairs | CV Studio | Active |
 | D-141 | Liens publics : contrôle toutes les 2 à 3 secondes | Interface | Active |
+| D-142 | Téléchargement visible partout, PDF identique à l'écran | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1199,3 +1200,10 @@
 - **Date** : 02/01/2027 — **Statut** : Active. Modifie le rythme de D-120. **Source** : demande du propriétaire (point 4 : « il y a toujours un laps de temps avant l'actualisation » chez la personne qui a le lien).
 - **Règle** : une page publique ouverte vérifie toutes les 2 secondes pendant 10 minutes, puis toutes les 3 secondes (au lieu de 4 puis 6). Onglet caché : aucune demande ; vérification dès qu'il revient.
 - **Limite** : 240 demandes par minute et par adresse, inchangée.
+
+### D-142 — Téléchargement visible partout, PDF identique à l'écran
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (points 11 et 25).
+- **Téléchargement** : le mot « Télécharger » reste écrit sur téléphone ; une lettre ouverte seule porte le bouton, sauf un brouillon hors formule.
+- **PDF** : un dessin du CV utilise des formes que le PDF sait reproduire (SVG, bordures, fonds) ; pas de dégradé conique ni de masque CSS.
+- **Réglages** : un modèle ne fixe jamais en dur ce que l'utilisateur peut choisir (alignement du texte).
+- **Fenêtres longues** : le bouton principal reste visible en bas de la fenêtre.

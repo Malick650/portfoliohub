@@ -53,6 +53,7 @@
   .cvp-brand-tag { display: none; }
 }
 @media (max-width: 560px) {
+  .cvp-brand-tx { display: none; }   /* place laissée au mot « Télécharger » (D-142) ; le symbole garde le nom en info-bulle */
   .cvp-top-in { height: 56px; padding: 0 10px; }
   .cvp-actions { gap: 6px; }
   .cvp-actions .phb { height: 38px; padding: 0 12px; }
