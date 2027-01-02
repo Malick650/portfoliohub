@@ -154,6 +154,7 @@
 | D-137 | Textes de l'interface : 14 points au moins, agrandis sur tablette, partout | Interface | Active |
 | D-138 | Changer de modèle de CV : aperçus préparés d'avance | CV | Active |
 | D-139 | Modèles de CV : le texte saisi garde sa casse | CV | Active |
+| D-140 | Menu ⋮ du CV : options sans effet retirées, libellés clairs | CV Studio | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1185,3 +1186,10 @@
 - **Règle** : nom, prénom, titre, postes, langues et niveaux ne sont plus mis en majuscules par le modèle. Une rubrique renommée s'affiche comme elle est écrite.
 - **Gardé** : les titres d'origine des rubriques restent en majuscules dans les modèles dessinés ainsi.
 - **Effet** : les CV déjà créés avec ces modèles affichent aussi la casse saisie.
+
+### D-140 — Menu ⋮ du CV : options sans effet retirées, libellés clairs
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (point 41 : options du menu ⋮ incompréhensibles ou inutiles, à corriger ou à retirer).
+- **Retiré** : « Afficher le nom dans » et « Style de section » des informations personnelles, qu'aucun modèle ne lisait. Une valeur déjà enregistrée est conservée, sans effet.
+- **Doublon** : l'interrupteur de colonne n'est plus montré quand « Emplacement… », qui choisit déjà la colonne, est disponible.
+- **Libellés** : « Commencer sur une nouvelle page », « Ne pas couper entre deux pages », « Masquer dans le CV », « Couper la page après une entrée », « Mettre dans la colonne de côté ».
+- **Règle** : une option n'est proposée que si elle change le CV.

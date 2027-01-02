@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Menu ⋮ du CV trié
+
+- **Demande** : point 41, options incompréhensibles ou inutiles.
+- **Changements** : voir D-140. Chaque option a été essayée avec un CV rempli sur les modèles Classique et Vert, et en partie sur Gris, Rouge et Teal.
+- **Mise en production** : v1.38.0 (D-139) installée le 02/01/2027.
+- **Fichiers** : `public/js/cv-studio/studio.secopts.js`, `config/cv_studio_ui.php`, `resources/cv-i18n/ui/`, tests du menu.
+- **Décisions** : D-140.
+- **Tests lancés** : série PHP complète, tests JavaScript ; menu ouvert sur le site local, trois modèles.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : tests `e2e/browser` adaptés aux nouveaux libellés, non lancés.
+
 ## 02/01/2027 — Casse du texte dans les modèles de CV
 
 - **Demande** : point 41, un texte écrit en minuscules doit rester en minuscules dans l'aperçu.

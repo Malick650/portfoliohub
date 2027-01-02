@@ -990,12 +990,12 @@ group('Aperçu du CV — script de liaison intégré, barre latérale, pages A4 
         'mode studio : le script de liaison et sa feuille sont INTÉGRÉS à la page (pas de fichier externe bloqué par la CSP)');
     ok(str_contains($render, "'</script', '<\\/script'"), 'le script intégré ne peut pas fermer la balise <script> prématurément');
     ok(! str_contains($bridge, 'moveSections') && ! is_file($root . '/public/js/cv-section-move.js') && is_file($root . '/app/Support/Cv/CvSectionRender.php'),
-        '« Section dans la barre latérale » : la section est écrite à sa place par le serveur, aucun script ne la déplace après coup (D-076)');
+        '« Mettre dans la colonne de côté » : la section est écrite à sa place par le serveur, aucun script ne la déplace après coup (D-076)');
     ok(str_contains($bridge, 'function paginate()') && str_contains($bridge, ".cvx-break") && str_contains($bridge, "box.id = 'cv-studio-pages'"),
         'aperçu paginé : un saut de page pousse la suite sur la page suivante et la limite de chaque page est tracée');
     ok(str_contains($bridge, "height: layoutPages() }") && str_contains($pcss, '.cv-studio-pageline'), 'la hauteur renvoyée est un nombre entier de pages A4');
     ok(str_contains($prev, 'var A4_H = Math.round(PAGE_WIDTH * 297 / 210)') && ! str_contains($prev, 'Math.max(400,'), 'l’aperçu montre toujours au moins une feuille A4 entière');
-    ok(str_contains($so, 'for (var i = n; i >= 0; i--)'), '« Insérer un saut de page » : placé après la dernière entrée par défaut, comme cv.fr');
+    ok(str_contains($so, 'for (var i = n; i >= 0; i--)'), '« Couper la page après une entrée » : placé après la dernière entrée par défaut, comme cv.fr');
     $scss = (string) file_get_contents($root . '/public/css/cv-studio.css');
     ok(str_contains($scss, '.dynamic-section > .cvs-break-row,.cvs-break-row{display:flex!important') && str_contains($scss, '.cvs-break-row .cvs-break-del::after{content:"Supprimer"'), 'ligne « Saut de page » : trait sur toute la largeur et bouton « Supprimer » visible (comme cv.fr)');
 });
