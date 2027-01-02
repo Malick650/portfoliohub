@@ -95,7 +95,7 @@ $__phsPlan = \App\Services\Billing\PlanDroits::pourInterface(function_exists('au
     <?php if ($__phs['guest']): ?>
     <a class="phs-plan phs-plan--guest" href="<?= $__phsB ?>/register?next=<?= $__phsE(rawurlencode(parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/')) ?>" data-ph-guest-signup>
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
-        <span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Gratuit · garde votre travail</small></span>
+        <span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Garde votre travail</small></span>
         <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>
     <?php else: ?>
@@ -291,7 +291,7 @@ if ($__phsAt < 0 && $__phs['sheetActive']) { $__phsAt = $__phsN - 1; }
     </div>
     <a class="phs-plan" href="<?= $__phsB ?><?= $__phs['guest'] ? '/register' : '/utilisateur/abonnement' ?>"<?= $__phs['guest'] ? ' data-ph-guest-signup' : '' ?>>
         <span class="phs-plan-ic"><?= $__phsIc('sparkles') ?></span>
-        <?php if ($__phs['guest']): ?><span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Gratuit · garde votre travail</small></span><?php else: ?>
+        <?php if ($__phs['guest']): ?><span class="phs-plan-tx"><b>Créer un compte</b><small class="is-upgrade">Garde votre travail</small></span><?php else: ?>
         <span class="phs-plan-tx"><b>Plan <?= $__phsE($__phs['plan']['name']) ?></b><small<?= $__phs['plan']['canUpgrade'] ? ' class="is-upgrade"' : '' ?>><?= $__phs['plan']['canUpgrade'] ? 'Passer au '.$__phsE($__phs['plan']['premiumName']) : 'Abonnement actif' ?></small></span><?php endif; ?>
         <?= $__phsIc('chevron-right', 'phs-ic phs-ic--sm phs-muted') ?>
     </a>

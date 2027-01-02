@@ -364,7 +364,7 @@
                 if (isset($plan['nombre_portfolios_max'])) {
                     array_unshift($recapAvantages, (int) $plan['nombre_portfolios_max'] === 0 ? 'Portfolios illimités' : (int) $plan['nombre_portfolios_max'] . ' portfolio' . ((int) $plan['nombre_portfolios_max'] > 1 ? 's' : ''));
                 }
-                if (!empty($plan['prix_creation_portfolio']) && (float) $plan['prix_creation_portfolio'] == 0) { $recapAvantages[] = 'Création gratuite'; }
+                if (!empty($plan['prix_creation_portfolio']) && (float) $plan['prix_creation_portfolio'] == 0) { $recapAvantages[] = 'Création de portfolio comprise'; }
                 $recapDuree = !empty($plan['duree_jours']) ? 'pour ' . (int) $plan['duree_jours'] . ' jours' : 'sans limite de durée';
             ?>
             <div class="recap">

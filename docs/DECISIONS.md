@@ -157,6 +157,7 @@
 | D-140 | Menu ⋮ du CV : options sans effet retirées, libellés clairs | CV Studio | Active |
 | D-141 | Liens publics : contrôle toutes les 2 à 3 secondes | Interface | Active |
 | D-142 | Téléchargement visible partout, PDF identique à l'écran | Interface | Active |
+| D-143 | Inscription : plans montrés d'abord, nom du plan lu dans la base, relances d'abonnement | Abonnements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1207,3 +1208,10 @@
 - **PDF** : un dessin du CV utilise des formes que le PDF sait reproduire (SVG, bordures, fonds) ; pas de dégradé conique ni de masque CSS.
 - **Réglages** : un modèle ne fixe jamais en dur ce que l'utilisateur peut choisir (alignement du texte).
 - **Fenêtres longues** : le bouton principal reste visible en bas de la fenêtre.
+
+### D-143 — Inscription : plans montrés d'abord, nom du plan lu dans la base, relances d'abonnement
+- **Date** : 02/01/2027 — **Statut** : Active. Complète D-131. **Source** : demandes du propriétaire (points 19, 32, 44, 45).
+- **Inscription** : la liste des plans s'affiche toujours avant le formulaire. Bouton « Continuer avec le plan <nom> » ; lien « Non merci, continuer mon inscription » = plan au plus petit prix.
+- **Plan à 0** : donné sans paiement. **Aucun plan à 0** : le plan choisi doit être payé ; un compte qui n'a pas payé n'a aucun plan, jamais un plan payant offert. Une formule échue sans plan à 0 ne garde aucun droit payant.
+- **Mots** : jamais « gratuit » pour un plan ou un compte, car des services restent payants à l'unité ; le nom vient de la base. Le bandeau « premier CV / portfolio gratuit » reste : il dépend d'un réglage de l'administration et il est exact.
+- **E-mails** : fin d'abonnement (3 jours avant et après), paiement réel abandonné (après 3 heures), proposition de plan (5 et 21 jours après l'inscription) ; de 8 h à 20 h, chacun une seule fois, 48 heures entre deux rappels, désinscription possible sauf pour la fin d'abonnement.

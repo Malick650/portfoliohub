@@ -27,8 +27,8 @@
   /* ── fenêtre ── */
   var ov = null, last = 0;
   var TXT = {
-    need: ['Créez votre compte pour continuer', 'Cette action demande un compte. Il est gratuit et se crée en une minute : tout ce que vous avez déjà rempli y sera rattaché.'],
-    save: ['Gardez votre travail pour de bon', 'Votre travail est gardé provisoirement sur cet appareil. Créez votre compte gratuit pour l’enregistrer définitivement, le retrouver partout et le télécharger.']
+    need: ['Créez votre compte pour continuer', 'Cette action demande un compte. Il se crée en une minute : tout ce que vous avez déjà rempli y sera rattaché.'],
+    save: ['Gardez votre travail pour de bon', 'Votre travail est gardé provisoirement sur cet appareil. Créez votre compte pour l’enregistrer définitivement, le retrouver partout et le télécharger.']
   };
   function open(kind, msg) {
     if (Date.now() - last < 1500 && ov && !ov.hidden) { return; }
@@ -41,7 +41,7 @@
       ov.innerHTML = '<div class="phg-dlg" role="dialog" aria-modal="true" aria-labelledby="phgTtl">'
         + '<span class="phg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>'
         + '<h2 id="phgTtl"></h2><p class="phg-txt"></p>'
-        + '<div class="phg-acts"><a class="phg-btn phg-btn--primary" data-phg="signup">Créer mon compte gratuit</a><a class="phg-btn" data-phg="login">J’ai déjà un compte</a></div>'
+        + '<div class="phg-acts"><a class="phg-btn phg-btn--primary" data-phg="signup">Créer mon compte</a><a class="phg-btn" data-phg="login">J’ai déjà un compte</a></div>'
         + '<button type="button" class="phg-later" data-phg="close">Continuer sans compte</button></div>';
       doc.body.appendChild(ov);
       ov.addEventListener('mousedown', function (e) { if (e.target === ov) { close(); } });
@@ -107,7 +107,7 @@
     if (!host || doc.querySelector('.le-app, .le-top')) { return; }   // éditeur de lettre plein écran : pas de bandeau (la fenêtre reste active)
     var b = el('div', 'phg-banner');
     b.setAttribute('role', 'note');
-    b.innerHTML = '<span class="phg-banner-t"><b>Vous travaillez sans compte.</b> Votre travail est gardé sur cet appareil ; créez un compte gratuit pour l’enregistrer pour de bon.</span>'
+    b.innerHTML = '<span class="phg-banner-t"><b>Vous travaillez sans compte.</b> Votre travail est gardé sur cet appareil ; créez un compte pour l’enregistrer pour de bon.</span>'
       + '<a class="phg-btn phg-btn--primary phg-btn--sm" data-ph-guest-signup href="' + to('/register') + '">Créer un compte</a>'
       + '<a class="phg-btn phg-btn--sm" data-ph-guest-login href="' + to('/login') + '">Se connecter</a>'
       + '<button type="button" class="phg-x" aria-label="Masquer ce message">×</button>';

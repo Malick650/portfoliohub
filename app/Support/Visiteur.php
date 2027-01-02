@@ -104,7 +104,7 @@ final class Visiteur
             'email' => 'visiteur-' . $tag . '@visiteur.invalid',   // domaine réservé (.invalid) : jamais une vraie adresse
             'username' => 'visiteur_' . substr($tag, 0, 12),
             'auth_method' => 'form',
-            'plan' => Abonnement::orderBy('prix')->value('id') ?? 0,
+            'plan' => \App\Services\Billing\PlanService::depart(),
         ]);
         $u->role = User::ROLE_USER;
         $u->is_active = true;

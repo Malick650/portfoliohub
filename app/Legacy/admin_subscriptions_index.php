@@ -601,7 +601,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
                 <div class="form-group">
                     <label class="form-label" for="planPrix">Prix abonnement <span>*</span></label>
                     <input type="number" class="form-control" id="planPrix" placeholder="0.00" min="0" step="0.01">
-                    <div class="form-hint">Saisir 0 pour un plan gratuit</div>
+                    <div class="form-hint">Saisir 0 : ce plan est donné à l’inscription, les services à l’unité restent payants</div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="planDuree">Durée (jours) <span>*</span></label>

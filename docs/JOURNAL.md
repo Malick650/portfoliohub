@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Abonnements : plans montrés d'abord, noms de la base, e-mails de relance
+
+- **Demande** : points 19, 32, 44 et 45 (plan demandé à l'inscription, aucun nom figé, essai avec tous les plans payants, relances sans spam).
+- **Constat** : sans plan à 0, un nouveau compte recevait le plan payant le moins cher, sans payer et sans date de fin.
+- **Changements** : voir D-143. Page « Choisissez votre abonnement » avant le formulaire ; mots « gratuit » et « plan payant » remplacés par le nom du plan ; e-mails de fin d'abonnement, de paiement abandonné et de proposition ; rappels « CV pas encore créé » à partir du lendemain de l'inscription.
+- **Fichiers** : `RelancesAbonnement.php`, `AbonnementsRelance.php`, `auth/choisir-formule.php` (créés) ; `PlanService.php`, `PlanDroits.php`, `RegisterController.php`, `OAuthController.php`, `Visiteur.php`, `Relances.php`, `NotifPrefs.php`, `ConseilAbonnement.php`, `routes/console.php`, accueil, inscription, abonnement, éditeurs, libellés.
+- **Décisions** : D-143.
+- **Tests lancés** : `relances_d143.php`, série PHP complète, tests JavaScript ; deux inscriptions de bout en bout sur le site local (tous les plans payants, puis un plan à 0), écrans 360, 768 et 1366 px.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ETAT_ACTUEL.
+- **Reste à faire / points d'attention** : tarifs à l'unité de la traduction et de l'adaptation (à valider) ; comptes déjà inscrits avec un plan payant non payé (à décider).
+
 ## 02/01/2027 — Téléchargements, PDF et réglages des lettres contrôlés
 
 - **Demande** : points 11 et 25 (PDF fidèles, bouton « Télécharger » partout, options essayées une à une, « Analyser » toujours visible, tailles sur téléphone).

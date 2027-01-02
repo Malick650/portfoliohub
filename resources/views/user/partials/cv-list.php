@@ -125,7 +125,7 @@ $__photo = static fn (array $r): string => ! empty($r['photo_path']) ? $__b . '/
    </div>
    <div class="cvl-actions">
     <?php if ($__blocked): ?>
-    <span class="phb phb--primary phb--sm cvl-act-edit" aria-disabled="true" title="Limite de modifications atteinte pour ce CV — passez à un plan payant"><?= $__svg('edit', 15) ?> <span>Modifier</span></span>
+    <span class="phb phb--primary phb--sm cvl-act-edit" aria-disabled="true" title="Limite de modifications atteinte pour votre plan"><?= $__svg('edit', 15) ?> <span>Modifier</span></span>
     <?php else: ?>
     <a class="phb phb--primary phb--sm cvl-act-edit" href="<?= $__e($__edit) ?>"><?= $__svg('edit', 15) ?> <span>Modifier</span></a>
     <?php endif; ?>

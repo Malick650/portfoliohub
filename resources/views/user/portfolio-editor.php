@@ -911,7 +911,7 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
     </p>
     <p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p>
     <div class="limit-hero-actions">
-      <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
+      <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Voir les plans disponibles →</a>
       <?php if (!empty($pfSlug)): ?>
       <a href="<?= BASE_PATH ?>/utilisateur/payer/<?= $pfSlug ?>" class="limit-hero-cta-outline">Payer <?= number_format($prix_creation_portfolio,0,',',' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($devise_pf)) ?> pour réinitialiser ce portfolio →</a>
       <?php endif; ?>
@@ -926,10 +926,10 @@ body.pf-editor-mode:not(.pfs-ready)::after{content:"";position:fixed;left:50%;to
   <div class="limit-hero-body">
     <h2 class="limit-hero-title">Il vous reste <?= $modifs_restantes_pf ?> modification(s) sur ce portfolio</h2>
     <p class="limit-hero-text">Votre plan <strong><?= htmlspecialchars($user_plan_name) ?></strong> limite le nombre de modifications par portfolio. Une fois ce quota épuisé, le formulaire passera en lecture seule.</p>
-    <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Passer à un plan payant →</a>
+    <a href="<?= BASE_PATH ?>/utilisateur/abonnement" class="limit-hero-cta">Voir les plans disponibles →</a>
   </div>
 </div>
-<?php elseif ($portfolioId > 0 && $nb_tentatives_modification > 0 && !$modif_limit_reached_pf): ?> <div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"> <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Plan gratuit : vous avez <strong><?= $modifs_restantes_pf ?> modification(s)</strong> restante(s) sur <?= $nb_tentatives_modification ?> pour ce portfolio.
+<?php elseif ($portfolioId > 0 && $nb_tentatives_modification > 0 && !$modif_limit_reached_pf): ?> <div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"> <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> <span> Plan <?= htmlspecialchars($user_plan_name) ?> : vous avez <strong><?= $modifs_restantes_pf ?> modification(s)</strong> restante(s) sur <?= $nb_tentatives_modification ?> pour ce portfolio.
  </span> </div> <?php endif; ?> </div> <!-- MES PORTFOLIOS — liste comme « Mes CV » (D-051) : resources/views/user/partials/portfolio-list.php, public/css/cv-list.css, public/js/portfolio-list.js -->
 <?php if (! $pfEditorMode) { include resource_path('views/user/partials/portfolio-list.php'); } ?>
 
@@ -990,7 +990,7 @@ html[data-theme="dark"] .pfp-box{background:#23233a}
  <div class="panel-divider"></div>
 
 <!-- MODÈLE DE PORTFOLIO --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Choisir un modèle de portfolio
- </div> <div class="section-block-sub"> Les modèles <strong style="color:var(--accent-texte, var(--primary))">disponibles</strong> pour votre plan <strong style="color:var(--accent-texte, var(--primary))"><?= htmlspecialchars($user_plan_name) ?></strong> (<?= $user_plan_prix > 0 ? number_format($user_plan_prix, 0, ',', ' ') . ' FCFA' : 'Gratuit' ?>) sont accessibles directement.
+ </div> <div class="section-block-sub"> Les modèles <strong style="color:var(--accent-texte, var(--primary))">disponibles</strong> pour votre plan <strong style="color:var(--accent-texte, var(--primary))"><?= htmlspecialchars($user_plan_name) ?></strong> (<?= $user_plan_prix > 0 ? number_format($user_plan_prix, 0, ',', ' ') . ' FCFA' : '0 FCFA' ?>) sont accessibles directement.
  Les modèles nécessitant un abonnement plus cher sont verrouillés.
  </div> <?php if ($pfIsPublished && $user_plan_prix == 0): ?> <!-- Alerte visible uniquement pour plan gratuit avec portfolio déjà publié --> <div class="template-change-alert" id="templateChangeAlert"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span> Votre portfolio est déjà publié. Changer de modèle nécessitera un <strong>nouveau paiement</strong> pour republier.</span> </div> <?php endif; ?> <input type="hidden" id="selectedTemplateId" value="<?= $pfTemplateId ?>"> <!-- Personnalisation (D-065) : champ texte masqué pour être suivi par l'aperçu, l'enregistrement et « Annuler » --> <input type="text" id="pfDesign" hidden aria-hidden="true" tabindex="-1" autocomplete="off" value="<?= htmlspecialchars((string) \App\Support\Portfolio\PortfolioDesign::encode($portfolio['design_config'] ?? null)) ?>"> <!-- Template d'origine (pour détecter les changements) --> <input type="hidden" id="originalTemplateId" value="<?= $pfCurrentTemplateId ?>"> <?php if (empty($templates)): ?> <div class="tpl-empty"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <p>Aucun modèle disponible pour le moment.</p> <p style="margin-top:6px;font-size:.875rem"><a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="color:var(--accent-texte, var(--primary));font-weight:600">Améliorez votre abonnement</a> pour accéder aux modèles.</p> </div> <?php else: ?> <div class="template-row" id="templateGrid"> <?php foreach ($templates as $idx => $tpl):
  $tplFilePath = resource_path('views/portfolio/templates/' . pathinfo((string) $tpl['file_path'], PATHINFO_FILENAME) . '.php');
@@ -1188,11 +1188,11 @@ function updatePfModifAlertZone(nbRestantes) {
  const lockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>';
  const warnIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
  if (MODIF_LIMIT_REACHED) {
- zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Modifications de ce portfolio verrouillées</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_PF_JS}</strong> autorise <strong>${NB_TENTATIVES_MAX} modification(s)</strong> par portfolio, et vous les avez toutes utilisées sur celui-ci. C'est pour ça que le formulaire ci-dessous est en lecture seule : vous pouvez toujours consulter vos informations, mais plus les enregistrer.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a>${PF_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${prixFmt} ${DEVISE_PF_JS} pour réinitialiser ce portfolio →</a>` : ''}</div></div></div>`;
+ zone.innerHTML = `<div class="limit-hero"><div class="limit-hero-icon">${lockIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Modifications de ce portfolio verrouillées</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_PF_JS}</strong> autorise <strong>${NB_TENTATIVES_MAX} modification(s)</strong> par portfolio, et vous les avez toutes utilisées sur celui-ci. C'est pour ça que le formulaire ci-dessous est en lecture seule : vous pouvez toujours consulter vos informations, mais plus les enregistrer.</p><p class="limit-hero-text limit-hero-sub">Deux options pour continuer :</p><div class="limit-hero-actions"><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a>${PF_SLUG_JS ? `<a href="${payerUrl}" class="limit-hero-cta-outline">Payer ${prixFmt} ${DEVISE_PF_JS} pour réinitialiser ce portfolio →</a>` : ''}</div></div></div>`;
  } else if (nbRestantes <= 2) {
- zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce portfolio</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_PF_JS}</strong> limite le nombre de modifications par portfolio. Une fois ce quota épuisé, le formulaire passera en lecture seule.</p><a href="${abonnementUrl}" class="limit-hero-cta">Passer à un plan payant →</a></div></div>`;
+ zone.innerHTML = `<div class="limit-hero warn"><div class="limit-hero-icon">${warnIcon}</div><div class="limit-hero-body"><h2 class="limit-hero-title">Il vous reste ${nbRestantes} modification(s) sur ce portfolio</h2><p class="limit-hero-text">Votre plan <strong>${USER_PLAN_NAME_PF_JS}</strong> limite le nombre de modifications par portfolio. Une fois ce quota épuisé, le formulaire passera en lecture seule.</p><a href="${abonnementUrl}" class="limit-hero-cta">Voir les plans disponibles →</a></div></div>`;
  } else {
- zone.innerHTML = `<div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Plan gratuit : vous avez <strong>${nbRestantes} modification(s)</strong> restante(s) sur ${NB_TENTATIVES_MAX} pour ce portfolio.</span></div>`;
+ zone.innerHTML = `<div class="plan-alert" style="background:rgba(23,61,255,.06);border-color:rgba(23,61,255,.2);color:#1a1a2c;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Plan ${USER_PLAN_NAME_PF_JS} : vous avez <strong>${nbRestantes} modification(s)</strong> restante(s) sur ${NB_TENTATIVES_MAX} pour ce portfolio.</span></div>`;
  }
 }
 // Indique si l'utilisateur est sur le plan le plus cher (premium) — active les sections témoignages & FAQ
@@ -2870,7 +2870,7 @@ async function saveProfile(previewAfter, opts){
 
  // Vérifier la limite de modifications (plan gratuit, portfolio existant)
  if(PORTFOLIO_ID && MODIF_LIMIT_REACHED){
- showToast(' Limite de ' + NB_TENTATIVES_MAX + ' modification(s) atteinte pour ce portfolio. Passez à un plan payant.','error');
+ showToast(' Limite de ' + NB_TENTATIVES_MAX + ' modification(s) atteinte pour ce portfolio. Choisissez un autre plan.','error');
  return;
  }
 
@@ -2973,9 +2973,9 @@ async function saveProfile(previewAfter, opts){
  if(!silent && data.nb_modifs_restantes !== null && data.nb_modifs_restantes !== undefined){
  updatePfModifAlertZone(data.nb_modifs_restantes);
  if(data.nb_modifs_restantes === 0){
- showToast(' Vous avez utilisé toutes vos tentatives de modification. Passez à un plan payant.','error');
+ showToast(' Vous avez utilisé toutes vos tentatives de modification. Choisissez un autre plan.','error');
  } else if(data.nb_modifs_restantes <= 2){
- showToast(' Il vous reste ' + data.nb_modifs_restantes + ' modification(s) sur ce portfolio pour votre plan gratuit.','error');
+ showToast(' Il vous reste ' + data.nb_modifs_restantes + ' modification(s) sur ce portfolio avec votre plan ' + USER_PLAN_NAME_PF_JS + '.','error');
  }
  }
  var _phOldSlug = PF_SLUG_JS;

@@ -40,10 +40,10 @@ $__compte = $isLoggedIn ? $dashUrl : $registerUrl;
     <h1>Créez votre CV, votre lettre <span>et votre portfolio.</span></h1>
     <p class="mq-intro"><?= htmlspecialchars(\App\Models\Setting::platformName()) ?> réunit tout pour votre carrière : un CV professionnel, une lettre de motivation, un site à votre nom et des offres d’emploi de votre pays.</p>
     <div class="mq-actions">
-        <a class="btn btn-primary" href="<?= htmlspecialchars($__compte) ?>"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?> →</a>
+        <a class="btn btn-primary" href="<?= htmlspecialchars($__compte) ?>"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte' ?> →</a>
         <a class="btn mq-clair" href="#demo-offres">Voir la démonstration</a>
     </div>
-    <small>Gratuit pour commencer · Sans carte bancaire</small>
+    <small>Essayez l’éditeur sans compte · Sans carte bancaire</small>
     <?php /* Trois cartes en éventail, présentées comme dans la liste « Mes CV » affichée en « Grille » : la feuille, puis le nom, l'état et la date.
              Lettre et CV : les modèles eux-mêmes, en texte (public/js/ph-vrai.js) ; l'image n'est là qu'en attendant. Portfolio : image en haute définition. Mouvement au défilement : public/js/accueil-anim.js. */ ?>
     <div class="mq-scene"><div class="mq-fixe"><div class="mq-pile">

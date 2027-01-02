@@ -51,7 +51,7 @@ class JobSearchController extends Controller
             $cle = 'opp-visiteur:' . sha1((string) $request->ip());
             if (RateLimiter::tooManyAttempts($cle, max(1, Reglages::entier('visiteur_recherches_ip_jour')))) {
                 return response()->json(['success' => false, 'erreur' => 'limite', 'need_account' => true,
-                    'message' => 'Créez votre compte gratuit pour continuer à chercher : la plateforme cherchera aussi pour vous.'], 429);
+                    'message' => 'Créez votre compte pour continuer à chercher : la plateforme cherchera aussi pour vous.'], 429);
             }
             RateLimiter::hit($cle, 86400);
         }

@@ -98,7 +98,7 @@ $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== n
                     <div class="ab-cur-tx">
                         <span class="ab-status<?= $isActive ? '' : ' ab-status--off' ?>"><?= $isActive ? 'Abonnement actif' : 'Abonnement expiré' ?></span>
                         <h2 class="ab-cur-name"><?= $__e($currentSub['name']) ?></h2>
-                        <p class="ab-cur-price"><?php if ((float) ($currentSub['price'] ?? 0) > 0): ?><?= $__fmt($currentSub['price']) ?> <?= $__e(\App\Support\Paiement\Devises::nom($currentSub['currency'] ?? '')) ?><?php if ((int) ($currentSub['duration_days'] ?? 0) > 0): ?> / <?= (int) $currentSub['duration_days'] ?> jours<?php endif; ?><?php else: ?>Gratuit<?php endif; ?></p>
+                        <p class="ab-cur-price"><?php if ((float) ($currentSub['price'] ?? 0) > 0): ?><?= $__fmt($currentSub['price']) ?> <?= $__e(\App\Support\Paiement\Devises::nom($currentSub['currency'] ?? '')) ?><?php if ((int) ($currentSub['duration_days'] ?? 0) > 0): ?> / <?= (int) $currentSub['duration_days'] ?> jours<?php endif; ?><?php else: ?><?= $__e(\App\Support\Paiement\Devises::montant(0, $currentSub['currency'] ?? 'XOF')) ?><?php endif; ?></p>
                     </div>
                 </div>
 
@@ -194,13 +194,13 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="modal-overlay" id="freeModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="freeTitle" aria-describedby="freeText">
         <div class="modal-icon fm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <div class="modal-title" id="freeTitle">Activer le plan gratuit ?</div>
-        <div class="modal-sub" id="freeText">Vous allez passer au plan <strong id="freeName"></strong>, sans aucun paiement.<?php if ($currentSub && ($currentSub['is_active'] ?? false) && (float) ($currentSub['price'] ?? 0) > 0): ?> Il remplacera votre plan <strong><?= $__e($currentSub['name']) ?></strong> en cours.<?php endif; ?></div>
+        <div class="modal-title" id="freeTitle">Continuer avec ce plan ?</div>
+        <div class="modal-sub" id="freeText">Vous allez passer au plan <strong id="freeName"></strong>, sans rien payer pour le plan lui-même. Certains services restent payants à l’unité : leurs prix sont dans la liste du plan.<?php if ($currentSub && ($currentSub['is_active'] ?? false) && (float) ($currentSub['price'] ?? 0) > 0): ?> Il remplacera votre plan <strong><?= $__e($currentSub['name']) ?></strong> en cours.<?php endif; ?></div>
         <form method="POST" action="<?= $__base ?>/utilisateur/paiement" class="modal-actions fm-actions">
             <?= csrf_field() ?>
             <input type="hidden" name="plan_id" id="freePlanId">
             <button type="button" class="phb phb--line" data-free-close>Annuler</button>
-            <button type="submit" class="phb phb--primary primary">Activer</button>
+            <button type="submit" class="phb phb--primary primary">Continuer</button>
         </form>
     </div>
 </div>

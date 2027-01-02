@@ -103,7 +103,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Créez vos CV, lettres de motivation et portfolios et trouvez des offres d'emploi avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Modèles élégants, analytics, partage facile. Gratuit pour commencer.">
+    <meta name="description" content="Créez vos CV, lettres de motivation et portfolios et trouvez des offres d'emploi avec <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?>. Modèles élégants, analytics, partage facile.">
     <title><?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> – <?= htmlspecialchars($dynamicAppTagline ?? APP_TAGLINE) ?></title>
 
     <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
@@ -425,8 +425,8 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 <section id="tarifs">
     <div class="container">
         <div class="text-center">
-            <h2 class="section-title">Commencez gratuitement, <span>évoluez quand vous voulez.</span></h2>
-            <p class="section-sub">Vous pouvez commencer sans payer, puis changer de plan quand vos besoins évoluent.</p>
+            <h2 class="section-title"><?= ($accueilGratuit = \App\Services\Billing\PlanService::depart() > 0) ? 'Commencez avec le plan ' . htmlspecialchars(\App\Services\Billing\PlanService::nomDefaut()) . ', <span>évoluez quand vous voulez.</span>' : 'Choisissez votre abonnement, <span>changez quand vous voulez.</span>' ?></h2>
+            <p class="section-sub"><?= $accueilGratuit ? 'Ce plan est à 0 : vous payez seulement les services à l’unité dont vous avez besoin.' : 'Aucun prélèvement automatique : vous renouvelez seulement si vous le voulez.' ?></p>
         </div>
 <?php
     $allPlans = $pricing; $currentSub = null;
@@ -449,7 +449,7 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 <section class="cta-section">
     <div class="cta-inner">
         <h2 class="cta-title">Présentez votre travail <span>avec un seul lien.</span></h2>
-        <a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn btn-primary"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte gratuit' ?> →</a>
+        <a href="<?= $isLoggedIn ? $dashUrl : $registerUrl ?>" class="btn btn-primary"><?= $isLoggedIn ? 'Ouvrir mon tableau de bord' : 'Créer mon compte' ?> →</a>
     </div>
 </section>
 

@@ -45,7 +45,7 @@ final class ConseilAbonnement
             'unite' => ['nom' => $type === 'cv' ? 'Ce CV seul' : 'Ce portfolio seul', 'prix' => self::montant($prixUnite, $devise), 'detail' => 'Paiement unique'],
             'plan' => ['nom' => 'Plan ' . $nom, 'prix' => self::montant($prix, $devisePlan), 'detail' => $jours > 0 ? 'Pour ' . $jours . ' jours' : 'Sans limite de durée'],
             'avantages' => [$moins ? self::contenu($plan) . ', sans payer à l’unité' : 'Aucun paiement à l’unité' . ($jours > 0 ? ' pendant ' . $jours . ' jours' : ''), ...self::avantages($plan, self::gratuit())],
-            'note' => $jours > 0 ? 'Le plan ne se renouvelle pas tout seul. Après ' . $jours . ' jours, les limites du plan gratuit reviennent.' : '',
+            'note' => $jours > 0 ? 'Le plan ne se renouvelle pas tout seul. Après ' . $jours . ' jours, ' . (($g = self::gratuit()) ? 'les limites du plan ' . self::nom((string) $g->nom) . ' reviennent.' : 'il faut le renouveler pour garder ses avantages.') : '',
             'accepter' => 'Prendre le plan ' . $nom,
             'ignorer' => 'Ignorer et continuer à ' . self::montant($prixUnite, $devise),
             'url' => '/utilisateur/paiement/' . (int) $plan->id . '?retour=' . rawurlencode('/utilisateur/apres-abonnement/' . $type . '/' . (int) $item->id),

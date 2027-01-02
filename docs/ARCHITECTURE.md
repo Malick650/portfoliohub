@@ -443,6 +443,11 @@ Pages publiques (D-105) : en-tête `app/Legacy/pub__entete.php` (`ph-entete-publ
 `PaymentPagesController::itemPage` → `Billing/ConseilAbonnement::pour()` (null = rien à proposer) → `CONSEIL` dans `payer.php` et `payer-cv.php` → `public/js/ph-conseil.js`, qui ouvre la fenêtre ou lance le paiement directement.
 Réponses : `POST /api/utilisateur/conseil-abonnement`. Retour après l'abonnement : `GET /utilisateur/apres-abonnement/{type}/{id}`. Bilan : `ConseilAbonnement::bilan()` dans `admin_subscriptions_index.php`.
 
+### 13 sexies. Plan d'un nouveau compte et relances (D-143)
+
+`PlanService::depart()` (plan à 0, sinon aucun) et `suiteInscription()` servent à l'inscription par e-mail, à Google / Facebook et aux visiteurs. `/register` sans plan affiche `auth/choisir-formule.php`.
+`RelancesAbonnement` est lancé chaque heure par `ph:abonnements-relance` ; mémoire des envois dans `settings`, clé `relances_abo_<id>` (aucune table).
+
 ### 13 quater. Revue du 27/12/2026 (D-096, D-097)
 
 - **E-mails** : `Services/Courriel` (présentation, texte, désinscription) ← `Relances`, `Diffusion`, classes de `app/Mail`. Contrôle SPF/DKIM/DMARC : `ControleCourriel`.

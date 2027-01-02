@@ -1445,8 +1445,10 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
             <div class="plan-info-sep"></div>
             <div class="plan-info-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                <?php if ($nb_portfolios_max === 0): ?>
-                    Portfolios : <strong>Illimites</strong>
+                <?php if ($nb_portfolios_max === 0 && \App\Services\Billing\Brouillons::compris(auth()->user(), 'portfolio') === 0): ?>
+                    Portfolios : <strong>non compris</strong>
+                <?php elseif ($nb_portfolios_max === 0): ?>
+                    Portfolios : <strong>Illimités</strong>
                 <?php else: ?>
                     Portfolios : <strong><?= $nb_portfolios ?> / <?= $nb_portfolios_max ?></strong>
                 <?php endif; ?>

@@ -2481,7 +2481,7 @@ group('Comptes visiteurs : utiliser le site sans compte (D-040, 13/12/2026)', fu
     $js = (string) file_get_contents($root . '/public/js/ph-guest.js');
     ok(str_contains($sb, "\$__phs['guest'] ? 'Sans compte'") && str_contains($sb, 'js/ph-guest.js') && str_contains($sb, 'data-ph-guest-login')
         && str_contains((string) file_get_contents($root . '/resources/views/user/lettre-editor.php'), 'js/ph-guest.js'), 'menu du visiteur : « Visiteur · Sans compte », « Créer un compte », « Se connecter » (pas de déconnexion)');
-    ok(str_contains($js, "get('X-PH-Need-Account') !== '1'") && str_contains($js, 'Créer mon compte gratuit') && str_contains($js, "'?next=' + encodeURIComponent(here())") && str_contains($js, 'Continuer sans compte'),
+    ok(str_contains($js, "get('X-PH-Need-Account') !== '1'") && str_contains($js, 'Créer mon compte') && str_contains($js, "'?next=' + encodeURIComponent(here())") && str_contains($js, 'Continuer sans compte'),
         'fenêtre « Créez votre compte » : ouverte par le serveur, retour à la page en cours après inscription');
     ok(str_contains((string) file_get_contents($root . '/app/Legacy/admin_users_index.php'), 'COALESCE(u.is_guest, 0) = 0') && str_contains((string) file_get_contents($root . '/app/Legacy/admin_dashboard.php'), 'FROM users WHERE COALESCE(is_guest, 0) = 0')
         && str_contains((string) file_get_contents($root . '/app/Services/Relances.php'), 'COALESCE(u.is_guest, 0) = 0'), 'administration et relances : comptes visiteurs exclus');
@@ -2532,6 +2532,7 @@ require __DIR__ . '/revue_d096.php';
 require __DIR__ . '/referencement_d097.php';
 require __DIR__ . '/contenus_d125.php';
 require __DIR__ . '/courriels_d096.php';
+require __DIR__ . '/relances_d143.php';
 require __DIR__ . '/securite_d096.php';
 require __DIR__ . '/moteur_d096.php';
 require __DIR__ . '/conseil_d098.php';
