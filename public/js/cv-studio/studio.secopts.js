@@ -44,13 +44,11 @@ PHCvStudio.define('secopts', function (Studio) {
   var SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']];
   /** Alignement du contenu d'une rubrique AJOUTÉE (signature, stages, bas de page…) : « left » = rendu d'origine. */
   var ALIGNS = [['left', 'Aligné à gauche'], ['center', 'Centré'], ['right', 'Aligné à droite']];
-  var NAME_IN = [['title', 'Titre'], ['info', 'Informations personnelles'], ['both', 'Les deux']];
-  var INFO_STYLE = [['icons', 'Icônes'], ['labels', 'Libellés'], ['text', 'Texte']];
-  var SIDE = ['side', 'Section dans la barre latérale'];
+  var SIDE = ['side', 'Mettre dans la colonne de côté'];
   /* Interrupteurs communs (toutes les sections sauf « Informations personnelles »). `pagebefore` est stocké à part (page_before). */
-  var PAGE_BEFORE = ['pagebefore', 'Saut de page avant la section'];
-  var KEEP = ['keep', 'Garder la section sur une seule page'];
-  var HIDE = ['hide', 'Masquer la section'];
+  var PAGE_BEFORE = ['pagebefore', 'Commencer sur une nouvelle page'];
+  var KEEP = ['keep', 'Ne pas couper entre deux pages'];
+  var HIDE = ['hide', 'Masquer dans le CV'];
   var COMMON = [PAGE_BEFORE, KEEP, HIDE];
 
   /** clé de section → { label, styles, opts, size, info, breakable }. Les clés custom1…6 partagent « custom ». */
@@ -411,19 +409,9 @@ PHCvStudio.define('secopts', function (Studio) {
     var any = false;
     if (b.info) {
       any = true;
-      menu.appendChild(group('Afficher le nom dans'));
-      NAME_IN.forEach(function (o) {
-        menu.appendChild(radioItem(o[1], (st.name_in || 'both') === o[0], function () { setInfo({ name_in: o[0] }); fill(key, mode); }));
-      });
-      menu.appendChild(sep());
-      menu.appendChild(group('Style de section'));
-      INFO_STYLE.forEach(function (o) {
-        menu.appendChild(radioItem(o[1], (st.info_style || 'icons') === o[0], function () { setInfo({ info_style: o[0] }); fill(key, mode); }));
-      });
-      // Taille de l'en-tête (D-051) : les trois curseurs de D-049, aussi ici, dans le formulaire (même réglage que le menu « Aa » de l'aperçu)
+      // Taille de l'en-tête (D-051, D-140) : mêmes réglages que le menu « Aa » de l'aperçu
       var D = Studio.design, hs = ((Studio.boot && Studio.boot.options) || {}).headerSizes || {};
       if (D && typeof D.set === 'function') {
-        menu.appendChild(sep());
         menu.appendChild(group('Taille de l’en-tête'));
         [['size_name', 'name', 'Nom et prénom'], ['size_title', 'title', 'Titre du poste'], ['size_contact', 'contact', 'Coordonnées']].forEach(function (h) {
           var lim = hs[h[1]] || { min: 0.7, max: 2, step: 0.05 };
@@ -457,7 +445,7 @@ PHCvStudio.define('secopts', function (Studio) {
       var al = get(key).align;
       ALIGNS.forEach(function (a) { menu.appendChild(radioItem(a[1], al === a[0], function () { set(key, { align: a[0] }); fill(key, mode); })); });
     }
-    var opts = (b.opts || []).filter(function (o) { return o[0] !== 'side' || canSide(key); });
+    var opts = (b.opts || []).filter(function (o) { return o[0] !== 'side' || (canSide(key) && !(Studio.placement && Studio.placement.available(key))); });   // « Emplacement… » choisit déjà la colonne
     if (opts.length) {
       if (any) { menu.appendChild(sep()); }
       menu.appendChild(group('Options de mise en page'));
@@ -480,7 +468,7 @@ PHCvStudio.define('secopts', function (Studio) {
       } });
     }
     if (CAT[base(key)].breakable || (isExtra(key) && CAT[base(key)].styles)) {
-      out.push({ icon: ICON.page, label: 'Insérer un saut de page', run: function () {
+      out.push({ icon: ICON.page, label: 'Couper la page après une entrée', run: function () {
         var n = entryCount(key);
         if (n < 1) { U.toast('Ajoutez d’abord une entrée : le saut de page se place après une entrée.', 'error'); return; }
         // Comme cv.fr : APRÈS la dernière entrée par défaut (la suite du CV commence sur une nouvelle page) ;

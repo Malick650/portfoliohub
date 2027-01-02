@@ -30,7 +30,7 @@ const order = (arr, side) => arr.filter(s => s.side === side && s.k !== 'identit
   await sleep(250);
   const items = await p.evaluate(() => [...document.querySelectorAll('.cvm .cvm-item .cvm-lbl')].map(e => e.textContent));
   ok(items.includes('Emplacement…'), 'menu ⋮ : « Emplacement… » proposé', items);
-  ok(['Saut de page avant la section', 'Garder la section sur une seule page', 'Masquer la section'].every(x => items.includes(x)), 'menu ⋮ : options communes présentes', items);
+  ok(['Commencer sur une nouvelle page', 'Ne pas couper entre deux pages', 'Masquer dans le CV'].every(x => items.includes(x)), 'menu ⋮ : options communes présentes', items);
   await p.evaluate(() => [...document.querySelectorAll('.cvm .cvm-item')].find(e => /Emplacement…/.test(e.textContent)).click());
   await sleep(300);
 
@@ -95,7 +95,7 @@ const order = (arr, side) => arr.filter(s => s.side === side && s.k !== 'identit
   await p.evaluate(() => { PHCvStudio.secopts.set('experiences', { hide: true }); });
   await sleep(2600);
   s = await secs();
-  ok(!s.some(x => x.k === 'experiences'), 'aperçu : « Masquer la section » retire la section du CV', s.map(x => x.k));
+  ok(!s.some(x => x.k === 'experiences'), 'aperçu : « Masquer dans le CV » retire la section du CV', s.map(x => x.k));
   const badge = await p.evaluate(() => [...document.querySelectorAll('.cvs-badge')].filter(e => !e.hidden && e.offsetParent !== null).map(e => e.closest('.panel') && e.closest('.panel').textContent.slice(0, 30)));
   ok(badge.length === 1, 'formulaire : pastille « Masquée » sur la section masquée', badge);
   await p.evaluate(() => { PHCvStudio.secopts.set('experiences', { hide: false }); PHCvStudio.secopts.set('formations', { pagebefore: true }); });

@@ -71,7 +71,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const cfgNow = await p.evaluate(() => PHCvStudio.secopts.toConfig());
   let ok = 0, ko = 0;
   const check = (name, cond) => { if (cond) { ok++; console.log('  ✔ ' + name); } else { ko++; console.log('  ✘ ' + name); } };
-  check('menu ⋮ du formulaire : Renommer / Saut de page / Effacer / Emplacement…', JSON.stringify(R.formMenuActions) === JSON.stringify(['Renommer la rubrique', 'Insérer un saut de page', 'Effacer le contenu', 'Emplacement…']));
+  check('menu ⋮ du formulaire : Renommer / Saut de page / Effacer / Emplacement…', JSON.stringify(R.formMenuActions) === JSON.stringify(['Renommer la rubrique', 'Couper la page après une entrée', 'Effacer le contenu', 'Emplacement…']));
   check('sections déplacées : profil → latérale, compétences → principale', R.moved.mv.indexOf('profil@side') >= 0 && R.moved.mv.indexOf('competences@other') >= 0);
   check('déplacement : aucun emplacement laissé vide', R.moved.slotsLeft === 0);
   check('rubrique « Stages » ajoutée visible dans l\'aperçu', R.stagesInPreview.has && R.stagesInPreview.sec);
