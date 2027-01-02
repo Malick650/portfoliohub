@@ -140,7 +140,7 @@ function checkAndNotifyAdmin(PDO $pdo, int $userId): void {
         if (empty($pending)) return;
 
         // Récupérer tous les admins ayant la permission 'support'
-        $adminEmails = getAdminSupportEmails($pdo);
+        $adminEmails = getAdminSupportEmails();
         if (empty($adminEmails)) return;
 
         $userName  = $pending[0]['user_name']  ?? 'Utilisateur';
@@ -165,57 +165,7 @@ function checkAndNotifyAdmin(PDO $pdo, int $userId): void {
     } catch(Exception $e) { /* Silencieux */ }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Récupère tous les admins ayant la permission 'support'
-// Fallback 1 : super-admins sans restriction de permission
-// Fallback 2 : tous les admins (role=0)
-// N'utilise JAMAIS MAIL_FROM comme destinataire
-// ─────────────────────────────────────────────────────────────
-function getAdminSupportEmails(PDO $pdo): array {
-    // 1. Admins avec permission 'support' explicite
-    try {
-        $stmt = $pdo->prepare("
-            SELECT DISTINCT u.email, u.fullname AS name
-            FROM users u
-            INNER JOIN admin_permissions ap ON ap.admin_id = u.id
-            WHERE u.role = 0
-              AND ap.permission = 'support'
-              AND u.email IS NOT NULL
-              AND u.email != ''
-        ");
-        $stmt->execute();
-        $admins = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        if (!empty($admins)) return $admins;
-    } catch(Exception $e) {}
-
-    // 2. Super-admins sans aucune restriction (accès total implicite)
-    try {
-        $stmt = $pdo->prepare("
-            SELECT u.email, u.fullname AS name
-            FROM users u
-            WHERE u.role = 0
-              AND u.email IS NOT NULL
-              AND u.email != ''
-              AND u.id IN (" . (implode(',', \App\Support\Admin\Droits::supers()) ?: '0') . ")
-        ");
-        $stmt->execute();
-        $admins = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        if (!empty($admins)) return $admins;
-    } catch(Exception $e) {}
-
-    // 3. Fallback ultime : tous les admins role=0
-    try {
-        $stmt = $pdo->prepare("
-            SELECT email, fullname AS name
-            FROM users
-            WHERE role = 0
-              AND email IS NOT NULL
-              AND email != ''
-            ORDER BY id ASC
-        ");
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch(Exception $e) {}
-
-    return [];
+// Administrateurs prévenus par e-mail : droit « Support » ET alerte cochée (D-152). Jamais les autres.
+function getAdminSupportEmails(): array {
+    return \App\Support\Admin\Droits::destinataires('support_mail')->map(fn ($u) => ['email' => $u->email, 'name' => $u->fullname])->all();
 }

@@ -13,6 +13,14 @@ $droitsGrille = function (array $coches, string $form = ''): void {
     <?php endforeach;
     echo '</div></fieldset>';
 };
+$alertesGrille = function (array $coches, array $sections): void { ?>
+    <fieldset class="dr-groupe dr-alertes"><legend>Alertes reçues</legend><div class="dr-grille">
+    <?php foreach (Droits::ALERTES as $cle => [$nom, $texte, $section]): $ferme = ! in_array($section, $sections, true); ?>
+        <label class="dr-case<?= $ferme ? ' ferme' : '' ?>" data-besoin="<?= $section ?>"><input type="checkbox" name="alertes[]" value="<?= $cle ?>"<?= in_array($cle, $coches, true) ? ' checked' : '' ?><?= $ferme ? ' disabled' : '' ?>>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= str_ends_with($cle, '_mail') ? 'M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2M22 6l-10 7L2 6' : 'M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0' ?>"/></svg><span><b><?= $nom ?></b><small><?= $texte ?></small><em>Ouvrez d’abord « <?= Droits::SECTIONS[$section][0] ?> »</em></span><i aria-hidden="true"></i></label>
+    <?php endforeach; ?>
+    </div></fieldset>
+<?php };
 ?>
 <style>
 .dr-tete{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:1rem 1.25rem .25rem;font-size:.875rem;color:var(--text-2)}.dr-tete>span{flex:1 1 12.5rem}.dr-tete b{color:var(--text)}
@@ -27,6 +35,7 @@ $droitsGrille = function (array $coches, string $form = ''): void {
 .dr-case:hover{border-color:var(--accent)}.dr-case:has(:checked){border-color:var(--accent);background:var(--accent-soft)}.dr-case:has(:checked) svg{stroke:var(--accent)}
 .dr-case:has(:checked) i{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat}
 .dr-case:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.dr-case em{display:none;margin-top:.125rem;font-size:.875rem;font-style:normal;color:var(--warning)}.dr-case.ferme{opacity:.6;cursor:default}.dr-case.ferme em{display:block}.dr-case.ferme small{display:none}.dr-case.ferme:has(:checked){border-color:var(--border);background:var(--surface)}.dr-case.ferme:has(:checked) i{background:none;border-color:var(--text-3)}
 .dr-note{margin:.75rem 1.25rem 0;font-size:.875rem;line-height:1.5;color:var(--text-3)}
 .dr-pied{display:flex;justify-content:flex-end;margin-top:1rem;padding:.875rem 1.25rem;border-top:1px solid var(--border)}
 .dr-pied button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem}
@@ -49,6 +58,7 @@ $droitsGrille = function (array $coches, string $form = ''): void {
         </div>
         <p class="dr-note" style="margin-top:.5rem">Donnez-lui ce mot de passe vous-même : il ne sera plus jamais affiché.</p>
         <?php $droitsGrille(($error !== '' && ($_POST['action'] ?? '') === 'add_admin') ? Droits::valides($_POST['permissions'] ?? []) : []); ?>
+        <?php $alertesGrille(($error !== '' && ($_POST['action'] ?? '') === 'add_admin') ? array_filter((array) ($_POST['alertes'] ?? []), 'is_string') : ['support', 'support_mail', 'paiements'], $error !== '' ? Droits::valides($_POST['permissions'] ?? []) : []); ?>
         <div class="dr-pied"><button type="submit" class="btn-save">Créer l’administrateur</button></div>
     </form>
 </div>
@@ -63,11 +73,17 @@ $droitsGrille = function (array $coches, string $form = ''): void {
         <span class="al-badge <?= $a['has_all'] ? 'super' : 'you' ?>"><?= $a['has_all'] ? 'Super administrateur' : ($a['permissions'] ? count($a['permissions']) . ' section' . (count($a['permissions']) > 1 ? 's' : '') : 'Aucun accès') ?></span>
     </div>
     <?php if ($moi): ?>
-    <p class="dr-note" style="margin-bottom:.875rem">Votre propre compte : ses droits ne se changent pas ici, pour que vous ne puissiez pas vous enfermer dehors.</p>
+    <p class="dr-note" style="margin-bottom:.875rem">Votre propre compte : ses droits ne se changent pas ici, pour que vous ne puissiez pas vous enfermer dehors. Vos alertes, si.</p>
+    <form method="POST" data-ph-ajax data-ph-regions=".content"><?= csrf_field() ?>
+        <input type="hidden" name="action" value="update_alertes">
+        <?php $alertesGrille($a['alertes'], array_keys(Droits::SECTIONS)); ?>
+        <div class="dr-pied"><button type="submit" class="btn-save">Enregistrer mes alertes</button></div>
+    </form>
     <?php else: ?>
     <form method="POST" data-ph-ajax data-ph-regions=".content"><?= csrf_field() ?>
         <input type="hidden" name="action" value="update_permissions"><input type="hidden" name="admin_id" value="<?= $id ?>">
         <?php $droitsGrille($a['has_all'] ? array_keys(Droits::SECTIONS) : $a['permissions']); ?>
+        <?php $alertesGrille($a['alertes'], $a['has_all'] ? array_keys(Droits::SECTIONS) : $a['permissions']); ?>
         <p class="dr-note"><?= $a['has_all'] ? 'Ce compte a tous les pouvoirs. Si vous enregistrez, il devient un administrateur limité aux sections cochées.' : 'Tout décocher et enregistrer lui ferme toute l’administration, tout de suite.' ?></p>
         <div class="dr-pied"><button type="submit" class="btn-save">Enregistrer les droits</button></div>
     </form>

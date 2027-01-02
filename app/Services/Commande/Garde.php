@@ -7,6 +7,7 @@ namespace App\Services\Commande;
 use App\Models\Setting;
 use App\Services\Courriel;
 use App\Services\PushService;
+use App\Support\Admin\Droits;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -32,8 +33,10 @@ final class Garde
             return ['alertes' => 0, 'bloquees' => 0];
         }
         Setting::put('alerte_securite', (string) json_encode(['id' => time(), 'texte' => mb_strimwidth($neuves[0]['titre'], 0, 110, '…') . (count($neuves) > 1 ? ' (+' . (count($neuves) - 1) . ')' : '')], JSON_UNESCAPED_UNICODE));
-        foreach (self::responsables() as $u) {
+        foreach (Droits::destinataires('securite') as $u) {
             rescue(static fn () => PushService::pour((int) $u->id));
+        }
+        foreach (Droits::destinataires('securite_mail') as $u) {
             rescue(static fn () => Courriel::envoyer((string) $u->email, (string) $u->fullname, 'Alerte : ' . $neuves[0]['titre'], [
                 'titre' => count($neuves) > 1 ? count($neuves) . ' alertes sur votre site' : $neuves[0]['titre'],
                 'cites' => array_map(static fn (array $a): array => [$a['titre'], $a['texte']], array_slice($neuves, 0, 6)),
@@ -50,12 +53,6 @@ final class Garde
         $a = json_decode((string) Setting::value('alerte_securite', ''), true);
 
         return ['id' => (int) ($a['id'] ?? 0), 'texte' => (string) ($a['texte'] ?? '')];
-    }
-
-    /** Administrateurs sans restriction. */
-    public static function responsables(): \Illuminate\Support\Collection
-    {
-        return DB::table('users')->where('role', 0)->where('is_active', 1)->where('is_blocked', 0)->whereIn('id', \App\Support\Admin\Droits::supers())->get(['id', 'email', 'fullname']);
     }
 
     /**

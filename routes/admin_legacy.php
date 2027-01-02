@@ -22,8 +22,8 @@ Route::middleware(['auth', 'admin', 'throttle:api'])->group(function () {
     Route::match(['POST'], '/api/admin/portfolios/assign', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_portfolios_api_assign')->middleware('can.admin:portfolios');
     Route::match(['GET'], '/admin/portfolios', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_ocean_portfolio')->middleware('can.admin:portfolios');
     Route::match(['GET'], '/admin/ocean-portfolio', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_ocean_portfolio')->middleware('can.admin:portfolios');
-    Route::match(['GET'], '/admin/notifications', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_notifications')->middleware('can.admin:dashboard');
-    Route::match(['GET'], '/api/admin/notifications/count', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_notifications_api_count')->middleware('can.admin:dashboard')->withoutMiddleware('throttle:api')->middleware('throttle:direct');
+    Route::match(['GET'], '/admin/notifications', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_notifications')->middleware('can.admin:dashboard|support|payment-history');
+    Route::match(['GET'], '/api/admin/notifications/count', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_notifications_api_count')->middleware('can.admin:dashboard|support|payment-history')->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     Route::match(['POST'], '/api/admin/subscriptions/update-portfolio-price', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_subscriptions_update_portfolio_price')->middleware('can.admin:subscriptions');
     Route::match(['GET'], '/admin/payment-methods', [LegacyAdminController::class, 'page'])->defaults('script', 'admin_payment_methods')->middleware('can.admin:payment-methods');
     Route::match(['GET'], '/api/admin/payment-methods', [LegacyAdminController::class, 'api'])->defaults('script', 'admin_api_admin_payment_methods_get')->middleware('can.admin:payment-methods');

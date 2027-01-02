@@ -94,6 +94,8 @@ try {
     // Pas de compteur pour une section non cochée
     if (! adminCan('support')) $nb_unread_support = $nb_support_convs = 0;
     if (! adminCan('payment-history')) $nb_notifs_payments = 0;
+    if (! \App\Support\Admin\Droits::alerte('support')) $nb_unread_support = 0;   // alerte décochée : plus de cloche, la section garde son compteur (D-152)
+    if (! \App\Support\Admin\Droits::alerte('paiements')) $nb_notifs_payments = 0;
     $totalNotifs = $nb_unread_support + $nb_notifs_payments;
 } catch(Exception $e){}
 

@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Alertes de chaque administrateur, une par une
+
+- **Demande** : en ajoutant un administrateur, choisir aussi les notifications qu'il reçoit ; respect strict, essais de contournement.
+- **Constat** : tout administrateur était averti des messages du support et des paiements, même sans ces sections. Le compteur de la cloche donnait le nom et le montant du dernier paiement à qui n'avait que le tableau de bord, et la page contenait les revenus. Un administrateur limité au support n'avait pas accès à ses notifications.
+- **Changements** : voir D-152. Cases « Alertes reçues » à la création et sur chaque compte ; le super administrateur règle aussi les siennes.
+- **Fichiers** : `Droits.php`, `EnsureAdminPermission.php`, `PushService.php`, `Garde.php`, `SupportController.php`, `admin_legacy.php`, `admin_settings.php`, `admin__admins.php`, `admin_layout.php`, `admin_dashboard.php`, `admin_notifications.php`, `admin_api_admin_notifications_api_count.php`, `admin_api_admin_support_messages.php`.
+- **Décisions** : D-152.
+- **Tests lancés** : série PHP complète (nouveau : `alertes_d152.php`) ; compte d'essai « support » : 11 adresses interdites essayées, toutes refusées (403) ; page regardée à 375 et 1291 px. Un test d'offres dépendait d'un repère laissé par le site local : corrigé.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : rien.
+
 ## 02/01/2027 — Clés d'API lisibles, notifications de l'ancienne adresse arrêtées
 
 - **Demande** : dans la page API, clés et moyens de paiement, montrer le nom entier, le début puis la fin de la clé, bien rangés sur tous les écrans ; plus aucune notification au nom de l'ancien domaine.

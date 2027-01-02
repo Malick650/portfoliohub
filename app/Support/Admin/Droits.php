@@ -30,6 +30,15 @@ class Droits
         'settings' => ['Mon compte', 'Changer son propre nom, son thème et son mot de passe', '/admin/settings', 'Contenu', 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8'],
     ];
 
+    /** Alertes d'un administrateur (D-152), une par une : code => [nom, explication, section nécessaire, cochée d'office pour un administrateur limité]. */
+    public const ALERTES = [
+        'support' => ['Messages du support', 'Pastille, son et notification sur son téléphone', 'support', true],
+        'support_mail' => ['Messages du support par e-mail', 'Un e-mail quand un utilisateur écrit', 'support', true],
+        'paiements' => ['Paiements reçus', 'Pastille, son et notification sur son téléphone', 'payment-history', true],
+        'securite' => ['Alertes de sécurité', 'Notification quand le site est attaqué', 'commande', false],
+        'securite_mail' => ['Alertes de sécurité par e-mail', 'Un e-mail avec le détail', 'commande', false],
+    ];
+
     private static ?bool $colonne = null;
 
     /** Super administrateur ? Sans compte, sans rôle ou en cas de doute : non. */
@@ -55,6 +64,54 @@ class Droits
         $u ??= auth()->user();
 
         return $u instanceof User && $u->isAdmin() && (self::estSuper($u) || $u->permissions()->where('permission', $section)->exists());
+    }
+
+    /** Choix enregistré, ou null si personne n'a encore choisi pour ce compte. @return list<string>|null */
+    private static function choix(int $id): ?array
+    {
+        $v = json_decode((string) DB::table('settings')->where('setting_key', 'admin_alertes_' . $id)->value('setting_value'), true);
+
+        return is_array($v) ? array_values(array_intersect(array_keys(self::ALERTES), $v)) : null;
+    }
+
+    /** Alertes reçues par cette personne. Jamais celle d'une section qui lui est fermée, même si elle est cochée. @return list<string> */
+    public static function alertes(?User $u): array
+    {
+        if (! $u instanceof User || ! $u->isAdmin()) {
+            return [];
+        }
+        $super = self::estSuper($u);
+        $sections = self::de($u);
+        $choix = self::choix((int) $u->id) ?? array_keys($super ? self::ALERTES : array_filter(self::ALERTES, static fn (array $a): bool => $a[3]));
+
+        return array_values(array_filter($choix, static fn (string $a): bool => in_array(self::ALERTES[$a][2], $sections, true)));
+    }
+
+    public static function alerte(string $code, ?User $u = null): bool
+    {
+        return in_array($code, self::alertes($u ?? auth()->user()), true);
+    }
+
+    public static function enregistrerAlertes(int $id, mixed $codes): void
+    {
+        $l = array_values(array_intersect(array_keys(self::ALERTES), array_filter((array) $codes, 'is_string')));
+        DB::table('settings')->updateOrInsert(['setting_key' => 'admin_alertes_' . $id], ['setting_value' => json_encode($l)]);
+    }
+
+    /**
+     * Administrateurs actifs qui reçoivent cette alerte. Support par e-mail : le super administrateur qui n'a rien choisi n'est prévenu
+     * que si personne d'autre ne s'en occupe. @return \Illuminate\Support\Collection<int, User>
+     */
+    public static function destinataires(string $code): \Illuminate\Support\Collection
+    {
+        $tous = User::where('role', User::ROLE_ADMIN)->where('is_active', 1)->where('is_blocked', 0)->whereNotNull('email')->where('email', '!=', '')->get()
+            ->filter(static fn (User $u): bool => self::alerte($code, $u))->values();
+        if ($code !== 'support_mail') {
+            return $tous;
+        }
+        $charges = $tous->filter(static fn (User $u): bool => ! self::estSuper($u) || self::choix((int) $u->id) !== null)->values();
+
+        return $charges->isNotEmpty() ? $charges : $tous;
     }
 
     /** Première page ouverte à cette personne, ou null. */

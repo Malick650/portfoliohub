@@ -166,6 +166,7 @@
 | D-149 | Aperçus non payés : filigrane décidé par le serveur ; en-têtes des éditeurs | Sécurité / Interface | Active |
 | D-150 | Modifications épuisées : téléchargement du CV toujours permis, blocage au choix de l'administrateur | Paiement | Active |
 | D-151 | Clés reconnaissables à leur début et leur fin ; notifications de jobespace.com seulement | Administration | Active |
+| D-152 | Alertes de chaque administrateur choisies une par une, respectées par le serveur | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1286,3 +1287,11 @@
 - **Clés** : nom entier, puis début et quatre derniers caractères, pour OpenRouter, SerpApi et les moyens de paiement. Une clé de moins de 20 caractères (paiement) n'est pas montrée.
 - **Présentation** : une ligne par clé sur toute la largeur ; nom et clé à gauche, état et boutons à droite, chiffres dessous ; sur téléphone, tout s'empile.
 - **Notifications** : sur l'ancien domaine, `sw.js` est remplacé par `sw-ancien.js`, qui désinscrit l'appareil et se retire. Pages et e-mails utilisent déjà le domaine principal (D-097).
+
+### D-152 — Alertes de chaque administrateur choisies une par une, respectées par le serveur
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-108. **Source** : demande du propriétaire.
+- **Cinq alertes** (`Droits::ALERTES`) : support, support par e-mail, paiements, sécurité, sécurité par e-mail. Chacune dépend d'une section : section fermée = alerte jamais envoyée, même si la case est cochée ou le formulaire falsifié.
+- **Une seule règle** : `Droits::alertes()` / `Droits::destinataires()`, utilisés par la cloche, le son, les notifications du téléphone et les e-mails. Un compte bloqué ne reçoit plus rien.
+- **Sans choix enregistré** : un administrateur limité reçoit support et paiements de ses sections ; un super administrateur, tout (e-mails du support seulement si personne d'autre ne s'en charge).
+- **Notifications** : la page et son compteur s'ouvrent avec l'une des sections Tableau de bord, Support ou Historique des paiements ; chacun n'y lit que les siennes.
+- **Montants** : jamais écrits dans le tableau de bord d'un administrateur sans « Historique des paiements ».

@@ -12,7 +12,7 @@ $success = $error = '';
 $onglet = match ($_POST['action'] ?? '') {
     'save_identite' => 'identite',
     'save_service' => 'services',
-    'add_admin', 'update_permissions', 'change_admin_password' => 'admins',
+    'add_admin', 'update_permissions', 'update_alertes', 'change_admin_password' => 'admins',
     'change_own_name' => 'password',
     'change_password' => 'securite',
     default => $isSuperAdmin ? 'general' : 'password',
@@ -152,6 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                             $nouveau = \Illuminate\Support\Facades\DB::table('users')->insertGetId(['fullname' => $fullname, 'email' => $email, 'username' => $username, 'password' => $hashed,
                                 'role' => 0, 'is_active' => 1, 'auth_method' => 'form', 'created_at' => now()]);
                             \App\Support\Admin\Droits::enregistrer($nouveau, $perms);
+                            \App\Support\Admin\Droits::enregistrerAlertes((int) $nouveau, $_POST['alertes'] ?? []);
                             \App\Services\JournalSecurite::noter('admin_droits', 1, 'administrateur créé, compte n° ' . $nouveau . ' : ' . implode(', ', $perms));
                         });
                         $success = 'Administrateur créé avec succès.';
@@ -172,10 +173,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             if ($cible?->isAdmin()) {
                 try {
                     \App\Support\Admin\Droits::enregistrer($targetId, $perms);
+                    \App\Support\Admin\Droits::enregistrerAlertes($targetId, $_POST['alertes'] ?? []);
                     \App\Services\JournalSecurite::noter('admin_droits', 1, 'droits du compte n° ' . $targetId . ' : ' . (implode(', ', $perms) ?: 'aucun'));
                     $success = $perms === [] ? 'Accès fermé : ce compte n’ouvre plus aucune section.' : 'Droits enregistrés.';
                 } catch(Exception $e) { $error = phErreur($e); }
             } else { $error = 'Action non autorisée.'; }
+        }
+    }
+
+    // Ses propres alertes — super-admin seulement : celles des autres s'enregistrent avec leurs sections (D-152)
+    if ($action === 'update_alertes') {
+        if (!$isSuperAdmin) {
+            $error = 'Action non autorisée.';
+        } else {
+            \App\Support\Admin\Droits::enregistrerAlertes((int) $adminId, $_POST['alertes'] ?? []);
+            $success = 'Vos alertes sont enregistrées.';
         }
     }
 
@@ -285,6 +297,7 @@ if ($isSuperAdmin) {
             $pr->execute([$a['id']]);
             $a['permissions'] = $pr->fetchAll(PDO::FETCH_COLUMN);
             $a['has_all']     = in_array((int) $a['id'], $supers, true);
+            $a['alertes']     = \App\Support\Admin\Droits::alertes(\App\Models\User::find((int) $a['id']));
         }
         unset($a);
     } catch(Exception $e) {}
@@ -609,9 +622,11 @@ function checkPwdStrength(val,barId){
 }
 
 // Droits : compteur, tout cocher / tout décocher
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b)return;const f=b.closest('form');f.querySelectorAll('.dr-case input').forEach(c=>{c.checked=b.dataset.dr==='1'});drCompte(f);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b)return;const f=b.closest('form');f.querySelectorAll('input[name="permissions[]"]').forEach(c=>{c.checked=b.dataset.dr==='1'});drCompte(f);});
 document.addEventListener('change',e=>{if(e.target.closest('.dr-case'))drCompte(e.target.form);});
-function drCompte(f){f.querySelector('[data-dr-n]').textContent=f.querySelectorAll('.dr-case input:checked').length;}
+function drCompte(f){const n=f.querySelector('[data-dr-n]');if(!n)return;n.textContent=f.querySelectorAll('input[name="permissions[]"]:checked').length;drAlertes(f);}
+/* D-152 : une alerte ne se coche que si sa section est ouverte (le serveur applique la même règle). */
+function drAlertes(f){f.querySelectorAll('.dr-case[data-besoin]').forEach(l=>{const s=f.querySelector('input[name="permissions[]"][value="'+l.dataset.besoin+'"]'),non=!!s&&!s.checked;l.classList.toggle('ferme',non);l.querySelector('input').disabled=non;});}
 
 // Activation onglet depuis hash URL
 const hash=window.location.hash.replace('#','');

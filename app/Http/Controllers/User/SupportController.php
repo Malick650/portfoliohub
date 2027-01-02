@@ -148,10 +148,7 @@ class SupportController extends Controller
     private function notifyAdmins(User $user, string $message): void
     {
         try {
-            $emails = DB::table('users as u')->join('admin_permissions as ap', 'ap.admin_id', '=', 'u.id')->where('ap.permission', 'support')->pluck('u.email')->all();
-            if (! $emails) {
-                $emails = User::where('role', User::ROLE_ADMIN)->whereIn('id', \App\Support\Admin\Droits::supers())->pluck('email')->all();
-            }
+            $emails = \App\Support\Admin\Droits::destinataires('support_mail')->pluck('email')->all();   // D-152
             foreach (array_unique(array_filter($emails)) as $email) {
                 Mail::to($email)->send(new SupportMail('to_admin', 'Support', [['time' => \App\Support\Heure::date('d/m/Y à H:i'), 'text' => $message]], url('/admin/support?user_id=' . $user->id), (string) $user->fullname));
             }
