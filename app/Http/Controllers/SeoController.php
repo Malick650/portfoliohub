@@ -103,6 +103,23 @@ class SeoController extends Controller
         return response()->view('public.offre', ['o' => $o, 'cle' => $chemin, 'metiers' => Metiers::tous()]);
     }
 
+    /** Lien partagé d'une offre (D-174) : extrait et invitation, jamais indexé. Une offre déposée garde sa propre page, ou s'ouvre sur la plateforme si elle n'est pas relue (D-126). */
+    public function offrePartagee(int $id, string $suite = '')
+    {
+        if ($p = \App\Services\Seo\OffrePublique::trouver($id)) {
+            return redirect('/' . \App\Services\Seo\OffrePublique::chemin($id, (string) $p->titre));
+        }
+        $o = \App\Services\Seo\OffrePartagee::trouver($id);
+        if ($o === null) {
+            return response()->view('public.offre-finie', [], 410);
+        }
+        if ($o['depot']) {
+            return redirect('/utilisateur/offres-emploi?offre=' . $id);
+        }
+
+        return response()->view('public.offre-partagee', ['o' => $o, 'voisines' => \App\Services\Seo\OffrePartagee::voisines($id, (string) $o['titre'], $o['pays'])])->header('X-Robots-Tag', 'noindex');
+    }
+
     public function robots()
     {
         return $this->texte(Referencement::robots(), 'text/plain');

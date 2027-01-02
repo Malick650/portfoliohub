@@ -44,14 +44,14 @@ return [
             'label' => 'Créer un CV', 'barLabel' => 'CV', 'desc' => 'Créer, importer ou modifier vos CV', 'href' => '/utilisateur/cv', 'icon' => 'file-text',
             'group' => 'workspace', 'bar' => 1, 'match' => ['/utilisateur/cv', '/utilisateur/payer_cv/'],
         ],
-        'offres' => [
-            'label' => "Offres d'emploi", 'desc' => 'Offres trouvées pour vous, alertes', 'barLabel' => 'Emploi', 'href' => '/utilisateur/offres-emploi', 'icon' => 'briefcase',
-            'group' => 'workspace', 'bar' => 3, 'match' => ['/utilisateur/offres-emploi'],
-        ],
         'lettre' => [
             // Liste « Mes lettres » (/utilisateur/lettres) et éditeur (/utilisateur/lettres/{id}/edit) : voir docs/LETTRES.md.
             'label' => 'Lettre de motivation', 'desc' => 'Lettres générées et personnalisées', 'barLabel' => 'Lettre', 'href' => '/utilisateur/lettres', 'icon' => 'mail',
             'group' => 'workspace', 'bar' => 4, 'match' => ['/utilisateur/lettres'],
+        ],
+        'offres' => [
+            'label' => "Offres d'emploi", 'desc' => 'Offres trouvées pour vous, alertes', 'barLabel' => 'Emploi', 'href' => '/utilisateur/offres-emploi', 'icon' => 'briefcase',
+            'group' => 'workspace', 'bar' => 3, 'match' => ['/utilisateur/offres-emploi'],
         ],
 
         'dashboard' => [

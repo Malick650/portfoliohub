@@ -1227,7 +1227,8 @@ html[data-theme="dark"] :is(.cv-form-col,.cvi-orow) .cvi-pick[data-set="1"]{back
 .cvi-offer-x svg{width:1rem;height:1rem}
 .cvi-offer-x[hidden],.cvi-adapt[hidden],.cvi-video[hidden]{display:none!important}
 .cv-form-col .cvi-adapt{grid-column:1/-1;min-height:2.75rem;justify-content:center}
-.cvi-modes{display:flex;flex-direction:column;gap:.625rem;margin-top:.75rem}
+.cvi-adapt.is-suite{animation:cviSuite 1.2s ease-in-out 3}@keyframes cviSuite{50%{box-shadow:0 0 0 .5rem rgba(31,79,255,.28)}}@media(prefers-reduced-motion:reduce){.cvi-adapt.is-suite{animation:none;outline:3px solid rgba(31,79,255,.4)}}
+.cvi-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.625rem;margin-top:.75rem}
 .cvi-modes .cvai-btn{justify-content:center;min-height:2.875rem}
 .cvi-video{width:100%;max-height:20rem;border-radius:.625rem;background:#000;margin:.625rem 0}
 

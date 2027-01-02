@@ -27,6 +27,9 @@ final class Securite
      *  une confirmation de paiement refusée non plus : c'est souvent la clé de signature à remettre, et bloquer la passerelle couperait les paiements (D-170). */
     private const ATTAQUES = ['fichier_interdit', 'entree_invalide', 'fichier_refuse', 'redirection_refusee', 'redirection_tentee', 'connexion_falsifiee', 'admin_interdit', 'connexion_admin_echec', 'robot_refuse'];
 
+    /** Robots qui passent sur tous les sites du monde (fichiers WordPress, case « robot » ratée) : refusés et notés au journal, mais rien à faire, donc jamais d'alerte (D-177). */
+    private const BRUIT = ['fichier_interdit', 'robot_refuse'];
+
     public static function nom(string $type): string
     {
         return self::TYPES[$type][0] ?? str_replace('_', ' ', ucfirst($type));
@@ -96,12 +99,14 @@ final class Securite
                 }
             }
         };
-        $essai(function () {   // attaques en cours : beaucoup d'actions suspectes d'une même adresse en un quart d'heure
+        $essai(function () {   // gestes qui visent ce site, répétés depuis une même adresse en un quart d'heure
             $bloquees = array_column(AdressesBloquees::liste(), 'ip');
-            $l = DB::table('journal_securite')->where('gravite', '>=', 2)->whereIn('type', self::ATTAQUES)->where('updated_at', '>=', now()->subMinutes(15))->whereNotNull('ip')
-                ->selectRaw('ip, SUM(nb) AS n, MAX(gravite) AS g')->groupBy('ip')->havingRaw('SUM(nb) >= 8')->orderByRaw('SUM(nb) DESC')->limit(5)->get()->reject(fn ($x) => in_array((string) $x->ip, $bloquees, true));
-            foreach ($l as $x) {
-                yield ['niveau' => 'grave', 'titre' => 'Attaque en cours depuis ' . $x->ip, 'texte' => $x->n . ' tentatives en 15 minutes. Le site les refuse déjà ; bloquer l’adresse les arrête net.', 'action' => ['type' => 'bloquer', 'label' => 'Bloquer 24 heures', 'valeur' => (string) $x->ip]];
+            $l = DB::table('journal_securite')->where('gravite', '>=', 2)->whereIn('type', array_diff(self::ATTAQUES, self::BRUIT))->where('updated_at', '>=', now()->subMinutes(15))->whereNotNull('ip')
+                ->selectRaw('ip, type, SUM(nb) AS n')->groupBy('ip', 'type')->get()->reject(fn ($x) => in_array((string) $x->ip, $bloquees, true))->groupBy('ip')->filter(fn ($g) => $g->sum('n') >= 8)->sortByDesc(fn ($g) => $g->sum('n'))->take(5);
+            foreach ($l as $ip => $g) {
+                $faits = $g->sortByDesc('n')->take(3)->map(fn ($x) => mb_strtolower(self::nom((string) $x->type)) . ' (' . (int) $x->n . ' fois)')->implode(', ');
+                yield ['niveau' => 'grave', 'titre' => 'Tentative d’intrusion refusée, adresse ' . $ip, 'texte' => 'En 15 minutes : ' . $faits . '. Le site a tout refusé, il n’y a rien à réparer. « Bloquer 24 heures » empêche cette adresse de revenir.',
+                    'action' => ['type' => 'bloquer', 'label' => 'Bloquer 24 heures', 'valeur' => (string) $ip]];
             }
         });
         $essai(function () {   // argent dont on ne sait pas s'il est parti (D-096)

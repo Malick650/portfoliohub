@@ -48,7 +48,7 @@ group('Recherche par entreprise (D-132)', function () {
 
 group('Offres : limite expliquée, pays à écrire, premiers résultats sans attendre (D-132)', function () use ($root) {
     $v = (string) file_get_contents($root . '/app/Legacy/user_offres_emploi.php');
-    ok(str_contains($v, 'if (explicit && limite) { quota(d.quota, true); }') && str_contains($v, '(demandee || !S.offers.length) && window.phQuota'), 'la fenêtre de limite s\'ouvre aussi quand des offres enregistrées sont affichées');
+    ok(str_contains($v, 'if (explicit && limite) { quota(d.quota, true); }') && str_contains($v, '(demandee || !S.offers.length && !VENUE) && window.phQuota'), 'la fenêtre de limite s\'ouvre aussi quand des offres enregistrées sont affichées');
     ok(str_contains($v, 'écrivez ou choisissez') && str_contains($v, 'Écrivez le nom de votre pays'), 'le champ Pays dit qu\'on peut écrire');
     ok(str_contains($v, 'id="jsCompris"') && str_contains($v, 'comprendre(d.compris)'), 'la recherche comprise est montrée');
     ok(str_contains((string) file_get_contents($root . '/app/Services/Opportunites/Noyau/Comprehension.php'), '! $attend &&') && str_contains((string) file_get_contents($root . '/app/Jobs/Opportunites/TacheLectures.php'), 'apprendreSynonymes'), 'l\'IA n\'est plus attendue avant les premières offres');

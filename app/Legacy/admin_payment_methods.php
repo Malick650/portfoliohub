@@ -308,7 +308,7 @@ html body #editModal .emodal{width:100%!important;max-width:none!important;heigh
                 <div class="pq-champ"><label class="pq-oui"><input type="checkbox" id="pqActif" name="active" value="1"><span>Encaisser tous les nouveaux paiements avec <b id="pqNomP"></b></span></label>
                     <small>Une seule passerelle encaisse à la fois. Les paiements déjà lancés se terminent chez l’ancienne.</small>
                     <small data-fedapay>La page de paiement montre tous les moyens ouverts sur votre compte FedaPay. Si la carte bancaire n’y est pas, demandez à FedaPay de l’activer.</small></div>
-                <div class="form-actions"><button type="submit" class="btn-primary" id="pqOk">Enregistrer</button><button type="button" class="btn-secondary" onclick="closeEditModal()">Annuler</button></div>
+                <div class="form-actions"><button type="button" class="btn-secondary" onclick="closeEditModal()">Annuler</button><button type="submit" class="btn-primary" id="pqOk">Enregistrer</button></div>
             </form>
         </div>
     </div>

@@ -148,6 +148,12 @@ class JobSearchController extends Controller
         return $o ? response()->json(['success' => true, 'offer' => $o]) : response()->json(['success' => false], 404);
     }
 
+    /** Compatibilité de l'offre avec les CV de la personne (D-176). */
+    public function compatibilite(Request $request, int $id): JsonResponse
+    {
+        return response()->json(['success' => true] + \App\Services\Opportunites\Classement\Compatibilite::pourOffre((int) $request->user()->id, $id))->header('Cache-Control', 'private, no-store');
+    }
+
     /**
      * « Pour vous » : offres des métiers du profil (CV, portfolios, recherches, actions), classées pour cet utilisateur
      * (§ 10 quater : note, affinité apprise, popularité, nouveauté, échéance ; diversité et raisons), avec le nombre d'offres
@@ -160,6 +166,7 @@ class JobSearchController extends Controller
         $profil = ProfilRecherche::charger($uid);
         if ($profil !== null) {
             $res['offers'] = ClassementPersonnel::classer($uid, $res['offers']);
+            $res['offers'] = \App\Services\Opportunites\Classement\Compatibilite::noterListe($uid, $res['offers']);
             $depuis = ProfilRecherche::visite($uid);
             $res['nouvelles'] = ClassementPersonnel::nouvellesDepuis($res['offers'], $depuis);
             $res['suggestion'] = ProfilRecherche::suggestion($profil);

@@ -46,6 +46,7 @@ Route::middleware('throttle:global')->group(function () {
     Route::get('/indexnow.txt', [\App\Http\Controllers\SeoController::class, 'indexnow']);
     Route::get('/exemple-cv/{metier}', [\App\Http\Controllers\SeoController::class, 'metier'])->where('metier', '[a-z-]+');
     Route::get('/offre/{id}-{suite}', [\App\Http\Controllers\SeoController::class, 'offre'])->where(['id' => '[0-9]{1,9}', 'suite' => '[a-z0-9-]*'])->name('offre.publique');
+    Route::get('/emploi/{id}-{suite}', [\App\Http\Controllers\SeoController::class, 'offrePartagee'])->where(['id' => '[0-9]{1,9}', 'suite' => '[a-z0-9-]*'])->name('offre.partagee');   // lien « Partager » (D-174)
     Route::get('/telecharger/cv-{metier}-{style}.docx', fn (string $metier, string $style) => app(\App\Http\Controllers\SeoController::class)->word('cv', $metier, $style))
         ->where('metier', '[a-z-]+')->whereIn('style', array_keys(\App\Services\Seo\ModeleWord::STYLES));
     Route::get('/telecharger/lettre-{metier}.docx', fn (string $metier) => app(\App\Http\Controllers\SeoController::class)->word('lettre', $metier))->where('metier', '[a-z-]+');
@@ -198,6 +199,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     // Assistant IA de l'éditeur : traduction du texte et suggestions de rédaction (limites strictes : appels payants côté fournisseur).
     Route::post('/api/utilisateur/cv/ai/translate', [User\CvAiController::class, 'translate'])->middleware(['plan.droit:traduction', 'throttle:6,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
     Route::get('/api/utilisateur/cv/ui/{lang}', [User\CvAiController::class, 'ui'])->where('lang', '[a-z]{2}')->middleware('throttle:20,10');
+    Route::get('/api/utilisateur/cv/choix', [User\CvAiController::class, 'choix'])->middleware('throttle:60,1');
     Route::get('/api/utilisateur/cv/offres', [User\CvAiController::class, 'offres'])->middleware('throttle:60,1');
     Route::post('/api/utilisateur/cv/offre-import', [User\CvAiController::class, 'offreImport'])->middleware(['plan.droit:extraction', 'throttle:20,10', \App\Http\Middleware\LimitRequestSize::class.':10752']);
     Route::post('/api/utilisateur/cv/ai/adapt', [User\CvAiController::class, 'adapt'])->middleware(['plan.droit:adaptation', 'throttle:8,10', \App\Http\Middleware\LimitRequestSize::class.':512']);
@@ -226,6 +228,7 @@ Route::middleware(['visiteur', 'auth', 'visiteur.limites', 'throttle:api'])->gro
     Route::post('/api/utilisateur/offres/collecte', [User\JobSearchController::class, 'collect'])->middleware(['plan.droit:offres_temps_reel', 'throttle:12,1,oj-offres-collecte-post']);
     Route::get('/api/utilisateur/offres/enregistrees', [User\JobSearchController::class, 'saved'])->middleware('throttle:60,1,oj-offres-enregistrees-get');
     Route::get('/api/utilisateur/offres/recommandees', [User\JobSearchController::class, 'recommended'])->middleware('throttle:30,1,oj-offres-recommandees-get');
+    Route::get('/api/utilisateur/offres/compatibilite/{id}', [User\JobSearchController::class, 'compatibilite'])->whereNumber('id')->middleware('throttle:120,1,oj-offres-compat-get');
     Route::get('/api/utilisateur/offres/detail/{id}', [User\JobSearchController::class, 'detail'])->whereNumber('id')->middleware('throttle:120,1,oj-offres-detail-get');
     // Détecteur d'opportunités (§ 13.1) : état des chasses, « Chercher plus loin », historique des recherches
     Route::get('/api/utilisateur/opportunites/chasse/{id}', [User\OpportunitesController::class, 'etat'])->where('id', '[0-9A-Za-z]{26}')->middleware('throttle:150,1,oj-opportunites-chasse-get');
@@ -308,7 +311,6 @@ Route::post('/api/utilisateur/lettres/photo', [User\LetterApiController::class, 
     Route::post('/api/utilisateur/notifications/preferences', [User\NotificationController::class, 'preference']);
     Route::post('/api/utilisateur/notifications/mark-read', [User\NotificationController::class, 'markRead']);
     Route::post('/api/utilisateur/notifications/paiement/masquer', [User\NotificationController::class, 'hidePayment']);
-    Route::post('/api/utilisateur/notifications/clear-history', [User\NotificationController::class, 'clearHistory']);
     Route::get('/utilisateur/support', [User\SupportController::class, 'index'])->name('support');
     Route::get('/api/utilisateur/support/messages', [User\SupportController::class, 'messages'])->withoutMiddleware('throttle:api')->middleware('throttle:direct');
     Route::post('/api/utilisateur/support/send', [User\SupportController::class, 'send'])->middleware(['throttle:20,1', 'anti.doublon']);

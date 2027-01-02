@@ -87,6 +87,31 @@ PHCvStudio.define('importer', function (Studio) {
     bOffer.querySelector('.cvi-pick-t').textContent = o ? o.titre : LIB;
     if (o) { bOffer.setAttribute('data-set', '1'); } else { bOffer.removeAttribute('data-set'); }
     bClear.hidden = !o; bAdapt.hidden = !o;
+    retenir(o);
+  }
+
+  // Offre venue de la page des offres (D-173) : retrouvée si la page se recharge ou après l'achat du service, pour ce CV seulement.
+  function retenir(o) {
+    try {
+      if (o && o.id) { sessionStorage.setItem('ph_offre_cv', JSON.stringify({ id: o.id, titre: o.titre, cv: numero(), t: Date.now() })); } else { sessionStorage.removeItem('ph_offre_cv'); }
+    } catch (e) { /* navigation privée */ }
+  }
+  function numero() { return +(/\/cv\/(\d+)\/edit/.exec(location.pathname) || [])[1] || (boot.cv && boot.cv.id) || 0; }
+  function arrivee() {
+    var o = boot.offre, lire = (/[?&]lire=(file|camera)\b/.exec(location.search) || [])[1];
+    if (!o) {
+      var v = null; try { v = JSON.parse(sessionStorage.getItem('ph_offre_cv') || 'null'); } catch (e) { /* illisible */ }
+      // un nouveau CV vient de recevoir son numéro : l'offre choisie juste avant reste la sienne
+      if (v && v.id && Date.now() - v.t < 36e5 && (v.cv === numero() || (!v.cv && Date.now() - v.t < 9e5))) { setOffer({ id: v.id, titre: String(v.titre || '') }); }
+      return;
+    }
+    setOffer({ id: o.id, titre: o.titre });
+    bar.scrollIntoView({ block: 'center' });
+    bAdapt.classList.add('is-suite');
+    // adresse nettoyée : recharger la page ne remet pas une offre retirée et ne relance pas la lecture
+    try { var a = new URL(location.href); a.searchParams.delete('offre'); a.searchParams.delete('lire'); history.replaceState(history.state, '', a.pathname + a.search); } catch (e) { /* ancien navigateur */ }
+    if (!lire) { return; }
+    (window.PHAdapterCv ? window.PHAdapterCv.prendre(o.id) : Promise.resolve(null)).then(function (d) { open(lire, d ? d.fichiers : null); });
   }
 
   function base() { return String(typeof BASE_PATH !== 'undefined' ? BASE_PATH : '').replace(/\/$/, ''); }
@@ -133,6 +158,7 @@ PHCvStudio.define('importer', function (Studio) {
             var snap = Studio.form.snapshot();
             apply(snap, r);
             Studio.form.restore(snap);
+            if (offre.id) { Studio.offreAdaptee = offre.id; }           // enregistré avec le CV : il sera marqué « déjà adapté »
             Studio.bus.emit('form:changed', { source: 'import' });      // une seule entrée d'historique : « Annuler » revient en arrière
             done(r, null);
             return null;
@@ -183,6 +209,7 @@ PHCvStudio.define('importer', function (Studio) {
       if (!d || !d.success) { throw new Error((d && d.message) || 'La copie n’a pas pu être créée.'); }
       apply(data, r);
       data.cv_id = d.cv_id;
+      if (offre.id) { data.offre_adaptee = offre.id; }
       // photo déjà enregistrée : la copie a son propre fichier ; une photo nouvellement choisie est envoyée
       if (String(data.photo_data || '').indexOf('data:image') !== 0) { data.photo_data = null; }
       if (design) { data.design = design; }
@@ -356,7 +383,7 @@ PHCvStudio.define('importer', function (Studio) {
   /* ───────────────────────────────────────── fenêtre ───────────────────────────────────────── */
   var current = null;      // une seule fenêtre à la fois
 
-  function open(start) {
+  function open(start, recus) {
     if (current) { return; }
     var tab = 'paste', files = [], shots = [], busy = false, xhr = null, pollTimer = null, clockTimer = null;
     var win = D.open({ title: 'Importer les informations du CV', label: 'Importer les informations du CV', cls: 'cvi-dlg', onClose: function () {
@@ -415,11 +442,11 @@ PHCvStudio.define('importer', function (Studio) {
       img.src = u;
     }
     /** Ajoute des photos (appareil photo ou galerie), une par une : contrôle du type, du nombre, réduction, puis miniature. */
-    function addShots(list) {
+    function addShots(list, fin) {
       var i = 0, bad = '';
       showErr('');
       (function next() {
-        if (i >= list.length) { if (bad) { showErr(bad); } drawThumbs(); refreshGo(); return; }
+        if (i >= list.length) { if (bad) { showErr(bad); } drawThumbs(); refreshGo(); if (fin) { fin(); } return; }
         var f = list[i++];
         if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) { bad = 'Format d’image non pris en charge (JPG, PNG ou WebP).'; next(); return; }
         if (shots.length + files.length >= MAX_FILES) { bad = U.tr('Vous pouvez envoyer au plus {0} fichiers ou photos.', [MAX_FILES]); next(); return; }
@@ -708,7 +735,12 @@ PHCvStudio.define('importer', function (Studio) {
     win.body.appendChild(prog.root); win.body.appendChild(status); win.body.appendChild(err);
     win.actions.appendChild(cancel); win.actions.appendChild(go);
     select(start === 'camera' || start === 'file' || start === 'paste' ? start : (TOUCH ? 'camera' : 'file'));
+    if (recus && recus.length) {   // document déjà choisi sur la page des offres : lu sans nouveau clic
+      if (start === 'camera') { addShots(recus, run); } else { addFiles(recus); run(); }
+    }
   }
+
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(arrivee, 0); }); } else { setTimeout(arrivee, 0); }
 
   return { open: open };
 });
