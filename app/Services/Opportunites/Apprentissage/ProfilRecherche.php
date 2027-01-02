@@ -227,6 +227,12 @@ final class ProfilRecherche
             if ($v['p'] <= ($trouve['p'] ?? 0.0)) {
                 continue;
             }
+            // un rang seul (« Manager ») n'est pas un métier : il ferait correspondre « Community Manager » à tout le monde (D-132)
+            if (preg_match('/^(general |senior |junior )?(manager|responsable|directeur|directrice|chef|cheffe|assistante?|agent|consultante?|stagiaire|employe|cadre)$/', (string) $k)) {
+                if (preg_replace('/ (h f|f h|hf)$/', '', trim($t)) !== (string) $k) {
+                    continue;
+                }
+            }
             if (str_contains($t, ' ' . $k . ' ')) {
                 $trouve = $v;
 

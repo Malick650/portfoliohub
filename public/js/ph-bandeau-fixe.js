@@ -8,6 +8,8 @@
     + '@media(max-width:768px){.limit-hero.ph-fixe{padding:10px 12px!important}.limit-hero.ph-fixe .limit-hero-text,.limit-hero.ph-fixe .limit-hero-icon{display:none!important}.limit-hero.ph-fixe .limit-hero-title{font-size:.9rem!important;margin:0 0 6px!important}}';
   CSS.textContent += '.ph-a-croix{padding-right:52px!important}.ph-a-croix:not(.ph-fixe){position:relative!important}[data-ph-ferme]{display:none!important}'
     + '.ph-croix{position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font-size:1.375rem;line-height:1;cursor:pointer}.ph-croix:hover{background:rgba(127,127,127,.18)}';
+  /* en montant, le message passe devant la barre de recherche, jamais dessous ; seulement au moment où ils se croisent, sinon il couvrirait les listes ouvertes */
+  CSS.textContent += '.ph-devant:not(.ph-fixe){position:relative!important;z-index:94!important}';
   document.head.appendChild(CSS);
 
   var fermes = {};   /* en mémoire seulement : tout réapparaît à l'actualisation */
@@ -34,6 +36,7 @@
   }
   function maj() {
     var t = document.querySelector('.topbar,.le-top'), haut = t ? Math.max(0, t.getBoundingClientRect().bottom) : 0, pile = 0;
+    var colles = [].filter.call(document.querySelectorAll(COLLANTS + ',.js-head,.js-form'), function (e) { return e.offsetHeight && getComputedStyle(e).position === 'sticky'; }).map(function (e) { return e.getBoundingClientRect(); });
     document.querySelectorAll('.ph-cale').forEach(function (c) { if (!c._b || !c._b.isConnected) c.remove(); });
     document.querySelectorAll(BANDEAUX).forEach(function (b) {
       croix(b);
@@ -41,6 +44,8 @@
       if (!repere.getClientRects().length) { liberer(b); return; }
       var d = defileur(repere), limite = Math.max(haut, d ? d.getBoundingClientRect().top : 0) + pile;
       var r = repere.getBoundingClientRect(), defile = (d ? d.scrollTop : window.scrollY) > 0;
+      var croise = defile && colles.some(function (c) { return r.top < c.bottom && r.bottom > c.top; });
+      b.classList.toggle('ph-devant', croise);
       if (!defile || r.top >= limite) { liberer(b); return; }
       if (repere === b) {
         var s = getComputedStyle(b), c = document.createElement('div');
