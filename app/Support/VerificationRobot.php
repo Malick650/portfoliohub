@@ -6,9 +6,10 @@ use App\Services\JournalSecurite;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Case « Je ne suis pas un robot » de Cloudflare Turnstile (D-100) : connexion, inscription, mot de passe oublié.
+ * Case « Je ne suis pas un robot » de Cloudflare Turnstile (D-100) : connexion, inscription, mot de passe oublié, Google et Facebook (D-167).
  * Sans les deux clés (TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY), rien n'est affiché ni contrôlé.
  * Si la case de Cloudflare ne peut pas servir (navigateur refusé, script bloqué), une case propre au site prend le relais (D-110).
  * La réponse de la case est toujours vérifiée par le serveur auprès de Cloudflare ; elle ne sert qu'une fois.
@@ -37,6 +38,14 @@ final class VerificationRobot
     private const VIE = 86400;
 
     private const DELAI = 2;
+
+    /** Réponses de la case du site acceptées par adresse en dix minutes : au-delà, seule celle de Cloudflare compte (D-167). */
+    private const MAX_SECOURS = 40;
+
+    public static function secoursPossible(?string $ip): bool
+    {
+        return ! RateLimiter::tooManyAttempts('robot:secours:' . $ip, self::MAX_SECOURS);
+    }
 
     /** Défi signé et daté, à résoudre par le navigateur. */
     public static function defi(?int $quand = null): string
@@ -105,7 +114,20 @@ var b=document.currentScript.previousElementSibling.previousElementSibling,f=b.c
 box=site.querySelector('input'),txt=site.querySelector('.ph-robot-txt'),rep=b.querySelector('input[type=hidden]'),msg=b.querySelector('.ph-robot-msg'),
 debut=performance.now(),mode='cf',jeton='',pretR='',garde=0,id=null,envoi=null,parti=false;
 function dire(t){msg.textContent=t;msg.hidden=!t}
-function partir(){dire('');if(envoi){var q=envoi;envoi=null;f.requestSubmit(q.bouton||undefined)}}
+function partir(){dire('');if(envoi){var q=envoi;envoi=null;if(q.lien)ouvrir(q.lien);else f.requestSubmit(q.bouton||undefined)}}
+/* Google et Facebook : la réponse part avec la demande, le serveur la contrôle avant d'ouvrir leur page (D-167). */
+function ouvrir(l){
+ if(parti)return;parti=true;
+ var g=document.createElement('form'),v={_token:(f.querySelector('[name=_token]')||{}).value||'','cf-turnstile-response':jeton},k,i;v[rep.name]=rep.value;
+ g.method='post';g.action=l;g.hidden=true;for(k in v){i=document.createElement('input');i.type='hidden';i.name=k;i.value=v[k];g.appendChild(i)}
+ document.body.appendChild(g);g.submit();
+}
+document.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('a[href*="/auth/google"],a[href*="/auth/facebook"]');if(!a)return;
+ e.preventDefault();envoi={lien:a.href};if(mode==='cf'?jeton:rep.value){partir();return}
+ dire(mode==='cf'?'Vérification en cours, la suite s’ouvrira toute seule. Si une case s’affiche, cochez-la.':'Cochez la case « Je ne suis pas un robot » pour continuer.');
+ if(b.scrollIntoView)b.scrollIntoView({block:'center'});if(mode==='site'&&!site.classList.contains('cours'))box.focus();
+});
 function secours(){
  if(mode==='site')return;mode='site';clearTimeout(garde);jeton='';
  try{if(id!==null&&window.turnstile)window.turnstile.remove(id)}catch(e){}
@@ -157,19 +179,29 @@ var s=document.createElement('script');s.src='__API__';s.async=true;s.onerror=se
 })();
 JS;
 
-    /** La vérification est-elle réussie ? $secours : réponse de la case du site. */
-    public static function accepte(mixed $reponse, ?string $ip, mixed $secours = null): bool
+    /**
+     * La vérification est-elle réussie ? $secours : réponse de la case du site.
+     * $contenu : ce qui est envoyé (page, e-mail, mot de passe) ; $actions et $hote : page d'où la réponse doit venir.
+     *
+     * @param list<string> $actions
+     */
+    public static function accepte(mixed $reponse, ?string $ip, mixed $secours = null, string $contenu = '', array $actions = [], string $hote = ''): bool
     {
         if (! self::active()) {
             return true;
         }
-        // Double clic ou envoi répété par une connexion lente : une réponse acceptée reste valable une minute, pour la même adresse.
-        $cle = 'robot:ok:' . hash('sha256', json_encode([$reponse, $secours, $ip]) ?: '');
+        // Double clic ou envoi répété par une connexion lente : une réponse acceptée reste valable une minute, pour la même adresse et
+        // le MÊME envoi. Avec un autre mot de passe ou un autre e-mail, elle est refusée (D-167).
+        $cle = 'robot:ok:' . hash('sha256', json_encode([$reponse, $secours, $ip, hash_hmac('sha256', $contenu, (string) config('app.key'))]) ?: '');
         $donnee = is_string($reponse) && $reponse !== '' || is_string($secours) && $secours !== '';
         if ($donnee && Cache::has($cle)) {
             return true;
         }
-        $ok = is_string($secours) && $secours !== '' && self::accepteSecours($secours) || self::accepteCloudflare($reponse, $ip);
+        $site = is_string($secours) && $secours !== '' && self::secoursPossible($ip) && self::accepteSecours($secours);
+        if ($site) {
+            RateLimiter::hit('robot:secours:' . $ip, 600);
+        }
+        $ok = $site || self::accepteCloudflare($reponse, $ip, $actions, $hote);
         if ($ok && $donnee) {
             Cache::put($cle, 1, 60);
         }
@@ -177,7 +209,8 @@ JS;
         return $ok;
     }
 
-    private static function accepteCloudflare(mixed $reponse, ?string $ip): bool
+    /** @param list<string> $actions */
+    private static function accepteCloudflare(mixed $reponse, ?string $ip, array $actions = [], string $hote = ''): bool
     {
         $reponse = is_string($reponse) && strlen($reponse) <= 2048 ? $reponse : '';
         try {
@@ -197,7 +230,15 @@ JS;
             return false;
         }
         if ($json['success'] === true) {
-            return true;
+            // réponse obtenue sur une autre page ou un autre site, puis recopiée ici
+            $ailleurs = ($actions !== [] && ! in_array((string) ($json['action'] ?? ''), ['', ...$actions], true))
+                || ($hote !== '' && ! in_array(strtolower((string) ($json['hostname'] ?? '')), ['', strtolower($hote)], true));
+            if (! $ailleurs) {
+                return true;
+            }
+            JournalSecurite::noter('robot_refuse', JournalSecurite::SUSPECT, 'réponse « Je ne suis pas un robot » venue d’une autre page');
+
+            return false;
         }
         $codes = array_filter((array) ($json['error-codes'] ?? []), 'is_string');
         if (array_intersect($codes, ['missing-input-secret', 'invalid-input-secret', 'internal-error']) !== []) {

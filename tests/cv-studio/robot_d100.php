@@ -124,3 +124,47 @@ group('D-110 — Case du site quand celle de Cloudflare ne peut pas servir', fun
         config(['portfoliohub.turnstile' => $avant]);
     }
 });
+
+group('D-167 — Case avant Google et Facebook, réponses non réutilisables', function () {
+    $avant = config('portfoliohub.turnstile');
+    $rep = ['success' => true, 'action' => 'connexion', 'hostname' => 'jobespace.test'];
+    $poser = function (array $r) { app()->forgetInstance(Factory::class); Http::clearResolvedInstance(Factory::class); Http::preventStrayRequests(); Http::fake(['challenges.cloudflare.com/*' => Http::response($r)]); };
+    try {
+        config(['portfoliohub.turnstile' => ['site_key' => 'site', 'secret_key' => 'SECRET']]);
+        $poser($rep);
+        ok(V::accepte('j1', '9.9.9.1', null, 'a|mdp1', ['connexion'], 'jobespace.test'), 'réponse de la bonne page → passe');
+        $poser(['success' => false, 'error-codes' => ['timeout-or-duplicate']]);
+        ok(V::accepte('j1', '9.9.9.1', null, 'a|mdp1', ['connexion'], 'jobespace.test'), 'double clic, même envoi → passe');
+        ok(! V::accepte('j1', '9.9.9.1', null, 'a|mdp2', ['connexion'], 'jobespace.test'), 'même réponse avec un autre mot de passe → refus');
+        $poser(['action' => 'inscription'] + $rep);
+        ok(! V::accepte('j2', '9.9.9.1', null, '', ['connexion'], 'jobespace.test'), 'réponse prise sur une autre page → refus');
+        $poser(['hostname' => 'pirate.test'] + $rep);
+        ok(! V::accepte('j3', '9.9.9.1', null, '', ['connexion'], 'jobespace.test'), 'réponse prise sur un autre site → refus');
+
+        $poser(['success' => false, 'error-codes' => ['missing-input-response']]);
+        $ouvert = false;
+        $suite = function () use (&$ouvert) { $ouvert = true; return response('ok'); };
+        session()->forget('oauth_attente');
+        $r = (new AntiRobot)->handle(Request::create('/auth/google', 'GET', ['inscription' => 1, 'plan' => 2]), $suite);
+        ok(! $ouvert && str_contains($r->getTargetUrl(), '/register?plan=2'), 'lien Google ouvert directement → retour à la case, plan gardé');
+        try {
+            (new AntiRobot)->handle(Request::create('/auth/facebook', 'POST'), $suite);
+        } catch (Illuminate\Validation\ValidationException) {
+        }
+        ok(! $ouvert, 'Facebook sans réponse → jamais ouvert');
+        foreach (['oauth.redirect', 'oauth.demarrer', 'login.store', 'register.store', 'password.forgot.store'] as $n) {
+            ok(in_array('anti.robot', app('router')->getRoutes()->getByName($n)->gatherMiddleware(), true), $n . ' : case contrôlée par le serveur');
+        }
+        for ($i = 0; $i < 40; $i++) {
+            Illuminate\Support\Facades\RateLimiter::hit('robot:secours:9.9.9.2', 600);
+        }
+        $d = V::defi(time() - 10);
+        for ($n = 0; ! V::resout($d, (string) $n); $n++);
+        ok(! V::accepte(null, '9.9.9.2', "$d:$n"), 'case du site utilisée en série depuis une adresse → Cloudflare seul compte');
+    } finally {
+        session()->forget('robot_secours');
+        app()->forgetInstance(Factory::class);
+        Http::clearResolvedInstance(Factory::class);
+        config(['portfoliohub.turnstile' => $avant]);
+    }
+});

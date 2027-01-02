@@ -174,11 +174,12 @@
 | D-157 | Devise du site : un seul réglage, pour tous les prix (remplace D-103 pour l'affichage chez le client) | Paiement | Active |
 | D-158 | Retraits : la réponse de la passerelle est montrée telle quelle | Administration | Active |
 | D-159 | Parcours des inscrits et paiements abandonnés au centre de commandement | Administration | Active |
+| D-167 | « Je ne suis pas un robot » aussi avant Google et Facebook, réponses non réutilisables | Sécurité, Connexion | Active |
 | D-166 | Case « Je ne suis pas un robot » : jamais de passage sans contrôle | Sécurité, Connexion | Active |
 | D-165 | Une clé API désactivée n'est plus jamais appelée | IA, offres, paiements | Active |
 | D-164 | Peu d'offres trouvées : la recherche va plus loin toute seule | Offres | Active |
 | D-163 | Suivre une personne, réussite par demande, bilan des recherches | Commande | Active |
-| D-162 | Assistant du site, à côté du support | Aide, IA | Active |
+| D-162 | Assistant du site, dans le menu Aide | Aide, IA | Active |
 | D-161 | Suggestions dans tout le formulaire CV et portfolio, avis demandé au client et jamais écrit | IA | Active |
 | D-160 | Guide d'utilisation illustré, visite guidée étendue, « Guide » dans le menu Aide | Aide | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
@@ -1343,6 +1344,13 @@
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
 
+### D-167 — La case d'abord, partout, sans réponse recopiée
+
+- **Date** : 02/01/2027 (demande n° 75). Complète D-100, D-110, D-166.
+- **Google et Facebook** : la page envoie la réponse de la case, le serveur la contrôle, puis seulement la page de Google ou de Facebook s'ouvre. Un lien ouvert directement revient à la connexion ou à l'inscription.
+- **Contre la fraude** : une réponse obtenue sur une autre page ou un autre site est refusée ; une réponse déjà utilisée ne passe qu'avec exactement le même envoi, pendant une minute (double clic) ; la case du site est limitée à 40 réponses par adresse en dix minutes. Chaque refus est noté dans le centre de commandement.
+- **Limite connue** : aucun service n'arrête tous les robots. Les limites d'essais restent la deuxième barrière.
+
 ### D-166 — Case « Je ne suis pas un robot » : jamais de passage sans contrôle
 
 - **Date** : 02/01/2027 (demande n° 75). Remplace « le formulaire passe » de D-100.
@@ -1369,8 +1377,8 @@
 
 ### D-162 — Assistant du site
 
-- **Date** : 02/01/2027 (demande n° 18, confirmée par l'utilisateur : le support n'est pas remplacé, chacun a son onglet).
-- **Décision** : l'icône de support ne change pas et ouvre le support. Une deuxième icône, à côté, ouvre l'assistant ; dans la fenêtre, chacun a son onglet. Sur téléphone : « Menu » › « Poser une question », en plein écran.
+- **Date** : 02/01/2027 (demande n° 18, confirmée par l'utilisateur : le support n'est pas remplacé).
+- **Décision** : « Assistant » est une option du menu Aide, avec Visite guidée et Guide (choix de l'utilisateur). L'icône de support ne change pas, reste seule et ouvre le support. Sur téléphone : « Menu » › compte › « Aide » › « Assistant », en plein écran.
 - **Coût** : une question du guide reçoit sa réponse écrite, sans IA ; une question déjà posée, la réponse gardée un jour ; sinon une seule demande courte avec les passages utiles du guide. 40 demandes à l'IA par personne et par jour. Sans IA : l'explication la plus proche du guide et un bouton vers l'équipe.
 - **Sécurité** : ni nom, ni e-mail, ni document envoyés ; aucune question enregistrée ; les liens sont choisis par le site parmi ses pages ; la réponse est affichée comme du texte.
 

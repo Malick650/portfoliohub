@@ -146,7 +146,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware(['une.a.la.fois:code', 'throttle:otp'])->name('password.reset.store');
 
     // Limites : un robot ne peut pas enchaîner les essais de connexion Google / Facebook (audit du 20/12/2026).
-    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->middleware('throttle:20,1')->name('oauth.redirect');
+    // Case « Je ne suis pas un robot » d'abord (D-167) : la page envoie sa réponse en POST ; un lien ouvert directement y renvoie.
+    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->middleware(['throttle:20,1', 'anti.robot'])->name('oauth.redirect');
+    Route::post('/auth/{provider}', [OAuthController::class, 'redirect'])->where('provider', 'google|facebook')->middleware(['throttle:20,1', 'anti.robot'])->name('oauth.demarrer');
     Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->where('provider', 'google|facebook')->middleware('throttle:20,1')->name('oauth.callback');
     // Confirmation avant de créer un compte (ou de relier un compte existant) avec Google / Facebook.
     Route::get('/auth/confirmer', [OAuthController::class, 'confirmer'])->middleware('throttle:60,1')->name('oauth.confirmer');

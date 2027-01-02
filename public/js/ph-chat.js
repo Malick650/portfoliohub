@@ -1,4 +1,4 @@
-/* Icône de support, inchangée, et icône de l'assistant à côté (D-162) : une fenêtre en bas à droite, un onglet chacun. Sur téléphone : en plein écran, depuis « Menu » › « Poser une question ». */
+/* Icône de support, et fenêtre de l'assistant ouverte depuis le menu « Aide » (D-162). Sur téléphone : en plein écran, depuis « Menu » › compte › « Aide ». */
 (function () {
     var root = document.documentElement;
     // Dans la fenêtre : la même page Support, sans menu ni barre du haut.
@@ -46,15 +46,7 @@
             btn.focus();
             verifier();
         }
-        /* L'icône de support ouvre le support. Côté utilisateur, une deuxième icône ouvre l'assistant (D-162). */
-        var aide = null;
-        if (url) {
-            aide = document.createElement('button');
-            aide.type = 'button'; aide.className = 'ph-chat-btn ph-as-btn'; aide.title = 'Poser une question'; aide.setAttribute('aria-label', 'Poser une question à l’assistant');
-            aide.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v5M16.5 18.5h5"/></svg>';
-            aide.addEventListener('click', function () { basculer('assistant'); });
-            document.body.appendChild(aide);
-        }
+        /* L'icône ouvre le support ; l'assistant s'ouvre depuis « Aide » (D-162). */
         function basculer(vue) {
             if (!box) return ouvrir(vue);
             if (vue === (box.querySelector('.ph-as-fil') ? 'assistant' : 'support')) return fermer();
@@ -65,19 +57,18 @@
             box = document.createElement('div');
             box.className = 'ph-chat-box';
             box.setAttribute('role', 'dialog');
-            box.setAttribute('aria-label', url ? 'Aide' : 'Support');
-            box.innerHTML = '<div class="ph-chat-head">' + (url ? '<div class="ph-chat-onglets" role="tablist"><button type="button" role="tab" data-v="assistant">Assistant</button><button type="button" role="tab" data-v="support">Support</button></div>' : '<b>Support</b>')
+            box.innerHTML = '<div class="ph-chat-head">' + '<b></b>'
                 + '<a>Ouvrir en grand</a><button type="button" class="ph-chat-x" aria-label="Fermer">&times;</button></div><div class="ph-chat-corps"></div>';
             box.querySelector('a').href = lien.href;
             box.querySelector('.ph-chat-x').addEventListener('click', fermer);
-            box.querySelectorAll('[data-v]').forEach(function (o) { o.addEventListener('click', function () { montrer(o.getAttribute('data-v')); }); });
             document.body.appendChild(box);
             btn.setAttribute('aria-expanded', 'true');
             montrer(vue);
         }
         function montrer(vue) {
             var corps = box.querySelector('.ph-chat-corps');
-            box.querySelectorAll('[data-v]').forEach(function (o) { o.setAttribute('aria-selected', o.getAttribute('data-v') === vue ? 'true' : 'false'); });
+            var titre = vue === 'support' ? 'Support' : 'Assistant';
+            box.querySelector('b').textContent = titre; box.setAttribute('aria-label', titre);
             box.querySelector('a').hidden = vue !== 'support';
             corps.textContent = '';
             if (vue === 'support') {
@@ -142,6 +133,7 @@
         document.addEventListener('click', function (e) {
             var a = e.target.closest && e.target.closest('[data-assistant]'); if (!a || !url) return;
             var x = document.getElementById('phsSheetClose'); if (a.closest('#phsSheet') && x) x.click();
+            var m = document.querySelector('[data-pht=aide][aria-expanded=true]'); if (m) m.click();
             if (!box) ouvrir('assistant'); else if (!box.querySelector('.ph-as-fil')) montrer('assistant');
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
