@@ -187,6 +187,8 @@
 | D-182 | Montants : milliers bien séparés, écriture propre à chaque monnaie | Paiements, interface | Active |
 | D-183 | E-mail au propriétaire quand son portfolio est aimé | E-mails, page sociale | Active |
 | D-184 | Nom de chaque personne dans les messages de diffusion | Administration, e-mails | Active |
+| D-185 | Offres des recruteurs : toujours validées par l'administrateur | Offres d'emploi, sécurité | Active |
+| D-186 | Exemples des champs : personnes inventées, métiers variés | Interface | Active |
 | D-171 | Recherche : façons de parler, quartiers et anglais simple compris | Offres | Active |
 | D-170 | Une confirmation de paiement refusée n'est pas une attaque | Sécurité, paiements | Active |
 | D-169 | Notifications : chaque appareil dit son état et peut être essayé | Notifications | Active |
@@ -1360,6 +1362,17 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-186 — Exemples écrits dans les champs
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : jamais une vraie personne, jamais un exemple de développeur. Portfolio : une personne inventée différente à chaque ouverture (`Exemples`). CV : commerce et gestion, traduits dans toutes les langues du CV Studio.
+
+### D-185 — Validation des offres des recruteurs
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (liens pièges). Remplace la publication directe des offres sans signe d'arnaque.
+- **Règle** : une offre déposée sur `/publier-une-offre` attend toujours l'accord d'un administrateur. Avant : invisible, aucun profil montré au recruteur, aucune alerte aux candidats.
+- **Prévenir** : e-mail et notification aux administrateurs chargés des offres, cochables un par un (D-152) ; dix e-mails par heure au plus.
+- **Liens** : `LiensSuspects` lit les adresses sans les ouvrir (raccourcis, noms imités, téléchargements, messageries). Ils sont écrits mais jamais cliquables dans l'e-mail et l'administration.
+- **Même offre renvoyée** : aucun nouveau lien privé. Avant, renvoyer la même offre donnait le droit de la retirer et de contacter des candidats.
 
 ### D-184 — Diffusion personnalisée
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.

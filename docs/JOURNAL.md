@@ -19,6 +19,15 @@
 ```
 
 ---
+## 02/01/2027 — Offres validées avant publication, exemples des champs
+
+- **Demande** : chaque offre de recruteur validée par l'administrateur, prévenu par e-mail même déconnecté ; plus ses informations ni de métiers de développeur dans les exemples des champs.
+- **Changements** : aucune offre déposée n'est publiée seule ; liens examinés et signalés ; faille corrigée (renvoyer l'offre d'un autre donnait des droits dessus) ; exemples refaits.
+- **Fichiers** : `LiensSuspects`, `Exemples` (créés), `DepotOffre`, `Pipeline`, `Detecteur`, `Droits`, `PushService`, `admin-detecteur.js`, éditeurs de CV et de portfolio, traductions du CV Studio.
+- **Décisions** : D-185, D-186.
+- **Tests lancés** : séries PHP et JavaScript complètes ; écrans regardés sur le site local.
+- **Reste à faire / points d'attention** : le CV montré dans l'aperçu des modèles et les vidéos de l'accueil gardent un exemple de développeur.
+
 ## 02/01/2027 — Diffusion avec le nom de chaque personne
 
 - **Demande** : écrire « Salut » suivi du prénom ou du nom de chaque destinataire.

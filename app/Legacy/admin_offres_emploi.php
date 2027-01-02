@@ -621,7 +621,7 @@ function switchTab(t){
   try{ history.replaceState(null,'','#'+t); }catch(e){}
   if (t === 'detecteur' && window.detCharger) detCharger();
 }
-if (location.hash === '#detecteur') switchTab('detecteur');
+if (location.hash === '#detecteur' || /[?&]onglet=detecteur/.test(location.search)) switchTab('detecteur');
 // Hauteur réelle des onglets fixes : la barre de recherche et le sous-menu du détecteur se placent juste dessous.
 (function(){
   var t = document.querySelector('.content>.tabs');

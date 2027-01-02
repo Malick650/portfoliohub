@@ -9,7 +9,7 @@
 <div class="pe-place"></div>
 <main class="op op-large">
     <h1>Publier une offre</h1>
-    <p class="op-intro">Collez votre annonce : le formulaire se remplit tout seul. C'est gratuit et sans compte.</p>
+    <p class="op-intro">Collez votre annonce : le formulaire se remplit tout seul. C'est gratuit et sans compte. Chaque offre est relue par notre équipe avant d'être publiée.</p>
 
     @if ($resultat && $resultat['ok'])
         <div class="op-ok">

@@ -912,8 +912,8 @@ function refreshNotifBadge(){
   var S = { offers: [], total: 0, page: 1, seq: 0, savedMode: false, current: null, cat: 'tout' };
   // Catégorie (tout | emploi | stage | bourse) : libellé et exemple du champ adaptés ; choix gardé pour la visite suivante
   var cats = document.querySelector('.js-cats'), qLab = document.getElementById('jsQLab');
-  var CAT_TXT = { tout: ['Que recherchez-vous ?', 'Métier, entreprise ou phrase'], emploi: ['Emploi recherché', 'Ex. comptable, développeur web, infirmier'],
-    stage: ['Stage recherché', 'Ex. stage en marketing, stage comptable'], bourse: ['Bourse recherchée', 'Ex. master en informatique, bourse doctorale, licence'] };
+  var CAT_TXT = { tout: ['Que recherchez-vous ?', 'Métier, entreprise ou phrase'], emploi: ['Emploi recherché', 'Ex. comptable, couturier, infirmier'],
+    stage: ['Stage recherché', 'Ex. stage en marketing, stage comptable'], bourse: ['Bourse recherchée', 'Ex. master en gestion, bourse doctorale, licence'] };
   function setCat(c, silent) {
     if (!CAT_TXT[c]) { c = 'tout'; }
     S.cat = c;

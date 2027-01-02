@@ -160,3 +160,40 @@ group('Diffusion avec le nom de chaque personne (D-184)', function () {
         ok($a->getSubject() === 'Du nouveau, Awa' && str_contains((string) $a->getHtmlBody(), 'Salut Awa Test') && str_contains((string) $b->getHtmlBody(), 'Salut Ivo &lt;b&gt;X') && ! str_contains((string) $b->getHtmlBody(), 'Awa'), 'chacun son nom, toujours échappé');
     });
 });
+
+group('Offre d’un recruteur : liens pièges et e-mail à l’administrateur (D-185)', function () {
+    $L = \App\Services\Opportunites\Relation\LiensSuspects::class;
+    $al = fn (string $t) => array_map(fn ($l) => count($l['alertes']) > 0, $L::lire($t));
+    eq($al('Postuler : https://careers.google.com/x et https://www.onep.bj/emploi.pdf, www.cabinet-essai.bj'), [false, false, false], 'sites ordinaires : aucune alerte');
+    foreach (['https://bit.ly/abc', 'https://facebook-emploi.com/login', 'https://paypal.com@pirate.test/x', 'https://203.0.113.9/cv', 'https://site.bj/offre.apk', 'https://xn--pple-43d.com', 'https://emploi.xyz', 'http://site.bj', 'https://wa.me/229000', 'https://g00gle.site.tk', 'https://google.com.pirate.net'] as $u) {
+        eq($al('Voir ' . $u . '.'), [true], 'signalé : ' . $u);
+    }
+    courrielsBase(function (callable $boite) use ($L) {
+        \App\Support\Admin\Droits::oublier();
+        foreach (['role', 'super_admin'] as $c) { Schema::table('users', fn ($t) => $t->integer($c)->default(1)); }
+        Schema::create('admin_permissions', function ($t) { $t->integer('admin_id'); $t->string('permission'); });
+        Schema::create('job_offers', function ($t) { $t->id(); foreach (['titre', 'employeur', 'lieu', 'pays', 'statut', 'lien_source'] as $c) { $t->string($c)->nullable(); } $t->text('description'); });
+        DB::table('users')->where('id', 1)->update(['role' => \App\Models\User::ROLE_ADMIN]);
+        DB::table('users')->where('id', 2)->update(['super_admin' => 0]);
+        DB::table('job_offers')->insert(['id' => 1, 'titre' => 'Soudeur <b>x</b>', 'employeur' => 'Atelier', 'lieu' => 'Lomé', 'pays' => 'TG', 'statut' => 'a_verifier', 'lien_source' => 'https://bit.ly/piege', 'description' => 'Texte']);
+        \Illuminate\Support\Facades\RateLimiter::clear('courriel-depots');
+        eq(\App\Services\Opportunites\Relation\DepotOffre::prevenir(1), 1, 'un e-mail à l’administrateur, sans qu’il soit connecté');
+        $h = (string) $boite()->last()->getOriginalMessage()->getHtmlBody();
+        ok(str_contains($h, 'Soudeur &lt;b&gt;') && str_contains($h, 'lien raccourci') && ! str_contains($h, '//bit.ly') && str_contains($h, '/admin/offres-emploi?onglet=detecteur'), 'le lien piège est signalé, jamais cliquable');
+        DB::table('job_offers')->update(['statut' => 'actif']);
+        eq(\App\Services\Opportunites\Relation\DepotOffre::prevenir(1), 0, 'déjà décidée : pas d’e-mail');
+        \Illuminate\Support\Facades\RateLimiter::clear('courriel-depots');
+        \App\Support\Admin\Droits::oublier();
+    });
+});
+
+group('Exemples des champs : personnes inventées, métiers variés (D-186)', function () {
+    $r = dirname(__DIR__, 2);
+    foreach (['cv-editor.php', 'portfolio-editor.php', 'partials/letter-editor.php'] as $f) {
+        preg_match_all('/(?:placeholder|aria-label)="([^"]*)"|[Ee]x(?:emple)? ?: ?([^<"]{2,120})/u', (string) file_get_contents("$r/resources/views/user/$f"), $m);
+        eq(array_values(array_filter([...$m[1], ...$m[2]], fn ($t) => preg_match('/malick|\bcheck\b|développ|laravel|javascript|full.?stack|informatique|aws\b/iu', $t))), [], $f . ' : ni ses informations, ni exemple de développeur');
+    }
+    $vus = [];
+    for ($i = 0; $i < 60; $i++) { $p = \App\Support\Ui\Exemples::personne(); $vus[$p['prenom']] = count($p); }
+    ok(count($vus) > 2 && count(array_unique($vus)) === 1, 'une personne différente selon l’ouverture');
+});

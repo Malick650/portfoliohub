@@ -108,7 +108,8 @@ class PushService
             // D-152 : seulement les alertes cochées pour lui, dans les sections qui lui sont ouvertes
             $ev = array_intersect_key(['support' => static fn () => (int) DB::table('support_messages')->where('sender', 'user')->max('id'),
                 'paiements' => static fn () => (int) DB::table('admin_payment_notifications')->max('id'),
-                'securite' => static fn () => \App\Services\Commande\Garde::derniere()['id']], array_flip(\App\Support\Admin\Droits::alertes($u)));
+                'depots' => static fn () => (int) rescue(static fn () => DB::table('depots_offres')->max('id'), 0, false),
+                'securite' => static fn () => \App\Services\Commande\Garde::derniere()['id']], array_flip(array_map(static fn (string $a): string => $a === 'offres' ? 'depots' : $a, \App\Support\Admin\Droits::alertes($u))));
 
             return ['ev' => array_map(static fn ($f) => $f(), $ev), 'rappels' => [], 'prefs' => NotifPrefs::lire($u->id)];
         }
@@ -246,6 +247,7 @@ class PushService
                 'paiements' => $admin
                     ? [self::texteAdmin($u), '/admin/notifications']
                     : [$e['paiement']['texte'] ?? '', $e['paiement']['url'] ?? '/utilisateur/notifications'],
+                'depots' => ['Une offre de recruteur attend votre accord.', '/admin/offres-emploi?onglet=detecteur'],
                 'activite' => ['Nouvelle visite ou nouveau « j’aime ».', '/utilisateur/notifications'],
                 'offres' => [($e['offre']['texte'] ?? '') !== '' ? $e['offre']['texte'] : 'De nouvelles offres correspondent à votre profil.', '/utilisateur/offres-emploi'],
                 'annonces' => [self::annonce($u->id), '/utilisateur/notifications'],

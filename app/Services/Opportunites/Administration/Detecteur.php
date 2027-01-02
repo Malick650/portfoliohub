@@ -34,9 +34,10 @@ final class Detecteur
                 ->selectRaw('requete_norm as requete, pays, COUNT(*) as n')->groupBy('requete_norm', 'pays')->orderByDesc('n')->limit(10)->get()->all() : [],
         ];
         $aVerifier = DB::table('job_offers')->where('statut', 'a_verifier')->orderByDesc('id')->limit(50)
-            ->get(['id', 'titre', 'employeur', 'lieu', 'pays', 'canal', 'fiabilite_arnaque', 'description', 'created_at'])
+            ->get(['id', 'titre', 'employeur', 'lieu', 'pays', 'canal', 'fiabilite_arnaque', 'description', 'lien_source', 'contact_email', 'contact_tel', 'created_at'])
             ->map(fn ($o) => ['id' => (int) $o->id, 'titre' => $o->titre, 'employeur' => $o->employeur, 'lieu' => $o->lieu, 'pays' => $o->pays, 'canal' => $o->canal,
-                'arnaque' => $o->fiabilite_arnaque !== null ? (int) $o->fiabilite_arnaque : null, 'extrait' => mb_substr((string) $o->description, 0, 600), 'le' => $o->created_at])->all();
+                'arnaque' => $o->fiabilite_arnaque !== null ? (int) $o->fiabilite_arnaque : null, 'extrait' => mb_substr((string) $o->description, 0, 4000),
+                'contact' => trim($o->contact_email . ' ' . $o->contact_tel), 'liens' => \App\Services\Opportunites\Relation\LiensSuspects::lire((string) $o->description, (string) $o->lien_source), 'le' => $o->created_at])->all();
 
         return ['tableau' => $tableau, 'a_verifier' => $aVerifier, 'recruteurs' => \App\Services\Seo\OffrePublique::aDecider(), 'whatsapp' => self::whatsapp()];
     }
@@ -72,7 +73,7 @@ final class Detecteur
     {
         $fait = DB::table('job_offers')->where(['id' => $id, 'statut' => 'a_verifier'])->update(['statut' => $publier ? 'actif' : 'rejete', 'updated_at' => now()]) === 1;
         if ($fait && Schema::hasTable('depots_offres')) {
-            DB::table('depots_offres')->where('offre_id', $id)->update(['statut' => $publier ? 'publie' : 'rejete']);
+            DB::table('depots_offres')->where(['offre_id' => $id, 'statut' => 'a_verifier'])->update(['statut' => $publier ? 'publie' : 'rejete']);
         }
         if ($fait && $publier) {
             Alertes::planifier([$id]);

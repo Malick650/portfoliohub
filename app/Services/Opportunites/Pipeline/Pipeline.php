@@ -194,7 +194,8 @@ final class Pipeline
             'teletravail' => ! empty($r->structure['teletravail']) ? 1 : 0,
             'date_publication' => $ch['date_publication'],   // inconnue = vide : jamais « aujourd'hui » inventé (D-086)
             'date_limite' => $ch['date_limite'],
-            'statut' => $ar['score'] >= Reglages::entier('arnaque_verifier') ? 'a_verifier' : 'actif',
+            // déposée par un recruteur : jamais en ligne avant la relecture de l'administrateur (D-185)
+            'statut' => $r->canal === 'depot' || $ar['score'] >= Reglages::entier('arnaque_verifier') ? 'a_verifier' : 'actif',
             'empreinte' => $empreinte, 'empreinte_contenu' => $contenu, 'pays' => $pays, 'origine' => $r->chercheur,
             'external_id' => ($r->structure['job_id'] ?? '') !== '' ? mb_substr((string) $r->structure['job_id'], 0, 191) : null,
             'logo' => preg_match('#^https://#', $logo) && strlen($logo) <= 600 ? $logo : null,
