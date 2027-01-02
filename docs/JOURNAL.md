@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Casse du texte dans les modèles de CV
+
+- **Demande** : point 41, un texte écrit en minuscules doit rester en minuscules dans l'aperçu.
+- **Changements** : voir D-139.
+- **Mise en production** : changement de modèle rapide (D-138) installé le 02/01/2027.
+- **Fichiers** : `resources/views/cv/templates/*.php`, `app/Services/Seo/Galerie.php` (cache renommé), `tests/cv-studio/taille_textes_d137.php`.
+- **Décisions** : D-139.
+- **Tests lancés** : groupe D-139, série PHP complète, tests JavaScript ; site local, modèles Navy et Gris.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : point 41, tri des options du menu ⋮ encore à faire.
+
 ## 02/01/2027 — Changer de modèle de CV sans attendre
 
 - **Demande** : point 40, le changement de modèle de CV pouvait prendre 5 à 6 secondes ; point 41, la taille des coordonnées s'appliquait lentement. « Voir » au lieu de « Aperçu » sur téléphone pour les modèles de portfolio (fait dans la demande de fusion 140).

@@ -25,7 +25,7 @@ $int_=tgray_a($cv,'centres_interet');$ref=tgray_a($cv,'references_pro');
 $lvlLang=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','bilingue'=>cvT('Bilingue'),'natif'=>cvT('Natif')];
 if(!function_exists('cvLoadSectionConfig')){$__h=__DIR__.'/../../../config/cv_custom.php';if(is_file($__h))require_once $__h;}
 $cfg=function_exists('cvLoadSectionConfig')?cvLoadSectionConfig($cv):['titles'=>[],'order'=>[]];
-$stt=function($k,$d) use($cfg){return htmlspecialchars($cfg['titles'][$k]??cvT($d),ENT_QUOTES,'UTF-8');};
+$stt=function($k,$d) use($cfg){return isset($cfg['titles'][$k])?'<span style="text-transform:none">'.htmlspecialchars($cfg['titles'][$k],ENT_QUOTES,'UTF-8').'</span>':htmlspecialchars(cvT($d),ENT_QUOTES,'UTF-8');};
 $blk=[];
 ?>
 <!DOCTYPE html>
@@ -48,7 +48,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--cv-paper-d
 .id{margin-bottom:calc(22px*var(--cv-gs,1))}
 .av{display:block;width:150px;height:170px;object-fit:cover;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .nm{font-family:'Playfair Display',Georgia,serif;font-size:calc(31px*var(--cv-fs,1));font-weight:700;line-height:calc(1.15*var(--cv-lh,1));color:var(--ink);word-break:break-word}
-.tt{margin-top:10px;font-size:calc(14px*var(--cv-fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);line-height:calc(1.35*var(--cv-lh,1))}
+.tt{margin-top:10px;font-size:calc(14px*var(--cv-fs,1));font-weight:700;letter-spacing:.08em;color:var(--gold);line-height:calc(1.35*var(--cv-lh,1))}
 .s-h{display:flex;align-items:center;gap:8px;font-size:calc(12.5px*var(--cv-fs,1));font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin:calc(22px*var(--cv-gs,1)) 0 10px}
 .s-h::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--ink);flex-shrink:0}
 .s-row{display:flex;align-items:flex-start;gap:10px;font-size:calc(12.5px*var(--cv-fs,1));color:var(--mu);margin-bottom:calc(9px*var(--cv-gp,1));line-height:calc(1.4*var(--cv-lh,1))}

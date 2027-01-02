@@ -30,3 +30,11 @@ group('Textes de l\'interface : jamais sous 14 points, agrandis sur tablette (D-
     ok($part('mmmmmmmmmm') > $part('iiiiiiiiii') * 2, 'largeur comptée lettre par lettre : « m » ne déborde pas');
     ok(! str_contains(cvLigne('a@b.fr'), '<wbr>'), 'adresse jamais coupée (D-095)');
 });
+
+group('Modèles de CV : le texte saisi garde ses minuscules (D-139)', function () {
+    foreach (glob(resource_path('views/cv/templates/*.php')) ?: [] as $f) {
+        $s = (string) file_get_contents($f);
+        ok(! preg_match('/^\.(?:hd-name|tt|hd-n|hd-t|s-poste|s-name|mn-poste|mn-name|entry-meta|ex-t|h-name|lg-nm|ex-ttl)\{[^}]*text-transform:uppercase/m', $s), basename($f) . ' : nom, titre et postes affichés comme saisis');
+        ok(str_contains($s, '<span style="text-transform:none">\'.htmlspecialchars($cfg[\'titles\'][$k],ENT_QUOTES'), basename($f) . ' : rubrique renommée affichée comme saisie, toujours protégée');
+    }
+});

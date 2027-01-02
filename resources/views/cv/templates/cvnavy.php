@@ -27,7 +27,7 @@ $lvlBars=['1'=>1,'2'=>2,'3'=>3,'4'=>4,'5'=>5,'debutant'=>1,'intermediaire'=>3,'a
 $lvlLangCECR=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','bilingue'=>cvT('Bilingue'),'natif'=>cvT('Natif')];
 if(!function_exists('cvLoadSectionConfig')){$__h=__DIR__.'/../../../config/cv_custom.php';if(is_file($__h))require_once $__h;}
 $cfg=function_exists('cvLoadSectionConfig')?cvLoadSectionConfig($cv):['titles'=>[],'order'=>[]];
-$stt=function($k,$d) use($cfg){return htmlspecialchars($cfg['titles'][$k]??cvT($d),ENT_QUOTES,'UTF-8');};
+$stt=function($k,$d) use($cfg){return isset($cfg['titles'][$k])?'<span style="text-transform:none">'.htmlspecialchars($cfg['titles'][$k],ENT_QUOTES,'UTF-8').'</span>':htmlspecialchars(cvT($d),ENT_QUOTES,'UTF-8');};
 $blk=[];
 ?>
 <!DOCTYPE html>
@@ -62,8 +62,8 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
 .av-wrap{max-width:200px;max-height:200px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
 .av{max-width:200px;max-height:200px;width:auto;height:auto;object-fit:contain;display:block;border-radius:12px;border:4px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .av-i{width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:calc(1.9rem*var(--cv-fs,1));font-weight:700;color:#fff}
-.s-poste{font-size:calc(1.1rem*var(--cv-fs,1));font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:calc(1.3*var(--cv-lh,1));color:#fff}
-.s-name{font-size:calc(.74rem*var(--cv-fs,1));font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.78);margin-top:5px}
+.s-poste{font-size:calc(1.1rem*var(--cv-fs,1));font-weight:700;letter-spacing:.03em;line-height:calc(1.3*var(--cv-lh,1));color:#fff}
+.s-name{font-size:calc(.74rem*var(--cv-fs,1));font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.78);margin-top:5px}
 
 .sd-body{padding:0 calc(24px*var(--cv-gm,1)) calc(30px*var(--cv-gm,1));flex:1;display:flex;flex-direction:column;gap:calc(24px*var(--cv-gs,1))}
 
@@ -88,7 +88,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
 .lang-row:last-child{margin-bottom:0}
 .lang-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font-size:calc(.9rem*var(--cv-fs,1))}
 .lang-nm{font-size:calc(.9rem*var(--cv-fs,1));font-weight:500;color:rgba(255,255,255,.92);text-transform:none;letter-spacing:normal}
-.lang-lv{font-size:calc(.7rem*var(--cv-fs,1));font-weight:600;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.04em}
+.lang-lv{font-size:calc(.7rem*var(--cv-fs,1));font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.04em}
 .lang-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
 .lang-fill{height:100%;border-radius:3px;background:#fff}
 
@@ -102,8 +102,8 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
 .mn{background:var(--paper);padding:calc(38px*var(--cv-gm,1)) calc(38px*var(--cv-gm,1)) calc(42px*var(--cv-gm,1));display:flex;flex-direction:column;gap:calc(26px*var(--cv-gs,1))}
 
 .mn-head{margin-bottom:4px}
-.mn-poste{font-size:calc(1.7rem*var(--cv-fs,1));font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--teal-mid);line-height:calc(1.2*var(--cv-lh,1))}
-.mn-name{font-size:calc(.95rem*var(--cv-fs,1));font-weight:600;letter-spacing:.08em;color:var(--ink);text-transform:uppercase;margin-top:5px}
+.mn-poste{font-size:calc(1.7rem*var(--cv-fs,1));font-weight:700;letter-spacing:.03em;color:var(--teal-mid);line-height:calc(1.2*var(--cv-lh,1))}
+.mn-name{font-size:calc(.95rem*var(--cv-fs,1));font-weight:600;letter-spacing:.08em;color:var(--ink);margin-top:5px}
 
 /* ── Fil de timeline continu qui relie toutes les sections ── */
 .tl-wrap{position:relative;padding-left:30px}
@@ -120,7 +120,7 @@ body{font-family:var(--cv-font,'Poppins',sans-serif);background:var(--bg-page);c
 /* Education / Experience entries — point sur le fil de timeline */
 .entry{margin-bottom:calc(16px*var(--cv-gp,1));padding-left:2px;position:relative}
 .entry:last-child{margin-bottom:0}
-.entry-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:calc(.92rem*var(--cv-fs,1));font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
+.entry-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:calc(.92rem*var(--cv-fs,1));font-weight:700;color:var(--ink);letter-spacing:.02em;margin-bottom:3px}
 .entry-meta-org{flex:1;min-width:0}
 .entry-date{flex-shrink:0;font-size:calc(.7rem*var(--cv-fs,1));font-weight:700;color:#fff;background:var(--teal-mid);padding:3px 10px;border-radius:50px;white-space:nowrap;letter-spacing:.03em}
 .entry-role{font-size:calc(1.04rem*var(--cv-fs,1));font-weight:600;color:var(--teal-mid);margin-bottom:5px;position:relative}

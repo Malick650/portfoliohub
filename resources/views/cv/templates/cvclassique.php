@@ -23,7 +23,7 @@ $comp=cc_a($cv,'competences');$lang=cc_a($cv,'langues');$form=cc_a($cv,'formatio
 $exp=cc_a($cv,'experiences');$proj=cc_a($cv,'projets');$cert=cc_a($cv,'certifications');
 $int_=cc_a($cv,'centres_interet');$ref=cc_a($cv,'references_pro');
 $cfg=function_exists('cvLoadSectionConfig')?cvLoadSectionConfig($cv):['titles'=>[],'order'=>[]];
-$stt=function($k,$d) use($cfg){return htmlspecialchars($cfg['titles'][$k]??cvT($d),ENT_QUOTES,'UTF-8');};
+$stt=function($k,$d) use($cfg){return isset($cfg['titles'][$k])?'<span style="text-transform:none">'.htmlspecialchars($cfg['titles'][$k],ENT_QUOTES,'UTF-8').'</span>':htmlspecialchars(cvT($d),ENT_QUOTES,'UTF-8');};
 $lvlPct=['1'=>20,'2'=>40,'3'=>60,'4'=>80,'5'=>100];
 $lvlLang=['debutant'=>'A1-A2','intermediaire'=>'B1-B2','avance'=>'C1-C2','bilingue'=>cvT('Bilingue'),'natif'=>cvT('Langue maternelle')];
 ?>
@@ -51,7 +51,7 @@ body{font-family:var(--cv-font,'Source Sans 3',sans-serif);background:var(--cv-p
 .hd-av-i{height:200px;width:200px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:calc(4.4rem*var(--cv-fs,1));font-weight:700;color:#fff;flex-shrink:0}
 .hd-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-start}
 .hd-tit{font-family:var(--cv-font,'Merriweather',serif);font-size:calc(2rem*var(--cv-fs,1));font-weight:700;color:#fff;line-height:calc(1.15*var(--cv-lh,1));margin-bottom:6px}
-.hd-name{font-size:calc(.85rem*var(--cv-fs,1));color:rgba(255,255,255,.78);font-weight:500;margin-bottom:14px;letter-spacing:.04em;text-transform:uppercase}
+.hd-name{font-size:calc(.85rem*var(--cv-fs,1));color:rgba(255,255,255,.78);font-weight:500;margin-bottom:14px;letter-spacing:.04em;}
 .hd-contacts{display:flex;flex-wrap:wrap;gap:6px 20px}
 .hd-c{font-size:calc(.85rem*var(--cv-fs,1));color:rgba(255,255,255,.7);display:flex;align-items:center;gap:5px}
 .hd-c svg{width:11px;height:11px;stroke:rgba(255,255,255,.6);fill:none;stroke-width:2;flex-shrink:0}
