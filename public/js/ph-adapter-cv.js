@@ -71,7 +71,7 @@
     var non = el('button', { type: 'button', class: 'acv-non', text: 'Annuler' });
     var pFichier = el('input', { type: 'file', multiple: '', accept: '.pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.webp', hidden: '' });
     var pPhoto = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: '' });
-    var bFichier = el('button', { type: 'button', class: 'acv-b', html: '<i>' + svg('fichier') + '</i><span>Importer un CV</span>' });
+    var bFichier = el('button', { type: 'button', class: 'acv-b', html: '<i>' + svg('fichier') + '</i><span>Importer mon CV</span>' });
     var bPhoto = el('button', { type: 'button', class: 'acv-b', html: '<i>' + svg('photo') + '</i><span>Prendre en photo</span>' });
 
     function dire(t) { err.textContent = t || ''; err.hidden = !t; }

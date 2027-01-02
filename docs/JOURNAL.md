@@ -19,6 +19,15 @@
 ```
 
 ---
+## 02/01/2027 — Fenêtre « Adapter mon CV » en mode sombre
+
+- **Demande** : suite de l'essai en ligne de la v1.48.0.
+- **Changements** : noms des CV et bouton « Annuler » illisibles en mode sombre ; fenêtre d'une offre un peu plus large, « Adapter mon CV à l'offre d'emploi » y respire ; « Tes compétences » devient « Vos compétences » ; bouton « Importer mon CV ».
+- **Fichiers** : `ph-adapter-cv.css`, `ph-adapter-cv.js`, `user_offres_emploi.php`, `ClassementPersonnel`.
+- **Décisions** : aucune.
+- **Tests lancés** : série PHP complète, `offres.test.cjs`, écran regardé en sombre et en clair à 390 et 1366 px.
+- **Reste à faire / points d'attention** : rien.
+
 ## 02/01/2027 — Offres : compatibilité, langue du pays, CV déjà adaptés ; fenêtres et alertes
 
 - **Demande** : voir l'annonce et la compatibilité ; copier le lien en administration ; « Attaque en cours » incompréhensible ; pays du compte fixe et offres dans sa langue ; « Ce que je cherche » resté coché et mal rempli ; CV déjà adapté repéré, recherche parmi les CV, boutons fixes ; boutons de fenêtres à parts égales ; offres d'emploi en dernier dans la barre latérale ; boutons des offres de l'administration à parts égales ; onglet « Services » des paiements contrôlé.
@@ -26,7 +35,7 @@
 - **Fichiers** : `Compatibilite`, `LangueOffres` (créés) ; `JobSearchEngine`, `ProfilRecherche`, `AnalyseAnnonce`, `JobSearchController`, `CvAiController`, `CvService`, `Securite`, `Garde`, `user_offres_emploi.php`, `user_parametres.php`, `user_api_update_profile.php`, `admin_offres_emploi.php`, `admin_payment_methods.php`, `admin_payment_history.php`, `ph_nav.php`, `ph-adapter-cv.js/css`, `ph-polices.css`, `studio.form.js`, `studio.importer.js`.
 - **Décisions** : D-176 à D-181.
 - **Tests lancés** : séries PHP et JavaScript complètes ; nouveaux groupes dans `offres_d173.php` ; écrans regardés à 390 et 1366 px.
-- **Reste à faire / points d'attention** : pas encore installé en ligne.
+- **Reste à faire / points d'attention** : installé en ligne le même jour (v1.48.0).
 
 ## 02/01/2027 — Adapter son CV et partager depuis chaque offre
 

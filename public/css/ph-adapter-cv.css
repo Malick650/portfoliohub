@@ -20,7 +20,7 @@ html[data-theme="dark"] .js-adapter{border-color:#7d95ff;color:#a9b9ff}html[data
 .acv-b::after{content:"";position:absolute;right:.875rem;top:50%;width:.5rem;height:.5rem;margin-top:-.3rem;border:solid #173dff;border-width:0 2px 2px 0;transform:rotate(-45deg)}.acv-b:hover{background:#eef2ff;border-color:#1230d6}
 html[data-theme="dark"] .acv-b{background:#000;color:#e5e7eb;border-color:rgba(255,255,255,.14);box-shadow:none}html[data-theme="dark"] .acv-b i{background:rgba(255,255,255,.08);color:#cbd5e1}html[data-theme="dark"] .acv-b:hover{background:rgba(255,255,255,.08)}
 .acv .acv-b.on{background:#eaf0ff;border-color:#1f4fff}html[data-theme="dark"] .acv .acv-b.on{background:rgba(31,79,255,.25);border-color:#7d95ff}.acv button:focus-visible,.acv a:focus-visible{outline:2px solid #1f4fff;outline-offset:2px}
-.acv-d{display:grid;gap:.5rem}.acv-d[hidden]{display:none}.acv-d h3{margin-bottom:0}
+.acv-d{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}.acv-d[hidden]{display:none}.acv-d h3{margin-bottom:0}
 .acv-fait{box-sizing:border-box;border-color:#0b7a47;background:rgba(11,122,71,.07);text-decoration:none}.acv-fait span{flex:1}.acv-fait>svg{color:#0b7a47}.acv-fait em{flex:none;font-style:normal;font-size:.875rem;font-weight:600;color:#0b7a47}
 html[data-theme="dark"] .acv-fait{border-color:#2f8f63!important;background:rgba(95,211,154,.1)}html[data-theme="dark"] .acv-fait :is(em,svg),html[data-theme="dark"] .acv-fait>svg{color:#5fd39a}
 /* choix du CV : titre en haut et boutons en bas toujours visibles, seul le milieu défile */
@@ -37,6 +37,7 @@ html[data-theme="dark"] .acv-fait{border-color:#2f8f63!important;background:rgba
 .acv-p{position:sticky;bottom:0;display:flex;gap:.5rem;margin:1rem -1.25rem 0;padding:.875rem 1.25rem;border-top:1px solid var(--border-card,#e5e7eb);background:var(--bg-card,#fff)}
 .acv-p button{flex:1 1 0;min-height:2.75rem;padding:0 1.25rem;border-radius:.5rem;font:inherit;font-weight:600;cursor:pointer}
 .acv-non{border:1px solid var(--border-card,#d6d9e3);background:transparent;color:inherit}.acv-ok{border:1px solid #1f4fff;background:#1f4fff;color:#fff}.acv-ok:disabled{opacity:.5;cursor:default}
+html[data-theme="dark"] .acv{color:#f4f4f5}
 html[data-theme="dark"] .acv,html[data-theme="dark"] .acv-c,html[data-theme="dark"] .acv-p,html[data-theme="dark"] .acv-non{border-color:#2d313b}
 @media(max-width:480px){.acv{padding:1rem 1rem 0}.acv-p{margin:1rem -1rem 0;padding:.75rem 1rem}}
 /* Boutons d'une offre : toujours sur une seule ligne, du plus petit téléphone à l'ordinateur */

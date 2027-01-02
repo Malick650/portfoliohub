@@ -158,7 +158,7 @@ final class ClassementPersonnel
             $apports[] = [0.45 * 0.15, 'À ' . $ville];
         }
         if ($comp !== []) {
-            $apports[] = [0.45 * 0.10 * min(1, count($comp) / 2), 'Tes compétences : ' . implode(', ', array_slice($comp, 0, 2))];
+            $apports[] = [0.45 * 0.10 * min(1, count($comp) / 2), 'Vos compétences : ' . implode(', ', array_slice($comp, 0, 2))];
         }
 
         // A : affinité apprise (intitulé 0,4, service 0,25 à la place de la famille, entreprise 0,15, source 0,1, canal 0,1), poids / 3
