@@ -1,38 +1,38 @@
 <?php /* Popup « Créez votre CV » : page Offres d'emploi, tant que l'utilisateur n'a aucun CV. */
 $ojcvBase = rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/'); ?>
 <style>
-.ojcv{position:fixed;inset:0;z-index:10000;display:flex;padding:16px;overflow-y:auto;background:rgba(15,16,40,.55);opacity:0;transition:opacity .2s}
+.ojcv{position:fixed;inset:0;z-index:10000;display:flex;padding:1rem;overflow-y:auto;background:rgba(15,16,40,.55);opacity:0;transition:opacity .2s}
 .ojcv[hidden]{display:none}
 .ojcv.open{opacity:1}
-.ojcv-box{position:relative;margin:auto;width:100%;max-width:440px;background:var(--bg-card);color:var(--text);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);display:grid;overflow:hidden}
+.ojcv-box{position:relative;margin:auto;width:100%;max-width:27.5rem;background:var(--bg-card);color:var(--text);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);display:grid;overflow:hidden}
 .ojcv-art{display:none}
-.ojcv-txt{padding:28px 22px 18px;text-align:center}
-.ojcv h2{margin:0 0 10px;font-size:1.3rem;line-height:1.3;font-weight:700}
-.ojcv p{margin:0 0 10px;font-size:.9rem;line-height:1.55;color:var(--text-2)}
-.ojcv .ojcv-plus{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));margin-bottom:18px}
-.ojcv-btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:10px 16px;border-radius:10px;font-size:.9rem;font-weight:700;border:1px solid var(--accent);color:var(--accent-texte, var(--accent))}
+.ojcv-txt{padding:1.75rem 1.375rem 1.125rem;text-align:center}
+.ojcv h2{margin:0 0 .625rem;font-size:1.3rem;line-height:1.3;font-weight:700}
+.ojcv p{margin:0 0 .625rem;font-size:.9rem;line-height:1.55;color:var(--text-2)}
+.ojcv .ojcv-plus{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));margin-bottom:1.125rem}
+.ojcv-btn{display:flex;align-items:center;justify-content:center;min-height:2.875rem;margin-top:.5rem;padding:.625rem 1rem;border-radius:.625rem;font-size:.9rem;font-weight:700;border:1px solid var(--accent);color:var(--accent-texte, var(--accent))}
 .ojcv-btn.main-cta{background:var(--accent);color:#fff}
 .ojcv-btn:hover{filter:brightness(.92)}
-.ojcv-later{margin-top:8px;padding:8px 14px;font-size:.875rem;color:var(--text-3);text-decoration:underline}
+.ojcv-later{margin-top:.5rem;padding:.5rem .875rem;font-size:.875rem;color:var(--text-3);text-decoration:underline}
 .ojcv :focus-visible{outline:3px solid rgba(23,61,255,.45);outline-offset:2px}
 html[data-theme="dark"] .ojcv-btn:not(.main-cta),html[data-theme="dark"] .ojcv .ojcv-plus{color:#9fb0ff}
 /* Illustration : ordinateur seulement */
 @media (min-width:860px){
-  .ojcv-box{max-width:780px;grid-template-columns:320px 1fr}
-  .ojcv-txt{padding:40px 34px 24px;text-align:left}
-  .ojcv h2{margin:0 0 12px;font-size:1.5rem}
-  .ojcv-later{display:block;margin:8px auto 0}
-  .ojcv-art{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px 30px;background:linear-gradient(160deg,#173dff,#0d1f8f)}
+  .ojcv-box{max-width:48.75rem;grid-template-columns:20rem 1fr}
+  .ojcv-txt{padding:2.5rem 2.125rem 1.5rem;text-align:left}
+  .ojcv h2{margin:0 0 .75rem;font-size:1.5rem}
+  .ojcv-later{display:block;margin:.5rem auto 0}
+  .ojcv-art{display:flex;flex-direction:column;justify-content:center;gap:.75rem;padding:1.5rem 1.875rem;background:linear-gradient(160deg,#173dff,#0d1f8f)}
   /* les vrais modèles de CV se succèdent, le Classique d'abord : la feuille suivante entre par la droite */
   .ojcv-art{overflow:hidden}
   .ojcv-pile{position:relative;width:100%;aspect-ratio:720/1004}
-  .ojcv-pile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:6px;background:#fff;box-shadow:0 16px 34px rgba(3,8,50,.38);opacity:0;transform:translateX(112%);transition:transform .7s cubic-bezier(.22,.8,.24,1),opacity .7s}
+  .ojcv-pile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:.375rem;background:#fff;box-shadow:0 16px 34px rgba(3,8,50,.38);opacity:0;transform:translateX(112%);transition:transform .7s cubic-bezier(.22,.8,.24,1),opacity .7s}
   .ojcv-pile img.vu{opacity:1;transform:none}
   .ojcv-pile img.parti{opacity:0;transform:translateX(-112%)}
 }
 @media (prefers-reduced-motion:reduce){.ojcv{transition:none}}
 /* Téléphone : le menu du bas reste visible et utilisable. */
-@media(max-width:900px){body:has(#phsBar) .ojcv{z-index:299;bottom:calc(var(--phs-bar-h,64px) + env(safe-area-inset-bottom,0px))}}
+@media(max-width:900px){body:has(#phsBar) .ojcv{z-index:299;bottom:calc(var(--phs-bar-h,4rem) + env(safe-area-inset-bottom,0px))}}
 </style>
 <div class="ojcv" id="ojcv" hidden>
   <div class="ojcv-box" role="dialog" aria-modal="true" aria-labelledby="ojcvTitre">

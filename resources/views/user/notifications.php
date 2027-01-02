@@ -35,8 +35,8 @@
     --radius:16px;
     --radius-sm:10px;
     --radius-lg:24px;
-    --sidebar-w:268px;
-    --header-h:68px;
+    --sidebar-w:16.75rem;
+    --header-h:4.25rem;
     --font-display:'Instrument Serif',Georgia,serif;
     --font-body:'Nunito',sans-serif;
     --ease:cubic-bezier(.4,0,.2,1);
@@ -47,7 +47,7 @@ html{height:100%}
 body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
 a{text-decoration:none;color:inherit}
 button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
-::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar{width:.25rem}
 ::-webkit-scrollbar-thumb{background:rgba(23,61,255,.2);border-radius:10px}
 
 /* ═══════════════════════════════════════════
@@ -105,20 +105,20 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
     border-bottom:1px solid rgba(23,61,255,.1);
     display:flex;align-items:center;justify-content:space-between;
-    padding:0 32px;position: fixed; top: 0; left: var(--sidebar-w); right: 0;z-index:100;
+    padding:0 2rem;position: fixed; top: 0; left: var(--sidebar-w); right: 0;z-index:100;
 }
-.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-left{display:flex;align-items:center;gap:.875rem}
 .topbar-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:var(--text);line-height:1}
-.topbar-breadcrumb{font-size:.875rem;color:var(--text-3);margin-top:3px}
-.topbar-right{display:flex;align-items:center;gap:8px}
-.topbar-btn{width:40px;height:40px;border-radius:11px;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);text-decoration:none;cursor:pointer;position:relative}
+.topbar-breadcrumb{font-size:.875rem;color:var(--text-3);margin-top:.1875rem}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+.topbar-btn{width:2.5rem;height:2.5rem;border-radius:.6875rem;background:var(--bg-card);border:1px solid rgba(23,61,255,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:var(--transition);text-decoration:none;cursor:pointer;position:relative}
 .topbar-btn:hover{background:var(--grad-soft);border-color:var(--border);color:var(--accent-texte, var(--accent))}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:8px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
-.topbar-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.notif-badge{position:absolute;top:-.375rem;right:-.375rem;min-width:1.125rem;height:1.125rem;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:.5rem;padding:0 .25rem;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.topbar-btn svg{width:1.125rem;height:1.125rem;stroke:currentColor;fill:none;stroke-width:2}
 
 
 
-.content{padding:28px 32px;flex:1}
+.content{padding:1.75rem 2rem;flex:1}
 
 /* ═══════════════════════════════════════════
    SUMMARY CARDS — toujours 3 colonnes
@@ -126,67 +126,67 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .notif-summary{
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    gap:14px;
-    margin-bottom:26px;
+    gap:.875rem;
+    margin-bottom:1.625rem;
 }
 
 /* ═══════════════════════════════════════════
    TABS
 ═══════════════════════════════════════════ */
-.notif-tabs{display:flex;gap:4px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:14px;padding:4px;margin-bottom:22px;width:fit-content}
-.notif-tab{padding:9px 20px;border-radius:10px;font-family:var(--font-display);font-size:.875rem;font-weight:600;color:var(--text-3);transition:var(--transition);cursor:pointer;display:flex;align-items:center;gap:7px;border:none;background:none}
-.notif-tab svg{width:14px;height:14px;stroke:currentColor;fill:none;flex-shrink:0}
+.notif-tabs{display:flex;gap:.25rem;background:var(--bg-card);border:1px solid var(--border-card);border-radius:.875rem;padding:.25rem;margin-bottom:1.375rem;width:fit-content}
+.notif-tab{padding:.5625rem 1.25rem;border-radius:.625rem;font-family:var(--font-display);font-size:.875rem;font-weight:600;color:var(--text-3);transition:var(--transition);cursor:pointer;display:flex;align-items:center;gap:.4375rem;border:none;background:none}
+.notif-tab svg{width:.875rem;height:.875rem;stroke:currentColor;fill:none;flex-shrink:0}
 .notif-tab:hover{background:var(--grad-soft);color:var(--accent-texte, var(--accent))}
 .notif-tab.active{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
-.notif-tab .tab-count{font-size:.875rem;font-weight:600;padding:2px 7px;border-radius:50px;background:rgba(255,255,255,.2)}
+.notif-tab .tab-count{font-size:.875rem;font-weight:600;padding:.125rem .4375rem;border-radius:3.125rem;background:rgba(255,255,255,.2)}
 .notif-tab:not(.active) .tab-count{background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent))}
 .notif-tab-panel{display:none}
 .notif-tab-panel.active{display:block}
-.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.btn-clear-history{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#ef4444;font-size:.875rem;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.btn-clear-history{display:inline-flex;align-items:center;gap:.375rem;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#ef4444;font-size:.875rem;font-weight:600;padding:.4375rem .875rem;border-radius:.5rem;cursor:pointer;transition:var(--transition);white-space:nowrap}
 .btn-clear-history:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);transform:none}
-.btn-clear-history svg{width:13px;height:13px;stroke:currentColor;fill:none;flex-shrink:0}
+.btn-clear-history svg{width:.8125rem;height:.8125rem;stroke:currentColor;fill:none;flex-shrink:0}
 .modal-clear{display:none;position:fixed;inset:0;z-index:500;background:rgba(18,17,42,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center}
 .modal-clear.open{display:flex}
-.modal-clear-box{background:var(--bg-card);border:1px solid var(--border-card);border-radius:20px;padding:32px 28px;max-width:400px;width:calc(100% - 40px);box-shadow:0 24px 60px rgba(0,0,0,.3);text-align:center}
-.modal-clear-icon{width:52px;height:52px;background:rgba(239,68,68,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-.modal-clear-icon svg{width:24px;height:24px;stroke:#ef4444;fill:none}
-.modal-clear-box h3{font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:8px}
-.modal-clear-box p{font-size:.875rem;color:var(--text-2);margin-bottom:24px;line-height:1.6}
-.modal-clear-actions{display:flex;gap:10px;justify-content:center}
-.btn-cancel-clear{padding:10px 22px;border-radius:8px;font-size:.875rem;font-weight:600;border:1px solid var(--border-card);background:transparent;color:var(--text-2);cursor:pointer;transition:var(--transition)}
+.modal-clear-box{background:var(--bg-card);border:1px solid var(--border-card);border-radius:1.25rem;padding:2rem 1.75rem;max-width:25rem;width:calc(100% - 2.5rem);box-shadow:0 24px 60px rgba(0,0,0,.3);text-align:center}
+.modal-clear-icon{width:3.25rem;height:3.25rem;background:rgba(239,68,68,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.modal-clear-icon svg{width:1.5rem;height:1.5rem;stroke:#ef4444;fill:none}
+.modal-clear-box h3{font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
+.modal-clear-box p{font-size:.875rem;color:var(--text-2);margin-bottom:1.5rem;line-height:1.6}
+.modal-clear-actions{display:flex;gap:.625rem;justify-content:center}
+.btn-cancel-clear{padding:.625rem 1.375rem;border-radius:.5rem;font-size:.875rem;font-weight:600;border:1px solid var(--border-card);background:transparent;color:var(--text-2);cursor:pointer;transition:var(--transition)}
 .btn-cancel-clear:hover{background:var(--bg)}
-.btn-confirm-clear{padding:10px 22px;border-radius:8px;font-size:.875rem;font-weight:600;border:none;background:#ef4444;color:#fff;cursor:pointer;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.btn-confirm-clear{padding:.625rem 1.375rem;border-radius:.5rem;font-size:.875rem;font-weight:600;border:none;background:#ef4444;color:#fff;cursor:pointer;transition:var(--transition);box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-confirm-clear:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-confirm-clear:disabled{opacity:.6;cursor:not-allowed;transform:none}
 
 /* ═══════════════════════════════════════════
    NOTIFICATION LIST
 ═══════════════════════════════════════════ */
-.notif-list{display:flex;flex-direction:column;gap:10px}
-.notif-item{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);transition:var(--transition);position:relative;cursor:pointer}
+.notif-list{display:flex;flex-direction:column;gap:.625rem}
+.notif-item{display:flex;align-items:center;gap:.875rem;padding:.875rem 1.125rem;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);transition:var(--transition);position:relative;cursor:pointer}
 .notif-item:hover{border-color:rgba(23,61,255,.2);box-shadow:0 1px 2px rgba(16,24,40,.08);transform:translateX(3px)}
 .notif-item.unread{border-color:rgba(23,61,255,.25);background:rgba(23,61,255,.04)}
-.notif-item.unread::before{content:'';position:absolute;left:0;top:20%;height:60%;width:3px;background:var(--grad);border-radius:0 3px 3px 0}
-.notif-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.12);position:relative}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:20%;height:60%;width:.1875rem;background:var(--grad);border-radius:0 .1875rem .1875rem 0}
+.notif-avatar{width:2.75rem;height:2.75rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.12);position:relative}
 .notif-avatar img{width:100%;height:100%;object-fit:cover}
 .notif-avatar.like-av{background:var(--grad-pink)}
 .notif-avatar.visit-av{background:var(--grad)}
-.notif-icon-badge{position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.875rem}
+.notif-icon-badge{position:absolute;bottom:-.125rem;right:-.125rem;width:1.125rem;height:1.125rem;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.875rem}
 .notif-icon-badge.like{background:#ec4899}
 .notif-icon-badge.visit{background:var(--accent)}
 .notif-body{flex:1;min-width:0}
-.notif-body h4{font-size:.875rem;font-weight:600;color:var(--text);margin-bottom:3px;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.pf-name-tag{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));background:rgba(23,61,255,.08);padding:2px 8px;border-radius:8px;border:1px solid rgba(23,61,255,.15);white-space:nowrap}
+.notif-body h4{font-size:.875rem;font-weight:600;color:var(--text);margin-bottom:.1875rem;display:flex;align-items:center;flex-wrap:wrap;gap:.3125rem}
+.pf-name-tag{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));background:rgba(23,61,255,.08);padding:.125rem .5rem;border-radius:.5rem;border:1px solid rgba(23,61,255,.15);white-space:nowrap}
 .notif-body p{font-size:.875rem;color:var(--text-3);line-height:1.5}
-.notif-link{color:var(--accent-texte, var(--accent));font-size:.875rem;font-weight:600;text-decoration:underline;margin-top:4px;display:inline-block}
+.notif-link{color:var(--accent-texte, var(--accent));font-size:.875rem;font-weight:600;text-decoration:underline;margin-top:.25rem;display:inline-block}
 .notif-link:hover{color:var(--accent-2)}
-.notif-time{font-size:.875rem;color:var(--text-3);white-space:nowrap;background:var(--bg);padding:3px 9px;border-radius:8px;border:1px solid var(--border-card);flex-shrink:0}
+.notif-time{font-size:.875rem;color:var(--text-3);white-space:nowrap;background:var(--bg);padding:.1875rem .5625rem;border-radius:.5rem;border:1px solid var(--border-card);flex-shrink:0}
 .notif-pf-thumb{width:40px;height:40px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.875rem;font-weight:600;color:#fff}
 .notif-pf-thumb img{width:100%;height:100%;object-fit:cover}
 
-.visit-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;margin-bottom:4px}
-.vchip{display:inline-flex;align-items:center;gap:3px;font-size:.875rem;border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.visit-chips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.3125rem;margin-bottom:.25rem}
+.vchip{display:inline-flex;align-items:center;gap:.1875rem;font-size:.875rem;border-radius:.5rem;padding:.125rem .5rem;font-weight:600;white-space:nowrap}
 .vchip-loc{background:rgba(23,61,255,.10);color:var(--accent-texte, var(--accent))}
 .vchip-device{background:rgba(23,61,255,.07);color:var(--accent-2)}
 .vchip-browser{background:rgba(16,185,129,.08);color:#059669}
@@ -194,14 +194,14 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .vchip-src{background:rgba(23,61,255,.08);color:var(--accent-texte, #173dff)}
 .vchip-isp{background:rgba(156,163,175,.10);color:var(--text-2)}
 .vchip svg{flex-shrink:0}
-.device-chip{display:inline-flex;align-items:center;gap:4px;font-size:.875rem;background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent));border-radius:8px;padding:2px 7px;font-weight:600}
-.device-chip svg{width:9px;height:9px}
-.country-chip{display:inline-flex;align-items:center;gap:4px;font-size:.875rem;background:rgba(23,61,255,.08);color:var(--accent-texte, var(--accent));border-radius:8px;padding:2px 7px;font-weight:600}
+.device-chip{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;background:rgba(23,61,255,.1);color:var(--accent-texte, var(--accent));border-radius:.5rem;padding:.125rem .4375rem;font-weight:600}
+.device-chip svg{width:.5625rem;height:.5625rem}
+.country-chip{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;background:rgba(23,61,255,.08);color:var(--accent-texte, var(--accent));border-radius:.5rem;padding:.125rem .4375rem;font-weight:600}
 
-.notif-empty{text-align:center;padding:48px 24px;background:var(--bg-card);border:2px dashed rgba(23,61,255,.15);border-radius:var(--radius-lg)}
-.notif-empty-icon{width:70px;height:70px;border-radius:20px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-.notif-empty-icon svg{width:30px;height:30px;stroke:var(--accent);fill:none;opacity:.6}
-.notif-empty h3{font-family:var(--font-display);font-size:1rem;font-weight:400;color:var(--text);margin-bottom:6px}
+.notif-empty{text-align:center;padding:3rem 1.5rem;background:var(--bg-card);border:2px dashed rgba(23,61,255,.15);border-radius:var(--radius-lg)}
+.notif-empty-icon{width:4.375rem;height:4.375rem;border-radius:1.25rem;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.notif-empty-icon svg{width:1.875rem;height:1.875rem;stroke:var(--accent);fill:none;opacity:.6}
+.notif-empty h3{font-family:var(--font-display);font-size:1rem;font-weight:400;color:var(--text);margin-bottom:.375rem}
 .notif-empty p{font-size:.875rem;color:var(--text-3);line-height:1.6}
 
 /* ═══════════════════════════════════════════
@@ -210,14 +210,14 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(18,17,42,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex;animation:fadeIn .2s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal-box{background:var(--bg-card);border-radius:var(--radius-lg);padding:36px 32px;max-width:400px;width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow-lg);animation:popUp .25s ease}
+.modal-box{background:var(--bg-card);border-radius:var(--radius-lg);padding:2.25rem 2rem;max-width:25rem;width:calc(100% - 2rem);text-align:center;box-shadow:var(--shadow-lg);animation:popUp .25s ease}
 @keyframes popUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
-.modal-icon{width:60px;height:60px;border-radius:18px;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
-.modal-icon svg{width:26px;height:26px;stroke:#dc2626;fill:none}
-.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:8px}
-.modal-sub{font-size:.88rem;color:var(--text-3);line-height:1.65;margin-bottom:24px}
-.modal-actions{display:flex;gap:10px}
-.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.875rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;font-family:var(--font-body)}
+.modal-icon{width:3.75rem;height:3.75rem;border-radius:1.125rem;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 1.125rem}
+.modal-icon svg{width:1.625rem;height:1.625rem;stroke:#dc2626;fill:none}
+.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
+.modal-sub{font-size:.88rem;color:var(--text-3);line-height:1.65;margin-bottom:1.5rem}
+.modal-actions{display:flex;gap:.625rem}
+.btn-sm{display:inline-flex;align-items:center;gap:.375rem;padding:.5rem 1rem;border-radius:.5rem;font-size:.875rem;font-weight:600;transition:var(--transition);text-decoration:none;cursor:pointer;border:none;white-space:nowrap;font-family:var(--font-body)}
 .btn-sm.outline{background:var(--bg-card);border:1.5px solid var(--border-card);color:var(--text-2)}
 .btn-sm.outline:hover{border-color:rgba(23,61,255,.3);color:var(--accent-texte, var(--accent))}
 .btn-sm.danger{background:#dc2626;color:#fff}
@@ -235,34 +235,34 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
     
     .main{margin-left:0}
     
-    .content{padding:22px 18px}
-    .topbar{padding:0 18px}
+    .content{padding:1.375rem 1.125rem}
+    .topbar{padding:0 1.125rem}
 }
 
 /* Sur tablette : summary en 3 colonnes compactes */
 @media(max-width:900px){
-    .notif-summary{gap:10px}
+    .notif-summary{gap:.625rem}
 }
 
 /* Mobile : summary toujours sur 1 ligne (3 colonnes) mais très compact */
 @media(max-width:640px){
-    .content{padding:14px 12px}
-    .topbar{padding:0 12px}
+    .content{padding:.875rem .75rem}
+    .topbar{padding:0 .75rem}
     /* On garde 3 colonnes mais on adapte */
-    .notif-summary{grid-template-columns:repeat(3,1fr);gap:8px}
+    .notif-summary{grid-template-columns:repeat(3,1fr);gap:.5rem}
     .notif-tabs{width:100%}
-    .notif-tab{flex:1;justify-content:center;padding:9px 10px;font-size:.875rem}
-    .notif-item{padding:12px 14px;gap:10px}
+    .notif-tab{flex:1;justify-content:center;padding:.5625rem .625rem;font-size:.875rem}
+    .notif-item{padding:.75rem .875rem;gap:.625rem}
     .notif-pf-thumb{display:none}
     .notif-time{display:none}
-    .notif-body p{margin-top:3px}
-    .notif-avatar{width:38px;height:38px}
+    .notif-body p{margin-top:.1875rem}
+    .notif-avatar{width:2.375rem;height:2.375rem}
 }
 
 @media(max-width:380px){
-    .notif-summary{gap:6px}
+    .notif-summary{gap:.375rem}
 }/* ── Page sobre (21/12/2026, D-055) : une seule couleur d'accent, icônes neutres, pas de dégradés ── */
-.nt-retention{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;border:1px solid var(--border-card,#e5e7eb);border-radius:8px;color:var(--text-2,#6b7280);font-size:.875rem;line-height:1.45}
+.nt-retention{display:flex;align-items:center;gap:.625rem;margin-bottom:1.125rem;padding:.625rem .875rem;border:1px solid var(--border-card,#e5e7eb);border-radius:.5rem;color:var(--text-2,#6b7280);font-size:.875rem;line-height:1.45}
 .nt-retention strong{color:var(--text);font-weight:600}
 .notif-tab.active{background:#173dff!important;box-shadow:none}
 .notif-tab:not(.active) .tab-count{background:rgba(127,127,127,.12);color:var(--text-2,#6b7280)}
@@ -275,7 +275,7 @@ button{cursor:pointer;border:none;background:none;font-family:var(--font-body)}
 .pf-name-tag{color:var(--text-2,#6b7280);background:transparent;border-color:var(--border-card,#e5e7eb)}
 .notif-pf-thumb{background:rgba(127,127,127,.14)!important;color:var(--text-2,#6b7280)!important}
 .vchip,.vchip-loc,.vchip-device,.vchip-browser,.vchip-os,.vchip-src,.vchip-isp{background:transparent!important;border:1px solid var(--border-card,#e5e7eb);color:var(--text-2,#6b7280)!important;font-weight:500}
-.notif-empty-icon{background:rgba(127,127,127,.1)!important;border-radius:14px}
+.notif-empty-icon{background:rgba(127,127,127,.1)!important;border-radius:.875rem}
 .notif-empty-icon svg{stroke:var(--text-2,#6b7280)!important;opacity:1}
 /* ── Lisibilité : textes plus épais et un peu plus grands ── */
 html body .notif-body h4{font-size:.9375rem;font-weight:600;line-height:1.4}
@@ -291,8 +291,8 @@ html body .content{font-weight:500}
 </style>
 <style>
 /* Onglets : ils restent fixés sous la barre du haut pendant le défilement. */
-.nt-barre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;position:sticky;top:var(--header-h);z-index:40;background:var(--bg)}
-@media(max-width:760px){.nt-barre{display:contents}.nt-barre .notif-tabs{position:sticky;top:var(--header-h);z-index:40;width:100%;margin-bottom:12px!important;background:var(--bg)!important}.nt-barre .btn-clear-history{display:flex;width:fit-content;margin:0 0 16px auto}}
+.nt-barre{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:1.375rem;position:sticky;top:var(--header-h);z-index:40;background:var(--bg)}
+@media(max-width:760px){.nt-barre{display:contents}.nt-barre .notif-tabs{position:sticky;top:var(--header-h);z-index:40;width:100%;margin-bottom:.75rem!important;background:var(--bg)!important}.nt-barre .btn-clear-history{display:flex;width:fit-content;margin:0 0 1rem auto}}
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-notifs.css?v=<?= (int) @filemtime(public_path('css/ph-notifs.css')) ?>">
 </head>
@@ -464,7 +464,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             $pfNameV = trim(($notif['pf_prenom'] ?? '') . ' ' . ($notif['pf_nom'] ?? '')) ?: ($metaV['slug'] ?? 'votre portfolio');
                         ?>
                         <div class="notif-avatar visit-av" style="background:#4facfe;display:flex;align-items:center;justify-content:center;position:relative;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:1.125rem;height:1.125rem"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                             <span class="notif-icon-badge visit" style="font-size:.875rem;line-height:1"><?= $devIcoV ?></span>
                         </div>
                         <div class="notif-body">
@@ -489,7 +489,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                             $cvLieuNotif = trim(implode(', ', array_filter([$metaCV['ville'] ?? '', $metaCV['pays'] ?? ''])));
                         ?>
                         <div class="notif-avatar" style="background:#173dff;display:flex;align-items:center;justify-content:center;position:relative;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:1.125rem;height:1.125rem"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                             <span class="notif-icon-badge visit" style="font-size:.875rem;line-height:1"><?= $devIcoCV ?></span>
                         </div>
                         <div class="notif-body">
@@ -508,7 +508,7 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                                 <?= htmlspecialchars($fromIni) ?>
                             <?php endif; ?>
                             <span class="notif-icon-badge like" style="display:flex;align-items:center;justify-content:center;font-size:.875rem">
-                                <svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1" style="width:9px;height:9px"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+                                <svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1" style="width:.5625rem;height:.5625rem"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
                             </span>
                         </div>
                         <div class="notif-body">
@@ -584,11 +584,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 ?>
                 <div class="notif-item visit-detail-item">
                     <div class="notif-avatar visit-av" style="display:flex;align-items:center;justify-content:center;position:relative;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:1.125rem;height:1.125rem"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         <span class="notif-icon-badge visit" style="display:flex;align-items:center;justify-content:center;"><?= $deviceIcon ?></span>
                     </div>
                     <div class="notif-body" style="flex:1;min-width:0;">
-                        <h4 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <h4 style="display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;">
                             Visite sur <span class="pf-name-tag"><?= htmlspecialchars($pfName) ?></span>
                         </h4>
                         <div class="visit-chips">
@@ -665,11 +665,11 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
                 ?>
                 <div class="notif-item visit-detail-item">
                     <div class="notif-avatar" style="background:#4facfe;display:flex;align-items:center;justify-content:center;position:relative;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="width:1.125rem;height:1.125rem"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                         <span class="notif-icon-badge visit" style="display:flex;align-items:center;justify-content:center;"><?= $deviceIconCv ?></span>
                     </div>
                     <div class="notif-body" style="flex:1;min-width:0;">
-                        <h4 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <h4 style="display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;">
                             Visite du CV&nbsp;<span class="pf-name-tag"><?= htmlspecialchars($cvName) ?></span>
                         </h4>
                         <div class="visit-chips">

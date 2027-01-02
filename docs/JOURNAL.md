@@ -19,6 +19,28 @@
 ```
 
 ---
+## 02/01/2027 — Lettre et portfolio présentés comme le CV
+
+- **Demande** : suggestion IA sur toute la largeur, boutons qui ne se collent plus, modèles et icônes comme le CV, flèches qui marchent, « Traduire » seul sur téléphone, titre « Modifier mon CV » et boutons de longueur à la bonne écriture, toutes les icônes de l'aperçu visibles partout.
+- **Constat** : un clic sur une flèche des modèles du CV fermait la fenêtre (elle était prise pour un choix) ; sur téléphone, deux boutons du portfolio étaient hors de l'écran ; la barre de la lettre était restée en pixels.
+- **Changements** : voir D-148.
+- **Fichiers** : `ph-editeurs.css`, `ph-editeurs.js`, `studio.toolbar.js`, `letter-editor.js`, `letter-toolbar.css`, `ph-portfolio-texte.js`, `portfolio-editor-studio.js`, `portfolio-editor-design.js`, pages des trois éditeurs.
+- **Décisions** : D-148.
+- **Tests lancés** : série PHP complète, 35 tests JavaScript (nouveau : `editeurs-communs`) ; barre de l'aperçu mesurée de 320 à 1920 px dans les éditeurs ; écrans regardés à 320, 340, 375 et 1366 px.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : à regarder sur un vrai téléphone.
+
+## 02/01/2027 — Tout suit la taille de l'écran
+
+- **Demande** : la taille des choses doit être fortement proportionnelle au format d'écran.
+- **Constat** : seuls les textes suivaient l'écran ; environ 11 600 dimensions (boutons, marges, menus, fenêtres) étaient fixes en pixels.
+- **Changements** : voir D-147. Champs qui s'agrandissent et aperçu du CV recalculés quand l'écran change ; barre de la lettre sans débordement à 320 px.
+- **Fichiers** : `ph-typography.css`, les feuilles de l'interface, les pages `app/Legacy` et `resources/views` (styles seulement), `list-search.js`, `ph-champ-auto.js`, `studio.preview.js`, tests.
+- **Décisions** : D-147.
+- **Tests lancés** : série PHP complète, 34 tests JavaScript ; débordements mesurés sur 24 pages à 320, 430, 768 et 1366 px ; écrans regardés à 430, 1366, 1920 et 2560 px.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : à regarder sur un vrai téléphone.
+
 ## 02/01/2027 — Moyens de paiement : désactiver, fenêtre sur tout l'écran
 
 - **Demande** : plus d'option pour désactiver un moyen de paiement ; la fenêtre doit couvrir tout l'écran.

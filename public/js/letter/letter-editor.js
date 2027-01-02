@@ -958,6 +958,7 @@
     if (MOBILE.matches && scrim) { scrim.hidden = false; }
     placePop(name, anchor);
     if (name === 'tpl') {
+      if (window.PHEditeurs) { window.PHEditeurs.defiler($('.le-tpls', p)).maj(); }
       if (!thumbsLoaded || thumbsAccent !== S.design.accent) { loadThumbs(); } else { fitThumbs(); }
       var sel = $('.le-tpl[aria-checked="true"]', p);
       if (sel && sel.parentNode) {   // le modèle choisi au centre de la bande, calé sur une carte entière (jamais une carte coupée sur le bord)
@@ -1269,6 +1270,7 @@
      une carte par proposition (clic = insérer ; champ déjà rempli → « Ajouter à la suite » ou « Remplacer ») ; ⟳ « Nouvelles suggestions »
      apparaît après la première demande. Utilise l'offre (poste, entreprise, annonce) et / ou le CV choisis en haut du formulaire. */
   var aiBtn = $('#leAiBtn'), aiAgain = $('#leAiAgain'), aiGroup = $('#leAiGroup'), rte = $('#leRte'), aiPanel = null;
+  if (aiGroup && window.PHEditeurs) { window.PHEditeurs.passage(aiGroup.parentNode, aiGroup.parentNode.parentNode); }   // passé à la ligne : toute la largeur, comme le CV
   var IC_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
   var IC_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>';
   function aiClose() { if (aiPanel && aiPanel.parentNode) { aiPanel.parentNode.removeChild(aiPanel); } aiPanel = null; }

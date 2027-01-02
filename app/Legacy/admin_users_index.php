@@ -43,44 +43,44 @@ try {
 <title><?= $pageTitle ?> — <?= APP_NAME ?></title>
 <?php adminCSS(); ?>
 <style>
-.page-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.page-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.875rem;margin-bottom:1.25rem}
 
-.toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
-.search-wrap{position:relative;flex:1;min-width:200px}
-.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-3);fill:none;stroke-width:2}
-.search-input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);transition:border-color .18s;outline:none}
+.toolbar{display:flex;gap:.625rem;margin-bottom:1.125rem;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:12.5rem}
+.search-wrap svg{position:absolute;left:.6875rem;top:50%;transform:translateY(-50%);width:1rem;height:1rem;stroke:var(--text-3);fill:none;stroke-width:2}
+.search-input{width:100%;padding:.5625rem .75rem .5625rem 2.25rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);transition:border-color .18s;outline:none}
 .search-input:focus{border-color:var(--accent)}
-select.filter-sel{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);cursor:pointer;outline:none;transition:border-color .18s}
+select.filter-sel{padding:.5625rem .75rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);cursor:pointer;outline:none;transition:border-color .18s}
 select.filter-sel:focus{border-color:var(--accent)}
 
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th{padding:11px 16px;text-align:left;font-size:.875rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
-td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.875rem;color:var(--text);vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:37.5rem}
+th{padding:.6875rem 1rem;text-align:left;font-size:.875rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:.75rem 1rem;border-bottom:1px solid var(--border);font-size:.875rem;color:var(--text);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:rgba(23,61,255,.03)}
-.user-cell{display:flex;align-items:center;gap:10px}
+.user-cell{display:flex;align-items:center;gap:.625rem}
 .mini-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
 .mini-av img{width:100%;height:100%;object-fit:cover}
-.u-name{font-weight:600;font-size:.875rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.u-email{font-size:.875rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
-.method-badge{display:inline-flex;align-items:center;gap:4px;font-size:.875rem;font-weight:600;padding:3px 9px;border-radius:8px;text-transform:capitalize}
+.u-name{font-weight:600;font-size:.875rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14.375rem}
+.u-email{font-size:.875rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14.375rem}
+.method-badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;padding:.1875rem .5625rem;border-radius:.5rem;text-transform:capitalize}
 .method-badge.email{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .method-badge.google{background:var(--danger-soft);color:var(--danger)}
 .method-badge.facebook{background:rgba(24,119,242,.1);color:#1877f2}
-.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:.875rem;font-weight:600;padding:3px 10px;border-radius:8px}
+.status-pill{display:inline-flex;align-items:center;gap:.3125rem;font-size:.875rem;font-weight:600;padding:.1875rem .625rem;border-radius:.5rem}
 .status-pill.active{background:var(--success-soft);color:var(--success)}
 .status-pill.inactive{background:var(--warning-soft);color:var(--warning)}
 .status-pill.blocked{background:var(--danger-soft);color:var(--danger)}
-.action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
+.action-btn{display:inline-flex;align-items:center;gap:.375rem;padding:.4375rem .875rem;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;transition:all .18s}
 .action-btn:hover{background:var(--accent-soft);color:var(--accent-texte, var(--accent));border-color:var(--accent)}
-.action-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
-.empty-state{text-align:center;padding:40px;color:var(--text-3);font-size:.875rem}
+.action-btn svg{width:.8125rem;height:.8125rem;stroke:currentColor;fill:none;stroke-width:2}
+.empty-state{text-align:center;padding:2.5rem;color:var(--text-3);font-size:.875rem}
 
 /* ── Mobile responsive users ──────────────────── */
 @media(max-width:768px){
-    .page-stats{grid-template-columns:1fr 1fr;gap:10px}
+    .page-stats{grid-template-columns:1fr 1fr;gap:.625rem}
     .toolbar{flex-direction:column;align-items:stretch}
     .search-wrap{min-width:0}
     .table-wrap{border-radius:var(--radius-sm)}
@@ -92,34 +92,34 @@ tr:hover td{background:rgba(23,61,255,.03)}
     table{min-width:0}
     .u-name,.u-email{max-width:none}
 }
-.msg-box{padding:12px 16px;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;margin-bottom:16px;display:none}
+.msg-box{padding:.75rem 1rem;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;margin-bottom:1rem;display:none}
 .msg-box.success{background:var(--success-soft);color:var(--success);border:1px solid rgba(6,214,160,.3);display:block}
 .msg-box.error{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,35,60,.3);display:block}
 
 /* USER DETAIL MODAL */
-.umodal-overlay{display:none;position:fixed;inset:0;background:rgba(10,14,36,.65);backdrop-filter:blur(5px);z-index:9998;align-items:center;justify-content:center;padding:16px}
+.umodal-overlay{display:none;position:fixed;inset:0;background:rgba(10,14,36,.65);backdrop-filter:blur(5px);z-index:9998;align-items:center;justify-content:center;padding:1rem}
 .umodal-overlay.active{display:flex;animation:fadeInM .2s ease}
-.umodal{background:var(--surface);border-radius:18px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);animation:popUpM .25s ease}
-.umodal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.umodal{background:var(--surface);border-radius:1.125rem;width:100%;max-width:32.5rem;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);animation:popUpM .25s ease}
+.umodal-header{padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
 .umodal-title{font-family:var(--font-display-alt);font-size:1rem;font-weight:600;color:var(--text)}
-.umodal-close{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .18s}
+.umodal-close{width:2.125rem;height:2.125rem;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all .18s}
 .umodal-close:hover{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
-.umodal-close svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5}
-.umodal-body{padding:20px 24px}
-.ud-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
-.ud-avatar{width:60px;height:60px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:1.25rem;color:#fff;flex-shrink:0;overflow:hidden}
+.umodal-close svg{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:2.5}
+.umodal-body{padding:1.25rem 1.5rem}
+.ud-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.ud-avatar{width:3.75rem;height:3.75rem;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:1.25rem;color:#fff;flex-shrink:0;overflow:hidden}
 .ud-avatar img{width:100%;height:100%;object-fit:cover}
 .ud-name{font-family:var(--font-display-alt);font-size:1.125rem;font-weight:600;color:var(--text)}
-.ud-email{font-size:.875rem;color:var(--text-3);margin-top:2px}
-.ud-plan{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));margin-top:4px}
-.ud-section{margin-bottom:16px}
-.ud-section-label{font-size:.875rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
-.ud-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:.875rem}
+.ud-email{font-size:.875rem;color:var(--text-3);margin-top:.125rem}
+.ud-plan{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));margin-top:.25rem}
+.ud-section{margin-bottom:1rem}
+.ud-section-label{font-size:.875rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-3);margin-bottom:.625rem;padding-bottom:.375rem;border-bottom:1px solid var(--border)}
+.ud-field{display:flex;justify-content:space-between;align-items:center;padding:.4375rem 0;font-size:.875rem}
 .ud-field-label{color:var(--text-3);font-size:.875rem}
 .ud-field-val{font-weight:600;color:var(--text);text-align:right;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.umodal-actions{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface);position:sticky;bottom:0}
-.ubtn{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s}
-.ubtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.umodal-actions{display:flex;gap:.625rem;padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--surface);position:sticky;bottom:0}
+.ubtn{flex:1;padding:.6875rem;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:.4375rem;transition:all .18s}
+.ubtn svg{width:.9375rem;height:.9375rem;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .ubtn.outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
 .ubtn.outline:hover{background:var(--bg)}
 .ubtn.danger{background:var(--danger);color:#fff}
@@ -127,20 +127,20 @@ tr:hover td{background:rgba(23,61,255,.03)}
 .ubtn.success{background:var(--success);color:#fff}
 .ubtn.success:hover{background:#05b888}
 .ubtn.loading{opacity:.7;pointer-events:none}
-.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.spinner{width:.875rem;height:.875rem;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 @media(max-width:600px){
-    .toolbar{gap:8px}
-    th,td{padding:9px 12px}
-    .u-name,.u-email{max-width:120px}
+    .toolbar{gap:.5rem}
+    th,td{padding:.5625rem .75rem}
+    .u-name,.u-email{max-width:7.5rem}
 }
 @media(max-width:480px){
 }
 /* Recherche et filtres : restent fixés sous la barre du haut au défilement (overflow « clip » : « hidden » empêche le collage) */
 html,body{overflow-x:clip!important}
 body .main,body .content{overflow-x:clip!important;overflow-y:visible!important}
-body .content>.toolbar{position:sticky;top:var(--topbar-h,68px);z-index:90;background:var(--bg);padding:10px 0!important;margin-bottom:8px!important}
+body .content>.toolbar{position:sticky;top:var(--topbar-h,4.25rem);z-index:90;background:var(--bg);padding:.625rem 0!important;margin-bottom:.5rem!important}
 </style>
 </head>
 <body>
@@ -246,8 +246,8 @@ body .content>.toolbar{position:sticky;top:var(--topbar-h,68px);z-index:90;backg
 /* Fenêtre latérale, comme le détail d'une transaction */
 .user-row{cursor:pointer}
 #userModal{align-items:stretch!important;justify-content:flex-end!important;padding:0!important;backdrop-filter:none!important;background:rgba(17,17,30,.45)!important}
-#userModal .umodal{width:min(520px,100%)!important;max-width:520px!important;max-height:none!important;height:100%;margin:0!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;animation:udIn .16s ease!important}
-#userModal .umodal-header{background:#1f2430!important;min-height:54px;padding:0 14px 0 20px!important;flex-shrink:0}
+#userModal .umodal{width:min(32.5rem,100%)!important;max-width:32.5rem!important;max-height:none!important;height:100%;margin:0!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;animation:udIn .16s ease!important}
+#userModal .umodal-header{background:#1f2430!important;min-height:3.375rem;padding:0 .875rem 0 1.25rem!important;flex-shrink:0}
 #userModal .umodal-title{color:#fff;font-size:.9rem}
 #userModal .umodal-close{background:none;color:#fff;border-color:rgba(255,255,255,.3)}
 #userModal .umodal-body{flex:1;overflow-y:auto}
@@ -263,7 +263,7 @@ body .content>.toolbar{position:sticky;top:var(--topbar-h,68px);z-index:90;backg
             </button>
         </div>
         <div class="umodal-body" id="modalContent">
-            <div style="text-align:center;padding:40px;color:var(--text-3)">Chargement…</div>
+            <div style="text-align:center;padding:2.5rem;color:var(--text-3)">Chargement…</div>
         </div>
         <div class="umodal-actions" id="modalActions" style="display:none;flex-wrap:wrap">
             <button class="ubtn outline" id="modalCloseBtnAlt">Fermer</button>
@@ -381,16 +381,16 @@ function showUserModal(userId) {
             <div class="ud-section-label">Abonnement</div>
             <div class="ud-field"><span class="ud-field-label">Plan actuel</span><span class="ud-field-val" id="udCurrentPlanVal">${esc(planStr)}</span></div>
             <div class="ud-field"><span class="ud-field-label">Date d'inscription</span><span class="ud-field-val">${esc(u.created_at_formatted)}</span></div>
-            <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <div style="margin-top:.625rem;display:flex;gap:.5rem;align-items:center">
                 <select id="planSelect" class="filter-sel" style="flex:1;min-width:0">
                     <option value="">Chargement des plans…</option>
                 </select>
-                <button class="ubtn outline" id="activatePlanBtn" style="flex:0 0 auto;padding:9px 16px" disabled>Activer</button>
+                <button class="ubtn outline" id="activatePlanBtn" style="flex:0 0 auto;padding:.5625rem 1rem" disabled>Activer</button>
             </div>
         </div>
         <div class="ud-section" id="udContentSection">
             <div class="ud-section-label">Contenu créé</div>
-            <div style="padding:14px 0;color:var(--text-3);font-size:.875rem;text-align:center">Chargement…</div>
+            <div style="padding:.875rem 0;color:var(--text-3);font-size:.875rem;text-align:center">Chargement…</div>
         </div>`;
 
     // Charge le nombre et le détail des CV / portfolios créés par cet utilisateur
@@ -416,7 +416,7 @@ function showUserModal(userId) {
                 const link = p.slug ? `<?= BASE_PATH ?>/portfolio/${esc(p.slug)}` : null;
                 const nomAttr = nom.replace(/'/g, "\\'");
                 return `<div class="ud-field"><span class="ud-field-label">${nom}${p.template_nom ? ' <span style="color:var(--text-3);font-weight:400">(' + esc(p.template_nom) + ')</span>' : ''}</span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (p.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
-            }).join('') : '<div style="color:var(--text-3);font-size:.875rem;padding:4px 0">Aucun portfolio créé.</div>';
+            }).join('') : '<div style="color:var(--text-3);font-size:.875rem;padding:.25rem 0">Aucun portfolio créé.</div>';
 
             const cvList = cvs.length ? cvs.map(c => {
                 const nom = esc(`${c.prenom||''} ${c.nom||''}`.trim()) || esc(c.titre_poste) || 'Sans titre';
@@ -424,14 +424,14 @@ function showUserModal(userId) {
                 const nomAttr = nom.replace(/'/g, "\\'");
                 const nbModif = c.nb_modifications || 0;
                 return `<div class="ud-field"><span class="ud-field-label">${nom}${c.titre_poste ? ' <span style="color:var(--text-3);font-weight:400">— ' + esc(c.titre_poste) + '</span>' : ''}<br><span style="color:var(--text-3);font-weight:400;font-size:.875rem">${nbModif} modification${nbModif>1?'s':''}</span></span><span class="ud-field-val">${link ? `<a href="#" onclick="openUcpPreviewModal('${link}', '${nomAttr}'); return false;" style="color:var(--accent-texte, var(--primary));cursor:pointer">Voir ↗</a>` : (c.est_publie ? 'Publié' : 'Brouillon')}</span></div>`;
-            }).join('') : '<div style="color:var(--text-3);font-size:.875rem;padding:4px 0">Aucun CV créé.</div>';
+            }).join('') : '<div style="color:var(--text-3);font-size:.875rem;padding:.25rem 0">Aucun CV créé.</div>';
 
             contentSection.innerHTML = `
                 <div class="ud-section-label">Contenu créé</div>
                 <div class="ud-field"><span class="ud-field-label">Portfolios créés</span><span class="ud-field-val">${pfCount}</span></div>
                 <div class="ud-field"><span class="ud-field-label">Portfolios restants à créer</span><span class="ud-field-val">${pfRemainingStr}</span></div>
                 ${pfList}
-                <div class="ud-field" style="margin-top:8px"><span class="ud-field-label">CV créés</span><span class="ud-field-val">${cvCount}</span></div>
+                <div class="ud-field" style="margin-top:.5rem"><span class="ud-field-label">CV créés</span><span class="ud-field-val">${cvCount}</span></div>
                 <div class="ud-field"><span class="ud-field-label">CV restants à créer</span><span class="ud-field-val">${cvRemainingStr}</span></div>
                 ${cvList}
             `;

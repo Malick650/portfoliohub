@@ -34,8 +34,16 @@ group('Une seule police : Inter partout (D-105)', function () {
 
 group('Taille des textes selon l\'écran (D-106)', function () {
     $r = dirname(__DIR__, 2);
+    // Boutons, marges et fenêtres suivent aussi l'écran (D-147)
+    $prop = '/(?<![\w-])(padding|gap|min-height|max-width|height|width|font-size|border-radius)\s*:\s*[^;{}"<>]*?(?<![\w.#-])(\d*\.?\d+)px/';
+    foreach (['public/css/ph-buttons.css', 'public/css/ph-popups.css', 'public/css/ph-checkout.css', 'public/css/ph-filtres.css'] as $f) {
+        $css = preg_replace('~/\*.*?\*/|@media[^{]*~s', '', (string) file_get_contents("$r/$f"));
+        preg_match_all($prop, $css, $m);
+        $fixes = array_filter($m[2], fn ($n) => (float) $n > 1 && (float) $n < 900);
+        ok(count($fixes) <= 2, "$f : boutons, marges et fenêtres en rem, ils suivent l'écran" . ($fixes ? ' (' . implode(', ', array_slice($fixes, 0, 5)) . ')' : ''));
+    }
     $t = (string) file_get_contents("$r/public/css/ph-typography.css");
-    ok(preg_match('/html\{font-size:clamp\(100%,[^)]*vw,135%\)\}/', $t) === 1, 'la taille de base grandit avec l\'écran, sans jamais passer sous celle du navigateur');
+    ok(preg_match('/html\{font-size:clamp\(100%,[^)]*vw,200%\)\}/', $t) === 1 && preg_match('/max-width:599\.98px\)\{html\{font-size:clamp\(100%,[^)]*vw,112\.5%\)/', $t) === 1, 'la taille de base grandit avec l\'écran, sans jamais passer sous celle du navigateur');
     $petits = [];
     foreach (['app/Legacy', 'resources/views', 'public/css', 'public/js'] as $d) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$r/$d", FilesystemIterator::SKIP_DOTS)) as $x) {

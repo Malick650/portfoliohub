@@ -11,11 +11,11 @@
     </div>
 </section>
 <style>
-.ea-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 32px;padding:8px 20px 16px}
-.ea-l{display:flex;align-items:flex-start;gap:14px;padding:14px 0;cursor:pointer;color:var(--text)}
-.ea-l input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:#173dff}
-.ea-l b{display:block;font-size:1rem;font-weight:600;line-height:1.4}.ea-l small{display:block;margin-top:2px;font-size:.875rem;line-height:1.5;color:var(--text-3)}
-@media(max-width:640px){.ea-liste{padding:6px 14px 12px}}
+.ea-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:0 2rem;padding:.5rem 1.25rem 1rem}
+.ea-l{display:flex;align-items:flex-start;gap:.875rem;padding:.875rem 0;cursor:pointer;color:var(--text)}
+.ea-l input{flex:0 0 auto;width:1.375rem;height:1.375rem;margin:1px 0 0;accent-color:#173dff}
+.ea-l b{display:block;font-size:1rem;font-weight:600;line-height:1.4}.ea-l small{display:block;margin-top:.125rem;font-size:.875rem;line-height:1.5;color:var(--text-3)}
+@media(max-width:640px){.ea-liste{padding:.375rem .875rem .75rem}}
 </style>
 <script>
 document.querySelectorAll('[data-envoi]').forEach(function (c) {

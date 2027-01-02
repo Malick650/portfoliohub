@@ -161,6 +161,8 @@
 | D-144 | Services vendus à l'unité, réglés par l'administrateur et gardés en base | Abonnements | Active |
 | D-145 | Durée des plans à 0, fin des accès jamais payés, cases des e-mails automatiques | Abonnements | Active |
 | D-146 | FedaPay encaisse directement, l'administrateur choisit la passerelle | Paiements | Active |
+| D-147 | Tout suit la taille de l'écran : textes, boutons, marges, menus, fenêtres | Interface | Active |
+| D-148 | CV, lettre et portfolio : même présentation d'éditeur | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1242,3 +1244,19 @@
 - **Retraits** : toujours avec la clé de Moneroo ; l'argent encaissé par FedaPay n'entre pas dans le montant retirable par Moneroo.
 - **Clés** : clé FedaPay essayée avant d'être gardée, chiffrée, jamais renvoyée à l'écran.
 - **Désactiver** : la passerelle qui encaisse peut être désactivée, après confirmation. Aucune n'encaisse alors ; les clés sont gardées et les paiements déjà lancés sont quand même relus.
+
+### D-147 — Tout suit la taille de l'écran
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-106 et D-137. **Source** : demande du propriétaire (« la taille des choses doit être fortement proportionnelle au format d'écran »).
+- **Base** (`ph-typography.css`) : téléphone 16 points à 390 px, 16,8 à 430, 18 dès 490 ; tablette 17 à 19 (D-137) ; ordinateur 17 à 1280, 17,5 à 1366, 21 à 1920, 25 à 2560, 32 au plus.
+- **Dimensions** : boutons, marges, espaces, icônes, menus, barres, cartes et fenêtres de l'interface sont écrits en `rem`, plus en `px` : ils grandissent avec les textes. Restent en `px` : traits de 1 px, ombres, seuils `@media`, aperçus et documents (modèles de CV, lettres, portfolios, PDF).
+- **En JavaScript** : une variable comme `--header-h` est en `rem` ; la multiplier par la taille de base.
+- **À respecter** : nouvelle dimension de l'interface en `rem` (`tests/cv-studio/police.php`).
+
+### D-148 — CV, lettre et portfolio : même présentation d'éditeur
+- **Date** : 02/01/2027 — **Statut** : Active ; remplace la barre sur une ligne et la rangée glissante du portfolio (D-096, D-137). **Source** : demandes du propriétaire (l'éditeur du CV est la référence).
+- **Un seul endroit** : `public/css/ph-editeurs.css` (chargé en dernier) et `public/js/ph-editeurs.js`.
+- **« Suggestions de l'IA »** : à côté des icônes si la place suffit, sinon seul sur sa ligne et sur toute la largeur.
+- **Modèles** : mêmes vignettes, flèches sur ordinateur, molette et glisser à la souris ; sur téléphone, même feuille qui monte du bas. Une flèche ne ferme jamais la fenêtre.
+- **Barre de l'aperçu** : tous les boutons visibles à toutes les largeurs, sans rien faire glisser. Ordinateur : icônes comme le CV. Sous 360 px, les sept boutons du portfolio sont des icônes seules.
+- **En-tête sur téléphone** : « Traduire » seulement ; texte entier sur ordinateur.
+- **Titre « Modifier mon CV » et boutons de longueur** : écriture des autres pages, taille selon l'écran.

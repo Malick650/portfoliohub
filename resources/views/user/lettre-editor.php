@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-uniform.css?v=<?= $__ver('css/ph-uniform.css') ?>">
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-taille-formulaires.css?v=<?= (int) @filemtime(public_path('css/ph-taille-formulaires.css')) ?>">
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-sidebar.css?v=<?= $__ver('css/ph-sidebar.css') ?>">
+<link rel="stylesheet" href="<?= $__base ?>/css/ph-editeurs.css?v=<?= $__ver('css/ph-editeurs.css') ?>">
 <?= \App\Support\Ui\Theme::head() ?>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="<?= $__base ?>/fonts/signature/dancing-script.woff2">
 <style>
@@ -121,6 +122,7 @@ $__boot = [
 </script>
 <?php /* Menu du bas sur téléphone (le même que sur les autres pages) ; la barre latérale reste masquée dans l’éditeur. */ $ph_nav_active = 'lettre'; include resource_path('views/user/partials/sidebar.php'); ?>
 <script src="<?= $__base ?>/js/signature-pad.js?v=<?= $__ver('js/signature-pad.js') ?>"></script>
+<script src="<?= $__base ?>/js/ph-editeurs.js?v=<?= $__ver('js/ph-editeurs.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-choix.js?v=<?= $__ver('js/ph-choix.js') ?>"></script>
 <script src="<?= $__base ?>/js/ph-pdf.js?v=<?= $__ver('js/ph-pdf.js') ?>"></script>
 <link rel="stylesheet" href="<?= $__base ?>/css/ph-progression.css?v=<?= @filemtime(public_path('css/ph-progression.css')) ?>">

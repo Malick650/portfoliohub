@@ -19,14 +19,14 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --font-display: 'Instrument Serif', Georgia, serif;
             --font-body: 'DM Sans', sans-serif;
             --transition: all .3s cubic-bezier(.4,0,.2,1);
-            --nav-h: 64px;
+            --nav-h: 4rem;
         }
         html { height: 100%; scroll-behavior: smooth; }
-        body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 16px 40px; }
+        body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6.25rem 1rem 2.5rem; }
         a { text-decoration: none; color: inherit; }
 
         /* NAVBAR */
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius:10px; font-family: var(--font-body); font-weight: 500; font-size: .875rem; transition: var(--transition); white-space: nowrap; cursor: pointer; border: none; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .5625rem 1.125rem; border-radius:.625rem; font-family: var(--font-body); font-weight: 500; font-size: .875rem; transition: var(--transition); white-space: nowrap; cursor: pointer; border: none; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
         .btn-primary { background: var(--accent); color: #fff; }
@@ -35,42 +35,42 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* CARD */
         .card {
             background: var(--bg-card);
-            border-radius: 24px;
+            border-radius: 1.5rem;
             border: 1px solid var(--border);
             box-shadow: 0 16px 64px rgba(0,0,0,.08);
-            padding: 48px 44px;
+            padding: 3rem 2.75rem;
             width: 100%;
-            max-width: 480px;
+            max-width: 30rem;
             text-align: center;
         }
         .card-icon {
-            width: 64px; height: 64px;
+            width: 4rem; height: 4rem;
             background: #F1F4FF;
-            border-radius: 18px;
+            border-radius: 1.125rem;
             display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 24px;
+            margin: 0 auto 1.5rem;
             border: 1px solid #CFD8FF;
         }
-        .card-icon svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 2; }
-        .card h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
-        .card p { color: var(--text-muted); font-size: .9rem; line-height: 1.6; margin-bottom: 32px; }
+        .card-icon svg { width: 1.75rem; height: 1.75rem; stroke: var(--accent); fill: none; stroke-width: 2; }
+        .card h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: .625rem; }
+        .card p { color: var(--text-muted); font-size: .9rem; line-height: 1.6; margin-bottom: 2rem; }
         .email-badge {
-            display: inline-flex; align-items: center; gap: 6px;
+            display: inline-flex; align-items: center; gap: .375rem;
             background: #F1F4FF; color: var(--accent);
-            border: 1px solid #CFD8FF; border-radius: 50px;
-            padding: 5px 14px; font-size: .875rem; font-weight: 600;
-            margin-bottom: 32px;
+            border: 1px solid #CFD8FF; border-radius: 3.125rem;
+            padding: .3125rem .875rem; font-size: .875rem; font-weight: 600;
+            margin-bottom: 2rem;
         }
 
         /* OTP INPUTS */
         .otp-group {
-            display: flex; gap: 10px; justify-content: center;
-            margin-bottom: 28px;
+            display: flex; gap: .625rem; justify-content: center;
+            margin-bottom: 1.75rem;
         }
         .otp-input {
-            width: 52px; height: 62px;
+            width: 3.25rem; height: 3.875rem;
             border: 2px solid var(--border);
-            border-radius: 12px;
+            border-radius: .75rem;
             background: var(--bg);
             font-family: var(--font-body);
             font-size: 1.6rem;
@@ -89,26 +89,26 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
         /* TIMER */
-        .timer-bar { margin-bottom: 24px; }
-        .timer-text { font-size: .875rem; color: var(--text-light); margin-bottom: 8px; }
+        .timer-bar { margin-bottom: 1.5rem; }
+        .timer-text { font-size: .875rem; color: var(--text-light); margin-bottom: .5rem; }
         .timer-text span { font-weight: 700; color: var(--text-muted); }
-        .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-        .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
+        .timer-progress { height: .25rem; background: var(--border); border-radius: .125rem; overflow: hidden; }
+        .timer-fill { height: 100%; background: var(--accent); border-radius: .125rem; transition: width .5s linear; }
 
         /* ALERT */
-        .alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 20px; text-align: left; }
+        .alert { display: flex; align-items: flex-start; gap: .625rem; padding: .875rem 1rem; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 1.25rem; text-align: left; }
         .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
         .alert-success { background: #F0FDF4; border: 1px solid #A7F3D0; color: #047857; }
-        .alert svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; }
+        .alert svg { flex-shrink: 0; width: 1rem; height: 1rem; margin-top: 1px; }
 
         /* SUBMIT BTN */
         .btn-submit {
-            width: 100%; padding: 14px; border-radius: 10px;
+            width: 100%; padding: .875rem; border-radius: .625rem;
             background: var(--accent);
             color: #fff; font-size: 1rem; font-weight: 700;
             border: none; cursor: pointer; transition: var(--transition);
             box-shadow: 0 4px 20px rgba(23,61,255,.3);
-            margin-bottom: 20px;
+            margin-bottom: 1.25rem;
         }
         .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(23,61,255,.4); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
@@ -117,13 +117,13 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .resend-link a { color: var(--accent); font-weight: 600; }
         .resend-link a:hover { text-decoration: underline; }
 
-        .back-link { margin-top: 24px; display: block; font-size: .875rem; color: var(--text-light); }
+        .back-link { margin-top: 1.5rem; display: block; font-size: .875rem; color: var(--text-light); }
         .back-link a { color: var(--text-muted); font-weight: 500; }
         .back-link a:hover { color: var(--accent); }
 
         @media (max-width: 520px) {
-            .card { padding: 32px 20px; }
-            .otp-input { width: 42px; height: 52px; font-size: 1.3rem; }
+            .card { padding: 2rem 1.25rem; }
+            .otp-input { width: 2.625rem; height: 3.25rem; font-size: 1.3rem; }
         }
     </style>
 </head>
@@ -146,7 +146,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
     </div>
 
     <?php if ($isPostPayment): ?>
-    <div class="alert" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.25);color:#047857;display:flex;align-items:center;gap:10px;">
+    <div class="alert" style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.25);color:#047857;display:flex;align-items:center;gap:.625rem;">
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>
         Votre paiement est confirmé ! Vérifiez votre email pour accéder à votre tableau de bord.
     </div>

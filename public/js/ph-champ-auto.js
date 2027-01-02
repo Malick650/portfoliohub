@@ -189,7 +189,17 @@
     }).observe(document.body, { childList: true, subtree: true });
     // Rubrique dépliée, onglet affiché : les zones qui étaient cachées prennent leur hauteur.
     document.addEventListener('click', function () { requestAnimationFrame(function () { document.querySelectorAll('textarea.ph-champ-auto, textarea.ph-zone-auto').forEach(taille); }); }, true);
-    window.addEventListener('resize', function () { document.querySelectorAll('textarea.ph-champ-auto, textarea.ph-zone-auto').forEach(taille); });
+    // Les tailles suivent la largeur de l'écran (D-147) : la hauteur minimale suit dans la même proportion.
+    var base = function () { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }, avant = base();
+    window.addEventListener('resize', function () {
+      var b = base(), k = b / avant; avant = b;
+      document.querySelectorAll('textarea.ph-champ-auto, textarea.ph-zone-auto').forEach(function (ta) {
+        var min = parseFloat(ta.getAttribute('data-ph-min')) || 0;
+        if (min && k !== 1) { ta.setAttribute('data-ph-min', String(min * k)); }
+        if (ta.__phSource && ta.__phSource.__phHauteur && k !== 1) { ta.__phSource.__phHauteur *= k; }
+        taille(ta);
+      });
+    });
   }
 
   function toutRemesurer() { document.querySelectorAll('textarea.ph-champ-auto, textarea.ph-zone-auto').forEach(taille); }

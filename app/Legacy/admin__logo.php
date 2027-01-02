@@ -6,11 +6,11 @@ use App\Support\Ui\Plateforme;
 $idLogo = Plateforme::logo();
 ?>
 <style>
-.id-logo{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.id-logo-v{width:88px;height:88px;border-radius:18px;background:#173dff;color:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border);flex-shrink:0}
-.id-logo-v>svg{width:40px;height:40px}
-.id-btns{display:flex;flex-wrap:wrap;gap:8px}
-.id-btns .btn-secondary svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.id-logo{display:flex;align-items:center;gap:1.125rem;flex-wrap:wrap}
+.id-logo-v{width:5.5rem;height:5.5rem;border-radius:1.125rem;background:#173dff;color:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border);flex-shrink:0}
+.id-logo-v>svg{width:2.5rem;height:2.5rem}
+.id-btns{display:flex;flex-wrap:wrap;gap:.5rem}
+.id-btns .btn-secondary svg{width:.9375rem;height:.9375rem;stroke:currentColor;fill:none;stroke-width:2}
 .id-btns .id-suppr{color:var(--danger)}.id-btns .id-suppr:hover{border-color:var(--danger);color:var(--danger)}
 </style>
 <div class="form-group">

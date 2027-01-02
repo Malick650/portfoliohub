@@ -220,7 +220,7 @@
     if (!bar) { return; }
     var rang = el('div', 'pfd-bar'); rang.setAttribute('role', 'toolbar'); rang.setAttribute('aria-label', 'Personnaliser le portfolio');
     BOUTONS.forEach(function (o) {
-      var b = el('button', 'pfd-btn'); b.dataset.pfd = o[0]; b.title = o[1]; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
+      var b = el('button', 'pfd-btn'); b.dataset.pfd = o[0]; b.title = o[1]; b.setAttribute('aria-label', o[1]); b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + o[2] + '</svg>';
       b.appendChild(el('span', '', { Espacement: 'Espaces', Animations: 'Effets' }[o[1]] || o[1]));
       b.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(o[0], b); });

@@ -18,20 +18,20 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --radius: 16px; --radius-sm: 10px; --radius-lg: 28px;
             --font-body: 'DM Sans', sans-serif;
             --transition: all .3s cubic-bezier(.4,0,.2,1);
-            --nav-h: 64px;
+            --nav-h: 4rem;
         }
         html { height: 100%; }
-        body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 16px 40px; }
+        body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6.25rem 1rem 2.5rem; }
         a { text-decoration: none; color: inherit; }
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius:8px; font-family: var(--font-body); font-weight: 500; font-size: .875rem; transition: var(--transition); border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .5625rem 1.125rem; border-radius:.5rem; font-family: var(--font-body); font-weight: 500; font-size: .875rem; transition: var(--transition); border: none; cursor: pointer; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
 
         /* STEP INDICATOR */
-        .steps { display: flex; align-items: center; gap: 0; margin-bottom: 36px; }
-        .step { display: flex; align-items: center; gap: 8px; }
-        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; }
+        .steps { display: flex; align-items: center; gap: 0; margin-bottom: 2.25rem; }
+        .step { display: flex; align-items: center; gap: .5rem; }
+        .step-num { width: 1.875rem; height: 1.875rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; }
         .step.done .step-num { background: var(--success); color: #fff; }
         .step.active .step-num { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-glow); }
         .step.idle .step-num { background: var(--border); color: var(--text-muted); }
@@ -39,45 +39,45 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .step.done .step-label { color: var(--success); }
         .step.active .step-label { color: var(--accent); }
         .step.idle .step-label { color: var(--text-light); }
-        .step-line { width: 40px; height: 2px; margin: 0 4px; border-radius: 1px; }
+        .step-line { width: 2.5rem; height: .125rem; margin: 0 .25rem; border-radius: 1px; }
         .step-line.done { background: var(--success); }
         .step-line.idle { background: var(--border); }
 
         /* CARD */
-        .card { background: var(--bg-card); border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 16px 64px rgba(0,0,0,.08); padding: 44px; width: 100%; max-width: 480px; text-align: center; }
-        .card-icon { width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+        .card { background: var(--bg-card); border-radius: 1.5rem; border: 1px solid var(--border); box-shadow: 0 16px 64px rgba(0,0,0,.08); padding: 2.75rem; width: 100%; max-width: 30rem; text-align: center; }
+        .card-icon { width: 4rem; height: 4rem; border-radius: 1.125rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
         .card-icon-otp { background: #EEF1FF; border: 1px solid #CFD8FF; }
-        .card-icon-otp svg { width: 28px; height: 28px; stroke: #173dff; fill: none; stroke-width: 2; }
+        .card-icon-otp svg { width: 1.75rem; height: 1.75rem; stroke: #173dff; fill: none; stroke-width: 2; }
         .card-icon-pw { background: #F0FDF4; border: 1px solid #A7F3D0; }
-        .card-icon-pw svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; }
-        .card h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
-        .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 28px; }
-        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #EEF1FF; color: #173dff; border: 1px solid #CFD8FF; border-radius:8px; padding: 5px 14px; font-size: .875rem; font-weight: 600; margin-bottom: 28px; }
+        .card-icon-pw svg { width: 1.75rem; height: 1.75rem; stroke: #047857; fill: none; stroke-width: 2; }
+        .card h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: .5rem; }
+        .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 1.75rem; }
+        .email-badge { display: inline-flex; align-items: center; gap: .375rem; background: #EEF1FF; color: #173dff; border: 1px solid #CFD8FF; border-radius:.5rem; padding: .3125rem .875rem; font-size: .875rem; font-weight: 600; margin-bottom: 1.75rem; }
 
-        .otp-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
-        .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 600; color: #173dff; text-align: center; transition: var(--transition); outline: none; }
+        .otp-group { display: flex; gap: .625rem; justify-content: center; margin-bottom: 1.5rem; }
+        .otp-input { width: 3.25rem; height: 3.875rem; border: 2px solid var(--border); border-radius: .75rem; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 600; color: #173dff; text-align: center; transition: var(--transition); outline: none; }
         .otp-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(23,61,255,.15); }
         .otp-input.has-value { border-color: var(--accent); background: #EEF1FF; }
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
-        .timer-bar { margin-bottom: 20px; }
-        .timer-text { font-size: .875rem; color: var(--text-light); margin-bottom: 6px; }
+        .timer-bar { margin-bottom: 1.25rem; }
+        .timer-text { font-size: .875rem; color: var(--text-light); margin-bottom: .375rem; }
         .timer-text span { font-weight: 600; color: var(--text-muted); }
-        .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-        .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
+        .timer-progress { height: .25rem; background: var(--border); border-radius: .125rem; overflow: hidden; }
+        .timer-fill { height: 100%; background: var(--accent); border-radius: .125rem; transition: width .5s linear; }
 
-        .alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 18px; text-align: left; }
+        .alert { display: flex; align-items: flex-start; gap: .625rem; padding: .875rem 1rem; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 1.125rem; text-align: left; }
         .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
         .alert-success { background: #F0FDF4; border: 1px solid #A7F3D0; color: #047857; }
-        .alert svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .alert svg { flex-shrink: 0; width: 1rem; height: 1rem; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-        .btn-submit { width: 100%; padding: 14px; border-radius:8px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); margin-bottom: 16px; }
+        .btn-submit { width: 100%; padding: .875rem; border-radius:.5rem; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08); margin-bottom: 1rem; }
         .btn-submit:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
-        .form-group { text-align: left; margin-bottom: 18px; }
-        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
-        .form-input { width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .95rem; background: var(--bg); color: var(--text); transition: var(--transition); outline: none; }
+        .form-group { text-align: left; margin-bottom: 1.125rem; }
+        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text-muted); margin-bottom: .5rem; }
+        .form-input { width: 100%; padding: .8125rem 1rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .95rem; background: var(--bg); color: var(--text); transition: var(--transition); outline: none; }
         .form-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-glow); }
         .form-input.error { border-color: var(--error); }
         .form-input.success { border-color: var(--success); }
@@ -85,22 +85,22 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .resend-link { font-size: .875rem; color: var(--text-muted); }
         .resend-link a { color: var(--accent); font-weight: 600; }
         .resend-link a:hover { text-decoration: underline; }
-        .back-link { display: block; margin-top: 20px; font-size: .875rem; color: var(--text-light); }
+        .back-link { display: block; margin-top: 1.25rem; font-size: .875rem; color: var(--text-light); }
         .back-link a { color: var(--text-muted); font-weight: 500; }
         .back-link a:hover { color: var(--accent); }
 
-        .pw-strength { display: flex; gap: 4px; margin-top: 8px; }
-        .pw-bar-seg { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background .3s; }
+        .pw-strength { display: flex; gap: .25rem; margin-top: .5rem; }
+        .pw-bar-seg { flex: 1; height: .1875rem; border-radius: .125rem; background: var(--border); transition: background .3s; }
         .pw-bar-seg.weak   { background: #EF4444; }
         .pw-bar-seg.medium { background: #F59E0B; }
         .pw-bar-seg.strong { background: var(--success); }
-        .pw-label { font-size: .875rem; color: var(--text-light); margin-top: 4px; text-align: right; }
+        .pw-label { font-size: .875rem; color: var(--text-light); margin-top: .25rem; text-align: right; }
 
         @media (max-width: 520px) {
-            .card { padding: 28px 18px; }
-            .otp-input { width: 42px; height: 52px; font-size: 1.3rem; }
+            .card { padding: 1.75rem 1.125rem; }
+            .otp-input { width: 2.625rem; height: 3.25rem; font-size: 1.3rem; }
             .steps { gap: 0; }
-            .step-line { width: 24px; }
+            .step-line { width: 1.5rem; }
         }
     </style>
 </head>

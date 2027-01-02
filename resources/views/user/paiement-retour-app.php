@@ -18,14 +18,14 @@ $__h = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SU
 <link rel="stylesheet" href="/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f7fb;color:#101828}
-main{width:100%;max-width:380px;text-align:center}
-img{width:64px;height:64px;border-radius:16px;margin-bottom:18px}
-h1{font-size:1.2rem;font-weight:600;margin:0 0 8px}
-p{font-size:.95rem;color:#475467;line-height:1.55;margin:0 0 22px}
-a{display:block;padding:14px 18px;border-radius:12px;font-weight:600;font-size:.95rem;text-decoration:none}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f7fb;color:#101828}
+main{width:100%;max-width:23.75rem;text-align:center}
+img{width:4rem;height:4rem;border-radius:1rem;margin-bottom:1.125rem}
+h1{font-size:1.2rem;font-weight:600;margin:0 0 .5rem}
+p{font-size:.95rem;color:#475467;line-height:1.55;margin:0 0 1.375rem}
+a{display:block;padding:.875rem 1.125rem;border-radius:.75rem;font-weight:600;font-size:.95rem;text-decoration:none}
 .fort{background:#173dff;color:#fff}
-.autre{margin-top:8px;color:#475467}
+.autre{margin-top:.5rem;color:#475467}
 [hidden]{display:none!important}
 @media (prefers-color-scheme:dark){body{background:#12141a;color:#eef0f5}p,.autre{color:#a3a9b8}}
 </style>

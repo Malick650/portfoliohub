@@ -20,9 +20,9 @@ $__bpBase = rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/');
   <a href="<?= $__bpBase ?>/utilisateur/abonnement">Choisir une formule</a>
 </div>
 <style>
-.bp{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#173dff;color:#fff;font-family:var(--ph-font,Inter,system-ui,sans-serif)}
-.bp svg{flex:none}.bp-t{flex:1;min-width:0}.bp b{display:block;font-size:.875rem;font-weight:600}.bp p{margin:2px 0 0;font-size:.875rem;line-height:1.5}
-.bp a{flex:none;padding:10px 16px;border-radius:8px;background:#fff;color:#1230d6;font-size:.875rem;font-weight:600;text-decoration:none}
+.bp{display:flex;align-items:center;gap:.875rem;margin:0 0 1rem;padding:.875rem 1rem;border-radius:.75rem;background:#173dff;color:#fff;font-family:var(--ph-font,Inter,system-ui,sans-serif)}
+.bp svg{flex:none}.bp-t{flex:1;min-width:0}.bp b{display:block;font-size:.875rem;font-weight:600}.bp p{margin:.125rem 0 0;font-size:.875rem;line-height:1.5}
+.bp a{flex:none;padding:.625rem 1rem;border-radius:.5rem;background:#fff;color:#1230d6;font-size:.875rem;font-weight:600;text-decoration:none}
 .bp a:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:640px){.bp{flex-wrap:wrap;gap:10px}.bp-t{flex-basis:calc(100% - 36px)}.bp a{width:100%;text-align:center}}
+@media(max-width:640px){.bp{flex-wrap:wrap;gap:.625rem}.bp-t{flex-basis:calc(100% - 2.25rem)}.bp a{width:100%;text-align:center}}
 </style>
