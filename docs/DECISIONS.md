@@ -170,6 +170,7 @@
 | D-153 | Retraits : numéro entier visible, montant relu avant l'envoi, tableau sans défilement horizontal | Administration | Active |
 | D-154 | Numéros d'essai des retraits : ceux publiés par les passerelles, en mode essai seulement | Administration | Active |
 | D-155 | Numéros d'essai des paiements : rangée qui défile, avec l'icône de la passerelle | Administration | Active |
+| D-156 | Retrait : passerelle choisie et affichée en haut de la fenêtre | Administration | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1319,3 +1320,8 @@
 - **Page Moyens de paiement** : numéros et cartes publiés par Moneroo, KKiaPay et PawaPay, plus les deux numéros FedaPay de D-146. Une carte par numéro (icône, réseau, résultat attendu, « Copier »), sur une rangée qui défile ; un bouton par passerelle.
 - **Une seule source** : `App\Support\Paiement\NumerosEssai`. Rien d'inventé : PayDunya n'apparaît pas, sa documentation n'a pas pu être lue.
 - **Toujours visibles**, même si tout est en mode réel, avec la mention qu'ils ne marchent qu'en mode Essai.
+
+### D-156 — Passerelle du retrait, visible et choisie
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Fenêtre de retrait** : en haut, la passerelle qui enverra l'argent (icône, nom, solde) ; un appui ouvre la liste. Elle est aussi écrite dans le récapitulatif et la demande de mot de passe.
+- **Moneroo seulement pour l'instant** (`SoldesPasserelles::RETRAITS`) : les autres sont montrées, non sélectionnables, avec la raison. Le serveur refuse une passerelle hors de cette liste. En ajouter une demande son envoi programmé, essayé en mode Essai, et les clés collées par le propriétaire.

@@ -223,8 +223,15 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
 #rtBlocNouveau,#rtBlocGarde,.rt-numeros{grid-template-columns:minmax(0,1fr)}.rt-form>*,#rtBlocNouveau>*{min-width:0}
 .rt-form [hidden]{display:none!important}
 .rt-form button{font:inherit;cursor:pointer}.rt-form button:focus-visible,.rt-garder input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.rt-tete{display:flex;justify-content:space-between;align-items:center;gap:.75rem}
-.rt-petit{display:block;font-size:.875rem;color:var(--text-3)}.rt-tete strong{font-size:1.35rem;color:var(--text);font-variant-numeric:tabular-nums}
+/* Passerelle du retrait (D-156) */
+.rt-pass{border:1.5px solid var(--border);border-radius:.875rem;background:var(--surface);overflow:hidden}
+.rt-pass button{display:flex;align-items:center;gap:.75rem;width:100%;min-width:0;padding:.75rem .875rem;border:0;background:none;color:var(--text);text-align:left}
+.rt-pass img{flex:none;border-radius:.5625rem}.rt-pass button>span{min-width:0;flex:1}.rt-pass :is(b,strong,small){display:block}
+.rt-pass small{font-size:.875rem;line-height:1.35;color:var(--text-3)}.rt-pass b{font-size:.9375rem;font-weight:600}
+.rt-pass .rt-pass-s{flex:none;text-align:right}.rt-pass-s strong{font-size:1.0625rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt-pass-b svg{flex:none;width:1.125rem;height:1.125rem;fill:none;stroke:var(--text-3);stroke-width:2;transition:transform .18s}.rt-pass-b[aria-expanded=true] svg{transform:rotate(180deg)}
+.rt-pass-l{border-top:1px solid var(--border);padding:.375rem}.rt-pass-l button{padding:.625rem .5rem;border-radius:.625rem}.rt-pass-l button:not(:disabled):hover,.rt-pass-l button[aria-checked=true]{background:var(--accent-soft)}
+.rt-pass-l button:disabled{cursor:default}.rt-pass-l button:disabled :is(img,b){opacity:.5}
 .rt-mode{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:.625rem;padding:.1875rem}
 .rt-mode button{border:0;background:none;color:var(--text-2);min-height:2.5rem;padding:0 .875rem;border-radius:.4375rem;font-size:.875rem;font-weight:600}
 .rt-mode button[aria-pressed=true]{background:var(--accent);color:#fff}
@@ -256,8 +263,8 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
 .rt-erreur{margin:0;padding:.6875rem .8125rem;border-radius:.625rem;background:rgba(198,40,40,.1);color:#c62828;font-size:.875rem;line-height:1.45}
 [data-theme=dark] .rt-erreur,html.dark .rt-erreur{color:#ff9d9d}
 .rt-envoyer{justify-content:center;width:100%;min-height:3.125rem;font-size:.9375rem!important}
-.rt-envoyer:disabled{opacity:1!important;background:var(--bg)!important;color:var(--text-3)!important;border:1.5px solid var(--border)!important}
-@media(max-width:420px){.rt-code{margin:auto;width:calc(100% - 2rem);max-width:26rem;padding:1.5rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text)}
+.rt-manque{margin:0;font-size:.9375rem;line-height:1.4;color:var(--text-2);text-align:center}.rt-manque.appel{color:var(--danger);font-weight:600}
+.rt-code{margin:auto;width:calc(100% - 2rem);max-width:26rem;padding:1.5rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text)}
 .rt-code::backdrop{background:rgba(0,0,0,.6)}
 .rt-code h2{margin:0;font-size:1.125rem;font-weight:600}
 .rt-code-quoi{display:grid;gap:.125rem;margin:1rem 0 1.25rem;font-variant-numeric:tabular-nums}.rt-code-quoi strong{font-size:1.5rem;line-height:1.25}.rt-code-quoi span{font-size:.9375rem;color:var(--text-2)}
@@ -411,16 +418,27 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
     <div class="rt-fenetre" role="dialog" aria-modal="true" aria-labelledby="rtTitre">
         <div class="rt-haut">
             <div class="rt-titre-f" id="rtTitre">Nouveau retrait</div>
+            <div class="rt-mode" id="rtMode" role="group" aria-label="Argent réel ou essai">
+                <button type="button" data-mode="live" aria-pressed="true">Réel</button><button type="button" data-mode="sandbox" aria-pressed="false">Essai</button>
+            </div>
             <button type="button" class="rt-fermer" onclick="closeNewRetrait()" aria-label="Fermer">
                 <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
             <form id="retraitForm" class="rt-form" autocomplete="off" novalidate>
               <div class="rt-saisie">
-                <div class="rt-tete">
-                    <div><span class="rt-petit">Solde à retirer</span><strong id="rtSolde">0 FCFA</strong></div>
-                    <div class="rt-mode" id="rtMode" role="group" aria-label="Argent réel ou essai">
-                        <button type="button" data-mode="live" aria-pressed="true">Réel</button><button type="button" data-mode="sandbox" aria-pressed="false">Essai</button>
+                <?php $rtPass = \App\Services\Payment\SoldesPasserelles::LISTE; $rtPeut = \App\Services\Payment\SoldesPasserelles::RETRAITS; uksort($rtPass, fn ($a, $b) => in_array($b, $rtPeut, true) <=> in_array($a, $rtPeut, true)); ?>
+                <div class="rt-pass">
+                    <button type="button" class="rt-pass-b" id="rtPassB" aria-expanded="false" aria-controls="rtPassL">
+                        <img id="rtPassI" src="<?= BASE_PATH ?>/img/passerelles/<?= $rtPeut[0] ?>.png" alt="" width="40" height="40">
+                        <span><small>Retirer par</small><b id="rtPassN"><?= $rtPass[$rtPeut[0]]['nom'] ?></b></span>
+                        <span class="rt-pass-s"><small>Solde à retirer</small><strong id="rtSolde">0 FCFA</strong></span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="rt-pass-l" id="rtPassL" role="radiogroup" aria-label="Passerelle du retrait" hidden>
+                    <?php foreach ($rtPass as $rtPc => $rtPp): $rtOk = in_array($rtPc, $rtPeut, true); ?>
+                        <button type="button" role="radio" data-pass="<?= $rtPc ?>" data-nom="<?= htmlspecialchars($rtPp['nom']) ?>" aria-checked="<?= $rtPc === $rtPeut[0] ? 'true' : 'false' ?>"<?= $rtOk ? '' : ' disabled' ?>><img src="<?= BASE_PATH ?>/img/passerelles/<?= $rtPc ?>.png" alt="" width="32" height="32"><span><b><?= htmlspecialchars($rtPp['nom']) ?></b><small><?= $rtOk ? 'Envoie vers les réseaux reliés à votre compte' : 'Pas encore disponible pour les retraits' ?></small></span></button>
+                    <?php endforeach; ?>
                     </div>
                 </div>
                 <p class="rt-note" id="rtModeNote" hidden>Mode essai : aucun argent n'est envoyé.</p>
@@ -460,9 +478,10 @@ table.tx-table{width:100%;border-collapse:collapse}.rt-vers .rt-somme{color:var(
               <div class="rt-recap">
                 <p class="rt-recap-t">Ce qui va partir</p>
                 <div class="rt-part vide" id="rtPart" aria-live="polite"><strong id="rtRecapMontant"></strong><span id="rtRecapNumero"></span></div>
-                <dl><dt>Réseau</dt><dd id="rtRecapReseau"></dd><dt>Il restera</dt><dd id="rtRecapReste"></dd></dl>
+                <dl><dt>Passerelle</dt><dd id="rtRecapPass"><?= $rtPass[$rtPeut[0]]['nom'] ?></dd><dt>Réseau</dt><dd id="rtRecapReseau"></dd><dt>Il restera</dt><dd id="rtRecapReste"></dd></dl>
                 <p class="rt-erreur" id="rtErreur" role="alert" hidden></p>
-                <button type="submit" class="btn-submit rt-envoyer" id="rtSubmitBtn">Indiquez le montant</button>
+                <p class="rt-manque" id="rtManque" aria-live="polite"></p>
+                <button type="submit" class="btn-submit rt-envoyer" id="rtSubmitBtn">Retirer</button>
               </div>
             </form>
     </div>
