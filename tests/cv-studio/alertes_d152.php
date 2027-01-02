@@ -34,6 +34,12 @@ group('Alertes des administrateurs, une par une (D-152)', function () use ($root
         eq(Droits::alertes($u(2)), ['support'], 'contournement : alerte d’une section fermée ou inventée, jamais envoyée');
         eq(Droits::destinataires('support_mail')->pluck('id')->all(), [1], 'e-mail décoché : le super administrateur prend le relais, aucun message perdu');
         eq(Droits::destinataires('paiements')->pluck('id')->all(), [1, 3], 'paiements : seulement ceux qui ont la section');
+        Droits::enregistrer(4, ['offres-emploi']);
+        DB::table('settings')->insert(['setting_key' => 'admin_alertes_1', 'setting_value' => '["paiements"]']);
+        ok(Droits::alerte('offres_mail', $u(1)) && ! Droits::alerte('securite', $u(1)), 'choix fait avant les alertes d’offres (D-185) : elles s’ajoutent, le reste ne change pas');
+        Droits::enregistrerAlertes(1, ['paiements']);
+        ok(! Droits::alerte('offres_mail', $u(1)), 'e-mail des offres décoché : respecté');
+        DB::table('admin_permissions')->where('admin_id', 4)->delete();
         Droits::enregistrerAlertes(1, []);
         eq(Droits::destinataires('support_mail')->count() + Droits::destinataires('securite_mail')->count(), 0, 'tout décoché : plus aucun e-mail, même pour le super administrateur');
         DB::table('users')->where('id', 3)->update(['is_blocked' => 1]);

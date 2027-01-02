@@ -16,7 +16,7 @@
     catalogue:'La répartition des offres publiées, les nouveaux métiers repérés et les offres mal classées à corriger.',
     reglages:'Les limites de dépense, les durées et les seuils. Les valeurs proposées conviennent : ne changez que ce que vous comprenez.'
   };
-  var VAL = {decouverte:'Découverte',depart:'Liste de départ',admin:'Administrateur',eclaireur:'Éclaireur IA',candidat:'À vérifier',actif:'Active',active:'Active',pause:'En pause',rejete:'Rejetée',rejetee:'Rejetée',terminee:'Terminée',en_cours:'En cours',attente:'En attente',erreur:'Erreur',delai:'Délai dépassé',duree:'Durée maximale atteinte',fini:'Tout fouillé',objectif:'Objectif atteint',budget:'Budget épuisé',admin_valide:'Validée par vous',observee:'Observée',emploi:'Emploi',stage:'Stage',bourse:'Bourse',tout:'Tout',web:'Site web',facebook:'Facebook',telegram:'Telegram',linkedin:'LinkedIn',whatsapp:'WhatsApp',instagram:'Instagram',tiktok:'TikTok',x:'X',ats:'Page carrières',reliefweb:'ReliefWeb',google:'Google',google_jobs:'Google Jobs',google_web:'Google',sites:'Sites du pays',lecture:'Lecture directe',ia:'IA',base:'De base',apprise:'Apprise'};
+  var VAL = {depot:'Formulaire recruteur',sites_web:'Sites web',decouverte:'Découverte',depart:'Liste de départ',admin:'Administrateur',eclaireur:'Éclaireur IA',candidat:'À vérifier',actif:'Active',active:'Active',pause:'En pause',rejete:'Rejetée',rejetee:'Rejetée',terminee:'Terminée',en_cours:'En cours',attente:'En attente',erreur:'Erreur',delai:'Délai dépassé',duree:'Durée maximale atteinte',fini:'Tout fouillé',objectif:'Objectif atteint',budget:'Budget épuisé',admin_valide:'Validée par vous',observee:'Observée',emploi:'Emploi',stage:'Stage',bourse:'Bourse',tout:'Tout',web:'Site web',facebook:'Facebook',telegram:'Telegram',linkedin:'LinkedIn',whatsapp:'WhatsApp',instagram:'Instagram',tiktok:'TikTok',x:'X',ats:'Page carrières',reliefweb:'ReliefWeb',google:'Google',google_jobs:'Google Jobs',google_web:'Google',sites:'Sites du pays',lecture:'Lecture directe',ia:'IA',base:'De base',apprise:'Apprise'};
   var ETATS = {deconnecte:'Déconnecté',qr:'En attente du scan du code QR',connecte:'Connecté',reconnexion:'Reconnexion…',bloque:'Bloqué par WhatsApp',erreur:'Erreur'};
   var SECRETS = {pont_secret:'Secret du pont (code QR)',cloud_jeton_verification:'Jeton de vérification du webhook Cloud',cloud_secret_app:'Secret de l’application Meta (Cloud)',cloud_jeton_acces:'Jeton d’accès Cloud (images et PDF)'};
   var FILTRES = {canal:'Tous les canaux',pays:'Tous les pays',service:'Tous les services',statut:'Tous les statuts',chercheur:'Tous les canaux'};
@@ -131,9 +131,9 @@
       .map(function (x) { return '<div class="dx-kpi"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>';
     if (t.recherches.length) h += panneau('Recherches les plus fréquentes', 'Sur les 7 derniers jours.', '<div class="dx-chips">' + t.recherches.map(function (r) { return '<span class="dx-chip">' + esc(r.requete) + ' (' + esc(r.pays) + ') : ' + esc(r.n) + '</span>'; }).join('') + '</div>');
     h += panneau('À vérifier (' + av.length + ')', 'Offres reçues de recruteurs ou par WhatsApp, à relire avant publication.', av.length ? '<div class="dx-list">' + av.map(function (o) {
-      var r = o.arnaque != null ? 'Risque ' + o.arnaque + '/100' : '';
-      return '<article class="dx-item"><div class="dx-top"><span class="dx-name">' + esc(o.titre) + '</span>' + (r ? '<span class="dx-badge ' + (o.arnaque >= 60 ? 'bad' : 'warn') + '">' + esc(r) + '</span>' : '') + '</div>'
-        + faits([['Employeur', o.employeur || '—'], ['Lieu', [o.lieu, o.pays].filter(Boolean).join(', ') || '—'], ['Reçue par', val(o.canal)]]) + '<p class="dx-text">' + esc(o.extrait) + '</p>'
+      var louche = (o.liens || []).some(function (x) { return x.alertes.length; }), r = louche ? 'Lien suspect' : o.arnaque != null ? 'Risque ' + o.arnaque + '/100' : '';
+      return '<article class="dx-item"><div class="dx-top"><span class="dx-name">' + esc(o.titre) + '</span>' + (r ? '<span class="dx-badge ' + (louche || o.arnaque >= 60 ? 'bad' : o.arnaque >= 40 ? 'warn' : 'ok') + '">' + esc(r) + '</span>' : '') + '</div>'
+        + faits([['Employeur', o.employeur || '—'], ['Lieu', [o.lieu, o.pays].filter(Boolean).join(', ') || '—'], ['Contact', o.contact || '—'], ['Reçue par', val(o.canal)]]) + liens(o.liens) + '<p class="dx-text dx-annonce">' + esc(o.extrait) + '</p>'
         + '<div class="dx-actions">' + bouton('Publier', 'data-publier="' + esc(o.id) + '"', 'dx-primary') + bouton('Rejeter', 'data-rejeter="' + esc(o.id) + '"', 'dx-danger') + '</div></article>';
     }).join('') + '</div>' : vide('Aucune offre à vérifier.'));
     var rc = donnees.recruteurs || [];
@@ -297,6 +297,13 @@
     showToast(j.message, j.success ? 'success' : 'error');
     if (btn) btn.disabled = false;
     return j.success;
+  }
+  /* Liens d'une annonce (D-185) : écrits, jamais cliquables, avec ce qui doit alerter. */
+  function liens(l) {
+    if (!l || !l.length) return '<p class="dx-liens ok">Aucun lien dans cette annonce.</p>';
+    var mauvais = l.some(function (x) { return x.alertes.length; });
+    return '<div class="dx-liens' + (mauvais ? ' bad' : '') + '"><b>' + (mauvais ? 'Vérifiez ces liens avant de publier' : 'Liens de l’annonce') + '</b>'
+      + l.map(function (x) { return '<div>' + esc(x.lien) + (x.alertes.length ? '<em>' + esc(x.alertes.join(', ')) + '</em>' : '') + '</div>'; }).join('') + '</div>';
   }
   function agir(btn, quoi, params) { return envoyer(btn, 'detAgir', {quoi: quoi, params: JSON.stringify(params)}); }
   function vider(prefixe) { view.querySelectorAll('[id^="' + prefixe + '"]').forEach(function (x) { if (x.tagName === 'INPUT') x.value = x.defaultValue; }); }

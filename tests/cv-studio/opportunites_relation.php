@@ -78,8 +78,14 @@ group('Détecteur d\'opportunités — alertes, recruteurs, WhatsApp, administra
     $avantJobs = DB::table('jobs')->count();
     $r = DepotOffre::deposer($base, '10.0.0.9');
     $o = $r['ok'] ? DB::table('job_offers')->where('id', $r['offre_id'])->first() : null;
-    ok($r['ok'] && strlen($r['jeton']) === 32 && $o && $o->canal === 'depot' && $o->statut === 'actif' && $o->contact_email === 'rh@omega.example',
-        'dépôt valide : offre publiée par le pipeline avec le canal « depot »');
+    ok($r['ok'] && strlen($r['jeton']) === 32 && $o && $o->canal === 'depot' && $o->statut === 'a_verifier' && $o->contact_email === 'rh@omega.example',
+        'dépôt valide : jamais en ligne avant l’accord de l’administrateur (D-185)');
+    $attend = DepotOffre::parJeton($r['jeton']);
+    ok(DepotOffre::tableau($attend)['fiches'] === [] && ! DepotOffre::demander($attend, DepotOffre::ref(701, (int) $attend->id)), 'avant l’accord : aucun profil montré, aucun candidat contacté');
+    ok(DB::table('jobs')->count() === $avantJobs, 'avant l’accord : aucune alerte aux candidats');
+    $double = DepotOffre::deposer(['contact_email' => 'voleur@exemple.test'] + $base, '10.9.9.9');
+    ok(! $double['ok'] && ! isset($double['jeton']) && DB::table('depots_offres')->where('offre_id', $r['offre_id'])->count() === 1, 'même offre renvoyée par quelqu’un d’autre : aucun lien privé, donc ni retrait ni profils');
+    ok(App\Services\Opportunites\Administration\Detecteur::decider((int) $r['offre_id'], true) && DB::table('job_offers')->where('id', $r['offre_id'])->value('statut') === 'actif', 'publiée par l’administrateur');
     ok(DB::table('depots_offres')->where('jeton_hash', hash('sha256', $r['jeton']))->exists() && ! DB::table('depots_offres')->where('jeton_hash', $r['jeton'])->exists(),
         'lien privé : jeton stocké haché seulement');
     ok(DB::table('jobs')->count() > $avantJobs && DB::table('jobs')->where('payload', 'like', '%TacheAlertes%')->exists(), 'offre publiée : alertes mises en file');

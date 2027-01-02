@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services\Opportunites\Relation;
 
+use App\Services\Courriel;
 use App\Services\Jobs\JobSearchEngine;
 use App\Services\Opportunites\Noyau\Contexte;
 use App\Services\Opportunites\Noyau\ResultatBrut;
 use App\Services\Opportunites\Noyau\Texte;
 use App\Services\Opportunites\Pipeline\Pipeline;
+use App\Services\PushService;
+use App\Support\Admin\Droits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -16,7 +19,7 @@ use Illuminate\Support\Str;
 /**
  * Offre déposée par un recruteur sur /publier-une-offre (§ 12.2), puis lien privé et mise en relation (§ 12.4).
  *  - pas de compte obligatoire ; le dépôt passe par le pipeline complet (anti-arnaque compris) avec canal « depot » :
- *    score < 40 publié, 40 à 59 « à vérifier » dans l'administration, 60 et plus rejeté ;
+ *    60 et plus rejeté, tout le reste « à vérifier » : rien n'est publié sans l'accord de l'administrateur, prévenu par e-mail (D-185) ;
  *  - le recruteur reçoit un lien privé (jeton aléatoire de 32 caractères, stocké haché, valable 30 jours) : nombre de profils
  *    correspondants et fiches anonymes (métier, compétences, ville, niveau ; aucun nom ni contact) ;
  *  - il peut demander une mise en relation ; le candidat accepte ou refuse ; seulement s'il accepte, les contacts sont échangés.
@@ -108,43 +111,82 @@ final class DepotOffre
         }
         $offreId = (int) $r['offre_id'];
         $statut = (string) DB::table('job_offers')->where('id', $offreId)->value('statut');
-        if ($r['nouvelle']) {
-            $maj = ['contact_email' => $email !== '' ? mb_substr($email, 0, 190) : null, 'contact_tel' => $tel !== '' ? mb_substr($tel, 0, 40) : null];
-            if ($ville !== '') {
-                $maj['ville'] = mb_substr($ville, 0, 120);
+        if (! $r['nouvelle']) {
+            // Même poste, même employeur : un second dépôt ne donne jamais de droits sur une offre déjà là (retrait, profils, mise en relation)
+            if ($statut !== 'expire') {
+                return ['ok' => false, 'message' => 'Cette offre est déjà sur le site ou en cours de relecture : inutile de la renvoyer. Votre premier lien privé reste valable.'];
             }
-            if (in_array($d['type_contrat'] ?? '', self::CONTRATS, true)) {
-                $maj['type_contrat'] = $d['type_contrat'];
-            }
-            if (is_numeric($d['niveau_etudes'] ?? '') && isset(self::NIVEAUX[(int) $d['niveau_etudes']])) {
-                $maj['niveau_etudes'] = (int) $d['niveau_etudes'];
-            }
-            if (is_numeric($d['experience_min'] ?? '') && (int) $d['experience_min'] >= 0 && (int) $d['experience_min'] <= 40) {
-                $maj['experience_min'] = (int) $d['experience_min'];
-            }
-            $comp = array_slice(array_values(array_filter(array_map(fn ($x) => Texte::valeurSure($x, 2, 40), preg_split('/[,;]+/', (string) (is_scalar($d['competences'] ?? '') ? $d['competences'] ?? '' : '')) ?: []))), 0, 15);
-            if ($comp !== []) {
-                $maj['competences'] = json_encode($comp, JSON_UNESCAPED_UNICODE);
-            }
-            $maj['teletravail'] = empty($d['teletravail']) ? 0 : 1;
-            $maj['date_publication'] = date('Y-m-d');
-            if ($lien !== '') {
-                $maj['lien_source'] = $lien;
-            }
-            DB::table('job_offers')->where('id', $offreId)->update($maj);
+            DB::table('job_offers')->where('id', $offreId)->update(['statut' => 'a_verifier', 'canal' => 'depot', 'description' => $texte, 'lien_source' => $lien !== '' ? $lien : null,
+                'date_limite' => $limite !== '' ? $limite : null, 'updated_at' => now()]);
+            DB::table('depots_offres')->where('offre_id', $offreId)->where('statut', '<>', 'rejete')->update(['statut' => 'expire', 'expire_le' => now()]);
+            $statut = 'a_verifier';
         }
+        $maj = ['contact_email' => $email !== '' ? mb_substr($email, 0, 190) : null, 'contact_tel' => $tel !== '' ? mb_substr($tel, 0, 40) : null];
+        if ($ville !== '') {
+            $maj['ville'] = mb_substr($ville, 0, 120);
+        }
+        if (in_array($d['type_contrat'] ?? '', self::CONTRATS, true)) {
+            $maj['type_contrat'] = $d['type_contrat'];
+        }
+        if (is_numeric($d['niveau_etudes'] ?? '') && isset(self::NIVEAUX[(int) $d['niveau_etudes']])) {
+            $maj['niveau_etudes'] = (int) $d['niveau_etudes'];
+        }
+        if (is_numeric($d['experience_min'] ?? '') && (int) $d['experience_min'] >= 0 && (int) $d['experience_min'] <= 40) {
+            $maj['experience_min'] = (int) $d['experience_min'];
+        }
+        $comp = array_slice(array_values(array_filter(array_map(fn ($x) => Texte::valeurSure($x, 2, 40), preg_split('/[,;]+/', (string) (is_scalar($d['competences'] ?? '') ? $d['competences'] ?? '' : '')) ?: []))), 0, 15);
+        if ($comp !== []) {
+            $maj['competences'] = json_encode($comp, JSON_UNESCAPED_UNICODE);
+        }
+        $maj['teletravail'] = empty($d['teletravail']) ? 0 : 1;
+        $maj['date_publication'] = date('Y-m-d');
+        if ($lien !== '') {
+            $maj['lien_source'] = $lien;
+        }
+        DB::table('job_offers')->where('id', $offreId)->update($maj);
         $jeton = Str::random(32);
         DB::table('depots_offres')->insert(['offre_id' => $offreId, 'jeton_hash' => hash('sha256', $jeton), 'contact_nom' => mb_substr((string) $employeur, 0, 120),
             'contact_email' => $email !== '' ? mb_substr($email, 0, 190) : null, 'contact_tel' => $tel !== '' ? mb_substr($tel, 0, 40) : null,
-            'ip_hash' => hash('sha256', $ip . '|' . config('app.key')), 'statut' => $statut === 'actif' ? 'publie' : 'a_verifier',
+            'ip_hash' => hash('sha256', $ip . '|' . config('app.key')), 'statut' => 'a_verifier',
             'expire_le' => now()->addDays(self::VALIDITE_JOURS), 'created_at' => now()]);
-        if ($statut === 'actif' && $r['nouvelle']) {
-            Alertes::planifier([$offreId]);
-        }
+        \Illuminate\Support\defer(static fn () => rescue(static fn () => self::prevenir($offreId)));
 
         return ['ok' => true, 'jeton' => $jeton, 'statut' => $statut, 'offre_id' => $offreId,
-            'message' => $statut === 'actif' ? 'Votre offre est publiée. Gardez le lien privé ci-dessous : il montre les profils qui correspondent.'
-                : 'Votre offre est enregistrée : elle sera relue par l\'équipe avant publication. Gardez le lien privé ci-dessous.'];
+            'message' => 'Votre offre est bien reçue. Notre équipe la relit avant de la publier. Gardez le lien privé ci-dessous : il montre où elle en est.'];
+    }
+
+    /** L'offre attend une décision : e-mail et notification aux administrateurs chargés des offres, même s'ils ne sont pas connectés (D-185). */
+    public static function prevenir(int $offreId): int
+    {
+        $o = DB::table('job_offers')->where(['id' => $offreId, 'statut' => 'a_verifier'])->first();
+        if (! $o) {
+            return 0;
+        }
+        foreach (Droits::destinataires('offres') as $u) {
+            rescue(static fn () => PushService::pour((int) $u->id));
+        }
+        // envois en rafale : dix e-mails par heure au plus, chacun dit combien d'offres attendent
+        if (! \Illuminate\Support\Facades\RateLimiter::attempt('courriel-depots', 10, static fn () => true, 3600)) {
+            return 0;
+        }
+        $attente = DB::table('job_offers')->where('statut', 'a_verifier')->count();
+        $liens = LiensSuspects::lire((string) $o->description, (string) $o->lien_source);
+        $louches = array_values(array_filter($liens, static fn (array $l): bool => $l['alertes'] !== []));
+        $n = 0;
+        foreach (Droits::destinataires('offres_mail') as $u) {
+            // les adresses sont écrites sans « https:// » : rien de ce qu'envoie un inconnu n'est cliquable dans cet e-mail
+            $n += (int) rescue(static fn () => Courriel::envoyer((string) $u->email, (string) $u->fullname, 'Offre à valider : ' . mb_strimwidth((string) $o->titre, 0, 80, '…'), [
+                'titre' => 'Une offre attend votre accord',
+                'intro' => 'Un recruteur vient d’envoyer une offre. Personne ne la voit tant que vous ne l’avez pas publiée.',
+                'champs' => ['Poste' => (string) $o->titre, 'Entreprise' => (string) $o->employeur, 'Lieu' => trim($o->lieu . ' ' . ($o->pays ?? '')),
+                    'Liens' => $liens === [] ? 'Aucun' : implode("\n", array_unique(array_column($liens, 'site'))),
+                    'Attention' => implode("\n", array_map(static fn (array $l): string => $l['site'] . ' : ' . implode(', ', $l['alertes']), array_slice($louches, 0, 5))),
+                    'En attente' => $attente > 1 ? $attente . ' offres' : ''],
+                'bouton' => ['Lire et décider', Courriel::site('admin/offres-emploi?onglet=detecteur')],
+                'pourquoi' => 'Vous recevez cet e-mail parce que vous validez les offres du site.']), false);
+        }
+
+        return $n;
     }
 
     /** Dépôt valide pour ce jeton (non expiré), ou null. */
@@ -203,6 +245,9 @@ final class DepotOffre
     {
         if (! preg_match('/^[a-f0-9]{20}$/', $ref)) {
             return false;
+        }
+        if (DB::table('job_offers')->where('id', $depot->offre_id)->value('statut') !== 'actif' || $depot->statut === 'a_verifier') {
+            return false;   // aucun candidat n'est contacté avant la relecture (D-185)
         }
         foreach (Correspondance::pourOffre((int) $depot->offre_id, 'recruteurs', self::SEUIL_RECRUTEUR) as $m) {
             if (hash_equals(self::ref($m['user_id'], (int) $depot->id), $ref)) {

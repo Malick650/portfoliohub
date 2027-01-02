@@ -35,6 +35,8 @@ class Droits
         'support' => ['Messages du support', 'Pastille, son et notification sur son téléphone', 'support', true],
         'support_mail' => ['Messages du support par e-mail', 'Un e-mail quand un utilisateur écrit', 'support', true],
         'paiements' => ['Paiements reçus', 'Pastille, son et notification sur son téléphone', 'payment-history', true],
+        'offres' => ['Offres à valider', 'Notification quand un recruteur envoie une offre', 'offres-emploi', true],
+        'offres_mail' => ['Offres à valider par e-mail', 'Un e-mail à chaque offre envoyée, même sans être connecté', 'offres-emploi', true],
         'securite' => ['Alertes de sécurité', 'Notification quand le site est attaqué', 'commande', false],
         'securite_mail' => ['Alertes de sécurité par e-mail', 'Un e-mail avec le détail', 'commande', false],
     ];
@@ -71,7 +73,8 @@ class Droits
     {
         $v = json_decode((string) DB::table('settings')->where('setting_key', 'admin_alertes_' . $id)->value('setting_value'), true);
 
-        return is_array($v) ? array_values(array_intersect(array_keys(self::ALERTES), $v)) : null;
+        // choix fait avant l'arrivée des alertes d'offres (D-185) : elles sont ajoutées, sinon personne ne saurait qu'une offre attend
+        return is_array($v) ? array_values(array_intersect(array_keys(self::ALERTES), in_array('#offres', $v, true) ? $v : array_merge($v, ['offres', 'offres_mail']))) : null;
     }
 
     /** Alertes reçues par cette personne. Jamais celle d'une section qui lui est fermée, même si elle est cochée. @return list<string> */
@@ -95,7 +98,7 @@ class Droits
     public static function enregistrerAlertes(int $id, mixed $codes): void
     {
         $l = array_values(array_intersect(array_keys(self::ALERTES), array_filter((array) $codes, 'is_string')));
-        DB::table('settings')->updateOrInsert(['setting_key' => 'admin_alertes_' . $id], ['setting_value' => json_encode($l)]);
+        DB::table('settings')->updateOrInsert(['setting_key' => 'admin_alertes_' . $id], ['setting_value' => json_encode([...$l, '#offres'])]);
     }
 
     /**
