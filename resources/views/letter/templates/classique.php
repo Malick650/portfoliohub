@@ -11,7 +11,6 @@ $tplCss = <<<'CSS'
 .lt-classique .lt-ci .lt-i{display:none}
 .lt-classique .lt-photo{width:25mm;height:25mm;flex:0 0 auto}
 .lt-classique .lt-recipient{margin-left:auto;width:78mm}
-.lt-classique .lt-body{text-align:justify}
 CSS;
 ob_start(); ?>
 <header class="lt-head">

@@ -132,6 +132,9 @@ class LetterController extends Controller
             'filigrane' => $hors || $this->letters->filigrane((int) $l->user_id),
             'title' => $this->letters->summary($l)['doc_name'],
         ]);
+        if (! $print && ! $thumb && ! $hors) {
+            $html = str_replace('</body></html>', $this->boutonTelecharger($id) . '</body></html>', $html);
+        }
 
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=utf-8',
@@ -139,5 +142,23 @@ class LetterController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'no-store, private',
         ]);
+    }
+
+    /** Lettre ouverte seule dans un onglet : bouton « Télécharger » (D-142). Absent d'un cadre (éditeur, liste, fabrication du PDF) et de l'impression. */
+    private function boutonTelecharger(int $id): string
+    {
+        $pdf = json_encode('/utilisateur/lettres/' . $id . '/print');
+        $js = json_encode('/js/ph-pdf.js?v=' . (int) @filemtime(public_path('js/ph-pdf.js')), JSON_UNESCAPED_SLASHES);
+
+        return <<<HTML
+<script>(function(){if(window.top!==window.self)return;
+var s=document.createElement('style');s.textContent='#ltDl{position:fixed;right:16px;bottom:16px;z-index:900;height:48px;padding:0 20px;border:0;border-radius:10px;background:#173dff;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(23,61,255,.35)}#ltDl:focus-visible{outline:3px solid #9db1ff;outline-offset:2px}#ltDl[disabled]{opacity:.7;cursor:wait}@media print{#ltDl{display:none}}';document.head.appendChild(s);
+var b=document.createElement('button');b.type='button';b.id='ltDl';b.textContent='Télécharger';
+/* hors du corps de la page : la feuille est réduite sur téléphone, pas le bouton */
+document.documentElement.appendChild(b);
+function outil(){return window.phPdf?Promise.resolve():new Promise(function(ok,non){var x=document.createElement('script');x.src={$js};x.onload=ok;x.onerror=non;document.head.appendChild(x)})}
+b.addEventListener('click',function(){b.disabled=true;b.textContent='Préparation…';outil().then(function(){return window.phPdf.telecharger({$pdf})}).then(function(){b.textContent='Téléchargée'},function(){b.textContent='Échec, réessayez'}).finally(function(){b.disabled=false;setTimeout(function(){b.textContent='Télécharger'},2500)})});
+})();</script>
+HTML;
     }
 }

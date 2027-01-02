@@ -344,7 +344,8 @@ final class CvSectionRender
                     $h .= '<div class="cvx-row">' . $lbl . ($it['text'] !== '' ? '<span class="cvx-m">' . self::e($it['text']) . '</span>' : '') . '</div>';
                     break;
                 case 'ring':
-                    $h .= '<div class="cvx-ringbox"><span class="cvx-ring" style="--p:' . ($lv * 20) . '"></span>' . $lbl . '</div>';
+                    $h .= '<div class="cvx-ringbox"><svg class="cvx-ring" viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><circle cx="18" cy="18" r="15" stroke="#808080" stroke-opacity=".28"/>'
+                        . ($lv > 0 ? '<circle cx="18" cy="18" r="15" stroke-dasharray="' . round($lv * 18.85, 2) . ' 94.25" transform="rotate(-90 18 18)"/>' : '') . '</svg>' . $lbl . '</div>';
                     break;
                 case 'tags':
                     $h .= '<span class="cvx-tag">' . self::e($it['label'] . ($key === 'langues' && $it['text'] !== '' ? ' (' . $it['text'] . ')' : '')) . '</span>';
@@ -579,8 +580,8 @@ final class CvSectionRender
             . '.cvx-track{display:block;height:6px;border-radius:99px;background:rgba(128,128,128,.28);margin-top:4px;position:relative}.cvx-track b{display:block;height:100%;border-radius:99px;background:currentColor}'
             . '.cvx-sl{height:3px;margin:9px 0 7px;overflow:visible}.cvx-sl i{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:currentColor}'
             . '.cvx-li{margin:3px 0;padding-left:12px;position:relative}.cvx-li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor}'
-            . '.cvx-sk-ring{display:flex;flex-wrap:wrap;gap:12px}.cvx-ringbox{display:flex;flex-direction:column;align-items:center;gap:5px;width:74px;text-align:center;font-size:.85em}'
-            . '.cvx-ring{width:34px;height:34px;border-radius:50%;background:conic-gradient(currentColor calc(var(--p)*1%),rgba(128,128,128,.28) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}'
+            . '.cvx-sk-ten .cvx-row{flex-wrap:wrap;gap:4px 10px}.cvx-sk-ring{display:flex;flex-wrap:wrap;gap:12px}.cvx-ringbox{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:74px;max-width:130px;text-align:center;font-size:.85em}'
+            . '.cvx-ring{width:34px;height:34px;flex:none}'
             . '.cvx-sk-tags,.cvx-sk-classic{display:flex;flex-wrap:wrap;gap:6px}.cvx-tag{display:inline-block;padding:3px 9px;border-radius:3px;background:var(--cv-accent,#334155);color:#fff;font-weight:600;font-size:.88em}'
             . '.cvx-tag-soft{background:rgba(128,128,128,.2);color:inherit}'
             . '.cvx-e{margin:0 0 calc(10px*var(--cv-gp,1))}.cvx-hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.cvx-d{font-weight:600;white-space:nowrap;opacity:.85}.cvx-s{opacity:.75}.cvx-x{margin-top:3px}'

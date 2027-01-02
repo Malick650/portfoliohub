@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Téléchargements, PDF et réglages des lettres contrôlés
+
+- **Demande** : points 11 et 25 (PDF fidèles, bouton « Télécharger » partout, options essayées une à une, « Analyser » toujours visible, tailles sur téléphone).
+- **Contrôle** : 36 CV (9 modèles × 4 dispositions), 13 modèles de lettre et un reçu, en PDF : aucun texte perdu, rien hors de la page. Lettre : chaque texte de l'aperçu cliqué sur les 13 modèles ouvre le bon champ ; chaque réglage essayé sur les 13 modèles.
+- **Changements** : anneaux de compétences dessinés en SVG (ils disparaissaient du PDF), mots entiers en « Anneau » et « Dix points » ; mot « Télécharger » visible sur téléphone (lien public du CV) ; bouton « Télécharger » sur une lettre ouverte seule ; bouton « Retour » de l'aperçu du CV ; alignement à gauche du modèle de lettre Classique ; zone modifiée entourée dans l'aperçu de la lettre ; import d'un portfolio : bouton d'analyse toujours visible, noms de fichiers lisibles en mode sombre.
+- **Fichiers** : `CvSectionRender.php`, `LetterController.php`, `user_cv_preview.php`, `cv/public.php`, `letter/templates/classique.php`, `portfolio-editor.php`, `cv-public.css`, `ph-popups.css`, `letter-editor.js`, `taille_textes_d137.php`.
+- **Décisions** : D-142.
+- **Tests lancés** : groupe D-142, série PHP complète, tests JavaScript ; écrans 360, 1280 et 1366 px sur le site local.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : un portfolio est un site, il n'a pas de PDF ; statistiques de téléchargement à revoir avec le suivi des parcours.
+
 ## 02/01/2027 — Liens publics mis à jour plus vite
 
 - **Demande** : point 4, délai d'actualisation chez la personne qui a le lien.

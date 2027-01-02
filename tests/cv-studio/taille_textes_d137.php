@@ -44,3 +44,20 @@ group('Liens publics : contrôle toutes les 2 à 3 secondes (D-141)', function (
     ok(str_contains($s, 'return idle < 600000 ? 2000 : 3000;'), 'rythme : 2 s puis 3 s au plus');
     ok(str_contains($s, 'lastV === null || document.hidden) { schedule(); return; }'), 'onglet caché : aucune demande au serveur');
 });
+
+group('Téléchargement visible et mots entiers dans le PDF (D-142)', function () {
+    $pub = (string) file_get_contents(resource_path('views/cv/public.php'));
+    ok(str_contains($pub, '<span class="btn-label">Télécharger</span>'), 'lien public d\'un CV : le mot « Télécharger » reste visible sur téléphone');
+    $r = (string) file_get_contents(base_path('app/Support/Cv/CvSectionRender.php'));
+    ok(str_contains($r, '.cvx-sk-ten .cvx-row{flex-wrap:wrap') && str_contains($r, 'min-width:74px;max-width:130px'), 'compétences « Dix points » et « Anneau » : aucun mot coupé');
+    ok(! preg_match('/conic-gradient|[^-]mask:/', $r) && str_contains($r, '<svg class="cvx-ring"'), 'anneaux dessinés en SVG : le PDF ne sait pas reproduire un dégradé conique');
+    $l = (string) file_get_contents(base_path('app/Http/Controllers/User/LetterController.php'));
+    ok(str_contains($l, 'if (! $print && ! $thumb && ! $hors) {') && str_contains($l, 'if(window.top!==window.self)return;'), 'lettre ouverte seule : bouton « Télécharger », jamais pour un brouillon ni dans un cadre');
+    $c = (string) file_get_contents(public_path('css/ph-popups.css'));
+    ok(str_contains($c, '#ai-import-body > div:has(> #btn-ai-extract){position:sticky'), 'import d\'un portfolio : « Analyser et remplir » toujours visible en bas de la fenêtre');
+    foreach (glob(resource_path('views/letter/templates/*.php')) as $m) {
+        ok(! preg_match('/\.lt-body\{[^}]*text-align/', (string) file_get_contents($m)), basename($m, '.php') . ' : l\'alignement choisi par l\'utilisateur n\'est jamais écrasé par le modèle');
+    }
+    $e = (string) file_get_contents(public_path('js/letter/letter-editor.js'));
+    ok(substr_count($e, 'cheminDe(') >= 3 && str_contains($e, "n.getAttribute('data-ph-auto-de')"), 'lettre : la zone modifiée reste entourée dans l\'aperçu, même pour un champ qui grandit');
+});
