@@ -259,7 +259,7 @@ class CvService
                 return ['success' => false, 'reason' => 'payment',
                     'message' => $changed
                         ? 'Vous avez changé de modèle : le téléchargement dans ce nouveau modèle se débloque par un paiement unique.'
-                        : 'Le téléchargement de ce CV se débloque par un paiement unique, ou avec une formule payante.',
+                        : 'Le téléchargement de ce CV se débloque par un paiement unique, ou avec un abonnement qui le comprend.',
                     'action_url' => '/utilisateur/payer_cv/' . rawurlencode((string) $cv->slug), 'action_label' => 'Débloquer le téléchargement'];
             }
             $publish = ['modele_paye_id' => $paidTpl];
@@ -272,7 +272,7 @@ class CvService
             $done = $collab ? (int) $collab->nb_modifications : (int) $cv->nb_modifications;
             if ($done >= $limit) {
                 return ['success' => false, 'reason' => 'limit',
-                    'message' => "Votre formule permet de télécharger {$limit} version(s) modifiée(s) de ce CV, et vous les avez utilisées. Votre CV reste enregistré : passez à une formule payante pour télécharger cette nouvelle version.",
+                    'message' => "Votre formule permet de télécharger {$limit} version(s) modifiée(s) de ce CV, et vous les avez utilisées. Votre CV reste enregistré : choisissez un autre abonnement pour télécharger cette nouvelle version.",
                     'action_url' => '/utilisateur/payer_cv/' . rawurlencode((string) $cv->slug), 'action_label' => 'Débloquer le téléchargement'];
             }
             // Compteurs mis à jour sans toucher à updated_at (sinon le CV paraîtrait « modifié » à nouveau).

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Schedule;
  */
 Schedule::command('ph:cron-cv-relance')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('ph:cron-portfolio-relance')->hourly()->withoutOverlapping()->onOneServer();
+// Fin d'abonnement, paiement abandonné, proposition de formule (D-143)
+Schedule::command('ph:abonnements-relance')->hourlyAt(20)->withoutOverlapping()->onOneServer();
 Schedule::command('ph:cron-job-import')->hourly()->withoutOverlapping()->onOneServer();
 // D-059 : re-vérifie auprès de Moneroo, toutes les 5 minutes, les paiements restés en attente (client parti, webhook perdu), sans double activation.
 Schedule::command('ph:paiements-relance')->everyFiveMinutes()->withoutOverlapping()->onOneServer();

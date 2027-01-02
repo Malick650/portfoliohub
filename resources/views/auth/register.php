@@ -383,7 +383,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         <div class="panel-stats">
             <div class="p-stat"><div class="p-stat-value">3 en 1</div><div class="p-stat-label">CV, lettre et portfolio</div></div>
             <div class="p-stat"><div class="p-stat-value">24</div><div class="p-stat-label">Langues de traduction</div></div>
-            <div class="p-stat"><div class="p-stat-value">0 F</div><div class="p-stat-label">Pour commencer</div></div>
+            <?php if (\App\Services\Billing\PlanService::depart() > 0): ?><div class="p-stat"><div class="p-stat-value">0 F</div><div class="p-stat-label">Plan <?= htmlspecialchars(\App\Services\Billing\PlanService::nomDefaut()) ?></div></div><?php endif; ?>
         </div>
     </div>
 
@@ -393,7 +393,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <!-- FORM HEADER -->
             <div class="form-header">
-                <p class="form-eyebrow"><?= $selectedPlanIsPaid ? 'Inscription — plan payant' : 'Inscription gratuite' ?></p>
+                <p class="form-eyebrow"><?= $selectedPlan ? 'Étape 2 sur 2 · ' . htmlspecialchars($selectedPlan['nom']) : 'Inscription' ?></p>
                 <h1 class="form-title">Créez votre<br><em>portfolio aujourd'hui</em></h1>
                 <p class="form-sub">Déjà un compte ? <a href="<?= BASE_PATH ?>/login">Se connecter</a></p>
             </div>
@@ -401,7 +401,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             <?php if ($selectedPlan): ?>
             <div style="margin-bottom:20px;padding:14px 16px;background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
-                    <div style="font-size:.875rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Plan sélectionné</div>
+                    <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:2px">Plan choisi · <a href="<?= BASE_PATH ?>/register" style="color:inherit">changer</a></div>
                     <div style="font-size:.95rem;font-weight:600;color:var(--text)"><?= htmlspecialchars($selectedPlan['nom']) ?></div>
                 </div>
                 <div style="text-align:right">
@@ -409,7 +409,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                         <div style="font-size:1.05rem;font-weight:600;color:var(--accent)"><?= number_format((float)$selectedPlan['prix'], 0, ',', ' ') ?> <?= htmlspecialchars(\App\Support\Paiement\Devises::nom($selectedPlan['devise'])) ?></div>
                         <div style="font-size:.875rem;color:var(--text-muted)">Paiement après vérification de l'email</div>
                     <?php else: ?>
-                        <div style="font-size:1.05rem;font-weight:600;color:var(--success)">Gratuit</div>
+                        <div style="font-size:1.05rem;font-weight:600;color:var(--success)"><?= htmlspecialchars(\App\Support\Paiement\Devises::montant(0, $selectedPlan['devise'])) ?></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -490,7 +490,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <?= \App\Support\VerificationRobot::case('inscription') ?>
 
                 <button type="submit" class="btn-submit" id="submitBtn">
-                    <span class="btn-text"><?= $selectedPlanIsPaid ? 'Continuer vers le paiement' : 'Créer mon compte gratuitement' ?></span>
+                    <span class="btn-text"><?= $selectedPlanIsPaid ? 'Continuer vers le paiement' : 'Créer mon compte' ?></span>
                     <div class="spinner"></div>
                 </button>
             </form>

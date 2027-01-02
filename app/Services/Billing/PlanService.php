@@ -61,6 +61,46 @@ class PlanService
         ];
     }
 
+    /** Formule d'un nouveau compte (D-143) : celle à 0, sinon aucune. Jamais la moins chère des formules payantes. */
+    public static function depart(): int
+    {
+        return (int) (Abonnement::where('prix', 0)->orderBy('id')->value('id') ?? 0);
+    }
+
+    /** Page qui suit la création du compte : paiement de la formule choisie, choix d'une formule s'il n'en existe aucune à 0, sinon null (suite normale). */
+    public static function suiteInscription(int $planId): ?string
+    {
+        if ($planId > 0 && (float) Abonnement::whereKey($planId)->value('prix') > 0) {
+            return '/utilisateur/paiement/' . $planId;
+        }
+
+        return self::depart() === 0 && Abonnement::exists() ? '/utilisateur/abonnement' : null;
+    }
+
+    /** Ce que donne une formule, en phrases courtes (e-mails, choix de la formule à l'inscription). @return list<string> */
+    public static function avantages(object $p): array
+    {
+        $n = static fn (int $v, string $un, string $des): string => $v === 0 ? ucfirst($des) . ' sans limite' : $v . ' ' . ($v > 1 ? $des : $un);
+        $l = [];
+        if ((int) ($p->cv_inclus ?? 1)) {
+            $l[] = $n((int) ($p->nombre_cv_max ?? 0), 'CV', 'CV');
+        }
+        if ((int) ($p->portfolios_inclus ?? 1)) {
+            $l[] = $n((int) ($p->nombre_portfolios_max ?? 0), 'portfolio', 'portfolios');
+        }
+        $l[] = ($p->lettres_max ?? null) === null ? 'Lettres sans limite' : (int) $p->lettres_max . ' lettre' . ((int) $p->lettres_max > 1 ? 's' : '');
+        $r = $p->recherches_jour ?? null;
+        $l[] = $r === null ? 'Recherches d’offres sans limite' : (int) $r . ' recherche' . ((int) $r > 1 ? 's' : '') . ' d’offres par jour';
+        if ((int) ($p->ia_active ?? 0)) {
+            $l[] = 'Aide de l’intelligence artificielle';
+        }
+        if ((int) ($p->offres_alertes ?? 0)) {
+            $l[] = 'Alertes de nouvelles offres';
+        }
+
+        return $l;
+    }
+
     /** Nom de la formule à prix 0, tel que l'administration l'a écrit (« Basique »…) ; jamais « Gratuit » inventé (D-131). */
     public static function nomDefaut(): string
     {

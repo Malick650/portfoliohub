@@ -67,6 +67,9 @@ final class Relances
 
     private static function moment(int $uid, string $journal, string $cle, int $id): bool
     {
+        if (RelancesAbonnement::recemment($uid)) {
+            return false;   // un e-mail d'abonnement compte aussi (D-143)
+        }
         foreach (self::SORTES as [, $j]) {   // un rappel de CV compte aussi pour le portfolio : jamais deux messages coup sur coup
             if (DB::table($j)->where('user_id', $uid)->where('sent_at', '>', now()->subHours(48))->exists()) {
                 return false;

@@ -413,7 +413,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <h1 class="form-title">Bon retour<br>parmi nous</h1>
                 <p class="form-sub">
                     Pas encore de compte ?
-                    <a href="<?= BASE_PATH ?>/register">Créer un compte gratuit</a>
+                    <a href="<?= BASE_PATH ?>/register">Créer un compte</a>
                 </p>
             </div>
 
@@ -505,7 +505,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <p class="register-link">
                 Nouveau sur <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?> ?
-                <a href="<?= BASE_PATH ?>/register">Créer un compte gratuit →</a>
+                <a href="<?= BASE_PATH ?>/register">Créer un compte →</a>
             </p>
 
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">

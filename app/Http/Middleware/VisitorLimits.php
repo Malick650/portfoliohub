@@ -32,7 +32,7 @@ class VisitorLimits
             return $next($request);
         }
 
-        $msg = 'Créez votre compte gratuit (ou connectez-vous) pour continuer : votre travail en cours y sera rattaché.';
+        $msg = 'Créez votre compte (ou connectez-vous) pour continuer : votre travail en cours y sera rattaché.';
         if ($request->expectsJson() || $request->isMethod('POST') || str_starts_with(trim($request->path(), '/'), 'api/')) {
             return response()->json(['success' => false, 'need_account' => true, 'message' => $msg], 401)->header('X-PH-Need-Account', '1');
         }

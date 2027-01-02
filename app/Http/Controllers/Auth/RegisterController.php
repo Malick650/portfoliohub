@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\OtpMail;
 use App\Models\Abonnement;
 use App\Models\User;
+use App\Services\Billing\PlanService;
 use App\Support\Otp;
 use App\Support\OtpInput;
 use App\Support\Visiteur;
@@ -21,9 +22,16 @@ class RegisterController extends Controller
 {
     private const TTL = 900;
 
-    public function create()
+    /** D'abord les plans, toujours ; ensuite le formulaire (D-143). « Non merci » prend le plan au plus petit prix : s'il est payant, il reste à payer. */
+    public function create(Request $request)
     {
-        return view('auth.register');
+        $formules = Abonnement::orderBy('prix')->orderBy('id')->get();
+        $choisie = $formules->contains('id', (int) $request->query('plan', 0));
+        if ($choisie || $formules->isEmpty()) {
+            return view('auth.register');
+        }
+
+        return view('auth.choisir-formule', ['formules' => $formules, 'suite' => $request->except('plan')]);
     }
 
     public function store(Request $request)
@@ -38,6 +46,9 @@ class RegisterController extends Controller
 
         $planId = (int) $request->input('plan', 0);
         $planId = $planId > 0 && Abonnement::whereKey($planId)->exists() ? $planId : 0;
+        if ($planId === 0 && PlanService::depart() === 0 && Abonnement::exists()) {
+            return redirect()->route('register')->withErrors(['plan' => 'Choisissez d’abord un abonnement.']);
+        }
 
         $request->session()->put('pending_register', [
             'plan' => $planId,
@@ -118,21 +129,19 @@ class RegisterController extends Controller
             $request->session()->forget('pending_register');
             Auth::login($visitor, true);
             $request->session()->regenerate();
-            if ($planId > 0 && (float) Abonnement::whereKey($planId)->value('prix') > 0) {
-                return redirect('/utilisateur/paiement/' . $planId);
+            if ($suite = PlanService::suiteInscription($planId)) {
+                return redirect($suite);
             }
 
             return redirect(\App\Support\RedirectionApresConnexion::pour($request, Auth::user()));
         }
-
-        $plan = Abonnement::orderBy('prix')->first();
 
         $user = new User([
             'fullname' => $pending['fullname'],
             'email' => $pending['email'],
             'username' => $this->uniqueUsername($pending['email']),
             'auth_method' => 'form',
-            'plan' => $plan?->id ?? 0,
+            'plan' => PlanService::depart(),
             'email_verified_at' => now(),
         ]);
         // Le mot de passe est déjà haché : on l'écrit sans repasser par le cast « hashed ».
@@ -148,8 +157,8 @@ class RegisterController extends Controller
         $request->session()->regenerate();
 
         // Plan payant choisi à l'inscription : on enchaîne directement sur son paiement.
-        if ($planId > 0 && (float) Abonnement::whereKey($planId)->value('prix') > 0) {
-            return redirect('/utilisateur/paiement/' . $planId);
+        if ($suite = PlanService::suiteInscription($planId)) {
+            return redirect($suite);
         }
 
         return redirect(\App\Support\RedirectionApresConnexion::pour($request, Auth::user()));

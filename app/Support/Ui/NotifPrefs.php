@@ -68,7 +68,8 @@ class NotifPrefs
         }
 
         $rappels = [];
-        foreach ([['rappel_cv', 'cv', 'Votre CV n’est pas encore créé.'], ['rappel_portfolio', 'portfolios', 'Vous n’avez pas encore de portfolio.'], ['rappel_lettre', 'lettres', 'Créez votre première lettre de motivation.']] as [$cle, $table, $texte]) {
+        $nouveau = $user->created_at !== null && $user->created_at->gt(now()->subDay());   // jamais de rappel le jour de l'inscription (D-143)
+        foreach ($nouveau ? [] : [['rappel_cv', 'cv', 'Votre CV n’est pas encore créé.'], ['rappel_portfolio', 'portfolios', 'Vous n’avez pas encore de portfolio.'], ['rappel_lettre', 'lettres', 'Créez votre première lettre de motivation.']] as [$cle, $table, $texte]) {
             if ($p[$cle] && ! DB::table($table)->where('user_id', $uid)->exists()) {
                 $rappels[] = $texte;
             }

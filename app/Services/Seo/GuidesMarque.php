@@ -47,9 +47,9 @@ final class GuidesMarque
                 'faq' => [
                     ["Qui a créé $n ?", "$n a été fondé par " . Auteur::NOM . ', au Bénin. Son profil Facebook public est lié sur cette page.'],
                     ["$n est-il un site fiable ?", "Les mentions légales, les conditions d’utilisation et une adresse de contact sont publiques. $n ne demande jamais votre mot de passe ni votre code secret Mobile Money, par e-mail ou par téléphone."],
-                    ["$n est-il gratuit ?", 'Commencer est gratuit et sans carte bancaire. Un CV non payé porte la mention « brouillon ». Les prix à l’unité et les plans sont sur la page Tarifs.'],
+                    ["$n est-il gratuit ?", 'Vous pouvez ouvrir l’éditeur et essayer les modèles sans payer ni donner de carte bancaire. Un CV non payé porte la mention « brouillon ». Les prix à l’unité et les plans sont sur la page Tarifs.'],
                     ["Que fait $n exactement ?", "Il aide à créer un CV en $langues langues, une lettre de motivation, un portfolio ou un site d’une page, et réunit des offres d’emploi venues de nombreux sites."],
-                    ["Comment arrêter un abonnement $n ?", 'Il n’y a rien à annuler : un plan payé ne se renouvelle pas tout seul. À la fin de sa durée, le compte revient aux limites du plan gratuit.'],
+                    ["Comment arrêter un abonnement $n ?", 'Il n’y a rien à annuler : un plan payé ne se renouvelle pas tout seul. À la fin de sa durée, les avantages du plan s’arrêtent et vos documents restent enregistrés.'],
                     ["$n et Jobescape, est-ce la même chose ?", "Non. $n (jobespace.com) sert à créer un CV, une lettre, un portfolio et à chercher un emploi. Jobescape est un autre site, sans lien avec nous."],
                 ],
             ],

@@ -66,7 +66,7 @@ class PaymentService
             return $this->fail('Plan introuvable.');
         }
         if ((float) $plan->prix <= 0) {
-            return $this->fail("Ce plan est gratuit : aucun paiement n'est nécessaire.");
+            return $this->fail("Ce plan est à 0 : aucun paiement n'est nécessaire.");
         }
 
         return $this->verrouille("abonnement:{$user->id}:{$plan->id}", function () use ($user, $plan, $retour, $fenetre, $application) {

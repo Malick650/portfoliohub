@@ -249,7 +249,7 @@ class OAuthController extends Controller
             'auth_method' => $p['provider'],
             $col => $p['id'],
             'avatar_url' => $p['photo'] ?: null,
-            'plan' => Abonnement::orderBy('prix')->value('id') ?? 0,
+            'plan' => \App\Services\Billing\PlanService::depart(),
             // Google garantit l'e-mail (email_verified) ; Facebook non : l'adresse sera confirmée par « Mot de passe oublié » (code par e-mail).
             'email_verified_at' => $p['provider'] === 'google' ? now() : null,
         ]);
@@ -351,8 +351,9 @@ class OAuthController extends Controller
         if (Visiteur::is($visiteur) && $visiteur->id !== $user->id) {
             Visiteur::adopt($visiteur, $user);
         }
-        if ($plan > 0 && (float) Abonnement::whereKey($plan)->value('prix') > 0) {
-            return redirect('/utilisateur/paiement/' . $plan)->with('status', $message);
+        if ($user->wasRecentlyCreated ? $suite = \App\Services\Billing\PlanService::suiteInscription($plan)
+            : ($plan > 0 && (float) Abonnement::whereKey($plan)->value('prix') > 0 ? $suite = '/utilisateur/paiement/' . $plan : null)) {
+            return redirect($suite)->with('status', $message);
         }
 
         return redirect(\App\Support\RedirectionApresConnexion::pour($request, $user))->with('status', $message);

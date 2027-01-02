@@ -395,7 +395,7 @@
     ov.addEventListener('click', function (e) { if (e.target === ov) { close(); } });
     ov.appendChild(el('div', { class: 'le-dlg le-dlg--sm le-dlg--dl' }, [
       el('div', { class: 'le-dlg-h' }, [el('h2', { text: 'Votre lettre est prête' }), x]),
-      el('div', { class: 'le-dlg-b' }, [el('p', { text: 'Votre lettre est enregistrée. Le PDF contient du vrai texte : il se copie et passe les filtres de recrutement (ATS).' }), CFG.filigrane ? el('p', { class: 'le-dlg-note' }, [el('span', { text: 'Avec la formule gratuite, la lettre porte la mention « BROUILLON ». ' }), el('a', { href: BASE + '/utilisateur/abonnement', text: 'Choisir une formule' })]) : null].filter(Boolean)),
+      el('div', { class: 'le-dlg-b' }, [el('p', { text: 'Votre lettre est enregistrée. Le PDF contient du vrai texte : il se copie et passe les filtres de recrutement (ATS).' }), CFG.filigrane ? el('p', { class: 'le-dlg-note' }, [el('span', { text: 'Avec votre plan actuel, la lettre porte la mention « BROUILLON ». ' }), el('a', { href: BASE + '/utilisateur/abonnement', text: 'Choisir une formule' })]) : null].filter(Boolean)),
       el('div', { class: 'le-dlg-f' }, [later, go])
     ]));
     doc.body.appendChild(ov);
