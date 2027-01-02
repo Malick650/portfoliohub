@@ -1241,3 +1241,4 @@
 - **Confiance** : ni l'adresse de retour, ni le contenu d'un message FedaPay ne valident un paiement ; signature contrôlée (5 minutes au plus), puis transaction relue chez FedaPay : montant, monnaie, mode, compte et achat comparés. Un refus de l'opérateur suivi d'un paiement réussi sur la même page est accepté ; un refus décidé par le site ne l'est jamais.
 - **Retraits** : toujours avec la clé de Moneroo ; l'argent encaissé par FedaPay n'entre pas dans le montant retirable par Moneroo.
 - **Clés** : clé FedaPay essayée avant d'être gardée, chiffrée, jamais renvoyée à l'écran.
+- **Désactiver** : la passerelle qui encaisse peut être désactivée, après confirmation. Aucune n'encaisse alors ; les clés sont gardées et les paiements déjà lancés sont quand même relus.

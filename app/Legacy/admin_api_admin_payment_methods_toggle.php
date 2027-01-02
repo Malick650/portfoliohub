@@ -57,10 +57,18 @@ try {
         ph_exit();
     }
 
+    // L'écran dit l'état voulu : deux administrateurs qui cliquent ensemble ne s'annulent pas.
+    if (isset($input['actif']) && (int)$input['actif'] === (int)$method['active']) {
+        $pdo->rollBack();
+        echo json_encode(['success' => true, 'message' => 'C’est déjà fait.', 'active' => (int)$method['active']]);
+        ph_exit();
+    }
+
     if ((int)$method['active'] === 1) {
         // Déjà actif → désactiver
         $pdo->prepare("UPDATE moyens_paiements SET active = 0 WHERE id = ?")->execute([$id]);
         $pdo->commit();
+        \App\Services\JournalSecurite::noter('encaissement_change', 1, $method['nom'] . ' (' . $method['mode'] . ') désactivé, n’encaisse plus');
         echo json_encode(['success' => true, 'action' => 'deactivated', 'message' => 'Moyen de paiement désactivé.', 'active' => 0]);
     } else {
         // Inactif → désactiver tous puis activer celui-ci

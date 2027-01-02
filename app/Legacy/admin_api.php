@@ -188,7 +188,9 @@ html[data-tab="openrouter"] .api-tab[data-tab="openrouter"],html[data-tab="serpa
 .api-pane{display:none}
 html:not([data-tab]) .api-pane[data-pane="openrouter"]{display:block}
 html[data-tab="openrouter"] .api-pane[data-pane="openrouter"],html[data-tab="serpapi"] .api-pane[data-pane="serpapi"],html[data-tab="payments"] .api-pane[data-pane="payments"]{display:block}
-.api-payframe{display:block;width:100%;min-height:640px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--surface,#fff)}
+.pay-plein,.pay-plein body{overflow:hidden!important}
+.pay-plein .api-payframe{position:fixed!important;inset:0;width:100vw!important;height:100dvh!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;z-index:100000}
+.api-payframe{display:block;width:100%;min-height:640px;border:0;background:transparent}
 .api-payload{padding:26px 20px;text-align:center;color:var(--text-3,#6b7280);font-size:.875rem}
 /* cartes */
 .ak-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
@@ -457,7 +459,16 @@ tr.is-editing td{background:var(--accent-soft,#eef2ff)!important}
 var PAY = { active: <?= $payRows->filter()->count() ?>, total: <?= $payRows->count() ?> };
 // le cadre « Moyens de paiement » annonce chaque ajout, activation ou suppression
 window.addEventListener('message', function (e) {
-  if (e.origin !== location.origin || !e.data || !e.data.phPay) { return; }
+  if (e.origin !== location.origin || !e.data) { return; }
+  if (typeof e.data.phPayPlein === 'boolean') {
+    // fenêtre ouverte dans le cadre : il couvre tout l'écran ; sa place reste gardée dans la page
+    var fr = document.getElementById('apiPayFrame'); if (e.source !== fr.contentWindow) { return; }
+    if (e.data.phPayPlein) { fr.parentNode.style.minHeight = fr.parentNode.offsetHeight + 'px'; }
+    document.documentElement.classList.toggle('pay-plein', e.data.phPayPlein);
+    if (!e.data.phPayPlein) { fr.parentNode.style.minHeight = ''; }
+    return;
+  }
+  if (!e.data.phPay) { return; }
   PAY = e.data.phPay; summary();
 });
   var SVG = {
@@ -506,7 +517,7 @@ window.addEventListener('message', function (e) {
     if (!fr || fr.getAttribute('src')) { return; }
     fr.addEventListener('load', function () {
       if (ld) { ld.hidden = true; } fr.hidden = false;
-      var fit = function () { try { fr.style.height = Math.max(window.innerWidth < 760 ? 520 : 640, fr.contentDocument.documentElement.scrollHeight) + 'px'; } catch (e) {} };
+      var fit = function () { if (document.documentElement.classList.contains('pay-plein')) { return; } try { fr.style.height = Math.max(window.innerWidth < 760 ? 520 : 640, fr.contentDocument.documentElement.scrollHeight) + 'px'; } catch (e) {} };
       fit(); try { new ResizeObserver(fit).observe(fr.contentDocument.body); } catch (e) { setInterval(fit, 1000); }
     });
     fr.setAttribute('src', fr.getAttribute('data-src'));

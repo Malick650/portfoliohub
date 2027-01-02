@@ -218,6 +218,8 @@ group('FedaPay en direct : paiement, relecture et fraudes (D-146)', function () 
         $admin = json_encode(PaiementAffichage::volet($ligne, true), JSON_UNESCAPED_UNICODE);
         ok(str_contains($admin, 'Statut chez FedaPay') && ! str_contains($admin, 'Moneroo'), 'administration : le bon prestataire est nommé');
         ok(! preg_match('/fedapay|moneroo/i', json_encode(PaiementAffichage::volet($ligne, false))), 'client : aucun nom de prestataire');
+        $pagePq = (string) file_get_contents(app_path('Legacy/admin_payment_methods.php'));
+        ok(str_contains($pagePq, 'pqArreter(<?= $m[\'id\'] ?>)">Désactiver</button>') && ! str_contains($pagePq, "getElementById('pqActif').disabled"), 'réglage : la passerelle qui encaisse peut être désactivée');
         ok(MoyensAdmin::manque('fedapay', 'Live', null) !== null, 'choix : sans clé, FedaPay ne peut pas encaisser');
     } finally {
         unset($GLOBALS['__fdp_url']);
