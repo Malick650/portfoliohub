@@ -33,7 +33,7 @@ final class Galerie
         if ($type === 'portfolio') { return '/template/' . $modele . '/demo'; }
         $f = $type === 'cv' ? resource_path('views/cv/templates/' . $modele . '.php') : app_path('Support/Letter/LetterTemplates.php');
 
-        return '/modeles/vrai/' . $type . '/' . $modele . '?v=' . (int) @filemtime($f);
+        return '/modeles/vrai/' . $type . '/' . $modele . '?v=' . max((int) @filemtime($f), (int) @filemtime(app_path('Services/Accueil/Ecrans.php')));   // l'exemple montré compte aussi
     }
 
     /** Feuille d'exemple seule (CV ou lettre), sans aucun script : légère, et rien ne bouge. Vide si le modèle n'existe pas ou est retiré. */

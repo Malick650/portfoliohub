@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Commande\EssaisConnexion;
 use App\Support\Visiteur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,8 @@ class LoginController extends Controller
         $ok = Hash::check($data['password'], $hash) && $user !== null && ! empty($user->password);
 
         if (! $ok) {
-            \App\Services\JournalSecurite::noter($user?->isAdmin() ? 'connexion_admin_echec' : 'connexion_echec', $user?->isAdmin() ? 3 : 1, $user ? 'compte n° ' . $user->id : 'e-mail inconnu');
+            \App\Services\JournalSecurite::noter($user?->isAdmin() ? 'connexion_admin_echec' : 'connexion_echec', $user?->isAdmin() ? 3 : 1, ($user ? 'compte n° ' . $user->id : 'e-mail inconnu') . ', cible ' . EssaisConnexion::masquer($data['email']));
+            EssaisConnexion::echec($request, $data['email'], $data['password']);
             throw ValidationException::withMessages(['email' => 'E-mail ou mot de passe incorrect. Compte créé avec Google ou Facebook ? Utilisez leur bouton, ou « Mot de passe oublié ? » pour créer un mot de passe.']);
         }
 
@@ -44,6 +46,7 @@ class LoginController extends Controller
         Auth::guard('web')->setRememberDuration((int) config('portfoliohub.souvenir_minutes', 2880));
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate(); // anti « session fixation »
+        EssaisConnexion::reconnaitre($request, (string) $user->email);   // ses essais restent à part si quelqu'un attaque son compte (D-187)
 
         if ($user->isAdmin()) {
             \App\Services\JournalSecurite::noter('connexion_admin', 1, 'compte n° ' . $user->id, $user->id);

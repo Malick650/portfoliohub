@@ -189,6 +189,7 @@
 | D-184 | Nom de chaque personne dans les messages de diffusion | Administration, e-mails | Active |
 | D-185 | Offres des recruteurs : toujours validées par l'administrateur | Offres d'emploi, sécurité | Active |
 | D-186 | Exemples des champs : personnes inventées, métiers variés | Interface | Active |
+| D-187 | Essais de connexion : compteurs par adresse et par e-mail, attaques réparties | Sécurité | Active |
 | D-171 | Recherche : façons de parler, quartiers et anglais simple compris | Offres | Active |
 | D-170 | Une confirmation de paiement refusée n'est pas une attaque | Sécurité, paiements | Active |
 | D-169 | Notifications : chaque appareil dit son état et peut être essayé | Notifications | Active |
@@ -1363,9 +1364,16 @@
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
 
+### D-187 — Essais de mots de passe et de codes
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (force brute, limites par adresse IP et par e-mail visibles au centre de commandement).
+- **Compteurs** (`EssaisConnexion`) : centre de commandement, Sécurité, 24 heures, par adresse IP et par e-mail visé, avec la limite touchée. L'e-mail est toujours masqué ; aucun mot de passe n'est noté.
+- **Attaques réparties** : alerte si un compte est visé depuis cinq adresses en 30 minutes, ou si un même mot de passe est essayé sur dix comptes en une heure. Une adresse qui essaie dix comptes est bloquée une heure, sauf si un client s'en sert.
+- **Le titulaire n'est jamais enfermé dehors** : un appareil déjà connecté à ce compte a son propre compteur. Son témoin chiffré n'ouvre rien : le mot de passe reste demandé.
+
 ### D-186 — Exemples écrits dans les champs
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
 - **Règle** : jamais une vraie personne, jamais un exemple de développeur. Portfolio : une personne inventée différente à chaque ouverture (`Exemples`). CV : commerce et gestion, traduits dans toutes les langues du CV Studio.
+- **CV montré en exemple** (aperçus de modèles, accueil, page Modèles) : un seul, `Ecrans::cvFictif`, responsable commercial. Après l'avoir modifié, refaire les images `cv-*` de `public/img/galerie` et `accueil`, et les films (`filmer-demos.mjs cv cv-ordi`).
 
 ### D-185 — Validation des offres des recruteurs
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (liens pièges). Remplace la publication directe des offres sans signe d'arnaque.

@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $out = match ((string) ($in['action'] ?? '')) {
         'pouls' => ['success' => true, 'alertes' => Securite::alertesEnBref()],
         'direct' => ['success' => true, 'heure' => \App\Support\Heure::date('H:i:s'), 'alertes' => Securite::alertes(), 'enligne' => Trafic::enLigne(), 'fil' => Securite::fil(), 'suspects' => Securite::suspects(), 'cibles' => Securite::cibles(),
-            'connexions' => Securite::connexions(), 'bloquees' => AdressesBloquees::liste(), 'sante' => Sante::etat(), 'mon_ip' => (string) request()->ip()],
+            'connexions' => Securite::connexions(), 'essais' => \App\Services\Commande\EssaisConnexion::bilan(), 'bloquees' => AdressesBloquees::liste(), 'sante' => Sante::etat(), 'mon_ip' => (string) request()->ip()],
         'chiffres' => ['success' => true, 'chiffres' => $chiffres()],
         'ia' => ['success' => true, 'ia' => Mesures::lectureIa($entre()['du'], $entre()['au'])],
         'parcours' => ['success' => true, 'parcours' => Parcours::lire($entre(), $mode)],
@@ -177,6 +177,10 @@ $v = static fn (string $f) => BASE_PATH . '/' . $f . '?v=' . (int) @filemtime(pu
         <div class="cc-deux">
         <section class="cc-bloc "><header><h2>Ce que les robots cherchent</h2><span class="cc-info">7 derniers jours</span></header><div id="ccCibles"></div></section>
         <section class="cc-bloc "><header><h2>Adresses bloquées</h2></header><div id="ccBloquees"></div></section>
+        </div>
+        <div class="cc-deux">
+        <section class="cc-bloc"><header><h2>Essais par adresse</h2><span class="cc-info">24 dernières heures</span></header><div id="ccEssaisIp"></div></section>
+        <section class="cc-bloc"><header><h2>Essais par e-mail visé</h2><span class="cc-info">24 dernières heures</span></header><div id="ccEssaisCible"></div></section>
         </div>
         <section class="cc-bloc"><header><h2>Dernières connexions</h2></header><div class="cc-defile cc-defile--haut" id="ccConnexions"></div></section>
     </div>

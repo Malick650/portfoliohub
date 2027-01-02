@@ -19,6 +19,24 @@
 ```
 
 ---
+## 02/01/2027 — Essais de connexion : compteurs et attaques réparties
+
+- **Demande** : force brute traitée avec rigueur ; limites par adresse IP et par e-mail visibles au centre de commandement.
+- **Changements** : deux tableaux (par adresse, par e-mail visé masqué), limite touchée écrite en clair, alertes pour les attaques réparties, blocage automatique d'une adresse qui essaie dix comptes, compteur à part pour les appareils connus.
+- **Fichiers** : `EssaisConnexion` (créé), `LoginController`, `AppServiceProvider`, `bootstrap/app.php`, `Securite`, `Garde`, `admin_commande.php`, `ph-commande.js`.
+- **Décisions** : D-187. Aucune migration.
+- **Tests lancés** : séries PHP et JavaScript complètes ; essai sur le site local : sixième mot de passe refusé.
+- **Reste à faire / points d'attention** : étapes 1, 2, 5, 6 et 7 du plan de sécurité.
+
+## 02/01/2027 — CV d'exemple des modèles : plus un développeur
+
+- **Demande** : éviter les exemples de développeur (suite de D-186).
+- **Changements** : un seul CV d'exemple (responsable commercial) pour l'accueil, la page Modèles et les trois aperçus ; images et films refaits.
+- **Aussi** : les films montraient l'adresse du site local (`127.0.0.1`), l'outil écrit maintenant jobespace.com ; l'heure des relances d'abonnement suit l'horloge de l'application, sinon les tests échouaient après 20 h.
+- **Fichiers** : `Ecrans`, `Galerie`, trois aperçus hérités, `accueil/demos.php`, `accueil/ecrans/cv.html`, `public/img/{galerie,accueil,demos}`.
+- **Tests lancés** : séries PHP et JavaScript complètes ; images comparées aux anciennes.
+- **Reste à faire / points d'attention** : le portfolio d'exemple (« Designer UI/UX & Développeuse Front-End ») et ses films ne sont pas encore changés ; les films `portfolio-ordi` et `lettre-ordi` sont à refaire aussi pour l'adresse.
+
 ## 02/01/2027 — Offres validées avant publication, exemples des champs
 
 - **Demande** : chaque offre de recruteur validée par l'administrateur, prévenu par e-mail même déconnecté ; plus ses informations ni de métiers de développeur dans les exemples des champs.
