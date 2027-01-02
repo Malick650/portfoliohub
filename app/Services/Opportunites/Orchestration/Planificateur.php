@@ -53,6 +53,18 @@ final class Planificateur
                 break;
             }
         }
+        // Facebook et Instagram sont fouillés par défaut (D-132) : leur meilleure formule, quand la recherche a au moins 3 et 5 requêtes
+        foreach (['facebook' => 3, 'instagram' => 5] as $reseau => $mini) {
+            $du = array_filter($restantes, fn ($u) => $u['chercheur'] === $reseau);
+            if ($du === [] || isset($plan[$reseau]) || $budgetSerp < $mini) {
+                continue;
+            }
+            uasort($du, fn ($x, $y) => $y['a'] / ($y['a'] + $y['b']) <=> $x['a'] / ($x['a'] + $x['b']));
+            $k = array_key_first($du);
+            $plan[$reseau][] = (int) $restantes[$k]['id'];
+            unset($restantes[$k]);
+            $budgetSerp--;
+        }
         for ($i = 0; $i < $budgetSerp && $restantes !== []; $i++) {
             $dernier = $i === $budgetSerp - 1 || count($restantes) === 1;
             if ($dernier && ($explo < $voulu || $budgetSerp >= 3)) {

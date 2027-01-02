@@ -438,7 +438,9 @@ class JobSearchEngine
             $min = \App\Services\Opportunites\Noyau\Reglages::entier('note_minimale_affichage');
             $qb->where(fn ($w) => $w->whereNull('o.note')->orWhere('o.note', '>=', $min));
         }
-        $vars = self::variants($q, $all ? 'BJ' : $pays);
+        // plusieurs métiers (« caisse, gestion ») : chacun est cherché, avec ses propres mots voisins (D-132)
+        $metiers = array_values(array_filter(array_map('trim', explode(',', $q)))) ?: [''];
+        $vars = array_values(array_unique(array_merge(...array_map(fn ($m) => self::variants($m, $all ? 'BJ' : $pays), $metiers))));
         // offres ramenées par Google Jobs pour ce même métier, même si leur titre emploie d'autres mots (« فني كهرباء » pour « électricien »), D-086
         $parentes = $vars && ! $all && $cat !== 'bourse' ? self::offresParentes($q, $pays) : [];
         if ($vars) {
@@ -464,7 +466,8 @@ class JobSearchEngine
         if ($lieuN !== '') {
             // ville cherchée dans le lieu OU dans le titre (« Comptable – Lomé » sans lieu renseigné), D-048
             $qb->where(function ($w) use ($lieuN) {
-                foreach (\App\Services\Opportunites\Noyau\Villes::ecritures($lieuN) as $e) {   // « Barcelone » trouve « Barcelona » (D-086)
+                $ecritures = array_merge(...array_map(fn ($v) => \App\Services\Opportunites\Noyau\Villes::ecritures($v), array_filter(array_map('trim', preg_split('/[,;]/', $lieuN) ?: [])) ?: [$lieuN]));
+                foreach ($ecritures as $e) {   // « Barcelone » trouve « Barcelona » (D-086) ; plusieurs villes possibles (D-132)
                     $l = '%' . mb_substr($e, 0, 60) . '%';
                     $w->orWhere('o.lieu', 'like', $l)->orWhere('o.titre', 'like', $l);
                 }
@@ -477,7 +480,7 @@ class JobSearchEngine
         if ($vars && $cat !== 'bourse') {   // le métier exact d'abord, les métiers voisins ensuite ; les plus récentes d'abord dans chaque groupe
             $si = [];
             $val = [];
-            foreach (self::exacts($q, $all ? 'BJ' : $pays) as $e) {
+            foreach (array_merge(...array_map(fn ($m) => self::exacts($m, $all ? 'BJ' : $pays), $metiers)) as $e) {
                 $mots = array_values(array_filter(explode(' ', $e), fn ($x) => strlen($x) >= 3));
                 if ($mots !== []) {
                     $si[] = '(' . implode(' AND ', array_fill(0, count($mots), 'o.titre LIKE ?')) . ')';
@@ -530,7 +533,13 @@ class JobSearchEngine
                 || \App\Services\Opportunites\Services\Bourse\Bourse::estUnEmploi((string) $r->titre)
                 || ! preg_match('/bours|scholar|fellow|stipend|beca|bolsa|grant|award|prix|master|licence|doctor|phd|mba|programme|program|appel|call|candidat|concours|erasmus|financ|funded/i', (string) $r->titre));
         }
-        $rows = $rows->reject(fn ($r) => self::listingTitle((string) $r->titre) || self::notAnOffer((string) $r->titre))
+        // annonce LinkedIn d'un autre pays ramassée avec les nôtres (« Aide-soignant — Guéret » rangée au Bénin) : jamais montrée ici (D-132)
+        if (! $all) {
+            $ctx = new \App\Services\Opportunites\Noyau\Contexte($pays, 'emploi', '');
+            $rows = $rows->reject(fn ($r) => str_contains((string) $r->lien_source, 'linkedin.com/jobs/') && ($r->pays ?? '') === $pays
+                && \App\Services\Opportunites\Pipeline\Pipeline::siteDAilleurs((string) $r->lien_source, $r->titre . ' ' . $r->lieu . ' ' . mb_substr((string) $r->description, 0, 1500), $ctx));
+        }
+        $rows = $rows->reject(fn ($r) => self::pasUneOffre($r))
             ->unique(fn ($r) => self::norm($r->titre . ' | ' . $r->employeur))->values();   // même offre enregistrée deux fois : une seule carte
         $offers = $rows->map(fn ($r) => self::present($r, isset($saved[$r->id])))->all();
 
@@ -1103,7 +1112,7 @@ class JobSearchEngine
         }
 
         return [
-            'id' => (int) $r->id, 'titre' => \App\Services\Opportunites\Pipeline\Pipeline::titrePropre((string) $r->titre), 'employeur' => (string) ($r->employeur ?? ''),
+            'id' => (int) $r->id, 'titre' => \App\Services\Opportunites\Pipeline\Qualite::titre(\App\Services\Opportunites\Pipeline\Pipeline::titrePropre((string) $r->titre), (string) $r->description), 'employeur' => \App\Services\Opportunites\Pipeline\Qualite::employeur((string) ($r->employeur ?? '')),
             'lieu' => (string) ($r->lieu ?? ''), 'contrat' => (string) ($r->type_contrat ?? ''),
             'resume' => mb_substr($desc, 0, 260), 'description' => mb_substr(self::toText((string) $r->description), 0, 12000),
             'logo' => preg_match('#^https://#', (string) ($r->logo ?? '')) ? (string) $r->logo : '',
@@ -1413,12 +1422,27 @@ class JobSearchEngine
      */
     public static function listingTitle(string $title): bool
     {
+        // « Offre d'emploi : secrétaire » est une annonce ; « Offres d'emploi secrétaire » est une page de liste (D-132)
+        $title = (string) preg_replace('/^\s*(offre|avis)\s+(d[\x27’]\s*emploi|de\s+recrutement|de\s+stage)\s*(?:[:\-–—]\s*|(?=assistant|responsable|secr|comptable|charg))(?=\S)/iu', '', $title);
         if (preg_match('/^(\d[\d ]*\s+)?(offres?|emplois?|jobs?|annonces?|postes?)( d emploi| d emplois)?\b|\b\d[\d ]*\s+([\p{L}]+\s+){0,3}(offres|emplois|jobs|annonces|postes|vacancies|empleos|vagas|vacatures|stellenangebote)\b|\b(jobs|vacancies|stellenangebote|empleos|vagas|vacatures) (in|at|near|en|em)\b|^(recrutements?( en cours)?|toutes les offres( d emploi)?)$/', self::norm($title))) {
             return true;
         }
 
         // liste de domaines séparés par des virgules, sans signe d'offre
-        return substr_count($title, ',') >= 2 && ! preg_match('/\b(h ?\/ ?f|recrute|cdi|cdd|stage)\b/i', $title) && str_word_count(\Illuminate\Support\Str::ascii($title)) <= 8;
+        return substr_count($title, ',') >= 2 && ! preg_match('/\d|\b(ma[çc]ons?|drivers?|teachers?|officer|stagiaire|technicien|infirmier|electricien|[ée]lectricien)/iu', $title) && ! preg_match('/\b(h ?\/ ?f|recrute|cdi|cdd|stage)\b/i', $title) && str_word_count(\Illuminate\Support\Str::ascii($title)) <= 8;
+    }
+
+    /** Offre enregistrée qui n'en est pas une (D-132) : gardée en base, jamais montrée ni notifiée. */
+    public static function pasUneOffre(object $r): bool
+    {
+        $desc = (string) ($r->description ?? '');
+        $titre = \App\Services\Opportunites\Pipeline\Qualite::titre((string) $r->titre, $desc);
+        $url = (string) ($r->lien_source ?? '');
+        $canal = (string) ($r->canal ?? '') !== '' ? (string) $r->canal : (string) ($r->origine ?? '');
+        $sure = $canal === 'google_jobs' || $url === '' || preg_match('#//(www\.)?(taf4all\.fr|himalayas\.app)/#', $url) === 1;
+
+        return ($sure ? false : self::listingTitle($titre)) || self::notAnOffer($titre)
+            || \App\Services\Opportunites\Pipeline\Qualite::refus($titre, $desc, $canal, $url, (string) ($r->service ?? '') ?: 'emploi', $sure) !== '';
     }
 
     /** Article, fiche métier ou guide (« un métier d'avenir », « salaire d'un… », « comment devenir… ») : pas une offre. */

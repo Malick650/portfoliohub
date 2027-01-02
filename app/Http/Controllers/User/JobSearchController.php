@@ -12,6 +12,7 @@ use App\Services\Opportunites\Apprentissage\ProfilRecherche;
 use App\Services\Opportunites\Classement\ClassementPersonnel;
 use App\Services\Opportunites\Noyau\Reglages;
 use App\Services\Opportunites\Recherche\Lancement;
+use App\Services\Opportunites\Recherche\Phrase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -25,11 +26,18 @@ use Illuminate\Support\Facades\RateLimiter;
  */
 class JobSearchController extends Controller
 {
+    /** Ce que la plateforme a compris d'une phrase, montré à la personne ; null si la recherche est prise telle quelle. */
+    private ?array $compris = null;
+
     private function args(Request $r): array
     {
-        return [mb_substr(trim((string) $r->input('q', '')), 0, 120), mb_substr(trim((string) $r->input('lieu', '')), 0, 80),
+        // recherche écrite comme on parle (D-132) : « comptabilité aux environs de Cotonou et Calavi », « chauffeur chez MTN au Togo »
+        $p = Phrase::lire(mb_substr(trim((string) $r->input('q', '')), 0, 120), mb_substr(trim((string) $r->input('lieu', '')), 0, 80),
             JobSearchEngine::country((string) $r->input('pays', 'ALL'), true),   // « ALL » = tous les pays
-            \App\Services\Jobs\Categories\Categories::cle((string) $r->input('cat', 'tout'))];
+            \App\Services\Jobs\Categories\Categories::cle((string) $r->input('cat', 'tout')));
+        $this->compris = $p['change'] ? ['metier' => $p['q'], 'ville' => $p['lieu'], 'pays' => $p['pays'], 'cat' => $p['cat'], 'entreprise' => $p['entreprise']] : null;
+
+        return [$p['q'], $p['lieu'], $p['pays'], $p['cat']];
     }
 
     public function search(Request $request): JsonResponse
@@ -51,7 +59,7 @@ class JobSearchController extends Controller
             return $this->limite($user);
         }
         // ville d'un autre pays (« Togo » + « Cotonou ») : on le dit au lieu de mélanger les pays (D-048)
-        $paysVille = trim($lieu) !== '' ? \App\Services\Opportunites\Noyau\Villes::pays($lieu) : null;
+        $paysVille = trim($lieu) !== '' ? \App\Services\Opportunites\Noyau\Villes::pays(trim(explode(',', $lieu)[0])) : null;
         $paysCode = JobSearchEngine::country($pays, true);
         if ($paysVille !== null && $paysCode !== JobSearchEngine::ALL && $paysVille !== $paysCode) {
             return response()->json(['success' => true, 'offers' => [], 'total' => 0, 'stale' => false, 'villes' => \App\Services\Opportunites\Noyau\Villes::duPays($paysCode),
@@ -95,7 +103,7 @@ class JobSearchController extends Controller
             }
         }
 
-        return response()->json(['success' => true] + $res);
+        return response()->json(['success' => true, 'compris' => $this->compris] + $res);
     }
 
     /**

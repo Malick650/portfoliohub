@@ -34,6 +34,8 @@ final class Contexte
         if ($this->motsIsoles === []) {
             $this->motsIsoles = Texte::motsIsoles($requeteBrute);
         }
+        // plusieurs villes (« Cotonou, Abomey-Calavi ») : les recherches sur Internet partent de la première, la liste affiche toutes les villes
+        $this->ville = trim(explode(',', $this->ville)[0]);
         $this->synonymes = array_slice(array_values($this->synonymes), 0, 8);
         $this->langue = $langue !== '' ? $langue : Pays::langue($pays);
         if ($this->metierLocal === '') {

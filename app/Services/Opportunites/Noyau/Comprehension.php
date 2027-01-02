@@ -21,8 +21,14 @@ final class Comprehension
         if ($q === '') {
             return $c;
         }
+        // nom d'une entreprise (D-132) : rien à traduire, aucun synonyme à inventer
+        if (\App\Services\Opportunites\Recherche\Phrase::estEntreprise($q)) {
+            return $c;
+        }
         $syn = JobSearchEngine::synonyms($q, $c->pays, false);
-        if ($syn === [] && Budget::reserverIa($chasseId)) {
+        // palier 1 en français : les synonymes n'entrent pas dans les recherches ; l'IA n'est appelée qu'à la fin (TacheLectures), les premières offres n'attendent pas
+        $attend = $c->palier <= 1 && $c->langue === 'fr';
+        if ($syn === [] && ! $attend && Budget::reserverIa($chasseId)) {
             try {
                 $syn = JobSearchEngine::synonyms($q, $c->pays, true);
             } catch (\Throwable) {

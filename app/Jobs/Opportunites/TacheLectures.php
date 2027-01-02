@@ -55,11 +55,24 @@ final class TacheLectures implements ShouldQueue
     {
         try {
             $this->lire();
+            $this->apprendreSynonymes();
         } catch (\Throwable $e) {
             Log::error('Détecteur : lectures gratuites (chasse #' . $this->chasseId . ') : ' . $e->getMessage());
         } finally {
             Chasse::finTache($this->chasseId, self::CLE);
         }
+    }
+
+    /** Synonymes du métier demandés après les premières offres (D-132) : ils servent aux recherches suivantes, pour tout le monde. */
+    private function apprendreSynonymes(): void
+    {
+        $ch = DB::table('chasses')->where('id', $this->chasseId)->first();
+        $q = trim((string) ($ch->requete ?? ''));
+        if (! $ch || $q === '' || (int) $ch->palier > 1 || \App\Services\Opportunites\Recherche\Phrase::estEntreprise($q)
+            || \App\Services\Jobs\JobSearchEngine::synonyms($q, (string) $ch->pays, false) !== [] || ! \App\Services\Opportunites\Budget\Budget::reserverIa($this->chasseId)) {
+            return;
+        }
+        \App\Services\Jobs\JobSearchEngine::synonyms($q, (string) $ch->pays, true);
     }
 
     private function lire(): void

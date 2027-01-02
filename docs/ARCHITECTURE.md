@@ -470,3 +470,5 @@ qui utilisent des requêtes PDO préparées (`SECURITY.md` v57 : « toutes prép
 ### Vidéos des portfolios (D-128)
 
 `pf_video_thumb()` donne une adresse de notre site : `/miniature-video` (signée) la première fois, puis `/mini/video/<empreinte>.webp`, servie par le serveur web. `App\Services\MiniatureVideo` fabrique la copie ; `public/js/ph-video.js` prépare les cartes. Le pied de page commun (D-127) est dans `portfolio/_commun.php`.
+
+Offres, tri et compréhension (D-132) : `JobSearchController` → `Opportunites/Recherche/Phrase` (métier, villes, pays, entreprise) → `JobSearchEngine::search` ; `Opportunites/Pipeline/Qualite` décide si une ligne est une vraie offre (enregistrement dans `Pipeline`, affichage par `JobSearchEngine::pasUneOffre`, alertes dans `Alertes`).

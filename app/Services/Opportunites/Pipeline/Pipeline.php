@@ -59,8 +59,8 @@ final class Pipeline
         if (preg_match('/^(null|none|undefined|n\/?a|nan|-+)$/i', $poste)) {
             $poste = '';   // l'IA renvoie parfois le texte « null » : on garde le titre d'origine (offre « null » vue le 19/12/2026)
         }
-        $titre = Texte::casse(self::titrePropre(strip_tags($poste !== '' ? $poste : $r->titre)));
         $texte = trim(strip_tags($r->texte));
+        $titre = Texte::casse(Qualite::titre(self::titrePropre(strip_tags($poste !== '' ? $poste : $r->titre)), $texte));
         $structuree = ($r->structure['structuree'] ?? false) === true;
 
         // 1. pré-filtre (gratuit)
@@ -83,6 +83,12 @@ final class Pipeline
         // l'IA a lu la publication et confirmé une offre : le titre d'origine (« Avis de recrutement ») porte le signal, pas le poste
         if (! $structuree && empty($r->structure['lien_offre']) && empty($r->structure['ia']) && Services::signalMax($titre, $texte) < 30) {
             return $non('signal');
+        }
+
+        // vraie offre ? (D-132) CV de candidat, appel d'offres, page de site, publication sans métier : jamais enregistrés
+        $sure = $structuree || ! empty($r->structure['ia']) || $r->canal === 'google_jobs';
+        if (Qualite::refus($titre, $texte, $r->canal, $r->url, Services::classer($titre, $texte, $c->service), $sure) !== '') {
+            return $non('pas_une_offre');
         }
 
         // TikTok : l'extrait de Google mélange les vidéos voisines ; seul le titre dit si c'est une offre (D-096)
@@ -114,7 +120,7 @@ final class Pipeline
 
         // 3. normalisation et service
         $service = Services::classer($titre, $texte, $c->service);
-        $employeur = (string) ($ch['employeur'] ?? '');
+        $employeur = Qualite::employeur((string) ($ch['employeur'] ?? ''));
         if (preg_match('/^\d{6,}$/', trim($employeur))) {
             $employeur = '';   // numéro d'un groupe Facebook pris pour l'employeur (D-048)
         }
@@ -227,7 +233,7 @@ final class Pipeline
         return max(array_map('intval', $m[0])) < (int) date('Y');
     }
 
-    private static function siteDAilleurs(string $url, string $texte, Contexte $c): bool
+    public static function siteDAilleurs(string $url, string $texte, Contexte $c): bool
     {
         $dom = Texte::domaine($url);
         // « www.linkedin.com » ne dit pas le pays : sans ville ni pays écrits, l'offre n'est pas d'ici (D-096)
