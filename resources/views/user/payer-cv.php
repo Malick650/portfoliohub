@@ -13,7 +13,7 @@ $__suite = $service ? $retour : '/utilisateur/cv/' . (int) $cvId . '/edit'; ?>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-sidebar.css?v=<?= (int) @filemtime(public_path('css/ph-sidebar.css')) ?>">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--primary:#173dff;--grad:#173dff;--grad-green:#11998e;--bg:#F4F3FF;--surface:#fff;--sidebar-bg:#12112a;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64708a;--border:rgba(0,0,0,.07);--success:#047857;--danger:#ef233c;--radius:16px;--sidebar-w:270px;--header-h:60px;--font-display:'Instrument Serif',Georgia,serif;--font-body:'DM Sans',sans-serif}
+:root{--primary:#173dff;--grad:#173dff;--grad-green:#11998e;--bg:#F4F3FF;--surface:#fff;--sidebar-bg:#12112a;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64708a;--border:rgba(0,0,0,.07);--success:#047857;--danger:#ef233c;--radius:16px;--sidebar-w:16.875rem;--header-h:3.75rem;--font-display:'Instrument Serif',Georgia,serif;--font-body:'DM Sans',sans-serif}
 html{height:100%}body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
 a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;background:none;font-family:inherit}
 /* SIDEBAR */
@@ -43,136 +43,136 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 
 
 /* TOPBAR MOBILE */
-.topbar-mobile{display:none;height:var(--header-h);background:rgba(244,243,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);align-items:center;justify-content:space-between;padding:0 16px;position:fixed;top:0;left:0;right:0;z-index:200}
+.topbar-mobile{display:none;height:var(--header-h);background:rgba(244,243,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(23,61,255,.1);align-items:center;justify-content:space-between;padding:0 1rem;position:fixed;top:0;left:0;right:0;z-index:200}
 .topbar-mobile-title{font-family:var(--font-display);font-size:.95rem;font-weight:400;color:var(--text)}
 
 
 /* MAIN */
-.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 24px;min-height:100vh;padding-top:40px}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2.5rem 1.5rem;min-height:100vh;padding-top:2.5rem}
 /* CV CARD */
-.pay-card{width:100%;max-width:520px;background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,24,40,.08);overflow:hidden}
-.pay-card-header{background:var(--grad);padding:28px;text-align:center}
-.pay-icon{width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-.pay-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2}
-.pay-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:#fff;margin-bottom:4px}
+.pay-card{width:100%;max-width:32.5rem;background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,24,40,.08);overflow:hidden}
+.pay-card-header{background:var(--grad);padding:1.75rem;text-align:center}
+.pay-icon{width:4rem;height:4rem;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .875rem}
+.pay-icon svg{width:2rem;height:2rem;stroke:#fff;fill:none;stroke-width:2}
+.pay-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;color:#fff;margin-bottom:.25rem}
 .pay-sub{font-size:.875rem;color:rgba(255,255,255,.7)}
-.pay-card-body{padding:28px}
-.pay-detail{display:flex;align-items:flex-start;gap:12px;padding:14px;background:rgba(23,61,255,.05);border:1px solid rgba(23,61,255,.12);border-radius:12px;margin-bottom:20px}
-.pay-detail svg{width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:2;flex-shrink:0;margin-top:2px}
-.pay-detail-text .label{font-size:.875rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:2px}
+.pay-card-body{padding:1.75rem}
+.pay-detail{display:flex;align-items:flex-start;gap:.75rem;padding:.875rem;background:rgba(23,61,255,.05);border:1px solid rgba(23,61,255,.12);border-radius:.75rem;margin-bottom:1.25rem}
+.pay-detail svg{width:1.25rem;height:1.25rem;stroke:var(--primary);fill:none;stroke-width:2;flex-shrink:0;margin-top:.125rem}
+.pay-detail-text .label{font-size:.875rem;font-weight:600;color:var(--text-3);text-transform:none;letter-spacing:0;margin-bottom:.125rem}
 .pay-detail-text .value{font-size:.9rem;font-weight:600;color:var(--text)}
-.price-big{text-align:center;margin:20px 0}
+.price-big{text-align:center;margin:1.25rem 0}
 .price-amount{font-family:var(--font-display);font-size:2.8rem;font-weight:400;color:var(--accent-texte, var(--primary))}
 .price-devise{font-size:1rem;font-weight:600;color:var(--text-3)}
-.price-desc{font-size:.875rem;color:var(--text-2);margin-top:4px}
-.btn-pay{width:100%;padding:16px;border-radius:12px;background:var(--grad);color:#fff;font-size:1rem;font-weight:400;font-family:var(--font-display);cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:all .25s;margin-bottom:12px}
+.price-desc{font-size:.875rem;color:var(--text-2);margin-top:.25rem}
+.btn-pay{width:100%;padding:1rem;border-radius:.75rem;background:var(--grad);color:#fff;font-size:1rem;font-weight:400;font-family:var(--font-display);cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:.625rem;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:all .25s;margin-bottom:.75rem}
 .btn-pay:hover{transform:none;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-pay:disabled{opacity:.6;pointer-events:none}
-.btn-pay svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5}
-.btn-back{width:100%;padding:12px;border-radius:12px;background:transparent;color:var(--text-2);font-size:.875rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);text-align:center;display:block;transition:all .2s}
+.btn-pay svg{width:1.25rem;height:1.25rem;stroke:#fff;fill:none;stroke-width:2.5}
+.btn-back{width:100%;padding:.75rem;border-radius:.75rem;background:transparent;color:var(--text-2);font-size:.875rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);text-align:center;display:block;transition:all .2s}
 .btn-back:hover{background:rgba(23,61,255,.05);color:var(--accent-texte, var(--primary))}
 /* STATUS */
-.status-box{text-align:center;padding:30px 20px}
-.status-icon{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.status-box{text-align:center;padding:1.875rem 1.25rem}
+.status-icon{width:4.5rem;height:4.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
 .status-icon.success{background:rgba(6,214,160,.15)}
 .status-icon.pending{background:rgba(248,150,30,.12)}
 .status-icon.error{background:rgba(239,35,60,.1)}
-.status-icon svg{width:36px;height:36px;stroke-width:2}
+.status-icon svg{width:2.25rem;height:2.25rem;stroke-width:2}
 .status-icon.success svg{stroke:#06d6a0}.status-icon.pending svg{stroke:#f8961e}.status-icon.error svg{stroke:var(--danger)}
-.status-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;margin-bottom:8px}
-.status-msg{font-size:.875rem;color:var(--text-2);line-height:1.6;margin-bottom:20px}
-.btn-solid{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;text-decoration:none}
+.status-title{font-family:var(--font-display);font-size:1.2rem;font-weight:400;margin-bottom:.5rem}
+.status-msg{font-size:.875rem;color:var(--text-2);line-height:1.6;margin-bottom:1.25rem}
+.btn-solid{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:.625rem;font-size:.88rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;text-decoration:none}
 .btn-solid.green{background:var(--grad-green);color:#fff;box-shadow:0 6px 20px rgba(6,214,160,.3)}
 .btn-solid.primary{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 /* MODAL LOGOUT */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(18,17,42,.6);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex;animation:fadeInLM .2s ease}
 @keyframes fadeInLM{from{opacity:0}to{opacity:1}}
-.modal-box{background:var(--surface);border-radius:var(--radius);padding:36px 32px;max-width:400px;width:calc(100% - 32px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popUpLM .25s ease}
+.modal-box{background:var(--surface);border-radius:var(--radius);padding:2.25rem 2rem;max-width:25rem;width:calc(100% - 2rem);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popUpLM .25s ease}
 @keyframes popUpLM{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
-.modal-icon{width:60px;height:60px;border-radius:18px;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
-.modal-icon svg{width:26px;height:26px;stroke:#dc2626;fill:none}
-.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:8px}
-.modal-sub{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:24px}
-.modal-actions{display:flex;gap:10px}
+.modal-icon{width:3.75rem;height:3.75rem;border-radius:1.125rem;background:rgba(220,38,38,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 1.125rem}
+.modal-icon svg{width:1.625rem;height:1.625rem;stroke:#dc2626;fill:none}
+.modal-title{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
+.modal-sub{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:1.5rem}
+.modal-actions{display:flex;gap:.625rem}
 .modal-actions .btn-sm{flex:1;justify-content:center}
-.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.875rem;font-weight:600;transition:.2s;text-decoration:none;cursor:pointer;border:none;white-space:nowrap}
+.btn-sm{display:inline-flex;align-items:center;gap:.375rem;padding:.5rem 1rem;border-radius:.5rem;font-size:.875rem;font-weight:600;transition:.2s;text-decoration:none;cursor:pointer;border:none;white-space:nowrap}
 .btn-sm.outline{background:transparent;border:1.5px solid var(--border);color:var(--text-2)}
 .btn-sm.outline:hover{border-color:var(--primary);color:var(--accent-texte, var(--primary))}
 .btn-sm.danger{background:#dc2626;color:#fff}
 .btn-sm.danger:hover{background:#b91c1c;transform:none}
-.btn-sm svg{width:13px;height:13px}
+.btn-sm svg{width:.8125rem;height:.8125rem}
 /* Spinner */
 @keyframes spin{to{transform:rotate(360deg)}}
-.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
-.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .65s linear infinite;display:inline-block;flex-shrink:0}
-.spin-dark{width:36px;height:36px;border-radius:50%;border:4px solid rgba(23,61,255,.2);border-top-color:var(--primary);animation:spin .65s linear infinite;display:block;margin:0 auto}
+.spinner{width:1.125rem;height:1.125rem;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.spin{width:1.125rem;height:1.125rem;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .65s linear infinite;display:inline-block;flex-shrink:0}
+.spin-dark{width:2.25rem;height:2.25rem;border-radius:50%;border:4px solid rgba(23,61,255,.2);border-top-color:var(--primary);animation:spin .65s linear infinite;display:block;margin:0 auto}
 /* MODAL IFRAME */
-.modal-bg{position:fixed;inset:0;background:rgba(15,20,40,.6);backdrop-filter:blur(5px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,20,40,.6);backdrop-filter:blur(5px);z-index:500;display:none;align-items:center;justify-content:center;padding:1.25rem}
 .modal-bg.open{display:flex}
-.modal-frame{background:var(--surface);border-radius:var(--radius);width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.modal-frame{background:var(--surface);border-radius:var(--radius);width:100%;max-width:33.75rem;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column}
 @keyframes popUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 .modal-frame{animation:popUp .22s ease}
-.modal-frame-header{padding:16px 22px;background:var(--grad);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-.modal-frame-title{font-family:var(--font-display);font-size:.95rem;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}
-.modal-frame-title svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.5}
-.modal-frame-close{width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,.15);border:none;cursor:pointer;color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.modal-frame-header{padding:1rem 1.375rem;background:var(--grad);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-frame-title{font-family:var(--font-display);font-size:.95rem;font-weight:600;color:#fff;display:flex;align-items:center;gap:.5rem}
+.modal-frame-title svg{width:1rem;height:1rem;stroke:#fff;fill:none;stroke-width:2.5}
+.modal-frame-close{width:1.875rem;height:1.875rem;border-radius:.4375rem;background:rgba(255,255,255,.15);border:none;cursor:pointer;color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .18s}
 .modal-frame-close:hover{background:rgba(255,255,255,.3)}
 /* MODAL PAIEMENT — fenêtre externe (pas d'iframe : le 3-D Secure carte bancaire
    refuse de s'afficher dans une iframe) */
-.pay-wait{padding:40px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-.pay-wait-spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--accent,#173dff);animation:payspin .8s linear infinite}
+.pay-wait{padding:2.5rem 1.875rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.875rem}
+.pay-wait-spinner{width:2.875rem;height:2.875rem;border-radius:50%;border:4px solid var(--border);border-top-color:var(--accent,#173dff);animation:payspin .8s linear infinite}
 @keyframes payspin{to{transform:rotate(360deg)}}
 .pay-wait-title{font-family:var(--font-display);font-size:1.02rem;font-weight:600;color:var(--text)}
-.pay-wait-sub{font-size:.875rem;color:var(--text-3, var(--text-2));max-width:380px;line-height:1.5}
-.pay-wait-fallback{font-size:.875rem;color:var(--text-3, var(--text-2));margin-top:4px}
+.pay-wait-sub{font-size:.875rem;color:var(--text-3, var(--text-2));max-width:23.75rem;line-height:1.5}
+.pay-wait-fallback{font-size:.875rem;color:var(--text-3, var(--text-2));margin-top:.25rem}
 .pay-wait-fallback a{color:var(--accent-texte, var(--accent,#173dff));font-weight:600}
 /* MODAL RÉSULTAT */
-.result-box{background:var(--surface);border-radius:var(--radius);width:100%;max-width:420px;padding:38px 32px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popUp .22s ease}
-.result-icon-wrap{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.result-box{background:var(--surface);border-radius:var(--radius);width:100%;max-width:26.25rem;padding:2.375rem 2rem;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popUp .22s ease}
+.result-icon-wrap{width:4.25rem;height:4.25rem;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.125rem}
 .result-icon-wrap.success{background:rgba(6,214,160,.12)}
 .result-icon-wrap.error{background:rgba(239,35,60,.1)}
 .result-icon-wrap.pending{background:rgba(248,150,30,.1)}
-.result-icon-wrap svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2.5}
+.result-icon-wrap svg{width:1.875rem;height:1.875rem;stroke:currentColor;fill:none;stroke-width:2.5}
 .result-icon-wrap.success svg{stroke:#06d6a0}
 .result-icon-wrap.error svg{stroke:var(--danger)}
 .result-icon-wrap.pending svg{stroke:#f8961e}
-.result-title{font-family:var(--font-display);font-size:1.45rem;font-weight:400;color:var(--text);margin-bottom:10px}
-.result-text{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:26px}
-.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn-res{display:inline-flex;align-items:center;gap:7px;padding:11px 24px;border-radius:8px;font-family:var(--font-display);font-size:.875rem;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;border:none}
+.result-title{font-family:var(--font-display);font-size:1.45rem;font-weight:400;color:var(--text);margin-bottom:.625rem}
+.result-text{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:1.625rem}
+.result-actions{display:flex;gap:.625rem;justify-content:center;flex-wrap:wrap}
+.btn-res{display:inline-flex;align-items:center;gap:.4375rem;padding:.6875rem 1.5rem;border-radius:.5rem;font-family:var(--font-display);font-size:.875rem;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;border:none}
 .btn-res.primary{background:var(--grad);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08)}
 .btn-res.primary:hover{transform:none}
 .btn-res.secondary{background:var(--bg);border:1.5px solid var(--border);color:var(--text-2)}
 .btn-res.secondary:hover{border-color:var(--primary);color:var(--accent-texte, var(--primary))}
 .btn-res.success-btn{background:var(--grad-green);color:#fff;box-shadow:0 6px 18px rgba(6,214,160,.3)}
-.btn-res svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
-.result-link-box{background:rgba(23,61,255,.06);border:1px solid rgba(23,61,255,.2);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
+.btn-res svg{width:.875rem;height:.875rem;stroke:currentColor;fill:none;stroke-width:2.5}
+.result-link-box{background:rgba(23,61,255,.06);border:1px solid rgba(23,61,255,.2);border-radius:.625rem;padding:.625rem .875rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:1.125rem}
 .result-link-url{font-size:.875rem;color:var(--accent-texte, var(--primary));font-weight:600;word-break:break-all;text-align:left;flex:1}
-.btn-copy{padding:6px 12px;border-radius:6px;background:var(--primary);color:#fff;font-size:.875rem;font-weight:600;border:none;cursor:pointer;flex-shrink:0;transition:.2s}
+.btn-copy{padding:.375rem .75rem;border-radius:.375rem;background:var(--primary);color:#fff;font-size:.875rem;font-weight:600;border:none;cursor:pointer;flex-shrink:0;transition:.2s}
 .btn-copy:hover{opacity:.9}
 /* Responsive */
 @media(max-width:1024px){
   
   
   .topbar-mobile{display:flex}
-  .main{margin-left:0;padding-top:calc(var(--header-h) + 24px)}
+  .main{margin-left:0;padding-top:calc(var(--header-h) + 1.5rem)}
 }
 @media(max-width:600px){
-  .pay-card-header{padding:22px 18px}
-  .pay-card-body{padding:20px 16px}
-  .result-box{padding:28px 18px;border-radius:var(--radius)}
+  .pay-card-header{padding:1.375rem 1.125rem}
+  .pay-card-body{padding:1.25rem 1rem}
+  .result-box{padding:1.75rem 1.125rem;border-radius:var(--radius)}
   .result-title{font-size:1.15rem}
   .result-text{font-size:.875rem}
   .result-actions{flex-direction:column;align-items:stretch}
-  .btn-res{justify-content:center;padding:12px 18px;font-size:.875rem}
-  .result-link-box{flex-direction:column;gap:8px}
+  .btn-res{justify-content:center;padding:.75rem 1.125rem;font-size:.875rem}
+  .result-link-box{flex-direction:column;gap:.5rem}
   .result-link-url{word-break:break-all}
   .btn-copy{width:100%;text-align:center}
   .price-amount{font-size:2.2rem}
-  .btn-pay{font-size:.9rem;padding:14px}
-  .modal-bg{padding:12px}
-  .modal-frame{max-width:100%;border-radius:12px}
+  .btn-pay{font-size:.9rem;padding:.875rem}
+  .modal-bg{padding:.75rem}
+  .modal-frame{max-width:100%;border-radius:.75rem}
 }
 
 
@@ -180,9 +180,9 @@ a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;backgroun
 
 
 
-.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:10px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
-html body .main{padding-top:92px}
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:.625rem;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar-right{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+html body .main{padding-top:5.75rem}
 @media(max-width:1024px){.topbar{left:0}}
 </style>
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-checkout.css?v=<?= (int) @filemtime(public_path('css/ph-checkout.css')) ?>">
@@ -194,7 +194,7 @@ html body .main{padding-top:92px}
 <?php endif; ?>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-facture.js?v=<?= (int) @filemtime(public_path('js/ph-facture.js')) ?>"></script>
 <script src="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/js/ph-paiement.js?v=<?= (int) @filemtime(public_path('js/ph-paiement.js')) ?>"></script>
-<style>html body .main > .content{width:100%;padding:0}@media(max-width:640px){html body .main{padding-left:14px;padding-right:14px}}</style>
+<style>html body .main > .content{width:100%;padding:0}@media(max-width:640px){html body .main{padding-left:.875rem;padding-right:.875rem}}</style>
 </head>
 <body>
 
@@ -213,15 +213,15 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
     </div>
   </div>
   <div class="topbar-right">
-    <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications" style="width:40px;height:40px;border-radius:11px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:var(--text-2);position:relative;text-decoration:none;">
+    <a href="<?= BASE_PATH ?>/utilisateur/notifications" class="topbar-btn" id="notifBtn" title="Notifications" style="width:2.5rem;height:2.5rem;border-radius:.6875rem;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:var(--text-2);position:relative;text-decoration:none;">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
       <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
       <path d="M13.73 21a2 2 0 01-3.46 0"/>
     </svg>
     <?php $total_notif = ($nb_notifs_unread ?? 0) + ($nb_support_unread ?? 0); if ($total_notif > 0): ?>
-      <span id="notifBadge" style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:999px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none;"><?= $total_notif > 99 ? '99+' : $total_notif ?></span>
+      <span id="notifBadge" style="position:absolute;top:-.375rem;right:-.375rem;min-width:1.125rem;height:1.125rem;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:999px;padding:0 .25rem;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none;"><?= $total_notif > 99 ? '99+' : $total_notif ?></span>
     <?php else: ?>
-      <span id="notifBadge" style="display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:999px;padding:0 4px;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none;">0</span>
+      <span id="notifBadge" style="display:none;position:absolute;top:-.375rem;right:-.375rem;min-width:1.125rem;height:1.125rem;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:999px;padding:0 .25rem;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none;">0</span>
     <?php endif; ?>
   </a>
   </div>
@@ -247,9 +247,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
       <div class="status-msg"><?= $isOwnerCv
         ? 'Votre CV est en ligne. Vous pouvez le modifier ou le consulter à tout moment.'
         : "Vous n'avez pas encore atteint votre limite de modifications sur ce CV partagé. Vous pouvez continuer à le modifier normalement." ?></div>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <div style="display:flex;gap:.625rem;justify-content:center;flex-wrap:wrap">
         <a href="<?= BASE_PATH ?>/cv/<?= htmlspecialchars($slug) ?>" target="_blank" class="btn-solid green">
-          <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg viewBox="0 0 24 24" style="width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           Voir mon CV
         </a>
         <a href="<?= BASE_PATH ?>/utilisateur/cv/<?= $cvId ?>/edit" class="btn-solid primary">Modifier le CV</a>
@@ -381,7 +381,7 @@ function resetPayBtn() {
   const btn = document.getElementById('btnPay');
   if (!btn) return;
   btn.disabled = false;
-  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> ' + (SERVICE ? SERVICE.bouton : 'Payer mon CV');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:1.25rem;height:1.25rem;stroke:#fff;fill:none;stroke-width:2.5"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> ' + (SERVICE ? SERVICE.bouton : 'Payer mon CV');
 }
 
 /* ── Succès ── */
@@ -442,9 +442,9 @@ function showResultPending() {
 
 async function retryVerify() {
     document.getElementById('resultBox').innerHTML = `
-        <div style="padding:30px 20px;text-align:center">
+        <div style="padding:1.875rem 1.25rem;text-align:center">
             <span class="spin-dark"></span>
-            <p style="margin-top:16px;color:var(--text-3);font-size:.88rem">Vérification en cours…</p>
+            <p style="margin-top:1rem;color:var(--text-3);font-size:.88rem">Vérification en cours…</p>
         </div>`;
     const s = await PAY.verifierMaintenant(true);   // réussi / échoué : affiché par le parcours commun
     if (s === 'cancelled') closeResultModal();
@@ -458,7 +458,7 @@ function closeResultModal() {
 
 function copyLink(url, btn) {
   navigator.clipboard && navigator.clipboard.writeText(url).then(() => {
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="12" height="12" style="vertical-align:-1px;margin-right:4px"><polyline points="20 6 9 17 4 12"/></svg>Copié !';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="12" height="12" style="vertical-align:-1px;margin-right:.25rem"><polyline points="20 6 9 17 4 12"/></svg>Copié !';
     setTimeout(() => { btn.textContent = 'Copier'; }, 2000);
   });
 }

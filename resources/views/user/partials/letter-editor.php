@@ -318,7 +318,7 @@ $__langCode = strtoupper((string) $L['langue']);
     <!-- ═══ Fenêtres de la barre flottante (une seule ouverte à la fois ; feuilles du bas sur téléphone) ═══ -->
     <div class="le-pops" id="lePops">
         <!-- — fenêtres de la barre (une seule ouverte à la fois) — -->
-        <div class="le-pop le-pop--tpl" data-popbox="tpl" role="dialog" aria-label="Choisir un modèle" hidden>
+        <div class="le-pop le-pop--tpl" data-popbox="tpl" role="dialog" aria-label="Modèles" hidden>
             <div class="le-tpls" role="radiogroup" aria-label="Modèle de lettre">
                 <?php foreach ($letterTemplates as $key => $t): ?>
                     <button type="button" class="le-tpl" role="radio" data-tpl="<?= $__e($key) ?>" aria-checked="<?= $key === $tplKey ? 'true' : 'false' ?>" title="<?= $__e($t['hint']) ?>">
@@ -453,7 +453,7 @@ $__langCode = strtoupper((string) $L['langue']);
     <div class="le-dlg le-dlg--sm" role="dialog" aria-modal="true" aria-labelledby="leTrT">
         <div class="le-dlg-h"><h2 id="leTrT" data-no-i18n></h2><button type="button" class="le-sq" data-close aria-label="Fermer"><?= $__svg('x', 18) ?></button></div>
         <div class="le-dlg-b"><p class="le-hint">L’IA peut traduire le texte que vous avez rédigé. Les noms, les coordonnées et les dates restent inchangés, et vous pourrez annuler.</p><p class="le-err" id="leTrErr" role="alert" hidden></p></div>
-        <div class="le-dlg-f" style="display:flex;flex-wrap:nowrap;gap:8px"><button type="button" class="le-btn" data-close id="leTrKeep" style="flex:1;justify-content:center">Conserver mon texte</button><button type="button" class="le-btn le-btn--blue" id="leTrGo" style="flex:1;justify-content:center">Traduire avec l’IA</button></div>
+        <div class="le-dlg-f" style="display:flex;flex-wrap:nowrap;gap:.5rem"><button type="button" class="le-btn" data-close id="leTrKeep" style="flex:1;justify-content:center">Conserver mon texte</button><button type="button" class="le-btn le-btn--blue" id="leTrGo" style="flex:1;justify-content:center">Traduire avec l’IA</button></div>
     </div>
 </div>
 <div class="le-ov" id="leOvConfirm" hidden>

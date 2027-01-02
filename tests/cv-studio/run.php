@@ -1020,7 +1020,7 @@ group('Formulaire CV comme cv.fr et sobriété de l’interface', function () us
         if ($f === 'public/css/letter-toolbar.css') { $c = preg_replace('/letter-spacing:-\.0[12]em/', '', $c); }   // boutons resserrés sur téléphone (25/12/2026)
         ok(! preg_match('/border-radius\s*:\s*(999|9999)px|translateY\(-[\d.]+px|letter-spacing\s*:\s*-|box-shadow\s*:\s*+(?!0\s+0\s+0\s)[^;}]*rgba\(\s*(23,\s*61,\s*255|109,\s*40,\s*217)/', $c), "sobriété : $f");
     }
-    ok(str_contains($v, '.limit-hero{display:flex;gap:18px;align-items:flex-start;background:#fff;'), 'encadré « Limite de CV atteinte » sur fond neutre');
+    ok(str_contains($v, '.limit-hero{display:flex;gap:1.125rem;align-items:flex-start;background:#fff;'), 'encadré « Limite de CV atteinte » sur fond neutre');
 });
 
 group('Éditeur de CV — barre du haut et aperçu mobile (#40)', function () use ($root) {
@@ -1125,7 +1125,7 @@ group('Sélecteurs de niveau — jauge et pastilles (#41 A8)', function () use (
     ok(str_contains($v, 'lvl-chip') && str_contains($v, 'setLangLevel') && str_contains($v, 'lvl-select'), 'langues : pastilles, le <select> d\'origine reste la source de la valeur');
     ok(str_contains($v, "Notions") && str_contains($v, "Expert") && str_contains($v, "Intermédiaire"), 'mots de l\'échelle en clair (Notions → Expert)');
     ok(str_contains($v, "item.querySelector('.level-btn.active')"), 'la collecte des données lit toujours le segment actif (contrat conservé)');
-    ok(str_contains($v, '.lvl-track .level-btn { height: 46px; }') || str_contains($v, '.lvl-track .level-btn { height: 46px; } .lvl-chip'), 'téléphone : segments de 46 px (zone de toucher confortable)');
+    ok(str_contains($v, '.lvl-track .level-btn { height: 2.875rem; }') || str_contains($v, '.lvl-track .level-btn { height: 2.875rem; } .lvl-chip'), 'téléphone : segments de 46 px (zone de toucher confortable)');
     ok(str_contains($v, 'role="radiogroup"') && str_contains($v, 'aria-checked'), 'accessibilité : groupes radio, état annoncé');
     ok(str_contains($v, 'class="lvl-range"') && str_contains($v, 'function phLevelSlide') && str_contains($v, 'phLangSlide') && str_contains($v, '.lvl--slider .level-group.lvl-track { display: none !important; }'), 'niveau : curseur à paliers nommés (compétences, logiciels, langues) à la place des boutons 1 à 5');
     ok(! str_contains($v, '<div class="form-row"> <div class="form-group"><label class="form-label">Nom du logiciel</label>'), 'logiciels : le nom prend toute la largeur de la section');
@@ -1702,7 +1702,7 @@ group('Confirmation avant suppression d\'un élément (#44 k)', function () use 
     ok(str_contains($view, '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>'), 'le bouton utilise une vraie icône de corbeille (couvercle, corps, traits)');
     ok(str_contains($ext, 'Studio.dialog.confirm') && str_contains($ext, 'cvx-del'), 'rubriques ajoutées : la corbeille d\'une entrée demande aussi confirmation');
     ok(str_contains($css, '.cvd-confirm') && str_contains($css, 'flex-direction:column-reverse'), 'téléphone : fenêtre en feuille, boutons pleine largeur');
-    ok(preg_match('/@media \(max-width: 768px\) \{ \.btn-dyn-remove \{ width: 40px; height: 40px;/', $view) === 1, 'téléphone : la corbeille mesure 40 × 40 px (assez grande pour le pouce)');
+    ok(preg_match('/@media \(max-width: 768px\) \{ \.btn-dyn-remove \{ width: 2\.5rem; height: 2\.5rem;/', $view) === 1, 'téléphone : la corbeille mesure 40 × 40 px (assez grande pour le pouce)');
 });
 
 group('Barre du haut blanche, en-têtes allégés (#44 d, j, m)', function () use ($root) {
@@ -1754,7 +1754,7 @@ group('Barre du bas du téléphone — pilule de verre, arche qui glisse (#56)',
     ok(str_contains($css, '.phs-bar, .phs-bar *, .phs-sheet'), 'mouvement réduit : plus aucune animation de la barre');
     ok(str_contains($css, 'translateY(calc(100% + 24px + env(safe-area-inset-bottom'), 'clavier ouvert : la pilule flottante sort entièrement de l\'écran');
     ok(! preg_match('/#(00ff|0f0|10b981|22c55e|0b0f|111827|0f172a)\w*/i', substr($css, (int) strpos($css, 'Barre du bas = pilule'), 6000)), 'aucune couleur étrangère au site (ni vert, ni fond sombre) dans la nouvelle barre');
-    ok(preg_match('/:root \{ --phs-bar-h: 64px; \}/', $css) === 1 && substr_count($css, 'var(--phs-bar-h)') >= 4, 'hauteur réservée en bas de page recalculée (toasts, bouton « + », page Support)');
+    ok(preg_match('/:root \{ --phs-bar-h: 4rem; \}/', $css) === 1 && substr_count($css, 'var(--phs-bar-h)') >= 4, 'hauteur réservée en bas de page recalculée (toasts, bouton « + », page Support)');
     // — Script : glissement au toucher, mémoire de position, feuille « Plus », retour arrière, mouvement réduit
     ok(str_contains($js, "window.addEventListener('pagehide'") && str_contains($js, "window.addEventListener('pageshow'") && str_contains($js, 'e.persisted'), 'script : position mémorisée en quittant la page, remise à sa place au retour arrière');
     ok(str_contains($js, 'prefers-reduced-motion') && str_contains($js, 'isPlainNav'), 'script : pas de délai en mouvement réduit ; les clics avec Ctrl / Maj / nouvel onglet ne sont jamais détournés');
@@ -1796,12 +1796,12 @@ group('CV sur téléphone : accordéon + ⋮, titres fixes, « Voir le CV » + �
     }
     ok(preg_match('/\.cv-mps-list\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/', $css) === 1, 'les modèles défilent à l\'HORIZONTALE (une rangée, pas de grille)');
     // Lot A (12/12/2026) : « Modèles » à gauche (secondaire, fond blanc) et « Voir le CV » à droite (bleu), rectangulaires, sans icône.
-    ok(preg_match('/\.cv-mp-dock\{[^}]*left:12px;right:12px;[^}]*justify-content:space-between/', $css) === 1, 'boutons du bas aux deux bords (gauche / droite)');
-    ok(preg_match('/\.cv-mp-models\{[^}]*border-radius:10px;background:#fff/', $css) === 1 && preg_match('/\.cv-mp-fab\{[^}]*border-radius:10px;background:var\(--grad\)/', $css) === 1, 'boutons rectangulaires : « Modèles » blanc, « Voir le CV » bleu');
+    ok(preg_match('/\.cv-mp-dock\{[^}]*left:\.75rem;right:\.75rem;[^}]*justify-content:space-between/', $css) === 1, 'boutons du bas aux deux bords (gauche / droite)');
+    ok(preg_match('/\.cv-mp-models\{[^}]*border-radius:\.625rem;background:#fff/', $css) === 1 && preg_match('/\.cv-mp-fab\{[^}]*border-radius:\.625rem;background:var\(--grad\)/', $css) === 1, 'boutons rectangulaires : « Modèles » blanc, « Voir le CV » bleu');
     ok(str_contains($css, '.cv-mp-models svg{display:none}') && str_contains($css, '.cv-mp-fab-ico{display:none}'), 'boutons du bas sans icône');
     ok(! preg_match('/innerHTML\s*=/', $mob), 'module mobile : aucun innerHTML direct');
     // le toast ne recouvre plus les boutons du bas
-    ok(preg_match('/body\.cv-editor-mode #toast\{bottom:calc\(86px[^}]*pointer-events:none/', $css) === 1, 'notification : posée au-dessus des boutons du bas et non cliquable');
+    ok(preg_match('/body\.cv-editor-mode #toast\{bottom:calc\(5\.375rem[^}]*pointer-events:none/', $css) === 1, 'notification : posée au-dessus des boutons du bas et non cliquable');
     // croix des fenêtres de la barre + boutons sur une ligne
     foreach (['cv-tb-pophead', 'cv-tb-x', 'closeHead'] as $needle) {
         ok(str_contains($top . $css, $needle), 'barre du haut (croix) : ' . $needle);
@@ -2188,7 +2188,7 @@ group('Moteur d\'offres et page API (13/12/2026)', function () {
         'fenêtre de l\'offre : ouverte tout de suite, texte complet préchargé (survol, 3 premières offres)');
     eq([$E::lang('SN'), $E::lang('BR'), $E::lang('MX'), $E::lang('NG'), $E::lang('SA')], ['fr', 'pt', 'es', 'en', 'ar'], 'langue des requêtes selon le pays (monde entier)');
     foreach (['resources/views/user/cv-editor.php', 'resources/views/user/portfolio-editor.php'] as $pf) {
-        ok(str_contains((string) file_get_contents($root . '/' . $pf), '@media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:560px'),
+        ok(str_contains((string) file_get_contents($root . '/' . $pf), '@media (min-width:641px){.upgrade-tpl-modal,.save-modal{max-width:35rem'),
             "popups « modèle non disponible » / « enregistré » : fenêtre centrée, boutons sur une ligne sur ordinateur ($pf)");
     }
     // (13/12/2026) La fenêtre « Connecte-toi pour postuler » de l'accueil a disparu : les offres s'ouvrent sans compte (carrousel, voir plus bas).

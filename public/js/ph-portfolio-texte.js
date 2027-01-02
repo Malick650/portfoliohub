@@ -193,7 +193,7 @@
       r.appendChild(bouton('cv-rte-action', 'Annuler', 'Annuler', fermer));
       panneau.appendChild(r);
     }
-    var ia = bouton('cv-rte-action', svg('ia') + '<span class="ph-pf-ia-l">Suggestions de l’IA</span><span class="ph-pf-ia-c" aria-hidden="true">IA</span>', 'Suggestions de l’IA', function () {
+    var ia = bouton('cv-rte-action', svg('ia') + '<span>Suggestions de l’IA</span>', 'Suggestions de l’IA', function () {
       if (panneau) { fermer(); return; }
       panneau = el('div', 'cvai-panel');
       var attente = el('div', 'ph-pf-note', 'L’IA rédige vos suggestions…'); attente.setAttribute('role', 'status');
@@ -211,6 +211,7 @@
       }).catch(function (e) { if (panneau === courant) { attente.textContent = e.message || 'Suggestions indisponibles.'; } });
     });
     var actions = el('div', 'cv-rte-extra'), g = el('div', 'cv-rte-actiongroup'); g.appendChild(ia); actions.appendChild(g); barre.appendChild(actions);
+    if (window.PHEditeurs) { window.PHEditeurs.passage(actions, barre); }   // passé à la ligne : toute la largeur, comme le CV
   }
 
   function parcourir(r) {

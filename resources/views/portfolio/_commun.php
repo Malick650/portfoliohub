@@ -60,7 +60,7 @@ foreach ([['nb_annees', "ans d'expérience", "an d'expérience"], ['nb_projets',
 
 /** « Statistique libre » du formulaire (ex. « 24 h / 7 j disponible »), sous les chiffres */
 $mention = trim((string) ($portfolio['stat_custom'] ?? ''));
-$mention = $mention === '' ? '' : '<p class="ab-mention" style="margin:18px 0 0;font-weight:600">' . $e($mention) . '</p>';
+$mention = $mention === '' ? '' : '<p class="ab-mention" style="margin:1.125rem 0 0;font-weight:600">' . $e($mention) . '</p>';
 
 /** Parcours, dans l'ordre du formulaire : date, titre, lignes de texte, image */
 $etapes = ['Expériences' => [], 'Formation' => []];

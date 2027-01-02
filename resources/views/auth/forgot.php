@@ -30,7 +30,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --font-display: 'Instrument Serif', Georgia, serif;
             --font-body: 'DM Sans', sans-serif;
             --transition: all .3s cubic-bezier(.4, 0, .2, 1);
-            --nav-h: 64px;
+            --nav-h: 4rem;
             --shadow-lg: 0 16px 64px rgba(0, 0, 0, .12);
         }
 
@@ -52,9 +52,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 9px 18px;
-            border-radius:8px;
+            gap: .5rem;
+            padding: .5625rem 1.125rem;
+            border-radius:.5rem;
             font-family: var(--font-body);
             font-weight: 500;
             font-size: .875rem;
@@ -67,7 +67,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .btn-primary:hover { background: var(--accent-2); transform:none; box-shadow: 0 8px 24px var(--accent-glow); }
         .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
         .btn-outline:hover { background: var(--bg-card); border-color: var(--accent); color: var(--accent); }
-        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: 2px; }
+        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: .125rem; }
         .btn-arrow:hover::after { transform: translateX(4px); }
 
         /* ============================================================
@@ -77,7 +77,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: grid;
             grid-template-columns: 1fr 1fr;
             min-height: 100vh;
-            padding-top: calc(var(--nav-h) + 12px);
+            padding-top: calc(var(--nav-h) + .75rem);
         }
 
         /* ============================================================
@@ -90,7 +90,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 48px 48px 48px;
+            padding: 3rem 3rem 3rem;
         }
         .dot-grid {
             position: absolute;
@@ -102,7 +102,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-tagline {
             position: relative;
             z-index: 1;
-            margin-top: 24px;
+            margin-top: 1.5rem;
         }
         .panel-tagline p {
             font-size: .875rem;
@@ -110,7 +110,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             letter-spacing:0;
             text-transform:none;
             color: #fff;
-            margin-bottom: 10px;
+            margin-bottom: .625rem;
         }
         .panel-tagline h2 {
             font-family: var(--font-display);
@@ -129,32 +129,32 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             align-items: center;
             justify-content: center;
             flex: 1;
-            gap: 24px;
-            padding: 40px 0;
+            gap: 1.5rem;
+            padding: 2.5rem 0;
         }
         .panel-icon-circle {
-            width: 100px; height: 100px;
+            width: 6.25rem; height: 6.25rem;
             background: #fff;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .panel-icon-circle svg { width: 44px; height: 44px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+        .panel-icon-circle svg { width: 2.75rem; height: 2.75rem; stroke: var(--accent); fill: none; stroke-width: 1.5; }
         .panel-steps {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 1rem;
             width: 100%;
-            max-width: 440px;
+            max-width: 27.5rem;
         }
         .step-item {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: .875rem;
         }
         .step-num {
-            width: 38px; height: 38px;
+            width: 2.375rem; height: 2.375rem;
             border-radius: 50%;
             background: #fff;
             color: var(--accent);
@@ -172,7 +172,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: rgba(255,255,255,.05);
             border: 1px solid rgba(255,255,255,.09);
             border-radius: var(--radius);
-            padding: 20px 24px;
+            padding: 1.25rem 1.5rem;
         }
         .panel-quote blockquote {
             font-family: var(--font-display);
@@ -180,11 +180,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: rgba(255,255,255,.75);
             
             line-height: 1.6;
-            margin-bottom: 14px;
+            margin-bottom: .875rem;
         }
-        .panel-quote-author { display: flex; align-items: center; gap: 10px; }
+        .panel-quote-author { display: flex; align-items: center; gap: .625rem; }
         .quote-avatar {
-            width: 34px; height: 34px;
+            width: 2.125rem; height: 2.125rem;
             background: var(--accent);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
@@ -202,33 +202,33 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 48px 40px;
+            padding: 3rem 2.5rem;
         }
-        .form-container { width: 100%; max-width: 420px; }
+        .form-container { width: 100%; max-width: 26.25rem; }
 
         .form-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: .375rem;
             background: rgba(23,61,255, .08);
             border: 1px solid rgba(23,61,255, .18);
-            border-radius:8px;
-            padding: 5px 12px;
+            border-radius:.5rem;
+            padding: .3125rem .75rem;
             font-size: .875rem;
             font-weight: 600;
             color: var(--accent);
-            margin-bottom: 20px;
+            margin-bottom: 1.25rem;
         }
         .form-title {
             font-family: var(--font-display);
             font-size: 2rem;
             font-weight: 600;
             line-height: 1.15;
-            margin-bottom: 8px;
+            margin-bottom: .5rem;
         }
-        .form-subtitle { font-size: .9rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 32px; }
+        .form-subtitle { font-size: .9rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 2rem; }
 
-        .form-group { margin-bottom: 20px; }
+        .form-group { margin-bottom: 1.25rem; }
         .form-label {
             display: block;
             font-size: .875rem;
@@ -236,11 +236,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             color: var(--text-muted);
             letter-spacing:0;
             text-transform:none;
-            margin-bottom: 7px;
+            margin-bottom: .4375rem;
         }
         .form-input {
             width: 100%;
-            padding: 12px 16px;
+            padding: .75rem 1rem;
             background: var(--bg);
             border: 1.5px solid var(--border);
             border-radius: var(--radius-sm);
@@ -257,18 +257,18 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .alert {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
-            padding: 12px 16px;
+            gap: .625rem;
+            padding: .75rem 1rem;
             border-radius: var(--radius-sm);
             font-size: .875rem;
-            margin-bottom: 22px;
+            margin-bottom: 1.375rem;
         }
         .alert-error { background: rgba(220,38,38,.06); border: 1px solid rgba(220,38,38,.2); color: #DC2626; }
         .alert-success { background: rgba(5,150,105,.06); border: 1px solid rgba(5,150,105,.2); color: #059669; }
 
         .btn-submit {
             width: 100%;
-            padding: 14px;
+            padding: .875rem;
             background: var(--accent);
             color: #fff;
             border: none;
@@ -281,8 +281,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            margin-top: 4px;
+            gap: .5rem;
+            margin-top: .25rem;
         }
         .btn-submit:hover { background: var(--accent-2); transform:none; box-shadow: 0 10px 32px var(--accent-glow); }
         .btn-submit:active { transform: translateY(0); }
@@ -291,31 +291,31 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .back-link {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: .375rem;
             justify-content: center;
-            margin-top: 24px;
+            margin-top: 1.5rem;
             font-size: .875rem;
             color: var(--text-muted);
             transition: var(--transition);
         }
         .back-link:hover { color: var(--accent); }
-        .back-link svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .back-link svg { width: .9375rem; height: .9375rem; stroke: currentColor; fill: none; stroke-width: 2; }
 
         /* ============================================================
            SUCCESS STATE
         ============================================================ */
-        .success-state { text-align: center; padding: 20px 0; }
+        .success-state { text-align: center; padding: 1.25rem 0; }
         .success-icon {
-            width: 72px; height: 72px;
+            width: 4.5rem; height: 4.5rem;
             background: rgba(5,150,105,.1);
             border: 1px solid rgba(5,150,105,.25);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 20px;
+            margin: 0 auto 1.25rem;
         }
-        .success-icon svg { width: 32px; height: 32px; stroke: #059669; fill: none; stroke-width: 2; }
-        .success-state h3 { font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 10px; }
-        .success-state p { font-size: .9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 28px; }
+        .success-icon svg { width: 2rem; height: 2rem; stroke: #059669; fill: none; stroke-width: 2; }
+        .success-state h3 { font-family: var(--font-display); font-size: 1.6rem; margin-bottom: .625rem; }
+        .success-state p { font-size: .9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.75rem; }
 
         /* ============================================================
            RESPONSIVE
@@ -323,10 +323,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @media (max-width: 768px) {
             .page-layout { grid-template-columns: 1fr; }
             .panel-left { display: none; }
-            .panel-right { padding: 32px 24px 48px; align-items: flex-start; padding-top: 32px; }
+            .panel-right { padding: 2rem 1.5rem 3rem; align-items: flex-start; padding-top: 2rem; }
         }
         @media (max-width: 480px) {
-            :root { --nav-h: 58px; }
+            :root { --nav-h: 3.625rem; }
         }
     </style>
 </head>
@@ -380,10 +380,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 </div>
                 <h3>Email envoyé !</h3>
                 <p><?= htmlspecialchars($success) ?></p>
-                <a href="<?= BASE_PATH ?>/login" class="btn btn-primary" style="display:inline-flex;padding:12px 28px;">
+                <a href="<?= BASE_PATH ?>/login" class="btn btn-primary" style="display:inline-flex;padding:.75rem 1.75rem;">
                     ← Retour à la connexion
                 </a>
-                <p style="margin-top:14px;font-size:.875rem;color:var(--text-light);">Vérifiez aussi vos spams si vous ne trouvez pas l'email.</p>
+                <p style="margin-top:.875rem;font-size:.875rem;color:var(--text-light);">Vérifiez aussi vos spams si vous ne trouvez pas l'email.</p>
             </div>
 
             <?php elseif ($oauthMethod): ?>
@@ -394,20 +394,20 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                     <svg viewBox="0 0 24 24" style="stroke:var(--accent);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </div>
                 <h3>Compte <?= $oauthLabel ?></h3>
-                <p style="margin-bottom:16px;">
+                <p style="margin-bottom:1rem;">
                     L'adresse <strong><?= htmlspecialchars($email) ?></strong> a été créée avec <strong><?= $oauthLabel ?></strong>.
                     Ce compte n'a donc pas de mot de passe : <strong>aucun email de réinitialisation n'a été envoyé</strong>.
                 </p>
-                <p style="margin-bottom:24px;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;">
+                <p style="margin-bottom:1.5rem;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.875rem 1rem;">
                     <strong>Pour vous connecter :</strong><br>
                     1. Allez sur la page de connexion.<br>
                     2. Cliquez sur le bouton <strong>« <?= $oauthLabel ?> »</strong> (et non sur le formulaire email / mot de passe).<br>
                     3. Choisissez le compte <?= $oauthLabel ?> utilisant cette adresse email.
                 </p>
-                <a href="<?= BASE_PATH ?>/auth/<?= $oauthMethod ?>" class="btn btn-primary" style="display:flex;padding:13px 28px;margin-bottom:10px;">
+                <a href="<?= BASE_PATH ?>/auth/<?= $oauthMethod ?>" class="btn btn-primary" style="display:flex;padding:.8125rem 1.75rem;margin-bottom:.625rem;">
                     Continuer avec <?= $oauthLabel ?>
                 </a>
-                <a href="<?= BASE_PATH ?>/login" class="btn btn-outline" style="display:flex;padding:12px 28px;">
+                <a href="<?= BASE_PATH ?>/login" class="btn btn-outline" style="display:flex;padding:.75rem 1.75rem;">
                     ← Retour à la connexion
                 </a>
             </div>

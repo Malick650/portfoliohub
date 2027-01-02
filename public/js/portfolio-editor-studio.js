@@ -338,15 +338,17 @@
     var grid = doc.getElementById('templateGrid');
     if (!grid) { return; }
     var bar = doc.createElement('div'); bar.className = 'pfs-bar';
-    var btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'pfs-models-btn'; btn.setAttribute('aria-expanded', 'false');
+    var btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'pfs-models-btn'; btn.title = 'Modèles'; btn.setAttribute('aria-label', 'Modèles'); btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Modèles</span>';
     var nom = doc.createElement('span'); nom.className = 'pfs-models-cur';
     var pop = doc.createElement('div'); pop.className = 'pfs-models'; pop.hidden = true;
-    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Touchez un modèle pour l’essayer, ou « <i class="pfs-l-ord">Aperçu</i><i class="pfs-l-tel">Voir</i> » pour le voir en grand.</span></div>';
+    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Touchez un modèle pour l’essayer, ou « <i class="pfs-l-ord">Aperçu</i><i class="pfs-l-tel">Voir</i> » pour le voir en grand.</span><button type="button" class="pfs-models-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
+    pop.querySelector('.pfs-models-x').addEventListener('click', function () { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
     var alerte = doc.getElementById('templateChangeAlert');
     if (alerte) { pop.appendChild(alerte); }
     var list = doc.createElement('div'); list.className = 'pfs-models-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Modèles de portfolio');
     pop.appendChild(list);
+    if (window.PHEditeurs) { window.PHEditeurs.defiler(list); }
     function courant() {
       var sel = grid.querySelector('.template-item.selected'), d = {};
       try { d = sel ? JSON.parse(sel.dataset.tpl || '{}') : {}; } catch (e) { d = {}; }
@@ -525,7 +527,7 @@
     secs.innerHTML = '<b>Sections du portfolio</b><div></div>';
     pane.appendChild(secs);
     var bar = pane.querySelector('.pfs-bar'), bs = doc.createElement('button');
-    bs.type = 'button'; bs.className = 'pfs-models-btn'; bs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><path d="M4 15h16M4 20h16"/></svg><span>Sections</span>';
+    bs.type = 'button'; bs.className = 'pfs-models-btn'; bs.title = 'Sections'; bs.setAttribute('aria-label', 'Sections'); bs.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><path d="M4 15h16M4 20h16"/></svg><span>Sections</span>';
     if (bar) {
       var modeles = bar.querySelector('.pfs-models-btn');
       bar.insertBefore(bs, modeles ? modeles.nextSibling : null);

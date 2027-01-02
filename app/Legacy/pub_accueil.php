@@ -135,8 +135,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             --shadow-lg: 0 16px 64px rgba(0, 0, 0, .12);
             --font-display: 'Instrument Serif', Georgia, serif;
             --font-body: 'DM Sans', sans-serif;
-            --nav-h: 64px;
-            --announce-h: 44px;
+            --nav-h: 4rem;
+            --announce-h: 2.75rem;
             --transition: all .3s cubic-bezier(.4, 0, .2, 1);
         }
 
@@ -162,12 +162,12 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         /* ===== LAYOUT ===== */
         .container {
             width: 100%;
-            max-width: 1160px;
+            max-width: 72.5rem;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 1.25rem;
         }
 
-        section { padding: 80px 0; }
+        section { padding: 5rem 0; }
 
         /* ===== TYPOGRAPHY ===== */
         .section-label {
@@ -176,19 +176,19 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             letter-spacing:0;
             text-transform:none;
             color: var(--accent);
-            margin-bottom: 12px;
+            margin-bottom: .75rem;
         }
         .section-title {
             font-family: var(--font-display);
             font-size: clamp(1.8rem, 4vw, 3.2rem);
             line-height: 1.15;
             color: var(--text);
-            margin-bottom: 16px;
+            margin-bottom: 1rem;
         }
         .section-sub {
             font-size: 1rem;
             color: var(--text-muted);
-            max-width: 540px;
+            max-width: 33.75rem;
             margin: 0 auto;
             line-height: 1.7;
         }
@@ -199,9 +199,9 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border-radius:8px;
+            gap: .5rem;
+            padding: .75rem 1.5rem;
+            border-radius:.5rem;
             font-weight: 500;
             font-size: .95rem;
             transition: var(--transition);
@@ -211,16 +211,16 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .btn-primary:hover { background: var(--accent-2); transform:none; box-shadow: 0 8px 24px var(--accent-glow); }
         .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
         .btn-outline:hover { background: var(--bg-card); border-color: var(--accent); color: var(--accent); }
-        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: 2px; }
+        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: .125rem; }
         .btn-arrow:hover::after { transform: translateX(4px); }
 
         /* ===== BADGE ===== */
         .badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 5px 14px;
-            border-radius:8px;
+            gap: .375rem;
+            padding: .3125rem .875rem;
+            border-radius:.5rem;
             font-size: .875rem;
             font-weight: 500;
             background: var(--bg-card);
@@ -228,7 +228,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             color: var(--text-muted);
         }
         .badge .dot {
-            width: 6px; height: 6px;
+            width: .375rem; height: .375rem;
             border-radius: 50%;
             background: #22C55E;
             animation: pulse 2s infinite;
@@ -259,7 +259,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         /* « Je suis un recruteur » : un vrai bouton (D-104) */
 
         /* Sections ciblées par les ancres du menu : ne pas les cacher sous la nav flottante + le bandeau */
-        section[id] { scroll-margin-top: calc(var(--nav-h) + var(--announce-h) + 32px); }
+        section[id] { scroll-margin-top: calc(var(--nav-h) + var(--announce-h) + 2rem); }
 
         /* Boutons d'action desktop */
 
@@ -275,72 +275,72 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         /* ============================================================
            PRICING
         ============================================================ */
-        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 56px; align-items: start; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16.25rem, 1fr)); gap: 1.25rem; margin-top: 3.5rem; align-items: start; }
         /* Disposition desktop : toujours 3 plans par ligne, quel que soit le
            nombre total de formules (au lieu du wrap automatique qui pouvait
            donner des lignes déséquilibrées, ex. 4 puis 1). */
         @media (min-width: 769px) {
             .pricing-grid { grid-template-columns: repeat(3, 1fr); }
         }
-        .price-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 28px; position: relative; transition: var(--transition); }
+        .price-card { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; position: relative; transition: var(--transition); }
         .price-card:hover { transform:none; box-shadow:0 1px 2px rgba(16,24,40,.08); }
         @keyframes cardFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
         @keyframes cardIn { from{opacity:0;transform:translateY(32px) scale(.96)} to{opacity:1;transform:none} }
         .formation-card-wow { overflow:hidden; padding:0; }
-        .formation-card-wow > *:not(img):not(div:first-child) { padding:0 28px; }
-        .formation-card-wow > div:not(:first-child) { padding-left:28px; padding-right:28px; }
-        .formation-card-wow .price-name { padding:0 28px; }
-        .formation-card-wow .price-value { padding:0 28px; }
-        .formation-card-wow .price-divider { margin:16px 28px; }
-        .formation-card-wow .price-features { padding:0 28px; }
-        .formation-card-wow .btn { margin:0 28px 28px; display:block; text-align:center; }
-        .formation-card-wow .price-name { font-family: var(--ph-font) !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:4px; }
+        .formation-card-wow > *:not(img):not(div:first-child) { padding:0 1.75rem; }
+        .formation-card-wow > div:not(:first-child) { padding-left:1.75rem; padding-right:1.75rem; }
+        .formation-card-wow .price-name { padding:0 1.75rem; }
+        .formation-card-wow .price-value { padding:0 1.75rem; }
+        .formation-card-wow .price-divider { margin:1rem 1.75rem; }
+        .formation-card-wow .price-features { padding:0 1.75rem; }
+        .formation-card-wow .btn { margin:0 1.75rem 1.75rem; display:block; text-align:center; }
+        .formation-card-wow .price-name { font-family: var(--ph-font) !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:.25rem; }
         .fade-up.formation-card-wow { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
         .price-card.popular { border-color: var(--accent); background: rgba(23, 61, 255, .04); box-shadow: 0 0 0 4px rgba(23, 61, 255, .08); }
-        .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .875rem; font-weight: 600; padding: 4px 14px; border-radius:8px; white-space: nowrap; letter-spacing: .04em; }
-        .price-name { font-size: .875rem; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform:none; letter-spacing:0; }
-        .price-value { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
+        .popular-badge { position: absolute; top: -.75rem; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .875rem; font-weight: 600; padding: .25rem .875rem; border-radius:.5rem; white-space: nowrap; letter-spacing: .04em; }
+        .price-name { font-size: .875rem; font-weight: 600; color: var(--text-muted); margin-bottom: .875rem; text-transform:none; letter-spacing:0; }
+        .price-value { display: flex; align-items: baseline; gap: .25rem; margin-bottom: .25rem; }
         .price-currency { font-size: 1.1rem; font-weight: 500; }
         .price-amount { font-family: var(--font-display); font-size: 2.8rem; line-height: 1; }
-        .price-period { font-size: .875rem; color: var(--text-muted); margin-bottom: 16px; }
+        .price-period { font-size: .875rem; color: var(--text-muted); margin-bottom: 1rem; }
 
         /* Badge prix de création du portfolio */
         .price-creation-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: .375rem;
             background: rgba(23, 61, 255, .07);
             border: 1px solid rgba(23, 61, 255, .16);
-            border-radius: 8px;
-            padding: 7px 11px;
-            margin-bottom: 16px;
+            border-radius: .5rem;
+            padding: .4375rem .6875rem;
+            margin-bottom: 1rem;
             font-size: .875rem;
             color: var(--accent);
             font-weight: 500;
             width: 100%;
         }
-        .price-creation-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .price-creation-badge svg { width: .8125rem; height: .8125rem; flex-shrink: 0; }
         .price-creation-badge strong { font-weight: 600; }
 
-        .price-divider { height: 1px; background: var(--border); margin-bottom: 20px; }
-        .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
-        .price-features li { display: flex; align-items: flex-start; gap: 10px; font-size: .88rem; line-height: 1.5; }
-        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(23, 61, 255, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
+        .price-divider { height: 1px; background: var(--border); margin-bottom: 1.25rem; }
+        .price-features { list-style: none; display: flex; flex-direction: column; gap: .625rem; margin-bottom: 1.5rem; }
+        .price-features li { display: flex; align-items: flex-start; gap: .625rem; font-size: .88rem; line-height: 1.5; }
+        .price-features li::before { content: ''; width: 1.25rem; height: 1.25rem; min-width: 1.25rem; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(23, 61, 255, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; flex-shrink: 0; line-height: 1.25rem; text-align: center; margin-top: .125rem; }
         .price-features li strong { font-weight: 600; color: var(--text); }
         .price-card .btn { width: 100%; }
-        .pricing-empty { text-align: center; color: var(--text-muted); padding: 60px 0; font-size: .95rem; }
+        .pricing-empty { text-align: center; color: var(--text-muted); padding: 3.75rem 0; font-size: .95rem; }
 
         /* ============================================================
            CTA
         ============================================================ */
-        .cta-section { padding: 0 16px 72px; }
-        .cta-inner { background: var(--dark); border-radius: 28px; padding: 72px 32px; text-align: center; position: relative; overflow: hidden; }
-        .cta-inner::before { content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(23, 61, 255, .35) 0%, transparent 65%); pointer-events: none; }
-        .cta-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3.5rem); color: #fff; margin-bottom: 16px; position: relative; z-index: 1; }
+        .cta-section { padding: 0 1rem 4.5rem; }
+        .cta-inner { background: var(--dark); border-radius: 1.75rem; padding: 4.5rem 2rem; text-align: center; position: relative; overflow: hidden; }
+        .cta-inner::before { content: ''; position: absolute; top: -7.5rem; left: 50%; transform: translateX(-50%); width: 43.75rem; height: 43.75rem; background: radial-gradient(circle, rgba(23, 61, 255, .35) 0%, transparent 65%); pointer-events: none; }
+        .cta-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3.5rem); color: #fff; margin-bottom: 1rem; position: relative; z-index: 1; }
         .cta-title em { font-style: italic; color: rgba(180, 147, 255, 1); }
-        .cta-sub { color: rgba(255, 255, 255, .5); font-size: .95rem; max-width: 480px; margin: 0 auto 32px; position: relative; z-index: 1; }
-        .cta-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
-        .cta-note { margin-top: 16px; font-size: .875rem; color: rgba(255, 255, 255, .3); position: relative; z-index: 1; }
+        .cta-sub { color: rgba(255, 255, 255, .5); font-size: .95rem; max-width: 30rem; margin: 0 auto 2rem; position: relative; z-index: 1; }
+        .cta-actions { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; position: relative; z-index: 1; }
+        .cta-note { margin-top: 1rem; font-size: .875rem; color: rgba(255, 255, 255, .3); position: relative; z-index: 1; }
 
         /* ============================================================
            RESPONSIVE — TABLET (≤ 1024px)
@@ -352,9 +352,9 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
            RESPONSIVE — MOBILE ≤ 768px  (identique doc 2)
         ============================================================ */
         @media (max-width: 768px) {
-            section { padding: 60px 0; }
-            .pricing-grid       { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
-            .cta-inner          { padding: 56px 24px; }
+            section { padding: 3.75rem 0; }
+            .pricing-grid       { grid-template-columns: 1fr; max-width: 26.25rem; margin-left: auto; margin-right: auto; }
+            .cta-inner          { padding: 3.5rem 1.5rem; }
             .cta-actions        { flex-direction: column; align-items: stretch; }
             .cta-actions .btn   { width: 100%; }
 
@@ -364,8 +364,8 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
            RESPONSIVE — MOBILE PORTRAIT ≤ 480px  (identique doc 2)
         ============================================================ */
         @media (max-width: 480px) {
-            :root { --nav-h: 58px; --announce-h: 52px; }
-            .container  { padding: 0 14px; }
+            :root { --nav-h: 3.625rem; --announce-h: 3.25rem; }
+            .container  { padding: 0 .875rem; }
 
             /* Nav */
             /* Le bouton primaire reste visible et garde son style natif */
@@ -375,11 +375,11 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             /* Hero */
             /* Sections */
             .section-title  { font-size: 1.6rem; }
-            .price-card     { padding: 22px; }
+            .price-card     { padding: 1.375rem; }
 
             /* CTA */
-            .cta-section    { padding: 0 8px 56px; }
-            .cta-inner      { border-radius: 20px; padding: 48px 20px; }
+            .cta-section    { padding: 0 .5rem 3.5rem; }
+            .cta-inner      { border-radius: 1.25rem; padding: 3rem 1.25rem; }
             .cta-title      { font-size: 1.6rem; }
 
         }
@@ -388,11 +388,11 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
            RESPONSIVE — TRÈS PETIT ≤ 360px  (identique doc 2)
         ============================================================ */
         @media (max-width: 360px) {
-            .btn        { padding: 11px 18px; font-size: .88rem; }
+            .btn        { padding: .6875rem 1.125rem; font-size: .88rem; }
         }
 
     </style>
-<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:.875rem!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
+<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:.375rem!important;padding-right:.375rem!important}html body .nav-inner{gap:.375rem}html body .nav-actions{gap:.25rem!important;min-width:0}html body .nav-actions .btn{padding:.5rem .5625rem!important;font-size:.875rem!important;white-space:nowrap}html body .cta-inner{padding-left:.875rem!important;padding-right:.875rem!important}}</style>
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= (int) @filemtime(public_path('css/ph-buttons.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/user-abonnement.css?v=<?= (int) @filemtime(public_path('css/user-abonnement.css')) ?>">
 <style>
@@ -401,7 +401,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 html body, html body *:not(svg):not(path){font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;font-style:normal!important}
 html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
 #tarifs{--bg:#f4f3ff;--surface:#fff;--border-card:#e5e7eb;--text:#1a1a2c;--text-2:#4a5568;--text-3:#64748b;--accent:#173dff}
-#tarifs .ab-plans{margin-top:40px;text-align:left}
+#tarifs .ab-plans{margin-top:2.5rem;text-align:left}
 </style>
 <link rel="stylesheet" href="/css/polices.css?v=1">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-vrai.css?v=<?= (int) @filemtime(public_path('css/ph-vrai.css')) ?>">
@@ -477,7 +477,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         const target = document.querySelector(anchor.getAttribute('href'));
         if (target) {
             e.preventDefault();
-            const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 20;
+            const nav = getComputedStyle(document.documentElement), hv = nav.getPropertyValue('--nav-h').trim();
+            const navH = parseFloat(hv) * (/rem$/.test(hv) ? parseFloat(nav.fontSize) : 1) + 20;
             window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
         }
     });

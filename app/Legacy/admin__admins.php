@@ -15,39 +15,39 @@ $droitsGrille = function (array $coches, string $form = ''): void {
 };
 ?>
 <style>
-.dr-tete{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 20px 4px;font-size:.875rem;color:var(--text-2)}.dr-tete>span{flex:1 1 200px}.dr-tete b{color:var(--text)}
-.dr-tout{min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:600 .875rem var(--font-body);cursor:pointer}.dr-tout:hover{border-color:var(--accent)}
-.dr-groupe{border:0;margin:0;padding:12px 20px 4px;min-width:0}.dr-groupe legend{padding:0;margin-bottom:8px;font-size:.875rem;font-weight:600;color:var(--text-3)}
-.dr-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:10px}
-.dr-case{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer}
+.dr-tete{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:1rem 1.25rem .25rem;font-size:.875rem;color:var(--text-2)}.dr-tete>span{flex:1 1 12.5rem}.dr-tete b{color:var(--text)}
+.dr-tout{min-height:2.5rem;padding:0 .875rem;border:1px solid var(--border);border-radius:.5rem;background:var(--surface);color:var(--text);font:600 .875rem var(--font-body);cursor:pointer}.dr-tout:hover{border-color:var(--accent)}
+.dr-groupe{border:0;margin:0;padding:.75rem 1.25rem .25rem;min-width:0}.dr-groupe legend{padding:0;margin-bottom:.5rem;font-size:.875rem;font-weight:600;color:var(--text-3)}
+.dr-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.625rem}
+.dr-case{position:relative;display:flex;align-items:center;gap:.75rem;min-height:3.75rem;padding:.625rem .75rem;border:1px solid var(--border);border-radius:.625rem;background:var(--surface);cursor:pointer}
 .dr-case input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
-.dr-case svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--text-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dr-case svg{width:1.25rem;height:1.25rem;flex:0 0 auto;fill:none;stroke:var(--text-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dr-case span{flex:1;min-width:0}.dr-case b{display:block;font-size:.875rem;font-weight:600;color:var(--text)}.dr-case small{display:block;margin-top:1px;font-size:.875rem;line-height:1.4;color:var(--text-3)}
-.dr-case i{width:20px;height:20px;flex:0 0 auto;border:1.5px solid var(--text-3);border-radius:5px;background:var(--surface)}
+.dr-case i{width:1.25rem;height:1.25rem;flex:0 0 auto;border:1.5px solid var(--text-3);border-radius:.3125rem;background:var(--surface)}
 .dr-case:hover{border-color:var(--accent)}.dr-case:has(:checked){border-color:var(--accent);background:var(--accent-soft)}.dr-case:has(:checked) svg{stroke:var(--accent)}
 .dr-case:has(:checked) i{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat}
 .dr-case:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.dr-note{margin:12px 20px 0;font-size:.875rem;line-height:1.5;color:var(--text-3)}
-.dr-pied{display:flex;justify-content:flex-end;margin-top:16px;padding:14px 20px;border-top:1px solid var(--border)}
-.dr-pied button{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
-.dr-mdp{border-top:1px solid var(--border)}.dr-mdp summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;font-size:.875rem;font-weight:600;color:var(--text);cursor:pointer;list-style:none}
-.dr-mdp summary::-webkit-details-marker{display:none}.dr-mdp summary::after{content:"";width:8px;height:8px;margin-left:auto;border:solid var(--text-3);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.dr-mdp[open] summary::after{transform:rotate(-135deg)}
-.dr-champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:14px;padding:4px 20px 0}.dr-champs .form-group{margin:0}
-#tab-admins .admin-card{margin-bottom:20px}#tab-admins .al-name{font-size:.9375rem}#tab-admins .al-meta{white-space:normal;overflow-wrap:anywhere}
-@media(max-width:700px){.dr-tete,.dr-champs,.dr-pied,.dr-mdp summary{padding-left:14px;padding-right:14px}.dr-groupe{padding-left:14px;padding-right:14px}.dr-note{margin-left:14px;margin-right:14px}.dr-tete>span{flex:1 0 100%}.dr-tout{flex:1;min-height:44px}.dr-pied button{width:100%}#tab-admins .admin-card-header{flex-wrap:wrap}}
-@media(max-width:700px){#tab-admins input:not([type=checkbox]){font-size:1rem;min-height:46px}}
+.dr-note{margin:.75rem 1.25rem 0;font-size:.875rem;line-height:1.5;color:var(--text-3)}
+.dr-pied{display:flex;justify-content:flex-end;margin-top:1rem;padding:.875rem 1.25rem;border-top:1px solid var(--border)}
+.dr-pied button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem}
+.dr-mdp{border-top:1px solid var(--border)}.dr-mdp summary{display:flex;align-items:center;gap:.5rem;min-height:3rem;padding:0 1.25rem;font-size:.875rem;font-weight:600;color:var(--text);cursor:pointer;list-style:none}
+.dr-mdp summary::-webkit-details-marker{display:none}.dr-mdp summary::after{content:"";width:.5rem;height:.5rem;margin-left:auto;border:solid var(--text-3);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.dr-mdp[open] summary::after{transform:rotate(-135deg)}
+.dr-champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.875rem;padding:.25rem 1.25rem 0}.dr-champs .form-group{margin:0}
+#tab-admins .admin-card{margin-bottom:1.25rem}#tab-admins .al-name{font-size:.9375rem}#tab-admins .al-meta{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){.dr-tete,.dr-champs,.dr-pied,.dr-mdp summary{padding-left:.875rem;padding-right:.875rem}.dr-groupe{padding-left:.875rem;padding-right:.875rem}.dr-note{margin-left:.875rem;margin-right:.875rem}.dr-tete>span{flex:1 0 100%}.dr-tout{flex:1;min-height:2.75rem}.dr-pied button{width:100%}#tab-admins .admin-card-header{flex-wrap:wrap}}
+@media(max-width:700px){#tab-admins input:not([type=checkbox]){font-size:1rem;min-height:2.875rem}}
 </style>
-<div class="card" style="margin-bottom:28px">
+<div class="card" style="margin-bottom:1.75rem">
     <div class="card-header"><div><div class="card-title">Ajouter un administrateur</div><div class="card-sub">Il n’ouvrira que les sections que vous cochez. Tout le reste lui est refusé.</div></div></div>
     <form method="POST" data-ph-ajax data-ph-regions=".content" id="addAdminForm"><?= csrf_field() ?>
         <input type="hidden" name="action" value="add_admin">
-        <div class="dr-champs" style="padding-top:16px">
+        <div class="dr-champs" style="padding-top:1rem">
             <div class="form-group"><label for="nvNom">Nom complet</label><input type="text" id="nvNom" name="fullname" maxlength="100" autocomplete="off" required></div>
             <div class="form-group"><label for="nvMail">Adresse e-mail</label><input type="email" id="nvMail" name="email" maxlength="190" autocomplete="off" required></div>
             <div class="form-group"><label for="newAdminPwd">Mot de passe</label><input type="password" name="password" id="newAdminPwd" placeholder="10 caractères au minimum" minlength="10" autocomplete="new-password" required oninput="checkPwdStrength(this.value,'pwdBar1')">
                 <div class="pwd-strength"><div class="pwd-bar" id="pwdBar1"></div></div></div>
         </div>
-        <p class="dr-note" style="margin-top:8px">Donnez-lui ce mot de passe vous-même : il ne sera plus jamais affiché.</p>
+        <p class="dr-note" style="margin-top:.5rem">Donnez-lui ce mot de passe vous-même : il ne sera plus jamais affiché.</p>
         <?php $droitsGrille(($error !== '' && ($_POST['action'] ?? '') === 'add_admin') ? Droits::valides($_POST['permissions'] ?? []) : []); ?>
         <div class="dr-pied"><button type="submit" class="btn-save">Créer l’administrateur</button></div>
     </form>
@@ -63,7 +63,7 @@ $droitsGrille = function (array $coches, string $form = ''): void {
         <span class="al-badge <?= $a['has_all'] ? 'super' : 'you' ?>"><?= $a['has_all'] ? 'Super administrateur' : ($a['permissions'] ? count($a['permissions']) . ' section' . (count($a['permissions']) > 1 ? 's' : '') : 'Aucun accès') ?></span>
     </div>
     <?php if ($moi): ?>
-    <p class="dr-note" style="margin-bottom:14px">Votre propre compte : ses droits ne se changent pas ici, pour que vous ne puissiez pas vous enfermer dehors.</p>
+    <p class="dr-note" style="margin-bottom:.875rem">Votre propre compte : ses droits ne se changent pas ici, pour que vous ne puissiez pas vous enfermer dehors.</p>
     <?php else: ?>
     <form method="POST" data-ph-ajax data-ph-regions=".content"><?= csrf_field() ?>
         <input type="hidden" name="action" value="update_permissions"><input type="hidden" name="admin_id" value="<?= $id ?>">

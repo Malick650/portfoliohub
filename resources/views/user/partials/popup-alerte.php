@@ -4,18 +4,18 @@ catch (\Throwable $e) { $ojaOk = false; }
 $ojaOk = $ojaOk || (\App\Support\Visiteur::is(auth()->user()) && request()->cookie('ph_avis_offres') === '1');   // visiteur : accord gardé sur l'appareil
 if ($ojaOk) { return; } ?>
 <style>
-.oja{position:fixed;inset:0;z-index:10020;display:flex;padding:16px;overflow-y:auto;background:rgba(15,16,40,.7)}
-.oja-box{margin:auto;width:100%;max-width:520px;padding:24px 20px;border-radius:14px;background:var(--bg-card,#fff);color:var(--text,#111827);font-size:.9rem;line-height:1.55}
-.oja h2{margin:0 0 12px;font-size:1.3rem;text-align:center;color:#dc2626}
-.oja h2 svg{display:block;width:52px;height:52px;margin:0 auto 6px}
+.oja{position:fixed;inset:0;z-index:10020;display:flex;padding:1rem;overflow-y:auto;background:rgba(15,16,40,.7)}
+.oja-box{margin:auto;width:100%;max-width:32.5rem;padding:1.5rem 1.25rem;border-radius:.875rem;background:var(--bg-card,#fff);color:var(--text,#111827);font-size:.9rem;line-height:1.55}
+.oja h2{margin:0 0 .75rem;font-size:1.3rem;text-align:center;color:#dc2626}
+.oja h2 svg{display:block;width:3.25rem;height:3.25rem;margin:0 auto .375rem}
 .oja p strong{color:#dc2626;font-size:1.05rem}
-.oja p{margin:0 0 10px}.oja ul{margin:0 0 14px;padding-left:20px}.oja li{margin-bottom:8px}
-.oja label{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-weight:600;cursor:pointer}
-.oja input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
-.oja button{width:100%;min-height:46px;border:0;border-radius:10px;background:#173dff;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.oja p{margin:0 0 .625rem}.oja ul{margin:0 0 .875rem;padding-left:1.25rem}.oja li{margin-bottom:.5rem}
+.oja label{display:flex;gap:.625rem;align-items:flex-start;margin:0 0 .875rem;font-weight:600;cursor:pointer}
+.oja input{width:1.125rem;height:1.125rem;margin-top:.125rem;flex:0 0 auto}
+.oja button{width:100%;min-height:2.875rem;border:0;border-radius:.625rem;background:#173dff;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .oja button:disabled{opacity:.45;cursor:default}
 /* Téléphone : le menu du bas reste visible et utilisable, on peut partir vers un autre onglet. */
-@media(max-width:900px){body:has(#phsBar) .oja{z-index:299;bottom:calc(var(--phs-bar-h,64px) + env(safe-area-inset-bottom,0px))}body:has(#oja) .ph-chat-btn{display:none!important}}
+@media(max-width:900px){body:has(#phsBar) .oja{z-index:299;bottom:calc(var(--phs-bar-h,4rem) + env(safe-area-inset-bottom,0px))}body:has(#oja) .ph-chat-btn{display:none!important}}
 </style>
 <div class="oja" id="oja">
   <div class="oja-box" role="dialog" aria-modal="true" aria-labelledby="ojaTitre">

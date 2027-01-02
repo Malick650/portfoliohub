@@ -81,12 +81,12 @@ $__lien = $__lien ?? static fn (array $p): string => $__base . '/utilisateur/pai
     </ul>
 </section>
 <style>
-.ab-unite{margin-top:28px;padding:24px;border:1px solid var(--border-card,rgba(16,24,40,.12));border-radius:16px;background:var(--surface,#fff);text-align:left}
-.ab-unite h3{margin:0;font-size:1.1rem;font-weight:600;color:var(--text,#101828)}.ab-unite>p{max-width:62ch;margin:6px 0 16px;font-size:.9375rem;line-height:1.55;color:var(--text-3,#5b6474)}
-.ab-unite ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 36px;margin:0;padding:0;list-style:none}
-.ab-unite li{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--border-card,rgba(16,24,40,.12))}
-.ab-unite li span{min-width:0}.ab-unite li b{display:block;font-size:.9375rem;font-weight:600;color:var(--text,#101828)}.ab-unite li small{display:block;margin-top:2px;font-size:.875rem;line-height:1.45;color:var(--text-3,#5b6474)}
+.ab-unite{margin-top:1.75rem;padding:1.5rem;border:1px solid var(--border-card,rgba(16,24,40,.12));border-radius:1rem;background:var(--surface,#fff);text-align:left}
+.ab-unite h3{margin:0;font-size:1.1rem;font-weight:600;color:var(--text,#101828)}.ab-unite>p{max-width:62ch;margin:.375rem 0 1rem;font-size:.9375rem;line-height:1.55;color:var(--text-3,#5b6474)}
+.ab-unite ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:0 2.25rem;margin:0;padding:0;list-style:none}
+.ab-unite li{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:.875rem 0;border-top:1px solid var(--border-card,rgba(16,24,40,.12))}
+.ab-unite li span{min-width:0}.ab-unite li b{display:block;font-size:.9375rem;font-weight:600;color:var(--text,#101828)}.ab-unite li small{display:block;margin-top:.125rem;font-size:.875rem;line-height:1.45;color:var(--text-3,#5b6474)}
 .ab-unite li strong{flex:none;font-size:.9375rem;font-weight:600;white-space:nowrap;color:var(--text,#101828)}
-@media(max-width:640px){.ab-unite{padding:18px 16px}}
+@media(max-width:640px){.ab-unite{padding:1.125rem 1rem}}
 </style>
 <?php endif; ?>

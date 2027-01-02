@@ -117,28 +117,28 @@ try {
 <link rel="stylesheet" href="<?= rtrim((string) (defined('BASE_PATH') ? BASE_PATH : ''), '/') ?>/css/ph-typography.css?v=<?= (int) @filemtime(public_path('css/ph-typography.css')) ?>">
 <?php adminCSS(); ?>
 <style>
-.notif-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
-.ns-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notif-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.25rem}
+.ns-header{padding:.875rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
 .ns-title{font-family:inherit;font-size:.875rem;font-weight:600;color:var(--text)}
-.ns-count{background:var(--accent-soft);color:var(--accent-texte, var(--accent));font-size:.875rem;font-weight:600;padding:2px 8px;border-radius:50px}
+.ns-count{background:var(--accent-soft);color:var(--accent-texte, var(--accent));font-size:.875rem;font-weight:600;padding:.125rem .5rem;border-radius:3.125rem}
 
-.notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
+.notif-item{display:flex;align-items:flex-start;gap:.75rem;padding:.875rem 1.25rem;border-bottom:1px solid var(--border);transition:background .15s}
 .notif-item:last-child{border-bottom:none}
 .notif-item:hover{background:var(--bg)}
-.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
+.ni-av{width:2.5rem;height:2.5rem;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
 .ni-av img{width:100%;height:100%;object-fit:cover}
 .ni-av.green{background:var(--success)}
 .ni-info{flex:1;min-width:0}
 .ni-name{font-size:.875rem;font-weight:600;color:var(--text)}
-.ni-detail{font-size:.875rem;color:var(--text-2);margin-top:3px;line-height:1.5}
-.ni-time{font-size:.875rem;color:var(--text-3);margin-top:4px}
+.ni-detail{font-size:.875rem;color:var(--text-2);margin-top:.1875rem;line-height:1.5}
+.ni-time{font-size:.875rem;color:var(--text-3);margin-top:.25rem}
 .ni-amount{font-family:inherit;font-size:.875rem;font-weight:600;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
-.ni-amount-devise{font-size:.875rem;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
-.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:.875rem;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-texte, var(--accent));margin-top:4px}
-.empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:.875rem}
-.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
+.ni-amount-devise{font-size:.875rem;font-weight:600;color:var(--text-3);margin-left:.25rem;font-family:var(--font-body)}
+.ni-type{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;font-weight:600;padding:.125rem .5rem;border-radius:.5rem;background:var(--accent-soft);color:var(--accent-texte, var(--accent));margin-top:.25rem}
+.empty-notif{text-align:center;padding:2.5rem;color:var(--text-3);font-size:.875rem}
+.ni-link{display:inline-flex;align-items:center;gap:.3125rem;font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));text-decoration:none;padding:.3125rem .625rem;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
 .ni-link:hover{background:var(--accent);color:#fff}
-.ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
+.ni-link svg{width:.75rem;height:.75rem;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
 /* Page sobre (21/12/2026, D-055) : avatars neutres, étiquettes en contour, compteurs discrets */
@@ -148,13 +148,13 @@ try {
 .ntab:not(.active) .ntab-badge{background:rgba(127,127,127,.14);color:var(--text-2)}
 .ni-link{border-color:var(--border);background:transparent;color:var(--text)}
 .ni-link:hover{background:var(--accent);border-color:var(--accent);color:#fff}
-.notif-new-badge{background:var(--success);color:#fff;font-size:.875rem;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:6px}
+.notif-new-badge{background:var(--success);color:#fff;font-size:.875rem;font-weight:600;padding:.125rem .5rem;border-radius:.5rem;margin-left:.375rem}
 
 @media(max-width:600px){
-    .ni-info{flex-basis:calc(100% - 52px)}
-    .ni-amount,.ni-link{margin-left:52px}
+    .ni-info{flex-basis:calc(100% - 3.25rem)}
+    .ni-amount,.ni-link{margin-left:3.25rem}
     .ni-detail{overflow-wrap:anywhere}
-    .notif-item{flex-wrap:wrap;gap:8px}
+    .notif-item{flex-wrap:wrap;gap:.5rem}
     .ni-amount,.ni-link{align-self:flex-start}
     .ns-header{flex-direction:column;align-items:flex-start}
 }
@@ -186,7 +186,7 @@ try {
             </div>
             <?php if(empty($payments)): ?>
                 <div class="empty-notif">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="margin-bottom:10px;opacity:.3"><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="margin-bottom:.625rem;opacity:.3"><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
                     <div>Aucun paiement enregistré</div>
                 </div>
             <?php else: ?>
@@ -214,7 +214,7 @@ try {
             </div>
             <?php if(empty($unreadMessages)): ?>
                 <div class="empty-notif">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="margin-bottom:10px;opacity:.3"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="margin-bottom:.625rem;opacity:.3"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
                     <div>Aucun message en attente</div>
                 </div>
             <?php else: ?>

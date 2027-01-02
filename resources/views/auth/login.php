@@ -30,8 +30,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --font-display: 'Instrument Serif', Georgia, serif;
             --font-body: 'DM Sans', sans-serif;
             --transition: all .3s cubic-bezier(.4, 0, .2, 1);
-            --nav-h: 64px;
-            --announce-h: 44px;
+            --nav-h: 4rem;
+            --announce-h: 2.75rem;
             --shadow-lg: 0 16px 64px rgba(0, 0, 0, .12);
         }
 
@@ -63,9 +63,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 9px 18px;
-            border-radius:8px;
+            gap: .5rem;
+            padding: .5625rem 1.125rem;
+            border-radius:.5rem;
             font-family: var(--font-body);
             font-weight: 500;
             font-size: .875rem;
@@ -93,7 +93,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border-color: var(--accent);
             color: var(--accent);
         }
-        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: 2px; }
+        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: .125rem; }
         .btn-arrow:hover::after { transform: translateX(4px); }
 
         /* Hamburger */
@@ -108,7 +108,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: grid;
             grid-template-columns: 1fr 1fr;
             min-height: 100vh;
-            padding-top: calc(var(--nav-h) + 12px);
+            padding-top: calc(var(--nav-h) + .75rem);
         }
 
         /* ============================================================
@@ -121,22 +121,22 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 40px 48px;
+            padding: 2.5rem 3rem;
             animation: fadeInLeft .5s ease;
         }
         .panel-left::before {
             content: '';
             position: absolute;
-            top: -100px; left: -100px;
-            width: 600px; height: 600px;
+            top: -6.25rem; left: -6.25rem;
+            width: 37.5rem; height: 37.5rem;
             background: radial-gradient(circle, rgba(23,61,255, .35) 0%, transparent 65%);
             pointer-events: none;
         }
         .panel-left::after {
             content: '';
             position: absolute;
-            bottom: -80px; right: -80px;
-            width: 400px; height: 400px;
+            bottom: -5rem; right: -5rem;
+            width: 25rem; height: 25rem;
             background: radial-gradient(circle, rgba(79, 70, 229, .2) 0%, transparent 65%);
             pointer-events: none;
         }
@@ -150,7 +150,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Titre dans le panel gauche */
         .panel-tagline {
             position: relative; z-index: 1;
-            margin-bottom: 32px;
+            margin-bottom: 2rem;
         }
         .panel-tagline p {
             font-size: .875rem;
@@ -158,7 +158,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             letter-spacing:0;
             text-transform:none;
             color: #fff;
-            margin-bottom: 12px;
+            margin-bottom: .75rem;
         }
         .panel-tagline h2 {
             font-family: var(--font-display);
@@ -173,9 +173,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
         /* Quote */
         .panel-quote { position: relative; z-index: 1; }
-        .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: 14px; }
-        .panel-quote-author { display: flex; align-items: center; gap: 10px; }
-        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; color: #fff; flex-shrink: 0; }
+        .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: .875rem; }
+        .panel-quote-author { display: flex; align-items: center; gap: .625rem; }
+        .quote-avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; color: #fff; flex-shrink: 0; }
         .quote-name { font-size: .875rem; font-weight: 600; color: rgba(255, 255, 255, .8); }
         .quote-role { font-size: .875rem; color: rgba(255, 255, 255, .35); }
 
@@ -187,35 +187,35 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 48px 40px;
+            padding: 3rem 2.5rem;
             background: var(--bg);
             overflow-y: auto;
             animation: fadeInRight .5s ease;
         }
-        .form-container { width: 100%; max-width: 420px; }
+        .form-container { width: 100%; max-width: 26.25rem; }
 
-        .form-header { margin-bottom: 32px; }
-        .form-eyebrow { font-size: .875rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
-        .form-title { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
+        .form-header { margin-bottom: 2rem; }
+        .form-eyebrow { font-size: .875rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: .625rem; }
+        .form-title { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; color: var(--text); margin-bottom: .625rem; }
         .form-title em { color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); line-height: 1.6; }
         .form-sub a { color: var(--accent); font-weight: 500; }
         .form-sub a:hover { text-decoration: underline; }
 
         /* Alerts */
-        .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+        .alert { padding: .75rem 1rem; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 1.375rem; display: flex; align-items: center; gap: .625rem; }
         .alert-error   { background: rgba(220, 38, 38, .08); border: 1px solid rgba(220, 38, 38, .2); color: var(--error); }
         .alert-success { background: rgba(5, 150, 105, .08); border: 1px solid rgba(5, 150, 105, .2); color: var(--success); }
-        .alert svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .alert svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
         /* Form fields */
-        .form-group { margin-bottom: 18px; }
-        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+        .form-group { margin-bottom: 1.125rem; }
+        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: .4375rem; }
         .input-wrap { position: relative; }
-        .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--text-light); pointer-events: none; }
+        .input-icon { position: absolute; left: .8125rem; top: 50%; transform: translateY(-50%); width: 1.0625rem; height: 1.0625rem; color: var(--text-light); pointer-events: none; }
         .form-input {
             width: 100%;
-            padding: 12px 14px 12px 40px;
+            padding: .75rem .875rem .75rem 2.5rem;
             background: var(--bg-card);
             border: 1.5px solid var(--border);
             border-radius: var(--radius-sm);
@@ -230,14 +230,14 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(220, 38, 38, .1); }
 
         .pw-toggle {
-            position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+            position: absolute; right: .8125rem; top: 50%; transform: translateY(-50%);
             background: none; border: none; cursor: pointer;
-            color: var(--text-light); padding: 4px;
+            color: var(--text-light); padding: .25rem;
             display: flex; align-items: center;
             transition: var(--transition);
         }
         .pw-toggle:hover { color: var(--text); }
-        .pw-toggle svg { width: 16px; height: 16px; }
+        .pw-toggle svg { width: 1rem; height: 1rem; }
 
         /* Remember / Forgot row */
         .form-row {
@@ -245,11 +245,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 22px;
+            gap: .5rem;
+            margin-bottom: 1.375rem;
         }
-        .checkbox-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        .checkbox-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+        .checkbox-wrap { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+        .checkbox-wrap input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
         .checkbox-label { font-size: .875rem; color: var(--text-muted); }
         .forgot-link { font-size: .875rem; color: var(--accent); font-weight: 500; white-space: nowrap; }
         .forgot-link:hover { text-decoration: underline; }
@@ -257,36 +257,36 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Submit */
         .btn-submit {
             width: 100%;
-            padding: 13px;
+            padding: .8125rem;
             background: var(--accent);
             color: #fff;
             border: none;
-            border-radius:8px;
+            border-radius:.5rem;
             font-family: var(--font-body);
             font-size: .95rem;
             font-weight: 600;
             cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
             transition: var(--transition);
             position: relative; overflow: hidden;
         }
         .btn-submit:hover { background: var(--accent-2); transform:none; box-shadow: 0 8px 24px var(--accent-glow); }
         .btn-submit:active { transform: translateY(0); }
         .btn-submit.loading .btn-text { opacity: 0; }
-        .btn-submit .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
+        .btn-submit .spinner { display: none; width: 1.125rem; height: 1.125rem; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
         .btn-submit.loading .spinner { display: block; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Divider */
-        .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+        .divider { display: flex; align-items: center; gap: .75rem; margin: 1.375rem 0; }
         .divider-line { flex: 1; height: 1px; background: var(--border); }
         .divider-text { font-size: .875rem; color: var(--text-light); white-space: nowrap; }
 
         /* Social logins */
-        .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
         .btn-social {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 11px 14px;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            padding: .6875rem .875rem;
             background: var(--bg-card);
             border: 1.5px solid var(--border);
             border-radius: var(--radius-sm);
@@ -296,7 +296,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .btn-social:hover { border-color: rgba(23,61,255,.3); background: #fff; transform:none; }
 
-        .register-link { text-align: center; margin-top: 24px; font-size: .875rem; color: var(--text-muted); }
+        .register-link { text-align: center; margin-top: 1.5rem; font-size: .875rem; color: var(--text-muted); }
         .register-link a { color: var(--accent); font-weight: 600; }
         .register-link a:hover { text-decoration: underline; }
 
@@ -310,7 +310,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — TABLET (≤ 1024px)
         ============================================================ */
         @media (max-width: 1024px) {
-            .panel-left { padding: 32px 32px; }
+            .panel-left { padding: 2rem 2rem; }
             .preview-stack { width: 260px; height: 300px; }
             .preview-card { width: 230px; }
         }
@@ -324,8 +324,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             .panel-left { display: none; }
 
             .panel-right {
-                min-height: calc(100vh - var(--nav-h) - 12px);
-                padding: 32px 24px 48px;
+                min-height: calc(100vh - var(--nav-h) - .75rem);
+                padding: 2rem 1.5rem 3rem;
                 justify-content: flex-start;
             }
 
@@ -350,12 +350,12 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — SMALL MOBILE (≤ 480px)
         ============================================================ */
         @media (max-width: 480px) {
-            :root { --nav-h: 58px; }
+            :root { --nav-h: 3.625rem; }
 
-            .panel-right { padding: 24px 16px 40px; }
+            .panel-right { padding: 1.5rem 1rem 2.5rem; }
 
             .form-title { font-size: 1.55rem; }
-            .form-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .form-row { flex-direction: column; align-items: flex-start; gap: .625rem; }
             .social-logins { grid-template-columns: 1fr; }
 
         }
@@ -364,9 +364,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — VERY SMALL (≤ 360px)
         ============================================================ */
         @media (max-width: 360px) {
-            .panel-right { padding: 20px 12px 36px; }
+            .panel-right { padding: 1.25rem .75rem 2.25rem; }
             .form-title { font-size: 1.4rem; }
-            .btn-submit { font-size: .875rem; padding: 12px; }
+            .btn-submit { font-size: .875rem; padding: .75rem; }
 
         }
     </style>
@@ -508,10 +508,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
                 <a href="<?= BASE_PATH ?>/register">Créer un compte →</a>
             </p>
 
-            <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
-              <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+            <div style="margin-top:1.25rem;padding:.875rem 1rem;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:.875rem;text-align:center">
+              <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:.375rem">Découvrir la communauté</div>
+              <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:.625rem;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
+              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:.4375rem;padding:.5625rem 1.125rem;border-radius:.625rem;background:#173dff;color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>

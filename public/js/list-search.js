@@ -50,7 +50,8 @@
     var sentinel = document.createElement('div');
     sentinel.style.cssText = 'height:1px;margin-bottom:-1px;pointer-events:none';
     bar.parentNode.insertBefore(sentinel, bar);
-    var h = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68;
+    var hv = getComputedStyle(document.documentElement).getPropertyValue('--header-h').trim(), h = parseFloat(hv) || 68;
+    if (/rem$/.test(hv)) { h = Math.round(h * parseFloat(getComputedStyle(document.documentElement).fontSize)); }   // D-147
     new IntersectionObserver(function (en) { bar.classList.toggle('is-stuck', !en[0].isIntersecting); }, { rootMargin: '-' + h + 'px 0px 0px 0px' }).observe(sentinel);
   }
   apply();

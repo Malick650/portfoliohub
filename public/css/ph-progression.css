@@ -1,25 +1,25 @@
 /* Suivi d'une extraction (portfolio, lettre) : même présentation que l'import du CV (cv-studio.css). */
 .cvip[hidden]{display:none!important}
-.cvip{padding:14px;margin-top:12px;border:1px solid rgba(23,61,255,.3);border-radius:4px;background:var(--card,#fff)}
-.cvip{display:flex;flex-direction:column;gap:14px;}
-.cvip-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cvip{padding:.875rem;margin-top:.75rem;border:1px solid rgba(23,61,255,.3);border-radius:.25rem;background:var(--card,#fff)}
+.cvip{display:flex;flex-direction:column;gap:.875rem;}
+.cvip-head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
 .cvip-title{margin:0;font-size:1rem;font-weight:600;color:var(--text,#111827)}
 .cvip-pct{font-variant-numeric:tabular-nums;font-weight:600;font-size:1rem;color:var(--accent-texte, var(--accent,#173dff))}
-.cvip-track{position:relative;height:10px;border-radius:999px;background:rgba(23,61,255,.14);overflow:hidden}
+.cvip-track{position:relative;height:.625rem;border-radius:999px;background:rgba(23,61,255,.14);overflow:hidden}
 .cvip-fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:inherit;background:#3a5bff;transition:width .35s ease;overflow:hidden}
 .cvip-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:cvipShine 1.4s linear infinite}
 @keyframes cvipShine{to{transform:translateX(100%)}}
-.cvip-sub{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;font-size:.875rem;color:var(--text-2,#4b5563)}
-.cvip-msg{margin:0;min-width:0;flex:1 1 220px;overflow-wrap:anywhere;font-weight:600;color:var(--text,#111827)}
+.cvip-sub{display:flex;justify-content:space-between;align-items:baseline;gap:.375rem .75rem;flex-wrap:wrap;font-size:.875rem;color:var(--text-2,#4b5563)}
+.cvip-msg{margin:0;min-width:0;flex:1 1 13.75rem;overflow-wrap:anywhere;font-weight:600;color:var(--text,#111827)}
 .cvip-time{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cvip-steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.cvip-step{display:flex;align-items:center;gap:10px;font-size:.875rem;color:var(--text-3,#8a93a6)}
-.cvip-dot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid #d5d9ee;box-sizing:border-box}
+.cvip-steps{list-style:none;margin:0;padding:0;display:grid;gap:.5625rem}
+.cvip-step{display:flex;align-items:center;gap:.625rem;font-size:.875rem;color:var(--text-3,#8a93a6)}
+.cvip-dot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:1.25rem;height:1.25rem;border-radius:50%;border:2px solid #d5d9ee;box-sizing:border-box}
 .cvip-step[data-state=now]{color:var(--text,#111827);font-weight:600}
 .cvip-step[data-state=now] .cvip-dot{border-color:#173dff;border-top-color:transparent;animation:cvipSpin .8s linear infinite}
 .cvip-step[data-state=done]{color:var(--text-2,#4b5563)}
 .cvip-step[data-state=done] .cvip-dot{background:#173dff;border-color:#173dff}
-.cvip-step[data-state=done] .cvip-dot::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.cvip-step[data-state=done] .cvip-dot::after{content:'';width:.3125rem;height:.5625rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 @keyframes cvipSpin{to{transform:rotate(360deg)}}
 .cvip-note{margin:0;font-size:.875rem;line-height:1.5;color:var(--text-2,#4b5563)}
 @media (prefers-reduced-motion:reduce){.cvip-fill::after,.cvip-step[data-state=now] .cvip-dot{animation:none}.cvip-fill{transition:none}}

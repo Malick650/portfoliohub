@@ -43,22 +43,22 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
     <div class="su-pied"><button type="button" class="btn-save" id="suSave">Enregistrer les tarifs</button><p>Les suggestions, l’analyse et la lecture de documents par l’IA ne se vendent pas à l’unité : vous les activez dans chaque plan.</p></div>
 </section>
 <style>
-.su-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;padding:20px}
-.su-carte{min-width:0;margin:0;padding:18px;border:1px solid var(--border-card);border-radius:14px;display:flex;flex-direction:column;gap:14px;position:relative}
+.su-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:1rem;padding:1.25rem}
+.su-carte{min-width:0;margin:0;padding:1.125rem;border:1px solid var(--border-card);border-radius:.875rem;display:flex;flex-direction:column;gap:.875rem;position:relative}
 .su-carte .su-titre{float:left;width:100%;padding:0;font-size:1rem;font-weight:600;color:var(--text)}
-.su-texte{font-size:.875rem;line-height:1.5;color:var(--text-3);margin-top:-8px}
+.su-texte{font-size:.875rem;line-height:1.5;color:var(--text-3);margin-top:-.5rem}
 .su-vente{justify-self:start;align-self:flex-start}
-.su-champs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.su-champ>label{display:block;margin-bottom:6px;font-size:.875rem;font-weight:600;color:var(--text)}
-.su-champ .am-saisie input{height:46px;padding-right:64px;box-sizing:border-box}.su-champ .am-saisie input:disabled{opacity:.5}
-.su-duo{display:flex;align-items:center;gap:14px}.su-duo .am-saisie{flex:1 1 auto;min-width:0}
-.su-sl{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:500;color:var(--text);white-space:nowrap;cursor:pointer}
-.su-sl input{width:20px;height:20px;margin:0;accent-color:#173dff}
-.su-phrase{margin-top:auto;padding:12px 14px;border-radius:10px;background:rgba(23,61,255,.07);font-size:.875rem;line-height:1.5;color:var(--text)}
+.su-champs{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem}
+.su-champ>label{display:block;margin-bottom:.375rem;font-size:.875rem;font-weight:600;color:var(--text)}
+.su-champ .am-saisie input{height:2.875rem;padding-right:4rem;box-sizing:border-box}.su-champ .am-saisie input:disabled{opacity:.5}
+.su-duo{display:flex;align-items:center;gap:.875rem}.su-duo .am-saisie{flex:1 1 auto;min-width:0}
+.su-sl{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;font-size:.875rem;font-weight:500;color:var(--text);white-space:nowrap;cursor:pointer}
+.su-sl input{width:1.25rem;height:1.25rem;margin:0;accent-color:#173dff}
+.su-phrase{margin-top:auto;padding:.75rem .875rem;border-radius:.625rem;background:rgba(23,61,255,.07);font-size:.875rem;line-height:1.5;color:var(--text)}
 .su-carte.off .su-champs{opacity:.5}.su-carte.off .su-phrase{background:var(--bg);color:var(--text-3)}
-.su-pied{display:flex;align-items:center;gap:18px;padding:16px 20px;border-top:1px solid var(--border-card)}
-.su-pied .btn-save{flex:0 0 auto;min-height:46px}.su-pied p{font-size:.875rem;line-height:1.5;color:var(--text-3)}
-@media(max-width:640px){.su-liste{padding:14px;gap:14px}.su-carte{padding:16px 14px}.su-pied{flex-direction:column;align-items:stretch;padding:14px}.su-pied .btn-save{justify-content:center;width:100%}}
+.su-pied{display:flex;align-items:center;gap:1.125rem;padding:1rem 1.25rem;border-top:1px solid var(--border-card)}
+.su-pied .btn-save{flex:0 0 auto;min-height:2.875rem}.su-pied p{font-size:.875rem;line-height:1.5;color:var(--text-3)}
+@media(max-width:640px){.su-liste{padding:.875rem;gap:.875rem}.su-carte{padding:1rem .875rem}.su-pied{flex-direction:column;align-items:stretch;padding:.875rem}.su-pied .btn-save{justify-content:center;width:100%}}
 </style>
 <script>
 (function () {

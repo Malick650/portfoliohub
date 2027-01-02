@@ -70,10 +70,8 @@ PHCvStudio.define('toolbar', function (Studio) {
       list.appendChild(card);
     });
 
-    function scrollBy(dx) { list.scrollBy ? list.scrollBy({ left: dx, behavior: 'smooth' }) : (list.scrollLeft += dx); }
-    var prev = U.el('button', { type: 'button', class: 'cv-models-nav is-prev', 'aria-label': 'Modèles précédents', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>', onclick: function () { scrollBy(-list.clientWidth * 0.8); } });
-    var next = U.el('button', { type: 'button', class: 'cv-models-nav is-next', 'aria-label': 'Modèles suivants', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>', onclick: function () { scrollBy(list.clientWidth * 0.8); } });
-    var el = U.el('div', { class: 'cv-models' }, [U.el('div', { class: 'cv-models-head' }, [U.el('span', { class: 'cv-pop-title', text: 'Modèles' }), U.el('span', { class: 'cv-models-hint', text: 'Choisissez un modèle, puis personnalisez-le (couleurs, police…)' })]), prev, list, next]);
+    var el = U.el('div', { class: 'cv-models' }, [U.el('div', { class: 'cv-models-head' }, [U.el('span', { class: 'cv-pop-title', text: 'Modèles' }), U.el('span', { class: 'cv-models-hint', text: 'Choisissez un modèle, puis personnalisez-le (couleurs, police…)' })]), list]);
+    if (window.PHEditeurs) { window.PHEditeurs.defiler(list); }
 
     function update() {
       var id = Studio.form.getTemplateId();

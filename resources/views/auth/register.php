@@ -30,8 +30,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             --font-display: 'Instrument Serif', Georgia, serif;
             --font-body: 'DM Sans', sans-serif;
             --transition: all .3s cubic-bezier(.4, 0, .2, 1);
-            --nav-h: 64px;
-            --announce-h: 44px;
+            --nav-h: 4rem;
+            --announce-h: 2.75rem;
             --shadow-lg: 0 16px 64px rgba(0, 0, 0, .12);
         }
 
@@ -63,9 +63,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 9px 18px;
-            border-radius:8px;
+            gap: .5rem;
+            padding: .5625rem 1.125rem;
+            border-radius:.5rem;
             font-family: var(--font-body);
             font-weight: 500;
             font-size: .875rem;
@@ -93,7 +93,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border-color: var(--accent);
             color: var(--accent);
         }
-        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: 2px; }
+        .btn-arrow::after { content: '→'; transition: transform .2s; margin-left: .125rem; }
         .btn-arrow:hover::after { transform: translateX(4px); }
 
         /* Hamburger */
@@ -108,7 +108,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: grid;
             grid-template-columns: 1fr 1fr;
             min-height: 100vh;
-            padding-top: calc(var(--nav-h) + 12px);
+            padding-top: calc(var(--nav-h) + .75rem);
         }
 
         /* ============================================================
@@ -121,22 +121,22 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 40px 48px;
+            padding: 2.5rem 3rem;
             animation: fadeInLeft .5s ease;
         }
         .panel-left::before {
             content: '';
             position: absolute;
-            top: -80px; right: -80px;
-            width: 500px; height: 500px;
+            top: -5rem; right: -5rem;
+            width: 31.25rem; height: 31.25rem;
             background: radial-gradient(circle, rgba(23,61,255, .3) 0%, transparent 65%);
             pointer-events: none;
         }
         .panel-left::after {
             content: '';
             position: absolute;
-            bottom: -60px; left: -60px;
-            width: 400px; height: 400px;
+            bottom: -3.75rem; left: -3.75rem;
+            width: 25rem; height: 25rem;
             background: radial-gradient(circle, rgba(79, 70, 229, .2) 0%, transparent 65%);
             pointer-events: none;
         }
@@ -150,12 +150,12 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Tagline dans le panel gauche */
         .panel-tagline {
             position: relative; z-index: 1;
-            margin-bottom: 32px;
+            margin-bottom: 2rem;
         }
         .panel-tagline p {
             font-size: .875rem; font-weight: 600;
             letter-spacing:0; text-transform:none;
-            color: #fff; margin-bottom: 12px;
+            color: #fff; margin-bottom: .75rem;
         }
         .panel-tagline h2 {
             font-family: var(--font-display);
@@ -164,13 +164,13 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-tagline h2 em { font-style: normal; color: #fff; }
 
         /* Stats (desktop) */
-        .panel-stats { display: flex; gap: 16px; position: relative; z-index: 1; }
+        .panel-stats { display: flex; gap: 1rem; position: relative; z-index: 1; }
         .p-stat {
             flex: 1; background: rgba(255, 255, 255, .05);
             border: 1px solid rgba(255, 255, 255, .08); border-radius: var(--radius-sm);
-            padding: 14px 10px; text-align: center;
+            padding: .875rem .625rem; text-align: center;
         }
-        .p-stat-value { font-family: var(--font-display); font-size: 1.5rem; color: #fff; margin-bottom: 4px; }
+        .p-stat-value { font-family: var(--font-display); font-size: 1.5rem; color: #fff; margin-bottom: .25rem; }
         .p-stat-label { font-size: .875rem; color: rgba(255, 255, 255, .35); }
 
         /* ============================================================
@@ -178,36 +178,36 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         ============================================================ */
         .panel-right {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 48px 40px; background: var(--bg); overflow-y: auto;
+            padding: 3rem 2.5rem; background: var(--bg); overflow-y: auto;
             animation: fadeInRight .5s ease;
         }
-        .form-container { width: 100%; max-width: 440px; }
+        .form-container { width: 100%; max-width: 27.5rem; }
 
-        .form-header { margin-bottom: 28px; }
-        .form-eyebrow { font-size: .875rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
-        .form-title { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
+        .form-header { margin-bottom: 1.75rem; }
+        .form-eyebrow { font-size: .875rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: .625rem; }
+        .form-title { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.15; color: var(--text); margin-bottom: .625rem; }
         .form-title em { color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); }
         .form-sub a { color: var(--accent); font-weight: 500; }
         .form-sub a:hover { text-decoration: underline; }
 
         /* Alert */
-        .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .alert { padding: .75rem 1rem; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: .625rem; }
         .alert-error { background: rgba(220, 38, 38, .08); border: 1px solid rgba(220, 38, 38, .2); color: var(--error); }
-        .alert svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .alert svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
         /* Form grid */
-        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .875rem; }
         .form-group { margin-bottom: 0; }
         .form-group.full { grid-column: 1 / -1; }
-        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: .375rem; }
         .form-label span { font-weight: 400; color: var(--text-light); font-size: .875rem; }
 
         /* Inputs */
         .input-wrap { position: relative; }
-        .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-light); pointer-events: none; }
+        .input-icon { position: absolute; left: .8125rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--text-light); pointer-events: none; }
         .form-input {
-            width: 100%; padding: 11px 12px 11px 38px; background: var(--bg-card);
+            width: 100%; padding: .6875rem .75rem .6875rem 2.375rem; background: var(--bg-card);
             border: 1.5px solid var(--border); border-radius: var(--radius-sm);
             font-family: var(--font-body); font-size: .875rem; color: var(--text);
             outline: none; transition: var(--transition);
@@ -225,70 +225,70 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .input-prefix-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
         .input-prefix {
-            padding: 11px 10px 11px 36px; font-size: .875rem; color: var(--text-light);
+            padding: .6875rem .625rem .6875rem 2.25rem; font-size: .875rem; color: var(--text-light);
             background: var(--bg); border-right: 1.5px solid var(--border);
             white-space: nowrap; position: relative; flex-shrink: 0;
         }
-        .input-prefix svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; }
-        .input-prefix-wrap .form-input { border: none; border-radius: 0; padding-left: 12px; box-shadow: none; min-width: 0; }
+        .input-prefix svg { position: absolute; left: .625rem; top: 50%; transform: translateY(-50%); width: .9375rem; height: .9375rem; }
+        .input-prefix-wrap .form-input { border: none; border-radius: 0; padding-left: .75rem; box-shadow: none; min-width: 0; }
         .input-prefix-wrap .form-input:focus { box-shadow: none; }
 
         /* Password strength */
-        .pw-strength { margin-top: 7px; }
-        .pw-strength-bar { display: flex; gap: 4px; margin-bottom: 4px; }
-        .pw-bar-seg { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background .3s; }
+        .pw-strength { margin-top: .4375rem; }
+        .pw-strength-bar { display: flex; gap: .25rem; margin-bottom: .25rem; }
+        .pw-bar-seg { flex: 1; height: .1875rem; border-radius: .125rem; background: var(--border); transition: background .3s; }
         .pw-bar-seg.weak   { background: #EF4444; }
         .pw-bar-seg.medium { background: #F59E0B; }
         .pw-bar-seg.strong { background: var(--success); }
         .pw-strength-label { font-size: .875rem; color: var(--text-light); }
 
         .pw-toggle {
-            position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+            position: absolute; right: .6875rem; top: 50%; transform: translateY(-50%);
             background: none; border: none; cursor: pointer; color: var(--text-light);
-            display: flex; align-items: center; transition: var(--transition); padding: 2px;
+            display: flex; align-items: center; transition: var(--transition); padding: .125rem;
         }
         .pw-toggle:hover { color: var(--text); }
-        .pw-toggle svg { width: 15px; height: 15px; }
+        .pw-toggle svg { width: .9375rem; height: .9375rem; }
 
         /* Terms */
-        .terms-wrap { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 18px; }
-        .terms-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+        .terms-wrap { display: flex; align-items: flex-start; gap: .625rem; margin: 1rem 0 1.125rem; }
+        .terms-wrap input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: var(--accent); margin-top: .125rem; flex-shrink: 0; cursor: pointer; }
         .terms-label { font-size: .875rem; color: var(--text-muted); line-height: 1.5; }
         .terms-label a { color: var(--accent); font-weight: 500; }
         .terms-label a:hover { text-decoration: underline; }
 
         /* Submit */
-        .form-grid-2 + .btn-submit { margin-top: 20px; }
+        .form-grid-2 + .btn-submit { margin-top: 1.25rem; }
         .btn-submit {
-            width: 100%; padding: 13px; background: var(--accent); color: #fff;
-            border: none; border-radius:8px; font-family: var(--font-body);
+            width: 100%; padding: .8125rem; background: var(--accent); color: #fff;
+            border: none; border-radius:.5rem; font-family: var(--font-body);
             font-size: .93rem; font-weight: 600; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
             transition: var(--transition); position: relative; overflow: hidden;
         }
         .btn-submit:hover { background: var(--accent-2); transform:none; box-shadow: 0 8px 24px var(--accent-glow); }
         .btn-submit:active { transform: translateY(0); }
         .btn-submit.loading .btn-text { opacity: 0; }
-        .btn-submit .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
+        .btn-submit .spinner { display: none; width: 1.125rem; height: 1.125rem; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; position: absolute; }
         .btn-submit.loading .spinner { display: block; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Divider */
-        .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+        .divider { display: flex; align-items: center; gap: .75rem; margin: 1.125rem 0; }
         .divider-line { flex: 1; height: 1px; background: var(--border); }
         .divider-text { font-size: .875rem; color: var(--text-light); white-space: nowrap; }
 
         /* Social logins */
-        .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
         .btn-social {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 11px 14px; background: var(--bg-card); border: 1.5px solid var(--border);
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            padding: .6875rem .875rem; background: var(--bg-card); border: 1.5px solid var(--border);
             border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .875rem;
             font-weight: 500; color: var(--text); cursor: pointer; transition: var(--transition);
         }
         .btn-social:hover { border-color: rgba(23,61,255,.3); background: #fff; transform:none; }
 
-        .login-link { text-align: center; margin-top: 20px; font-size: .875rem; color: var(--text-muted); }
+        .login-link { text-align: center; margin-top: 1.25rem; font-size: .875rem; color: var(--text-muted); }
         .login-link a { color: var(--accent); font-weight: 600; }
         .login-link a:hover { text-decoration: underline; }
 
@@ -300,7 +300,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — TABLET (≤ 1024px)
         ============================================================ */
         @media (max-width: 1024px) {
-            .panel-left { padding: 32px 32px; }
+            .panel-left { padding: 2rem 2rem; }
         }
 
         /* ============================================================
@@ -311,8 +311,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             .panel-left { display: none; }
 
             .panel-right {
-                min-height: calc(100vh - var(--nav-h) - 12px);
-                padding: 32px 24px 48px;
+                min-height: calc(100vh - var(--nav-h) - .75rem);
+                padding: 2rem 1.5rem 3rem;
                 justify-content: flex-start;
             }
             .form-container { max-width: 100%; }
@@ -336,11 +336,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — SMALL MOBILE (≤ 480px)
         ============================================================ */
         @media (max-width: 480px) {
-            :root { --nav-h: 58px; }
+            :root { --nav-h: 3.625rem; }
 
-            .panel-right { padding: 24px 16px 40px; }
+            .panel-right { padding: 1.5rem 1rem 2.5rem; }
             .form-title { font-size: 1.5rem; }
-            .input-prefix { font-size: .875rem; padding: 11px 8px 11px 30px; }
+            .input-prefix { font-size: .875rem; padding: .6875rem .5rem .6875rem 1.875rem; }
             .social-logins { grid-template-columns: 1fr; }
 
         }
@@ -349,9 +349,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
            RESPONSIVE — VERY SMALL (≤ 360px)
         ============================================================ */
         @media (max-width: 360px) {
-            .panel-right { padding: 16px 12px 32px; }
+            .panel-right { padding: 1rem .75rem 2rem; }
             .form-title { font-size: 1.35rem; }
-            .btn-submit { font-size: .875rem; padding: 12px; }
+            .btn-submit { font-size: .875rem; padding: .75rem; }
 
         }
     </style>
@@ -399,9 +399,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </div>
 
             <?php if ($selectedPlan): ?>
-            <div style="margin-bottom:20px;padding:14px 16px;background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="margin-bottom:1.25rem;padding:.875rem 1rem;background:rgba(23,61,255,.08);border:1px solid rgba(23,61,255,.2);border-radius:.875rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap">
                 <div>
-                    <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:2px">Plan choisi · <a href="<?= BASE_PATH ?>/register" style="color:inherit">changer</a></div>
+                    <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:.125rem">Plan choisi · <a href="<?= BASE_PATH ?>/register" style="color:inherit">changer</a></div>
                     <div style="font-size:.95rem;font-weight:600;color:var(--text)"><?= htmlspecialchars($selectedPlan['nom']) ?></div>
                 </div>
                 <div style="text-align:right">
@@ -521,10 +521,10 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
             <p class="login-link">Déjà un compte ? <a href="<?= BASE_PATH ?>/login">Se connecter →</a></p>
 
-            <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir avant de créer un compte</div>
-              <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les membres avant de créer le vôtre.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+            <div style="margin-top:1.25rem;padding:.875rem 1rem;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:.875rem;text-align:center">
+              <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:.375rem">Découvrir avant de créer un compte</div>
+              <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:.625rem;line-height:1.5">Regardez les portfolios publiés par les membres avant de créer le vôtre.</div>
+              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:.4375rem;padding:.5625rem 1.125rem;border-radius:.625rem;background:#173dff;color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>

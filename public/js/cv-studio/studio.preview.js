@@ -77,9 +77,14 @@ PHCvStudio.define('preview', function (Studio) {
   }
 
   /* ───────────────────────────────── mise à l'échelle ───────────────────────────────── */
+  /** Marges du cadre, qui suivent la taille de l'écran (D-147). */
+  function marges() {
+    var c = scroller && window.getComputedStyle ? getComputedStyle(scroller) : null;
+    return Math.max(24, Math.ceil(c ? (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0) : 0));
+  }
   function layout() {
     var w = scroller.clientWidth || 600;
-    var scale = Math.min(MAX_SCALE, Math.max(0.2, (w - 24) / PAGE_WIDTH));
+    var scale = Math.min(MAX_SCALE, Math.max(0.2, (w - marges()) / PAGE_WIDTH));
     if (fitMode) {
       // 14 px en haut + 120 px en bas (barre d'outils) sont déjà réservés par le défilement ; on garde un peu d'air
       var h = Math.max(200, (scroller.clientHeight || 700) - 14 - 120);

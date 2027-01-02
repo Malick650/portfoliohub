@@ -49,9 +49,11 @@ html:root{
   --fd:var(--ph-font);--fh:var(--ph-font);--ff:var(--ph-font);--fb:var(--ph-font);--fc:var(--ph-font);
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* Taille de base de tout le site (D-106) : 16 points du téléphone au portable, puis elle grandit avec l'écran (17,6 à 1920, 19,7 à 2560).
+/* Taille de base de tout le site (D-106, D-147) : elle suit la largeur de l'écran. Téléphone 16 à 390 px, 16,8 à 430, 18 à 490 ;
+   ordinateur 17 à 1280, 17,5 à 1366, 21 à 1920, 25 à 2560, 32 au plus. Boutons, marges, icônes, menus et fenêtres sont aussi en rem : tout grandit ensemble.
    Les tailles sont écrites en rem, jamais sous .875rem (14 points, D-137) pour un texte à lire : ils suivent tous. Jamais moins que la taille choisie par la personne dans son navigateur. */
-html{font-size:clamp(100%,.8125rem + .32vw,135%)}
+html{font-size:clamp(100%,.5625rem + .62vw,200%)}
+@media (max-width:599.98px){html{font-size:clamp(100%,.5rem + 2.05vw,112.5%)}}
 /* Tablette (D-137) : la page occupe tout l'écran, tenu plus loin des yeux ; textes, boutons, menus et fenêtres passent à 17 à 19 points. */
 @media (min-width:600px) and (max-width:1024px){html{font-size:clamp(106.25%,.8rem + .65vw,118.75%)}}
 body{

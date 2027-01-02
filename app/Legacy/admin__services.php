@@ -3,28 +3,28 @@ $svx = \App\Support\Ui\ServicesExterieurs::class;
 $svxOuvert = ($_POST['action'] ?? '') === 'save_service' && is_string($_POST['service'] ?? null) ? $_POST['service'] : '';
 $svxRefus = $svxOuvert !== '' && $error !== '';   // refusé : on garde ce qui vient d'être écrit ?>
 <style>
-.svx{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:10px}
-.svx summary{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:14px 44px 14px 16px;cursor:pointer;list-style:none}
+.svx{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:.625rem}
+.svx summary{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .875rem;padding:.875rem 2.75rem .875rem 1rem;cursor:pointer;list-style:none}
 .svx summary::-webkit-details-marker{display:none}
 .svx summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-sm)}
-.svx-t{flex:1 1 240px;min-width:0}
+.svx-t{flex:1 1 15rem;min-width:0}
 .svx-t strong{display:block;font-size:.875rem;color:var(--text)}
 .svx-t span{display:block;font-size:.875rem;color:var(--text-2);overflow-wrap:anywhere}
-.svx-v{width:16px;height:16px;position:absolute;right:16px;top:50%;margin-top:-8px;stroke:var(--text-2);fill:none;stroke-width:2;transition:transform .18s}
+.svx-v{width:1rem;height:1rem;position:absolute;right:1rem;top:50%;margin-top:-.5rem;stroke:var(--text-2);fill:none;stroke-width:2;transition:transform .18s}
 .svx[open] .svx-v{transform:rotate(180deg)}
 .svx-e{font-size:.875rem;font-weight:600;color:var(--text-2)}
 .svx-e.bon{color:var(--success)}.svx-e.voir{color:var(--warning)}
-.svx-c{padding:4px 16px 16px;border-top:1px solid var(--border)}
-.svx-g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:14px}
-.svx .form-group input[type=url],.svx .form-group input[type=date],.svx .form-group textarea{width:100%;box-sizing:border-box;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none}
-.svx .form-group textarea{resize:vertical;min-height:76px}
+.svx-c{padding:.25rem 1rem 1rem;border-top:1px solid var(--border)}
+.svx-g{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;margin-top:.875rem}
+.svx .form-group input[type=url],.svx .form-group input[type=date],.svx .form-group textarea{width:100%;box-sizing:border-box;padding:.5625rem .8125rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none}
+.svx .form-group textarea{resize:vertical;min-height:4.75rem}
 .svx .form-group textarea:focus{border-color:var(--accent)}
-.svx-a{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.svx-a{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.125rem}
 .svx-a a{font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent))}
 @media(max-width:600px){.svx-g{grid-template-columns:1fr}.svx .form-group input,.svx .form-group textarea{font-size:1rem!important}}
 @media(prefers-reduced-motion:reduce){.svx-v{transition:none}}
 </style>
-<p class="toggle-row-desc" style="margin:0 0 16px;max-width:70ch">Tout ce qui fait marcher le site ailleurs que chez vous. Notez ici quel compte ouvre chaque service. N’écrivez jamais de mot de passe ni de clé : ils restent sur le serveur.</p>
+<p class="toggle-row-desc" style="margin:0 0 1rem;max-width:70ch">Tout ce qui fait marcher le site ailleurs que chez vous. Notez ici quel compte ouvre chaque service. N’écrivez jamais de mot de passe ni de clé : ils restent sur le serveur.</p>
 <?php foreach ($svx::fiches() as $svxCle => $svxF):
     $svxS = $svx::LISTE[$svxCle];
     $svxE = $svx::etat($svxCle);

@@ -50,7 +50,7 @@ $__chips = [
     --grad: #173dff;
     --grad-soft: rgba(23,61,255,.09);
     --border: rgba(23,61,255,.2); --border-card: rgba(15,23,42,.08);
-    --sidebar-w: 256px; --header-h: 68px;
+    --sidebar-w: 16rem; --header-h: 4.25rem;
     --font-body: var(--ph-font, 'Inter', system-ui, sans-serif);
 }
 html { height: 100%; }
@@ -60,15 +60,15 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; padding-top: var(--header-h); }
 
 /* Barre du haut */
-.topbar { position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 100; height: var(--header-h); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; background: rgba(244,243,255,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(23,61,255,.1); }
+.topbar { position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 100; height: var(--header-h); padding: 0 1.75rem; display: flex; align-items: center; justify-content: space-between; background: rgba(244,243,255,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(23,61,255,.1); }
 .topbar-title { font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); line-height: 1.1; }
-.topbar-breadcrumb { margin-top: 3px; font-size: .875rem; color: var(--text-3); }
-.topbar-right { display: flex; align-items: center; gap: 8px; }
-.topbar-btn { position: relative; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-card); border: 1px solid rgba(23,61,255,.14); display: flex; align-items: center; justify-content: center; color: var(--text-2); transition: background .15s, color .15s; }
+.topbar-breadcrumb { margin-top: .1875rem; font-size: .875rem; color: var(--text-3); }
+.topbar-right { display: flex; align-items: center; gap: .5rem; }
+.topbar-btn { position: relative; width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: var(--bg-card); border: 1px solid rgba(23,61,255,.14); display: flex; align-items: center; justify-content: center; color: var(--text-2); transition: background .15s, color .15s; }
 .topbar-btn:hover { background: var(--grad-soft); color:var(--accent-texte, var(--accent)); }
-.topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; display: flex; align-items: center; justify-content: center; background: #ef4444; color: #fff; font-size: .875rem; font-weight: 600; line-height: 1; border: 2px solid var(--bg); border-radius:8px; pointer-events: none; }
-@media (max-width: 1024px) { .topbar { left: 0; padding: 0 16px; } .main { margin-left: 0; } }
+.topbar-btn svg { width: 1.125rem; height: 1.125rem; }
+.notif-badge { position: absolute; top: -.375rem; right: -.375rem; min-width: 1.125rem; height: 1.125rem; padding: 0 .25rem; display: flex; align-items: center; justify-content: center; background: #ef4444; color: #fff; font-size: .875rem; font-weight: 600; line-height: 1; border: 2px solid var(--bg); border-radius:.5rem; pointer-events: none; }
+@media (max-width: 1024px) { .topbar { left: 0; padding: 0 1rem; } .main { margin-left: 0; } }
 </style>
 </head>
 <body>

@@ -301,86 +301,86 @@ if ($isSuperAdmin) {
 <title>Paramètres &mdash; <?= htmlspecialchars($dynamicAppName ?? APP_NAME) ?></title>
 <?php adminCSS(); ?>
 <style>
-.settings-tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:0}
-.stab{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:.875rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
+.settings-tabs{display:flex;gap:.375rem;margin-bottom:1.375rem;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:0}
+.stab{display:inline-flex;align-items:center;gap:.4375rem;padding:.625rem 1.125rem;font-size:.875rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-.125rem;transition:all .18s}
 .stab:hover{color:var(--accent-texte, var(--accent))}.stab.active{color:var(--accent-texte, var(--accent));border-bottom-color:var(--accent)}
-.stab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.stab svg{width:.9375rem;height:.9375rem;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .tab-panel{display:none}.tab-panel.active{display:block}
-.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
-.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-.card-icon{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.card-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.25rem}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.625rem}
+.card-icon{width:2.25rem;height:2.25rem;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-icon svg{width:1.0625rem;height:1.0625rem;stroke:currentColor;fill:none;stroke-width:2}
 .card-icon.blue{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}.card-icon.green{background:var(--success-soft);color:var(--success)}
 .card-icon.orange{background:var(--warning-soft);color:var(--warning)}.card-icon.red{background:var(--danger-soft);color:var(--danger)}
 .card-icon.purple{background:rgba(138,43,226,.1);color:#8a2be2}
 .card-title{font-family:var(--font-display-alt);font-size:.875rem;font-weight:600;color:var(--text)}
 .card-sub{font-size:.875rem;color:var(--text-3);margin-top:1px}
-.card-body{padding:20px}
-.form-group{margin-bottom:16px}
-.form-group label{display:block;font-size:.875rem;font-weight:600;color:var(--text-2);margin-bottom:6px}
-.form-group input[type=text],.form-group input[type=email],.form-group input[type=password]{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
+.card-body{padding:1.25rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.875rem;font-weight:600;color:var(--text-2);margin-bottom:.375rem}
+.form-group input[type=text],.form-group input[type=email],.form-group input[type=password]{width:100%;padding:.5625rem .8125rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
 .form-group input:focus{border-color:var(--accent)}
-.form-hint{font-size:.875rem;color:var(--text-3);margin-top:5px}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.form-hint{font-size:.875rem;color:var(--text-3);margin-top:.3125rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:1px solid var(--border)}
 .toggle-row:last-child{border-bottom:none}
-.toggle-row-info{flex:1;min-width:0;padding-right:16px}
+.toggle-row-info{flex:1;min-width:0;padding-right:1rem}
 .toggle-row-label{font-size:.875rem;font-weight:600;color:var(--text)}
-.toggle-row-desc{font-size:.875rem;color:var(--text-3);margin-top:2px}
-.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle-row-desc{font-size:.875rem;color:var(--text-3);margin-top:.125rem}
+.toggle{position:relative;width:2.625rem;height:1.5rem;flex-shrink:0}
 .toggle input{opacity:0;width:0;height:0}
-.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:50px;cursor:pointer;transition:.28s}
-.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.28s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:3.125rem;cursor:pointer;transition:.28s}
+.toggle-slider::before{content:'';position:absolute;width:1.125rem;height:1.125rem;left:.1875rem;top:.1875rem;background:#fff;border-radius:50%;transition:.28s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .toggle input:checked+.toggle-slider{background:var(--accent)}
 .toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
-.btn-save{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:background .18s}
+.btn-save{display:inline-flex;align-items:center;gap:.4375rem;padding:.625rem 1.375rem;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:background .18s}
 .btn-save:hover{background:#3250d4}
-.btn-save svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
-.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-save svg{width:.9375rem;height:.9375rem;stroke:currentColor;fill:none;stroke-width:2.5}
+.btn-secondary{display:inline-flex;align-items:center;gap:.4375rem;padding:.5625rem 1rem;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:all .18s}
 .btn-secondary:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
-.form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
-.alert svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.form-actions{display:flex;gap:.625rem;margin-top:1.25rem;flex-wrap:wrap}
+.alert{padding:.75rem 1rem;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;margin-bottom:1.125rem;display:flex;align-items:center;gap:.625rem}
+.alert svg{width:1.0625rem;height:1.0625rem;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .alert.success{background:var(--success-soft);color:var(--success);border:1px solid rgba(6,214,160,.3)}
 .alert.error{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,35,60,.3)}
 
 /* Admin cards */
-.admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
-.admin-card-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
-.al-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
+.admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden}
+.admin-card-header{display:flex;align-items:center;gap:.75rem;padding:.875rem 1.125rem;border-bottom:1px solid var(--border)}
+.al-av{width:2.5rem;height:2.5rem;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
 .al-av img{width:100%;height:100%;object-fit:cover}
 .al-info{flex:1;min-width:0}
 .al-name{font-size:.875rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.al-meta{font-size:.875rem;color:var(--text-3);margin-top:2px}
-.al-badge{font-size:.875rem;font-weight:600;padding:2px 9px;border-radius:8px;flex-shrink:0}
+.al-meta{font-size:.875rem;color:var(--text-3);margin-top:.125rem}
+.al-badge{font-size:.875rem;font-weight:600;padding:.125rem .5625rem;border-radius:.5rem;flex-shrink:0}
 .al-badge.you{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .al-badge.super{background:rgba(138,43,226,.1);color:#8a2be2}
 
 /* Password strength */
-.pwd-strength{height:4px;background:var(--border);border-radius:4px;margin-top:6px;overflow:hidden}
-.pwd-bar{height:100%;border-radius:4px;transition:all .3s;width:0}
+.pwd-strength{height:.25rem;background:var(--border);border-radius:.25rem;margin-top:.375rem;overflow:hidden}
+.pwd-bar{height:100%;border-radius:.25rem;transition:all .3s;width:0}
 .pwd-bar.weak{background:var(--danger);width:33%}.pwd-bar.medium{background:var(--warning);width:66%}.pwd-bar.strong{background:var(--success);width:100%}
 
 /* OAuth notice */
-.oauth-notice{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--info-soft);border:1px solid rgba(76,201,240,.3);border-radius:var(--radius-sm);margin-bottom:16px}
-.oauth-notice svg{width:18px;height:18px;stroke:var(--info);fill:none;stroke-width:2;flex-shrink:0;margin-top:2px}
+.oauth-notice{display:flex;align-items:flex-start;gap:.75rem;padding:.875rem 1rem;background:var(--info-soft);border:1px solid rgba(76,201,240,.3);border-radius:var(--radius-sm);margin-bottom:1rem}
+.oauth-notice svg{width:1.125rem;height:1.125rem;stroke:var(--info);fill:none;stroke-width:2;flex-shrink:0;margin-top:.125rem}
 .oauth-notice p{font-size:.875rem;color:var(--text-2);line-height:1.6}
 
 /* System info */
-.sysrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.sysrow{display:flex;align-items:center;justify-content:space-between;padding:.625rem 0;border-bottom:1px solid var(--border)}
 .sysrow:last-child{border-bottom:none}
 .sysrow-l{font-size:.875rem;font-weight:600;color:var(--text-2)}
 .sysrow-r{font-size:.875rem;font-weight:600;color:var(--text)}
-.section-title{font-family:var(--font-display-alt);font-size:.9375rem;font-weight:600;color:var(--text);margin-bottom:14px}
+.section-title{font-family:var(--font-display-alt);font-size:.9375rem;font-weight:600;color:var(--text);margin-bottom:.875rem}
 
 /* Restricted notice for non-super-admin */
-.access-restricted{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:rgba(248,150,30,.07);border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);margin-bottom:20px}
-.access-restricted svg{width:18px;height:18px;stroke:var(--warning);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
+.access-restricted{display:flex;align-items:flex-start;gap:.75rem;padding:1rem 1.125rem;background:rgba(248,150,30,.07);border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);margin-bottom:1.25rem}
+.access-restricted svg{width:1.125rem;height:1.125rem;stroke:var(--warning);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
 .access-restricted p{font-size:.875rem;color:var(--text-2);line-height:1.6}
 
 @media(max-width:900px){.settings-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.form-row{grid-template-columns:1fr}.settings-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stab{flex:0 0 auto;padding:10px 12px;white-space:nowrap}.perm-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.settings-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stab{flex:0 0 auto;padding:.625rem .75rem;white-space:nowrap}.perm-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -442,7 +442,7 @@ if ($isSuperAdmin) {
                     <label>Tagline / Slogan</label>
                     <input type="text" name="app_tagline" value="<?= cfg($settings,'app_tagline', defined('APP_TAGLINE')?APP_TAGLINE:'') ?>" placeholder="Votre portfolio professionnel...">
                 </div>
-                <div class="toggle-row" style="margin-top:4px">
+                <div class="toggle-row" style="margin-top:.25rem">
                     <div class="toggle-row-info">
                         <div class="toggle-row-label">Mode maintenance</div>
                         <div class="toggle-row-desc">Les visiteurs verront la page de maintenance (les admins continuent d'accéder)</div>
@@ -454,7 +454,7 @@ if ($isSuperAdmin) {
                     <input type="text" id="annonceSite" name="annonce_site" maxlength="200" value="<?= cfg($settings,'annonce_site','') ?>" placeholder="Maintenance prévue ce soir de 22 h à 23 h. Enregistrez votre travail.">
                     <div class="form-hint">Affichée tout de suite sur les pages ouvertes. Laissez vide pour la retirer.</div>
                 </div>
-                <p class="toggle-row-desc" style="margin:4px 0 12px">La gratuité du premier CV et du premier portfolio se règle désormais dans <a href="<?= $__base ?? '' ?>/admin/subscriptions">Abonnements</a>.</p>
+                <p class="toggle-row-desc" style="margin:.25rem 0 .75rem">La gratuité du premier CV et du premier portfolio se règle désormais dans <a href="<?= $__base ?? '' ?>/admin/subscriptions">Abonnements</a>.</p>
                 <div class="form-actions">
                     <button type="submit" class="btn-save">
                         <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -507,7 +507,7 @@ if ($isSuperAdmin) {
     <p>En tant qu'administrateur avec accès restreint, vous pouvez uniquement modifier votre nom, votre thème et votre mot de passe depuis cette page. Pour toute autre configuration, contactez le super-administrateur.</p>
 </div>
 <?php endif; ?>
-<div class="card" style="max-width:480px;margin-bottom:20px">
+<div class="card" style="max-width:30rem;margin-bottom:1.25rem">
     <div class="card-header">
         <div class="card-icon blue"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></div>
         <div><div class="card-title">Thème</div><div class="card-sub">Apparence des panneaux. « Système » suit le réglage clair ou sombre de votre appareil.</div></div>
@@ -515,7 +515,7 @@ if ($isSuperAdmin) {
     <div class="card-body"><?= \App\Support\Ui\Theme::picker() ?></div>
 </div>
 
-<div class="card" style="max-width:480px;margin-bottom:20px">
+<div class="card" style="max-width:30rem;margin-bottom:1.25rem">
     <div class="card-header">
         <div class="card-icon blue"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
         <div><div class="card-title">Mon nom</div><div class="card-sub">Modifier le nom affiché sur votre compte administrateur</div></div>
@@ -537,7 +537,7 @@ if ($isSuperAdmin) {
 
 <!-- TAB MOT DE PASSE — tous les admins -->
 <div class="tab-panel<?= $ongletActif('securite') ?>" id="tab-securite"><?php if ($onglet === 'securite'): ?>
-<div class="card" style="max-width:480px">
+<div class="card" style="max-width:30rem">
     <div class="card-header">
         <div class="card-icon blue"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
         <div><div class="card-title">Changer le mot de passe</div><div class="card-sub">Sécurisez votre accès administrateur</div></div>
