@@ -54,10 +54,10 @@ $__phsCompte = static function (string $__p) use ($__phs, $__phsB, $__phsE, $__p
             </div>
             <?php if ($__phs['aide']): ?>
             <button type="button" class="phs-menu-item" role="menuitem" data-phs-sub="<?= $__p ?>phsSubAide" aria-expanded="false" aria-controls="<?= $__p ?>phsSubAide"><?= $__phsIc('help') ?>Aide<?= $__phsIc('chevron-right', 'phs-ic phs-menu-chev') ?></button>
-            <div class="phs-menu-sub" id="<?= $__p ?>phsSubAide" hidden>
-                <button type="button" class="phs-menu-item" role="menuitem" data-ph-visite>Visite guidée de cette page</button>
+            <div class="phs-menu-sub phs-aide" id="<?= $__p ?>phsSubAide" hidden>
+                <button type="button" class="phs-menu-item" role="menuitem" data-ph-visite><span class="phs-aide-ic"><?= $__phsIc('sparkles') ?></span><span class="phs-aide-tx"><b>Visite guidée</b><small>Les boutons de cette page, un par un</small></span></button>
                 <?php foreach ($__phs['aide'] as $__a): ?>
-                <a class="phs-menu-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= $__phsE($__a['label']) ?></a>
+                <a class="phs-menu-item" role="menuitem" href="<?= $__phsE($__a['href']) ?>"<?= $__a['externe'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><span class="phs-aide-ic"><?= $__phsIc($__a['icon']) ?></span><span class="phs-aide-tx"><b><?= $__phsE($__a['label']) ?></b><small><?= $__phsE($__a['desc']) ?></small></span></a>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>

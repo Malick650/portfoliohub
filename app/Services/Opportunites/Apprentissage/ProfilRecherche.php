@@ -56,7 +56,7 @@ final class ProfilRecherche
         }
         $row = DB::table('profils_recherche')->where('user_id', $userId)->first();
         $cv = JobSearchEngine::profile($userId);
-        $empreinte = sha1(json_encode([array_values($cv['titres']), array_values($cv['competences']), array_values($cv['villes']), $cv['pays']]));
+        $empreinte = sha1(json_encode([array_values($cv['titres']), array_values($cv['competences']), array_values($cv['villes']), $cv['pays'], array_keys($cv['loisirs'] ?? [])]));
         if (! $row) {
             $poids = self::vide();
             self::depuisCv($poids, $cv);
@@ -67,6 +67,7 @@ final class ProfilRecherche
             // un CV a changé : ses nouveaux postes, compétences et villes entrent au poids 1 (ce qui a été appris est gardé)
             $poids = self::poids($row->poids);
             self::depuisCv($poids, $cv);
+            $poids['competences'] = array_diff_key($poids['competences'], $cv['loisirs'] ?? []);   // un loisir pris autrefois pour une compétence
             DB::table('profils_recherche')->where('id', $row->id)->update(['poids' => json_encode($poids, JSON_UNESCAPED_UNICODE), 'cv_empreinte' => $empreinte,
                 'pays' => $row->pays ?: $cv['pays'], 'maj_le' => now()]);
             $row = DB::table('profils_recherche')->where('id', $row->id)->first();
@@ -404,9 +405,9 @@ final class ProfilRecherche
     public static function suggestion(array $p): ?array
     {
         $choix = [
-            'metier' => [$p['poids']['metiers'] === [], 'Indique le métier que tu cherches dans « Ce que je cherche » : les offres seront choisies pour toi.'],
-            'ville' => [$p['poids']['villes'] === [], 'Ajoute ta ville pour voir les offres près de chez toi.'],
-            'competences' => [$p['poids']['competences'] === [], 'Ton profil n\'a pas de compétences : les offres seront moins précises.'],
+            'metier' => [$p['poids']['metiers'] === [], 'Indiquez le métier visé dans « Ce que je cherche » : les offres seront choisies pour vous.'],
+            'ville' => [$p['poids']['villes'] === [], 'Ajoutez votre ville pour voir les offres près de chez vous.'],
+            'competences' => [$p['poids']['competences'] === [], 'Votre profil n’a pas de compétences : les offres seront moins précises.'],
         ];
         foreach ($choix as $cle => [$manque, $texte]) {
             if ($manque && ! in_array($cle, $p['suggestions_masquees'], true)) {

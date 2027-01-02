@@ -30,5 +30,18 @@ const lire = f => fs.readFileSync(path.join(__dirname, '../../../public/js/' + f
   d.getElementById('competenceSect').textContent = '';
   const q = win.PHSuggestions.manquants(); await w(20); d.querySelector('.phr-non').click(); await q;
   t('« Ignorer » : rien n’est ajouté', d.querySelectorAll('.comp-nom').length === 0);
+  // reste du formulaire (D-161) : puces sous chaque partie, ligne vide remplacée, avis demandé et jamais écrit
+  const v2 = new JSDOM(`<!doctype html><body><input id="inp-title" value="Plombier"><div><div id="competenceSect"></div></div><div><div id="whySect"><div class="dyn-item" id="vide"><input></div></div></div><div><div id="temoignageSect"></div></div></body>`, { runScripts: 'outside-only', url: 'http://localhost/', pretendToBeVisual: true }).window, d2 = v2.document;
+  v2.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ success: true, complet: true, competences: [], logiciels: [], atouts: ['Travail soigné', 'Réponse rapide'] }) });
+  v2.addDynItem = (k, v) => { const b = d2.createElement('div'); b.className = 'dyn-item'; b.innerHTML = '<input>'; b.firstChild.value = v.titre; d2.getElementById(k + 'Sect').appendChild(b); };
+  v2.eval(lire('ph-suggestions.js')); await v2.PHSuggestions.charger(false); await w(20);
+  const a2 = d2.getElementById('phsug-atouts'); a2.querySelector('button').click();
+  t('points forts : un appui ajoute la ligne et remplace la ligne vide', !d2.getElementById('vide') && d2.querySelector('#whySect input').value === 'Travail soigné' && a2.querySelectorAll('button').length === 1);
+  t('témoignages : message pour demander un avis, aucun avis proposé', /wa\.me/.test(d2.querySelector('#phsug-avis a').href) && !d2.querySelector('#temoignageSect').children.length);
+  // boutons IA : présents dans toutes les parties du formulaire de portfolio, sauf les témoignages
+  const pf = lire('ph-portfolio-texte.js'), ed = fs.readFileSync(path.join(__dirname, '../../../resources/views/user/portfolio-editor.php'), 'utf8');
+  const sel = /var CHAMPS = '([^']+)'/.exec(pf)[1];
+  d2.body.innerHTML = ['why', 'projet', 'service', 'formationPropo', 'faq'].map(k => { const m = new RegExp('\\n ' + k + ":\\{label[\\s\\S]*?(<textarea[^>]*>)").exec(ed); return `<div class="dyn-item" id="dyn-${k}-1">${m[1]}</textarea></div>`; }).join('');
+  t('suggestions de l’IA : les cinq descriptions du portfolio sont reconnues', d2.querySelectorAll(sel).length === 5);
   console.log(`\nRÉSULTAT : ${ok} réussis, ${ko} échoués`); process.exit(ko ? 1 : 0);
 })();

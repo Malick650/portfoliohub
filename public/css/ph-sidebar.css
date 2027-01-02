@@ -120,6 +120,13 @@ html:root { --sidebar-w: var(--phs-w); }
 .phs-menu-item[aria-expanded="true"] .phs-menu-chev { transform: rotate(90deg); }
 .phs-menu-sub[hidden] { display: none; }
 .phs-menu-sub .phs-menu-item { padding-left: 2.25rem; height: auto; min-height: 2rem; }
+/* Aide : chaque entrée avec son icône et ce qu'elle fait (D-160) */
+.phs-aide .phs-menu-item, .phs-sheet--full .phs-aide .phs-menu-item { align-items: center; gap: .75rem; height: auto; min-height: 3.5rem; padding: .5rem .625rem; white-space: normal; text-align: left; }
+.phs-aide-ic { display: grid; place-items: center; flex: 0 0 auto; width: 2.25rem; height: 2.25rem; border-radius: .5rem; background: var(--phs-hover); color: var(--accent-texte, #173dff); }
+.phs-aide-ic .phs-ic { width: 1.125rem; height: 1.125rem; color: inherit; }
+.phs-aide-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.phs-aide-tx b { font-size: .9375rem; font-weight: 600; }
+.phs-aide-tx small { font-size: .875rem; font-weight: 400; color: var(--phs-muted); }
 .phs-menu-item.is-soon { cursor: default; opacity: .65; }
 .phs-menu-item.is-soon:hover { background: transparent; }
 

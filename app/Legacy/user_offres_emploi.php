@@ -36,10 +36,7 @@ try {
     $user_initials = mb_strtoupper(mb_substr($nameParts[0] ?? 'U', 0, 1) . mb_substr($nameParts[1] ?? '', 0, 1)) ?: 'U';
 
     if ($user_plan_id) {
-        $stmtPlan = $pdo->prepare("SELECT nom FROM abonnements WHERE id = ? LIMIT 1");
-        $stmtPlan->execute([$user_plan_id]);
-        $planRow = $stmtPlan->fetch(PDO::FETCH_ASSOC);
-        if ($planRow) $user_plan_name = $planRow['nom'];
+        $user_plan_name = \App\Services\Billing\PlanService::nomPour((int) $user_id);
     }
     try {
         $stmtPrem = $pdo->query("SELECT id, nom FROM abonnements ORDER BY prix DESC LIMIT 1");
@@ -535,6 +532,7 @@ html[data-theme="dark"] .js-recent button{background:transparent;border-color:#3
 .js-tabs .js-tab-pr{margin-left:auto;font-weight:500}
 /* « Ce que je cherche » (D-051) : une ligne par réglage, libellé + explication à gauche, champ à droite */
 .js-pr{border:1px solid var(--border-card,#e5e7eb);border-radius:.75rem;margin:0 0 .875rem;background:var(--bg-card,#fff);font-size:.875rem;overflow:hidden}
+.js-pr:not([hidden])~*,:has(>.js-pr:not([hidden]))>.js-sugrow{display:none!important}
 .js-pr-h{padding:1rem 1.125rem .875rem;border-bottom:1px solid var(--border-card,#e5e7eb)}
 .js-pr h3{margin:0 0 .25rem;font-size:1rem;font-weight:600}.js-pr-h p{margin:0;font-size:.875rem;line-height:1.5;color:#6b7280}
 .js-pr-load{margin:0;padding:1.125rem;font-size:.875rem;color:#6b7280}
@@ -809,9 +807,9 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
             <button type="submit" class="js-go">Rechercher</button>
         </form>
         </div>
-        <?php if ($ojGuest): ?><p class="js-invite">Crée ton compte pour que la plateforme cherche pour toi sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
+        <?php if ($ojGuest): ?><p class="js-invite">Créez votre compte : la plateforme cherche pour vous sur Facebook, LinkedIn, Telegram et les sites locaux. <a href="#" data-ph-guest-login>Créer mon compte</a></p><?php endif; ?>
         <div class="js-bar">
-        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Tout</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button><?php if (!$ojGuest): ?><button type="button" class="js-tab-pr" id="jsTabPr" aria-expanded="false" aria-controls="jsPr">Ce que je cherche</button><?php endif; ?></div>
+        <div class="js-tabs" role="tablist" aria-label="Offres"><button type="button" role="tab" id="jsTabAll" class="on" aria-selected="true">Tout</button><button type="button" role="tab" id="jsTabReco" aria-selected="false">Pour vous</button><?php if (!$ojGuest): ?><button type="button" class="js-tab-pr" id="jsTabPr" role="tab" aria-selected="false" aria-controls="jsPr">Ce que je cherche</button><?php endif; ?></div>
         <div class="js-filters">
             <label class="js-chip" title="Date de publication">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -1240,7 +1238,7 @@ function refreshNotifBadge(){
   // chercher à chaque fois, un palier plus loin si la même recherche vient d'être faite (19/12/2026) ; sinon (ouverture de la page,
   // onglet) seulement quand la base n'a rien.
   function run(explicit) {
-    if (S.recoMode) { tabs(false); }
+    profil(false); if (S.recoMode) { tabs(false); }
     S.demande = !!explicit;
     try { localStorage.setItem('ph_jobs_pays', paysIn.value); } catch (e) {}
     S.fouille = null; plusBtn.hidden = true;
@@ -1300,7 +1298,13 @@ function refreshNotifBadge(){
   more.addEventListener('click', function () { load(S.page + 1); });
   // « Recommandées pour vous » (modèle simoon-cv) : offres qui correspondent aux métiers et à la ville de vos CV
   var tabAll = document.getElementById('jsTabAll'), tabReco = document.getElementById('jsTabReco');
-  function tabs(reco) { S.recoMode = reco; tabAll.classList.toggle('on', !reco); tabReco.classList.toggle('on', reco); tabAll.setAttribute('aria-selected', String(!reco)); tabReco.setAttribute('aria-selected', String(reco));
+  // « Ce que je cherche » est un vrai onglet : ouvert, il remplace la liste ; un autre onglet ou une recherche le referme (D-160)
+  function profilOuvert() { var p = document.getElementById('jsPr'); return !!p && !p.hidden; }
+  function profil(ouvrir) {
+    var p = document.getElementById('jsPr'), b = document.getElementById('jsTabPr'); if (!p || !b) { return; }
+    p.hidden = !ouvrir; b.classList.toggle('on', ouvrir); b.setAttribute('aria-selected', String(ouvrir)); tabs(S.recoMode);
+  }
+  function tabs(reco) { S.recoMode = reco; var pr = profilOuvert(), a = !reco && !pr, r = reco && !pr; tabAll.classList.toggle('on', a); tabReco.classList.toggle('on', r); tabAll.setAttribute('aria-selected', String(a)); tabReco.setAttribute('aria-selected', String(r));
     if (!reco) { ['jsNouv', 'jsSug'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.hidden = true; } }); } }
   function reco(collected) {
     var my = ++S.seq; tabs(true); S.savedMode = false; savedBtn.classList.remove('on'); savedBtn.setAttribute('aria-pressed', 'false');
@@ -1321,7 +1325,7 @@ function refreshNotifBadge(){
   function bandeaux(d) {
     var n = (d && d.nouvelles) || 0;
     nouvEl.hidden = !(S.recoMode && n > 0);
-    nouvEl.textContent = n > 0 ? 'Nouveau depuis ta dernière visite : ' + n + ' offre' + (n > 1 ? 's' : '') + '.' : '';
+    nouvEl.textContent = n > 0 ? 'Nouveau depuis votre dernière visite : ' + n + ' offre' + (n > 1 ? 's' : '') + '.' : '';
     var s = d && d.suggestion;
     sugEl.hidden = !(S.recoMode && s);
     sugEl.innerHTML = s ? '<span>' + esc(s.texte) + '</span><button type="button" data-sug="' + esc(s.cle) + '">Ne plus afficher</button>' : '';
@@ -1333,10 +1337,10 @@ function refreshNotifBadge(){
   // « Ce que je cherche » : profil de recherche visible et modifiable (§ 11), sans rechargement de la page
   var prBtn = document.getElementById('jsTabPr'), prEl = document.getElementById('jsPr'), PR = null;
   var PR_AXES = [['metiers', 'Métiers', 'Ajouter un métier'], ['villes', 'Villes', 'Ajouter une ville'], ['competences', 'Compétences', 'Ajouter une compétence']];
-  var PR_AIDE = { metiers: 'Les postes que tu vises. Ils servent à choisir les offres.', villes: 'Où tu veux travailler. Vide : tout le pays choisi.', competences: 'Ce que tu sais faire. Elles servent à classer les offres.' };
+  var PR_AIDE = { metiers: 'Les postes que vous visez. Ils servent à choisir les offres.', villes: 'Où vous voulez travailler. Vide : tout le pays choisi.', competences: 'Ce que vous savez faire, pas vos loisirs. Elles servent à classer les offres.' };
   function prPeindre(msg) {
     // D-051 : une ligne par réglage (libellé et explication à gauche, champ à droite), puces, cases en pastilles, interrupteurs
-    var h = '<div class="js-pr-h"><h3>Ce que je cherche</h3><p>La plateforme choisit et classe les offres d’après ces réglages. Ils se complètent tout seuls avec tes CV et tes recherches ; tu peux les corriger ici.</p></div>';
+    var h = '<div class="js-pr-h"><h3>Ce que je cherche</h3><p>La plateforme choisit et classe les offres d’après ces réglages. Ils se complètent tout seuls avec vos CV et vos recherches ; vous pouvez les corriger ici.</p></div>';
     PR_AXES.forEach(function (a) {
       h += '<div class="js-pr-l"><div class="js-pr-k"><b>' + a[1] + '</b><small>' + PR_AIDE[a[0]] + '</small></div><div class="js-pr-c">' + (PR[a[0]] || []).map(function (x, i) {
         return '<span class="js-pr-chip">' + esc(x.libelle) + '<button type="button" data-prx="' + a[0] + '" data-pri="' + i + '" aria-label="Retirer ' + esc(x.libelle) + '">×</button></span>';
@@ -1346,7 +1350,7 @@ function refreshNotifBadge(){
     h += '<div class="js-pr-l"><div class="js-pr-k"><b>Types d’offres</b><small>Aucun coché : tous les types.</small></div><div class="js-pr-c">' + [['emploi', 'Emploi'], ['stage', 'Stage'], ['bourse', 'Bourse']].map(function (s) {
       return '<label class="js-pr-pill"><input type="checkbox" data-prs="' + s[0] + '"' + (sv.indexOf(s[0]) >= 0 ? ' checked' : '') + '><span>' + s[1] + '</span></label>';
     }).join('') + '</div></div>';
-    h += '<div class="js-pr-l"><div class="js-pr-k"><b>Alertes et recruteurs</b><small>Tu peux changer d’avis à tout moment.</small></div><div class="js-pr-o">'
+    h += '<div class="js-pr-l"><div class="js-pr-k"><b>Alertes et recruteurs</b><small>Vous pouvez changer d’avis à tout moment.</small></div><div class="js-pr-o">'
       + '<label class="js-pr-sw"><input type="checkbox" data-pro="alertes_actives"' + (PR.alertes_actives !== false ? ' checked' : '') + '><i aria-hidden="true"></i><span>Me prévenir quand une nouvelle offre correspond</span></label>'
       + '<label class="js-pr-sw"><input type="checkbox" data-pro="alertes_email"' + (PR.alertes_email ? ' checked' : '') + '><i aria-hidden="true"></i><span>Aussi par e-mail (un message toutes les 6 heures au plus)</span></label>'
       + '<label class="js-pr-sw"><input type="checkbox" data-pro="visible_recruteurs"' + (PR.visible_recruteurs !== false ? ' checked' : '') + '><i aria-hidden="true"></i><span>Les recruteurs peuvent voir ma fiche anonyme (sans nom ni contact) et me proposer un échange</span></label></div></div>';
@@ -1366,8 +1370,8 @@ function refreshNotifBadge(){
   }
   if (prBtn && prEl) {
     prBtn.addEventListener('click', function () {
-      var ouvrir = prEl.hidden; prEl.hidden = !ouvrir; prBtn.setAttribute('aria-expanded', String(ouvrir)); prBtn.classList.toggle('on', ouvrir);
-      if (ouvrir) { prEl.innerHTML = '<p class="js-pr-load">Chargement de tes réglages…</p>'; prCharger().catch(function () { prEl.innerHTML = '<p>Impossible de charger le profil.</p>'; }); }
+      if (profilOuvert()) { return; }
+      profil(true); { prEl.innerHTML = '<p class="js-pr-load">Chargement de vos réglages…</p>'; prCharger().catch(function () { prEl.innerHTML = '<p>Impossible de charger le profil.</p>'; }); }
     });
     prEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target.hasAttribute('data-pra')) { e.preventDefault(); prAjouterSaisies(); prPeindre(''); var n = prEl.querySelector('[data-pra="' + e.target.getAttribute('data-pra') + '"]'); if (n) { n.focus(); } }
@@ -1388,7 +1392,7 @@ function refreshNotifBadge(){
         return;
       }
       if (b.hasAttribute('data-prvide')) {
-        fetch(OPP + 'profil', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { return prCharger(); }).then(function () { prPeindre('Profil vidé : il repart de tes CV.'); if (S.recoMode) { reco(true); } });
+        fetch(OPP + 'profil', { method: 'DELETE', headers: { Accept: 'application/json' } }).then(function () { return prCharger(); }).then(function () { prPeindre('Profil vidé : il repart de vos CV.'); if (S.recoMode) { reco(true); } });
       }
     });
   }
@@ -1398,13 +1402,13 @@ function refreshNotifBadge(){
     if (!alEl) { return; }
     fetch(OPP + 'alertes', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       var n = (d && d.nb) || 0; alEl.hidden = !n;
-      alEl.innerHTML = n ? '<span>' + n + (n > 1 ? ' nouvelles offres correspondent' : ' nouvelle offre correspond') + ' à ton profil.</span><button type="button" data-alvoir>Voir</button>' : '';
+      alEl.innerHTML = n ? '<span>' + n + (n > 1 ? ' nouvelles offres correspondent' : ' nouvelle offre correspond') + ' à votre profil.</span><button type="button" data-alvoir>Voir</button>' : '';
     }).catch(function () {});
   }
   if (alEl) {
     alEl.addEventListener('click', function (e) {
       if (!e.target.closest('[data-alvoir]')) { return; }
-      alEl.hidden = true; postJson(OPP + 'alertes/lues', {}).catch(function () {}); reco(false);
+      alEl.hidden = true; postJson(OPP + 'alertes/lues', {}).catch(function () {}); profil(false); reco(false);
     });
   }
   function relations() {
@@ -1412,7 +1416,7 @@ function refreshNotifBadge(){
     fetch(OPP + 'relations', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
       var l = ((d && d.demandes) || []).filter(function (x) { return x.statut === 'demandee' || x.statut === 'acceptee'; });
       relEl.hidden = !l.length;
-      relEl.innerHTML = l.length ? '<p><b>Des recruteurs s’intéressent à ton profil.</b> Tes coordonnées ne sont transmises que si tu acceptes.</p>' + l.map(function (x) {
+      relEl.innerHTML = l.length ? '<p><b>Des recruteurs s’intéressent à votre profil.</b> Vos coordonnées ne sont transmises que si vous acceptez.</p>' + l.map(function (x) {
         var quoi = esc(x.titre) + (x.employeur ? ' · ' + esc(x.employeur) : '') + (x.lieu ? ' · ' + esc(x.lieu) : '');
         if (x.statut === 'acceptee') {
           var c = x.contact || {};
@@ -1429,9 +1433,10 @@ function refreshNotifBadge(){
     });
   }
   if (!GUEST) { alertes(); relations(); }
-  tabReco.addEventListener('click', function () { reco(false); });
+  tabReco.addEventListener('click', function () { profil(false); reco(false); });
   tabAll.addEventListener('click', function () { tabs(false); run(); });
   savedBtn.addEventListener('click', function () {
+    profil(false);
     if (S.savedMode) { if (S.recoMode) { reco(false); } else { run(); } return; }
     var my = ++S.seq; S.savedMode = true; savedBtn.setAttribute('aria-pressed', 'true'); savedBtn.classList.add('on'); status.textContent = '';
     fetch(API + 'enregistrees', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {

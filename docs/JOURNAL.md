@@ -19,6 +19,24 @@
 ```
 
 ---
+## 02/01/2027 — Suggestions dans tout le formulaire, vidéos plus rapides
+
+- **Demande** : des suggestions aux bons endroits (projets, formation, « Pourquoi me choisir », témoignages…), à accepter ou non ; démarrage rapide des vidéos.
+- **Changements** : puces par métier sous Langues, Diplômes, Points forts, Services, Questions ; boutons « Suggestions de l'IA » et mise en forme revenus dans cinq descriptions du portfolio ; message prêt pour demander un avis ; puces mieux visibles ; connexion au lecteur vidéo ouverte avant l'appui dans les modèles à fenêtre.
+- **Fichiers** : `SuggestionsMetier`, `SuggestionController`, `ph-suggestions.js`, `ph-portfolio-texte.js`, `ph-video.js`.
+- **Décisions** : D-161.
+- **Tests lancés** : séries PHP et JavaScript complètes ; 6 contrôles nouveaux ; formulaires regardés à 390 px.
+- **Reste à faire / points d'attention** : le temps de démarrage réel d'une vidéo dépend aussi de YouTube et de la connexion du visiteur ; il n'a pas été mesuré.
+
+## 02/01/2027 — Guide illustré, visite guidée, parcours des inscrits
+
+- **Demande** : un vrai cours en images sur chaque écran ; « Guide » à la place de la deuxième option du menu Aide ; visite guidée avec beaucoup plus d'étapes et sans « Sauter le tour » ; savoir où les inscrits s'arrêtent.
+- **Changements** : page `/guide` ; menu Aide de gauche avec icônes et descriptions ; visites étendues à toutes les pages (celle des statistiques ne trouvait plus ses éléments) ; onglet « Parcours ». Corrigé en passant : quitter « Ce que je cherche » ne changeait pas la page ; des loisirs étaient pris pour des compétences ; trois pages affichaient le plan écrit dans la base même sans paiement ; page des offres passée au vouvoiement.
+- **Fichiers** : `GuideUtilisation`, `Parcours`, `guide-utilisation.php`, `ph-guide-utilisation.css/js`, `resources/guide/`, `public/img/guide/`, `photographier-guide.mjs` (créés) ; `ph-visite.js`, `sidebar.php`, `ph_nav.php`, `user_offres_emploi.php`, `JobSearchEngine`, `ProfilRecherche`, `PlanService`, `Referencement`.
+- **Décisions** : D-159, D-160.
+- **Tests lancés** : séries PHP et JavaScript complètes ; 17 contrôles nouveaux ; présence des étapes de visite contrôlée sur 14 pages à 390 et 1280 px.
+- **Reste à faire / points d'attention** : sur téléphone, quelques étapes n'ont pas d'élément à montrer et sont sautées. Essai en ligne groupé à la fin.
+
 ## 02/01/2027 — Devise du site, et réponse exacte de la passerelle
 
 - **Demande** : un retrait affichait « succès » alors que la passerelle montrait une erreur ; tout doit refléter la passerelle. Une seule devise, réglée dans les Paramètres, pour tous les prix.

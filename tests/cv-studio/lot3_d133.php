@@ -28,6 +28,21 @@ group('Suggestions par métier : sans IA si le métier est connu, une seule dema
     $s->pour('pepinieriste', true);
     eq($n, 1, 'même métier : réponse gardée');
     eq($s->pour('a', true)['competences'], [], 'titre trop court : rien');
+
+    // reste du formulaire (D-161)
+    $n = 0;
+    Http::swap(new \Illuminate\Http\Client\Factory());
+    Http::fake(function () use (&$n) {
+        $n++;
+
+        return Http::response(['model' => 'x/y:free', 'choices' => [['message' => ['content' => '{"services":["Entretien de jardin","<i>Taille de haies</i>","www.pub.test"],"diplomes":["CAP horticulture"]}']]]]);
+    });
+    $p = $s->enPlus('Jardinier');
+    ok($n === 0 && $p['services'] === [] && count($p['atouts']) === 6 && count($p['questions']) === 6 && $p['diplomes'] !== [], 'portfolio : points forts, questions et diplômes courants sans IA');
+    $p = $s->enPlus('Jardinier', true);
+    ok($p['services'] === ['Entretien de jardin', 'Taille de haies'] && $p['diplomes'] === ['CAP horticulture'], 'portfolio : services et diplômes du métier, réponse nettoyée');
+    $s->enPlus('jardinier', true);
+    eq($n, 1, 'services : une seule demande à l\'IA par métier');
 });
 
 group('IA gratuite : le modèle qui vient de réussir passe devant, réponse illisible → modèle suivant (D-133)', function () {

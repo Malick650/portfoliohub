@@ -42,6 +42,7 @@ if (! function_exists('ph_liens_site')) {
                 [$b . '/creer-un-portfolio', 'Créer un portfolio'],
                 [$b . '/creer-un-site-web', 'Créer un site web'],
                 [$b . '/offres-d-emploi', 'Trouver des offres d’emploi'],
+                [$b . '/guide', 'Guide d’utilisation'],
                 [$b . '/guides', 'Tous les guides'],
             ],
             'Recruteurs et réseau' => [

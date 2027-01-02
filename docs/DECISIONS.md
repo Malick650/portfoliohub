@@ -173,6 +173,9 @@
 | D-156 | Retrait : passerelle choisie et affichée en haut de la fenêtre | Administration | Active |
 | D-157 | Devise du site : un seul réglage, pour tous les prix (remplace D-103 pour l'affichage chez le client) | Paiement | Active |
 | D-158 | Retraits : la réponse de la passerelle est montrée telle quelle | Administration | Active |
+| D-159 | Parcours des inscrits et paiements abandonnés au centre de commandement | Administration | Active |
+| D-161 | Suggestions dans tout le formulaire CV et portfolio, avis demandé au client et jamais écrit | IA | Active |
+| D-160 | Guide d'utilisation illustré, visite guidée étendue, « Guide » dans le menu Aide | Aide | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1334,6 +1337,26 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-161 — Suggestions dans tout le formulaire
+
+- **Date** : 02/01/2027 (demande n° 3 de la liste).
+- **Décision** : dès que le métier est écrit, des puces à toucher apparaissent aussi sous Langues, Diplômes et, pour un portfolio, Points forts, Services et Questions fréquentes. Rien n'est ajouté sans un appui. Services et diplômes : une seule demande à l'IA par métier, gardée 90 jours pour tout le monde ; le reste ne coûte rien.
+- **Témoignages** : jamais de faux avis (D-097). Un message prêt permet d'en demander un vrai à un client (WhatsApp ou copie).
+- **Repérage** : les zones avec « Suggestions de l'IA » sont reconnues par leur bloc (`dyn-projet-1`), plus par un attribut `oninput` : sa suppression les avait fait disparaître de cinq parties du portfolio.
+
+### D-160 — Guide illustré et visite guidée
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demandes 5 et 7 du propriétaire.
+- **Guide** : page publique `/guide` (pied de page, menu « Aide » à la place de « Aide et questions fréquentes »). Chaque écran en photo, version ordinateur et version téléphone, éléments encerclés et numérotés, explication par numéro, tableau « Quoi écrire dans chaque champ », recherche, questions fréquentes.
+- **Photos** : compte entièrement fictif de la base locale, jamais celui d'une vraie personne. `tools/dev/photographier-guide.mjs` refait les photos et mesure la place des cercles ; textes dans `resources/guide/guide.json`. Un élément absent de la photo n'est pas expliqué dessous. À relancer quand un écran change.
+- **Visite guidée** : bulle blanche à pointe, sans « Sauter le tour » (la croix ferme) ; une visite par page, et chaque étape doit trouver son élément.
+- **Offres** : « Ce que je cherche » est un vrai onglet. Les centres d'intérêt du CV ne sont jamais repris comme compétences.
+
+### D-159 — Parcours des inscrits
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande 18 du propriétaire.
+- **Règle** : onglet « Parcours » du centre de commandement, paiements réels par défaut, essais à part. Étapes : inscrit, document commencé, terminé, paiement commencé, payé. Comptes sans inscription et administrateurs exclus.
+- **Abandon** : un achat jamais abouti compte une fois, même après plusieurs essais. Payé ensuite, ou ouvert depuis moins de 30 minutes, n'est pas un abandon. La raison de la passerelle est montrée mot pour mot.
+- **Document laissé** : ni téléchargé ni publié, plus touché depuis un jour, avec la part déjà remplie. Lecture seule.
 
 ### D-158 — Retraits : réponse de la passerelle, mot pour mot
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (« tout doit être le reflet de la passerelle »).

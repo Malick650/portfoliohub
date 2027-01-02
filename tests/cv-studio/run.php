@@ -2552,6 +2552,8 @@ require __DIR__ . '/apercus_d149.php';
 require __DIR__ . '/telechargement_d150.php';
 require __DIR__ . '/domaine_d151.php';
 require __DIR__ . '/alertes_d152.php';
+require __DIR__ . '/parcours_d159.php';
+require __DIR__ . '/guide_d160.php';
 
 $t = $GLOBALS['__t'];
 echo "\n──────────────────────────────────────\n";

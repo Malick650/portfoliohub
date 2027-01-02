@@ -11,8 +11,8 @@
   var BASE = String(typeof BASE_PATH === 'string' ? BASE_PATH : '').replace(/\/$/, ''), MAX = 8;
   var S = null, recu = null, demande = '', minuterie = null;
   var CSS = '.phsug{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.phsug[hidden],.phsug.cvs-acc-hidden{display:none}.phsug-t{flex:1 0 100%;font-size:.875rem;color:var(--text-2,#4b5563)}'
-    + '.phsug-b{min-height:38px;max-width:100%;padding:6px 12px;border:1px dashed var(--border-card,#c3cad6);border-radius:8px;background:transparent;color:var(--text,#111827);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}'
-    + '.phsug-b:hover,.phsug-b:focus-visible{border-style:solid;border-color:#173dff;outline:0}@media(max-width:768px){.phsug-b{min-height:42px}}';
+    + '.phsug-b{min-height:38px;max-width:100%;padding:6px 12px;display:inline-flex;align-items:center;border:1px solid var(--text-3,#8a93a6);border-radius:8px;background:transparent;color:var(--text,#111827);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}'
+    + '.phsug-b:hover,.phsug-b:focus-visible{border-color:#173dff;box-shadow:0 0 0 1px #173dff;outline:0}@media(max-width:768px){.phsug-b{min-height:42px}}';
   var style = d.createElement('style'); style.textContent = CSS; d.head.appendChild(style);
   function studio() { S = window.PHCvStudio && window.PHCvStudio.form ? window.PHCvStudio : S; return S; }   // l'atelier du CV peut finir de se charger après ce fichier
   function val(id) { var e = d.getElementById(id); return e ? String(e.value || '').trim() : ''; }
@@ -21,8 +21,18 @@
   var LISTES = cv ? [
     { k: 'competences', nom: 'Compétences', sect: 'competenceSect', champ: '[data-key="nom"]', add: function (t) { window.addCompetence({ nom: t, niveau: '3' }); } },
     { k: 'logiciels', nom: 'Logiciels', sect: 'projetSect', champ: '[data-key="nom"]', add: function (t) { window.addProjet({ nom: t, niveau: '3' }); } },
-    { k: 'interets', nom: 'Centres d’intérêt', sect: 'interetSect', champ: '[data-key="interet"]', add: function (t) { window.addInteret({ interet: t }); } }
-  ] : [{ k: 'competences', nom: 'Compétences', sect: 'competenceSect', champ: '.comp-nom', add: function (t) { window.addDynItem('competence', { nom: t }); } }];
+    { k: 'interets', nom: 'Centres d’intérêt', sect: 'interetSect', champ: '[data-key="interet"]', add: function (t) { window.addInteret({ interet: t }); } },
+    { k: 'diplomes', plus: 'formations', sect: 'formationSect', champ: '[data-key="diplome"]', add: function (t) { window.addFormation({ diplome: t }); } },
+    { k: 'langues', plus: 'langues', sect: 'langueSect', champ: '[data-key="langue"]', add: function (t) { window.addLangue({ langue: t }); } }
+  ] : [
+    { k: 'competences', nom: 'Compétences', sect: 'competenceSect', champ: '.comp-nom', add: function (t) { window.addDynItem('competence', { nom: t }); } },
+    { k: 'langues', plus: 1, sect: 'langueSect', champ: '.lang-nom', add: function (t) { window.addDynItem('langue', { nom: t }); } },
+    { k: 'atouts', plus: 1, sect: 'whySect', champ: 'input', add: function (t) { window.addDynItem('why', { titre: t }); } },
+    { k: 'diplomes', plus: 1, sect: 'formationSect', champ: 'input[type=text]', add: function (t) { window.addDynItem('formation', { diplome: t }); } },
+    { k: 'services', plus: 1, sect: 'serviceSect', champ: 'input', add: function (t) { window.addDynItem('service', { titre: t }); } },
+    { k: 'questions', plus: 1, sect: 'faqSect', champ: '.faq-question', add: function (t) { window.addDynItem('faq', { question: t }); } }
+  ];
+  var TITRES = { atouts: 'Touchez ce qui est vrai pour vous', services: 'Services souvent proposés dans votre métier', questions: 'Questions que les clients posent souvent', diplomes: 'Touchez les diplômes que vous avez', langues: 'Touchez les langues que vous parlez' };
 
   function presents(l) { return [].map.call(d.querySelectorAll('#' + l.sect + ' ' + l.champ), function (i) { return simple(i.value); }).filter(Boolean); }
   function restants(l) {
@@ -32,6 +42,12 @@
   }
   /** La ligne vide laissée par « Ajouter » sert d'abord : pas de ligne sans nom au-dessus du mot choisi. */
   function ajouter(l, t) {
+    if (!cv) {
+      [].forEach.call(d.querySelectorAll('#' + l.sect + ' .dyn-item:not([data-sep])'), function (b) {
+        var plein = [].some.call(b.querySelectorAll('input:not([type=file]),textarea,select'), function (i) { return String(i.value).trim() !== ''; });
+        if (!plein && !b.querySelector('.media-thumb,video,iframe,img')) { b.remove(); }
+      });
+    }
     l.add(t); studio();
     if (S && S.bus) { S.bus.emit('form:changed', { source: 'suggestion' }); }
     if (cv && typeof window.updateCvPreview === 'function') { try { window.updateCvPreview(); } catch (e) { /* aperçu : sans effet ici */ } }
@@ -45,13 +61,13 @@
       if (!z) {
         z = d.createElement('div'); z.id = 'phsug-' + l.k; z.className = 'phsug'; z.hidden = true;
         sect.parentNode.insertBefore(z, sect);
-        if (S && S.sections && S.sections.mount) { S.sections.mount(l.k === 'interets' ? 'interets' : l.k, z); }   // suit le pli de la rubrique
+        if (S && S.sections && S.sections.mount) { S.sections.mount(typeof l.plus === 'string' ? l.plus : l.k, z); }   // suit le pli de la rubrique
       }
-      var mots = restants(l).slice(0, MAX), cle = mots.join('|');
+      var mots = restants(l).slice(0, l.plus ? 6 : MAX), cle = mots.join('|');
       if (z.getAttribute('data-l') === cle) { return; }
       z.setAttribute('data-l', cle); z.textContent = ''; z.hidden = !mots.length;
       if (!mots.length) { return; }
-      var t = d.createElement('span'); t.className = 'phsug-t'; t.textContent = 'Suggestions à ajouter si elles vous correspondent'; z.appendChild(t);
+      var t = d.createElement('span'); t.className = 'phsug-t'; t.textContent = TITRES[l.k] || 'Suggestions à ajouter si elles vous correspondent'; z.appendChild(t);
       mots.forEach(function (m) {
         var b = d.createElement('button'); b.type = 'button'; b.className = 'phsug-b'; b.textContent = '+ ' + m; b.setAttribute('aria-label', 'Ajouter ' + m);
         b.addEventListener('click', function () { ajouter(l, m); peindre(); });
@@ -98,7 +114,7 @@
     [[titre.id, 'le titre ou poste'], ['inp-email', 'l’e-mail'], [cv ? 'inp-telephone' : 'inp-phone', 'le téléphone'], [cv ? 'inp-localisation' : 'inp-location', 'la ville']].forEach(function (x) { if (d.getElementById(x[0]) && !val(x[0])) { seul.push(x[1]); premier = premier || x[0]; } });
     if (poste) {
       if (!val(cv ? 'inp-profil' : 'inp-bio')) { auto.push({ k: 'profil', nom: cv ? 'Profil' : 'Présentation' }); }
-      LISTES.forEach(function (l) { if (!presents(l).length && d.getElementById(l.sect)) { auto.push({ k: l.k, nom: l.nom }); } });
+      LISTES.forEach(function (l) { if (!l.plus && !presents(l).length && d.getElementById(l.sect)) { auto.push({ k: l.k, nom: l.nom }); } });
     }
     if (!auto.length && !seul.length) { return Promise.resolve(); }
     return R.manques(auto, seul).then(function (choix) {
@@ -119,5 +135,20 @@
   window.PHSuggestions = { manquants: manquants, charger: charger };
   function suivre() { if (studio() && S.bus) { S.bus.on('form:changed', function () { if (recu) { setTimeout(peindre, 60); } }); } }
   if (!cv || studio()) { suivre(); } else { window.addEventListener('load', suivre); }
-  if (titre.value.trim()) { (window.requestIdleCallback || function (f) { setTimeout(f, 600); })(function () { charger(false); }); }
+  if (titre.value.trim()) { (window.requestIdleCallback || function (f) { setTimeout(f, 600); })(function () { charger(!cv && window.PH_PF_IA !== false); }); }
+
+  /* Témoignages (D-097 : aucun avis inventé) : un message tout prêt pour en demander un vrai à un client. */
+  (function () {
+    var sect = cv ? null : d.getElementById('temoignageSect'); if (!sect) { return; }
+    var MSG = 'Bonjour, je mets à jour mon portfolio. Pouvez-vous m’écrire deux phrases sur le travail que j’ai fait pour vous, avec votre nom et votre métier ? Merci beaucoup.';
+    var z = d.createElement('div'); z.className = 'phsug'; z.id = 'phsug-avis';
+    var t = d.createElement('span'); t.className = 'phsug-t'; t.textContent = 'Pas encore d’avis ? Demandez-en un, le message est prêt'; z.appendChild(t);
+    var w = d.createElement('a'); w.className = 'phsug-b'; w.textContent = 'Envoyer par WhatsApp'; w.href = 'https://wa.me/?text=' + encodeURIComponent(MSG); w.target = '_blank'; w.rel = 'noopener noreferrer'; w.style.textDecoration = 'none'; z.appendChild(w);
+    var c = d.createElement('button'); c.type = 'button'; c.className = 'phsug-b'; c.textContent = 'Copier le message';
+    c.addEventListener('click', function () {
+      var fin = function (ok) { c.textContent = ok ? 'Message copié' : 'Copie impossible'; setTimeout(function () { c.textContent = 'Copier le message'; }, 2200); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(MSG).then(function () { fin(true); }, function () { fin(false); }); } else { fin(false); }
+    });
+    z.appendChild(c); sect.parentNode.insertBefore(z, sect);
+  })();
 })();

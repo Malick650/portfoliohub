@@ -108,6 +108,16 @@
     return '<ul class="cc-barres">' + l.map(function (x) { return '<li title="' + esc(x.titre || (tot && !x.dit ? Math.round(100 * x.val / tot) + ' % du total' : '')) + '"><span>' + esc(x.nom) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span><b>' + esc(x.dit || nb(x.val)) + '</b><i class="' + (x.ton || '') + '"><u style="width:' + (x.val ? Math.max(1.5, 100 * x.val / m) : 0).toFixed(1) + '%"></u></i></li>'; }).join('') + '</ul>';
   }
 
+  /* ───────── Parcours des inscrits (D-159) ───────── */
+  function dessinerParcours(p) {
+    var ligne = function (titre, droite, texte, grave) { return '<div class="cc-ligne' + (grave ? ' grave' : '') + '"><b>' + esc(titre) + '</b><span class="cc-d">' + esc(droite) + '</span><small>' + esc(texte) + '</small></div>'; }, n = p.inscrits, l = p.laisses;
+    poser('ccPaGros', gros([['Inscrits', nb(n), 'sur la période'], ['Pages ouvertes', p.pages === null ? '–' : virg(p.pages), 'en moyenne par inscrit'], ['Paiements abandonnés', nb(p.abandons.nb), nb(p.abandons.personnes) + ' personne' + s(p.abandons.personnes), p.abandons.nb ? 'attention' : ''], ['Montant abandonné', p.abandons.total, E.mode === 'live' ? 'demandé, jamais payé' : 'fictif'], ['Documents laissés', nb(l.cv + l.portfolios), nb(l.cv) + ' CV, ' + nb(l.portfolios) + ' portfolio' + s(l.portfolios)]]));
+    poser('ccPaEtapes', n ? barres(p.etapes.map(function (x) { return { nom: x.nom, val: x.nb, max: n, dit: nb(x.nb) + ' (' + Math.round(100 * x.nb / n) + ' %)', note: '' }; })) : vide('Personne ne s’est inscrit sur cette période.'));
+    poser('ccPaDerniers', p.derniers.map(function (x) { return ligne(x.nom, x.quand, x.etape + (x.pages ? ', ' + nb(x.pages) + ' page' + s(x.pages) + ' ouverte' + s(x.pages) : '') + (x.derniere ? ', vu en dernier sur : ' + x.derniere : '')); }).join('') || vide('Personne ne s’est inscrit sur cette période.'));
+    poser('ccPaAbandons', p.abandons.liste.map(function (x) { return ligne(x.nom, x.quand, x.montant + ', ' + x.quoi + (x.essais > 1 ? ', ' + nb(x.essais) + ' essais' : '') + '. ' + (x.refuse ? 'Refusé : ' : '') + x.raison + (x.explication ? ' ' + x.explication : ''), x.refuse); }).join('') || vide('Aucun paiement abandonné sur cette période.'));
+    poser('ccPaLaisses', l.liste.map(function (x) { return ligne(x.nom, x.quand, x.quoi + ', rempli à ' + x.rempli + ' %'); }).join('') || vide('Aucun document laissé en chemin sur cette période.'));
+  }
+
   /* ───────── Performances ───────── */
   function dessinerPages(p) {
     poser('ccVitesse', gros([['Affichage chez le visiteur', duree(p.vu), 'page entièrement chargée', p.vu > 4000 ? 'attention' : ''], ['Travail du serveur', duree(p.ms), 'en moyenne', p.ms > 1500 ? 'attention' : ''], ['Demandes servies', nb(p.nb), ''], ['Demandes lentes', nb(p.lentes), 'plus de 1,5 s', p.lentes > p.nb / 10 ? 'attention' : ''], ['Pages en erreur', nb(p.erreurs), 'réponses 500', p.erreurs ? 'grave' : '']])
@@ -149,7 +159,7 @@
   }
 
   /* ───────── Onglets : un sujet à la fois, l'adresse le retient ───────── */
-  var AVEC_PERIODE = { ensemble: 1, ventes: 1, visiteurs: 1, performances: 1, ia: 1 }, AVEC_MODE = { ensemble: 1, ventes: 1, controles: 1 };
+  var AVEC_PERIODE = { ensemble: 1, ventes: 1, parcours: 1, visiteurs: 1, performances: 1, ia: 1 }, AVEC_MODE = { ensemble: 1, ventes: 1, parcours: 1, controles: 1 };
   function ouvrir(o, doux) {
     if (!$('p-' + o)) { o = 'ensemble'; }
     E.onglet = o;
@@ -162,11 +172,11 @@
   function charger(frais) {
     var o = E.onglet; boutons();
     if (o === 'ensemble' || o === 'ventes' || o === 'visiteurs') { return chiffres(); }
-    if (o !== 'performances' && o !== 'ia' && o !== 'controles' && o !== 'application') { return Promise.resolve(); }
+    if (o !== 'parcours' && o !== 'performances' && o !== 'ia' && o !== 'controles' && o !== 'application') { return Promise.resolve(); }
     var moi = ++tour;
     return envoyer({ action: o === 'performances' ? 'pages' : o, periode: E.periode, du: E.du, au: E.au, mode: E.mode, frais: frais ? 1 : 0 }).then(function (r) {
       if (moi !== tour || !r.success) { return; }
-      if (o === 'performances') { dessinerPages(r.pages); } else if (o === 'ia') { dessinerIa(r.ia); } else if (o === 'application') { dessinerApp(r.application); } else { dessinerControles(r); }
+      if (o === 'parcours') { dessinerParcours(r.parcours); } else if (o === 'performances') { dessinerPages(r.pages); } else if (o === 'ia') { dessinerIa(r.ia); } else if (o === 'application') { dessinerApp(r.application); } else { dessinerControles(r); }
     });
   }
   function palier(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), r = [1, 2, 5, 10].map(function (x) { return x * p; }); for (var i = 0; i < 4; i++) { if (r[i] >= m) { return r[i]; } } return m; }

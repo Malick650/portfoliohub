@@ -82,7 +82,7 @@ try {
         if ($user_plan_id) {
             foreach ($allPlans as $plan) {
                 if ($plan['id'] == $user_plan_id) {
-                    $user_plan_name = $plan['nom'];
+                    $user_plan_name = \App\Services\Billing\PlanService::nomPour((int) $user_id);
                     $duree_jours    = (int)$plan['duree_jours'];
                     break;
                 }
