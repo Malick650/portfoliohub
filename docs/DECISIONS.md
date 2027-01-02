@@ -155,6 +155,7 @@
 | D-138 | Changer de modèle de CV : aperçus préparés d'avance | CV | Active |
 | D-139 | Modèles de CV : le texte saisi garde sa casse | CV | Active |
 | D-140 | Menu ⋮ du CV : options sans effet retirées, libellés clairs | CV Studio | Active |
+| D-141 | Liens publics : contrôle toutes les 2 à 3 secondes | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1058,7 +1059,7 @@
 - **Date** : 28/12/2026. **Source** : demande du propriétaire (« si l'auteur change l'image ou le modèle, ça se met à jour sans le moindre rechargement »).
 - **Constat** : la photo et les textes suivaient déjà ; un changement de modèle mélangeait l'ancien et le nouveau (styles sans leurs scripts), une page republiée se rechargeait.
 - **Règle** : même modèle, même construction : mise à jour sur place. Autre modèle ou page republiée : la nouvelle page complète se charge dans un cadre invisible, puis passe devant en fondu ; l'ancienne est arrêtée et retirée ; adresse inchangée. Vaut pour portfolio, CV et lettre partagée.
-- **Technique** : `ph_live.js` (`relais()`), empreinte du modèle `m` dans `/api/live/version`, paramètre `direct=1` (visite non recomptée). Contrôle toutes les 2 s, puis 4 s, puis 6 s au plus quand rien ne bouge.
+- **Technique** : `ph_live.js` (`relais()`), empreinte du modèle `m` dans `/api/live/version`, paramètre `direct=1` (visite non recomptée). Contrôle toutes les 2 s, puis 3 s au plus quand rien ne bouge (rythme revu par D-141).
 
 ### D-121 — Portfolios des membres : page `/portfolios` ouverte à tous et référencée
 - **Date** : 28/12/2026. **Source** : demande du propriétaire (« la page sociale doit être référencée », « l'accès n'a pas besoin d'authentification »).
@@ -1193,3 +1194,8 @@
 - **Doublon** : l'interrupteur de colonne n'est plus montré quand « Emplacement… », qui choisit déjà la colonne, est disponible.
 - **Libellés** : « Commencer sur une nouvelle page », « Ne pas couper entre deux pages », « Masquer dans le CV », « Couper la page après une entrée », « Mettre dans la colonne de côté ».
 - **Règle** : une option n'est proposée que si elle change le CV.
+
+### D-141 — Liens publics : contrôle toutes les 2 à 3 secondes
+- **Date** : 02/01/2027 — **Statut** : Active. Modifie le rythme de D-120. **Source** : demande du propriétaire (point 4 : « il y a toujours un laps de temps avant l'actualisation » chez la personne qui a le lien).
+- **Règle** : une page publique ouverte vérifie toutes les 2 secondes pendant 10 minutes, puis toutes les 3 secondes (au lieu de 4 puis 6). Onglet caché : aucune demande ; vérification dès qu'il revient.
+- **Limite** : 240 demandes par minute et par adresse, inchangée.

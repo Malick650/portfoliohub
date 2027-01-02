@@ -38,3 +38,9 @@ group('Modèles de CV : le texte saisi garde ses minuscules (D-139)', function (
         ok(str_contains($s, '<span style="text-transform:none">\'.htmlspecialchars($cfg[\'titles\'][$k],ENT_QUOTES'), basename($f) . ' : rubrique renommée affichée comme saisie, toujours protégée');
     }
 });
+
+group('Liens publics : contrôle toutes les 2 à 3 secondes (D-141)', function () {
+    $s = (string) file_get_contents(base_path('app/Support/Legacy/ph_live.js'));
+    ok(str_contains($s, 'return idle < 600000 ? 2000 : 3000;'), 'rythme : 2 s puis 3 s au plus');
+    ok(str_contains($s, 'lastV === null || document.hidden) { schedule(); return; }'), 'onglet caché : aucune demande au serveur');
+});

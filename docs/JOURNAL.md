@@ -19,6 +19,16 @@
 ```
 
 ---
+## 02/01/2027 — Liens publics mis à jour plus vite
+
+- **Demande** : point 4, délai d'actualisation chez la personne qui a le lien.
+- **Constat** : changement de modèle de portfolio de 0,4 à 0,7 s en local sur les neuf modèles ; photos des membres contrôlées déjà servies en version légère. Le contrôle des liens publics ralentissait jusqu'à 6 s.
+- **Changements** : voir D-141.
+- **Fichiers** : `app/Support/Legacy/ph_live.js`, `tests/cv-studio/taille_textes_d137.php`.
+- **Décisions** : D-141.
+- **Tests lancés** : groupe D-141, série PHP complète, tests JavaScript ; lien ouvert sur le site local.
+- **Documentation mise à jour** : DECISIONS (D-120, D-141).
+
 ## 02/01/2027 — Menu ⋮ du CV trié
 
 - **Demande** : point 41, options incompréhensibles ou inutiles.
