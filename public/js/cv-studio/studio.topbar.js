@@ -229,7 +229,7 @@ PHCvStudio.define('topbar', function (Studio) {
 
   function syncLangButton() {
     var b = U.$('b', act('lang') || document.createElement('i'));
-    if (b) { b.textContent = (D.value('lang') || opts.defaultLanguage || 'fr').toUpperCase(); }
+    if (b && window.PHEditeurs) { window.PHEditeurs.langue(act('lang'), b, D.value('lang') || opts.defaultLanguage || 'fr', 'Langue de ce CV'); }
   }
   Studio.bus.on('design:changed', syncLangButton);
 

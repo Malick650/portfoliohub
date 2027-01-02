@@ -50,6 +50,10 @@ class PublicPortfolioController extends Controller
 
         $html = $renderer->render($portfolio, (array) $joined, (bool) $isOwner, $isPublic);
 
+        if (! $isPublic) {
+            $html = \App\Support\Filigrane::poser($html);   // D-149 : brouillon privé
+        }
+
         $banner = '';
         if ($isOwner && ! $isPublic) {
             $banner = $this->banner('linear-gradient(135deg,#1a1a2c,#2d2b52)',

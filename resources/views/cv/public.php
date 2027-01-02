@@ -205,6 +205,7 @@ html,body{overflow-x:hidden;}
 <?php $cv = $cvRow; echo view($templateView, ['cv' => $cv])->render(); ?>
 <?php if (!$isPaid): ?>
 <div class="cv-watermark" style="background-image:url('<?= $wmDataUri ?>')"></div>
+<?= \App\Support\Filigrane::garde('cv-watermark') ?>
 <?php endif; ?>
 </div>
 </div>

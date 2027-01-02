@@ -19,6 +19,17 @@
 ```
 
 ---
+## 02/01/2027 — Aperçus non payés protégés, en-tête du portfolio, formulaires sans cloche
+
+- **Demande** : aucun contournement du paiement, captures d'écran découragées ; « que veut dire PT ? » ; pas de cloche sur les formulaires ; il manque des choses dans l'en-tête du portfolio.
+- **Constat** : l'aperçu en direct du CV et du portfolio n'avait aucun filigrane, même jamais payé ; un CV publié passé à un modèle non payé s'affichait sans filigrane. La cloche flottait sur les pages « nouveau CV », « nouveau portfolio », paiement et paramètres. Sur ordinateur, le nom du portfolio passait sous « Rétablir ». « Voir » et l'enregistrement sans changement pouvaient utiliser une modification.
+- **Changements** : voir D-149.
+- **Fichiers** : `Deblocage.php`, `ph-apercu-garde.js` (créés) ; `Filigrane.php`, `CvPreviewService.php`, `PublicPortfolioController.php`, `pub_template_preview.php`, `user_cv_preview.php`, `cv/public.php`, `letter/page.php`, pages des trois éditeurs, `portfolio-editor-studio.js`, `studio.topbar.js`, `letter-editor.js`, `ph-editeurs.js/.css`, `ph-cloche.js`, pages de paiement et paramètres.
+- **Décisions** : D-149.
+- **Tests lancés** : série PHP complète et tests JavaScript (nouveaux : `apercus_d149.php`, `apercus-proteges`) ; trois éditeurs regardés sans plan valide, à 320, 375, 800 et 1366 px.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : la page publique d'un CV payé à l'unité montre et télécharge toujours le contenu actuel, même quand les modifications comprises sont épuisées (demande une colonne en base : à valider). Un site ne peut pas interdire totalement les captures d'écran.
+
 ## 02/01/2027 — Lettre et portfolio présentés comme le CV
 
 - **Demande** : suggestion IA sur toute la largeur, boutons qui ne se collent plus, modèles et icônes comme le CV, flèches qui marchent, « Traduire » seul sur téléphone, titre « Modifier mon CV » et boutons de longueur à la bonne écriture, toutes les icônes de l'aperçu visibles partout.

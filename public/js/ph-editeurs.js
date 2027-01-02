@@ -66,5 +66,14 @@
     return plusTard;
   }
 
-  win.PHEditeurs = { defiler: defiler, passage: passage };
+  /** Bouton « Traduire » : langue actuelle du document écrite en entier (« Portugais », jamais « PT »). */
+  function langue(btn, mot, code, debut) {
+    var nom = '';
+    try { nom = new Intl.DisplayNames(['fr'], { type: 'language' }).of(code) || ''; } catch (e) { /* ancien navigateur : le code suffit */ }
+    nom = nom && nom !== code ? nom.charAt(0).toUpperCase() + nom.slice(1) : String(code).toUpperCase();
+    mot.textContent = nom; mot.classList.add('ph-langue');
+    if (btn) { btn.title = debut + ' : ' + nom + '. Cliquez pour changer de langue.'; btn.setAttribute('aria-label', btn.title); }
+  }
+
+  win.PHEditeurs = { defiler: defiler, passage: passage, langue: langue };
 })();

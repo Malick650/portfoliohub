@@ -7,6 +7,8 @@
   var page = admin ? '/admin/notifications' : '/utilisateur/notifications';
   var api = '/api' + page + '/count';
   var cle = 'ph-cloche-' + (admin ? 'admin' : 'user');
+  /* Page de formulaire : pas d'icône (les messages et le son restent). */
+  var formulaire = /\/edit$|\/(paiement|payer|payer_cv|service|parametres)(\/|$)/.test(location.pathname) || /[?&]nouveau=/.test(location.search);
   var ctx = null, enAttente = false, btn, pastille, prefs = {};
 
   function lire() { try { var v = localStorage.getItem(cle); return v === null ? null : +v; } catch (e) { return window[cle]; } }
@@ -86,6 +88,12 @@
       '.ph-cl-f,.ph-cl-b{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#173dff;border:1px solid rgba(23,61,255,.18);flex:none}' +
       '.ph-cl-f{position:fixed;z-index:900;right:12px;top:calc(12px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px rgba(0,0,0,.15)}';
     document.head.appendChild(css);
+    if (formulaire && !admin) {
+      btn = document.querySelector('#notifBtn') || document.createElement('a');
+      btn.style.setProperty('display', 'none', 'important');
+      pastille = document.createElement('span');
+      return;
+    }
     btn = document.querySelector('#notifBtn,#adminNotifBtn,a.topbar-btn[href$="' + page + '"]');
     if (!btn || !btn.getClientRects().length) {
       var zone = document.querySelector('.topbar-right');

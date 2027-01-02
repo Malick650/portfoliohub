@@ -705,7 +705,7 @@
     designListeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignoré */ } });
   }
   var langCode = $('#leLangCode');
-  function paintLang() { if (langCode) { langCode.textContent = S.langue.toUpperCase(); } }   // la page reste en français, seule la lettre change (D-133)
+  function paintLang() { if (langCode && window.PHEditeurs) { window.PHEditeurs.langue($('#leLangBtn'), langCode, S.langue, 'Langue de cette lettre'); } }   // la page reste en français, seule la lettre change (D-133)
   var cvBtn = $('#leCvBtn'), cvBtnT = $('#leCvBtnT'), aiCv = $('#leAiCv'), cvNoneBtn = $('#leCvNoneBtn');
   function cvLabel(id) { var b = $('.le-cvc[data-cv="' + id + '"] .le-cvc-t b', doc); return b ? b.textContent : ''; }
   function paintCv() {
