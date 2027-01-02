@@ -8,13 +8,13 @@ body .set-card-head{display:block}
 body .panel-header{padding-bottom:14px;border-bottom:1px solid var(--border-card,var(--border,#e5e7eb))}
 body :is(.card-header-icon,.card-icon){width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 body :is(.card-title,.set-card-title,.panel-title){font-family:var(--font-body);font-size:.9062rem;font-weight:600;line-height:1.35}
-body :is(.card-sub,.set-card-sub,.panel-sub){font-size:.8125rem;line-height:1.5;margin-top:2px}
-body :is(.card,.admin-card,.table-card) th{padding:10px 16px;font-size:.8125rem;font-weight:600;text-transform:none;letter-spacing:0;background:var(--bg);white-space:nowrap}
+body :is(.card-sub,.set-card-sub,.panel-sub){font-size:.875rem;line-height:1.5;margin-top:2px}
+body :is(.card,.admin-card,.table-card) th{padding:10px 16px;font-size:.875rem;font-weight:600;text-transform:none;letter-spacing:0;background:var(--bg);white-space:nowrap}
 @media(max-width:600px){body :is(.card,.admin-card,.table-card) th{padding:8px 10px}}
 /* Indicateurs (comme ceux de la page API) */
 html body :is(.stat-card,.scard,.gstat-card,.summary-card,.api-kpi){border-radius:10px;padding:12px 14px}
 /* Boutons d'action des tableaux (comme la page API) : icône + texte, sur une ligne */
-html body td :is(.abtn,.action-btn){display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:auto;min-height:34px;padding:7px 12px;border-radius:8px;font:600 .8438rem/1 var(--font-body,inherit);white-space:nowrap}
+html body td :is(.abtn,.action-btn){display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:auto;min-height:34px;padding:7px 12px;border-radius:8px;font:600 .875rem/1 var(--font-body,inherit);white-space:nowrap}
 html body td :is(.abtn,.action-btn) svg{width:14px;height:14px;flex:0 0 auto}
 html body td :is(.abtn,.action-btn) span{display:inline}
 
@@ -28,7 +28,7 @@ html body .ph-kpi.ph-bad{border-left-color:var(--k-bad)!important;background:var
 html body .ph-kpi::before,html body .ph-kpi::after,html body .ph-kpi :is([class*="-icon"],.stat-bar){display:none!important}
 html body .ph-kpi :has(>.ph-v){display:flex!important;flex-direction:column;align-items:flex-start;min-width:0}
 html body .ph-kpi:has(>.ph-v){display:flex!important;flex-direction:column;align-items:flex-start}
-html body .ph-kpi .ph-l{order:-1;font:400 .8125rem/1.4 var(--ph-font,Inter,sans-serif)!important;color:var(--text-3,#6b7280)!important;margin:0 0 5px!important;text-transform:none!important;letter-spacing:0!important}
+html body .ph-kpi .ph-l{order:-1;font:400 .875rem/1.4 var(--ph-font,Inter,sans-serif)!important;color:var(--text-3,#6b7280)!important;margin:0 0 5px!important;text-transform:none!important;letter-spacing:0!important}
 html body .ph-kpi .ph-v{font:600 1.35rem/1.15 var(--ph-font,Inter,sans-serif)!important;color:var(--text,#111827)!important;margin:0!important;background:none!important;-webkit-text-fill-color:currentColor!important}
 html body .ph-kpi.ph-bad .ph-v{color:var(--k-bad)!important}
 
@@ -39,14 +39,14 @@ html body .content :is(h1,.page-title,.section-title,.page-header h2){font-size:
 @media(max-width:600px){html body .topbar .topbar-title{font-size:1.05rem!important}}
 
 /* ── Tableaux (administration et utilisateur) : un seul style ── */
-html body table th{font-size:.8125rem!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;color:var(--text-3,#6b7280)!important;background:var(--bg,#f9fafb)!important;padding:10px 16px!important;white-space:nowrap}
+html body table th{font-size:.875rem!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;color:var(--text-3,#6b7280)!important;background:var(--bg,#f9fafb)!important;padding:10px 16px!important;white-space:nowrap}
 html body table td{font-size:.9062rem!important;font-weight:400;line-height:1.45;padding:13px 16px!important;vertical-align:middle;border-bottom:1px solid var(--border,#e5e7eb)}
 html body table td :is(div,span,p,a,strong,b,code){font-size:.9062rem!important;letter-spacing:0!important}
 html body table td :is(strong,b,[class*="name"],[class*="montant"],[class*="amount"]){font-weight:600!important}
-html body table td :is(small,[class*="email"],[class*="sub"],[class*="date"] small){font-size:.8125rem!important;font-weight:400!important}
-html body table td :is([class*="pill"],[class*="badge"]){font-size:.8125rem!important;font-weight:600!important}
+html body table td :is(small,[class*="email"],[class*="sub"],[class*="date"] small){font-size:.875rem!important;font-weight:400!important}
+html body table td :is([class*="pill"],[class*="badge"]){font-size:.875rem!important;font-weight:600!important}
 @media(max-width:600px){html body table :is(th,td){padding:9px 10px!important}}
-html body table td :is(.abtn,.action-btn,.abtn span,.action-btn span){font-size:.8438rem!important}
+html body table td :is(.abtn,.action-btn,.abtn span,.action-btn span){font-size:.875rem!important}
 
 /* ── Aucun point coloré (états, boutons, pastilles, avatars) ── */
 html body :is(.statut-pill,.status-pill,.mode-badge,.tpl-badge,.cvl-status,.ab-status,.txv-statut)::before,

@@ -171,7 +171,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
 
         /* ===== TYPOGRAPHY ===== */
         .section-label {
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 600;
             letter-spacing:0;
             text-transform:none;
@@ -221,7 +221,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             gap: 6px;
             padding: 5px 14px;
             border-radius:8px;
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 500;
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -297,12 +297,12 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .formation-card-wow .price-name { font-family: var(--ph-font) !important; font-size: 1.12rem !important; font-style: italic; line-height: 1.4; margin-top:4px; }
         .fade-up.formation-card-wow { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
         .price-card.popular { border-color: var(--accent); background: rgba(23, 61, 255, .04); box-shadow: 0 0 0 4px rgba(23, 61, 255, .08); }
-        .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .8125rem; font-weight: 600; padding: 4px 14px; border-radius:8px; white-space: nowrap; letter-spacing: .04em; }
-        .price-name { font-size: .85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform:none; letter-spacing:0; }
+        .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .875rem; font-weight: 600; padding: 4px 14px; border-radius:8px; white-space: nowrap; letter-spacing: .04em; }
+        .price-name { font-size: .875rem; font-weight: 600; color: var(--text-muted); margin-bottom: 14px; text-transform:none; letter-spacing:0; }
         .price-value { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
         .price-currency { font-size: 1.1rem; font-weight: 500; }
         .price-amount { font-family: var(--font-display); font-size: 2.8rem; line-height: 1; }
-        .price-period { font-size: .8125rem; color: var(--text-muted); margin-bottom: 16px; }
+        .price-period { font-size: .875rem; color: var(--text-muted); margin-bottom: 16px; }
 
         /* Badge prix de création du portfolio */
         .price-creation-badge {
@@ -314,7 +314,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
             border-radius: 8px;
             padding: 7px 11px;
             margin-bottom: 16px;
-            font-size: .8125rem;
+            font-size: .875rem;
             color: var(--accent);
             font-weight: 500;
             width: 100%;
@@ -325,7 +325,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .price-divider { height: 1px; background: var(--border); margin-bottom: 20px; }
         .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
         .price-features li { display: flex; align-items: flex-start; gap: 10px; font-size: .88rem; line-height: 1.5; }
-        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(23, 61, 255, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
+        .price-features li::before { content: ''; width: 20px; height: 20px; min-width: 20px; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%236D28D9' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/12px no-repeat, rgba(23, 61, 255, .1); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; flex-shrink: 0; line-height: 20px; text-align: center; margin-top: 2px; }
         .price-features li strong { font-weight: 600; color: var(--text); }
         .price-card .btn { width: 100%; }
         .pricing-empty { text-align: center; color: var(--text-muted); padding: 60px 0; font-size: .95rem; }
@@ -340,7 +340,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         .cta-title em { font-style: italic; color: rgba(180, 147, 255, 1); }
         .cta-sub { color: rgba(255, 255, 255, .5); font-size: .95rem; max-width: 480px; margin: 0 auto 32px; position: relative; z-index: 1; }
         .cta-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
-        .cta-note { margin-top: 16px; font-size: .8125rem; color: rgba(255, 255, 255, .3); position: relative; z-index: 1; }
+        .cta-note { margin-top: 16px; font-size: .875rem; color: rgba(255, 255, 255, .3); position: relative; z-index: 1; }
 
         /* ============================================================
            RESPONSIVE — TABLET (≤ 1024px)
@@ -392,7 +392,7 @@ $dashUrl     = BASE_PATH . '/utilisateur/dashboard';
         }
 
     </style>
-<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:.8125rem!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
+<style>@media(max-width:600px){html body .container,html body .nav-inner,html body .page-wrapper,html body .cta-section{padding-left:6px!important;padding-right:6px!important}html body .nav-inner{gap:6px}html body .nav-actions{gap:4px!important;min-width:0}html body .nav-actions .btn{padding:8px 9px!important;font-size:.875rem!important;white-space:nowrap}html body .cta-inner{padding-left:14px!important;padding-right:14px!important}}</style>
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/ph-buttons.css?v=<?= (int) @filemtime(public_path('css/ph-buttons.css')) ?>">
 <link rel="stylesheet" href="<?= BASE_PATH ?>/css/user-abonnement.css?v=<?= (int) @filemtime(public_path('css/user-abonnement.css')) ?>">
 <style>

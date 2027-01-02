@@ -82,7 +82,7 @@ body{font-family:var(--cv-font,'Outfit',sans-serif);background:var(--cv-accent-l
 .pj-nm{font-size:calc(.85rem*var(--cv-fs,1));font-weight:700;color:var(--ink);margin-bottom:3px}
 .pj-ds{font-size:calc(.79rem*var(--cv-fs,1));color:var(--mu2);line-height:calc(1.5*var(--cv-lh,1));margin-bottom:5px}
 .pj-ts{display:flex;flex-wrap:wrap;gap:3px}
-.pj-t{font-size:calc(.59rem*var(--cv-fs,1));font-weight:600;background:var(--c1);color:#fff;padding:2px 6px;border-radius:50px}
+.pj-t{font-size:calc(.7rem*var(--cv-fs,1));font-weight:600;background:var(--c1);color:#fff;padding:2px 6px;border-radius:50px}
 .rf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
 .rf{border:1px solid var(--bd);border-radius:7px;padding:10px;background:var(--lt)}
 .rf-nm{font-size:calc(.83rem*var(--cv-fs,1));font-weight:700;color:var(--ink)}

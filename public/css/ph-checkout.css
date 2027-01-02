@@ -9,9 +9,9 @@
 
 /* ── Indicateur d'étapes ─────────────────────────────────────────────── */
 .ph-steps{display:flex;align-items:center;gap:0;margin:0 0 22px;padding:0;list-style:none;counter-reset:phs}
-.ph-steps li{flex:1;display:flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:600;color:var(--text-3,#94a3b8);position:relative;min-width:0}
+.ph-steps li{flex:1;display:flex;align-items:center;gap:10px;font-size:.875rem;font-weight:600;color:var(--text-3,#94a3b8);position:relative;min-width:0}
 .ph-steps li::before{counter-increment:phs;content:counter(phs);flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
-  font-size:.8125rem;font-weight:600;background:var(--surface,#fff);border:1.5px solid var(--border,rgba(0,0,0,.12));color:var(--text-3,#94a3b8);transition:all .25s}
+  font-size:.875rem;font-weight:600;background:var(--surface,#fff);border:1.5px solid var(--border,rgba(0,0,0,.12));color:var(--text-3,#94a3b8);transition:all .25s}
 .ph-steps li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-steps li:not(:last-child)::after{content:"";flex:1;height:2px;margin:0 10px;border-radius:2px;background:var(--border,rgba(0,0,0,.1));transition:background .25s}
 .ph-steps li.is-done{color:var(--text-2,#4a5568)}
@@ -27,7 +27,7 @@
 
 /* ── Récapitulatif façon reçu : libellé à gauche, montant à droite ───── */
 .price-summary{position:relative;background:var(--surface,#fff);border:1.5px dashed rgba(23,61,255,.35);border-radius:var(--radius-sm,12px);padding:18px 22px}
-.price-summary-label{font-size:.8125rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-3,#94a3b8)}
+.price-summary-label{font-size:.875rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-3,#94a3b8)}
 .price-summary-amount{font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:1.75rem;line-height:1.1}
 .price-summary-amount small{font-weight:600;letter-spacing:0;margin-left:2px}
 
@@ -36,7 +36,7 @@
 .user-info-value{font-variant-numeric:tabular-nums}
 
 /* Bandeau passerelle : sobre */
-.info-banner.purple{align-items:center;font-size:.82rem}
+.info-banner.purple{align-items:center;font-size:.875rem}
 
 /* ── Bouton de paiement ──────────────────────────────────────────────── */
 .btn-pay{width:100%;max-width:440px;min-height:54px;padding:14px 28px;border-radius:14px;font-size:1rem;font-weight:600;letter-spacing:-.01em;
@@ -49,10 +49,10 @@
 @keyframes phspin{to{transform:rotate(360deg)}}
 
 /* Pastilles de confiance sous le bouton */
-.ph-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px;font-size:.8125rem;color:var(--text-3,#94a3b8)}
+.ph-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px;font-size:.875rem;color:var(--text-3,#94a3b8)}
 .ph-trust span{display:inline-flex;align-items:center;gap:5px}
 .ph-trust svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
-.status-msg{font-size:.8125rem;font-weight:500}
+.status-msg{font-size:.875rem;font-weight:500}
 
 /* ── Fenêtre d'attente du paiement ───────────────────────────────────── */
 .modal-frame{border-radius:20px}
@@ -83,12 +83,12 @@ html body .page-inner { width: 100%; max-width: 640px; margin: 0 auto; }
 html body .recap, html body .user-info-card, html body .pay-box, html body .action-box { display: block; width: 100%; margin: 0 0 14px; padding: 20px; background: var(--surface, #fff); border: 1px solid var(--border-card, #e4e7ec); border-radius: 14px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); text-align: left; color: var(--text, #101828); }
 html body .recap-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
 html body .recap-head > div { min-width: 0; }
-html body .recap-kicker { font-size: .82rem; font-weight: 600; color: var(--primary, #173dff); margin-bottom: 4px; }
+html body .recap-kicker { font-size: .875rem; font-weight: 600; color: var(--primary, #173dff); margin-bottom: 4px; }
 html body .recap-nom { font-size: 1.3rem; font-weight: 700; line-height: 1.3; color: var(--text, #101828); overflow-wrap: anywhere; }
-html body .recap-sous { margin-top: 3px; font-size: .86rem; font-weight: 500; color: var(--text-2, #475467); overflow-wrap: anywhere; }
+html body .recap-sous { margin-top: 3px; font-size: .875rem; font-weight: 500; color: var(--text-2, #475467); overflow-wrap: anywhere; }
 html body .recap-prix { text-align: right; }
 html body .recap-montant { display: block; font-size: 1.15rem; font-weight: 700; color: var(--text, #101828); }
-html body .recap-duree { display: block; font-size: .82rem; font-weight: 500; color: var(--text-2, #475467); }
+html body .recap-duree { display: block; font-size: .875rem; font-weight: 500; color: var(--text-2, #475467); }
 html body .recap-liste { margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--border-card, #e4e7ec); list-style: none; }
 html body .recap-liste li { font-size: .9rem; font-weight: 500; color: var(--text, #101828); line-height: 1.5; padding-top: 3px; padding-bottom: 3px; }
 html body .recap-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 16px 0 0; padding: 14px 16px; border: 0; border-radius: 10px; background: rgba(23, 61, 255, .07); }
@@ -112,7 +112,7 @@ html body .ph-secu-tete strong { font-weight: 700; }
 html body .ph-secu-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 8px; background: rgba(5, 150, 105, .12); }
 html body .ph-secu-ic svg { width: 19px; height: 19px; fill: none; stroke: #059669; stroke-width: 2; }
 html body .secure-note ul { margin: 10px 0 0; padding: 0; list-style: none; }
-html body .secure-note li { font-size: .84rem; font-weight: 500; line-height: 1.5; padding: 2px 0; color: var(--text-2, #475467); }
+html body .secure-note li { font-size: .875rem; font-weight: 500; line-height: 1.5; padding: 2px 0; color: var(--text-2, #475467); }
 html body .secure-note li::before { content: "✓"; margin-right: 8px; font-weight: 700; color: #059669; }
 html body .ph-steps li.is-current { flex: 0 0 auto; }
 html body .ph-steps li.is-current span { overflow: visible; font-weight: 700; margin-right: 4px; }

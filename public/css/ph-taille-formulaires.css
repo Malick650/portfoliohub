@@ -1,0 +1,9 @@
+/* Taille des textes des formulaires de CV, lettre et portfolio (D-137) : une seule échelle pour les trois éditeurs, qui suit l'écran.
+   La taille de base (téléphone, tablette, ordinateur) vient de ph-typography.css.
+   Tout est en rem : boutons, barres et fenêtres suivent ensemble. Les aperçus (CV, lettre, portfolio) sont des cadres à part : non touchés. */
+/* libellés et aides : 14 points au moins ; champs : 16 points sur téléphone et tablette (en dessous, l'iPhone agrandit la page) */
+body:is(.cv-editor-mode,.lt-editor-page,.pf-editor-mode) :is(label,.form-label,.le-l,.section-block-sub,.panel-sub,.pff-aide,.pff-mention,.pff-nom,.char-counter,.dyn-sort-hint,.pf-order-info,.media-upload-label,.media-upload-sub,.btn-add-dyn,.le-puce):not(.phs-menu *,.ph-sb *){font-size:.875rem!important;line-height:1.45}
+body:is(.cv-editor-mode,.lt-editor-page,.pf-editor-mode) :is(.form-input,.form-select,.form-textarea,.cv-rte,.le-in){font-size:.9375rem!important}
+@media (max-width:1024px){
+  body:is(.cv-editor-mode,.lt-editor-page,.pf-editor-mode) :is(.form-input,.form-select,.form-textarea,.cv-rte,.le-in,input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea){font-size:1rem!important}
+}

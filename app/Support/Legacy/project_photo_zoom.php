@@ -29,7 +29,7 @@ foreach ((array)($portfolio['projets'] ?? []) as $__pzmP) {
 .pzm-btn:hover{background:#fff;transform:scale(1.07)}
 .pzm-close{top:16px;right:16px}.pzm-prev{left:16px;top:50%;margin-top:-22px}.pzm-next{right:16px;top:50%;margin-top:-22px}
 .pzm-overlay.pzm-single .pzm-prev,.pzm-overlay.pzm-single .pzm-next,.pzm-overlay.pzm-single .pzm-count{display:none}
-.pzm-count{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font:600 .85rem system-ui,sans-serif;background:rgba(0,0,0,.55);padding:5px 14px;border-radius:50px}
+.pzm-count{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font:600 .875rem system-ui,sans-serif;background:rgba(0,0,0,.55);padding:5px 14px;border-radius:50px}
 @media (max-width:600px){.pzm-overlay{padding:10px}.pzm-prev{left:8px}.pzm-next{right:8px}.pzm-btn{width:40px;height:40px}}
 </style>
 <div class="pzm-overlay" id="pzmOverlay" role="dialog" aria-modal="true" aria-label="Photos du projet">

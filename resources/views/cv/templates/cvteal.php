@@ -180,7 +180,7 @@ section:first-of-type .sec-wrap{margin-top:0}
 .pj-nm{font-size:calc(.95rem*var(--cv-fs,1));font-weight:700;color:var(--ink);margin-bottom:3px}
 .pj-ds{font-size:calc(.88rem*var(--cv-fs,1));color:var(--mu);line-height:calc(1.5*var(--cv-lh,1));margin-bottom:6px}
 .pj-ts{display:flex;flex-wrap:wrap;gap:4px}
-.pj-t{font-size:calc(.6rem*var(--cv-fs,1));font-weight:700;background:var(--cv-accent-l88,#d8eef4);color:var(--teal-deep);padding:2px 8px;border-radius:50px}
+.pj-t{font-size:calc(.7rem*var(--cv-fs,1));font-weight:700;background:var(--cv-accent-l88,#d8eef4);color:var(--teal-deep);padding:2px 8px;border-radius:50px}
 
 /* Certifications */
 .cert-it{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 13px;border:1px solid var(--bd);border-radius:8px;margin-bottom:calc(7px*var(--cv-gp,1));background:var(--light)}

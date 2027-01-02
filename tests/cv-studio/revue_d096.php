@@ -84,7 +84,7 @@ group('Traductions — tout ou rien, mots oubliés, 24 langues (D-096)', functio
     $ai = fn (array $suite) => new class($suite) extends \App\Services\Ai\AiTextService {
         public array $vus = [];
         public function __construct(private array $suite) {}
-        public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = []): array
+        public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = [], ?callable $valide = null): array
         {
             $this->vus[] = json_decode($user, true);
             $f = array_shift($this->suite);

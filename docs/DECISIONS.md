@@ -150,6 +150,8 @@
 | D-133 | Éditeurs en français, traduction réversible, suggestions par métier, IA du premier coup | CV / Lettre / Portfolio / IA | Active |
 | D-134 | Portfolio : témoignages et FAQ ouverts à tous les plans | Portfolio / Abonnements | Active |
 | D-135 | Portfolio : effets à combiner, par partie ou par carte | Portfolio | Active |
+| D-136 | Lecture des documents et adaptation : réussir du premier clic, ne garder que le vrai | IA | Active |
+| D-137 | Textes de l'interface : 14 points au moins, agrandis sur tablette, partout | Interface | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1148,3 +1150,21 @@
 - **Accès** : bouton « Effets » sous l'aperçu, et menu ⋮ de chaque rubrique du formulaire (« Effets de cette section »).
 - **Règles** : l'effet choisi s'ajoute à la mise en scène du modèle sans la remplacer (propriétés CSS `translate`, `rotate`, `scale`). Rien ne reste après l'apparition. Aucun effet avec « Aucune », « réduire les animations » ou à l'impression. Sans réglage, aucun fichier n'est chargé.
 - **Stockage** : `portfolios.design_config` (`effets`, `survol`), sans changement de base ; liste fermée dans `config/portfolio_design.php`.
+
+### D-136 — Lecture des documents et adaptation : réussir du premier clic, ne garder que le vrai
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-090, D-131 et D-133. **Source** : demandes du propriétaire (points 8 et 10 du 02/01/2027).
+- **Photo** : lue d'abord sur l'appareil dans les trois éditeurs. Si elle est difficile, `ph-lire-photo.js` la redresse, retire les ombres, la rend plus nette et la relit ; la meilleure lecture est gardée.
+- **Pendant la lecture** : fichiers et texte ne peuvent être ni retirés ni changés.
+- **Panne passagère** : un seul second envoi automatique (`PHPhoto.envoyer`), jamais après un vrai refus du serveur.
+- **Titres de rubriques** : environ 250 formulations de plus dans `CvTexteBrut::RUBRIQUES`.
+- **Réponse de l'IA inutilisable** : un autre modèle est essayé sans nouveau clic (`AiTextService::complete`, paramètre `$valide`).
+- **Fidélité** (`Services/Ai/Fidelite`) : toute phrase avec un chiffre inconnu, une exigence absente du CV ou une responsabilité que le CV ne montre pas est retirée. Une description qui perd un fait d'origine n'est pas appliquée. Les durées sont calculées depuis les dates.
+- **Lettre** : elle reçoit aussi le profil, les missions, les dates, les outils et les langues du CV ; jamais e-mail, téléphone ni adresse.
+
+### D-137 — Textes de l'interface : 14 points au moins, agrandis sur tablette, partout
+- **Date** : 02/01/2027 — **Statut** : Active ; complète D-106. **Source** : demande du propriétaire (taille des textes des formulaires, puis « corrige ça partout, popup, bouton… scanne tous les endroits du site »).
+- **Base** (`ph-typography.css`) : 16 points sur téléphone, 17 à 19 sur tablette (600 à 1024 px), puis l'échelle de D-106 sur ordinateur.
+- **Minimum** : .875rem (14 points) au lieu de .8125rem, côté utilisateur et administrateur : pages, fenêtres, boutons, menus, étiquettes. Un bouton ou un champ sans taille écrite prend aussi 14 points.
+- **Formulaires CV, portfolio et lettre** (`ph-taille-formulaires.css`) : une seule échelle pour les libellés, les aides et les champs.
+- **Modèles de CV** : aucun texte sous .7rem (8,4 points imprimés). L'e-mail et les liens restent sur une seule ligne (D-095), avec une largeur comptée lettre par lettre, donc écrits plus grand.
+- **Exceptions** : dessins de l'accueil (maquettes en réduction) et aperçus de documents.

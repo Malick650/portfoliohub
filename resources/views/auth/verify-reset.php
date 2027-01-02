@@ -24,18 +24,18 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 16px 40px; }
         a { text-decoration: none; color: inherit; }
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius:8px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius:8px; font-family: var(--font-body); font-weight: 500; font-size: .875rem; transition: var(--transition); border: none; cursor: pointer; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
 
         /* STEP INDICATOR */
         .steps { display: flex; align-items: center; gap: 0; margin-bottom: 36px; }
         .step { display: flex; align-items: center; gap: 8px; }
-        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; }
+        .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; }
         .step.done .step-num { background: var(--success); color: #fff; }
         .step.active .step-num { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-glow); }
         .step.idle .step-num { background: var(--border); color: var(--text-muted); }
-        .step-label { font-size: .8125rem; font-weight: 600; }
+        .step-label { font-size: .875rem; font-weight: 600; }
         .step.done .step-label { color: var(--success); }
         .step.active .step-label { color: var(--accent); }
         .step.idle .step-label { color: var(--text-light); }
@@ -52,7 +52,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .card-icon-pw svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; }
         .card h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
         .card p.sub { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 28px; }
-        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #EEF1FF; color: #173dff; border: 1px solid #CFD8FF; border-radius:8px; padding: 5px 14px; font-size: .82rem; font-weight: 600; margin-bottom: 28px; }
+        .email-badge { display: inline-flex; align-items: center; gap: 6px; background: #EEF1FF; color: #173dff; border: 1px solid #CFD8FF; border-radius:8px; padding: 5px 14px; font-size: .875rem; font-weight: 600; margin-bottom: 28px; }
 
         .otp-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
         .otp-input { width: 52px; height: 62px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); font-family: var(--font-body); font-size: 1.6rem; font-weight: 600; color: #173dff; text-align: center; transition: var(--transition); outline: none; }
@@ -61,7 +61,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .otp-input.error-field { border-color: var(--error); background: #FFF5F5; }
 
         .timer-bar { margin-bottom: 20px; }
-        .timer-text { font-size: .8125rem; color: var(--text-light); margin-bottom: 6px; }
+        .timer-text { font-size: .875rem; color: var(--text-light); margin-bottom: 6px; }
         .timer-text span { font-weight: 600; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
         .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
@@ -76,16 +76,16 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
         .form-group { text-align: left; margin-bottom: 18px; }
-        .form-label { display: block; font-size: .85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
         .form-input { width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .95rem; background: var(--bg); color: var(--text); transition: var(--transition); outline: none; }
         .form-input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-glow); }
         .form-input.error { border-color: var(--error); }
         .form-input.success { border-color: var(--success); }
 
-        .resend-link { font-size: .85rem; color: var(--text-muted); }
+        .resend-link { font-size: .875rem; color: var(--text-muted); }
         .resend-link a { color: var(--accent); font-weight: 600; }
         .resend-link a:hover { text-decoration: underline; }
-        .back-link { display: block; margin-top: 20px; font-size: .82rem; color: var(--text-light); }
+        .back-link { display: block; margin-top: 20px; font-size: .875rem; color: var(--text-light); }
         .back-link a { color: var(--text-muted); font-weight: 500; }
         .back-link a:hover { color: var(--accent); }
 
@@ -94,7 +94,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .pw-bar-seg.weak   { background: #EF4444; }
         .pw-bar-seg.medium { background: #F59E0B; }
         .pw-bar-seg.strong { background: var(--success); }
-        .pw-label { font-size: .8125rem; color: var(--text-light); margin-top: 4px; text-align: right; }
+        .pw-label { font-size: .875rem; color: var(--text-light); margin-top: 4px; text-align: right; }
 
         @media (max-width: 520px) {
             .card { padding: 28px 18px; }

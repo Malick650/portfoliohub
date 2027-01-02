@@ -21,5 +21,5 @@
 .cvip-step[data-state=done] .cvip-dot{background:#173dff;border-color:#173dff}
 .cvip-step[data-state=done] .cvip-dot::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 @keyframes cvipSpin{to{transform:rotate(360deg)}}
-.cvip-note{margin:0;font-size:.8125rem;line-height:1.5;color:var(--text-2,#4b5563)}
+.cvip-note{margin:0;font-size:.875rem;line-height:1.5;color:var(--text-2,#4b5563)}
 @media (prefers-reduced-motion:reduce){.cvip-fill::after,.cvip-step[data-state=now] .cvip-dot{animation:none}.cvip-fill{transition:none}}

@@ -49,6 +49,17 @@ const code = fs.readFileSync(path.join(__dirname, '../../../public/js/ph-lire-ph
   const doc = new w.File(['x'], 'cv.pdf', { type: 'application/pdf' }), petite = new w.File(['x'], 'a.jpg', { type: 'image/jpeg' });
   const a = await P.alleger([doc, petite]);
   ok(a[0] === doc && a[1] === petite, 'document ou petite photo : envoyé tel quel');
+  // D-136 : envoi répété une seule fois si le réseau ou le serveur flanche, jamais après un vrai refus
+  let n = 0, suite = [];
+  const essai = async (l) => { n = 0; suite = l; w.fetch = async () => { const r = suite[Math.min(n++, suite.length - 1)]; if (!r) { throw new Error('réseau'); } return { status: r[0], text: async () => r[1] }; }; return P.envoyer('/api/ai/extract', {}); };
+  let e = await essai([null, [200, '{"success":true}']]);
+  ok(e.json && e.json.success && n === 2, 'réseau coupé : un second envoi part tout seul');
+  e = await essai([[502, '<html>'], [200, '{"success":true}']]);
+  ok(e.json && n === 2, 'serveur en panne passagère : second envoi');
+  e = await essai([[429, '{"success":false,"error":"limite"}']]);
+  ok(e.statut === 429 && e.json.error === 'limite' && n === 1, 'vrai refus : jamais répété');
+  e = await essai([null]);
+  ok(e.statut === 0 && e.json === null && n === 2, 'toujours coupé : deux essais, puis un message');
   console.log(`\n${bons} réussis, ${mauvais} échoués`);
   process.exit(mauvais ? 1 : 0);
 })();

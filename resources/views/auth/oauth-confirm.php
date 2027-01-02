@@ -62,7 +62,7 @@ input[type=text]:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 4px
 .oc-autre>*{min-height:48px;display:inline-flex;align-items:center;background:none;border:0;font:inherit;font-weight:600;font-size:.95rem;color:var(--accent);cursor:pointer;text-decoration:none;padding:0 4px}
 .oc-autre button{color:var(--muted)}.oc-autre>*:hover{text-decoration:underline}
 .alert{padding:14px 16px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:var(--error);font-size:.92rem;margin-top:20px}
-.note{margin-top:18px;padding-top:18px;border-top:1px solid var(--bord);font-size:.86rem;color:var(--muted)}
+.note{margin-top:18px;padding-top:18px;border-top:1px solid var(--bord);font-size:.875rem;color:var(--muted)}
 @media(max-width:900px){.oc{grid-template-columns:minmax(0,1fr)}.oc-g{display:none}.oc-m--tel{display:inline-flex}.oc-d{padding:24px 20px 36px;justify-content:flex-start}}
 </style>
 <link rel="stylesheet" href="<?= $base ?>/css/ph-vrai.css?v=<?= (int) @filemtime(public_path('css/ph-vrai.css')) ?>">

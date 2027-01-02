@@ -26,7 +26,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         a { text-decoration: none; color: inherit; }
 
         /* NAVBAR */
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius:10px; font-family: var(--font-body); font-weight: 500; font-size: .85rem; transition: var(--transition); white-space: nowrap; cursor: pointer; border: none; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius:10px; font-family: var(--font-body); font-weight: 500; font-size: .875rem; transition: var(--transition); white-space: nowrap; cursor: pointer; border: none; }
         .btn-ghost { background: transparent; color: var(--text); }
         .btn-ghost:hover { background: rgba(0,0,0,.05); }
         .btn-primary { background: var(--accent); color: #fff; }
@@ -58,7 +58,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             display: inline-flex; align-items: center; gap: 6px;
             background: #F1F4FF; color: var(--accent);
             border: 1px solid #CFD8FF; border-radius: 50px;
-            padding: 5px 14px; font-size: .82rem; font-weight: 600;
+            padding: 5px 14px; font-size: .875rem; font-weight: 600;
             margin-bottom: 32px;
         }
 
@@ -90,7 +90,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
 
         /* TIMER */
         .timer-bar { margin-bottom: 24px; }
-        .timer-text { font-size: .8125rem; color: var(--text-light); margin-bottom: 8px; }
+        .timer-text { font-size: .875rem; color: var(--text-light); margin-bottom: 8px; }
         .timer-text span { font-weight: 700; color: var(--text-muted); }
         .timer-progress { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
         .timer-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s linear; }
@@ -113,11 +113,11 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(23,61,255,.4); }
         .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
-        .resend-link { font-size: .85rem; color: var(--text-muted); }
+        .resend-link { font-size: .875rem; color: var(--text-muted); }
         .resend-link a { color: var(--accent); font-weight: 600; }
         .resend-link a:hover { text-decoration: underline; }
 
-        .back-link { margin-top: 24px; display: block; font-size: .82rem; color: var(--text-light); }
+        .back-link { margin-top: 24px; display: block; font-size: .875rem; color: var(--text-light); }
         .back-link a { color: var(--text-muted); font-weight: 500; }
         .back-link a:hover { color: var(--accent); }
 

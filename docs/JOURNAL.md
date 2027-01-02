@@ -19,6 +19,27 @@
 ```
 
 ---
+## 02/01/2027 — Textes adaptés à l'écran sur tout le site
+
+- **Demande** : la taille des textes du formulaire de CV ne suit pas l'écran ; vérifier les autres formulaires, la police, puis tout le site (popups, boutons, administration).
+- **Changements** : voir D-137. Cache des feuilles d'exemple renommé (`galerie.feuille.v2`) pour que les modèles corrigés s'affichent tout de suite.
+- **Fichiers** : `public/css/ph-typography.css`, `public/css/ph-taille-formulaires.css`, une centaine de feuilles et de pages (.8125 à .87rem → .875rem), `app/Support/Cv/helpers.php`, `app/Support/Ui/Theme.php`, `app/Services/Seo/Galerie.php`, `resources/views/cv/templates/*.php`, `tests/cv-studio/taille_textes_d137.php`.
+- **Décisions** : D-137.
+- **Tests lancés** : groupe D-137, série PHP complète, tests JavaScript. Navigateur : 14 pages d'administration et 18 pages utilisateur ou publiques, à 360, 820 et 1366 px ; aucun débordement de page, aucun bouton coupé. Les polices des neuf modèles de CV se chargent toutes.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE.
+- **Reste à faire / points d'attention** : essai sur de vrais appareils.
+
+## 02/01/2027 — Lecture des documents et adaptation à une offre
+
+- **Demande** : tirer le maximum des documents, même flous, et réussir l'adaptation du premier coup (points 8 et 10).
+- **Changements** : voir D-136.
+- **Mise en production** : la version v1.36.0 (D-133 à D-135) a été installée le 02/01/2027 avec `tools/dev/installer.php` et vérifiée en ligne.
+- **Fichiers** : `public/js/ph-lire-photo.js`, `public/js/cv-studio/studio.importer.js`, `public/js/letter/letter-editor.js`, `resources/views/user/portfolio-editor.php`, `app/Support/Cv/CvTexteBrut.php`, `app/Services/Ai/{AiTextService,Fidelite}.php`, `app/Services/Portfolio/CvAdaptService.php`, `app/Services/Letter/LetterAiService.php`, `tests/cv-studio/extraction_adaptation_d136.php`, `tests/cv-studio/js/lire-photo.test.cjs`.
+- **Décisions** : D-136.
+- **Tests lancés** : groupe D-136, série PHP complète, tests JavaScript. Dans le navigateur, CV fabriqué puis abîmé, mots retrouvés : ombre 49 % → 100 %, penché 19 % → 100 %, à l'envers 0 % → 100 %, flou moyen 93 %. Vraies demandes à l'IA avec un CV fictif : profil et lettres justes. Photo d'une offre d'emploi essayée dans le portfolio et la lettre.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE.
+- **Reste à faire / points d'attention** : une photo très floue, illisible à l'œil, n'est pas lue sur l'appareil ; elle part alors vers l'IA. Les modèles gratuits répondent en 4 à 20 secondes.
+
 ## 02/01/2027 — Portfolio : effets à combiner
 
 - **Demande** : pouvoir changer, mélanger et proposer les effets d'un portfolio, y compris pour une carte donnée.

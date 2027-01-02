@@ -138,7 +138,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .topbar-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; color: var(--text); line-height: 1; }
-.topbar-breadcrumb { font-size: .8125rem; color: var(--text-3); margin-top: 3px; }
+.topbar-breadcrumb { font-size: .875rem; color: var(--text-3); margin-top: 3px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .topbar-btn {
     width: 40px; height: 40px; border-radius:11px;
@@ -149,12 +149,12 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 .topbar-btn:hover { background: var(--grad-soft); border-color: var(--border); color:var(--accent-texte, var(--accent)); }
 .topbar-btn svg { width: 18px; height: 18px; }
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.8125rem;font-weight:600;border-radius:6px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;background:#ef4444;color:#fff;font-size:.875rem;font-weight:600;border-radius:6px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);line-height:1;box-sizing:border-box;white-space:nowrap;pointer-events:none}
 .btn-new-pf {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 10px 20px; border-radius:6px;
     background: var(--grad); color: #fff;
-    font-weight: 600; font-size: .85rem;
+    font-weight: 600; font-size: .875rem;
     transition: var(--transition); box-shadow:0 1px 2px rgba(16,24,40,.08);
     text-decoration: none; white-space: nowrap;
 }
@@ -179,7 +179,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .dash-welcome-text p { font-size: .9rem; color: var(--text-3); margin-top: 5px; }
 .welcome-date {
     display: flex; align-items: center; gap: 7px;
-    font-size: .8125rem; color: var(--text-3);
+    font-size: .875rem; color: var(--text-3);
     background: var(--bg-card); border: 1px solid var(--border-card);
     padding: 8px 16px; border-radius:6px; white-space: nowrap;
 }
@@ -218,8 +218,8 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .create-cta-card.orange .create-cta-icon { background: #f59e0b; box-shadow:0 1px 2px rgba(16,24,40,.08); }
 .create-cta-card.outline { background: var(--bg); }
 .create-cta-card.outline .create-cta-icon { background: var(--grad-soft); color:var(--accent-texte, var(--accent)); }
-.create-cta-text h4 { font-size: .85rem; font-weight: 600; color: var(--text); margin: 0 0 2px; }
-.create-cta-text p { font-size: .8125rem; color: var(--text-3); margin: 0; }
+.create-cta-text h4 { font-size: .875rem; font-weight: 600; color: var(--text); margin: 0 0 2px; }
+.create-cta-text p { font-size: .875rem; color: var(--text-3); margin: 0; }
 @media (max-width: 900px) { .create-cta-row { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .create-cta-row { grid-template-columns: 1fr; } }
 
@@ -228,19 +228,19 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     background: var(--bg-card); border: 1px solid var(--border-card);
     border-radius:var(--radius); padding: 14px 18px; margin-bottom: 26px;
 }
-.plan-info-item { display: flex; align-items: center; gap: 7px; font-size: .84rem; color: var(--text-2); }
+.plan-info-item { display: flex; align-items: center; gap: 7px; font-size: .875rem; color: var(--text-2); }
 .plan-info-item svg { width: 14px; height: 14px; color:var(--accent-texte, var(--accent)); flex-shrink: 0; }
 .plan-info-item strong { font-weight: 600; color: var(--text); }
 .plan-info-sep { width: 1px; height: 18px; background: var(--border-card); flex-shrink: 0; }
 
 .section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .section-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; color: var(--text); }
-.section-sub { font-size: .8125rem; color: var(--text-3); margin-top: 3px; }
+.section-sub { font-size: .875rem; color: var(--text-3); margin-top: 3px; }
 
 .btn-sm {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 8px 16px; border-radius:6px;
-    font-size: .8125rem; font-weight: 600;
+    font-size: .875rem; font-weight: 600;
     transition: var(--transition); text-decoration: none; cursor: pointer; border: none; white-space: nowrap;
 }
 .btn-sm.primary { background: var(--grad); color: #fff; box-shadow:0 1px 2px rgba(16,24,40,.08); }
@@ -451,7 +451,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: .8125rem;
+    font-size: .875rem;
     color: var(--text-3);
 }
 
@@ -462,7 +462,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .cv-slug {
     display: inline-block;
-    font-size: .8125rem;
+    font-size: .875rem;
     color: #4facfe;
     font-weight: 600;
     background: rgba(79,172,254,.07);
@@ -484,7 +484,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     gap: 6px;
     padding: 4px 12px;
     border-radius:6px;
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
 }
 
@@ -530,7 +530,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     gap: 6px;
     padding: 8px 14px;
     border-radius:6px;
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
     transition: var(--transition);
     cursor: pointer;
@@ -661,7 +661,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: .8125rem;
+    font-size: .875rem;
     color: var(--text-3);
 }
 
@@ -672,7 +672,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 
 .pf-slug {
     display: inline-block;
-    font-size: .8125rem;
+    font-size: .875rem;
     color:var(--accent-texte, var(--accent));
     font-weight: 600;
     background: rgba(23,61,255,.07);
@@ -694,7 +694,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
     color:var(--accent-texte, var(--accent));
     background: rgba(23,61,255,.07);
@@ -713,7 +713,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     gap: 6px;
     padding: 4px 12px;
     border-radius:6px;
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
 }
 
@@ -775,7 +775,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     gap: 6px;
     padding: 8px 14px;
     border-radius:6px;
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
     transition: var(--transition);
     cursor: pointer;
@@ -866,10 +866,10 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .activity-icon { width: 36px; height: 36px; border-radius:10px; background: rgba(23,61,255,.07); display: flex; align-items: center; justify-content: center; color:var(--accent-texte, var(--accent)); flex-shrink: 0; }
 .activity-icon svg { width: 15px; height: 15px; }
 .activity-content { flex: 1; min-width: 0; overflow: hidden; }
-.activity-content h4 { font-size: .83rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.activity-content p  { font-size: .8125rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.activity-time { font-size: .8125rem; color: var(--text-3); white-space: nowrap; background: var(--bg-card); padding: 3px 8px; border-radius:6px; border: 1px solid var(--border-card); flex-shrink: 0; }
-.activity-empty { text-align: center; padding: 24px; color: var(--text-3); font-size: .84rem; }
+.activity-content h4 { font-size: .875rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-content p  { font-size: .875rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-time { font-size: .875rem; color: var(--text-3); white-space: nowrap; background: var(--bg-card); padding: 3px 8px; border-radius:6px; border: 1px solid var(--border-card); flex-shrink: 0; }
+.activity-empty { text-align: center; padding: 24px; color: var(--text-3); font-size: .875rem; }
 .activity-empty svg { width: 30px; height: 30px; margin: 0 auto 8px; display: block; opacity: .25; }
 
 
@@ -936,7 +936,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     .cv-btn, .pf-btn {
         white-space: nowrap;
         padding: 8px 12px;
-        font-size: .8125rem;
+        font-size: .875rem;
     }
 }
 
@@ -946,7 +946,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     .topbar-title { font-size: 1.1rem; }
     .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stat-bar { margin-top: 10px; }
-    .pf-meta-item { font-size: .8125rem; }
+    .pf-meta-item { font-size: .875rem; }
     .btn-new-pf span { display: none; }
     .dash-welcome-text h1 { font-size: 1.45rem; }
     .modal-box { padding: 28px 20px; }
@@ -958,7 +958,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     
     .cv-btn, .pf-btn {
         padding: 6px 10px;
-        font-size: .8125rem;
+        font-size: .875rem;
     }
     
     .cv-btn svg, .pf-btn svg {
@@ -1043,7 +1043,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     border-radius:6px;
     background: var(--grad);
     color: #fff;
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
     text-decoration: none;
     transition: var(--transition);
@@ -1066,7 +1066,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     background: rgba(34,197,94,.12);
     color: #16a34a;
     border: 1px solid rgba(34,197,94,.25);
-    font-size: .8125rem;
+    font-size: .875rem;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
@@ -1129,7 +1129,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     border: 1px solid var(--border-card);
     border-radius:6px;
     padding: 5px 14px;
-    font-size: .8125rem;
+    font-size: .875rem;
     color: var(--text-2);
     display: flex;
     align-items: center;
@@ -1178,7 +1178,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .preview-modal-loading p {
-    font-size: .84rem;
+    font-size: .875rem;
     color: var(--text-3);
     font-weight: 600;
 }
@@ -1208,7 +1208,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
         min-height: 54px;
     }
     .preview-modal-title {
-        font-size: .8125rem;
+        font-size: .875rem;
         flex: 1;
         min-width: 0;
         overflow: hidden;
@@ -1225,7 +1225,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
     }
     .preview-modal-urlbar { display: none; }
     .preview-modal-newtab span { display: none; }
-    .preview-modal-newtab { padding: 7px 10px; font-size: .8125rem; }
+    .preview-modal-newtab { padding: 7px 10px; font-size: .875rem; }
     .preview-modal-printbtn span { display: none; }
     .preview-modal-printbtn { padding: 7px 10px; }
     .preview-modal-close {

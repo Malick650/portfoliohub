@@ -302,7 +302,7 @@ if ($isSuperAdmin) {
 <?php adminCSS(); ?>
 <style>
 .settings-tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:0}
-.stab{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:.8125rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
+.stab{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;font-size:.875rem;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-3);font-family:var(--font-body);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
 .stab:hover{color:var(--accent-texte, var(--accent))}.stab.active{color:var(--accent-texte, var(--accent));border-bottom-color:var(--accent)}
 .stab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .tab-panel{display:none}.tab-panel.active{display:block}
@@ -315,32 +315,32 @@ if ($isSuperAdmin) {
 .card-icon.orange{background:var(--warning-soft);color:var(--warning)}.card-icon.red{background:var(--danger-soft);color:var(--danger)}
 .card-icon.purple{background:rgba(138,43,226,.1);color:#8a2be2}
 .card-title{font-family:var(--font-display-alt);font-size:.875rem;font-weight:600;color:var(--text)}
-.card-sub{font-size:.8125rem;color:var(--text-3);margin-top:1px}
+.card-sub{font-size:.875rem;color:var(--text-3);margin-top:1px}
 .card-body{padding:20px}
 .form-group{margin-bottom:16px}
-.form-group label{display:block;font-size:.8125rem;font-weight:600;color:var(--text-2);margin-bottom:6px}
-.form-group input[type=text],.form-group input[type=email],.form-group input[type=password]{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
+.form-group label{display:block;font-size:.875rem;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.form-group input[type=text],.form-group input[type=email],.form-group input[type=password]{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s}
 .form-group input:focus{border-color:var(--accent)}
-.form-hint{font-size:.8125rem;color:var(--text-3);margin-top:5px}
+.form-hint{font-size:.875rem;color:var(--text-3);margin-top:5px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
 .toggle-row:last-child{border-bottom:none}
 .toggle-row-info{flex:1;min-width:0;padding-right:16px}
-.toggle-row-label{font-size:.8125rem;font-weight:600;color:var(--text)}
-.toggle-row-desc{font-size:.8125rem;color:var(--text-3);margin-top:2px}
+.toggle-row-label{font-size:.875rem;font-weight:600;color:var(--text)}
+.toggle-row-desc{font-size:.875rem;color:var(--text-3);margin-top:2px}
 .toggle{position:relative;width:42px;height:24px;flex-shrink:0}
 .toggle input{opacity:0;width:0;height:0}
 .toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:50px;cursor:pointer;transition:.28s}
 .toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.28s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .toggle input:checked+.toggle-slider{background:var(--accent)}
 .toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
-.btn-save{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;font-weight:600;cursor:pointer;transition:background .18s}
+.btn-save{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:background .18s}
 .btn-save:hover{background:#3250d4}
 .btn-save svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5}
-.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.8125rem;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-secondary{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:.875rem;font-weight:600;cursor:pointer;transition:all .18s}
 .btn-secondary:hover{border-color:var(--accent);color:var(--accent-texte, var(--accent))}
 .form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:.8125rem;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:10px}
 .alert svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .alert.success{background:var(--success-soft);color:var(--success);border:1px solid rgba(6,214,160,.3)}
 .alert.error{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,35,60,.3)}
@@ -351,9 +351,9 @@ if ($isSuperAdmin) {
 .al-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display-alt);font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
 .al-av img{width:100%;height:100%;object-fit:cover}
 .al-info{flex:1;min-width:0}
-.al-name{font-size:.8125rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.al-meta{font-size:.8125rem;color:var(--text-3);margin-top:2px}
-.al-badge{font-size:.8125rem;font-weight:600;padding:2px 9px;border-radius:8px;flex-shrink:0}
+.al-name{font-size:.875rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-meta{font-size:.875rem;color:var(--text-3);margin-top:2px}
+.al-badge{font-size:.875rem;font-weight:600;padding:2px 9px;border-radius:8px;flex-shrink:0}
 .al-badge.you{background:var(--accent-soft);color:var(--accent-texte, var(--accent))}
 .al-badge.super{background:rgba(138,43,226,.1);color:#8a2be2}
 
@@ -365,19 +365,19 @@ if ($isSuperAdmin) {
 /* OAuth notice */
 .oauth-notice{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--info-soft);border:1px solid rgba(76,201,240,.3);border-radius:var(--radius-sm);margin-bottom:16px}
 .oauth-notice svg{width:18px;height:18px;stroke:var(--info);fill:none;stroke-width:2;flex-shrink:0;margin-top:2px}
-.oauth-notice p{font-size:.8125rem;color:var(--text-2);line-height:1.6}
+.oauth-notice p{font-size:.875rem;color:var(--text-2);line-height:1.6}
 
 /* System info */
 .sysrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
 .sysrow:last-child{border-bottom:none}
-.sysrow-l{font-size:.8125rem;font-weight:600;color:var(--text-2)}
-.sysrow-r{font-size:.8125rem;font-weight:600;color:var(--text)}
+.sysrow-l{font-size:.875rem;font-weight:600;color:var(--text-2)}
+.sysrow-r{font-size:.875rem;font-weight:600;color:var(--text)}
 .section-title{font-family:var(--font-display-alt);font-size:.9375rem;font-weight:600;color:var(--text);margin-bottom:14px}
 
 /* Restricted notice for non-super-admin */
 .access-restricted{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:rgba(248,150,30,.07);border:1px solid rgba(248,150,30,.25);border-radius:var(--radius);margin-bottom:20px}
 .access-restricted svg{width:18px;height:18px;stroke:var(--warning);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
-.access-restricted p{font-size:.8125rem;color:var(--text-2);line-height:1.6}
+.access-restricted p{font-size:.875rem;color:var(--text-2);line-height:1.6}
 
 @media(max-width:900px){.settings-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.form-row{grid-template-columns:1fr}.settings-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stab{flex:0 0 auto;padding:10px 12px;white-space:nowrap}.perm-grid{grid-template-columns:1fr 1fr}}
@@ -472,7 +472,7 @@ if ($isSuperAdmin) {
         <div class="card-body">
             <div class="sysrow"><span class="sysrow-l">Version PHP</span><span class="sysrow-r"><?= PHP_VERSION ?></span></div>
             <div class="sysrow"><span class="sysrow-l">Environnement</span><span class="sysrow-r" style="color:var(--accent-texte, var(--accent))"><?= APP_ENV ?></span></div>
-            <div class="sysrow"><span class="sysrow-l">URL de base</span><span class="sysrow-r" style="font-size:.8125rem"><?= APP_URL ?></span></div>
+            <div class="sysrow"><span class="sysrow-l">URL de base</span><span class="sysrow-r" style="font-size:.875rem"><?= APP_URL ?></span></div>
             <div class="sysrow"><span class="sysrow-l">Fuseau horaire</span><span class="sysrow-r">UTC</span></div>
             <div class="sysrow"><span class="sysrow-l">Date/Heure serveur</span><span class="sysrow-r"><?= \App\Support\Heure::date('d/m/Y H:i:s') ?></span></div>
             <div class="sysrow">

@@ -109,7 +109,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
 .comp-it{font-size:calc(.9rem*var(--cv-fs,1));display:flex;align-items:center;gap:7px;color:var(--ink)}
 .comp-it span:first-of-type{flex:1 1 auto;min-width:0;word-break:break-word}
 .comp-dot{width:5px;height:5px;border-radius:50%;background:var(--navy);flex-shrink:0}
-.comp-dt{font-size:calc(.62rem*var(--cv-fs,1));color:#fff;background:var(--navy);padding:2px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;font-weight:700}
+.comp-dt{font-size:calc(.7rem*var(--cv-fs,1));color:#fff;background:var(--navy);padding:2px 9px;border-radius:50px;white-space:nowrap;flex-shrink:0;font-weight:700}
 .comp-url{font-size:calc(.85rem*var(--cv-fs,1));margin-left:12px;word-break:break-all}
 .comp-url a{color:var(--mu);text-decoration:none}
 /* Projets */
@@ -118,7 +118,7 @@ body{font-family:var(--cv-font,'Open Sans',sans-serif);background:var(--cv-accen
 .pj-nm{font-size:calc(.95rem*var(--cv-fs,1));font-weight:700;color:var(--ink);margin-bottom:3px}
 .pj-ds{font-size:calc(.88rem*var(--cv-fs,1));color:var(--mu);line-height:calc(1.5*var(--cv-lh,1));margin-bottom:5px}
 .pj-ts{display:flex;flex-wrap:wrap;gap:3px}
-.pj-t{font-size:calc(.6rem*var(--cv-fs,1));font-weight:600;background:var(--light);color:var(--navy);padding:2px 5px;border-radius:50px}
+.pj-t{font-size:calc(.7rem*var(--cv-fs,1));font-weight:600;background:var(--light);color:var(--navy);padding:2px 5px;border-radius:50px}
 /* Profil : pleine largeur, au-dessus des deux colonnes */
 .profile-full{padding:calc(24px*var(--cv-gm,1)) calc(50px*var(--cv-gm,1)) calc(26px*var(--cv-gm,1));border-bottom:1px solid var(--bd)}
 .profile-full .sec-title{margin-bottom:14px}

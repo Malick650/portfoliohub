@@ -817,17 +817,17 @@
       });
     });
   }
+  var cvLit = false;   // une lecture à la fois : le fichier ne change pas pendant l'analyse
+  function cvVerrou(on) { cvLit = on; [cvDrop, camBtn].forEach(function (b) { if (b) { b.classList.toggle('is-busy', on); b.setAttribute('aria-disabled', on ? 'true' : 'false'); } }); }
   function cvImport(file) {
-    if (!file || !URLS.cvImport) { return; }
+    if (!file || !URLS.cvImport || cvLit) { return; }
     if (cvErrEl) { cvErrEl.hidden = true; }
     if (file.size > 10 * 1024 * 1024 && !/^image\//.test(file.type)) { if (cvErrEl) { cvErrEl.textContent = 'Fichier trop lourd : 10 Mo au plus.'; cvErrEl.hidden = false; } return; }
-    cvDrop.classList.add('is-busy');
+    cvVerrou(true);
     alleger([file]).then(function (l) {
       var fd = new FormData(); fd.append('file', l[0], l[0].name);
-      return fetch(URLS.cvImport, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    }).then(function (r) {
-      return r.json();
-    }).then(function (d) { return window.PHPhoto ? window.PHPhoto.secours(d) : d; }).then(function (d) {
+      return window.PHPhoto.envoyer(URLS.cvImport, fd);
+    }).then(function (r) { return r.json; }).then(function (d) { return window.PHPhoto ? window.PHPhoto.secours(d) : d; }).then(function (d) {
       var r = { data: d };
       if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Import impossible.'); }
       return siOffre(r.data.text).then(function (fait) {
@@ -835,10 +835,10 @@
         setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
         return coordonnees(r.data);
       });
-    }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Import impossible.'; cvErrEl.hidden = false; } }).then(function () { cvDrop.classList.remove('is-busy'); });
+    }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Import impossible.'; cvErrEl.hidden = false; } }).then(function () { cvVerrou(false); });
   }
   if (cvDrop && cvFile) {
-    cvDrop.addEventListener('click', function () { cvFile.click(); });
+    cvDrop.addEventListener('click', function () { if (!cvLit) { cvFile.click(); } });
     cvDrop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cvFile.click(); } });
     cvFile.addEventListener('change', function () { cvImport(cvFile.files && cvFile.files[0]); cvFile.value = ''; });
     ['dragenter', 'dragover'].forEach(function (n) { cvDrop.addEventListener(n, function (e) { e.preventDefault(); cvDrop.classList.add('is-over'); }); });
@@ -867,24 +867,25 @@
     return out.join('\n');
   }
   if (cam && camBtn) {
-    camBtn.addEventListener('click', function () { cam.click(); });
+    camBtn.addEventListener('click', function () { if (!cvLit) { cam.click(); } });
     camBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cam.click(); } });
     cam.addEventListener('change', function () {
       var files = Array.prototype.slice.call(cam.files || [], 0, 4).filter(function (f) { return /^image\//.test(f.type); });
       cam.value = '';
-      if (!files.length) { return; }
+      if (!files.length || cvLit) { return; }
+      cvVerrou(true);
       var fd = new FormData(); fd.append('form_type', 'cv');
       if (cvErrEl) { cvErrEl.hidden = true; }
-      camBtn.classList.add('is-busy');
       var suivi = window.PHProgression && camMsg ? window.PHProgression.ouvrir(camMsg.parentNode, { titre: 'Lecture de votre CV en cours', base: BASE || '', etapes: ['Envoi', 'Lecture des photos', 'Analyse par l’IA', 'Ajout à votre lettre'] }) : null;
       if (suivi) { fd.append('progress_id', suivi.id); }
       alleger(files).then(function (l) {
-        l.forEach(function (f) { fd.append('files[]', f, f.name); });
-        if (suivi) { suivi.suivre(); }
-        return fetch((BASE || '') + '/api/ai/extract', { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
-      }).then(function (r) {
-        return r.json();
-      }).then(function (d) {
+        // page imprimée et nette : lue sur l'appareil, sans attendre l'IA (D-131)
+        return window.PHPhoto.dabord(l, function (x) { if (suivi) { suivi.avancer(5 + 60 * x, 'Lecture de la photo…', 1); } }).then(function (t) {
+          if (t) { fd.append('text_input', t.slice(0, 30000)); } else { l.forEach(function (f) { fd.append('files[]', f, f.name); }); }
+          if (suivi) { suivi.suivre(); }
+          return window.PHPhoto.envoyer((BASE || '') + '/api/ai/extract', fd);
+        });
+      }).then(function (r) { return r.json; }).then(function (d) {
         return window.PHPhoto ? window.PHPhoto.secours(d, null, function (x) { if (suivi) { suivi.avancer(35 + 50 * x, 'Lecture de la photo sur votre appareil…', 1); } }) : d;
       }).then(function (d) {
         if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Lecture impossible.'); }
@@ -892,7 +893,7 @@
         return ranger(d);
       }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
         if (suivi) { suivi.fermer(); }
-        camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
+        cvVerrou(false); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
       });
       function ranger(d) {
         var txt = (d.data ? camText(d.data, 0) : String(d.text || '')).slice(0, 6000);

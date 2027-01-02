@@ -68,7 +68,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             border-radius:8px;
             font-family: var(--font-body);
             font-weight: 500;
-            font-size: .85rem;
+            font-size: .875rem;
             transition: var(--transition);
             white-space: nowrap;
             cursor: pointer;
@@ -153,7 +153,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             margin-bottom: 32px;
         }
         .panel-tagline p {
-            font-size: .8125rem;
+            font-size: .875rem;
             font-weight: 600;
             letter-spacing:0;
             text-transform:none;
@@ -175,9 +175,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .panel-quote { position: relative; z-index: 1; }
         .panel-quote blockquote { font-family: var(--font-display); font-size: 1.05rem; color: rgba(255, 255, 255, .75); line-height: 1.6; margin-bottom: 14px; }
         .panel-quote-author { display: flex; align-items: center; gap: 10px; }
-        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 600; color: #fff; flex-shrink: 0; }
-        .quote-name { font-size: .83rem; font-weight: 600; color: rgba(255, 255, 255, .8); }
-        .quote-role { font-size: .8125rem; color: rgba(255, 255, 255, .35); }
+        .quote-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: .875rem; font-weight: 600; color: #fff; flex-shrink: 0; }
+        .quote-name { font-size: .875rem; font-weight: 600; color: rgba(255, 255, 255, .8); }
+        .quote-role { font-size: .875rem; color: rgba(255, 255, 255, .35); }
 
         /* ============================================================
            RIGHT PANEL
@@ -195,7 +195,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-container { width: 100%; max-width: 420px; }
 
         .form-header { margin-bottom: 32px; }
-        .form-eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
+        .form-eyebrow { font-size: .875rem; font-weight: 600; letter-spacing:0; text-transform:none; color: var(--accent); margin-bottom: 10px; }
         .form-title { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; color: var(--text); margin-bottom: 10px; }
         .form-title em { color: var(--accent); }
         .form-sub { font-size: .88rem; color: var(--text-muted); line-height: 1.6; }
@@ -203,14 +203,14 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         .form-sub a:hover { text-decoration: underline; }
 
         /* Alerts */
-        .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: .85rem; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+        .alert { padding: 12px 16px; border-radius: var(--radius-sm); font-size: .875rem; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
         .alert-error   { background: rgba(220, 38, 38, .08); border: 1px solid rgba(220, 38, 38, .2); color: var(--error); }
         .alert-success { background: rgba(5, 150, 105, .08); border: 1px solid rgba(5, 150, 105, .2); color: var(--success); }
         .alert svg { width: 16px; height: 16px; flex-shrink: 0; }
 
         /* Form fields */
         .form-group { margin-bottom: 18px; }
-        .form-label { display: block; font-size: .82rem; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+        .form-label { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: 7px; }
         .input-wrap { position: relative; }
         .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--text-light); pointer-events: none; }
         .form-input {
@@ -250,8 +250,8 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         }
         .checkbox-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
         .checkbox-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
-        .checkbox-label { font-size: .82rem; color: var(--text-muted); }
-        .forgot-link { font-size: .82rem; color: var(--accent); font-weight: 500; white-space: nowrap; }
+        .checkbox-label { font-size: .875rem; color: var(--text-muted); }
+        .forgot-link { font-size: .875rem; color: var(--accent); font-weight: 500; white-space: nowrap; }
         .forgot-link:hover { text-decoration: underline; }
 
         /* Submit */
@@ -280,7 +280,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         /* Divider */
         .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
         .divider-line { flex: 1; height: 1px; background: var(--border); }
-        .divider-text { font-size: .8125rem; color: var(--text-light); white-space: nowrap; }
+        .divider-text { font-size: .875rem; color: var(--text-light); white-space: nowrap; }
 
         /* Social logins */
         .social-logins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -290,13 +290,13 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             background: var(--bg-card);
             border: 1.5px solid var(--border);
             border-radius: var(--radius-sm);
-            font-family: var(--font-body); font-size: .82rem; font-weight: 500;
+            font-family: var(--font-body); font-size: .875rem; font-weight: 500;
             color: var(--text); cursor: pointer;
             transition: var(--transition);
         }
         .btn-social:hover { border-color: rgba(23,61,255,.3); background: #fff; transform:none; }
 
-        .register-link { text-align: center; margin-top: 24px; font-size: .83rem; color: var(--text-muted); }
+        .register-link { text-align: center; margin-top: 24px; font-size: .875rem; color: var(--text-muted); }
         .register-link a { color: var(--accent); font-weight: 600; }
         .register-link a:hover { text-decoration: underline; }
 
@@ -366,7 +366,7 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
         @media (max-width: 360px) {
             .panel-right { padding: 20px 12px 36px; }
             .form-title { font-size: 1.4rem; }
-            .btn-submit { font-size: .87rem; padding: 12px; }
+            .btn-submit { font-size: .875rem; padding: 12px; }
 
         }
     </style>
@@ -509,9 +509,9 @@ $error = $errors->first() ?: null; $success = session('status'); $dynamicAppName
             </p>
 
             <div style="margin-top:20px;padding:14px 16px;background:rgba(23,61,255,.07);border:1px solid rgba(23,61,255,.15);border-radius:14px;text-align:center">
-              <div style="font-size:.8125rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
-              <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
-              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
+              <div style="font-size:.875rem;font-weight:600;color:var(--accent);margin-bottom:6px">Découvrir la communauté</div>
+              <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">Regardez les portfolios publiés par les autres membres et inspirez-vous-en.</div>
+              <a href="<?= BASE_PATH ?>/utilisateur/social?voir=1" rel="nofollow" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;background:#173dff;color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(23,61,255,.3)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                 Voir les portfolios
               </a>

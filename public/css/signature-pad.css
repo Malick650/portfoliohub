@@ -26,7 +26,7 @@
 .sgp-dropico svg{width:36px;height:36px}
 .sgp-imp{max-width:100%;max-height:140px;object-fit:contain}
 .sgp-fake{pointer-events:none}
-.sgp-err{margin:12px 0 0;padding:10px 12px;border-radius:6px;background:#fef2f2;color:#b91c1c;font-size:.86rem}
+.sgp-err{margin:12px 0 0;padding:10px 12px;border-radius:6px;background:#fef2f2;color:#b91c1c;font-size:.875rem}
 .sgp-actions{display:flex;align-items:center;gap:10px;margin:30px 0 0;flex-wrap:nowrap}
 .sgp-colors{display:flex;gap:8px;margin-right:auto}
 .sgp-color{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:2px solid transparent;border-radius:50%;color:#fff;cursor:pointer;box-shadow:0 0 0 1px #d4d4d8}
@@ -54,5 +54,5 @@
   .sgp-dlg{width:100%;max-height:92vh;border-radius:16px 16px 0 0;padding:18px 14px calc(16px + env(safe-area-inset-bottom,0px))}
   .sgp-actions{flex-wrap:wrap}
   .sgp-ok{flex:1 1 100%}
-  .sgp-seg-btn{font-size:.8125rem;padding:0 4px}
+  .sgp-seg-btn{font-size:.875rem;padding:0 4px}
 }

@@ -2,9 +2,9 @@
 .sd{margin:0 0 26px}
 .sd [hidden],.sd-fen [hidden]{display:none!important}
 .sd-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
-.sd-tete p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--text-2)}
+.sd-tete p{margin:4px 0 0;font-size:.875rem;line-height:1.45;color:var(--text-2)}
 .sd h2,.sd h3{margin:0;color:var(--text)}
-.sd-act{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:600 .8438rem/1 var(--ph-font,Inter,sans-serif);cursor:pointer}
+.sd-act{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:600 .875rem/1 var(--ph-font,Inter,sans-serif);cursor:pointer}
 .sd-act:hover{border-color:var(--accent)}
 .sd-act svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .sd-act[aria-busy=true] svg{animation:sdTour .9s linear infinite}
@@ -15,25 +15,25 @@
 .sd img{flex:none;border-radius:10px;background:#fff;object-fit:contain}
 .sd-carte header div{min-width:0}
 html body .content .sd-carte h3{font:600 .9688rem/1.3 var(--ph-font,Inter,sans-serif)!important}
-.sd-heure{font-size:.8125rem;color:var(--text-2);font-variant-numeric:tabular-nums}
+.sd-heure{font-size:.875rem;color:var(--text-2);font-variant-numeric:tabular-nums}
 .sd-corps{min-height:74px;padding:16px 0;transition:opacity .15s}
 .sd-carte[aria-busy=true] .sd-corps{opacity:.45}
 .sd-attente{display:block;width:62%;height:30px;border-radius:8px;background:var(--border)}
 .sd-montant{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font:600 1.75rem/1.2 var(--ph-font,Inter,sans-serif);color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sd-montant small{font-size:.9rem;font-weight:600;color:var(--text-2)}
-.sd-lieu{display:block;font-size:.8125rem;color:var(--text-2);margin-top:2px}
+.sd-lieu{display:block;font-size:.875rem;color:var(--text-2);margin-top:2px}
 .sd-bloc+.sd-bloc{margin-top:14px}
 .sd-lignes{list-style:none;margin:10px 0 0;padding:0}
-.sd-lignes li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border);font-size:.8438rem;color:var(--text)}
+.sd-lignes li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border);font-size:.875rem;color:var(--text)}
 .sd-lignes b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sd-corps details{margin-top:12px}
-.sd-corps summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;font-size:.8125rem;font-weight:600;color:var(--accent-texte,var(--accent))}
-.sd-note{margin:12px 0 0;font-size:.8125rem;line-height:1.5;color:var(--text-2)}
+.sd-corps summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;font-size:.875rem;font-weight:600;color:var(--accent-texte,var(--accent))}
+.sd-note{margin:12px 0 0;font-size:.875rem;line-height:1.5;color:var(--text-2)}
 .sd-dit{margin:0;font-size:.875rem;line-height:1.5;color:var(--text)}
 .sd-dit.non{color:var(--danger)}
 .sd-dit+button{margin-top:12px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 .875rem/1 var(--ph-font,Inter,sans-serif);cursor:pointer}
 .sd-carte footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)}
-.sd-carte footer :is(a,button){display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0;font:600 .8438rem/1 var(--ph-font,Inter,sans-serif);color:var(--accent-texte,var(--accent));cursor:pointer}
+.sd-carte footer :is(a,button){display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0;font:600 .875rem/1 var(--ph-font,Inter,sans-serif);color:var(--accent-texte,var(--accent));cursor:pointer}
 .sd-carte footer button{color:var(--text-2);padding:0 4px}
 .sd-choix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .sd-onglet{position:relative;min-width:0}
@@ -41,7 +41,7 @@ html body .content .sd-carte h3{font:600 .9688rem/1.3 var(--ph-font,Inter,sans-s
 .sd-onglet>button:hover{border-color:var(--accent)}
 .sd-onglet>button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .sd-onglet strong{margin-top:10px;font-size:.875rem;font-weight:600}
-.sd-onglet small{margin-top:3px;font-size:.8125rem;line-height:1.35;color:var(--text-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sd-onglet small{margin-top:3px;font-size:.875rem;line-height:1.35;color:var(--text-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sd-ouvrir{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--text-2)}
 .sd-ouvrir:hover{color:var(--accent-texte,var(--accent));background:var(--bg)}
 .sd-ouvrir svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -52,7 +52,7 @@ html body .content .sd-carte h3{font:600 .9688rem/1.3 var(--ph-font,Inter,sans-s
 .sd-fen h2{margin:0 0 8px;font-size:1.125rem;font-weight:600}
 .sd-fen p{margin:0 0 18px;font-size:.875rem;line-height:1.55;color:var(--text-2)}
 .sd-fen p a{color:var(--accent-texte,var(--accent));font-weight:600}
-.sd-fen label{display:block;margin-bottom:6px;font-size:.8438rem;font-weight:600}
+.sd-fen label{display:block;margin-bottom:6px;font-size:.875rem;font-weight:600}
 .sd-fen input{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:1rem}
 .sd-fen .sd-err{margin:12px 0 0;color:var(--danger)}
 .sd-ok{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 .9375rem/1 var(--ph-font,Inter,sans-serif);cursor:pointer}

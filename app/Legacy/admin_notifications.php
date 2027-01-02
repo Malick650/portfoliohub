@@ -120,23 +120,23 @@ try {
 .notif-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
 .ns-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ns-title{font-family:inherit;font-size:.875rem;font-weight:600;color:var(--text)}
-.ns-count{background:var(--accent-soft);color:var(--accent-texte, var(--accent));font-size:.8125rem;font-weight:600;padding:2px 8px;border-radius:50px}
+.ns-count{background:var(--accent-soft);color:var(--accent-texte, var(--accent));font-size:.875rem;font-weight:600;padding:2px 8px;border-radius:50px}
 
 .notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
 .notif-item:last-child{border-bottom:none}
 .notif-item:hover{background:var(--bg)}
-.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:600;font-size:.8125rem;color:#fff;flex-shrink:0;overflow:hidden}
+.ni-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:600;font-size:.875rem;color:#fff;flex-shrink:0;overflow:hidden}
 .ni-av img{width:100%;height:100%;object-fit:cover}
 .ni-av.green{background:var(--success)}
 .ni-info{flex:1;min-width:0}
-.ni-name{font-size:.8125rem;font-weight:600;color:var(--text)}
-.ni-detail{font-size:.8125rem;color:var(--text-2);margin-top:3px;line-height:1.5}
-.ni-time{font-size:.8125rem;color:var(--text-3);margin-top:4px}
+.ni-name{font-size:.875rem;font-weight:600;color:var(--text)}
+.ni-detail{font-size:.875rem;color:var(--text-2);margin-top:3px;line-height:1.5}
+.ni-time{font-size:.875rem;color:var(--text-3);margin-top:4px}
 .ni-amount{font-family:inherit;font-size:.875rem;font-weight:600;color:var(--text);flex-shrink:0;white-space:nowrap;line-height:1.2}
-.ni-amount-devise{font-size:.8125rem;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
-.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-texte, var(--accent));margin-top:4px}
-.empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:.8125rem}
-.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:.8125rem;font-weight:600;color:var(--accent-texte, var(--accent));text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
+.ni-amount-devise{font-size:.875rem;font-weight:600;color:var(--text-3);margin-left:4px;font-family:var(--font-body)}
+.ni-type{display:inline-flex;align-items:center;gap:4px;font-size:.875rem;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-texte, var(--accent));margin-top:4px}
+.empty-notif{text-align:center;padding:40px;color:var(--text-3);font-size:.875rem}
+.ni-link{display:inline-flex;align-items:center;gap:5px;font-size:.875rem;font-weight:600;color:var(--accent-texte, var(--accent));text-decoration:none;padding:5px 10px;border-radius:var(--radius-sm);border:1.5px solid rgba(23,61,255,.2);background:var(--accent-soft);transition:all .18s;flex-shrink:0}
 .ni-link:hover{background:var(--accent);color:#fff}
 .ni-link svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
 .tab-panel{display:none}
@@ -148,7 +148,7 @@ try {
 .ntab:not(.active) .ntab-badge{background:rgba(127,127,127,.14);color:var(--text-2)}
 .ni-link{border-color:var(--border);background:transparent;color:var(--text)}
 .ni-link:hover{background:var(--accent);border-color:var(--accent);color:#fff}
-.notif-new-badge{background:var(--success);color:#fff;font-size:.8125rem;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:6px}
+.notif-new-badge{background:var(--success);color:#fff;font-size:.875rem;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:6px}
 
 @media(max-width:600px){
     .ni-info{flex-basis:calc(100% - 52px)}
