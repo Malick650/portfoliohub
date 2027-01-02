@@ -19,6 +19,16 @@
 ```
 
 ---
+## 02/01/2027 — Portfolio : témoignages et FAQ ouverts à tous les plans
+
+- **Demande** : enlever les blocages « plan Premium » du formulaire de portfolio.
+- **Changements** : les rubriques « Témoignages clients » et « Questions fréquentes » sont ouvertes à tous ; le cadre « Passer au Premium » est retiré. C'étaient les deux seules rubriques bloquées. L'enregistrement et les modèles n'avaient pas d'autre blocage.
+- **Fichiers** : `resources/views/user/portfolio-editor.php`, `tests/cv-studio/portfolio_ouvert_d134.php`.
+- **Décisions** : D-134.
+- **Tests lancés** : groupes PHP des portfolios, tests JavaScript de l'éditeur. Site local, compte au plan gratuit : témoignage et question ajoutés, enregistrés, relus à la réouverture et affichés sur le portfolio public.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : aucun.
+
 ## 02/01/2027 — Traduction réversible, suggestions par métier, lettre remplie depuis le CV, page blanche corrigée
 
 - **Demande** : ne traduire que le contenu et pouvoir revenir au français ; lettre remplie depuis un CV ; suggestions à accepter ; fenêtre quand il manque des éléments ; formulaires dépliés ; clic dans l'aperçu de la lettre ; IA qui réussit du premier coup.

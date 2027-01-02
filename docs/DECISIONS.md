@@ -148,6 +148,7 @@
 | D-131 | Mise à jour en place, offre à la place d'un CV, IA arrêtée par l'administration | Général | Active |
 | D-132 | Offres : un seul tri, phrase comprise sans IA, recherche par entreprise | Offres | Active |
 | D-133 | Éditeurs en français, traduction réversible, suggestions par métier, IA du premier coup | CV / Lettre / Portfolio / IA | Active |
+| D-134 | Portfolio : témoignages et FAQ ouverts à tous les plans | Portfolio / Abonnements | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1135,3 +1136,7 @@
 - **Éléments manquants** : après une lecture automatique, une fenêtre propose de préparer le profil, les compétences, les logiciels et les centres d'intérêt, ou de le faire soi-même. Le téléphone, l'e-mail et la ville ne sont jamais inventés.
 - **Lettre** : un CV choisi remplit aussi le texte, composé sans IA avec les faits du CV ; les autres textes sont proposés sous le champ. Un texte déjà écrit n'est jamais remplacé.
 - **IA** : une réponse illisible fait partir un autre modèle sans nouveau clic ; en mode Gratuit, le modèle qui vient de réussir est essayé avant le routeur.
+
+### D-134 — Portfolio : témoignages et FAQ ouverts à tous les plans
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (« au niveau de certains du formulaire de portfolio où ça demande le plan premium, enlève ces barrières »).
+- **Règle** : aucune rubrique du formulaire de portfolio ne dépend du plan. Les limites qui restent sont celles des plans : nombre de portfolios, nombre de modifications, modèles payants, rédaction par l'IA.

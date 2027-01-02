@@ -967,50 +967,27 @@ html[data-theme="dark"] .pfp-box{background:#23233a}
  </div> <div class="section-block-sub">Listez vos services ou prestations. Ex : <em>Plomberie, Réparation fuite</em> — <em>Cuisine traiteur, buffets événements</em> — <em>Comptabilité PME</em>…</div> <div class="dynamic-section" id="serviceSect"></div> <p class="dyn-sort-hint" id="serviceSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" onclick="addDynItem('service')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un service</button> <div class="panel-divider"></div> <!-- FORMATIONS PROPOSÉES --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Offres &amp; Formations proposées
  </div> <div class="section-block-sub">Ajoutez ici vos produits, formations, ateliers ou offres à vendre. Indiquez le titre, une photo, le prix et un lien pour commander ou s'inscrire.</div> <div class="dynamic-section" id="formationPropoSect"></div> <p class="dyn-sort-hint" id="formationPropoSect-hint">Glisser pour réordonner</p> <button class="btn-add-dyn" onclick="addDynItem('formationPropo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une offre / produit / formation</button> <div class="panel-divider"></div>
 
-<?php
-// Sections Témoignages & FAQ — réservées au plan le plus élevé
-$is_premium_user = ($premium_plan_id !== null && $user_plan_id !== null && (int)$user_plan_id === (int)$premium_plan_id);
-?>
-
-<!-- ════════════════════ TÉMOIGNAGES CLIENTS (PREMIUM) ════════════════════ -->
-<?php if ($is_premium_user): ?>
+<!-- ════════════════════ TÉMOIGNAGES CLIENTS (tous les plans, D-134) ════════════════════ -->
  <div class="section-block-title">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
    Témoignages clients
  </div>
- <div class="section-block-sub">Ajoutez les avis de vos clients. Vous pouvez inclure une photo et le lien d’une vidéo (YouTube, Vimeo, Facebook, Instagram, Google Drive). Section réservée au plan <strong><?= htmlspecialchars($premium_plan_nom) ?></strong>.</div>
+ <div class="section-block-sub">Ajoutez les avis de vos clients. Vous pouvez inclure une photo et le lien d’une vidéo (YouTube, Vimeo, Facebook, Instagram, Google Drive).</div>
  <div class="dynamic-section" id="temoignageSect"></div>
  <p class="dyn-sort-hint" id="temoignageSect-hint">Glisser pour réordonner</p>
  <button class="btn-add-dyn" onclick="addDynItem('temoignage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter un témoignage</button>
  <div class="panel-divider"></div>
 
- <!-- ════════════════════ FAQ (PREMIUM) ════════════════════ -->
+ <!-- ════════════════════ FAQ (tous les plans, D-134) ════════════════════ -->
  <div class="section-block-title">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
    Questions fréquentes (FAQ)
  </div>
- <div class="section-block-sub">Ajoutez les questions que vos visiteurs posent souvent. Section réservée au plan <strong><?= htmlspecialchars($premium_plan_nom) ?></strong>.</div>
+ <div class="section-block-sub">Ajoutez les questions que vos visiteurs posent souvent.</div>
  <div class="dynamic-section" id="faqSect"></div>
  <p class="dyn-sort-hint" id="faqSect-hint">Glisser pour réordonner</p>
  <button class="btn-add-dyn" onclick="addDynItem('faq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une question / réponse</button>
  <div class="panel-divider"></div>
-<?php else: ?>
- <!-- Aperçu verrouillé témoignages & FAQ -->
- <div style="background:rgba(23,61,255,.06);border:2px dashed rgba(23,61,255,.35);border-radius:var(--radius);padding:20px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-   <div style="width:44px;height:44px;border-radius:50%;background:#173dff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" width="20" height="20"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-   </div>
-   <div style="flex:1;min-width:200px;">
-     <div style="font-weight:600;font-size:.9rem;color:var(--text);margin-bottom:3px;">Témoignages clients & FAQ</div>
-     <div style="font-size:.8125rem;color:var(--text-3);line-height:1.5;">Ces sections sont réservées au plan <strong style="color:var(--accent-texte, #173dff)"><?= htmlspecialchars($premium_plan_nom) ?></strong>. Passez à ce plan pour ajouter des avis clients et une FAQ à votre portfolio.</div>
-   </div>
-   <a href="<?= BASE_PATH ?>/utilisateur/abonnement" style="display:inline-flex;align-items:center;gap:6px;background:#173dff;color:#fff;padding:9px 18px;border-radius:50px;font-size:.8125rem;font-weight:600;text-decoration:none;flex-shrink:0;">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-     Passer au <?= htmlspecialchars($premium_plan_nom) ?>
-   </a>
- </div>
- <div class="panel-divider"></div>
-<?php endif; ?>
 
 <!-- MODÈLE DE PORTFOLIO --> <div class="section-block-title"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Choisir un modèle de portfolio
  </div> <div class="section-block-sub"> Les modèles <strong style="color:var(--accent-texte, var(--primary))">disponibles</strong> pour votre plan <strong style="color:var(--accent-texte, var(--primary))"><?= htmlspecialchars($user_plan_name) ?></strong> (<?= $user_plan_prix > 0 ? number_format($user_plan_prix, 0, ',', ' ') . ' FCFA' : 'Gratuit' ?>) sont accessibles directement.
@@ -1219,7 +1196,6 @@ function updatePfModifAlertZone(nbRestantes) {
  }
 }
 // Indique si l'utilisateur est sur le plan le plus cher (premium) — active les sections témoignages & FAQ
-const IS_PREMIUM_PLAN = <?= ph_val(($premium_plan_id !== null && $user_plan_id !== null && (int)$user_plan_id === (int)$premium_plan_id) ? 'true' : 'false') ?>;
 
 // Statut de publication du portfolio courant
 const PF_IS_PUBLISHED = <?= ph_val($pfIsPublished ? 'true' : 'false') ?>;
@@ -2338,7 +2314,6 @@ function previewTemplate(btn){
 // même format que celui utilisé pour l'enregistrement réel (voir saveProfile).
 function pfDesignConfig(){ try { return JSON.parse(v('pfDesign') || '{}') || {}; } catch(e) { return {}; } }
 function collectLivePreviewData(){
- const isPremium = (typeof IS_PREMIUM_PLAN !== 'undefined' && IS_PREMIUM_PLAN);
  const photoImg = document.querySelector('#photoPreview img');
  return {
   prenom: v('inp-firstname'),
@@ -2369,8 +2344,8 @@ function collectLivePreviewData(){
   section_order: collectSectionOrder(),
   textes_riches: window.phPfRiches ? window.phPfRiches() : undefined,
   design_config: pfDesignConfig(),
-  temoignages: isPremium ? collectDynSection('temoignage') : [],
-  faq: isPremium ? collectDynSection('faq') : [],
+  temoignages: collectDynSection('temoignage'),
+  faq: collectDynSection('faq'),
  };
 }
 
@@ -2947,8 +2922,8 @@ async function saveProfile(previewAfter, opts){
  section_order : collectSectionOrder(),
  textes_riches : window.phPfRiches ? window.phPfRiches() : undefined,
  design_config : pfDesignConfig(),
- temoignages : IS_PREMIUM_PLAN ? collectDynSection('temoignage') : [],
- faq : IS_PREMIUM_PLAN ? collectDynSection('faq') : [],
+ temoignages : collectDynSection('temoignage'),
+ faq : collectDynSection('faq'),
  };
 
  const sig = JSON.stringify(payload);
@@ -3212,10 +3187,8 @@ document.addEventListener('DOMContentLoaded', function(){
  (initSections.formations_proposees ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('formationPropo',d):addDynItem('formationPropo',d));
  (initSections.competences ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('competence',d):addDynItem('competence',normalizeCompLangData(d)));
  (initSections.langues ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('langue',d):addDynItem('langue',normalizeCompLangData(d)));
- if(IS_PREMIUM_PLAN){
-   (initSections.temoignages ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('temoignage',d):addDynItem('temoignage',d));
-   (initSections.faq ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('faq',d):addDynItem('faq',d));
- }
+ (initSections.temoignages ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('temoignage',d):addDynItem('temoignage',d));
+ (initSections.faq ||[]).forEach(d=>(d&&d.type==='titre')?addSepItem('faq',d):addDynItem('faq',d));
  // Refresh sort hints after all items loaded
  setTimeout(()=>Object.keys(sectMapping).forEach(t=>updateSortHint(t)), 100);
  // Champs de titres de sections + boutons « titre de groupe » (ne doit jamais bloquer le reste du formulaire)
