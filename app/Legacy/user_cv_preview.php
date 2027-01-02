@@ -61,7 +61,7 @@ try {
         $stmtOwnerPlanPv->execute([$userId]);
         $ownerPlanRowPv = $stmtOwnerPlanPv->fetch(PDO::FETCH_ASSOC);
         if ($ownerPlanRowPv) {
-            if ((float) $ownerPlanRowPv['prix'] <= 0) { $ownerPlanRowPv['nb_tent'] = \App\Services\Billing\Tarifs::modifications('cv', (int) $ownerPlanRowPv['nb_tent']); }   // document payé à l'unité (D-144)
+            $ownerPlanRowPv['nb_tent'] = app(\App\Services\Billing\PlanService::class)->forUser(request()->user())->cvModificationLimit;   // 0 tant que le blocage n'est pas activé (D-150)
             $modifLimitReached = ((int)$ownerPlanRowPv['nb_tent'] > 0 && (int)($cv['nb_modifications'] ?? 0) >= (int)$ownerPlanRowPv['nb_tent']);
             $resetPrix   = (float)$ownerPlanRowPv['prix_reset'];
             $resetDevise = $ownerPlanRowPv['devise'];

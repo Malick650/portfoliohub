@@ -78,6 +78,7 @@ class CvController extends Controller
                 $collabMods = (int) $collab->nb_modifications;
             }
             $cv = $row?->getAttributes();
+            unset($cv['version_payee']);   // usage interne (D-150)
             foreach (self::JSON_FIELDS as $f) {
                 if (isset($cv[$f]) && is_string($cv[$f])) {
                     $cv[$f] = json_decode($cv[$f], true) ?: [];

@@ -73,6 +73,9 @@ group('Services à l\'unité : tarifs, achat et consommation (D-144)', function 
         DB::table('moyens_paiements')->insert(['id' => 1, 'nom' => 'M', 'mode' => 'Sandbox', 'cle_sandbox' => SecretVault::encrypt('cle-sandbox-de-test'), 'cle_live' => null, 'active' => 1]);
         $awa = User::find(7);
         $eve = User::find(9);
+        eq(app(PlanService::class)->forUser($awa)->cvModificationLimit, 0, 'CV : aucune barrière au téléchargement tant que le blocage n\'est pas coché (D-150)');
+        (require "$root/database/migrations/2027_01_02_000003_telechargement_bloque.php")->up();
+        eq(Tarifs::enregistrer(['creation_cv' => ['prix' => 600, 'modifications' => 4, 'bloque' => true]]), null, 'blocage coché pour un CV payé à l\'unité');
         eq([app(PlanService::class)->forUser($awa)->cvModificationLimit, app(PlanService::class)->forUser($awa)->portfolioModificationLimit, app(PlanService::class)->forUser($eve)->cvModificationLimit], [4, 10, 0],
             'modifications : celles du tarif sans abonnement payant, celles du plan sinon');
 

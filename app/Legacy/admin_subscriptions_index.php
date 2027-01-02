@@ -433,6 +433,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             'Portfolios' => fn ($p) => isset($p['portfolios_inclus']) && ! (int) $p['portfolios_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_portfolios_max']),
             'CV' => fn ($p) => isset($p['cv_inclus']) && ! (int) $p['cv_inclus'] ? '<span class="am-non">Non compris</span>' : $limite($p['nombre_cv_max'] ?? 0),
             'Modifications par document' => fn ($p) => $limite($p['nb_tentatives_modification'] ?? 0),
+            'Téléchargement après ces modifications' => fn ($p) => (int) ($p['telechargement_bloque'] ?? 0) === 1 && (int) ($p['nb_tentatives_modification'] ?? 0) > 0 ? 'Bloqué' : 'Toujours permis',
             'Recherches d’offres par jour' => fn ($p) => $quota($p, 'recherches_jour'),
             'Recherches sur Internet par jour' => fn ($p) => $appels($p, 'jour'),
             'Recherches sur Internet par mois' => fn ($p) => $appels($p, 'mois'),
@@ -589,7 +590,9 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
                 <?php $nombre('planPortfolios', 'Combien de portfolios ?', '', '0'); ?>
                 <?php $nombre('planLettresMax', 'Combien de lettres de motivation ?', 'Lettres gardées dans son espace.'); ?>
                 <div id="tentativesGroup"><?php $nombre('planTentatives', 'Combien de modifications par document ?', 'Pour chaque CV et chaque portfolio.', '0'); ?></div>
-            </div></fieldset>
+                </div>
+                <div id="pdBloqueZone"><?php $oui('planBloque', 'Bloquer le téléchargement quand les modifications sont épuisées', 'Désactivé : le client télécharge toujours son CV. Activé : il doit payer ou changer de plan pour télécharger une nouvelle version, et son lien public garde la dernière version téléchargée.'); ?></div>
+            </fieldset>
 
             <fieldset class="pd-bloc"><legend>Aide de l’intelligence artificielle</legend>
                 <?php $oui('planIa', 'Suggestions et analyse', 'L’IA propose des textes et analyse le CV.'); ?>
@@ -744,7 +747,9 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
     // Droits du plan (D-047, D-144) : la case « Sans limite » remplace les codes de la base (0 ou vide).
     const pdCases = () => Array.from(document.querySelectorAll('#formModal [data-sl]'));
     const pdChamp = (c) => document.getElementById(c.getAttribute('data-sl'));
-    pdCases().forEach((c) => c.addEventListener('change', () => { const n = pdChamp(c); n.disabled = c.checked; if (c.checked) { n.value = ''; } else { n.focus(); } }));
+    pdCases().forEach((c) => c.addEventListener('change', () => { const n = pdChamp(c); n.disabled = c.checked; if (c.checked) { n.value = ''; } else { n.focus(); } pdBloque(); }));
+    /** Sans limite de modifications, il n'y a rien à bloquer : le réglage est caché. */
+    function pdBloque() { document.getElementById('pdBloqueZone').hidden = document.querySelector('#formModal [data-sl="planTentatives"]').checked; }
     // Un droit désactivé cache son nombre : il ne sert plus à rien.
     const PD_LIES = { planCvInclus: ['planCvMax'], planPfInclus: ['planPortfolios'], planIa: ['planTextes'], planExtraction: ['planImports'], planTempsReel: ['planAppelsJour', 'planAppelsMois'] };
     function pdLier() { Object.keys(PD_LIES).forEach((k) => PD_LIES[k].forEach((n) => { document.getElementById(n).closest('.form-group').hidden = !document.getElementById(k).checked; })); }
@@ -764,6 +769,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         const n = (v) => v === undefined || v === null ? '' : String(v);
         document.getElementById('planPfInclus').checked = b(p.portfolios_inclus);
         document.getElementById('planCvInclus').checked = b(p.cv_inclus);
+        document.getElementById('planBloque').checked = Number(p.telechargement_bloque || 0) === 1;   // désactivé par défaut (D-150)
         document.getElementById('planIa').checked = b(p.ia_active);
         document.getElementById('planExtraction').checked = b(p.extraction_active);
         document.getElementById('planTempsReel').checked = b(p.offres_temps_reel);
@@ -781,7 +787,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             const el = pdChamp(c), sans = !nouveau && el.value === el.getAttribute('data-vide');
             c.checked = sans; el.disabled = sans; if (sans) { el.value = ''; }
         });
-        pdLier();
+        pdLier(); pdBloque();
     }
 
     function closeModal() {
@@ -833,6 +839,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             cv_inclus: document.getElementById('planCvInclus').checked,
             ia_active: document.getElementById('planIa').checked,
             extraction_active: document.getElementById('planExtraction').checked,
+            telechargement_bloque: document.getElementById('planBloque').checked && Number(tentatives) > 0,
             offres_temps_reel: document.getElementById('planTempsReel').checked,
             offres_alertes: document.getElementById('planAlertes').checked,
             appels_jour: document.getElementById('planAppelsJour').value,

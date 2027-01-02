@@ -19,6 +19,18 @@
 ```
 
 ---
+## 02/01/2027 — Téléchargement libre après les modifications, moyens de paiement à la bonne taille
+
+- **Demande** : un client qui a utilisé toutes ses modifications télécharge toujours son CV ; une case dans les plans pour bloquer plus tard ; dans la page API, les « Moyens de paiement » sont trop gros à côté du retrait.
+- **Constat** : la limite refusait le téléchargement de la version suivante, mais la page publique la donnait quand même. Les moyens de paiement s'affichent dans un cadre plus étroit que la page : il prenait les tailles d'une tablette.
+- **Changements** : voir D-150. Le cadre reprend la taille de texte de la page ; nom, logo et boutons aux mesures du retrait.
+- **Base** : migration `2027_01_02_000003_telechargement_bloque` (`abonnements.telechargement_bloque`, `tarifs_services.telechargement_bloque`, `cv.version_payee` ; aucune donnée modifiée).
+- **Fichiers** : `VersionPayee.php` (créé), `PlanService.php`, `Tarifs.php`, `PlanDroits.php`, `CvService.php`, `PaymentService.php`, `PublicCvController.php`, `CvController.php`, `user_cv_preview.php`, `admin_subscriptions_index.php`, `admin__services_unite.php`, `admin_payment_methods.php`.
+- **Décisions** : D-150.
+- **Tests lancés** : série PHP complète et tests JavaScript (nouveau : `telechargement_d150.php`) ; pages Abonnements et API regardées à 375 et 1291 px.
+- **Documentation mise à jour** : DECISIONS.
+- **Reste à faire / points d'attention** : pour les portfolios, la limite de modifications garde son effet d'avant.
+
 ## 02/01/2027 — Aperçus non payés protégés, en-tête du portfolio, formulaires sans cloche
 
 - **Demande** : aucun contournement du paiement, captures d'écran découragées ; « que veut dire PT ? » ; pas de cloche sur les formulaires ; il manque des choses dans l'en-tête du portfolio.
