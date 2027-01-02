@@ -16,13 +16,13 @@ use Illuminate\Support\Facades\Schema;
 group('D-103 — un paiement, sa valeur réelle en francs CFA', function () {
     $p = fn (array $x) => array_values(Devises::valeurs($x + ['montant' => 3000, 'devise' => 'XOF', 'verifie_le' => '2026-12-27', 'montant_recu' => 3000, 'devise_recue' => 'XOF']));
     eq($p(['montant_paye' => 3125, 'devise_payee' => 'XOF', 'frais' => 125]), [3000.0, 3125.0, 125.0], 'franc CFA : reçu, payé, frais');
-    eq($p(['montant_paye' => 3030, 'devise_payee' => 'XAF', 'taux_change' => 1.01]), [3000.0, 3030.0, 0.0], 'Cameroun : 3 030 payés, 3 000 crédités');
+    eq($p(['montant_paye' => 3030, 'devise_payee' => 'XAF', 'taux_change' => 1.01]), [3000.0, 3030.0, 0.0], 'Cameroun : 3 030 payés, 3 000 crédités');
     eq($p(['montant_paye' => 4.57, 'devise_payee' => 'EUR', 'taux_change' => 0.001524]), [3000.0, 2997.72, 0.0], 'euro : parité fixe 655,957');
     eq($p(['montant_paye' => 5.10, 'devise_payee' => 'USD', 'frais' => 0.10, 'taux_change' => 0.001667]), [3000.0, 3060.0, 60.0], 'dollar : converti au taux vraiment appliqué par la passerelle, frais compris');
     eq($p(['montant_paye' => 5.0, 'devise_payee' => 'USD', 'frais' => 0.10, 'taux_change' => 0.001667]), [3000.0, 3000.0, 60.0], 'dollar, frais à part du montant payé (carte)');
     eq(array_values(Devises::valeurs(['montant' => 10, 'devise' => 'USD', 'verifie_le' => 'x', 'montant_recu' => 10, 'devise_recue' => 'USD', 'montant_paye' => 6000, 'devise_payee' => 'XOF'])), [6000.0, 6000.0, 0.0], 'prix en dollars payé en francs CFA : la somme payée fait foi');
     eq(array_values(Devises::valeurs(['montant' => 10, 'devise' => 'USD'])), [null, null, null], 'aucun taux connu : jamais deviné');
-    eq([Devises::montant(3000, 'XOF'), Devises::montant(3000, 'xaf'), Devises::montant(4.57, 'EUR'), Devises::montant(5, 'USD'), Devises::nom('GNF')], ['3 000 FCFA', '3 000 FCFA', '4,57 €', '5 $ US', 'GNF'], 'écriture : FCFA, centimes gardés');
+    eq([Devises::montant(3000, 'XOF'), Devises::montant(3000, 'xaf'), Devises::montant(4.57, 'EUR'), Devises::montant(5, 'USD'), Devises::nom('GNF')], ['3 000 FCFA', '3 000 FCFA', '4,57 €', '$5', 'GNF'], 'écriture : FCFA, centimes gardés');
     $l = \App\Services\Payment\MonerooPaiement::depuis(['capture' => ['rate' => '0.001524']]);
     eq($l->taux(), 0.001524, 'taux lu sans être arrondi à deux décimales (0,00 avant)');
 });
@@ -69,23 +69,23 @@ group('D-103 — soldes, devise d\'affichage et retraits', function () {
         eq(Soldes::retirable('live'), 0.0, 'retrait réel dans une monnaie inconnue du site : plus rien n\'est retirable');
         DB::table('retraits')->delete($id);
         $v = \App\Services\Commande\Ventes::lignes('live', time() - 86400, time() + 86400);
-        eq([array_sum(array_column($v, 'montant')), $v[4]['hors'], $v[0]['devise']], [12000.0, '10 $ US', 'FCFA'], 'centre de commandement : mêmes règles, monnaie d\'origine gardée');
+        eq([array_sum(array_column($v, 'montant')), $v[4]['hors'], $v[0]['devise']], [12000.0, '$10', 'FCFA'], 'centre de commandement : mêmes règles, monnaie d\'origine gardée');
 
         // Devise d'affichage
         $choisir = function (string $d) { Setting::put('devise_affichage', $d); Devises::oublier(); };
-        eq(Devises::total(655957), '655 957 FCFA', 'franc CFA par défaut');
+        eq(Devises::total(655957), '655 957 FCFA', 'franc CFA par défaut');
         $choisir('EUR');
-        eq([Devises::total(655957), Devises::total(3000), Devises::parFcfa('EUR'), Devises::parFcfa('GNF')], ['1 000,00 €', '4,57 €', 655.957, null], 'euro : parité fixe ; devise hors liste refusée');
+        eq([Devises::total(655957), Devises::total(3000), Devises::parFcfa('EUR'), Devises::parFcfa('GNF')], ['1 000,00 €', '4,57 €', 655.957, null], 'euro : parité fixe ; devise hors liste refusée');
         Devises::$administration = false;
-        eq(Devises::total(3000), '3 000 FCFA', 'chez le client : toujours en francs CFA');
+        eq(Devises::total(3000), '3 000 FCFA', 'chez le client : toujours en francs CFA');
         Devises::$administration = true;
         $tx = PaiementAffichage::completer((array) DB::table('paiement_cv')->first());
-        eq([$tx['montant_lisible'], $tx['montant_reel'], $tx['fcfa_paye']], ['4,76 €', '3 125 FCFA', 3125.0], 'historique : montant dans la devise choisie, somme réelle à côté');
+        eq([$tx['montant_lisible'], $tx['montant_reel'], $tx['fcfa_paye']], ['4,76 €', '3 125 FCFA', 3125.0], 'historique : montant dans la devise choisie, somme réelle à côté');
         $choisir('USD');
-        eq([Devises::affichage(), Devises::total(3000)], ['XOF', '3 000 FCFA'], 'dollar sans taux officiel : on reste en francs CFA, jamais un taux inventé');
+        eq([Devises::affichage(), Devises::total(3000)], ['XOF', '3 000 FCFA'], 'dollar sans taux officiel : on reste en francs CFA, jamais un taux inventé');
         $bce = fn (string $jour, string $usd) => ['*' => Http::response("<Cube time='$jour'><Cube currency='USD' rate='$usd'/><Cube currency='GBP' rate='0.85'/><Cube currency='CHF' rate='0.93'/><Cube currency='CAD' rate='1.50'/></Cube>")];
         $http($bce(date('Y-m-d'), '1.10'));
-        eq([TauxChange::actualiser(), Devises::total(655957), Devises::montant(5.1, 'USD')], [true, '1 100,00 $ US', '5,10 $ US'], 'taux officiel lu : 655 957 FCFA = 1 000 € = 1 100 $');
+        eq([TauxChange::actualiser(), Devises::total(655957), Devises::montant(5.1, 'USD')], [true, '$1,100.00', '$5.10'], 'taux officiel lu : 655 957 FCFA = 1 000 € = 1 100 $');
         $http($bce(date('Y-m-d'), '11.0'));
         eq([TauxChange::actualiser(), TauxChange::pour('USD')], [false, 1.1], 'taux aberrant : refusé, le dernier bon est gardé');
         $http(['*' => Http::response('panne', 500)]);
@@ -158,7 +158,7 @@ group('D-103 — prix à virgule : le client qui a payé est toujours servi', fu
     $m = new ReflectionMethod($svc, 'controler');
     $lu = fn (float $n) => \App\Services\Payment\MonerooPaiement::depuis(['id' => 'py_x', 'status' => 'success', 'amount' => $n, 'currency' => 'XOF', 'environment' => 'live']);
     $p = (new \App\Models\PaiementAbonnement())->forceFill(['montant' => 1999.90, 'devise' => 'XOF', 'mode' => 'Live', 'user_id' => 1]);
-    eq([$m->invoke($svc, 'abonnement', $p, $lu(2000)), $m->invoke($svc, 'abonnement', $p, $lu(1999))], [null, null], '1 999,90 demandé : 2 000 payé, ou 1 999 pour une ancienne demande');
+    eq([$m->invoke($svc, 'abonnement', $p, $lu(2000)), $m->invoke($svc, 'abonnement', $p, $lu(1999))], [null, null], '1 999,90 demandé : 2 000 payé, ou 1 999 pour une ancienne demande');
     eq([$m->invoke($svc, 'abonnement', $p, $lu(1998)), $m->invoke($svc, 'abonnement', $p, $lu(20))], array_fill(0, 2, 'montant différent de celui attendu'), 'montant inférieur : toujours refusé');
 });
 
@@ -182,12 +182,12 @@ group('D-157 — devise du site : un seul réglage, des prix exacts', function (
 
         Setting::put('devise_affichage', 'USD');
         Devises::oublier();
-        eq([Devises::prix(9999), Devises::debite(9999)], ['9 999 FCFA', ''], 'ancienne devise de l\'administration : les clients ne changent pas de devise tant que rien n\'est choisi dans les Paramètres');
+        eq([Devises::prix(9999), Devises::debite(9999)], ['9 999 FCFA', ''], 'ancienne devise de l\'administration : les clients ne changent pas de devise tant que rien n\'est choisi dans les Paramètres');
         $choisir('EUR');
-        eq([Devises::prix(9999), Devises::parts(9999), Devises::prix(0), Devises::debite(9999)], ['15,24 €', ['15,24', '€'], '0 €', 'Somme exacte demandée au paiement : 9 999 FCFA'], 'euro : prix converti, somme débitée annoncée');
+        eq([Devises::prix(9999), Devises::parts(9999), Devises::prix(0), Devises::debite(9999)], ['15,24 €', ['15,24', '€'], '0 €', 'Somme exacte demandée au paiement : 9 999 FCFA'], 'euro : prix converti, somme débitée annoncée');
         eq(Devises::prix(20, 'USD'), '18,89 €', 'prix gardé en dollars, montré en euros');
         Devises::$administration = true;
-        eq(Devises::total(655957), '1 000,00 €', 'administration : même devise que le site');
+        eq(Devises::total(655957), '1 000,00 €', 'administration : même devise que le site');
         Devises::$administration = false;
 
         $ecarts = [];
@@ -204,7 +204,7 @@ group('D-157 — devise du site : un seul réglage, des prix exacts', function (
         eq($ecarts, [], 'six devises : enregistrer sans toucher au prix ne le change jamais, un prix tapé se relit à l\'identique');
         $choisir('USD');
         foreach (['EUR', 'GBP', 'CAD', 'CHF', 'XOF'] as $c) { $choisir($c); Devises::prix(9999); }
-        eq([(float) DB::table('abonnements')->find(2)->prix, Devises::prix(9999)], [9999.0, '9 999 FCFA'], 'faire le tour des devises et revenir : même prix, base intacte');
+        eq([(float) DB::table('abonnements')->find(2)->prix, Devises::prix(9999)], [9999.0, '9 999 FCFA'], 'faire le tour des devises et revenir : même prix, base intacte');
 
         $choisir('USD');
         $f = $S::entree(15.0, 9999.0);
@@ -215,14 +215,14 @@ group('D-157 — devise du site : un seul réglage, des prix exacts', function (
         $taux(['USD' => 1.10, 'GBP' => 0.833, 'CAD' => 1.5278, 'CHF' => 0.9209]);
         $S::suivreLesTaux();
         $p = DB::table('abonnements')->orderBy('id')->pluck('prix')->map(fn ($v) => (float) $v)->all();
-        eq([$p, Devises::prix($p[1]), Devises::prix(DB::table('tarifs_services')->value('prix'))], [[4999.0, 8945.0], '15 $ US', '0,99 $ US'], 'nouveau taux : 15 $ reste 15 $, la somme en francs CFA suit, les autres prix ne bougent pas');
+        eq([$p, Devises::prix($p[1]), Devises::prix(DB::table('tarifs_services')->value('prix'))], [[4999.0, 8945.0], '$15', '$0.99'], 'nouveau taux : 15 $ reste 15 $, la somme en francs CFA suit, les autres prix ne bougent pas');
         $choisir('XOF');
         $S::noter('plan:2', 9000.0);
         eq(array_keys($S::lire()), ['service:lettre'], 'prix retapé en francs CFA : il ne suit plus aucun taux');
         $choisir('USD');
         Setting::put('taux_change', json_encode(['date' => date('Y-m-d', time() - 20 * 86400), 'taux' => ['USD' => 1.1]]));
         Devises::oublier();
-        eq(Devises::prix(9999), '9 999 FCFA', 'taux trop ancien : prix en francs CFA, jamais un montant faux');
+        eq(Devises::prix(9999), '9 999 FCFA', 'taux trop ancien : prix en francs CFA, jamais un montant faux');
     } finally {
         config(['database.default' => $avant]);
         DB::purge('d157');

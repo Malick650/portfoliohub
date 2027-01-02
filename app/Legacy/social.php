@@ -331,7 +331,7 @@ function renderCard(array $d): string
     $pillBg  = $d['pillBg'];
     $liked   = $d['liked']  ? 'liked' : '';
     $isOwn   = $d['own'];
-    $views   = number_format((int)$d['views'], 0, ',', '\u{202F}');
+    $views   = number_format((int)$d['views'], 0, ',', "\u{00A0}");
     $likes   = (int)$d['likes'];
     $photo   = $d['photo'];
 

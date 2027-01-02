@@ -265,7 +265,7 @@ html[data-theme="dark"] .user-item:not(.selected) .ui-check{background:#3f3f46}
         </div>
         <div class="form-group">
             <label>Contenu du message *</label>
-            <textarea id="msgBody" placeholder="Rédigez votre message ici...&#10;&#10;Vous pouvez utiliser du texte simple ou HTML."></textarea>
+            <textarea id="msgBody" placeholder="Ex : Salut {prénom}, ..."></textarea>
         </div>
         <div class="form-group">
             <label>Image en pièce jointe <span style="font-weight:400;color:var(--text-3)">(optionnel)</span></label>

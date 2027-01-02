@@ -52,7 +52,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
  *              max_portfolios, description, is_active, expires_at, pct_used), $daysLeft, $premium_plan_id.
  * Style      : public/css/user-abonnement.css (une seule famille de couleurs : celle de la marque) + public/css/ph-buttons.css (boutons communs `.phb`).
  */
-$__fmt = static fn ($n): string => number_format((float) $n, 0, ',', "\u{202F}");
+$__fmt = static fn ($n): string => number_format((float) $n, 0, ',', "\u{00A0}");
 $__check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 $__isExpired = $currentSub && isset($currentSub['is_active']) && ! $currentSub['is_active'] && ! empty($currentSub['expires_at']);
 $__isSoon = $currentSub && ! $__isExpired && isset($daysLeft) && $daysLeft !== null && $daysLeft > 0 && $daysLeft <= 7;

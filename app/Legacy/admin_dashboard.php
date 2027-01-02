@@ -433,7 +433,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             <div class="stat-card ph-kpi ph-ok blue">
                 <div class="stat-card-inner">
                     <div class="stat-content">
-                        <div class="stat-value ph-v"><?= number_format($totalUsers) ?></div>
+                        <div class="stat-value ph-v"><?= number_format((float) $totalUsers, 0, ",", "\u{00A0}") ?></div>
                         <div class="stat-label ph-l">Utilisateurs</div>
                         <?php if ($newToday > 0): ?><div class="stat-trend up">+<?= $newToday ?> aujourd'hui</div><?php endif; ?>
                     </div>
@@ -443,7 +443,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             <div class="stat-card ph-kpi ph-ok purple">
                 <div class="stat-card-inner">
                     <div class="stat-content">
-                        <div class="stat-value ph-v"><?= number_format($totalPortfolios) ?></div>
+                        <div class="stat-value ph-v"><?= number_format((float) $totalPortfolios, 0, ",", "\u{00A0}") ?></div>
                         <div class="stat-label ph-l">Portfolios</div>
                     </div>
                 </div>
@@ -452,7 +452,7 @@ adminSidebar('dashboard', [], $admin_initials, $admin_avatar_url, $admin_name, $
             <div class="stat-card ph-kpi ph-ok orange">
                 <div class="stat-card-inner">
                     <div class="stat-content">
-                        <div class="stat-value ph-v"><?= number_format($totalCVs) ?></div>
+                        <div class="stat-value ph-v"><?= number_format((float) $totalCVs, 0, ",", "\u{00A0}") ?></div>
                         <div class="stat-label ph-l">CV créés</div>
                     </div>
                 </div>

@@ -97,6 +97,8 @@ class PushService
     {
         $t = (string) DB::table('broadcast_recipients as r')->join('broadcasts as b', 'b.id', '=', 'r.broadcast_id')->where('r.user_id', $uid)->orderByDesc('r.sent_at')->orderByDesc('r.id')->value('b.title');
 
+        $t = trim(Diffusion::pour($t, (string) DB::table('users')->where('id', $uid)->value('fullname')));   // {prénom} (D-184)
+
         return $t !== '' ? 'Annonce : ' . mb_strimwidth($t, 0, 100, '…') : 'Vous avez une nouvelle annonce.';
     }
 

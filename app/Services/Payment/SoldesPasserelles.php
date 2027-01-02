@@ -216,7 +216,7 @@ final class SoldesPasserelles
         [$e, $d] = array_pad(explode('.', ltrim($m, '-'), 2), 2, '');
         $e = ltrim($e, '0') ?: '0';
 
-        return (str_starts_with($m, '-') ? '−' : '') . preg_replace('/\B(?=(\d{3})+$)/', "\u{202f}", $e) . (trim($d, '0') !== '' ? ',' . $d : '');
+        return (str_starts_with($m, '-') ? '−' : '') . preg_replace('/\B(?=(\d{3})+$)/', "\u{00a0}", $e) . (trim($d, '0') !== '' ? ',' . $d : '');
     }
 
     /** Total seulement si toutes les lignes sont des nombres entiers dans la même monnaie connue. */

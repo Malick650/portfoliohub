@@ -432,7 +432,7 @@ html body :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
     $allPlans = $pricing; $currentSub = null;
     $__base = rtrim((string) BASE_PATH, '/');
     $__e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-    $__fmt = static fn ($n): string => number_format((float) $n, 0, ',', "\u{202F}");
+    $__fmt = static fn ($n): string => number_format((float) $n, 0, ',', "\u{00A0}");
     $__lien = static fn (array $p): string => $isLoggedIn ? $__base . '/utilisateur/paiement/' . (int) $p['id'] : $registerUrl . '?plan=' . (int) $p['id'];
     include resource_path('views/user/partials/plans-grille.php');
 ?>

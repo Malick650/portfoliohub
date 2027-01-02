@@ -28,6 +28,7 @@ final class Courriel
         'rappels' => ['mail_rappels', 'les rappels par e-mail'],
         'annonces' => ['mail_annonces', 'les annonces par e-mail'],
         'offres' => ['mail_offres', 'les offres d’emploi par e-mail'],
+        'jaime' => ['mail_likes', 'les e-mails sur les « j’aime »'],
     ];
 
     public static function contenu(array $c): Content

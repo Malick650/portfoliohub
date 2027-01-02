@@ -3,7 +3,7 @@
   'use strict';
   var st = document.getElementById('st'), src = document.getElementById('stData'); if (!st || !src) { return; }
   var d = JSON.parse(src.textContent), B = st.dataset.base || '', ouvert = false, demande = 0, echecs = 0, montre = -1, cherche = '', defile = 0;
-  var NF = new Intl.NumberFormat('fr-FR'), n = function (x) { return NF.format(x); };
+  var NF = new Intl.NumberFormat('fr-FR'), n = function (x) { return NF.format(x).replace(/\u202f/g, '\u00a0'); };
   var mois = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }), jour = function (s) { return mois.format(new Date(s + 'T12:00:00')); };
   var pl = function (x, m) { return n(x) + ' ' + m + (x > 1 ? 's' : ''); };
   function el(t, c, txt) { var e = document.createElement(t); if (c) { e.className = c; } if (txt != null) { e.textContent = txt; } return e; }

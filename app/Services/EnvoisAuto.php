@@ -16,6 +16,7 @@ final class EnvoisAuto
         'abandon' => ['Paiement commencé mais pas terminé', 'Une fois, trois heures après.'],
         'offre' => ['Présentation d’un plan payant', 'Aux clients sans abonnement payé, 5 jours puis 21 jours après leur inscription.'],
         'cv' => ['CV pas encore en ligne', 'Trois rappels au plus pour un CV, espacés de plusieurs jours.'],
+        'jaime' => ['Un portfolio reçoit un « j’aime »', 'Au propriétaire du portfolio, un par jour au plus, même si plusieurs personnes l’aiment.'],
         'portfolio' => ['Portfolio pas encore en ligne', 'Trois rappels au plus pour un portfolio, espacés de plusieurs jours.'],
     ];
 

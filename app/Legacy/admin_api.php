@@ -504,7 +504,7 @@ window.addEventListener('message', function (e) {
   var STATE = { ok: 'Opérationnelle', warn: 'Proche de la limite', limit: 'Limite atteinte', off: 'Désactivée' };
   function toast(m, ok) { if (typeof showToast === 'function' && m) { showToast(m, ok ? 'success' : 'error'); } }
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
-  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
   function pct(a, b) { return b > 0 ? Math.min(100, Math.round(a * 100 / b)) : 0; }
   function level(p) { return p >= 100 ? 'limit' : (p >= 80 ? 'warn' : ''); }
   function post(body) {

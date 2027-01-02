@@ -316,10 +316,10 @@ function closeLogoutModal(){var m=document.getElementById("logoutModal");if(m)m.
         <!-- STATS -->
         <div class="stats-row">
             <div class="scard ph-kpi<?= $totalTx > 0 ? ' ph-ok' : '' ?>">
-                <div class="scard-content"><div class="scard-val ph-v" id="statTotal"><?= number_format($totalTx) ?></div><div class="scard-lbl ph-l">Total</div></div>
+                <div class="scard-content"><div class="scard-val ph-v" id="statTotal"><?= number_format((float) $totalTx, 0, ",", "\u{00A0}") ?></div><div class="scard-lbl ph-l">Total</div></div>
             </div>
             <div class="scard ph-kpi<?= $nbSucces > 0 ? ' ph-ok' : '' ?>">
-                <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format($nbSucces) ?></div><div class="scard-lbl ph-l">Réussis</div></div>
+                <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format((float) $nbSucces, 0, ",", "\u{00A0}") ?></div><div class="scard-lbl ph-l">Réussis</div></div>
             </div>
             <div class="scard scard--money ph-kpi<?= $totalEncaisse > 0 ? ' ph-ok' : '' ?>">
                 <div class="scard-content"><div class="scard-val scard-val--money ph-v" id="statEncaisse"><?= htmlspecialchars(\App\Support\Paiement\Devises::total($totalEncaisse)) ?></div><div class="scard-lbl ph-l">Payé</div></div>
@@ -455,7 +455,7 @@ function switchTab(tab) {
     filterTx();
 }
 
-function fmtMontant(n){return Math.round(n).toLocaleString('fr-FR')+' FCFA';}
+function fmtMontant(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+' FCFA';}
 
 function normalizeStatut(s){
     s=(s||'').toLowerCase();

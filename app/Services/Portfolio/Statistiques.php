@@ -213,6 +213,6 @@ final class Statistiques
 
     private static function n(int $n, string $mot): string
     {
-        return number_format($n, 0, ',', "\u{202F}") . ' ' . $mot . ($n > 1 ? 's' : '');
+        return number_format($n, 0, ',', "\u{00A0}") . ' ' . $mot . ($n > 1 ? 's' : '');
     }
 }

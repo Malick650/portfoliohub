@@ -739,7 +739,7 @@ function buildCard(c, delay) {
   const lieu = c.loc ? `<p class="sc-loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(c.loc)}</span></p>` : '';
   const lkOnClick = c.own ? '' : `onclick="toggleLike(${c.id})"`;
   const lkDisable = c.own ? 'disabled title="Votre portfolio"' : `title="${c.liked ? 'Retirer le j’aime' : 'J’aime'}"`;
-  const views = Number(c.views).toLocaleString('fr-FR');
+  const views = Number(c.views).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
   const url = BASE_PATH + '/portfolio/' + encodeURIComponent(c.slug);
   return `
 <article class="sc-card" id="card-${c.id}" style="--sc-accent:${esc(c.primary || '#173dff')}">

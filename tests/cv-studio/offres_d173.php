@@ -125,3 +125,8 @@ group('CV déjà adapté à une offre, pays du compte fixe (D-178, D-180)', func
     $maj = (string) file_get_contents($root . '/app/Legacy/user_api_update_profile.php');
     ok(! str_contains($maj, 'country') && ! str_contains((string) file_get_contents($root . '/app/Legacy/user_parametres.php'), 'name="country"'), 'pays affiché, jamais modifié par la personne, même par une demande fabriquée');
 });
+
+group('Montants lisibles, écriture propre à chaque monnaie (D-182)', function () {
+    $e = fn (...$a) => str_replace("\u{00A0}", '_', \App\Support\Paiement\Devises::ecrire(...$a));
+    eq([$e(12500000, 'XOF'), $e(12500000.5, 'EUR', 2), $e(12500000.5, 'USD', 2), $e(-1500, 'GBP'), $e(99999999, 'CAD', 2)], ['12_500_000 FCFA', '12_500_000,50 €', '$12,500,000.50', '-£1,500', 'CA$99,999,999.00'], 'huit chiffres : milliers bien séparés, centimes à la bonne façon');
+});

@@ -104,3 +104,59 @@ group('E-mails du site — domaine d\'envoi et adresse publique (D-096)', functi
     ok(preg_match_all('/8 caract|< 8\)/', $lire('resources/views/auth/register.php') . $lire('resources/views/auth/verify-reset.php') . $lire('app/Legacy/user_parametres.php') . $lire('app/Legacy/user_api_update_password.php')) === 0, 'mot de passe : la même règle annoncée et appliquée partout');
     ok(str_contains($lire('app/Legacy/social.php'), 'ub.is_blocked = 0') && str_contains($lire('app/Legacy/social.php'), 'explorer'), 'Explorer : comptes bloqués et refus de paraître respectés');
 });
+
+group('E-mail « J’aime » (D-183)', function () {
+    courrielsBase(function (callable $boite) {
+        $J = \App\Services\CourrielJaime::class;
+        foreach (['portfolio_likes' => ['portfolio_id', 'user_id'], 'portfolio_notifications' => ['user_id', 'portfolio_id', 'from_user_id', 'is_read'], 'portfolio_visites' => ['portfolio_id']] as $table => $cols) {
+            Schema::create($table, function ($t) use ($cols, $table) { $t->id(); foreach ($cols as $c) { $t->integer($c)->default(0); } if ($table === 'portfolio_notifications') { $t->string('type')->default('like'); } $t->dateTime('created_at')->nullable(); });
+        }
+        Schema::table('portfolios', fn ($t) => $t->string('titre')->nullable());
+        DB::table('users')->insert([['id' => 3, 'fullname' => 'Koffi Essai', 'email' => 'k@exemple.test', 'is_guest' => 0], ['id' => 4, 'fullname' => 'www.gagnez.test Ici', 'email' => 'p@exemple.test', 'is_guest' => 0]]);
+        DB::table('portfolios')->insert(['id' => 9, 'user_id' => 1, 'slug' => 'awa', 'titre' => 'Awa <b>Test</b>', 'est_publie' => 1, 'updated_at' => now()]);
+        $t0 = Carbon::parse('2027-01-04 10:00');
+        $aime = function (int $de) { DB::table('portfolio_likes')->insert(['portfolio_id' => 9, 'user_id' => $de, 'created_at' => now()]); DB::table('portfolio_notifications')->insert(['user_id' => 1, 'portfolio_id' => 9, 'from_user_id' => $de, 'created_at' => now()]); };
+        $passe = function (Carbon $t) use ($J) { Carbon::setTestNow($t); return $J::envoyer()['envoyes']; };
+        Carbon::setTestNow($t0);
+        $aime(3);
+        eq([$passe($t0->copy()->addMinutes(5)), $passe($t0->copy()->addMinutes(20)), $passe($t0->copy()->addMinutes(40))], [0, 1, 0], 'dix minutes d’attente, puis un seul e-mail');
+        $m = $boite()->last()->getOriginalMessage();
+        $h = (string) $m->getHtmlBody();
+        ok($m->getSubject() === 'Koffi aime votre portfolio' && str_contains($h, 'Awa &lt;b&gt;Test') && str_contains($h, '/utilisateur/notifications') && str_contains($h, 'L’équipe ') && strlen((string) $m->getTextBody()) > 80, 'sujet clair, contenu échappé, bouton, signature, version texte');
+        ok(str_contains((string) $m->getHeaders()->get('List-Unsubscribe')?->getBodyAsString(), '/desinscription/jaime-1-'), 'désinscription en un clic');
+        eq([$J::prenom('www.gagnez.test Ici'), $J::prenom('ÉLODIE Test'), $J::prenom('')], [null, 'Élodie', null], 'un lien glissé dans un nom n’est jamais écrit');
+        DB::table('portfolio_likes')->where('user_id', 3)->delete();
+        $aime(3);
+        eq($passe($t0->copy()->addDays(2)), 0, 'retiré puis remis : pas de second e-mail');
+        DB::table('settings')->where('setting_key', 'courriel_jaime_1')->update(['setting_value' => '{}']);
+        Carbon::setTestNow($t0->copy()->addDays(4));
+        $aime(4);
+        eq($passe($t0->copy()->addDays(4)->setTime(23, 0)), 0, 'jamais la nuit');
+        NotifPrefs::changer(1, 'mail_likes', false);
+        $passe($t0->copy()->addDays(5));
+        eq($boite()->count(), 1, 'désinscrit : plus rien');
+        eq(Courriel::lireJeton(Courriel::jeton(1, 'jaime')), [1, 'jaime'], 'lien de désinscription reconnu');
+    });
+    // Tous les e-mails passent par le modèle signé : aucun envoi direct ailleurs
+    $hors = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path(), FilesystemIterator::SKIP_DOTS)) as $f) {
+        $c = str_ends_with((string) $f, '.php') ? (string) file_get_contents((string) $f) : '';
+        if (preg_match('/Mail::(send|raw|html|plain)\(|(?<![\w$>])mail\(\s*\$/', $c)) { $hors[] = basename((string) $f); }
+        if (str_contains($c, 'extends Mailable') && ! str_contains($c, 'Courriel::contenu')) { $hors[] = basename((string) $f); }
+    }
+    eq(array_values(array_diff(array_unique($hors), ['PHPMailerShim.php'])), [], 'aucun e-mail sans la signature du site');
+});
+
+group('Diffusion avec le nom de chaque personne (D-184)', function () {
+    $p = fn (string $t, string $n) => \App\Services\Diffusion::pour($t, $n);
+    eq([$p('Salut {prénom}, ça va ?', 'awa koffi mensah'), $p('Cher {NOM} / { Prenom } / {nom complet}', 'Awa KOFFI'), $p('Salut {prénom}, ici {nom}.', 'Zoé')], ['Salut Awa, ça va ?', 'Cher Koffi / Awa / Awa Koffi', 'Salut Zoé, ici Zoé.'], 'prénom, nom, nom complet');
+    eq([$p('Salut {prénom},', ''), $p('Prix {remise} $1 \\1', 'A$1 B'), $p('Salut {prénom}', 'awa.k87')], ['Salut,', 'Prix {remise} $1 \\1', 'Salut'], 'sans nom : phrase propre ; le reste du texte ne bouge pas');
+    courrielsBase(function (callable $boite) use ($p) {
+        Schema::create('broadcasts', function ($t) { $t->id(); $t->string('title'); $t->text('message'); $t->string('image_path')->nullable(); });
+        Schema::create('broadcast_recipients', function ($t) { $t->id(); $t->integer('broadcast_id'); $t->integer('user_id'); $t->dateTime('sent_at'); $t->unique(['broadcast_id', 'user_id']); });
+        DB::table('broadcasts')->insert(['id' => 1, 'title' => 'Du nouveau, {prénom}', 'message' => 'Salut {nom complet}']);
+        \App\Services\Diffusion::envoyer(1, [['id' => 1, 'fullname' => 'Awa Test', 'email' => 'a@exemple.test'], ['id' => 3, 'fullname' => 'Ivo <b>X</b>', 'email' => 'i@exemple.test']]);
+        [$a, $b] = array_map(fn ($m) => $m->getOriginalMessage(), $boite()->all());
+        ok($a->getSubject() === 'Du nouveau, Awa' && str_contains((string) $a->getHtmlBody(), 'Salut Awa Test') && str_contains((string) $b->getHtmlBody(), 'Salut Ivo &lt;b&gt;X') && ! str_contains((string) $b->getHtmlBody(), 'Awa'), 'chacun son nom, toujours échappé');
+    });
+});
