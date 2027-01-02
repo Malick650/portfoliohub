@@ -131,7 +131,7 @@ Règle absolue : champ vide si info absente — ne jamais inventer.';
 
 // ── Construction du message ───────────────────────────────────
 
-$prompt         = buildPrompt($formType);
+$prompt         = buildPrompt($formType) . "\n\nEXCEPTION : si le document est une OFFRE D'EMPLOI (recrutement, missions, profil recherché, comment postuler) et non le CV d'une personne, réponds seulement {\"type_document\":\"offre\",\"texte\":\"<tout le texte du document recopié, une ligne par point>\"}.";
 $hasContent     = false;
 $messageContent = [];
 $hasImages      = false;
@@ -485,6 +485,12 @@ $maxTokensForType = 8000;
 
 // Lecture directe (D-091) : quand le texte se range en entier dans les rubriques, l'IA n'apporterait rien : réponse immédiate et gratuite.
 $brut = $textInput !== '' ? $textInput : implode("\n", $textBlocks ?? []);
+// Une offre d'emploi à la place d'un CV (D-131) : le poste et les compétences demandées sont proposés, au lieu d'un échec.
+if (!$hasImages && \App\Support\Cv\OffreImportee::est($brut)) {
+    aiProgress('done', 100, 'Lecture terminée');
+    echo json_encode(['success' => true, 'data' => new \stdClass(), 'offre' => \App\Support\Cv\OffreImportee::lire($brut), 'form_type' => $formType, 'model_used' => '']);
+    ph_exit();
+}
 if (!$hasImages && \App\Support\Cv\CvTexteBrut::complet($brut)) {
     aiProgress('done', 100, 'Lecture terminée');
     echo json_encode(['success' => true, 'data' => \App\Support\Cv\CvTexteBrut::lire($brut, $formType === 'portfolio' ? 'portfolio' : 'cv'), 'form_type' => $formType, 'model_used' => '']);
@@ -561,6 +567,21 @@ if ($extractedData === null && mb_strlen(trim($brut)) >= 60 && \App\Support\Cv\C
 }
 if ($extractedData === null) {
     echo json_encode(['success'=>false,'error'=>'La réponse de l\'assistant IA est illisible. Réessayez.']);
+    ph_exit();
+}
+
+// L'IA a reconnu une offre sur l'image (D-131) : elle rend le texte recopié, rangé ici sans rien inventer.
+if (($extractedData['type_document'] ?? '') === 'offre' && is_string($extractedData['texte'] ?? null) && mb_strlen(trim($extractedData['texte'])) >= 80) {
+    aiProgress('done', 100, 'Analyse terminée');
+    echo json_encode(['success' => true, 'data' => new \stdClass(), 'offre' => \App\Support\Cv\OffreImportee::lire($extractedData['texte']), 'form_type' => $formType, 'model_used' => $modelUsed]);
+    ph_exit();
+}
+unset($extractedData['type_document'], $extractedData['texte']);
+
+// Image dont l'IA ne tire rien : l'appareil la lit, puis le texte revient ici (D-131). Plus d'échec sans seconde lecture.
+if ($hasImages && aiResponseIsEffectivelyEmpty($extractedData)) {
+    echo json_encode(['success' => false, 'error' => "Ce document n'a pas pu être lu. Reprenez la photo bien à plat, nette et éclairée, ou collez le texte.",
+        'pages' => array_slice(array_values(array_map(fn ($b) => $b['image_url']['url'], array_filter($messageContent, fn ($b) => $b['type'] === 'image_url'))), 0, 6)]);
     ph_exit();
 }
 

@@ -828,8 +828,11 @@
     }).then(function (d) { return window.PHPhoto ? window.PHPhoto.secours(d) : d; }).then(function (d) {
       var r = { data: d };
       if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Import impossible.'); }
-      setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
-      return coordonnees(r.data);
+      return siOffre(r.data.text).then(function (fait) {
+        if (fait) { closeOv(); return; }
+        setField('ctx.cv_name', r.data.name); setField('ctx.cv_text', r.data.text);
+        return coordonnees(r.data);
+      });
     }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Import impossible.'; cvErrEl.hidden = false; } }).then(function () { cvDrop.classList.remove('is-busy'); });
   }
   if (cvDrop && cvFile) {
@@ -842,6 +845,17 @@
   }
   /* « Prendre en photo » : les photos du CV papier partent vers l'extraction IA existante (/api/ai/extract, comme l'import du CV) ;
      les informations lues reviennent en JSON, rangées en texte dans ctx.cv_text. Les images ne sont pas conservées. */
+  /** Une offre déposée à la place du CV (D-131) : elle devient l'offre visée par la lettre. */
+  function siOffre(x) {
+    if (x && typeof x === 'object') { closeOv(); applyOffer({ titre: x.titre, employeur: x.employeur, lieu: x.lieu, annonce: x.texte }); return Promise.resolve(true); }
+    if (String(x || '').length < 80 || !URLS.offerImport) { return Promise.resolve(false); }
+    var fd = new FormData(); fd.append('texte', String(x).slice(0, 8000));
+    return fetch(URLS.offerImport, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: fd }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.success || !d.offre) { return false; }
+      closeOv();
+      applyOffer({ titre: d.titre, employeur: d.employeur, lieu: d.lieu, annonce: d.texte }); return true;
+    }).catch(function () { return false; });
+  }
   var cam = $('#leCvCam', doc), camBtn = $('#leCvCamBtn', doc), camMsg = $('#leCvCamMsg', doc);
   function camText(d, depth) {
     if (depth > 4 || d === null || d === undefined) { return ''; }
@@ -872,15 +886,19 @@
         return window.PHPhoto ? window.PHPhoto.secours(d, null, function (x) { if (suivi) { suivi.avancer(35 + 50 * x, 'Lecture de la photo sur votre appareil…', 1); } }) : d;
       }).then(function (d) {
         if (!d || !d.success) { throw new Error((d && (d.error || d.message)) || 'Lecture impossible.'); }
+        if (d.offre || !d.data) { return siOffre(d.offre || String(d.text || '')).then(function (fait) { if (fait) { if (suivi) { suivi.fin('Offre lue !'); suivi = null; } return; } return ranger(d); }); }
+        return ranger(d);
+      }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
+        if (suivi) { suivi.fermer(); }
+        camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
+      });
+      function ranger(d) {
         var txt = (d.data ? camText(d.data, 0) : String(d.text || '')).slice(0, 6000);
         if (txt.trim().length < 40) { throw new Error('Rien de lisible sur ces photos. Reprenez-les bien à plat et éclairées.'); }
         setField('ctx.cv_name', 'photo du CV'); setField('ctx.cv_text', txt);
         if (suivi) { suivi.fin('CV lu !'); suivi = null; }
         return coordonnees(d);
-      }).catch(function (e) { if (cvErrEl) { cvErrEl.textContent = e.message || 'Lecture impossible.'; cvErrEl.hidden = false; } }).then(function () {
-        if (suivi) { suivi.fermer(); }
-        camBtn.classList.remove('is-busy'); if (camMsg) { camMsg.textContent = 'Les photos ne sont pas conservées : l’IA en lit le texte pour écrire votre lettre.'; }
-      });
+      }
     });
   }  var cvImpDel = $('#leCvImpDel', doc);
   if (cvImpDel) { cvImpDel.addEventListener('click', function () { setField('ctx.cv_name', ''); setField('ctx.cv_text', ''); paintCv(); changed(); }); }

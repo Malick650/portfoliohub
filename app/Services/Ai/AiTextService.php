@@ -30,7 +30,7 @@ class AiTextService
     public function complete(string $system, string $user, int $maxTokens = 1500, float $temperature = 0.3, string $service = '', array $images = []): array
     {
         if (! $this->isConfigured()) {
-            return ['success' => false, 'status' => 503, 'error' => "L'assistant IA n'est pas configuré sur ce site."];
+            return ['success' => false, 'status' => 503, 'error' => "L'assistant IA est désactivé pour le moment."];
         }
 
         if (LimiteIa::epuisee()) {

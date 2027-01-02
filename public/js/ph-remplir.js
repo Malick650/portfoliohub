@@ -67,6 +67,8 @@
     + '.phr h2{margin:0 0 6px;font-size:1.125rem;font-weight:600;line-height:1.3;color:inherit}.phr p{margin:0 0 14px;font-size:.875rem;color:#4b5563}'
     + '.phr button{display:block;box-sizing:border-box;width:100%;margin:0 0 10px;padding:11px 14px;min-height:48px;border:1.5px solid #d1d5db;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}'
     + '.phr button b{display:block;font-weight:600}.phr button small{display:block;font-size:.8125rem;color:#4b5563}.phr button:hover,.phr button:focus-visible{border-color:#173dff;outline:0;box-shadow:0 0 0 3px rgba(23,61,255,.15)}'
+    + '.phr fieldset{margin:0 0 14px;padding:0;border:0}.phr legend{padding:0;margin:0 0 4px;font-size:.875rem;font-weight:600}.phr-c{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.phr-c input{flex:none;width:20px;height:20px;margin:0;accent-color:#173dff;-webkit-appearance:auto!important;appearance:auto!important}'
+    + '.phr button.phr-oui{border-color:#173dff;background:#173dff;color:#fff;font-weight:600;text-align:center}'
     + '.phr button.phr-non{margin:0;border-color:transparent;text-align:center;color:#4b5563}'
     + 'html[data-theme="dark"] .phr{background:#0b0d12;color:#e5e7eb;border:1px solid rgba(255,255,255,.14)}html[data-theme="dark"] .phr p,html[data-theme="dark"] .phr small,html[data-theme="dark"] .phr button.phr-non{color:#a3aab8}html[data-theme="dark"] .phr button{border-color:rgba(255,255,255,.2)}';
 
@@ -104,7 +106,51 @@
     });
   }
 
-  var api = { fusion: fusion, conflits: conflits, choisir: choisir, sansDoublon: sansDoublon, un: un, vide: vide };
+  /**
+   * Une offre d'emploi a été envoyée à la place d'un CV (D-131). La personne coche ce qu'elle possède vraiment : rien n'est ajouté sans elle.
+   * @return Promise<{data:{titre,competences,logiciels}, offre}|null>
+   */
+  function offre(o) {
+    return new Promise(function (ok) {
+      var d = document, avant = d.activeElement;
+      if (!d.getElementById('phr-css')) { var s = d.createElement('style'); s.id = 'phr-css'; s.textContent = CSS; d.head.appendChild(s); }
+      var ov = d.createElement('div'), b = d.createElement('div'); ov.className = 'phr-ov'; b.className = 'phr';
+      b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-labelledby', 'phr-t');
+      function mot(t, txt, c) { var e = d.createElement(t); if (txt) { e.textContent = txt; } if (c) { e.className = c; } return e; }
+      var h = mot('h2', 'Ce document est une offre d’emploi'); h.id = 'phr-t'; b.appendChild(h);
+      b.appendChild(mot('p', [o.titre, o.employeur, o.lieu].filter(Boolean).join(', ') + '. Préparez votre candidature : cochez ce que vous savez vraiment faire.'));
+      var boites = [];
+      function groupe(titre, l, type) {
+        if (!l || !l.length) { return; }
+        var f = mot('fieldset', '', 'phr-g'); f.appendChild(mot('legend', titre));
+        l.forEach(function (x) {
+          var c = mot('label', '', 'phr-c'), i = d.createElement('input'); i.type = 'checkbox'; i.value = x; i.checked = type === 'titre'; i.setAttribute('data-genre', type);
+          c.appendChild(i); c.appendChild(mot('span', x)); f.appendChild(c); boites.push(i);
+        });
+        b.appendChild(f);
+      }
+      groupe('Titre du CV', o.titre ? [o.titre] : [], 'titre'); groupe('Compétences demandées', o.competences, 'competences'); groupe('Logiciels demandés', o.logiciels, 'logiciels'); groupe('Langues demandées', o.langues, 'langues');
+      function fin(v) { d.removeEventListener('keydown', touche, true); ov.remove(); if (avant && avant.focus) { try { avant.focus(); } catch (e) { /* élément retiré */ } } ok(v); }
+      function pris(t) { return boites.filter(function (i) { return i.checked && i.getAttribute('data-genre') === t; }).map(function (i) { return i.value; }); }
+      var oui = mot('button', 'Ajouter à mon document', 'phr-oui'); oui.type = 'button';
+      oui.addEventListener('click', function () {
+        var n = function (x) { return { nom: x }; };
+        fin({ offre: o, data: { titre: pris('titre')[0] || '', competences: pris('competences').map(n), logiciels: pris('logiciels').map(n), langues: pris('langues').map(n) } });
+      });
+      var non = mot('button', 'Annuler', 'phr-non'); non.type = 'button'; non.addEventListener('click', function () { fin(null); });
+      b.appendChild(oui); b.appendChild(non);
+      function touche(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(null); return; }
+        if (e.key !== 'Tab') { return; }
+        var l = b.querySelectorAll('input,button'), i = [].indexOf.call(l, d.activeElement);
+        e.preventDefault(); l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length].focus();
+      }
+      d.addEventListener('keydown', touche, true);
+      ov.appendChild(b); d.body.appendChild(ov); (boites[0] || oui).focus();
+    });
+  }
+
+  var api = { offre: offre, fusion: fusion, conflits: conflits, choisir: choisir, sansDoublon: sansDoublon, un: un, vide: vide };
   racine.PHRemplir = api;
   if (typeof module === 'object' && module.exports) { module.exports = api; }
 })(typeof window !== 'undefined' ? window : globalThis);

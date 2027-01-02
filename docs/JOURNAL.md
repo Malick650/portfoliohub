@@ -19,6 +19,20 @@
 ```
 
 ---
+## 02/01/2027 — Listes sans clignotement, offre envoyée à la place d'un CV, contrôle de l'IA
+
+- **Demande** : premières corrections de la liste du 02/01/2027 : suppression instantanée, IA vraiment arrêtée quand elle est désactivée, photo d'une offre refusée à l'import, fausse « attaque en cours », « Gratuit » à la place du nom du plan, installation et cloche hors de l'accueil.
+- **Changements** : une zone en direct ne remplace plus tout son contenu, seul ce qui change est touché (`fondre` dans `ph_live.js`) ; dans l'administration, l'élément supprimé disparaît à la confirmation et revient si le serveur refuse (`phOter`).
+  Toutes les clés OpenRouter désactivées = IA arrêtée, la clé du `.env` ne prend plus le relais (même règle pour SerpApi).
+  Import d'une offre d'emploi dans le CV, le portfolio ou la lettre : poste, compétences et logiciels proposés à cocher, rien du recruteur dans les coordonnées. Photo imprimée nette lue d'abord sur l'appareil ; deux colonnes séparées ; photo pâle relue après renforcement.
+  « Attaque en cours » réservé aux gestes qui visent le site. Nom du plan de l'administration et « 0 FCFA ». Bouton d'installation dans le tableau de bord. Langues et centres d'intérêt présents dans l'aperçu des modèles de CV.
+- **Fichiers** : `app/Support/Legacy/ph_live.js`, `app/Support/Cv/OffreImportee.php` (créé), `app/Legacy/pub_api_ai_extract.php`, `app/Legacy/admin_*.php`, `app/Providers/AppServiceProvider.php`, `app/Services/Commande/Securite.php`, `app/Services/Billing/PlanService.php`,
+  `app/Http/Middleware/InjectLiveScript.php`, `public/js/ph-lire-photo.js`, `public/js/ph-remplir.js`, `public/js/cv-studio/studio.importer.js`, `public/js/letter/letter-editor.js`, `resources/views/user/`, `tests/cv-studio/lot1_d131.php`, `tests/cv-studio/js/mise-a-jour-en-place.test.cjs` (créés).
+- **Décisions** : D-131.
+- **Tests lancés** : `php tests/cv-studio/run.php` : 3729 réussis, 1 échec de délai dû à la charge du poste, réussi en relançant son groupe (63 sur 63) ; tous les tests jsdom réussis. Sur le site local à 375 px : import réel de la photo d'une offre en 7 secondes, clic sur « Aperçu » d'un modèle de CV.
+- **Documentation mise à jour** : DECISIONS, ARCHITECTURE, ce journal.
+- **Points d'attention** : l'icône du site est servie correctement (`/favicon.ico`, 192 px) ; son affichage dans Google dépend du prochain passage de ses robots.
+
 ## 28/12/2026 — Marron : cartes animées pour le Parcours, les Formations et les Avis
 
 - **Demande** : ne plus faire défiler de côté les Formations et « Ce qu'ils disent » du modèle Marron ; reprendre les animations des modèles de l'accueil, à partir du Parcours.

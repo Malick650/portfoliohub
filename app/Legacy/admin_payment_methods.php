@@ -527,6 +527,7 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeEditModal(
 async function deleteMethod(id, name) {
     const ok = await customConfirm(`Supprimer le moyen de paiement "${name}" ?`, {title: 'Confirmer la suppression', okText: 'Supprimer'});
     if (!ok) return;
+    const b = document.querySelector(`[onclick^="deleteMethod(${id},"]`), remettre = phOter(b && (b.closest('tr') || b.closest('.pm-card')));
     fetch(`${BASE}/api/admin/payment_methods/delete`, {
         method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({id, csrf_token: CSRF_TOKEN})
@@ -535,8 +536,8 @@ async function deleteMethod(id, name) {
             showToast('Supprimé', 'success');
             methodsData = methodsData.filter(m => m.id != id);
             phRefreshMethods();
-        } else { showToast(d.message||'Erreur', 'error'); }
-    }).catch(() => showToast('Erreur réseau', 'error'));
+        } else { remettre(); showToast(d.message||'Erreur', 'error'); }
+    }).catch(() => { remettre(); showToast('Erreur réseau', 'error'); });
 }
 
 function openAddModal() { document.getElementById('addModal').classList.add('active'); }

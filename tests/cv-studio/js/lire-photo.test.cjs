@@ -32,9 +32,20 @@ const code = fs.readFileSync(path.join(__dirname, '../../../public/js/ph-lire-ph
   ok(r.success && envois[0][1].body.get('form_type') === 'portfolio' && /KOFFI/.test(envois[0][1].body.get('text_input')) && envois[0][1].headers['X-CSRF-TOKEN'] === 'J', 'texte lu renvoyé au formulaire demandé');
   await P.secours({ success: false, pages: ['p'] }, { url: '/o', type: 'offre' });
   ok(/KOFFI/.test(envois[1][1].body.get('texte')) && !envois[1][1].body.has('form_type'), 'offre : texte renvoyé pour trouver le poste');
+  w.Image = class { set src(v) { setTimeout(() => this.onerror(), 0); } };   // pas de dessin dans jsdom
   rendu = { confidence: 20, text: 'zz', blocks: [] };
   const f = await P.secours({ success: false, pages: ['p'] }, { url: '/o', type: 'cv' });
   ok(!f.success && /illisible/.test(f.error) && envois.length === 2, 'photo illisible : dit clairement, rien n\'est envoyé');
+  // D-131 : deux colonnes lues comme une seule
+  const mot = (text, x0, x1, y) => ({ text, bbox: { x0, x1, y0: y, y1: y + 20 } });
+  const rang = (y, g, d) => { const words = [...g.map((m, i) => mot(m, 20 + i * 90, 100 + i * 90, y)), ...d.map((m, i) => mot(m, 440 + i * 90, 520 + i * 90, y))]; return { words, text: words.map((m) => m.text).join(' '), bbox: { x0: words[0].bbox.x0, x1: words[words.length - 1].bbox.x1, y0: y, y1: y + 20 } }; };
+  const lignes = [['Missions', 'principales'], ['Produire', 'les', 'bilans'], ['Suivre', 'la', 'production'], ['Encadrer', 'les', 'équipes'], ['Veiller', 'au', 'respect'], ['Garantir', 'la', 'qualité'], ['Fixer', 'les', 'objectifs'], ['Participer', 'au', 'recrutement']];
+  const droite = [['Compétences', 'requises'], ['Code', 'CIMA', 'maîtrisé'], ['Sens', 'de', 'rigueur'], ['Capacité', 'anticipation'], ['Discrétion', 'et', 'confidentialité'], [], [], []];
+  rendu = { confidence: 92, text: 'x', blocks: [{ text: 'melange de lignes laissées entières comme le lecteur les rend', bbox: { x0: 20, x1: 800 }, paragraphs: [{ lines: lignes.map((g, i) => rang(i * 30, g, droite[i])) }] }] };
+  const col = await P.lire(['p']);
+  ok(col.indexOf('Participer au recrutement') < col.indexOf('Compétences requises') && /Code CIMA maîtrisé\nSens de rigueur/.test(col), 'deux colonnes mêlées : la gauche, puis la droite');
+  rendu.blocks[0].paragraphs[0].lines = lignes.map((g, i) => rang(i * 30, g, i < 5 ? ['2019', '2021'] : []));
+  ok(/^melange de lignes/.test(await P.lire(['p'])), 'dates alignées à droite : lignes laissées entières');
   const doc = new w.File(['x'], 'cv.pdf', { type: 'application/pdf' }), petite = new w.File(['x'], 'a.jpg', { type: 'image/jpeg' });
   const a = await P.alleger([doc, petite]);
   ok(a[0] === doc && a[1] === petite, 'document ou petite photo : envoyé tel quel');

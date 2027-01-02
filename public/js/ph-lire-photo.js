@@ -36,7 +36,8 @@
 
   /** Colonne latérale lue avant le nom : la colonne qui porte le plus grand titre passe devant. */
   function ordre(d) {
-    var b = (d.blocks || []).filter(function (x) { return x.text && x.text.trim(); }), g = 0, max = 0, haut = [];
+    var b = (d.blocks || []).filter(function (x) { return x.text && x.text.trim(); }), g = 0, max = 0, haut = [], deux = separer(b);
+    if (deux) { return deux; }
     b.forEach(function (x, i) {
       (x.paragraphs || []).forEach(function (p) { (p.lines || []).forEach(function (l) {
         var h = (l.rowAttributes && l.rowAttributes.rowHeight) || (l.bbox.y1 - l.bbox.y0);
@@ -50,16 +51,70 @@
     return b.length ? b.map(function (x) { return x.text.trim(); }).join('\n') : String(d.text || '');
   }
 
+  /**
+   * Deux colonnes lues comme une seule (D-131) : un grand vide au même endroit sur plusieurs lignes sépare la gauche de la droite.
+   * Des dates alignées à droite ne font pas une colonne : il faut de vraies phrases des deux côtés.
+   */
+  function separer(blocs) {
+    var l = []; blocs.forEach(function (x) { (x.paragraphs || []).forEach(function (p) { (p.lines || []).forEach(function (n) { l.push(n); }); }); });
+    l.sort(function (a, b) { return a.bbox.y0 - b.bbox.y0; });
+    if (l.length < 8 || !l.every(function (n) { return n.words && n.bbox; })) { return null; }
+    var hs = l.map(function (n) { return n.bbox.y1 - n.bbox.y0; }).sort(function (a, b) { return a - b; }), h = hs[hs.length >> 1] || 1, debuts = [], ys = [];
+    l.forEach(function (n) { for (var i = 1; i < n.words.length; i++) { if (n.words[i].bbox.x0 - n.words[i - 1].bbox.x1 > 1.1 * h) { debuts.push(n.words[i].bbox.x0); ys.push([n.words[i].bbox.x0, n.bbox.y0]); break; } } });
+    if (debuts.length < 4) { return null; }
+    var mieux = 0, X = 0;
+    debuts.forEach(function (d) { var k = debuts.filter(function (e) { return e >= d - 2 && e <= d + 1.5 * h; }).length; if (k > mieux) { mieux = k; X = d - 0.4 * h; } });
+    if (mieux < 4) { return null; }
+    ys = ys.filter(function (e) { return e[0] >= X && e[0] <= X + 2 * h; }).map(function (e) { return e[1]; });   // hauteur où les deux colonnes se côtoient
+    var hautZ = Math.min.apply(null, ys) - 4 * h, basZ = Math.max.apply(null, ys) + 4 * h;
+    var g = [], dr = [], sortie = [], phrases = 0, lignesD = 0;
+    function vider() { sortie = sortie.concat(g, dr); g = []; dr = []; }
+    l.forEach(function (n) {
+      var a = [], b = [], coupe = false;
+      n.words.forEach(function (m) { if (m.bbox.x0 >= X) { b.push(m.text); } else { a.push(m.text); if (m.bbox.x1 > X + 2 * h) { coupe = true; } } });
+      if (a.length && b.length && (n.bbox.y0 < hautZ || n.bbox.y0 > basZ)) { coupe = true; }
+      if (coupe) { vider(); sortie.push(n.text.trim()); return; }   // ligne sur toute la largeur
+      if (a.length) { g.push(a.join(' ')); }
+      if (b.length) { dr.push(b.join(' ')); lignesD++; if ((b.join(' ').match(/\p{L}{3,}/gu) || []).length >= 2 && !/^\D{0,12}(19|20)\d{2}/.test(b.join(' '))) { phrases++; } }
+    });
+    vider();
+    return lignesD >= 4 && phrases >= 0.6 * lignesD ? sortie.join('\n') : null;
+  }
+
+  /** Photo sombre, pâle ou petite : agrandie, en gris, contraste étiré, puis relue (D-131). */
+  function renforcer(page) {
+    return new Promise(function (ok) {
+      var im = new Image(); setTimeout(function () { ok(null); }, 8000); im.onerror = function () { ok(null); };
+      im.onload = function () {
+        try {
+          var k = Math.min(2.5, Math.max(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight))), c = document.createElement('canvas'), x, t, p, i, v, n = 0, h = new Uint32Array(256), bas = 0, haut = 255;
+          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+          t = x.getImageData(0, 0, c.width, c.height); p = t.data;
+          for (i = 0; i < p.length; i += 4) { v = (p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8; p[i] = v; h[v]++; n++; }
+          for (i = 0, v = 0; i < 256; i++) { v += h[i]; if (v > 0.02 * n) { bas = i; break; } }
+          for (i = 255, v = 0; i >= 0; i--) { v += h[i]; if (v > 0.05 * n) { haut = i; break; } }
+          for (i = 0; i < p.length; i += 4) { v = Math.max(0, Math.min(255, 255 * (p[i] - bas) / Math.max(30, haut - bas))); p[i] = p[i + 1] = p[i + 2] = v; }
+          x.putImageData(t, 0, 0); ok(c.toDataURL('image/jpeg', 0.92));
+        } catch (e) { ok(null); }
+      };
+      im.src = page;
+    });
+  }
+
   /** Texte des pages, dans l'ordre. suivi(0 → 1) facultatif. */
-  function lire(pages, suivi) {
+  function lire(pages, suivi, exige) {
     var textes = [], n = pages.length;
     return preparer(null).then(function (w) {
       return pages.reduce(function (p, page, i) {
         return p.then(function () {
           moteur.suivi = suivi ? function (x) { suivi((i + x) / n); } : null;
-          return w.recognize(page, {}, { text: true, blocks: true }).then(function (r) {
-            if (r.data.confidence >= 45) { textes.push(ordre(r.data).trim()); }
-          });
+          var passe = function (u) { return w.recognize(u, {}, { text: true, blocks: true }).then(function (r) { return r.data; }); };
+          return passe(page).then(function (a) {
+            if (exige && a.confidence < exige) { throw new Error('Pas assez net'); }
+            if (a.confidence >= 65) { return a; }
+            return renforcer(page).then(function (u) { return u ? passe(u).then(function (b) { return b.confidence > a.confidence ? b : a; }) : a; });
+          }).then(function (r) { if (r.confidence >= 40) { textes.push(ordre(r).trim()); } });
         });
       }, Promise.resolve());
     }).then(function () {
@@ -67,6 +122,19 @@
       if (t.length < 40) { throw new Error('Photo illisible. Reprenez-la bien à plat, nette et bien éclairée, ou envoyez le fichier Word ou PDF.'); }
       return t;
     });
+  }
+
+  /**
+   * Photos d'un document imprimé : lues d'abord sur l'appareil (gratuit, quelques secondes), l'IA ne sert qu'aux photos difficiles (D-131).
+   * Rend le texte, ou « » si ce n'est pas assez net ou trop long à lire : l'envoi normal suit alors.
+   */
+  function dabord(fichiers, suivi) {
+    var l = [].slice.call(fichiers);
+    if (!l.length || l.length > 4 || !window.WebAssembly || !l.every(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); })) { return Promise.resolve(''); }
+    var vite = new Promise(function (ok) { setTimeout(function () { ok(''); }, 9000 + 4000 * l.length); });
+    var lu = Promise.all(l.map(function (f) { return new Promise(function (ok, non) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = non; r.readAsDataURL(f); }); }))
+      .then(function (pages) { return lire(pages, suivi, 78); }).then(function (t) { return t.length >= 250 ? t : ''; }).catch(function () { return ''; });
+    return Promise.race([lu, vite]);
   }
 
   /**
@@ -110,5 +178,5 @@
     }));
   }
 
-  window.PHPhoto = { lire: lire, secours: secours, alleger: alleger };
+  window.PHPhoto = { lire: lire, secours: secours, dabord: dabord, alleger: alleger };
 })();

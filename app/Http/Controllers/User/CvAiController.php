@@ -69,7 +69,7 @@ class CvAiController extends Controller
         $r = $texte !== '' ? ['success' => true, 'text' => mb_substr($texte, 0, 8000)] : \App\Support\Letter\CvFileText::extract($request->file('file'));
         $lu = $r['success'] ? \App\Services\Opportunites\Relation\AnalyseAnnonce::lire($r['text'])['champs'] : [];
 
-        return $r['success'] ? response()->json(['success' => true, 'texte' => $r['text'], 'titre' => $lu['poste'] ?? '', 'employeur' => $lu['employeur'] ?? '', 'lieu' => $lu['ville'] ?? ''])
+        return $r['success'] ? response()->json(['success' => true, 'texte' => $r['text'], 'titre' => $lu['poste'] ?? '', 'employeur' => $lu['employeur'] ?? '', 'lieu' => $lu['ville'] ?? '', 'offre' => \App\Support\Cv\OffreImportee::est($r['text'])])
             : response()->json(['success' => false, 'message' => $r['error']] + (isset($r['pages']) ? ['pages' => $r['pages']] : []), 422);
     }
 

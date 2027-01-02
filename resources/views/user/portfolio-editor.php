@@ -3351,7 +3351,10 @@ async function launchAiExtraction(formType) {
  if (activeTab === 'text') {
  fd.append('text_input', textInput);
  } else {
- (window.PHPhoto ? await window.PHPhoto.alleger(aiSelectedFiles) : aiSelectedFiles).forEach(f => fd.append('files[]', f, f.name));
+ const allegees = window.PHPhoto ? await window.PHPhoto.alleger(aiSelectedFiles) : aiSelectedFiles;
+ // photo d'un document imprimé : lue d'abord sur l'appareil, sans attendre l'IA (D-131)
+ const luIci = window.PHPhoto && window.PHPhoto.dabord ? await window.PHPhoto.dabord(allegees, x => suivi.avancer(5 + 60 * x, 'Lecture de la photo…', 1)) : '';
+ if (luIci) fd.append('text_input', luIci.slice(0, 30000)); else allegees.forEach(f => fd.append('files[]', f, f.name));
  }
 
  const AI_ERROR_FALLBACK_MSG = 'Une erreur est survenue lors de l\'analyse. Veuillez cliquer sur le bouton pour réessayer ou remplissez le formulaire manuellement.';
@@ -3382,6 +3385,12 @@ async function launchAiExtraction(formType) {
  return;
  }
 
+ // une offre d'emploi à la place d'un CV (D-131) : la personne coche ce qu'elle possède
+ if (json.offre && window.PHRemplir && window.PHRemplir.offre) {
+ const choix = await window.PHRemplir.offre(json.offre);
+ if (!choix) { showAiResult('Rien n’a changé dans votre formulaire.', 'info'); return; }
+ json.data = { titre: choix.data.titre, competences: choix.data.competences.concat(choix.data.logiciels), langues: choix.data.langues };
+ }
  suivi.avancer(96, 'Remplissage de votre formulaire…', 3);
  if (!(await fillPortfolioForm(json.data))) { showAiResult('Rien n’a changé dans votre formulaire.', 'info'); return; }
  reussi = true;

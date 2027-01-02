@@ -82,5 +82,6 @@ group('Application installable — manifeste, icônes, pages concernées', funct
     ok(str_contains($soin, '$this->heal($page ? 10.0 : 0.0)') && substr_count($soin, 'throw $this->attente();') === 3, 'mise à jour de la base découpée, page d\'attente qui se recharge seule');
     require_once $root . '/app/Legacy/pub__liens_site.php';
     $liens = array_merge(...array_values(ph_liens_site(false)));
-    ok(in_array(['#installer', "Installer l'application"], $liens, true), 'pied de page : lien « Installer l\'application »');
+    ok(! in_array(['#installer', "Installer l'application"], $liens, true) && str_contains((string) file_get_contents(dirname(__DIR__, 2) . '/resources/views/user/dashboard.php'), 'data-ph-installer'), 'installation proposée dans le tableau de bord, plus sur l\'accueil (D-131)');
+    ok(str_contains($html('/'), '__phSansPastille=1') && ! str_contains($html('/utilisateur/dashboard'), '__phSansPastille'), 'accueil : aucune pastille par-dessus la page ; espace utilisateur : proposée');
 });

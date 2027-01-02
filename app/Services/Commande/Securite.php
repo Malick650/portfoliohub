@@ -12,7 +12,7 @@ final class Securite
 {
     /** type => [libellé, famille] */
     public const TYPES = [
-        'fichier_interdit' => ['Recherche de fichiers interdits', 'attaque'], 'entree_invalide' => ['Données piégées envoyées', 'attaque'], 'trop_de_requetes' => ['Rafale de demandes', 'attaque'],
+        'fichier_interdit' => ['Recherche de fichiers interdits', 'attaque'], 'entree_invalide' => ['Données piégées envoyées', 'attaque'], 'trop_de_requetes' => ['Beaucoup de demandes en peu de temps', 'autre'],
         'fichier_refuse' => ['Fichier refusé à l’envoi', 'attaque'], 'redirection_refusee' => ['Redirection piégée bloquée', 'attaque'], 'redirection_tentee' => ['Redirection piégée tentée', 'attaque'],
         'connexion_falsifiee' => ['Fausse connexion Google ou Facebook', 'attaque'],
         'webhook_faux' => ['Fausse confirmation de paiement', 'attaque'], 'admin_interdit' => ['Accès refusé à l’administration', 'attaque'],
@@ -22,6 +22,9 @@ final class Securite
         'retrait_envoye' => ['Retrait envoyé', 'compte'], 'retrait_different' => ['Retrait différent chez Moneroo', 'compte'], 'retrait_rouvert' => ['Retrait déclaré non parti, mais retrouvé chez Moneroo', 'compte'], 'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'reglage' => ['Réglage du site modifié', 'compte'],
         'formule_falsifiee' => ['Abonnement falsifié dans la base', 'attaque'], 'paiement_falsifie' => ['Paiement falsifié dans la base', 'attaque'],
     ];
+
+    /** Gestes qui visent vraiment le site. Un paiement à vérifier, un retrait ou un clic répété n'en sont pas (D-131). */
+    private const ATTAQUES = ['fichier_interdit', 'entree_invalide', 'fichier_refuse', 'redirection_refusee', 'redirection_tentee', 'connexion_falsifiee', 'webhook_faux', 'admin_interdit', 'connexion_admin_echec', 'robot_refuse'];
 
     public static function nom(string $type): string
     {
@@ -94,7 +97,7 @@ final class Securite
         };
         $essai(function () {   // attaques en cours : beaucoup d'actions suspectes d'une même adresse en un quart d'heure
             $bloquees = array_column(AdressesBloquees::liste(), 'ip');
-            $l = DB::table('journal_securite')->where('gravite', '>=', 2)->where('updated_at', '>=', now()->subMinutes(15))->whereNotNull('ip')
+            $l = DB::table('journal_securite')->where('gravite', '>=', 2)->whereIn('type', self::ATTAQUES)->where('updated_at', '>=', now()->subMinutes(15))->whereNotNull('ip')
                 ->selectRaw('ip, SUM(nb) AS n, MAX(gravite) AS g')->groupBy('ip')->havingRaw('SUM(nb) >= 8')->orderByRaw('SUM(nb) DESC')->limit(5)->get()->reject(fn ($x) => in_array((string) $x->ip, $bloquees, true));
             foreach ($l as $x) {
                 yield ['niveau' => 'grave', 'titre' => 'Attaque en cours depuis ' . $x->ip, 'texte' => $x->n . ' tentatives en 15 minutes. Le site les refuse déjà ; bloquer l’adresse les arrête net.', 'action' => ['type' => 'bloquer', 'label' => 'Bloquer 24 heures', 'valeur' => (string) $x->ip]];

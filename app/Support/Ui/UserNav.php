@@ -40,7 +40,7 @@ final class UserNav
             $planName = (string) ($vars['currentPlan']['nom'] ?? '');
         }
         if ($planName === '') {
-            $planName = 'Gratuit';
+            $planName = \App\Services\Billing\PlanService::nomDefaut();
         }
         // portfolio-editor / social fournissent le nom du plan en MAJUSCULES (« GRATUIT ») : on l'affiche en casse normale.
         if ($planName === mb_strtoupper($planName) && mb_strlen($planName) > 1) {

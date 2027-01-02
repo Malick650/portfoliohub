@@ -641,6 +641,24 @@ PHCvStudio.define('importer', function (Studio) {
         if (!j.success) { j.error = j.error || j.message; fail(typeof j.error === 'string' && j.error ? j.error.slice(0, 400) : 'L’analyse a échoué. Réessayez ou remplissez le formulaire manuellement.'); return; }
         if (typeof window.fillCvForm !== 'function') { fail('Le formulaire n’est pas prêt. Rechargez la page.'); return; }
         stopTimers();
+        // une offre d'emploi à la place d'un CV (D-131) : la personne coche ce qu'elle possède, l'offre sert ensuite à « Adapter »
+        if (j.offre && window.PHRemplir && window.PHRemplir.offre) {
+          prog.set(96, 'Offre d’emploi reconnue', 3);
+          window.PHRemplir.offre(j.offre).then(function (c) {
+            if (!c) { setBusy(false); win.close(); return; }
+            setOffer({ titre: j.offre.titre || 'Offre importée', texte: j.offre.texte });
+            // ajoutées à la suite : rien de ce qui est déjà écrit ne change, sauf le titre visé coché par la personne
+            var avant = JSON.parse(JSON.stringify(Studio.form.snapshot())), lu;
+            window.fillCvForm(c.data); lu = JSON.parse(JSON.stringify(Studio.form.snapshot()));
+            var suite = window.PHRemplir.fusion(avant, lu, 'ajouter');
+            Object.keys(lu).forEach(function (k) { if (/^titre/.test(k) && c.data.titre && lu[k] === c.data.titre) { suite[k] = lu[k]; } });
+            Studio.form.restore(suite);
+            Studio.bus.emit('form:changed', { source: 'import' });
+            prog.finish('Offre ajoutée !'); setBusy(false); win.close();
+            if (typeof window.showToast === 'function') { window.showToast('Titre et compétences ajoutés. « Adapter à l’offre » règle maintenant votre CV sur ce poste.', 'success'); }
+          }).catch(function () { fail('Le formulaire n’a pas pu être rempli. Réessayez.'); });
+          return;
+        }
         prog.set(96, 'Remplissage de votre formulaire…', 3);
         remplir(function () { window.fillCvForm(j.data); }).then(function (mode) { if (mode) { termine(j); } else { setBusy(false); win.close(); } },
           function () { fail('Le formulaire n’a pas pu être rempli. Réessayez.'); });
@@ -662,8 +680,13 @@ PHCvStudio.define('importer', function (Studio) {
       var envoi = xhr;
       allege(sending).then(function (l) {
         if (xhr !== envoi || !busy) { return; }   // annulé pendant l'allègement
-        l.forEach(function (f) { fd.append('files[]', f, f.name); });
-        envoi.send(fd);
+        // photo d'un document imprimé : lue d'abord sur l'appareil, sans attendre l'IA (D-131)
+        var lecture = window.PHPhoto && window.PHPhoto.dabord ? window.PHPhoto.dabord(l, function (x) { if (busy && xhr === envoi) { prog.set(5 + Math.round(60 * x), 'Lecture de la photo…', 1); } }) : Promise.resolve('');
+        return lecture.then(function (t) {
+          if (xhr !== envoi || !busy) { return; }
+          if (t) { fd.append('text_input', t.slice(0, MAX_TEXT)); } else { l.forEach(function (f) { fd.append('files[]', f, f.name); }); }
+          envoi.send(fd);
+        });
       });
     }
 

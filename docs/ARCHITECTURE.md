@@ -419,7 +419,7 @@ Page des offres ─► GET /api/utilisateur/opportunites/chasse/{ulid} toutes le
 
 ### 13 bis. Lecture des documents importés (D-091)
 
-`/api/ai/extract` → `Support/Documents/TexteDocument` (PDF par `LecteurPdf`, Word, texte ; photo ou scan : texte déjà lu dans le navigateur) → `Support/Cv/CvTexteBrut` (rangement sans IA) → IA seulement si le résultat est incomplet et si `Services/Ai/LimiteIa` ne la dit pas épuisée (D-090). Limite d'appels : `Http/Middleware/LimiteParAction`, un compteur par action.
+`/api/ai/extract` → `Support/Documents/TexteDocument` (PDF par `LecteurPdf`, Word, texte ; photo ou scan : texte déjà lu dans le navigateur) → `Support/Cv/OffreImportee` (offre d'emploi reconnue, D-131) ou `Support/Cv/CvTexteBrut` (rangement sans IA) → IA seulement si le résultat est incomplet et si `Services/Ai/LimiteIa` ne la dit pas épuisée (D-090). Limite d'appels : `Http/Middleware/LimiteParAction`, un compteur par action.
 
 ### 13 ter. Centre de commandement (D-095)
 

@@ -769,7 +769,9 @@ async function toggleOfferStatus(id, statut){
 async function deleteOffer(id){
   const ok = await customConfirm('Cette offre sera supprimée définitivement, ainsi que les enregistrements des utilisateurs liés à elle.', {title:'Supprimer l\'offre ?', okText:'Supprimer'});
   if(!ok) return;
+  const b = document.querySelector('[onclick*="deleteOffer('+id+')"]'), remettre = phOter(b && b.closest('.job-row'));
   const j = await post('offerDelete', {id:id});
+  if (!j.success) remettre();
   showToast(j.message, j.success ? 'success' : 'error');
   if (j.success) liveRefresh();
 }
@@ -812,7 +814,9 @@ async function toggleSource(id){
 async function deleteSource(id){
   const ok = await customConfirm('La source sera supprimée. Les offres déjà importées restent dans la liste.', {title:'Supprimer la source ?', okText:'Supprimer'});
   if(!ok) return;
+  const b = document.querySelector('[onclick*="deleteSource('+id+')"]'), remettre = phOter(b && b.closest('.job-row'));
   const j = await post('sourceDelete', {id:id});
+  if (!j.success) remettre();
   showToast(j.message, j.success ? 'success' : 'error');
   if (j.success) liveRefresh();
 }

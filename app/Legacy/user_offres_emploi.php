@@ -9,7 +9,7 @@ $user_name  = $_SESSION['user_name']  ?? 'Utilisateur';
 $user_email = $_SESSION['user_email'] ?? '';
 
 $user_avatar_url   = null;
-$user_plan_name    = 'Gratuit';
+$user_plan_name    = \App\Services\Billing\PlanService::nomDefaut();
 $user_plan_id      = null;
 $premium_plan_id   = null;
 $premium_plan_nom  = 'Premium';

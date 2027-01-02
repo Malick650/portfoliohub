@@ -70,6 +70,9 @@ class InjectLiveScript
                 $apres[] = '/js/ph-installer.js?v=' . filemtime($f);
                 // L'événement d'installation du navigateur peut arriver avant le script : il est gardé pour lui.
                 $snippet .= "<script>addEventListener('beforeinstallprompt',function(e){if(!window.__phInstaller){e.preventDefault();window.__phBip=e}})</script>";
+                if (! str_starts_with($p, 'utilisateur/')) {
+                    $snippet .= '<script>window.__phSansPastille=1</script>';   // l'application se propose dans l'espace utilisateur, jamais sur l'accueil ni les pages publiques (D-131)
+                }
             }
             if (stripos($body, 'rel="manifest"') === false) {
                 $tete = '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="' . \App\Http\Controllers\ApplicationController::COULEUR . '">'
@@ -105,8 +108,8 @@ class InjectLiveScript
         if ($request->user() && self::installable($p) && is_file($f = public_path('js/ph-photo.js'))) {
             $apres[] = '/js/ph-photo.js?v=' . filemtime($f);
         }
-        // Cloche de notification avec son : toutes les pages d'un compte connecté, sauf éditeurs et aperçus.
-        if ($request->user() && self::installable($p) && ! self::editeur($p) && is_file($c = public_path('js/ph-cloche.js'))) {
+        // Cloche de notification avec son : espace utilisateur et administration, sauf éditeurs et aperçus ; jamais l'accueil ni les pages du site (D-131).
+        if ($request->user() && preg_match('#^(utilisateur|admin)/#', $p) && self::installable($p) && ! self::editeur($p) && is_file($c = public_path('js/ph-cloche.js'))) {
             $apres[] = '/js/ph-cloche.js?v=' . filemtime($c);
         }
         $snippet .= self::avance($p, $request->user());
