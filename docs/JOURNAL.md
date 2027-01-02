@@ -19,6 +19,15 @@
 ```
 
 ---
+## 02/01/2027 — Deuxième vérification des administrateurs
+
+- **Demande** : protéger l'entrée de l'administration ; table en production acceptée par le propriétaire.
+- **Changements** : page `/admin-verification` (entrer, activer, gérer appareils et codes), contrôle sur toutes les pages réservées d'un compte administrateur, fenêtre de confirmation avant les actions sensibles, alerte au centre de commandement quand un mot de passe juste est suivi de trois refus.
+- **Fichiers** : `DoubleAdmin`, `CleAcces`, `RefusCle`, `DoubleVerification`, `DoubleAdminController`, `DoubleAdminZero`, `double-admin.php`, `ph-double.js`, migration `2027_01_02_000004_cles_admin` (créés) ; `LoginController`, `RedirectionApresConnexion`, `Securite`, `shims.php`, `admin_layout.php`, `admin_settings.php`, `bootstrap/app.php`, `routes/web.php`.
+- **Décisions** : D-188.
+- **Tests lancés** : séries PHP et JavaScript complètes, sans échec (49 contrôles nouveaux). Site local : activation, codes, appareil imité, confirmation puis reprise de l'action ; attaque avec un mot de passe volé : pages et API refusées, neuvième essai bloqué.
+- **Reste à faire / points d'attention** : pas essayé avec l'empreinte d'un vrai téléphone. Étapes 2, 5, 6 et 7 du plan de sécurité.
+
 ## 02/01/2027 — Essais de connexion : compteurs et attaques réparties
 
 - **Demande** : force brute traitée avec rigueur ; limites par adresse IP et par e-mail visibles au centre de commandement.

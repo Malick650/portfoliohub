@@ -70,6 +70,7 @@ class LoginController extends Controller
     public function destroy(Request $request)
     {
         Auth::logout();
+        \App\Services\DoubleAdmin::fermer();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

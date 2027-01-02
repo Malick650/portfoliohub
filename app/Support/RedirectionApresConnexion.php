@@ -22,7 +22,7 @@ final class RedirectionApresConnexion
 {
     /** Débuts d'adresse qui ne sont pas des pages à ouvrir après une connexion. */
     private const REFUSES = [
-        '/api/', '/webhooks/', '/interne/', '/auth/', '/login', '/register', '/logout', '/verify-', '/forgot-', '/reset-', '/blocked',
+        '/api/', '/webhooks/', '/interne/', '/auth/', '/login', '/register', '/logout', '/admin-verification', '/verify-', '/forgot-', '/reset-', '/blocked',
         '/utilisateur/notifications', '/utilisateur/stats-ajax',
         '/manifest.webmanifest', '/sw.js', '/up', '/js/', '/css/', '/img/', '/uploads/', '/storage/', '/build/',
     ];

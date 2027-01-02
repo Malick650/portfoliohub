@@ -158,6 +158,17 @@ Route::middleware('guest')->group(function () {
 
 // La déconnexion est en POST + CSRF (l'ancien GET /logout permettait de déconnecter quelqu'un via une simple image).
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+// Deuxième vérification des administrateurs (D-188) : 404 pour tout autre compte.
+Route::middleware(['auth', 'throttle:30,1'])->prefix('admin-verification')->controller(\App\Http\Controllers\Auth\DoubleAdminController::class)->group(function () {
+    Route::get('/', 'page')->name('admin.double');
+    Route::post('/envoyer', 'envoyer')->middleware('une.a.la.fois:code');
+    Route::post('/entrer', 'entrer')->middleware('une.a.la.fois:code');
+    Route::post('/defi', 'defi');
+    Route::post('/ajouter', 'ajouter');
+    Route::post('/retirer', 'retirer');
+    Route::post('/secours', 'secours');
+    Route::post('/plus-tard', 'plusTard');
+});
 // Un lien ou un favori « /logout » (GET) ne déconnecte pas (protection CSRF) mais n'affiche plus d'erreur 405.
 Route::get('/logout', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
 // « /admin » seul : tableau de bord de l'administration (administrateur), page de connexion (visiteur, retour ici ensuite) ; reste caché (404) pour les autres comptes.

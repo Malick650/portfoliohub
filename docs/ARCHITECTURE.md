@@ -208,6 +208,7 @@ Dates montrées à l'écran : toujours `App\Support\Heure::date()` (heure du Bé
 | `EnsureAccountActive` | web, en fin + alias `active` | déconnecte un compte inactif ou bloqué (→ `/bloque` ou `/login`) | ✅ |
 | `MaintenanceMode` | web, en fin | si `settings.maintenance_mode = '1'` : page `pub_maintenance` (503) sauf admins, connexion, déconnexion, webhooks | ✅ |
 | `EnsureAdmin` | alias `admin` | réservé à `users.role = 0` ; **404** pour les autres ; expiration d'inactivité admin (`ADMIN_IDLE_SECONDS`, 7200 s) | ✅ |
+| `DoubleVerification` | groupe `web` | deuxième vérification des administrateurs (D-188) : pages et API réservées fermées sans confirmation ; 423 en JSON, redirection vers `/admin-verification` pour une page ; table `cles_admin` | ✅ |
 | `EnsureAdminPermission` | alias `can.admin:<rubrique>` | `App\Support\Admin\Droits` (D-108) : `users.super_admin` ouvre tout, sinon il faut la ligne de la rubrique dans `admin_permissions` ; aucune ligne = aucun accès, 403 | ✅ |
 | `StartVisitor` | alias `visiteur`, espace utilisateur (priorité : juste avant `auth`) | sans compte, en GET sur CV / portfolios / lettres / offres, navigateur ordinaire, ≤ 20 / h / IP : ouvre un compte visiteur (D-040) | ✅ |
 | `VisitorLimits` | alias `visiteur.limites`, espace utilisateur | compte visiteur : seules les actions de `Visiteur::ALLOWED` passent ; sinon 401 JSON `need_account` ou redirection vers l'inscription | ✅ |
