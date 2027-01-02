@@ -342,7 +342,7 @@
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Modèles</span>';
     var nom = doc.createElement('span'); nom.className = 'pfs-models-cur';
     var pop = doc.createElement('div'); pop.className = 'pfs-models'; pop.hidden = true;
-    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Touchez un modèle pour l’essayer, ou « Aperçu » pour le voir en grand.</span></div>';
+    pop.innerHTML = '<div class="pfs-models-h"><b>Modèles</b><span>Touchez un modèle pour l’essayer, ou « <i class="pfs-l-ord">Aperçu</i><i class="pfs-l-tel">Voir</i> » pour le voir en grand.</span></div>';
     var alerte = doc.getElementById('templateChangeAlert');
     if (alerte) { pop.appendChild(alerte); }
     var list = doc.createElement('div'); list.className = 'pfs-models-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Modèles de portfolio');
@@ -385,7 +385,7 @@
       // « Aperçu » : le modèle en grand, sur ordinateur ou téléphone, sans le choisir (D-095).
       var pied = c.querySelector('.tpl-item-footer');
       if (pied) {
-        var oeil = doc.createElement('button'); oeil.type = 'button'; oeil.className = 'pfs-oeil'; oeil.textContent = 'Aperçu';
+        var oeil = doc.createElement('button'); oeil.type = 'button'; oeil.className = 'pfs-oeil'; oeil.innerHTML = '<i class="pfs-l-ord">Aperçu</i><i class="pfs-l-tel">Voir</i>';
         oeil.setAttribute('aria-label', 'Voir le modèle ' + (c.querySelector('.tpl-item-name') || {}).textContent + ' en grand');
         oeil.addEventListener('click', function (e) { e.stopPropagation(); if (typeof window.previewTemplate === 'function') { window.previewTemplate(orig); } });
         oeil.addEventListener('keydown', function (e) { e.stopPropagation(); });
