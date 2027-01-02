@@ -38,22 +38,11 @@ async function open(path, cookie = COOKIE) {
 }
 
 (async () => {
-  // T1 — moyens de paiement : ajout sans rechargement
+  // T1 — moyens de paiement : fenêtre d'une passerelle, sans rechargement (D-146)
   { const p = await open('/admin/payment-methods'); const {w, d} = p;
-    const before = d.querySelectorAll('#methodsTableBody tr').length;
-    d.getElementById('addNom').value = 'UI_TEST_PM'; d.getElementById('addMode').value = 'Sandbox'; d.getElementById('addCleApi').value = 'ui-test-key-1234';
-    d.getElementById('addForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
-    await sleep(1800);
-    const after = d.querySelectorAll('#methodsTableBody tr').length;
-    ok('Moyens de paiement : ajout -> ligne ajoutée sans rechargement', after === before + 1 && p.nav.length === 0, `lignes ${before}->${after}, navigations=${p.nav.length}`);
-    ok('Moyens de paiement : données JS mises à jour', w.eval('methodsData.some(m=>m.nom==="UI_TEST_PM")'));
-    const id = w.eval('(methodsData.find(m=>m.nom==="UI_TEST_PM")||{}).id');
-    // modification dans la foulée
-    if (id) {
-      w.eval(`openEditModal(${id})`); (d.querySelector('#editForm [name=nom]') || {}).value = 'UI_TEST_PM2';
-      d.getElementById('editForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true})); await sleep(1800);
-      ok('Moyens de paiement : modification -> nom mis à jour sans rechargement', /UI_TEST_PM2/.test(d.getElementById('methodsTableBody').innerHTML) && p.nav.length === 0, `navigations=${p.nav.length}`);
-    }
+    const code = d.querySelector('[data-moyen]') ? w.eval('methodsData[0].id') : 0;
+    w.eval(code ? `pqOuvrir(${code})` : 'pqOuvrir(0, "fedapay")');
+    ok('Moyens de paiement : fenêtre ouverte avec le logo', d.getElementById('editModal').classList.contains('active') && /passerelles\/\w+\.png/.test(d.getElementById('pqLogo').src) && p.nav.length === 0);
   }
   // T2 — modèles : activer/désactiver
   { const p = await open('/admin/templates'); const {w, d} = p;

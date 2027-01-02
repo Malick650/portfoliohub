@@ -24,83 +24,28 @@ call_user_func(function() {
     }
 });
 
-// pages/admin/payment_methods/create.php
-// POST /api/admin/payment_methods/create
-
-
-
-$raw = file_get_contents('php://input');
-$input = !empty($_POST) ? $_POST : (json_decode($raw, true) ?? []);
+// POST /api/admin/payment_methods/create : ajoute Moneroo ou FedaPay (D-146). Contrôles et chiffrement : App\Services\Payment\MoyensAdmin.
+$input = !empty($_POST) ? $_POST : (json_decode(file_get_contents('php://input'), true) ?? []);
 requireCsrfToken($input['csrf_token'] ?? null);
 
-$nom        = trim($input['nom'] ?? '');
-$mode       = trim($input['mode'] ?? '');
-$cle_api    = trim($input['cle_api'] ?? '');
-$cle_secret = trim($input['cle_secret'] ?? '');
-$active     = isset($input['active']) ? (int)$input['active'] : 0;
-
-// Validation
-if (empty($nom)) {
-    ph_status(422);
-    echo json_encode(['success' => false, 'message' => 'Le nom est requis.']);
-    ph_exit();
-}
-
-$modesAutorisés = ['Sandbox', 'Live'];
-if (!in_array($mode, $modesAutorisés)) {
-    ph_status(422);
-    echo json_encode(['success' => false, 'message' => 'Mode invalide. Choisir Sandbox ou Live.']);
-    ph_exit();
-}
-
-if (empty($cle_api)) {
-    ph_status(422);
-    echo json_encode(['success' => false, 'message' => 'La clé publique est requise.']);
-    ph_exit();
-}
-
 try {
-    $pdo = getDB();
-    $pdo->beginTransaction();
-
-    // Vérifier doublon de nom
-    $check = $pdo->prepare("SELECT id FROM moyens_paiements WHERE nom = ?");
-    $check->execute([$nom]);
-    if ($check->fetch()) {
-        $pdo->rollBack();
-        ph_status(409);
-        echo json_encode(['success' => false, 'message' => 'Un moyen de paiement avec ce nom existe déjà.']);
+    $r = \App\Services\Payment\MoyensAdmin::preparer($input);
+    if ($r['erreur'] !== null) {
+        ph_status(422);
+        echo json_encode(['success' => false, 'message' => $r['erreur']]);
         ph_exit();
     }
+    $newId = \Illuminate\Support\Facades\DB::transaction(function () use ($r) {
+        if ($r['cols']['active'] === 1) {   // une seule passerelle encaisse à la fois
+            \Illuminate\Support\Facades\DB::table('moyens_paiements')->update(['active' => 0]);
+        }
 
-    // Si on active ce moyen, désactiver tous les autres
-    if ($active === 1) {
-        $pdo->exec("UPDATE moyens_paiements SET active = 0");
-    }
-
-    $stmt = $pdo->prepare("
-        INSERT INTO moyens_paiements (nom, mode, cle_live, cle_sandbox, active)
-        VALUES (?, ?, ?, ?, ?)
-    ");
-    $stmt->execute([
-        $nom,
-        $mode,
-        encryptSecret($cle_api),
-        $cle_secret ? encryptSecret($cle_secret) : null,
-        $active
-    ]);
-
-    $newId = $pdo->lastInsertId();
-    $pdo->commit();
-
-    echo json_encode([
-        'success' => true,
-        'message' => 'Moyen de paiement créé avec succès.',
-        'id'      => $newId
-    ]);
-
+        return \Illuminate\Support\Facades\DB::table('moyens_paiements')->insertGetId($r['cols']);
+    });
+    \App\Services\JournalSecurite::noter('encaissement_change', 1, $r['cols']['nom'] . ' ajouté (' . $r['cols']['mode'] . ')' . ($r['cols']['active'] ? ', encaisse les paiements' : ''));
+    echo json_encode(['success' => true, 'message' => $r['cols']['nom'] . ' est ajouté.', 'id' => $newId]);
 } catch (Exception $e) {
-    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) throw $e;
     error_log('[payment_methods/create] ' . $e->getMessage());
     ph_status(500);
     echo json_encode(['success' => false, 'message' => 'Une erreur est survenue.']);

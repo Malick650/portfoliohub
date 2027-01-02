@@ -248,8 +248,7 @@ class PaymentPagesController extends Controller
      */
     public function fin(Request $request, string $mode)
     {
-        $ref = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($request->query('paymentId') ?? $request->query('monerooPaymentId') ?? $request->query('payment_id') ?? ''));
-        $ref = substr((string) $ref, 0, 191);
+        $ref = \App\Services\Payment\PaymentService::referenceDeRetour($request, (int) $request->user()->id);
         $page = $ref !== '' ? $this->pagePaiement($request->user()->id, $ref) : null;
         if ($page === null) {   // référence inconnue ou d'un autre compte : renvoi neutre, sans rien répéter
             return redirect('/utilisateur/transactions');
@@ -264,7 +263,7 @@ class PaymentPagesController extends Controller
     /** Retour vers l'application installée (D-071) : page publique et neutre ; seule une personne connectée obtient sa page de paiement. */
     public function retourApplication(Request $request)
     {
-        $ref = substr((string) preg_replace('/[^A-Za-z0-9_\-]/', '', (string) ($request->query('paymentId') ?? $request->query('monerooPaymentId') ?? '')), 0, 191);
+        $ref = \App\Services\Payment\PaymentService::referenceDeRetour($request, $request->user()?->id);
         $page = $ref !== '' && $request->user() ? $this->pagePaiement((int) $request->user()->id, $ref) : null;
 
         return response()->view('user.paiement-retour-app', [

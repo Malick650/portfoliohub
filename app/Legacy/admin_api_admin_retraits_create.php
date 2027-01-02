@@ -122,10 +122,9 @@ try {
     $firstName = trim($nameParts[0] ?? 'Beneficiaire') ?: 'Beneficiaire';
     $lastName  = trim($nameParts[1] ?? '') ?: $firstName;
 
-    // ── Clé du mode choisi (même source que les paiements : le moyen de paiement actif) ──
-    $stmtMoyen = $pdo->query("SELECT * FROM moyens_paiements WHERE active = 1 LIMIT 1");
-    $moyen     = $stmtMoyen ? $stmtMoyen->fetch(PDO::FETCH_ASSOC) : null;
-    if (!$moyen) $refus('Aucun moyen de paiement actif : configurez Moneroo dans « Moyens de paiement ».');
+    // ── Clé du mode choisi (celle de Moneroo, même quand une autre passerelle encaisse) ──
+    $moyen = \App\Services\Payment\Passerelles::moyen('moneroo')?->getAttributes();   // jamais la clé d'une autre passerelle (D-146)
+    if (!$moyen) $refus('Moneroo n’est pas configuré : ajoutez-le dans « Moyens de paiement ».');
     $mode   = $modeInput;
     $apiKey = decryptSecret(($mode === 'live') ? ($moyen['cle_live'] ?? '') : ($moyen['cle_sandbox'] ?? ''));
     if (empty($apiKey)) $refus('Clé API Moneroo non configurée (ou illisible) pour le mode ' . ucfirst($mode) . ' : renseignez-la dans « Moyens de paiement ».');

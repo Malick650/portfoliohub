@@ -7,26 +7,23 @@ require_once app_path('Legacy/admin_layout.php');
 // ── Vérification accès ──────────────────────────────────────
 requireAdminPerm('payment-methods');
 
+$paymentMethods = [];
 try {
-    $pdo = getDB();
-    $stmt = $pdo->query("SELECT id, nom, mode, active, created_at FROM moyens_paiements ORDER BY created_at DESC");
-    $paymentMethods = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    foreach ($paymentMethods as &$m) {
-        $m['created_at_formatted'] = \App\Support\Heure::date('d/m/Y à H:i', \App\Support\Heure::base((string) $m['created_at']));
-    }
-    unset($m);
+    $paymentMethods = \Illuminate\Support\Facades\DB::table('moyens_paiements')->orderByDesc('active')->orderBy('id')->get()
+        ->map(fn ($m) => \App\Services\Payment\MoyensAdmin::etat($m))->all();   // jamais une clé, seulement « en place » ou non
 } catch (Exception $e) {
-    $paymentMethods = [];
+    report($e);
 }
+$pmAjoutables = array_diff_key(\App\Services\Payment\Passerelles::NOMS, array_flip(array_column($paymentMethods, 'passerelle')));
+$pmActif = current(array_filter($paymentMethods, fn ($m) => $m['active'])) ?: null;
+$pmWebhook = url('/webhooks/fedapay');
 
-// Sandbox test numbers
+// Numéros d'essai, montrés tant qu'un moyen est en mode essai.
 $sandboxNumbers = [
-    'Kkiapay'  => ['number' => '0197000000', 'desc' => 'Numéro de test pour paiements réussis'],
-    'Fedapay'  => ['number' => '0166000001', 'desc' => 'Numéro de test pour paiements réussis'],
+    'KKiaPay' => ['number' => '0197000000', 'desc' => 'Paiement d’essai réussi'],
+    'FedaPay' => ['number' => '64000001', 'desc' => 'Paiement d’essai réussi'],
 ];
-
-// Check if any method is in sandbox mode
-$hasSandbox = !empty(array_filter($paymentMethods, fn($m) => strtolower($m['mode']) === 'sandbox'));
+$hasSandbox = (bool) array_filter($paymentMethods, fn ($m) => $m['mode'] === 'Sandbox');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -186,6 +183,38 @@ tr:hover td{background:rgba(23,61,255,.02)}
     html body #methodsWrap .action-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     html body #methodsWrap .abtn{justify-content:center;min-height:40px;font-size:.875rem}
 }
+/* D-146 : qui encaisse, cartes des passerelles, formulaire */
+.pq-liste{display:grid;gap:14px;max-width:860px}
+.pq-carte{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.pq-carte.on{border-color:var(--success)}
+.pq-tete{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pq-tete img{width:40px;height:40px;object-fit:contain;border-radius:8px;flex-shrink:0}
+.pq-tete h2{margin:0;font-size:1.0625rem;font-weight:600;color:var(--text);flex:1 1 120px;min-width:0;overflow-wrap:anywhere}
+.pq-etat{font-size:.875rem;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--bg);color:var(--text-2)}
+.pq-carte.on .pq-etat{background:var(--success-soft);color:var(--success)}
+.pq-etat.essai{background:var(--warning-soft)!important;color:var(--warning)!important}
+.pq-cles{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:.9375rem;color:var(--text-2)}
+.pq-cles b{font-weight:600;color:var(--text)}
+.pq-cles .non{color:var(--warning)}
+.pq-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pq-actions .btn-primary,.pq-actions .btn-secondary,.pq-actions .pq-sup{min-height:42px;flex:0 1 auto;width:auto;padding:9px 16px;font-size:.9375rem;justify-content:center}
+.pq-sup{border:1.5px solid var(--border);background:none;color:var(--danger);border-radius:var(--radius-sm);font-weight:600;cursor:pointer;font-family:inherit}
+.pq-titre{display:flex;align-items:center;gap:12px;font-size:1.0625rem}
+.pq-titre img{width:36px;height:36px;object-fit:contain;border-radius:8px}
+.pq-vide{color:var(--text-2);line-height:1.6;margin:0}
+.pq-form label{display:block;font-size:.9375rem;font-weight:600;color:var(--text);margin:0 0 6px}
+.pq-form .pq-champ{margin-bottom:18px}
+.pq-form small{display:block;font-size:.875rem;line-height:1.5;color:var(--text-2);margin-top:6px}
+.pq-form input[type=text],.pq-form input[type=password],.pq-form select{width:100%;min-height:44px;font-size:1rem}
+.pq-oui{display:flex!important;gap:10px;align-items:flex-start;font-weight:500!important;line-height:1.5}
+.pq-oui input{width:20px;height:20px;flex-shrink:0;margin-top:1px}
+.pq-adresse{display:flex;gap:8px;align-items:stretch}
+.pq-adresse code{flex:1;min-width:0;overflow-wrap:anywhere;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);font-size:.875rem;color:var(--text)}
+.pq-adresse button{flex-shrink:0;min-height:44px;width:auto}
+.pq-err{color:var(--danger);font-size:.9375rem;line-height:1.5;margin:0 0 14px}
+.pq-form [hidden]{display:none!important}
+@media(max-width:600px){.pq-actions>*{flex:1 1 100%!important}.emodal-overlay{align-items:flex-end}.emodal{max-height:92dvh;overflow-y:auto;width:100%;border-radius:16px 16px 0 0}}
+.sandbox-info{max-width:860px;margin-top:20px}.sandbox-info .sn-number{font-size:1.125rem}.sandbox-info .sn-copy{min-height:40px}
 </style>
 <?php $phEmbed = ($_GET['embed'] ?? '') === '1'; /* affichée dans l'onglet « Moyens de paiement » de la page API : sans menu ni barre du haut */ ?>
 <?php if ($phEmbed): ?><style>body{background:transparent}.main{margin:0!important;padding:0!important;width:100%!important}.content{padding:0!important}</style><?php endif; ?>
@@ -196,13 +225,50 @@ tr:hover td{background:rgba(23,61,255,.02)}
 <?php if (! $phEmbed) { adminTopbar('Moyens de paiement','Administration &rsaquo; Moyens de paiement',$totalNotifs,$adminInitials,$adminAvatar,$adminName); } ?>
 <div class="content">
 
+    <div id="methodsWrap">
+    <div class="pq-liste">
+        <?php if (! $paymentMethods): ?>
+        <div class="pq-carte"><p class="pq-vide">Aucune passerelle n’est réglée : les clients ne peuvent pas payer. Ajoutez Moneroo ou FedaPay.</p></div>
+        <?php elseif (! $pmActif): ?>
+        <div class="pq-carte"><p class="pq-vide">Aucune passerelle n’encaisse : les clients ne peuvent pas payer. Choisissez-en une ci-dessous.</p></div>
+        <?php endif; ?>
+        <?php foreach ($paymentMethods as $m): $reel = $m['mode'] === 'Live'; ?>
+        <article class="pq-carte <?= $m['active'] ? 'on' : '' ?>" data-moyen="<?= $m['id'] ?>">
+            <div class="pq-tete">
+                <img src="<?= BASE_PATH ?>/img/passerelles/<?= $m['passerelle'] ?>.png" alt="" width="40" height="40">
+                <h2 class="method-name"><?= htmlspecialchars($m['nom']) ?></h2>
+                <span class="pq-etat status-badge <?= $m['active'] ? 'active' : 'inactive' ?>"><?= $m['active'] ? 'Encaisse les paiements' : 'N’encaisse pas' ?></span>
+                <?php if (! $reel): ?><span class="pq-etat essai">Mode essai</span><?php endif; ?>
+            </div>
+            <ul class="pq-cles">
+                <li>Paiements réels : <?= $m['cles']['live'] ? '<b>clé en place</b>' : '<span class="non">clé à ajouter</span>' ?></li>
+                <li>Essais : <?= $m['cles']['sandbox'] ? '<b>clé en place</b>' : '<span>pas de clé</span>' ?></li>
+                <?php if ($m['passerelle'] === 'fedapay'): $sig = $m['cles'][$reel ? 'signature_live' : 'signature_sandbox']; ?>
+                <li>Confirmation immédiate : <?= $sig ? '<b>en place</b>' : '<span class="non">à régler dans « Modifier »</span>' ?></li>
+                <?php endif; ?>
+            </ul>
+            <div class="pq-actions">
+                <?php if (! $m['active']): ?><button type="button" class="btn-primary" onclick="pqEncaisser(<?= $m['id'] ?>)">Encaisser avec <?= htmlspecialchars(\App\Services\Payment\Passerelles::NOMS[$m['passerelle']]) ?></button><?php endif; ?>
+                <button type="button" class="btn-secondary" onclick="pqOuvrir(<?= $m['id'] ?>)">Modifier</button>
+                <?php if (! $m['active']): ?><button type="button" class="pq-sup" onclick="pqSupprimer(<?= $m['id'] ?>)">Supprimer</button><?php endif; ?>
+            </div>
+        </article>
+        <?php endforeach; ?>
+        <?php foreach ($pmAjoutables as $code => $nom): ?>
+        <div class="pq-carte">
+            <div class="pq-tete"><img src="<?= BASE_PATH ?>/img/passerelles/<?= $code ?>.png" alt="" width="40" height="40"><h2><?= $nom ?></h2><span class="pq-etat">Pas encore relié</span></div>
+            <div class="pq-actions"><button type="button" class="btn-primary" onclick="pqOuvrir(0, '<?= $code ?>')">Relier <?= $nom ?></button></div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    </div>
     <!-- Sandbox test numbers — visible seulement si au moins un moyen est en mode Sandbox -->
     <div class="sandbox-info" id="sandboxInfoBox" style="<?= $hasSandbox ? '' : 'display:none' ?>">
         <div class="sandbox-info-header">
             <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <div>
-                <div class="sandbox-info-title">Mode Sandbox actif — Numéros de test</div>
-                <div class="sandbox-info-sub">Utilisez ces numéros pour tester les paiements. Ils seront masqués en mode Live.</div>
+                <div class="sandbox-info-title">Mode essai : numéros à utiliser</div>
+                <div class="sandbox-info-sub">Aucun argent ne bouge. Ces numéros disparaissent en mode réel.</div>
             </div>
         </div>
         <div class="sandbox-numbers">
@@ -219,177 +285,62 @@ tr:hover td{background:rgba(23,61,255,.02)}
             <?php endforeach; ?>
         </div>
     </div>
-
-    <div class="pm-grid">
-        <!-- Left: list -->
-        <div>
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-header-icon blue"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
-                    <div>
-                        <div class="card-title">Moyens configurés</div>
-                        <div class="card-sub" id="methodsCount"><?= count($paymentMethods) ?> moyen<?= count($paymentMethods)>1?'s':'' ?> de paiement</div>
-                    </div>
-                </div>
-                <div class="card-body" style="padding:0">
-                    <div class="table-wrap" id="methodsWrap">
-                        <?php if(empty($paymentMethods)): ?>
-                        <div class="empty-methods">Aucun moyen de paiement configuré</div>
-                        <?php else: ?>
-                        <table>
-                            <thead>
-                                <tr><th>Nom</th><th>Mode</th><th>Statut</th><th>Actions</th></tr>
-                            </thead>
-                            <tbody id="methodsTableBody">
-                            <?php foreach($paymentMethods as $m): ?>
-                            <tr id="method-row-<?= $m['id'] ?>">
-                                <td><span class="method-name"><?= htmlspecialchars($m['nom']) ?></span></td>
-                                <td><span class="mode-badge <?= strtolower($m['mode']) ?>"><?= htmlspecialchars($m['mode']) ?></span></td>
-                                <td><span class="status-badge <?= $m['active']?'active':'inactive' ?>"><?= $m['active']?'Actif':'Inactif' ?></span></td>
-                                <td>
-                                    <div class="action-btns">
-                                        <button class="abtn" onclick="openEditModal(<?= $m['id'] ?>)" title="Éditer">
-                                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> <span>Éditer</span>
-                                        </button>
-                                        <button class="abtn danger" onclick="deleteMethod(<?= $m['id'] ?>, '<?= htmlspecialchars(addslashes($m['nom'])) ?>')" title="Supprimer">
-                                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg> <span>Supprimer</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right: add form -->
-        <div>
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-header-icon green"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
-                    <div>
-                        <div class="card-title">Ajouter un moyen</div>
-                        <div class="card-sub">Kkiapay, Fedapay, Stripe…</div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <form id="addForm">
-                        <div class="form-group">
-                            <label>Nom du moyen de paiement *</label>
-                            <input type="text" name="nom" id="addNom" placeholder="ex: Kkiapay, Fedapay…" required>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Mode *</label>
-                                <select name="mode" id="addMode" required onchange="updateSandboxBox()">
-                                    <option value="">-- Sélectionner --</option>
-                                    <option value="Sandbox">Sandbox (Test)</option>
-                                    <option value="Live" selected>Live (Production)</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Statut</label>
-                                <div class="toggle-wrap" style="margin-top:8px">
-                                    <label class="toggle"><input type="checkbox" name="active" id="addActive" checked><span class="toggle-slider"></span></label>
-                                    <span class="toggle-label">Actif</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Clé publique</label>
-                            <input type="password" name="cle_api" id="addCleApi" placeholder="Votre clé publique" autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label>Clé Secrète</label>
-                            <input type="password" name="cle_secret" id="addCleSecret" placeholder="Votre clé secrète" autocomplete="off">
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn-primary">
-                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                                Ajouter
-                            </button>
-                            <button type="reset" class="btn-secondary">Réinitialiser</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
 </div>
 </div>
 
-<!-- EDIT MODAL -->
 <div class="emodal-overlay" id="editModal">
-    <div class="emodal">
+    <div class="emodal" role="dialog" aria-modal="true" aria-labelledby="pqTitre">
         <div class="emodal-header">
-            <div class="emodal-title">Modifier le moyen de paiement</div>
-            <button class="emodal-close" onclick="closeEditModal()">
+            <div class="emodal-title pq-titre"><img id="pqLogo" alt="" width="36" height="36"><span id="pqTitre"></span></div>
+            <button type="button" class="emodal-close" onclick="closeEditModal()" aria-label="Fermer">
                 <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
-        <div class="emodal-body" id="editModalBody">
-            <div style="text-align:center;padding:30px;color:var(--text-3)">Chargement…</div>
-        </div>
-    </div>
-</div>
-
-<!-- FAB Ajouter (mobile) -->
-<button class="fab-add" id="fabAdd" onclick="openAddModal()" title="Ajouter un moyen de paiement">
-    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-</button>
-
-<!-- ADD MODAL (mobile) -->
-<div class="add-modal-overlay" id="addModal">
-    <div class="add-modal">
-        <div class="add-modal-header">
-            <div class="add-modal-title">Ajouter un moyen de paiement</div>
-            <button class="add-modal-close" onclick="closeAddModal()">
-                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-        </div>
-        <div class="add-modal-body">
-            <form id="addFormModal">
-                <div class="form-group">
-                    <label>Nom du moyen de paiement *</label>
-                    <input type="text" name="nom" id="addNomModal" placeholder="ex: Kkiapay, Fedapay…" required>
+        <div class="emodal-body">
+            <form id="pqForm" class="pq-form" autocomplete="off" novalidate>
+                <p class="pq-err" id="pqErr" role="alert" hidden></p>
+                <div class="pq-champ">
+                    <label for="pqMode">Mode</label>
+                    <select id="pqMode" name="mode"><option value="Live">Réel : les clients paient vraiment</option><option value="Sandbox">Essai : aucun argent ne bouge</option></select>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Mode *</label>
-                        <select name="mode" id="addModeModal" required onchange="updateSandboxBox()">
-                            <option value="">-- Sélectionner --</option>
-                            <option value="Sandbox">Sandbox (Test)</option>
-                            <option value="Live" selected>Live (Production)</option>
-                        </select>
+                <div data-mode="Live">
+                    <div class="pq-champ">
+                        <label for="pqLive">Clé secrète</label>
+                        <input type="password" id="pqLive" name="cle_live" maxlength="3000" autocomplete="new-password" spellcheck="false">
+                        <small data-aide="live"></small>
                     </div>
-                    <div class="form-group">
-                        <label>Statut</label>
-                        <div class="toggle-wrap" style="margin-top:8px">
-                            <label class="toggle"><input type="checkbox" name="active" id="addActiveModal" checked><span class="toggle-slider"></span></label>
-                            <span class="toggle-label">Actif</span>
-                        </div>
+                <div class="pq-champ" data-fedapay>
+                    <label>Adresse à donner à FedaPay</label>
+                    <div class="pq-adresse"><code id="pqAdresse"><?= htmlspecialchars($pmWebhook) ?></code><button type="button" class="btn-secondary" onclick="copyNumber(document.getElementById('pqAdresse').textContent)">Copier</button></div>
+                    <small>Chez FedaPay, ouvrez « Webhooks », ajoutez cette adresse, puis copiez la clé de signature affichée ci-dessous. Un paiement est alors confirmé même si le client ferme la page.</small>
+                </div>
+                    <div class="pq-champ" data-fedapay>
+                        <label for="pqSigLive">Clé de signature du webhook</label>
+                        <input type="password" id="pqSigLive" name="signature_live" maxlength="500" autocomplete="new-password" spellcheck="false">
+                        <small data-aide="signature_live"></small>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Clé publique</label>
-                    <input type="password" name="cle_api" id="addCleApiModal" placeholder="Votre clé publique" autocomplete="off">
+                <div data-mode="Sandbox">
+                    <div class="pq-champ">
+                        <label for="pqSand">Clé secrète d’essai</label>
+                        <input type="password" id="pqSand" name="cle_sandbox" maxlength="3000" autocomplete="new-password" spellcheck="false">
+                        <small data-aide="sandbox"></small>
+                    </div>
+                <div class="pq-champ" data-fedapay>
+                    <label>Adresse à donner à FedaPay</label>
+                    <div class="pq-adresse"><code id="pqAdresse2"><?= htmlspecialchars($pmWebhook) ?></code><button type="button" class="btn-secondary" onclick="copyNumber(document.getElementById('pqAdresse2').textContent)">Copier</button></div>
+                    <small>Chez FedaPay, ouvrez « Webhooks », ajoutez cette adresse, puis copiez la clé de signature affichée ci-dessous. Un paiement est alors confirmé même si le client ferme la page.</small>
                 </div>
-                <div class="form-group">
-                    <label>Clé Secrète</label>
-                    <input type="password" name="cle_secret" id="addCleSecretModal" placeholder="Votre clé secrète" autocomplete="off">
+                    <div class="pq-champ" data-fedapay>
+                        <label for="pqSigSand">Clé de signature du webhook d’essai</label>
+                        <input type="password" id="pqSigSand" name="signature_sandbox" maxlength="500" autocomplete="new-password" spellcheck="false">
+                        <small data-aide="signature_sandbox"></small>
+                    </div>
                 </div>
-                <div class="form-actions">
-                    <button type="submit" class="btn-primary">
-                        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Ajouter
-                    </button>
-                    <button type="button" class="btn-secondary" onclick="closeAddModal()">Annuler</button>
-                </div>
+                <div class="pq-champ"><label class="pq-oui"><input type="checkbox" id="pqActif" name="active" value="1"><span>Encaisser tous les nouveaux paiements avec <b id="pqNomP"></b></span></label>
+                    <small>Une seule passerelle encaisse à la fois. Les paiements déjà lancés se terminent chez l’ancienne.</small>
+                    <small data-fedapay>La page de paiement montre tous les moyens ouverts sur votre compte FedaPay. Si la carte bancaire n’y est pas, demandez à FedaPay de l’activer.</small></div>
+                <div class="form-actions"><button type="submit" class="btn-primary" id="pqOk">Enregistrer</button><button type="button" class="btn-secondary" onclick="closeEditModal()">Annuler</button></div>
             </form>
         </div>
     </div>
@@ -410,7 +361,7 @@ function esc(v) {
 
 /* Rafraîchit la liste, le compteur ET la boîte des numéros Sandbox, sans recharger la page. */
 function phRefreshMethods() {
-    return phLiveSwap(['#methodsWrap', '#methodsCount']).then(function (r) {
+    return phLiveSwap(['#methodsWrap']).then(function (r) {
         try {
             var j = r && r.doc && r.doc.getElementById('methodsJson');
             if (j) methodsData = JSON.parse(j.textContent);
@@ -419,14 +370,9 @@ function phRefreshMethods() {
     });
 }
 
-/* Les numéros de test s'affichent dès qu'un moyen enregistré est en Sandbox
-   (ou qu'on choisit Sandbox dans un formulaire d'ajout) ; masqués sinon. */
+/* Les numéros de test s'affichent dès qu'un moyen enregistré est en Sandbox ; masqués sinon. */
 function updateSandboxBox() {
     var hasSandbox = methodsData.some(function (m) { return m.mode && String(m.mode).toLowerCase() === 'sandbox'; });
-    ['addMode', 'addModeModal'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el && el.value === 'Sandbox') hasSandbox = true;
-    });
     var box = document.getElementById('sandboxInfoBox');
     if (box) box.style.display = hasSandbox ? '' : 'none';
 }
@@ -439,130 +385,70 @@ function copyNumber(num, el) {
     });
 }
 
-// Add form
-document.getElementById('addForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = e.target.querySelector('[type=submit]');
-    btn.disabled = true;
-    const fd = new FormData(e.target);
-    fd.append('active', document.getElementById('addActive').checked ? '1' : '0');
-    fd.append('csrf_token', CSRF_TOKEN);
-    try {
-        const r = await fetch(`${BASE}/api/admin/payment_methods/create`, {method:'POST', body:fd});
-        const d = await r.json();
-        if (d.success || d.id) {
-            showToast('Moyen de paiement ajouté', 'success');
-            e.target.reset();
-            phRefreshMethods();
-        } else { showToast(d.message || d.error || 'Erreur', 'error'); }
-    } catch { showToast('Erreur réseau', 'error'); }
-    btn.disabled = false;
-});
-document.getElementById('addForm').addEventListener('reset', function () { setTimeout(updateSandboxBox, 0); });
+const PQ_NOMS = <?= json_encode(\App\Services\Payment\Passerelles::NOMS) ?>;
+let pqCourant = null;
 
-function openEditModal(id) {
-    const m = methodsData.find(x => x.id == id);
+function pqOuvrir(id, code) {
+    const m = id ? methodsData.find(x => x.id == id) : { id: 0, passerelle: code, mode: 'Live', active: 0, cles: {} };
     if (!m) return;
-    document.getElementById('editModalBody').innerHTML = `
-        <form id="editForm">
-            <input type="hidden" name="id" value="${m.id}">
-            <div class="form-group">
-                <label>Nom *</label>
-                <input type="text" name="nom" value="${esc(m.nom)}" required>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Mode *</label>
-                    <select name="mode" required>
-                        <option value="Sandbox" ${String(m.mode).toLowerCase()==='sandbox'?'selected':''}>Sandbox (Test)</option>
-                        <option value="Live" ${String(m.mode).toLowerCase()==='live'?'selected':''}>Live (Production)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Statut</label>
-                    <div class="toggle-wrap" style="margin-top:8px">
-                        <label class="toggle"><input type="checkbox" name="active" ${m.active?'checked':''}><span class="toggle-slider"></span></label>
-                        <span class="toggle-label">Actif</span>
-                    </div>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Clé publique (laissez vide pour ne pas modifier)</label>
-                <input type="password" name="cle_api" placeholder="••••••••" autocomplete="off">
-            </div>
-            <div class="form-group">
-                <label>Clé Secrète (laissez vide pour ne pas modifier)</label>
-                <input type="password" name="cle_secret" placeholder="••••••••" autocomplete="off">
-            </div>
-            <div class="form-actions">
-                <button type="submit" class="btn-primary">Enregistrer</button>
-                <button type="button" class="btn-secondary" onclick="closeEditModal()">Annuler</button>
-            </div>
-        </form>`;
-    document.getElementById('editForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const btn = e.target.querySelector('[type=submit]');
-        btn.disabled = true;
-        const fd = new FormData(e.target);
-        fd.set('active', e.target.querySelector('[name=active]').checked ? '1' : '0');
-        fd.set('id', m.id);
-        fd.set('csrf_token', CSRF_TOKEN);
-        try {
-            const r = await fetch(`${BASE}/api/admin/payment_methods/update`, {method:'POST', body:fd});
-            const d = await r.json();
-            if (d.success || d.id) {
-                showToast('Moyen de paiement mis à jour', 'success');
-                closeEditModal();
-                phRefreshMethods();
-            } else { showToast(d.message || 'Erreur', 'error'); btn.disabled = false; }
-        } catch { showToast('Erreur réseau', 'error'); btn.disabled = false; }
+    pqCourant = m;
+    const f = document.getElementById('pqForm'), nom = PQ_NOMS[m.passerelle], feda = m.passerelle === 'fedapay';
+    f.reset();
+    document.getElementById('pqTitre').textContent = (id ? 'Modifier ' : 'Relier ') + nom;
+    document.getElementById('pqNomP').textContent = nom;
+    document.getElementById('pqLogo').src = `${BASE}/img/passerelles/${m.passerelle}.png`;
+    document.getElementById('pqMode').value = m.mode;
+    document.getElementById('pqActif').checked = !!m.active;
+    document.getElementById('pqActif').disabled = !!m.active;   // pour arrêter celle-ci, on choisit l'autre : il y a toujours une passerelle qui encaisse
+    f.querySelectorAll('[data-fedapay]').forEach(x => { x.hidden = !feda; });
+    f.querySelectorAll('[data-aide]').forEach(x => {
+        const c = x.dataset.aide, essai = c.indexOf('sandbox') !== -1;
+        x.textContent = m.cles && m.cles[c] ? 'Déjà en place. Laissez vide pour la garder.'
+            : (c.indexOf('signature') === 0 ? 'Affichée par FedaPay quand vous ajoutez l’adresse ci-dessus' + (essai ? ', dans votre compte d’essai.' : '.')
+                : (feda ? 'Elle commence par ' + (essai ? 'sk_sandbox_' : 'sk_live_') + '. Chez FedaPay : menu « API ».' : 'Chez Moneroo : menu « Développeurs », « Clés API ».'));
     });
+    pqMode();
+    pqErreur('');
     document.getElementById('editModal').classList.add('active');
+    document.querySelectorAll('#editModal .emodal, #editModal .emodal-body').forEach(x => { x.scrollTop = 0; });
 }
+/* Seuls les champs du mode choisi sont montrés ; les autres clés restent gardées. */
+function pqMode() { const v = document.getElementById('pqMode').value; document.querySelectorAll('#pqForm [data-mode]').forEach(x => { x.hidden = x.dataset.mode !== v; }); }
+document.getElementById('pqMode').addEventListener('change', pqMode);
+function pqErreur(t) { const e = document.getElementById('pqErr'); e.textContent = t; e.hidden = !t; if (t) e.scrollIntoView({ block: 'nearest' }); }
 
-function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
-document.getElementById('editModal').addEventListener('click', e => { if(e.target===document.getElementById('editModal')) closeEditModal(); });
-document.addEventListener('keydown', e => { if(e.key==='Escape') closeEditModal(); });
-
-async function deleteMethod(id, name) {
-    const ok = await customConfirm(`Supprimer le moyen de paiement "${name}" ?`, {title: 'Confirmer la suppression', okText: 'Supprimer'});
-    if (!ok) return;
-    const b = document.querySelector(`[onclick^="deleteMethod(${id},"]`), remettre = phOter(b && (b.closest('tr') || b.closest('.pm-card')));
-    fetch(`${BASE}/api/admin/payment_methods/delete`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({id, csrf_token: CSRF_TOKEN})
-    }).then(r=>r.json()).then(d => {
-        if (d.success) {
-            showToast('Supprimé', 'success');
-            methodsData = methodsData.filter(m => m.id != id);
-            phRefreshMethods();
-        } else { remettre(); showToast(d.message||'Erreur', 'error'); }
-    }).catch(() => { remettre(); showToast('Erreur réseau', 'error'); });
-}
-
-function openAddModal() { document.getElementById('addModal').classList.add('active'); }
-function closeAddModal() { document.getElementById('addModal').classList.remove('active'); }
-document.getElementById('addModal').addEventListener('click', e => { if(e.target===document.getElementById('addModal')) closeAddModal(); });
-
-document.getElementById('addFormModal').addEventListener('submit', async e => {
+document.getElementById('pqForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = e.target.querySelector('[type=submit]');
-    btn.disabled = true;
-    const fd = new FormData(e.target);
-    fd.set('active', document.getElementById('addActiveModal').checked ? '1' : '0');
-    fd.set('csrf_token', CSRF_TOKEN);
+    const btn = document.getElementById('pqOk'), fd = new FormData(e.target);
+    fd.set('active', document.getElementById('pqActif').checked ? '1' : '0');
+    fd.set('passerelle', pqCourant.passerelle); fd.set('id', pqCourant.id); fd.set('csrf_token', CSRF_TOKEN);
+    btn.disabled = true; btn.textContent = 'Vérification…'; pqErreur('');
     try {
-        const r = await fetch(`${BASE}/api/admin/payment_methods/create`, {method:'POST', body:fd});
-        const d = await r.json();
-        if (d.success || d.id) {
-            showToast('Moyen de paiement ajouté', 'success');
-            closeAddModal();
-            e.target.reset();
-            phRefreshMethods();
-        } else { showToast(d.message || d.error || 'Erreur', 'error'); }
-    } catch { showToast('Erreur réseau', 'error'); }
-    btn.disabled = false;
+        const d = await (await fetch(`${BASE}/api/admin/payment_methods/${pqCourant.id ? 'update' : 'create'}`, { method: 'POST', body: fd })).json();
+        if (d.success) { showToast(d.message, 'success'); closeEditModal(); phRefreshMethods(); } else { pqErreur(d.message || d.error || 'Enregistrement impossible.'); }
+    } catch { pqErreur('Le site ne répond pas. Réessayez.'); }
+    btn.disabled = false; btn.textContent = 'Enregistrer';
 });
+function closeEditModal() { document.getElementById('editModal').classList.remove('active'); document.getElementById('pqForm').reset(); }
+document.getElementById('editModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
+
+async function pqEnvoyer(action, id) {
+    try {
+        const d = await (await fetch(`${BASE}/api/admin/payment_methods/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, csrf_token: CSRF_TOKEN }) })).json();
+        showToast(d.message || d.error || 'Erreur', d.success ? 'success' : 'error');
+        if (d.success) phRefreshMethods();
+    } catch { showToast('Le site ne répond pas. Réessayez.', 'error'); }
+}
+async function pqEncaisser(id) {
+    const m = methodsData.find(x => x.id == id); if (!m) return;
+    const nom = PQ_NOMS[m.passerelle];
+    if (await customConfirm(`Tous les nouveaux paiements passeront par ${nom}` + (m.mode === 'Live' ? '.' : ', en mode essai : aucun client ne pourra payer vraiment.'), { title: `Encaisser avec ${nom} ?`, okText: 'Encaisser' })) pqEnvoyer('toggle', id);
+}
+async function pqSupprimer(id) {
+    const m = methodsData.find(x => x.id == id); if (!m) return;
+    if (await customConfirm('Ses clés seront effacées du site. Ses paiements encore en attente ne pourront plus être confirmés.', { title: `Supprimer ${m.nom} ?`, okText: 'Supprimer' })) pqEnvoyer('delete', id);
+}
 </script>
 <form id="ph-logout-form" method="POST" action="/logout" style="display:none"><?= csrf_field() ?></form>
 <script>
@@ -570,7 +456,7 @@ document.getElementById('addFormModal').addEventListener('submit', async e => {
 (function () {
   var EYE = '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   function enhance(root) {
-    (root || document).querySelectorAll('input[name="cle_api"], input[name="cle_secret"]').forEach(function (i) {
+    (root || document).querySelectorAll('#pqForm input[type="password"]').forEach(function (i) {
       if (i.parentNode.classList.contains('pm-secret')) { return; }
       var w = document.createElement('div'); w.className = 'pm-secret';
       i.parentNode.insertBefore(w, i); w.appendChild(i);
@@ -592,7 +478,7 @@ document.getElementById('addFormModal').addEventListener('submit', async e => {
 (function () {
   var last = '';
   function annoncer() {
-    var p = { active: document.querySelectorAll('#methodsWrap .status-badge.active').length, total: document.querySelectorAll('#methodsWrap tbody tr').length };
+    var p = { active: document.querySelectorAll('#methodsWrap .status-badge.active').length, total: document.querySelectorAll('#methodsWrap [data-moyen]').length };
     var sig = p.active + '/' + p.total;
     if (sig !== last) { last = sig; parent.postMessage({ phPay: p }, location.origin); }
   }

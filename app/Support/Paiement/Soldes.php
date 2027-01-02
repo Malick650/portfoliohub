@@ -24,7 +24,7 @@ final class Soldes
     /** @return array{sandbox:array, live:array, inconnu:array} */
     public static function parMode(): array
     {
-        $vide = ['nb' => 0, 'paye' => 0.0, 'frais' => 0.0, 'recu' => 0.0, 'non_verifies' => 0, 'retire' => 0.0, 'en_cours' => 0.0, 'nb_en_cours' => 0, 'retirable' => 0.0,
+        $vide = ['nb' => 0, 'paye' => 0.0, 'frais' => 0.0, 'recu' => 0.0, 'non_verifies' => 0, 'retire' => 0.0, 'en_cours' => 0.0, 'nb_en_cours' => 0, 'retirable' => 0.0, 'direct' => 0.0,
             'non_convertis' => 0, 'retraits_hors' => 0];
         $s = ['sandbox' => $vide, 'live' => $vide, 'inconnu' => $vide];
 
@@ -46,6 +46,14 @@ final class Soldes
                 $groupes = DB::table($table)->whereIn('statut', $statuts)
                     ->selectRaw("$env AS env, $dr AS dr, $dp AS dp, COUNT(*) AS nb, COALESCE(SUM($paye),0) AS paye, COALESCE(SUM($frais),0) AS frais, COALESCE(SUM($recu),0) AS recu, SUM(CASE WHEN $verif THEN 0 ELSE 1 END) AS nv")
                     ->groupBy('env', 'dr', 'dp')->get();
+                // D-146 : encaissé directement par FedaPay (en francs CFA). Cet argent n'est pas chez Moneroo : il ne peut pas être retiré par Moneroo.
+                if (isset($cols['reference'])) {
+                    foreach (DB::table($table)->whereIn('statut', $statuts)->where('reference', 'like', 'fp%')->selectRaw("$env AS env, reference, $recu AS recu")->cursor() as $p) {
+                        if (\App\Services\Payment\Passerelles::de($p->reference) === 'fedapay' && isset($s[$p->env])) {
+                            $s[$p->env]['direct'] += (float) $p->recu;
+                        }
+                    }
+                }
                 foreach ($groupes as $l) {
                     $m = in_array((string) $l->env, ['sandbox', 'live'], true) ? (string) $l->env : 'inconnu';
                     $s[$m]['nb'] += (int) $l->nb;
@@ -101,10 +109,10 @@ final class Soldes
         }
 
         foreach ($s as $m => $v) {
-            foreach (['recu', 'paye', 'frais', 'retire', 'en_cours'] as $k) {
+            foreach (['recu', 'paye', 'frais', 'retire', 'en_cours', 'direct'] as $k) {
                 $s[$m][$k] = round($v[$k], 2);
             }
-            $s[$m]['retirable'] = round($v['recu'] - $v['retire'] - $v['en_cours'], 2);
+            $s[$m]['retirable'] = round($v['recu'] - $v['direct'] - $v['retire'] - $v['en_cours'], 2);
         }
         // Un retrait réel dans une monnaie qu'on ne sait pas convertir ne devrait jamais exister : dans le doute, plus rien n'est retirable.
         if ($s['live']['retraits_hors'] > 0) {

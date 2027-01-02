@@ -90,8 +90,7 @@ try {
     // peut avoir changé entre-temps (ex: un retrait initié en Sandbox doit
     // toujours être vérifié avec la clé Sandbox, même si le moyen de
     // paiement est repassé en Live depuis).
-    $stmtMoyen = $pdo->query("SELECT * FROM moyens_paiements WHERE active = 1 LIMIT 1");
-    $moyen     = $stmtMoyen ? $stmtMoyen->fetch(PDO::FETCH_ASSOC) : null;
+    $moyen = \App\Services\Payment\Passerelles::moyen('moneroo')?->getAttributes();   // jamais la clé d'une autre passerelle (D-146)
     if (!$moyen) {
         throw new Exception('Aucun moyen de paiement actif pour la vérification.');
     }

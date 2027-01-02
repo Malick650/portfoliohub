@@ -19,7 +19,7 @@ final class Securite
         'connexion_echec' => ['Connexion refusée', 'connexion'], 'connexion_admin_echec' => ['Connexion administrateur refusée', 'connexion'], 'connexion' => ['Connexion', 'connexion'], 'connexion_admin' => ['Connexion administrateur', 'connexion'],
         'jeton_invalide' => ['Page restée ouverte trop longtemps', 'autre'], 'email_change' => ['Adresse e-mail changée', 'compte'], 'mot_de_passe_change' => ['Mot de passe changé', 'compte'],
         'admin_droits' => ['Droits d’un administrateur modifiés', 'compte'], 'formule_offerte' => ['Formule offerte à un compte', 'compte'], 'adresse_bloquee' => ['Adresse bloquée', 'compte'], 'adresse_debloquee' => ['Adresse débloquée', 'compte'],
-        'retrait_envoye' => ['Retrait envoyé', 'compte'], 'retrait_different' => ['Retrait différent chez Moneroo', 'compte'], 'retrait_rouvert' => ['Retrait déclaré non parti, mais retrouvé chez Moneroo', 'compte'], 'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'reglage' => ['Réglage du site modifié', 'compte'],
+        'retrait_envoye' => ['Retrait envoyé', 'compte'], 'retrait_different' => ['Retrait différent chez Moneroo', 'compte'], 'retrait_rouvert' => ['Retrait déclaré non parti, mais retrouvé chez Moneroo', 'compte'], 'retrait_incertain' => ['Retrait sans réponse de Moneroo', 'compte'], 'retrait_pas_parti' => ['Retrait déclaré non parti', 'compte'], 'recu_interdit' => ['Reçu d’un autre compte demandé', 'attaque'], 'encaissement_change' => ['Passerelle de paiement modifiée', 'compte'], 'reglage' => ['Réglage du site modifié', 'compte'],
         'formule_falsifiee' => ['Abonnement falsifié dans la base', 'attaque'], 'paiement_falsifie' => ['Paiement falsifié dans la base', 'attaque'],
     ];
 
@@ -129,7 +129,7 @@ final class Securite
         $essai(function () {
             $n = (int) DB::table('journal_securite')->where('type', 'webhook_faux')->where('created_at', '>=', now()->subDay())->sum('nb');
             if ($n > 0) {
-                yield ['niveau' => 'grave', 'titre' => 'Fausses confirmations de paiement', 'texte' => $n . ' en 24 heures, toutes refusées. Vérifiez que la clé de signature de Moneroo est à jour.', 'action' => ['type' => 'aller', 'label' => 'Voir les paiements', 'valeur' => '/admin/payment-history']];
+                yield ['niveau' => 'grave', 'titre' => 'Fausses confirmations de paiement', 'texte' => $n . ' en 24 heures, toutes refusées. Vérifiez que la clé de signature de la passerelle (Moneroo ou FedaPay) est à jour.', 'action' => ['type' => 'aller', 'label' => 'Voir les paiements', 'valeur' => '/admin/payment-history']];
             }
         });
         $essai(function () {   // jeton Google ou Facebook fabriqué : la personne n'est jamais connectée

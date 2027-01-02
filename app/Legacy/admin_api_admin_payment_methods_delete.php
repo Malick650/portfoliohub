@@ -41,9 +41,15 @@ if ($id <= 0) {
 try {
     $pdo = getDB();
 
-    $check = $pdo->prepare("SELECT id FROM moyens_paiements WHERE id = ?");
+    $check = $pdo->prepare("SELECT id, active FROM moyens_paiements WHERE id = ?");
     $check->execute([$id]);
-    if (!$check->fetch()) {
+    $ligne = $check->fetch(PDO::FETCH_ASSOC);
+    if ($ligne && (int) $ligne['active'] === 1) {   // sa clé sert encore à confirmer les paiements en cours (D-146)
+        ph_status(409);
+        echo json_encode(['success' => false, 'message' => 'C’est cette passerelle qui encaisse. Choisissez-en d’abord une autre, puis supprimez-la.']);
+        ph_exit();
+    }
+    if (!$ligne) {
         ph_status(404);
         echo json_encode(['success' => false, 'message' => 'Moyen de paiement introuvable.']);
         ph_exit();

@@ -117,10 +117,16 @@ final class PaiementAffichage
             return 'Aucun (abandonné)';
         }
         if (! empty($tx['verifie_le']) && ! empty($tx['moneroo_statut'])) {
-            return 'Moyen non communiqué par Moneroo';
+            return 'Moyen non communiqué par ' . self::chez($tx);
         }
 
-        return 'Non vérifié auprès de Moneroo';
+        return 'Non vérifié auprès de ' . self::chez($tx);
+    }
+
+    /** Nom de la passerelle qui a encaissé (administration seulement, D-050). */
+    private static function chez(array $tx): string
+    {
+        return \App\Services\Payment\Passerelles::nom((string) (($tx['moneroo_id'] ?? '') ?: (($tx['payment_gateway_id'] ?? '') ?: ($tx['reference'] ?? ''))));
     }
 
     private static function abandonne(array $tx): bool
@@ -141,13 +147,13 @@ final class PaiementAffichage
     }
 
     /** Statut Moneroo dans ses propres termes, traduit (le code d'origine est gardé entre parenthèses). */
-    public static function statutMoneroo(string $code): string
+    public static function statutMoneroo(string $code, string $chez = 'Moneroo'): string
     {
         $l = match ($code) {
             'success' => 'Réussi', 'pending' => 'En attente de validation', 'initiated' => 'Initié', 'failed' => 'Échoué', 'cancelled' => 'Annulé', default => '',
         };
 
-        return $l === '' ? ($code === '' ? 'Pas encore lu chez Moneroo' : $code) : $l . ' (' . $code . ')';
+        return $l === '' ? ($code === '' ? 'Pas encore lu chez ' . $chez : $code) : $l . ' (' . $code . ')';
     }
 
     /**
@@ -157,6 +163,7 @@ final class PaiementAffichage
      */
     public static function volet(array $tx, bool $admin = false): array
     {
+        $chez = self::chez($tx);
         $n = static fn ($v, string $dev) => $v === null || $v === '' ? '' : Devises::montant($v, $dev);
         $devP = (string) ($tx['devise_affichee'] ?? 'XOF');
         $devR = (string) (($tx['devise_recue'] ?? '') ?: ($tx['devise'] ?? 'XOF'));
@@ -174,19 +181,19 @@ final class PaiementAffichage
         $carte = ($tx['moyen_type'] ?? '') === 'carte';
         $numero = (string) ($tx['payeur_affiche'] ?? $tx['payeur_numero'] ?? '');
         if ($numero === '' && $carte) {
-            $numero = 'Non communiqué par Moneroo (carte)';
+            $numero = 'Non communiqué par ' . $chez . ' (carte)';
         }
 
         $paiement = [
             [$ton === 'ok' ? 'Montant payé par le client' : 'Montant demandé au client', $verifie && ($tx['montant_paye'] ?? null) !== null ? $n($tx['montant_paye'], $devP) . ($ton === 'ok' && ($tx['frais'] ?? null) !== null ? ' (frais compris)' : '') : '', false],
-            ['Frais Moneroo', $n($tx['frais'] ?? null, $devP), false],
+            ['Frais ' . $chez, $n($tx['frais'] ?? null, $devP), false],
             ['Montant de l’achat', $n($tx['montant_recu'] ?? null, $devR) ?: $n($tx['prix'] ?? null, (string) ($tx['devise'] ?? 'XOF')), false],
             ['Prix enregistré sur le site', $n($tx['prix'] ?? null, (string) ($tx['devise'] ?? 'XOF')), false],
             ['Valeur affichée', ($tx['montant_reel'] ?? '') !== '' ? (string) $tx['montant_lisible'] : '', false],
             ['Taux de change', ! empty($tx['taux_change']) && (float) $tx['taux_change'] != 1.0 ? rtrim(rtrim(number_format((float) $tx['taux_change'], 6, ',', ' '), '0'), ',') : '', false],
         ];
         if (! $verifie) {
-            $paiement[] = ['Vérification', 'Pas encore vérifié auprès de Moneroo : seul le prix enregistré est connu.', false];
+            $paiement[] = ['Vérification', 'Pas encore vérifié auprès de ' . $chez . ' : seul le prix enregistré est connu.', false];
         }
         $moyen = [
             ['Moyen', (string) ($tx['moyen_affiche'] ?? ''), false],
@@ -197,20 +204,20 @@ final class PaiementAffichage
         ];
         $statuts = [
             ['Statut sur le site', (string) ($tx['etape_libelle'] ?? ''), false],
-            ['Statut chez Moneroo', self::statutMoneroo((string) ($tx['moneroo_statut'] ?? '')), false],
+            ['Statut chez ' . $chez, self::statutMoneroo((string) ($tx['moneroo_statut'] ?? ''), $chez), false],
             ['Motif', (string) ($tx['motif_echec'] ?? ''), false],
             ['Explication', $ton === 'ko' ? ErreursPasserelle::phrase((string) ($tx['motif_echec'] ?? ''), 'paiement') : '', false],
             ['Environnement', match ((string) ($tx['moneroo_env'] ?? $tx['mode_paiement'] ?? '')) { 'live' => 'Live (réel)', 'sandbox' => 'Sandbox (test)', default => '' }, false],
         ];
         $dates = [
             ['Créé le', ! empty($tx['created_at']) ? \App\Support\Heure::date('d/m/Y H:i', self::instant($tx, (string) $tx['created_at'])) : '', false],
-            ['Initié chez Moneroo', ! empty($tx['initie_le']) ? \App\Support\Heure::date('d/m/Y H:i', strtotime((string) $tx['initie_le'])) : '', false],
+            ['Initié chez ' . $chez, ! empty($tx['initie_le']) ? \App\Support\Heure::date('d/m/Y H:i', strtotime((string) $tx['initie_le'])) : '', false],
             ['Payé le', (string) ($tx['paye_le_fmt'] ?? ''), false],
             ['Dernière vérification', (string) ($tx['verifie_le_fmt'] ?? ''), false],
         ];
         $refs = [
             ['Type', trim((string) ($tx['type_label'] ?? '') . ($objet !== '' ? ' · ' . $objet : '')), false],
-            ['Référence Moneroo', (string) (($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? '')), true],
+            ['Référence ' . $chez, (string) (($tx['moneroo_id'] ?? '') ?: ($tx['payment_gateway_id'] ?? '')), true],
             ['Référence interne', (string) ($tx['reference'] ?? ''), true],
         ];
         $sections = [

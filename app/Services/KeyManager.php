@@ -126,7 +126,7 @@ class KeyManager
 
         $mode = config('portfoliohub.moneroo.mode') === 'Sandbox' ? 'Sandbox' : 'Live';
         $row = DB::table('moyens_paiements')->whereRaw('UPPER(nom) = ?', ['MONEROO'])->orderBy('id')->first()
-            ?? DB::table('moyens_paiements')->orderBy('id')->first();
+            ?? DB::table('moyens_paiements')->orderBy('id')->get()->first(fn ($m) => \App\Services\Payment\Passerelles::duMoyen($m) === 'moneroo');
 
         if (! $row) {
             DB::table('moyens_paiements')->insert([

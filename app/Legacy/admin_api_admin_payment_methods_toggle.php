@@ -46,7 +46,7 @@ try {
     $pdo->beginTransaction();
 
     // Vérifier existence et état actuel
-    $check = $pdo->prepare("SELECT id, active FROM moyens_paiements WHERE id = ?");
+    $check = $pdo->prepare("SELECT * FROM moyens_paiements WHERE id = ?");
     $check->execute([$id]);
     $method = $check->fetch(PDO::FETCH_ASSOC);
 
@@ -64,9 +64,17 @@ try {
         echo json_encode(['success' => true, 'action' => 'deactivated', 'message' => 'Moyen de paiement désactivé.', 'active' => 0]);
     } else {
         // Inactif → désactiver tous puis activer celui-ci
+        $manque = \App\Services\Payment\MoyensAdmin::manque(\App\Services\Payment\Passerelles::duMoyen((object) $method), (string) $method['mode'], $method['mode'] === 'Live' ? $method['cle_live'] : $method['cle_sandbox']);
+        if ($manque !== null) {
+            $pdo->rollBack();
+            ph_status(422);
+            echo json_encode(['success' => false, 'message' => $manque]);
+            ph_exit();
+        }
         $pdo->exec("UPDATE moyens_paiements SET active = 0");
         $pdo->prepare("UPDATE moyens_paiements SET active = 1 WHERE id = ?")->execute([$id]);
         $pdo->commit();
+        \App\Services\JournalSecurite::noter('encaissement_change', 1, $method['nom'] . ' (' . $method['mode'] . ') encaisse les paiements');
         echo json_encode(['success' => true, 'action' => 'activated', 'message' => 'Moyen de paiement activé.', 'active' => 1]);
     }
 
