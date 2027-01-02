@@ -20,6 +20,9 @@ final class Devises
     /** Devises proposées pour l'affichage. */
     public const CHOIX = ['XOF' => 'Franc CFA', 'EUR' => 'Euro', 'USD' => 'Dollar américain', 'GBP' => 'Livre sterling', 'CAD' => 'Dollar canadien', 'CHF' => 'Franc suisse'];
 
+    /** Monnaies écrites à l'anglaise : symbole devant, virgule entre les milliers, point avant les centimes. */
+    public const DEVANT = ['USD' => '$', 'GBP' => '£', 'CAD' => 'CA$'];
+
     private static ?string $affichage = null;
 
     private static ?string $site = null;
@@ -91,7 +94,11 @@ final class Devises
     /** Le même, en deux morceaux pour les grands chiffres : [nombre, monnaie]. @return array{0:string,1:string} */
     public static function parts(mixed $v, mixed $base = 'XOF'): array
     {
-        $nom = self::nom(self::cadre($base)[0]);
+        $c = self::cadre($base)[0];
+        if (isset(self::DEVANT[self::code($c)])) {
+            return [self::prix($v, $base), self::code($c)];   // « $15 » puis « USD »
+        }
+        $nom = self::nom($c);
 
         return [trim(substr(self::prix($v, $base), 0, -strlen($nom))), $nom];
     }
@@ -122,7 +129,7 @@ final class Devises
     /** Total en francs CFA, écrit dans la devise d'affichage. */
     public static function total(float $fcfa): string
     {
-        return number_format(self::affiche($fcfa), self::decimales(), ',', ' ') . ' ' . self::nom(self::affichage());
+        return self::ecrire(self::affiche($fcfa), self::affichage(), self::decimales());
     }
 
     /** Nombre de francs CFA pour une unité de cette devise ; null si aucun taux officiel récent. */
@@ -140,10 +147,10 @@ final class Devises
             $c !== $voulue => 'Aucun taux officiel récent : montants laissés en francs CFA.',
             $c === 'XOF' => '',
             $c === 'EUR' => 'Taux fixe : 1 € = 655,957 FCFA',
-            default => 'Taux officiel du ' . date('d/m/Y', (int) strtotime((string) (TauxChange::lire()['date'] ?? ''))) . ' : 1 ' . self::nom($c) . ' = ' . number_format((float) self::unites($c), 2, ',', ' ') . ' FCFA',
+            default => 'Taux officiel du ' . date('d/m/Y', (int) strtotime((string) (TauxChange::lire()['date'] ?? ''))) . ' : 1 ' . self::nom($c) . ' = ' . number_format((float) self::unites($c), 2, ',', "\u{00A0}") . ' FCFA',
         };
 
-        return ['code' => $c, 'nom' => self::nom($c), 'par' => self::unites($c) ?? 1.0, 'dec' => self::decimales(), 'note' => $note, 'adresse' => (defined('BASE_PATH') ? BASE_PATH : '') . '/api/admin/devise'];
+        return ['code' => $c, 'nom' => self::nom($c), 'devant' => self::DEVANT[$c] ?? '', 'par' => self::unites($c) ?? 1.0, 'dec' => self::decimales(), 'note' => $note, 'adresse' => (defined('BASE_PATH') ? BASE_PATH : '') . '/api/admin/devise'];
     }
 
     /** À poser une fois par page d'administration, avant ses scripts : phArgent() et le choix de la devise. */
@@ -174,7 +181,21 @@ final class Devises
         $v = (float) $v;
         $nom = self::nom($devise);
 
-        return number_format($v, $nom !== 'FCFA' && abs($v - round($v)) > 0.004 ? 2 : 0, ',', ' ') . ' ' . $nom;
+        return self::ecrire($v, $devise, $nom !== 'FCFA' && abs($v - round($v)) > 0.004 ? 2 : 0);
+    }
+
+    /**
+     * Écriture propre à chaque monnaie (D-182) : « 12 500 000 FCFA », « 12 500,50 € », « $12,500.50 ».
+     * Espace insécable de largeur normale entre les milliers : la fine (U+202F) ne se voyait presque pas.
+     */
+    public static function ecrire(float $v, mixed $devise, int $decimales = 0): string
+    {
+        $devant = self::DEVANT[self::code($devise)] ?? null;
+        if ($devant === null) {
+            return number_format($v, $decimales, ',', "\u{00A0}") . ' ' . self::nom($devise);
+        }
+
+        return ($v < 0 ? '-' : '') . $devant . number_format(abs($v), $decimales, '.', ',');
     }
 
     public static function fixe(mixed $devise): bool

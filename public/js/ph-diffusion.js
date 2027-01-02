@@ -9,12 +9,12 @@
   grid.appendChild(card);
   var prev = document.createElement('aside');
   prev.className = 'df-prev';
-  prev.innerHTML = '<h3>Aperçu du message</h3><div class="df-mail"><header></header><img alt="" hidden><p></p></div><p class="df-to"></p>';
+  prev.innerHTML = '<h3>Aperçu du message</h3><div class="df-mail"><header></header><img alt="" hidden><p></p></div><p class="df-to"></p><p class="df-ex"></p>';
   grid.appendChild(prev);
   var models = {
-    'Nouveauté': ['Nouveauté sur votre espace', 'Bonjour,\n\nUne nouvelle fonctionnalité est disponible : [à préciser].\n\nConnectez-vous pour la découvrir.\n\nÀ bientôt.'],
-    'Maintenance': ['Maintenance programmée', 'Bonjour,\n\nLe site sera indisponible le [date] de [heure] à [heure].\n\nMerci pour votre compréhension.'],
-    'Offre': ['Une offre pour vous', 'Bonjour,\n\nProfitez de [offre] jusqu’au [date].\n\nÀ bientôt.']
+    'Nouveauté': ['Nouveauté sur votre espace', 'Bonjour {prénom},\n\nUne nouvelle fonctionnalité est disponible : [à préciser].\n\nConnectez-vous pour la découvrir.\n\nÀ bientôt.'],
+    'Maintenance': ['Maintenance programmée', 'Bonjour {prénom},\n\nLe site sera indisponible le [date] de [heure] à [heure].\n\nMerci pour votre compréhension.'],
+    'Offre': ['Une offre pour vous', 'Bonjour {prénom},\n\nProfitez de [offre] jusqu’au [date].\n\nÀ bientôt.']
   };
   var chips = document.createElement('div'), note = document.createElement('p'), last = ['', ''];
   chips.className = 'df-chips'; note.className = 'df-note';
@@ -31,10 +31,41 @@
   var first = title.closest('.form-group');
   first.parentNode.insertBefore(chips, first);
   first.parentNode.insertBefore(note, first);
+  /* Nom de chaque personne (D-184) : un bouton place le repère à l'endroit du curseur, l'aperçu montre le résultat. */
+  var champ = body, place = {}, noms = document.createElement('div');
+  noms.className = 'df-noms';
+  noms.innerHTML = '<span>Ajouter pour chaque personne :</span>';
+  [title, body].forEach(function (c) {
+    ['focus', 'keyup', 'click', 'input'].forEach(function (e) { c.addEventListener(e, function () { champ = c; place[c.id] = [c.selectionStart, c.selectionEnd]; }); });
+  });
+  [['Prénom', '{prénom}'], ['Nom', '{nom}'], ['Nom complet', '{nom complet}']].forEach(function (x) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = x[0];
+    b.addEventListener('click', function () {
+      var v = champ.value, p = place[champ.id] || [v.length, v.length], avant = v.slice(0, p[0]), m = (avant && !/\s$/.test(avant) ? ' ' : '') + x[1];
+      champ.value = avant + m + v.slice(p[1]);
+      champ.focus(); champ.setSelectionRange(avant.length + m.length, avant.length + m.length);
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    noms.appendChild(b);
+  });
+  body.parentNode.insertBefore(noms, body);
+  function beau(m) { return m === m.toUpperCase() || m === m.toLowerCase() ? m.toLowerCase().replace(/(^|[-'’])(\S)/g, function (t) { return t.toUpperCase(); }) : m; }
+  function pour(t, nom) {
+    var l = nom.trim().split(/\s+/).map(beau);
+    if (!/^[^\s\d.@_<>{}]+\.?$/.test(l[0])) { l = []; }
+    var v = { prenom: l[0] || '', nom: l.slice(1).join(' ') || l[0] || '', 'nom complet': l.join(' ') };
+    return t.replace(/([ \t\u00a0]*)\{\s*(pr[ée]nom|nom(?:\s+complet)?)\s*\}/gi, function (_, e, c) { c = v[c.toLowerCase().replace('é', 'e').replace(/\s+/g, ' ')]; return c ? e + c : ''; });
+  }
+  function exemple() {
+    var c = document.getElementById('btnAll').classList.contains('active') ? null : document.querySelector('#userList input:checked'), n = c && c.closest('.user-item').querySelector('.ui-name');
+    return n ? n.textContent.trim().replace(/^—$/, '') : 'Awa Koffi';
+  }
   function set(node, text) { if (node.textContent !== text) { node.textContent = text; } }
   function draw() {
-    set(prev.querySelector('header'), title.value || 'Titre du message');
-    set(prev.querySelector('.df-mail p'), body.value || 'Le contenu apparaîtra ici pendant la saisie.');
+    var qui = exemple(), perso = /\{\s*(pr[ée]nom|nom)/i.test(title.value + body.value);
+    set(prev.querySelector('header'), pour(title.value, qui) || 'Titre du message');
+    set(prev.querySelector('.df-mail p'), pour(body.value, qui) || 'Le contenu apparaîtra ici pendant la saisie.');
     var src = document.getElementById('imgPreviewEl'), img = prev.querySelector('img');
     var has = !!(src && src.getAttribute('src'));
     img.hidden = !has;
@@ -42,6 +73,7 @@
     var all = document.getElementById('btnAll').classList.contains('active');
     var n = document.querySelectorAll('#userList input:checked').length;
     set(prev.querySelector('.df-to'), all ? 'Destinataires : ' + document.getElementById('btnAll').textContent.trim() : 'Destinataires sélectionnés : ' + n);
+    set(prev.querySelector('.df-ex'), perso ? 'Exemple pour ' + (qui || 'une personne sans nom') + '. Chacun reçoit le message avec son propre nom.' : '');
   }
   ['input', 'change', 'click'].forEach(function (e) { document.addEventListener(e, function () { setTimeout(draw, 0); }); });
   var src = document.getElementById('imgPreviewEl');

@@ -184,6 +184,9 @@
 | D-179 | « Ce que je cherche » : lecture plus juste des CV | Offres | Active |
 | D-180 | CV déjà adapté à une offre, marqué et ouvert en un appui | Offres, CV | Active |
 | D-181 | Fenêtres : boutons du bas à parts égales sur toute la largeur | Interface | Active |
+| D-182 | Montants : milliers bien séparés, écriture propre à chaque monnaie | Paiements, interface | Active |
+| D-183 | E-mail au propriétaire quand son portfolio est aimé | E-mails, page sociale | Active |
+| D-184 | Nom de chaque personne dans les messages de diffusion | Administration, e-mails | Active |
 | D-171 | Recherche : façons de parler, quartiers et anglais simple compris | Offres | Active |
 | D-170 | Une confirmation de paiement refusée n'est pas une attaque | Sécurité, paiements | Active |
 | D-169 | Notifications : chaque appareil dit son état et peut être essayé | Notifications | Active |
@@ -1357,6 +1360,20 @@
 - **Exactitude** : la base garde la somme à payer en francs CFA ; seul le montant écrit est converti. Enregistrer un plan sans toucher à son prix ne change rien, et revenir à une devise redonne le même chiffre.
 - **Prix tapés en dollar, livre, dollar canadien ou franc suisse** : retenus (`PrixSaisis`). « 15 $ » reste « 15 $ », et la somme en francs CFA suit chaque nouveau taux officiel. L'euro est à parité fixe.
 - **Paiement** : toujours en francs CFA ; la somme exacte est écrite avant de payer. Les paiements déjà faits et les reçus gardent leur monnaie. Sans taux officiel récent (10 jours), tout revient en francs CFA.
+
+### D-184 — Diffusion personnalisée
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : `{prénom}`, `{nom}` et `{nom complet}` dans le titre ou le message deviennent ceux de chaque destinataire (e-mail et notification). Le premier mot du nom du compte est le prénom. Sans nom (ou nom tiré de l'adresse e-mail) : « Salut {prénom}, » devient « Salut, ». Des boutons insèrent ces repères et l'aperçu montre le résultat.
+
+### D-183 — E-mail « J'aime »
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire (« une manière de les faire revenir »).
+- **Règle** : le propriétaire d'un portfolio aimé reçoit un e-mail signé, avec un bouton vers ses notifications. Dix minutes d'attente, un par jour au plus, entre 8 h et 20 h, rien si la notification est déjà lue. Le prénom n'est écrit que s'il ressemble à un prénom.
+- **Anti-indésirables** : même modèle que les autres (version texte, désinscription en un clic, un seul bouton). Chacun peut le couper dans Paramètres, l'administrateur dans Abonnements › e-mails automatiques.
+- **Signature** : un test refuse tout e-mail du site qui ne passerait pas par le modèle signé (D-114).
+
+### D-182 — Écriture des montants
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.
+- **Règle** : francs CFA, euro et franc suisse « 12 500 000 FCFA », « 12 500,50 € » ; dollar, livre et dollar canadien « $12,500.50 », « £… », « CA$… ». Une seule écriture côté serveur (`Devises::ecrire`) et une côté page (`phMonnaie`). L'espace entre les milliers est l'espace insécable normale : la fine ne se voyait presque pas. Les sommes gardées en base et les calculs ne changent pas.
 
 ### D-181 — Boutons des fenêtres
 - **Date** : 02/01/2027 — **Statut** : Active. **Source** : demande du propriétaire.

@@ -37,6 +37,28 @@ final class Diffusion
         return ['sent' => $n, 'failed' => $echecs, 'message' => $publiee . ' E-mails envoyés : ' . $envoyes . '.' . ($refus ? ' Sans e-mail à leur demande : ' . $refus . '.' : '') . ($echecs ? ' En échec : ' . $echecs . '.' : '')];
     }
 
+    /**
+     * Met le nom de la personne à la place de {prénom}, {nom} et {nom complet} (D-184), avec ou sans accent ou majuscule.
+     * Compte sans nom : le mot et l'espace qui le précède disparaissent, « Salut {prénom}, » devient « Salut, ».
+     */
+    public static function pour(string $texte, string $nom): string
+    {
+        $mots = preg_split('/\s+/u', trim($nom), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (! preg_match('/^\p{L}[\p{L}\p{M}\'’-]*\.?$/u', $mots[0] ?? '')) {
+            $mots = [];   // inscription sans nom : le compte porte le début de l'adresse e-mail (« awa.k87 »), personne ne s'appelle ainsi
+        }
+        // nom tapé tout en majuscules ou tout en minuscules : écrit normalement
+        $beau = static fn (string $m): string => $m === mb_strtoupper($m) || $m === mb_strtolower($m) ? mb_convert_case($m, MB_CASE_TITLE) : $m;
+        $mots = array_map($beau, $mots);
+        $valeur = ['prenom' => $mots[0] ?? '', 'nom' => implode(' ', array_slice($mots, 1)) ?: ($mots[0] ?? ''), 'nom complet' => implode(' ', $mots)];
+
+        return (string) preg_replace_callback('/(\h*)\{\h*(pr[ée]nom|nom(?:\h+complet)?)\h*\}/iu', static function (array $m) use ($valeur): string {
+            $v = $valeur[str_replace('é', 'e', (string) preg_replace('/\h+/u', ' ', mb_strtolower($m[2])))] ?? '';
+
+            return $v === '' ? '' : $m[1] . $v;
+        }, $texte);
+    }
+
     /** @return array{0:int,1:int,2:int} envoyés, désinscrits, échecs */
     private static function courriels(object $d, array $personnes): array
     {
@@ -46,7 +68,7 @@ final class Diffusion
         $suite = 0;
         foreach ($personnes as $p) {
             try {
-                $ok = Courriel::envoyer((string) $p['email'], (string) $p['fullname'], (string) $d->title, ['titre' => (string) $d->title, 'texte' => (string) $d->message,
+                $ok = Courriel::envoyer((string) $p['email'], (string) $p['fullname'], self::pour((string) $d->title, (string) $p['fullname']), ['titre' => self::pour((string) $d->title, (string) $p['fullname']), 'texte' => self::pour((string) $d->message, (string) $p['fullname']),
                     'image' => $d->image_path ? Courriel::site((string) $d->image_path) : '', 'bouton' => ['Ouvrir mon espace', Courriel::site('utilisateur/dashboard')]], 'annonces', (int) $p['id']);
                 $r[$ok ? 0 : 1]++;
                 $suite = 0;

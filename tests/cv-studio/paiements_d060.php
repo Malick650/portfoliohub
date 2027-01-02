@@ -36,7 +36,7 @@ group('Paiements D-060 — numéro complet et volet de détail', function () {
     eq($tx['payeur_affiche'], '+229 97123480', 'historique : numéro complet affiché quand il est connu');
     $v = PaiementAffichage::volet($tx, false);
     $txt = json_encode($v, JSON_UNESCAPED_UNICODE);
-    ok($v['montant'] === '3 125 FCFA' && $v['ton'] === 'ok' && $v['statut'] === 'Réussi', 'volet : montant payé, statut, ton');
+    ok($v['montant'] === '3 125 FCFA' && $v['ton'] === 'ok' && $v['statut'] === 'Réussi', 'volet : montant payé, statut, ton');
     // Utilisateur (demande du 20/12/2026) : date, montant payé, moyen, référence ; aucun détail technique.
     $libs = array_map(fn ($l) => $l[0], $v['sections'][0]['lignes'] ?? []);
     eq($libs, ['Date du paiement', 'Montant payé', 'Moyen de paiement', 'Référence'], 'volet utilisateur : date, montant payé, moyen, référence seulement');

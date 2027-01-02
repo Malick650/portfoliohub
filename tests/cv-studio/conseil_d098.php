@@ -46,12 +46,12 @@ group('Plan conseillé avant de payer à l\'unité (D-098)', function () {
         $p = $pf(1);
 
         $c = Conseil::pour($libre, 'portfolio', $p, 8000, 'XOF');
-        eq([$c['titre'], $c['plan']['prix'], $c['plan']['detail'], $c['ignorer']], ['Payez 5 000 FCFA de moins avec le plan Standard', '3 000 FCFA', 'Pour 30 jours', 'Ignorer et continuer à 8 000 FCFA'], 'plan moins cher que le portfolio : l\'économie exacte est écrite');
+        eq([$c['titre'], $c['plan']['prix'], $c['plan']['detail'], $c['ignorer']], ['Payez 5 000 FCFA de moins avec le plan Standard', '3 000 FCFA', 'Pour 30 jours', 'Ignorer et continuer à 8 000 FCFA'], 'plan moins cher que le portfolio : l\'économie exacte est écrite');
         $c = Conseil::pour($libre, 'cv', $a, 1000, 'XOF');
-        ok($c['titre'] === 'Jusqu’à 2 CV et 5 portfolios pour 3 000 FCFA' && ! str_contains(json_encode($c, JSON_UNESCAPED_UNICODE), 'de moins'), 'CV moins cher que le plan : aucune économie annoncée');
+        ok($c['titre'] === 'Jusqu’à 2 CV et 5 portfolios pour 3 000 FCFA' && ! str_contains(json_encode($c, JSON_UNESCAPED_UNICODE), 'de moins'), 'CV moins cher que le plan : aucune économie annoncée');
         ok(in_array('Modifications illimitées, au lieu de 4', $c['avantages'], true) && in_array('Offres d’emploi cherchées en direct, avec alertes', $c['avantages'], true) && count(preg_grep('/IA|lettres|raductions/', $c['avantages'])) === 0, 'avantages : seulement ce que le plan gratuit n\'a pas');
         ok(str_contains($c['note'], 'ne se renouvelle pas') && str_contains($c['url'], rawurlencode('/utilisateur/apres-abonnement/cv/' . $a->id)), 'durée expliquée, retour vers le document');
-        eq(Conseil::pour($libre, 'portfolio', $p, 8000, 'EUR')['titre'], 'Jusqu’à 2 CV et 5 portfolios pour 3 000 FCFA', 'devises différentes : prix jamais comparés');
+        eq(Conseil::pour($libre, 'portfolio', $p, 8000, 'EUR')['titre'], 'Jusqu’à 2 CV et 5 portfolios pour 3 000 FCFA', 'devises différentes : prix jamais comparés');
         eq(\App\Support\Paiement\RetourPaiement::valider('/utilisateur/apres-abonnement/cv/3'), '/utilisateur/apres-abonnement/cv/3', 'adresse de retour acceptée après le paiement');
 
         eq(Conseil::plan($libre, 'cv', $cv(1, 3))?->id, 3, 'modèle du Premium : le Premium est conseillé, pas le moins cher');

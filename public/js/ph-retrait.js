@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var e = { mode: 'live', pays: 'BJ', methode: '', numero: 0, passerelle: 'moneroo', nouveau: false, envoi: false, exact: 0 };
   var solde = function () { return Math.max(0, Math.floor((typeof SOLDE_DISPONIBLE === 'object' ? SOLDE_DISPONIBLE : {})[e.mode] || 0)); };
-  var fcfa = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ') + ' FCFA'; };
+  var fcfa = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ' FCFA'; };
   /* Le montant se tape dans la devise choisie sur la page ; ce qui part est toujours un nombre entier de francs CFA, écrit avant de confirmer. */
   var dev = function () { return window.PH_DEVISE || { code: 'XOF', nom: 'FCFA', par: 1, dec: 0 }; };
   var essai = function () { return e.nouveau && e.methode === C.essai; };   // réseau de test Moneroo : dollars d'essai
@@ -15,8 +15,8 @@
   /* Le solde affiché est arrondi au centime : le taper en entier retire exactement le solde, jamais un franc de plus ou de moins. */
   var arrondi = function (fcfa) { var p = Math.pow(10, dev().dec); return Math.round(fcfa / dev().par * p) / p; };
   var envoi = function () { return essai() ? saisi() : (e.exact || (saisi() && saisi() === arrondi(solde()) ? solde() : Math.round(saisi() * dev().par))); };
-  var ecrit = function (n) { var d = dev(); return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d.dec, maximumFractionDigits: d.dec }).replace(/ /g, ' ') + ' ' + d.nom; };
-  var somme = function () { return essai() ? saisi() + ' $ US d’essai' : (dev().code === 'XOF' ? fcfa(envoi()) : ecrit(saisi()) + ' (' + fcfa(envoi()) + ')'); };
+  var ecrit = function (n) { return window.phMonnaie ? phMonnaie(n, dev()) : fcfa(n); };
+  var somme = function () { return essai() ? '$' + saisi() + ' d’essai' : (dev().code === 'XOF' ? fcfa(envoi()) : ecrit(saisi()) + ' (' + fcfa(envoi()) + ')'); };
   var logo = function (r) { return '<span class="rt-logo" style="background:' + r.fond + ';color:' + r.encre + '" aria-hidden="true">' + esc(r.court) + '</span>'; };
   function reseau(code) {
     var t = null;
@@ -86,7 +86,7 @@
   function recap(m, s, n) {
     var num = n && !e.nouveau ? n.numero || n.masque : (e.nouveau ? tape() : ''), r = n && !e.nouveau ? reseau(n.methode) : (e.nouveau && e.methode ? reseau(e.methode) || { nom: 'Test Moneroo' } : null), d = dev();
     $('rtPart').classList.toggle('vide', !m || !num);
-    $('rtRecapMontant').textContent = m ? (essai() ? saisi() + ' $ US' : fcfa(m)) : 'Aucun montant';
+    $('rtRecapMontant').textContent = m ? (essai() ? '$' + saisi() : fcfa(m)) : 'Aucun montant';
     $('rtRecapNumero').textContent = num || 'Aucun numéro';
     $('rtRecapReseau').textContent = r ? r.nom + (r.pays ? ', ' + C.pays[r.pays].nom : '') : 'À choisir';
     $('rtRecapReste').textContent = essai() ? 'Essai' : (m > s ? 'Solde dépassé' : (d.code === 'XOF' ? fcfa(s - m) : ecrit((s - m) / d.par)));

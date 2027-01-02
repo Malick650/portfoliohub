@@ -19,6 +19,33 @@
 ```
 
 ---
+## 02/01/2027 — Diffusion avec le nom de chaque personne
+
+- **Demande** : écrire « Salut » suivi du prénom ou du nom de chaque destinataire.
+- **Changements** : trois boutons sous « Contenu du message », aperçu en direct, modèles de message avec le prénom ; la mention du HTML, qui n'était plus vraie, est retirée.
+- **Fichiers** : `Diffusion`, `PushService`, `admin_diffusion.php`, `ph-diffusion.js`, `ph-diffusion.css`.
+- **Décisions** : D-184.
+- **Tests lancés** : séries PHP et JavaScript complètes ; page regardée sur ordinateur et téléphone.
+- **Reste à faire / points d'attention** : rien.
+
+## 02/01/2027 — E-mail quand un portfolio est aimé
+
+- **Demande** : prévenir par un e-mail bien fait la personne dont le portfolio est aimé, pour la faire revenir ; signature propre sur tous les e-mails.
+- **Changements** : e-mail groupé, un par jour au plus ; case dans Paramètres › Notifications et dans les e-mails automatiques de l'administration. Tous les e-mails du site passaient déjà par le modèle signé : un test le garantit maintenant.
+- **Fichiers** : `CourrielJaime` (créé), `Courriel`, `EnvoisAuto`, `NotifPrefs`, `routes/console.php`.
+- **Décisions** : D-183.
+- **Tests lancés** : séries PHP et JavaScript complètes ; rendu de l'e-mail regardé.
+- **Reste à faire / points d'attention** : l'arrivée en boîte de réception dépend aussi de Gmail et Yahoo ; à vérifier avec un vrai « j'aime » en ligne.
+
+## 02/01/2027 — Grands montants faciles à lire
+
+- **Demande** : espaces ou virgules dans les chiffres d'affaires de huit chiffres, selon la devise.
+- **Changements** : les milliers étaient séparés par une espace fine presque invisible ; espace normale partout, écriture anglaise pour dollar, livre et dollar canadien. Nombre de vues du réseau social : le séparateur s'écrivait en toutes lettres à partir de 1 000 vues, corrigé.
+- **Fichiers** : `Devises`, `Chiffres`, `Outils`, `SoldesPasserelles`, `Statistiques`, `ph-devise.js`, `ph-commande.js`, `ph-retrait.js`, `ph-stats.js`, pages de paiement, tableau de bord, `social.php`.
+- **Décisions** : D-182.
+- **Tests lancés** : séries PHP et JavaScript complètes ; écrans regardés sur le site local.
+- **Reste à faire / points d'attention** : rien.
+
 ## 02/01/2027 — Fenêtre « Adapter mon CV » en mode sombre
 
 - **Demande** : suite de l'essai en ligne de la v1.48.0.

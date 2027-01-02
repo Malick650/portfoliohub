@@ -12,7 +12,7 @@ function ouvrir(numeros) {
   w.fetch = (u, o) => { if (/verify/.test(u)) { w.lus = (w.lus || 0) + 1; return Promise.resolve({ json: () => Promise.resolve({ success: true, ecran: w.ecrans.shift() }) }); } w.envois.push([u, JSON.parse(o.body)]); return Promise.resolve({ json: () => Promise.resolve({ success: true, message: 'ok', numeros: [] }) }); };
   w.PH_RETRAIT = { pays, essai: 'demo', numeros, jeton: 'j', base: '' };
   const s = w.document.getElementById('rtPays'); s.innerHTML = '<option value="BJ">Bénin</option>';
-  w.eval("var SOLDE_DISPONIBLE={live:3200,sandbox:0}, currentRevMode='live';" + fs.readFileSync(racine + '/public/js/ph-retrait.js', 'utf8'));
+  w.eval("var SOLDE_DISPONIBLE={live:3200,sandbox:0}, currentRevMode='live';" + fs.readFileSync(racine + '/public/js/ph-devise.js', 'utf8') + fs.readFileSync(racine + '/public/js/ph-retrait.js', 'utf8'));
   w.openNewRetrait();
   const $ = i => w.document.getElementById(i), ecrire = (i, v) => { $(i).value = v; $(i).dispatchEvent(new w.Event('input', { bubbles: true })); };
   return { w, $, ecrire, bouton: () => $('rtSubmitBtn'), pret: () => !!$('rtSubmitBtn').dataset.pret, manque: () => $('rtManque').textContent, code: m => { $('rtSubmitBtn').click(); $('rtMdp').value = m; $('rtCodeOui').click(); } };
@@ -40,6 +40,9 @@ f = ouvrir([{ id: 7, methode: 'mtn_bj', reseau: 'MTN MoMo', pays: 'BJ', masque: 
 const devise = d => { f.w.PH_DEVISE = d; f.w.document.dispatchEvent(new f.w.CustomEvent('ph:devise')); };
 f.ecrire('rtMontant', '3000'); devise({ code: 'EUR', nom: '€', par: 655.957, dec: 2 });
 ok(f.$('rtMontant').value === '4.57' && f.$('rtSolde').textContent === '4,88 €' && /^Retirer 4,57 € \(3.000 FCFA\) vers/.test(f.bouton().textContent), 'euro : montant déjà tapé converti, somme exacte en FCFA écrite sur le bouton');
+{ const g = {}; new Function('window', 'document', fs.readFileSync(racine + '/public/js/ph-devise.js', 'utf8'))(g, { addEventListener() {} });
+  const e = (v, d) => g.phMonnaie(v, d).replace(/\u00a0/g, '_');
+  ok(e(12500000, { nom: 'FCFA', dec: 0 }) === '12_500_000 FCFA' && e(12500000.5, { nom: '€', dec: 2 }) === '12_500_000,50 €' && e(12500000.5, { nom: '$ US', devant: '$', dec: 2 }) === '$12,500,000.50' && e(-0.001, { nom: '€', dec: 2 }) === '0,00 €', 'grands montants : séparateurs propres à chaque monnaie'); }
 f.ecrire('rtMontant', '2'); ok(/1.312 FCFA/.test(f.$('rtEnvoi').textContent) && f.pret(), 'ce que le numéro recevra est annoncé');
 f.ecrire('rtMontant', '5'); ok(!f.pret() && /dépasse/.test(f.manque()), '5 € dépassent 3 200 FCFA');
 f.ecrire('rtMontant', '4.88'); f.code('x');

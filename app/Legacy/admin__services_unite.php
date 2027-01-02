@@ -79,7 +79,7 @@ $__mots = array_map(fn ($s) => [$s[2], $s[3]], \App\Services\Billing\Tarifs::SER
         c.classList.toggle('off', !d.en_vente);
         var bl = c.querySelector('.su-bloque'); if (bl) { bl.hidden = d.sans_limite; }
         c.querySelector('.su-phrase').textContent = !d.en_vente ? 'Ce service n’est pas vendu à l’unité. Seuls les plans qui le comprennent y donnent accès.'
-            : 'Le client paie ' + (Number(d.prix) || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + devise + ' et reçoit ' + q + ' ' + m[q > 1 ? 1 : 0]
+            : 'Le client paie ' + (Number(d.prix) || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0') + ' ' + devise + ' et reçoit ' + q + ' ' + m[q > 1 ? 1 : 0]
                 + (d.sans_limite ? ', avec des modifications sans limite.' : n === 0 ? ', sans modification ensuite.' : '. Il peut ensuite ' + (q > 1 ? 'modifier chacun ' : 'le modifier ') + n + ' fois.' + (!bl ? '' : d.bloque ? ' Ensuite, il doit payer à nouveau pour télécharger.' : ' Il peut toujours le télécharger.'));
     }
     var cartes = Array.prototype.slice.call(sec.querySelectorAll('.su-carte'));

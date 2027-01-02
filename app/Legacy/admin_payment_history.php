@@ -383,10 +383,10 @@ html body .ph-kpi:has(#statSucces),html body .ph-kpi:has(#statEncaisse){border-l
     <!-- STATS -->
     <div class="stats-row">
         <div class="scard ph-kpi<?= $totalTx > 0 ? ' ph-ok' : '' ?>">
-            <div class="scard-content"><div class="scard-val ph-v" id="statTotal"><?= number_format($totalTx) ?></div><div class="scard-lbl ph-l">Total</div></div>
+            <div class="scard-content"><div class="scard-val ph-v" id="statTotal"><?= number_format((float) $totalTx, 0, ",", "\u{00A0}") ?></div><div class="scard-lbl ph-l">Total</div></div>
         </div>
         <div class="scard ph-kpi<?= $nbSucces > 0 ? ' ph-ok' : '' ?>">
-            <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format($nbSucces) ?></div><div class="scard-lbl ph-l">Réussis</div></div>
+            <div class="scard-content"><div class="scard-val ph-v" id="statSucces"><?= number_format((float) $nbSucces, 0, ",", "\u{00A0}") ?></div><div class="scard-lbl ph-l">Réussis</div></div>
         </div>
         <div class="scard ph-kpi<?= $totalEncaisse > 0 ? ' ph-ok' : '' ?>">
             <div class="scard-content"><div class="scard-val ph-v" id="statEncaisse"><?= htmlspecialchars(\App\Support\Paiement\Devises::total($totalEncaisse)) ?></div><div class="scard-lbl ph-l">Encaissé</div></div>

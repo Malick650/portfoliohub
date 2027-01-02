@@ -6,9 +6,12 @@
   try { var g = JSON.parse(localStorage.getItem('ph_commande') || '{}'); ['periode', 'du', 'au', 'mode', 'courbe'].forEach(function (k) { if (typeof g[k] === 'string') { E[k] = g[k]; } }); } catch (e) {}
   function garder() { try { localStorage.setItem('ph_commande', JSON.stringify({ periode: E.periode, du: E.du, au: E.au, mode: E.mode, courbe: E.courbe })); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function nb(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+  function nb(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
   /* Montant : autant de décimales que la devise choisie. */
-  function ar(n) { var d = (E.c && E.c.ventes.decimales) || 0, p = Number(n || 0).toFixed(d).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + (p[1] ? ',' + p[1] : ''); }
+  function ar(n) {
+    var v = (E.c && E.c.ventes) || {}, x = Number(n || 0), p = Math.abs(x).toFixed(v.decimales || 0).split('.'), m = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, v.devant ? ',' : '\u00a0');
+    return (x < 0 ? '-' : '') + (v.devant || '') + m + (p[1] ? (v.devant ? '.' : ',') + p[1] : '') + (v.devant ? '' : ' ' + (v.devise || ''));
+  }
   function s(n) { return n > 1 ? 's' : ''; }
   function dire(m, ok) { if (typeof window.showToast === 'function') { window.showToast(m, ok ? 'success' : 'error'); } }
   function envoyer(b, delai) {
@@ -75,20 +78,19 @@
   /* ───────── Chiffres ───────── */
   function table(t, l) { return '<table class="cc-table">' + (t.length ? '<thead><tr>' + t.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead>' : '') + '<tbody>' + l.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
   function va(n) { return E.courbe === 'ventes' ? ar(n) : nb(n); }
-  function unite(k) { return k === 'ventes' ? ' ' + E.c.ventes.devise : ''; }
-  function evol(x) {
+    function evol(x) {
     if (x.evolution === null) { return '<em>' + (x.total_avant ? '' : 'rien à comparer') + '</em>'; }
     if (x.evolution === 0) { return '<em>stable</em>'; }
     var mieux = E.sens === 'attaques' ? x.evolution < 0 : x.evolution > 0;
     return '<em class="' + (mieux ? 'haut' : 'bas') + '">' + (x.evolution > 0 ? '+' : '−') + nb(Math.abs(x.evolution)) + ' % sur la période d’avant</em>';
   }
   function dessinerChiffres() {
-    var c = E.c, v = c.ventes, a = c.ventes_avant, d = ' ' + v.devise; $('ccPeriodeNom').textContent = c.periode.nom;
-    poser('ccTuiles', Object.keys(c.courbes).map(function (k) { E.sens = k; var x = c.courbes[k]; return '<button type="button" class="cc-tuile" data-c="' + k + '" aria-pressed="' + (k === E.courbe) + '"><small>' + esc(x.nom) + '</small><b>' + (k === 'ventes' ? ar(x.total) : nb(x.total)) + esc(unite(k)) + '</b>' + evol(x) + '</button>'; }).join(''));
+    var c = E.c, v = c.ventes, a = c.ventes_avant; $('ccPeriodeNom').textContent = c.periode.nom;
+    poser('ccTuiles', Object.keys(c.courbes).map(function (k) { E.sens = k; var x = c.courbes[k]; return '<button type="button" class="cc-tuile" data-c="' + k + '" aria-pressed="' + (k === E.courbe) + '"><small>' + esc(x.nom) + '</small><b>' + (k === 'ventes' ? ar(x.total) : nb(x.total)) + '</b>' + evol(x) + '</button>'; }).join(''));
     if (E.onglet === 'ensemble') { graphe(); }
-    var argent = function (l) { return l.map(function (x) { return { nom: x.nom, val: x.montant, dit: ar(x.montant) + d, note: x.nb ? x.nb + ' vente' + s(x.nb) : '' }; }); }, simple = function (l) { return l.map(function (x) { return { nom: APP[x.nom] || x.nom, val: x.nb }; }); };
-    poser('ccVentes', gros([[E.mode === 'live' ? 'Argent encaissé' : 'Argent d’essai (fictif)', ar(v.ca) + d, 'avant : ' + ar(a.ca) + d], ['Paiements reçus', nb(v.nb), 'avant : ' + nb(a.nb)], ['Paiement moyen', ar(v.panier) + d, nb(v.payeurs) + ' client' + s(v.payeurs)],
-      ['Tentatives réussies', v.reussite === null ? '–' : v.reussite + ' %', v.essais ? nb(v.nb) + ' sur ' + nb(v.essais) : 'aucune tentative', v.reussite !== null && v.reussite < 50 ? 'attention' : ''], ['Frais de Moneroo', ar(v.frais) + d, '']]));
+    var argent = function (l) { return l.map(function (x) { return { nom: x.nom, val: x.montant, dit: ar(x.montant), note: x.nb ? x.nb + ' vente' + s(x.nb) : '' }; }); }, simple = function (l) { return l.map(function (x) { return { nom: APP[x.nom] || x.nom, val: x.nb }; }); };
+    poser('ccVentes', gros([[E.mode === 'live' ? 'Argent encaissé' : 'Argent d’essai (fictif)', ar(v.ca), 'avant : ' + ar(a.ca)], ['Paiements reçus', nb(v.nb), 'avant : ' + nb(a.nb)], ['Paiement moyen', ar(v.panier), nb(v.payeurs) + ' client' + s(v.payeurs)],
+      ['Tentatives réussies', v.reussite === null ? '–' : v.reussite + ' %', v.essais ? nb(v.nb) + ' sur ' + nb(v.essais) : 'aucune tentative', v.reussite !== null && v.reussite < 50 ? 'attention' : ''], ['Frais de Moneroo', ar(v.frais), '']]));
     poser('ccFormules', barres(argent(v.par_plan), 'Aucun abonnement vendu sur cette période.')); poser('ccTypes', barres(argent(v.par_type), 'Aucune vente sur cette période.')); poser('ccMoyens', barres(argent(v.par_moyen), 'Aucun paiement sur cette période.'));
     poser('ccAbonnes', barres([{ nom: 'Abonnés en cours', val: c.abonnes.actifs }, { nom: 'Se terminent sous 7 jours', val: c.abonnes.bientot }, { nom: 'Comptes gratuits', val: c.abonnes.gratuits }]));
     var t = c.trafic, vi = c.courbes.visiteurs;
@@ -213,10 +215,10 @@
   function palier(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), r = [1, 2, 5, 10].map(function (x) { return x * p; }); for (var i = 0; i < 4; i++) { if (r[i] >= m) { return r[i]; } } return m; }
   function graphe() {
     var z = $('ccGraphe'), c = E.c, x = c.courbes[E.courbe], n = x.valeurs.length, W = Math.max(260, z.clientWidth), H = window.innerWidth < 769 ? 200 : 240, G = 8, D = 8, B = 26, T = 18;
-    if (E.tableau) { z.__h = null; z.innerHTML = '<div class="cc-tabl">' + table(['Quand', 'Avant', x.nom], c.libelles.map(function (l, i) { return [l, va(x.avant[i]), va(x.valeurs[i]) + unite(E.courbe)]; })) + '</div>' + legende(x); return; }
+    if (E.tableau) { z.__h = null; z.innerHTML = '<div class="cc-tabl">' + table(['Quand', 'Avant', x.nom], c.libelles.map(function (l, i) { return [l, va(x.avant[i]), va(x.valeurs[i])]; })) + '</div>' + legende(x); return; }
     var max = Math.max.apply(null, x.valeurs.concat(x.avant).concat([0])), pas = max > 0 ? palier(max / 3) : 1; if (E.courbe !== 'ventes') { pas = Math.max(1, pas); }
     var haut = Math.max(pas, Math.ceil(max / pas) * pas), y = function (v) { return T + (H - T - B) * (1 - v / haut); }, l = (W - G - D) / n, h = '';
-    for (var v = 0; v <= haut + 1e-6; v += pas) { h += '<line class="grille" x1="' + G + '" x2="' + (W - D) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' + (v ? '<text x="' + G + '" y="' + (y(v) - 5) + '">' + va(v) + unite(E.courbe) + '</text>' : ''); }
+    for (var v = 0; v <= haut + 1e-6; v += pas) { h += '<line class="grille" x1="' + G + '" x2="' + (W - D) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' + (v ? '<text x="' + G + '" y="' + (y(v) - 5) + '">' + va(v) + '</text>' : ''); }
     var saut = Math.max(1, Math.ceil(n / (W / 64))), larg = Math.max(1, Math.min(28, l - 2));
     x.valeurs.forEach(function (v, i) {
       var cx = G + l * i + l / 2, r = Math.min(4, larg / 2, y(0) - y(v));
@@ -225,12 +227,12 @@
     });
     if (x.avant.some(function (v) { return v > 0; })) { h += '<polyline class="avant" points="' + x.avant.map(function (v, i) { return (G + l * i + l / 2) + ',' + y(v); }).join(' ') + '"/>'; }
     h += '<line class="grille" id="ccFil1" y1="' + T + '" y2="' + y(0) + '" visibility="hidden" style="stroke:var(--cc-avant)"/>';
-    z.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" tabindex="0" aria-label="' + esc(x.nom + ', ' + c.periode.nom + ' : ' + va(x.total) + unite(E.courbe)) + '. Flèches gauche et droite pour lire chaque valeur.">' + h + '</svg><div class="cc-bulle" hidden></div>' + legende(x);
+    z.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" tabindex="0" aria-label="' + esc(x.nom + ', ' + c.periode.nom + ' : ' + va(x.total)) + '. Flèches gauche et droite pour lire chaque valeur.">' + h + '</svg><div class="cc-bulle" hidden></div>' + legende(x);
     var svg = z.querySelector('svg'), b = z.querySelector('.cc-bulle'), f = z.querySelector('#ccFil1'), cur = -1;
     function lire(i) {
       if (i < 0 || i >= n) { return; } cur = i; var cx = G + l * i + l / 2;
       f.setAttribute('x1', cx); f.setAttribute('x2', cx); f.setAttribute('visibility', 'visible'); b.hidden = false;
-      b.innerHTML = '<b>' + esc(c.libelles[i]) + '</b><br>' + va(x.valeurs[i]) + unite(E.courbe) + '<br>Avant : ' + va(x.avant[i]) + unite(E.courbe); b.style.left = Math.max(0, Math.min(W - b.offsetWidth, cx - b.offsetWidth / 2)) + 'px';
+      b.innerHTML = '<b>' + esc(c.libelles[i]) + '</b><br>' + va(x.valeurs[i]) + '<br>Avant : ' + va(x.avant[i]); b.style.left = Math.max(0, Math.min(W - b.offsetWidth, cx - b.offsetWidth / 2)) + 'px';
     }
     function finir() { b.hidden = true; f.setAttribute('visibility', 'hidden'); cur = -1; }
     svg.addEventListener('pointermove', function (e) { var r = svg.getBoundingClientRect(); lire(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - G) / l)))); });
@@ -238,7 +240,7 @@
     svg.addEventListener('pointerleave', finir); svg.addEventListener('blur', finir);
     svg.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); lire(cur < 0 ? 0 : Math.max(0, Math.min(n - 1, cur + (e.key === 'ArrowRight' ? 1 : -1)))); } });
   }
-  function legende(x) { return '<figcaption class="cc-legende"><span><i></i>' + esc(x.nom) + '</span><span><i class="a"></i>Période d’avant (' + va(x.total_avant) + unite(E.courbe) + ')</span><button type="button" data-tableau>' + (E.tableau ? 'Voir la courbe' : 'Voir en tableau') + '</button></figcaption>'; }
+  function legende(x) { return '<figcaption class="cc-legende"><span><i></i>' + esc(x.nom) + '</span><span><i class="a"></i>Période d’avant (' + va(x.total_avant) + ')</span><button type="button" data-tableau>' + (E.tableau ? 'Voir la courbe' : 'Voir en tableau') + '</button></figcaption>'; }
   var tour = 0;
   function chiffres() {
     var moi = ++tour; boutons();

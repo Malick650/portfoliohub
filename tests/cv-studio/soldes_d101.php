@@ -40,7 +40,7 @@ group('D-101 — Soldes lus directement chez les passerelles', function () {
         $enBase = (string) DB::table('settings')->where('setting_key', 'solde_cle_pawapay_live')->value('setting_value');
         ok($enBase !== '' && ! str_contains($enBase, 'JETON'), 'clé chiffrée en base');
         $l = S::lire('pawapay', 'live');
-        eq([$l['etat'], array_column($l['lignes'], 'affiche'), array_column($l['lignes'], 'nom'), $l['total']], ['ok', ["2\u{202f}976,97", '0'], ['Cameroun', 'Bénin'], null], 'montant au centime près, portefeuille garni en premier, monnaies jamais additionnées');
+        eq([$l['etat'], array_column($l['lignes'], 'affiche'), array_column($l['lignes'], 'nom'), $l['total']], ['ok', ["2\u{00a0}976,97", '0'], ['Cameroun', 'Bénin'], null], 'montant au centime près, portefeuille garni en premier, monnaies jamais additionnées');
         $r = Http::recorded()->last()[0];
         eq([$r->url(), $r->method(), $r->header('Authorization')[0]], ['https://api.pawapay.io/v2/wallet-balances', 'GET', 'Bearer ' . $jeton], 'bonne adresse, lecture seule, bonne clé');
         ok(! str_contains((string) json_encode($l), 'JETON'), 'clé jamais renvoyée à la page');
@@ -77,14 +77,14 @@ group('D-101 — Soldes lus directement chez les passerelles', function () {
         $fake($feda(['v1/balances' => [$b(952), $b(12500, 'moov')]]));
         ok(S::enregistrerCle('fedapay', 'live', 'sk_live_abcdefghijkl')['success'], 'clé FedaPay enregistrée');
         $l = S::lire('fedapay', 'live');
-        eq([$l['total'], array_column($l['lignes'], 'nom'), array_column($l['lignes'], 'devise')], ["13\u{202f}452", ['MTN', 'Moov'], ['XOF', 'XOF']], 'FedaPay : un solde par moyen de paiement et leur total');
+        eq([$l['total'], array_column($l['lignes'], 'nom'), array_column($l['lignes'], 'devise')], ["13\u{00a0}452", ['MTN', 'Moov'], ['XOF', 'XOF']], 'FedaPay : un solde par moyen de paiement et leur total');
         $fake($feda([$b(952)]));
         eq(S::lire('fedapay', 'live')['lignes'][0]['affiche'], '952', 'FedaPay : liste simple de la documentation, lue aussi');
         $fake($feda(['v1/balances' => [$b(952), $b(10, 'moov')]], ''));
         $l = S::lire('fedapay', 'live');
         eq([$l['etat'], $l['total'], $l['lignes'][0]['devise']], ['ok', null, ''], 'monnaie inconnue : dite inconnue, sans total');
 
-        eq([S::ecrire('0.00'), S::ecrire('1000000'), S::ecrire('-1500.50'), S::ecrire('007'), S::ecrire('123456789012345.67')], ['0', "1\u{202f}000\u{202f}000", "−1\u{202f}500,50", '7', "123\u{202f}456\u{202f}789\u{202f}012\u{202f}345,67"], 'écriture des montants sans arrondi');
+        eq([S::ecrire('0.00'), S::ecrire('1000000'), S::ecrire('-1500.50'), S::ecrire('007'), S::ecrire('123456789012345.67')], ['0', "1\u{00a0}000\u{00a0}000", "−1\u{00a0}500,50", '7', "123\u{00a0}456\u{00a0}789\u{00a0}012\u{00a0}345,67"], 'écriture des montants sans arrondi');
         eq([S::retirerCle('fedapay', 'live'), S::retirerCle('fedapay', 'live'), S::lire('fedapay', 'live')['etat'], S::aCle('pawapay', 'live')], [true, false, 'cle', true], 'clé retirée, les autres restent');
         foreach (S::LISTE as $c => $p) {
             ok(is_file(public_path("img/passerelles/$c.png")) && str_starts_with($p['console'], 'https://'), $p['nom'] . ' : logo et adresse présents');
