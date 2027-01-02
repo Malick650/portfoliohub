@@ -712,16 +712,16 @@ function confirmDelete(id, title) {
 
 async function doDelete() {
     closeModal('deleteModal');
+    const el = document.getElementById('bc-'+currentDeleteId), remettre = phOter(el);
     try {
         const fd = new FormData(); fd.append('broadcast_id', currentDeleteId);
         const r = await fetch(BASE_PATH+'/api/admin/diffusion/delete', {method:'POST',body:fd});
         const d = await r.json();
         if (d.success) {
-            const el = document.getElementById('bc-'+currentDeleteId);
             if (el) el.remove();
-            showAlert('Message supprime avec succes.','success');
-        } else { showAlert(d.message||'Erreur.','error'); }
-    } catch(e) { showAlert('Erreur reseau.','error'); }
+            showAlert('Message supprimé.','success');
+        } else { remettre(); showAlert(d.message||'Erreur.','error'); }
+    } catch(e) { remettre(); showAlert('Erreur réseau.','error'); }
 }
 
 // ── Utilitaires ───────────────────────────────────────────────

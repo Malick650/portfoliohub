@@ -29,6 +29,42 @@
   }
   var busy = false, pending = false, listeners = [];
 
+  /* ───────── 1 a) Mise à jour en place : seul ce qui a changé est touché (images, vignettes et cadres restent affichés). Rend true si la page a changé. ───────── */
+  function cle(n){
+    if (n.nodeType !== 1) return '';
+    if (n.id) return '#' + n.id;
+    for (var i = 0; i < n.attributes.length; i++) { var a = n.attributes[i]; if (/^data-([a-z]+-)?id$/.test(a.name) && a.value) return n.tagName + a.name + a.value; }
+    return '';
+  }
+  function memeSorte(a, b){ return a.nodeType === b.nodeType && (a.nodeType !== 1 || (a.tagName === b.tagName && cle(a) === cle(b))); }
+  function fondre(l, n){
+    var change = false;
+    if (l.__phOte) return false;   // suppression en cours : reste cachée
+    if (l.nodeType !== 1) { if (l.data !== n.data) { l.data = n.data; change = l.nodeType === 3; } return change; }
+    var cadre = l.tagName === 'IFRAME' || l.tagName === 'IMG', i, a;
+    if (cadre && n.hasAttribute('data-src') && !n.hasAttribute('src') && l.hasAttribute('src') && l.getAttribute('data-src') !== n.getAttribute('data-src')) l.setAttribute('src', n.getAttribute('data-src'));   // document modifié : sa vignette suit
+    for (i = 0; i < n.attributes.length; i++) { a = n.attributes[i]; if (l.getAttribute(a.name) !== a.value) { l.setAttribute(a.name, a.value); change = true; } }
+    for (i = l.attributes.length - 1; i >= 0; i--) { a = l.attributes[i].name; if (!n.hasAttribute(a) && !(cadre && (a === 'src' || a === 'style' || a === 'class'))) { l.removeAttribute(a); change = true; } }   // adresse et échelle posées par la page : gardées
+    if (l.tagName === 'INPUT') { if (l.type !== 'file' && l.value !== n.value) l.value = n.value; if (l.checked !== n.checked) l.checked = n.checked; return change; }
+    if (l.tagName === 'SCRIPT' || l.tagName === 'STYLE' || l.tagName === 'TEXTAREA') { if (l.textContent !== n.textContent) { l.textContent = n.textContent; change = true; } if (l.tagName === 'TEXTAREA') l.value = n.value; return change; }
+    var nk = Array.prototype.slice.call(n.childNodes), parCle = {}, cur, k, v;
+    Array.prototype.forEach.call(l.childNodes, function(c){ k = cle(c); if (k) parCle[k] = c; });
+    var gardees = {}; nk.forEach(function(c){ k = cle(c); if (k) gardees[k] = 1; });
+    cur = l.firstChild;
+    nk.forEach(function(c){
+      k = cle(c); v = null;
+      while (cur && cle(cur) && !gardees[cle(cur)]) { v = cur.nextSibling; l.removeChild(cur); cur = v; change = true; }   // carte supprimée : elle seule s'en va
+      if (k && parCle[k] && parCle[k].parentNode === l && parCle[k].tagName === c.tagName) { v = parCle[k]; if (v !== cur) { l.insertBefore(v, cur); change = true; } delete parCle[k]; }
+      else if (!k && cur && memeSorte(cur, c)) v = cur;
+      else { l.insertBefore(document.importNode(c, true), cur); change = true; return; }
+      if (fondre(v, c)) change = true;
+      cur = v.nextSibling;
+    });
+    while (cur) { v = cur.nextSibling; l.removeChild(cur); cur = v; change = true; }
+    if (l.tagName === 'SELECT' && l.value !== n.value) l.value = n.value;
+    return change;
+  }
+
   /* ───────── 1) Zones data-live : mise à jour sans recharger ───────── */
   function refresh(){
     var regs = document.querySelectorAll('[data-live]');
@@ -45,7 +81,8 @@
           if (!nu || nu.innerHTML === el.innerHTML) return;
           var a = document.activeElement;
           if (a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-          el.innerHTML = nu.innerHTML; changed = true;
+          if (!fondre(el, nu)) return;
+          changed = true;
           el.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{id:id}}));
         });
         return changed;
@@ -292,7 +329,8 @@
             var nu = news[i]; if (!nu || nu.innerHTML === el.innerHTML) return;
             var a = document.activeElement;
             if (!opt.force && a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-            el.innerHTML = nu.innerHTML; changed = true;
+            if (!fondre(el, nu)) return;
+            changed = true;
             el.dispatchEvent(new CustomEvent('live:updated', {bubbles:true, detail:{selector:sel}}));
           });
         });
@@ -389,6 +427,8 @@
   window.addEventListener('pageshow', function(e){ if (e.persisted) location.reload(); });
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
   window.phLiveSwap = function(sels, opt){ var o = {force: true}; for (var k in (opt||{})) o[k] = opt[k]; return swap(sels, o).catch(function(){ location.reload(); }); };
+  /* Suppression confirmée : l'élément disparaît tout de suite ; la fonction rendue le remet si le serveur refuse. */
+  window.phOter = function(el){ if (!el) return function(){}; var d = el.style.display; el.style.display = 'none'; el.__phOte = true; return function(){ el.style.display = d; el.__phOte = false; }; };
   window.PH_LIVE = {softNav: softNav, applyDoc: applyDoc, swap: swap, refresh: refresh, watch: watch, broadcast: broadcast, onMessage: onMessage, _patchDocument: patchDocument};
 })();
 /* ───────── D-060 : boutons verrouillés pendant leur action ─────────

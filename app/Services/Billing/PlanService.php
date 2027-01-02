@@ -43,7 +43,7 @@ class PlanService
         return (object) [
             'plan' => $plan,
             'planId' => $plan?->id,
-            'name' => $plan->nom ?? 'Gratuit',
+            'name' => $plan->nom ?? self::nomDefaut(),
             'price' => (float) ($droits->prix ?? 0),
             'currency' => $currency,
             'durationDays' => (int) ($plan->duree_jours ?? 0),
@@ -59,5 +59,13 @@ class PlanService
             'isPremium' => ! $expired && $premium && $plan && (int) $premium->id === (int) $plan->id,
             'premiumName' => $premium->nom ?? 'Premium',
         ];
+    }
+
+    /** Nom de la formule à prix 0, tel que l'administration l'a écrit (« Basique »…) ; jamais « Gratuit » inventé (D-131). */
+    public static function nomDefaut(): string
+    {
+        static $nom = null;
+
+        return $nom ??= (string) (rescue(fn () => \Illuminate\Support\Facades\DB::table('abonnements')->where('prix', 0)->orderBy('id')->value('nom'), null, false) ?: 'Sans formule');
     }
 }

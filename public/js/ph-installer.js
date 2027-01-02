@@ -221,7 +221,7 @@
   function retirer() { if (pastille) { pastille.remove(); pastille = null; } }
 
   function montrer() {
-    if (pastille || installee || fermee) { return; }
+    if (pastille || installee || fermee || window.__phSansPastille) { return; }
     // Administration : pas de pastille. Le lien « Installer l'application » du menu reste disponible.
     if (/\/admin(\/|$)/.test(location.pathname)) { return; }
     styles();

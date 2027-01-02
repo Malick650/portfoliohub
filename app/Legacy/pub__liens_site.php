@@ -57,8 +57,6 @@ if (! function_exists('ph_liens_site')) {
                 [$b . '/contact', 'Contact'],
                 [$b . '/support', 'Support'],
                 [$b . '/cgu#alerte', 'Alerte aux arnaques'],
-                // Application installable : ouvre la fenêtre d'installation du navigateur ou la marche à suivre (public/js/ph-installer.js).
-                ['#installer', "Installer l'application"],
             ],
         ];
     }

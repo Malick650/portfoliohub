@@ -301,6 +301,7 @@
     closeDlg();
     api('POST', url(URLS.remove, s.d.id), {}).then(function (r) {
       if (!r || !r.success) { throw new Error((r && r.message) || 'Échec'); }
+      cartes.forEach(function (c) { c.remove(); });
       toast('Lettre supprimée.', 'success');
       refreshList();
     }).catch(function (e) { cartes.forEach(function (c) { c.style.display = ''; }); toast('Impossible de supprimer : ' + e.message, 'error'); });

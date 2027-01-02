@@ -73,6 +73,9 @@ class AppServiceProvider extends ServiceProvider
         try {
             $row = \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'openrouter')->where('is_active', 1)->orderBy('id')->first();
             $k = $row ? \App\Support\SecretVault::decrypt($row->key_enc) : null;
+            if (! $row && \Illuminate\Support\Facades\DB::table('api_keys')->where('provider', 'openrouter')->exists()) {
+                config(['portfoliohub.openrouter.key' => '']);   // toutes les clés sont désactivées dans l'administration : l'IA est arrêtée, la clé du .env ne prend pas le relais (D-131)
+            }
             if (is_string($k) && $k !== '') {
                 config(['portfoliohub.openrouter.key' => $k, 'portfoliohub.openrouter.mode' => ($row->mode ?? 'free') === 'optimized' ? 'optimized' : 'free']);
             }

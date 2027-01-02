@@ -107,6 +107,7 @@ PHCvStudio.define('list', function (Studio) {
       cartes.forEach(function (c) { c.style.display = 'none'; });   // disparaît au clic ; revient si le serveur refuse
       return U.postJson(urls['delete'], { cv_id: d.id }).then(function (r) {
         if (!r || !r.success) { throw new Error((r && r.message) || U.tr('Échec')); }
+        cartes.forEach(function (c) { c.remove(); });
         U.toast(U.tr('CV supprimé.'), 'success');
         refreshList();
       }).catch(function (e) { cartes.forEach(function (c) { c.style.display = ''; }); U.toast(e.message || U.tr('Échec'), 'error'); })

@@ -196,7 +196,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
                         <span class="sp-me-av"><?= $__userAvatar !== '' ? '<img src="'.$__e($__userAvatar).'" alt="">' : $__e($user_initials ?? '') ?></span>
                         <div class="sp-me-tx"><b><?= $__e($user_name ?? '') ?></b><span><?= $__e($user_email ?? '') ?></span></div>
                     </div>
-                    <div class="sp-plan"><span>Plan actuel : <b><?= $__e($user_plan_name ?? 'Gratuit') ?></b></span><a href="<?= $__base ?>/utilisateur/abonnement">Gérer</a></div>
+                    <div class="sp-plan"><span>Plan actuel : <b><?= $__e($user_plan_name ?? \App\Services\Billing\PlanService::nomDefaut()) ?></b></span><a href="<?= $__base ?>/utilisateur/abonnement">Gérer</a></div>
                 </div>
 
                 <div class="sp-card sp-faq">

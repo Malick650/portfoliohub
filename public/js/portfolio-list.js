@@ -62,7 +62,7 @@
       cartes.forEach(function (c) { c.style.display = 'none'; });   // disparaît au clic ; revient si le serveur refuse
       post('/api/utilisateur/portfolio/delete', { portfolio_id: d.id }).then(function (r) {
         if (!r || !r.success) { throw new Error((r && r.message) || 'Échec de la suppression.'); }
-        toast('Portfolio supprimé.'); refresh();
+        cartes.forEach(function (c) { c.remove(); }); toast('Portfolio supprimé.'); refresh();
       }).catch(function (e) { cartes.forEach(function (c) { c.style.display = ''; }); toast(e.message, 'error'); }).then(function () { busy = false; });
     });
   }

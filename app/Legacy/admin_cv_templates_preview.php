@@ -70,9 +70,9 @@ $cv = [
         ['nom' => 'Git / DevOps', 'niveau' => '3'],
     ],
     'langues'                 => [
-        ['nom' => 'Français', 'niveau' => 'natif'],
-        ['nom' => 'Anglais', 'niveau' => 'avance'],
-        ['nom' => 'Espagnol', 'niveau' => 'intermediaire'],
+        ['nom' => 'Français', 'langue' => 'Français', 'niveau' => 'natif'],
+        ['nom' => 'Anglais', 'langue' => 'Anglais', 'niveau' => 'avance'],
+        ['nom' => 'Espagnol', 'langue' => 'Espagnol', 'niveau' => 'intermediaire'],
     ],
     'formations'              => [
         ['diplome' => 'Master Informatique', 'etablissement' => 'Université d\'Abomey-Calavi', 'annee_debut' => '2017', 'annee_fin' => '2019', 'description' => 'Spécialisation en génie logiciel et systèmes distribués.'],
@@ -92,11 +92,11 @@ $cv = [
         ['nom' => 'Google Analytics Certified', 'organisme' => 'Google', 'annee' => '2021'],
     ],
     'centres_interet'         => [
-        ['nom' => 'Open Source'],
-        ['nom' => 'Intelligence Artificielle'],
-        ['nom' => 'Musique'],
-        ['nom' => 'Voyage'],
-        ['nom' => 'Photographie'],
+        ['nom' => 'Open Source', 'interet' => 'Open Source'],
+        ['nom' => 'Intelligence Artificielle', 'interet' => 'Intelligence Artificielle'],
+        ['nom' => 'Musique', 'interet' => 'Musique'],
+        ['nom' => 'Voyage', 'interet' => 'Voyage'],
+        ['nom' => 'Photographie', 'interet' => 'Photographie'],
     ],
     'references_pro'          => [
         ['nom' => 'Marie Kossou', 'poste' => 'CTO, TechStart Africa', 'contact' => 'marie@techstart.bj'],

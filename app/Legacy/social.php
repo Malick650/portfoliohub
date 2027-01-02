@@ -23,8 +23,8 @@ $user_email = $_SESSION['user_email'] ?? '';
 
 $user_avatar_url   = null;
 $user_plan_id      = null;
-$user_plan_name    = 'Gratuit';
-$user_plan_display = 'GRATUIT';
+$user_plan_name    = \App\Services\Billing\PlanService::nomDefaut();
+$user_plan_display = mb_strtoupper($user_plan_name);
 $plan_end_date     = null;
 $jours_restants    = null;
 $duree_jours       = null;

@@ -462,7 +462,7 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
             $part = $totalComptes > 0 ? (int) round($nb * 100 / $totalComptes) : 0; ?>
         <article class="am-offre">
             <div class="am-nom"><?= htmlspecialchars($plan['nom']) ?></div>
-            <div class="am-prix"><?php if ((float) $plan['prix'] == 0): ?>Gratuit<?php else: ?><?= number_format((float) $plan['prix'], 0, ',', ' ') ?> <small><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($plan['devise'])) ?></small><?php endif; ?></div>
+            <div class="am-prix"><?= number_format((float) $plan['prix'], 0, ',', ' ') ?> <small><?= htmlspecialchars(\App\Support\Paiement\Devises::nom($plan['devise'])) ?></small></div>
             <?php if (! empty($plan['description'])): ?><div class="am-desc"><?= htmlspecialchars($plan['description']) ?></div><?php endif; ?>
             <div class="am-part"><b><?= $nb ?></b> compte<?= $nb > 1 ? 's' : '' ?> · <?= $part ?> %</div>
             <div class="am-jauge" aria-hidden="true"><i style="width:<?= $part ?>%"></i></div>
@@ -1015,11 +1015,13 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
 
     async function deletePlan() {
         if (!deleteId) return;
+        const id = deleteId;
+        closeConfirm();
         try {
             const res  = await fetch(`${API}/delete`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: deleteId })
+                body: JSON.stringify({ id })
             });
             const data = await res.json();
             if (data.success) {
@@ -1031,7 +1033,6 @@ html body #formModal .pd-check input[type=checkbox]:focus-visible{outline:2px so
         } catch (e) {
             showToast('Erreur réseau.', 'error');
         }
-        closeConfirm();
     }
 
     // Spin anim

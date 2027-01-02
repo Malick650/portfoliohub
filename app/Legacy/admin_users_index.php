@@ -22,7 +22,7 @@ try {
         $u['initials'] = mb_strtoupper(mb_substr($u['fullname']?:$u['email'],0,1));
         $u['created_at_formatted'] = \App\Support\Heure::date('d/m/Y à H:i', strtotime($u['created_at']));
         // Nom réel du plan (et non son identifiant numérique)
-        $u['plan_label'] = $u['plan_nom'] !== null && $u['plan_nom'] !== '' ? $u['plan_nom'] : 'Gratuit';
+        $u['plan_label'] = $u['plan_nom'] !== null && $u['plan_nom'] !== '' ? $u['plan_nom'] : \App\Services\Billing\PlanService::nomDefaut();
     }
     unset($u);
     $totalUsersCount = count($users);
@@ -352,7 +352,7 @@ function showUserModal(userId) {
     const av = u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : esc(u.initials||'?');
     const statusCls = u.is_blocked ? 'blocked' : (u.is_active ? 'active' : 'inactive');
     const statusLbl = u.is_blocked ? 'Bloqué' : (u.is_active ? 'Actif' : 'Inactif');
-    const planStr = u.plan_label || u.plan || 'Gratuit';
+    const planStr = u.plan_label || u.plan || '—';
 
     modalContent.innerHTML = `
         <div class="ud-header">
@@ -501,7 +501,7 @@ function loadPlansIntoSelect(currentPlanId) {
             return;
         }
         sel.innerHTML = plans.map(p => {
-            const label = `${p.nom} — ${Number(p.prix) > 0 ? Number(p.prix).toLocaleString('fr-FR') + ' ' + (({XOF:'FCFA',XAF:'FCFA'})[p.devise]||p.devise||'') : 'Gratuit'}`;
+            const label = `${p.nom} — ${Number(p.prix) > 0 ? Number(p.prix).toLocaleString('fr-FR') + ' ' + (({XOF:'FCFA',XAF:'FCFA'})[p.devise]||p.devise||'') : 'prix 0'}`;
             const selected = String(p.id) === String(currentPlanId) ? 'selected' : '';
             return `<option value="${p.id}" ${selected}>${esc(label)}</option>`;
         }).join('');
@@ -621,9 +621,10 @@ async function deleteUser(userId, label) {
     }
 
     const btn = document.getElementById('deleteUserBtn');
-    btn.classList.add('loading');
-    btn.disabled = true;
-    btn.innerHTML = '<div class="spinner"></div> Suppression…';
+    const retire = allUsers.find(u => u.id == userId), place = allUsers.indexOf(retire);
+    closeModal();
+    if (retire) { allUsers.splice(place, 1); filterUsers(); }   // disparaît au clic ; revient si le serveur refuse
+    const remettre = () => { if (retire && !allUsers.includes(retire)) { allUsers.splice(place, 0, retire); filterUsers(); } };
 
     fetch(`<?= BASE_PATH ?>/api/admin/users/delete`, {
         method: 'POST',
@@ -633,22 +634,19 @@ async function deleteUser(userId, label) {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            closeModal();
             showToast(data.message || 'Utilisateur supprimé', 'success');
             // Mise à jour sur place (sans rechargement) : retrait de la ligne et des compteurs (total, actifs, bloqués).
             (function () {
-                const i = allUsers.findIndex(u => u.id == userId);
-                if (i > -1) {
-                    const u = allUsers[i];
-                    allUsers.splice(i, 1);
+                const u = retire;
+                if (u) {
                     const v = document.querySelectorAll('.page-stats .pstat-val');
                     const dec = el => { if (el) el.textContent = Math.max(0, (parseInt(el.textContent, 10) || 0) - 1); };
                     dec(v[0]);
                     if (u.is_blocked == 1) dec(v[2]); else if (u.is_active == 1) dec(v[1]);
                 }
-                filterUsers();
             })();
         } else {
+            remettre();
             showToast(data.message || 'Erreur lors de la suppression', 'error');
             btn.classList.remove('loading');
             btn.disabled = false;
@@ -656,6 +654,7 @@ async function deleteUser(userId, label) {
         }
     })
     .catch(() => {
+        remettre();
         showToast('Erreur de connexion au serveur', 'error');
         btn.classList.remove('loading');
         btn.disabled = false;

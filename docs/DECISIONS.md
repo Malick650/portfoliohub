@@ -145,6 +145,7 @@
 | D-128 | Miniatures des vidéos copiées sur le site | Portfolio | Active |
 | D-129 | Mack, base de tous les modèles de portfolio | Portfolio | Active |
 | D-130 | Modèles de lettre : même règle de formule que les CV | Lettres | Active |
+| D-131 | Mise à jour en place, offre à la place d'un CV, IA arrêtée par l'administration | Général | Active |
 | Q-001 | Position du bouton ⟳ « Nouvelles suggestions » (gauche ou droite) | CV Studio | À trancher |
 | Q-002 | Note « à exécuter : php artisan migrate » dans `SUPPORT_PAGE.md` | documentation | À trancher |
 | Q-003 | Pages CV : garder le bleu `#173dff` (choix « comme cv.fr ») ou passer au violet du site ? | design | À trancher |
@@ -1106,3 +1107,12 @@
 - **Date** : 28/12/2026 — **Statut** : Active
 - **Décision** : l'administrateur règle le nom, la description, la formule et le statut de chaque modèle de lettre dans Templates. Un modèle est utilisable si son prix de formule ≤ prix de la formule du propriétaire de la lettre ; contrôle côté serveur.
 - **Conséquences** : réglages dans `settings.lettre_templates_reglages` ; une lettre déjà faite garde son modèle ; au moins un modèle gratuit reste actif ; formule supprimée = modèle gratuit.
+
+### D-131 — Mise à jour en place, offre à la place d'un CV, IA arrêtée par l'administration
+- **Date** : 02/01/2027 — **Statut** : Active. **Source** : demandes du propriétaire du 02/01/2027.
+- **Listes en direct** : un rafraîchissement ne touche que ce qui a changé. Un élément supprimé disparaît dès la confirmation ; il revient si le serveur refuse.
+- **Clés désactivées** : si une clé d'un service est enregistrée dans l'administration et qu'aucune n'est active, le service est arrêté. La clé du `.env` ne sert que si aucune clé n'est enregistrée.
+- **Offre importée** : reconnue sans IA ; la personne coche les compétences qu'elle possède. Les contacts du recruteur ne vont jamais dans ses coordonnées.
+- **Photos** : un document imprimé net est lu sur l'appareil avant tout appel à l'IA.
+- **Alertes** : « Attaque en cours » ne compte ni les paiements, ni les retraits, ni les demandes répétées.
+- **Accueil et pages publiques** : ni pastille d'installation, ni cloche. L'installation est proposée dans l'espace utilisateur.

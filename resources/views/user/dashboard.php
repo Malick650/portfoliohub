@@ -1343,6 +1343,8 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
                 <h1>Salut, <span><?= htmlspecialchars($user_prenom) ?></span></h1>
                 <p>Votre espace pour créer vos CV, lettres de motivation et portfolios, et trouver des offres d'emploi</p>
             </div>
+            <a class="dash-install" href="#installer" data-ph-installer><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>Installer l'application</a>
+            <style>.dash-install{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-weight:600;font-size:.9375rem;text-decoration:none;white-space:nowrap}.dash-install:hover{border-color:var(--accent,#173DFF)}.dash-install:focus-visible{outline:2px solid var(--accent,#173DFF);outline-offset:2px}</style>
         </div>
 
 <script type="application/json" id="ph-dash-init"><?= json_encode(['nb_portfolios'=>(int)$nb_portfolios,'nb_portfolios_total'=>(int)$nb_portfolios_total,'nb_cvs_total'=>(int)$nb_cvs_total,'nb_lettres_total'=>(int)($nb_lettres_total ?? 0),'nb_portfolios_max'=>(int)$nb_portfolios_max,'plan_name'=>(string)$user_plan_name,'jours_restants'=>$jours_restants,'expired'=>false], JSON_HEX_TAG|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE) ?></script>

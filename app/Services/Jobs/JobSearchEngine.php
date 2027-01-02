@@ -1864,7 +1864,7 @@ class JobSearchEngine
                 $out[] = [(int) $k->id, $plain];
             }
         }
-        if (! $out && \App\Services\ApiKeyStore::envKey($provider) !== '') {
+        if (! $out && \App\Services\ApiKeyStore::envKey($provider) !== '' && ! DB::table('api_keys')->where('provider', $provider)->exists()) {
             $out[] = [0, \App\Services\ApiKeyStore::envKey($provider)];   // aucune clé saisie : celle du .env (SERPAPI_API_KEY)
         }
 
